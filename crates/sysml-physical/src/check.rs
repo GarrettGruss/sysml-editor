@@ -21,8 +21,11 @@ use crate::config::PhysicalConfig;
 use crate::glob::{any_match, glob_match};
 use std::collections::{BTreeMap, BTreeSet};
 use sysml_core::ids::{reconcile, FileInput, Sidecar};
+use sysml_core::model::names::split_qualified;
 use sysml_core::model::{ElementTree, Span};
 use sysml_core::parser::{parse_with, Dialect};
+use sysml_core::resolve::Resolver;
+use sysml_core::workspace::{Eid, Workspace};
 use sysml_core::Severity;
 
 pub const CODE_UNALLOCATED: &str = "physical-unallocated-function";
@@ -381,19 +384,175 @@ pub fn check(files: &[(String, String)], sidecar: &Sidecar, cfg: &PhysicalConfig
     out
 }
 
-/// A logical interface between two components (part-like elements, by file and element index).
+/// A logical interface between two components (nodes of the component tree).
 struct Interface {
-    a: (usize, usize),
-    b: (usize, usize),
+    a: Eid,
+    b: Eid,
     file: usize,
     span: Span,
     label: String,
+    /// The interface or its definition carries `@Protocol`: realised at run time.
+    protocol: bool,
 }
 
-/// Simple name of an interface end: `a.port` -> `a`, `Pkg::a` -> `a`.
-fn end_name(end: &str) -> &str {
-    let first = end.trim().split('.').next().unwrap_or("");
-    first.rsplit("::").next().unwrap_or("").trim()
+fn is_part_like(kind: &str) -> bool {
+    kind == "part def" || kind == "part"
+}
+
+fn quote_seg(s: &str) -> String {
+    if s.chars().all(|c| c.is_alphanumeric() || c == '_') {
+        s.to_string()
+    } else {
+        format!("'{s}'")
+    }
+}
+
+/// The component tree of the logical model: part definitions (or untyped part usages) and the
+/// definitions of the part usages they own.
+struct Components<'a> {
+    ws: &'a Workspace,
+    res: Resolver<'a>,
+    /// Source text per document slot (metadata usages carry no parsed name).
+    texts: BTreeMap<u32, &'a str>,
+    parents: BTreeMap<(u32, u32), BTreeSet<(u32, u32)>>,
+    children: BTreeMap<(u32, u32), BTreeSet<(u32, u32)>>,
+}
+
+fn key(e: Eid) -> (u32, u32) {
+    (e.doc, e.el)
+}
+
+fn unkey(k: (u32, u32)) -> Eid {
+    Eid { doc: k.0, el: k.1 }
+}
+
+impl<'a> Components<'a> {
+    /// The component a part-like element stands for: its definition, or itself when untyped.
+    fn node_of(&self, e: Eid) -> Eid {
+        match self.ws.el(e).kind.as_str() {
+            "part def" => e,
+            "part" => self
+                .res
+                .supertypes(e)
+                .into_iter()
+                .find(|t| self.ws.el(*t).kind == "part def")
+                .unwrap_or(e),
+            _ => e,
+        }
+    }
+
+    /// The nearest part-like element at or above `e`.
+    fn enclosing(&self, mut e: Eid) -> Option<Eid> {
+        loop {
+            if is_part_like(&self.ws.el(e).kind) {
+                return Some(e);
+            }
+            e = self.ws.owner(e)?;
+        }
+    }
+
+    fn reach(&self, from: Eid, up: bool) -> BTreeSet<(u32, u32)> {
+        let map = if up { &self.parents } else { &self.children };
+        let mut seen = BTreeSet::from([key(from)]);
+        let mut todo = vec![key(from)];
+        while let Some(n) = todo.pop() {
+            for m in map.get(&n).into_iter().flatten() {
+                if seen.insert(*m) {
+                    todo.push(*m);
+                }
+            }
+        }
+        seen
+    }
+
+    fn ancestors_or_self(&self, e: Eid) -> BTreeSet<(u32, u32)> {
+        self.reach(e, true)
+    }
+
+    fn subtree(&self, e: Eid) -> BTreeSet<(u32, u32)> {
+        self.reach(e, false)
+    }
+
+    fn name(&self, k: (u32, u32)) -> String {
+        let e = self.ws.el(unkey(k));
+        e.qualified_name
+            .clone()
+            .or_else(|| e.name.clone())
+            .unwrap_or_else(|| e.kind.clone())
+    }
+
+    /// Resolve an end along its dotted path from `scope` to the deepest part usage (a trailing
+    /// port is not a part), then to that usage's definition.
+    fn end(&self, text: &str, scope: Eid) -> Option<Eid> {
+        let segs = split_qualified(text.trim());
+        // The whole path must resolve: falling back to a shorter prefix when a segment is
+        // missing would silently attribute the end to an ancestor.
+        let full = segs
+            .iter()
+            .map(|s| quote_seg(s))
+            .collect::<Vec<_>>()
+            .join(".");
+        if self.res.resolve_all(&full, scope).is_empty() {
+            return None;
+        }
+        for k in (1..=segs.len()).rev() {
+            let path = segs[..k]
+                .iter()
+                .map(|s| quote_seg(s))
+                .collect::<Vec<_>>()
+                .join(".");
+            if let Some(hit) = self
+                .res
+                .resolve_all(&path, scope)
+                .into_iter()
+                .find(|e| is_part_like(&self.ws.el(*e).kind))
+            {
+                return Some(self.node_of(hit));
+            }
+        }
+        None
+    }
+
+    fn has_protocol(&self, e: Eid) -> bool {
+        let tagged = |x: Eid| {
+            let Some(text) = self.texts.get(&x.doc) else {
+                return false;
+            };
+            self.ws.members(x).any(|m| {
+                let el = self.ws.el(m);
+                el.kind == "metadata"
+                    && metadata_type_is_protocol(text.get(el.span.start..el.span.end).unwrap_or(""))
+            })
+        };
+        let mut seen = BTreeSet::new();
+        let mut todo = vec![e];
+        while let Some(x) = todo.pop() {
+            if !seen.insert(key(x)) {
+                continue;
+            }
+            if tagged(x) {
+                return true;
+            }
+            todo.extend(self.res.supertypes(x));
+        }
+        false
+    }
+}
+
+/// Whether a metadata usage's text (`@Protocol;`, `@P::Protocol { .. }`,
+/// `metadata m : Protocol;`) names the type `Protocol`. Only the header before any body is
+/// read, and only its last qualified name, so doc text or names like `ProtocolX` do not match.
+fn metadata_type_is_protocol(text: &str) -> bool {
+    let head = text
+        .split(['{', ';'])
+        .next()
+        .unwrap_or("")
+        .replace("::", "\u{1}");
+    let last = head
+        .split(|c: char| c.is_whitespace() || c == ':' || c == '@')
+        .rfind(|w| !w.is_empty())
+        .unwrap_or("");
+    last.rsplit('\u{1}').next().unwrap_or("").trim_matches('\'') == "Protocol"
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -407,29 +566,87 @@ fn architecture(
     phys: &[Phys],
     out: &mut Vec<Finding>,
 ) {
-    let by_id: BTreeMap<&str, (usize, usize)> = ids
-        .iter()
-        .enumerate()
-        .flat_map(|(fi, v)| {
-            v.iter()
-                .enumerate()
-                .map(move |(ei, id)| (id.as_str(), (fi, ei)))
-        })
+    // The logical documents as a workspace, so names resolve through typing and imports.
+    let mut ws = Workspace::with_embedded_library();
+    let logical_files: Vec<usize> = (0..files.len())
+        .filter(|fi| !phys_file[*fi] && !alloc_file[*fi])
         .collect();
-    // Component (part-like ancestor, else the element itself) of a logical element.
-    let component = |fi: usize, mut ei: usize| -> (usize, usize) {
-        let own = (fi, ei);
-        loop {
-            let e = trees[fi].get(ei);
-            if e.kind.starts_with("part") {
-                return (fi, ei);
-            }
-            match e.owner {
-                Some(o) => ei = o,
-                None => return own,
-            }
+    ws.add_documents(
+        logical_files
+            .iter()
+            .map(|fi| (files[*fi].0.clone(), trees[*fi].clone()))
+            .collect(),
+    );
+    let slot: BTreeMap<usize, u32> = logical_files
+        .iter()
+        .filter_map(|fi| ws.slot_of(&files[*fi].0).map(|s| (*fi, s)))
+        .collect();
+    let file_of: BTreeMap<u32, usize> = slot.iter().map(|(f, s)| (*s, *f)).collect();
+    let comps = {
+        let res = Resolver::new(&ws);
+        Components {
+            ws: &ws,
+            res,
+            texts: slot
+                .iter()
+                .map(|(fi, s)| (*s, files[*fi].1.as_str()))
+                .collect(),
+            parents: BTreeMap::new(),
+            children: BTreeMap::new(),
         }
     };
+    let mut comps = comps;
+    // The component tree.
+    let all: Vec<Eid> = slot
+        .values()
+        .flat_map(|s| (0..ws.tree(*s).elements.len() as u32).map(move |el| Eid { doc: *s, el }))
+        .collect();
+    let mut edges_down: Vec<(Eid, Eid)> = Vec::new();
+    for e in &all {
+        if !is_part_like(&ws.el(*e).kind) {
+            continue;
+        }
+        let node = comps.node_of(*e);
+        for m in ws.members(*e) {
+            if ws.el(m).kind == "part" {
+                let child = comps.node_of(m);
+                if child != node {
+                    edges_down.push((node, child));
+                }
+            }
+        }
+    }
+    for (p, c) in edges_down {
+        comps.children.entry(key(p)).or_default().insert(key(c));
+        comps.parents.entry(key(c)).or_default().insert(key(p));
+    }
+    let comps = comps;
+
+    // Which components perform which actions (`perform action x : A;`, `action x : A;`).
+    let mut performers: BTreeMap<(u32, u32), BTreeSet<(u32, u32)>> = BTreeMap::new();
+    for e in &all {
+        let el = ws.el(*e);
+        if el.kind != "perform" && el.kind != "action" {
+            continue;
+        }
+        let Some(owner) = ws.owner(*e).and_then(|o| comps.enclosing(o)) else {
+            continue;
+        };
+        let owner = comps.node_of(owner);
+        let scope = ws.owner(*e).unwrap_or(*e);
+        for name in el
+            .types
+            .iter()
+            .chain(&el.subsets)
+            .chain(&el.references)
+            .chain(&el.redefines)
+        {
+            for t in comps.res.resolve_all(name.trim_start_matches('~'), scope) {
+                performers.entry(key(t)).or_default().insert(key(owner));
+            }
+        }
+    }
+
     // Physical part (module) id of an allocation target.
     let part_of: BTreeMap<&str, &str> = phys
         .iter()
@@ -440,63 +657,93 @@ fn architecture(
             )
         })
         .collect();
-    let mut comp_parts: BTreeMap<(usize, usize), BTreeSet<&str>> = BTreeMap::new();
+    let by_id: BTreeMap<&str, Eid> = slot
+        .iter()
+        .flat_map(|(fi, s)| {
+            ids[*fi].iter().enumerate().map(move |(ei, id)| {
+                (
+                    id.as_str(),
+                    Eid {
+                        doc: *s,
+                        el: ei as u32,
+                    },
+                )
+            })
+        })
+        .collect();
+    // Modules allocated to a component directly.
+    let mut comp_parts: BTreeMap<(u32, u32), BTreeSet<&str>> = BTreeMap::new();
     for (_, a) in allocs {
-        let (Some(&(sf, se)), Some(part)) =
+        let (Some(&src), Some(part)) =
             (by_id.get(a.source.as_str()), part_of.get(a.target.as_str()))
         else {
             continue;
         };
-        if phys_file[sf] || alloc_file[sf] {
-            continue;
+        let mut owners: BTreeSet<(u32, u32)> = BTreeSet::new();
+        if let Some(c) = comps.enclosing(src) {
+            owners.insert(key(comps.node_of(c)));
+        } else if let Some(p) = performers.get(&key(src)) {
+            owners.extend(p.iter().copied());
         }
-        comp_parts
-            .entry(component(sf, se))
-            .or_default()
-            .insert(part);
-    }
-    // Logical interfaces: pairs of components (matched by simple name of the ends).
-    let mut by_name: BTreeMap<&str, (usize, usize)> = BTreeMap::new();
-    for (fi, t) in trees.iter().enumerate() {
-        if phys_file[fi] || alloc_file[fi] {
-            continue;
-        }
-        for (ei, e) in t.elements.iter().enumerate() {
-            if let (true, Some(n)) = (e.kind.starts_with("part"), e.name.as_deref()) {
-                by_name.entry(n).or_insert((fi, ei));
-            }
+        for o in owners {
+            comp_parts.entry(o).or_default().insert(part);
         }
     }
+    let code = |c: Eid| -> BTreeSet<&str> {
+        comps
+            .subtree(c)
+            .iter()
+            .filter_map(|k| comp_parts.get(k))
+            .flatten()
+            .copied()
+            .collect()
+    };
+
+    // Logical interfaces between components.
     let mut interfaces: Vec<Interface> = Vec::new();
-    for (fi, t) in trees.iter().enumerate() {
-        if phys_file[fi] || alloc_file[fi] {
+    for e in &all {
+        let el = ws.el(*e);
+        if !matches!(
+            el.kind.as_str(),
+            "interface" | "connection" | "connect" | "bind"
+        ) || el.ends.len() < 2
+        {
             continue;
         }
-        for e in &t.elements {
-            if !matches!(e.kind.as_str(), "interface" | "connection" | "connect")
-                || e.ends.len() < 2
-            {
-                continue;
-            }
-            let (Some(a), Some(b)) = (
-                by_name.get(end_name(&e.ends[0])),
-                by_name.get(end_name(&e.ends[1])),
-            ) else {
-                continue;
-            };
-            let (ca, cb) = (component(a.0, a.1), component(b.0, b.1));
-            if ca != cb {
-                let label = e.name.clone().unwrap_or_else(|| "interface".into());
-                interfaces.push(Interface {
-                    a: ca,
-                    b: cb,
-                    file: fi,
-                    span: e.name_span.unwrap_or(e.span),
-                    label,
-                });
-            }
+        let scope = ws.owner(*e).unwrap_or(*e);
+        let (Some(c), Some(d)) = (comps.end(&el.ends[0], scope), comps.end(&el.ends[1], scope))
+        else {
+            continue;
+        };
+        if c == d
+            || comps.ancestors_or_self(c).contains(&key(d))
+            || comps.ancestors_or_self(d).contains(&key(c))
+        {
+            continue;
         }
+        let protocol = comps.has_protocol(*e)
+            || el
+                .types
+                .iter()
+                .chain(&el.specializes)
+                .chain(&el.subsets)
+                .any(|t| {
+                    comps
+                        .res
+                        .resolve_all(t, scope)
+                        .into_iter()
+                        .any(|x| comps.has_protocol(x))
+                });
+        interfaces.push(Interface {
+            a: c,
+            b: d,
+            file: file_of[&e.doc],
+            span: el.name_span.unwrap_or(el.span),
+            label: el.name.clone().unwrap_or_else(|| "interface".into()),
+            protocol,
+        });
     }
+
     // Physical edges between modules, from the `dependency N from A to B;` lines.
     let part_by_name: BTreeMap<String, &str> = phys
         .iter()
@@ -523,11 +770,6 @@ fn architecture(
             }
         }
     }
-    let connected = |a: &BTreeSet<&str>, b: &BTreeSet<&str>| {
-        edges
-            .iter()
-            .any(|(x, y, ..)| (a.contains(x) && b.contains(y)) || (a.contains(y) && b.contains(x)))
-    };
     let warn = |fi: usize, line: u32, column: u32, code: &str, msg: String| Finding {
         file: files[fi].0.clone(),
         line,
@@ -536,67 +778,379 @@ fn architecture(
         code: code.to_string(),
         message: msg,
     };
-    // 4a: a logical interface with no physical dependency edge between its components.
-    for Interface {
-        a: ca,
-        b: cb,
-        file: fi,
-        span,
-        label,
-    } in &interfaces
-    {
-        let (Some(pa), Some(pb)) = (comp_parts.get(ca), comp_parts.get(cb)) else {
+    // 4a: an interface that no physical dependency edge realises between its subtrees.
+    for i in &interfaces {
+        if i.protocol {
             continue;
-        };
-        if pa.intersection(pb).next().is_none() && !connected(pa, pb) {
+        }
+        let (pa, pb) = (code(i.a), code(i.b));
+        if pa.is_empty() || pb.is_empty() {
+            continue;
+        }
+        let realised = pa.intersection(&pb).next().is_some()
+            || edges.iter().any(|(x, y, ..)| {
+                (pa.contains(x) && pb.contains(y)) || (pa.contains(y) && pb.contains(x))
+            });
+        if !realised {
             out.push(warn(
-                *fi,
-                span.start_pos.line,
-                span.start_pos.column,
+                i.file,
+                i.span.start_pos.line,
+                i.span.start_pos.column,
                 CODE_INTERFACE,
                 format!(
-                    "Logical interface `{label}` has no matching dependency edge between the physical elements of its components."
+                    "Logical interface `{}` between `{}` and `{}` has no matching dependency edge between the physical elements of the two components.",
+                    i.label,
+                    comps.name(key(i.a)),
+                    comps.name(key(i.b))
                 ),
             ));
         }
     }
-    // 4b: a physical edge between components that no logical interface joins.
-    let joined = |c: (usize, usize), d: (usize, usize)| {
-        interfaces
-            .iter()
-            .any(|i| (i.a == c && i.b == d) || (i.a == d && i.b == c))
-    };
+    // 4b: a physical edge between components that no logical interface covers.
     let name_of = |id: &str| {
         phys.iter()
             .find(|p| p.id == id)
             .map_or(id.to_string(), |p| p.symbol.clone())
     };
+    let mut owners_of: BTreeMap<&str, BTreeSet<(u32, u32)>> = BTreeMap::new();
+    for (c, parts) in &comp_parts {
+        for p in parts {
+            owners_of.entry(*p).or_default().insert(*c);
+        }
+    }
+    let mut up_memo: BTreeMap<(u32, u32), BTreeSet<(u32, u32)>> = BTreeMap::new();
+    let mut up = |o: &BTreeSet<(u32, u32)>| -> BTreeSet<(u32, u32)> {
+        let mut all = BTreeSet::new();
+        for c in o {
+            all.extend(
+                up_memo
+                    .entry(*c)
+                    .or_insert_with(|| comps.ancestors_or_self(unkey(*c)))
+                    .iter()
+                    .copied(),
+            );
+        }
+        all
+    };
+    let empty = BTreeSet::new();
     let mut seen = BTreeSet::new();
     for (a, b, fi, line, dep) in &edges {
-        let owners = |p: &str| -> Vec<(usize, usize)> {
-            comp_parts
-                .iter()
-                .filter(|(_, s)| s.contains(p))
-                .map(|(c, _)| *c)
-                .collect()
+        let oa = owners_of.get(a).unwrap_or(&empty);
+        let ob = owners_of.get(b).unwrap_or(&empty);
+        if oa.is_empty() || ob.is_empty() || oa.intersection(ob).next().is_some() {
+            continue;
+        }
+        let (ua, ub) = (up(oa), up(ob));
+        // An edge between a component and its own descendant (for example code of a function
+        // performed by a non-leaf component) is internal: no interface can join the two.
+        if oa.iter().any(|c| ub.contains(c)) || ob.iter().any(|c| ua.contains(c)) {
+            continue;
+        }
+        let covered = interfaces.iter().any(|i| {
+            let (x, y) = (key(i.a), key(i.b));
+            (ua.contains(&x) && ub.contains(&y)) || (ua.contains(&y) && ub.contains(&x))
+        });
+        if covered || !seen.insert((*a, *b)) {
+            continue;
+        }
+        let list = |o: &BTreeSet<(u32, u32)>| {
+            o.iter()
+                .map(|c| comps.name(*c))
+                .collect::<Vec<_>>()
+                .join(", ")
         };
-        let (ca, cb) = (owners(a), owners(b));
-        if ca.is_empty() || cb.is_empty() || ca.iter().any(|c| cb.contains(c)) {
-            continue;
-        }
-        if ca.iter().any(|c| cb.iter().any(|d| joined(*c, *d))) || !seen.insert((*a, *b)) {
-            continue;
-        }
         out.push(warn(
             *fi,
             *line,
             0,
             CODE_VIOLATION,
             format!(
-                "Physical dependency `{dep}` from `{}` to `{}` joins components that no logical interface connects.",
+                "Physical dependency `{dep}` from module `{}` (component `{}`) to module `{}` (component `{}`) joins components that no logical interface connects.",
                 name_of(a),
-                name_of(b)
+                list(oa),
+                name_of(b),
+                list(ob)
             ),
         ));
+    }
+}
+
+#[cfg(test)]
+mod arch_tests {
+    use super::*;
+    use crate::alloc::write_allocations;
+
+    /// Run the check with `architecture-check` on. `modules` are physical module names, `deps`
+    /// their `(from, to)` edges and `allocs` pairs of (qualified logical name, module).
+    fn run(
+        logical: &str,
+        modules: &[&str],
+        deps: &[(&str, &str)],
+        allocs: &[(&str, &str)],
+    ) -> Vec<Finding> {
+        let mut phys = format!("// {GENERATED_MARKER}. Do not edit.\npackage PhysicalModel {{\n");
+        for m in modules {
+            phys.push_str(&format!(
+                "    part {m} {{\n        @CodeRef {{ path = \"src/{m}.rs\"; symbol = \"{m}\"; 'language' = \"rust\"; }}\n    }}\n"
+            ));
+        }
+        for (i, (a, b)) in deps.iter().enumerate() {
+            phys.push_str(&format!("    dependency d{i} from {a} to {b};\n"));
+        }
+        phys.push_str("}\n");
+        let mut files = vec![
+            ("logical.sysml".to_string(), logical.to_string()),
+            ("physical/model.sysml".to_string(), phys),
+        ];
+        let trees: Vec<ElementTree> = files
+            .iter()
+            .map(|(f, t)| ElementTree::build(&parse_with(t, dialect(f)).cst))
+            .collect();
+        let inputs: Vec<FileInput> = files
+            .iter()
+            .zip(&trees)
+            .map(|((f, t), tree)| FileInput {
+                file: f,
+                tree,
+                source: t,
+            })
+            .collect();
+        let rec = reconcile(&Sidecar::default(), &inputs, 1).unwrap();
+        let id_of = |fi: usize, pred: &dyn Fn(&sysml_core::model::Element) -> bool| {
+            let ei = trees[fi].elements.iter().position(pred).expect("element");
+            rec.ids[fi][ei].clone()
+        };
+        let list: Vec<Allocation> = allocs
+            .iter()
+            .map(|(src, m)| {
+                let s = id_of(0, &|e| e.qualified_name.as_deref() == Some(*src));
+                let t = id_of(1, &|e| e.kind == "part" && e.name.as_deref() == Some(*m));
+                Allocation::new(&s, &t)
+            })
+            .collect();
+        files.push((
+            "allocations.sysml".into(),
+            write_allocations("Allocations", &list),
+        ));
+        let cfg = PhysicalConfig {
+            architecture_check: true,
+            ..PhysicalConfig::default()
+        };
+        check(&files, &rec.sidecar, &cfg)
+    }
+
+    fn of<'a>(f: &'a [Finding], code: &str) -> Vec<&'a Finding> {
+        f.iter().filter(|f| f.code == code).collect()
+    }
+
+    const TREE: &str = "package P {
+        part def A1; part def A2; part def B1;
+        part def SubA { part a1 : A1; part a2 : A2; }
+        part def SubB { part b1 : B1; }
+        part def Sys { part a : SubA; part b : SubB; interface ab connect a to b; }
+    }";
+    const TREE_ALLOCS: &[(&str, &str)] = &[("P::A1", "ma1"), ("P::A2", "ma2"), ("P::B1", "mb1")];
+
+    #[test]
+    fn subsystem_pair_interface_covers_leaf_edges() {
+        let f = run(
+            TREE,
+            &["ma1", "ma2", "mb1"],
+            &[("ma1", "mb1"), ("ma2", "mb1")],
+            TREE_ALLOCS,
+        );
+        assert!(of(&f, CODE_VIOLATION).is_empty(), "{f:?}");
+        assert!(of(&f, CODE_INTERFACE).is_empty(), "{f:?}");
+    }
+
+    #[test]
+    fn edge_inside_a_subsystem_needs_an_interface_below_the_common_ancestor() {
+        let f = run(
+            TREE,
+            &["ma1", "ma2", "mb1"],
+            &[("ma1", "ma2"), ("ma1", "mb1")],
+            TREE_ALLOCS,
+        );
+        let v = of(&f, CODE_VIOLATION);
+        assert_eq!(v.len(), 1, "{f:?}");
+        assert!(
+            v[0].message.contains("P::A1") && v[0].message.contains("P::A2"),
+            "{}",
+            v[0].message
+        );
+        assert!(v[0].message.contains("`ma1`") && v[0].message.contains("`ma2`"));
+        let fixed = TREE.replace(
+            "part def SubA { part a1 : A1; part a2 : A2; }",
+            "part def SubA { part a1 : A1; part a2 : A2; connect a1 to a2; }",
+        );
+        let f = run(
+            &fixed,
+            &["ma1", "ma2", "mb1"],
+            &[("ma1", "ma2"), ("ma1", "mb1")],
+            TREE_ALLOCS,
+        );
+        assert!(of(&f, CODE_VIOLATION).is_empty(), "{f:?}");
+    }
+
+    #[test]
+    fn usage_typed_dotted_ends_resolve_to_the_deepest_part() {
+        let m = "package P {
+            part def Leaf { port p; }
+            part def Leaf2;
+            part def Other { port q; }
+            part def Mid { part leaf : Leaf; part leaf2 : Leaf2; }
+            part def Top { part mid : Mid; part other : Other; connect mid.leaf.p to other.q; }
+        }";
+        let allocs = [("P::Leaf", "ml"), ("P::Leaf2", "ml2"), ("P::Other", "mo")];
+        let f = run(
+            m,
+            &["ml", "ml2", "mo"],
+            &[("ml", "mo"), ("ml2", "mo")],
+            &allocs,
+        );
+        let v = of(&f, CODE_VIOLATION);
+        assert_eq!(v.len(), 1, "{f:?}");
+        assert!(v[0].message.contains("`ml2`"), "{}", v[0].message);
+        assert!(of(&f, CODE_INTERFACE).is_empty(), "{f:?}");
+    }
+
+    #[test]
+    fn part_definition_used_in_two_parents() {
+        let m = "package P {
+            part def Shared; part def X; part def Y;
+            part def P1 { part s : Shared; }
+            part def P2 { part s : Shared; }
+            part def Root { part p1 : P1; part p2 : P2; part x : X; part y : Y; connect p1 to x; connect p2 to y; }
+        }";
+        let allocs = [("P::Shared", "ms"), ("P::X", "mx"), ("P::Y", "my")];
+        let f = run(
+            m,
+            &["ms", "mx", "my"],
+            &[("ms", "mx"), ("ms", "my")],
+            &allocs,
+        );
+        assert!(of(&f, CODE_VIOLATION).is_empty(), "{f:?}");
+        assert!(of(&f, CODE_INTERFACE).is_empty(), "{f:?}");
+    }
+
+    #[test]
+    fn function_allocation_counts_for_its_performer() {
+        let m = "package P {
+            action def Do;
+            part def Eng { perform action d : Do; }
+            part def Other;
+            part def Root { part e : Eng; part o : Other; interface l connect e to o; }
+        }";
+        let allocs = [("P::Do", "m1"), ("P::Other", "m2")];
+        let f = run(m, &["m1", "m2"], &[], &allocs);
+        assert_eq!(of(&f, CODE_INTERFACE).len(), 1, "{f:?}");
+        assert!(of(&f, CODE_INTERFACE)[0].message.contains("P::Eng"));
+        let f = run(m, &["m1", "m2"], &[("m1", "m2")], &allocs);
+        assert!(
+            of(&f, CODE_INTERFACE).is_empty() && of(&f, CODE_VIOLATION).is_empty(),
+            "{f:?}"
+        );
+    }
+
+    #[test]
+    fn protocol_interfaces_are_never_unrealized() {
+        let m = "package P {
+            metadata def Protocol;
+            interface def Lsp { @Protocol; }
+            interface def Lsp2 :> Lsp;
+            interface def Qual { @P::Protocol; }
+            interface def Plain;
+            part def A; part def B; part def C; part def D; part def E;
+            part def Root { part a : A; part b : B; part c : C; part d : D; part e : E;
+                interface i1 : Lsp connect a to b;
+                interface i2 : Plain connect a to c;
+                interface i3 : Lsp2 connect a to d;
+                interface i4 : Qual connect a to e; }
+        }";
+        let allocs = [
+            ("P::A", "ma"),
+            ("P::B", "mb"),
+            ("P::C", "mc"),
+            ("P::D", "md"),
+            ("P::E", "me"),
+        ];
+        let f = run(m, &["ma", "mb", "mc", "md", "me"], &[], &allocs);
+        let u = of(&f, CODE_INTERFACE);
+        assert_eq!(u.len(), 1, "{f:?}");
+        assert!(u[0].message.contains("`i2`"));
+        // A protocol interface still covers edges.
+        let f = run(m, &["ma", "mb", "mc", "md", "me"], &[("ma", "mb")], &allocs);
+        assert!(of(&f, CODE_VIOLATION).is_empty(), "{f:?}");
+    }
+
+    #[test]
+    fn delegation_binds_are_not_interfaces() {
+        let m = "package P {
+            part def Inner { port q; }
+            part def Sib;
+            part def Sub { port p; part inner : Inner; part sib : Sib; }
+            part def Root { part sub : Sub; bind sub.p = sub.inner.q; }
+        }";
+        let allocs = [("P::Inner", "mi"), ("P::Sib", "ms")];
+        let f = run(m, &["mi", "ms"], &[("mi", "ms")], &allocs);
+        assert_eq!(of(&f, CODE_VIOLATION).len(), 1, "{f:?}");
+        assert!(of(&f, CODE_INTERFACE).is_empty(), "{f:?}");
+    }
+
+    #[test]
+    fn flat_model_behaves_as_before() {
+        let m = "package L { part engine { action compute; } part storage { action keep; }
+            interface link connect engine to storage; }";
+        let allocs = [("L::engine::compute", "m1"), ("L::storage::keep", "m2")];
+        let f = run(m, &["m1", "m2"], &[("m1", "m2")], &allocs);
+        assert!(
+            of(&f, CODE_VIOLATION).is_empty() && of(&f, CODE_INTERFACE).is_empty(),
+            "{f:?}"
+        );
+        let f = run(m, &["m1", "m2"], &[], &allocs);
+        assert_eq!(of(&f, CODE_INTERFACE).len(), 1, "{f:?}");
+        let f = run(
+            &m.replace("interface link connect engine to storage;", ""),
+            &["m1", "m2"],
+            &[("m1", "m2")],
+            &allocs,
+        );
+        assert_eq!(of(&f, CODE_VIOLATION).len(), 1, "{f:?}");
+    }
+    #[test]
+    fn protocol_match_reads_only_the_metadata_type() {
+        assert!(metadata_type_is_protocol("@Protocol;"));
+        assert!(metadata_type_is_protocol("@P::Protocol { }"));
+        assert!(metadata_type_is_protocol(
+            "metadata m : Physical::Protocol;"
+        ));
+        assert!(!metadata_type_is_protocol("@ProtocolX;"));
+        assert!(!metadata_type_is_protocol(
+            "@Note { doc /* uses a Protocol */ }"
+        ));
+        assert!(!metadata_type_is_protocol("@Protocols::Other;"));
+    }
+
+    #[test]
+    fn edge_between_a_component_and_its_descendant_is_internal() {
+        let m = "package P {
+            action def Sys;
+            part def Leaf;
+            part def Root { perform action s : Sys; part l : Leaf; }
+        }";
+        let allocs = [("P::Sys", "mr"), ("P::Leaf", "ml")];
+        let f = run(m, &["mr", "ml"], &[("mr", "ml"), ("ml", "mr")], &allocs);
+        assert!(of(&f, CODE_VIOLATION).is_empty(), "{f:?}");
+    }
+
+    #[test]
+    fn unresolved_end_segment_does_not_fall_back_to_the_ancestor() {
+        let m = "package P {
+            part def A; part def B; part def S { part a : A; }
+            part def Root { part s : S; part b : B; interface i connect s.missing to b; }
+        }";
+        let allocs = [("P::A", "ma"), ("P::B", "mb")];
+        let f = run(m, &["ma", "mb"], &[("ma", "mb")], &allocs);
+        assert_eq!(of(&f, CODE_VIOLATION).len(), 1, "{f:?}");
     }
 }

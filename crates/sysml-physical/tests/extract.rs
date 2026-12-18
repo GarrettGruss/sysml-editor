@@ -321,3 +321,76 @@ fn trivial_files_do_not_match_by_hash() {
     let (_r2, a2) = step(d.path(), Some(&r1));
     assert!(a2.reused.is_empty(), "{:?}", a2.reused);
 }
+
+fn rust_imports(files: &[(&str, &str)], file: &str) -> Vec<Vec<String>> {
+    static N: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+    let n = N.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+    let d = std::env::temp_dir().join(format!("sysml-rs-edges-{}-{n}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    for (p, b) in files {
+        write(&d, p, b);
+    }
+    let cfg = PhysicalConfig {
+        roots: vec![".".into()],
+        ..PhysicalConfig::default()
+    };
+    let facts = sysml_physical::extract_files(&d, &cfg, &["rust".to_string()]).unwrap();
+    let _ = std::fs::remove_dir_all(&d);
+    facts
+        .into_iter()
+        .find(|f| f.path.ends_with(file))
+        .unwrap()
+        .imports
+}
+
+const CRATES: &[(&str, &str)] = &[
+    ("crates/core/Cargo.toml", "[package]\nname = \"my-core\"\n"),
+    ("crates/core/src/lib.rs", "pub mod a;\n"),
+    ("crates/core/src/a.rs", ""),
+    (
+        "crates/other/Cargo.toml",
+        "[package]\nname = \"other\"\n[lib]\nname = \"oth\"\n",
+    ),
+    ("crates/other/src/lib.rs", ""),
+];
+
+fn with_user(body: &'static str) -> Vec<(&'static str, &'static str)> {
+    let mut v = CRATES.to_vec();
+    v.push(("crates/app/src/main.rs", body));
+    v
+}
+
+fn firsts(imps: &[Vec<String>]) -> Vec<String> {
+    imps.iter().map(|c| c[0].clone()).collect()
+}
+
+#[test]
+fn rust_cross_crate_use_edges() {
+    let plain = rust_imports(&with_user("use my_core::a::f;\n"), "app/src/main.rs");
+    assert_eq!(firsts(&plain), vec!["crates/core::a::f"]);
+    assert!(plain[0].contains(&"crates/core::a".to_string()));
+    let grouped = rust_imports(
+        &with_user("pub use my_core::{a, a::g};\nuse oth::x;\n"),
+        "app/src/main.rs",
+    );
+    assert_eq!(
+        firsts(&grouped),
+        vec!["crates/core::a", "crates/core::a::g", "crates/other::x"]
+    );
+    let nested = rust_imports(&with_user("use my_core::{a::{b, c}};\n"), "app/src/main.rs");
+    assert_eq!(
+        firsts(&nested),
+        vec!["crates/core::a::b", "crates/core::a::c"]
+    );
+}
+
+#[test]
+fn rust_external_crate_and_mod_decl_give_no_edges() {
+    let ext = rust_imports(
+        &with_user("use serde::Serialize;\nuse std::fmt;\n"),
+        "app/src/main.rs",
+    );
+    assert!(ext.is_empty(), "{ext:?}");
+    let m = rust_imports(&with_user("mod x;\n"), "app/src/main.rs");
+    assert!(m.is_empty(), "{m:?}");
+}
