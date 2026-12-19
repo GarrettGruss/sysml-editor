@@ -131,9 +131,29 @@ export function createDiagram(index: ModelReader, rootQualifiedName: string, kin
       }
     }
   }
+  if (kind === "requirements" && !allow && root.kind.includes("requirement")) {
+    // A view rooted at a requirement shows what satisfies or verifies it, wherever the statement is owned (#728).
+    const walk = (e: Element): void => {
+      if (e.kind.includes("satisfy") || e.kind.includes("verify")) {
+        const r = relationOf(e, index);
+        const hits = r && endElement(index, r.target, (x) => x === root);
+        const from = r && endElement(index, r.source, (x) => x.qualifiedName !== undefined && !isLibraryUri(x.uri) && !x.kind.includes("package") && !relationOf(x, index));
+        if (hits && from) doc = addElement(doc, index, from, undefined, { sourceOf }).doc;
+      }
+      for (const m of e.members) walk(m);
+    };
+    for (const uri of index.uris()) if (!isLibraryUri(uri)) for (const r of index.getDocument(uri)?.model.roots ?? []) walk(r);
+  }
   // Edges do not change which nodes exist, so resolve once for all relationship ends.
   const resolution = resolveDiagram(doc, index, { sourceOf });
   for (const m of members.filter(isRelationship)) doc = addElement(doc, index, m, undefined, { sourceOf, resolution }).doc;
+  if (kind === "requirements" && !allow && root.kind.includes("requirement")) {
+    const walk = (e: Element): void => {
+      if ((e.kind.includes("satisfy") || e.kind.includes("verify")) && relationOf(e, index)) doc = addElement(doc, index, e, undefined, { sourceOf, resolution }).doc;
+      for (const m of e.members) walk(m);
+    };
+    for (const uri of index.uris()) if (!isLibraryUri(uri)) for (const r of index.getDocument(uri)?.model.roots ?? []) walk(r);
+  }
   return doc;
 }
 
