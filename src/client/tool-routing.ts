@@ -20,9 +20,12 @@ export interface ServerToolReply {
 
 export interface ToolRouter {
   /** The `sysml/tool` request. */
-  request(params: { name: string; arguments: unknown; trusted: boolean }): Promise<ServerToolReply>;
-  /** Applies a plan the server made (the editor's apply path). */
-  applyPlan(plan: ServerPlan): Promise<ApplyPlanResult>;
+  request(params: { name: string; arguments: unknown; trusted: boolean; diagrams?: { uri: string; text: string }[] }): Promise<ServerToolReply>;
+  /**
+   * Applies a plan the server made (the editor's apply path). With `place` (the workspace-relative path of a diagram open in an
+   * editor) the element the plan inserts is placed there in the same edit: one undo step for text and node (`placed` says whether).
+   */
+  applyPlan(plan: ServerPlan, opts?: { place?: string; created?: string }): Promise<ApplyPlanResult & { placed?: boolean }>;
   /** The in-extension handlers (the TypeScript core). */
   local(name: string, input: object): Promise<ToolResult>;
   trusted(): boolean;
@@ -30,6 +33,8 @@ export interface ToolRouter {
   settled?(): Promise<void>;
   /** Workspace-relative paths of the diagrams open in an editor (their state in memory is the extension's, not the server's). */
   openDiagrams?(): readonly string[];
+  /** The diagrams open in editors with the content they hold now (unsaved layout included), sent with every model tool call. */
+  openContents?(): { uri: string; text: string }[];
 }
 
 const tools = (contract as { tools: Record<string, { readOnly?: boolean }> }).tools;
@@ -50,14 +55,12 @@ export function isLocalTool(name: string, input: object): boolean {
 }
 
 /**
- * True when an open diagram editor is involved: the server reads diagram files from disk and plans no change to an open
- * diagram's state in memory, so a read of an open diagram, and a model write while any diagram is open (placing the new
- * node, dropping a deleted element's nodes), run here. Model edits made here are still planned by the server (`model/plan`).
+ * True when the call reads an open diagram: the server reads diagram files from disk, so a read of an open diagram runs here
+ * (its state in memory). Model writes go to the server even with diagrams open: it plans against the content sent with the
+ * request and returns `diagramUpdates` for the open diagrams, which the editor applies to their state in memory.
  */
 export function needsOpenEditor(name: string, input: object, open: readonly string[]): boolean {
-  if (open.length === 0 || name.startsWith("sysml_physical_")) return false;
-  if (name === "sysml_read_diagram") return open.includes(String((input as { path?: unknown }).path ?? ""));
-  return tools[name]?.readOnly === false;
+  return name === "sysml_read_diagram" && open.includes(String((input as { path?: unknown }).path ?? ""));
 }
 
 export async function routeTool(name: string, input: object, r: ToolRouter): Promise<ToolResult> {
@@ -65,7 +68,8 @@ export async function routeTool(name: string, input: object, r: ToolRouter): Pro
   let reply: ServerToolReply;
   try {
     await r.settled?.();
-    reply = await r.request({ name, arguments: input, trusted: r.trusted() });
+    const diagrams = r.openContents?.() ?? [];
+    reply = await r.request({ name, arguments: input, trusted: r.trusted(), ...(diagrams.length ? { diagrams } : {}) });
   } catch (e) {
     return { isError: true, text: `${name} failed: the SysML server did not answer (${e instanceof Error ? e.message : String(e)}).` };
   }
@@ -74,14 +78,45 @@ export async function routeTool(name: string, input: object, r: ToolRouter): Pro
   if (reply.isError) return { isError: true, text: reply.text };
   let text = reply.text;
   let structured: Record<string, unknown> | undefined = reply.structured ?? undefined;
+  // A new element or line named for a `diagram` is placed there afterwards (the server plans no placement). On a diagram open in
+  // an editor it is placed by the editor's placement path in the same edit as the text (one undo step); on a closed one by the
+  // server's `sysml_add_to_diagram`, as a direct call of that tool would be.
+  const target = (input as { diagram?: unknown }).diagram;
+  const place = (name === "sysml_create_element" || name === "sysml_create_relationship") && typeof target === "string" && target ? target : undefined;
+  const openTarget = place !== undefined && (r.openDiagrams?.() ?? []).includes(place);
+  const createdQn = (structured?.created as { qualifiedName?: unknown } | undefined)?.qualifiedName;
+  let placed = false;
   if (reply.tsPlan) {
-    const applied = await r.applyPlan(reply.tsPlan);
+    const applied = openTarget ? await r.applyPlan(reply.tsPlan, { place: place!, ...(typeof createdQn === "string" ? { created: createdQn } : {}) }) : await r.applyPlan(reply.tsPlan);
     if (!applied.ok) return { isError: true, text: `The edit was not applied: ${applied.reason}` };
+    placed = applied.placed === true;
     if (applied.unsaved?.length) {
       const note = `Applied, but not saved: ${applied.unsaved.join(", ")}.`;
       text += `\n${note}`;
       structured = { ...(structured ?? {}), filesNotSaved: applied.unsaved, note };
     }
   }
+  if (place !== undefined) {
+    if (!openTarget && typeof createdQn === "string") placed = await placeOnClosed(place, createdQn, r);
+    const diagram = { path: place, placed, ...(placed || typeof createdQn === "string" ? {} : { note: "The new relationship has no name, so it was not placed on the closed diagram; open the diagram and repeat, or add a name." }) };
+    structured = { ...(structured ?? {}), diagram };
+    try {
+      text = JSON.stringify({ ...(JSON.parse(text) as object), diagram }, null, 2);
+    } catch {
+      /* not JSON: the structured result carries it */
+    }
+  }
   return { text, ...(structured ? { structured } : {}) };
+}
+
+/** Places `qn` on the closed diagram `path` through the server's `sysml_add_to_diagram` and applies its plan; true when it was placed. */
+async function placeOnClosed(path: string, qn: string, r: ToolRouter): Promise<boolean> {
+  try {
+    await r.settled?.();
+    const p = await r.request({ name: "sysml_add_to_diagram", arguments: { path, elements: [qn] }, trusted: r.trusted() });
+    if (p.isError || !p.tsPlan) return false;
+    return (await r.applyPlan(p.tsPlan)).ok;
+  } catch {
+    return false;
+  }
 }

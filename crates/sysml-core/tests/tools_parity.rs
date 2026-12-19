@@ -13,7 +13,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use sysml_core::edit::{apply_edits, LoadedDiagram, Project, SourceFile};
 use sysml_core::ids::Sidecar;
-use sysml_core::tools::{call, ToolContext};
+use sysml_core::tools::{call, contract_tool, validate_schema, ToolContext};
 
 fn repo() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
@@ -124,6 +124,8 @@ fn parity_with_typescript_tools() {
     }
     let mut stats: BTreeMap<String, Stat> = BTreeMap::new();
     let mut skipped = 0;
+    // Contract check: every successful Rust result matches the tool's `outputSchema`.
+    let mut contract_problems: Vec<String> = Vec::new();
     for c in corpus["cases"].as_array().unwrap() {
         let Some(Some((plain, with_diagrams))) = projects.get(c["workspace"].as_str().unwrap())
         else {
@@ -145,6 +147,14 @@ fn parity_with_typescript_tools() {
         };
         let out = call(&ctx, tool, &c["args"]);
         let expect_ok = c["ok"].as_bool().unwrap();
+        if let Some(structured) = out.result.structured() {
+            let def = contract_tool(tool).expect("tool is in the contract");
+            let schema = &def["outputSchema"];
+            let problems = validate_schema(&structured, schema, "result", schema);
+            if !problems.is_empty() {
+                contract_problems.push(format!("{label}: {}", problems.join("; ")));
+            }
+        }
         let problem: Option<String> = if out.result.is_error {
             if expect_ok {
                 Some(format!("Rust errored: {}", out.result.text))
@@ -231,6 +241,10 @@ fn parity_with_typescript_tools() {
         }
     }
     println!("parity total: {matched}/{total}, skipped {skipped} (sources missing)");
+    assert!(
+        contract_problems.is_empty(),
+        "results that do not match their outputSchema: {contract_problems:#?}"
+    );
     let allow_path = repo().join("crates/sysml-core/tests/golden/tools/tools_allow.json");
     let mut cases: Vec<String> = stats
         .values()

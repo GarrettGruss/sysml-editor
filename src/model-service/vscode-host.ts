@@ -215,8 +215,12 @@ export class VsCodeModelHost implements ModelHost {
     return this.diagrams.openUris().map((uri) => ({ uri, doc: this.diagrams.openDocument(vscode.Uri.parse(uri))?.state.doc }));
   }
 
-  async followOpenDiagram(uri: string, text: string): Promise<boolean> {
+  async followOpenDiagram(uri: string, text: string): Promise<false | { change?: DiagramChange }> {
     return this.diagrams.followPlannedUpdate(vscode.Uri.parse(uri), text);
+  }
+
+  async followOpenDiagramItems(uri: string, items: { nodes: readonly string[]; edges: readonly string[] }): Promise<false | { change?: DiagramChange }> {
+    return this.diagrams.followPlannedItems(vscode.Uri.parse(uri), items);
   }
 
   async writeDiagramFiles(updates: readonly DiagramUpdate[]): Promise<void> {
