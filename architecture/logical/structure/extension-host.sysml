@@ -62,7 +62,7 @@ package StructureExtensionHost {
     }
     #System part def ServerModelClient {
         doc /* The client mirror of the server model: the server index with lazy fetch on model/changed, the model/tree, model/element and model/validate requests and the Rust-backed tree provider.
-            Code: src/client/{server-index,model-requests,model-tree}.ts. */
+            Code: src/client/{server-index,model-requests,model-tree}.ts and the model reader interface and types it implements, src/shared/model/**. */
         perform action mirror : MirrorServerModel;
         port fromActivation : ~ModelPort;
         port fromDodafGenerator : ~CallPort;
