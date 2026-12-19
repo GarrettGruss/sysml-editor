@@ -395,7 +395,7 @@ package PhysicalModel {
         @CodeRef { path = "crates/sysml-core/src/cache.rs"; symbol = "crates::sysml-core::cache"; 'language' = "rust"; }
     }
     part crates__sysml_core__check {
-        // hash: 4308bc6f7fb2a551
+        // hash: 988fefb844952330
         @CodeRef { path = "crates/sysml-core/src/check.rs"; symbol = "crates::sysml-core::check"; 'language' = "rust"; }
         action check_project {
             // hash: 1cf8e30f3b411cb2
@@ -903,10 +903,10 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__edit__export_package {
-        // hash: c17589e53144161e
+        // hash: 0ade052c8d8bda1e
         @CodeRef { path = "crates/sysml-core/src/edit/export_package.rs"; symbol = "crates::sysml-core::edit::export_package"; 'language' = "rust"; }
         action plan_export_package {
-            // hash: 374b47f831de4551
+            // hash: d18427a18b519f31
             @CodeRef { path = "crates/sysml-core/src/edit/export_package.rs"; symbol = "crates::sysml-core::edit::export_package::plan_export_package"; 'language' = "rust"; }
         }
         action plan_import_package {
@@ -971,7 +971,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__edit {
-        // hash: ce917c3de8b9f196
+        // hash: ed3e0400bc638946
         @CodeRef { path = "crates/sysml-core/src/edit/mod.rs"; symbol = "crates::sysml-core::edit"; 'language' = "rust"; }
         action file_name {
             // hash: 789be00c2bebbd5d
@@ -2079,11 +2079,15 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__tools__dodaf {
-        // hash: 2bfdd3210d35d73f
+        // hash: c9e496d28134cd8e
         @CodeRef { path = "crates/sysml-core/src/tools/dodaf.rs"; symbol = "crates::sysml-core::tools::dodaf"; 'language' = "rust"; }
         action call {
             // hash: 188acaba69a1bbd4
             @CodeRef { path = "crates/sysml-core/src/tools/dodaf.rs"; symbol = "crates::sysml-core::tools::dodaf::call"; 'language' = "rust"; }
+        }
+        action dodaf_tagged {
+            // hash: 1342393fb9f549dd
+            @CodeRef { path = "crates/sysml-core/src/tools/dodaf.rs"; symbol = "crates::sysml-core::tools::dodaf::dodaf_tagged"; 'language' = "rust"; }
         }
     }
     part crates__sysml_core__tools__dodaf_checks {
@@ -2215,7 +2219,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__tools {
-        // hash: b60b93f79e246384
+        // hash: d1e66d1af5fbefc8
         @CodeRef { path = "crates/sysml-core/src/tools/mod.rs"; symbol = "crates::sysml-core::tools"; 'language' = "rust"; }
         action call {
             // hash: 2c35536cf5491ed6

@@ -469,8 +469,14 @@ fn dodaf_problems(p: &Project, only: Option<&[String]>, out: &mut Vec<Problem>) 
         project: p,
         trusted: true,
     };
-    for (d, r) in roots {
-        if !in_scope(&d.file) {
+    // Only the architectures the DoDAF tags select are checked; with no tagged root, all are (#856).
+    let tagged: Vec<bool> = roots
+        .iter()
+        .map(|(_, r)| tools::dodaf_tagged(p, *r))
+        .collect();
+    let any_tagged = tagged.iter().any(|t| *t);
+    for (i, (d, r)) in roots.into_iter().enumerate() {
+        if (any_tagged && !tagged[i]) || !in_scope(&d.file) {
             continue;
         }
         let Some(qn) = p.el(r).qualified_name.clone() else {
