@@ -33,7 +33,7 @@ package SysMLEditorData {
     item def ProjectInitRequest { doc /* The request of sysml init: project name, folder and whether to infer the scope globs from the folder. InitProject turns it into a sysml.toml. */ }
     item def ProjectScope { doc /* The files of a project: the scope globs of sysml.toml resolved to a list of source files, with the roots of the dependencies from sysml.lock. */ }
     item def ActivationEvent { doc /* A VS Code activation event of the extension (workspaceContains for a .sysml or .kerml file, onCustomEditor, onWebviewPanel). */ }
-    item def CoreSetting { doc /* The value of the setting sysml.core (rust, typescript or compare) and the server candidates that follow from it (sysml.server.path, the bin/sysml of the extension, a development build). */ }
+    item def CoreSetting { doc /* The deprecated, ignored setting sysml.core (only rust has meaning) and the server candidates (no binary: an error with the install link, no fallback) (sysml.server.path, the bin/sysml of the extension, a development build). */ }
     item def ServerBinary { doc /* A language server binary found for the extension: its path and the version it reports, which must match the extension's version. */ }
     item def ChannelSetting { doc /* The value of sysml.agent.channels (both, tools, mcp or off) that selects which agent channels run. */ }
     item def ChannelPlan { doc /* The agent channels to start for a channel setting: language model tools, the hosted MCP server, or both, and the folder paths agents see. */ }

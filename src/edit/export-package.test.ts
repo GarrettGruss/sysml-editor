@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { LIBRARY_URI_SCHEME, ModelIndex } from "../model/index.js";
+import { ModelIndex } from "../model/index.js";
+import { LIBRARY_URI_SCHEME } from "../shared/model/library-uri.js";
 import { applyEdits, groupByUri } from "./text.js";
 import { planExportPackage, planImportPackage } from "./export-package.js";
 import { parseDiagram } from "../shared/diagram-format.js";

@@ -373,7 +373,15 @@ pub fn documents(
         None => slots.extend(ws.workspace_docs().map(|(s, _)| s)),
         Some(w) => {
             for (client, key) in w {
-                match ws.slot_of(key) {
+                // A library document is asked for by its `sysml-library:` URI.
+                let lib = || {
+                    ws.library()
+                        .docs
+                        .iter()
+                        .position(|d| d.uri == *client)
+                        .map(|i| i as u32)
+                };
+                match ws.slot_of(key).or_else(lib) {
                     Some(s) => slots.push(s),
                     None => missing.push(client.clone()),
                 }

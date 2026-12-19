@@ -4,7 +4,7 @@
  */
 import { splitQualified } from "./names.js";
 import type { Element } from "./types.js";
-import type { ModelReader } from "./index.js";
+import type { ModelReader } from "./reader.js";
 import { isLibraryUri } from "./library-uri.js";
 
 export interface InheritedMember {

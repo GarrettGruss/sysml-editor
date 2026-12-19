@@ -3,7 +3,7 @@ import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { antlrDocumentParser } from "./antlr-parser.js";
 import { deserializeModel, serializeModel } from "./serialize.js";
-import type { Element } from "./types.js";
+import type { Element } from "../shared/model/types.js";
 
 const examples = resolve(__dirname, "../../fixtures/sysml-v2-release/sysml/src/examples");
 const have = existsSync(examples);

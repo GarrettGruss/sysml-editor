@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { analyze, interactionOf, isSynthetic, stateActions, parseTransition, syntheticMembers } from "./behavior.js";
+import { analyze, interactionOf, isSynthetic, stateActions, parseTransition, syntheticMembers } from "../shared/model/behavior.js";
 import { ModelIndex } from "./index.js";
-import type { Element } from "./types.js";
+import type { Element } from "../shared/model/types.js";
 
 const REL = "fixtures/sysml-v2-release/sysml/src";
 function load(text: string) {

@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ModelIndex } from "../model/index.js";
-import { callTool, toolDefinitions, validateSchema, type DodafFiles, type ToolContext } from "./index.js";
-import { FakeDiagrams } from "./test-support.js";
-import { lmToolManifest } from "./manifest.js";
-import { runGenerateCommand, rootCandidates } from "../dodaf/command-flow.js";
+import { callTool, toolDefinitions, validateSchema, type DodafFiles, type ToolContext } from "../agent-tools/index.js";
+import { FakeDiagrams } from "../agent-tools/test-support.js";
+import { lmToolManifest } from "../mcp/tool-contract.js";
+import { runGenerateCommand, rootCandidates } from "./command-flow.js";
 
 const LIB = readFileSync(join(__dirname, "../../resources/dodaf/DoDAF.sysml"), "utf8");
 const MODEL = `package M {

@@ -1,6 +1,8 @@
 /** Pure helpers for "Delete File": the references from other files that stop resolving, and the confirmation text. `vscode`-free. */
 import { walkReferences } from "../edit/refscan.js";
-import { isLibraryUri, type Element, type ModelReader } from "../model/index.js";
+import { isLibraryUri } from "../shared/model/library-uri.js";
+import { type Element } from "../shared/model/types.js";
+import { type ModelReader } from "../shared/model/reader.js";
 
 export interface FileReferences {
   /** References in other user files to elements declared in the file. */

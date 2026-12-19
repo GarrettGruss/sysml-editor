@@ -3,7 +3,7 @@
  * Standard libraries are the `sysml-library:` documents; a user library is a folder listed in
  * `sysml.libraries.folders` (a workspace folder name, or a path inside one) and is read-only.
  */
-import { isLibraryUri } from "../model/index.js";
+import { isLibraryUri } from "../shared/model/library-uri.js";
 import type { ModelNode } from "./tree-model.js";
 
 export interface TreeFilters {

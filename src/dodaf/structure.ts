@@ -1,6 +1,8 @@
 /** The SV-1 structure diagram: a general view of the #System definitions with composition, reference, specialisation and typing (#187). No `vscode` import. */
 import { rootProblem } from "../diagram/create.js";
-import { isLibraryUri, type Element, type ModelReader } from "../model/index.js";
+import { isLibraryUri } from "../shared/model/library-uri.js";
+import { type Element } from "../shared/model/types.js";
+import { type ModelReader } from "../shared/model/reader.js";
 import type { DiagramBuild } from "./diagram-builds.js";
 import { selectByMetadata } from "./library.js";
 

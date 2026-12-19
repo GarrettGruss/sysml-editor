@@ -3,9 +3,9 @@ import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { buildDocumentModel } from "./antlr-builder.js";
 import { antlrDocumentParser } from "./antlr-parser.js";
-import { unquoteName } from "./names.js";
+import { unquoteName } from "../shared/model/names.js";
 import { parse } from "../parser/parse.js";
-import type { Element } from "./types.js";
+import type { Element } from "../shared/model/types.js";
 
 const root = resolve(__dirname, "../../fixtures/sysml-v2-release/sysml");
 const vehicle = join(root, "src/examples/Vehicle Example/SysML v2 Spec Annex A SimpleVehicleModel.sysml");

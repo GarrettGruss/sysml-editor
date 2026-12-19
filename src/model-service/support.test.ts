@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { ModelIndex } from "../model/index.js";
+import { modelOf } from "../../test/support/model.js";
 import { paletteFor } from "../diagram/palette.js";
 import { allowedChildKinds } from "./service.js";
 import { confirmationText, deleteImpact, impactFromReport, needsConfirmation, nameProblem, typeCandidates } from "./support.js";
 
-const index = new ModelIndex();
-index.setDocument("file:///w/m.sysml", `package P {
+const MODEL_P = `package P {
   part def Engine;
   port def Pw;
   part def Vehicle {
@@ -14,7 +14,15 @@ index.setDocument("file:///w/m.sysml", `package P {
   }
   part car : Vehicle;
   part other { part e2 : Engine; }
-}`);
+}`;
+const index = await modelOf({ "file:///w/m.sysml": MODEL_P });
+const inherit = await modelOf({
+  "file:///w/i.sysml": `package I {
+  part def Base { part wheel; }
+  part def Car :> Base { part own; }
+  part c : Car;
+}`,
+});
 const q = (qn: string) => index.findByQualifiedName(qn)[0]!;
 
 describe("palette", () => {
@@ -43,7 +51,12 @@ describe("tree and dialog helpers", () => {
     expect(nameProblem("Engine", q("P"), q("P::Engine"))).toBeUndefined();
     expect(nameProblem("fuel pump", q("P"))).toBeUndefined();
   });
+  // TS-planner test (deleteImpact scans with the TypeScript edit helpers): stays on ModelIndex until PR 7.
   it("counts owned members and references elsewhere for the confirmation", () => {
+    const tsIndex = new ModelIndex();
+    tsIndex.setDocument("file:///w/m.sysml", MODEL_P);
+    const q = (qn: string) => tsIndex.findByQualifiedName(qn)[0]!;
+    const index = tsIndex;
     const impact = deleteImpact(index, q("P::Engine"));
     expect(impact.ownedMembers).toBe(0);
     expect(impact.references).toBe(2);
@@ -65,12 +78,7 @@ describe("tree and dialog helpers", () => {
 });
 
 describe("input validation with inherited names", () => {
-  const ix = new ModelIndex();
-  ix.setDocument("file:///w/i.sysml", `package I {
-  part def Base { part wheel; }
-  part def Car :> Base { part own; }
-  part c : Car;
-}`);
+  const ix = inherit;
   const k = (qn: string) => ix.findByQualifiedName(qn)[0]!;
   it("reports a name the owner inherits while typing, with the declaring definition", () => {
     expect(nameProblem("wheel", k("I::Car"), undefined, ix)).toMatch(/already inherited by .*Car.* from .*Base/);

@@ -6,7 +6,7 @@ import { planNest, planRename, planDeleteImpact, nestProblem, type PlanOk, type 
 import { nestChange } from "../../src/model-service/diagram-changes.js";
 import { serializeDiagram } from "../../src/shared/diagram-format.js";
 import { sourceOf } from "../../src/edit/hash.js";
-import type { Element } from "../../src/model/index.js";
+import type { Element } from "../../src/shared/model/types.js";
 import type { Ctx } from "./ctx.js";
 
 export function diagramCases(c: Ctx): void {

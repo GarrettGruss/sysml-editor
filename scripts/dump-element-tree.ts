@@ -2,7 +2,7 @@
 // core uses (crates/sysml-core/tests/golden). Usage: tsx scripts/dump-element-tree.ts <file>
 import { readFileSync } from "node:fs";
 import { antlrDocumentParser } from "../src/model/antlr-parser.js";
-import type { Element } from "../src/model/types.js";
+import type { Element } from "../src/shared/model/types.js";
 
 function dump(e: Element, depth: number): string {
   const ind = " ".repeat(depth);

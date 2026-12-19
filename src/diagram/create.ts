@@ -1,5 +1,8 @@
 /** Creating diagrams from the model and adding elements to them. No `vscode` import. */
-import { analyze, interactionOf, isActionNode, isActionLike, isStateKind, isStateNode, isLibraryUri, ownsMessages, syntheticMembers, isVirtualKind, type Element, type ModelReader } from "../model/index.js";
+import { analyze, interactionOf, isActionNode, isActionLike, isStateKind, isStateNode, ownsMessages, syntheticMembers, isVirtualKind } from "../shared/model/behavior.js";
+import { isLibraryUri } from "../shared/model/library-uri.js";
+import { type Element } from "../shared/model/types.js";
+import { type ModelReader } from "../shared/model/reader.js";
 import { isVisible } from "../tree/tree-model.js";
 import type { DiagramDocument, DiagramEdge, DiagramKind, DiagramNode } from "../shared/diagram-format.js";
 import { endElement, relationOf } from "./relations.js";

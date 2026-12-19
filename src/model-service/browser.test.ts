@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { ModelIndex } from "../model/index.js";
+import { modelOf } from "../../test/support/model.js";
 import { browseModel, browserLevel, type BrowserItem } from "./browser.js";
 
 const TEXT = `package A {
@@ -10,16 +10,11 @@ const TEXT = `package A {
 }
 package B { part def Other; }
 `;
-const setup = () => {
-  const ix = new ModelIndex();
-  ix.setDocument("file:///w/m.sysml", TEXT);
-  return ix;
-};
+const ix = await modelOf({ "file:///w/m.sysml": TEXT });
 const defs = (e: { kind: string }) => e.kind === "part def";
 
 describe("model browser", () => {
   test("the top level lists the packages that hold a choice, a package opens to its members", () => {
-    const ix = setup();
     const top = browserLevel(ix, undefined, { accept: defs });
     expect(top.map((r) => [r.label, r.action])).toEqual([["$(chevron-right) A", "open"], ["$(chevron-right) B", "open"]]);
     const a = browserLevel(ix, ix.findByQualifiedName("A")[0]!, { accept: defs });
@@ -29,7 +24,6 @@ describe("model browser", () => {
   });
 
   test("containers with nothing choosable are hidden; a choosable container can be selected itself", () => {
-    const ix = setup();
     const only = (e: { name?: string }) => e.name === "Deep";
     expect(browserLevel(ix, undefined, { accept: only }).map((r) => r.label)).toEqual(["$(chevron-right) A"]);
     const sub = browserLevel(ix, ix.findByQualifiedName("A::Sub")[0]!, { accept: (e) => e.kind === "package" || only(e) });
@@ -37,7 +31,6 @@ describe("model browser", () => {
   });
 
   test("browseModel walks levels until a selection, and Up goes back", async () => {
-    const ix = setup();
     const asked: string[][] = [];
     const answers = ["$(chevron-right) A", "$(chevron-right) Sub", "$(arrow-up) Up", "Motor"];
     const pick = async (items: readonly BrowserItem[]) => {
@@ -51,7 +44,6 @@ describe("model browser", () => {
   });
 
   test("cancelling and an empty model return undefined", async () => {
-    const ix = setup();
     expect(await browseModel(ix, async () => undefined, { title: "t", accept: defs })).toBeUndefined();
     expect(await browseModel(ix, async () => undefined, { title: "t", accept: () => false })).toBeUndefined();
   });

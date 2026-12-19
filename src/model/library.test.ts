@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { ModelIndex } from "./index.js";
 import { buildKermlOutline } from "./kerml-outline.js";
 import { loadLibrary } from "./library.js";
-import type { Element } from "./types.js";
+import type { Element } from "../shared/model/types.js";
 
 const release = resolve(__dirname, "../../fixtures/sysml-v2-release");
 const libDir = join(release, "sysml.library");

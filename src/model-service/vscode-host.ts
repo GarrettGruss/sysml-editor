@@ -9,12 +9,12 @@ import { parseDiagram } from "../shared/diagram-format.js";
 import { forceOnText } from "../diagram/session.js";
 import { makeSourceMapper } from "../diagram/resolve.js";
 import { writeDiagramFile } from "../diagram/write-uri.js";
-import { uriKey } from "../workspace/uri-key.js";
+import { uriKey } from "../uri-key.js";
 import type { WorkspaceModel } from "../workspace/workspace-model.js";
-import type { ModelReader } from "../model/index.js";
+import type { ModelReader } from "../shared/model/reader.js";
 import type { DiagramChange } from "./diagram-changes.js";
 import { libraryFolderUris } from "../tree/filters.js";
-import { makeExcludeFilter } from "../workspace/exclude.js";
+import { makeExcludeFilter } from "../util/exclude.js";
 import type { ApplyOutcome, ForceOutcome, ModelHost, ModelService, OpFailure, OpOk } from "./service.js";
 import { reportMessage } from "../ui-messages.js";
 import { isInside } from "../client/reverse-requests.js";
@@ -91,6 +91,10 @@ export class VsCodeModelHost implements ModelHost {
   /** With a server reader: the next `sync()` waits until the server's model has (or has dropped) this file. */
   private expectFile(uri: string, present: boolean): void {
     (this.reader as { expectFiles?(created: string[], removed: string[]): void }).expectFiles?.(present ? [uri] : [], present ? [] : [uri]);
+  }
+
+  openDiagramText(uri: string): string | undefined {
+    return this.diagrams.openContents().find((d) => d.uri === uri)?.text;
   }
 
   async currentText(uri: string): Promise<string | undefined> {
@@ -215,8 +219,12 @@ export class VsCodeModelHost implements ModelHost {
     return this.diagrams.openUris().map((uri) => ({ uri, doc: this.diagrams.openDocument(vscode.Uri.parse(uri))?.state.doc }));
   }
 
-  async followOpenDiagram(uri: string, text: string): Promise<boolean> {
+  async followOpenDiagram(uri: string, text: string): Promise<false | { change?: DiagramChange }> {
     return this.diagrams.followPlannedUpdate(vscode.Uri.parse(uri), text);
+  }
+
+  async followOpenDiagramItems(uri: string, items: { nodes: readonly string[]; edges: readonly string[] }): Promise<false | { change?: DiagramChange }> {
+    return this.diagrams.followPlannedItems(vscode.Uri.parse(uri), items);
   }
 
   async writeDiagramFiles(updates: readonly DiagramUpdate[]): Promise<void> {

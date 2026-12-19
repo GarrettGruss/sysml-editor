@@ -10,7 +10,7 @@ package SysMLEditorStates {
 
     /* ================= Language server lifecycle ================= */
 
-    item def StartRequestSignal { doc /* The extension starts the server: activation with sysml.core rust or compare, the Restart action after a failure, or a change of a setting the server reads only at initialization (Supervisor.start). */ }
+    item def StartRequestSignal { doc /* The extension starts the server: activation, the Restart action after a failure, or a change of a setting the server reads only at initialization (Supervisor.start). */ }
     item def VersionCheckedSignal { doc /* sysml --version printed the version of the extension (versionMatches in restart-policy.ts). */ }
     item def VersionMismatchSignal { doc /* sysml --version failed or named another version; the extension shows an error and does not start the server. */ }
     item def InitializeAnsweredSignal { doc /* The server answered the LSP initialize request and the client sent initialized (LanguageClient.start resolved; crates/sysml-ls/src/lib.rs conn.initialize). */ }

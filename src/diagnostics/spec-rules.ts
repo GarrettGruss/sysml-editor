@@ -9,9 +9,10 @@
  * validateFeatureDirectionConjugation, validateConnectorEnds, and validateRedefinitionComplete (one error
  * for a redefinition with no target; the other redefinition and subsetting rules wait until it is fixed).
  */
-import { type Element, type ModelIndex } from "../model/index.js";
+import { type ModelIndex } from "../model/index.js";
+import { type Element } from "../shared/model/types.js";
 import { declaredNames } from "../agent-tools/unresolved.js";
-import { inheritedMembers, supertypesOf } from "../model/inherited.js";
+import { inheritedMembers, supertypesOf } from "../shared/model/inherited.js";
 
 export const SPEC_RULES = [
   "validateFeatureTypingType",

@@ -1,4 +1,4 @@
-import type { ModelSyntaxError } from "../model/types.js";
+import type { ModelSyntaxError } from "../shared/model/types.js";
 import type { SerializedModel } from "../model/serialize.js";
 
 export interface WorkerData {

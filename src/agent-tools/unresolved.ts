@@ -1,4 +1,6 @@
-import { splitQualified, type Element, type ModelReader } from "../model/index.js";
+import { splitQualified } from "../shared/model/names.js";
+import { type Element } from "../shared/model/types.js";
+import { type ModelReader } from "../shared/model/reader.js";
 
 export interface UnresolvedName {
   uri: string;

@@ -1,6 +1,6 @@
 /** The expression tool (D110). Transport-free; it calls the same `ModelService.setProperties` as the Properties panel. */
 import { resolveReference } from "../diagram/resolve.js";
-import type { Element } from "../model/index.js";
+import type { Element } from "../shared/model/types.js";
 import { ok, editing, locate, staleCheck, summary } from "./edit-tools.js";
 import { ToolError, type ToolDefinition } from "./types.js";
 

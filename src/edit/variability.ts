@@ -2,7 +2,11 @@
  * Variability planners (D116): `variation` and `variant` declarations, marking an element a variation, and choosing a variant of
  * a variation point in a usage (`part :>> engine = engine::'4cylEngine';`). No `vscode`.
  */
-import { isVariant, isVariation, leadingWords, quoteName, splitQualified, variantName, variantsOf, type Element, type ModelIndex, type ModelReader } from "../model/index.js";
+import { type ModelIndex } from "../model/index.js";
+import { isVariant, isVariation, leadingWords, variantName, variantsOf } from "../shared/model/variability.js";
+import { quoteName, splitQualified } from "../shared/model/names.js";
+import { type Element } from "../shared/model/types.js";
+import { type ModelReader } from "../shared/model/reader.js";
 import { planDeleteElement } from "./delete.js";
 import { checkElement, describeElement } from "./guard.js";
 import { buildDeclaration, insertWithImports, nameClash, type MemberSpec } from "./insert.js";

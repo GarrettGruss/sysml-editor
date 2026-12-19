@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { antlrDocumentParser } from "./antlr-parser.js";
-import { processDocComment, quoteName, splitQualified, unquoteName } from "./names.js";
-import type { Element } from "./types.js";
+import { processDocComment, quoteName, splitQualified, unquoteName } from "../shared/model/names.js";
+import type { Element } from "../shared/model/types.js";
 
 function model(text: string) {
   const r = antlrDocumentParser("file:///t.sysml", text);

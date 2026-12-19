@@ -3,7 +3,7 @@
  * edit history counters that drive the dirty flag, the reconcile snapshot, and layout merging.
  */
 import { createHash } from "node:crypto";
-import type { ModelReader } from "../model/index.js";
+import type { ModelReader } from "../shared/model/reader.js";
 import { parseDiagram, serializeDiagram, type DiagramDocument, type DiagramProblem } from "../shared/diagram-format.js";
 import type { EdgePoints, NodeBox } from "./protocol.js";
 import { removeItems } from "./edits.js";

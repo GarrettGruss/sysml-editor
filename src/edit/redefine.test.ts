@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { ModelIndex, defaultDocumentParser, inheritedMembers } from "../model/index.js";
+import { ModelIndex, defaultDocumentParser } from "../model/index.js";
+import { inheritedMembers } from "../shared/model/inherited.js";
 import { planRedefine, planRedefinePath, resolveRedefinePath } from "./redefine.js";
 import { applyEdits, groupByUri } from "./text.js";
 import type { PlanResult } from "./types.js";

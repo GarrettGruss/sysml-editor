@@ -2,7 +2,11 @@
  * Showing and hiding the parts and ports of a node, and pulling in related elements (D46). Layout edits only:
  * they add or remove nodes and lines of the diagram and never touch the model. No `vscode` import.
  */
-import { inheritedMembers, isActionNode, isLibraryUri, isStateNode, type Element, type ModelReader } from "../model/index.js";
+import { inheritedMembers } from "../shared/model/inherited.js";
+import { isActionNode, isStateNode } from "../shared/model/behavior.js";
+import { isLibraryUri } from "../shared/model/library-uri.js";
+import { type Element } from "../shared/model/types.js";
+import { type ModelReader } from "../shared/model/reader.js";
 import type { DiagramDocument, DiagramNode } from "../shared/diagram-format.js";
 import { addElement } from "./create.js";
 import { removeItems } from "./edits.js";

@@ -1,5 +1,6 @@
 /** Workspace symbols: the named elements of the workspace files, filtered by a quick-open query. No `vscode` import. */
-import type { Element, ModelReader } from "../model/index.js";
+import type { Element } from "../shared/model/types.js";
+import type { ModelReader } from "../shared/model/reader.js";
 import { workspaceUris } from "./tree-model.js";
 
 export interface SymbolEntry {

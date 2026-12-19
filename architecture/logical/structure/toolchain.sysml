@@ -54,8 +54,8 @@ package StructureToolchain {
         port toTsParserGate : CallPort;
     }
     #System part def CoreComparison {
-        doc /* The nightly report of differences between the Rust core and the TypeScript core over the fixture corpus, and the dump scripts that feed it.
-            Code: scripts/{compare-cores,compare-diagnostics,dump-element-tree,dump-plan-edits,dump-rename-edits,dump-tool-results}.ts; scripts/plan-corpus/{behavior,ctx,diagrams,packages,requirements,structural}.ts. */
+        doc /* The dump scripts that record the frozen goldens the Rust parity tests read (the nightly comparison was removed with compare mode).
+            Code: scripts/{dump-element-tree,dump-plan-edits,dump-rename-edits,dump-tool-results}.ts; scripts/plan-corpus/{behavior,ctx,diagrams,packages,requirements,structural}.ts. */
         perform action compare : ReportCoreDifferences;
         port cli : CliPort;
         port fromCi : ~CliPort;
@@ -78,12 +78,6 @@ package StructureToolchain {
             Code: .github/workflows/deploy-branch-only.yml. */
         perform action guard : GuardDeployBranch;
         port github : GitHubPort;
-    }
-    #System part def NightlyCompare {
-        doc /* The scheduled workflow that runs the core comparison and publishes its report as the job summary.
-            Code: .github/workflows/nightly-compare.yml. */
-        port github : GitHubPort;
-        port toParserGate : CliPort;
     }
 
     /* ---- ReleaseWorkflow ---- */

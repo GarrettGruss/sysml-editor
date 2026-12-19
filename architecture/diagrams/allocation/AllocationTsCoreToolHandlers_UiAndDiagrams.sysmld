@@ -41,7 +41,7 @@
     },
     {
       "id": "n14",
-      "ref": "PhysicalModel::src_agent_tools_diagram_tools",
+      "ref": "PhysicalModel::src_diagram_agent_diagram_tools",
       "x": 905,
       "y": 577,
       "w": 201,

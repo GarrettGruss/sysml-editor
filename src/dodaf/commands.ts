@@ -3,7 +3,7 @@ import * as vscode from "vscode";
 import { registerCommand } from "../command-events.js";
 import { showInfo, showWarning } from "../ui-messages.js";
 import type { AgentIntegration } from "../agent-integration.js";
-import type { ModelReader } from "../model/index.js";
+import type { ModelReader } from "../shared/model/reader.js";
 import { runGenerateCommand } from "./command-flow.js";
 import { addLibrary, DODAF_FILE_NAME, NASA_SE_FILE_NAME, type LibraryFs } from "./library.js";
 

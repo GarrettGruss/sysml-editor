@@ -1,5 +1,5 @@
 /** Tree options (sort order, qualified names, relations branch). Pure: the VS Code settings are read in tree-provider.ts. */
-import type { Element } from "../model/index.js";
+import type { Element } from "../shared/model/types.js";
 
 export type TreeSort = "source" | "alphabetical";
 
