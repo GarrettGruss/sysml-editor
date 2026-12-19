@@ -3548,7 +3548,7 @@ package PhysicalModel {
         }
     }
     part src_diagram_diagram_editor {
-        // hash: 9d7abc17500fd494
+        // hash: d96be8cfd3873c00
         @CodeRef { path = "src/diagram/diagram-editor.ts"; symbol = "src/diagram/diagram-editor"; 'language' = "typescript"; }
     }
     part src_diagram_diagram_index {
@@ -3870,7 +3870,7 @@ package PhysicalModel {
         }
     }
     part src_diagram_selection_follow {
-        // hash: 900a2560ef1c38e8
+        // hash: b746e7b004d35f3d
         @CodeRef { path = "src/diagram/selection-follow.ts"; symbol = "src/diagram/selection-follow"; 'language' = "typescript"; }
         action selectionForOpenDiagrams {
             // hash: 56eef26a808fd654
@@ -5306,10 +5306,10 @@ package PhysicalModel {
         }
     }
     part src_extension {
-        // hash: a4ac1e239c449213
+        // hash: e61b8fc57265132e
         @CodeRef { path = "src/extension.ts"; symbol = "src/extension"; 'language' = "typescript"; }
         action activate {
-            // hash: fb0a5287be63d55f
+            // hash: eab59be053c80b02
             @CodeRef { path = "src/extension.ts"; symbol = "src/extension#activate"; 'language' = "typescript"; }
         }
         action deactivate {
@@ -6981,14 +6981,14 @@ package PhysicalModel {
         }
     }
     part src_tree_tree_provider {
-        // hash: c2dd32417c4c7a9e
+        // hash: 6b058244500ea93d
         @CodeRef { path = "src/tree/tree-provider.ts"; symbol = "src/tree/tree-provider"; 'language' = "typescript"; }
         action goToDefinition {
             // hash: 7ea24da661298b0b
             @CodeRef { path = "src/tree/tree-provider.ts"; symbol = "src/tree/tree-provider#goToDefinition"; 'language' = "typescript"; }
         }
         action keepSelectionAcrossRefresh {
-            // hash: cad3f45d2003ca71
+            // hash: 97a9237eca93ae44
             @CodeRef { path = "src/tree/tree-provider.ts"; symbol = "src/tree/tree-provider#keepSelectionAcrossRefresh"; 'language' = "typescript"; }
         }
         action registerCursorSync {
