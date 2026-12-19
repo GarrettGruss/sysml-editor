@@ -18,7 +18,7 @@ pub struct Outcome {
 pub fn run(cli: &Cli) -> i32 {
     crate::headless::set_library_paths(cli.library_path.clone());
     let given = cli.workspace.clone().unwrap_or_else(|| PathBuf::from("."));
-    let ws = crate::project_cmd::project_root(&given, cli.no_project);
+    let ws = crate::project_cmd::project_root(&given, cli.no_project, cli.workspace.is_some());
     // Relative FILE arguments stay relative to the folder as given (the cwd or --project),
     // not to the project root found above it, so a run in a subfolder means what it did.
     let base = std::fs::canonicalize(&given).unwrap_or_else(|_| given.clone());

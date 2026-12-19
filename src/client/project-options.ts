@@ -73,3 +73,9 @@ export function isDependencyUri(uri: string, inWorkspace: boolean): boolean {
   if (uri.startsWith("sysml-dependency:")) return true;
   return uri.startsWith("file:") && !inWorkspace && /\.(sysml|kerml)$/i.test(uri);
 }
+
+/** A valid `[project].name` (`[a-z0-9][a-z0-9._-]*`) from a folder name: lower case, other characters become `-` (#702). */
+export function defaultProjectName(folder: string): string {
+  const n = folder.toLowerCase().replace(/[^a-z0-9._-]+/g, "-").replace(/^[^a-z0-9]+/, "").replace(/-+$/, "");
+  return n || "project";
+}
