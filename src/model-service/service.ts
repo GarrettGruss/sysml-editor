@@ -113,6 +113,8 @@ export interface ModelHost {
   /** In-memory state (unsaved changes included) of the diagrams open in editors; used by read-only reports. */
   openDiagrams?(): Promise<LoadedDiagram[]>;
   writeDiagramFiles(updates: readonly DiagramUpdate[]): Promise<void>;
+  /** A server plan's nodes and lines to drop from the diagram open in an editor (in memory); false when it is not open. */
+  followOpenDiagramItems?(uri: string, items: { nodes: readonly string[]; edges: readonly string[] }): Promise<boolean>;
   /** Create new `.sysml` files with this text (saved at once) and add them to the model; rejects when one exists. */
   createFiles?(files: readonly { uri: string; text: string; createOnly?: boolean }[]): Promise<void>;
   /** Delete files made by `createFiles` and drop them from the model. */
@@ -465,6 +467,8 @@ export class ModelService {
       await this.host.sync();
       const diagramFiles: string[] = [];
       const changedMeanwhile: string[] = [];
+      // A plan the server made against the open diagrams names what a delete drops from them.
+      if (this.externalPlan) for (const it of p.diagramItems ?? []) await this.host.followOpenDiagramItems?.(it.uri, it);
       if (p.diagramUpdates?.length) {
         // A closed diagram is only written when its file still has the text the update was computed from.
         const fresh: DiagramUpdate[] = [];

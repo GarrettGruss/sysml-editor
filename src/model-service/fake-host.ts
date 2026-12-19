@@ -151,6 +151,14 @@ export class FakeHost implements ModelHost {
     return true;
   }
 
+  readonly followedItems: { uri: string; nodes: readonly string[]; edges: readonly string[] }[] = [];
+
+  async followOpenDiagramItems(uri: string, items: { nodes: readonly string[]; edges: readonly string[] }): Promise<boolean> {
+    if (!this.diagramMemory.has(uri)) return false;
+    this.followedItems.push({ uri, ...items });
+    return true;
+  }
+
   async writeDiagramFiles(updates: readonly DiagramUpdate[]): Promise<void> {
     for (const u of updates) this.diagramDisk.set(u.uri, u.text);
   }

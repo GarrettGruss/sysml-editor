@@ -1319,8 +1319,25 @@ impl Server {
 
     /// Run an agent tool on the server's model (open buffers included). The IDs in plans are the
     /// server's: the project reconciles against its sidecar.
-    fn tool(&self, name: &str, args: &Value, trusted: bool) -> sysml_core::tools::ToolOutcome {
-        let (files, diagrams) = self.snapshot();
+    ///
+    /// `open` is the content of the diagrams open in the editor (`uri`, current text, which can
+    /// differ from the file on disk): it replaces the on-disk text of the same diagram, so a plan's
+    /// `diagramUpdates` are computed against what the editor holds. Nothing is read back to disk.
+    fn tool(
+        &self,
+        name: &str,
+        args: &Value,
+        trusted: bool,
+        open: &[(String, String)],
+    ) -> sysml_core::tools::ToolOutcome {
+        let (files, mut diagrams) = self.snapshot();
+        for (uri, text) in open {
+            let key = canonical(uri);
+            match diagrams.iter_mut().find(|d| canonical(&d.0) == key) {
+                Some(d) => *d = (uri.clone(), text.clone()),
+                None => diagrams.push((uri.clone(), text.clone())),
+            }
+        }
         let diagrams = diagrams
             .into_iter()
             .map(|(uri, text)| sysml_core::edit::LoadedDiagram::new(uri, text))
@@ -1581,7 +1598,7 @@ impl Server {
                     .get("trusted")
                     .and_then(Value::as_bool)
                     .unwrap_or(false);
-                let out = self.tool(name, &args, trusted);
+                let out = self.tool(name, &args, trusted, &open_diagrams(&params));
                 // `tsPlan`: the same plan with UTF-16 offsets, the shape the editor's apply path
                 // takes (the extension applies it, as `sysml/applyPlan` does for socket clients).
                 let text_of = |uri: &str| self.text_of(&canonical(uri)).map(String::as_str);
@@ -2075,6 +2092,24 @@ fn uri_to_path(uri: &str) -> Option<PathBuf> {
 }
 
 /// The workspace key of a client URI, or the URI itself when it is not a file URI.
+/// The diagrams the editor has open, as `sysml/tool` carries them: `diagrams: [{uri, text}]`.
+pub(crate) fn open_diagrams(params: &Value) -> Vec<(String, String)> {
+    params
+        .get("diagrams")
+        .and_then(Value::as_array)
+        .map(|a| {
+            a.iter()
+                .filter_map(|d| {
+                    Some((
+                        d.get("uri")?.as_str()?.to_string(),
+                        d.get("text")?.as_str()?.to_string(),
+                    ))
+                })
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
 fn canonical(uri: &str) -> String {
     key_of_uri(uri).unwrap_or_else(|| uri.to_string())
 }

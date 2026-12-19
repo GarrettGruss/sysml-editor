@@ -25,6 +25,16 @@ describe("applyExternalPlan (sysml/applyPlan shares the model edit path)", () =>
     expect(host.disk.get(U)).toContain("part def B;");
   });
 
+  test("a delete plan's diagram items are dropped from the open diagram, not from a closed one", async () => {
+    const host = new FakeHost();
+    host.addDocument(U, TEXT);
+    host.diagramMemory.set(D2, JSON.parse(diagram("P::A")));
+    const at = TEXT.indexOf("  part def A;\n");
+    const plan: PlanOk = { ok: true, description: "Delete P::A", edits: [{ uri: U, range: { start: at, end: at + 14 }, newText: "" }], sources: [sourceOf(U, TEXT)], diagramItems: [{ uri: D2, nodes: ["n1"], edges: [] }, { uri: D1, nodes: ["n1"], edges: [] }] };
+    expect((await new ModelService(host).applyExternalPlan(plan)).ok).toBe(true);
+    expect(host.followedItems).toEqual([{ uri: D2, nodes: ["n1"], edges: [] }]);
+  });
+
   test("a stale plan changes nothing and is not re-planned", async () => {
     const host = new FakeHost();
     host.addDocument(U, TEXT);

@@ -27,6 +27,37 @@ describe("tool routing (sysml.core rust)", () => {
     expect(r).toEqual({ text: '{"a":1}', structured: { a: 1 } });
   });
 
+  it("sends model writes to the server with the open diagrams' content, whichever tool", async () => {
+    const diagrams = [{ uri: "file:///d.sysmld", text: "{}" }];
+    for (const name of ["sysml_rename_element", "sysml_delete_element", "sysml_set_element_properties", "sysml_create_element", "sysml_create_relationship", "sysml_create_requirement"]) {
+      const f = fake({}, { openDiagrams: () => ["d.sysmld"], openContents: () => diagrams });
+      await routeTool(name, { a: 1 }, f.router);
+      expect(f.local).not.toHaveBeenCalled();
+      expect(f.request).toHaveBeenCalledWith({ name, arguments: { a: 1 }, trusted: true, diagrams });
+    }
+  });
+
+  it("keeps creating an element on an open diagram local (the server plans no placement)", async () => {
+    const f = fake({}, { openDiagrams: () => ["d.sysmld"] });
+    await routeTool("sysml_create_element", { owner: "P", kind: "part", name: "x", diagram: "d.sysmld" }, f.router);
+    expect(f.local).toHaveBeenCalled();
+    const g = fake({}, { openDiagrams: () => ["d.sysmld"] });
+    await routeTool("sysml_create_element", { owner: "P", kind: "part", name: "x", diagram: "closed.sysmld" }, g.router);
+    expect(g.request).toHaveBeenCalled();
+  });
+
+  it("keeps reading an open diagram, diagram writes and DoDAF generation local", async () => {
+    for (const [name, input] of [["sysml_read_diagram", { path: "d.sysmld" }], ["sysml_add_to_diagram", {}], ["sysml_dodaf_generate", {}]] as const) {
+      const f = fake({}, { openDiagrams: () => ["d.sysmld"], openContents: () => [] });
+      await routeTool(name, input, f.router);
+      expect(f.local).toHaveBeenCalled();
+      expect(f.request).not.toHaveBeenCalled();
+    }
+    const f = fake({}, { openDiagrams: () => ["other.sysmld"] });
+    await routeTool("sysml_read_diagram", { path: "d.sysmld" }, f.router);
+    expect(f.request).toHaveBeenCalled();
+  });
+
   it("keeps UI tools local without asking the server", async () => {
     const f = fake();
     expect((await routeTool("sysml_ui_tree", {}, f.router)).text).toBe("local sysml_ui_tree");

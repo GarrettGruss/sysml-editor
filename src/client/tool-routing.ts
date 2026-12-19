@@ -20,7 +20,7 @@ export interface ServerToolReply {
 
 export interface ToolRouter {
   /** The `sysml/tool` request. */
-  request(params: { name: string; arguments: unknown; trusted: boolean }): Promise<ServerToolReply>;
+  request(params: { name: string; arguments: unknown; trusted: boolean; diagrams?: { uri: string; text: string }[] }): Promise<ServerToolReply>;
   /** Applies a plan the server made (the editor's apply path). */
   applyPlan(plan: ServerPlan): Promise<ApplyPlanResult>;
   /** The in-extension handlers (the TypeScript core). */
@@ -30,6 +30,8 @@ export interface ToolRouter {
   settled?(): Promise<void>;
   /** Workspace-relative paths of the diagrams open in an editor (their state in memory is the extension's, not the server's). */
   openDiagrams?(): readonly string[];
+  /** The diagrams open in editors with the content they hold now (unsaved layout included), sent with every model tool call. */
+  openContents?(): { uri: string; text: string }[];
 }
 
 const tools = (contract as { tools: Record<string, { readOnly?: boolean }> }).tools;
@@ -50,14 +52,16 @@ export function isLocalTool(name: string, input: object): boolean {
 }
 
 /**
- * True when an open diagram editor is involved: the server reads diagram files from disk and plans no change to an open
- * diagram's state in memory, so a read of an open diagram, and a model write while any diagram is open (placing the new
- * node, dropping a deleted element's nodes), run here. Model edits made here are still planned by the server (`model/plan`).
+ * True when the call reads an open diagram, or creates an element on one (`diagram`): the server reads diagram files from disk, so a read of an open diagram runs here
+ * (its state in memory). Model writes go to the server even with diagrams open: it plans against the content sent with the
+ * request and returns `diagramUpdates` for the open diagrams, which the editor applies to their state in memory.
  */
 export function needsOpenEditor(name: string, input: object, open: readonly string[]): boolean {
-  if (open.length === 0 || name.startsWith("sysml_physical_")) return false;
-  if (name === "sysml_read_diagram") return open.includes(String((input as { path?: unknown }).path ?? ""));
-  return tools[name]?.readOnly === false;
+  const path = String((input as { path?: unknown }).path ?? "");
+  if (name === "sysml_read_diagram") return open.includes(path);
+  // Placing a new element or line on an open diagram (`diagram`) is still the editor's: the server plans no placement.
+  const into = (input as { diagram?: unknown }).diagram;
+  return (name === "sysml_create_element" || name === "sysml_create_relationship") && typeof into === "string" && open.includes(into);
 }
 
 export async function routeTool(name: string, input: object, r: ToolRouter): Promise<ToolResult> {
@@ -65,7 +69,8 @@ export async function routeTool(name: string, input: object, r: ToolRouter): Pro
   let reply: ServerToolReply;
   try {
     await r.settled?.();
-    reply = await r.request({ name, arguments: input, trusted: r.trusted() });
+    const diagrams = r.openContents?.() ?? [];
+    reply = await r.request({ name, arguments: input, trusted: r.trusted(), ...(diagrams.length ? { diagrams } : {}) });
   } catch (e) {
     return { isError: true, text: `${name} failed: the SysML server did not answer (${e instanceof Error ? e.message : String(e)}).` };
   }
