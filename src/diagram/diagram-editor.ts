@@ -819,8 +819,16 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     const d = doc.state.doc;
     const edge = d?.edges.find((e) => e.id === id);
     const node = d?.nodes.find((n) => n.id === id) ?? edge;
-    if (!d || !node) return undefined;
     const index = this.readIndex;
+    if (d && !node && id.startsWith("pin:")) {
+      // A parameter pin drawn from the model (#793): its element by qualified name, its action as context when inherited.
+      const pin = doc.state.viewModel?.nodes.find((n) => n.id === id);
+      const element = pin?.pin?.qualifiedName !== undefined ? index.findByQualifiedName(pin.pin.qualifiedName)[0] : undefined;
+      if (!pin || !element) return undefined;
+      const action = pin.attachedTo !== undefined ? this.targetOf(doc, pin.attachedTo)?.element : undefined;
+      return action && isInheritedIn(index, element, action) ? { element, context: action } : { element };
+    }
+    if (!d || !node) return undefined;
     const element = resolveReference(node, d, index, this.opts(doc));
     if (!element) return undefined;
     if (edge) return { element };

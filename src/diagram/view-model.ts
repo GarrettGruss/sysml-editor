@@ -349,7 +349,7 @@ function sequenceFragments(edges: VmEdge[], resolution: Resolution, doc: Diagram
  * Parameter pins (D36): the directed features of every action node, own and inherited. One the diagram stores (a node of the
  * feature under the action) becomes the pin; the others are drawn from the model with ids that start with `pin:`.
  */
-function addPins(nodes: VmNode[], resolution: Resolution, index: ModelReader): Map<string, Map<string, string>> {
+function addPins(nodes: VmNode[], resolution: Resolution, index: ModelReader, readOnly?: (uri: string) => string | undefined): Map<string, Map<string, string>> {
   const out = new Map<string, Map<string, string>>();
   const byId = new Map(nodes.map((n) => [n.id, n] as const));
   for (const n of [...nodes]) {
@@ -379,6 +379,18 @@ function addPins(nodes: VmNode[], resolution: Resolution, index: ModelReader): M
         continue;
       }
       const vm: VmNode = { id: `pin:${n.id}:${member.name}`, shape: "port", label: member.name!, resolved: true, attachedTo: n.id, pin, tooltip, ...(from ? { inherited: { from: from.qualifiedName ?? from.name ?? "" } } : {}) };
+      const blocked = readOnly?.(member.uri);
+      vm.props = {
+        kind: member.kind,
+        isUsage: member.isUsage,
+        ...(member.qualifiedName !== undefined ? { qualifiedName: member.qualifiedName } : {}),
+        ...(member.name !== undefined ? { name: member.name } : {}),
+        ...(member.shortName !== undefined ? { shortName: member.shortName } : {}),
+        ...(member.types.length ? { type: member.types.join(", ") } : {}),
+        ...(member.multiplicity !== undefined ? { multiplicity: member.multiplicity } : {}),
+        ...(member.documentation !== undefined ? { documentation: unescapeTerminator(member.documentation) } : {}),
+        ...(isLibraryUri(member.uri) ? { locked: "library" as const } : from ? { locked: "inherited" as const } : blocked ? { locked: "readonly" as const, lockedReason: blocked } : {}),
+      };
       nodes.push(vm);
       byId.set(vm.id, vm);
       mine.set(member.name!, vm.id);
@@ -541,7 +553,7 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
     return out;
   });
 
-  const pinsOf = doc.kind === "actionFlow" ? addPins(nodes, resolution, index) : new Map<string, Map<string, string>>();
+  const pinsOf = doc.kind === "actionFlow" ? addPins(nodes, resolution, index, readOnly) : new Map<string, Map<string, string>>();
 
   const edges: VmEdge[] = [];
   const byId = new Map(doc.nodes.map((n) => [n.id, n] as const));
