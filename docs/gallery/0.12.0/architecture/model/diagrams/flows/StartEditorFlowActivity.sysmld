@@ -238,9 +238,10 @@
   ],
   "frame": {
     "kind": "act",
-    "title": "lightblue=host; lightgreen=transport; khaki=backend; pink=channels; plum=server"
+    "title": "StartEditorFlow"
   },
   "style": {
     "layoutDirection": "down"
-  }
+  },
+  "banner": "lightblue=host; lightgreen=transport; khaki=backend; pink=channels; plum=server"
 }
