@@ -6,7 +6,7 @@ import { allowedForMove, allowedForNew, gapsOf, subtreeOf, type Gap, type GhostM
 import { configurationsView } from "./configurations-view.js";
 import { matrixMetrics, matrixView } from "./matrix-view.js";
 import type { MatrixFilter } from "../../requirements/matrix-shape.js";
-import { LEGEND, gutterCells, menuItems, statusClass, type MenuAction } from "./doc-menu.js";
+import { LEGEND, gutterCells, matrixMenuItems, menuItems, statusClass, type MenuAction } from "./doc-menu.js";
 import { parseMarkdown, type Inline, type MdBlock } from "../../requirements/markdown.js";
 
 interface VsCodeApi {
@@ -515,6 +515,13 @@ document.addEventListener("pointerup", () => {
 });
 document.addEventListener("contextmenu", (ev) => {
   const t = ev.target as Element | null;
+  if (view === "matrix") {
+    const row = t?.closest<HTMLElement>("tr[data-kind=requirement]");
+    if (!row || t?.closest(".item-menu")) return;
+    ev.preventDefault();
+    openMatrixMenu(row.dataset.qn ?? "", ev.clientX, ev.clientY);
+    return;
+  }
   if (!state?.document || view !== "document" || t?.closest("button, .palette, .item-menu, .toc, .conflict")) return;
   const block = t?.closest<HTMLElement>(".item > .req-block");
   if (block) {
@@ -531,7 +538,16 @@ document.addEventListener("contextmenu", (ev) => {
 });
 /** The context-menu key and Shift+F10 open the palette of the focused requirement (D169). */
 document.addEventListener("keydown", (ev) => {
-  if (view !== "document" || !(ev.key === "ContextMenu" || (ev.shiftKey && ev.key === "F10"))) return;
+  if (!(ev.key === "ContextMenu" || (ev.shiftKey && ev.key === "F10"))) return;
+  if (view === "matrix") {
+    const row = (ev.target as Element | null)?.closest<HTMLElement>("tr[data-kind=requirement]");
+    if (!row) return;
+    ev.preventDefault();
+    const r = row.getBoundingClientRect();
+    openMatrixMenu(row.dataset.qn ?? "", r.left + 40, r.top + 20);
+    return;
+  }
+  if (view !== "document") return;
   const block = (ev.target as Element | null)?.closest<HTMLElement>(".item > .req-block");
   if (!block) return;
   ev.preventDefault();
@@ -666,6 +682,53 @@ function openItemMenu(qn: string, x: number, y: number): void {
   });
   menu.style.left = Math.max(4, Math.min(x, window.innerWidth - 290)) + "px";
   menu.style.top = Math.max(4, Math.min(y, window.innerHeight - 440)) + "px";
+  document.body.append(menu);
+  itemMenuEl = menu;
+  menu.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus();
+}
+
+/** The action palette of one Matrix row (#795): the same menu component as the Document view, with the matrix item list. */
+function openMatrixMenu(qn: string, x: number, y: number): void {
+  const row = state?.matrix?.rows.find((r) => r.qn === qn);
+  if (!row) return;
+  closeItemMenu();
+  removePalette();
+  itemMenuFocus = (document.activeElement as HTMLElement | null) ?? undefined;
+  const anchor = () => document.querySelector<HTMLElement>(`tr[data-qn="${qn.replace(/["\\]/g, "\\$&")}"] [data-cell=requirement]`) ?? document.body;
+  const run = (action: MenuAction) => {
+    closeItemMenu();
+    switch (action) {
+      case "add-sub": ask(anchor(), `Name of the requirement inside ${row.name}`, "ask-sub", (t) => intent({ type: "addRequirement", kind: "requirement", id: "", name: t, ownerQn: qn })); break;
+      case "satisfied-by": intent({ type: "addSatisfy", qn }); break;
+      case "verified-by": intent({ type: "addVerify", qn }); break;
+      case "derive-from": intent({ type: "addDerivedFrom", qn }); break;
+      case "remove-from-table": hiddenRows.add(qn); persist(); draw(); break;
+      case "reveal": intent({ type: "navigate", qn, to: "tree" }); break;
+      case "delete": intent({ type: "deleteRequirement", qn }); break;
+    }
+  };
+  const menu = h("div", { class: "item-menu", role: "menu", "data-testid": "item-menu", "aria-label": `Actions of ${row.name || qn}` });
+  let group = "";
+  for (const m of matrixMenuItems({ editable: row.editable })) {
+    if (m.group !== group) {
+      if (group) menu.append(h("div", { class: "menu-sep", role: "separator" }));
+      group = m.group;
+    }
+    const b = h("button", { type: "button", role: "menuitem", class: "mi", "data-testid": "menu-" + m.action, "data-action": m.action, disabled: m.disabled }, h("span", {}, m.label));
+    b.addEventListener("click", () => run(m.action));
+    menu.append(b);
+  }
+  menu.addEventListener("keydown", (ev) => {
+    const k = ev as KeyboardEvent;
+    if (k.key !== "ArrowDown" && k.key !== "ArrowUp") return;
+    k.preventDefault();
+    const items = [...menu.querySelectorAll<HTMLButtonElement>("button:not(:disabled)")];
+    if (!items.length) return;
+    const at = items.indexOf(document.activeElement as HTMLButtonElement);
+    items[k.key === "ArrowDown" ? (at + 1) % items.length : (at - 1 + items.length) % items.length]!.focus();
+  });
+  menu.style.left = Math.max(4, Math.min(x, window.innerWidth - 290)) + "px";
+  menu.style.top = Math.max(4, Math.min(y, window.innerHeight - 260)) + "px";
   document.body.append(menu);
   itemMenuEl = menu;
   menu.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus();

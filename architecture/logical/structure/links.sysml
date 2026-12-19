@@ -103,7 +103,7 @@ package SysMLEditorLinks {
         item diagramRendered : SysMLEditorWebview::DiagramRendered;
         item diagramLayoutChanged : SysMLEditorWebview::DiagramLayoutChanged;
         item diagramCrossings : SysMLEditorWebview::DiagramCrossings;
-        item diagramEdit : SysMLEditorWebview::DiagramEdit;
+        item diagramEdit : SysMLEditorWebview::DiagramEditMessage;
         item diagramSelection : SysMLEditorWebview::DiagramSelection;
         item diagramHover : SysMLEditorWebview::DiagramHover;
         item diagramRelink : SysMLEditorWebview::DiagramRelink;
@@ -1123,7 +1123,7 @@ package SysMLEditorLinks {
     interface def PropertiesPanelHostToPropertiesWebview :> PostMessageLink {
         doc /* The properties view host and its webview. */
         @Physical::Protocol;
-        item propertiesState : SysMLEditorWebview::PropertiesState;
+        item propertiesState : SysMLEditorWebview::PropertiesStateMessage;
         item propertiesReady : SysMLEditorWebview::PropertiesReady;
         item propertiesSetProperties : SysMLEditorWebview::PropertiesSetProperties;
         item propertiesNavigate : SysMLEditorWebview::PropertiesNavigate;

@@ -1,6 +1,6 @@
 import * as vscode from "vscode";
 import { crossingStore } from "../diagram/crossing-store.js";
-import { parseDiagram } from "../diagram/format.js";
+import { parseDiagram } from "../shared/diagram-format.js";
 import { DEFAULT_MAX_ELEMENTS, lintDiagram, type CrossingSeverity } from "../diagram/lint.js";
 import { makeSourceMapper } from "../diagram/resolve.js";
 import type { ModelReader } from "../model/index.js";

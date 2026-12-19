@@ -358,9 +358,10 @@
   ],
   "frame": {
     "kind": "act",
-    "title": "lightblue=host; lightgreen=frontEnd; khaki=project; pink=manifest; plum=archive; paleturquoise=envelope"
+    "title": "ManageProjectFlow"
   },
   "style": {
     "layoutDirection": "down"
-  }
+  },
+  "banner": "lightblue=host; lightgreen=frontEnd; khaki=project; pink=manifest; plum=archive; paleturquoise=envelope"
 }

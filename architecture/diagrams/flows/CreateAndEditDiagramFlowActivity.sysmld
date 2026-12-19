@@ -310,9 +310,10 @@
   ],
   "frame": {
     "kind": "act",
-    "title": "lightblue=diagramHost; lightgreen=layout; khaki=renderer; pink=interaction; plum=store"
+    "title": "CreateAndEditDiagramFlow"
   },
   "style": {
     "layoutDirection": "down"
-  }
+  },
+  "banner": "lightblue=diagramHost; lightgreen=layout; khaki=renderer; pink=interaction; plum=store"
 }

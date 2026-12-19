@@ -4,7 +4,7 @@
 // export and find-replace diagram cases live in packages.ts.
 import { planNest, planRename, planDeleteImpact, nestProblem, type PlanOk, type PlanResult } from "../../src/edit/index.js";
 import { nestChange } from "../../src/model-service/diagram-changes.js";
-import { serializeDiagram } from "../../src/diagram/format.js";
+import { serializeDiagram } from "../../src/shared/diagram-format.js";
 import { sourceOf } from "../../src/edit/hash.js";
 import type { Element } from "../../src/model/index.js";
 import type { Ctx } from "./ctx.js";

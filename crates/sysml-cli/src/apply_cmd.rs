@@ -72,8 +72,13 @@ fn success(
         ));
     }
     let data = json!({"written": true, "operations": operations, "filesWritten": written});
-    let (exit, data, diagnostics, list_text) =
-        check_cmd::render(after.project.docs.len(), problems, ids, data);
+    let (exit, data, diagnostics, list_text) = check_cmd::render(
+        after.project.docs.len(),
+        problems,
+        ids,
+        !after.project.docs.iter().all(|d| d.errors == 0),
+        data,
+    );
     Outcome {
         exit,
         data,
@@ -197,6 +202,7 @@ fn headless_run(ws: &Path, list: &[sysml_core::apply::Op]) -> Outcome {
             text: d.text.clone(),
         })
         .collect();
+    let deps: Vec<SourceFile> = h.project.dependencies.clone();
     let diagrams = h
         .project
         .diagrams
@@ -207,7 +213,7 @@ fn headless_run(ws: &Path, list: &[sysml_core::apply::Op]) -> Outcome {
     if !root_uri.ends_with('/') {
         root_uri.push('/');
     }
-    let applied = match run_ops(&root_uri, sources, diagrams, &prev, list, true) {
+    let applied = match run_ops(&root_uri, sources, deps, diagrams, &prev, list, true) {
         Ok(a) => a,
         Err(f) => return failed(f.index as u64, &f.tool, &f.error),
     };

@@ -10,7 +10,7 @@ import { pathToFileURL } from "node:url";
 import { ModelIndex, loadLibrary } from "../../src/model/index.js";
 import { findUnresolvedNames } from "../../src/agent-tools/unresolved.js";
 import { VIEW_IDS } from "../../src/dodaf/mapping.js";
-import { parseDiagram } from "../../src/diagram/format.js";
+import { parseDiagram } from "../../src/shared/diagram-format.js";
 import { makeSourceMapper, resolveDiagram } from "../../src/diagram/resolve.js";
 import { buildViewModel } from "../../src/diagram/view-model.js";
 

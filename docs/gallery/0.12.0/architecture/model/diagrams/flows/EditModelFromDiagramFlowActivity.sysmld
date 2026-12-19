@@ -430,9 +430,9 @@
   ],
   "frame": {
     "kind": "act",
-    "title": "lightblue=interaction; lightgreen=diagramHost; khaki=modelService; pink=host; plum=mirror; paleturquoise=router; lightsalmon=planService; lightgray=planner; wheat=modelHost; thistle=engine"
+    "title": "EditModelFromDiagramFlow"
   },
-  "banner": "lavender=resolver; peachpuff=layout; powderblue=renderer",
+  "banner": "lightblue=interaction; lightgreen=diagramHost; khaki=modelService; pink=host; plum=mirror; paleturquoise=router; lightsalmon=planService; lightgray=planner; wheat=modelHost; thistle=engine; lavender=resolver; peachpuff=layout; powderblue=renderer",
   "style": {
     "layoutDirection": "down"
   }
