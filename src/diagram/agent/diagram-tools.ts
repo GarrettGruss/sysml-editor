@@ -7,6 +7,8 @@ import { removeItems } from "../edits.js";
 import { DIAGRAM_KINDS, type DiagramDocument, type DiagramKind } from "../../shared/diagram-format.js";
 import { resolveDiagram, type SourceMapper } from "../resolve.js";
 import { buildViewModel } from "../view-model.js";
+import { findCrossings } from "../../webview/diagram/crossings.js";
+import type { IdResolver } from "../allocation-lines.js";
 import { activeAspect, applyAspect, applyBanner, applyFrame, applyNodeStyle, aspectsOf, isColor, type NodeStylePatch } from "../style.js";
 import { applyViewOptions, clearExpose, exposePackage, setNodeFlag, showAllHidden, type NodeFlag } from "../visibility.js";
 import { FREE_KINDS, memberChoices, setMembers } from "../related.js";
@@ -110,14 +112,40 @@ const listDiagrams: ToolDefinition = {
 };
 
 /** Edges the renderer derives from the model (specialization, composition, typing, ...; not stored in the file), flagged `derived`. */
-function derivedEdges(ctx: ToolContext, doc: DiagramDocument, sourceOf: SourceMapper, known: Set<string>): Record<string, unknown>[] {
+function derivedEdges(ctx: ToolContext, doc: DiagramDocument, sourceOf: SourceMapper, known: Set<string>, elementOfId?: IdResolver): Record<string, unknown>[] {
   try {
-    const vm = buildViewModel(doc, resolveDiagram(doc, ctx.index, { sourceOf }), ctx.index);
+    // `elementOfId` lets the view derive the `@Allocation` record lines, as the open editor draws them (#755).
+    const vm = buildViewModel(doc, resolveDiagram(doc, ctx.index, { sourceOf }), ctx.index, undefined, elementOfId);
     return vm.edges.filter((e) => e.derived && !known.has(e.id)).map((e) => ({ id: e.id, derived: true, ...(e.style !== undefined ? { relationship: e.style } : {}), source: e.source, target: e.target, resolved: true }));
   } catch {
     return [];
   }
 }
+
+/** The crossings of the saved routes, for a diagram the editor has not measured (closed, or not drawn yet). Always a count (#759). */
+export function savedCrossings(doc: DiagramDocument): { count: number; lines: { a: string; b: string; aId: string; bId: string }[]; measuredWhileOpen: false; source: "saved routes" } {
+  const routes = new Map<string, { x: number; y: number }[]>();
+  for (const e of doc.edges) if (e.points && e.points.length >= 2) routes.set(e.id, e.points.map((p) => ({ x: p.x, y: p.y })));
+  for (const [id, l] of Object.entries(doc.derivedEdges ?? {})) if (l.points && l.points.length >= 2) routes.set(id, l.points.map((p) => ({ x: p.x, y: p.y })));
+  const found = findCrossings(routes);
+  return { count: found.length, lines: found.slice(0, 200).map((c) => ({ a: c.under, b: c.over, aId: c.under, bId: c.over })), measuredWhileOpen: false, source: "saved routes" };
+}
+
+/**
+ * Whether an agent layout of an open diagram keeps the previous layout (#769): both layouts are counted the same way (crossings of
+ * their routes); the new one is refused when it has more crossings, unless `force`. A diagram without stored positions has no
+ * previous layout to keep.
+ */
+export function layoutVerdict(before: DiagramDocument, next: DiagramDocument, force: boolean): { crossingsBefore: number; crossingsAfter: number; kept: boolean } {
+  const crossingsBefore = savedCrossings(before).count;
+  const crossingsAfter = savedCrossings(next).count;
+  const placed = before.nodes.some((n) => n.x !== undefined && n.y !== undefined);
+  return { crossingsBefore, crossingsAfter, kept: !force && placed && crossingsAfter > crossingsBefore };
+}
+
+/** The refusal of a layout where no layout engine exists (the Rust core alone, #741); the same sentence as the Rust core. */
+export const layoutNeedsOpen = (path: string): string =>
+  `sysml_layout_diagram needs ${path} open in the diagram editor: the automatic layout is computed by the editor's diagram view. Nothing was changed. Open the diagram (for example with sysml_ui_diagram and gesture {"kind":"flush"}), then call the tool again.`;
 
 /** Parameter pins the view draws (D36): `pin` is set on every pin node; a pin the diagram does not store has `derived: true`. */
 function pinItems(ctx: ToolContext, doc: DiagramDocument, sourceOf: SourceMapper): Map<string, Record<string, unknown>> {
@@ -147,7 +175,7 @@ const readDiagram: ToolDefinition = {
   description:
     "Read one diagram: its kind, root element, and every node and edge with the element it shows (name, qualified name, kind, types, relationship ends), " +
     "containment (`parent`), stored positions (x, y, w, h, relative to the parent node, when known), edge routes (`points`; `routeStale: true` when the route no longer joins its end boxes, so the renderer does not draw it as stored) and unresolved references (items whose element no longer exists). " +
-    "If the diagram is open in an editor, its in-memory content is described, including unsaved changes. Returns JSON { path, open, unsaved, kind, root, sources, nodes, edges, unresolved, crossings? } where `crossings` ({ count, lines: [{ a, b, aId, bId }], measuredWhileOpen }) lists the places where drawn lines cross, as the open diagram view last measured them (absent for a diagram that is not open); fix them by moving nodes or running sysml_layout_diagram. `nodes` also lists the parameter pins an Action Flow view draws from the model (`pin: true`, `derived: true` when the diagram does not store them, `attachedTo` the action, and an `element` with kind, name, qualifiedName, direction and type). `edges` also lists the lines the view derives from the model (specialization, composition, typing; not stored in the file) with `derived: true`, a `relationship` and the source and target node ids. " +
+    "If the diagram is open in an editor, its in-memory content is described, including unsaved changes. Returns JSON { path, open, unsaved, kind, root, sources, nodes, edges, unresolved, crossings } where `crossings` ({ count, lines: [{ a, b, aId, bId }], measuredWhileOpen }) lists the places where drawn lines cross, as the open diagram view last measured them (for a diagram the editor has not measured, the crossings of its saved routes, `measuredWhileOpen: false`; always present, 0 without routes); fix them by moving nodes or running sysml_layout_diagram. `nodes` also lists the parameter pins an Action Flow view draws from the model (`pin: true`, `derived: true` when the diagram does not store them, `attachedTo` the action, and an `element` with kind, name, qualifiedName, direction and type). `edges` also lists the lines the view derives from the model (specialization, composition, typing; not stored in the file) with `derived: true`, a `relationship` and the source and target node ids. " +
     "With `includeImage: true` the result also carries a PNG of the diagram (light theme, at most 1600 px wide) rendered by the diagram view as a second content item; with `format: \"svg\"` it carries the SVG text instead, in the JSON as `image.svg`. " +
     "If the diagram is not open, it is rendered in a short-lived editor tab beside the current one that is closed again at once (focus and the active editor stay as they are); " +
     "if rendering fails or times out, the JSON is returned with an `image` note saying the image is unavailable and why. Large diagrams are truncated with a note.",
@@ -169,7 +197,7 @@ const readDiagram: ToolDefinition = {
     const described = describeDiagram(c.doc, ctx.index, { sourceOf: c.sourceOf });
     const pins = pinItems(ctx, c.doc, c.sourceOf);
     const nodes = [...described.nodes.map((n) => { const p = pins.get(n.id); return p ? { ...n, pin: true, attachedTo: p.attachedTo } : n; }), ...[...pins.values()].filter((p) => p.derived)];
-    const out: Record<string, unknown> = { path: c.path, open: c.open, unsaved: c.unsaved, ...described, nodes, edges: [...described.edges, ...derivedEdges(ctx, c.doc, c.sourceOf, new Set(described.edges.map((e) => e.id)))], ...(c.crossings ? { crossings: { count: c.crossings.count, lines: c.crossings.pairs.map((p) => ({ a: p.a, b: p.b, aId: p.aId, bId: p.bId })), measuredWhileOpen: c.crossings.open } } : {}) };
+    const out: Record<string, unknown> = { path: c.path, open: c.open, unsaved: c.unsaved, ...described, nodes, edges: [...described.edges, ...derivedEdges(ctx, c.doc, c.sourceOf, new Set(described.edges.map((e) => e.id)), c.elementOfId)], crossings: c.crossings ? { count: c.crossings.count, lines: c.crossings.pairs.map((p) => ({ a: p.a, b: p.b, aId: p.aId, bId: p.bId })), measuredWhileOpen: c.crossings.open } : savedCrossings(c.doc) };
     if (input.includeImage !== true) return json(out);
     const format = input.format === "svg" ? "svg" : "png";
     const img = await svc.renderImage(path, format);
@@ -271,7 +299,7 @@ const addToDiagram: ToolDefinition = {
 const removeFromDiagram: ToolDefinition = {
   name: "sysml_remove_from_diagram",
   description:
-    "Remove nodes or edges from a diagram by their ids (from sysml_read_diagram) or by the qualified names of the elements they show (like sysml_add_to_diagram). Removing a node also removes its child nodes and every edge attached to any of them. " +
+    "Remove nodes or edges from a diagram by their ids (from sysml_read_diagram) or by the qualified names of the elements they show (like sysml_add_to_diagram). Removing a node also removes its child nodes and every edge attached to any of them, unless `keepMembers` is true: then only that node (for example a package frame) is removed and the nodes drawn inside it stay, moved up one level. " +
     "Only the diagram changes: the model and the .sysml files are never touched. One edit: applied as an undoable, unsaved edit when the diagram is open in an editor, written to the file otherwise. " +
     "Returns JSON with `applied` (editor, file or none), `removed` and the diagram as it is now. Not available in an untrusted workspace.",
   inputSchema: {
@@ -280,6 +308,7 @@ const removeFromDiagram: ToolDefinition = {
       full: fullProp,
       path: pathProp,
       ids: { type: "array", minItems: 1, items: { type: "string", minLength: 1 }, description: `Node or edge ids, or qualified names of elements shown on the diagram, to remove (at most ${DIAGRAM_ID_CAP}).` },
+      keepMembers: { type: "boolean", description: "Remove only the named nodes and keep the nodes drawn inside them (default false: they are removed too)." },
     },
     required: ["path", "ids"],
     additionalProperties: false,
@@ -300,7 +329,7 @@ const removeFromDiagram: ToolDefinition = {
       unknown = ids.filter((i) => !known.has(i) && !byName.has(i));
       if (unknown.length === ids.length) throw new ToolError(`No node or edge with id or qualified name ${unknown.slice(0, 10).join(", ")} in ${path}. Use sysml_read_diagram to see the ids.`);
       const resolved = ids.map((i) => (known.has(i) ? i : byName.get(i))).filter((i): i is string => i !== undefined);
-      const next = removeItems(doc, resolved, vm);
+      const next = removeItems(doc, resolved, vm, input.keepMembers === true);
       removed = doc.nodes.length - next.nodes.length + (doc.edges.length - next.edges.length);
       return next === doc ? undefined : next;
     });
@@ -314,11 +343,17 @@ const layoutDiagram: ToolDefinition = {
   name: "sysml_layout_diagram",
   description:
     "Arrange all nodes and edges of a diagram again (automatic layout), discarding manual positions. If the diagram is open in an editor this runs the editor's Auto-layout command: " +
-    "the new layout is shown at once as an undoable, unsaved edit. If it is not open, the stored positions and routes are cleared in the file so that the layout is computed the next time the diagram is opened or rendered " +
-    "(the returned description then has no positions). Only the diagram changes. Returns JSON with `applied` (editor, file or none) and the diagram as it is now. Not available in an untrusted workspace.",
+    "the new layout is shown at once as an undoable, unsaved edit. If it is not open, no editor is opened: the stored positions and routes are cleared in the file (pinned nodes keep theirs) so that the layout is computed the next time the diagram is opened or rendered (the returned description then has no positions). Without VS Code (the `sysml` CLI or `sysml mcp` alone) there is no layout engine and the call is refused, changing nothing. " +
+    "Returns JSON with `applied` (editor, file or none), the diagram as it is now and `layout` { crossingsBefore, crossingsAfter, kept, note }: for an open diagram, when the new layout has more line crossings than the current one it is not applied " +
+    "(`kept: true`, the previous layout stays and nothing is left unsaved) unless `force` is true; a new `direction` always takes the new layout. Only the diagram changes. Not available in an untrusted workspace.",
   inputSchema: {
     type: "object",
-    properties: { full: fullProp, path: pathProp, direction: { type: "string", enum: ["down", "right", "left", "up"], description: "Optional layout direction, stored in the diagram's style like the toolbar Direction button: down (top to bottom), right (left to right), left (right to left) or up (bottom to top). Omit to keep the current direction." } },
+    properties: {
+      full: fullProp,
+      path: pathProp,
+      direction: { type: "string", enum: ["down", "right", "left", "up"], description: "Optional layout direction, stored in the diagram's style like the toolbar Direction button: down (top to bottom), right (left to right), left (right to left) or up (bottom to top). Omit to keep the current direction." },
+      force: { type: "boolean", description: "Apply the new layout even when it has more line crossings than the current one (default false: the previous layout is kept then)." },
+    },
     required: ["path"],
     additionalProperties: false,
   },
@@ -327,7 +362,9 @@ const layoutDiagram: ToolDefinition = {
     const svc = writable(ctx);
     const d = (input as { direction?: unknown }).direction;
     if (d !== undefined && d !== "down" && d !== "right" && d !== "left" && d !== "up") throw new ToolError('direction must be "down", "right", "left" or "up".');
-    return wrote(ctx, await svc.layout(checkedPath(input), d), {}, input.full === true);
+    const path = checkedPath(input);
+    const r = await svc.layout(path, d, input.force === true);
+    return wrote(ctx, r, r.layout ? { layout: r.layout } : {}, input.full === true);
   },
 };
 

@@ -46,6 +46,21 @@ export class DiagramDrivenGuard {
     if (id !== undefined) this.pending.set(id, this.now() + this.windowMs);
   }
 
+  /**
+   * The reveal of `id` finished (resolved or failed). VS Code delivers the selection event before the reveal's answer, so its
+   * echo has arrived by now: keep the entry only for a short grace. A slow reveal (longer than the window) no longer lets its
+   * echo through (which re-selected one node after Ctrl+A), and a reveal whose echo never comes (the node was already
+   * selected) does not swallow a later tree selection of the same node for a whole window.
+   */
+  settled(id: string | undefined, graceMs = 200, selectedNow = false): void {
+    this.expire();
+    if (id === undefined || !this.pending.has(id)) return;
+    // The extension host updates the tree view's selection and fires its event together: if the tree already shows `id`
+    // selected, its echo was delivered (and used up) or will never come, so nothing is left to ignore.
+    if (selectedNow) this.pending.delete(id);
+    else this.pending.set(id, this.now() + graceMs);
+  }
+
   /** True when the tree selection is exactly one node the diagram asked to reveal and whose echo has not arrived yet. */
   isEcho(selection: readonly { id: string }[]): boolean {
     this.expire();
@@ -63,6 +78,16 @@ export class DiagramDrivenGuard {
     const t = this.now();
     for (const [id, until] of this.pending) if (t >= until) this.pending.delete(id);
   }
+}
+
+/**
+ * A tree selection the tree itself restored after a refresh dropped it is ignored only when the open diagrams were already
+ * following that node: then following it again could only undo a diagram selection made since. A node they never followed
+ * (its selection was swallowed, found nothing yet, or came while a restore of it was in flight) follows, otherwise the user's
+ * selection never reaches the open diagram and a reveal of the now selected node is a no-op that cannot repair it.
+ */
+export function ignoreRestoredSelection(o: { restoredEcho: boolean; selection: readonly { id: string }[]; followedId: string | undefined }): boolean {
+  return o.restoredEcho && o.selection.length === 1 && o.selection[0]!.id === o.followedId;
 }
 
 /**

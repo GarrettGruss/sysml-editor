@@ -914,6 +914,63 @@ fn bundled_project_text_comes_from_the_extension_folder() {
     c.stop();
 }
 
+/// #728: a folder opened above a project (no manifest of its own) still loads that project's dependencies.
+#[test]
+fn nested_project_dependencies_load_when_a_parent_folder_is_opened() {
+    let dir = tmp("mf-nested-dep");
+    manifest(&dir.join("sub/app"), "[dependencies]\ndodaf = \"2\"\n");
+    put(&dir.join("sub/app/a.sysml"));
+    put(&dir.join("res/dodaf/D.sysml"));
+    let mut c = Client::start_with(
+        &dir,
+        json!({"bundledLibraries": {"dodaf": dir.join("res/dodaf").to_string_lossy()}}),
+    );
+    assert!(has(&c.tree(), &furi(&dir.join("res/dodaf/D.sysml"))));
+    let r = c.request("sysml/projects", json!({}));
+    assert_eq!(r["projects"][0]["dependencies"][0]["name"], "dodaf", "{r}");
+    c.stop();
+}
+
+/// #728: two sibling projects sharing a path dependency, one with a project inside it: each file is loaded once.
+#[test]
+fn sibling_projects_share_a_dependency_without_duplicates() {
+    let dir = tmp("mf-siblings");
+    for app in ["one", "two"] {
+        manifest(
+            &dir.join(app),
+            "[dependencies]\nlib = { path = \"../lib\" }\n",
+        );
+        put(&dir.join(format!("{app}/a.sysml")));
+    }
+    manifest(&dir.join("one/inner"), "");
+    put(&dir.join("one/inner/n.sysml"));
+    std::fs::create_dir_all(dir.join("lib")).unwrap();
+    std::fs::write(
+        dir.join("lib/sysml.toml"),
+        "[project]\nname = \"lib\"\nversion = \"1.0.0\"\n",
+    )
+    .unwrap();
+    put(&dir.join("lib/l.sysml"));
+    let mut c = Client::start(&dir);
+    let t = c.tree();
+    for f in ["one/a.sysml", "two/a.sysml", "lib/l.sysml"] {
+        let u = furi(&dir.join(f));
+        assert_eq!(t.iter().filter(|(x, _)| *x == u).count(), 1, "{f}: {t:?}");
+    }
+    let r = c.request("sysml/projects", json!({}));
+    let roots: Vec<String> = r["projects"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|p| p["root"].to_string())
+        .collect();
+    let mut uniq = roots.clone();
+    uniq.sort();
+    uniq.dedup();
+    assert_eq!(roots.len(), uniq.len(), "{r}");
+    c.stop();
+}
+
 #[test]
 fn kerml_files_stay_in_the_default_scope() {
     let dir = tmp("mf-kerml");

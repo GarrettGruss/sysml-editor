@@ -874,10 +874,6 @@ package SysMLEditorLinks {
         doc /* diagramAgentService uses diagramFileStore through in-process calls. Code: 3 import and call edges from diagramAgentService to diagramFileStore (diagramAgentService -> diagramFileStore). For example src/diagram/agent-service.ts -> src/diagram/format.ts; src/diagram/agent-service.ts -> src/diagram/write-uri.ts. */
     }
 
-    interface def DiagramAgentServiceToDiagramStyleEditor :> CallLink {
-        doc /* diagramAgentService uses diagramStyleEditor through in-process calls. Code: 1 import and call edges from diagramAgentService to diagramStyleEditor (diagramAgentService -> diagramStyleEditor). For example src/diagram/agent-service.ts -> src/diagram/visibility.ts. */
-    }
-
     interface def DiagramAgentServiceToDiagramViewModelBuilder :> ModelLink {
         doc /* diagramAgentService uses diagramViewModelBuilder through in-process model access. Code: 3 import and call edges from diagramAgentService to diagramViewModelBuilder (diagramAgentService -> diagramViewModelBuilder). For example src/diagram/agent-service.ts -> src/diagram/resolve.ts; src/diagram/describe.ts -> src/diagram/resolve.ts. */
     }
