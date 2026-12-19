@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { LIBRARY_URI_SCHEME, ModelIndex } from "../model/index.js";
 import { applyEdits, groupByUri } from "./text.js";
 import { planExportPackage, planImportPackage } from "./export-package.js";
-import { parseDiagram } from "../diagram/format.js";
+import { parseDiagram } from "../shared/diagram-format.js";
 import type { PlanOk } from "./types.js";
 
 const A = "file:///w/a.sysml";

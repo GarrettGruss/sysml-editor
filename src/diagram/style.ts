@@ -2,7 +2,7 @@
  * Diagram style kept in the `.sysmld` file (D49): hidden compartments per node, the legend toggle and named aspects.
  * Pure edits of a document; layout only, so the model is never touched. No `vscode` import.
  */
-import type { DiagramDocument, DiagramNode } from "./format.js";
+import type { DiagramDocument, DiagramNode } from "../shared/diagram-format.js";
 
 export type NodeFlag = "hidden" | "faded" | "pinned";
 export const isFlagged = (n: Pick<DiagramNode, "style">, flag: NodeFlag): boolean => n.style?.[flag] === true;

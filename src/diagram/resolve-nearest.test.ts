@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ModelIndex } from "../model/index.js";
 import { resolveDiagram, resolveReference } from "./resolve.js";
-import type { DiagramDocument } from "./format.js";
+import type { DiagramDocument } from "../shared/diagram-format.js";
 
 const A = "file:///ws/run1/model.sysml";
 const B = "file:///ws/run2/model.sysml";
