@@ -7,7 +7,7 @@ import { findVariationPoint, variantName, variantsOf } from "../shared/model/var
 import { inheritedMembers } from "../shared/model/inherited.js";
 import { type Element } from "../shared/model/types.js";
 import { type ModelReader } from "../shared/model/reader.js";
-import { choiceMember, chosenVariant, headOf, valueSpan } from "../edit/variability.js";
+import { choiceMember, chosenVariant, headOf, valueSpan } from "../shared/edit/variability.js";
 import type { ConfigRowVM, ConfigurationsVM } from "./configurations-shape.js";
 
 export * from "./configurations-shape.js";

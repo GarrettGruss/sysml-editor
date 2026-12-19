@@ -86,7 +86,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   const rustClient = startRustClient(context, (m) => log.info(m));
   if (!rustClient) throw new Error("SysML: no sysml binary was found. Set sysml.server.path or install the platform build of the extension.");
   // The TypeScript index is never built for the extension: every consumer reads the server's model through ServerIndex.
-  const model = new WorkspaceModel(context.extensionPath, (m) => log.warn(m), logger, { dir: context.globalStorageUri.fsPath, version: `${String(context.extension.packageJSON.version ?? "0")}+${bundleId()}` }, true);
+  const model = new WorkspaceModel();
   const serverIndex = new ServerIndex({ request: (m, p) => rustClient.requests.raw(m, p), onChanged: (l) => rustClient.requests.onChanged(l) }, {
       key: (u) => uriKey(vscode.Uri.parse(u)),
       include: (k) => { const u = vscode.Uri.parse(k); return model.indexable(u) || isDependencyUri(k, !!vscode.workspace.getWorkspaceFolder(u)); },
@@ -101,7 +101,6 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     const note = (u: vscode.Uri) => serverIndex.changedOnDisk(uriKey(u));
     context.subscriptions.push(w, w.onDidChange(note), w.onDidCreate(note));
   }
-  context.subscriptions.push(serverIndex.onDidChange((e) => model.forgetGone(e.uris.filter((u) => !serverIndex.getDocument(u)))));
   /** What the Model view, the Properties view and the element details read. */
   const treeIndex: ModelReader = serverIndex;
   const treeReady = (): Promise<void> => serverIndex.ready;
@@ -116,9 +115,9 @@ export function activate(context: vscode.ExtensionContext): TestApi {
 
   // Diagrams read the server's model (#618), so opening one builds no TypeScript index.
   const diagramReader = { get ready() { return serverIndex.ready; }, index: serverIndex };
-  const diagrams = new DiagramEditorProvider(context.extensionUri, model, (m) => log.warn(m), logger, diagramReader);
+  const diagrams = new DiagramEditorProvider(context.extensionUri, (m) => log.warn(m), logger, diagramReader);
   const files = new DiagramFiles();
-  const modelHost = new VsCodeModelHost(model, diagrams, files, (m) => log.warn(m), logger, treeIndex);
+  const modelHost = new VsCodeModelHost(diagrams, files, (m) => log.warn(m), logger, treeIndex);
   const edit = new ModelService(modelHost, logger);
   modelHost.service = edit;
   diagrams.serverDiagramMs = async (uri) => (await rustClient.requests.raw<{ server_ms: number }>("model/diagram", { uri })).server_ms;
@@ -136,7 +135,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     refuse: (reason) => diagrams.ui.fail({ ok: false, reason }),
   };
   diagrams.modelActions = actions;
-  const requirements = new RequirementsEditor(context.extensionUri, model, edit, actions, () => diagrams.ui, logger, diagramReader);
+  const requirements = new RequirementsEditor(context.extensionUri, edit, actions, () => diagrams.ui, logger, diagramReader);
   if (rustClient)
     requirements.exportDocumentText = async (pkg) => {
       const r = await rustClient.requests.raw<ServerToolReply>("sysml/tool", { name: "sysml_read_requirements_document", arguments: { package: pkg, export: true }, trusted: vscode.workspace.isTrusted });
@@ -173,7 +172,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     const st = textSelectionOf(treeIndex, key, d.offsetAt(sel.active), d.offsetAt(sel.start), d.offsetAt(sel.end));
     if (st) surfaces.setText(st);
   };
-  const agent = new AgentIntegration(model, (m) => log.info(m), String(context.extension.packageJSON.version ?? "0.0.1"), diagramService, {
+  const agent = new AgentIntegration((m) => log.info(m), String(context.extension.packageJSON.version ?? "0.0.1"), diagramService, {
     service: edit,
     isTrusted: () => vscode.workspace.isTrusted,
     diagramUri: (path) => diagramService.uriForPath(path),
@@ -299,7 +298,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   const newEntry = new NewEntryFlow(provider, view, (m) => log.warn(m), () => {
     provider.setQuery("");
     search.setText("");
-  }, (uri) => model.indexFile(uri));
+  });
   // A file the extension just created reaches the server through its file watcher; model/changed refreshes the tree.
   const uiDriver = new VsCodeUiDriver({ diagrams, requirements, newEntry: () => newEntry.testApi, tree: { provider, view }, log: (m) => log.info(m), ownCommands: ((context.extension.packageJSON as { contributes?: { commands?: { command: string }[] } }).contributes?.commands ?? []).map((c) => c.command) });
   agent.ui = uiDriver;
@@ -351,9 +350,9 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     diagrams,
     requirements,
     files,
-    ...registerDiagramCommands({ model, ...(diagramReader ? { reader: diagramReader } : {}), diagrams, files }),
-    ...registerModelCommands({ model, ...(serverIndex ? { reader: { get ready() { return serverIndex.ready; }, index: serverIndex } } : {}), actions, diagrams, selection: () => view.selection, blockedReason: (uri) => edit.blockedReason(uri) }),
-    ...registerRequirementsCommands({ model, ...(serverIndex ? { reader: { get ready() { return serverIndex.ready; }, index: serverIndex } } : {}), editor: requirements, extensionUri: context.extensionUri, selection: () => view.selection }),
+    ...registerDiagramCommands({ reader: diagramReader, diagrams, files }),
+    ...registerModelCommands({ reader: diagramReader, actions, diagrams, selection: () => view.selection, blockedReason: (uri) => edit.blockedReason(uri) }),
+    ...registerRequirementsCommands({ reader: diagramReader, editor: requirements, extensionUri: context.extensionUri, selection: () => view.selection }),
     vscode.window.registerCustomEditorProvider(DIAGRAM_VIEW_TYPE, diagrams, {
       webviewOptions: { retainContextWhenHidden: true },
       supportsMultipleEditorsPerDocument: true,
@@ -431,11 +430,11 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     },
     setExpanded: (n: ModelNode, e: boolean) => provider.setExpanded(n, e),
   };
-  const markdown = new MarkdownPreview(model, serverIndex ? { index: serverIndex, ready: () => serverIndex.whenReady() } : undefined);
+  const markdown = new MarkdownPreview({ index: serverIndex, ready: () => serverIndex.whenReady() });
   context.subscriptions.push(markdown);
   // With the server's model the tests read it where they read the TypeScript index (`model.index`, `model.ready`).
-  const testModel = new Proxy(model, { get: (t, p) => (p === "index" ? serverIndex : p === "ready" ? serverIndex.ready : Reflect.get(t, p, t) as unknown) });
-  return { rustClient, rustTree, serverIndex, planCount: () => modelHost.planner?.count ?? 0, typescriptIndexBuilt: () => model.indexBuilt, extendMarkdownIt: (md) => markdown.extendMarkdownIt(md), markdownPreview: markdown, model: testModel, provider: testProvider, view, agent, diagram: diagrams.testApi, dnd, edit, requirements: requirements.testApi, search: { post: (m) => search.handle(m), query: () => provider.query }, properties: { post: (m) => propertiesView.handle(m), state: () => propertiesView.lastState, select: (n) => properties.model.select(n, "tree") }, newEntry: newEntry.testApi, ui: uiDriver, surfaces: { noteTree: (nodes) => noteTreeSelection(nodes, false), noteText: noteTextSelection } };
+  const testModel = new Proxy(model, { get: (t, p) => (p === "index" ? serverIndex : p === "ready" ? serverIndex.ready : p === "indexBuilt" ? false : Reflect.get(t, p, t) as unknown) });
+  return { rustClient, rustTree, serverIndex, planCount: () => modelHost.planner?.count ?? 0, typescriptIndexBuilt: () => false, extendMarkdownIt: (md) => markdown.extendMarkdownIt(md), markdownPreview: markdown, model: testModel, provider: testProvider, view, agent, diagram: diagrams.testApi, dnd, edit, requirements: requirements.testApi, search: { post: (m) => search.handle(m), query: () => provider.query }, properties: { post: (m) => propertiesView.handle(m), state: () => propertiesView.lastState, select: (n) => properties.model.select(n, "tree") }, newEntry: newEntry.testApi, ui: uiDriver, surfaces: { noteTree: (nodes) => noteTreeSelection(nodes, false), noteText: noteTextSelection } };
 }
 
 export function deactivate(): void {}

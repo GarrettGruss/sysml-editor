@@ -2,12 +2,11 @@ import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import * as path from "node:path";
 import { describe, expect, it } from "vitest";
-import { ModelIndex } from "../model/index.js";
 import { discoveryFilePath } from "./discovery.js";
 import { McpServerController } from "./server-controller.js";
 import { startMcpServer } from "./server.js";
 
-const ctx = () => ({ index: new ModelIndex(), uriToPath: () => undefined, pathToUri: () => undefined });
+const ctx = () => ({ index: {} as never, uriToPath: () => undefined, pathToUri: () => undefined });
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 describe("McpServerController", () => {

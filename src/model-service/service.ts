@@ -7,47 +7,29 @@
 import type { ServerIntent } from "../client/plan-requests.js";
 import { endOf, redefineArgs, ref, valueExpr } from "./server-ops.js";
 import { logEvent, noopLogger, startTimer, type Logger } from "../logger.js";
-import {
-  type RedefineSpec,
-  type ConnectorForm,
-  type MetadataValue,
-  type MetadataSpec,
-  type FlowSpec,
-  sourceMatches,
-  sourceOf,
-  staleSources,
-  enclosingPackage,
-  type MoveTarget,
-  freeNodeName,
-  type StateActionKind,
-  type MessageSpec,
-  type TransitionParts,
-  type VariationSpec,
-  type ExportPackageOptions,
-  resolveRedefinePath,
-  parseShorthand,
-  type DeleteImpactReport,
-  type DuplicateOptions,
-  type FindReplaceOptions,
-  type FindReplaceResult,
-  type DiagramUpdate,
-  type LoadedDiagram,
-  type PlanOk,
-  type PlanResult,
-  type PlanSource,
-  type RemainingReferences,
-  type TextEdit,
-  type UnjudgedReferences,
-} from "../edit/index.js";
+import { type RedefineSpec, resolveRedefinePath } from "../shared/edit/redefine.js";
+import { type ConnectorForm, type FlowSpec } from "../shared/edit/connect.js";
+import { type MetadataValue, type MetadataSpec } from "../shared/edit/tagging.js";
+import { sourceMatches, sourceOf, staleSources } from "../shared/edit/hash.js";
+import { enclosingPackage } from "../shared/edit/refs.js";
+import { type MoveTarget } from "../shared/edit/requirements.js";
+import { freeNodeName, type StateActionKind, type MessageSpec, type TransitionParts } from "../shared/edit/behavior.js";
+import { type VariationSpec } from "../shared/edit/variability.js";
+import { type ExportPackageOptions } from "../shared/edit/export-package.js";
+import { parseShorthand } from "../shared/edit/shorthand.js";
+import { type DeleteImpactReport } from "../shared/edit/delete-impact.js";
+import { type DuplicateOptions } from "../shared/edit/duplicate.js";
+import { type FindReplaceOptions, type FindReplaceResult } from "../shared/edit/find-replace.js";
+import { type DiagramUpdate, type PlanOk, type PlanResult, type PlanSource, type RemainingReferences, type TextEdit, type UnjudgedReferences } from "../shared/edit/types.js";
+import { type LoadedDiagram } from "../shared/edit/rename.js";
 import { libraryRefusal } from "../tree/filters.js";
-import { type ModelIndex } from "../model/index.js";
+import type { ModelReader } from "../shared/model/reader.js";
 import { inheritedVia, locate } from "../shared/model/inherited.js";
 import { isLibraryUri } from "../shared/model/library-uri.js";
 import { quoteName } from "../shared/model/names.js";
 import { type Element } from "../shared/model/types.js";
-import { type ModelReader } from "../shared/model/reader.js";
 import { ALL_KINDS, DEFINITION_KINDS, USAGE_KINDS, allowedChildKinds, kindProblem } from "./kinds.js";
-import type { RelationshipKind } from "../edit/index.js";
+import type { RelationshipKind } from "../shared/edit/relationship-kinds.js";
 import { composeChanges, perDiagramChange, nestChange, nameNodesChange, placeElementChange, placeNodeAndLineChange, reconnectChange, addStatementChange, removeEntriesChange, retargetChange, type DiagramChange, type Placement } from "./diagram-changes.js";
 import { referenceFor } from "../diagram/resolve.js";
 import { analyze, isSynthetic, virtualNode } from "../shared/model/behavior.js";
@@ -119,9 +101,7 @@ export type ApplyOutcome = { ok: true; unsaved?: string[] } | { ok: false; stale
 
 /** What `ModelService` needs from its environment; the VS Code implementation is in `vscode-host.ts`. */
 export interface ModelHost {
-  readonly index: ModelIndex;
-  /** What the service reads when it is set (the server's model with `sysml.core` rust, where the TypeScript index is never built). */
-  readonly reader?: ModelReader;
+  readonly index: ModelReader;
   /** Make the index reflect the open editors, and wait until syntax details have settled. */
   sync(): Promise<void>;
   /** The text of a document as it is now (the open buffer, else the file). */
@@ -249,12 +229,12 @@ export interface Target {
   context?: Element;
 }
 
-import { dependentsOf } from "../edit/index.js";
+import { dependentsOf } from "../shared/edit/behavior.js";
 import { referenceKey as referenceKeyOf } from "../shared/reference-key.js";
 const dependentStatements = dependentsOf;
 
 /** Whether a dotted path such as `engine.power` names an inherited feature of `el` (design D109). */
-const inheritedPath = (index: ModelIndex, el: Element, path: string): boolean => typeof resolveRedefinePath(index, el, path) !== "string";
+const inheritedPath = (index: ModelReader, el: Element, path: string): boolean => typeof resolveRedefinePath(index, el, path) !== "string";
 
 const nameOfUri = (uri: string) => decodeURIComponent(uri.split(/[?#]/, 1)[0]!.split("/").pop() ?? uri);
 
@@ -287,9 +267,8 @@ export class ModelService {
 
   constructor(private readonly host: ModelHost, private readonly logger: Logger = noopLogger) {}
 
-  private get index(): ModelIndex {
-    // With a server reader the TypeScript planners are not used (the server plans), so only its read methods are called.
-    return (this.host.reader ?? this.host.index) as ModelIndex;
+  private get index(): ModelReader {
+    return this.host.index;
   }
 
   /** Operations that were queued or are running, by the method that queued them (for hang diagnostics). */
@@ -1788,7 +1767,7 @@ export class ModelService {
  * The element a plan inserted: the one with the qualified name the tool reported (in an edited document), else the outermost
  * element (not an import) declared entirely inside text the plan inserted. Offsets of the edits are those before the edit.
  */
-export function insertedElement(index: Pick<ModelIndex, "getDocument" | "findByQualifiedName">, edits: readonly TextEdit[], qn?: string): Element | undefined {
+export function insertedElement(index: Pick<ModelReader, "getDocument" | "findByQualifiedName">, edits: readonly TextEdit[], qn?: string): Element | undefined {
   const uris = new Set(edits.map((e) => e.uri));
   if (qn) {
     const hit = index.findByQualifiedName(qn);

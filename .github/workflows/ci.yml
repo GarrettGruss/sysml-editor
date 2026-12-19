@@ -74,9 +74,6 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # The TypeScript parser gates move here from the former gates job; they go with the TS parser (#514).
-      - run: npm run gate:parser
-      - run: npm run check:dfa
       - run: npm run gate:parser:rust
 
   vsix-linux-x64:

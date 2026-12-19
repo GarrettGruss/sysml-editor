@@ -1,7 +1,7 @@
 /** Pure helpers for the interactive model edits (inputs, confirmation texts, completion). `vscode`-free. */
-import { nameClash } from "../edit/insert.js";
-import type { SourceLocation } from "../edit/types.js";
-import type { DeleteImpactReport } from "../edit/delete-impact.js";
+import { nameClash } from "../shared/edit/insert.js";
+import type { SourceLocation } from "../shared/edit/types.js";
+import type { DeleteImpactReport } from "../shared/edit/delete-impact.js";
 import { isLibraryUri } from "../shared/model/library-uri.js";
 import { type Element } from "../shared/model/types.js";
 import { type ModelReader } from "../shared/model/reader.js";

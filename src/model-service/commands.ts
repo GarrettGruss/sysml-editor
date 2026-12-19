@@ -4,15 +4,14 @@ import { registerCommand } from "../command-events.js";
 import type { DiagramEditorProvider } from "../diagram/diagram-editor.js";
 import { isFileNode, resolveNode, type ModelNode } from "../tree/tree-model.js";
 import { deleteFileConfirmation, referencesToFile } from "./delete-file.js";
-import type { WorkspaceModel } from "../workspace/workspace-model.js";
 import type { ModelReader } from "../shared/model/reader.js";
 import { uriKey } from "../uri-key.js";
 import type { ModelActions } from "./interactive.js";
 import { showError, showInfo, showWarning } from "../ui-messages.js";
 
-export function registerModelCommands(deps: { model: WorkspaceModel; reader?: { ready: Promise<void>; index: ModelReader }; actions: ModelActions; diagrams: DiagramEditorProvider; selection: () => readonly ModelNode[]; blockedReason?: (uri: string) => string | undefined }): vscode.Disposable[] {
-  /** The model the Model view shows: the server's with sysml.core rust (the TypeScript index is not built for it), else the TypeScript index. */
-  const view = (): { ready: Promise<void>; index: ModelReader } => deps.reader ?? { ready: deps.model.ready, index: deps.model.index };
+export function registerModelCommands(deps: { reader: { ready: Promise<void>; index: ModelReader }; actions: ModelActions; diagrams: DiagramEditorProvider; selection: () => readonly ModelNode[]; blockedReason?: (uri: string) => string | undefined }): vscode.Disposable[] {
+  /** The model the Model view shows: the server's. */
+  const view = (): { ready: Promise<void>; index: ModelReader } => deps.reader;
   const elementOf = async (node?: ModelNode) => {
     const n = node ?? deps.selection()[0];
     if (!n) return undefined;
@@ -142,10 +141,10 @@ export function registerModelCommands(deps: { model: WorkspaceModel; reader?: { 
   ];
 }
 
-async function deleteFile(deps: { model: WorkspaceModel; reader?: { ready: Promise<void>; index: ModelReader }; diagrams: DiagramEditorProvider }, key: string): Promise<void> {
+async function deleteFile(deps: { reader: { ready: Promise<void>; index: ModelReader }; diagrams: DiagramEditorProvider }, key: string): Promise<void> {
   if (!vscode.workspace.isTrusted) return void showWarning("Delete File is not available in an untrusted workspace.");
   const uri = vscode.Uri.parse(key);
-  const reader = deps.reader ?? deps.model;
+  const reader = deps.reader;
   await reader.ready;
   const same = (u: vscode.Uri) => u.toString() === uri.toString() || uriKey(u) === key;
   const dirty = vscode.workspace.textDocuments.some((d) => same(d.uri) && d.isDirty);

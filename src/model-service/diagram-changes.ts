@@ -4,7 +4,7 @@
  * last SAVED state of every diagram file on disk and to the in-memory document (without dirtying
  * it); its `revert` undoes it, so a combined undo can reverse the diagram part as well.
  */
-import type { ModelIndex } from "../model/index.js";
+import type { ModelReader } from "../shared/model/reader.js";
 import type { Element } from "../shared/model/types.js";
 import { addElement } from "../diagram/create.js";
 import { removeItems } from "../diagram/edits.js";
@@ -46,7 +46,7 @@ export interface Placement {
 }
 
 /** Add the element's node (and the relationship edges both of whose ends are shown) at the placement. */
-export function placeElementChange(index: ModelIndex, element: () => Element | undefined, placement: Placement, label: string): DiagramChange {
+export function placeElementChange(index: ModelReader, element: () => Element | undefined, placement: Placement, label: string): DiagramChange {
   const added = new Map<string, string[]>();
   const keys: string[] = [];
   const declared = new Map<string, string>();
@@ -139,7 +139,7 @@ function reindexTwins(doc: DiagramDocument, deletedKeys: readonly string[], reme
  * (they were saved without an index). In the same change, entries of the twins that follow the new statement move up, and
  * entries without an index get their explicit one. Wraps `place` (which may be absent) so it is one undoable change.
  */
-export function addStatementChange(index: ModelIndex, created: () => Element | undefined, place: DiagramChange | undefined, label: string): DiagramChange {
+export function addStatementChange(index: ModelReader, created: () => Element | undefined, place: DiagramChange | undefined, label: string): DiagramChange {
   const was = new Map<string, ElementLocator>();
   const done = new Set<string>();
   return {

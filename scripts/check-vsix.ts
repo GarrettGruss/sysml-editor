@@ -44,7 +44,6 @@ for (const n of [
   "extension/package.json",
   "extension/dist/extension.js",
   "extension/dist/mcp-bridge.js",
-  "extension/dist/parse-worker.js",
   "extension/dist/webview/diagram.js",
   "extension/dist/webview/diagram.css",
   "extension/dist/webview/requirements.js",

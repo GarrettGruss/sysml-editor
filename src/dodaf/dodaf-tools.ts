@@ -52,8 +52,8 @@ const generate: ToolDefinition = {
     if (bad) throw new ToolError(`Invalid folder "${folder.slice(0, 100)}": ${bad}.`);
     await ctx.readerReady?.();
     // A plan reports the gaps of the files as they are now: wait for the server to hold what is on disk and in the editors.
-    await ctx.reader?.settled(undefined, true);
-    const index: ModelReader = ctx.reader ?? ctx.index;
+    await ctx.index.settled(undefined, true);
+    const index: ModelReader = ctx.index;
     // Without `root` the workspace's single top-level package is the root (#709).
     let qn = rootGiven ? (input.root as string) : "";
     if (!rootGiven) {

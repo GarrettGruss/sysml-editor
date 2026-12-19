@@ -2,7 +2,8 @@
  * Undo and redo of a model edit as new text edits, computed from the plan and validated against the
  * current text (design D6). `vscode`-free.
  */
-import { applyEdits, groupByUri, type TextEdit } from "../edit/index.js";
+import { applyEdits, groupByUri } from "../shared/edit/text.js";
+import { type TextEdit } from "../shared/edit/types.js";
 
 /** What one model edit did to the text: enough to reverse and repeat it. */
 export interface EditRecord {

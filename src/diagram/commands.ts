@@ -6,7 +6,6 @@ import type { ModelReader } from "../shared/model/reader.js";
 import { isLibraryUri } from "../shared/model/library-uri.js";
 import type { ModelNode } from "../tree/tree-model.js";
 import { resolveNode } from "../tree/tree-model.js";
-import type { WorkspaceModel } from "../workspace/workspace-model.js";
 import { createDiagram, diagramKindsFor } from "./create.js";
 import type { DiagramEditorProvider } from "./diagram-editor.js";
 import { VIEW_TYPE } from "./diagram-editor.js";
@@ -96,15 +95,14 @@ export class DiagramFiles implements vscode.Disposable {
 }
 
 export interface DiagramCommandDeps {
-  model: WorkspaceModel;
-  /** What the commands read; with `sysml.core` rust the server's model, so no TypeScript index is built. */
-  reader?: { readonly ready: Promise<void>; readonly index: ModelReader };
+  /** What the commands read: the server's model. */
+  reader: { readonly ready: Promise<void>; readonly index: ModelReader };
   diagrams: DiagramEditorProvider;
   files: DiagramFiles;
 }
 
-const readIndex = (deps: DiagramCommandDeps): ModelReader => deps.reader?.index ?? deps.model.index;
-const readReady = (deps: DiagramCommandDeps): Promise<void> => deps.reader?.ready ?? deps.model.ready;
+const readIndex = (deps: DiagramCommandDeps): ModelReader => deps.reader.index;
+const readReady = (deps: DiagramCommandDeps): Promise<void> => deps.reader.ready;
 
 /** Elements for a command invoked from the tree (clicked node plus the multi-selection), or chosen from a picker when invoked from the palette. */
 function elementsOf(deps: DiagramCommandDeps, clicked?: ModelNode, selected?: readonly ModelNode[]): Element[] {

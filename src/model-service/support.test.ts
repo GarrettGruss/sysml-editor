@@ -1,5 +1,4 @@
-import { describe, expect, it } from "vitest";
-import { ModelIndex } from "../model/index.js";
+import { beforeAll, describe, expect, it } from "vitest";
 import { modelOf } from "../../test/support/model.js";
 import { paletteFor } from "../diagram/palette.js";
 import { allowedChildKinds } from "./service.js";
@@ -84,12 +83,14 @@ describe("input validation with inherited names", () => {
 });
 
 describe("delete confirmation", () => {
-  const dx = new ModelIndex();
-  dx.setDocument("file:///w/d.sysml", `package D {
+  let dx: Awaited<ReturnType<typeof modelOf>>;
+  beforeAll(async () => {
+    dx = await modelOf({ "file:///w/d.sysml": `package D {
   part def Engine { attribute mass : Real; }
   part car { part e : Engine; attribute total = e.mass + 1; }
   part other { attribute q = mass; }
-}`);
+}` });
+  });
   it("states the resolved references (count, first locations) and, separately, how many mentions could not be judged", () => {
     const el = dx.findByQualifiedName("D::Engine")[0]!;
     const impact = { ownedMembers: 0, references: 2, unjudged: 1, locations: [{ uri: "file:///w/d.sysml", line: 2, column: 0 }] };

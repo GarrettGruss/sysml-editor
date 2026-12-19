@@ -5,9 +5,9 @@ import { paletteFor } from "../diagram/palette.js";
 
 const U = "file:///w/m.sysml";
 const D = "file:///w/d.sysmld";
-function setup(model: string, d?: string) {
+async function setup(model: string, d?: string) {
   const host = new FakeHost();
-  host.addDocument(U, model);
+  await host.addDocument(U, model);
   if (d) host.addDiagram(D, d, true);
   return { host, svc: new ModelService(host), q: (qn: string) => host.index.findByQualifiedName(qn)[0]! };
 }
@@ -22,7 +22,7 @@ describe("start and done nodes", () => {
     expect(paletteFor("actionFlow").map((i) => i.label).slice(0, 3)).toEqual(["Action", "Start", "Done"]);
   });
   test("start is saved as `first start;` in one edit and drawn at the placement; undo-able as one change", async () => {
-    const { host, svc, q } = setup("package P { action def A { action a; } }", diagram);
+    const { host, svc, q } = await setup("package P { action def A { action a; } }", diagram);
     ok(await svc.addElement(q("P::A"), { kind: "start" }, { diagram: D, placement: { diagram: D, parentNode: "n1", x: 12, y: 34 } }));
     expect(host.disk.get(U)).toMatch(/\{\s*first start;\s*action a;/);
     expect(host.applied).toHaveLength(1);
@@ -30,7 +30,7 @@ describe("start and done nodes", () => {
     expect(doc.nodes.find((n) => n.locator?.kind === "start")).toMatchObject({ x: 12, y: 34, parent: "n1" });
   });
   test("done follows the last node; a second one and a done with nothing to follow are refused", async () => {
-    const { host, svc, q } = setup("package P { action def A { action a; } action def B; }");
+    const { host, svc, q } = await setup("package P { action def A { action a; } action def B; }");
     ok(await svc.addElement(q("P::A"), { kind: "done" }));
     expect(host.disk.get(U)).toMatch(/action a;\s*then done;\s*\}/);
     const again = await svc.addElement(q("P::A"), { kind: "done" });
@@ -40,12 +40,12 @@ describe("start and done nodes", () => {
     expect(host.applied).toHaveLength(1);
   });
   test("only an action can have them", async () => {
-    const { svc, q } = setup("package P { part def X; }");
+    const { svc, q } = await setup("package P { part def X; }");
     const r = await svc.addElement(q("P::X"), { kind: "start" });
     expect(r.ok).toBe(false);
   });
   test("an item with a direction is written before the keyword", async () => {
-    const { host, svc, q } = setup("package P { item def Parcel; action def A; }");
+    const { host, svc, q } = await setup("package P { item def Parcel; action def A; }");
     ok(await svc.addElement(q("P::A"), { kind: "item", name: "parcel", type: "Parcel", direction: "in" }));
     expect(host.disk.get(U)).toContain("in item parcel : Parcel;");
     const bad = await svc.addElement(q("P::A"), { kind: "action", name: "x", direction: "in" });
@@ -56,7 +56,7 @@ describe("start and done nodes", () => {
 describe("connectors through the service (D113, D114)", () => {
   const MODEL = "package P { port def Pw; part def Hub { port a : Pw; port b : Pw; attribute x; attribute y; part base; part kid; action act; } }";
   test("relate writes interface, bind and :> as one saved edit each; invalid pairs are refused and change nothing", async () => {
-    const { host, svc, q } = setup(MODEL);
+    const { host, svc, q } = await setup(MODEL);
     ok(await svc.relate(q("P::Hub::a"), q("P::Hub::b"), "interface"));
     expect(host.disk.get(U)).toContain("interface a to b;");
     ok(await svc.relate(q("P::Hub::x"), q("P::Hub::y"), "binding"));
@@ -74,12 +74,12 @@ describe("connectors through the service (D113, D114)", () => {
   });
   test("an interface is placed on the diagram", async () => {
     const d = JSON.stringify({ version: 1, kind: "general", root: "P", sources: ["m.sysml"], nodes: [{ id: "n1", ref: "P::Hub" }, { id: "n2", ref: "P::Hub::a", parent: "n1" }, { id: "n3", ref: "P::Hub::b", parent: "n1" }], edges: [] });
-    const { host, svc, q } = setup(MODEL, d);
+    const { host, svc, q } = await setup(MODEL, d);
     ok(await svc.relate(q("P::Hub::a"), q("P::Hub::b"), "interface", { diagram: D, placement: { diagram: D } }));
     expect(host.diagramOnDisk(D).edges.some((e) => e.locator?.kind === "interface")).toBe(true);
   });
   test("the direction of a port is set, changed and removed by setProperties, one undo each; a part is refused", async () => {
-    const { host, svc, q } = setup(MODEL);
+    const { host, svc, q } = await setup(MODEL);
     ok(await svc.setProperties({ element: q("P::Hub::a") }, { direction: "out" }));
     expect(host.disk.get(U)).toContain("out port a : Pw;");
     ok(await svc.setProperties({ element: q("P::Hub::a") }, { direction: "inout" }));
@@ -93,7 +93,7 @@ describe("connectors through the service (D113, D114)", () => {
 describe("state authoring through the service (D113, D115)", () => {
   const MODEL = "package P { part def Eng { } state def Lamp { state off; state on; } }";
   test("start leads into the named state, done follows the last one; exhibit state goes into a part only", async () => {
-    const { host, svc, q } = setup(MODEL);
+    const { host, svc, q } = await setup(MODEL);
     ok(await svc.addElement(q("P::Lamp"), { kind: "start", target: "on" }));
     expect(host.disk.get(U)).toMatch(/entry;\s*then on;/);
     ok(await svc.addElement(q("P::Lamp"), { kind: "done" }));
@@ -106,7 +106,7 @@ describe("state authoring through the service (D113, D115)", () => {
     expect((await svc.addElement(q("P::Lamp"), { kind: "exhibit state", name: "x" })).ok).toBe(false);
   });
   test("entry, do and exit are added, changed and removed as one saved edit each", async () => {
-    const { host, svc, q } = setup(MODEL);
+    const { host, svc, q } = await setup(MODEL);
     const t = () => ({ element: q("P::Lamp") });
     ok(await svc.stateAction(t(), "add", "entry", "warmUp"));
     expect(host.disk.get(U)).toContain("entry action warmUp;");
@@ -122,7 +122,7 @@ describe("state authoring through the service (D113, D115)", () => {
 
 describe("done after control nodes (#452)", () => {
   const add = async (body: string) => {
-    const { host, svc, q } = setup(`package P { action def A { ${body} } }`);
+    const { host, svc, q } = await setup(`package P { action def A { ${body} } }`);
     const r = await svc.addElement(q("P::A"), { kind: "done" });
     return { r, text: host.disk.get(U)! };
   };

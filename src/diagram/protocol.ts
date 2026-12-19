@@ -111,7 +111,7 @@ export type ModelIntent =
   /** Nest by dropping (D33): move the declaration of node `id` into the element of node `targetId` (the diagram's root when absent). */
   | { kind: "nest"; id: string; targetId?: string };
 
-import type { RelationshipKind } from "../edit/relationship-kinds.js";
+import type { RelationshipKind } from "../shared/edit/relationship-kinds.js";
 import type { ConnectRelation, NodeCommand, DiagramGesture, DragReport } from "../ui-gestures.js";
 export type { ConnectRelation, NodeCommand };
 
