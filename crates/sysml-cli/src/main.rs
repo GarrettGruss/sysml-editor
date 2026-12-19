@@ -4,6 +4,7 @@ mod apply_cmd;
 mod args;
 mod check_cmd;
 mod commands;
+mod diagram_check_cmd;
 mod discovery;
 mod envelope;
 mod headless;
