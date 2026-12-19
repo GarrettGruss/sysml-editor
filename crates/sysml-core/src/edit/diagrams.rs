@@ -824,3 +824,27 @@ pub(super) fn attach_nest(
         plan.sources.push(source_of(&d.uri, &d.text));
     }
 }
+
+#[cfg(test)]
+mod style_round_trip_tests {
+    use super::serialize_v1;
+    use serde_json::{json, Value};
+
+    /// `style.quickHandles` (#680) and `style.sequenceContext` (#788) are optional keys: a file with them keeps
+    /// them through the writer, and a file without them stays without them.
+    #[test]
+    fn optional_view_settings_round_trip() {
+        let with = json!({"version": 1, "kind": "sequence", "root": "P::I", "sources": [], "nodes": [], "edges": [],
+            "style": {"quickHandles": false, "sequenceContext": false}});
+        let text = serialize_v1(&with);
+        let back: Value = serde_json::from_str(&text).unwrap();
+        assert_eq!(
+            back["style"],
+            json!({"quickHandles": false, "sequenceContext": false})
+        );
+        assert_eq!(serialize_v1(&back), text);
+        let old = json!({"version": 1, "kind": "sequence", "root": "P::I", "sources": [], "nodes": [], "edges": []});
+        let back: Value = serde_json::from_str(&serialize_v1(&old)).unwrap();
+        assert!(back.get("style").is_none());
+    }
+}
