@@ -7708,7 +7708,7 @@ package PhysicalModel {
         @CodeRef { path = "src/webview/requirements/main.ts"; symbol = "src/webview/requirements/main"; 'language' = "typescript"; }
     }
     part src_webview_requirements_matrix_view {
-        // hash: bc033dfbfbdad754
+        // hash: 72028421c4450fd3
         @CodeRef { path = "src/webview/requirements/matrix-view.ts"; symbol = "src/webview/requirements/matrix-view"; 'language' = "typescript"; }
         action matrixMetrics {
             // hash: 978b2008b3e5a0d1
