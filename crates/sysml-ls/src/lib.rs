@@ -129,6 +129,7 @@ pub fn run_with(conn: &Connection, on_listen: Option<OnListen>) -> Result<i32, B
             ..Default::default()
         }),
         workspace_symbol_provider: Some(OneOf::Left(true)),
+        inlay_hint_provider: Some(OneOf::Left(true)),
         semantic_tokens_provider: Some(
             lsp_types::SemanticTokensServerCapabilities::SemanticTokensOptions(
                 lsp_types::SemanticTokensOptions {
@@ -209,6 +210,17 @@ pub fn run_with(conn: &Connection, on_listen: Option<OnListen>) -> Result<i32, B
         .and_then(Value::as_bool)
         .unwrap_or(false);
     server.client_trust = opts.get("trusted").and_then(Value::as_bool);
+    // `sysml.inlayHints.*`: each kind is on unless the client turns it off.
+    if let Some(h) = opts.get("inlayHints") {
+        let flag = |k: &str, d: bool| h.get(k).and_then(Value::as_bool).unwrap_or(d);
+        let d = sysml_core::inlay::InlayOptions::default();
+        server.inlay = sysml_core::inlay::InlayOptions {
+            inherited_types: flag("inheritedTypes", d.inherited_types),
+            implicit_specializations: flag("implicitSpecializations", d.implicit_specializations),
+            default_multiplicities: flag("defaultMultiplicities", d.default_multiplicities),
+            resolved_references: flag("resolvedReferences", d.resolved_references),
+        };
+    }
     let (sock_tx, sock_rx) = crossbeam_channel::unbounded::<socket::SockEvent>();
     let mut hub = hub::Hub::default();
     let mut records = Vec::new();
@@ -596,6 +608,8 @@ struct Server {
     extra_exclude: Vec<String>,
     library_paths: Vec<PathBuf>,
     no_project: bool,
+    /// Which inlay hint kinds to compute (`sysml.inlayHints.*`).
+    inlay: sysml_core::inlay::InlayOptions,
     /// Folder of each bundled project the extension ships, by name.
     bundled: HashMap<String, PathBuf>,
     /// Last diagnostics sent per `sysml.toml`.
@@ -644,6 +658,7 @@ impl Server {
             extra_exclude,
             library_paths,
             no_project,
+            inlay: Default::default(),
             bundled,
             manifest_published: HashMap::new(),
         };
@@ -1757,6 +1772,47 @@ impl Server {
                 };
                 Ok(serde_json::to_value(list).unwrap_or(Value::Null))
             }
+            "textDocument/inlayHint" => {
+                let key = canonical(params["textDocument"]["uri"].as_str().unwrap_or(""));
+                let r: Range = serde_json::from_value(params["range"].clone()).map_err(bad)?;
+                let (a, b) = match (self.offset(&key, r.start), self.offset(&key, r.end)) {
+                    (Some(a), Some(b)) => (a, b),
+                    (Some(a), None) => (a, usize::MAX),
+                    _ => return Ok(json!([])),
+                };
+                let text = self.text_of(&key).map(String::as_str).unwrap_or("");
+                let hints = sysml_core::inlay::inlay_hints(
+                    nav,
+                    &self.engine.ws,
+                    &key,
+                    text,
+                    (a, b),
+                    &self.inlay,
+                );
+                let out: Vec<lsp_types::InlayHint> = hints
+                    .iter()
+                    .map(|h| lsp_types::InlayHint {
+                        position: self.position(&key, h.offset),
+                        label: lsp_types::InlayHintLabel::String(h.label.clone()),
+                        kind: matches!(
+                            h.kind,
+                            sysml_core::inlay::HintKind::InheritedType
+                                | sysml_core::inlay::HintKind::ImplicitSpecialization
+                        )
+                        .then_some(lsp_types::InlayHintKind::TYPE),
+                        text_edits: None,
+                        tooltip: None,
+                        padding_left: Some(!matches!(
+                            h.kind,
+                            sysml_core::inlay::HintKind::InheritedType
+                        )),
+                        padding_right: None,
+                        data: None,
+                    })
+                    .collect();
+                Ok(serde_json::to_value(out).unwrap_or(Value::Null))
+            }
+
             "textDocument/semanticTokens/full" | "textDocument/semanticTokens/range" => {
                 let uri = params["textDocument"]["uri"].as_str().unwrap_or("");
                 let key = canonical(uri);
