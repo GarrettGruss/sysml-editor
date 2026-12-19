@@ -1,21 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { ModelIndex } from "../model/index.js";
+import { modelOf } from "../../test/support/model.js";
+import { type ModelReader } from "../shared/model/reader.js";
 import { generateDocument } from "./generate.js";
 import { FakeDiagrams } from "../agent-tools/test-support.js";
 import { makeSourceMapper, resolveDiagram } from "../diagram/resolve.js";
 import { buildViewModel } from "../diagram/view-model.js";
 import { lintDiagram } from "../diagram/lint.js";
 
-function load(model: string) {
-  const index = new ModelIndex();
-  index.setDocument("file:///w/DoDAF.sysml", readFileSync(join(__dirname, "../../resources/dodaf/DoDAF.sysml"), "utf8"));
-  index.setDocument("file:///w/Model.sysml", model);
+async function load(model: string) {
+  const index = await modelOf({ ["file:///w/DoDAF.sysml"]: readFileSync(join(__dirname, "../../resources/dodaf/DoDAF.sysml"), "utf8"), ["file:///w/Model.sysml"]: model });
   return index;
 }
 
-async function run(index: ModelIndex) {
+async function run(index: ModelReader) {
   const out = new Map<string, string>();
   const diagrams = new FakeDiagrams();
   const report = await generateDocument({
@@ -31,7 +30,7 @@ const structures = (d: FakeDiagrams) => [...d.files].filter(([k]) => /SV-1-Struc
 
 describe("SV-1 structure diagram (#187)", () => {
   it("draws composition, reference, specialisation and typing between the #System definitions", async () => {
-    const ix = load(`package Model { private import DoDAF::*;
+    const ix = await load(`package Model { private import DoDAF::*;
       #System part def Base {}
       #System part def Engine :> Base {}
       #System part def Wheel {}
@@ -52,7 +51,7 @@ describe("SV-1 structure diagram (#187)", () => {
   });
 
   it("CV-2 draws specialisation edges between capability definitions", async () => {
-    const ix = load(`package Model { private import DoDAF::*;
+    const ix = await load(`package Model { private import DoDAF::*;
       package Caps {
         #Capability part def Respond {}
         #Capability part def Dispatch :> Respond {}
@@ -67,7 +66,7 @@ describe("SV-1 structure diagram (#187)", () => {
   });
 
   it("on the dispatch fixture", async () => {
-    const ix = load(readFileSync(join(__dirname, "../../test/fixtures/dodaf-dispatch/Model.sysml"), "utf8"));
+    const ix = await load(readFileSync(join(__dirname, "../../test/fixtures/dodaf-dispatch/Model.sysml"), "utf8"));
     const { diagrams } = await run(ix);
     const found = structures(diagrams);
     expect(found.length).toBeGreaterThan(0);
@@ -91,7 +90,7 @@ describe("run 7 tags (#193)", () => {
     action def Flow { #SystemFunction action answer; #SystemFunction action locate; first answer then locate; }
   }`;
   it("treats a usage typed by a tagged definition as tagged", async () => {
-    const ix = load(model);
+    const ix = await load(model);
     const { selectByMetadata } = await import("./library.js");
     const names = selectByMetadata(ix, "OperationalPerformer").map((e) => e.qualifiedName);
     expect(names).toEqual(expect.arrayContaining(["Model::Ctx::boss", "Model::Ctx::aide"]));
@@ -99,13 +98,13 @@ describe("run 7 tags (#193)", () => {
     expect(report.gaps.filter((g) => g.view === "OV-6c")).toEqual([]);
   });
   it("roots SV-4 at the containing action, not the first function", async () => {
-    const { diagrams } = await run(load(model));
+    const { diagrams } = await run(await load(model));
     const sv4 = [...diagrams.files].find(([k]) => /SV-4/.test(k))?.[1];
     if (!sv4 || sv4 === "invalid") throw new Error("no SV-4");
     expect(sv4.root).toBe("Model::Flow");
   });
   it("SV-1 structure stores no edges; composition is derived when rendered", async () => {
-    const ix = load(model);
+    const ix = await load(model);
     const { diagrams } = await run(ix);
     const [, doc] = structures(diagrams)[0]!;
     if (doc === "invalid") throw new Error("invalid");
@@ -117,7 +116,7 @@ describe("run 7 tags (#193)", () => {
 
 describe("unique view ids (#305)", () => {
   it("names the structure diagram SV-1-Structure, not SV-1", async () => {
-    const ix = load(`package Model { private import DoDAF::*;
+    const ix = await load(`package Model { private import DoDAF::*;
       #System part def A {}
       #System part def B :> A {}
       #System part def Sys { part a : A; part b : B; connect a to b; }

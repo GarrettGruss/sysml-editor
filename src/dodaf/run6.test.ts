@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { ModelIndex } from "../model/index.js";
+import { modelOf } from "../../test/support/model.js";
 import { generateDocument } from "./generate.js";
 import { FakeDiagrams } from "../agent-tools/test-support.js";
 
@@ -9,9 +9,7 @@ const dir = join(__dirname, "../../test/fixtures/dodaf-run6");
 
 describe("OV-5b and SV-4 on the run 6 model (#189, #167)", () => {
   it("draws one OV-5b per owning action and one SV-4 grouped by system", async () => {
-    const index = new ModelIndex();
-    index.setDocument("file:///w/DoDAF.sysml", readFileSync(join(__dirname, "../../resources/dodaf/DoDAF.sysml"), "utf8"));
-    index.setDocument("file:///w/Model.sysml", readFileSync(join(dir, "Model.sysml"), "utf8"));
+    const index = await modelOf({ ["file:///w/DoDAF.sysml"]: readFileSync(join(__dirname, "../../resources/dodaf/DoDAF.sysml"), "utf8"), ["file:///w/Model.sysml"]: readFileSync(join(dir, "Model.sysml"), "utf8") });
     const diagrams = new FakeDiagrams();
     const out = new Map<string, string>();
     const report = await generateDocument({
