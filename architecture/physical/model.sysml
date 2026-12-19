@@ -230,7 +230,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_cli__project_cmd {
-        // hash: 2cee34b6dce400fb
+        // hash: d3997ff1d174c198
         @CodeRef { path = "crates/sysml-cli/src/project_cmd.rs"; symbol = "crates::sysml-cli::project_cmd"; 'language' = "rust"; }
         action add {
             // hash: 7f5fa1f98112e8a8
@@ -1451,7 +1451,7 @@ package PhysicalModel {
         @CodeRef { path = "crates/sysml-core/src/ids/sidecar.rs"; symbol = "crates::sysml-core::ids::sidecar"; 'language' = "rust"; }
     }
     part crates__sysml_core__kpar {
-        // hash: ad606aafc6588939
+        // hash: 2fe44ecfe4db966c
         @CodeRef { path = "crates/sysml-core/src/kpar.rs"; symbol = "crates::sysml-core::kpar"; 'language' = "rust"; }
         action created_now {
             // hash: 6c445f87f9af5ef1
@@ -1466,7 +1466,7 @@ package PhysicalModel {
             @CodeRef { path = "crates/sysml-core/src/kpar.rs"; symbol = "crates::sysml-core::kpar::import_kpar"; 'language' = "rust"; }
         }
         action is_safe_entry_path {
-            // hash: c2f3d44a073fc41a
+            // hash: f76a863e1e44559c
             @CodeRef { path = "crates/sysml-core/src/kpar.rs"; symbol = "crates::sysml-core::kpar::is_safe_entry_path"; 'language' = "rust"; }
         }
         action meta_json {
@@ -3103,7 +3103,7 @@ package PhysicalModel {
         }
     }
     part src_client {
-        // hash: 3112cb1344832c5f
+        // hash: ee6b1968ff3d40b7
         @CodeRef { path = "src/client/index.ts"; symbol = "src/client"; 'language' = "typescript"; }
         action configuredCore {
             // hash: 9b69def13d9a09e1
@@ -3114,7 +3114,7 @@ package PhysicalModel {
             @CodeRef { path = "src/client/index.ts"; symbol = "src/client#promptReloadOnCoreChange"; 'language' = "typescript"; }
         }
         action startRustClient {
-            // hash: 10d8ee3516513887
+            // hash: 5996d47f5b191c2f
             @CodeRef { path = "src/client/index.ts"; symbol = "src/client#startRustClient"; 'language' = "typescript"; }
         }
     }

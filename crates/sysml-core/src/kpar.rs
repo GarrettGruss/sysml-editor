@@ -336,7 +336,26 @@ pub fn is_safe_entry_path(name: &str) -> bool {
     }
     name.trim_end_matches('/')
         .split('/')
-        .all(|c| !c.is_empty() && c != "." && c != "..")
+        .all(|c| !c.is_empty() && c != "." && c != ".." && !is_windows_reserved(c))
+}
+
+/// A path component Windows cannot create as a file: a device name (`CON`, `NUL`, `COM1` ...,
+/// with or without an extension) or one ending in a dot or space (#702).
+fn is_windows_reserved(component: &str) -> bool {
+    if component.ends_with('.') || component.ends_with(' ') {
+        return true;
+    }
+    let stem = component
+        .split('.')
+        .next()
+        .unwrap_or("")
+        .to_ascii_uppercase();
+    let stem = stem.trim_end();
+    matches!(stem, "CON" | "PRN" | "AUX" | "NUL")
+        || (stem.len() == 4
+            && (stem.starts_with("COM") || stem.starts_with("LPT"))
+            && stem.as_bytes()[3].is_ascii_digit()
+            && stem.as_bytes()[3] != b'0')
 }
 
 fn toml_str(s: &str) -> String {
@@ -1033,6 +1052,24 @@ mod tests {
             .filter(|n| n.code == CODE_KPAR_UNSUPPORTED)
             .count();
         assert_eq!(unsupported, 2);
+    }
+
+    #[test]
+    fn reserved_windows_names_are_unsafe() {
+        for bad in [
+            "CON",
+            "a/nul.txt",
+            "Aux.sysml",
+            "com1",
+            "LPT9.x",
+            "a/b.",
+            "a /b",
+        ] {
+            assert!(!is_safe_entry_path(bad), "{bad}");
+        }
+        for ok in ["console.sysml", "a/com10.sysml", "lpt0", "model.sysml"] {
+            assert!(is_safe_entry_path(ok), "{ok}");
+        }
     }
 
     #[test]
