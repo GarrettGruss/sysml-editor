@@ -33,13 +33,21 @@ export function requirementsTests(c: Ctx): Test[] {
   };
   // VS Code drops a raw view.reveal made while the tree refreshes and reports nothing (#776). The product holds its own
   // reveals (holdSelection); a test's raw reveal has no such hold, so repeat it at most 3 times, waiting on the view's selection.
+  // Failure diagnostics: refreshes are counted from the start of the run, so a refresh storm shows as a large count.
+  let refreshes = 0;
+  api.provider.onDidChangeTreeData(() => { refreshes++; });
+  const treeState = (node?: ModelNode): string => {
+    const chain: string[] = [];
+    for (let n: ModelNode | undefined = node, i = 0; n && i < 20; n = api.provider.getParent(n), i++) chain.push(`${n.kind}:${api.provider.viewKnows(n.id) ? "known" : "unknown"}:${String(api.provider.getTreeItem(n).collapsibleState)}`);
+    return `visible=${api.view.visible} selection=${JSON.stringify(api.view.selection.map((x) => x.id))} refreshes=${refreshes} chain=${chain.join(" < ")}`;
+  };
   const revealUntil = async (selected: () => boolean, node: ModelNode) => {
     for (let i = 0; i < 3; i++) {
       await api.view.reveal(node, { select: true, focus: false });
       const t0 = performance.now();
       while (performance.now() - t0 < 3000) { if (selected()) return; await new Promise((r) => setTimeout(r, 100)); }
     }
-    assert.fail("the tree view never selected the node after 3 reveals");
+    assert.fail(`the tree view never selected the node after 3 reveals (${treeState(node)})`);
   };
   const close = async () => {
     await vscode.commands.executeCommand("workbench.action.revertAndCloseActiveEditor");
@@ -325,7 +333,7 @@ export function requirementsTests(c: Ctx): Test[] {
         assert.strictEqual(ed?.document.uri.fsPath, uriOf(file).fsPath, "the text editor is shown");
         assert.match(ed.document.lineAt(ed.selection.active.line).text, /brakeDistance/, "at the declaration");
       }, "go to text");
-      await eventually(async () => assert.strictEqual(String(api.view.selection[0] && api.provider.getTreeItem(api.view.selection[0]).label), "brakeDistance"), "the tree selects it");
+      await eventually(async () => assert.strictEqual(String(api.view.selection[0] && api.provider.getTreeItem(api.view.selection[0]).label), "brakeDistance", treeState()), "the tree selects it");
       // an edit in progress is kept across a refresh; so is the selection
       await gesture(scope, { kind: "input", selector: `[data-key="${qn(`${PR}::chassisMass`)}|text"]`, value: "typing...", event: "input" });
       const doc = textDoc(file)!;
