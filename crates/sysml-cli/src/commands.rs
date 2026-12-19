@@ -48,6 +48,12 @@ pub fn run(cli: &Cli) -> i32 {
             .map_or(true, |v| v != "0" && !v.eq_ignore_ascii_case("false"));
         return crate::mcp::serve(&ws, server, trust);
     }
+    if let Command::Model {
+        action: crate::args::ModelAction::Documents { serve: true, .. },
+    } = &cli.command
+    {
+        return serve_model_documents();
+    }
     let out = match &cli.command {
         Command::Mcp { sub: Some(sub), .. } => crate::mcp::sub_command(&ws, sub),
         Command::Server { sub: Some(_), .. } => crate::server_cmd::status(&ws),
@@ -136,7 +142,7 @@ pub fn run(cli: &Cli) -> i32 {
             action: crate::args::ProjectAction::Check,
         } => crate::project_cmd::check(&ws, &cli.library_path),
         Command::Model {
-            action: crate::args::ModelAction::Documents { paths, library },
+            action: crate::args::ModelAction::Documents { paths, library, .. },
         } => model_documents(&ws, &rebase(paths), *library),
         Command::Physical { action } => crate::physical_cmd::run(&ws, &base, action),
         Command::Index { check, rebuild_ids } => crate::index_cmd::run(&ws, *check, *rebuild_ids),
@@ -684,4 +690,39 @@ fn model_documents(ws: &Path, paths: &[PathBuf], library: bool) -> Outcome {
             text: String::new(),
         },
     }
+}
+
+/// `sysml model documents --serve`: one `model/documents` answer per request line on stdin.
+fn serve_model_documents() -> i32 {
+    use std::io::{BufRead, Write};
+    let mut cache = sysml_ls::LibraryCache::default();
+    let stdout = std::io::stdout();
+    for line in std::io::stdin().lock().lines() {
+        let Ok(line) = line else { return EXIT_IO };
+        if line.trim().is_empty() {
+            continue;
+        }
+        let answer = match serde_json::from_str::<Value>(&line) {
+            Err(e) => json!({"error": format!("bad request: {e}")}),
+            Ok(req) => match req["workspace"].as_str() {
+                None => json!({"error": "bad request: no workspace"}),
+                Some(ws) => {
+                    let library = req["library"].as_bool().unwrap_or(true);
+                    match sysml_ls::model_documents_cached(Path::new(ws), &[], library, &mut cache)
+                    {
+                        Ok(data) => json!({"data": data}),
+                        Err(e) => json!({"error": e}),
+                    }
+                }
+            },
+        };
+        let mut out = stdout.lock();
+        if writeln!(out, "{answer}")
+            .and_then(|()| out.flush())
+            .is_err()
+        {
+            return EXIT_IO;
+        }
+    }
+    EXIT_OK
 }

@@ -18,7 +18,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_cli__args {
-        // hash: 25cbf59e0344facc
+        // hash: 9f53e89886fc174a
         @CodeRef { path = "crates/sysml-cli/src/args.rs"; symbol = "crates::sysml-cli::args"; 'language' = "rust"; }
     }
     part crates__sysml_cli__check_cmd {
@@ -50,10 +50,10 @@ package PhysicalModel {
         }
     }
     part crates__sysml_cli__commands {
-        // hash: 7b1ca142bad4252a
+        // hash: fbd0cb8a7d3c12c7
         @CodeRef { path = "crates/sysml-cli/src/commands.rs"; symbol = "crates::sysml-cli::commands"; 'language' = "rust"; }
         action run {
-            // hash: 69660ff351a4ffba
+            // hash: 353c51317dc648ba
             @CodeRef { path = "crates/sysml-cli/src/commands.rs"; symbol = "crates::sysml-cli::commands::run"; 'language' = "rust"; }
         }
     }
@@ -1619,7 +1619,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__model_api {
-        // hash: 46008e46e0f78423
+        // hash: 9c1a62328a67231d
         @CodeRef { path = "crates/sysml-core/src/model_api.rs"; symbol = "crates::sysml-core::model_api"; 'language' = "rust"; }
         action description {
             // hash: 2666e905e806dc85
@@ -1630,7 +1630,7 @@ package PhysicalModel {
             @CodeRef { path = "crates/sysml-core/src/model_api.rs"; symbol = "crates::sysml-core::model_api::documentation"; 'language' = "rust"; }
         }
         action documents {
-            // hash: e9fa139f6421f739
+            // hash: d1b9d66d994a389b
             @CodeRef { path = "crates/sysml-core/src/model_api.rs"; symbol = "crates::sysml-core::model_api::documents"; 'language' = "rust"; }
         }
         action element {
@@ -2311,11 +2311,15 @@ package PhysicalModel {
         }
     }
     part crates__sysml_ls__documents {
-        // hash: 1b40baa348f5b0da
+        // hash: 4e0fa22b3aabf27f
         @CodeRef { path = "crates/sysml-ls/src/documents.rs"; symbol = "crates::sysml-ls::documents"; 'language' = "rust"; }
         action model_documents {
-            // hash: 871b90490ee0db0b
+            // hash: f74b840bfb74b462
             @CodeRef { path = "crates/sysml-ls/src/documents.rs"; symbol = "crates::sysml-ls::documents::model_documents"; 'language' = "rust"; }
+        }
+        action model_documents_cached {
+            // hash: 1afcef48b48ac638
+            @CodeRef { path = "crates/sysml-ls/src/documents.rs"; symbol = "crates::sysml-ls::documents::model_documents_cached"; 'language' = "rust"; }
         }
     }
     part crates__sysml_ls__hub {
@@ -2323,7 +2327,7 @@ package PhysicalModel {
         @CodeRef { path = "crates/sysml-ls/src/hub.rs"; symbol = "crates::sysml-ls::hub"; 'language' = "rust"; }
     }
     part crates__sysml_ls {
-        // hash: 20094e0deee9b159
+        // hash: 4ea69a0b5ab77a93
         @CodeRef { path = "crates/sysml-ls/src/lib.rs"; symbol = "crates::sysml-ls"; 'language' = "rust"; }
         action contained {
             // hash: 21d977eb6999a037
@@ -13496,6 +13500,8 @@ package PhysicalModel {
     dependency call_crates__sysml_core__tools__service_summary_to_crates__sysml_core__tools_rel_path from crates__sysml_core__tools__service::summary to crates__sysml_core__tools::rel_path;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__validate_validate_document_to_crates__sysml_core__validate_validate_document_with from crates__sysml_core__validate::validate_document to crates__sysml_core__validate::validate_document_with;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_ls__documents_model_documents_to_crates__sysml_ls__documents_model_documents_cached from crates__sysml_ls__documents::model_documents to crates__sysml_ls__documents::model_documents_cached;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_ls__socket_listen_to_crates__sysml_ls__socket_read_frame from crates__sysml_ls__socket::listen to crates__sysml_ls__socket::read_frame;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */

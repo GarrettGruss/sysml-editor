@@ -41,7 +41,7 @@ type BoxError = Box<dyn std::error::Error + Send + Sync>;
 
 mod documents;
 mod hub;
-pub use documents::model_documents;
+pub use documents::{model_documents, model_documents_cached, LibraryCache};
 pub mod socket;
 #[cfg(windows)]
 pub mod winpipe;

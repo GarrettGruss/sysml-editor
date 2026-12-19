@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, renameSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -33,7 +33,50 @@ function commonDir(uris: string[]): string {
   return first.slice(0, n).join("/");
 }
 
-function runBinary(files: Record<string, string>, library: boolean): string {
+/** One `sysml model documents --serve` child per test worker, started on first use; it serializes library documents once. */
+let child: { proc: ChildProcessWithoutNullStreams; pending: ((line: string) => void)[]; buffer: string; stderr: string } | undefined;
+
+function server(): NonNullable<typeof child> {
+  if (child && child.proc.exitCode === null && !child.proc.killed) return child;
+  const proc = spawn(binary, ["model", "documents", "--serve"], { stdio: ["pipe", "pipe", "pipe"] });
+  const c = { proc, pending: [] as ((line: string) => void)[], buffer: "", stderr: "" };
+  proc.stdout.setEncoding("utf8");
+  proc.stdout.on("data", (chunk: string) => {
+    c.buffer += chunk;
+    for (let i = c.buffer.indexOf("\n"); i >= 0; i = c.buffer.indexOf("\n")) {
+      const line = c.buffer.slice(0, i);
+      c.buffer = c.buffer.slice(i + 1);
+      c.pending.shift()?.(line);
+    }
+  });
+  proc.stderr.on("data", (chunk: Buffer) => (c.stderr += chunk.toString()));
+  const fail = () => {
+    for (const p of c.pending.splice(0)) p(JSON.stringify({ error: `sysml model documents --serve exited: ${c.stderr}` }));
+  };
+  proc.on("exit", fail);
+  proc.on("error", fail);
+  proc.unref();
+  (proc.stdout as unknown as { unref(): void }).unref?.();
+  (proc.stderr as unknown as { unref(): void }).unref?.();
+  (proc.stdin as unknown as { unref(): void }).unref?.();
+  process.once("exit", () => proc.kill());
+  child = c;
+  return c;
+}
+
+function ask(dir: string, library: boolean): Promise<string> {
+  const c = server();
+  return new Promise((resolve, reject) => {
+    c.pending.push((line) => {
+      const answer = JSON.parse(line) as { data?: unknown; error?: string };
+      if (answer.error !== undefined) reject(new Error(`sysml model documents failed: ${answer.error}`));
+      else resolve(JSON.stringify(answer.data));
+    });
+    c.proc.stdin.write(JSON.stringify({ workspace: dir, library }) + "\n");
+  });
+}
+
+async function runBinary(files: Record<string, string>, library: boolean): Promise<string> {
   if (!existsSync(binary)) throw new Error(`${binary} is missing: run "cargo build -p sysml-cli" (npm test does this first)`);
   const uris = Object.keys(files);
   const base = commonDir(uris);
@@ -45,25 +88,31 @@ function runBinary(files: Record<string, string>, library: boolean): string {
       mkdirSync(path.dirname(file), { recursive: true });
       writeFileSync(file, files[uri]!);
     }
-    const args = ["model", "documents", "--no-project", "--workspace", dir, "--format", "json"];
-    if (library) args.push("--library");
-    let out: string;
+    let data: string;
     try {
-      out = execFileSync(binary, args, { encoding: "utf8", maxBuffer: 256 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"] });
-    } catch (e) {
-      const err = e as { stdout?: string; stderr?: string };
-      throw new Error(`sysml model documents failed: ${err.stderr || err.stdout || String(e)}`);
+      data = await ask(dir, library);
+    } catch {
+      // The persistent child failed: fall back to one process for this call.
+      const args = ["model", "documents", "--no-project", "--workspace", dir, "--format", "json"];
+      if (library) args.push("--library");
+      let out: string;
+      try {
+        out = execFileSync(binary, args, { encoding: "utf8", maxBuffer: 256 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"] });
+      } catch (e) {
+        const err = e as { stdout?: string; stderr?: string };
+        throw new Error(`sysml model documents failed: ${err.stderr || err.stdout || String(e)}`);
+      }
+      data = JSON.stringify((JSON.parse(out) as { data: unknown }).data);
     }
-    const envelope = JSON.parse(out) as { data: unknown };
     // The temporary folder stands for `base` in every URI.
     const prefix = new URL("file://" + dir.split(path.sep).join("/")).href.replace(/\/$/, "");
-    return JSON.stringify(envelope.data).split(prefix).join(base);
+    return data.split(prefix).join(base);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 }
 
-function documentsOf(files: Record<string, string>, library: boolean): DocumentsResult {
+async function documentsOf(files: Record<string, string>, library: boolean): Promise<DocumentsResult> {
   if (!existsSync(binary)) throw new Error(`${binary} is missing: run "cargo build -p sysml-cli" (npm test does this first)`);
   const st = statSync(binary);
   const hash = createHash("sha256");
@@ -73,7 +122,7 @@ function documentsOf(files: Record<string, string>, library: boolean): Documents
   let text: string;
   if (existsSync(cache)) text = readFileSync(cache, "utf8");
   else {
-    text = runBinary(files, library);
+    text = await runBinary(files, library);
     mkdirSync(cacheDir, { recursive: true });
     const tmp = `${cache}.${process.pid}.tmp`;
     writeFileSync(tmp, text);
@@ -84,7 +133,7 @@ function documentsOf(files: Record<string, string>, library: boolean): Documents
 
 /** The model of `files` (document URI to text), read by the Rust core. */
 export async function modelOf(files: Record<string, string>, options: ModelOptions = {}): Promise<ServerIndex> {
-  const answer = documentsOf(files, options.library ?? true);
+  const answer = await documentsOf(files, options.library ?? true);
   const index = new ServerIndex(
     { request: <T>() => Promise.resolve(answer as unknown as T), onChanged: () => () => {} },
     { key: (u) => u, include: (k) => /\.(sysml|kerml)$/.test(k), retries: 1 },

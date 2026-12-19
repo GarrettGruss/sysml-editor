@@ -34,6 +34,21 @@ fn call(conn: &Connection, id: i32, method: &str, params: Value) -> Result<Value
 /// `root`) limit the workspace documents; none means all of them. With `library`, the library
 /// documents that the chosen documents resolve into (transitively) are included.
 pub fn model_documents(root: &Path, paths: &[String], library: bool) -> Result<Value, String> {
+    model_documents_cached(root, paths, library, &mut LibraryCache::default())
+}
+
+/// Library documents already serialized, by URI. The embedded library never changes, so a caller
+/// that answers many requests (`sysml model documents --serve`) keeps one cache for all of them.
+#[derive(Default)]
+pub struct LibraryCache(std::collections::HashMap<String, Value>);
+
+/// [`model_documents`] with library documents taken from, and added to, `cache`.
+pub fn model_documents_cached(
+    root: &Path,
+    paths: &[String],
+    library: bool,
+    cache: &mut LibraryCache,
+) -> Result<Value, String> {
     let root = std::fs::canonicalize(root).map_err(|e| format!("{}: {e}", root.display()))?;
     let (server, conn) = Connection::memory();
     let handle = std::thread::spawn(move || {
@@ -53,7 +68,9 @@ pub fn model_documents(root: &Path, paths: &[String], library: bool) -> Result<V
                 json!({}),
             )))
             .map_err(|e| e.to_string())?;
-        let all = call(&conn, 2, "model/documents", json!({"library": true}))?;
+        // Only the workspace documents first: serializing the whole library costs seconds, so the
+        // library documents the chosen ones resolve into are fetched by URI afterwards.
+        let all = call(&conn, 2, "model/documents", json!({"library": false}))?;
         let docs = all["documents"].as_array().cloned().unwrap_or_default();
         let wanted: Vec<String> = paths
             .iter()
@@ -69,57 +86,62 @@ pub fn model_documents(root: &Path, paths: &[String], library: bool) -> Result<V
             })
             .collect();
         let mut missing: Vec<String> = Vec::new();
-        let mut keep: Vec<String> = Vec::new();
-        if wanted.is_empty() {
-            keep.extend(
-                docs.iter()
-                    .filter(|d| d["library"] == false)
-                    .filter_map(|d| d["uri"].as_str().map(str::to_string)),
-            );
+        let mut out: Vec<Value> = if wanted.is_empty() {
+            docs
         } else {
+            let mut out = Vec::new();
             for w in &wanted {
-                if docs
-                    .iter()
-                    .any(|d| d["uri"].as_str() == Some(w) && d["library"] == false)
-                {
-                    keep.push(w.clone());
-                } else {
-                    missing.push(w.clone());
+                match docs.iter().find(|d| d["uri"].as_str() == Some(w)) {
+                    Some(d) => out.push(d.clone()),
+                    None => missing.push(w.clone()),
                 }
             }
-        }
+            out
+        };
         if library {
-            let mut i = 0;
-            while i < keep.len() {
-                let doc = docs.iter().find(|d| d["uri"].as_str() == Some(&keep[i]));
-                for e in doc
-                    .and_then(|d| d["elements"].as_array())
-                    .into_iter()
-                    .flatten()
-                {
-                    for hit in e["resolved"]
-                        .as_object()
-                        .into_iter()
-                        .flat_map(|m| m.values())
-                    {
-                        if let Some(u) = hit[0].as_str() {
-                            if !keep.iter().any(|k| k == u) {
-                                keep.push(u.to_string());
+            let mut id = 3;
+            let mut done = 0;
+            while done < out.len() {
+                let mut next: Vec<String> = Vec::new();
+                for d in &out[done..] {
+                    for e in d["elements"].as_array().into_iter().flatten() {
+                        for hit in e["resolved"]
+                            .as_object()
+                            .into_iter()
+                            .flat_map(|m| m.values())
+                        {
+                            if let Some(u) = hit[0].as_str() {
+                                let known = out.iter().any(|d| d["uri"].as_str() == Some(u));
+                                if !known && !next.iter().any(|n| n == u) {
+                                    next.push(u.to_string());
+                                }
                             }
                         }
                     }
                 }
-                i += 1;
+                done = out.len();
+                if next.is_empty() {
+                    break;
+                }
+                let fetch: Vec<&String> =
+                    next.iter().filter(|u| !cache.0.contains_key(*u)).collect();
+                if !fetch.is_empty() {
+                    let got = call(
+                        &conn,
+                        id,
+                        "model/documents",
+                        json!({"uris": fetch, "library": false}),
+                    )?;
+                    id += 1;
+                    for d in got["documents"].as_array().into_iter().flatten() {
+                        if let Some(u) = d["uri"].as_str() {
+                            cache.0.insert(u.to_string(), d.clone());
+                        }
+                    }
+                }
+                out.extend(next.iter().filter_map(|u| cache.0.get(u).cloned()));
             }
         }
-        let out: Vec<&Value> = docs
-            .iter()
-            .filter(|d| {
-                d["uri"]
-                    .as_str()
-                    .is_some_and(|u| keep.iter().any(|k| k == u))
-            })
-            .collect();
         Ok(json!({"revision": all["revision"], "documents": out, "missing": missing}))
     })();
     let _ = call(&conn, 99, "shutdown", Value::Null);

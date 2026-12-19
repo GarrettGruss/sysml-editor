@@ -389,6 +389,11 @@ pub enum ModelAction {
         /// Also include the library documents the chosen documents resolve into
         #[arg(long)]
         library: bool,
+        /// Answer many requests: read one JSON request per line on stdin
+        /// (`{"workspace": DIR, "library": BOOL}`) and write one JSON line per answer
+        /// (`{"data": ...}` or `{"error": ...}`); the library documents are serialized once
+        #[arg(long, conflicts_with = "paths")]
+        serve: bool,
     },
 }
 
