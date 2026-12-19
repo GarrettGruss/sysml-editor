@@ -164,9 +164,9 @@ export async function gradeWorkspace(workspace: string, docFolder = "docs/dodaf"
   const libFile = join(__dirname, "../../resources/dodaf/DoDAF.sysml");
   const hasLibrary = sysml.some((f) => /DoDAF\.sysml$/.test(f));
   const library = findLibrary(libraryDir);
-  // The Rust core reads the files and its built-in standard library; the DoDAF library is added beside the workspace when absent.
+  // The Rust core reads the files and its built-in standard library; the DoDAF library is added beside the workspace when absent (not in a hidden folder: `sysml check` skips those).
   const texts: Record<string, string> = {};
-  if (!hasLibrary && existsSync(libFile)) texts[`${pathToFileURL(root).href}/.dodaf-library/DoDAF.sysml`] = readFileSync(libFile, "utf8");
+  if (!hasLibrary && existsSync(libFile)) texts[`${pathToFileURL(root).href}/zz-dodaf-library/DoDAF.sysml`] = readFileSync(libFile, "utf8");
   const uris = new Map<string, string>();
   for (const f of sysml) {
     const uri = pathToFileURL(f).href;
