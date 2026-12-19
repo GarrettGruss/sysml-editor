@@ -1140,14 +1140,14 @@ export class ModelService {
   }
 
   /** `message [name] [of T] from a to b;` in the interaction `owner`, after its last message. */
-  addMessage(owner: Element, from: string, to: string, spec: { name?: string; itemType?: string; /** `to` is a part to create in the same edit. */ newPart?: boolean } = {}, opts: Origin & { placement?: Omit<Placement, "diagram"> & { diagram?: string } } = {}): Promise<OpResult> {
+  addMessage(owner: Element, from: string, to: string, spec: { name?: string; itemType?: string; /** `to` is a part to create in the same edit. */ newPart?: boolean; /** Write the message after the message with this index in time order, -1 before the first (default: after the last). */ after?: number } = {}, opts: Origin & { placement?: Omit<Placement, "diagram"> & { diagram?: string } } = {}): Promise<OpResult> {
     return this.statementIn(owner, "message", (o) => {
       const ms: MessageSpec = { ...(spec.name !== undefined && spec.name !== "" ? { name: spec.name } : {}), ...(spec.newPart ? { newPart: true } : {}) };
       if (spec.itemType !== undefined && spec.itemType.trim() !== "") {
         const t = this.index.findByQualifiedName(spec.itemType.trim())[0] ?? this.index.resolve(spec.itemType.trim(), o);
         ms.itemType = t ?? spec.itemType.trim();
       }
-      if (this.srv) return this.srv({ op: "addMessage", owner: ref(o), from, to, ...(ms.newPart ? { newPart: true } : {}), ...(ms.name ? { name: ms.name } : {}), ...(ms.itemType ? { itemType: endOf(ms.itemType as Element | string) } : {}) });
+      if (this.srv) return this.srv({ op: "addMessage", owner: ref(o), from, to, ...(ms.newPart ? { newPart: true } : {}), ...(spec.after !== undefined ? { after: spec.after } : {}), ...(ms.name ? { name: ms.name } : {}), ...(ms.itemType ? { itemType: endOf(ms.itemType as Element | string) } : {}) });
       return planAddMessage(this.index, o, from, to, ms);
     }, opts, "Add message");
   }
