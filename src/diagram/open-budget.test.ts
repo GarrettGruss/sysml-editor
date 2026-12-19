@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ModelIndex } from "../model/index.js";
-import type { DiagramDocument } from "./format.js";
+import type { DiagramDocument } from "../shared/diagram-format.js";
 import { OpenPhases } from "./open-phases.js";
 import { DiagramState, refresh } from "./session.js";
 

@@ -3,7 +3,7 @@
  * re-linking and removal. No `vscode` import. Documents are treated as immutable values.
  */
 import type { Element, ModelReader } from "../model/index.js";
-import type { DiagramDocument, DiagramEdge, DiagramNode, ElementReference } from "./format.js";
+import type { DiagramDocument, DiagramEdge, DiagramNode, ElementReference } from "../shared/diagram-format.js";
 import {
   makeSourceMapper, ownedCandidates, referenceFor, resolveDiagram, resolveReference,
   type Resolution, type ResolveOptions,

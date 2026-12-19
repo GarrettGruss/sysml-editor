@@ -1,9 +1,9 @@
 import { execFile, spawn } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, statSync, readdirSync } from "node:fs";
 import * as path from "node:path";
 import * as vscode from "vscode";
 import { CloseAction, ErrorAction, LanguageClient, State, type LanguageClientOptions, type ServerOptions } from "vscode-languageclient/node";
-import { parseCore, serverCandidates, serverEnv, type Core } from "./core-setting.js";
+import { parseCore, serverCandidates, serverEnv, staleBinaryWarning, type Core } from "./core-setting.js";
 import { ModelRequests, type ModelChanged } from "./model-requests.js";
 import type { ApplyPlanResult, ServerPlan, UiToolReply } from "./reverse-requests.js";
 import { affectsServerOptions, dependencyFolders, initializationOptions, type ProjectsReply } from "./project-options.js";
@@ -128,6 +128,18 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
     channel.appendLine(m);
     log(m);
   };
+  say(`server binary: ${command}`);
+  if (context.extensionMode !== vscode.ExtensionMode.Production && command.startsWith(context.extensionPath)) {
+    try {
+      const warn = staleBinaryWarning(command, statSync(command).mtimeMs, newestSource(path.join(context.extensionPath, "crates")));
+      if (warn) {
+        say(`WARNING: ${warn}`);
+        void vscode.window.showWarningMessage(warn);
+      }
+    } catch {
+      // the check is advisory only
+    }
+  }
   const icons = { starting: "$(sync~spin)", running: "$(check)", restarting: "$(sync~spin)", failed: "$(error)", stopped: "$(circle-slash)" };
   const changedListeners = new Set<(e: ModelChanged) => void>();
   let depFolders: string[] = [];
@@ -157,7 +169,11 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
   });
   const show = (s: SupState, detail: string): void => {
     // A restarted server has rebuilt its model: views fetch again.
-    if (s === "running") emitChanged({ revision: 0, changed: [], affected: [] });
+    if (s === "running") {
+      emitChanged({ revision: 0, changed: [], affected: [] });
+      // The first refresh can run before the restarted client is initialised: repeat it once the server answers (#702).
+      void sup.ready().then(refreshProjects, () => undefined);
+    }
     status.text = `${icons[s]} SysML ${s}`;
     status.tooltip = detail || `SysML language server: ${s}`;
     status.show();
@@ -282,4 +298,21 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
     sup.start();
   });
   return api;
+}
+
+/** The newest Rust source file under `dir` (development host check only). */
+function newestSource(dir: string): { path: string; mtimeMs: number } | undefined {
+  let best: { path: string; mtimeMs: number } | undefined;
+  const walk = (d: string): void => {
+    for (const e of readdirSync(d, { withFileTypes: true })) {
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (e.name.endsWith(".rs") || e.name === "Cargo.toml") {
+        const m = statSync(p).mtimeMs;
+        if (!best || m > best.mtimeMs) best = { path: p, mtimeMs: m };
+      }
+    }
+  };
+  walk(dir);
+  return best;
 }

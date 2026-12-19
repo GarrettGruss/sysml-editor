@@ -3,9 +3,11 @@
  * sections and paragraphs. Nothing here imports `vscode`.
  */
 import { quoteName, type Element, type ModelIndex } from "../model/index.js";
-import { derivationForm, derivationOf, isRequirement, isVerificationCase, isVerifyStatement, verifiedRequirement } from "../requirements/relations.js";
+import { derivationForm, derivationOf, isVerificationCase, isVerifyStatement, verifiedRequirement } from "../requirements/relations.js";
+import { isRequirement } from "../shared/requirement-kind.js";
 import { insertDecls, type InsertPosition } from "./body.js";
-import { escapeTerminator, newCommentDecl, trimBlankLines } from "./comment.js";
+import { newCommentDecl, trimBlankLines } from "./comment.js";
+import { escapeTerminator } from "../shared/terminator.js";
 import { attachedStart, declStart } from "./decl.js";
 import { deleteEdit } from "./delete.js";
 import { checkElement, describeElement } from "./guard.js";

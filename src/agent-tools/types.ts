@@ -1,5 +1,5 @@
 import type { Element, ModelIndex, ModelReader } from "../model/index.js";
-import type { DiagramDocument, DiagramProblem } from "../diagram/format.js";
+import type { DiagramDocument, DiagramProblem } from "../shared/diagram-format.js";
 import type { CrossingMeasure } from "../diagram/crossing-store.js";
 import type { SourceMapper } from "../diagram/resolve.js";
 import type { ModelService } from "../model-service/service.js";

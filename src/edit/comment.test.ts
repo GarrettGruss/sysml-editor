@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { ModelIndex, defaultDocumentParser } from "../model/index.js";
-import { buildComment, commentBodyText, commentStyle, escapeTerminator, newCommentDecl, planSetCommentBody, unescapeTerminator } from "./comment.js";
+import { buildComment, commentBodyText, commentStyle, newCommentDecl, planSetCommentBody } from "./comment.js";
+import { escapeTerminator, unescapeTerminator } from "../shared/terminator.js";
 import { applyEdits, groupByUri } from "./text.js";
 
 const URI = "file:///w/c.sysml";

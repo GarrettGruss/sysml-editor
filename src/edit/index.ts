@@ -16,7 +16,7 @@ export { planSetDirection, canHaveDirection } from "./direction.js";
 export { writeReference, referenceText, enclosingPackage, type WrittenReference } from "./refs.js";
 export { checkDocument, checkElement } from "./guard.js";
 export * from "./behavior.js";
-export { planNest, nestProblem, nestFamily } from "./nest.js";
+export { planNest, nestProblem } from "./nest.js";
 export { planConvert, planReplaceReference, planReverse, convertTargets } from "./repair.js";
 export { planAddMetadata, planWithMetadata, planSetValue, valueText, planRemoveMetadata, metadataParts, type MetadataSpec, type MetadataValue, type MetadataParts } from "./tagging.js";
 export { relationshipKinds, refusalText, type RelationshipKind, type RelationshipKindEntry } from "./relationship-kinds.js";
