@@ -103,7 +103,9 @@ export function tokenize(text: string): Tok[] {
     } else {
       const len = text.slice(i, i + 3).length === 3 && PUNCT3.has(text.slice(i, i + 3)) ? 3 : PUNCT2.has(text.slice(i, i + 2)) ? 2 : PUNCT1.has(text[i]!) ? 1 : 0;
       if (len > 0) push("punct", i, i + len);
-      i += len || (c >= 0xd800 && c <= 0xdbff && i + 1 < n ? 2 : 1);
+      // A lone `!` is the start of `!=`: the ANTLR lexer fails after consuming it and its error recovery drops the next character too.
+      const skip = (at: number) => (text.charCodeAt(at) >= 0xd800 && text.charCodeAt(at) <= 0xdbff && at + 1 < n ? 2 : 1);
+      i += len || (c === 0x21 && i + 1 < n ? 1 + skip(i + 1) : skip(i));
     }
   }
   return remember(text, out);

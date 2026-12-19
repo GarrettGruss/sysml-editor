@@ -272,6 +272,9 @@ package Allocations {
     allocation a_e_3a18r0rv30sh_ecb4e6e1 {
         @Allocation { source = "e_3a18r0rv30sh"; targetGlob = "src/model/**"; }
     }
+    allocation a_e_3a18r0rv30sh_shared_model {
+        @Allocation { source = "e_3a18r0rv30sh"; targetGlob = "src/shared/model/**"; }
+    }
     allocation a_e_3bc785zp8zd5_366878d2 {
         @Allocation { source = "e_3bc785zp8zd5"; target = "e_16k2j0mmc4e1"; targetPath = "src/dodaf/command-flow.ts"; targetSymbol = "src/dodaf/command-flow"; }
     }
@@ -1629,7 +1632,7 @@ package Allocations {
         @Allocation { source = "e_nmy74tn4z0s3"; target = "e_3r81e9mqy0c4"; targetPath = "src/workspace/parse-worker-client.ts"; targetSymbol = "src/workspace/parse-worker-client"; }
     }
     allocation a_e_nmy74tn4z0s3_5c4770d8 {
-        @Allocation { source = "e_nmy74tn4z0s3"; target = "e_7wb70k4n8qhp"; targetPath = "src/workspace/gone-file.ts"; targetSymbol = "src/workspace/gone-file"; }
+        @Allocation { source = "e_nmy74tn4z0s3"; target = "e_7wb70k4n8qhp"; targetPath = "src/util/gone-file.ts"; targetSymbol = "src/util/gone-file"; }
     }
     allocation a_e_nmy74tn4z0s3_8ac1768c {
         @Allocation { source = "e_nmy74tn4z0s3"; target = "e_fhasz7emd3fp"; targetPath = "src/workspace/workspace-model.ts"; targetSymbol = "src/workspace/workspace-model"; }
@@ -1887,7 +1890,7 @@ package Allocations {
         @Allocation { source = "e_s9bshsa4fpx4"; target = "e_3r81e9mqy0c4"; targetPath = "src/workspace/parse-worker-client.ts"; targetSymbol = "src/workspace/parse-worker-client"; }
     }
     allocation a_e_s9bshsa4fpx4_5c4770d8 {
-        @Allocation { source = "e_s9bshsa4fpx4"; target = "e_7wb70k4n8qhp"; targetPath = "src/workspace/gone-file.ts"; targetSymbol = "src/workspace/gone-file"; }
+        @Allocation { source = "e_s9bshsa4fpx4"; target = "e_7wb70k4n8qhp"; targetPath = "src/util/gone-file.ts"; targetSymbol = "src/util/gone-file"; }
     }
     allocation a_e_s9bshsa4fpx4_8ac1768c {
         @Allocation { source = "e_s9bshsa4fpx4"; target = "e_fhasz7emd3fp"; targetPath = "src/workspace/workspace-model.ts"; targetSymbol = "src/workspace/workspace-model"; }
