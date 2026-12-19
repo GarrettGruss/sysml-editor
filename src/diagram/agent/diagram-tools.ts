@@ -318,7 +318,7 @@ const layoutDiagram: ToolDefinition = {
     "(the returned description then has no positions). Only the diagram changes. Returns JSON with `applied` (editor, file or none) and the diagram as it is now. Not available in an untrusted workspace.",
   inputSchema: {
     type: "object",
-    properties: { full: fullProp, path: pathProp, direction: { type: "string", enum: ["down", "right"], description: "Optional layout direction, stored in the diagram's style like the toolbar Direction button: down (top to bottom) or right (left to right). Omit to keep the current direction." } },
+    properties: { full: fullProp, path: pathProp, direction: { type: "string", enum: ["down", "right", "left", "up"], description: "Optional layout direction, stored in the diagram's style like the toolbar Direction button: down (top to bottom), right (left to right), left (right to left) or up (bottom to top). Omit to keep the current direction." } },
     required: ["path"],
     additionalProperties: false,
   },
@@ -326,7 +326,7 @@ const layoutDiagram: ToolDefinition = {
   async handler(input, ctx) {
     const svc = writable(ctx);
     const d = (input as { direction?: unknown }).direction;
-    if (d !== undefined && d !== "down" && d !== "right") throw new ToolError('direction must be "down" or "right".');
+    if (d !== undefined && d !== "down" && d !== "right" && d !== "left" && d !== "up") throw new ToolError('direction must be "down", "right", "left" or "up".');
     return wrote(ctx, await svc.layout(checkedPath(input), d), {}, input.full === true);
   },
 };

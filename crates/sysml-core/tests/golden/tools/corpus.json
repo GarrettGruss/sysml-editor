@@ -144010,7 +144010,7 @@
     "direction": "sideways"
    },
    "ok": false,
-   "error": "Invalid input for sysml_layout_diagram: input.direction must be one of \"down\", \"right\"."
+   "error": "Invalid input for sysml_layout_diagram: input.direction must be one of \"down\", \"right\", \"left\", \"up\"."
   },
   {
    "workspace": "test/fixtures/run12",
@@ -147077,7 +147077,7 @@
     "direction": "sideways"
    },
    "ok": false,
-   "error": "Invalid input for sysml_layout_diagram: input.direction must be one of \"down\", \"right\"."
+   "error": "Invalid input for sysml_layout_diagram: input.direction must be one of \"down\", \"right\", \"left\", \"up\"."
   },
   {
    "workspace": "test/fixtures/run12",
@@ -148728,7 +148728,7 @@
     "direction": "sideways"
    },
    "ok": false,
-   "error": "Invalid input for sysml_layout_diagram: input.direction must be one of \"down\", \"right\"."
+   "error": "Invalid input for sysml_layout_diagram: input.direction must be one of \"down\", \"right\", \"left\", \"up\"."
   },
   {
    "workspace": "test/fixtures/run12",
@@ -162486,7 +162486,7 @@
     "direction": "sideways"
    },
    "ok": false,
-   "error": "Invalid input for sysml_layout_diagram: input.direction must be one of \"down\", \"right\"."
+   "error": "Invalid input for sysml_layout_diagram: input.direction must be one of \"down\", \"right\", \"left\", \"up\"."
   },
   {
    "workspace": "test/fixtures/run13",
@@ -164529,7 +164529,7 @@
     "direction": "sideways"
    },
    "ok": false,
-   "error": "Invalid input for sysml_layout_diagram: input.direction must be one of \"down\", \"right\"."
+   "error": "Invalid input for sysml_layout_diagram: input.direction must be one of \"down\", \"right\", \"left\", \"up\"."
   },
   {
    "workspace": "test/fixtures/run13",
@@ -166552,7 +166552,7 @@
     "direction": "sideways"
    },
    "ok": false,
-   "error": "Invalid input for sysml_layout_diagram: input.direction must be one of \"down\", \"right\"."
+   "error": "Invalid input for sysml_layout_diagram: input.direction must be one of \"down\", \"right\", \"left\", \"up\"."
   },
   {
    "workspace": "test/fixtures/run13",
@@ -168970,7 +168970,7 @@
     "direction": "sideways"
    },
    "ok": false,
-   "error": "Invalid input for sysml_layout_diagram: input.direction must be one of \"down\", \"right\"."
+   "error": "Invalid input for sysml_layout_diagram: input.direction must be one of \"down\", \"right\", \"left\", \"up\"."
   },
   {
    "workspace": "test/fixtures/run13",
@@ -170065,7 +170065,7 @@
     "direction": "sideways"
    },
    "ok": false,
-   "error": "Invalid input for sysml_layout_diagram: input.direction must be one of \"down\", \"right\"."
+   "error": "Invalid input for sysml_layout_diagram: input.direction must be one of \"down\", \"right\", \"left\", \"up\"."
   },
   {
    "workspace": "test/fixtures/run13",
@@ -172650,7 +172650,7 @@
     "direction": "sideways"
    },
    "ok": false,
-   "error": "Invalid input for sysml_layout_diagram: input.direction must be one of \"down\", \"right\"."
+   "error": "Invalid input for sysml_layout_diagram: input.direction must be one of \"down\", \"right\", \"left\", \"up\"."
   },
   {
    "workspace": "test/fixtures/run13",
@@ -208054,7 +208054,7 @@
     "direction": "sideways"
    },
    "ok": false,
-   "error": "Invalid input for sysml_layout_diagram: input.direction must be one of \"down\", \"right\"."
+   "error": "Invalid input for sysml_layout_diagram: input.direction must be one of \"down\", \"right\", \"left\", \"up\"."
   },
   {
    "workspace": "test/fixtures/workspace-basic",
@@ -209903,7 +209903,7 @@
     "direction": "sideways"
    },
    "ok": false,
-   "error": "Invalid input for sysml_layout_diagram: input.direction must be one of \"down\", \"right\"."
+   "error": "Invalid input for sysml_layout_diagram: input.direction must be one of \"down\", \"right\", \"left\", \"up\"."
   },
   {
    "workspace": "test/fixtures/workspace-basic",
@@ -211475,7 +211475,7 @@
     "direction": "sideways"
    },
    "ok": false,
-   "error": "Invalid input for sysml_layout_diagram: input.direction must be one of \"down\", \"right\"."
+   "error": "Invalid input for sysml_layout_diagram: input.direction must be one of \"down\", \"right\", \"left\", \"up\"."
   },
   {
    "workspace": "test/fixtures/workspace-basic",
@@ -212887,7 +212887,7 @@
     "direction": "sideways"
    },
    "ok": false,
-   "error": "Invalid input for sysml_layout_diagram: input.direction must be one of \"down\", \"right\"."
+   "error": "Invalid input for sysml_layout_diagram: input.direction must be one of \"down\", \"right\", \"left\", \"up\"."
   },
   {
    "workspace": "test/fixtures/workspace-basic",
@@ -214010,7 +214010,7 @@
     "direction": "sideways"
    },
    "ok": false,
-   "error": "Invalid input for sysml_layout_diagram: input.direction must be one of \"down\", \"right\"."
+   "error": "Invalid input for sysml_layout_diagram: input.direction must be one of \"down\", \"right\", \"left\", \"up\"."
   },
   {
    "workspace": "test/fixtures/workspace-basic",
@@ -215532,7 +215532,7 @@
     "direction": "sideways"
    },
    "ok": false,
-   "error": "Invalid input for sysml_layout_diagram: input.direction must be one of \"down\", \"right\"."
+   "error": "Invalid input for sysml_layout_diagram: input.direction must be one of \"down\", \"right\", \"left\", \"up\"."
   },
   {
    "workspace": "test/fixtures/workspace-basic",
@@ -216741,7 +216741,7 @@
     "direction": "sideways"
    },
    "ok": false,
-   "error": "Invalid input for sysml_layout_diagram: input.direction must be one of \"down\", \"right\"."
+   "error": "Invalid input for sysml_layout_diagram: input.direction must be one of \"down\", \"right\", \"left\", \"up\"."
   },
   {
    "workspace": "test/fixtures/workspace-basic",
@@ -218259,7 +218259,7 @@
     "direction": "sideways"
    },
    "ok": false,
-   "error": "Invalid input for sysml_layout_diagram: input.direction must be one of \"down\", \"right\"."
+   "error": "Invalid input for sysml_layout_diagram: input.direction must be one of \"down\", \"right\", \"left\", \"up\"."
   },
   {
    "workspace": "test/fixtures/workspace-basic",

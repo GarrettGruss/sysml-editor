@@ -98,7 +98,7 @@ fn key(s: &str) -> String {
     split_qualified(s).join("\0")
 }
 
-fn position(text: &str, off: usize) -> (usize, usize) {
+pub(super) fn position(text: &str, off: usize) -> (usize, usize) {
     let before = &text[..off];
     let line = before.matches('\n').count();
     let start = before.rfind('\n').map_or(0, |i| i + 1);

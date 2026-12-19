@@ -95,10 +95,10 @@ export const showsQuickHandles = (doc: Pick<DiagramDocument, "style">): boolean 
 export const showsSequenceContext = (doc: Pick<DiagramDocument, "style">): boolean => doc.style?.sequenceContext !== false;
 
 export const showsContainment = (doc: Pick<DiagramDocument, "style">): boolean => doc.style?.containment === true;
-/** The stored layout direction (D71); anything but `down` or `right` is ignored. */
-export function layoutDirectionOf(doc: Pick<DiagramDocument, "style">): "down" | "right" | undefined {
+/** The stored layout direction (D71); anything but `down`, `right`, `left` or `up` is ignored. */
+export function layoutDirectionOf(doc: Pick<DiagramDocument, "style">): "down" | "right" | "left" | "up" | undefined {
   const d = doc.style?.layoutDirection;
-  return d === "down" || d === "right" ? d : undefined;
+  return d === "down" || d === "right" || d === "left" || d === "up" ? d : undefined;
 }
 
 /** Compartment titles hidden on a node. */

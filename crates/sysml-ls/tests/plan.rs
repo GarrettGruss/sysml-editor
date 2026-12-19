@@ -488,3 +488,41 @@ fn a_plan_for_an_open_or_changed_document_is_checked_against_what_the_server_hol
     assert!(r["edit"].is_object(), "{r}");
     c.stop();
 }
+
+#[test]
+fn several_changes_of_one_renamed_element_keep_finding_it() {
+    // Rename, short name, multiplicity and subsetting of one element (the shorthand label of the editors).
+    let dir = tmp("planone");
+    let a = write(
+        &dir,
+        "a.sysml",
+        "package A {\n  part def E;\n  part def V { part spare; part engine : E; }\n}\n",
+    );
+    let mut c = Client::start(&dir);
+    let id = json!({"$el": "A::V::engine"});
+    let r = c.request(
+        "model/plan",
+        json!({"intent": [
+            {"op": "rename", "id": id, "newName": "motor"},
+            {"op": "setMultiplicity", "id": id, "multiplicity": "[0..2]"},
+            {"op": "setSubsetting", "id": id, "refs": ["spare"]},
+            {"op": "setShortName", "id": id, "shortName": "m1"}
+        ]}),
+    );
+    assert!(r.get("refused").is_none(), "{r}");
+    let edits = r["plan"]["edits"].as_array().unwrap();
+    assert_eq!(edits.len(), 1, "{r}");
+    let text = std::fs::read_to_string(&a).unwrap();
+    let (s, e) = (
+        edits[0]["range"]["start"].as_u64().unwrap() as usize,
+        edits[0]["range"]["end"].as_u64().unwrap() as usize,
+    );
+    let out = format!(
+        "{}{}{}",
+        &text[..s],
+        edits[0]["newText"].as_str().unwrap(),
+        &text[e..]
+    );
+    assert!(out.contains("part <m1> motor : E[0..2] :> spare;"), "{out}");
+    c.stop();
+}

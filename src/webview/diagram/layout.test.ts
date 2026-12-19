@@ -70,6 +70,29 @@ describe("layout", () => {
     expect(l.boxes.get(vm.nodes[0]!.id)).toMatchObject({ x: 100, y: 100 });
     expect(countOverlaps(vm, absoluteBoxes(vm, l.boxes))).toBe(0);
   });
+  it("left and up keep nested nodes in their container below its compartments, ports on borders, and stored positions where they are", async () => {
+    for (const d of ["left", "up"] as const) {
+      const vm = { ...vmOf("drivetrain-interconnection.sysmld"), layoutDirection: d };
+      const fwd = await layoutDiagram({ ...vm, layoutDirection: d === "left" ? "right" : "down" }, elk, measure);
+      const l = await layoutDiagram(vm, elk, measure);
+      const abs = absoluteBoxes(vm, l.boxes);
+      expect(countOutsideParent(vm, abs), d).toBe(0);
+      expect(countOverCompartments(vm, abs, measure), d).toBe(0);
+      expect(countOverlaps(vm, abs), d).toBe(0);
+      for (const n of vm.nodes.filter((x) => x.attachedTo !== undefined)) {
+        const b = abs.get(n.id)!, o = abs.get(n.attachedTo!)!, cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+        expect((Math.abs(cx - o.x) <= 2 || Math.abs(cx - (o.x + o.w)) <= 2) && cy >= o.y && cy <= o.y + o.h, `${d} ${n.id}`).toBe(true);
+        // left: a port flips to the other side of its owner
+        if (d === "left") { const f = fwd.boxes.get(n.id)!, m = l.boxes.get(n.id)!; expect(m.x + m.w / 2, n.id).toBe(fwd.boxes.get(n.attachedTo!)!.w - (f.x + f.w / 2)); }
+      }
+      for (const b of abs.values()) { expect(b.x, d).toBeGreaterThanOrEqual(0); expect(b.y, d).toBeGreaterThanOrEqual(0); }
+    }
+    const stored = { ...vmOf("ports-general-auto.sysmld"), layoutDirection: "left" as const };
+    stored.nodes[0]!.geometry = { x: 100, y: 100 };
+    const l = await layoutDiagram(stored, elk, measure);
+    expect(l.boxes.get(stored.nodes[0]!.id)).toMatchObject({ x: 100, y: 100 });
+    expect(countOverlaps(stored, absoluteBoxes(stored, l.boxes))).toBe(0);
+  });
   it("nests children inside their container and puts ports on borders", async () => {
     const vm = vmOf("drivetrain-interconnection.sysmld");
     const l = await layoutDiagram(vm, elk, measure);
@@ -192,7 +215,7 @@ describe("legend (D49)", () => {
 describe("layout direction and decision rank (D70, D71)", () => {
   const n = (id: string, extra: object = {}) => ({ id, shape: "usage" as const, label: id, resolved: true, ...extra });
   const e = (id: string, source: string, target: string) => ({ id, source, target, style: "succession" as const, derived: false, resolved: true });
-  const mk = (kind: "actionFlow" | "general", layoutDirection?: "down" | "right") => ({
+  const mk = (kind: "actionFlow" | "general", layoutDirection?: "down" | "right" | "left" | "up") => ({
     kind, root: "r",
     nodes: [n("a"), n("b"), n("c"), n("d1", { variant: "decide" }), n("d2", { variant: "decide" })],
     edges: [e("1", "a", "d1"), e("2", "d1", "b"), e("3", "b", "d2"), e("4", "d2", "c")],
@@ -212,5 +235,27 @@ describe("layout direction and decision rank (D70, D71)", () => {
     expect(forced.boxes.get("b")!.y).toBeGreaterThan(forced.boxes.get("a")!.y);
     const flipped = await layoutDiagram(mk("actionFlow", "right"), elk, measure);
     expect(flipped.boxes.get("b")!.x).toBeGreaterThan(flipped.boxes.get("a")!.x);
+  });
+  it("lays out left and up as the mirror of right and down", async () => {
+    for (const [mirror, base, axis] of [["left", "right", "x"], ["up", "down", "y"]] as const) {
+      const f = await layoutDiagram(mk("general", base), elk, measure);
+      const m = await layoutDiagram(mk("general", mirror), elk, measure);
+      const size = axis === "x" ? "w" : "h";
+      const order = (r: typeof f) => ["a", "b", "c"].sort((p, q) => r.boxes.get(p)![axis] - r.boxes.get(q)![axis]);
+      expect(order(m)).toEqual(order(f).reverse());
+      const ids = ["a", "b", "c", "d1", "d2"];
+      for (const p of ids) expect(m.boxes.get(p)![size]).toBe(f.boxes.get(p)![size]);
+      for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
+        const p = m.boxes.get(ids[i]!)!, q = m.boxes.get(ids[j]!)!;
+        expect(p.x + p.w <= q.x || q.x + q.w <= p.x || p.y + p.h <= q.y || q.y + q.h <= p.y).toBe(true);
+      }
+      for (const [id, pts] of m.routes) {
+        const e = mk("general").edges.find((x) => x.id === id)!;
+        const s = m.boxes.get(e.source)!, t = m.boxes.get(e.target)!;
+        const on = (pt: { x: number; y: number }, b: typeof s) => pt.x >= b.x - 1 && pt.x <= b.x + b.w + 1 && pt.y >= b.y - 1 && pt.y <= b.y + b.h + 1;
+        expect(on(pts[0]!, s)).toBe(true);
+        expect(on(pts[pts.length - 1]!, t)).toBe(true);
+      }
+    }
   });
 });
