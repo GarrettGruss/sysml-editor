@@ -67,6 +67,8 @@ Each phase ships something usable. Each numbered task is one PR with its own ver
 
 ## 6. Remove the TypeScript core
 
-- [ ] 6.1 Delete `src/parser`, `src/model`, `src/edit`; verify `npm run typecheck`, `npm test`, `cargo test`
-- [ ] 6.1a Delete `src/workspace`, tool handler logic and the Node `cli/` logic; keep UI-driver code; verify integration suites
-- [ ] 6.2 Apply the approved CLAUDE.md wording (D132) and update docs; verify no remaining references to removed paths
+D131 is complete: the TypeScript core was removed in v0.13.0 (#514).
+
+- [x] 6.1 Delete `src/parser`, `src/model`, `src/edit`; verify `npm run typecheck`, `npm test`, `cargo test`
+- [x] 6.1a Delete `src/workspace`, tool handler logic and the Node `cli/` logic; keep UI-driver code; verify integration suites
+- [x] 6.2 Apply the approved CLAUDE.md wording (D132) and update docs; verify no remaining references to removed paths

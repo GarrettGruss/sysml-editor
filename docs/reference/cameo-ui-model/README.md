@@ -64,4 +64,4 @@ The merge step greps for `TODO xref`. Do not define the missing element yourself
 
 ## Verification
 
-Every `.sysml` file must parse with zero syntax errors using `src/parser/parse.ts` (see `scripts/parser-gate.ts`).
+Every `.sysml` file must parse with zero syntax errors using `sysml check`.

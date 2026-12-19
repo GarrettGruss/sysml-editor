@@ -366,7 +366,7 @@ export class ModelService {
     return { ...out, warning: reason };
   }
 
-  /** With the Rust core: the server plans (`model/plan`); undefined with the TypeScript core. */
+  /** With the Rust core: the server plans (`model/plan`). */
   private srv(op: ServerIntent | ServerIntent[], closed: readonly LoadedDiagram[] = []): Promise<PlanResult> {
     return this.host.serverPlan(op, closed);
   }

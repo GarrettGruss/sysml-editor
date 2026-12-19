@@ -123,7 +123,7 @@ package SysMLEditorLinks {
     }
 
     interface def MarkdownPreviewToExtensionHost :> CallLink {
-        doc /* markdownPreview uses extensionHost through in-process calls. Code: 5 import and call edges from markdownPreview to extensionHost (plugin -> diagramHost, modelHost; webview -> diagramHost). 1 edges back from extensionHost to markdownPreview (host -> plugin). For example src/markdown/plugin.ts -> src/diagram/view-model.ts; src/markdown/preview.ts -> src/workspace/workspace-model.ts. */
+        doc /* markdownPreview uses extensionHost through in-process calls. Code: 5 import and call edges from markdownPreview to extensionHost (plugin -> diagramHost, modelHost; webview -> diagramHost). 1 edges back from extensionHost to markdownPreview (host -> plugin). For example src/markdown/plugin.ts -> src/diagram/view-model.ts; src/markdown/preview.ts -> src/client/workspace-files.ts. */
     }
 
     interface def ExtensionHostToMcp :> CallLink {

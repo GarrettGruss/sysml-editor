@@ -1,6 +1,6 @@
 # Verification
 
-Run with the project's own code: every file parsed with `ModelIndex` (ANTLR parser) next to the standard library (`fixtures/sysml-v2-release/sysml.library`), then `findUnresolvedNames` (src/agent-tools/unresolved.ts) per file.
+Run with the project's own code: every file checked with `sysml check` next to the standard library (`fixtures/sysml-v2-release/sysml.library`), reporting unresolved names per file.
 
 ## Result
 

@@ -700,7 +700,7 @@ export function foldersTests(c: Ctx): Test[] {
         await waitFor(() => !indexed("dfc.sysml"), 20000, "the file leaves the index");
         assert.ok(!existsSync(dir("dfc.sysml")), "gone from disk");
         await waitFor(async () => !(await vkids(tmp)).some((k) => label(k) === "dfc.sysml"), 20000, "the node leaves the tree");
-        // The agent tools read the TypeScript index, which with sysml.core rust follows the deletion on its own schedule.
+        // The agent tools read the server's model, which follows the deletion on its own schedule.
         let listed = "";
         await waitFor(async () => { listed = (await api.agent.testCallToolOverMcp("sysml_list_files", {})).text; return !listed.includes("dfc.sysml") && listed.includes("dfa.sysml"); }, 20000, "sysml_list_files drops the file").catch(() => assert.fail(listed));
       } finally {
@@ -724,7 +724,7 @@ export function foldersTests(c: Ctx): Test[] {
         else await vscode.workspace.fs.delete(vscode.Uri.file(dir(name)), { recursive: true });
         await waitFor(() => !indexed(name, "gone.sysml"), 20000, `${how}: the deleted folder's open file leaves the index`);
         await waitFor(async () => !(await vkids(tmp)).some((k) => label(k) === name), 20000, `${how}: the folder leaves the tree`);
-        // The agent tools read the TypeScript index, which with sysml.core rust follows the deletion on its own schedule.
+        // The agent tools read the server's model, which follows the deletion on its own schedule.
         let listed = "";
         await waitFor(async () => !(listed = (await api.agent.testCallToolOverMcp("sysml_list_files", {})).text).includes(`${name}/gone.sysml`), 20000, `${how}: sysml_list_files drops the file`).catch(() => assert.fail(listed));
         await vscode.commands.executeCommand("workbench.action.closeAllEditors");

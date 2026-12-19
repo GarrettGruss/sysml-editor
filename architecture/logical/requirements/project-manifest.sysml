@@ -192,7 +192,7 @@ package SysMLEditorRequirements {
         satisfy projectManifestCapability::projectManifestAndDiscovery by SysMLEditor::core::manifestLoader::projectScope;
         satisfy projectManifestCapability::projectManifestAndDiscovery by SysMLEditor::core::manifestLoader::dependencyResolver;
         satisfy projectManifestCapability::projectManifestAndDiscovery by SysMLEditor::languageServer::lspRouter;
-        /* crates/sysml-core/src/project.rs in_scope, glob_match and collect_project_files apply [scope] and the default globs; src/workspace/exclude.ts applies sysml.exclude */
+        /* crates/sysml-core/src/project.rs in_scope, glob_match and collect_project_files apply [scope] and the default globs; src/client/workspace-files.ts applies sysml.exclude */
         satisfy projectManifestCapability::scopeSettings by SysMLEditor::core::manifestLoader::projectScope;
         satisfy projectManifestCapability::scopeSettings by SysMLEditor::extensionHost::modelHost::workspaceModel;
         /* crates/sysml-core/src/manifest.rs parses the dependency forms; resolver.rs and dependencies.rs resolve path, library folders and bundled projects with one version per name */

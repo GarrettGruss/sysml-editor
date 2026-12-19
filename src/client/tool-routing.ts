@@ -26,7 +26,7 @@ export interface ToolRouter {
    * editor) the element the plan inserts is placed there in the same edit: one undo step for text and node (`placed` says whether).
    */
   applyPlan(plan: ServerPlan, opts?: { place?: string; created?: string }): Promise<ApplyPlanResult & { placed?: boolean; stale?: boolean }>;
-  /** The in-extension handlers (the TypeScript core). */
+  /** The handlers that run in the extension host. */
   local(name: string, input: object): Promise<ToolResult>;
   trusted(): boolean;
   /**

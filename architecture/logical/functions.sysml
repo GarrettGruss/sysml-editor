@@ -328,13 +328,13 @@ package SysMLEditorFunctions {
         action supportManifest : SupportProjectManifest;
     }
     #SystemFunction action def SelectCore {
-        doc /* Choose the Rust or the TypeScript core by the sysml.core setting and find the server binary. Performed by CoreSelector; code: src/client/core-setting.ts. */
+        doc /* Find the server binary (the sysml.core setting is deprecated and ignored). Performed by CoreSelector; code: src/client/core-setting.ts. */
     }
     #SystemFunction action def SuperviseServer {
         doc /* Start the language server, restart it after a crash and stop it on deactivate. Performed by ServerSupervisor; code: src/client/{index,supervisor,restart-policy}.ts. */
     }
     #SystemFunction action def ScanWorkspace {
-        doc /* Scan the workspace files in a parse worker and keep documents in step with disk and editors. Performed by WorkspaceModel; code: src/workspace/{workspace-model,scan-tracker,gone-file,parse-worker-client,parse-worker-protocol}.ts. */
+        doc /* Keep the workspace files in step with disk and editors through the language server. Performed by WorkspaceModel; code: src/client/workspace-files.ts. */
         in text : SysmlText;
         out model : ModelSnapshot;
     }

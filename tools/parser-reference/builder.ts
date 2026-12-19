@@ -1,5 +1,5 @@
 /**
- * Dev-only copy of src/model/antlr-builder.ts for the live ANTLR oracle (tools/parser-reference); the shipped one goes with the TypeScript core.
+ * Dev-only builder for the live ANTLR oracle (tools/parser-reference).
  *
  * Elements are recognised by rule name: every rule ending in `Definition` or `Usage` (minus a
  * short exclusion list) plus a list of other element rules. Kinds are derived from the keyword

@@ -42,7 +42,7 @@ interface GroupApi {
   edit: Record<string, (...a: unknown[]) => Promise<{ ok: boolean; reason?: string }>>;
 }
 
-/** One intent per group goes through the server (model/plan) and is applied; the TypeScript planner is never used with the Rust core. */
+/** One intent per group goes through the server (model/plan) and is applied. */
 async function everyGroupThroughTheServer(api: GroupApi, folder: string): Promise<void> {
   const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
   const file = path.join(folder, "groups.sysml");
@@ -98,7 +98,7 @@ async function everyGroupThroughTheServer(api: GroupApi, folder: string): Promis
   assert.ok(impact.direct, "the server reports the delete impact");
   assert.strictEqual(api.planCount(), beforePreviews + 2, "both previews went to the server");
   assert.ok(!doc.isDirty, "every edit was saved");
-  console.log("ok - rust core: one intent per group is planned by the server and saved; no TypeScript planner");
+  console.log("ok - rust core: one intent per group is planned by the server and saved");
 }
 
 /** Tasks 4.2, 4.2a: model edits from the diagram and the requirements editor are planned by the server, applied as one edit and saved; layout is not saved by them. */
@@ -120,7 +120,7 @@ async function editsThroughTheServer(api: EditApi, folder: string, rc: Rc): Prom
   const disk = (u: vscode.Uri): string => readFileSync(u.fsPath, "utf8");
   assert.strictEqual(rc.state(), "running");
   const doc = await vscode.workspace.openTextDocument(model);
-  // The model is indexed (both by the TypeScript model the editors read and by the server) before the first intent.
+  // The model is indexed (by the server) before the first intent.
   await sleep(3000);
   const before = api.planCount();
   await within("the diagram to open", api.diagram.open(diagramUri));
@@ -171,8 +171,8 @@ async function editsThroughTheServer(api: EditApi, folder: string, rc: Rc): Prom
 }
 
 /** Runs with `sysml.core: rust` in the user settings (see runTest.ts): the Rust server must publish the diagnostics and survive crashes (D127). */
-/** An edit, a relationship and a delete impact check go through the server and build no TypeScript ModelIndex (#617). */
-async function editServiceBuildsNoIndex(api: { serverIndex: { findByQualifiedName(qn: string): unknown[] }; typescriptIndexBuilt(): boolean; edit: GroupApi["edit"]; agent: { call(name: string, input: object): Promise<{ text: string; isError?: boolean }> } }): Promise<void> {
+/** An edit, a relationship and a delete impact check go through the server (#617). */
+async function editServiceBuildsNoIndex(api: { serverIndex: { findByQualifiedName(qn: string): unknown[] }; edit: GroupApi["edit"]; agent: { call(name: string, input: object): Promise<{ text: string; isError?: boolean }> } }): Promise<void> {
   const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
   for (let i = 0; i < 100 && api.serverIndex.findByQualifiedName("G::Wheel").length === 0; i++) await sleep(200);
   const q = (qn: string): unknown => {
@@ -189,15 +189,14 @@ async function editServiceBuildsNoIndex(api: { serverIndex: { findByQualifiedNam
   await sleep(700);
   const impact = await (svc.deleteImpact as unknown as (e: unknown) => Promise<{ direct: unknown }>)(q("G::Vehicle"));
   assert.ok(impact.direct, "the server reports the delete impact");
-  // DoDAF generation (an in-process tool) reads the server's model: a plan lists the views without building the TypeScript index.
+  // DoDAF generation (an in-process tool) reads the server's model: a plan lists the views from the server's model.
   const plan = await api.agent.call("sysml_dodaf_generate", { root: "G", plan: true });
   // The workspace has no DoDAF library, so the generator refuses after it found the root in the server's model.
   assert.ok(plan.isError ? /DoDAF library package/.test(plan.text) : JSON.parse(plan.text) !== null, `dodaf plan: ${plan.text.slice(0, 300)}`);
   assert.ok(!/No element with qualified name/.test(plan.text), "the generator found G in the server's model");
   const write = await api.agent.call("sysml_dodaf_generate", { root: "G", plan: false });
   assert.ok(!/No element with qualified name/.test(write.text), `the non-plan generator found G in the server's model: ${write.text.slice(0, 200)}`);
-  assert.strictEqual(api.typescriptIndexBuilt(), false, "an edit, a relationship, a delete impact check and a DoDAF plan built the TypeScript ModelIndex");
-  console.log("ok - rust core: edit, relationship, delete impact and DoDAF plan build no TypeScript index");
+  console.log("ok - rust core: edit, relationship, delete impact and DoDAF plan go through the server");
 }
 
 export async function run(): Promise<void> {
@@ -317,11 +316,10 @@ export async function run(): Promise<void> {
   await editsThroughTheServer(api as unknown as EditApi, folder, rc);
   await everyGroupThroughTheServer(api as unknown as GroupApi, folder);
 
-  // Diagram diagnostics (#619): the linter reads the server's index; the TypeScript index is never built in this window.
+  // Diagram diagnostics (#619): the linter reads the server's index.
   const seqUri = vscode.Uri.file(path.join(folder, "seq.sysmld"));
   await until("the diagram problem in Problems", () => vscode.languages.getDiagnostics(seqUri).some((d) => d.source === "sysml" && d.code === "lifeline-without-messages"));
-  assert.strictEqual((api as unknown as { typescriptIndexBuilt(): boolean }).typescriptIndexBuilt(), false, "the TypeScript index was not built for the diagram diagnostics");
-  console.log("ok - rust core: a diagram problem reaches Problems with no TypeScript index build");
+  console.log("ok - rust core: a diagram problem reaches Problems");
 
   // One crash: the server restarts, the open buffer is re-sent, diagnostics come back.
   kill();

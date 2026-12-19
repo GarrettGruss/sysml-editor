@@ -13,7 +13,7 @@ export function projectManifestTests(c: Ctx): Test[] {
     [
       "editing sysml.toml changes which files the model holds",
       async () => {
-        // Only the Rust server reads sysml.toml (D161). The installed .vsix of the CI build bundles no bin/sysml, so that window runs the TypeScript core.
+        // Only the Rust server reads sysml.toml (D161). The installed .vsix of the CI build bundles no bin/sysml, so that window has no server.
         const root = vscode.workspace.workspaceFolders![0]!.uri.fsPath;
         const manifest = path.join(root, "sysml.toml");
         const dir = path.join(root, "tmp-manifest-scope");

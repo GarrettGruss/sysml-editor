@@ -4,9 +4,6 @@ Measured on a WSL2 development machine (Node 22, 2 vitest workers). The unit tes
 
 | What | Test | Budget | Recorded |
 |---|---|---|---|
-| About 10 MB, 150,000 elements over 50 files: parse and index once | `src/model/scale-large.test.ts` | under 20 s | about 3.5 s |
-| Edit: re-parse one file of that model | same | under 1 s | about 60 ms |
-| Name lookup, tree search (`buildElementFilter`) on that model | same | incremental, no budget asserted | 0.1 ms, 70 to 120 ms |
 | 1,000-element diagram: resolve and view model (host side) | `src/diagram/large-diagram.test.ts` | under 1.5 s | about 10 ms |
 | Workspace of 2,000 diagrams: stored and listed without parsing any | `src/diagram/lazy-index.test.ts` | under 0.5 s | about 2 ms; parsing all on demand about 6 ms |
 | Diagram of up to 100 nodes, model parsed: ready and drawn | `test/integration/open-budget.ts` | 500 ms (750 ms on hosted CI) | 100 nodes: ready about 225 ms, drawn about 380 ms |

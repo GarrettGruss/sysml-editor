@@ -6,7 +6,7 @@ A logical model of this repository, written by hand in SysML v2 under `logical/`
 |---|---|
 | `logical/data/items.sysml` | Shared items, ports and interface definitions (LSP, postMessage, MCP stdio, CLI, files, in-process model access, VS Code API, GitHub) |
 | `logical/functions.sysml` | Logical functions as `action def` (parse, index, validate, plan and apply an edit, lay out and render a diagram, serve tools, generate DoDAF, extract physical, check drift, ...) and two pipelines (`EditModel`, `CheckModel`) |
-| `logical/structure/system.sysml` | Logical parts (eleven subsystems and their components): the Rust core and its subcomponents, language server, CLI, MCP server and bridge, the VS Code extension host, the diagram and requirements webviews, the model tree, the DoDAF generator; one interface per pair of interacting sibling components at each level, with the detail delegated down by `bind` (see CONVENTIONS.md, section 3a); the actors (AI agent, CI) |
+| `logical/structure/system.sysml` | Logical parts (ten subsystems and their components): the Rust core and its subcomponents, language server, CLI, MCP server and bridge, the VS Code extension host, the diagram and requirements webviews, the model tree, the DoDAF generator; one interface per pair of interacting sibling components at each level, with the detail delegated down by `bind` (see CONVENTIONS.md, section 3a); the actors (AI agent, CI) |
 | `logical/structure/links.sysml` | The interface definitions of those pairs, named for the pair (`ExtensionHostToLanguageServer`); each says what crosses it and which code edges lie behind it |
 | `logical/capabilities.sysml` | Capabilities (DoDAF `#Capability`) in plain language |
 | `logical/requirements.sysml` | The architecture constraints of `CLAUDE.md` as requirements, with `satisfy` links; numbers marked TBR are estimates |
@@ -40,9 +40,9 @@ The sources are in `crates/`, `src/` and `scripts/` at the repository root, outs
 sysml physical extract --project architecture      # rewrite physical/ and .sysml/ids.json
 sysml physical check --project architecture        # drift: unallocated functions, untraced code, removed targets
 sysml check --strict --project architecture        # the logical model itself: 0 errors, 0 warnings
-sysml physical allocate SysMLEditorFunctions::Parse src/parser/parse.ts::src/parser/parse#parse --project architecture
+sysml physical allocate SysMLEditorFunctions::Parse src/client/supervisor.ts --project architecture
 sysml physical allocate SysMLEditorComponents::DiagramEditor 'src/webview/diagram/**' --project architecture
-sysml physical allocate SysMLEditorFunctions::Parse src/parser/parse.ts --remove --project architecture
+sysml physical allocate SysMLEditorFunctions::Parse src/client/index.ts --remove --project architecture
 ```
 
 CI (`.github/workflows/ci.yml`) runs the first command, fails if `git status` shows a change under `architecture/`, then runs the second. After a refactor: regenerate, then fix `allocations.sysml` for anything `check` reports (a removed target is named by `targetPath` and `targetSymbol`; a new module is reported as untraced). `sysml physical allocate LOGICAL TARGET...` takes a qualified name or ID and a `path[::symbol]`, qualified name, ID or glob; `--remove` undoes it.
@@ -63,17 +63,17 @@ Every extracted source file has exactly one structural owner, a leaf component: 
 
 Tests are out of scope (maintainer decision): the model has no test functions or test components, and test code is excluded from the physical model.
 
-Three build functions are implemented in files the extraction does not read yet (not TypeScript or Rust). They are allocated by a glob to the file, each of which gives a `physical-allocation-glob-empty` warning that is accepted until v0.13.0 (issue #729): `BundleExtension` to `esbuild.mjs`, `InstallBinary` to `scripts/install.sh` and `GuardDeployBranch` to `.github/workflows/deploy-branch-only.yml`. The leaves with no extracted code (`ExtensionBundler`, the workflow leaves and `Installer`) have no allocation.
+Build functions implemented in files the extraction does not read (not TypeScript or Rust), such as `esbuild.mjs`, `scripts/install.sh` and `.github/workflows/deploy-branch-only.yml`, are allocated by a glob to the file; `physical check` reports no `physical-allocation-glob-empty` warning for them. The leaves with no extracted code (`ExtensionBundler`, the workflow leaves and `Installer`) have no allocation.
 
 ## Architecture check (D178 rule 4)
 
-`architecture-check = true` in `[physical]` turns on the hierarchical check. Every code edge between modules of two components needs an interface between ancestors of their owners (`physical-architecture-violation`), and every interface needs a code edge between the code of its two components (`physical-interface-unrealized`), unless its interface def, or a def it specialises, carries `@Physical::Protocol` (run-time protocols: LSP, postMessage, MCP over HTTP or stdio, a spawned process or socket, files, the VS Code API, GitHub). 23 pair defs in `logical/structure/links.sysml` carry it, and so does `LspLink` (the flows connect a host and a router with it); the list is in `logical/CONVENTIONS.md`. The model has 274 pair interface defs and 265 interface usages inside the structure; the check reports no violation and no unrealised interface. The TypeScript core (`TypeScriptCore`, the opt-in `sysml.core: typescript`) was removed in v0.13.0 (#514); the editor tools in `src/agent-tools` belong to `UiCommandRunner`. Known layering smell kept as an interface: the diagram webview imports the TypeScript edit planner (`src/webview/diagram/renderer.ts` to `src/edit/shorthand-parse.ts`, issue #745); its interface `DiagramWebviewToTypeScriptCore` says so.
+`architecture-check = true` in `[physical]` turns on the hierarchical check. Every code edge between modules of two components needs an interface between ancestors of their owners (`physical-architecture-violation`), and every interface needs a code edge between the code of its two components (`physical-interface-unrealized`), unless its interface def, or a def it specialises, carries `@Physical::Protocol` (run-time protocols: LSP, postMessage, MCP over HTTP or stdio, a spawned process or socket, files, the VS Code API, GitHub). 23 pair defs in `logical/structure/links.sysml` carry it, and so does `LspLink` (the flows connect a host and a router with it); the list is in `logical/CONVENTIONS.md`. The model has 274 pair interface defs and 265 interface usages inside the structure; the check reports no violation and no unrealised interface. The editor tools in `src/agent-tools` belong to `UiCommandRunner`.
 
 Do not write the literal text of the allocation metadata (an at sign followed by `Allocation`) in the `doc` of a file under `logical/`: `sysml physical check` treats a file that contains it as an allocation file and leaves it out of the logical model, so the components in that file are not seen by the architecture check.
 
 ## Infrastructure (not allocated)
 
-`infrastructure` in `sysml.toml` marks code that implements no logical function: the Rust skill-text test (`skills_test.rs`; other tests are excluded by default), test helpers (`test-support.ts`, `*.setup.ts`, `fake-host.ts`), the generated or bundled skill text (`src/skills/**`), and small helpers every component uses: `src/logger.ts`, `src/util.ts`, `src/ui-messages.ts`, `src/workspace/chunked.ts` (event-loop slicing), `src/workspace/exclude.ts` (glob matching), `src/workspace/uri-key.ts` and `src/diagram/file-gone.ts`.
+`infrastructure` in `sysml.toml` marks code that implements no logical function: the Rust skill-text test (`skills_test.rs`; other tests are excluded by default), test helpers (`test-support.ts`, `*.setup.ts`, `fake-host.ts`), the generated or bundled skill text (`src/skills/**`), and small helpers every component uses: `src/logger.ts`, `src/util.ts`, `src/ui-messages.ts` and `src/diagram/file-gone.ts`.
 
 ## Untraced code fails CI
 
