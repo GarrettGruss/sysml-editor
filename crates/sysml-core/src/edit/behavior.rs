@@ -1090,6 +1090,19 @@ pub(super) fn plan_add_message(
             });
             e
         }
+        // Between two messages a new part goes at the end of the owner: written right after the message, the
+        // `then` of the next message would follow the part instead of the new message.
+        None if mid && spec.new_part => {
+            let mut e = insert_with_imports(p, owner, &decls[..1], &needs, &position, after_el)?;
+            e.extend(insert_decls(
+                doc,
+                owner.el as usize,
+                &decls[1..],
+                &Position::End,
+                None,
+            )?);
+            e
+        }
         None => insert_with_imports(p, owner, &decls, &needs, &position, after_el)?,
     };
     checked(p, owner, &edits)?;

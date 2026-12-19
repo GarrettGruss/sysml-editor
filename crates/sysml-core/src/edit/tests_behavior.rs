@@ -532,3 +532,25 @@ fn message_inserted_before_the_first_message() {
     assert!(!out.contains("then message m0"), "{out}");
     assert!(text_after(THREE, op(-2)).is_err());
 }
+
+/// The lifeline handle dropped on empty canvas between two messages: the new part must not split the `then` chain.
+#[test]
+fn message_to_a_new_part_between_two_messages() {
+    let out = text_after(THREE, |p| Op::AddMessage {
+        owner: id_of(p, "P::I"),
+        from: "a".into(),
+        to: "c".into(),
+        name: None,
+        item_type: None,
+        new_part: true,
+        after: Some(0),
+    })
+    .unwrap();
+    let (i1, i2, i3) = (
+        out.find("message m1").unwrap(),
+        out.find("then message from a to c;").unwrap(),
+        out.find("message m3").unwrap(),
+    );
+    assert!(i1 < i2 && i2 < i3, "{out}");
+    assert!(out.find("part c;").unwrap() > i3, "{out}");
+}
