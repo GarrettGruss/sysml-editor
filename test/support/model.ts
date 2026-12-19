@@ -22,7 +22,8 @@ const exe = process.platform === "win32" ? "sysml.exe" : "sysml";
  * `$SYSML_BIN`, else the newest of the `test-bin` build (`npm test` builds it: optimized, about 8x faster than debug on a large
  * workspace), the debug build and the release build (acceptance grading may have only a release build).
  */
-const binary =
+/** The `sysml` binary the unit tests run (`modelOf` here and the planner server in plan-server.ts). */
+export const binary =
   process.env["SYSML_BIN"] ??
   ["test-bin", "debug", "release"]
     .map((profile) => path.join(repo, "target", profile, exe))
