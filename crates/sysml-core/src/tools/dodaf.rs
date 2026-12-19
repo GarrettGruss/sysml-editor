@@ -98,6 +98,11 @@ pub(super) fn call(ctx: &ToolContext, a: &Value) -> Handled {
         plan,
         refresh: a["refresh"] == true,
         replace_doc: a["refresh"] == true || a["overwrite"] == true,
+        diagram_links: match a["diagramLinks"].as_str() {
+            Some("sysmld") => "sysmld",
+            Some("svg") => "svg",
+            _ => "both",
+        },
         title: a["title"]
             .as_str()
             .map(str::trim)

@@ -399,10 +399,10 @@ package PhysicalModel {
         @CodeRef { path = "crates/sysml-core/src/cache.rs"; symbol = "crates::sysml-core::cache"; 'language' = "rust"; }
     }
     part crates__sysml_core__check {
-        // hash: ff07a76c1153d887
+        // hash: 4308bc6f7fb2a551
         @CodeRef { path = "crates/sysml-core/src/check.rs"; symbol = "crates::sysml-core::check"; 'language' = "rust"; }
         action check_project {
-            // hash: b7c7ae518c08e900
+            // hash: 1cf8e30f3b411cb2
             @CodeRef { path = "crates/sysml-core/src/check.rs"; symbol = "crates::sysml-core::check::check_project"; 'language' = "rust"; }
         }
         action has_errors {
@@ -2071,10 +2071,10 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__tools__dodaf {
-        // hash: 88f4dc9d7c194ba0
+        // hash: 2bfdd3210d35d73f
         @CodeRef { path = "crates/sysml-core/src/tools/dodaf.rs"; symbol = "crates::sysml-core::tools::dodaf"; 'language' = "rust"; }
         action call {
-            // hash: b8e271fedb855b4d
+            // hash: 188acaba69a1bbd4
             @CodeRef { path = "crates/sysml-core/src/tools/dodaf.rs"; symbol = "crates::sysml-core::tools::dodaf::call"; 'language' = "rust"; }
         }
     }
@@ -2111,14 +2111,14 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__tools__dodaf_gen {
-        // hash: 4ef0b9a9c1101084
+        // hash: b85e1c69338a3b99
         @CodeRef { path = "crates/sysml-core/src/tools/dodaf_gen.rs"; symbol = "crates::sysml-core::tools::dodaf_gen"; 'language' = "rust"; }
         action clean_title {
             // hash: ebc0a769b84b3c17
             @CodeRef { path = "crates/sysml-core/src/tools/dodaf_gen.rs"; symbol = "crates::sysml-core::tools::dodaf_gen::clean_title"; 'language' = "rust"; }
         }
         action generate {
-            // hash: ccf06c5efcce2ab5
+            // hash: c204da384eaf8fcc
             @CodeRef { path = "crates/sysml-core/src/tools/dodaf_gen.rs"; symbol = "crates::sysml-core::tools::dodaf_gen::generate"; 'language' = "rust"; }
         }
         action validate_folder {
@@ -2367,7 +2367,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__validate {
-        // hash: d70064fd39852995
+        // hash: ae381adb55413937
         @CodeRef { path = "crates/sysml-core/src/validate.rs"; symbol = "crates::sysml-core::validate"; 'language' = "rust"; }
         action validate_document {
             // hash: a6504e4aa0dcf584
@@ -4330,14 +4330,14 @@ package PhysicalModel {
         }
     }
     part src_dodaf_generate {
-        // hash: 75fce739576171fb
+        // hash: 647b13263dc2c08f
         @CodeRef { path = "src/dodaf/generate.ts"; symbol = "src/dodaf/generate"; 'language' = "typescript"; }
         action cleanTitle {
             // hash: d1cee06c5159805b
             @CodeRef { path = "src/dodaf/generate.ts"; symbol = "src/dodaf/generate#cleanTitle"; 'language' = "typescript"; }
         }
         action generateDocument {
-            // hash: 443741c1766db575
+            // hash: 82fb9728e513896b
             @CodeRef { path = "src/dodaf/generate.ts"; symbol = "src/dodaf/generate#generateDocument"; 'language' = "typescript"; }
         }
         action linkDiagrams {
@@ -6195,7 +6195,7 @@ package PhysicalModel {
         }
     }
     part src_requirements_editor {
-        // hash: 3ffbaea208ea281c
+        // hash: 70143a92003e899c
         @CodeRef { path = "src/requirements/editor.ts"; symbol = "src/requirements/editor"; 'language' = "typescript"; }
         action scopeKey {
             // hash: ee74cf67302a29c8
@@ -6335,7 +6335,7 @@ package PhysicalModel {
         }
     }
     part src_requirements_protocol {
-        // hash: e306ffad82671f87
+        // hash: cbc2d3856cee8312
         @CodeRef { path = "src/requirements/protocol.ts"; symbol = "src/requirements/protocol"; 'language' = "typescript"; }
         action cellFieldKey {
             // hash: 2b75329aa5f08e1d
@@ -6403,11 +6403,15 @@ package PhysicalModel {
         }
     }
     part src_requirements_view_model {
-        // hash: c44cadc461999b6f
+        // hash: 294ff298ead59ca6
         @CodeRef { path = "src/requirements/view-model.ts"; symbol = "src/requirements/view-model"; 'language' = "typescript"; }
         action buildState {
             // hash: ffb5591502407eeb
             @CodeRef { path = "src/requirements/view-model.ts"; symbol = "src/requirements/view-model#buildState"; 'language' = "typescript"; }
+        }
+        action canExportDocument {
+            // hash: d6127458286b40f6
+            @CodeRef { path = "src/requirements/view-model.ts"; symbol = "src/requirements/view-model#canExportDocument"; 'language' = "typescript"; }
         }
         action documentVM {
             // hash: 3303ea9f31450378
@@ -7989,7 +7993,7 @@ package PhysicalModel {
         }
     }
     part src_webview_requirements_main {
-        // hash: dcd5b176b9cef07f
+        // hash: 0bf9a15db869655d
         @CodeRef { path = "src/webview/requirements/main.ts"; symbol = "src/webview/requirements/main"; 'language' = "typescript"; }
     }
     part src_webview_requirements_matrix_view {

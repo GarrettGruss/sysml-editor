@@ -1343,6 +1343,42 @@ struct ViewPlan {
     empty: bool,
 }
 
+/// The caption under one OV-5b or SV-4 diagram: what that diagram shows (`viewCaption` in TS).
+fn view_caption(d: &Dx, p: &ViewPlan, grouped: Option<bool>) -> String {
+    let name = d
+        .find(&p.root)
+        .and_then(|e| d.name(e))
+        .map(str::to_string)
+        .unwrap_or_else(|| p.root.clone());
+    match p.variant {
+        Some("overview") => return "SV-4 overview: the systems and the functional flows between them (functions hidden; an arrow stands for one or more flows); see the detail diagrams for their functions.".into(),
+        Some("group") => {
+            let s: Vec<&str> = p
+                .systems
+                .iter()
+                .flatten()
+                .map(|q| q.rsplit("::").next().unwrap_or(q))
+                .collect();
+            return format!("SV-4 detail: other systems ({}), each with its one function.", s.join(", "));
+        }
+        Some("collapsed") => return format!("OV-5b: the operational activity {name} with its sub-activities collapsed; each sub-activity has its own diagram."),
+        _ => {}
+    }
+    if p.id == "OV-5b" {
+        return format!("OV-5b: flow of the operational activity {name}, its activities and the flows between them.");
+    }
+    if p.variant == Some("detail") {
+        return format!(
+            "SV-4 detail of {name}: its functions and the functional flows between them."
+        );
+    }
+    if grouped == Some(false) {
+        "SV-4: the system functions and the functional flows between them (not grouped by system: no function is allocated to a system).".into()
+    } else {
+        "SV-4: the system functions, grouped by the system that performs them, and the functional flows between them.".into()
+    }
+}
+
 fn size_of(
     d: &Dx,
     id: &str,
@@ -1816,6 +1852,49 @@ pub(super) struct Request<'r> {
     /// `overwrite` or `refresh`: the generated document replaces an existing one.
     pub replace_doc: bool,
     pub title: Option<String>,
+    /// `sysmld`, `svg` or `both` (default): how the document links a diagram view (#686). No image is ever
+    /// drawn here, so `sysmld` and `both` link the live `.sysmld` and `svg` links nothing.
+    pub diagram_links: &'r str,
+}
+
+/// `posix.relative(from, to)` for workspace-relative paths.
+/// `stem.replace(/^SV-1-Structure-?/, "SV-1 structure: ").replace(/: $/, "")`.
+fn tail_title(stem: &str) -> String {
+    let t = match stem.strip_prefix("SV-1-Structure") {
+        Some(r) => format!("SV-1 structure: {}", r.strip_prefix('-').unwrap_or(r)),
+        None => stem.to_string(),
+    };
+    t.strip_suffix(": ").map(str::to_string).unwrap_or(t)
+}
+
+/// `posix.normalize` for workspace-relative paths: folds `.` and `..` segments.
+fn normalize_path(p: &str) -> String {
+    let mut out: Vec<&str> = Vec::new();
+    for seg in p.split('/') {
+        match seg {
+            "" | "." => {}
+            ".." if out.last().is_some_and(|l| *l != "..") => {
+                out.pop();
+            }
+            s => out.push(s),
+        }
+    }
+    out.join("/")
+}
+
+fn relative_path(from: &str, to: &str) -> String {
+    let f: Vec<&str> = from
+        .split('/')
+        .filter(|x| !x.is_empty() && *x != ".")
+        .collect();
+    let t: Vec<&str> = to
+        .split('/')
+        .filter(|x| !x.is_empty() && *x != ".")
+        .collect();
+    let n = f.iter().zip(&t).take_while(|(a, b)| a == b).count();
+    let mut out: Vec<&str> = vec![".."; f.len() - n];
+    out.extend(&t[n..]);
+    out.join("/")
 }
 
 #[derive(Default)]
@@ -2162,7 +2241,13 @@ impl Run<'_, '_> {
         }
     }
 
-    fn add_structure(&mut self, p: &ViewPlan, base_name: &str, report: &mut Report) -> Vec<Report> {
+    fn add_structure(
+        &mut self,
+        p: &ViewPlan,
+        base_name: &str,
+        report: &mut Report,
+        section: &mut Section,
+    ) -> Vec<Report> {
         let d = self.d;
         let mut extra = Vec::new();
         let Some(src) = d.find(&p.root).and_then(|e| d.file(e)) else {
@@ -2232,6 +2317,15 @@ impl Run<'_, '_> {
             ));
             entry.note = Some(format!("{stem}; image not exported: {IMAGE_REASON}"));
             entry.status = "skipped";
+            if self.req.diagram_links != "svg" {
+                let rel = relative_path(self.req.folder, &path);
+                let head = format!("### {}", escape_md(&tail_title(&stem)));
+                let l = format!("![{stem}]({})", encode_link(&rel));
+                section.markdown = Some(cat(
+                    &[section.markdown.as_deref(), Some(&head), Some(&l)],
+                    "\n\n",
+                ));
+            }
             extra.push(entry);
         }
         if !made.is_empty() {
@@ -2724,6 +2818,29 @@ pub(super) fn generate(d: &Dx, req: &Request) -> Result<(Value, Option<Plan>), S
                                 ],
                                 "\n\n",
                             ));
+                            if req.diagram_links != "svg" {
+                                let rel = relative_path(
+                                    req.folder,
+                                    report.diagram.as_deref().unwrap_or(""),
+                                );
+                                if p.id == "OV-5b" || p.id == "SV-4" {
+                                    let l = format!("![{}]({})", p.id, encode_link(&rel));
+                                    let c = format!(
+                                        "_{}_",
+                                        escape_md(&view_caption(
+                                            d,
+                                            p,
+                                            grouped.filter(|_| note_el.is_none())
+                                        ))
+                                    );
+                                    section.markdown = Some(cat(
+                                        &[section.markdown.as_deref(), Some(&l), Some(&c)],
+                                        "\n\n",
+                                    ));
+                                } else {
+                                    section.image = Some(rel);
+                                }
+                            }
                         } else {
                             report.image = Some(join(&[req.folder, &format!("{rel}.{ext}")]));
                         }
@@ -2733,7 +2850,7 @@ pub(super) fn generate(d: &Dx, req: &Request) -> Result<(Value, Option<Plan>), S
         }
         let mut structure = Vec::new();
         if p.id == "SV-1" && report.status == "written" && p.file_name.is_some() {
-            structure = run.add_structure(p, &base_name, &mut report);
+            structure = run.add_structure(p, &base_name, &mut report, &mut section);
         }
         if !p.empty && declared.contains_key(p.id) {
             report.add_note("has an intentionally-empty comment but also has content");
@@ -2796,8 +2913,9 @@ pub(super) fn generate(d: &Dx, req: &Request) -> Result<(Value, Option<Plan>), S
             .chain(d.p.docs.iter().map(|x| x.file.clone()))
             .chain(run.created.iter().map(|c| c.0.clone()))
             .collect();
-        let (text, missing_imgs) =
-            drop_dangling_images(&body, &|t| known.contains(&join(&[req.folder, t])));
+        let (text, missing_imgs) = drop_dangling_images(&body, &|t| {
+            known.contains(&normalize_path(&join(&[req.folder, t])))
+        });
         for m in missing_imgs {
             let v = views
                 .iter()
