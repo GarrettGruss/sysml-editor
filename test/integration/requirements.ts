@@ -783,20 +783,22 @@ export function requirementsTests(c: Ctx): Test[] {
       void file;
     }, { text: readFileSync(MATRIX_FIXTURE, "utf8").replace(/MiningSpec/g, "ReqM1"), probe: "::Standalone", view: "matrix" })],
 
-    ["Matrix: add and remove satisfy and verify from the cells write text at once", scenario("ReqM2", async ({ file, scope, qn, m }) => {
+    ["Matrix: add satisfy and verify from the row palette and remove them from the cells write text at once", scenario("ReqM2", async ({ file, scope, qn, m }) => {
       const doc = () => textDoc(file)!;
       await eventually(async () => assert.strictEqual((await m()).matrix.rows.length, 10), "the matrix is drawn", 60000);
       const cell = (id: string, kind: string, tail = "") => `tr[data-qn="${qn(id)}"] [data-testid=${kind}]${tail}`;
       // add satisfy from the Satisfied by cell
       script.one = qn("Standalone::rig");
-      await gesture(scope, { kind: "click", selector: cell("Standalone::lonely", "mx-satisfy-add") });
+      await gesture(scope, { kind: "mouse", type: "contextmenu", selector: `tr[data-qn="${qn("Standalone::lonely")}"]` });
+      await gesture(scope, { kind: "click", selector: "[data-testid=menu-satisfied-by]" });
       await settled(file, { present: [/satisfy\s+(?:\S+::)?lonely\s+by\s+\S*rig;/] }, 90000, "a satisfy statement is written");
       await clean(file);
       await parses(file);
       await eventually(async () => assert.strictEqual((await m()).matrix.rows.find((r) => r.qn === qn("Standalone::lonely"))!.status, "no verification"), "S2 is satisfied now", 60000);
       // add verify from the Verified by cell
       script.verification = { existing: qn("OreExtractionTest") };
-      await gesture(scope, { kind: "click", selector: cell("Standalone::lonely", "mx-verify-add") });
+      await gesture(scope, { kind: "mouse", type: "contextmenu", selector: `tr[data-qn="${qn("Standalone::lonely")}"]` });
+      await gesture(scope, { kind: "click", selector: "[data-testid=menu-verified-by]" });
       await settled(file, { present: [/verify\s+(?:\S+::)?lonely;/] }, 90000, "a verify statement is written");
       await parses(file);
       await eventually(async () => {
@@ -891,7 +893,8 @@ export function requirementsTests(c: Ctx): Test[] {
       const textBefore = doc().getText();
       const row = (id: string) => `tr[data-qn="${qn(id)}"]`;
       // remove from table: the row goes, the model text is unchanged
-      await gesture(scope, { kind: "click", selector: `${row("Standalone::lonely")} [data-testid=row-remove-from-table]` });
+      await gesture(scope, { kind: "mouse", type: "contextmenu", selector: row("Standalone::lonely") });
+      await gesture(scope, { kind: "click", selector: "[data-testid=menu-remove-from-table]" });
       await eventually(async () => {
         const x = await m();
         assert.ok(!x.matrix.rows.some((r) => r.qn === qn("Standalone::lonely")), "the row is gone from the table");
@@ -916,7 +919,8 @@ export function requirementsTests(c: Ctx): Test[] {
       await gesture(scope, { kind: "click", selector: "[data-testid=toggle-hierarchy]" });
       await eventually(async () => assert.strictEqual((await m()).matrix.hierarchy, true), "the hierarchy is back", 60000);
       // add sub-requirement: written at once, owned by the row's requirement
-      await gesture(scope, { kind: "click", selector: `${row("Standalone::lonely")} [data-testid=row-add-sub]` });
+      await gesture(scope, { kind: "mouse", type: "contextmenu", selector: row("Standalone::lonely") });
+      await gesture(scope, { kind: "click", selector: "[data-testid=menu-add-sub]" });
       await gesture(scope, { kind: "input", selector: "[data-testid=ask-sub-input]", value: "childReq", event: "input" });
       await gesture(scope, { kind: "click", selector: "[data-testid=ask-sub-ok]" });
       await waitFor(() => /childReq/.test(onDisk(file)), 90000, "the sub-requirement is written");
