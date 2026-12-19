@@ -1,13 +1,14 @@
 /** Orthogonal edge routes and label placement. No DOM, so it is unit tested. */
 import type { Box, Pt } from "./geometry.js";
 import { endOnSnap, fractions, middleSnap, putEnd } from "./snap.js";
+import { ROUTE_INTENTS, SETBACK, failedIntents, intentCosts, type IntentContext, type IntentFailure } from "./routing-intents.js";
 import { contains, onBorder, isOrthogonal, segmentThroughBox, routeThroughBox, routeFits } from "../../diagram/route-fit.js";
 
 export { contains, onBorder, isOrthogonal, segmentThroughBox, routeThroughBox, routeFits };
 
 export type Side = "L" | "R" | "U" | "D";
 
-const STUB = 16;
+const STUB = SETBACK;
 /** Distance of a route's middle segment from a box it passes (the obstacles are already inflated by a margin). */
 const LANE = 4;
 const horiz = (d: Side) => d === "L" || d === "R";
@@ -176,7 +177,8 @@ export function routeOrthogonal(a: Box, b: Box, aSide?: Side, bSide?: Side, obst
   return m && !crosses(m) ? m : best;
 }
 
-function routeShapes(a: Box, b: Box, aSide: Side | undefined, bSide: Side | undefined, obstacles: readonly Box[], others: readonly (readonly Pt[])[], frames: readonly Box[], first: Pt[]): Pt[] {
+/** The measures the intents use for a line from `a` to `b` among `obstacles`, `frames` and the `others` already drawn. */
+function intentSetup(a: Box, b: Box, obstacles: readonly Box[], others: readonly (readonly Pt[])[], frames: readonly Box[]) {
   // The drawing's extent: a route out on the canvas margin, outside every node, is worse than one that stays among them (issue 289).
   const all = [a, b, ...obstacles, ...frames];
   const ext = { x0: Math.min(...all.map((o) => o.x)), y0: Math.min(...all.map((o) => o.y)), x1: Math.max(...all.map((o) => o.x + o.w)), y1: Math.max(...all.map((o) => o.y + o.h)) };
@@ -202,25 +204,44 @@ function routeShapes(a: Box, b: Box, aSide: Side | undefined, bSide: Side | unde
   // A route that loops out around the whole drawing is worse than one with a bend more that stays near its ends (issue 281).
   const strays = (r: Pt[]) => Number(r.some((p) => p.x < area.x || p.y < area.y || p.x > area.x + area.w || p.y > area.y + area.h));
   const othersB = others.map((o) => ptsBounds(o, 0));
-  const cost = (r: Pt[]): number[] => [collisionsAll(r), hugs(r), overlapsWith(r, others, othersB), onMargin(r), strays(r), r.length, offCentre(r[0]!, a) + offCentre(r[r.length - 1]!, b), length(r)];
+  // The goals of the router, in priority order (routing-intents.ts); a route is better when its measures compare lower in that order.
+  const ctx: IntentContext = { a, b, collisions: collisionsAll, hugs, overlap: (r) => overlapsWith(r, others, othersB), onMargin, strays, offCentre: (r) => offCentre(r[0]!, a) + offCentre(r[r.length - 1]!, b), length };
+  return { ctx, obstacles, area, othersB, length };
+}
+
+/** The reportable intents a finished route fails (one entry each, with its shortfall); empty when the route meets them all. */
+export function routeIntentFailures(pts: Pt[], a: Box, b: Box, obstacles: readonly Box[] = [], others: readonly (readonly Pt[])[] = [], frames: readonly Box[] = []): IntentFailure[] {
+  return failedIntents(pts, intentSetup(a, b, obstacles, others, frames).ctx);
+}
+
+function routeShapes(a: Box, b: Box, aSide: Side | undefined, bSide: Side | undefined, obstacles: readonly Box[], others: readonly (readonly Pt[])[], frames: readonly Box[], first: Pt[]): Pt[] {
+  const setup = intentSetup(a, b, obstacles, others, frames);
+  const { ctx, area, length } = setup;
+  obstacles = setup.obstacles;
+  const active = ROUTE_INTENTS.map((i) => i.applies(ctx));
+  const last = ROUTE_INTENTS.length - 1;
+  const cost = (r: Pt[]): number[] => intentCosts(r, ctx);
   // The cost of `r` if it beats `than`, else undefined. Costs compare lexicographically, so the dear terms are skipped once a cheaper one has lost.
   const costIfBetter = (r: Pt[], than: number[]): number[] | undefined => {
     const c: number[] = [];
     let ahead = false;
-    for (let i = 0; i < 7; i++) {
-      const v = i === 0 ? collisionsAll(r, than[0]) : i === 1 ? hugs(r) : i === 2 ? overlapsWith(r, others, othersB) : i === 3 ? onMargin(r) : i === 4 ? strays(r) : i === 5 ? r.length : offCentre(r[0]!, a) + offCentre(r[r.length - 1]!, b);
+    for (let i = 0; i < last; i++) {
+      const v = active[i] ? ROUTE_INTENTS[i]!.measure(r, ctx, i === 0 ? than[0] : undefined) : 0;
       c.push(v);
       if (!ahead) { if (v > than[i]!) return undefined; if (v < than[i]!) ahead = true; }
     }
     c.push(length(r));
-    return ahead || c[7]! < than[7]! - 0.01 ? c : undefined;
+    return ahead || c[last]! < than[last]! - 0.01 ? c : undefined;
   };
   let bestCost = cost(first);
-  if (bestCost[0] === 0 && bestCost[1] === 0 && bestCost[2] === 0) return first;
+  const setbackAt = ROUTE_INTENTS.findIndex((i) => i.id === "end-setback");
+  if (bestCost[0] === 0 && bestCost[1] === 0 && bestCost[2] === 0 && bestCost[setbackAt] === 0) return first;
   // Candidate lanes for the middle segment: halfway, and just outside every box that could be in the way.
   const boxes = [a, b, ...obstacles.filter((o) => rectsOverlap(o, area))];
   const lanesX = new Set<number>(), lanesY = new Set<number>();
   for (const o of boxes) { lanesX.add(o.x - LANE); lanesX.add(o.x + o.w + LANE); lanesY.add(o.y - LANE); lanesY.add(o.y + o.h + LANE); }
+  // Lanes a setback out of the two ends, offered only when the first route misses the setback, so a route between close nodes can still leave each straight for SETBACK px.
+  if (bestCost[setbackAt]! > 0) for (const o of [a, b]) { lanesX.add(o.x - SETBACK); lanesX.add(o.x + o.w + SETBACK); lanesY.add(o.y - SETBACK); lanesY.add(o.y + o.h + SETBACK); }
   for (const f of frames) for (const d of [-FRAME_CLEAR - LANE, FRAME_CLEAR + LANE]) { lanesX.add(f.x + d); lanesX.add(f.x + f.w + d); lanesY.add(f.y + d); lanesY.add(f.y + f.h + d); }
   let best = first;
   const sides: Side[] = ["L", "R", "U", "D"];
@@ -530,8 +551,10 @@ export function edgeRoute(src: EdgeEnd, tgt: EdgeEnd, stored?: readonly Pt[], ob
     const kept = header(clean(snapEnds(storedOnSnaps, src.box, tgt.box)));
     if (!crossesEnds(kept) && !obstacles.some((o) => routeThroughBox(kept, o))) return kept;
   }
-  const sa = src.owner ? outwardSide(src.box, src.owner) : src.side;
-  const sb = tgt.owner ? outwardSide(tgt.box, tgt.owner) : tgt.side;
+  // A boundary port whose line goes to a part inside its owner (a delegation) leaves inward: leaving outward would run outside the frame (#772).
+  const portSide = (e: EdgeEnd, other: EdgeEnd): Side | undefined => (e.owner ? (contains(e.owner, other.box) && other.owner !== e.owner ? opposite[outwardSide(e.box, e.owner)] : outwardSide(e.box, e.owner)) : e.side);
+  const sa = portSide(src, tgt);
+  const sb = portSide(tgt, src);
   const routed = routeOrthogonal(src.box, tgt.box, sa, sb, obstacles, others, frames, bound);
   const moved = header(routed);
   // The move into the header bends a straight line in the middle: not through a node that the straight line passes.
@@ -1332,3 +1355,98 @@ function shiftSide(items: DividerItem[], box: Box, x: number, bad: (y: number) =
   }
 }
 
+
+/** Lines leaving one node toward boxes on one side: the last bend of a line and the first of the next are this far apart at least. */
+const FAN_LANE = 12;
+const FAN_MIN_LANE = 3;
+const FAN_STUB = SETBACK;
+
+export interface FanItem { pts: Pt[]; src: Box; tgt: Box; locked?: boolean; ok: (pts: Pt[]) => boolean }
+
+/** The number of crossings of `pts` with the routes of `others` (orthogonal routes). */
+function crossCount(pts: readonly Pt[], others: readonly (readonly Pt[])[]): number {
+  let n = 0;
+  for (const o of others) for (let i = 1; i < pts.length; i++) for (let j = 1; j < o.length; j++) if (segmentsCross(pts[i - 1]!, pts[i]!, o[j - 1]!, o[j]!)) n++;
+  return n;
+}
+
+/**
+ * Several lines that leave one side of a node toward nodes in a column (or arrive from one: a fan-in) are re-drawn
+ * as a nested fan: their ends are ordered by where the lines go, and the lines going farthest turn nearest the node, so
+ * the lines do not cross each other (issue 764). A group is changed only when that leaves fewer crossings and every new
+ * route passes `ok`. Routes change in place.
+ */
+export function fanColumns(items: FanItem[]): void {
+  type Group = { hub: Box; side: Side; list: { it: FanItem; atStart: boolean; other: Box }[] };
+  const groups = new Map<string, Group>();
+  const boxIds = new Map<Box, number>();
+  const idOf = (b: Box) => { let k = boxIds.get(b); if (k === undefined) { k = boxIds.size; boxIds.set(b, k); } return k; };
+  for (const it of items) {
+    if (it.locked || it.pts.length < 2 || it.src === it.tgt) continue;
+    for (const atStart of [true, false]) {
+      const hub = atStart ? it.src : it.tgt, other = atStart ? it.tgt : it.src;
+      // The left or right side when the other box is clear of the node there, else the side facing it.
+      const room = (sd: Side) => (sd === "R" ? other.x - (hub.x + hub.w) : sd === "L" ? hub.x - (other.x + other.w) : sd === "D" ? other.y - (hub.y + hub.h) : hub.y - (other.y + other.h));
+      const clear = (["R", "L", "D", "U"] as Side[]).filter((sd) => room(sd) >= 2 * FAN_STUB + 2 * FAN_MIN_LANE);
+      if (!clear.length) continue;
+      const side = clear.find((sd) => sd === "R" || sd === "L") ?? clear[0]!;
+      const key = `${idOf(hub)}${side}`;
+      const g = groups.get(key) ?? { hub, side, list: [] };
+      g.list.push({ it, atStart, other });
+      groups.set(key, g);
+    }
+  }
+  const all = [...groups.values()];
+  for (const g of all) {
+    // An item that is in two groups (both of its ends are hubs) goes with the larger one; on a tie, with the group made first, so it is never re-routed by both.
+    const list = g.list.filter((m) => { const rival = all.find((o) => o !== g && o.list.some((x) => x.it === m.it)); return !rival || rival.list.length < g.list.length || (rival.list.length === g.list.length && all.indexOf(g) < all.indexOf(rival)); });
+    if (list.length < 2 || new Set(list.map((m) => m.other)).size !== list.length) continue;
+    const { hub, side } = g, h = side === "R" || side === "L";
+    // Local axes: u runs away from the node, v along its side.
+    const toLocal = (p: Pt) => (side === "R" ? { u: p.x - hub.x - hub.w, v: p.y } : side === "L" ? { u: hub.x - p.x, v: p.y } : side === "D" ? { u: p.y - hub.y - hub.h, v: p.x } : { u: hub.y - p.y, v: p.x });
+    const toWorld = (u: number, v: number): Pt => (side === "R" ? { x: hub.x + hub.w + u, y: v } : side === "L" ? { x: hub.x - u, y: v } : side === "D" ? { x: v, y: hub.y + hub.h + u } : { x: v, y: hub.y - u });
+    const near = (o: Box) => toLocal(side === "R" ? { x: o.x, y: 0 } : side === "L" ? { x: o.x + o.w, y: 0 } : side === "D" ? { x: 0, y: o.y } : { x: 0, y: o.y + o.h }).u;
+    const span = (o: Box): [number, number] => (h ? [o.y, o.y + o.h] : [o.x, o.x + o.w]);
+    // Where each line meets the other box: where it did when that is on the facing side, else the middle.
+    const rows = list.map((m) => {
+      const [lo, hi] = span(m.other), cc = cornerClear(hi - lo);
+      const end = m.it.pts[m.atStart ? m.it.pts.length - 1 : 0]!, v = toLocal(end).v;
+      const e = sideOf(end, m.other) === (side === "R" ? "L" : side === "L" ? "R" : side === "D" ? "U" : "D") ? Math.min(Math.max(v, lo + cc), hi - cc) : (lo + hi) / 2;
+      return { m, e, u: near(m.other) };
+    }).sort((p, q) => p.e - q.e);
+    if (rows.some((r, i) => i && r.e - rows[i - 1]!.e < 4)) continue;
+    const [hlo, hhi] = span(hub), n = rows.length, mg = (n - 1) * MIN_END_GAP > hhi - hlo - 2 * cornerClear(hhi - hlo) ? CORNER_FLOOR : cornerClear(hhi - hlo), lo = hlo + mg, hi = hhi - mg;
+    const gap = Math.min(MIN_END_GAP, n > 1 ? (hi - lo) / (n - 1) : MIN_END_GAP);
+    if (hi - lo < 0 || gap < 0.25) continue;
+    const want = rows.map((r) => Math.min(Math.max(r.e, lo), hi));
+    for (let i = 0; i < n; i++) want[i] = Math.max(want[i]!, i ? want[i - 1]! + gap : lo);
+    for (let i = n - 1; i >= 0; i--) want[i] = Math.min(want[i]!, i < n - 1 ? want[i + 1]! - gap : hi);
+    // Lines that bend toward larger v and toward smaller v nest separately; the farther a line goes, the nearer the node it turns.
+    const up = rows.map((r, i) => ({ r, s: want[i]! })).filter((x) => x.r.e < x.s - 0.5), down = rows.map((r, i) => ({ r, s: want[i]! })).filter((x) => x.r.e > x.s + 0.5);
+    const uMax = Math.min(...rows.map((r) => r.u)) - FAN_STUB, uMin = FAN_STUB;
+    const lanes = Math.max(up.length, down.length, 1);
+    const sp = Math.min(FAN_LANE, lanes > 1 ? (uMax - uMin) / (lanes - 1) : FAN_LANE);
+    if (uMax < uMin || sp < FAN_MIN_LANE) continue;
+    const laneOf = new Map<unknown, number>();
+    for (const grp of [up, down]) [...grp].sort((p, q) => Math.abs(q.r.e - q.s) - Math.abs(p.r.e - p.s)).forEach((x, k) => laneOf.set(x.r, uMin + k * sp));
+    const fresh = new Map<FanItem, Pt[]>();
+    let ok = true;
+    rows.forEach((r, i) => {
+      const s = want[i]!, e = r.e, l = laneOf.get(r);
+      const local = l === undefined ? [{ u: 0, v: s }, { u: r.u, v: e }] : [{ u: 0, v: s }, { u: l, v: s }, { u: l, v: e }, { u: r.u, v: e }];
+      let pts = clean(local.map((p) => toWorld(p.u, p.v)));
+      if (!r.m.atStart) pts = pts.reverse();
+      if (!isOrthogonal(pts) || !r.m.it.ok(pts)) ok = false;
+      fresh.set(r.m.it, pts);
+    });
+    if (!ok) continue;
+    const mine = new Set(fresh.keys());
+    const rest = items.filter((i) => !mine.has(i)).map((i) => i.pts);
+    let before = 0, after = 0;
+    const olds = [...mine].map((i) => i.pts), news = [...fresh.values()];
+    olds.forEach((p, i) => { before += crossCount(p, rest) + crossCount(p, olds.slice(i + 1)); });
+    news.forEach((p, i) => { after += crossCount(p, rest) + crossCount(p, news.slice(i + 1)); });
+    if (after >= before) continue;
+    for (const [it, pts] of fresh) it.pts.splice(0, it.pts.length, ...pts);
+  }
+}

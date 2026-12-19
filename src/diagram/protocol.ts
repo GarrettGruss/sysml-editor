@@ -1,5 +1,5 @@
 /** Messages between the extension host and the diagram webview. No `vscode` import, no DOM. */
-import type { EdgeSnaps, LabelLayout } from "./format.js";
+import type { EdgeSnaps, LabelLayout } from "../shared/diagram-format.js";
 import type { ViewModel } from "./view-model.js";
 
 /** `light`: the fixed export theme. `editor-dark`: the editor appearance (selection handles included) in a fixed dark palette, for test artifacts. */
@@ -61,7 +61,9 @@ export type DiagramEdit =
   | { kind: "compartments"; id: string; hidden: string[] }
   /** A hand-edited route or label layout of lines. */
   | { kind: "edgeLayout"; label: "Route" | "Label" | "Reset"; edges: EdgePatch[] }
-  | { kind: "remove"; ids: string[] };
+  | { kind: "remove"; ids: string[] }
+  /** The frame title, kind or legend, or the banner, edited on the canvas or in Properties (#790); empty text removes the part (`frame`: the whole frame). Layout only. */
+  | { kind: "frameText"; part: "frame" | "title" | "kind" | "legend" | "banner"; text: string };
 
 /** What the properties panel edits; `null` removes a value. */
 export interface PropertyChanges {
@@ -165,6 +167,9 @@ export interface MetricsEdge {
 }
 
 /** Two lines that cross, as the webview measured them: edge ids, drawn names, and the point (canvas coordinates). */
+/** The routing intents one automatically routed line fails (#682): `shortfall` is px for the end setback, else a count. */
+export interface IntentFailureReport { edge: string; name: string; failed: { intent: string; shortfall: number }[] }
+
 export interface CrossingPair { a: string; b: string; aId: string; bId: string; x: number; y: number }
 
 export interface DiagramMetrics {
@@ -272,7 +277,7 @@ export type WebviewToHost =
   /** Positions the webview computed for nodes that had none (relative to the parent node), and routes for edges. */
   | { type: "layoutChanged"; nodes: NodeBox[]; edges: EdgePoints[] }
   /** The line crossings of the drawing after a layout or render (D148): the lint reads them; the host routes nothing. */
-  | { type: "crossings"; edgeCrossings: number; pairs: CrossingPair[] }
+  | { type: "crossings"; edgeCrossings: number; pairs: CrossingPair[]; intents?: IntentFailureReport[] }
   /** `generation` is that of the last render the edit was made on. */
   | { type: "edit"; edit: DiagramEdit; generation?: number }
   | { type: "selection"; ids: string[] }

@@ -11,7 +11,7 @@ import { loadLibrary } from "../src/model/library.js";
 import { inheritedMembers, type Element, type ModelIndex } from "../src/model/index.js";
 import { statementFingerprint } from "../src/diagram/resolve.js";
 import { invokeTool, type ToolContext } from "../src/agent-tools/index.js";
-import { parseDiagram, serializeDiagram, type DiagramDocument } from "../src/diagram/format.js";
+import { parseDiagram, serializeDiagram, type DiagramDocument } from "../src/shared/diagram-format.js";
 import { makeSourceMapper } from "../src/diagram/resolve.js";
 import { applyDiagramStyle } from "../src/diagram/edits.js";
 import { withoutLayout } from "../src/diagram/visibility.js";

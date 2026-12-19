@@ -28,7 +28,7 @@ import { applyAutoLayout, applyBoxPatches, applyDiagramStyle, applyEdgeLayout, m
 import { STYLE_COMMANDS, styleCommand } from "./style-commands.js";
 import { setNodeFlag } from "./visibility.js";
 import { VISIBILITY_COMMANDS, visibilityCommand } from "./visibility-commands.js";
-import { activeAspect, applyAspect, applyCompartments, aspectsOf, deleteAspect, saveAspect } from "./style.js";
+import { activeAspect, applyAspect, applyCompartments, applyFramePart, aspectsOf, deleteAspect, saveAspect } from "./style.js";
 import { defaultNameFor } from "./naming.js";
 import { directedKind } from "./authoring.js";
 import { listElements, relinkCandidates } from "./new-diagram.js";
@@ -37,11 +37,12 @@ import type { DiagramCommand, DiagramEdit, HostToWebview, ModelIntent, NodeComma
 import type { DragReport } from "../ui-gestures.js";
 import { applyUpdates, relink, type ReferenceUpdate } from "./reconcile.js";
 import { OpenPhases } from "./open-phases.js";
-import { makeSourceMapper, referenceKey, resolveReference } from "./resolve.js";
+import { makeSourceMapper, resolveReference } from "./resolve.js";
+import { referenceKey } from "../shared/reference-key.js";
 import { DiagramState, decideSave, followRename, forceChange, hashViewModel, noteExternalChange, refresh, unforceChange } from "./session.js";
 import { dropEntriesChange, type DiagramChange } from "../model-service/diagram-changes.js";
-import type { DiagramDocument as FileDoc, DiagramDocument as DiagramFile, DiagramProblem, ElementReference } from "./format.js";
-import { parseDiagram } from "./format.js";
+import type { DiagramDocument as FileDoc, DiagramDocument as DiagramFile, DiagramProblem, ElementReference } from "../shared/diagram-format.js";
+import { parseDiagram } from "../shared/diagram-format.js";
 import { showError, showInfo, showWarning } from "../ui-messages.js";
 import { runGestureReportingDrops } from "./gesture-drop.js";
 
@@ -67,7 +68,7 @@ export interface DiagramUi {
   /** A plain message (nothing to do, a result worth telling). */
   notify(message: string): void;
   /** A message with action buttons; resolves to the chosen action, or undefined when dismissed. */
-  choose(message: string, actions: readonly string[]): Promise<string | undefined>;
+  choose(message: string, actions: readonly string[], detail?: string): Promise<string | undefined>;
   /** Ask where to save a new diagram whose intended path is taken. */
   saveAs(suggested: vscode.Uri): Promise<vscode.Uri | undefined>;
   /** Ask where to save the diagram image; the extension (`.png` or `.svg`) picks the format. */
@@ -87,7 +88,7 @@ export const defaultUi: DiagramUi = {
   },
   notify: (message) => void showInfo(message),
   fail: (f) => showFailure(f),
-  choose: (message, actions) => Promise.resolve(vscode.window.showWarningMessage(message, ...actions)),
+  choose: (message, actions, detail) => Promise.resolve(detail ? vscode.window.showWarningMessage(message, { modal: true, detail }, ...actions) : vscode.window.showWarningMessage(message, ...actions)),
   confirm: async (message, detail, action) => (await vscode.window.showWarningMessage(message, { modal: true, detail }, action)) === action,
   saveAs: async (suggested) => Promise.resolve(vscode.window.showSaveDialog({ defaultUri: suggested, filters: { "SysML diagram": ["sysmld"] }, title: "Save Diagram" })),
   saveImage: async (suggested) => Promise.resolve(vscode.window.showSaveDialog({ defaultUri: suggested, filters: { PNG: ["png"], SVG: ["svg"] }, title: "Save Diagram as Image" })),
@@ -408,7 +409,8 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     if (decision === "conflict") {
       const overwrite = "Overwrite";
       const revert = "Revert to file on disk";
-      const pick = await vscode.window.showWarningMessage(`${name} was changed on disk since it was opened or last saved.`, { modal: true, detail: "Overwrite replaces the file with this diagram. Revert discards the unsaved changes and shows the file on disk." }, overwrite, revert);
+      // Through the UI seam so an agent driving the editor sees it in `prompts` (#740).
+      const pick = await this.ui.choose(`${name} was changed on disk since it was opened or last saved.`, [overwrite, revert], "Overwrite replaces the file with this diagram. Revert discards the unsaved changes and shows the file on disk.");
       if (pick === revert) {
         await this.revertCustomDocument(doc);
         return;
@@ -437,7 +439,13 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       this.rerender(doc);
       return;
     }
-    doc.state.load(decoder.decode(await vscode.workspace.fs.readFile(doc.uri)));
+    let text: string;
+    try {
+      text = decoder.decode(await vscode.workspace.fs.readFile(doc.uri));
+    } catch {
+      return; // the file was deleted meanwhile (#776): keep what is shown, nothing to revert to
+    }
+    doc.state.load(text);
     this.rerender(doc);
   }
 
@@ -565,7 +573,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         break;
       case "crossings":
         // Measured by the webview from its routed paths; kept for the lint and the agent tools. Not an edit: nothing is saved.
-        if (typeof m.edgeCrossings === "number" && Array.isArray(m.pairs)) crossingStore.set(doc.uri.toString(), m.edgeCrossings, m.pairs);
+        if (typeof m.edgeCrossings === "number" && Array.isArray(m.pairs)) crossingStore.set(doc.uri.toString(), m.edgeCrossings, m.pairs, Array.isArray(m.intents) ? m.intents : []);
         break;
       case "layoutChanged":
         // Held in memory until the next save: automatic layout is not an edit.
@@ -799,6 +807,10 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         next = Array.isArray(edit.edges) ? applyEdgeLayout(cur, edit.edges, doc.state.viewModel) : undefined;
         label = edit.label === "Label" ? "Edit Label" : edit.label === "Reset" ? "Reset Position" : "Edit Route";
         break;
+      case "frameText":
+        next = typeof edit.text === "string" && ["frame", "title", "kind", "legend", "banner"].includes(edit.part) ? applyFramePart(cur, edit.part, edit.text) : undefined;
+        label = edit.part === "banner" ? (edit.text.trim() ? "Set Banner" : "Remove Banner") : edit.text.trim() ? "Set Frame" : "Remove Frame";
+        break;
       case "remove": {
         const ids = Array.isArray(edit.ids) ? edit.ids.filter((i) => typeof i === "string") : [];
         const removed = removeItems(cur, ids, doc.state.viewModel);
@@ -827,6 +839,14 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       if (!pin || !element) return undefined;
       const action = pin.attachedTo !== undefined ? this.targetOf(doc, pin.attachedTo)?.element : undefined;
       return action && isInheritedIn(index, element, action) ? { element, context: action } : { element };
+    }
+    if (d && !node && id.startsWith("row:")) {
+      // A row of a parts compartment (#681): `row:<node id>:<qualified name of the part usage>`; its node's element is the context when the part is inherited.
+      const rest = id.slice(4), cut = rest.indexOf(":");
+      const element = cut > 0 ? index.findByQualifiedName(rest.slice(cut + 1))[0] : undefined;
+      if (!element) return undefined;
+      const owner = this.targetOf(doc, rest.slice(0, cut))?.element;
+      return owner && isInheritedIn(index, element, owner) ? { element, context: owner } : { element };
     }
     if (!d || !node) return undefined;
     const element = resolveReference(node, d, index, this.opts(doc));

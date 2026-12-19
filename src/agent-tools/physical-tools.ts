@@ -56,17 +56,32 @@ const allocateTool: ToolDefinition = {
   description:
     "Allocate a logical function or component to physical elements, or remove the allocation (same as `sysml physical allocate`). Writes the D176 format into the project's allocation file (default allocations.sysml), sorted and idempotent: an allocation that already exists is reported in `unchanged`. " +
     "`logical` is a qualified name or e_ ID. Each `physical` entry is `path[::symbol]` (a module, or an entry point of it, as in @CodeRef), a qualified name of the generated model, an e_ ID, or a glob over paths such as `src/dodaf/**` that allocates to every module and entry point under it (one entry instead of one per module; a glob that matches nothing is a physical-allocation-glob-empty warning in check). " +
+    "A short symbol (`src/parser/parse.ts::parse`) works when it is unambiguous; a glob may use `{a,b}` lists, `!GLOB` entries exclude paths from the globs of the same call, `globs` or a `glob:` prefix force a glob even without wildcards, and `batch` allocates many logical elements in one call (one read and write of the file). " +
     "Run `sysml index` and `sysml physical extract` first so the elements have IDs in .sysml/ids.json. Returns JSON: file, changed, added, removed, unchanged, total, written. Not available in an untrusted workspace.",
   inputSchema: {
     type: "object",
     properties: {
       project,
       logical: { type: "string", minLength: 1, maxLength: 1000, description: "Logical element: qualified name or e_ ID." },
-      physical: { type: "array", minItems: 1, items: { type: "string", minLength: 1, maxLength: 1000 }, description: "Physical elements: path[::symbol], qualified name, e_ ID or a glob such as src/dodaf/**." },
+      physical: { type: "array", items: { type: "string", minLength: 1, maxLength: 1000 }, description: "Physical elements: path[::symbol], qualified name, e_ ID or a glob such as src/dodaf/**." },
+      globs: { type: "array", items: { type: "string", minLength: 1, maxLength: 1000 }, description: "Globs that are always globs, even without wildcards (for example esbuild.mjs)." },
+      batch: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            logical: { type: "string", minLength: 1, maxLength: 1000 },
+            physical: { type: "array", items: { type: "string", minLength: 1, maxLength: 1000 } },
+            globs: { type: "array", items: { type: "string", minLength: 1, maxLength: 1000 } },
+          },
+          required: ["logical"],
+          additionalProperties: false,
+        },
+        description: "More requests, each { logical, physical, globs }, applied together with the ones above.",
+      },
       remove: { type: "boolean", description: "Remove the allocations instead of adding them." },
       file: { type: "string", minLength: 1, maxLength: 1000, description: "Allocation file relative to the project folder. Default allocations.sysml." },
     },
-    required: ["logical", "physical"],
     additionalProperties: false,
   },
   readOnly: false,

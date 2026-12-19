@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adjustRoute, repairRoute, addBend, dragBend, dragSegment, isSimple, simplify, routeHandleAt, routeHandles, segmentAt } from "./route-edit.js";
+import { adjustRoute, staleRoute, repairRoute, addBend, dragBend, dragSegment, isSimple, simplify, routeHandleAt, routeHandles, segmentAt } from "./route-edit.js";
 import { isOrthogonal, routeFits } from "./routing.js";
 
 const A = { x: 0, y: 0, w: 100, h: 60 };
@@ -205,5 +205,20 @@ describe("exact routes", () => {
     expect(isSimple(ov)).toBe(false);
     expect(simplify(ov)).toEqual([{ x: 0, y: 0 }, { x: 150, y: 0 }]);
     expect(isSimple([{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 10 }, { x: 50, y: 10 }])).toBe(true);
+  });
+});
+
+describe("staleRoute (#770)", () => {
+  const vm = { nodes: [{ id: "f", shape: "frame" }, { id: "a", shape: "state", parent: "f" }, { id: "b", shape: "state", parent: "f" }, { id: "c", shape: "state", parent: "f" }] } as never;
+  const boxes = new Map([["f", { x: 0, y: 0, w: 500, h: 300 }], ["a", { x: 20, y: 20, w: 80, h: 40 }], ["b", { x: 300, y: 200, w: 80, h: 40 }], ["c", { x: 150, y: 100, w: 80, h: 40 }]]);
+  const e = { source: "a", target: "b" };
+  it("keeps a route inside the frame that touches no other node", () => {
+    expect(staleRoute(vm, e, [{ x: 100, y: 40 }, { x: 340, y: 40 }, { x: 340, y: 200 }], boxes)).toBe(false);
+  });
+  it("is stale when it leaves the frame", () => {
+    expect(staleRoute(vm, e, [{ x: 100, y: 40 }, { x: 560, y: 40 }, { x: 560, y: 220 }, { x: 380, y: 220 }], boxes)).toBe(true);
+  });
+  it("is stale when it runs through another node", () => {
+    expect(staleRoute(vm, e, [{ x: 100, y: 40 }, { x: 190, y: 40 }, { x: 190, y: 220 }, { x: 300, y: 220 }], boxes)).toBe(true);
   });
 });

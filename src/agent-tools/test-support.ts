@@ -1,7 +1,7 @@
 /** Test support: a diagram service over memory (not part of the extension bundle). */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { parseDiagram, type DiagramDocument } from "../diagram/format.js";
+import { parseDiagram, type DiagramDocument } from "../shared/diagram-format.js";
 import { makeSourceMapper } from "../diagram/resolve.js";
 import { ToolError, type DiagramFileInfo, type DiagramImage, type DiagramService, type EditorState, type DiagramWriteResult } from "./types.js";
 

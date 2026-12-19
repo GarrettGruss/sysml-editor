@@ -7,9 +7,10 @@ import { findVariationPoint, variantName, variantsOf, type Element, type ModelRe
 import type { ModelService, OpResult } from "../model-service/service.js";
 import { allowedChildKinds, kindProblem } from "../model-service/kinds.js";
 import type { Intent } from "./protocol.js";
-import { isRequirement, isVerificationCase } from "./relations.js";
+import { isVerificationCase } from "./relations.js";
+import { isRequirement } from "../shared/requirement-kind.js";
 import { requirementPartKind } from "../edit/requirement-parts.js";
-import { unescapeTerminator } from "../edit/comment.js";
+import { unescapeTerminator } from "../shared/terminator.js";
 import { cellFieldKey } from "./protocol.js";
 import { statementKey } from "./view-model.js";
 

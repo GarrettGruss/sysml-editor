@@ -223,7 +223,76 @@ impl<'a> Parser<'a> {
         self.flush();
     }
 
-    fn finish_tree(self) -> Parse {
+    /// Append a hint to the errors of a statement in which a reserved keyword stands where a name
+    /// was meant (`attribute state : T;`, `in type : String;`).
+    fn hint_keyword_names(&mut self) {
+        use crate::syntax_kind::KEYWORDS;
+        let sig: Vec<usize> = self.sig.clone();
+        let is_stop = |k: SyntaxKind| matches!(k, Semi | Lbrace | Rbrace);
+        for e in &mut self.errors {
+            let at = sig.partition_point(|&i| self.toks[i].start < e.offset);
+            let mut lo = at;
+            while lo > 0 && !is_stop(self.toks[sig[lo - 1]].kind) {
+                lo -= 1;
+            }
+            let mut hi = at;
+            while hi < sig.len() && !is_stop(self.toks[sig[hi]].kind) {
+                hi += 1;
+            }
+            let hi = (hi + 1).min(sig.len());
+            let is_kw = |t: &Token| {
+                let tx = &self.src[t.start..t.end];
+                KEYWORDS.binary_search_by(|k| k.0.cmp(tx)).is_ok()
+            };
+            // "X is not allowed in Y" is reported at the end of the body the misparsed
+            // keyword ended up in (`in type : String; }`): look back to the body's `{`.
+            let misplaced = e.message.contains(" is not allowed in ");
+            let (mut lo, mut hi) = (lo, hi);
+            if misplaced {
+                hi = (at + 1).min(sig.len());
+                lo = at;
+                let mut depth = 0usize;
+                while lo > 0 {
+                    match self.toks[sig[lo - 1]].kind {
+                        Rbrace => depth += 1,
+                        Lbrace if depth == 0 => break,
+                        Lbrace => depth -= 1,
+                        _ => {}
+                    }
+                    lo -= 1;
+                }
+            }
+            for w in lo + 1..hi.saturating_sub(1) {
+                let (prev, cur, next) = (
+                    &self.toks[sig[w - 1]],
+                    &self.toks[sig[w]],
+                    &self.toks[sig[w + 1]],
+                );
+                // Only when the error is at the keyword or just after it: an anonymous
+                // `ref part : T` elsewhere in a broken statement is not the cause.
+                if (misplaced || (e.offset >= cur.start && e.offset <= next.end))
+                    && is_kw(cur)
+                    && is_kw(prev)
+                    && matches!(
+                        next.kind,
+                        Colon | ColonGt | ColonGtGt | Semi | Lbrace | Lbrack | Eq
+                    )
+                {
+                    let w = &self.src[cur.start..cur.end];
+                    e.message = format!(
+                        "{}: `{w}` is a reserved keyword and cannot be used as a name; quote it as `'{w}'` or choose another name",
+                        e.message
+                    );
+                    break;
+                }
+            }
+        }
+    }
+
+    fn finish_tree(mut self) -> Parse {
+        if !self.errors.is_empty() {
+            self.hint_keyword_names();
+        }
         let cst = Cst::new(self.src.to_string(), self.toks, self.nodes);
         Parse {
             cst,

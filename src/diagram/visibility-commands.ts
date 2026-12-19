@@ -5,7 +5,7 @@
  */
 import type { ModelReader, Element } from "../model/index.js";
 import type { VisibilityCommand } from "../ui-gestures.js";
-import type { DiagramDocument } from "./format.js";
+import type { DiagramDocument } from "../shared/diagram-format.js";
 import type { ResolveOptions } from "./resolve.js";
 import { resolveReference } from "./resolve.js";
 import { hidesInherited, showsIcons } from "./style.js";

@@ -1,15 +1,18 @@
 /** A basic diagram linter: warnings about diagrams that are too big or have idle lifelines (#175). No `vscode` import. */
 import type { ModelReader } from "../model/index.js";
 import type { CrossingMeasure } from "./crossing-store.js";
-import type { DiagramDocument } from "./format.js";
+import type { IntentFailureReport } from "./protocol.js";
+import type { DiagramDocument } from "../shared/diagram-format.js";
 import { resolveDiagram, type SourceMapper } from "./resolve.js";
 
 /** Default of the `sysml.diagram.maxElements` setting: more elements than this make a diagram hard to read. */
 export const DEFAULT_MAX_ELEMENTS = 20;
 /** A diagram whose stored positions span more than this many pixels, in width or height, is too large to read. */
 export const MAX_DIAGRAM_EXTENT = 2400;
+/** At most this many routing-intent warnings are listed for one diagram; the rest are summed in one more. */
+export const MAX_INTENT_WARNINGS = 10;
 
-export type DiagramWarningCode = "too-many-elements" | "too-large" | "lifeline-without-messages" | "edge-crossings";
+export type DiagramWarningCode = "too-many-elements" | "too-large" | "lifeline-without-messages" | "edge-crossings" | "routing-intent";
 
 export interface DiagramWarning {
   code: DiagramWarningCode;
@@ -34,6 +37,12 @@ export function crossingsMessage(c: CrossingMeasure & { open: boolean }): string
   const shown = c.pairs.slice(0, 5).map((p) => `${p.a} x ${p.b}`).join(", ");
   const more = c.count > 5 ? `, and ${c.count - 5} more` : "";
   return `${c.count} line crossing${c.count === 1 ? "" : "s"}: ${shown}${more}; rearrange nodes or run auto layout.${c.open ? "" : " Measured when the diagram was last open."}`;
+}
+
+/** The text of a routing-intent warning: the line and what it falls short of. */
+export function intentMessage(f: IntentFailureReport): string {
+  const what = f.failed.map((x) => (x.intent === "end-setback" ? `end-setback (${x.shortfall} px short)` : x.shortfall > 1 ? `${x.intent} (${x.shortfall})` : x.intent)).join(", ");
+  return `Line ${f.name} misses routing intents: ${what}; move a node or run auto layout.`;
 }
 
 /** Ids of the nodes that a message ends on, or that contain such a node (a message from `a.b` uses `a` too). */
@@ -74,6 +83,15 @@ export function lintDiagram(doc: DiagramDocument, index: ModelReader, sourceOf: 
       if (!el || !el.isUsage || el.kind === "message" || touched.has(n.id)) continue;
       out.push({ code: "lifeline-without-messages", message: `Lifeline "${el.name ?? n.id}" has no messages to or from it; remove it from the diagram or add a message.` });
     }
+  }
+  // One information-level warning per automatically routed line that misses a routing intent (#682); a line the user routed is not reported.
+  // Lines with one message (same name, same failures) give one warning, and at most MAX_INTENT_WARNINGS are listed so a big diagram does not flood the Problems panel.
+  const intentMsgs = new Map<string, number>();
+  for (const f of options.crossings?.intents ?? []) { const m = intentMessage(f); intentMsgs.set(m, (intentMsgs.get(m) ?? 0) + 1); }
+  let listed = 0;
+  for (const [m, n] of intentMsgs) {
+    if (listed++ >= MAX_INTENT_WARNINGS) { out.push({ code: "routing-intent", message: `${intentMsgs.size - MAX_INTENT_WARNINGS} more lines miss routing intents; run auto layout.`, severity: "info" }); break; }
+    out.push({ code: "routing-intent", message: n > 1 ? m.replace(/^Line /, `${n} lines `).replace(" misses ", " miss ") : m, severity: "info" });
   }
   const sev = options.crossingsSeverity ?? "warning";
   if (sev !== "off" && options.crossings && options.crossings.count >= Math.max(1, options.crossingsMin ?? 1))

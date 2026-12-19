@@ -12,7 +12,7 @@ import type { WorkspaceModel } from "../workspace/workspace-model.js";
 import { RequirementsController, type ControllerResult, type Navigation, type PickItem, type RequirementsUi } from "./controller.js";
 import type { Gesture, HostToWebview, Intent, RequirementsMetrics, RequirementsScope, ViewMode, WebviewToHost } from "./protocol.js";
 import { parseIntent } from "./intent-guard.js";
-import { isRequirement } from "./relations.js";
+import { isRequirement } from "../shared/requirement-kind.js";
 import { buildState, scopeRoot } from "./view-model.js";
 import { matrixToCsv, matrixToMarkdown } from "./matrix.js";
 

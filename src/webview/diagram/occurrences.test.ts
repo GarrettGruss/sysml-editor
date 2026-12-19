@@ -2,7 +2,7 @@
 import ELK from "elkjs/lib/elk.bundled.js";
 import { describe, expect, it } from "vitest";
 import { ModelIndex } from "../../model/index.js";
-import type { DiagramDocument } from "../../diagram/format.js";
+import type { DiagramDocument } from "../../shared/diagram-format.js";
 import { resolveDiagram } from "../../diagram/resolve.js";
 import { buildViewModel } from "../../diagram/view-model.js";
 import { arialMeasure as measure } from "./arial-measure.js";

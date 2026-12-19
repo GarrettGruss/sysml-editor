@@ -134,7 +134,7 @@ package SysMLEditorWebview {
         attribute pairs : DiagramCrossingPair [0..*];
     }
 
-    item def DiagramEdit {
+    item def DiagramEditMessage {
         doc /* A user edit of the diagram file only (move, resize, auto-layout, style, compartments, edge layout, remove), one undoable step. generation is that of the last render the edit was made on. Direction: webview to host. */
         @WebviewMessageType { messageType = "edit"; webview = "diagram"; direction = WebviewDirection::viewToHost; }
         attribute edit : DiagramEdit;
@@ -266,7 +266,7 @@ package SysMLEditorWebview {
         in item receiveRendered : DiagramRendered;
         in item receiveLayoutChanged : DiagramLayoutChanged;
         in item receiveCrossings : DiagramCrossings;
-        in item receiveEdit : DiagramEdit;
+        in item receiveEdit : DiagramEditMessage;
         in item receiveSelection : DiagramSelection;
         in item receiveHover : DiagramHover;
         in item receiveRelink : DiagramRelink;
@@ -438,7 +438,7 @@ package SysMLEditorWebview {
 
     /* ---- Properties ---- */
 
-    item def PropertiesState {
+    item def PropertiesStateMessage {
         doc /* The state of the Properties panel for the selected element: none, removed, or the element with its editable fields (name, short name, type, multiplicity, direction, visibility, documentation), expression, relationships and inherited features. Direction: host to webview. */
         @WebviewMessageType { messageType = "state"; webview = "properties"; direction = WebviewDirection::hostToView; }
         attribute panelState : PropertiesState;
@@ -471,7 +471,7 @@ package SysMLEditorWebview {
 
     port def PropertiesWebviewPort {
         doc /* postMessage channel between the extension host (this side) and the Properties view webview (src/webview/properties, host in src/tree/properties-view.ts), protocol in src/model-service/properties.ts. Messages the host sends are out items, messages it receives are in items. */
-        out item sendState : PropertiesState;
+        out item sendState : PropertiesStateMessage;
         in item receiveReady : PropertiesReady;
         in item receiveSetProperties : PropertiesSetProperties;
         in item receiveNavigate : PropertiesNavigate;

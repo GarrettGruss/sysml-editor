@@ -25,6 +25,9 @@ export const AGENT_UI_CHANNEL = "SysML Agent UI";
 /** Id of the New File / New Folder input box in the prompt list (it is not recorded by the broker). */
 export const NEW_ENTRY_PROMPT_ID = 999_999;
 
+/** VS Code gives extensions no access to its own modal dialogs (for example "file changed on disk"), so they cannot be listed in `prompts` (#740). */
+const NATIVE_DIALOG_NOTE = "The command has not finished and no editor prompt is open. A VS Code modal dialog (for example 'file changed on disk') may be waiting; it is not visible to this tool. Take a screenshot with sysml_ui_screenshot, and close the editor with workbench.action.closeActiveEditor or workbench.action.closeAllEditors to avoid it.";
+
 /** A command still running after this long is reported as not completed. */
 const COMMAND_WAIT_MS = 15_000;
 
@@ -177,9 +180,9 @@ export class VsCodeUiDriver implements UiDriver, vscode.Disposable {
         const r = await ask({ kind: "confirm", title: action, message: detail ? `${message}\n${detail}` : message });
         return !r.cancelled && r.confirmed === true;
       },
-      choose: async (message, actions) => {
-        if (!this.routing()) return base.choose(message, actions);
-        const r = await ask({ kind: "choice", message, items: [...actions] });
+      choose: async (message, actions, detail) => {
+        if (!this.routing()) return base.choose(message, actions, detail);
+        const r = await ask({ kind: "choice", message: detail ? `${message}\n${detail}` : message, items: [...actions] });
         return r.cancelled ? undefined : r.picked;
       },
       fail: async (f) => {
@@ -246,7 +249,10 @@ export class VsCodeUiDriver implements UiDriver, vscode.Disposable {
     run.catch((e: unknown) => this.channel.appendLine(`command ${id} failed after it returned: ${e instanceof Error ? e.message : String(e)}`));
     try {
       const r = await runUntilPromptOrDone(run, this.broker, COMMAND_WAIT_MS);
-      if (!r.settled) return { ok: true, completed: false, prompts: this.prompts() };
+      if (!r.settled) {
+        const prompts = this.prompts();
+        return { ok: true, completed: false, prompts, ...(prompts.length === 0 ? { note: NATIVE_DIALOG_NOTE } : {}) };
+      }
       const result = r.value === undefined || r.value === null ? undefined : toJsonResult(r.value);
       return { ok: true, completed: true, ...(result !== undefined ? { result } : {}), prompts: this.prompts() };
     } catch (e) {

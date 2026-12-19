@@ -5,7 +5,7 @@ import { isName, type Tok } from "./text.js";
 import { fail, type PlanResult, type TextEdit } from "./types.js";
 import { validatePlan } from "./validate.js";
 
-export { parseShorthand, looksLikeShorthand, type Shorthand, type ShorthandResult } from "./shorthand-parse.js";
+export { parseShorthand, looksLikeShorthand, type Shorthand, type ShorthandResult } from "../shared/shorthand-parse.js";
 
 const STOP = new Set(["=", ":=", "default", "{", ";"]);
 

@@ -255,12 +255,6 @@ pub enum Command {
         /// Serve on stdin and stdout
         #[arg(long)]
         stdio: bool,
-        /// Serve on a local socket
-        #[arg(long, value_name = "PATH")]
-        socket: Option<PathBuf>,
-        /// Log level
-        #[arg(long, value_name = "LEVEL")]
-        log_level: Option<String>,
         #[command(subcommand)]
         sub: Option<ServerSub>,
     },
@@ -300,7 +294,7 @@ pub enum Command {
         /// Path to a project folder, relative to the current directory
         #[arg(long, value_name = "DIR")]
         path: Option<PathBuf>,
-        /// Version range in Cargo syntax, for example `^2.2.0` (default: `^` the version found)
+        /// Version range in npm syntax, for example `^2.2.0` (default: `^` the version found)
         #[arg(long = "version", value_name = "RANGE")]
         version_req: Option<String>,
     },
@@ -410,11 +404,19 @@ pub enum PhysicalAction {
     },
     /// Allocate a logical element to physical ones (or remove the allocation) in the allocation file
     Allocate {
-        /// Logical element: qualified name or e_ ID
-        logical: String,
-        /// Physical element: path[::symbol], qualified name, e_ ID, or a glob such as src/dodaf/** (one or more)
-        #[arg(required = true, num_args = 1.., value_name = "PHYSICAL")]
+        /// Logical element: qualified name or e_ ID (omit with --batch)
+        logical: Option<String>,
+        /// Physical element: path[::symbol] (a short symbol works when unambiguous), qualified name,
+        /// e_ ID, or a glob such as src/dodaf/** or src/{a,b}.rs; `!GLOB` excludes paths from the globs
+        #[arg(num_args = 0.., value_name = "PHYSICAL")]
         physical: Vec<String>,
+        /// A glob even without wildcards, for example --glob esbuild.mjs (repeatable)
+        #[arg(long, value_name = "GLOB")]
+        glob: Vec<String>,
+        /// Allocate many at once: a file (or - for stdin) with one `LOGICAL TARGET [TARGET...]` per
+        /// line; `#` starts a comment
+        #[arg(long, value_name = "FILE")]
+        batch: Option<String>,
         /// Remove the allocations instead of adding them
         #[arg(long)]
         remove: bool,
@@ -450,6 +452,13 @@ pub enum DiagramAction {
     Migrate {
         #[arg(required = true)]
         files: Vec<PathBuf>,
+    },
+    /// Check .sysmld files (files or folders, recursively; default the workspace)
+    Check {
+        paths: Vec<PathBuf>,
+        /// Fail (exit 1) on warnings too
+        #[arg(long)]
+        strict: bool,
     },
 }
 

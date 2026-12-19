@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { ModelIndex } from "../model/index.js";
-import { parseDiagram, serializeDiagram, type DiagramDocument } from "./format.js";
+import { parseDiagram, serializeDiagram, type DiagramDocument } from "../shared/diagram-format.js";
 import { resolveDiagram } from "./resolve.js";
+import { styleCommand, type StyleHost } from "./style-commands.js";
 import { applyBanner, applyFrame, applyNodeStyle, isColor, nodeStyleOf } from "./style.js";
 import { buildViewModel } from "./view-model.js";
 
@@ -70,5 +71,32 @@ describe("frame and banner", () => {
     const r = parseDiagram(JSON.stringify({ version: 1, kind: "general", root: "M", sources: [], nodes: [], edges: [], frame: { title: 3 }, banner: 4 }));
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.problems.map((p) => p.path)).toEqual(["$.frame.title", "$.banner"]);
+  });
+});
+
+describe("legend command", () => {
+  const host = (answer: string | undefined, d: DiagramDocument) => {
+    const edits: { doc: DiagramDocument; label: string }[] = [];
+    const h: StyleHost = { ui: { notify() {}, pick: async () => undefined, input: async () => answer }, doc: d, selected: [], now: () => d, edit: (doc, label) => { edits.push({ doc, label }); } };
+    return { h, edits };
+  };
+  it("sets, clears and ignores Escape", async () => {
+    const framed = applyFrame(doc, { title: "T", kind: "bdd" })!;
+    const set = host("Key", framed); await styleCommand(set.h, "legend");
+    expect(set.edits[0]!.doc.frame).toEqual({ title: "T", kind: "bdd", legend: "Key" });
+    const withLegend = set.edits[0]!.doc;
+    const clear = host("", withLegend); await styleCommand(clear.h, "legend");
+    expect(clear.edits[0]!.doc.frame).toEqual({ title: "T", kind: "bdd" });
+    expect(clear.edits[0]!.label).toBe("Remove Legend");
+    const esc = host(undefined, withLegend); await styleCommand(esc.h, "legend");
+    expect(esc.edits).toEqual([]);
+  });
+  it("Set Frame keeps an existing legend and asks two questions", async () => {
+    const d = applyFrame(doc, { title: "T", legend: "Key" })!;
+    const answers = ["T2", "ibd"]; let asked = 0;
+    const h: StyleHost = { ui: { notify() {}, pick: async () => undefined, input: async () => { asked++; return answers.shift(); } }, doc: d, selected: [], now: () => d, edit: (x) => { d.frame = x.frame; } };
+    await styleCommand(h, "frame");
+    expect(asked).toBe(2);
+    expect(d.frame).toEqual({ title: "T2", kind: "ibd", legend: "Key" });
   });
 });

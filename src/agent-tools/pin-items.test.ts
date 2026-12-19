@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ModelIndex } from "../model/index.js";
-import type { DiagramDocument } from "../diagram/format.js";
+import type { DiagramDocument } from "../shared/diagram-format.js";
 import { callTool, type ToolContext } from "./index.js";
 import { FakeDiagrams } from "./test-support.js";
 

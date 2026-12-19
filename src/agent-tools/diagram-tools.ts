@@ -3,7 +3,7 @@ import { isLibraryUri, type Element } from "../model/index.js";
 import { addElements, createDiagram } from "../diagram/create.js";
 import { describeDiagram } from "../diagram/describe.js";
 import { removeItems } from "../diagram/edits.js";
-import { DIAGRAM_KINDS, type DiagramDocument, type DiagramKind } from "../diagram/format.js";
+import { DIAGRAM_KINDS, type DiagramDocument, type DiagramKind } from "../shared/diagram-format.js";
 import { resolveDiagram, type SourceMapper } from "../diagram/resolve.js";
 import { buildViewModel } from "../diagram/view-model.js";
 import { activeAspect, applyAspect, applyBanner, applyFrame, applyNodeStyle, aspectsOf, isColor, type NodeStylePatch } from "../diagram/style.js";
@@ -451,8 +451,8 @@ const diagramView: ToolDefinition = {
       expose: { type: "string", minLength: 1, maxLength: 500, description: "Qualified name of a package to expose; its members are drawn." },
       recursive: { type: "boolean", description: "With `expose`: also draw the members of nested packages." },
       stopExposing: { type: "boolean", description: "Stop exposing the package (the nodes drawn stay)." },
-      frame: { type: "object", description: "Draw a frame round the diagram with this `title` and optional `kind` (such as bdd or ibd); an empty title removes the frame.", properties: { title: { type: "string", maxLength: 200 }, kind: { type: "string", maxLength: 50 } }, additionalProperties: false },
-      banner: { type: "string", maxLength: 200, description: "Text drawn above and below the diagram, such as a classification marking; an empty string removes it." },
+      frame: { type: "object", description: "Draw a frame round the diagram with this `title` and optional `kind` (such as bdd or ibd); an empty title removes the frame.", properties: { title: { type: "string", maxLength: 2000 }, kind: { type: "string", maxLength: 50 }, legend: { type: "string", maxLength: 20000, description: "Text drawn once inside the frame, below the diagram; no 200-character limit." } }, additionalProperties: false },
+      banner: { type: "string", maxLength: 2000, description: "Text drawn above and below the diagram, such as a classification marking; an empty string removes it." },
       style: { type: "object", description: "Style nodes: `nodes` (ids) and any of `fill`, `line`, `fontColor` (a colour: #rgb, #rrggbb or a CSS colour name; an empty string clears it) and `bold`; `reset: true` clears the style of those nodes.", properties: { nodes: { type: "array", items: { type: "string", minLength: 1, maxLength: 200 } }, fill: { type: "string", maxLength: 20 }, line: { type: "string", maxLength: 20 }, fontColor: { type: "string", maxLength: 20 }, bold: { type: "boolean" }, reset: { type: "boolean" } }, required: ["nodes"], additionalProperties: false },
     },
     required: ["path"],
@@ -474,10 +474,10 @@ const diagramView: ToolDefinition = {
     const icons = typeof input.icons === "boolean" ? input.icons : undefined;
     const inherited = typeof input.inheritedMembers === "boolean" ? input.inheritedMembers : undefined;
     const expose = typeof input.expose === "string" ? input.expose : undefined;
-    const frame = input.frame as { title?: unknown; kind?: unknown } | undefined;
+    const frame = input.frame as { title?: unknown; kind?: unknown; legend?: unknown } | undefined;
     const banner = typeof input.banner === "string" ? input.banner : undefined;
     const styleIn = input.style as { nodes?: unknown; fill?: unknown; line?: unknown; fontColor?: unknown; bold?: unknown; reset?: unknown } | undefined;
-    if (frame !== undefined && (typeof frame !== "object" || frame === null || (frame.title !== undefined && typeof frame.title !== "string") || (frame.kind !== undefined && typeof frame.kind !== "string"))) throw new ToolError("frame must be { title, kind } with strings.");
+    if (frame !== undefined && (typeof frame !== "object" || frame === null || (frame.title !== undefined && typeof frame.title !== "string") || (frame.kind !== undefined && typeof frame.kind !== "string") || (frame.legend !== undefined && typeof frame.legend !== "string"))) throw new ToolError("frame must be { title, kind, legend } with strings.");
     if (styleIn !== undefined && (typeof styleIn !== "object" || styleIn === null || !Array.isArray(styleIn.nodes) || styleIn.nodes.some((x) => typeof x !== "string") || styleIn.nodes.length > DIAGRAM_ELEMENT_CAP)) throw new ToolError("style needs `nodes`, an array of node ids.");
     if (expose === undefined && frame === undefined && banner === undefined && styleIn === undefined && !lists.some((l) => l.ids.length) && icons === undefined && inherited === undefined && input.showAllHidden !== true && input.stopExposing !== true) throw new ToolError("Give at least one change: hide, show, fade, unfade, pin, unpin, showAllHidden, icons, inheritedMembers, expose, stopExposing, frame, banner or style.");
     let added = 0;
@@ -490,7 +490,7 @@ const diagramView: ToolDefinition = {
       if (input.showAllHidden === true) cur = showAllHidden(cur) ?? cur;
       cur = applyViewOptions(cur, { ...(icons !== undefined ? { icons } : {}), ...(inherited !== undefined ? { inherited } : {}) }) ?? cur;
       if (input.stopExposing === true) cur = clearExpose(cur) ?? cur;
-      if (frame !== undefined) cur = applyFrame(cur, typeof frame.title === "string" && frame.title.trim() ? { title: frame.title, ...(typeof frame.kind === "string" && frame.kind.trim() ? { kind: frame.kind } : {}) } : null) ?? cur;
+      if (frame !== undefined) cur = applyFrame(cur, typeof frame.title === "string" && frame.title.trim() ? { title: frame.title, ...(typeof frame.kind === "string" && frame.kind.trim() ? { kind: frame.kind } : {}), ...(typeof frame.legend === "string" && frame.legend.trim() ? { legend: frame.legend } : {}) } : null) ?? cur;
       if (banner !== undefined) cur = applyBanner(cur, banner) ?? cur;
       if (styleIn !== undefined) {
         const nodes = styleIn.nodes as string[];
@@ -572,4 +572,26 @@ const getEditorContext: ToolDefinition = {
   },
 };
 
-export const diagramToolDefinitions: readonly ToolDefinition[] = [listDiagrams, readDiagram, createDiagramTool, addToDiagram, removeFromDiagram, layoutDiagram, applyDiagramAspect, showHideMembers, diagramView, getEditorContext];
+// ------------------------------------------------------------------ sysml_diagram_check
+
+const diagramCheck: ToolDefinition = {
+  name: "sysml_diagram_check",
+  description:
+    "Check diagram files (.sysmld) against the model, as `sysml diagram check` does. Errors: diagram-unreadable (not valid JSON or an unsupported version), unknown-element (a node or edge refers to an element that no longer exists), edge-missing-end. " +
+    "Warnings: stale-route (a saved route no longer joins its end boxes), edge-crossings and node-overlap (measured from the saved positions and routes, so they can differ slightly from the editor's drawing), unresolved-pin, unresolved-derived-edge. " +
+    "`paths` are workspace-relative .sysmld files (default: every diagram). Returns JSON: files, summary { errors, warnings }, ok (false on errors, or on warnings with `strict`) and diagnostics [{ file, range, severity, code, message }]. Read-only.",
+  inputSchema: {
+    type: "object",
+    properties: {
+      paths: { type: "array", items: pathProp, description: "Workspace-relative .sysmld files to check, as listed by sysml_list_diagrams. Default: every diagram." },
+      strict: { type: "boolean", description: "Set ok to false on warnings too (as `--strict`)." },
+    },
+    additionalProperties: false,
+  },
+  readOnly: true,
+  handler: () => {
+    throw new ToolError("sysml_diagram_check runs in the SysML server (Rust core). It is not available with sysml.core = typescript.");
+  },
+};
+
+export const diagramToolDefinitions: readonly ToolDefinition[] = [listDiagrams, readDiagram, diagramCheck, createDiagramTool, addToDiagram, removeFromDiagram, layoutDiagram, applyDiagramAspect, showHideMembers, diagramView, getEditorContext];

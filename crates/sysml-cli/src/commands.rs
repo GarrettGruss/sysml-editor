@@ -1,6 +1,7 @@
 //! Command behaviour. Only `parse` and `format` run; the edit verbs only parse their arguments.
 
 use crate::args::{Cli, Command, DiagramAction, FailOn, Format};
+use crate::check_cmd::usage;
 use crate::envelope::{self, EXIT_FINDINGS, EXIT_IO, EXIT_OK};
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
@@ -18,7 +19,7 @@ pub struct Outcome {
 pub fn run(cli: &Cli) -> i32 {
     crate::headless::set_library_paths(cli.library_path.clone());
     let given = cli.workspace.clone().unwrap_or_else(|| PathBuf::from("."));
-    let ws = crate::project_cmd::project_root(&given, cli.no_project);
+    let ws = crate::project_cmd::project_root(&given, cli.no_project, cli.workspace.is_some());
     // Relative FILE arguments stay relative to the folder as given (the cwd or --project),
     // not to the project root found above it, so a run in a subfolder means what it did.
     let base = std::fs::canonicalize(&given).unwrap_or_else(|_| given.clone());
@@ -83,6 +84,13 @@ pub fn run(cli: &Cli) -> i32 {
         Command::Diagram {
             action: DiagramAction::Migrate { files },
         } => diagram_migrate(&ws, &rebase(files)),
+        Command::Diagram {
+            action: DiagramAction::Check { paths, strict },
+        } => crate::diagram_check_cmd::run(&ws, &rebase(paths), *strict),
+        Command::Server { sub: None, .. } => usage(
+            "sysml server needs --stdio (or the `status` action); sockets and log levels are not supported."
+                .to_string(),
+        ),
         Command::Skills {
             project,
             dir,

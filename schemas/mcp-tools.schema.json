@@ -458,6 +458,67 @@
         ]
       }
     },
+    "sysml_diagram_check": {
+      "description": "Check diagram files (.sysmld) against the model, as `sysml diagram check` does. Errors: diagram-unreadable (not valid JSON or an unsupported version), unknown-element (a node or edge refers to an element that no longer exists), edge-missing-end. Warnings: stale-route (a saved route no longer joins its end boxes), edge-crossings and node-overlap (measured from the saved positions and routes, so they can differ slightly from the editor's drawing), unresolved-pin, unresolved-derived-edge. `paths` are workspace-relative .sysmld files (default: every diagram). Returns JSON: files, summary { errors, warnings }, ok (false on errors, or on warnings with `strict`) and diagnostics [{ file, range, severity, code, message }]. Read-only.",
+      "readOnly": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Workspace-relative path of the .sysmld file, as listed by sysml_list_diagrams."
+            },
+            "description": "Workspace-relative .sysmld files to check, as listed by sysml_list_diagrams. Default: every diagram."
+          },
+          "strict": {
+            "type": "boolean",
+            "description": "Set ok to false on warnings too (as `--strict`)."
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "files": {
+            "type": "integer"
+          },
+          "summary": {
+            "type": "object",
+            "properties": {
+              "errors": {
+                "type": "integer"
+              },
+              "warnings": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "errors",
+              "warnings"
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "diagnostics": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "required": [
+          "files",
+          "summary",
+          "ok",
+          "diagnostics"
+        ]
+      }
+    },
     "sysml_create_diagram": {
       "description": "Create a new diagram file for a model element and return its path and description. `root` is the qualified name of the element shown as the diagram's root (for example Vehicle::Car); the diagram is pre-populated with the root and its direct members (for a requirements view, the requirements and what the relationships tie them to). `kind` is general (definitions and usages with specialization, composition and typing; use cases with their actors and includes), interconnection (parts nested in a part, with ports and connections), requirements, actionFlow (root: an action or action def; its actions, start/done, fork/join/decide/merge nodes, successions with guards and flows), stateTransition (root: a state or state def; its states, entry/do/exit actions and transitions with trigger, guard and effect) or sequence (root: an occurrence, part or interaction that owns `message` usages; lifelines and the messages between them in time order). A root that does not fit the kind is refused with the reason. `elements` optionally restricts the members shown to those qualified names. `path` is workspace-relative and must end in .sysmld; by default the file is created beside the root's source file under the element's name, and an existing file is never overwritten (a numbered name is used, or an explicit existing path is rejected). The new diagram has no stored positions; the editor lays it out when it is opened. Changes the diagram file only, never the model. Not available in an untrusted workspace.",
       "readOnly": false,
@@ -1305,18 +1366,23 @@
             "properties": {
               "title": {
                 "type": "string",
-                "maxLength": 200
+                "maxLength": 2000
               },
               "kind": {
                 "type": "string",
                 "maxLength": 50
+              },
+              "legend": {
+                "type": "string",
+                "maxLength": 20000,
+                "description": "Text drawn once inside the frame, below the diagram; no 200-character limit."
               }
             },
             "additionalProperties": false
           },
           "banner": {
             "type": "string",
-            "maxLength": 200,
+            "maxLength": 2000,
             "description": "Text drawn above and below the diagram, such as a classification marking; an empty string removes it."
           },
           "style": {
@@ -4468,7 +4534,7 @@
       }
     },
     "sysml_physical_allocate": {
-      "description": "Allocate a logical function or component to physical elements, or remove the allocation (same as `sysml physical allocate`). Writes the D176 format into the project's allocation file (default allocations.sysml), sorted and idempotent: an allocation that already exists is reported in `unchanged`. `logical` is a qualified name or e_ ID. Each `physical` entry is `path[::symbol]` (a module, or an entry point of it, as in @CodeRef), a qualified name of the generated model, an e_ ID, or a glob over paths such as `src/dodaf/**` that allocates to every module and entry point under it (one entry instead of one per module; a glob that matches nothing is a physical-allocation-glob-empty warning in check). Run `sysml index` and `sysml physical extract` first so the elements have IDs in .sysml/ids.json. Returns JSON: file, changed, added, removed, unchanged, total, written. Not available in an untrusted workspace.",
+      "description": "Allocate a logical function or component to physical elements, or remove the allocation (same as `sysml physical allocate`). Writes the D176 format into the project's allocation file (default allocations.sysml), sorted and idempotent: an allocation that already exists is reported in `unchanged`. `logical` is a qualified name or e_ ID. Each `physical` entry is `path[::symbol]` (a module, or an entry point of it, as in @CodeRef), a qualified name of the generated model, an e_ ID, or a glob over paths such as `src/dodaf/**` that allocates to every module and entry point under it (one entry instead of one per module; a glob that matches nothing is a physical-allocation-glob-empty warning in check). A short symbol (`src/parser/parse.ts::parse`) works when it is unambiguous; a glob may use `{a,b}` lists, `!GLOB` entries exclude paths from the globs of the same call, `globs` or a `glob:` prefix force a glob even without wildcards, and `batch` allocates many logical elements in one call (one read and write of the file). Run `sysml index` and `sysml physical extract` first so the elements have IDs in .sysml/ids.json. Returns JSON: file, changed, added, removed, unchanged, total, written. Not available in an untrusted workspace.",
       "readOnly": false,
       "inputSchema": {
         "type": "object",
@@ -4487,13 +4553,55 @@
           },
           "physical": {
             "type": "array",
-            "minItems": 1,
             "items": {
               "type": "string",
               "minLength": 1,
               "maxLength": 1000
             },
             "description": "Physical elements: path[::symbol], qualified name, e_ ID or a glob such as src/dodaf/**."
+          },
+          "globs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            },
+            "description": "Globs that are always globs, even without wildcards (for example esbuild.mjs)."
+          },
+          "batch": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "logical": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1000
+                },
+                "physical": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000
+                  }
+                },
+                "globs": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000
+                  }
+                }
+              },
+              "required": [
+                "logical"
+              ],
+              "additionalProperties": false
+            },
+            "description": "More requests, each { logical, physical, globs }, applied together with the ones above."
           },
           "remove": {
             "type": "boolean",
@@ -4506,10 +4614,6 @@
             "description": "Allocation file relative to the project folder. Default allocations.sysml."
           }
         },
-        "required": [
-          "logical",
-          "physical"
-        ],
         "additionalProperties": false
       },
       "outputSchema": {
@@ -4678,7 +4782,7 @@
       }
     },
     "sysml_ui_command": {
-      "description": "Run an editor command as the user would from the command palette or a menu: any `sysml.*` command, or core undo, redo, save, save all, back and forward (ids: undo, redo, workbench.action.files.save, workbench.action.files.saveAll, workbench.action.navigateBack, workbench.action.navigateForward). Other ids are refused. `args` are the command's arguments (JSON values; strings that are file paths must lie inside the workspace). The call returns when the command finishes or as soon as it opens a prompt (a quick pick, input box, confirmation or dialog); the result lists the open prompts, which you answer with sysml_ui_answer. Delete commands ask for confirmation, which you must answer explicitly. Works only when the user has turned on the setting sysml.agent.uiControl in a trusted workspace; every call is logged.",
+      "description": "Run an editor command as the user would from the command palette or a menu: any `sysml.*` command, or core undo, redo, save, save all, back, forward, close editor and close all editors (ids: undo, redo, workbench.action.files.save, workbench.action.files.saveAll, workbench.action.navigateBack, workbench.action.navigateForward, workbench.action.closeActiveEditor, workbench.action.closeAllEditors). Other ids are refused. `args` are the command's arguments (JSON values; strings that are file paths must lie inside the workspace). The call returns when the command finishes or as soon as it opens a prompt (a quick pick, input box, confirmation or dialog); the result lists the open prompts, which you answer with sysml_ui_answer. Delete commands ask for confirmation, which you must answer explicitly. Works only when the user has turned on the setting sysml.agent.uiControl in a trusted workspace; every call is logged.",
       "readOnly": false,
       "inputSchema": {
         "type": "object",
@@ -4730,6 +4834,9 @@
                 "kind"
               ]
             }
+          },
+          "note": {
+            "type": "string"
           }
         },
         "required": [

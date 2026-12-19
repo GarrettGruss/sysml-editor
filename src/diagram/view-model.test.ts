@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ModelIndex } from "../model/index.js";
-import { parseDiagram, serializeDiagram, type DiagramDocument } from "./format.js";
+import { parseDiagram, serializeDiagram, type DiagramDocument } from "../shared/diagram-format.js";
 import { reconcile } from "./reconcile.js";
 import { resolveDiagram } from "./resolve.js";
 import { DiagramState, applyLayout, decideSave, followRename, hashViewModel, noteExternalChange, refresh, validBox } from "./session.js";
@@ -45,7 +45,7 @@ describe("view model: general view", () => {
   });
   it("compartments list members that are not shown as nodes", () => {
     expect(node("n4").compartments).toEqual([
-      { title: "parts", lines: ["motor : Motor"] },
+      { title: "parts", lines: ["motor : Motor"], rows: { 0: expect.objectContaining({ qualifiedName: expect.stringContaining("motor") }) } },
       { title: "ports", lines: ["supply : Power"] },
     ]);
     expect(node("n2").compartments).toEqual([{ title: "ports", lines: ["output : Power"] }]);

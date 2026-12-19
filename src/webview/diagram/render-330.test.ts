@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import ELK from "elkjs/lib/elk.bundled.js";
 import { describe, expect, it } from "vitest";
 import { ModelIndex } from "../../model/index.js";
-import { parseDiagram, type DiagramDocument } from "../../diagram/format.js";
+import { parseDiagram, type DiagramDocument } from "../../shared/diagram-format.js";
 import { resolveDiagram } from "../../diagram/resolve.js";
 import { buildViewModel, type ViewModel } from "../../diagram/view-model.js";
 import { applyAutoLayout, applyBoxPatches } from "../../diagram/edits.js";

@@ -925,3 +925,93 @@ fn kerml_files_stay_in_the_default_scope() {
     assert!(has(&t, &furi(&dir.join("k.kerml"))), "{t:?}");
     c.stop();
 }
+
+/// `git checkout -- file` writes a temporary file and renames it over the closed file (#754): the model follows.
+#[test]
+fn closed_file_replaced_by_rename_is_reloaded() {
+    let dir = tmp("wf-checkout");
+    let f = dir.join("m.sysml");
+    std::fs::write(&f, GOOD).unwrap();
+    let u = furi(&f);
+    let c = Client::start(&dir);
+    std::thread::sleep(Duration::from_millis(300));
+    let tmpf = dir.join("m.sysml.tmp-checkout");
+    std::fs::write(&tmpf, BAD).unwrap();
+    std::fs::rename(&tmpf, &f).unwrap();
+    assert_eq!(codes(&c.diags(&u)), ["unresolved-name"]);
+    c.stop();
+}
+
+/// A folder deleted and re-created with the same files at once, then the client's late delete notices of the folder and
+/// of its file (#635): the re-created file stays in the model.
+#[test]
+fn quick_folder_delete_and_recreate_keeps_the_files() {
+    let dir = tmp("wf-quick");
+    std::fs::create_dir_all(dir.join("sub")).unwrap();
+    let f = dir.join("sub/n.sysml");
+    std::fs::write(&f, GOOD).unwrap();
+    let u = furi(&f);
+    let mut c = Client::start(&dir);
+    assert!(has(&c.tree(), &u));
+    std::thread::sleep(Duration::from_millis(300));
+    std::fs::remove_dir_all(dir.join("sub")).unwrap();
+    std::fs::create_dir_all(dir.join("sub")).unwrap();
+    std::fs::write(&f, GOOD).unwrap();
+    std::thread::sleep(Duration::from_millis(1000));
+    watched(&c, &furi(&dir.join("sub")), 3);
+    watched(&c, &u, 3);
+    std::thread::sleep(Duration::from_millis(500));
+    assert!(
+        has(&c.tree(), &u),
+        "the late delete notices dropped the re-created file"
+    );
+    c.stop();
+}
+
+/// `git checkout -- file` on a closed file unlinks it and writes a new one at the same path (#754): the model follows,
+/// from the server's own watcher alone (no client notice).
+#[test]
+fn closed_file_unlinked_and_rewritten_is_reloaded() {
+    let dir = tmp("wf-unlink");
+    let f = dir.join("m.sysml");
+    std::fs::write(&f, GOOD).unwrap();
+    let u = furi(&f);
+    let c = Client::start(&dir);
+    std::thread::sleep(Duration::from_millis(300));
+    std::fs::remove_file(&f).unwrap();
+    std::fs::write(&f, BAD).unwrap();
+    assert_eq!(codes(&c.diags(&u)), ["unresolved-name"]);
+    c.stop();
+}
+
+#[test]
+fn semantic_tokens_full_and_range() {
+    let a = "package P {\n  part def Engine;\n  part e : Engine;\n}\n";
+    let (mut c, ua, _) = nav_setup("sem", a, B);
+    let init = c.request(
+        "textDocument/semanticTokens/full",
+        json!({"textDocument": {"uri": ua}}),
+    );
+    let d: Vec<u64> = init["data"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|v| v.as_u64().unwrap())
+        .collect();
+    // package P (namespace, declaration), Engine (type, declaration+definition),
+    // e (property, declaration), Engine (type, none).
+    assert_eq!(
+        d,
+        vec![
+            0, 8, 1, 0, 1, //
+            1, 11, 6, 1, 3, //
+            1, 7, 1, 4, 1, //
+            0, 4, 6, 1, 0,
+        ]
+    );
+    let r = c.request(
+        "textDocument/semanticTokens/range",
+        json!({"textDocument": {"uri": ua}, "range": {"start": {"line": 2, "character": 0}, "end": {"line": 3, "character": 0}}}),
+    );
+    assert_eq!(r["data"].as_array().unwrap().len(), 10);
+}
