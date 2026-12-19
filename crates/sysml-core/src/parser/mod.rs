@@ -244,13 +244,34 @@ impl<'a> Parser<'a> {
                 let tx = &self.src[t.start..t.end];
                 KEYWORDS.binary_search_by(|k| k.0.cmp(tx)).is_ok()
             };
+            // "X is not allowed in Y" is reported at the end of the body the misparsed
+            // keyword ended up in (`in type : String; }`): look back to the body's `{`.
+            let misplaced = e.message.contains(" is not allowed in ");
+            let (mut lo, mut hi) = (lo, hi);
+            if misplaced {
+                hi = (at + 1).min(sig.len());
+                lo = at;
+                let mut depth = 0usize;
+                while lo > 0 {
+                    match self.toks[sig[lo - 1]].kind {
+                        Rbrace => depth += 1,
+                        Lbrace if depth == 0 => break,
+                        Lbrace => depth -= 1,
+                        _ => {}
+                    }
+                    lo -= 1;
+                }
+            }
             for w in lo + 1..hi.saturating_sub(1) {
                 let (prev, cur, next) = (
                     &self.toks[sig[w - 1]],
                     &self.toks[sig[w]],
                     &self.toks[sig[w + 1]],
                 );
-                if is_kw(cur)
+                // Only when the error is at the keyword or just after it: an anonymous
+                // `ref part : T` elsewhere in a broken statement is not the cause.
+                if (misplaced || (e.offset >= cur.start && e.offset <= next.end))
+                    && is_kw(cur)
                     && is_kw(prev)
                     && matches!(
                         next.kind,

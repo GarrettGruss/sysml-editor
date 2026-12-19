@@ -276,6 +276,7 @@ pub fn check_project(p: &Project, only: Option<&[String]>, dodaf: bool) -> Vec<P
             walk_duplicates(p, d, root, &mut out);
         }
     }
+    split_duplicates(p, only, &mut out);
     shadow_problems(p, only, &mut out);
     if dodaf {
         dodaf_problems(p, only, &mut out);
@@ -284,6 +285,71 @@ pub fn check_project(p: &Project, only: Option<&[String]>, dodaf: bool) -> Vec<P
         (&a.file, a.line, a.column, &a.code).cmp(&(&b.file, b.line, b.column, &b.code))
     });
     out
+}
+
+/// A definition with the name of a definition of the same package in another file (packages are
+/// often split across files; within one file `walk_duplicates` reports it).
+fn split_duplicates(p: &Project, only: Option<&[String]>, out: &mut Vec<Problem>) {
+    let mut docs: Vec<&Doc> = p.docs.iter().collect();
+    docs.sort_by(|a, b| a.file.cmp(&b.file));
+    // (package, name) -> (file, line) of the first definition.
+    let mut first: std::collections::HashMap<(String, String), (String, u32)> =
+        std::collections::HashMap::new();
+    fn walk(
+        p: &Project,
+        d: &Doc,
+        el: Eid,
+        report: bool,
+        first: &mut std::collections::HashMap<(String, String), (String, u32)>,
+        seen_here: &mut std::collections::HashSet<(String, String)>,
+        out: &mut Vec<Problem>,
+    ) {
+        let owner = p.el(el);
+        let pkg = owner
+            .kind
+            .ends_with("package")
+            .then(|| owner.qualified_name.clone())
+            .flatten();
+        for m in p.ws.members(el) {
+            let me = p.el(m);
+            if let (Some(pkg), true, Some(n)) = (&pkg, me.is_definition, &me.name) {
+                let key = (pkg.clone(), n.clone());
+                if seen_here.insert(key.clone()) {
+                    match first.get(&key) {
+                        Some((f, line)) if report && *f != d.file => {
+                            let s = me.name_span.unwrap_or(me.span);
+                            out.push(Problem {
+                                file: d.file.clone(),
+                                line: s.start_pos.line,
+                                column: s.start_pos.column,
+                                end_line: s.end_pos.line,
+                                end_column: s.end_pos.column,
+                                severity: Severity::Warning,
+                                code: "duplicate-name".into(),
+                                message: format!(
+                                    "'{n}' is already defined in '{pkg}' in {f} at line {}; references to the name resolve to only one of them",
+                                    line + 1
+                                ),
+                                hint: "rename or remove one of the definitions".into(),
+                            });
+                        }
+                        Some(_) => {}
+                        None => {
+                            first.insert(key, (d.file.clone(), me.span.start_pos.line));
+                        }
+                    }
+                }
+            }
+            walk(p, d, m, report, first, seen_here, out);
+        }
+    }
+    for d in docs {
+        let report = only.is_none_or(|o| o.contains(&d.file));
+        let mut seen_here = std::collections::HashSet::new();
+        for root in p.ws.doc_roots(d.slot) {
+            walk(p, d, root, report, &mut first, &mut seen_here, out);
+        }
+    }
 }
 
 /// A workspace package with the name of a dependency package makes the names of both ambiguous.

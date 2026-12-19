@@ -85,6 +85,16 @@ fn init_creates_manifest_and_starter_and_refuses_overwrite() {
 }
 
 #[test]
+fn init_skips_the_starter_model_when_the_folder_has_sysml_files() {
+    let t = Tmp::new("init-existing");
+    fs::write(t.join("existing.sysml"), "package E;\n").unwrap();
+    let (code, v, _) = run(&t.0, &["init", "--name", "existing"]);
+    assert_eq!(code, 0, "{v}");
+    assert!(!t.join("model.sysml").exists());
+    assert_eq!(v["data"]["created"], serde_json::json!(["sysml.toml"]));
+}
+
+#[test]
 fn init_lib_name_and_from_folder() {
     let t = Tmp::new("init2");
     fs::create_dir_all(t.join("src/deep")).unwrap();
@@ -606,5 +616,35 @@ fn workspace_package_shadowing_a_dependency_is_reported() {
         d.iter()
             .any(|x| x["code"] == "dependency-shadowed" && x["severity"] == "warning"),
         "{v}"
+    );
+}
+
+#[test]
+fn apply_refuses_to_edit_a_path_dependency() {
+    let t = Tmp::new("apply-dep");
+    make_lib(&t.0, "vlib", "vlib", "1.0.0");
+    fs::write(t.join("vlib/lib.sysml"), "package L { part def T; }\n").unwrap();
+    fs::create_dir_all(t.join("app")).unwrap();
+    fs::write(
+        t.join("app/sysml.toml"),
+        "[project]\nname = \"app\"\nversion = \"0.1.0\"\n\n[dependencies]\nvlib = { path = \"../vlib\" }\n",
+    )
+    .unwrap();
+    fs::write(t.join("app/model.sysml"), "package P { part t : L::T; }\n").unwrap();
+    let ops = t.join("ops.json");
+    fs::write(
+        &ops,
+        r#"[{"tool": "sysml_rename_element", "args": {"element": "L::T", "newName": "U"}}]"#,
+    )
+    .unwrap();
+    let (code, v, _) = run(&t.join("app"), &["apply", "--ops", ops.to_str().unwrap()]);
+    assert_ne!(code, 0, "{v}");
+    assert_eq!(
+        fs::read_to_string(t.join("vlib/lib.sysml")).unwrap(),
+        "package L { part def T; }\n"
+    );
+    assert_eq!(
+        fs::read_to_string(t.join("app/model.sysml")).unwrap(),
+        "package P { part t : L::T; }\n"
     );
 }
