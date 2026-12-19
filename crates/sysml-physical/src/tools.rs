@@ -37,6 +37,20 @@ fn strings(v: &Value) -> Vec<String> {
         .unwrap_or_default()
 }
 
+fn batch_args(v: &Value) -> Vec<crate::allocate::AllocateRequest> {
+    v.as_array()
+        .map(|a| {
+            a.iter()
+                .map(|r| crate::allocate::AllocateRequest {
+                    logical: r["logical"].as_str().unwrap_or("").to_string(),
+                    physical: strings(&r["physical"]),
+                    globs: strings(&r["globs"]),
+                })
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
 /// Run a physical tool in the project folder `root`. `trusted` false refuses writes.
 pub fn call(
     workspace: &Path,
@@ -88,14 +102,17 @@ pub fn call(
             if !trusted {
                 return Err("This workspace is not trusted, so sysml_physical_allocate cannot write files. Ask the user to trust the workspace.".into());
             }
-            let logical = args["logical"]
-                .as_str()
-                .ok_or("`logical` is required: a qualified name or e_ ID.")?;
+            let logical = args["logical"].as_str().unwrap_or("");
+            if logical.is_empty() && args["batch"].as_array().is_none_or(|b| b.is_empty()) {
+                return Err("`logical` (a qualified name or e_ ID) or `batch` is required.".into());
+            }
             let r = allocate(
                 root,
                 &AllocateOptions {
                     logical: logical.to_string(),
                     physical: strings(&args["physical"]),
+                    globs: strings(&args["globs"]),
+                    batch: batch_args(&args["batch"]),
                     remove: args["remove"].as_bool().unwrap_or(false),
                     file: args["file"].as_str().map(String::from),
                 },

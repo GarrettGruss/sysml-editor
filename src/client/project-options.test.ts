@@ -71,3 +71,12 @@ describe("dependency documents in the extension index (#704)", () => {
     await ix.settled(200, true);
   });
 });
+
+import { defaultProjectName } from "./project-options.js";
+describe("defaultProjectName", () => {
+  it("makes a valid name from a folder name", () => {
+    expect(defaultProjectName("My Model (v2)")).toBe("my-model-v2");
+    expect(defaultProjectName("___")).toBe("project");
+    expect(defaultProjectName("app")).toBe("app");
+  });
+});

@@ -364,6 +364,12 @@ fn nearest_manifest_upward_project_flag_alias_and_no_project() {
             "{flag}"
         );
     }
+    // An explicit --project DIR is used as given and is not searched upward (#702).
+    let (code, v, _) = run(&other.0, &["tree", "--project", sub.to_str().unwrap()]);
+    assert_eq!(
+        code, 2,
+        "a subfolder given with --project has no project of its own: {v}"
+    );
     // --no-project keeps the folder as given.
     let (code, v, _) = run(&sub, &["parse", "--no-project"]);
     assert_eq!(code, 0);

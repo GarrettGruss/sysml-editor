@@ -2,9 +2,10 @@ import { describe, expect, it } from "vitest";
 import { ModelIndex } from "../model/index.js";
 import { addElement } from "./create.js";
 import { copyNodes, pasteNodes } from "./clipboard.js";
-import type { DiagramDocument } from "./format.js";
+import type { DiagramDocument } from "../shared/diagram-format.js";
 import { displayRelated, memberChoices, missingRelated, relatedElements, setMembers } from "./related.js";
-import { referenceKey, resolveDiagram } from "./resolve.js";
+import { resolveDiagram } from "./resolve.js";
+import { referenceKey } from "../shared/reference-key.js";
 import { buildViewModel } from "./view-model.js";
 
 const URI = "file:///ws/fleet.sysml";

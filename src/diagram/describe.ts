@@ -1,6 +1,6 @@
 /** A bounded plain-JSON description of a diagram for agents. No `vscode` import. */
 import { analyze, interactionOf, isSynthetic, type Element, type ModelReader } from "../model/index.js";
-import type { DiagramDocument, ElementLocator, LabelLayout, Point } from "./format.js";
+import type { DiagramDocument, ElementLocator, LabelLayout, Point } from "../shared/diagram-format.js";
 import { routeFits, type Box } from "./route-fit.js";
 import { referenceFor, resolveDiagram, statementFingerprint, type Resolution, type ResolveOptions } from "./resolve.js";
 

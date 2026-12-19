@@ -1,5 +1,5 @@
 /** Layout of the labels drawn on lines: a stored offset from the route's anchor, an optional size, wrapping. No DOM. */
-import type { LabelLayout } from "../../diagram/format.js";
+import type { LabelLayout } from "../../shared/diagram-format.js";
 import { wrapText, type Box, type Measure, type Pt } from "./geometry.js";
 
 export type { LabelLayout };

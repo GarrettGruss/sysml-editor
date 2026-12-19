@@ -2,7 +2,7 @@
 import type { Element, ModelReader } from "../model/index.js";
 import { isLibraryUri } from "../model/index.js";
 import { isVisible, workspaceUris } from "../tree/tree-model.js";
-import type { DiagramKind } from "./format.js";
+import type { DiagramKind } from "../shared/diagram-format.js";
 import { relationOf } from "./relations.js";
 
 export const DIAGRAM_EXTENSION = ".sysmld";

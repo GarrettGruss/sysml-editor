@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { DiagramDocument } from "../diagram/format.js";
-import { referenceKey } from "../diagram/resolve.js";
+import type { DiagramDocument } from "../shared/diagram-format.js";
+import { referenceKey } from "../shared/reference-key.js";
 import { nameNodesChange } from "./diagram-changes.js";
 
 const loc = (index?: number) => ({ owner: "P::A", kind: "fork", ends: [], ...(index !== undefined ? { index } : {}) });
