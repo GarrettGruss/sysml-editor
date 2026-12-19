@@ -248,9 +248,12 @@ export function architectureTests(c: Ctx): Test[] {
         input: async () => answers.shift(),
         pick: async (items: PickItem[]) => { const want = answers.shift(); return items.find((i) => i.label === want); },
       });
-      answers.push("Fleet overview", "bdd", "Legend text");
+      answers.push("Fleet overview", "bdd");
       await vscode.commands.executeCommand("sysml.diagram.setFrame");
-      await waitFor(() => d().frame?.title === "Fleet overview" && d().frame?.kind === "bdd" && d().frame?.legend === "Legend text", 10000, "the frame is set");
+      await waitFor(() => d().frame?.title === "Fleet overview" && d().frame?.kind === "bdd", 10000, "the frame is set");
+      answers.push("Legend text");
+      await vscode.commands.executeCommand("sysml.diagram.setLegend");
+      await waitFor(() => d().frame?.legend === "Legend text" && d().frame?.title === "Fleet overview", 10000, "the legend is set");
       answers.push("UNCLASSIFIED");
       await vscode.commands.executeCommand("sysml.diagram.setBanner");
       await waitFor(() => d().banner === "UNCLASSIFIED", 10000, "the banner is set");
@@ -281,7 +284,7 @@ export function architectureTests(c: Ctx): Test[] {
       await waitSettled(uriOf(f), { present: ["UNCLASSIFIED", "Fleet overview", "#64b5f6"] }, 15000, "the saved file carries frame, banner and style");
       await close();
       await open(f);
-      assert.deepStrictEqual([d().frame, d().banner, d().nodes.find((n) => n.id === "n1")!.style], [{ title: "Fleet overview", kind: "bdd" }, "UNCLASSIFIED", { fill: "#64b5f6", font: { color: "red" } }], "restored after reopen");
+      assert.deepStrictEqual([d().frame, d().banner, d().nodes.find((n) => n.id === "n1")!.style], [{ title: "Fleet overview", kind: "bdd", legend: "Legend text" }, "UNCLASSIFIED", { fill: "#64b5f6", font: { color: "red" } }], "restored after reopen");
       answers.push("");
       await vscode.commands.executeCommand("sysml.diagram.setBanner");
       await waitFor(() => d().banner === undefined, 10000, "an empty banner removes it");

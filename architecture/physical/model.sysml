@@ -3492,7 +3492,7 @@ package PhysicalModel {
         }
     }
     part src_diagram_commands {
-        // hash: 31d8bda250aa1151
+        // hash: dfaa5d3cbe7a67f3
         @CodeRef { path = "src/diagram/commands.ts"; symbol = "src/diagram/commands"; 'language' = "typescript"; }
         action addToActiveDiagram {
             // hash: 69a8f21c396e784e
@@ -3942,10 +3942,10 @@ package PhysicalModel {
         }
     }
     part src_diagram_style_commands {
-        // hash: cef6bbb427a31e80
+        // hash: b3233906c80fbf66
         @CodeRef { path = "src/diagram/style-commands.ts"; symbol = "src/diagram/style-commands"; 'language' = "typescript"; }
         action styleCommand {
-            // hash: 250b18d24d13ec0d
+            // hash: 7d560b02d758576c
             @CodeRef { path = "src/diagram/style-commands.ts"; symbol = "src/diagram/style-commands#styleCommand"; 'language' = "typescript"; }
         }
     }
@@ -6933,7 +6933,7 @@ package PhysicalModel {
         }
     }
     part src_ui_gestures {
-        // hash: bc03e350fa3b8ef2
+        // hash: 0c9f4fac2cf3084b
         @CodeRef { path = "src/ui-gestures.ts"; symbol = "src/ui-gestures"; 'language' = "typescript"; }
     }
     part src_ui_messages {
@@ -13724,6 +13724,8 @@ package PhysicalModel {
     dependency call_src_diagram_style_commands_styleCommand_to_src_diagram_style_applyBanner from src_diagram_style_commands::styleCommand to src_diagram_style::applyBanner;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_diagram_style_commands_styleCommand_to_src_diagram_style_applyFrame from src_diagram_style_commands::styleCommand to src_diagram_style::applyFrame;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_diagram_style_commands_styleCommand_to_src_diagram_style_applyFramePart from src_diagram_style_commands::styleCommand to src_diagram_style::applyFramePart;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_diagram_style_commands_styleCommand_to_src_diagram_style_applyNodeStyle from src_diagram_style_commands::styleCommand to src_diagram_style::applyNodeStyle;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
