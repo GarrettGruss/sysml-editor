@@ -55,7 +55,7 @@ const sysmlUiCommand: ToolDefinition = {
     const a = validateCommandArgs(input.args, d.workspaceRoots());
     if (!a.ok) return refused(`Refused: ${a.reason}.`);
     const r = await d.runCommand(id, a.args);
-    return r.ok ? json({ command: id, completed: r.completed, ...(r.result !== undefined ? { result: r.result } : {}), prompts: r.prompts }) : { isError: true, text: JSON.stringify({ command: id, error: r.reason, prompts: r.prompts }, null, 2) };
+    return r.ok ? json({ command: id, completed: r.completed, ...(r.result !== undefined ? { result: r.result } : {}), prompts: r.prompts, ...(r.note ? { note: r.note } : {}) }) : { isError: true, text: JSON.stringify({ command: id, error: r.reason, prompts: r.prompts }, null, 2) };
   },
 };
 
@@ -425,7 +425,7 @@ const sysmlUiTree: ToolDefinition = {
           if (!isAllowedCommand(command, d.ownCommands())) return refused(`The command "${command.slice(0, 60)}" is not on the allowlist.`);
           if (!treeCommandOffered(command, contextValue)) return refused(`The command "${command}" is not offered ${nodeId === undefined ? "in the tree's title bar" : `for a node with context value ${String(contextValue)}`}.`);
           const r = await d.treeCommand(command, nodeId);
-          return r.ok ? json({ command, completed: r.completed, ...(r.result !== undefined ? { result: r.result } : {}), prompts: r.prompts }) : { isError: true, text: JSON.stringify({ command, error: r.reason, prompts: r.prompts }, null, 2) };
+          return r.ok ? json({ command, completed: r.completed, ...(r.result !== undefined ? { result: r.result } : {}), prompts: r.prompts, ...(r.note ? { note: r.note } : {}) }) : { isError: true, text: JSON.stringify({ command, error: r.reason, prompts: r.prompts }, null, 2) };
         }
       }
     } catch (e) {

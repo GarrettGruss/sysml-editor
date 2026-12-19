@@ -130,7 +130,7 @@ describe("audit line", () => {
 
 describe("sysml_ui_command", () => {
   it("allows sysml.* and the core commands only", () => {
-    for (const id of ["sysml.createDiagram", "sysml.deleteElement", "undo", "redo", "workbench.action.files.save", "workbench.action.files.saveAll", "workbench.action.navigateBack", "workbench.action.navigateForward"]) expect(isAllowedCommand(id, ["sysml.createDiagram", "sysml.deleteElement"])).toBe(true);
+    for (const id of ["sysml.createDiagram", "sysml.deleteElement", "undo", "redo", "workbench.action.files.save", "workbench.action.files.saveAll", "workbench.action.navigateBack", "workbench.action.navigateForward", "workbench.action.closeActiveEditor", "workbench.action.closeAllEditors"]) expect(isAllowedCommand(id, ["sysml.createDiagram", "sysml.deleteElement"])).toBe(true);
     for (const id of ["workbench.action.terminal.new", "sysml", "sysml.", "xsysml.a", "sysml.a b", "vscode.open", "workbench.action.files.saveAs", "sysml.x;rm"]) expect(isAllowedCommand(id, ["sysml.createDiagram", "sysml.deleteElement"])).toBe(false);
     expect(isAllowedCommand("sysml.otherExtension", ["sysml.createDiagram"])).toBe(false);
   });

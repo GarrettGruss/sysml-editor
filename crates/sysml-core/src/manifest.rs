@@ -3,6 +3,29 @@
 
 use crate::{Diagnostic, Position, Severity};
 use semver::{Version, VersionReq};
+
+/// Parse a version range in the npm syntax D151 specifies: comparators separated by spaces (`>=1.2 <2`, as well as
+/// the comma form), and `x`, `X` or `*` as wildcards (`1.2.x`). Every npm form that is also valid Cargo syntax
+/// (`^1.2`, `~1.2.3`, `1.2.3`, `=1.0.0`) is read the same way. `||` alternatives are not supported (#702).
+pub fn parse_range(text: &str) -> Result<VersionReq, semver::Error> {
+    let t = text.trim();
+    let normalised: String = if t.contains(',') {
+        t.to_string()
+    } else {
+        // `>= 1.2` (an operator and a version split by a space) joins first, then spaces separate comparators.
+        let mut parts: Vec<String> = Vec::new();
+        for w in t.split_whitespace() {
+            match parts.last_mut() {
+                Some(l) if l.chars().all(|c| matches!(c, '<' | '>' | '=' | '^' | '~')) => {
+                    l.push_str(w)
+                }
+                _ => parts.push(w.to_string()),
+            }
+        }
+        parts.join(", ")
+    };
+    VersionReq::parse(&normalised.replace(['X'], "x"))
+}
 use toml_edit::{ImDocument, Item, TableLike};
 
 pub const MANIFEST_FILE: &str = "sysml.toml";
@@ -479,7 +502,7 @@ pub fn parse_manifest(text: &str) -> ManifestParse {
                 );
             }
             if let Some((text, span)) = ver {
-                match VersionReq::parse(&text) {
+                match parse_range(&text) {
                     Ok(req) => dep.version = Some(req),
                     Err(e) => cx.error(
                         span,
@@ -683,6 +706,16 @@ standard = true
             assert!(is_valid_project_name(l.name));
         }
         // The default range from the spec example matches the bundled DoDAF version.
+        assert!(parse_range(">=1.2 <2")
+            .unwrap()
+            .matches(&Version::parse("1.5.0").unwrap()));
+        assert!(!parse_range(">= 1.2 <2")
+            .unwrap()
+            .matches(&Version::parse("2.0.0").unwrap()));
+        assert!(parse_range("1.2.X")
+            .unwrap()
+            .matches(&Version::parse("1.2.9").unwrap()));
+        assert!(parse_range("^1 || ^2").is_err());
         let req = VersionReq::parse("^2.2").unwrap();
         assert!(req.matches(&Version::parse(bundled_library("dodaf").unwrap().version).unwrap()));
     }

@@ -243,7 +243,7 @@ agent's tool picker (names start with `sysml_`). With `mcp` the server appears i
 
 ## MCP clients outside VS Code (the bridge)
 
-The quickest setup is the CLI: `sysml mcp install` runs `claude mcp add --scope user sysml -- sysml mcp`, so Claude Code in any folder open in VS Code connects, and the entry survives extension upgrades (it does not contain the versioned extension path). Without `claude` on the PATH it prints the `mcpServers` entry for another client. `sysml mcp install --scope project` writes or merges the entry into `./.mcp.json`; the extension never writes that file. `sysml mcp status` lists the running VS Code servers. `sysml mcp [--workspace <dir>]` (`--project <dir>` is the same option; the nearest `sysml.toml` upward from the folder sets the project root) is the same bridge as below, bundled in the CLI.
+The quickest setup is the CLI: `sysml mcp install` runs `claude mcp add --scope user sysml -- sysml mcp`, so Claude Code in any folder open in VS Code connects, and the entry survives extension upgrades (it does not contain the versioned extension path). Without `claude` on the PATH it prints the `mcpServers` entry for another client. `sysml mcp install --scope project` writes or merges the entry into `./.mcp.json`; the extension never writes that file. `sysml mcp status` lists the running VS Code servers. `sysml mcp [--workspace <dir>]` (`--project <dir>` is the same option; without it the nearest `sysml.toml` upward from the current folder sets the project root, and an explicit `--project <dir>` is used as given, not searched upward) is the same bridge as below, bundled in the CLI.
 
 The manual route:
 
