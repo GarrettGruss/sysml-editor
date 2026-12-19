@@ -357,6 +357,7 @@ describe("applyDiagramStyle layoutDirection", () => {
     const d = applyDiagramStyle(base, { layoutDirection: "down" })!;
     expect(d.style).toEqual({ layoutDirection: "down" });
     expect(applyDiagramStyle(d, { layoutDirection: "down" })).toBeUndefined();
-    expect(applyDiagramStyle(base, { layoutDirection: "up" as never })).toBeUndefined();
+    expect(applyDiagramStyle(base, { layoutDirection: "sideways" as never })).toBeUndefined();
+    expect(applyDiagramStyle(base, { layoutDirection: "left" })!.style).toEqual({ layoutDirection: "left" });
   });
 });

@@ -52,7 +52,7 @@ const rank = (n: VmNode): number => (n.variant === "start" ? 0 : n.variant === "
 const hasPos = (n: VmNode) => n.geometry?.x !== undefined || n.geometry?.y !== undefined;
 
 /** Action Flow and State Transition views flow from top to bottom (design D17); the others from left to right. */
-const flowsDown = (vm: ViewModel): boolean => (vm.layoutDirection ?? (vm.kind === "actionFlow" || vm.kind === "stateTransition" ? "down" : "right")) === "down";
+const flowsDown = (vm: ViewModel): boolean => { const d = vm.layoutDirection ?? (vm.kind === "actionFlow" || vm.kind === "stateTransition" ? "down" : "right"); return d === "down" || d === "up"; };
 
 /** Whether the directed edges (between ids) contain a cycle. */
 function hasCycle(ids: Iterable<string>, edges: { sources: string[]; targets: string[] }[]): boolean {
@@ -133,7 +133,36 @@ const SEARCH_FULL = 45, SEARCH_MAX = 90, SEARCH_FEW = 3;
  */
 interface Pick { pick: number; tries: number }
 
+/** Left and up are the right and down layouts mirrored: placed boxes, ports and routes are reflected about the bounds of the placed top-level nodes. */
 export async function layoutDiagram(vm: ViewModel, elk0: ElkLike, measure: Measure): Promise<LayoutResult> {
+  const dir = vm.layoutDirection;
+  if ((dir !== "left" && dir !== "up") || vm.kind === "sequence") return layoutForward(vm, elk0, measure);
+  const horizontal = dir === "left";
+  const res = await layoutForward({ ...vm, layoutDirection: horizontal ? "right" : "down" }, elk0, measure);
+  const byId = new Map(vm.nodes.map((n) => [n.id, n] as const));
+  const top = [...res.placed].filter((id) => { const n = byId.get(id); return n && (n.attachedTo ?? n.parent) === undefined && res.boxes.has(id); }).map((id) => res.boxes.get(id)!);
+  if (!top.length) return res;
+  const lo = Math.min(...top.map((b) => (horizontal ? b.x : b.y))), hi = Math.max(...top.map((b) => (horizontal ? b.x + b.w : b.y + b.h)));
+  const c = lo + hi;
+  const flip = (b: Box, frame: number | undefined): Box => {
+    const size = horizontal ? b.w : b.h, pos = horizontal ? b.x : b.y;
+    const next = frame === undefined ? c - pos - size : frame - pos - size;
+    return horizontal ? { ...b, x: next } : { ...b, y: next };
+  };
+  const boxes = new Map(res.boxes);
+  for (const id of res.placed) {
+    const n = byId.get(id), b = res.boxes.get(id);
+    if (!n || !b) continue;
+    const pid = n.attachedTo ?? n.parent;
+    const pb = pid !== undefined ? res.boxes.get(pid) : undefined;
+    boxes.set(id, flip(b, pid === undefined ? undefined : pb ? (horizontal ? pb.w : pb.h) : undefined));
+  }
+  const routes = new Map<string, Pt[]>();
+  for (const [id, pts] of res.routes) routes.set(id, pts.map((p) => (horizontal ? { ...p, x: c - p.x } : { ...p, y: c - p.y })));
+  return { ...res, boxes, routes };
+}
+
+async function layoutForward(vm: ViewModel, elk0: ElkLike, measure: Measure): Promise<LayoutResult> {
   if (vm.kind === "sequence") return layoutSequence(vm, measure);
   // The candidates share most levels: ELK lays each distinct graph out once.
   const memo = new Map<string, Promise<ElkGraph>>();

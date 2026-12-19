@@ -901,9 +901,11 @@
             "type": "string",
             "enum": [
               "down",
-              "right"
+              "right",
+              "left",
+              "up"
             ],
-            "description": "Optional layout direction, stored in the diagram's style like the toolbar Direction button: down (top to bottom) or right (left to right). Omit to keep the current direction."
+            "description": "Optional layout direction, stored in the diagram's style like the toolbar Direction button: down (top to bottom), right (left to right), left (right to left) or up (bottom to top). Omit to keep the current direction."
           }
         },
         "required": [

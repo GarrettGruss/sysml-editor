@@ -192,7 +192,7 @@ describe("legend (D49)", () => {
 describe("layout direction and decision rank (D70, D71)", () => {
   const n = (id: string, extra: object = {}) => ({ id, shape: "usage" as const, label: id, resolved: true, ...extra });
   const e = (id: string, source: string, target: string) => ({ id, source, target, style: "succession" as const, derived: false, resolved: true });
-  const mk = (kind: "actionFlow" | "general", layoutDirection?: "down" | "right") => ({
+  const mk = (kind: "actionFlow" | "general", layoutDirection?: "down" | "right" | "left" | "up") => ({
     kind, root: "r",
     nodes: [n("a"), n("b"), n("c"), n("d1", { variant: "decide" }), n("d2", { variant: "decide" })],
     edges: [e("1", "a", "d1"), e("2", "d1", "b"), e("3", "b", "d2"), e("4", "d2", "c")],
@@ -212,5 +212,27 @@ describe("layout direction and decision rank (D70, D71)", () => {
     expect(forced.boxes.get("b")!.y).toBeGreaterThan(forced.boxes.get("a")!.y);
     const flipped = await layoutDiagram(mk("actionFlow", "right"), elk, measure);
     expect(flipped.boxes.get("b")!.x).toBeGreaterThan(flipped.boxes.get("a")!.x);
+  });
+  it("lays out left and up as the mirror of right and down", async () => {
+    for (const [mirror, base, axis] of [["left", "right", "x"], ["up", "down", "y"]] as const) {
+      const f = await layoutDiagram(mk("general", base), elk, measure);
+      const m = await layoutDiagram(mk("general", mirror), elk, measure);
+      const size = axis === "x" ? "w" : "h";
+      const order = (r: typeof f) => ["a", "b", "c"].sort((p, q) => r.boxes.get(p)![axis] - r.boxes.get(q)![axis]);
+      expect(order(m)).toEqual(order(f).reverse());
+      const ids = ["a", "b", "c", "d1", "d2"];
+      for (const p of ids) expect(m.boxes.get(p)![size]).toBe(f.boxes.get(p)![size]);
+      for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
+        const p = m.boxes.get(ids[i]!)!, q = m.boxes.get(ids[j]!)!;
+        expect(p.x + p.w <= q.x || q.x + q.w <= p.x || p.y + p.h <= q.y || q.y + q.h <= p.y).toBe(true);
+      }
+      for (const [id, pts] of m.routes) {
+        const e = mk("general").edges.find((x) => x.id === id)!;
+        const s = m.boxes.get(e.source)!, t = m.boxes.get(e.target)!;
+        const on = (pt: { x: number; y: number }, b: typeof s) => pt.x >= b.x - 1 && pt.x <= b.x + b.w + 1 && pt.y >= b.y - 1 && pt.y <= b.y + b.h + 1;
+        expect(on(pts[0]!, s)).toBe(true);
+        expect(on(pts[pts.length - 1]!, t)).toBe(true);
+      }
+    }
   });
 });
