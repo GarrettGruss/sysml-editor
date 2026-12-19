@@ -1,0 +1,213 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "SysMLEditorRequirements",
+  "sources": [
+    "logical/requirements/agent-integration.sysml",
+    "logical/requirements/language-server.sysml",
+    "logical/requirements/model-synchronization.sysml",
+    "logical/structure/system.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::publishedToolContract",
+      "x": 568,
+      "y": 260,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorRequirements::LanguageServer::languageServerCapability::parserConformance",
+      "x": 538,
+      "y": 20,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorRequirements::LanguageServer::languageServerCapability::distribution",
+      "x": 536,
+      "y": 380,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::coreSelectionAndParity",
+      "x": 544,
+      "y": 140,
+      "w": 253,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorComponents::Bundler::sourceGenerators",
+      "x": 20,
+      "y": 287,
+      "w": 356,
+      "h": 46
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorComponents::Bundler::targetPackager",
+      "x": 20,
+      "y": 476,
+      "w": 324,
+      "h": 46
+    },
+    {
+      "id": "n7",
+      "ref": "SysMLEditorComponents::ParserGate::rustParserGate",
+      "x": 20,
+      "y": 47,
+      "w": 326,
+      "h": 46
+    },
+    {
+      "id": "n8",
+      "ref": "SysMLEditorComponents::ReleaseWorkflow::releaseBuild",
+      "x": 49,
+      "y": 390,
+      "w": 295,
+      "h": 46
+    },
+    {
+      "id": "n9",
+      "ref": "SysMLEditorComponents::CiWorkflow::nightlyCompare",
+      "x": 20,
+      "y": 167,
+      "w": 332,
+      "h": 46
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "SysMLEditorRequirements::AgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "agentIntegrationCapability::publishedToolContract",
+          "SysMLEditor::toolchain::bundler::sourceGenerators"
+        ]
+      },
+      "source": "n5",
+      "target": "n1",
+      "points": [
+        {
+          "x": 376,
+          "y": 310
+        },
+        {
+          "x": 568,
+          "y": 310
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "SysMLEditorRequirements::LanguageServer",
+        "kind": "satisfy",
+        "ends": [
+          "languageServerCapability::distribution",
+          "SysMLEditor::toolchain::bundler::targetPackager"
+        ]
+      },
+      "source": "n6",
+      "target": "n3",
+      "points": [
+        {
+          "x": 344,
+          "y": 499
+        },
+        {
+          "x": 476,
+          "y": 499
+        },
+        {
+          "x": 476,
+          "y": 447
+        },
+        {
+          "x": 536,
+          "y": 447
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "SysMLEditorRequirements::LanguageServer",
+        "kind": "satisfy",
+        "ends": [
+          "languageServerCapability::parserConformance",
+          "SysMLEditor::toolchain::parserGate::rustParserGate"
+        ]
+      },
+      "source": "n7",
+      "target": "n2",
+      "points": [
+        {
+          "x": 346,
+          "y": 70
+        },
+        {
+          "x": 538,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "SysMLEditorRequirements::LanguageServer",
+        "kind": "satisfy",
+        "ends": [
+          "languageServerCapability::distribution",
+          "SysMLEditor::toolchain::release::releaseBuild"
+        ]
+      },
+      "source": "n8",
+      "target": "n3",
+      "points": [
+        {
+          "x": 344,
+          "y": 413
+        },
+        {
+          "x": 536,
+          "y": 413
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ModelSynchronization",
+        "kind": "satisfy",
+        "ends": [
+          "modelSynchronizationCapability::coreSelectionAndParity",
+          "SysMLEditor::toolchain::ci::nightlyCompare"
+        ]
+      },
+      "source": "n9",
+      "target": "n4",
+      "points": [
+        {
+          "x": 352,
+          "y": 190
+        },
+        {
+          "x": 544,
+          "y": 190
+        }
+      ]
+    }
+  ],
+  "style": {
+    "layoutDirection": "right"
+  }
+}

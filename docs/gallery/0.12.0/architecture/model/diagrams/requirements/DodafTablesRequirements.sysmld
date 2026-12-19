@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "SysMLEditorRequirements::DodafTables::dodafTablesCapability",
+  "sources": [
+    "logical/requirements/dodaf-tables.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorRequirements::DodafTables::dodafTablesCapability",
+      "x": 20,
+      "y": 20,
+      "w": 609,
+      "h": 340
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorRequirements::DodafTables::dodafTablesCapability::tableBuilders",
+      "x": 30,
+      "y": 90,
+      "w": 259,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorRequirements::DodafTables::dodafTablesCapability::dictionaryAndStandards",
+      "x": 30,
+      "y": 230,
+      "w": 254,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorRequirements::DodafTables::dodafTablesCapability::decompositionAndAllocation",
+      "x": 324,
+      "y": 230,
+      "w": 255,
+      "h": 100,
+      "parent": "n1"
+    }
+  ],
+  "edges": [],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

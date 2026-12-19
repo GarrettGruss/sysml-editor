@@ -70,4 +70,11 @@ package SysMLEditorMetadata {
         doc /* Marks the part def that holds the action flow of one user flow. */
         attribute title : String;
     }
+    metadata def OpenSpecSource {
+        doc /* The source of a requirement in OpenSpec: the spec file, the exact title of the "### Requirement:" and, for a requirement that comes from a change not yet archived, the change and how its delta spec has it (ADDED or MODIFIED). */
+        attribute spec : String;
+        attribute title : String;
+        attribute change : String;
+        attribute delta : String;
+    }
 }

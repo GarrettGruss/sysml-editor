@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability",
+  "sources": [
+    "logical/requirements/model-tree-view.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability",
+      "x": 20,
+      "y": 20,
+      "w": 918,
+      "h": 776
+    },
+    {
+      "id": "n10",
+      "ref": "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::deleteASysMLFileFromTheTree",
+      "x": 30,
+      "y": 106,
+      "w": 266,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::diagramActionsFromTree",
+      "x": 336,
+      "y": 106,
+      "w": 259,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "ref": "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::treeActionsEditTheModel",
+      "x": 635,
+      "y": 106,
+      "w": 253,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "ref": "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::addToDiagram",
+      "x": 30,
+      "y": 246,
+      "w": 260,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n14",
+      "ref": "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::treeDragIsTestedEndToEnd",
+      "x": 330,
+      "y": 246,
+      "w": 243,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n15",
+      "ref": "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::newDiagramOnAFile",
+      "x": 613,
+      "y": 246,
+      "w": 259,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::nativeTreeViewOfModelHierarchy",
+      "x": 30,
+      "y": 386,
+      "w": 277,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::foldersWithoutSysMLFiles",
+      "x": 347,
+      "y": 386,
+      "w": 255,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::elementPresentation",
+      "x": 642,
+      "y": 386,
+      "w": 245,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::navigationFromTree",
+      "x": 30,
+      "y": 526,
+      "w": 258,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::treeReflectsModelChanges",
+      "x": 328,
+      "y": 526,
+      "w": 257,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::treeAndTextSelectionSync",
+      "x": 625,
+      "y": 526,
+      "w": 245,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::diagramListKeptCurrentWithoutPollingTheWorkspace",
+      "x": 30,
+      "y": 666,
+      "w": 395,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::searchAboveTheTree",
+      "x": 465,
+      "y": 666,
+      "w": 259,
+      "h": 100,
+      "parent": "n1"
+    }
+  ],
+  "edges": [],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

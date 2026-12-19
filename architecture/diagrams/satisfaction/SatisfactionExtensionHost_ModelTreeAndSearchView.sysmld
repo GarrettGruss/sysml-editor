@@ -1,0 +1,877 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "SysMLEditorRequirements",
+  "sources": [
+    "logical/requirements/agent-integration.sysml",
+    "logical/requirements/diagram-editor.sysml",
+    "logical/requirements/model-synchronization.sysml",
+    "logical/requirements/model-tree-view.sysml",
+    "logical/structure/system.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::liveViewsReflectAgentEdits",
+      "x": 689,
+      "y": 20,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n10",
+      "ref": "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::treeAndTextSelectionSync",
+      "x": 689,
+      "y": 300,
+      "w": 245,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::diagramListKeptCurrentWithoutPollingTheWorkspace",
+      "x": 689,
+      "y": 580,
+      "w": 395,
+      "h": 100
+    },
+    {
+      "id": "n12",
+      "ref": "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::searchAboveTheTree",
+      "x": 689,
+      "y": 2524,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n13",
+      "ref": "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::diagramActionsFromTree",
+      "x": 689,
+      "y": 440,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n14",
+      "ref": "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::treeDragIsTestedEndToEnd",
+      "x": 689,
+      "y": 1404,
+      "w": 243,
+      "h": 100
+    },
+    {
+      "id": "n15",
+      "ref": "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::titleBarActions",
+      "x": 689,
+      "y": 1824,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n16",
+      "ref": "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::placeholderRowWithLiveName",
+      "x": 689,
+      "y": 1544,
+      "w": 262,
+      "h": 100
+    },
+    {
+      "id": "n17",
+      "ref": "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::treeFiltersAndLibraries",
+      "x": 689,
+      "y": 720,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n18",
+      "ref": "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::dragAndDropMove",
+      "x": 689,
+      "y": 160,
+      "w": 248,
+      "h": 100
+    },
+    {
+      "id": "n19",
+      "ref": "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::treeOptions",
+      "x": 689,
+      "y": 2384,
+      "w": 247,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::treeActions",
+      "x": 689,
+      "y": 984,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n20",
+      "ref": "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::scopedSearchAndShownIn",
+      "x": 689,
+      "y": 2664,
+      "w": 254,
+      "h": 100
+    },
+    {
+      "id": "n21",
+      "ref": "SysMLEditorComponents::ModelTree::treeProvider",
+      "x": 56,
+      "y": 68,
+      "w": 321,
+      "h": 46
+    },
+    {
+      "id": "n22",
+      "ref": "SysMLEditorComponents::SearchView::searchBoxHost",
+      "x": 23,
+      "y": 2637,
+      "w": 354,
+      "h": 46
+    },
+    {
+      "id": "n23",
+      "ref": "SysMLEditorComponents::SearchView::searchWebview",
+      "x": 20,
+      "y": 2551,
+      "w": 357,
+      "h": 46
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::addExistingElements",
+      "x": 689,
+      "y": 1684,
+      "w": 251,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::displayWithSyntaxErrors",
+      "x": 689,
+      "y": 1964,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::nativeTreeViewOfModelHierarchy",
+      "x": 689,
+      "y": 2244,
+      "w": 277,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::foldersWithoutSysMLFiles",
+      "x": 689,
+      "y": 2104,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::elementPresentation",
+      "x": 689,
+      "y": 1124,
+      "w": 245,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::navigationFromTree",
+      "x": 689,
+      "y": 860,
+      "w": 258,
+      "h": 84
+    },
+    {
+      "id": "n9",
+      "ref": "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::treeReflectsModelChanges",
+      "x": 689,
+      "y": 1264,
+      "w": 257,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "SysMLEditorRequirements::AgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "agentIntegrationCapability::liveViewsReflectAgentEdits",
+          "SysMLEditor::extensionHost::modelTree::treeProvider"
+        ]
+      },
+      "source": "n21",
+      "target": "n1",
+      "points": [
+        {
+          "x": 377,
+          "y": 70
+        },
+        {
+          "x": 689,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "modelTreeViewCapability::treeAndTextSelectionSync",
+          "SysMLEditor::extensionHost::modelTree::treeProvider"
+        ]
+      },
+      "source": "n21",
+      "target": "n10",
+      "points": [
+        {
+          "x": 377,
+          "y": 75
+        },
+        {
+          "x": 547,
+          "y": 75
+        },
+        {
+          "x": 547,
+          "y": 350
+        },
+        {
+          "x": 689,
+          "y": 350
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "modelTreeViewCapability::diagramListKeptCurrentWithoutPollingTheWorkspace",
+          "SysMLEditor::extensionHost::modelTree::treeProvider"
+        ]
+      },
+      "source": "n21",
+      "target": "n11",
+      "points": [
+        {
+          "x": 377,
+          "y": 79
+        },
+        {
+          "x": 527,
+          "y": 79
+        },
+        {
+          "x": 527,
+          "y": 630
+        },
+        {
+          "x": 689,
+          "y": 630
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "modelTreeViewCapability::searchAboveTheTree",
+          "SysMLEditor::extensionHost::modelTree::treeProvider"
+        ]
+      },
+      "source": "n21",
+      "target": "n12",
+      "points": [
+        {
+          "x": 377,
+          "y": 111
+        },
+        {
+          "x": 387,
+          "y": 111
+        },
+        {
+          "x": 387,
+          "y": 2465
+        },
+        {
+          "x": 629,
+          "y": 2465
+        },
+        {
+          "x": 629,
+          "y": 2549
+        },
+        {
+          "x": 689,
+          "y": 2549
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "modelTreeViewCapability::diagramActionsFromTree",
+          "SysMLEditor::extensionHost::modelTree::treeProvider"
+        ]
+      },
+      "source": "n21",
+      "target": "n13",
+      "points": [
+        {
+          "x": 377,
+          "y": 77
+        },
+        {
+          "x": 537,
+          "y": 77
+        },
+        {
+          "x": 537,
+          "y": 490
+        },
+        {
+          "x": 689,
+          "y": 490
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "modelTreeViewCapability::treeDragIsTestedEndToEnd",
+          "SysMLEditor::extensionHost::modelTree::treeProvider"
+        ]
+      },
+      "source": "n21",
+      "target": "n14",
+      "points": [
+        {
+          "x": 377,
+          "y": 93
+        },
+        {
+          "x": 467,
+          "y": 93
+        },
+        {
+          "x": 467,
+          "y": 1454
+        },
+        {
+          "x": 689,
+          "y": 1454
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "modelTreeViewCapability::titleBarActions",
+          "SysMLEditor::extensionHost::modelTree::treeProvider"
+        ]
+      },
+      "source": "n21",
+      "target": "n15",
+      "points": [
+        {
+          "x": 377,
+          "y": 100
+        },
+        {
+          "x": 437,
+          "y": 100
+        },
+        {
+          "x": 437,
+          "y": 1874
+        },
+        {
+          "x": 689,
+          "y": 1874
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "modelTreeViewCapability::placeholderRowWithLiveName",
+          "SysMLEditor::extensionHost::modelTree::treeProvider"
+        ]
+      },
+      "source": "n21",
+      "target": "n16",
+      "points": [
+        {
+          "x": 377,
+          "y": 95
+        },
+        {
+          "x": 457,
+          "y": 95
+        },
+        {
+          "x": 457,
+          "y": 1594
+        },
+        {
+          "x": 689,
+          "y": 1594
+        }
+      ]
+    },
+    {
+      "id": "e17",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "modelTreeViewCapability::treeFiltersAndLibraries",
+          "SysMLEditor::extensionHost::modelTree::treeProvider"
+        ]
+      },
+      "source": "n21",
+      "target": "n17",
+      "points": [
+        {
+          "x": 377,
+          "y": 82
+        },
+        {
+          "x": 517,
+          "y": 82
+        },
+        {
+          "x": 517,
+          "y": 770
+        },
+        {
+          "x": 689,
+          "y": 770
+        }
+      ]
+    },
+    {
+      "id": "e18",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "modelTreeViewCapability::dragAndDropMove",
+          "SysMLEditor::extensionHost::modelTree::treeProvider"
+        ]
+      },
+      "source": "n21",
+      "target": "n18",
+      "points": [
+        {
+          "x": 377,
+          "y": 72
+        },
+        {
+          "x": 557,
+          "y": 72
+        },
+        {
+          "x": 557,
+          "y": 210
+        },
+        {
+          "x": 689,
+          "y": 210
+        }
+      ]
+    },
+    {
+      "id": "e19",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "modelTreeViewCapability::treeOptions",
+          "SysMLEditor::extensionHost::modelTree::treeProvider"
+        ]
+      },
+      "source": "n21",
+      "target": "n19",
+      "points": [
+        {
+          "x": 377,
+          "y": 109
+        },
+        {
+          "x": 397,
+          "y": 109
+        },
+        {
+          "x": 397,
+          "y": 2434
+        },
+        {
+          "x": 689,
+          "y": 2434
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "SysMLEditorRequirements::AgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "agentIntegrationCapability::treeActions",
+          "SysMLEditor::extensionHost::modelTree::treeProvider"
+        ]
+      },
+      "source": "n21",
+      "target": "n2",
+      "points": [
+        {
+          "x": 377,
+          "y": 86
+        },
+        {
+          "x": 497,
+          "y": 86
+        },
+        {
+          "x": 497,
+          "y": 1034
+        },
+        {
+          "x": 689,
+          "y": 1034
+        }
+      ]
+    },
+    {
+      "id": "e20",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "modelTreeViewCapability::searchAboveTheTree",
+          "SysMLEditor::extensionHost::searchView::searchBoxHost"
+        ]
+      },
+      "source": "n22",
+      "target": "n12",
+      "points": [
+        {
+          "x": 377,
+          "y": 2652
+        },
+        {
+          "x": 629,
+          "y": 2652
+        },
+        {
+          "x": 629,
+          "y": 2599
+        },
+        {
+          "x": 689,
+          "y": 2599
+        }
+      ]
+    },
+    {
+      "id": "e21",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "modelTreeViewCapability::scopedSearchAndShownIn",
+          "SysMLEditor::extensionHost::searchView::searchBoxHost"
+        ]
+      },
+      "source": "n22",
+      "target": "n20",
+      "points": [
+        {
+          "x": 377,
+          "y": 2668
+        },
+        {
+          "x": 387,
+          "y": 2668
+        },
+        {
+          "x": 387,
+          "y": 2714
+        },
+        {
+          "x": 689,
+          "y": 2714
+        }
+      ]
+    },
+    {
+      "id": "e22",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "modelTreeViewCapability::searchAboveTheTree",
+          "SysMLEditor::extensionHost::searchView::searchWebview"
+        ]
+      },
+      "source": "n23",
+      "target": "n12",
+      "points": [
+        {
+          "x": 377,
+          "y": 2574
+        },
+        {
+          "x": 689,
+          "y": 2574
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::addExistingElements",
+          "SysMLEditor::extensionHost::modelTree::treeProvider"
+        ]
+      },
+      "source": "n21",
+      "target": "n3",
+      "points": [
+        {
+          "x": 377,
+          "y": 98
+        },
+        {
+          "x": 447,
+          "y": 98
+        },
+        {
+          "x": 447,
+          "y": 1734
+        },
+        {
+          "x": 689,
+          "y": 1734
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ModelSynchronization",
+        "kind": "satisfy",
+        "ends": [
+          "modelSynchronizationCapability::displayWithSyntaxErrors",
+          "SysMLEditor::extensionHost::modelTree::treeProvider"
+        ]
+      },
+      "source": "n21",
+      "target": "n4",
+      "points": [
+        {
+          "x": 377,
+          "y": 102
+        },
+        {
+          "x": 427,
+          "y": 102
+        },
+        {
+          "x": 427,
+          "y": 2014
+        },
+        {
+          "x": 689,
+          "y": 2014
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "modelTreeViewCapability::nativeTreeViewOfModelHierarchy",
+          "SysMLEditor::extensionHost::modelTree::treeProvider"
+        ]
+      },
+      "source": "n21",
+      "target": "n5",
+      "points": [
+        {
+          "x": 377,
+          "y": 107
+        },
+        {
+          "x": 407,
+          "y": 107
+        },
+        {
+          "x": 407,
+          "y": 2294
+        },
+        {
+          "x": 689,
+          "y": 2294
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "modelTreeViewCapability::foldersWithoutSysMLFiles",
+          "SysMLEditor::extensionHost::modelTree::treeProvider"
+        ]
+      },
+      "source": "n21",
+      "target": "n6",
+      "points": [
+        {
+          "x": 377,
+          "y": 105
+        },
+        {
+          "x": 417,
+          "y": 105
+        },
+        {
+          "x": 417,
+          "y": 2154
+        },
+        {
+          "x": 689,
+          "y": 2154
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "modelTreeViewCapability::elementPresentation",
+          "SysMLEditor::extensionHost::modelTree::treeProvider"
+        ]
+      },
+      "source": "n21",
+      "target": "n7",
+      "points": [
+        {
+          "x": 377,
+          "y": 88
+        },
+        {
+          "x": 487,
+          "y": 88
+        },
+        {
+          "x": 487,
+          "y": 1174
+        },
+        {
+          "x": 689,
+          "y": 1174
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "modelTreeViewCapability::navigationFromTree",
+          "SysMLEditor::extensionHost::modelTree::treeProvider"
+        ]
+      },
+      "source": "n21",
+      "target": "n8",
+      "points": [
+        {
+          "x": 377,
+          "y": 84
+        },
+        {
+          "x": 507,
+          "y": 84
+        },
+        {
+          "x": 507,
+          "y": 902
+        },
+        {
+          "x": 689,
+          "y": 902
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "modelTreeViewCapability::treeReflectsModelChanges",
+          "SysMLEditor::extensionHost::modelTree::treeProvider"
+        ]
+      },
+      "source": "n21",
+      "target": "n9",
+      "points": [
+        {
+          "x": 377,
+          "y": 91
+        },
+        {
+          "x": 477,
+          "y": 91
+        },
+        {
+          "x": 477,
+          "y": 1314
+        },
+        {
+          "x": 689,
+          "y": 1314
+        }
+      ]
+    }
+  ],
+  "style": {
+    "layoutDirection": "right"
+  }
+}

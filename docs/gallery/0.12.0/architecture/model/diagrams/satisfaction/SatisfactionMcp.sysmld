@@ -1,0 +1,400 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "SysMLEditorRequirements",
+  "sources": [
+    "logical/requirements/agent-integration.sysml",
+    "logical/requirements/dodaf-document.sysml",
+    "logical/requirements/text-first-authoring.sysml",
+    "logical/structure/system.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::extensionHostedMCPServer",
+      "x": 500,
+      "y": 182,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n10",
+      "ref": "SysMLEditorComponents::AgentChannels::agentIntegrationAdapter",
+      "x": 20,
+      "y": 116,
+      "w": 397,
+      "h": 46
+    },
+    {
+      "id": "n11",
+      "ref": "SysMLEditorComponents::AgentChannels::channelPlanner",
+      "x": 120,
+      "y": 30,
+      "w": 297,
+      "h": 46
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::vsCodeLanguageModelToolsChannel",
+      "x": 609,
+      "y": 20,
+      "w": 293,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::publishedToolContract",
+      "x": 500,
+      "y": 322,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::cliFirstForModelWork",
+      "x": 500,
+      "y": 882,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::textFirstServerInstructions",
+      "x": 500,
+      "y": 602,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorRequirements::DodafDocument::dodafDocumentCapability::agentSkill",
+      "x": 500,
+      "y": 742,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "SysMLEditorRequirements::TextFirstAuthoring::textFirstAuthoringCapability::textFirstForNewContent",
+      "x": 500,
+      "y": 462,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "SysMLEditorComponents::McpServer::mcpHttpServer",
+      "x": 20,
+      "y": 223,
+      "w": 288,
+      "h": 46
+    },
+    {
+      "id": "n9",
+      "ref": "SysMLEditorComponents::McpIntegration::skills",
+      "x": 181,
+      "y": 520,
+      "w": 127,
+      "h": 46
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "SysMLEditorRequirements::AgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "agentIntegrationCapability::extensionHostedMCPServer",
+          "SysMLEditor::mcp::server::mcpHttpServer"
+        ]
+      },
+      "source": "n8",
+      "target": "n1",
+      "points": [
+        {
+          "x": 308,
+          "y": 232
+        },
+        {
+          "x": 500,
+          "y": 232
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "SysMLEditorRequirements::AgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "agentIntegrationCapability::vsCodeLanguageModelToolsChannel",
+          "SysMLEditor::mcp::channels::channelPlanner"
+        ]
+      },
+      "source": "n11",
+      "target": "n2",
+      "points": [
+        {
+          "x": 417,
+          "y": 53
+        },
+        {
+          "x": 609,
+          "y": 53
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "SysMLEditorRequirements::AgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "agentIntegrationCapability::publishedToolContract",
+          "SysMLEditor::mcp::server::mcpHttpServer"
+        ]
+      },
+      "source": "n8",
+      "target": "n3",
+      "points": [
+        {
+          "x": 308,
+          "y": 242
+        },
+        {
+          "x": 368,
+          "y": 242
+        },
+        {
+          "x": 368,
+          "y": 372
+        },
+        {
+          "x": 500,
+          "y": 372
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "SysMLEditorRequirements::AgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "agentIntegrationCapability::textFirstServerInstructions",
+          "SysMLEditor::mcp::server::mcpHttpServer"
+        ]
+      },
+      "source": "n8",
+      "target": "n5",
+      "points": [
+        {
+          "x": 308,
+          "y": 260
+        },
+        {
+          "x": 348,
+          "y": 260
+        },
+        {
+          "x": 348,
+          "y": 636
+        },
+        {
+          "x": 500,
+          "y": 636
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "SysMLEditorRequirements::TextFirstAuthoring",
+        "kind": "satisfy",
+        "ends": [
+          "textFirstAuthoringCapability::textFirstForNewContent",
+          "SysMLEditor::mcp::server::mcpHttpServer"
+        ]
+      },
+      "source": "n8",
+      "target": "n7",
+      "points": [
+        {
+          "x": 308,
+          "y": 251
+        },
+        {
+          "x": 358,
+          "y": 251
+        },
+        {
+          "x": 358,
+          "y": 496
+        },
+        {
+          "x": 500,
+          "y": 496
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "SysMLEditorRequirements::AgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "agentIntegrationCapability::cliFirstForModelWork",
+          "SysMLEditor::mcp::skills"
+        ]
+      },
+      "source": "n9",
+      "target": "n4",
+      "points": [
+        {
+          "x": 308,
+          "y": 557
+        },
+        {
+          "x": 318,
+          "y": 557
+        },
+        {
+          "x": 318,
+          "y": 932
+        },
+        {
+          "x": 500,
+          "y": 932
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "SysMLEditorRequirements::AgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "agentIntegrationCapability::textFirstServerInstructions",
+          "SysMLEditor::mcp::skills"
+        ]
+      },
+      "source": "n9",
+      "target": "n5",
+      "points": [
+        {
+          "x": 308,
+          "y": 538
+        },
+        {
+          "x": 338,
+          "y": 538
+        },
+        {
+          "x": 338,
+          "y": 667
+        },
+        {
+          "x": 440,
+          "y": 667
+        },
+        {
+          "x": 440,
+          "y": 669
+        },
+        {
+          "x": 500,
+          "y": 669
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DodafDocument",
+        "kind": "satisfy",
+        "ends": [
+          "dodafDocumentCapability::agentSkill",
+          "SysMLEditor::mcp::skills"
+        ]
+      },
+      "source": "n9",
+      "target": "n6",
+      "points": [
+        {
+          "x": 308,
+          "y": 547
+        },
+        {
+          "x": 328,
+          "y": 547
+        },
+        {
+          "x": 328,
+          "y": 792
+        },
+        {
+          "x": 500,
+          "y": 792
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "SysMLEditorRequirements::TextFirstAuthoring",
+        "kind": "satisfy",
+        "ends": [
+          "textFirstAuthoringCapability::textFirstForNewContent",
+          "SysMLEditor::mcp::skills"
+        ]
+      },
+      "source": "n9",
+      "target": "n7",
+      "points": [
+        {
+          "x": 308,
+          "y": 529
+        },
+        {
+          "x": 500,
+          "y": 529
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "SysMLEditorRequirements::AgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "agentIntegrationCapability::vsCodeLanguageModelToolsChannel",
+          "SysMLEditor::mcp::channels::agentIntegrationAdapter"
+        ]
+      },
+      "source": "n10",
+      "target": "n2",
+      "points": [
+        {
+          "x": 417,
+          "y": 139
+        },
+        {
+          "x": 549,
+          "y": 139
+        },
+        {
+          "x": 549,
+          "y": 87
+        },
+        {
+          "x": 609,
+          "y": 87
+        }
+      ]
+    }
+  ],
+  "style": {
+    "layoutDirection": "right"
+  }
+}

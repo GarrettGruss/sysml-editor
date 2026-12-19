@@ -10,6 +10,7 @@ A logical model of this repository, written by hand in SysML v2 under `logical/`
 | `logical/structure/links.sysml` | The interface definitions of those pairs, named for the pair (`ExtensionHostToLanguageServer`); each says what crosses it and which code edges lie behind it |
 | `logical/capabilities.sysml` | Capabilities (DoDAF `#Capability`) in plain language |
 | `logical/requirements.sysml` | The architecture constraints of `CLAUDE.md` as requirements, with `satisfy` links; numbers marked TBR are estimates |
+| `logical/requirements/<capability>.sysml` | The requirements of the OpenSpec capabilities and the changes not yet archived: a capability requirement, one requirement per spec requirement with its source and status, one acceptance criterion per scenario |
 
 The logical model reuses the DoDAF library (dependency `dodaf` in `sysml.toml`): components carry `#System`, functions `#SystemFunction`, capabilities `#Capability`. Logical functions are performed by components with `perform action`. `allocations.sysml` allocates them to code (see below).
 

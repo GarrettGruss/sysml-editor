@@ -1,0 +1,166 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability",
+  "sources": [
+    "logical/requirements/model-synchronization.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability",
+      "x": 20,
+      "y": 20,
+      "w": 1171,
+      "h": 776
+    },
+    {
+      "id": "n10",
+      "ref": "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::editsBlockedOnSyntaxErrors",
+      "x": 30,
+      "y": 106,
+      "w": 260,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::renameRefactoring",
+      "x": 330,
+      "y": 106,
+      "w": 233,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "ref": "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::editorsAndTextStayInSync",
+      "x": 603,
+      "y": 106,
+      "w": 255,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "ref": "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::referencesInGeneratedText",
+      "x": 898,
+      "y": 106,
+      "w": 243,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n14",
+      "ref": "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::namesAreQuotedWhenNeeded",
+      "x": 30,
+      "y": 246,
+      "w": 265,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n15",
+      "ref": "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::scaleBudgets",
+      "x": 335,
+      "y": 246,
+      "w": 235,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n16",
+      "ref": "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::coreSelectionAndParity",
+      "x": 610,
+      "y": 246,
+      "w": 253,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n17",
+      "ref": "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::editsFlowThroughTheServer",
+      "x": 30,
+      "y": 386,
+      "w": 253,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::sysMLTextIsTheSourceOfTruth",
+      "x": 323,
+      "y": 386,
+      "w": 264,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::fullLanguageCoverage",
+      "x": 627,
+      "y": 386,
+      "w": 243,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::standardLibraryResolution",
+      "x": 30,
+      "y": 526,
+      "w": 257,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::textEditsPropagateToViews",
+      "x": 327,
+      "y": 526,
+      "w": 245,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::displayWithSyntaxErrors",
+      "x": 612,
+      "y": 526,
+      "w": 258,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::guiEditsProduceMinimalTextEdits",
+      "x": 30,
+      "y": 666,
+      "w": 282,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::generatedTextIsValidSysMLV2",
+      "x": 352,
+      "y": 666,
+      "w": 260,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::undoAndRedoAcrossViews",
+      "x": 652,
+      "y": 666,
+      "w": 253,
+      "h": 100,
+      "parent": "n1"
+    }
+  ],
+  "edges": [],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

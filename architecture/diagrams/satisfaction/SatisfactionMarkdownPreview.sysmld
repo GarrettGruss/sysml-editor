@@ -1,0 +1,289 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "SysMLEditorRequirements",
+  "sources": [
+    "logical/requirements/markdown-preview.sysml",
+    "logical/structure/system.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorRequirements::MarkdownPreview::markdownPreviewCapability::linkedDiagramsInTheMarkdownPreview",
+      "x": 655,
+      "y": 81,
+      "w": 308,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorRequirements::MarkdownPreview::markdownPreviewCapability::previewErrorsAreInline",
+      "x": 655,
+      "y": 221,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorComponents::MarkdownPlugin::linkDecorator",
+      "x": 107,
+      "y": 287,
+      "w": 356,
+      "h": 46
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorComponents::MarkdownPlugin::diagramLinkResolver",
+      "x": 20,
+      "y": 192,
+      "w": 443,
+      "h": 46
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorComponents::MarkdownPlugin::previewHost",
+      "x": 122,
+      "y": 20,
+      "w": 341,
+      "h": 46
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorComponents::MarkdownPreview::webview",
+      "x": 272,
+      "y": 106,
+      "w": 191,
+      "h": 46
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "SysMLEditorRequirements::MarkdownPreview",
+        "kind": "satisfy",
+        "ends": [
+          "markdownPreviewCapability::linkedDiagramsInTheMarkdownPreview",
+          "SysMLEditor::markdownPreview::plugin::linkDecorator"
+        ]
+      },
+      "source": "n3",
+      "target": "n1",
+      "points": [
+        {
+          "x": 463,
+          "y": 302
+        },
+        {
+          "x": 605,
+          "y": 302
+        },
+        {
+          "x": 605,
+          "y": 161
+        },
+        {
+          "x": 655,
+          "y": 161
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "SysMLEditorRequirements::MarkdownPreview",
+        "kind": "satisfy",
+        "ends": [
+          "markdownPreviewCapability::previewErrorsAreInline",
+          "SysMLEditor::markdownPreview::plugin::linkDecorator"
+        ]
+      },
+      "source": "n3",
+      "target": "n2",
+      "points": [
+        {
+          "x": 463,
+          "y": 318
+        },
+        {
+          "x": 473,
+          "y": 318
+        },
+        {
+          "x": 473,
+          "y": 333
+        },
+        {
+          "x": 615,
+          "y": 333
+        },
+        {
+          "x": 615,
+          "y": 296
+        },
+        {
+          "x": 655,
+          "y": 296
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "SysMLEditorRequirements::MarkdownPreview",
+        "kind": "satisfy",
+        "ends": [
+          "markdownPreviewCapability::linkedDiagramsInTheMarkdownPreview",
+          "SysMLEditor::markdownPreview::plugin::diagramLinkResolver"
+        ]
+      },
+      "source": "n4",
+      "target": "n1",
+      "points": [
+        {
+          "x": 463,
+          "y": 207
+        },
+        {
+          "x": 595,
+          "y": 207
+        },
+        {
+          "x": 595,
+          "y": 141
+        },
+        {
+          "x": 655,
+          "y": 141
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "SysMLEditorRequirements::MarkdownPreview",
+        "kind": "satisfy",
+        "ends": [
+          "markdownPreviewCapability::previewErrorsAreInline",
+          "SysMLEditor::markdownPreview::plugin::diagramLinkResolver"
+        ]
+      },
+      "source": "n4",
+      "target": "n2",
+      "points": [
+        {
+          "x": 463,
+          "y": 223
+        },
+        {
+          "x": 473,
+          "y": 223
+        },
+        {
+          "x": 473,
+          "y": 271
+        },
+        {
+          "x": 655,
+          "y": 271
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "SysMLEditorRequirements::MarkdownPreview",
+        "kind": "satisfy",
+        "ends": [
+          "markdownPreviewCapability::linkedDiagramsInTheMarkdownPreview",
+          "SysMLEditor::markdownPreview::plugin::previewHost"
+        ]
+      },
+      "source": "n5",
+      "target": "n1",
+      "points": [
+        {
+          "x": 463,
+          "y": 43
+        },
+        {
+          "x": 595,
+          "y": 43
+        },
+        {
+          "x": 595,
+          "y": 101
+        },
+        {
+          "x": 655,
+          "y": 101
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "SysMLEditorRequirements::MarkdownPreview",
+        "kind": "satisfy",
+        "ends": [
+          "markdownPreviewCapability::linkedDiagramsInTheMarkdownPreview",
+          "SysMLEditor::markdownPreview::webview"
+        ]
+      },
+      "source": "n6",
+      "target": "n1",
+      "points": [
+        {
+          "x": 463,
+          "y": 121
+        },
+        {
+          "x": 655,
+          "y": 121
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "SysMLEditorRequirements::MarkdownPreview",
+        "kind": "satisfy",
+        "ends": [
+          "markdownPreviewCapability::previewErrorsAreInline",
+          "SysMLEditor::markdownPreview::webview"
+        ]
+      },
+      "source": "n6",
+      "target": "n2",
+      "points": [
+        {
+          "x": 463,
+          "y": 137
+        },
+        {
+          "x": 473,
+          "y": 137
+        },
+        {
+          "x": 473,
+          "y": 152
+        },
+        {
+          "x": 615,
+          "y": 152
+        },
+        {
+          "x": 615,
+          "y": 246
+        },
+        {
+          "x": 655,
+          "y": 246
+        }
+      ]
+    }
+  ],
+  "style": {
+    "layoutDirection": "right"
+  }
+}

@@ -1,0 +1,672 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "SysMLEditorRequirements",
+  "sources": [
+    "logical/requirements/agent-integration.sysml",
+    "logical/requirements/diagram-editor.sysml",
+    "logical/structure/system.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::readWhatTheUserIsLookingAt",
+      "x": 1548,
+      "y": 20,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n10",
+      "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::tutorGate",
+      "x": 1548,
+      "y": 440,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::highlightATarget",
+      "x": 1548,
+      "y": 160,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n12",
+      "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::vsCodeChromeTargets",
+      "x": 1548,
+      "y": 720,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n13",
+      "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::waitForTheUser",
+      "x": 1548,
+      "y": 1560,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n14",
+      "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::editorContextReportsEverySelection",
+      "x": 1548,
+      "y": 1420,
+      "w": 289,
+      "h": 100
+    },
+    {
+      "id": "n15",
+      "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::driverGesturesSendTheRealSequence",
+      "x": 579,
+      "y": 160,
+      "w": 298,
+      "h": 100
+    },
+    {
+      "id": "n16",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::realPointerGestures",
+      "x": 579,
+      "y": 20,
+      "w": 246,
+      "h": 100
+    },
+    {
+      "id": "n17",
+      "ref": "SysMLEditorComponents::UiDriver::uiCommandRunner",
+      "x": 905,
+      "y": 66,
+      "w": 401,
+      "h": 46
+    },
+    {
+      "id": "n18",
+      "ref": "SysMLEditorComponents::UiDriver::gestureReplayer",
+      "x": 20,
+      "y": 61,
+      "w": 367,
+      "h": 46
+    },
+    {
+      "id": "n19",
+      "ref": "SysMLEditorComponents::UiDriver::userActionRecorder",
+      "x": 897,
+      "y": 1604,
+      "w": 409,
+      "h": 46
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::uiControlGate",
+      "x": 1548,
+      "y": 1280,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::allowlistedEditorCommands",
+      "x": 1548,
+      "y": 1000,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::diagramWebviewActions",
+      "x": 579,
+      "y": 300,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::requirementsEditorActions",
+      "x": 579,
+      "y": 440,
+      "w": 251,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::treeActions",
+      "x": 1548,
+      "y": 580,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::answeringPrompts",
+      "x": 1548,
+      "y": 1140,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::uiStateObservation",
+      "x": 1548,
+      "y": 300,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::webviewScreenshots",
+      "x": 1548,
+      "y": 860,
+      "w": 256,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "SysMLEditorRequirements::AgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "agentIntegrationCapability::readWhatTheUserIsLookingAt",
+          "SysMLEditor::extensionHost::uiDriver::uiCommandRunner"
+        ]
+      },
+      "source": "n17",
+      "target": "n1",
+      "points": [
+        {
+          "x": 1306,
+          "y": 70
+        },
+        {
+          "x": 1548,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "SysMLEditorRequirements::AgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "agentIntegrationCapability::vsCodeChromeTargets",
+          "SysMLEditor::extensionHost::uiDriver::uiCommandRunner"
+        ]
+      },
+      "source": "n17",
+      "target": "n12",
+      "points": [
+        {
+          "x": 1306,
+          "y": 88
+        },
+        {
+          "x": 1376,
+          "y": 88
+        },
+        {
+          "x": 1376,
+          "y": 770
+        },
+        {
+          "x": 1548,
+          "y": 770
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "SysMLEditorRequirements::AgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "agentIntegrationCapability::waitForTheUser",
+          "SysMLEditor::extensionHost::uiDriver::uiCommandRunner"
+        ]
+      },
+      "source": "n17",
+      "target": "n13",
+      "points": [
+        {
+          "x": 1306,
+          "y": 109
+        },
+        {
+          "x": 1316,
+          "y": 109
+        },
+        {
+          "x": 1316,
+          "y": 1593
+        },
+        {
+          "x": 1548,
+          "y": 1593
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "SysMLEditorRequirements::AgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "agentIntegrationCapability::editorContextReportsEverySelection",
+          "SysMLEditor::extensionHost::uiDriver::uiCommandRunner"
+        ]
+      },
+      "source": "n17",
+      "target": "n14",
+      "points": [
+        {
+          "x": 1306,
+          "y": 105
+        },
+        {
+          "x": 1326,
+          "y": 105
+        },
+        {
+          "x": 1326,
+          "y": 1470
+        },
+        {
+          "x": 1548,
+          "y": 1470
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "SysMLEditorRequirements::AgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "agentIntegrationCapability::diagramWebviewActions",
+          "SysMLEditor::extensionHost::uiDriver::gestureReplayer"
+        ]
+      },
+      "source": "n18",
+      "target": "n4",
+      "points": [
+        {
+          "x": 387,
+          "y": 88
+        },
+        {
+          "x": 407,
+          "y": 88
+        },
+        {
+          "x": 407,
+          "y": 350
+        },
+        {
+          "x": 579,
+          "y": 350
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "SysMLEditorRequirements::AgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "agentIntegrationCapability::requirementsEditorActions",
+          "SysMLEditor::extensionHost::uiDriver::gestureReplayer"
+        ]
+      },
+      "source": "n18",
+      "target": "n5",
+      "points": [
+        {
+          "x": 387,
+          "y": 98
+        },
+        {
+          "x": 397,
+          "y": 98
+        },
+        {
+          "x": 397,
+          "y": 490
+        },
+        {
+          "x": 579,
+          "y": 490
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "SysMLEditorRequirements::AgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "agentIntegrationCapability::driverGesturesSendTheRealSequence",
+          "SysMLEditor::extensionHost::uiDriver::gestureReplayer"
+        ]
+      },
+      "source": "n18",
+      "target": "n15",
+      "points": [
+        {
+          "x": 387,
+          "y": 79
+        },
+        {
+          "x": 417,
+          "y": 79
+        },
+        {
+          "x": 417,
+          "y": 210
+        },
+        {
+          "x": 579,
+          "y": 210
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::realPointerGestures",
+          "SysMLEditor::extensionHost::uiDriver::gestureReplayer"
+        ]
+      },
+      "source": "n18",
+      "target": "n16",
+      "points": [
+        {
+          "x": 387,
+          "y": 70
+        },
+        {
+          "x": 579,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e17",
+      "locator": {
+        "owner": "SysMLEditorRequirements::AgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "agentIntegrationCapability::waitForTheUser",
+          "SysMLEditor::extensionHost::uiDriver::userActionRecorder"
+        ]
+      },
+      "source": "n19",
+      "target": "n13",
+      "points": [
+        {
+          "x": 1306,
+          "y": 1627
+        },
+        {
+          "x": 1548,
+          "y": 1627
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "SysMLEditorRequirements::AgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "agentIntegrationCapability::uiControlGate",
+          "SysMLEditor::extensionHost::uiDriver::uiCommandRunner"
+        ]
+      },
+      "source": "n17",
+      "target": "n2",
+      "points": [
+        {
+          "x": 1306,
+          "y": 102
+        },
+        {
+          "x": 1336,
+          "y": 102
+        },
+        {
+          "x": 1336,
+          "y": 1330
+        },
+        {
+          "x": 1548,
+          "y": 1330
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "SysMLEditorRequirements::AgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "agentIntegrationCapability::allowlistedEditorCommands",
+          "SysMLEditor::extensionHost::uiDriver::uiCommandRunner"
+        ]
+      },
+      "source": "n17",
+      "target": "n3",
+      "points": [
+        {
+          "x": 1306,
+          "y": 95
+        },
+        {
+          "x": 1356,
+          "y": 95
+        },
+        {
+          "x": 1356,
+          "y": 1050
+        },
+        {
+          "x": 1548,
+          "y": 1050
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "SysMLEditorRequirements::AgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "agentIntegrationCapability::treeActions",
+          "SysMLEditor::extensionHost::uiDriver::uiCommandRunner"
+        ]
+      },
+      "source": "n17",
+      "target": "n6",
+      "points": [
+        {
+          "x": 1306,
+          "y": 84
+        },
+        {
+          "x": 1386,
+          "y": 84
+        },
+        {
+          "x": 1386,
+          "y": 630
+        },
+        {
+          "x": 1548,
+          "y": 630
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "SysMLEditorRequirements::AgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "agentIntegrationCapability::answeringPrompts",
+          "SysMLEditor::extensionHost::uiDriver::uiCommandRunner"
+        ]
+      },
+      "source": "n17",
+      "target": "n7",
+      "points": [
+        {
+          "x": 1306,
+          "y": 98
+        },
+        {
+          "x": 1346,
+          "y": 98
+        },
+        {
+          "x": 1346,
+          "y": 1190
+        },
+        {
+          "x": 1548,
+          "y": 1190
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "SysMLEditorRequirements::AgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "agentIntegrationCapability::uiStateObservation",
+          "SysMLEditor::extensionHost::uiDriver::uiCommandRunner"
+        ]
+      },
+      "source": "n17",
+      "target": "n8",
+      "points": [
+        {
+          "x": 1306,
+          "y": 77
+        },
+        {
+          "x": 1406,
+          "y": 77
+        },
+        {
+          "x": 1406,
+          "y": 350
+        },
+        {
+          "x": 1548,
+          "y": 350
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "SysMLEditorRequirements::AgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "agentIntegrationCapability::webviewScreenshots",
+          "SysMLEditor::extensionHost::uiDriver::uiCommandRunner"
+        ]
+      },
+      "source": "n17",
+      "target": "n9",
+      "points": [
+        {
+          "x": 1306,
+          "y": 91
+        },
+        {
+          "x": 1366,
+          "y": 91
+        },
+        {
+          "x": 1366,
+          "y": 910
+        },
+        {
+          "x": 1548,
+          "y": 910
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "SysMLEditorRequirements::AgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "agentIntegrationCapability::tutorGate",
+          "SysMLEditor::extensionHost::uiDriver::uiCommandRunner"
+        ]
+      },
+      "source": "n17",
+      "target": "n10",
+      "points": [
+        {
+          "x": 1306,
+          "y": 81
+        },
+        {
+          "x": 1396,
+          "y": 81
+        },
+        {
+          "x": 1396,
+          "y": 490
+        },
+        {
+          "x": 1548,
+          "y": 490
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "SysMLEditorRequirements::AgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "agentIntegrationCapability::highlightATarget",
+          "SysMLEditor::extensionHost::uiDriver::uiCommandRunner"
+        ]
+      },
+      "source": "n17",
+      "target": "n11",
+      "points": [
+        {
+          "x": 1306,
+          "y": 74
+        },
+        {
+          "x": 1416,
+          "y": 74
+        },
+        {
+          "x": 1416,
+          "y": 210
+        },
+        {
+          "x": 1548,
+          "y": 210
+        }
+      ]
+    }
+  ],
+  "style": {
+    "layoutDirection": "right"
+  }
+}

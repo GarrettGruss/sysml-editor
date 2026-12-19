@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "SysMLEditorRequirements::Cli::cliCapability",
+  "sources": [
+    "logical/requirements/cli.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorRequirements::Cli::cliCapability",
+      "x": 20,
+      "y": 20,
+      "w": 1198,
+      "h": 496
+    },
+    {
+      "id": "n10",
+      "ref": "SysMLEditorRequirements::Cli::cliCapability::serverStatusListing",
+      "x": 30,
+      "y": 106,
+      "w": 258,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "SysMLEditorRequirements::Cli::cliCapability::helpWithExamples",
+      "x": 328,
+      "y": 106,
+      "w": 258,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "ref": "SysMLEditorRequirements::Cli::cliCapability::checkCommand",
+      "x": 626,
+      "y": 106,
+      "w": 241,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "ref": "SysMLEditorRequirements::Cli::cliCapability::applyCommand",
+      "x": 907,
+      "y": 106,
+      "w": 256,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorRequirements::Cli::cliCapability::cliCommands",
+      "x": 30,
+      "y": 246,
+      "w": 258,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorRequirements::Cli::cliCapability::machineReadableOutput",
+      "x": 328,
+      "y": 246,
+      "w": 256,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorRequirements::Cli::cliCapability::diagnosticObject",
+      "x": 624,
+      "y": 246,
+      "w": 244,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorRequirements::Cli::cliCapability::exitCodes",
+      "x": 908,
+      "y": 246,
+      "w": 260,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorRequirements::Cli::cliCapability::existingCommandsKept",
+      "x": 30,
+      "y": 386,
+      "w": 251,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "SysMLEditorRequirements::Cli::cliCapability::cliAsTheAgentInterfaceForModelWork",
+      "x": 321,
+      "y": 386,
+      "w": 292,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "SysMLEditorRequirements::Cli::cliCapability::cliOutputEqualsMCPOutput",
+      "x": 653,
+      "y": 386,
+      "w": 235,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "SysMLEditorRequirements::Cli::cliCapability::explicitServerSelection",
+      "x": 928,
+      "y": 386,
+      "w": 235,
+      "h": 100,
+      "parent": "n1"
+    }
+  ],
+  "edges": [],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

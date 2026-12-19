@@ -1,0 +1,524 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "SysMLEditorRequirements",
+  "sources": [
+    "logical/requirements/diagram-editor.sysml",
+    "logical/requirements/diagram-files.sysml",
+    "logical/structure/system.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::supportedDiagramKinds",
+      "x": 1507,
+      "y": 1140,
+      "w": 238,
+      "h": 100
+    },
+    {
+      "id": "n10",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::layoutDirection",
+      "x": 1507,
+      "y": 160,
+      "w": 253,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::alternativesInTheSequenceView",
+      "x": 594,
+      "y": 20,
+      "w": 264,
+      "h": 100
+    },
+    {
+      "id": "n12",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::layoutOrdersTargetsByCompartmentRows",
+      "x": 1507,
+      "y": 580,
+      "w": 324,
+      "h": 100
+    },
+    {
+      "id": "n13",
+      "ref": "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::agentAuthorableDiagramFiles",
+      "x": 1507,
+      "y": 300,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n14",
+      "ref": "SysMLEditorComponents::DiagramLayoutEngine::structureLayout",
+      "x": 909,
+      "y": 66,
+      "w": 376,
+      "h": 46
+    },
+    {
+      "id": "n15",
+      "ref": "SysMLEditorComponents::DiagramLayoutEngine::sequenceLayout",
+      "x": 20,
+      "y": 59,
+      "w": 382,
+      "h": 46
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::layoutEditing",
+      "x": 1507,
+      "y": 1280,
+      "w": 245,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::actionFlowView",
+      "x": 1507,
+      "y": 20,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::stateTransitionView",
+      "x": 1507,
+      "y": 440,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::sequenceView",
+      "x": 594,
+      "y": 160,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::editMessagesFromTheSequenceView",
+      "x": 594,
+      "y": 300,
+      "w": 295,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::labelsDoNotOverlapAfterAutoLayout",
+      "x": 1507,
+      "y": 860,
+      "w": 291,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::compartmentVisibility",
+      "x": 1507,
+      "y": 1000,
+      "w": 253,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::decisionsSitBetweenTheirNeighbours",
+      "x": 1507,
+      "y": 720,
+      "w": 297,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::supportedDiagramKinds",
+          "SysMLEditor::diagramWebview::layout::structureLayout"
+        ]
+      },
+      "source": "n14",
+      "target": "n1",
+      "points": [
+        {
+          "x": 1285,
+          "y": 103
+        },
+        {
+          "x": 1305,
+          "y": 103
+        },
+        {
+          "x": 1305,
+          "y": 1190
+        },
+        {
+          "x": 1507,
+          "y": 1190
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramFiles",
+        "kind": "satisfy",
+        "ends": [
+          "diagramFilesCapability::agentAuthorableDiagramFiles",
+          "SysMLEditor::diagramWebview::layout::structureLayout"
+        ]
+      },
+      "source": "n14",
+      "target": "n13",
+      "points": [
+        {
+          "x": 1285,
+          "y": 78
+        },
+        {
+          "x": 1365,
+          "y": 78
+        },
+        {
+          "x": 1365,
+          "y": 350
+        },
+        {
+          "x": 1507,
+          "y": 350
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::sequenceView",
+          "SysMLEditor::diagramWebview::layout::sequenceLayout"
+        ]
+      },
+      "source": "n15",
+      "target": "n5",
+      "points": [
+        {
+          "x": 402,
+          "y": 82
+        },
+        {
+          "x": 422,
+          "y": 82
+        },
+        {
+          "x": 422,
+          "y": 210
+        },
+        {
+          "x": 594,
+          "y": 210
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::editMessagesFromTheSequenceView",
+          "SysMLEditor::diagramWebview::layout::sequenceLayout"
+        ]
+      },
+      "source": "n15",
+      "target": "n6",
+      "points": [
+        {
+          "x": 402,
+          "y": 93
+        },
+        {
+          "x": 412,
+          "y": 93
+        },
+        {
+          "x": 412,
+          "y": 350
+        },
+        {
+          "x": 594,
+          "y": 350
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::alternativesInTheSequenceView",
+          "SysMLEditor::diagramWebview::layout::sequenceLayout"
+        ]
+      },
+      "source": "n15",
+      "target": "n11",
+      "points": [
+        {
+          "x": 402,
+          "y": 70
+        },
+        {
+          "x": 594,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::layoutEditing",
+          "SysMLEditor::diagramWebview::layout::structureLayout"
+        ]
+      },
+      "source": "n14",
+      "target": "n2",
+      "points": [
+        {
+          "x": 1285,
+          "y": 108
+        },
+        {
+          "x": 1295,
+          "y": 108
+        },
+        {
+          "x": 1295,
+          "y": 1330
+        },
+        {
+          "x": 1507,
+          "y": 1330
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::actionFlowView",
+          "SysMLEditor::diagramWebview::layout::structureLayout"
+        ]
+      },
+      "source": "n14",
+      "target": "n3",
+      "points": [
+        {
+          "x": 1285,
+          "y": 70
+        },
+        {
+          "x": 1507,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::stateTransitionView",
+          "SysMLEditor::diagramWebview::layout::structureLayout"
+        ]
+      },
+      "source": "n14",
+      "target": "n4",
+      "points": [
+        {
+          "x": 1285,
+          "y": 83
+        },
+        {
+          "x": 1355,
+          "y": 83
+        },
+        {
+          "x": 1355,
+          "y": 490
+        },
+        {
+          "x": 1507,
+          "y": 490
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::labelsDoNotOverlapAfterAutoLayout",
+          "SysMLEditor::diagramWebview::layout::structureLayout"
+        ]
+      },
+      "source": "n14",
+      "target": "n7",
+      "points": [
+        {
+          "x": 1285,
+          "y": 95
+        },
+        {
+          "x": 1325,
+          "y": 95
+        },
+        {
+          "x": 1325,
+          "y": 910
+        },
+        {
+          "x": 1507,
+          "y": 910
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::compartmentVisibility",
+          "SysMLEditor::diagramWebview::layout::structureLayout"
+        ]
+      },
+      "source": "n14",
+      "target": "n8",
+      "points": [
+        {
+          "x": 1285,
+          "y": 99
+        },
+        {
+          "x": 1315,
+          "y": 99
+        },
+        {
+          "x": 1315,
+          "y": 1050
+        },
+        {
+          "x": 1507,
+          "y": 1050
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::decisionsSitBetweenTheirNeighbours",
+          "SysMLEditor::diagramWebview::layout::structureLayout"
+        ]
+      },
+      "source": "n14",
+      "target": "n9",
+      "points": [
+        {
+          "x": 1285,
+          "y": 91
+        },
+        {
+          "x": 1335,
+          "y": 91
+        },
+        {
+          "x": 1335,
+          "y": 770
+        },
+        {
+          "x": 1507,
+          "y": 770
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::layoutDirection",
+          "SysMLEditor::diagramWebview::layout::structureLayout"
+        ]
+      },
+      "source": "n14",
+      "target": "n10",
+      "points": [
+        {
+          "x": 1285,
+          "y": 74
+        },
+        {
+          "x": 1375,
+          "y": 74
+        },
+        {
+          "x": 1375,
+          "y": 210
+        },
+        {
+          "x": 1507,
+          "y": 210
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::layoutOrdersTargetsByCompartmentRows",
+          "SysMLEditor::diagramWebview::layout::structureLayout"
+        ]
+      },
+      "source": "n14",
+      "target": "n12",
+      "points": [
+        {
+          "x": 1285,
+          "y": 87
+        },
+        {
+          "x": 1345,
+          "y": 87
+        },
+        {
+          "x": 1345,
+          "y": 630
+        },
+        {
+          "x": 1507,
+          "y": 630
+        }
+      ]
+    }
+  ],
+  "style": {
+    "layoutDirection": "right"
+  }
+}
