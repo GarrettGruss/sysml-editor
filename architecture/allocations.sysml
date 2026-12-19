@@ -12,6 +12,9 @@ package Allocations {
     allocation a_e_0ag9j22cvcfq_a74eae18 {
         @Allocation { source = "e_0ag9j22cvcfq"; target = "e_4cmdg1d2nfgz"; targetPath = "crates/sysml-core/src/tools/diagram_tools.rs"; targetSymbol = "crates::sysml-core::tools::diagram_tools"; }
     }
+    allocation a_e_0eqtnhb2c34e_2e27dff7 {
+        @Allocation { source = "e_0eqtnhb2c34e"; targetGlob = "src/client/rename-save**"; }
+    }
     allocation a_e_0eqtnhb2c34e_74d64b38 {
         @Allocation { source = "e_0eqtnhb2c34e"; target = "e_k2repve83w2b"; targetPath = "src/client/plan-requests.ts"; targetSymbol = "src/client/plan-requests"; }
     }
