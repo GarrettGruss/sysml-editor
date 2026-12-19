@@ -7,8 +7,10 @@
 export interface HoldSelectionDeps {
   /** True when the wanted node is the tree's selection. */
   isSelected(): boolean;
-  /** True when the user (or something else) selected another node since; stop then. */
+  /** True when the user selected anything else since (another tree node, a diagram, the requirements editor or a text editor); stop then. */
   moved(): boolean;
+  /** True when this hold was cancelled: a newer reveal superseded it or the provider was disposed. Checked first. */
+  cancelled(): boolean;
   /** True when the node can still be shown (not hidden by the filter). */
   canShow(): boolean;
   /** Time of the last tree refresh. */
@@ -28,6 +30,7 @@ export async function holdSelection(d: HoldSelectionDeps): Promise<boolean> {
   const end = d.now() + (d.maxMs ?? 10000);
   let revealedAt = -Infinity;
   while (d.now() < end) {
+    if (d.cancelled()) return false;
     if (d.isSelected()) {
       // A refresh after the selection can drop it again: confirm it held through a quiet period.
       if (d.now() - d.changedAt() >= quietMs) return true;
@@ -39,5 +42,5 @@ export async function holdSelection(d: HoldSelectionDeps): Promise<boolean> {
     }
     await d.sleep(pollMs);
   }
-  return d.isSelected();
+  return !d.cancelled() && d.isSelected();
 }

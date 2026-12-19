@@ -7,7 +7,10 @@ function sim(opts: { dropFirst: number; refreshUntil: number }) {
   let drops = opts.dropFirst;
   let reveals = 0;
   let moved = false;
+  let cancelled = false;
+  let sleeps = 0;
   const deps = {
+    cancelled: () => cancelled,
     isSelected: () => selected,
     moved: () => moved,
     canShow: () => true,
@@ -18,9 +21,9 @@ function sim(opts: { dropFirst: number; refreshUntil: number }) {
       selected = true;
     },
     now: () => t,
-    sleep: async (ms: number) => { t += ms; },
+    sleep: async (ms: number) => { sleeps++; t += ms; },
   };
-  return { deps, reveals: () => reveals, moveUser: () => { moved = true; }, selected: () => selected };
+  return { deps, reveals: () => reveals, sleeps: () => sleeps, now: () => t, moveUser: () => { moved = true; }, cancel: () => { cancelled = true; }, selected: () => selected };
 }
 
 describe("holdSelection", () => {
@@ -43,5 +46,39 @@ describe("holdSelection", () => {
   it("gives up after maxMs", async () => {
     const s = sim({ dropFirst: 999, refreshUntil: 0 });
     expect(await holdSelection({ ...s.deps, maxMs: 2000 })).toBe(false);
+  });
+  it("waits for a quiet period: no reveal while the tree keeps refreshing", async () => {
+    const s = sim({ dropFirst: 0, refreshUntil: 1000 });
+    const reveal = s.deps.reveal;
+    let firstAt = -1;
+    await holdSelection({ ...s.deps, reveal: async () => { if (firstAt < 0) firstAt = s.now(); await reveal(); } });
+    expect(firstAt).toBeGreaterThanOrEqual(1300);
+  });
+  it("stops polling once the selection held through a quiet period", async () => {
+    const s = sim({ dropFirst: 0, refreshUntil: 0 });
+    expect(await holdSelection(s.deps)).toBe(true);
+    const n = s.sleeps();
+    expect(n).toBeLessThan(10);
+    expect(s.reveals()).toBe(1);
+  });
+  it("stops when cancelled (a newer reveal superseded it, or the provider was disposed), even while selected", async () => {
+    const s = sim({ dropFirst: 99, refreshUntil: 0 });
+    let reveals = 0;
+    const p = holdSelection({ ...s.deps, reveal: async () => { reveals++; if (reveals === 2) s.cancel(); } });
+    expect(await p).toBe(false);
+    expect(reveals).toBe(2);
+    expect(s.now()).toBeLessThan(2000);
+  });
+  it("stops when the user selected elsewhere after the hold started", async () => {
+    const s = sim({ dropFirst: 99, refreshUntil: 0 });
+    let reveals = 0;
+    expect(await holdSelection({ ...s.deps, reveal: async () => { if (++reveals === 1) s.moveUser(); } })).toBe(false);
+    expect(reveals).toBe(1);
+  });
+  it("times out without endless reveals", async () => {
+    const s = sim({ dropFirst: 999, refreshUntil: 0 });
+    expect(await holdSelection(s.deps)).toBe(false);
+    expect(s.now()).toBeLessThanOrEqual(10100);
+    expect(s.reveals()).toBeLessThanOrEqual(34);
   });
 });

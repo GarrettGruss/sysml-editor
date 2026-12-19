@@ -814,22 +814,34 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
   private treeChangedAt = Date.now();
   private readonly trackChanges = this.onDidChangeTreeData(() => { this.treeChangedAt = Date.now(); });
 
-  /** A refresh around an explicit reveal drops its selection without an event; poll and reveal again until it holds (see holdSelection). */
+  /** Counts the user's selections outside the tree (diagram, requirements, text); set by the extension. A held reveal stops when it changes. */
+  selectionsOutsideTree: () => number = () => 0;
+
+  /** A refresh around an explicit reveal drops its selection without an event; poll and reveal again until it holds (see holdSelection). Only the latest reveal is held. */
   private settleReveal(view: vscode.TreeView<ModelNode>, node: ModelNode, say: (m: string) => void): void {
     this.settling?.dispose();
     let moved = false;
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let wake: (() => void) | undefined;
+    const outsideAt = this.selectionsOutsideTree();
     const sub = view.onDidChangeSelection((e) => { if (e.selection.length && e.selection[0]!.id !== node.id) moved = true; });
-    const handle = { dispose: () => { moved = true; sub.dispose(); } };
+    const handle = { dispose: () => { cancelled = true; sub.dispose(); if (timer) clearTimeout(timer); wake?.(); } };
     this.settling = handle;
     void holdSelection({
       isSelected: () => view.selection.length === 1 && view.selection[0]!.id === node.id,
-      moved: () => moved,
+      moved: () => moved || this.selectionsOutsideTree() !== outsideAt,
+      cancelled: () => cancelled,
       canShow: () => this.isShown(node),
       changedAt: () => this.treeChangedAt,
-      reveal: () => Promise.resolve(view.reveal(node, { select: true, focus: false, expand: false })).then(undefined, (e: unknown) => say(`SysML tree: reveal of ${node.id} failed: ${e instanceof Error ? e.message : String(e)}`)),
+      reveal: () => {
+        // The selection this reveal makes is the extension's, not the user's (lastSurface, follow).
+        this.revealTargets.set(node.id, Date.now());
+        return Promise.resolve(view.reveal(node, { select: true, focus: false, expand: false })).then(undefined, (e: unknown) => say(`SysML tree: reveal of ${node.id} failed: ${e instanceof Error ? e.message : String(e)}`));
+      },
       now: () => Date.now(),
-      sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
-    }).finally(() => { sub.dispose(); if (this.settling === handle) this.settling = undefined; });
+      sleep: (ms) => new Promise<void>((r) => { wake = r; timer = setTimeout(() => { timer = undefined; r(); }, ms); }),
+    }).finally(() => { sub.dispose(); if (timer) clearTimeout(timer); if (this.settling === handle) this.settling = undefined; });
   }
   private settling?: { dispose(): void };
 
@@ -966,6 +978,8 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
   }
 
   dispose(): void {
+    this.settling?.dispose();
+    this.trackChanges.dispose();
     clearTimeout(this.folderTimer);
     clearTimeout(this.filterTimer);
     this.rescans.clear();
