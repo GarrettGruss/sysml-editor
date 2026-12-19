@@ -85,6 +85,7 @@ pub fn render(
     files: usize,
     problems: &[Problem],
     ids: &IdReport,
+    ids_skipped: bool,
     mut data: Value,
 ) -> (i32, Value, Vec<Value>, String) {
     let errors = problems
@@ -95,10 +96,17 @@ pub fn render(
     data["files"] = json!(files);
     data["summary"] = json!({"errors": errors, "warnings": warnings});
     data["ids"] = ids.to_json();
+    let id_line = if ids_skipped {
+        "ids: not updated (syntax errors)".to_string()
+    } else {
+        format!(
+            "ids: {} kept, {} added, {} orphaned",
+            ids.kept, ids.added, ids.orphaned
+        )
+    };
     let mut lines: Vec<String> = problems.iter().map(Problem::to_line).collect();
     lines.push(format!(
-        "{files} files, {errors} errors, {warnings} warnings; ids: {} kept, {} added, {} orphaned",
-        ids.kept, ids.added, ids.orphaned
+        "{files} files, {errors} errors, {warnings} warnings; {id_line}"
     ));
     (
         if errors > 0 { EXIT_FINDINGS } else { EXIT_OK },
@@ -145,7 +153,13 @@ pub fn run(ws: &Path, files: &[PathBuf], dodaf: bool, strict: bool) -> Outcome {
         return io_error(e);
     }
     let n = only.as_ref().map_or(h.project.docs.len(), Vec::len);
-    let (mut exit, data, diagnostics, text) = render(n, &problems, &ids, json!({}));
+    let (mut exit, data, diagnostics, text) = render(
+        n,
+        &problems,
+        &ids,
+        !h.project.docs.iter().all(|d| d.errors == 0),
+        json!({}),
+    );
     if strict && exit == EXIT_OK && !problems.is_empty() {
         exit = EXIT_FINDINGS;
     }

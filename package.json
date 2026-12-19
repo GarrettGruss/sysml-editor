@@ -22,6 +22,49 @@
     "onWebviewPanel:sysml.requirements"
   ],
   "contributes": {
+    "languages": [
+      {
+        "id": "sysml",
+        "aliases": [
+          "SysML v2",
+          "SysML"
+        ],
+        "extensions": [
+          ".sysml"
+        ],
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "kerml",
+        "aliases": [
+          "KerML"
+        ],
+        "extensions": [
+          ".kerml"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "configurationDefaults": {
+      "[sysml]": {
+        "editor.semanticHighlighting.enabled": true
+      },
+      "[kerml]": {
+        "editor.semanticHighlighting.enabled": true
+      }
+    },
+    "grammars": [
+      {
+        "language": "sysml",
+        "scopeName": "source.sysml",
+        "path": "./syntaxes/sysml.tmLanguage.json"
+      },
+      {
+        "language": "kerml",
+        "scopeName": "source.kerml",
+        "path": "./syntaxes/kerml.tmLanguage.json"
+      }
+    ],
     "markdown.markdownItPlugins": true,
     "markdown.previewScripts": [
       "./dist/webview/markdown-preview.js"
@@ -1438,6 +1481,37 @@
           "required": [
             "path"
           ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "sysml_diagram_check",
+        "displayName": "SysML: Diagram Check",
+        "modelDescription": "Check diagram files (.sysmld) against the model, as `sysml diagram check` does. Errors: diagram-unreadable (not valid JSON or an unsupported version), unknown-element (a node or edge refers to an element that no longer exists), edge-missing-end. Warnings: stale-route (a saved route no longer joins its end boxes), edge-crossings and node-overlap (measured from the saved positions and routes, so they can differ slightly from the editor's drawing), unresolved-pin, unresolved-derived-edge. `paths` are workspace-relative .sysmld files (default: every diagram). Returns JSON: files, summary { errors, warnings }, ok (false on errors, or on warnings with `strict`) and diagnostics [{ file, range, severity, code, message }]. Read-only.",
+        "toolReferenceName": "sysmlDiagramCheck",
+        "canBeReferencedInPrompt": true,
+        "when": "config.sysml.agent.channels != 'mcp'",
+        "tags": [
+          "sysml",
+          "read-only"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "paths": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Workspace-relative path of the .sysmld file, as listed by sysml_list_diagrams."
+              },
+              "description": "Workspace-relative .sysmld files to check, as listed by sysml_list_diagrams. Default: every diagram."
+            },
+            "strict": {
+              "type": "boolean",
+              "description": "Set ok to false on warnings too (as `--strict`)."
+            }
+          },
           "additionalProperties": false
         }
       },
