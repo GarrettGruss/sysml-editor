@@ -240,7 +240,7 @@ export function architectureTests(c: Ctx): Test[] {
       const f = "tmp-fleet-style.sysmld";
       const onDisk = readFileSync(uriOf(f).fsPath, "utf8");
       await open(f);
-      const d = () => doc(f) as unknown as { frame?: { title?: string; kind?: string }; banner?: string; nodes: { id: string; ref?: string; style?: Record<string, unknown> }[] };
+      const d = () => doc(f) as unknown as { frame?: { title?: string; kind?: string; legend?: string }; banner?: string; nodes: { id: string; ref?: string; style?: Record<string, unknown> }[] };
       const answers: (string | undefined)[] = [];
       const messages: string[] = [];
       api.diagram.setUi({
@@ -248,9 +248,9 @@ export function architectureTests(c: Ctx): Test[] {
         input: async () => answers.shift(),
         pick: async (items: PickItem[]) => { const want = answers.shift(); return items.find((i) => i.label === want); },
       });
-      answers.push("Fleet overview", "bdd");
+      answers.push("Fleet overview", "bdd", "Legend text");
       await vscode.commands.executeCommand("sysml.diagram.setFrame");
-      await waitFor(() => d().frame?.title === "Fleet overview" && d().frame?.kind === "bdd", 10000, "the frame is set");
+      await waitFor(() => d().frame?.title === "Fleet overview" && d().frame?.kind === "bdd" && d().frame?.legend === "Legend text", 10000, "the frame is set");
       answers.push("UNCLASSIFIED");
       await vscode.commands.executeCommand("sysml.diagram.setBanner");
       await waitFor(() => d().banner === "UNCLASSIFIED", 10000, "the banner is set");
