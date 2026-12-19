@@ -660,17 +660,23 @@ export function editingTests(c: Ctx): Test[] {
       const traceFrom = api.selectionTrace().length;
       const tStart = performance.now();
       let reveals = 0;
+      const revealErrors: string[] = [];
+      const chainState = (): string => {
+        const out: string[] = [];
+        for (let n: ModelNode | undefined = vehicle, i = 0; n && i < 10; n = api.provider.getParent(n), i++) out.push(`${n.kind}:${api.provider.viewKnows(n.id) ? "known" : "unknown"}:${api.provider.isHanded(n) ? "handed" : "not-handed"}:${String(api.provider.getTreeItem(n).collapsibleState)}`);
+        return out.join(" < ");
+      };
       try { await waitFor(async () => {
         if ((await metrics(diagram)).selected.includes("n2")) return true;
         if (performance.now() - lastReveal > 2000) {
           lastReveal = performance.now();
           reveals++;
-          await api.view.reveal(vehicle, { select: true, focus: false }).then(undefined, () => undefined);
+          await api.view.reveal(vehicle, { select: true, focus: false }).then(() => { revealErrors.push("resolved"); }, (err: unknown) => { revealErrors.push(String(err).slice(0, 200)); });
         }
         return false;
       }, 20000, "the diagram selects the Vehicle node"); } catch (e) {
         const m = await metrics(diagram);
-        assert.fail(`${e instanceof Error ? e.message : String(e)}; after ${Math.round(performance.now() - tStart)} ms and ${reveals} reveals of ${vehicle.id}: tree selection ${JSON.stringify(api.view.selection.map((x) => x.id))} visible=${api.view.visible}; webview selection ${JSON.stringify(m.selected)}; nodes ${JSON.stringify(m.nodes.map((n) => n.id + ":" + (n.text ?? "")))}\nselection trace:\n${api.selectionTrace().slice(traceFrom).join("\n")}`);
+        assert.fail(`${e instanceof Error ? e.message : String(e)}; after ${Math.round(performance.now() - tStart)} ms and ${reveals} reveals of ${vehicle.id}: tree selection ${JSON.stringify(api.view.selection.map((x) => x.id))} visible=${api.view.visible}; reveals ${JSON.stringify(revealErrors)}; chain ${chainState()}; webview selection ${JSON.stringify(m.selected)}; nodes ${JSON.stringify(m.nodes.map((n) => n.id + ":" + (n.text ?? "")))}\nselection trace:\n${api.selectionTrace().slice(traceFrom).join("\n")}`);
       }
       assert.strictEqual(dirty(diagram), false, "following the tree selection does not dirty the diagram");
       assert.strictEqual(onDisk(diagram), diskBefore, "nor save it");
