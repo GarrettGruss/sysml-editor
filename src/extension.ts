@@ -5,7 +5,7 @@ import { registerDodafCommands } from "./dodaf/commands.js";
 import * as vscode from "vscode";
 import { logEvent, relPath, type Logger, type LogLevel } from "./logger.js";
 import { registerCommand } from "./command-events.js";
-import { DiagramDrivenGuard, PendingFollow, selectionForOpenDiagrams, shouldFollowInTree } from "./diagram/selection-follow.js";
+import { DiagramDrivenGuard, ignoreRestoredSelection, PendingFollow, selectionForOpenDiagrams, shouldFollowInTree } from "./diagram/selection-follow.js";
 import { ModelTreeDragAndDrop, ModelTreeProvider, type TreeFilter, VIEW_ID, goToDefinition, registerCursorSync, keepSelectionAcrossRefresh } from "./tree/tree-provider.js";
 import { NewEntryFlow, type NewEntryTestApi } from "./tree/new-entry-flow.js";
 import { newEntryTarget } from "./tree/new-entry.js";
@@ -229,16 +229,21 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   // A selection the tree restores after a refresh dropped it is not a user selection either: following it would undo a diagram
   // selection made since (Escape, a click elsewhere).
   const restored = new DiagramDrivenGuard();
+  // The tree node the open diagrams last followed (a followed tree selection, or a node the diagram selected itself).
+  let followedId: string | undefined;
+  const selectedIs = (id: string | undefined): boolean => id !== undefined && view.selection.length === 1 && view.selection[0]!.id === id;
   const diagramRevealOf = diagrams.revealInTree;
   const diagramFollowOf = diagrams.followInTree;
   // The echo window restarts when the reveal settles: a slow reveal (a loaded machine, a parent chain still being fetched)
   // must not let its own echo through as a user selection.
   const markDriven = (el: Parameters<NonNullable<typeof diagrams.revealInTree>>[0], reveal: void | Promise<void>): Promise<void> => {
     // Only a reveal that was made has an echo: a skipped one (already selected, tree hidden) must not swallow the next selection.
-    if (!reveal) return Promise.resolve();
     const id = nodeForElement(treeIndex, el)?.id;
+    // The diagram selected this element itself, so the diagrams are following its node.
+    followedId = id;
+    if (!reveal) return Promise.resolve();
     diagramDriven.mark(id);
-    const done = (): void => diagramDriven.settled(id);
+    const done = (): void => diagramDriven.settled(id, undefined, selectedIs(id));
     return Promise.resolve(reveal).then(done, done);
   };
   // A tree selection that found nothing to select yet (the diagrams' model has not caught up with the tree's, as with
@@ -252,9 +257,10 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   const followTreeSelection = (nodes: readonly ModelNode[]): void => {
     const pending = nodes.length === 1 && nodes[0]!.id === unfollowed.pending;
     if (!pending) unfollowed.clear();
-    if (diagramDriven.consume(nodes) || (restored.consume(nodes) && !pending) || !vscode.workspace.getConfiguration("sysml").get<boolean>("tree.selectInDiagrams", true)) return;
+    const restoredEcho = restored.consume(nodes);
+    if (diagramDriven.consume(nodes) || (ignoreRestoredSelection({ restoredEcho, selection: nodes, followedId }) && !pending) || !vscode.workspace.getConfiguration("sysml").get<boolean>("tree.selectInDiagrams", true)) return;
     // Nothing to select in: do not read (and, with a lazy model, build) the index the diagrams use.
-    if (diagrams.openDocuments().size === 0) return;
+    if (diagrams.openDocuments().size === 0) { followedId = undefined; return; }
     const hits: { uri: string; itemId: string }[] = [];
     for (const n of nodes) {
       const el = resolveNode(diagramReader.index, n);
@@ -268,6 +274,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
       if (unfollowedTimer) clearTimeout(unfollowedTimer);
       unfollowedTimer = setTimeout(followUnfollowed, 300);
     } else unfollowed.clear();
+    followedId = nodes.length === 1 && hits.length ? nodes[0]!.id : undefined;
     for (const [uri, ids] of selectionForOpenDiagrams(hits, diagrams.openSelections())) diagrams.selectIfOpen(uri, ids);
   };
   const followUnfollowed = (): void => {
@@ -328,7 +335,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     uiDriver,
     provider,
     view,
-    keepSelectionAcrossRefresh(treeIndex, view, provider, (m) => log.warn(m), (n) => restored.mark(n.id), (n) => restored.settled(n.id)),
+    keepSelectionAcrossRefresh(treeIndex, view, provider, (m) => log.warn(m), (n) => restored.mark(n.id), (n) => restored.settled(n.id, undefined, selectedIs(n.id))),
     view.onDidChangeSelection((e) => followTreeSelection(e.selection)),
     { dispose: () => { if (unfollowedTimer) clearTimeout(unfollowedTimer); unfollowed.clear(); } },
     (diagramReader.index).onDidChange(followUnfollowed),

@@ -1,5 +1,5 @@
 import { describe, expect, it, test } from "vitest";
-import { DiagramDrivenGuard, PendingFollow, selectionForOpenDiagrams, shouldFollowInTree } from "./selection-follow.js";
+import { DiagramDrivenGuard, ignoreRestoredSelection, PendingFollow, selectionForOpenDiagrams, shouldFollowInTree } from "./selection-follow.js";
 
 describe("PendingFollow", () => {
   it("ends after its window from the first miss; a later miss of the same node does not extend it", () => {
@@ -105,5 +105,37 @@ describe("DiagramDrivenGuard", () => {
     g.mark("a");
     expect(g.consume([{ id: "vehicle" }])).toBe(false);
     expect(g.isEcho([{ id: "a" }])).toBe(true);
+  });
+});
+
+describe("tree selection races (regression from #843)", () => {
+  it("a restore echo is ignored only for a node the open diagrams were already following", () => {
+    const vehicle = [{ id: "vehicle" }];
+    // The user (or a reveal) selected Vehicle, it found nothing to follow yet, a refresh dropped it and the restore re-selected it.
+    expect(ignoreRestoredSelection({ restoredEcho: true, selection: vehicle, followedId: undefined })).toBe(false);
+    // The diagrams followed another node since: Vehicle was never shown in them, so it follows.
+    expect(ignoreRestoredSelection({ restoredEcho: true, selection: vehicle, followedId: "engine" })).toBe(false);
+    // The diagrams already follow Vehicle: re-following it could only undo a diagram selection made since.
+    expect(ignoreRestoredSelection({ restoredEcho: true, selection: vehicle, followedId: "vehicle" })).toBe(true);
+    expect(ignoreRestoredSelection({ restoredEcho: false, selection: vehicle, followedId: "vehicle" })).toBe(false);
+  });
+  it("a tree selection made while a restore of the same node is in flight still follows when that node was never followed", () => {
+    let t = 0;
+    const restored = new DiagramDrivenGuard(() => t, 1500);
+    restored.mark("vehicle"); // the restore's reveal starts, VS Code drops it (#776)
+    t = 100;
+    const sel = [{ id: "vehicle" }]; // the user's selection arrives within the window
+    expect(ignoreRestoredSelection({ restoredEcho: restored.consume(sel), selection: sel, followedId: undefined })).toBe(false);
+  });
+  it("a reveal that settles with its node already selected leaves no entry behind", () => {
+    let t = 0;
+    const g = new DiagramDrivenGuard(() => t, 1500);
+    g.mark("a");
+    g.settled("a", 200, true); // the echo was delivered with the selection, or never comes
+    expect(g.consume([{ id: "a" }])).toBe(false); // a later selection of the node is the user's
+    g.mark("b");
+    t = 100;
+    g.settled("b", 200, false); // not selected yet: the echo may still be on its way
+    expect(g.consume([{ id: "b" }])).toBe(true);
   });
 });
