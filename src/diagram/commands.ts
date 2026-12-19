@@ -15,7 +15,7 @@ import type { AlignCommand, NodeCommand } from "./protocol.js";
 import { readSettled } from "./read-settled.js";
 import { serializeDiagram, type DiagramDocument, type DiagramKind } from "../shared/diagram-format.js";
 import { KIND_LABELS, defaultDiagramFileName, fileRoots, listElements, uniqueFileName } from "./new-diagram.js";
-import { uriKey } from "../util/uri-key.js";
+import { uriKey } from "../uri-key.js";
 import { makeSourceMapper } from "./resolve.js";
 import { HIDDEN_FOLDERS_GLOB, makeIndexFilter } from "../util/exclude.js";
 import { showError, showInfo, showWarning } from "../ui-messages.js";

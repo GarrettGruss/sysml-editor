@@ -9,7 +9,7 @@ import { parseDiagram } from "../shared/diagram-format.js";
 import { forceOnText } from "../diagram/session.js";
 import { makeSourceMapper } from "../diagram/resolve.js";
 import { writeDiagramFile } from "../diagram/write-uri.js";
-import { uriKey } from "../util/uri-key.js";
+import { uriKey } from "../uri-key.js";
 import type { WorkspaceModel } from "../workspace/workspace-model.js";
 import type { ModelReader } from "../shared/model/reader.js";
 import type { DiagramChange } from "./diagram-changes.js";

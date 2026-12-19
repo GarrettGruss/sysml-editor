@@ -14,7 +14,7 @@ import { inBatches, yieldToEventLoop } from "../util/chunked.js";
 import { ParseWorkerClient } from "./parse-worker-client.js";
 import { HIDDEN_FOLDERS_GLOB, makeIndexFilter } from "../util/exclude.js";
 import { ScanTracker } from "./scan-tracker.js";
-import { uriKey } from "../util/uri-key.js";
+import { uriKey } from "../uri-key.js";
 import { mayIndex, stillPresent } from "../util/gone-file.js";
 import type { FolderChange } from "../shared/folder-change.js";
 import { noopLogger, startTimer, type Logger } from "../logger.js";

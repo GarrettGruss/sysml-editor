@@ -6,7 +6,7 @@ import { isFileNode, resolveNode, type ModelNode } from "../tree/tree-model.js";
 import { deleteFileConfirmation, referencesToFile } from "./delete-file.js";
 import type { WorkspaceModel } from "../workspace/workspace-model.js";
 import type { ModelReader } from "../shared/model/reader.js";
-import { uriKey } from "../util/uri-key.js";
+import { uriKey } from "../uri-key.js";
 import type { ModelActions } from "./interactive.js";
 import { showError, showInfo, showWarning } from "../ui-messages.js";
 

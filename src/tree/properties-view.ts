@@ -5,7 +5,7 @@ import { logEvent, noopLogger, type Logger } from "../logger.js";
 import type { Element } from "../shared/model/types.js";
 import type { ModelReader } from "../shared/model/reader.js";
 import { nodeAtOffset, nodeForElement, resolveNode, type ModelNode } from "./tree-model.js";
-import { uriKey } from "../util/uri-key.js";
+import { uriKey } from "../uri-key.js";
 import { PropertiesModel, handlePropertiesMessage, parsePropertiesMessage, type PropertiesEdits, type PropertiesState } from "../model-service/properties.js";
 
 export const PROPERTIES_VIEW_ID = "sysmlProperties";
