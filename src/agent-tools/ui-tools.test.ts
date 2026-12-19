@@ -343,6 +343,14 @@ describe("sysml_ui_requirements", () => {
     expect(d.reqCalls[1]!.action).toEqual({ kind: "gesture", gesture: { kind: "dragToc", fromQn: "P::A", ontoQn: "P::B", position: "before" } });
     expect(d.reqCalls[2]!.scope).toEqual({ kind: "file", path: `${ROOT}/m.sysml` });
   });
+  it("accepts table as the old name of the matrix view and refuses configurations", async () => {
+    const d = new FakeDriver();
+    await call(d, "sysml_ui_requirements", { package: "P", action: "open", view: "table" });
+    await call(d, "sysml_ui_requirements", { package: "P", action: "view", view: "document" });
+    expect(d.reqCalls[0]!.action).toEqual({ kind: "open", view: "matrix" });
+    expect(d.reqCalls[1]!.action).toEqual({ kind: "view", view: "document" });
+    expect((await call(d, "sysml_ui_requirements", { package: "P", action: "open", view: "configurations" })).isError).toBe(true);
+  });
   it("refuses a bad scope, selector, path or view", async () => {
     const d = new FakeDriver();
     for (const input of [

@@ -19,7 +19,7 @@ The SysML Editor is in alpha. Expect gaps: SysML constructs it does not parse or
 The seven UI tools are off by default. The user must set `sysml.agent.uiControl` to true in their **user** settings (a value in `.vscode/settings.json` is ignored). The workspace must be trusted; an untrusted workspace is refused. When off, every UI tool refuses and names the setting, and `sysml_ui_state` answers `enabled: false`. Ask the user to turn it on; do not try to edit settings yourself.
 
 ## Tools
-
+ To select an element in the text editor run `sysml.goToDefinition` with its qualified name as the only argument (args: ["P::Vehicle"]); the context then reports `text` and `lastSurface: text`.
 - `sysml_ui_command`: an allowlisted command (any `sysml.*`, undo, redo, save, save all, back, forward). Returns when it finishes or opens a prompt.
 - `sysml_ui_answer`: answer an open prompt (`pick`, `picks`, `text`, `confirm`, `path`, `cancel`). Delete commands still ask for confirmation; answer it explicitly. Unanswered prompts time out as cancelled.
 - `sysml_ui_diagram`: replay a gesture in a diagram (`path` plus `gesture`: select, drag, key, contextmenu, menuItem, palette, connect, inline, ...). The result lists selection, menu labels, node boxes, legend and clipboard.

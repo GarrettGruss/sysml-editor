@@ -254,3 +254,4 @@ table.matrix td[data-cell=requirement] .num { margin-right: 2px; }
 .legend .swatch { display: inline-block; padding: 0 8px; border-radius: 3px; }
 #app[data-layout=card] .doc-layout { flex-direction: column; }
 #app[data-layout=card] .legend { flex-basis: auto; width: 100%; position: static; }
+.item.selected > .req-block { background: var(--row-sel); }
