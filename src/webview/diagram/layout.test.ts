@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import ELK from "elkjs/lib/elk.bundled.js";
 import { describe, expect, it } from "vitest";
-import { ModelIndex } from "../../model/index.js";
+import { modelOf } from "../../../test/support/model.js";
 import { parseDiagram } from "../../shared/diagram-format.js";
 import { resolveDiagram } from "../../diagram/resolve.js";
 import { buildViewModel } from "../../diagram/view-model.js";
@@ -14,9 +14,8 @@ const measure: Measure = (t, s) => t.length * (s === "small" ? 5.5 : 6.5);
 const elk = new ELK() as unknown as ElkLike;
 const dir = new URL("../../../test/fixtures/workspace-basic/", import.meta.url);
 
-function vmOf(file: string) {
-  const ix = new ModelIndex();
-  ix.setDocument("file:///ws/ports.sysml", readFileSync(new URL("ports.sysml", dir), "utf8"));
+async function vmOf(file: string) {
+  const ix = await modelOf({ ["file:///ws/ports.sysml"]: readFileSync(new URL("ports.sysml", dir), "utf8") });
   const r = parseDiagram(readFileSync(new URL(file, dir), "utf8"));
   if (!r.ok) throw new Error("fixture does not parse");
   return buildViewModel(r.doc, resolveDiagram(r.doc, ix), ix);
@@ -31,8 +30,8 @@ describe("geometry", () => {
     expect(long.every((l) => measure(l, "normal") <= 100)).toBe(true);
     expect(long.join("")).toBe("x".repeat(80));
   });
-  it("sizes a box to hold its widest line", () => {
-    const vm = vmOf("ports-general.sysmld");
+  it("sizes a box to hold its widest line", async () => {
+    const vm = await vmOf("ports-general.sysmld");
     const n = vm.nodes.find((x) => x.id === "n4")!;
     const c = describeBox(n, measure);
     for (const r of c.rows) expect(measure(r.text, r.style)).toBeLessThanOrEqual(c.w);
@@ -49,7 +48,7 @@ describe("geometry", () => {
 
 describe("layout", () => {
   it("keeps stored positions exactly and places nothing for a fully positioned diagram", async () => {
-    const vm = vmOf("ports-general.sysmld");
+    const vm = await vmOf("ports-general.sysmld");
     const l = await layoutDiagram(vm, elk, measure);
     expect(l.placed.size).toBe(0);
     expect(l.boxes.get("n2")).toMatchObject({ x: 40, y: 260 });
@@ -57,13 +56,13 @@ describe("layout", () => {
     expect(countOverlaps(vm, absoluteBoxes(vm, l.boxes))).toBe(0);
   });
   it("positions a coordinate-free diagram without overlaps", async () => {
-    const vm = vmOf("ports-general-auto.sysmld");
+    const vm = await vmOf("ports-general-auto.sysmld");
     const l = await layoutDiagram(vm, elk, measure);
     expect(l.placed.size).toBe(vm.nodes.length);
     expect(countOverlaps(vm, absoluteBoxes(vm, l.boxes))).toBe(0);
   });
   it("places only the nodes that lack positions, beside the stored ones", async () => {
-    const vm = vmOf("ports-general-auto.sysmld");
+    const vm = await vmOf("ports-general-auto.sysmld");
     vm.nodes[0]!.geometry = { x: 100, y: 100 };
     const l = await layoutDiagram(vm, elk, measure);
     expect(l.placed.has(vm.nodes[0]!.id)).toBe(false);
@@ -71,7 +70,7 @@ describe("layout", () => {
     expect(countOverlaps(vm, absoluteBoxes(vm, l.boxes))).toBe(0);
   });
   it("nests children inside their container and puts ports on borders", async () => {
-    const vm = vmOf("drivetrain-interconnection.sysmld");
+    const vm = await vmOf("drivetrain-interconnection.sysmld");
     const l = await layoutDiagram(vm, elk, measure);
     const abs = absoluteBoxes(vm, l.boxes);
     for (const n of vm.nodes.filter((x) => x.parent !== undefined)) {
@@ -93,7 +92,7 @@ describe("layout", () => {
     expect(countOverlaps(vm, abs)).toBe(0);
   });
   it("draws every node and edge into an SVG", async () => {
-    const vm = vmOf("drivetrain-interconnection.sysmld");
+    const vm = await vmOf("drivetrain-interconnection.sysmld");
     const l = await layoutDiagram(vm, elk, measure);
     const { svg } = wrapStandalone(buildSvg(vm, l.boxes, measure, { palette: LIGHT_PALETTE }), { palette: LIGHT_PALETTE });
     for (const n of vm.nodes) expect(svg).toContain(`data-node="${n.id}"`);
@@ -106,7 +105,7 @@ describe("layout", () => {
 
 describe("edges between positioned nodes", () => {
   it("no edge runs on top of another in the stored-position General View (#187)", async () => {
-    const vm = vmOf("ports-general.sysmld");
+    const vm = await vmOf("ports-general.sysmld");
     const l = await layoutDiagram(vm, elk, measure);
     const r = buildSvg(vm, l.boxes, measure, { palette: LIGHT_PALETTE });
     const routes = Object.fromEntries([...r.routes].map(([k, v]) => [k, v.map((p) => `${p.x},${p.y}`).join(" ")]));
@@ -117,7 +116,7 @@ describe("edges between positioned nodes", () => {
 
 describe("containers enclose their children", () => {
   it("a stored child at negative coordinates is drawn inside its parent", async () => {
-    const vm = vmOf("drivetrain-interconnection.sysmld");
+    const vm = await vmOf("drivetrain-interconnection.sysmld");
     const moved = { ...vm, nodes: vm.nodes.map((n) => (n.id === "n2" ? { ...n, geometry: { x: -50, y: -30 } } : n)) };
     const l = await layoutDiagram(moved, elk, measure);
     expect(countOutsideParent(moved, absoluteBoxes(moved, l.boxes))).toBe(0);
@@ -135,9 +134,8 @@ describe("children of a definition in a General View", () => {
     part spare;
   }
 }`;
-  const build = (nodes: unknown[]) => {
-    const ix = new ModelIndex();
-    ix.setDocument("file:///ws/p.sysml", MODEL);
+  const build = async (nodes: unknown[]) => {
+    const ix = await modelOf({ ["file:///ws/p.sysml"]: MODEL });
     const r = parseDiagram(JSON.stringify({ version: 1, kind: "general", root: "P", sources: ["p.sysml"], nodes, edges: [] }));
     if (!r.ok) throw new Error("diagram does not parse");
     return buildViewModel(r.doc, resolveDiagram(r.doc, ix), ix);
@@ -145,7 +143,7 @@ describe("children of a definition in a General View", () => {
 
   it("are laid out below the compartments; the container grows to fit; a stored position inside the compartment area moves down", async () => {
     // `spare` was dropped at (20, 10): on top of the header and the compartment text.
-    const vm = build([{ id: "n1", ref: "P::Vehicle", x: 0, y: 0 }, { id: "n2", ref: "P::Vehicle::spare", parent: "n1", x: 20, y: 10 }]);
+    const vm = await build([{ id: "n1", ref: "P::Vehicle", x: 0, y: 0 }, { id: "n2", ref: "P::Vehicle::spare", parent: "n1", x: 20, y: 10 }]);
     const l = await layoutDiagram(vm, elk, measure);
     const abs = absoluteBoxes(vm, l.boxes);
     const parent = vm.nodes.find((n) => n.id === "n1")!;
@@ -161,13 +159,13 @@ describe("children of a definition in a General View", () => {
   });
 
   it("an automatically placed child also starts below the compartments", async () => {
-    const vm = build([{ id: "n1", ref: "P::Vehicle" }, { id: "n2", ref: "P::Vehicle::spare", parent: "n1" }]);
+    const vm = await build([{ id: "n1", ref: "P::Vehicle" }, { id: "n2", ref: "P::Vehicle::spare", parent: "n1" }]);
     const l = await layoutDiagram(vm, elk, measure);
     expect(countOverCompartments(vm, absoluteBoxes(vm, l.boxes), measure)).toBe(0);
   });
 
-  it("the metric counts a child drawn over the compartments", () => {
-    const vm = build([{ id: "n1", ref: "P::Vehicle" }, { id: "n2", ref: "P::Vehicle::spare", parent: "n1" }]);
+  it("the metric counts a child drawn over the compartments", async () => {
+    const vm = await build([{ id: "n1", ref: "P::Vehicle" }, { id: "n2", ref: "P::Vehicle::spare", parent: "n1" }]);
     const abs = new Map([["n1", { x: 0, y: 0, w: 300, h: 300 }], ["n2", { x: 10, y: 30, w: 60, h: 30 }]]);
     expect(countOverCompartments(vm, abs, measure)).toBe(1);
   });
@@ -175,7 +173,7 @@ describe("children of a definition in a General View", () => {
 
 describe("legend (D49)", () => {
   it("lists each node kind and line kind drawn once, and is part of the SVG with the bounds grown to hold it", async () => {
-    const vm = vmOf("drivetrain-interconnection.sysmld");
+    const vm = await vmOf("drivetrain-interconnection.sysmld");
     const l = await layoutDiagram(vm, elk, measure);
     const plain = buildSvg(vm, l.boxes, measure, { palette: LIGHT_PALETTE });
     expect(plain.content).not.toContain("data-legend");
