@@ -773,3 +773,47 @@ fn check_warns_on_an_unresolved_metadata_tag() {
     assert!(msgs.iter().any(|m| m.contains("'Capability'")), "{msgs:?}");
     assert!(!msgs.iter().any(|m| m.contains("'Tag'")), "{msgs:?}");
 }
+
+#[test]
+fn dodaf_generate_defaults_to_the_single_top_level_package() {
+    // The copied DoDAF library is not a candidate root (#709).
+    let p = Project::new(
+        &[
+            SourceFile {
+                uri: URI.into(),
+                file: "m.sysml".into(),
+                text: "package M { part def Sys; }\n".into(),
+            },
+            SourceFile {
+                uri: "file:///ws/DoDAF.sysml".into(),
+                file: "DoDAF.sysml".into(),
+                text: "package DoDAF { metadata def Capability; }\n".into(),
+            },
+        ],
+        &Sidecar::default(),
+    );
+    let ctx = ToolContext {
+        project: &p,
+        trusted: true,
+    };
+    let out = call(&ctx, "sysml_dodaf_generate", &json!({"plan": true}));
+    assert!(!out.result.is_error, "{}", out.result.text);
+    let v: serde_json::Value = serde_json::from_str(&out.result.text).unwrap();
+    assert_eq!(v["document"], "docs/dodaf/M.md", "{v}");
+    let views = v["views"].as_array().unwrap();
+    let parts = views.iter().filter(|x| x["partOf"] == "SV-1").count();
+    assert_eq!(v["viewCount"], views.len() - parts, "{v}");
+
+    let two = project("package A;\npackage B;\n");
+    let ctx = ToolContext {
+        project: &two,
+        trusted: true,
+    };
+    let out = call(&ctx, "sysml_dodaf_generate", &json!({"plan": true}));
+    assert!(out.result.is_error);
+    assert!(
+        out.result.text.contains("2 top-level packages (A, B)"),
+        "{}",
+        out.result.text
+    );
+}

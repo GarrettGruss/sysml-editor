@@ -203902,7 +203902,8 @@
       "status": "skipped",
       "diagram": "test/fixtures/dodaf-example/Rescue-SV-1-Structure.sysmld",
       "diagramCreated": true,
-      "note": "SV-1-Structure; image not exported: only the diagram view in VS Code draws diagram images"
+      "note": "SV-1-Structure; image not exported: only the diagram view in VS Code draws diagram images",
+      "partOf": "SV-1"
      },
      {
       "id": "SV-2",
@@ -203999,7 +204000,8 @@
      }
     ],
     "missing": {},
-    "notice": "Some diagram images could not be drawn, so the document links none of them. Only the diagram view in VS Code draws images: generate through MCP in VS Code (sysml_dodaf_generate) to get them."
+    "notice": "Some diagram images could not be drawn, so the document links none of them. Only the diagram view in VS Code draws images: generate through MCP in VS Code (sysml_dodaf_generate) to get them.",
+    "viewCount": 17
    },
    "texts": {
     "test/fixtures/dodaf-example/Rescue-CV-2.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Rescue\",\n  \"sources\": [\n    \"test/fixtures/dodaf-example/Rescue.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Rescue::RescueCapability\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Rescue::RescueCapability::DispatchCapability\",\n      \"parent\": \"n2\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Rescue::RescueCapability::LocateCapability\",\n      \"parent\": \"n2\"\n    }\n  ],\n  \"edges\": [],\n  \"dodaf\": true\n}\n",
@@ -204110,7 +204112,8 @@
       "diagram": "test/fixtures/dodaf-example/Rescue-SV-1-Structure.sysmld",
       "diagramCreated": false,
       "note": "SV-1 structure: Rescue",
-      "image": "docs/dodaf/images/SV-1-Structure.svg"
+      "image": "docs/dodaf/images/SV-1-Structure.svg",
+      "partOf": "SV-1"
      },
      {
       "id": "SV-2",
@@ -204166,7 +204169,8 @@
       "message": "SV-4 shows system functions without flows to the others (RecordCall, ShowPosition): add `succession` or `flow` statements between the @SystemFunction actions"
      }
     ],
-    "missing": {}
+    "missing": {},
+    "viewCount": 17
    }
   },
   {
@@ -204216,7 +204220,8 @@
       "status": "skipped",
       "diagram": "test/fixtures/dodaf-example/Rescue-SV-1-Structure.sysmld",
       "diagramCreated": true,
-      "note": "SV-1-Structure; image not exported: only the diagram view in VS Code draws diagram images"
+      "note": "SV-1-Structure; image not exported: only the diagram view in VS Code draws diagram images",
+      "partOf": "SV-1"
      },
      {
       "id": "SV-4",
@@ -204263,7 +204268,8 @@
      }
     ],
     "missing": {},
-    "notice": "Some diagram images could not be drawn, so the document links none of them. Only the diagram view in VS Code draws images: generate through MCP in VS Code (sysml_dodaf_generate) to get them."
+    "notice": "Some diagram images could not be drawn, so the document links none of them. Only the diagram view in VS Code draws images: generate through MCP in VS Code (sysml_dodaf_generate) to get them.",
+    "viewCount": 5
    },
    "texts": {
     "test/fixtures/dodaf-example/Rescue-OV-5b-HandleIncident.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"actionFlow\",\n  \"root\": \"Rescue::HandleIncident\",\n  \"sources\": [\n    \"test/fixtures/dodaf-example/Rescue.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Rescue::HandleIncident\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Rescue::HandleIncident::receive\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Rescue::HandleIncident::dispatch\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Rescue::HandleIncident::resolve\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"locator\": {\n        \"owner\": \"Rescue::HandleIncident\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"receive\",\n          \"dispatch\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e2\",\n      \"locator\": {\n        \"owner\": \"Rescue::HandleIncident\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"dispatch\",\n          \"resolve\"\n        ]\n      },\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    }\n  ],\n  \"dodaf\": true\n}\n",
@@ -204415,7 +204421,8 @@
       "status": "skipped",
       "diagram": "test/fixtures/run12/Model-SV-1-Structure.sysmld",
       "diagramCreated": true,
-      "note": "SV-1-Structure; image not exported: only the diagram view in VS Code draws diagram images"
+      "note": "SV-1-Structure; image not exported: only the diagram view in VS Code draws diagram images",
+      "partOf": "SV-1"
      },
      {
       "id": "SV-2",
@@ -204504,7 +204511,8 @@
      }
     ],
     "missing": {},
-    "notice": "Some diagram images could not be drawn, so the document links none of them. Only the diagram view in VS Code draws images: generate through MCP in VS Code (sysml_dodaf_generate) to get them."
+    "notice": "Some diagram images could not be drawn, so the document links none of them. Only the diagram view in VS Code draws images: generate through MCP in VS Code (sysml_dodaf_generate) to get them.",
+    "viewCount": 17
    },
    "texts": {
     "test/fixtures/run12/Model-CV-2.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model\",\n  \"sources\": [\n    \"test/fixtures/run12/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::EmergencyResponse\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::CallHandling\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::IncidentDispatch\"\n    }\n  ],\n  \"edges\": [],\n  \"dodaf\": true\n}\n",
@@ -204612,7 +204620,8 @@
       "diagram": "test/fixtures/run12/Model-SV-1-Structure.sysmld",
       "diagramCreated": false,
       "note": "SV-1 structure: Model",
-      "image": "docs/dodaf/images/SV-1-Structure.svg"
+      "image": "docs/dodaf/images/SV-1-Structure.svg",
+      "partOf": "SV-1"
      },
      {
       "id": "SV-2",
@@ -204661,7 +204670,8 @@
       "message": "SV-1 structure shows no composition for 'dispatchSystems': its systems are parts of an untyped usage; add a system-of-systems `part def` that owns them (e.g. `part def DispatchSystems { part a : A; }`) and type 'dispatchSystems' by it"
      }
     ],
-    "missing": {}
+    "missing": {},
+    "viewCount": 17
    }
   },
   {
@@ -204711,7 +204721,8 @@
       "status": "skipped",
       "diagram": "test/fixtures/run12/Model-SV-1-Structure.sysmld",
       "diagramCreated": true,
-      "note": "SV-1-Structure; image not exported: only the diagram view in VS Code draws diagram images"
+      "note": "SV-1-Structure; image not exported: only the diagram view in VS Code draws diagram images",
+      "partOf": "SV-1"
      },
      {
       "id": "SV-4",
@@ -204750,7 +204761,8 @@
      }
     ],
     "missing": {},
-    "notice": "Some diagram images could not be drawn, so the document links none of them. Only the diagram view in VS Code draws images: generate through MCP in VS Code (sysml_dodaf_generate) to get them."
+    "notice": "Some diagram images could not be drawn, so the document links none of them. Only the diagram view in VS Code draws images: generate through MCP in VS Code (sysml_dodaf_generate) to get them.",
+    "viewCount": 5
    },
    "texts": {
     "test/fixtures/run12/Model-OV-5b-HandleEmergency.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"actionFlow\",\n  \"root\": \"Model::HandleEmergency\",\n  \"sources\": [\n    \"test/fixtures/run12/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model::HandleEmergency\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::HandleEmergency::answerCall\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::HandleEmergency::classifyIncident\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::HandleEmergency::assignResponder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::HandleEmergency::sendResponder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::HandleEmergency::trackIncident\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n7\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"start\",\n        \"ends\": []\n      },\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n8\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"done\",\n        \"ends\": []\n      },\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"start\",\n          \"answerCall\"\n        ]\n      },\n      \"source\": \"n7\",\n      \"target\": \"n2\"\n    },\n    {\n      \"id\": \"e2\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"answerCall\",\n          \"classifyIncident\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e3\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"classifyIncident\",\n          \"assignResponder\"\n        ]\n      },\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e4\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"assignResponder\",\n          \"sendResponder\"\n        ]\n      },\n      \"source\": \"n4\",\n      \"target\": \"n5\"\n    },\n    {\n      \"id\": \"e5\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"trackIncident\",\n          \"done\"\n        ]\n      },\n      \"source\": \"n6\",\n      \"target\": \"n8\"\n    },\n    {\n      \"id\": \"e6\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"sendResponder\",\n          \"trackIncident\"\n        ]\n      },\n      \"source\": \"n5\",\n      \"target\": \"n6\"\n    }\n  ],\n  \"dodaf\": true\n}\n",
@@ -204901,7 +204913,8 @@
       "status": "skipped",
       "diagram": "test/fixtures/run13/Model-SV-1-Structure.sysmld",
       "diagramCreated": false,
-      "note": "SV-1-Structure; image not exported: only the diagram view in VS Code draws diagram images"
+      "note": "SV-1-Structure; image not exported: only the diagram view in VS Code draws diagram images",
+      "partOf": "SV-1"
      },
      {
       "id": "SV-2",
@@ -204986,7 +204999,8 @@
      }
     ],
     "missing": {},
-    "notice": "Some diagram images could not be drawn, so the document links none of them. Only the diagram view in VS Code draws images: generate through MCP in VS Code (sysml_dodaf_generate) to get them."
+    "notice": "Some diagram images could not be drawn, so the document links none of them. Only the diagram view in VS Code draws images: generate through MCP in VS Code (sysml_dodaf_generate) to get them.",
+    "viewCount": 17
    },
    "texts": {
     "test/fixtures/run13/Model-OV-1.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model::OperationalNodes\",\n  \"sources\": [\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model::OperationalNodes\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::OperationalNodes::caller\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::OperationalNodes::callTaker\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::OperationalNodes::dispatcher\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::OperationalNodes::responder\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"locator\": {\n        \"owner\": \"Model::OperationalNodes\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"caller\",\n          \"callTaker\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e2\",\n      \"locator\": {\n        \"owner\": \"Model::OperationalNodes\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"callTaker\",\n          \"dispatcher\"\n        ]\n      },\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e3\",\n      \"locator\": {\n        \"owner\": \"Model::OperationalNodes\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"dispatcher\",\n          \"responder\"\n        ]\n      },\n      \"source\": \"n4\",\n      \"target\": \"n5\"\n    }\n  ],\n  \"dodaf\": true\n}\n",
@@ -205091,7 +205105,8 @@
       "diagram": "test/fixtures/run13/Model-SV-1-Structure.sysmld",
       "diagramCreated": false,
       "note": "SV-1 structure: Model",
-      "image": "docs/dodaf/images/SV-1-Structure.svg"
+      "image": "docs/dodaf/images/SV-1-Structure.svg",
+      "partOf": "SV-1"
      },
      {
       "id": "SV-2",
@@ -205134,7 +205149,8 @@
      }
     ],
     "gaps": [],
-    "missing": {}
+    "missing": {},
+    "viewCount": 17
    }
   },
   {
@@ -205184,7 +205200,8 @@
       "status": "skipped",
       "diagram": "test/fixtures/run13/Model-SV-1-Structure.sysmld",
       "diagramCreated": false,
-      "note": "SV-1-Structure; image not exported: only the diagram view in VS Code draws diagram images"
+      "note": "SV-1-Structure; image not exported: only the diagram view in VS Code draws diagram images",
+      "partOf": "SV-1"
      },
      {
       "id": "SV-4",
@@ -205219,7 +205236,8 @@
      }
     ],
     "missing": {},
-    "notice": "Some diagram images could not be drawn, so the document links none of them. Only the diagram view in VS Code draws images: generate through MCP in VS Code (sysml_dodaf_generate) to get them."
+    "notice": "Some diagram images could not be drawn, so the document links none of them. Only the diagram view in VS Code draws images: generate through MCP in VS Code (sysml_dodaf_generate) to get them.",
+    "viewCount": 5
    },
    "texts": {
     "test/fixtures/run13/Model-OV-5b-HandleEmergency.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"actionFlow\",\n  \"root\": \"Model::HandleEmergency\",\n  \"sources\": [\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model::HandleEmergency\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::HandleEmergency::answer\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::HandleEmergency::capture\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::HandleEmergency::select\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::HandleEmergency::dispatch\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::HandleEmergency::track\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n7\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"start\",\n        \"ends\": []\n      },\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n8\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"done\",\n        \"ends\": []\n      },\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"start\",\n          \"answer\"\n        ]\n      },\n      \"source\": \"n7\",\n      \"target\": \"n2\"\n    },\n    {\n      \"id\": \"e2\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"answer\",\n          \"capture\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e3\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"capture\",\n          \"select\"\n        ]\n      },\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e4\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"select\",\n          \"dispatch\"\n        ]\n      },\n      \"source\": \"n4\",\n      \"target\": \"n5\"\n    },\n    {\n      \"id\": \"e5\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"track\",\n          \"done\"\n        ]\n      },\n      \"source\": \"n6\",\n      \"target\": \"n8\"\n    },\n    {\n      \"id\": \"e6\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"dispatch\",\n          \"track\"\n        ]\n      },\n      \"source\": \"n5\",\n      \"target\": \"n6\"\n    }\n  ],\n  \"dodaf\": true\n}\n",
