@@ -3412,11 +3412,11 @@ package PhysicalModel {
         }
     }
     part src_diagram_agent_service {
-        // hash: fec5f3b806851e8e
+        // hash: 84225fb33a2ddfbb
         @CodeRef { path = "src/diagram/agent-service.ts"; symbol = "src/diagram/agent-service"; 'language' = "typescript"; }
     }
     part src_diagram_agent_diagram_tools {
-        // hash: aed90c6ad9879d94
+        // hash: 3a8c5d81958aa181
         @CodeRef { path = "src/diagram/agent/diagram-tools.ts"; symbol = "src/diagram/agent/diagram-tools"; 'language' = "typescript"; }
         action layoutNeedsOpen {
             // hash: 641db532b78278fb
@@ -9945,6 +9945,8 @@ package PhysicalModel {
     dependency import_src_diagram_agent_service_to_src_diagram_new_diagram from src_diagram_agent_service to src_diagram_new_diagram;
     /* import edge */
     dependency import_src_diagram_agent_service_to_src_diagram_resolve from src_diagram_agent_service to src_diagram_resolve;
+    /* import edge */
+    dependency import_src_diagram_agent_service_to_src_diagram_visibility from src_diagram_agent_service to src_diagram_visibility;
     /* import edge */
     dependency import_src_diagram_agent_service_to_src_diagram_write_uri from src_diagram_agent_service to src_diagram_write_uri;
     /* import edge */

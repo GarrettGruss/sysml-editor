@@ -143,7 +143,7 @@ export function layoutVerdict(before: DiagramDocument, next: DiagramDocument, fo
   return { crossingsBefore, crossingsAfter, kept: !force && placed && crossingsAfter > crossingsBefore };
 }
 
-/** The refusal of a layout of a diagram that is not open (#741); the same sentence as the Rust core. */
+/** The refusal of a layout where no layout engine exists (the Rust core alone, #741); the same sentence as the Rust core. */
 export const layoutNeedsOpen = (path: string): string =>
   `sysml_layout_diagram needs ${path} open in the diagram editor: the automatic layout is computed by the editor's diagram view. Nothing was changed. Open the diagram (for example with sysml_ui_diagram and gesture {"kind":"flush"}), then call the tool again.`;
 
@@ -342,9 +342,9 @@ const removeFromDiagram: ToolDefinition = {
 const layoutDiagram: ToolDefinition = {
   name: "sysml_layout_diagram",
   description:
-    "Arrange all nodes and edges of a diagram again (automatic layout), discarding manual positions. The layout is computed by the editor's diagram view, so the diagram must be open in an editor: " +
-    "this runs the editor's Auto-layout command and the new layout is shown at once as an undoable, unsaved edit. A diagram that is not open is refused and left unchanged (open it first). " +
-    "Returns JSON with `applied`, the diagram as it is now and `layout` { crossingsBefore, crossingsAfter, kept, note }: when the new layout has more line crossings than the current one it is not applied " +
+    "Arrange all nodes and edges of a diagram again (automatic layout), discarding manual positions. If the diagram is open in an editor this runs the editor's Auto-layout command: " +
+    "the new layout is shown at once as an undoable, unsaved edit. If it is not open, no editor is opened: the stored positions and routes are cleared in the file (pinned nodes keep theirs) so that the layout is computed the next time the diagram is opened or rendered (the returned description then has no positions). Without VS Code (the `sysml` CLI or `sysml mcp` alone) there is no layout engine and the call is refused, changing nothing. " +
+    "Returns JSON with `applied` (editor, file or none), the diagram as it is now and `layout` { crossingsBefore, crossingsAfter, kept, note }: for an open diagram, when the new layout has more line crossings than the current one it is not applied " +
     "(`kept: true`, the previous layout stays and nothing is left unsaved) unless `force` is true; a new `direction` always takes the new layout. Only the diagram changes. Not available in an untrusted workspace.",
   inputSchema: {
     type: "object",
@@ -363,8 +363,6 @@ const layoutDiagram: ToolDefinition = {
     const d = (input as { direction?: unknown }).direction;
     if (d !== undefined && d !== "down" && d !== "right") throw new ToolError('direction must be "down" or "right".');
     const path = checkedPath(input);
-    // The layout engine runs only in the diagram view of an editor, so a closed diagram cannot be laid out; say so and change nothing (#741).
-    if (!(await svc.read(path)).open) throw new ToolError(layoutNeedsOpen(path));
     const r = await svc.layout(path, d, input.force === true);
     return wrote(ctx, r, r.layout ? { layout: r.layout } : {}, input.full === true);
   },

@@ -237,15 +237,10 @@ describe("sysml_add_to_diagram, sysml_remove_from_diagram and sysml_layout_diagr
     expect(diagrams.laidOut).toEqual(["ports-general.sysmld"]);
     expect(diagrams.layoutForce).toEqual([true]);
   });
-  it("layout of a diagram that is not open is refused and changes nothing (#741)", async () => {
+  it("layout of a diagram that is not open goes to the service, which writes the file without opening an editor (#741 applies only to the Rust core alone)", async () => {
     const { ctx, diagrams } = setup();
-    const was = JSON.stringify(diagrams.files.get("ports-general.sysmld"));
-    const msg = await fails(ctx, "sysml_layout_diagram", { path: "ports-general.sysmld" });
-    expect(msg).toContain("open in the diagram editor");
-    expect(msg).toContain("sysml_ui_diagram");
-    expect(toolDefinitions.some((t) => t.name === "sysml_ui_diagram")).toBe(true);
-    expect(diagrams.laidOut).toEqual([]);
-    expect(JSON.stringify(diagrams.files.get("ports-general.sysmld"))).toBe(was);
+    expect(await ok(ctx, "sysml_layout_diagram", { path: "ports-general.sysmld" })).toMatchObject({ applied: "file" });
+    expect(diagrams.laidOut).toEqual(["ports-general.sysmld"]);
   });
   it("a layout with more crossings keeps the previous one unless forced (#769)", () => {
     const line = (id: string, x1: number, y1: number, x2: number, y2: number) => ({ id, source: "a", target: "b", points: [{ x: x1, y: y1 }, { x: x2, y: y2 }] });

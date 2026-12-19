@@ -2,7 +2,7 @@
 import * as vscode from "vscode";
 import { entryExists, fsPathToToolPath, resolveToolPath, type FolderInfo } from "../agent-paths.js";
 import { SurfaceTracker, type SurfaceSnapshot } from "../agent-tools/editor-surfaces.js";
-import { layoutNeedsOpen, layoutVerdict, validateDiagramPath } from "./agent/diagram-tools.js";
+import { layoutVerdict, savedCrossings, validateDiagramPath } from "./agent/diagram-tools.js";
 import { ToolError, type DiagramContent, type EditorState, type DiagramFileInfo, type DiagramImage, type DiagramService, type DiagramWriteResult } from "../agent-tools/types.js";
 import { crossingStore } from "./crossing-store.js";
 import { diagramTargetFolder, type DiagramFiles } from "./commands.js";
@@ -17,6 +17,8 @@ import { makeSourceMapper, type SourceMapper } from "./resolve.js";
 
 const decoder = new TextDecoder();
 const encoder = new TextEncoder();
+
+import { withoutLayout } from "./visibility.js";
 
 const sourceMapperFor = (uri: vscode.Uri): SourceMapper => makeSourceMapper(vscode.workspace.getWorkspaceFolder(uri)?.uri.toString(), uri.toString());
 
@@ -223,8 +225,21 @@ export class VsCodeDiagramService implements DiagramService {
       const uri = await this.toUri(path);
       const sourceOf = sourceMapperFor(uri);
       const open = this.provider.openDocument(uri);
-      // The layout engine runs only in the diagram view of an editor (the tool checks this first).
-      if (!open) throw new ToolError(layoutNeedsOpen(path));
+      if (!open) {
+        // A closed diagram is not opened: its stored positions and routes are cleared in the file (pinned nodes keep theirs), so the
+        // editor's diagram view lays it out the next time it is opened or rendered. The new layout is not known yet, so there is no
+        // crossing verdict to apply; the current count is reported.
+        for (;;) {
+          const { text, doc: cur } = await this.loadText(uri, path);
+          const dirDoc = (direction ? applyDiagramStyle(cur, { layoutDirection: direction }) : undefined) ?? cur;
+          const cleared = withoutLayout(cur, dirDoc);
+          const crossingsBefore = savedCrossings(cur).count;
+          const layout = (n: string) => ({ crossingsBefore, kept: false, note: n });
+          if (JSON.stringify(cleared) === JSON.stringify(cur)) return { applied: "none", doc: cur, sourceOf, path, layout: layout("The diagram has no stored layout to clear; it is laid out when it is opened.") };
+          if (await this.write(uri, text, cleared))
+            return { applied: "file", doc: cleared, sourceOf, path, layout: layout(`The diagram is not open, so its stored positions and routes were cleared in the file (pinned nodes keep theirs) and it is laid out the next time it is opened or rendered. Line crossings before: ${crossingsBefore}.`) };
+        }
+      }
       const before = open.state.doc;
       if (!before) throw new ToolError(`"${path}" is open but is not a valid diagram file, so it cannot be laid out.`);
       const was = JSON.stringify(before);
