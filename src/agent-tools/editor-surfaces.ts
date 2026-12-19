@@ -29,6 +29,11 @@ export class SurfaceTracker {
   private requirements: string[] = [];
   private text: TextSelectionState | undefined;
   private last: Surface | undefined;
+  private outside = 0;
+  /** Counts user selections outside the Model tree (diagram, requirements editor, text editor); a held tree reveal stops when it changes. */
+  get outsideTreeSelections(): number {
+    return this.outside;
+  }
 
   /** `user` is false for a selection the extension made itself (cursor sync, selection following): it updates the state, not `lastSurface`. */
   setTree(qualifiedNames: readonly string[], user = true): void {
@@ -38,12 +43,12 @@ export class SurfaceTracker {
 
   setRequirements(qualifiedName: string | undefined): void {
     this.requirements = qualifiedName === undefined ? [] : [qualifiedName];
-    if (qualifiedName !== undefined) this.last = "requirements";
+    if (qualifiedName !== undefined) { this.last = "requirements"; this.outside++; }
   }
 
   setText(state: TextSelectionState | undefined): void {
     this.text = state;
-    if (state) this.last = "text";
+    if (state) { this.last = "text"; this.outside++; }
   }
 
   /** The text editor of `uri` closed or the file was deleted. */
@@ -53,6 +58,7 @@ export class SurfaceTracker {
 
   noteDiagram(): void {
     this.last = "diagram";
+    this.outside++;
   }
 
   snapshot(): SurfaceSnapshot {

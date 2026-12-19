@@ -172,7 +172,9 @@ export async function newDiagram(deps: DiagramCommandDeps, arg?: ModelNode | vsc
   }
   const name = uniqueFileName(defaultDiagramFileName(element.name ?? "diagram"), (n) => taken.has(n));
   const uri = vscode.Uri.joinPath(dir, name);
-  const doc: DiagramDocument = createDiagram(readIndex(deps), element.qualifiedName, kind, { sourceOf: makeSourceMapper(folder?.uri.toString()) });
+  const created: DiagramDocument = createDiagram(readIndex(deps), element.qualifiedName, kind, { sourceOf: makeSourceMapper(folder?.uri.toString()) });
+  // `sysml.diagram.quickHandles` (default on) sets the quick-handle toggle of a new diagram (#680).
+  const doc: DiagramDocument = vscode.workspace.getConfiguration("sysml").get<boolean>("diagram.quickHandles", true) === false ? { ...created, style: { ...created.style, quickHandles: false } } : created;
   await deps.diagrams.openNew(uri, serializeDiagram(doc));
   return uri;
 }

@@ -12,7 +12,7 @@ import { allocationLines, type IdResolver } from "./allocation-lines.js";
 import { nestFamily } from "../shared/nest-family.js";
 import { unescapeTerminator } from "../shared/terminator.js";
 import { DOC_SHAPES } from "./authoring.js";
-import { bannerOf, frameOf, nodeStyleOf, exposedPackage, hidesInherited, isFlagged, showsIcons, hiddenCompartments, layoutDirectionOf, showsContainment, showsLegend, visibleDocument } from "./style.js";
+import { bannerOf, frameOf, nodeStyleOf, exposedPackage, hidesInherited, isFlagged, showsIcons, hiddenCompartments, layoutDirectionOf, showsContainment, showsQuickHandles, showsSequenceContext, showsLegend, visibleDocument } from "./style.js";
 
 export type ShapeKind =
   | "definition" | "usage" | "package" | "requirement" | "port" | "unresolved"
@@ -155,9 +155,24 @@ export interface ViewModel {
   hideInherited?: boolean;
   expose?: { package: string; recursive: boolean };
   hiddenCount?: number;
+  /** Quick handles are off for this diagram (style `quickHandles: false`, #680). Absent: on. */
+  quickHandles?: false;
+  /** Sequence views: the part, occurrence or interaction that owns the lifelines, drawn as the enclosing context (#788). */
+  context?: { id: string; keyword: string; label: string; qualifiedName?: string };
   /** The frame and the banner of the diagram (D112). */
   frame?: { title?: string; kind?: string; legend?: string };
   banner?: string;
+}
+
+/**
+ * The node a flow end is drawn at (`a.x` is the pin `x` of action `a`). A bare name (`flow from text to parse.text`) is a parameter of
+ * the action that owns the flow: its pin on that action's frame (#728). Falls back to `dflt` when no pin is drawn for the name.
+ */
+export function flowPinEnd(text: string, dflt: string, ownerNode: string | undefined, endNodeOf: (path: string) => string | undefined, pinsOf: ReadonlyMap<string, ReadonlyMap<string, string>>): string {
+  const segs = text.replace(/\s+/g, "").split(".");
+  const last = segs.pop();
+  const action = segs.length ? endNodeOf(segs.join(".")) : ownerNode;
+  return (action !== undefined && last !== undefined ? pinsOf.get(action)?.get(last.replace(/^'|'$/g, "")) : undefined) ?? dflt;
 }
 
 /** An `alt` frame: each branch is a guard and the ids of its message edges. */
@@ -595,12 +610,8 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
           // A flow runs from pin to pin: the ends are written as paths to features (`a.x`).
           const f = analyze(index, el.owner).flows.find((x) => x.statement === el);
           if (f) {
-            const pinEnd = (text: string, dflt: string): string => {
-              const segs = text.replace(/\s+/g, "").split(".");
-              const last = segs.pop();
-              const action = segs.length ? endNode({ scope: el.owner!, text: segs.join(".") }) : undefined;
-              return (action !== undefined && last !== undefined ? pinsOf.get(action)?.get(last.replace(/^'|'$/g, "")) : undefined) ?? dflt;
-            };
+            const ownerNode = nodeOfElement.get(el.owner);
+            const pinEnd = (text: string, dflt: string): string => flowPinEnd(text, dflt, ownerNode, (path) => endNode({ scope: el.owner!, text: path }), pinsOf);
             source = pinEnd(f.sourceText, source);
             target = pinEnd(f.targetText, target);
           }
@@ -767,7 +778,10 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
   }
   const fragments = doc.kind === "sequence" ? sequenceFragments(edges, resolution, doc) : [];
   const hiddenCount = fullDoc.nodes.filter((n) => isFlagged(n, "hidden")).length;
-  const options = { ...(showsIcons(doc) ? { icons: true } : {}), ...(hidesInherited(doc) ? { hideInherited: true } : {}), ...(exposedPackage(doc) ? { expose: exposedPackage(doc)! } : {}), ...(hiddenCount ? { hiddenCount } : {}) };
+  // A Sequence View draws the part, occurrence or interaction that owns the lifelines as the context they sit in (#788; SysML v2 §8.2.3.9).
+  const ctxEl = hiddenRoot !== undefined && showsSequenceContext(doc) ? resolution.get(hiddenRoot) : undefined;
+  const context = hiddenRoot !== undefined && ctxEl ? { id: hiddenRoot, keyword: `«${ctxEl.kind}»`, label: ctxEl.name ?? doc.root.split("::").pop() ?? doc.root, ...(ctxEl.qualifiedName !== undefined ? { qualifiedName: ctxEl.qualifiedName } : {}) } : undefined;
+  const options = { ...(context ? { context } : {}), ...(showsQuickHandles(doc) ? {} : { quickHandles: false as const }), ...(showsIcons(doc) ? { icons: true } : {}), ...(hidesInherited(doc) ? { hideInherited: true } : {}), ...(exposedPackage(doc) ? { expose: exposedPackage(doc)! } : {}), ...(hiddenCount ? { hiddenCount } : {}) };
   const vm: ViewModel = { kind: doc.kind, root: doc.root, nodes, edges, descriptions: showsDescriptions(doc), ...(showsLegend(doc) ? { legend: true } : {}), ...(showsContainment(doc) ? { containment: true } : {}), ...(layoutDirectionOf(doc) ? { layoutDirection: layoutDirectionOf(doc)! } : {}), ...(fragments.length ? { fragments } : {}), ...(frameOf(doc) ? { frame: frameOf(doc)! } : {}), ...(bannerOf(doc) ? { banner: bannerOf(doc)! } : {}), ...options };
   return hidesInherited(doc) ? withoutInherited(vm) : vm;
 }

@@ -83,6 +83,7 @@ export function handleRelation(kind: string): "transition" | "succession" | "mes
 
 /** Whether a quick-connect handle may leave this node: a state, an Action Flow action, control or start node, or a Sequence View lifeline. A final node has none (D153). */
 export function hasHandles(vm: ViewModel, n: VmNode): boolean {
+  if (vm.quickHandles === false) return false;
   if (!n.resolved || n.attachedTo !== undefined || n.props?.locked === "inherited" || n.props?.locked === "library") return false;
   if (vm.kind === "stateTransition") return isState(n) || n.shape === "start";
   if (vm.kind === "actionFlow") return isAction(n) || isControl(n) || n.shape === "start";
@@ -202,4 +203,40 @@ export function handleOwner(vm: ViewModel, current: string | undefined, hitId: s
     if (inZone && (hitId === undefined || isAncestor || !(hitNode && hasHandles(vm, hitNode)))) return current;
   }
   return hitNode && hasHandles(vm, hitNode) ? hitNode.id : undefined;
+}
+
+/**
+ * The single quick handle of a Sequence View lifeline (issue 680): a square on the dashed line at the pointer's height `y`, kept below the
+ * part box and above the line's end. Undefined when the pointer is over the part box (it is not a point in time) .
+ */
+export function lifelineHandle(box: Box, headH: number, y: number | undefined, s: number): Box | undefined {
+  if (y !== undefined && y < box.y + headH) return undefined;
+  const lo = box.y + headH + s, hi = box.y + box.h - s / 2;
+  const cy = Math.min(hi, Math.max(lo, y ?? box.y + headH + 3 * s));
+  return { x: box.x + box.w / 2 - s / 2, y: cy - s / 2, w: s, h: s };
+}
+
+/** The heights of the message rows of a Sequence View, in time order (the first point of each message's route). */
+export function messageRowYs(vm: ViewModel, routes: ReadonlyMap<string, readonly Pt[]>): number[] {
+  return vm.edges.filter((e) => e.order !== undefined).sort((a, b) => a.order! - b.order! || (a.id < b.id ? -1 : 1)).flatMap((e) => { const y = routes.get(e.id)?.[0]?.y; return y === undefined ? [] : [y]; });
+}
+
+/** The place in time order (0-based) a message started at height `y` takes: after the rows above it (0: before the first message). */
+export function landingIndex(rowYs: readonly number[], y: number): number {
+  return rowYs.filter((r) => r < y).length;
+}
+
+/**
+ * `after` of the add-message plan: the index of the message the new one follows, -1 to go before the first message,
+ * or undefined when there are no messages yet.
+ */
+export function afterIndexOf(rowYs: readonly number[], y: number): number | undefined {
+  return rowYs.length ? landingIndex(rowYs, y) - 1 : undefined;
+}
+
+/** `1st`, `2nd`, `3rd`, `4th`, ... for a 0-based place. */
+export function ordinalOf(place: number): string {
+  const n = place + 1, t = n % 100;
+  const suffix = t >= 11 && t <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[n % 10] ?? "th";
+  return `${n}${suffix} in order`;
 }
