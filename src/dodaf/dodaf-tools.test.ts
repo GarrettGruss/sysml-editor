@@ -35,7 +35,7 @@ async function setup(over: { trusted?: boolean; model?: string; noLib?: boolean 
       throw new Error("missing");
     },
   };
-  const ctx: ToolContext = { index: index as never, reader: index, uriToPath: (u) => (u.startsWith("file:///w/") ? u.slice(10) : undefined), pathToUri: () => undefined, diagrams, dodaf: files };
+  const ctx: ToolContext = { index, uriToPath: (u) => (u.startsWith("file:///w/") ? u.slice(10) : undefined), pathToUri: () => undefined, diagrams, dodaf: files };
   return { ctx, diagrams, out, index, existing };
 }
 const call = async (ctx: ToolContext, input: unknown) => {
@@ -67,10 +67,9 @@ describe("sysml_dodaf_generate", () => {
         const v = (ts as unknown as Record<string, unknown>)[k];
         return typeof v === "function" ? (v as (...a: unknown[]) => unknown).bind(ts) : v;
       },
-    }) as ToolContext["reader"];
+    }) as ToolContext["index"];
     let waited = 0;
-    const strict: ToolContext = { ...base, reader, readerReady: async () => void waited++ };
-    Object.defineProperty(strict, "index", { get: () => { throw new Error("the TypeScript index was read"); } });
+    const strict: ToolContext = { ...base, index: reader, readerReady: async () => void waited++ };
     const viaTs = (await call(base, { root: "M", plan: true })).json;
     const { r, json } = await call(strict, { root: "M", plan: true });
     expect(r.isError).toBeFalsy();
@@ -87,7 +86,7 @@ describe("sysml_dodaf_generate", () => {
       get: (_t, k) => (k === "settled" ? async () => { await new Promise((r) => setTimeout(r, 20)); current = edited; } : bind(current, k)),
     });
     expect(current.findByQualifiedName("N")).toEqual([]);
-    const { r, json } = await call({ ...base, reader }, { root: "N", plan: true });
+    const { r, json } = await call({ ...base, index: reader }, { root: "N", plan: true });
     expect(r.isError).toBeFalsy();
     expect(json.planOnly).toBe(true);
   });
@@ -244,7 +243,7 @@ describe("sysml_dodaf_generate addLibrary", () => {
       readBytes: async () => new Uint8Array(),
       libraryText: async () => "LIB",
     };
-    const ctx: ToolContext = { index: undefined as never, reader: await modelOf({}), uriToPath: () => undefined, pathToUri: () => undefined, dodaf: files };
+    const ctx: ToolContext = { index: await modelOf({}), uriToPath: () => undefined, pathToUri: () => undefined, dodaf: files };
     expect(JSON.parse((await callTool("sysml_dodaf_generate", { addLibrary: true }, ctx)).text).library).toBe("copied");
     expect(out.get("DoDAF.sysml")).toBe("LIB");
     expect(JSON.parse((await callTool("sysml_dodaf_generate", { addLibrary: true }, ctx)).text).library).toBe("exists");
@@ -276,7 +275,7 @@ describe("bundled DoDAF library path", () => {
     const full = await modelOf({ "file:///w/DoDAF.sysml": LIB, "file:///w/m.sysml": MODEL });
     let current: ModelReader = bare;
     const index = new Proxy(bare, { get: (_t, k) => bind(current, k) });
-    const ctx: ToolContext = { ...base, reader: index };
+    const ctx: ToolContext = { ...base, index };
     let offered = 0;
     const msgs: string[] = [];
     await runGenerateCommand(index, {

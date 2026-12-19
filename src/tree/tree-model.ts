@@ -6,8 +6,8 @@ import { inheritedMembers } from "../shared/model/inherited.js";
 import { isLibraryUri } from "../shared/model/library-uri.js";
 import { type Element } from "../shared/model/types.js";
 import { type ModelReader } from "../shared/model/reader.js";
-import { redefineProblem } from "../edit/redefine.js";
-import { expressionText } from "../edit/expression.js";
+import { redefineProblem } from "../shared/edit/redefine.js";
+import { expressionText } from "../shared/edit/expression.js";
 import { relatedGroups } from "./related.js";
 import { DEFAULT_TREE_OPTIONS, labelWith, relationLines, sortSiblings, type TreeOptions } from "./options.js";
 

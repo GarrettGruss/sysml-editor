@@ -1,9 +1,8 @@
 /** D97: Create Relationship from a tree element: pick the other end (only elements with a valid kind), then the kind. No `vscode`. */
-import { type ModelIndex } from "../model/index.js";
+import type { ModelReader } from "../shared/model/reader.js";
 import { isLibraryUri } from "../shared/model/library-uri.js";
 import { type Element } from "../shared/model/types.js";
-import { type ModelReader } from "../shared/model/reader.js";
-import { relationshipKinds, type RelationshipKind, type RelationshipKindEntry } from "../edit/index.js";
+import { relationshipKinds, type RelationshipKind, type RelationshipKindEntry } from "../shared/edit/relationship-kinds.js";
 import type { ModelService, OpResult } from "../model-service/service.js";
 
 export type Pick = <T extends { label: string }>(items: readonly T[], options: { title: string; placeHolder?: string; matchOnDescription?: boolean; matchOnDetail?: boolean }) => Promise<T | undefined>;
@@ -34,7 +33,7 @@ export async function chooseKind(pick: Pick, source: Element, target: Element, e
 }
 
 /** The elements that `from` can be related to (at least one valid kind), in tree order, library and read-only files left out. */
-export function relationCandidates(index: ModelIndex, from: Element): Element[] {
+export function relationCandidates(index: ModelReader, from: Element): Element[] {
   const out: Element[] = [];
   const walk = (e: Element) => {
     if (e !== from && e.qualifiedName !== undefined && e.name !== undefined && relationshipKinds(index, from, e).some((k) => k.valid)) out.push(e);
@@ -75,7 +74,7 @@ export function serverKinds(reader: ModelReader, preview: (params: object) => Pr
 }
 
 /** Create Relationship... on a tree element. Undefined when cancelled; a refusal is returned as a failed result. */
-export async function createRelationshipFromTree(deps: { service: ModelService; pick: Pick } & ({ index: ModelIndex; kinds?: undefined } | { kinds: KindsSource; index?: undefined }), from: Element): Promise<OpResult | undefined> {
+export async function createRelationshipFromTree(deps: { service: ModelService; pick: Pick } & ({ index: ModelReader; kinds?: undefined } | { kinds: KindsSource; index?: undefined }), from: Element): Promise<OpResult | undefined> {
   const source: KindsSource = deps.kinds ?? { candidates: async (f) => relationCandidates(deps.index!, f), kinds: async (f, t) => relationshipKinds(deps.index!, f, t, { deep: true }) };
   const candidates = await source.candidates(from);
   if (!candidates.length) return { ok: false, reason: `${name(from)} cannot be related to any other element: no relationship kind is valid for it.` };
