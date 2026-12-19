@@ -1119,8 +1119,8 @@ fn frame_of(doc: &Value) -> Option<Value> {
             .filter(|s| !s.is_empty())
             .map(str::to_string)
     };
-    let (title, kind) = (clean("title"), clean("kind"));
-    if title.is_none() && kind.is_none() {
+    let (title, kind, legend) = (clean("title"), clean("kind"), clean("legend"));
+    if title.is_none() && kind.is_none() && legend.is_none() {
         return None;
     }
     let mut m = Map::new();
@@ -1129,6 +1129,9 @@ fn frame_of(doc: &Value) -> Option<Value> {
     }
     if let Some(k) = kind {
         m.insert("kind".into(), json!(k));
+    }
+    if let Some(l) = legend {
+        m.insert("legend".into(), json!(l));
     }
     Some(Value::Object(m))
 }
@@ -1555,6 +1558,13 @@ fn view(ctx: &ToolContext, a: &Value) -> Handled {
                     {
                         m.insert("kind".into(), json!(k));
                     }
+                    if let Some(l) = f
+                        .get("legend")
+                        .and_then(Value::as_str)
+                        .filter(|l| !l.trim().is_empty())
+                    {
+                        m.insert("legend".into(), json!(l));
+                    }
                     Value::Object(m)
                 });
                 cur = apply_frame(&cur, fr).unwrap_or(cur);
@@ -1882,19 +1892,37 @@ fn create(ctx: &ToolContext, a: &Value) -> Handled {
 /// The qualified name as the index holds it: a name written with an unquoted keyword segment
 /// (`A::interaction::b`) resolves to the quoted form (`A::'interaction'::b`).
 fn canonical_qn(ctx: &ToolContext, q: &str) -> String {
-    if !ctx.project.ws.with_qualified_name(q).is_empty() {
+    let ws = &ctx.project.ws;
+    if !ws.with_qualified_name(q).is_empty() {
         return q.to_string();
     }
-    let quoted = crate::model::names::split_qualified(q)
+    // Each segment unquoted and quoted again only when it needs quotes: `'name'` is `name`.
+    let segs = crate::model::names::split_qualified(q);
+    let quoted = segs
         .iter()
         .map(|s| crate::model::names::quote_name(s))
         .collect::<Vec<_>>()
         .join("::");
-    if !ctx.project.ws.with_qualified_name(&quoted).is_empty() {
-        quoted
-    } else {
-        q.to_string()
+    if !ws.with_qualified_name(&quoted).is_empty() {
+        return quoted;
     }
+    // A path through a usage's type (`A::frontEnd::dispatcher`) names the feature declared there.
+    let first = segs.first().and_then(|s| {
+        ws.with_qualified_name(&crate::model::names::quote_name(s))
+            .first()
+            .copied()
+    });
+    if let Some(first) = first {
+        let r = crate::resolve::Resolver::new(ws);
+        let mut el = Some(first);
+        for s in &segs[1..] {
+            el = el.and_then(|e| super::diagram_model::member_of(ctx, &r, e, s, 0));
+        }
+        if let Some(qn) = el.and_then(|e| ws.el(e).qualified_name.clone()) {
+            return qn;
+        }
+    }
+    q.to_string()
 }
 
 fn add(ctx: &ToolContext, a: &Value) -> Handled {
@@ -1955,4 +1983,35 @@ fn add(ctx: &ToolContext, a: &Value) -> Handled {
         },
         a["full"] == true,
     )
+}
+
+#[cfg(test)]
+mod frame_tests {
+    use super::*;
+
+    #[test]
+    fn frame_keeps_a_long_legend_and_old_frames_still_load() {
+        let long = "x".repeat(900);
+        let doc = json!({"version": 1, "kind": "general", "root": "P", "sources": [], "nodes": [], "edges": []});
+        let with = apply_frame(&doc, Some(json!({"title": "T", "legend": long}))).unwrap();
+        assert_eq!(
+            frame_of(&with).unwrap()["legend"].as_str().unwrap().len(),
+            900
+        );
+        let text = serialize_v1(&with);
+        assert!(text.contains("\"legend\""));
+        // A frame written before the legend existed has no legend and is read as before.
+        let old = json!({"frame": {"title": "Old", "kind": "bdd"}});
+        assert_eq!(
+            frame_of(&old).unwrap(),
+            json!({"title": "Old", "kind": "bdd"})
+        );
+        // The banner is not limited to 200 characters.
+        assert_eq!(
+            banner_of(&json!({"banner": "b".repeat(500)}))
+                .unwrap()
+                .len(),
+            500
+        );
+    }
 }
