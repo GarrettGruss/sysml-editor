@@ -80,14 +80,6 @@
       "h": 46
     },
     {
-      "id": "n30",
-      "ref": "PhysicalModel::src_util_gone_file",
-      "x": 866,
-      "y": 1120,
-      "w": 167,
-      "h": 46
-    },
-    {
       "id": "n31",
       "ref": "PhysicalModel::src_workspace_workspace_model",
       "x": 1073,

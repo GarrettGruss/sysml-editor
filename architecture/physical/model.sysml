@@ -3104,7 +3104,7 @@ package PhysicalModel {
         }
     }
     part src_client_server_index {
-        // hash: a2f388559796d9b1
+        // hash: 4be5e4ba43735ec1
         @CodeRef { path = "src/client/server-index.ts"; symbol = "src/client/server-index"; 'language' = "typescript"; }
     }
     part src_client_supervisor {
@@ -5407,7 +5407,7 @@ package PhysicalModel {
         }
     }
     part src_shared_model_reader {
-        // hash: 03a1bad528841787
+        // hash: a2ef51d055558b18
         @CodeRef { path = "src/shared/model/reader.ts"; symbol = "src/shared/model/reader"; 'language' = "typescript"; }
     }
     part src_shared_model_tokenizer {
@@ -5753,7 +5753,7 @@ package PhysicalModel {
         }
     }
     part src_tree_tree_model {
-        // hash: 51ba93513e3a1fba
+        // hash: ec80683167bac205
         @CodeRef { path = "src/tree/tree-model.ts"; symbol = "src/tree/tree-model"; 'language' = "typescript"; }
         action affectedDiagramNodes {
             // hash: a9651b797b42dc64
@@ -6090,21 +6090,6 @@ package PhysicalModel {
             @Infrastructure;
         }
     }
-    part src_util_chunked {
-        // hash: 7a59c776ecd6d635
-        @CodeRef { path = "src/util/chunked.ts"; symbol = "src/util/chunked"; 'language' = "typescript"; }
-        @Infrastructure;
-        action inBatches {
-            // hash: 26259105c9109630
-            @CodeRef { path = "src/util/chunked.ts"; symbol = "src/util/chunked#inBatches"; 'language' = "typescript"; }
-            @Infrastructure;
-        }
-        action yieldToEventLoop {
-            // hash: d3a8ebbae0d68663
-            @CodeRef { path = "src/util/chunked.ts"; symbol = "src/util/chunked#yieldToEventLoop"; 'language' = "typescript"; }
-            @Infrastructure;
-        }
-    }
     part src_util_exclude {
         // hash: 1505132ceea3576f
         @CodeRef { path = "src/util/exclude.ts"; symbol = "src/util/exclude"; 'language' = "typescript"; }
@@ -6128,18 +6113,6 @@ package PhysicalModel {
             // hash: 9be28d9a3aa57369
             @CodeRef { path = "src/util/exclude.ts"; symbol = "src/util/exclude#patternsFromObject"; 'language' = "typescript"; }
             @Infrastructure;
-        }
-    }
-    part src_util_gone_file {
-        // hash: 3e214d241f2541fa
-        @CodeRef { path = "src/util/gone-file.ts"; symbol = "src/util/gone-file"; 'language' = "typescript"; }
-        action mayIndex {
-            // hash: cee7989a509d4613
-            @CodeRef { path = "src/util/gone-file.ts"; symbol = "src/util/gone-file#mayIndex"; 'language' = "typescript"; }
-        }
-        action stillPresent {
-            // hash: 19706a678e9c9828
-            @CodeRef { path = "src/util/gone-file.ts"; symbol = "src/util/gone-file#stillPresent"; 'language' = "typescript"; }
         }
     }
     part src_webview_diagram_align {

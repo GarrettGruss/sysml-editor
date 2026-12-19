@@ -498,4 +498,3 @@ fn documents_mirror_the_model() {
         .any(|d| d["library"] == true && d["text"].is_null()));
     c.stop();
 }
-
