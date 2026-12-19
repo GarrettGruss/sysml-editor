@@ -49,6 +49,16 @@ pub fn run(cli: &Cli) -> i32 {
             .map_or(true, |v| v != "0" && !v.eq_ignore_ascii_case("false"));
         return crate::mcp::serve(&ws, server, trust);
     }
+    // `--format md` is only for `export requirements` (#687); elsewhere it is a usage error,
+    // not silently text.
+    if cli.format == Format::Md
+        && !matches!(&cli.command, Command::Export { what, .. } if !what.is_empty())
+    {
+        eprintln!(
+            "error: --format md is only supported by `sysml export requirements`; use --format text or json"
+        );
+        return crate::check_cmd::EXIT_USAGE;
+    }
     let out = match &cli.command {
         Command::Mcp { sub: Some(sub), .. } => crate::mcp::sub_command(&ws, sub),
         Command::Server { sub: Some(_), .. } => crate::server_cmd::status(&ws),
@@ -118,6 +128,20 @@ pub fn run(cli: &Cli) -> i32 {
         }
         Command::Tree => crate::project_cmd::tree(&ws, &cli.library_path),
         Command::Export {
+            what,
+            matrix,
+            output,
+            ..
+        } if !what.is_empty() => crate::project_cmd::export_requirements(
+            &ws,
+            what,
+            cli.format == Format::Md,
+            *matrix,
+            output.as_deref(),
+        ),
+        Command::Export {
+            what: _,
+            matrix: _,
             kpar,
             output,
             with_diagrams,
@@ -180,7 +204,7 @@ pub fn run(cli: &Cli) -> i32 {
             );
             println!("{env}");
         }
-        Format::Text => {
+        Format::Text | Format::Md => {
             if cli.quiet {
                 let edit = matches!(
                     cli.command,

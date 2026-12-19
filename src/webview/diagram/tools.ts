@@ -230,6 +230,14 @@ export class Tools {
     this.body.replaceChildren(...rows);
   }
 
+  /** Show the part usage a selected row of a parts compartment stands for (issue 681). */
+  setRowSelection(nodeId: string, row: { qualifiedName: string; props: NonNullable<VmNode["props"]> }): void {
+    const node: VmNode = { id: `row:${nodeId}:${row.qualifiedName}`, shape: "usage", label: row.props.name ?? row.qualifiedName, resolved: true, props: row.props };
+    this.shownEdge = undefined;
+    this.shown = node;
+    this.build(node);
+  }
+
   /** Show the fields of the selected frame, legend or banner. */
   setFrameSelection(vm: ViewModel, part: FramePart): void {
     this.shown = undefined;
