@@ -100,7 +100,7 @@ async function runRustCore(version: string, root: string): Promise<void> {
   );
   writeFileSync(path.join(workspace, "edits.sysml"), "package Ed {\n  part def Car {\n    part wheel : Wheel;\n  }\n  part def Wheel;\n  requirement def Braking {\n    doc /* stop soon */\n  }\n}\n");
   writeFileSync(path.join(workspace, "edits.sysmld"), JSON.stringify({ version: 1, kind: "general", root: "Ed", sources: ["edits.sysml"], nodes: [{ id: "n1", ref: "Ed::Car", x: 40, y: 40 }, { id: "n2", ref: "Ed::Wheel", x: 300, y: 40 }], edges: [] }, null, 2) + "\n");
-  // A sequence diagram with a lifeline that sends no message: the diagram linter warns (Problems), the TypeScript index is never built.
+  // A sequence diagram with a lifeline that sends no message: the diagram linter warns (Problems),.
   writeFileSync(path.join(workspace, "seq.sysml"), "package Seq {\n  part def S {\n    part a;\n    part b;\n    part idle;\n    message m from a to b;\n  }\n}\n");
   writeFileSync(path.join(workspace, "seq.sysmld"), JSON.stringify({ version: 1, kind: "sequence", root: "Seq::S", sources: ["seq.sysml"], nodes: [{ id: "n1", ref: "Seq::S::a", x: 40, y: 40 }, { id: "n2", ref: "Seq::S::b", x: 240, y: 40 }, { id: "n3", ref: "Seq::S::idle", x: 440, y: 40 }], edges: [] }, null, 2) + "\n");
   writeFileSync(path.join(workspace, "types.sysml"), "package T {\n  part def Gear;\n}\n");

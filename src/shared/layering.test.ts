@@ -32,7 +32,7 @@ function target(file: string, spec: string): string | undefined {
 }
 
 describe("layering", () => {
-  it("webview code does not import the TypeScript core", () => {
+  it("webview code does not import the extension-side model folders", () => {
     const bad = files(join(SRC, "webview")).filter((f) => !f.endsWith(".test.ts")).flatMap((f) => specifiers(f).filter((s) => { const t = target(f, s); return t !== undefined && CORE.includes(t); }).map((s) => `${relative(SRC, f)} -> ${s}`));
     expect(bad).toEqual([]);
   });

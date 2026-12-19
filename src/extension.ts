@@ -55,8 +55,6 @@ export interface TestApi {
   diagram: DiagramTestApi;
   /** How many model/plan requests the Rust planner has sent (rust core only). */
   planCount(): number;
-  /** Test hook: whether the TypeScript `ModelIndex` has been built. The TypeScript core is gone, so integration tests assert this stays false. */
-  typescriptIndexBuilt(): boolean;
   dnd: ModelTreeDragAndDrop;
   /** The model-changing operations shared by the tree, the diagrams and the agent tools. */
   edit: ModelService;
@@ -82,10 +80,10 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   const levelNo: Record<LogLevel, number> = { trace: vscode.LogLevel.Trace, debug: vscode.LogLevel.Debug, info: vscode.LogLevel.Info, warn: vscode.LogLevel.Warning, error: vscode.LogLevel.Error };
   const logger: Logger = { isEnabled: (l) => log.logLevel !== vscode.LogLevel.Off && log.logLevel <= levelNo[l], trace: (m) => log.trace(m), debug: (m) => log.debug(m), info: (m) => log.info(m), warn: (m) => log.warn(m), error: (m) => log.error(m) };
   warnDeprecatedCore((m) => log.warn(m));
-  // No sysml binary: the extension cannot run (the error with the install link is shown), there is no TypeScript fallback (D4).
+  // No sysml binary: the extension cannot run (the error with the install link is shown), there is no fallback (D4).
   const rustClient = startRustClient(context, (m) => log.info(m));
   if (!rustClient) throw new Error("SysML: no sysml binary was found. Set sysml.server.path or install the platform build of the extension.");
-  // The TypeScript index is never built for the extension: every consumer reads the server's model through ServerIndex.
+  // Every consumer reads the server's model through ServerIndex.
   const model = new WorkspaceFiles();
   const serverIndex = new ServerIndex({ request: (m, p) => rustClient.requests.raw(m, p), onChanged: (l) => rustClient.requests.onChanged(l) }, {
       key: (u) => uriKey(vscode.Uri.parse(u)),
@@ -113,7 +111,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   const rustTree = new RustTreeProvider(new RustModelTree(rustClient.requests));
   const view = vscode.window.createTreeView<ModelNode>(VIEW_ID, { treeDataProvider: provider, dragAndDropController: dnd, canSelectMany: true, showCollapseAll: true });
 
-  // Diagrams read the server's model (#618), so opening one builds no TypeScript index.
+  // Diagrams read the server's model (#618), so opening one needs no local index.
   const diagramReader = { get ready() { return serverIndex.ready; }, index: serverIndex };
   const diagrams = new DiagramEditorProvider(context.extensionUri, (m) => log.warn(m), logger, diagramReader);
   const files = new DiagramFiles();
@@ -124,7 +122,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   // The Rust server plans the model edits (D133); the apply, save and undo path stays this one.
   modelHost.dependencyFolders = () => rustClient.dependencyFolders();
   modelHost.planner = new ServerPlanner((m, p) => rustClient.requests.raw(m, p), () => Object.fromEntries(vscode.workspace.textDocuments.filter((d) => !d.isClosed && d.uri.scheme === "file" && /\.(sysml|kerml)$/i.test(d.uri.path)).map((d) => [d.uri.toString(), d.version])));
-  // A server plan is checked against the text the server planned from, not against the (lazy) TypeScript index.
+  // A server plan is checked against the text the server planned from, not against a local index.
   modelHost.serverText = (u) => serverIndex.textOf(u);
   provider.editBlocker = (uri) => edit.blockedReason(uri);
   diagrams.editBlocker = (uri) => edit.blockedReason(uri);
@@ -178,7 +176,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     diagramUri: (path) => diagramService.uriForPath(path),
   });
   void agent.apply();
-  // The in-process read tools (DoDAF generation) read the server's model, not the TypeScript index.
+  // The in-process read tools (DoDAF generation) read the server's model.
   agent.useReader({ get ready() { return serverIndex.ready; }, index: serverIndex });
   // The agent channels (Language Model Tools and the MCP server, so the bridge too) send model tools to the server.
   agent.useServer({
@@ -419,9 +417,9 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   };
   const markdown = new MarkdownPreview({ index: serverIndex, ready: () => serverIndex.whenReady() });
   context.subscriptions.push(markdown);
-  // With the server's model the tests read it where they read the TypeScript index (`model.index`, `model.ready`).
-  const testModel = new Proxy(model, { get: (t, p) => (p === "index" ? serverIndex : p === "ready" ? serverIndex.ready : p === "indexBuilt" ? false : Reflect.get(t, p, t) as unknown) });
-  return { rustClient, rustTree, serverIndex, planCount: () => modelHost.planner?.count ?? 0, typescriptIndexBuilt: () => false, extendMarkdownIt: (md) => markdown.extendMarkdownIt(md), markdownPreview: markdown, model: testModel, provider: testProvider, view, agent, diagram: diagrams.testApi, dnd, edit, requirements: requirements.testApi, search: { post: (m) => search.handle(m), query: () => provider.query }, properties: { post: (m) => propertiesView.handle(m), state: () => propertiesView.lastState, select: (n) => properties.model.select(n, "tree") }, newEntry: newEntry.testApi, ui: uiDriver, surfaces: { noteTree: (nodes) => noteTreeSelection(nodes, false), noteText: noteTextSelection } };
+  // With the server's model the tests read it through `model.index` and `model.ready`.
+  const testModel = new Proxy(model, { get: (t, p) => (p === "index" ? serverIndex : p === "ready" ? serverIndex.ready : Reflect.get(t, p, t) as unknown) });
+  return { rustClient, rustTree, serverIndex, planCount: () => modelHost.planner?.count ?? 0, extendMarkdownIt: (md) => markdown.extendMarkdownIt(md), markdownPreview: markdown, model: testModel, provider: testProvider, view, agent, diagram: diagrams.testApi, dnd, edit, requirements: requirements.testApi, search: { post: (m) => search.handle(m), query: () => provider.query }, properties: { post: (m) => propertiesView.handle(m), state: () => propertiesView.lastState, select: (n) => properties.model.select(n, "tree") }, newEntry: newEntry.testApi, ui: uiDriver, surfaces: { noteTree: (nodes) => noteTreeSelection(nodes, false), noteText: noteTextSelection } };
 }
 
 export function deactivate(): void {}

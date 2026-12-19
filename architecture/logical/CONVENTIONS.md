@@ -5,7 +5,7 @@ The logical model is the SysML v2 description of the SysML Editor itself: who us
 ## How to read this model
 
 1. Start at `context.sysml`: the actors (`Modeler`, `AiAgent`, `CiPipeline`, `Maintainer`) and the external systems (`VsCode`, `WorkspaceFiles`, `GitHub`) the editor talks to.
-2. Read `structure/system.sysml` for levels 0 to 2: `SysMLEditor`, its eleven subsystems (level 1) and their components (level 2), with ports, pair interfaces and delegation (section 3a). The table in section 2 lists them.
+2. Read `structure/system.sysml` for levels 0 to 2: `SysMLEditor`, its ten subsystems (level 1) and their components (level 2), with ports, pair interfaces and delegation (section 3a). The table in section 2 lists them.
 3. Read the subsystem files `structure/<subsystem>.sysml` for level 3: the small parts that own source files. The `doc` of each part ends with a `Code:` line naming its source files; every source file belongs to exactly one leaf part.
 4. Read `functions.sysml` for what the system does. It has two layers. The coarse functions at the top (`PlanEdit`, `ServeTools`, `RouteLspRequest`, ...) say what a whole component does. The finer functions from the section "Core subcomponents" on say what one level 3 part does. A coarse function is a decomposition: its nested action usages are typed by the finer functions it is made of. Every top-level function is performed by exactly one component (`perform action` in its part def).
 5. Read the interface files for the surfaces: `interfaces/cli.sysml` (commands), `interfaces/mcp.sysml` (agent tools), `interfaces/vscode.sysml` (commands, settings, views, language model tool contributions), `interfaces/webview.sysml` (postMessage protocols), `interfaces/lsp.sysml` (language server methods). Each command or tool is an `action def` with a nested `action implementedBy : <Function>;`.
@@ -54,7 +54,7 @@ Every file holds exactly one top-level package. A package cannot be split over t
 
 ## 2. The decomposition (levels 0 to 2)
 
-Level 0 is `SysMLEditorComponents::SysMLEditor`. Its part usages are the eleven subsystems (level 1). Their parts are the level 2 components. Reference a component by its part def, for example `SysMLEditorComponents::ModelHost`, or by its usage path, for example `SysMLEditor::extensionHost::modelHost`.
+Level 0 is `SysMLEditorComponents::SysMLEditor`. Its part usages are the ten subsystems (level 1). Their parts are the level 2 components. Reference a component by its part def, for example `SysMLEditorComponents::ModelHost`, or by its usage path, for example `SysMLEditor::extensionHost::modelHost`.
 
 | Level 1 usage : part def | Level 2 components (part def : usage) |
 |---|---|
@@ -269,7 +269,6 @@ These defs are the runtime protocol pairs. Each carries `@Physical::Protocol;` i
 | `BridgeToServer` | `McpIntegration` | `McpHttpLink` | stdio bridge to the hosted MCP server over loopback HTTP |
 | `RequirementsHostToRequirementsView` | `RequirementsEditor` | `PostMessageLink` | requirements panel and its webview |
 | `PluginToWebview` | `MarkdownPreview` | `EmbedLink` | view model embedded in the rendered HTML |
-| `WorkspaceModelToParseWorker` | `ModelHost` | `WorkerLink` | the parse worker thread |
 | `PropertiesPanelHostToPropertiesWebview` | `PropertiesView` | `PostMessageLink` | properties view and its webview |
 | `SearchBoxHostToSearchWebview` | `SearchView` | `PostMessageLink` | search box and its webview |
 | `CiToBundler`, `ReleaseToBundler`, `CiToParserGate` | `BuildToolchain` | `CliLink` | workflows run build and gate scripts |

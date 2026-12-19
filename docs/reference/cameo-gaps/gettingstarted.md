@@ -148,7 +148,7 @@ Our editor against each requirement in `../cameo-ui-model/GettingStarted.sysml`,
 | CAM-GST-142 | memoryMonitor | Missing | Not applicable to the extension host. |
 | CAM-GST-143 | memoryAllocation | Missing | Not applicable. |
 | CAM-GST-144 | activeValidationPeriod | Missing | Indexing is event-driven; no period. |
-| CAM-GST-145 | performanceAdvice | Partial | Files are partitioned by nature; parse runs in a worker (parse-worker.ts). |
+| CAM-GST-145 | performanceAdvice | Partial | Files are partitioned by nature; parse runs in the language server. |
 | CAM-GST-146 | reportUnresponsive | Missing | Not applicable. |
 | CAM-GST-147 | internalErrorsDialog | Partial | Errors are written to the extension output channel. |
 | CAM-GST-148 | pathVariables | Missing | Paths in imports are workspace relative. |

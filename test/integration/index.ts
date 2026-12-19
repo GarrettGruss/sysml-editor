@@ -498,15 +498,13 @@ export async function run(): Promise<void> {
         (view as { reveal: typeof view.reveal }).reveal = orig;
       }
     }],
-    ["the Model view and the Properties view read the server's model: no TypeScript index is built (sysml.core rust)", async () => {
-      const api2 = api as TestApi & { serverIndex?: unknown; model: { indexBuilt?: boolean }; typescriptIndexBuilt?(): boolean };
+    ["the Model view and the Properties view read the server's model", async () => {
+      const api2 = api as TestApi & { serverIndex?: unknown };
       assert.ok(api2.serverIndex, "the server's model mirror is on");
       const car = api.provider.getChildren(await rootOf("Vehicle")).find((n) => labelOf(n) === "Car")!;
       const engine = api.provider.getChildren(car)[0]!;
       api.properties.select(engine);
       await waitFor(() => JSON.stringify(api.properties.state() ?? null).includes("engine"), 3000, "the Properties view shows engine");
-      assert.strictEqual(api2.model.indexBuilt, false, "browsing the Model view and the Properties view built the TypeScript ModelIndex");
-      assert.strictEqual(api2.typescriptIndexBuilt?.(), false, "the TypeScript ModelIndex build counter stays 0 (sysml.core rust)");
       // The Markdown preview resolves a linked diagram against the server's model too (#622).
       const md = path.join(folder.fsPath, "tmp-rust-preview.md");
       writeFileSync(md, "# Notes\n\n[Ports](ports-general.sysmld)\n");
@@ -515,8 +513,6 @@ export async function run(): Promise<void> {
           const html = String(await vscode.commands.executeCommand("markdown.api.render", await vscode.workspace.openTextDocument(md)));
           assert.ok(html.includes('class="sysml-diagram"') && html.includes("data-sysml-vm="), `the diagram is drawn from the server's model: ${html.slice(0, 400)}`);
         }, "the Markdown preview resolves the diagram", 30_000);
-        assert.strictEqual(api2.model.indexBuilt, false, "rendering a Markdown preview built the TypeScript ModelIndex");
-        assert.strictEqual(api2.typescriptIndexBuilt?.(), false, "the TypeScript ModelIndex build counter stays 0 after a preview render (sysml.core rust)");
       } finally { rmSync(md, { force: true }); }
       // A structure diagram and a state diagram open and render on the server's model too (#618).
       for (const [file, ids] of [["ports-general.sysmld", ["n1", "n2", "n3", "n4", "n5"]], ["lamp-state-transition.sysmld", []]] as const) {
@@ -524,8 +520,6 @@ export async function run(): Promise<void> {
         await api.diagram.open(uri);
         await waitFor(() => api.diagram.openTiming(uri)?.rendered !== undefined, 30_000, `${file} rendered`);
         if (ids.length) assert.ok(ids.every((id) => api.diagram.state(uri).doc?.nodes.some((n) => n.id === id)), `${file} drew its nodes`);
-        assert.strictEqual(api2.model.indexBuilt, false, `opening ${file} built the TypeScript ModelIndex`);
-        assert.strictEqual(api2.typescriptIndexBuilt?.(), false, `the TypeScript ModelIndex build counter stays 0 after opening ${file} (sysml.core rust)`);
       }
       // Diagram gestures read the server's model too (#618, part 2): add an element and show related elements on a copy of the diagram.
       const gfile = "tmp-rust-gesture.sysmld";
@@ -542,21 +536,17 @@ export async function run(): Promise<void> {
         await api.diagram.gesture(guri, { kind: "select", id: "n1" });
         await api.diagram.gesture(guri, { kind: "menu", id: "n1", action: "displayRelated" });
         await waitFor(() => (api.diagram.state(guri).doc?.nodes.length ?? 0) >= withCar, 10_000, "show related ran");
-        assert.strictEqual(api2.model.indexBuilt, false, "diagram gestures built the TypeScript ModelIndex");
-        assert.strictEqual(api2.typescriptIndexBuilt?.(), false, "the TypeScript ModelIndex build counter stays 0 after diagram gestures (sysml.core rust)");
       } finally {
         api.diagram.setUi(undefined);
         rmSync(path.join(folder.fsPath, gfile), { force: true });
       }
     }],
-    ["the requirements editor reads the server's model: opening it builds no TypeScript index (sysml.core rust)", async () => {
-      const api2 = api as TestApi & { typescriptIndexBuilt?(): boolean };
+    ["the requirements editor reads the server's model", async () => {
       const scope = { kind: "package", qualifiedName: "Requirements" } as const;
       await api.requirements.open(scope, "document");
       try {
         await api.requirements.settled(scope);
         assert.ok((await api.requirements.metrics(scope)).document.items.length > 0, "the document shows requirements");
-        assert.strictEqual(api2.typescriptIndexBuilt?.(), false, "opening the requirements editor built the TypeScript ModelIndex");
         // After an edit, settled() waits for the server's model too: the rename shows at once.
         const before = (await api.requirements.metrics(scope)).document.items.find((i) => i.name === "VehicleMass");
         assert.ok(before, "VehicleMass is in the document");
@@ -570,9 +560,7 @@ export async function run(): Promise<void> {
         await api.requirements.close(scope).catch(() => undefined);
       }
     }],
-    ["the Model view and the Properties view stay off the TypeScript index while agent model tools run (sysml.core rust)", async () => {
-      const api2 = api as TestApi & { typescriptIndexBuilt?(): boolean };
-      assert.strictEqual(api2.typescriptIndexBuilt?.(), false, "no TypeScript index was built before the agent calls");
+    ["agent model tools are answered by the server and give the same text over Language Model Tools and MCP", async () => {
       // The agent path (Language Model Tools and MCP) sends model tools to the server's sysml/tool.
       for (const [name, input] of [["sysml_list_files", {}], ["sysml_get_element_tree", { depth: 1 }], ["sysml_get_element", { qualifiedName: "Vehicle::Car" }], ["sysml_validate", {}]] as Array<[string, object]>) {
         const a = await viaLm(name, input);
@@ -582,7 +570,6 @@ export async function run(): Promise<void> {
       }
       const car = JSON.parse((await viaLm("sysml_get_element", { qualifiedName: "Vehicle::Car" })).text) as { elements?: Array<{ qualifiedName?: string }> };
       assert.strictEqual(car.elements?.[0]?.qualifiedName, "Vehicle::Car", "the server answered the element");
-      assert.strictEqual(api2.typescriptIndexBuilt?.(), false, "model tool calls built the TypeScript ModelIndex");
     }],
     ["channel contract: every tool gives identical text over Language Model Tools and MCP", async () => {
       await api.agent.apply();

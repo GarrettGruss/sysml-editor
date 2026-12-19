@@ -41,7 +41,7 @@ package SysMLEditorCapabilities {
         doc /* Let an agent drive the editor's user interface and teach a user step by step with highlights, waiting for the user to act. */
     }
     #Capability part def StartAndConnect {
-        doc /* Start with the workspace, choose the Rust or the TypeScript core, and make the model server reachable by the editor, the command line and agents. */
+        doc /* Start with the workspace, find the server binary, and make the model server reachable by the editor, the command line and agents. */
     }
     #Capability part def DeliverVersions {
         doc /* Deliver versions to users through reviewed deploy pull requests, tags, release builds and the acceptance gallery. */

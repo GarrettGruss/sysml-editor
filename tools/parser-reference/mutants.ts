@@ -1,4 +1,4 @@
-/** Seeded invalid variants of a text for the parser gate (dev only; copied from src/parser/exact-reference.ts). */
+/** Seeded invalid variants of a text for the parser gate (dev only). */
 import { CharStream, CommonTokenStream } from "antlr4ng";
 import { SysMLv2Lexer } from "./generated/SysMLv2Lexer.js";
 

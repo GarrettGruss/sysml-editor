@@ -129,6 +129,14 @@ jobs:
       - run: cargo build -p sysml-cli
       - run: npm ci
       - run: npm run typecheck
+      - name: No reference to the removed TypeScript core (#514)
+        # Exclusions: openspec/changes (plans and decisions record the removal), docs/gallery (frozen snapshots),
+        # CHANGELOG* (release history), crates (Rust modules src/edit and the Rust ModelIndex), architecture (the
+        # logical model names the Rust ModelIndex component), this file (it holds the pattern).
+        run: |
+          if git grep -nE "(^|[^a-z/-])src/(parser|edit|workspace)/|ModelIndex|TypeScript core" -- . ':!openspec/changes' ':!docs/gallery' ':!CHANGELOG*' ':!crates' ':!architecture' ':!.github/workflows/ci.yml'; then
+            echo "References to the removed TypeScript core found"; exit 1
+          fi
       - run: npm run build
       # No universal vsix (D4): the installed-extension tests use the linux-x64 package with the debug server inside.
       - name: Package the vsix with the server binary
