@@ -50,8 +50,6 @@ describe("layering", () => {
   // The core must not depend on the extension host. The remaining edges are listed here and shrink to nothing as the core is removed (#747, #514).
   const ALLOWED = new Set([
     "edit/behavior.ts -> diagram",
-    "edit/rename.ts -> diagram",
-    "edit/requirement-parts.ts -> requirements",
     "edit/requirements.ts -> requirements",
   ]);
   it("the core does not import the extension host beyond the allow-list", () => {
@@ -66,5 +64,7 @@ describe("layering", () => {
       }
     }
     expect([...seen].filter((e) => !ALLOWED.has(e)).sort()).toEqual([]);
+    // An edge that is gone must leave the list, so it only shrinks.
+    expect([...ALLOWED].filter((e) => !seen.has(e)).sort()).toEqual([]);
   });
 });

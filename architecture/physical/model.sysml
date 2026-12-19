@@ -6182,7 +6182,7 @@ package PhysicalModel {
         }
     }
     part src_requirements_relations {
-        // hash: d3530f2c7456e364
+        // hash: fbeacd7cda709f68
         @CodeRef { path = "src/requirements/relations.ts"; symbol = "src/requirements/relations"; 'language' = "typescript"; }
         action allDerivations {
             // hash: 495dcd3c99d3c738
@@ -6203,10 +6203,6 @@ package PhysicalModel {
         action isNegatedSatisfy {
             // hash: 3997845619c0eca8
             @CodeRef { path = "src/requirements/relations.ts"; symbol = "src/requirements/relations#isNegatedSatisfy"; 'language' = "typescript"; }
-        }
-        action isRequirement {
-            // hash: 9c250f7c111257d8
-            @CodeRef { path = "src/requirements/relations.ts"; symbol = "src/requirements/relations#isRequirement"; 'language' = "typescript"; }
         }
         action isVerificationCase {
             // hash: 2b46749f8a6727fa
@@ -11088,6 +11084,8 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_requirements_relations_to_src_model from src_requirements_relations to src_model;
     /* import edge */
+    dependency import_src_requirements_relations_to_src_shared_requirement_kind from src_requirements_relations to src_shared_requirement_kind;
+    /* import edge */
     dependency import_src_requirements_view_model_to_src_model from src_requirements_view_model to src_model;
     /* import edge */
     dependency import_src_requirements_view_model_to_src_model_service_kinds from src_requirements_view_model to src_model_service_kinds;
@@ -14690,7 +14688,7 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_edit_requirements_planDerivation_to_src_requirements_relations_derivationOf from src_edit_requirements::planDerivation to src_requirements_relations::derivationOf;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planDerivation_to_src_requirements_relations_isRequirement from src_edit_requirements::planDerivation to src_requirements_relations::isRequirement;
+    dependency call_src_edit_requirements_planDerivation_to_src_shared_requirement_kind_isRequirement from src_edit_requirements::planDerivation to src_shared_requirement_kind::isRequirement;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_edit_requirements_planMoveMember_to_src_edit_body_insertDecls from src_edit_requirements::planMoveMember to src_edit_body::insertDecls;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
@@ -14742,13 +14740,13 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_edit_requirements_planVerify_to_src_edit_types_fail from src_edit_requirements::planVerify to src_edit_types::fail;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planVerify_to_src_requirements_relations_isRequirement from src_edit_requirements::planVerify to src_requirements_relations::isRequirement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_edit_requirements_planVerify_to_src_requirements_relations_isVerificationCase from src_edit_requirements::planVerify to src_requirements_relations::isVerificationCase;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_edit_requirements_planVerify_to_src_requirements_relations_isVerifyStatement from src_edit_requirements::planVerify to src_requirements_relations::isVerifyStatement;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_edit_requirements_planVerify_to_src_requirements_relations_verifiedRequirement from src_edit_requirements::planVerify to src_requirements_relations::verifiedRequirement;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_edit_requirements_planVerify_to_src_shared_requirement_kind_isRequirement from src_edit_requirements::planVerify to src_shared_requirement_kind::isRequirement;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_edit_requirements_positionBefore_to_src_edit_decl_attachedStart from src_edit_requirements::positionBefore to src_edit_decl::attachedStart;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
@@ -15260,7 +15258,7 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_requirements_configurations_buildConfigurations_to_src_edit_variability_valueSpan from src_requirements_configurations::buildConfigurations to src_edit_variability::valueSpan;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_requirements_controller_countContents_to_src_requirements_relations_isRequirement from src_requirements_controller::countContents to src_requirements_relations::isRequirement;
+    dependency call_src_requirements_controller_countContents_to_src_shared_requirement_kind_isRequirement from src_requirements_controller::countContents to src_shared_requirement_kind::isRequirement;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_requirements_document_markdown_documentToMarkdown_to_src_requirements_document_model_sectionLabel from src_requirements_document_markdown::documentToMarkdown to src_requirements_document_model::sectionLabel;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
@@ -15278,7 +15276,7 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_requirements_document_model_numbered_to_src_requirements_document_model_letter from src_requirements_document_model::numbered to src_requirements_document_model::letter;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_requirements_document_model_numbered_to_src_requirements_relations_isRequirement from src_requirements_document_model::numbered to src_requirements_relations::isRequirement;
+    dependency call_src_requirements_document_model_numbered_to_src_shared_requirement_kind_isRequirement from src_requirements_document_model::numbered to src_shared_requirement_kind::isRequirement;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_requirements_gaps_allowedForMove_to_src_requirements_gaps_subtreeOf from src_requirements_gaps::allowedForMove to src_requirements_gaps::subtreeOf;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
@@ -15316,8 +15314,6 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_requirements_queries_buildRelations_to_src_requirements_relations_isNegatedSatisfy from src_requirements_queries::buildRelations to src_requirements_relations::isNegatedSatisfy;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_requirements_queries_buildRelations_to_src_requirements_relations_isRequirement from src_requirements_queries::buildRelations to src_requirements_relations::isRequirement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_requirements_queries_buildRelations_to_src_requirements_relations_isVerifyStatement from src_requirements_queries::buildRelations to src_requirements_relations::isVerifyStatement;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_requirements_queries_buildRelations_to_src_requirements_relations_satisfyParts from src_requirements_queries::buildRelations to src_requirements_relations::satisfyParts;
@@ -15326,13 +15322,15 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_requirements_queries_buildRelations_to_src_requirements_relations_verifiedRequirement from src_requirements_queries::buildRelations to src_requirements_relations::verifiedRequirement;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_requirements_queries_buildRelations_to_src_shared_requirement_kind_isRequirement from src_requirements_queries::buildRelations to src_shared_requirement_kind::isRequirement;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_requirements_queries_describeRequirement_to_src_shared_terminator_unescapeTerminator from src_requirements_queries::describeRequirement to src_shared_terminator::unescapeTerminator;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_requirements_queries_listRequirements_to_src_requirements_queries_buildRelations from src_requirements_queries::listRequirements to src_requirements_queries::buildRelations;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_requirements_queries_listRequirements_to_src_requirements_queries_describeRequirement from src_requirements_queries::listRequirements to src_requirements_queries::describeRequirement;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_requirements_queries_listRequirements_to_src_requirements_relations_isRequirement from src_requirements_queries::listRequirements to src_requirements_relations::isRequirement;
+    dependency call_src_requirements_queries_listRequirements_to_src_shared_requirement_kind_isRequirement from src_requirements_queries::listRequirements to src_shared_requirement_kind::isRequirement;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_requirements_relations_allDerivations_to_src_requirements_relations_derivationOf from src_requirements_relations::allDerivations to src_requirements_relations::derivationOf;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
