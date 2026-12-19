@@ -32,14 +32,6 @@
       "h": 304
     },
     {
-      "id": "n21",
-      "ref": "StructureExtensionHost::ParseWorker",
-      "x": 300,
-      "y": 20,
-      "w": 253,
-      "h": 192
-    },
-    {
       "id": "n22",
       "ref": "StructureExtensionHost::CoreSelector",
       "x": 20,
@@ -88,14 +80,6 @@
       "h": 46
     },
     {
-      "id": "n29",
-      "ref": "PhysicalModel::src_workspace_parse_worker_client",
-      "x": 596,
-      "y": 1120,
-      "w": 230,
-      "h": 46
-    },
-    {
       "id": "n30",
       "ref": "PhysicalModel::src_util_gone_file",
       "x": 866,
@@ -109,30 +93,6 @@
       "x": 1073,
       "y": 1120,
       "w": 218,
-      "h": 46
-    },
-    {
-      "id": "n32",
-      "ref": "PhysicalModel::src_workspace_parse_worker_protocol",
-      "x": 1331,
-      "y": 1120,
-      "w": 247,
-      "h": 46
-    },
-    {
-      "id": "n33",
-      "ref": "PhysicalModel::src_workspace_scan_tracker",
-      "x": 1618,
-      "y": 1120,
-      "w": 188,
-      "h": 46
-    },
-    {
-      "id": "n34",
-      "ref": "PhysicalModel::src_parse_worker",
-      "x": 365,
-      "y": 369,
-      "w": 123,
       "h": 46
     },
     {

@@ -962,14 +962,12 @@ package SysMLEditorComponents {
     }
     #System part def ModelHost {
         doc /* Keeps the workspace documents in step with disk and editors, scans the workspace in a parse worker, applies edit plans as one workspace edit with undo, and publishes problems.
-            Subcomponents (level 3): ModelService, EditApplier, ModelInteraction, WorkspaceModel, ParseWorker, ProblemsPublisher, DiagramLintPublisher. The code is listed in each of them. */
+            Subcomponents (level 3): ModelService, EditApplier, ModelInteraction, WorkspaceModel, DiagramLintPublisher. The code is listed in each of them. */
         port vscodeApi : VsCodeApiPort;
         part modelService : StructureExtensionHost::ModelService;
         part editApplier : StructureExtensionHost::EditApplier;
         part modelInteraction : StructureExtensionHost::ModelInteraction;
         part workspaceModel : StructureExtensionHost::WorkspaceModel;
-        part parseWorker : StructureExtensionHost::ParseWorker;
-        part problemsPublisher : StructureExtensionHost::ProblemsPublisher;
         part diagramLintPublisher : StructureExtensionHost::DiagramLintPublisher;
         port fromDodafGenerator : ~ModelPort;
         port fromHost : ~ModelPort;
@@ -986,7 +984,6 @@ package SysMLEditorComponents {
         bind fromHost = editApplier.fromHost;
         bind fromHost = modelInteraction.fromHost;
         bind fromHost = modelService.fromHost;
-        bind fromHost = problemsPublisher.fromHost;
         bind fromHost = workspaceModel.fromHost;
         bind fromMarkdownPreview = workspaceModel.fromMarkdownPreview;
         bind fromPropertiesView = modelInteraction.fromPropertiesView;
@@ -995,14 +992,11 @@ package SysMLEditorComponents {
         bind fromRequirementsWebview = workspaceModel.fromRequirementsWebview;
         bind fromToolchain = editApplier.fromToolchain;
         bind fromToolchain = modelService.fromToolchain;
-        bind fromToolchain = problemsPublisher.fromToolchain;
         bind fromToolchain = workspaceModel.fromToolchain;
         bind toTypeScriptCore = diagramLintPublisher.toTypeScriptCore;
         bind toTypeScriptCore = editApplier.toTypeScriptCore;
         bind toTypeScriptCore = modelInteraction.toTypeScriptCore;
         bind toTypeScriptCore = modelService.toTypeScriptCore;
-        bind toTypeScriptCore = parseWorker.toTypeScriptCore;
-        bind toTypeScriptCore = problemsPublisher.toTypeScriptCore;
         bind toTypeScriptCore = workspaceModel.toTypeScriptCore;
         bind toDiagramHost = diagramLintPublisher.toDiagramHost;
         bind toDiagramHost = editApplier.toDiagramHost;
@@ -1014,17 +1008,10 @@ package SysMLEditorComponents {
         bind toModelTree = workspaceModel.toModelTree;
         bind toUiDriver = modelInteraction.toUiDriver;
         bind vscodeApi = editApplier.vscodeApi;
-        bind vscodeApi = problemsPublisher.vscodeApi;
         interface modelServiceToEditApplier : ModelServiceToEditApplier
             connect modelService.toEditApplier to editApplier.fromModelService;
-        interface editApplierToWorkspaceModel : EditApplierToWorkspaceModel
-            connect editApplier.toWorkspaceModel to workspaceModel.fromEditApplier;
         interface modelInteractionToModelService : ModelInteractionToModelService
             connect modelInteraction.toModelService to modelService.fromModelInteraction;
-        interface modelInteractionToWorkspaceModel : ModelInteractionToWorkspaceModel
-            connect modelInteraction.toWorkspaceModel to workspaceModel.fromModelInteraction;
-        interface workspaceModelToParseWorker : WorkspaceModelToParseWorker
-            connect workspaceModel.worker to parseWorker.host;
     }
     #System part def DiagramHost {
         doc /* Host side of the diagram editor: opens diagram files, talks to the webview, resolves elements against the model, serves the diagram tools and keeps layout and style in memory until the user saves.
@@ -1832,20 +1819,14 @@ package SysMLEditorComponents {
             connect cli.physical to physicalModeler.invocation;
         interface toolchainToCli : ToolchainToCli
             connect toolchain.cli to cli.invocation;
-        interface diagramWebviewToTypeScriptCore : DiagramWebviewToTypeScriptCore
-            connect diagramWebview.toTypeScriptCore to typeScriptCore.fromDiagramWebview;
         interface extensionHostToTypeScriptCore : ExtensionHostToTypeScriptCore
             connect extensionHost.toTypeScriptCore to typeScriptCore.fromExtensionHost;
         interface languageServerToCore : LanguageServerToCore
             connect languageServer.toCore to core.fromLanguageServer;
-        interface markdownPreviewToTypeScriptCore : MarkdownPreviewToTypeScriptCore
-            connect markdownPreview.toTypeScriptCore to typeScriptCore.fromMarkdownPreview;
         interface mcpToTypeScriptCore : McpToTypeScriptCore
             connect mcp.toTypeScriptCore to typeScriptCore.fromMcp;
         interface physicalModelerToCore : PhysicalModelerToCore
             connect physicalModeler.toCore to core.fromPhysicalModeler;
-        interface requirementsWebviewToTypeScriptCore : RequirementsWebviewToTypeScriptCore
-            connect requirementsWebview.toTypeScriptCore to typeScriptCore.fromRequirementsWebview;
         interface toolchainToTypeScriptCore : ToolchainToTypeScriptCore
             connect toolchain.toTypeScriptCore to typeScriptCore.fromToolchain;
         interface extensionHostToDiagramWebview : ExtensionHostToDiagramWebview

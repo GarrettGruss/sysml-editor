@@ -33,10 +33,6 @@ package SysMLEditorLinks {
         item 'sysml parse' : ToolCall;
     }
 
-    interface def DiagramWebviewToTypeScriptCore :> ModelLink {
-        doc /* diagramWebview uses typeScriptCore through in-process model access. Code: 1 import and call edges from diagramWebview to typeScriptCore (renderer -> tsEditPlanner). For example src/webview/diagram/renderer.ts -> src/edit/shorthand-parse.ts. This is a layering smell kept on purpose: the webview imports the TypeScript edit planner (issue #745), although diagrams are drawn only in the webview and model edits are planned by the server; the interface matches the code until the import is removed. */
-    }
-
     interface def ExtensionHostToTypeScriptCore :> ModelLink {
         doc /* extensionHost uses typeScriptCore through in-process model access. Code: 128 import and call edges from extensionHost to typeScriptCore (diagramHost -> tsEditPlanner, tsModelIndex, tsToolHandlers; dodafGenerator -> tsModelIndex, tsToolHandlers; host -> tsEditPlanner, tsModelIndex, tsToolHandlers; modelHost -> tsEditPlanner, tsModelIndex, tsParser, tsToolHandlers; modelTree -> tsEditPlanner, tsModelIndex; propertiesView -> tsModelIndex; uiDriver -> tsToolHandlers). 36 edges back from typeScriptCore to extensionHost (tsEditPlanner -> diagramHost; tsToolHandlers -> diagramHost, dodafGenerator, modelHost, modelTree, uiDriver). For example src/agent-ui-driver.ts -> src/agent-tools/ui-driver.ts; src/agent-ui-driver.ts -> src/agent-tools/ui-support.ts. */
     }
@@ -45,20 +41,12 @@ package SysMLEditorLinks {
         doc /* languageServer uses core through in-process model access. Code: 26 import and call edges from languageServer to core (lspRouter -> editPlanner, editorAssist, elementIds, manifestLoader, modelIndex, parser, toolHandlers, workspaceEngine; planService -> diagramSerializer, editPlanner, elementIds, workspaceEngine; workspaceHub -> editPlanner, elementIds, toolHandlers). For example crates/sysml-ls/src/lib.rs -> crates/sysml-core/src/lib.rs; crates/sysml-ls/src/lib.rs -> crates/sysml-core/src/apply.rs. */
     }
 
-    interface def MarkdownPreviewToTypeScriptCore :> ModelLink {
-        doc /* markdownPreview uses typeScriptCore through in-process model access. Code: 2 import and call edges from markdownPreview to typeScriptCore (plugin -> tsModelIndex). For example src/markdown/preview.ts -> src/model/index.ts; src/markdown/resolve.ts -> src/model/index.ts. */
-    }
-
     interface def McpToTypeScriptCore :> ModelLink {
         doc /* mcp uses typeScriptCore through in-process model access. Code: 4 import and call edges from mcp to typeScriptCore (channels -> tsModelIndex, tsToolHandlers; server -> tsToolHandlers). 1 edges back from typeScriptCore to mcp (tsToolHandlers -> skills). For example src/agent-integration.ts -> src/agent-tools/index.ts; src/agent-integration.ts -> src/model/index.ts. */
     }
 
     interface def PhysicalModelerToCore :> ModelLink {
         doc /* physicalModeler uses core through in-process model access. Code: 24 import and call edges from physicalModeler to core (allocations -> elementIds, modelIndex, parser; driftChecker -> elementIds, modelIndex, parser; extractor -> elementIds, modelIndex, parser; runner -> manifestLoader, parser, elementIds). For example crates/sysml-physical/src/alloc.rs -> crates/sysml-core/src/lib.rs; crates/sysml-physical/src/alloc.rs -> crates/sysml-core/src/parser/mod.rs. */
-    }
-
-    interface def RequirementsWebviewToTypeScriptCore :> ModelLink {
-        doc /* requirementsWebview uses typeScriptCore through in-process model access. Code: 22 import and call edges from requirementsWebview to typeScriptCore (requirementsHost -> tsEditPlanner, tsModelIndex). 15 edges back from typeScriptCore to requirementsWebview (tsEditPlanner -> requirementsHost; tsToolHandlers -> requirementsHost). For example src/requirements/commands.ts -> src/model/index.ts; src/requirements/configurations.ts -> src/edit/variability.ts. */
     }
 
     interface def ToolchainToTypeScriptCore :> ModelLink {
@@ -1055,21 +1043,8 @@ package SysMLEditorLinks {
         doc /* modelService uses editApplier through in-process model access. Code: 4 import and call edges from modelService to editApplier (modelService -> editApplier). 1 edges back from editApplier to modelService (editApplier -> modelService). For example src/model-service/index.ts -> src/model-service/diagram-changes.ts; src/model-service/index.ts -> src/model-service/undo.ts. */
     }
 
-    interface def EditApplierToWorkspaceModel :> CallLink {
-        doc /* editApplier uses workspaceModel through in-process calls. Code: 1 import and call edges from editApplier to workspaceModel (editApplier -> workspaceModel). For example src/model-service/vscode-host.ts -> src/workspace/workspace-model.ts. */
-    }
-
     interface def ModelInteractionToModelService :> ModelLink {
         doc /* modelInteraction uses modelService through in-process model access. Code: 5 import and call edges from modelInteraction to modelService (modelInteraction -> modelService). For example src/model-service/commands.ts -> src/model-service/delete-file.ts; src/model-service/interactive.ts -> src/model-service/browser.ts. */
-    }
-
-    interface def ModelInteractionToWorkspaceModel :> CallLink {
-        doc /* modelInteraction uses workspaceModel through in-process calls. Code: 1 import and call edges from modelInteraction to workspaceModel (modelInteraction -> workspaceModel). For example src/model-service/commands.ts -> src/workspace/workspace-model.ts. */
-    }
-
-    interface def WorkspaceModelToParseWorker :> WorkerLink {
-        doc /* postMessage between the extension host and its parse worker thread (worker_threads). 1 edges back from parseWorker to workspaceModel (parseWorker -> workspaceModel). For example src/parse-worker.ts -> src/workspace/parse-worker-protocol.ts. */
-        @Physical::Protocol;
     }
 
     interface def NewEntryFlowToTreeModel :> ModelLink {

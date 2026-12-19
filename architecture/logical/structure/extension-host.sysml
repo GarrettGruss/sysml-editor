@@ -157,34 +157,15 @@ package StructureExtensionHost {
         port toWorkspaceModel : CallPort;
     }
     #System part def WorkspaceModel {
-        doc /* Keeps one shared model index in step with the workspace: initial scan with a progress tracker, file events, open documents and the main-thread side of the parse worker.
-            Code: src/workspace/{workspace-model,scan-tracker,gone-file,parse-worker-client,parse-worker-protocol}.ts. */
+        doc /* Says which `.sysml` files belong to the model (`sysml.exclude`, `search.exclude`) and reports folders created or deleted; the model itself is the language server's.
+            Code: src/workspace/workspace-model.ts. */
         perform action scan : ScanWorkspace;
-        port worker : WorkerPort;
-        port fromEditApplier : ~CallPort;
         port fromHost : ~ModelPort;
         port fromMarkdownPreview : ~CallPort;
-        port fromModelInteraction : ~CallPort;
         port fromRequirementsWebview : ~ModelPort;
         port fromToolchain : ~CallPort;
         port toTypeScriptCore : ModelPort;
         port toModelTree : ModelPort;
-    }
-    #System part def ParseWorker {
-        doc /* The parse worker thread: gives precise syntax errors and the model of a file without blocking the extension host.
-            Code: src/parse-worker.ts. */
-        perform action parseInWorker : ParseInWorker;
-        port host : ~WorkerPort;
-        port toTypeScriptCore : ModelPort;
-    }
-    #System part def ProblemsPublisher {
-        doc /* Publishes each file's problems, syntax errors and specification-rule results, to the Problems panel and keeps them current, with a cache per text and index revision.
-            Code: src/diagnostics/{publisher,problems,spec-cache,spec-rules}.ts. */
-        perform action publish : PublishProblems;
-        port fromHost : ~ModelPort;
-        port fromToolchain : ~CallPort;
-        port toTypeScriptCore : ModelPort;
-        port vscodeApi : VsCodeApiPort;
     }
     #System part def DiagramLintPublisher {
         doc /* Runs the diagram linter (diagrams that are too big, idle lifelines) for saved .sysmld files and publishes its warnings to the Problems panel.

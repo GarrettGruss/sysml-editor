@@ -48,22 +48,6 @@
       "h": 46
     },
     {
-      "id": "n15",
-      "ref": "PhysicalModel::src_agent_tools_requirements_tools",
-      "x": 1146,
-      "y": 577,
-      "w": 231,
-      "h": 46
-    },
-    {
-      "id": "n16",
-      "ref": "PhysicalModel::src_agent_tools_guide_tool",
-      "x": 1417,
-      "y": 577,
-      "w": 180,
-      "h": 46
-    },
-    {
       "id": "n9",
       "ref": "SysMLEditorComponents::TsToolHandlers",
       "x": 61,

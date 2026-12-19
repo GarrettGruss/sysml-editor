@@ -29,7 +29,7 @@ infrastructure = [
   "src/diagram/file-gone.ts",
   "src/skills/**",
   "scripts/scrape-cameo-docs.mjs",
-  "tools/parser-reference/{builder,mutants,parse}.ts",
+  "tools/parser-reference/{builder,mutants,parse,reference}.ts",
 ]
 # A physical module or entry point that traces to no logical element fails CI instead of warning:
 # new code must be allocated or marked infrastructure.

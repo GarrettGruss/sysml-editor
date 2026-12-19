@@ -163,12 +163,6 @@ package SysMLEditorFunctions {
         in intent : EditIntent;
         out plan : EditPlan;
     }
-    #SystemFunction action def PublishProblems {
-        doc /* Show the problems of the model and of diagram files in the editor's Problems view. Performed by ProblemsPublisher; code: src/diagnostics/{publisher,problems,spec-cache,spec-rules}.ts. */
-        in problems : Diagnostic;
-        out shown : Diagnostic;
-        action diagramLint : PublishDiagramLint;
-    }
     #SystemFunction action def HostDiagram {
         doc /* Open a diagram file, exchange messages with its webview, resolve its elements against the model and keep layout and style unsaved until the user saves. Performed by DiagramCustomEditor; code: src/diagram/{diagram-editor,session,open-phases,protocol,intent-check,crossing-store,selection-follow,gesture-drop,nav-history}.ts. */
         in document : DiagramDocument;
@@ -773,11 +767,6 @@ package SysMLEditorFunctions {
         doc /* Ask the user the questions of a model edit, confirm destructive ones and run the tree edit commands, including Delete File, whose confirmation text comes from delete-file.ts of the model service (src/model-service/interactive.ts, commands.ts). */
         in gesture : UserGesture;
         out intent : EditIntent;
-    }
-    #SystemFunction action def ParseInWorker {
-        doc /* Parse a file on the worker thread and return its errors and model (src/parse-worker.ts). */
-        in text : SysmlText;
-        out model : ModelSnapshot;
     }
     #SystemFunction action def PublishDiagramLint {
         doc /* Lint saved diagram files and publish the warnings to the Problems panel (src/diagnostics/diagram-publisher.ts, src/diagram/lint.ts). */
