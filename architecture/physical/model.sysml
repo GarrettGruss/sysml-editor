@@ -7416,7 +7416,7 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_routing {
-        // hash: c93cc378dc0f22d3
+        // hash: 767a50939028a571
         @CodeRef { path = "src/webview/diagram/routing.ts"; symbol = "src/webview/diagram/routing"; 'language' = "typescript"; }
         action alongBorder {
             // hash: 9002b8c55ffd82d4
@@ -7451,7 +7451,7 @@ package PhysicalModel {
             @CodeRef { path = "src/webview/diagram/routing.ts"; symbol = "src/webview/diagram/routing#edgeRoute"; 'language' = "typescript"; }
         }
         action fanColumns {
-            // hash: bc1cfe369302b96e
+            // hash: 79a146a4d1170a22
             @CodeRef { path = "src/webview/diagram/routing.ts"; symbol = "src/webview/diagram/routing#fanColumns"; 'language' = "typescript"; }
         }
         action generalizationTree {

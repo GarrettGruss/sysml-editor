@@ -240,3 +240,18 @@ describe("delegation from a boundary port (#772)", () => {
     expect(r[1]!.x).toBeGreaterThan(r[0]!.x);
   });
 });
+
+describe("fanColumns with a line between two hubs (#764)", () => {
+  it("re-routes a line in at most one group when both of its ends lead groups of one size", async () => {
+    const { fanColumns } = await import("./routing.js");
+    const h1 = box(0, 100, 90, 30), h2 = box(600, 100, 90, 30);
+    const col1 = [box(300, 0, 100, 40), box(300, 200, 100, 40)], col2 = [box(900, 0, 100, 40), box(900, 200, 100, 40)];
+    const mk = (s: typeof h1, t: typeof h1) => ({ pts: [{ x: s.x + s.w, y: s.y + 15 }, { x: (s.x + s.w + t.x) / 2, y: s.y + 15 }, { x: (s.x + s.w + t.x) / 2, y: t.y + 20 }, { x: t.x, y: t.y + 20 }], src: s, tgt: t, calls: 0, ok(this: { calls: number }) { this.calls++; return true; } });
+    const shared = mk(h1, h2);
+    const items = [shared, mk(h1, col1[0]!), mk(h2, col2[0]!)];
+    const run = () => { const c = items.map((i) => ({ ...i, pts: i.pts.map((p) => ({ ...p })) })); fanColumns(c); return JSON.stringify(c.map((i) => i.pts)); };
+    expect(run()).toBe(run());
+    fanColumns(items);
+    expect(shared.calls).toBeLessThanOrEqual(1);
+  });
+});
