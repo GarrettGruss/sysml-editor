@@ -2,7 +2,6 @@
 import { readFileSync, statSync } from "node:fs";
 import * as vscode from "vscode";
 import type { ModelReader } from "../shared/model/reader.js";
-import type { WorkspaceModel } from "../workspace/workspace-model.js";
 import { sysmldPlugin, type MarkdownItLike } from "./plugin.js";
 import { DiagramCache, linkTarget, resolveLinkedDiagram } from "./resolve.js";
 
@@ -11,27 +10,24 @@ export class MarkdownPreview implements vscode.Disposable {
   private timer: ReturnType<typeof setTimeout> | undefined;
   private reporting = false;
 
-  /** With `reader` (sysml.core rust) the preview reads the server's model mirror and never builds the TypeScript index. */
-  constructor(private readonly model: WorkspaceModel, private readonly reader?: { index: ModelReader; ready: () => Promise<void> }) {
+  /** The preview reads the server's model mirror. */
+  constructor(reader: { index: ModelReader; ready: () => Promise<void> }) {
+    this.index = reader.index;
     let ready = false;
-    // A lazy model (sysml.core rust) is not built for the preview's sake; a preview that resolves a diagram builds it.
     // `reader.ready` is read per use: a server that was down answers a later call, which the index's first change triggers.
-    if (reader) {
-      const wait = (): void => void reader.ready().then(() => { ready = true; this.refresh(); }, () => {
-        const sub = reader.index.onDidChange(() => { sub.dispose(); wait(); });
-        this.subs.push(sub);
-      });
-      wait();
-    }
-    else model.whenBuilt(() => void model.ready.then(() => { ready = true; this.refresh(); }, () => {}));
+    const wait = (): void => void reader.ready().then(() => { ready = true; this.refresh(); }, () => {
+      const sub = reader.index.onDidChange(() => { sub.dispose(); wait(); });
+      this.subs.push(sub);
+    });
+    wait();
     this.isReady = () => ready;
     const watcher = vscode.workspace.createFileSystemWatcher("**/*.sysmld");
     this.subs.push(
-      this.index.onDidChange(() => this.refresh(true)),
+      reader.index.onDidChange(() => this.refresh(true)),
       watcher, watcher.onDidChange(() => this.refresh()), watcher.onDidCreate(() => this.refresh()), watcher.onDidDelete(() => this.refresh()),
     );
   }
-  private get index(): ModelReader { return this.reader?.index ?? this.model.index; }
+  private readonly index: ModelReader;
   private cache = new DiagramCache();
   /** Diagnostics for tests: refresh commands issued, and what each render embedded (index revision, nodes, compartment lines). */
   private refreshes = 0;
@@ -92,8 +88,8 @@ export class MarkdownPreview implements vscode.Disposable {
     this.timer = setTimeout(() => {
       const full = this.pendingFull;
       this.pendingFull = false;
-      // With the server's model only (the TypeScript index may finish derived data after its change event).
-      if (!full && this.reader && !this.anyLinkChanged()) return;
+      // A change of the model alone refreshes only when a diagram link changed.
+      if (!full && !this.anyLinkChanged()) return;
       this.refreshes++; void vscode.commands.executeCommand("markdown.preview.refresh").then(undefined, () => {});
     }, 150);
   }

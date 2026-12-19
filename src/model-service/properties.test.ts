@@ -8,9 +8,9 @@ import { buildProperties, fingerprint, handlePropertiesMessage, parsePropertiesM
 const U = "file:///w/m.sysml";
 const MODEL = "package P { doc /* A package. */ part def Vehicle { attribute mass; part engine; } part v : Vehicle [1]; part def Car :> Vehicle; satisfy R by v; requirement R; }";
 
-function setup(model = MODEL) {
+async function setup(model = MODEL) {
   const host = new FakeHost();
-  host.addDocument(U, model);
+  await host.addDocument(U, model);
   const svc = new ModelService(host);
   const q = (qn: string) => host.index.findByQualifiedName(qn)[0]!;
   const node = (qn: string) => ({ ...nodeForElement(host.index, q(qn))!, fp: fingerprint(q(qn)) });
@@ -19,8 +19,8 @@ function setup(model = MODEL) {
 }
 
 describe("buildProperties", () => {
-  test("shows the fields of a usage", () => {
-    const { state } = setup();
+  test("shows the fields of a usage", async () => {
+    const { state } = await setup();
     const s = state("P::v");
     expect(s.elementKind).toBe("part");
     expect(s.fields.name.value).toBe("v");
@@ -29,28 +29,28 @@ describe("buildProperties", () => {
     expect(s.fields.name.disabled).toBeUndefined();
   });
 
-  test("a definition has no type or multiplicity field to edit", () => {
-    const s = setup().state("P::Vehicle");
+  test("a definition has no type or multiplicity field to edit", async () => {
+    const s = (await setup()).state("P::Vehicle");
     expect(s.fields.type.disabled).toMatch(/usage/);
     expect(s.fields.multiplicity.disabled).toBeDefined();
     expect(s.fields.name.disabled).toBeUndefined();
     expect(s.inherited).toEqual([]);
   });
 
-  test("lists relationships with a clickable other end", () => {
-    const { state, node } = setup();
+  test("lists relationships with a clickable other end", async () => {
+    const { state, node } = await setup();
     expect(state("P::Car").relationships).toEqual([{ kind: "specializes", label: "Vehicle", target: node("P::Vehicle") }]);
     expect(state("P::v").relationships).toEqual([]);
     expect(state("P").relationships.map((r) => r.kind)).toContain("satisfy");
   });
 
-  test("lists inherited features of a usage read-only with a Redefine button", () => {
-    const s = setup().state("P::v");
+  test("lists inherited features of a usage read-only with a Redefine button", async () => {
+    const s = (await setup()).state("P::v");
     expect(s.inherited.map((i) => [i.name, i.declaredIn, i.canRedefine])).toEqual([["mass", "P::Vehicle", true], ["engine", "P::Vehicle", true]]);
   });
 
   test("Redefine is off, with a reason, where D100 refuses it", async () => {
-    const { host, svc, q, node, state } = setup();
+    const { host, svc, q, node, state } = await setup();
     await svc.redefine(q("P::v"), q("P::Vehicle::mass"));
     expect(host.disk.get(U)).toContain(":>> mass");
     expect(state("P::v").inherited.map((i) => i.name)).toEqual(["engine"]);
@@ -61,11 +61,11 @@ describe("buildProperties", () => {
     expect(blocked.inherited[0]!.redefineReason).toBeDefined();
   });
 
-  test("none and removed", () => {
-    const { host, node } = setup();
+  test("none and removed", async () => {
+    const { host, node } = await setup();
     expect(buildProperties(host.index, undefined)).toEqual({ kind: "none" });
     const n = node("P::v");
-    host.index.setDocument(U, "package P { }");
+    host.buffers.set(U, "package P { }"); await host.reload();
     expect(buildProperties(host.index, n)).toEqual({ kind: "removed" });
   });
 });
@@ -84,7 +84,7 @@ describe("parsePropertiesMessage", () => {
 });
 
 describe("edits from the panel (existing planners, saved at once)", () => {
-  function deps(s: ReturnType<typeof setup>) {
+  function deps(s: Awaited<ReturnType<typeof setup>>) {
     const gone: number[] = [];
     const stale: number[] = [];
     const reselected: string[] = [];
@@ -101,7 +101,7 @@ describe("edits from the panel (existing planners, saved at once)", () => {
   }
 
   test("rename, retype, multiplicity and documentation are written to the file", async () => {
-    const s = setup();
+    const s = await setup();
     const { d } = deps(s);
     const ref = s.node("P::v");
     await handlePropertiesMessage(d, { type: "setProperties", ref, changes: { multiplicity: "2", documentation: "My vehicle." } });
@@ -115,7 +115,7 @@ describe("edits from the panel (existing planners, saved at once)", () => {
   });
 
   test("the Redefine button inserts :>> in the usage, never in the definition", async () => {
-    const s = setup();
+    const s = await setup();
     const { d } = deps(s);
     await handlePropertiesMessage(d, { type: "redefine", ref: s.node("P::v"), member: s.node("P::Vehicle::mass") });
     expect(s.host.disk.get(U)).toContain(":>> mass");
@@ -123,10 +123,10 @@ describe("edits from the panel (existing planners, saved at once)", () => {
   });
 
   test("a stale panel changes nothing and says so", async () => {
-    const s = setup();
+    const s = await setup();
     const { d, gone } = deps(s);
     const ref = s.node("P::v");
-    s.host.index.setDocument(U, "package P { }");
+    s.host.buffers.set(U, "package P { }"); await s.host.reload();
     const before = s.host.disk.get(U);
     await handlePropertiesMessage(d, { type: "setProperties", ref, changes: { name: "x" } });
     expect(gone).toEqual([1]);
@@ -134,13 +134,13 @@ describe("edits from the panel (existing planners, saved at once)", () => {
   });
 
   test("the planners refuse an inherited feature edited through a usage", async () => {
-    const s = setup();
+    const s = await setup();
     const r = await s.svc.setProperties({ element: s.q("P::Vehicle::mass"), context: s.q("P::v") }, { name: "m2" });
     expect(r.ok).toBe(false);
   });
 
   test("a rename from the panel keeps the panel on the element", async () => {
-    const s = setup();
+    const s = await setup();
     const { d, reselected, gone } = deps(s);
     await handlePropertiesMessage(d, { type: "setProperties", ref: s.node("P::v"), changes: { name: "w" } });
     expect(gone).toEqual([]);
@@ -149,11 +149,11 @@ describe("edits from the panel (existing planners, saved at once)", () => {
   });
 
   test("an edit aimed at a different element than the panel showed is refused", async () => {
-    const s = setup("package P { part a; part b; }");
+    const s = await setup("package P { part a; part b; }");
     const { d, stale } = deps(s);
     const ref = s.node("P::b");
     // Same positional id, different element after the text changed.
-    s.host.index.setDocument(U, "package P { part a; part c; part b; }".replace("part c; part b;", "part c;"));
+    s.host.buffers.set(U, "package P { part a; part c; part b; }".replace("part c; part b;", "part c;")); await s.host.reload();
     const before = s.host.index.findByQualifiedName("P::c").length;
     await handlePropertiesMessage(d, { type: "setProperties", ref: { ...ref, id: s.node("P::c").id }, changes: { name: "x" } });
     expect(before).toBe(1);
@@ -164,8 +164,8 @@ describe("edits from the panel (existing planners, saved at once)", () => {
 
 describe("expression field (D110)", () => {
   const M = "package P { part def A { attribute mass = 1000; attribute n; constraint c { mass > 1 } } action def X { attribute mass; action a1; action a2; first a1 if mass > 1 then a2; } part v; }";
-  test("shows the expression text and offers none on an element without one", () => {
-    const { state } = setup(M);
+  test("shows the expression text and offers none on an element without one", async () => {
+    const { state } = await setup(M);
     expect(state("P::A::mass").expression).toEqual({ label: "Value expression", value: "1000", exists: true });
     expect(state("P::A::n").expression).toEqual({ label: "Value expression", value: "", exists: false });
     expect(state("P::A::c").expression).toEqual({ label: "Constraint expression", value: "mass > 1", exists: true });
@@ -174,7 +174,7 @@ describe("expression field (D110)", () => {
   });
   test("a message carries the text; Update applies it at once and an invalid text is refused", async () => {
     expect(parsePropertiesMessage({ type: "setProperties", ref: { id: "a", uri: "b" }, changes: { expression: "1 + 2" } })).toMatchObject({ changes: { expression: "1 + 2" } });
-    const s = setup(M);
+    const s = await setup(M);
     const d: PropertiesEdits = { index: s.host.index, setProperties: (el, c) => s.svc.setProperties({ element: el }, c), redefine: (u, m) => s.svc.redefine(u, m), navigate: () => undefined, gone: () => undefined, stale: () => undefined, reselect: () => undefined };
     await handlePropertiesMessage(d, { type: "setProperties", ref: s.node("P::A::mass"), changes: { expression: "2 * 500" } });
     expect(s.host.disk.get(U)).toContain("attribute mass = 2 * 500;");
@@ -183,8 +183,8 @@ describe("expression field (D110)", () => {
     expect(bad.ok).toBe(false);
     expect(s.host.disk.get(U)).toBe(before);
   });
-  test("the tree shows the text as a one-line label and Relations lists what it uses only with the filter", () => {
-    const { host, q } = setup(M);
+  test("the tree shows the text as a one-line label and Relations lists what it uses only with the filter", async () => {
+    const { host, q } = await setup(M);
     const n = nodeForElement(host.index, q("P::A::mass"))!;
     expect(nodeInfo(host.index, n)!.description).toContain("= 1000");
     const c = nodeForElement(host.index, q("P::A::c"))!;

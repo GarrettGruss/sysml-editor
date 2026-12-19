@@ -1,6 +1,12 @@
 /** An in-memory `ModelHost` for tests (not part of the extension bundle). */
-import { applyEdits, groupByUri, sourceMatches, type DiagramUpdate, type LoadedDiagram, type PlanSource, type TextEdit } from "../edit/index.js";
-import { ModelIndex } from "../model/index.js";
+import { applyEdits, groupByUri } from "../shared/edit/text.js";
+import { sourceMatches } from "../shared/edit/hash.js";
+import { type DiagramUpdate, type PlanSource, type TextEdit } from "../shared/edit/types.js";
+import { type LoadedDiagram } from "../shared/edit/rename.js";
+import { modelOf } from "../../test/support/model.js";
+import { switchable } from "../../test/support/switchable.js";
+import { ServerIndex } from "../client/server-index.js";
+import type { ModelReader } from "../shared/model/reader.js";
 import { testPlanner } from "../../test/support/plan-server.js";
 import { plannedFollow, structuralChange } from "../diagram/planned-change.js";
 import { parseDiagram, serializeDiagram, type DiagramDocument } from "../shared/diagram-format.js";
@@ -8,8 +14,13 @@ import { makeSourceMapper } from "../diagram/resolve.js";
 import type { DiagramChange } from "./diagram-changes.js";
 import type { ApplyOutcome, ForceOutcome, ModelHost, OpOk } from "./service.js";
 
+/** The model before any document is added. */
+const emptyModel = new ServerIndex({ request: <T>() => Promise.resolve({ documents: [], missing: [] } as unknown as T), onChanged: () => () => {} }, { key: (u) => u, include: () => true, retries: 1 });
+
 export class FakeHost implements ModelHost {
-  readonly index: ModelIndex;
+  /** The model of `buffers`, read by the Rust core; it is replaced (and announced) by `reload()`, which every change of the buffers awaits. */
+  readonly index: ModelReader;
+  private readonly model: ReturnType<typeof switchable<ModelReader>>;
   /** The Rust server plans every edit: its planner is fed the documents of `buffers` (see `test/support/plan-server.ts`). */
   private readonly server = testPlanner(this, () => new Map([...this.buffers].filter(([u]) => /\.(sysml|kerml)$/.test(u))));
   serverPlan: ModelHost["serverPlan"] = (intent, diagrams) => this.server.planner.plan(intent, diagrams);
@@ -18,8 +29,15 @@ export class FakeHost implements ModelHost {
     return this.server.textOf(uri);
   }
 
-  constructor(index: ModelIndex = new ModelIndex()) {
-    this.index = index;
+  constructor() {
+    this.model = switchable<ModelReader>(emptyModel);
+    this.index = this.model.reader;
+  }
+
+  /** Read the model of the open buffers again (the server's answer for exactly these texts, no standard library). */
+  async reload(): Promise<void> {
+    const files = Object.fromEntries([...this.buffers].filter(([u]) => /\.(sysml|kerml)$/.test(u)));
+    this.model.set(await modelOf(files, { library: false }), Object.keys(files));
   }
 
   /** Open buffer text per document. */
@@ -42,10 +60,10 @@ export class FakeHost implements ModelHost {
   /** Diagram files whose forced change throws. */
   readonly failDiagrams = new Set<string>();
 
-  addDocument(uri: string, text: string): void {
+  async addDocument(uri: string, text: string): Promise<void> {
     this.buffers.set(uri, text);
     this.disk.set(uri, text);
-    this.index.setDocument(uri, text);
+    await this.reload();
   }
 
   addDiagram(uri: string, text: string, open = false): void {
@@ -64,7 +82,7 @@ export class FakeHost implements ModelHost {
   }
 
   async sync(): Promise<void> {
-    for (const [uri, text] of this.buffers) this.index.setDocument(uri, text);
+    await this.reload();
   }
 
   openDiagramText(uri: string): string | undefined {
@@ -86,8 +104,8 @@ export class FakeHost implements ModelHost {
     this.applied.push([...edits]);
     for (const [uri, es] of groupByUri([...edits])) {
       this.buffers.set(uri, applyEdits(this.buffers.get(uri)!, es));
-      this.index.setDocument(uri, this.buffers.get(uri)!);
     }
+    await this.reload();
     const unsaved: string[] = [];
     for (const uri of new Set(edits.map((e) => e.uri))) {
       if (this.failSave === true || (this.failSave && this.failSave.has(uri))) {
@@ -142,16 +160,16 @@ export class FakeHost implements ModelHost {
     for (const f of files) {
       this.buffers.set(f.uri, f.text);
       this.disk.set(f.uri, f.text);
-      this.index.setDocument(f.uri, f.text);
     }
+    await this.reload();
   }
 
   async removeFiles(uris: readonly string[]): Promise<void> {
     for (const u of uris) {
       this.buffers.delete(u);
       this.disk.delete(u);
-      this.index.removeDocument(u);
     }
+    await this.reload();
   }
 
   /** Planned updates an open diagram followed in memory. */

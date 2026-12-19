@@ -7,11 +7,11 @@ import { isLibraryUri } from "../shared/model/library-uri.js";
 import { quoteName } from "../shared/model/names.js";
 import { type Element } from "../shared/model/types.js";
 import { type ModelReader } from "../shared/model/reader.js";
-import { redefineProblem } from "../edit/redefine.js";
-import { canHaveDirection } from "../edit/direction.js";
+import { redefineProblem } from "../shared/edit/redefine.js";
+import { canHaveDirection } from "../shared/edit/direction.js";
 import { nodeForElement, resolveNode, type ModelNode } from "../tree/tree-model.js";
 import { unescapeTerminator } from "../shared/terminator.js";
-import { expressionSpan } from "../edit/expression.js";
+import { expressionSpan } from "../shared/edit/expression.js";
 
 /** A handle the webview echoes back; the host resolves it again, so a stale panel cannot edit the wrong element. */
 export interface ElementRef {

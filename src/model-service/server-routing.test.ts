@@ -16,9 +16,9 @@ const MODEL = `package P {
 }`;
 
 /** With the Rust core every model edit is planned by the server: the service sends an operation and never plans in TypeScript. */
-function setup(strict = false) {
+async function setup(strict = false) {
   const host = new FakeHost();
-  host.addDocument(U, MODEL);
+  await host.addDocument(U, MODEL);
   // As `ServerIndex` does: the service reads through a reader that has no `withTexts`, `setDocument` or planning support.
   if (strict) {
     const ix = host.index;
@@ -46,7 +46,7 @@ const ops = (s: (ServerIntent | ServerIntent[])[]): string[] => s.map((o) => (Ar
 
 describe("rust core routing", () => {
   test.each([false, true])("every intent group goes to model/plan (reader without withTexts: %s)", async (strict) => {
-    const { svc, sent, q } = setup(strict);
+    const { svc, sent, q } = await setup(strict);
     const v = q("P::v"), w = q("P::w"), car = q("P::Car"), veh = q("P::Vehicle"), a1 = q("P::A::a1"), a2 = q("P::A::a2"), r1 = q("P::R1"), s1 = q("P::S::s1");
     await svc.rename({ element: v }, "x"); // edit
     await svc.deleteElement({ element: v });
@@ -91,10 +91,10 @@ describe("rust core routing", () => {
   });
 
   test("relate maps ends from another model onto the reader by qualified name", async () => {
-    const { svc, sent, q } = setup(true);
+    const { svc, sent, q } = await setup(true);
     // Elements of a second parse of the same text (a diagram or requirements selection): not the reader's objects.
     const other = new FakeHost();
-    other.addDocument(U, MODEL);
+    await other.addDocument(U, MODEL);
     const o = (qn: string) => other.index.findByQualifiedName(qn)[0]!;
     expect(o("P::v")).not.toBe(q("P::v"));
     const kinds = await Promise.all([svc.relate(o("P::Truck"), o("P::Vehicle"), "specialization"), svc.relate(o("P::v"), o("P::w"), "subsetting"), svc.relate(o("P::v"), o("P::w"), "dependency")]);
@@ -104,14 +104,14 @@ describe("rust core routing", () => {
   });
 
   test("delete impact asks the server and maps a foreign element by qualified name", async () => {
-    const { host, svc, q } = setup(true);
+    const { host, svc, q } = await setup(true);
     const asked: { kind?: string; id?: { $el?: unknown } }[] = [];
     host.serverPreview = async (p) => {
       asked.push(p);
       return { direct: [], indirect: [] };
     };
     const other = new FakeHost();
-    other.addDocument(U, MODEL);
+    await other.addDocument(U, MODEL);
     const foreign = other.index.findByQualifiedName("P::Vehicle")[0]!;
     expect(foreign).not.toBe(q("P::Vehicle"));
     await svc.deleteImpact(foreign);
@@ -120,7 +120,7 @@ describe("rust core routing", () => {
   });
 
   test("relate plans every kind on the server and never needs the reader's texts", async () => {
-    const { svc, sent, q } = setup(true);
+    const { svc, sent, q } = await setup(true);
     const [v, w, car, veh, r1] = [q("P::v"), q("P::w"), q("P::Car"), q("P::Vehicle"), q("P::R1")];
     const a1 = q("P::A::a1"), a2 = q("P::A::a2"), s1 = q("P::S::s1");
     await svc.relate(q("P::Truck"), veh, "specialization");
@@ -138,7 +138,7 @@ describe("rust core routing", () => {
   });
 
   test("a subsetting to a sibling not yet referenced resolves by scope on a reader that resolves only written names", async () => {
-    const { svc, sent, q } = setup(true);
+    const { svc, sent, q } = await setup(true);
     const r = await svc.setProperties({ element: q("P::w") }, { subsets: "v" });
     expect(ops(sent)).toEqual(["setSubsetting"]);
     expect(r.ok).toBe(false); // the stub plan refuses; the point is that the check did not
@@ -148,7 +148,7 @@ describe("rust core routing", () => {
   });
 
   test("a feature a usage inherits is not changed from the usage, and the server is not asked", async () => {
-    const { svc, sent, q } = setup();
+    const { svc, sent, q } = await setup();
     const mass = q("P::Vehicle::mass");
     const v = q("P::v");
     for (const r of [await svc.rename({ element: mass, context: v }, "x"), await svc.setProperties({ element: mass, context: v }, { multiplicity: "[2]" }), await svc.deleteElement({ element: mass, context: v })]) {
@@ -158,7 +158,7 @@ describe("rust core routing", () => {
   });
 
   test("previews are read from the server too", async () => {
-    const { host, svc, q } = setup();
+    const { host, svc, q } = await setup();
     const kinds: unknown[] = [];
     host.serverPreview = async (p) => {
       kinds.push((p as { kind: string }).kind);
@@ -170,7 +170,7 @@ describe("rust core routing", () => {
   });
 
   test("an element without a qualified name is addressed by where it starts", async () => {
-    const { svc, sent, q } = setup();
+    const { svc, sent, q } = await setup();
     const succ = q("P::A").members.find((m) => m.kind === "succession")!;
     await svc.deleteElement({ element: succ });
     const id = (sent[0] as unknown as { id: { $el: unknown } }).id.$el;

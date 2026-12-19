@@ -11,8 +11,7 @@ describe("VsCodeModelHost.sync with a server reader", () => {
     const gate = new Promise<void>((r) => (release = r));
     let settledCalls = 0;
     const reader = { settled: () => (settledCalls++, gate) } as unknown as ModelReader;
-    const model = { index: {} } as never;
-    const host = new VsCodeModelHost(model, {} as never, {} as never, () => {}, undefined, reader);
+    const host = new VsCodeModelHost({} as never, {} as never, () => {}, undefined, reader);
     let done = false;
     const p = host.sync().then(() => (done = true));
     await Promise.resolve();

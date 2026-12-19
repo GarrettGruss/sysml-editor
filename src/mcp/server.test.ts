@@ -8,26 +8,23 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import { ModelIndex } from "../model/index.js";
+import { modelOf } from "../../test/support/model.js";
+import { LOCAL_TOOL_NAMES } from "../agent-tools/tools.js";
 import { callTool, toolDefinitions, validateSchema, type ToolContext, type UiDriver } from "../agent-tools/index.js";
 import { FakeDiagrams, fixtureDiagram, fixtureText } from "../agent-tools/test-support.js";
-import { FakeHost } from "../model-service/fake-host.js";
-import { ModelService } from "../model-service/service.js";
 import { discoveryFilePath, readLiveServer, removeDiscoveryFile, writeDiscoveryFile } from "./discovery.js";
 import { startMcpServer, tokenMatches, type RunningMcpServer } from "./server.js";
 
 const ROOT = "file:///w/";
-const index = new ModelIndex();
 const M_TEXT = "package P { part def Engine; part def Car { part engine : Engine; part gearbox; attribute n = 1; } requirement def Req; requirement def Req2; requirement ua; requirement ub; state def S { state off; state on; transition t1 first off then on; } action def Act { action a1; action a2; } part def Pt { part x; part y; } part pt1 : Pt; part def Fam { variation part gear : Engine { variant part low; variant part high; } } part cfg : Fam; use case def Drive; use case def Park; }";
-index.setDocument(ROOT + "m.sysml", M_TEXT);
-index.setDocument(ROOT + "DoDAF.sysml", readFileSync(path.join(__dirname, "../../resources/dodaf/DoDAF.sysml"), "utf8")); // sysml_dodaf_generate needs the library
-index.setDocument(ROOT + "bad.sysml", "package Q { part x : Nope; }");
-index.setDocument(ROOT + "ports.sysml", fixtureText("ports.sysml"));
+const index = await modelOf({
+  [ROOT + "m.sysml"]: M_TEXT,
+  [ROOT + "DoDAF.sysml"]: readFileSync(path.join(__dirname, "../../resources/dodaf/DoDAF.sysml"), "utf8"), // sysml_dodaf_generate needs the library
+  [ROOT + "bad.sysml"]: "package Q { part x : Nope; }",
+  [ROOT + "ports.sysml"]: fixtureText("ports.sysml"),
+}, { library: false });
 const diagrams = new FakeDiagrams();
 diagrams.files.set("ports-general.sysmld", fixtureDiagram("ports-general.sysmld"));
-const host = new FakeHost(index);
-host.buffers.set(ROOT + "m.sysml", M_TEXT);
-host.disk.set(ROOT + "m.sysml", M_TEXT);
 const PNG_B64 = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]).toString("base64");
 /** A driver that is on and does nothing, so the UI-control tools run over MCP like any other. */
 const uiDriver: UiDriver = {
@@ -53,7 +50,6 @@ const uiDriver: UiDriver = {
 const ctx: ToolContext = {
   ui: uiDriver,
   diagrams,
-  edits: { service: new ModelService(host), isTrusted: () => true, diagramUri: async (p) => ROOT + p },
   dodaf: { isTrusted: () => true, exists: async () => false, writeText: async () => {}, writeBytes: async () => {}, readBytes: async () => new Uint8Array() },
   index,
   uriToPath: (u) => (u.startsWith(ROOT) ? u.slice(ROOT.length) : undefined),
@@ -61,11 +57,6 @@ const ctx: ToolContext = {
 };
 
 const INPUTS: Record<string, unknown> = {
-  sysml_list_files: {},
-  sysml_get_element_tree: { depth: 1 },
-  sysml_get_element: { qualifiedName: "P::Car" },
-  sysml_validate: {},
-  sysml_guide: { topic: "sysml-modeling" },
   sysml_list_diagrams: {},
   sysml_read_diagram: { path: "ports-general.sysmld" },
   sysml_create_diagram: { root: "P::Car", kind: "general", path: "car.sysmld" },
@@ -76,36 +67,8 @@ const INPUTS: Record<string, unknown> = {
   sysml_diagram_view: { path: "ports-general.sysmld", icons: true },
   sysml_show_hide_diagram_members: { path: "ports-general.sysmld", node: "n4", show: ["motor"] },
   sysml_get_editor_context: {},
-  sysml_create_element: { owner: "P::Car", kind: "part", name: "wheel", type: "Engine" },
-  sysml_delete_element: { element: "P::Car::engine" },
-  sysml_rename_element: { element: "P::Engine", newName: "Motor" },
-  sysml_requirement_part: { op: "add", requirement: "P::ua", part: "require", expression: "true" },
-  sysml_add_case_member: { owner: "P::Drive", kind: "actor", name: "driver", type: "Engine" },
-  sysml_duplicate_element: { element: "P::Car::engine" },
-  sysml_export_package: { package: "P", file: "x.sysml" },
-  sysml_state_action: { state: "P::S", kind: "entry", op: "add", action: "init" },
-  sysml_create_variation: { owner: "P", name: "Choices", definition: true, variants: ["a", "b"] },
-  sysml_set_variant: { usage: "P::cfg", point: "gear", variant: "low" },
-  sysml_set_expression: { element: "P::Car::n", text: "2 + 3" },
-  sysml_delete_impact: { element: "P::Car::engine" },
-  sysml_related_elements: { element: "P::Car::engine" },
-  sysml_shown_in: { element: "P::Car::engine" },
-  sysml_set_visibility: { element: "P::Car::engine", visibility: "private" },
-  sysml_find_replace: { find: "Engine", replace: "Motor" },
-  sysml_set_element_properties: { element: "P::Car::engine", multiplicity: "2" },
-  sysml_create_relationship: { kind: "connection", owner: "P::Car", source: "P::Car::engine", target: "P::Car::gearbox" },
-  sysml_relationship_kinds: { source: "P::Car::engine", target: "P::Car::gearbox" },
-  sysml_repair_element: { op: "convert", element: "P::Car::gearbox", kind: "item" },
-  sysml_redefine_feature: { usage: "P::pt1", feature: "x", multiplicity: "2" },
-  sysml_read_requirements_document: { package: "P" },
-  sysml_read_verification_matrix: { package: "P" },
-  sysml_set_transition: { element: "P::S::t1", trigger: "Go", guard: "ready" },
   sysml_dodaf_generate: { root: "P", plan: true },
-  sysml_physical_extract: { check: true },
-  sysml_physical_allocate: { logical: "P::Car", physical: ["src/x.rs"] },
-  sysml_physical_check: {},
   sysml_diagram_check: {},
-  sysml_create_requirement: { owner: "P", name: "massLimit", id: "R1", documentation: "The mass shall be low." },
   sysml_ui_command: { command: "undo" },
   sysml_ui_answer: { cancel: true },
   sysml_ui_state: {},
@@ -116,20 +79,6 @@ const INPUTS: Record<string, unknown> = {
   sysml_ui_highlight: { chrome: "modelTree", text: "Here is the tree." },
   sysml_ui_wait_for_user: { timeoutSeconds: 1 },
 };
-/** More inputs of tools above: the relationship kinds of the requirements editor, over both channels. */
-const MORE: [string, unknown][] = [
-  ["sysml_create_relationship", { kind: "satisfy", requirement: "P::Req", by: "P::Car" }],
-  ["sysml_create_relationship", { kind: "verify", requirement: "P::Req", newVerificationCase: "check" }],
-  ["sysml_create_relationship", { kind: "derivation", original: "P::ua", derived: ["P::ub"] }],
-  // The behaviour statements: the same text over MCP and directly.
-  ["sysml_create_relationship", { kind: "succession", owner: "P::Act", source: "a1", target: "a2", guard: "x > 1" }],
-  ["sysml_create_relationship", { kind: "transition", owner: "P::S", source: "on", target: "off", trigger: "Stop", effect: "action log" }],
-  ["sysml_create_relationship", { kind: "message", owner: "P::Pt", from: "x", to: "y", name: "hello" }],
-];
-
-/** Tools with no TypeScript implementation: the Rust server answers them. */
-const SERVER_ONLY = new Set(["sysml_physical_extract", "sysml_physical_allocate", "sysml_physical_check", "sysml_diagram_check"]);
-
 let home: string;
 let workspace: string;
 let server: RunningMcpServer;
@@ -163,7 +112,7 @@ describe("tokenMatches", () => {
 });
 
 describe("MCP server over HTTP", () => {
-  it("sends instructions and serves the skills as prompts and through sysml_guide", async () => {
+  it("sends instructions and serves the skills as prompts", async () => {
     const c = await connect(server.token);
     try {
       expect(c.getInstructions()).toContain("sysml_guide");
@@ -172,34 +121,12 @@ describe("MCP server over HTTP", () => {
       expect(prompts.map((p) => p.name)).toEqual(SKILLS.map((s) => s.name));
       const got = await c.getPrompt({ name: "sysml-dodaf" });
       expect((got.messages[0]!.content as { text: string }).text).toBe(SKILLS.find((s) => s.name === "sysml-dodaf")!.body);
-      const guide = await c.callTool({ name: "sysml_guide", arguments: { topic: "sysml-dodaf" } });
-      expect((guide.content as { text: string }[])[0]!.text).toBe(SKILLS.find((s) => s.name === "sysml-dodaf")!.body);
     } finally {
       await c.close();
     }
   });
-  it("covers every tool definition in this test", () => {
-    expect(Object.keys(INPUTS).sort()).toEqual(toolDefinitions.map((t) => t.name).sort());
-  });
-  it("the requirement relationship kinds give the same result and text over MCP and directly", async () => {
-    const client = await connect(server.token);
-    for (const [name, input] of MORE) {
-      const reset = () => {
-        host.buffers.set(ROOT + "m.sysml", M_TEXT);
-        host.disk.set(ROOT + "m.sysml", M_TEXT);
-        index.setDocument(ROOT + "m.sysml", M_TEXT);
-      };
-      reset();
-      const r = await client.callTool({ name, arguments: input as Record<string, unknown> });
-      const viaMcp = host.buffers.get(ROOT + "m.sysml");
-      reset();
-      const expected = await callTool(name, input, ctx);
-      expect(r.content, JSON.stringify(input)).toEqual([{ type: "text", text: expected.text }]);
-      expect(r.isError).toBeUndefined();
-      expect(host.buffers.get(ROOT + "m.sysml")).toBe(viaMcp);
-      expect(viaMcp).not.toBe(M_TEXT);
-    }
-    await client.close();
+  it("covers every tool the extension serves itself (the others are answered by the language server)", () => {
+    expect(Object.keys(INPUTS).sort()).toEqual([...LOCAL_TOOL_NAMES].sort());
   });
   it("lists every definition with its schema", async () => {
     const client = await connect(server.token);
@@ -216,15 +143,8 @@ describe("MCP server over HTTP", () => {
   it("calls each tool and returns the handler text", async () => {
     const client = await connect(server.token);
     for (const [name, input] of Object.entries(INPUTS)) {
-      if (SERVER_ONLY.has(name)) continue; // implemented in Rust only (D179)
       const reset = () => {
-        host.buffers.set(ROOT + "m.sysml", M_TEXT);
-        host.disk.set(ROOT + "m.sysml", M_TEXT);
-        index.setDocument(ROOT + "m.sysml", M_TEXT);
         diagrams.files.delete("car.sysmld");
-        host.buffers.delete(ROOT + "x.sysml");
-        host.disk.delete(ROOT + "x.sysml");
-        index.removeDocument(ROOT + "x.sysml");
         diagrams.files.set("ports-general.sysmld", fixtureDiagram("ports-general.sysmld"));
       };
       reset();

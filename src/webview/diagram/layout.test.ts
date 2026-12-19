@@ -71,7 +71,7 @@ describe("layout", () => {
   });
   it("left and up keep nested nodes in their container below its compartments, ports on borders, and stored positions where they are", async () => {
     for (const d of ["left", "up"] as const) {
-      const vm = { ...vmOf("drivetrain-interconnection.sysmld"), layoutDirection: d };
+      const vm = { ...(await vmOf("drivetrain-interconnection.sysmld")), layoutDirection: d };
       const fwd = await layoutDiagram({ ...vm, layoutDirection: d === "left" ? "right" : "down" }, elk, measure);
       const l = await layoutDiagram(vm, elk, measure);
       const abs = absoluteBoxes(vm, l.boxes);
@@ -86,7 +86,7 @@ describe("layout", () => {
       }
       for (const b of abs.values()) { expect(b.x, d).toBeGreaterThanOrEqual(0); expect(b.y, d).toBeGreaterThanOrEqual(0); }
     }
-    const stored = { ...vmOf("ports-general-auto.sysmld"), layoutDirection: "left" as const };
+    const stored = { ...(await vmOf("ports-general-auto.sysmld")), layoutDirection: "left" as const };
     stored.nodes[0]!.geometry = { x: 100, y: 100 };
     const l = await layoutDiagram(stored, elk, measure);
     expect(l.boxes.get(stored.nodes[0]!.id)).toMatchObject({ x: 100, y: 100 });

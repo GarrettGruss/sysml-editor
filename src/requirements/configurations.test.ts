@@ -78,9 +78,9 @@ describe("buildConfigurations", () => {
 });
 
 describe("the setVariant intent", () => {
-  function controller() {
+  async function controller() {
     const host = new FakeHost();
-    host.addDocument(URI, MODEL);
+    await host.addDocument(URI, MODEL);
     const service = new ModelService(host);
     const ui = { confirm: async () => true, pickOne: async () => undefined, pickMany: async () => undefined, pickVerification: async () => undefined, inputName: async () => undefined, report: () => {} };
     const ctl = new RequirementsController(service, host.index, ui, { revealInTree: () => {}, goToText: () => {}, showInDiagram: () => {} }, () => "P::config");
@@ -88,7 +88,7 @@ describe("the setVariant intent", () => {
     return { host, ctl, row };
   }
   test("choosing and clearing a variant is a model edit, saved at once", async () => {
-    const { host, ctl, row } = controller();
+    const { host, ctl, row } = await controller();
     expect((await ctl.handle({ type: "setVariant", rootQn: "P::config", point: "engine", variant: "four" })).ok).toBe(true);
     expect(host.disk.get(URI)).toContain("part config :> family");
     expect(host.disk.get(URI)).toContain(":>> engine = engine::four");
@@ -98,7 +98,7 @@ describe("the setVariant intent", () => {
     expect(row("engine").choice).toBeUndefined();
   });
   test("refuses a variant that is not one, a point that is not a variation and a definition", async () => {
-    const { host, ctl } = controller();
+    const { host, ctl } = await controller();
     expect((await ctl.handle({ type: "setVariant", rootQn: "P::config", point: "engine", variant: "nine" })).ok).toBe(false);
     expect((await ctl.handle({ type: "setVariant", rootQn: "P::config", point: "engine.cylinder", variant: "x" })).ok).toBe(false);
     expect((await ctl.handle({ type: "setVariant", rootQn: "P::Vehicle", point: "engine", variant: "four" })).ok).toBe(false);
