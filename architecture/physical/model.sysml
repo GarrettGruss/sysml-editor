@@ -3512,7 +3512,7 @@ package PhysicalModel {
         }
     }
     part src_diagram_create {
-        // hash: 0f5e62a7a2fbc50c
+        // hash: b96f7fae421b9a46
         @CodeRef { path = "src/diagram/create.ts"; symbol = "src/diagram/create"; 'language' = "typescript"; }
         action addElement {
             // hash: 2ee9eb402bb880a7
@@ -3523,7 +3523,7 @@ package PhysicalModel {
             @CodeRef { path = "src/diagram/create.ts"; symbol = "src/diagram/create#addElements"; 'language' = "typescript"; }
         }
         action createDiagram {
-            // hash: f6e71df6eecb0f42
+            // hash: f3888a13baa28858
             @CodeRef { path = "src/diagram/create.ts"; symbol = "src/diagram/create#createDiagram"; 'language' = "typescript"; }
         }
         action diagramKindsFor {

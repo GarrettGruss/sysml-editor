@@ -33,3 +33,14 @@ describe("#728 item 1: relationships between nested parts of a typed usage", () 
     expect(edges(vm, "satisfy")).toEqual([`${id("P::s::c::w1")}->${id("P::R")}`]);
   });
 });
+
+describe("#728 item 2: a requirements view rooted at a requirement", () => {
+  it("shows what satisfies it, wherever the statement is owned", async () => {
+    const ix = await modelOf({ "file:///w/m.sysml": "package P { requirement R; part def D; part s { part a; satisfy R by a; } part t : D { satisfy R by t; } }" });
+    const doc = createDiagram(ix, "P::R", "requirements");
+    const refs = doc.nodes.map((n) => ("ref" in n ? n.ref : ""));
+    expect(refs).toEqual(expect.arrayContaining(["P::s::a", "P::t"]));
+    expect(refs.filter((r) => r === "P::t")).toHaveLength(1);
+    expect(doc.edges.length).toBe(2);
+  });
+});
