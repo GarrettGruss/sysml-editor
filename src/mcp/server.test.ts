@@ -226,6 +226,8 @@ describe("MCP server over HTTP", () => {
         host.disk.delete(ROOT + "x.sysml");
         index.removeDocument(ROOT + "x.sysml");
         diagrams.files.set("ports-general.sysmld", fixtureDiagram("ports-general.sysmld"));
+        if (name === "sysml_layout_diagram") diagrams.open.add("ports-general.sysmld"); // layout runs only on an open diagram
+        else diagrams.open.delete("ports-general.sysmld");
       };
       reset();
       const r = await client.callTool({ name, arguments: input as Record<string, unknown> });

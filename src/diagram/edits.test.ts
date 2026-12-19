@@ -41,6 +41,42 @@ describe("removing from a diagram", () => {
   it("follows parent and port ownership from the view model", () => {
     expect([...withDescendants(doc, ["n0"], vm)].sort()).toEqual(["n0", "n1", "n2", "n3", "n4", "n5"]);
   });
+  it("with keepMembers removes only the named node and lifts its children, keeping their place (#756)", () => {
+    const parent = doc.nodes.find((n) => n.id === "n0")!;
+    const next = removeItems(doc, ["n0"], vm, true);
+    expect(next.nodes.find((n) => n.id === "n0")).toBeUndefined();
+    const kept = doc.nodes.filter((k) => k.parent === "n0" && next.nodes.some((m) => m.id === k.id));
+    expect(kept.length).toBeGreaterThan(0);
+    for (const k of kept) {
+      const n = next.nodes.find((m) => m.id === k.id)!;
+      expect(n.parent).toBeUndefined();
+      if (k.x !== undefined && parent.x !== undefined) expect(n.x).toBe(k.x + parent.x);
+    }
+    expect(next.nodes.length).toBeGreaterThan(doc.nodes.length - 6);
+  });
+  it("with keepMembers gives the same document as the Rust core: children lifted two levels, their lines kept (#756)", () => {
+    // The same input and expected output as keep_members_matches_typescript in crates/sysml-core/src/tools/diagram_tools.rs.
+    const d = { version: 1, kind: "general", root: "P", sources: [], nodes: [
+      { id: "a", ref: "P::A", x: 10, y: 20 },
+      { id: "b", ref: "P::A::B", parent: "a", x: 5, y: 6 },
+      { id: "c", ref: "P::A::B::C", parent: "b", x: 1, y: 2 },
+      { id: "d", ref: "P::A::B::D", parent: "b", x: 30, y: 2 },
+    ], edges: [
+      { id: "e1", ref: "P::cd", source: "c", target: "d" },
+      { id: "e2", ref: "P::bc", source: "b", target: "c" },
+    ] } as unknown as DiagramDocument;
+    const next = removeItems(d, ["b"], undefined, true);
+    expect(next.nodes).toEqual([
+      { id: "a", ref: "P::A", x: 10, y: 20 },
+      { id: "c", ref: "P::A::B::C", parent: "a", x: 6, y: 8 },
+      { id: "d", ref: "P::A::B::D", parent: "a", x: 35, y: 8 },
+    ]);
+    expect(next.edges.map((e) => e.id)).toEqual(["e1"]);
+    expect(removeItems(d, ["a", "b"], undefined, true).nodes).toEqual([
+      { id: "c", ref: "P::A::B::C", x: 16, y: 28 },
+      { id: "d", ref: "P::A::B::D", x: 45, y: 28 },
+    ]);
+  });
   it("round-trips: the result is a valid canonical document", () => {
     const next = removeItems(doc, ["n2"], vm);
     expect(parseDiagram(serializeDiagram(next)).ok).toBe(true);
