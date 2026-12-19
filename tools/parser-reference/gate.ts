@@ -7,7 +7,8 @@
 // (2) every file the reference rejects is rejected: expected-invalid files, test/parser-negative/, seeded mutants
 // (3) accepted files: element tree (kind, name, qualified name, span) equals the reference's, except the entries of
 //     tools/parser-reference/allow.json (each with a reason, matched by exact count so stale entries fail)
-// (4) absolute budgets: the full .sysml corpus in < 2 s (one call), and a generated 10 MB file in < 1 s
+// (4) absolute budgets: the full .sysml corpus in < 500 ms (one call), and a generated 10 MB file in < 2 s.
+//     Release build. CI (ubuntu-latest) measured 77 ms and 630 ms; the budgets leave about 3x to 6x margin.
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -108,6 +109,8 @@ const sysmlAll = [...files.values()].flat().filter((f) => f.endsWith(".sysml"));
 // (4) timing first, before the reference parse warms anything.
 const texts = new Map(sysmlAll.map((f) => [f, readFileSync(join(root, f), "utf8")]));
 const rustRuns = [0, 1, 2].map(() => runRust(root, sysmlAll, false));
+const CORPUS_BUDGET_MS = 500;
+const BIG_FILE_BUDGET_MS = 2000;
 const rustMs = Math.min(...rustRuns.map((r) => r.wallMs));
 const rustParseMs = Math.min(...rustRuns.map((r) => r.out.data.elapsedMs));
 const tmp = mkdtempSync(join(tmpdir(), "sysml-gate-"));
@@ -282,8 +285,8 @@ for (const g of gaps) if (!seenGaps.has(`${g.name}|${g.kind}`)) problems.push(`(
 rmSync(tmp, { recursive: true, force: true });
 
 // (4) verdicts
-if (rustMs >= 2000) problems.push(`(4) corpus time ${Math.round(rustMs)} ms >= 2000 ms`);
-if (bigMs >= 1000) problems.push(`(4) ${Math.round(bigBytes / 1e6)} MB file took ${Math.round(bigMs)} ms (limit 1000)`);
+if (rustMs >= CORPUS_BUDGET_MS) problems.push(`(4) corpus time ${Math.round(rustMs)} ms >= ${CORPUS_BUDGET_MS} ms`);
+if (bigMs >= BIG_FILE_BUDGET_MS) problems.push(`(4) ${Math.round(bigBytes / 1e6)} MB file took ${Math.round(bigMs)} ms (limit ${BIG_FILE_BUDGET_MS})`);
 if (!bigClean) problems.push("(4) the generated 10 MB file has syntax errors");
 
 const crit = {
@@ -299,7 +302,7 @@ const result = {
   criteria: crit,
   tree: { filesCompared: treeFiles, equal: treeEqual, equalOnlyThroughAllowlist: allowedDiffs, kindDiff },
   negative: { handWritten: negHand, mutants: variants.length, mutantsReferenceRejects: mutInvalid, mutantsRustMissed: mutMissed, mutantGapsKnown: gaps.length, mutantsReferenceAccepts: mutValid, mutantsRustFalseReject: mutFalse, expectedInvalidFiles: excusedList.length, referenceRejectedCorpusFiles: reasonRejected.length },
-  timing: { sysmlFiles: sysmlAll.length, rustWallMs: Math.round(rustMs), rustParseMs: Math.round(rustParseMs), corpusBudgetMs: 2000, bigFileBudgetMs: 1000, bigFileBytes: bigBytes, bigFileMs: Math.round(bigMs) },
+  timing: { sysmlFiles: sysmlAll.length, rustWallMs: Math.round(rustMs), rustParseMs: Math.round(rustParseMs), corpusBudgetMs: CORPUS_BUDGET_MS, bigFileBudgetMs: BIG_FILE_BUDGET_MS, bigFileBytes: bigBytes, bigFileMs: Math.round(bigMs) },
   problems: problems.length,
   pass,
 };
