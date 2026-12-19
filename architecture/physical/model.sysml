@@ -495,7 +495,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__edit__behavior {
-        // hash: e3df5f860bf77382
+        // hash: 53f6ee7ee9debc89
         @CodeRef { path = "crates/sysml-core/src/edit/behavior.rs"; symbol = "crates::sysml-core::edit::behavior"; 'language' = "rust"; }
         action dependents_of {
             // hash: da203acb94c9789e
@@ -546,7 +546,7 @@ package PhysicalModel {
             @CodeRef { path = "crates/sysml-core/src/edit/behavior.rs"; symbol = "crates::sysml-core::edit::behavior::plan_add_transition"; 'language' = "rust"; }
         }
         action plan_delete_behavior {
-            // hash: 45940608b686c162
+            // hash: eae3a01bd9872e2d
             @CodeRef { path = "crates/sysml-core/src/edit/behavior.rs"; symbol = "crates::sysml-core::edit::behavior::plan_delete_behavior"; 'language' = "rust"; }
         }
         action plan_reconnect {
@@ -791,19 +791,19 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__edit__delete {
-        // hash: b1e21f8adcd4ba63
+        // hash: d17b50e5109ac08d
         @CodeRef { path = "crates/sysml-core/src/edit/delete.rs"; symbol = "crates::sysml-core::edit::delete"; 'language' = "rust"; }
         action delete_edit {
             // hash: cf2e9ed81f1624f6
             @CodeRef { path = "crates/sysml-core/src/edit/delete.rs"; symbol = "crates::sysml-core::edit::delete::delete_edit"; 'language' = "rust"; }
         }
         action plan_delete {
-            // hash: fe58d4631f2c8659
+            // hash: 72829b045735078d
             @CodeRef { path = "crates/sysml-core/src/edit/delete.rs"; symbol = "crates::sysml-core::edit::delete::plan_delete"; 'language' = "rust"; }
         }
     }
     part crates__sysml_core__edit__delete_impact {
-        // hash: b8b040089e5ea1de
+        // hash: d45c8938fbb095c1
         @CodeRef { path = "crates/sysml-core/src/edit/delete_impact.rs"; symbol = "crates::sysml-core::edit::delete_impact"; 'language' = "rust"; }
         action format_delete_impact {
             // hash: c58702be112afbd9
@@ -812,6 +812,10 @@ package PhysicalModel {
         action plan_delete_impact {
             // hash: db1c761e8695a7ba
             @CodeRef { path = "crates/sysml-core/src/edit/delete_impact.rs"; symbol = "crates::sysml-core::edit::delete_impact::plan_delete_impact"; 'language' = "rust"; }
+        }
+        action position {
+            // hash: 39ae3660faad56f9
+            @CodeRef { path = "crates/sysml-core/src/edit/delete_impact.rs"; symbol = "crates::sysml-core::edit::delete_impact::position"; 'language' = "rust"; }
         }
     }
     part crates__sysml_core__edit__diagrams {
@@ -935,7 +939,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__edit__insert {
-        // hash: 12a37f24fbeaa681
+        // hash: 8b173611292248cb
         @CodeRef { path = "crates/sysml-core/src/edit/insert.rs"; symbol = "crates::sysml-core::edit::insert"; 'language' = "rust"; }
         action build_decl {
             // hash: 0dec35b256f1185f
@@ -954,7 +958,7 @@ package PhysicalModel {
             @CodeRef { path = "crates/sysml-core/src/edit/insert.rs"; symbol = "crates::sysml-core::edit::insert::normalize_multiplicity"; 'language' = "rust"; }
         }
         action plan_create {
-            // hash: 5e4e49b9f9fe9772
+            // hash: 9ec09779ea80f6ae
             @CodeRef { path = "crates/sysml-core/src/edit/insert.rs"; symbol = "crates::sysml-core::edit::insert::plan_create"; 'language' = "rust"; }
         }
         action short_name_text {
@@ -971,7 +975,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__edit {
-        // hash: fefb4e033935f4b2
+        // hash: ce917c3de8b9f196
         @CodeRef { path = "crates/sysml-core/src/edit/mod.rs"; symbol = "crates::sysml-core::edit"; 'language' = "rust"; }
         action file_name {
             // hash: 789be00c2bebbd5d
@@ -2435,7 +2439,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_ls__plan {
-        // hash: 1edc5b49f9b0801d
+        // hash: bf78bfea7cd514ee
         @CodeRef { path = "crates/sysml-ls/src/plan.rs"; symbol = "crates::sysml-ls::plan"; 'language' = "rust"; }
         action ts_plan {
             // hash: c7b7d7a700aaa820
@@ -2900,7 +2904,7 @@ package PhysicalModel {
         @CodeRef { path = "src/agent-tools/duplicate-tool.ts"; symbol = "src/agent-tools/duplicate-tool"; 'language' = "typescript"; }
     }
     part src_agent_tools_edit_tools {
-        // hash: 52862967ccaf4e2b
+        // hash: 019db4d99ef4c8a2
         @CodeRef { path = "src/agent-tools/edit-tools.ts"; symbol = "src/agent-tools/edit-tools"; 'language' = "typescript"; }
         action dottedPath {
             // hash: f966821d6904931d
@@ -5306,10 +5310,10 @@ package PhysicalModel {
         }
     }
     part src_extension {
-        // hash: a4ac1e239c449213
+        // hash: cff9a40db9f186ee
         @CodeRef { path = "src/extension.ts"; symbol = "src/extension"; 'language' = "typescript"; }
         action activate {
-            // hash: fb0a5287be63d55f
+            // hash: bd1d74dfe282d86c
             @CodeRef { path = "src/extension.ts"; symbol = "src/extension#activate"; 'language' = "typescript"; }
         }
         action deactivate {
@@ -5506,14 +5510,14 @@ package PhysicalModel {
         }
     }
     part src_model_service_delete_file {
-        // hash: d43e4ba6f0fcf3c0
+        // hash: c69537c3c685a171
         @CodeRef { path = "src/model-service/delete-file.ts"; symbol = "src/model-service/delete-file"; 'language' = "typescript"; }
         action deleteFileConfirmation {
             // hash: 834efebb515c7363
             @CodeRef { path = "src/model-service/delete-file.ts"; symbol = "src/model-service/delete-file#deleteFileConfirmation"; 'language' = "typescript"; }
         }
         action referencesToFile {
-            // hash: 1a25b537b702365b
+            // hash: 4819014cab84c6ad
             @CodeRef { path = "src/model-service/delete-file.ts"; symbol = "src/model-service/delete-file#referencesToFile"; 'language' = "typescript"; }
         }
     }
@@ -5574,7 +5578,7 @@ package PhysicalModel {
         }
     }
     part src_model_service_fake_host {
-        // hash: 23df9732eaccc124
+        // hash: 3de2a43018ee85f3
         @CodeRef { path = "src/model-service/fake-host.ts"; symbol = "src/model-service/fake-host"; 'language' = "typescript"; }
         @Infrastructure;
     }
@@ -5583,7 +5587,7 @@ package PhysicalModel {
         @CodeRef { path = "src/model-service/index.ts"; symbol = "src/model-service"; 'language' = "typescript"; }
     }
     part src_model_service_interactive {
-        // hash: 23d14edca9b1c64f
+        // hash: ba5a8236369ad63d
         @CodeRef { path = "src/model-service/interactive.ts"; symbol = "src/model-service/interactive"; 'language' = "typescript"; }
     }
     part src_model_service_kinds {
@@ -5643,7 +5647,7 @@ package PhysicalModel {
         }
     }
     part src_model_service_service {
-        // hash: 06d2100fb675c129
+        // hash: 4337adbae8386b9f
         @CodeRef { path = "src/model-service/service.ts"; symbol = "src/model-service/service"; 'language' = "typescript"; }
         action commonOwner {
             // hash: 244c347eeff912b6
@@ -5655,7 +5659,7 @@ package PhysicalModel {
         }
     }
     part src_model_service_support {
-        // hash: 10cc19149203540d
+        // hash: a8561bf230d1c509
         @CodeRef { path = "src/model-service/support.ts"; symbol = "src/model-service/support"; 'language' = "typescript"; }
         action confirmationText {
             // hash: 774ea302e5804f1f
@@ -5664,10 +5668,6 @@ package PhysicalModel {
         action definitionKindFor {
             // hash: b019f06d97a65c94
             @CodeRef { path = "src/model-service/support.ts"; symbol = "src/model-service/support#definitionKindFor"; 'language' = "typescript"; }
-        }
-        action deleteImpact {
-            // hash: 8438b5f7fa279577
-            @CodeRef { path = "src/model-service/support.ts"; symbol = "src/model-service/support#deleteImpact"; 'language' = "typescript"; }
         }
         action impactFromReport {
             // hash: 2eb67a758cc1032a
@@ -5715,7 +5715,7 @@ package PhysicalModel {
         }
     }
     part src_model_service_vscode_host {
-        // hash: fd1278a5e9625577
+        // hash: 9ffd4471b3068f26
         @CodeRef { path = "src/model-service/vscode-host.ts"; symbol = "src/model-service/vscode-host"; 'language' = "typescript"; }
         action showFailure {
             // hash: 74a8de4e46ef02ba
@@ -11376,14 +11376,6 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_model_service_commands_to_src_workspace_workspace_model from src_model_service_commands to src_workspace_workspace_model;
     /* import edge */
-    dependency import_src_model_service_delete_file_to_src_edit_refscan from src_model_service_delete_file to src_edit_refscan;
-    /* import edge */
-    dependency import_src_model_service_delete_file_to_src_shared_model_library_uri from src_model_service_delete_file to src_shared_model_library_uri;
-    /* import edge */
-    dependency import_src_model_service_delete_file_to_src_shared_model_reader from src_model_service_delete_file to src_shared_model_reader;
-    /* import edge */
-    dependency import_src_model_service_delete_file_to_src_shared_model_types from src_model_service_delete_file to src_shared_model_types;
-    /* import edge */
     dependency import_src_model_service_diagram_changes_to_src_diagram_create from src_model_service_diagram_changes to src_diagram_create;
     /* import edge */
     dependency import_src_model_service_diagram_changes_to_src_diagram_edits from src_model_service_diagram_changes to src_diagram_edits;
@@ -11417,8 +11409,6 @@ package PhysicalModel {
     dependency import_src_model_service_interactive_to_src_diagram_diagram_editor from src_model_service_interactive to src_diagram_diagram_editor;
     /* import edge */
     dependency import_src_model_service_interactive_to_src_edit from src_model_service_interactive to src_edit;
-    /* import edge */
-    dependency import_src_model_service_interactive_to_src_model from src_model_service_interactive to src_model;
     /* import edge */
     dependency import_src_model_service_interactive_to_src_model_service_browser from src_model_service_interactive to src_model_service_browser;
     /* import edge */
@@ -11506,21 +11496,13 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_model_service_service_to_src_shared_reference_key from src_model_service_service to src_shared_reference_key;
     /* import edge */
-    dependency import_src_model_service_service_to_src_shared_terminator from src_model_service_service to src_shared_terminator;
-    /* import edge */
     dependency import_src_model_service_service_to_src_tree_filters from src_model_service_service to src_tree_filters;
-    /* import edge */
-    dependency import_src_model_service_support_to_src_edit_behavior from src_model_service_support to src_edit_behavior;
-    /* import edge */
-    dependency import_src_model_service_support_to_src_edit_delete from src_model_service_support to src_edit_delete;
     /* import edge */
     dependency import_src_model_service_support_to_src_edit_delete_impact from src_model_service_support to src_edit_delete_impact;
     /* import edge */
     dependency import_src_model_service_support_to_src_edit_insert from src_model_service_support to src_edit_insert;
     /* import edge */
     dependency import_src_model_service_support_to_src_edit_types from src_model_service_support to src_edit_types;
-    /* import edge */
-    dependency import_src_model_service_support_to_src_model from src_model_service_support to src_model;
     /* import edge */
     dependency import_src_model_service_support_to_src_model_service_kinds from src_model_service_support to src_model_service_kinds;
     /* import edge */
@@ -12997,6 +12979,8 @@ package PhysicalModel {
     dependency call_crates__sysml_core__edit__insert_plan_create_to_crates__sysml_core__edit__refs_insert_with_imports from crates__sysml_core__edit__insert::plan_create to crates__sysml_core__edit__refs::insert_with_imports;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__edit__insert_plan_create_to_crates__sysml_core__edit__refs_reference_text from crates__sysml_core__edit__insert::plan_create to crates__sysml_core__edit__refs::reference_text;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_core__edit__insert_plan_create_to_crates__sysml_core__edit__text_detect_indent_unit from crates__sysml_core__edit__insert::plan_create to crates__sysml_core__edit__text::detect_indent_unit;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__edit__insert_plan_create_to_crates__sysml_core__edit_refuse from crates__sysml_core__edit__insert::plan_create to crates__sysml_core__edit::refuse;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
@@ -16160,10 +16144,6 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_model_service_commands_registerModelCommands_to_src_uri_key_uriKey from src_model_service_commands::registerModelCommands to src_uri_key::uriKey;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_model_service_delete_file_referencesToFile_to_src_edit_refscan_walkReferences from src_model_service_delete_file::referencesToFile to src_edit_refscan::walkReferences;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_model_service_delete_file_referencesToFile_to_src_shared_model_library_uri_isLibraryUri from src_model_service_delete_file::referencesToFile to src_shared_model_library_uri::isLibraryUri;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_model_service_diagram_changes_addStatementChange_to_src_diagram_resolve_referenceFor from src_model_service_diagram_changes::addStatementChange to src_diagram_resolve::referenceFor;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_model_service_diagram_changes_addStatementChange_to_src_shared_reference_key_referenceKey from src_model_service_diagram_changes::addStatementChange to src_shared_reference_key::referenceKey;
@@ -16235,10 +16215,6 @@ package PhysicalModel {
     dependency call_src_model_service_server_ops_endOf_to_src_shared_model_behavior_isSynthetic from src_model_service_server_ops::endOf to src_shared_model_behavior::isSynthetic;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_model_service_server_ops_redefineArgs_to_src_model_service_server_ops_endOf from src_model_service_server_ops::redefineArgs to src_model_service_server_ops::endOf;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_model_service_support_deleteImpact_to_src_edit_behavior_describeDependents from src_model_service_support::deleteImpact to src_edit_behavior::describeDependents;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_model_service_support_deleteImpact_to_src_edit_delete_referencesAfterDelete from src_model_service_support::deleteImpact to src_edit_delete::referencesAfterDelete;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_model_service_support_nameProblem_to_src_edit_insert_nameClash from src_model_service_support::nameProblem to src_edit_insert::nameClash;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
