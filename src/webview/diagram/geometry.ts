@@ -22,7 +22,7 @@ export const TAB_PAD = 6;
 export const tabWidth = (textW: number, boxW: number): number => Math.min(boxW, Math.ceil(textW) + 2 * TAB_PAD);
 
 export type RowKind = "keyword" | "label" | "doc" | "ctitle" | "cline" | "icline" | "warn";
-export interface Row { kind: RowKind; text: string; /** Baseline y within the node. */ y: number; style: TextStyle; /** Drawn left-aligned in the name tab of a package, not in the body. */ tab?: boolean }
+export interface Row { kind: RowKind; text: string; /** Baseline y within the node. */ y: number; style: TextStyle; /** Drawn left-aligned in the name tab of a package, not in the body. */ tab?: boolean; /** A row of a parts compartment: the part usage it stands for (issue 681). */ ref?: string }
 export interface BoxContent {
   /** Natural width and height to hold all text. */
   w: number;
@@ -123,7 +123,10 @@ export function describeBox(n: VmNode, measure: Measure): BoxContent {
     dividers.push(y);
     y += 2;
     if (c.title !== "") push("ctitle", c.title, "italic");
-    c.lines.forEach((l, i) => push(c.inherited?.[i] !== undefined ? "icline" : "cline", c.inherited?.[i] !== undefined ? "^" + l : l, c.inherited?.[i] !== undefined ? "italic" : "normal"));
+    c.lines.forEach((l, i) => {
+      push(c.inherited?.[i] !== undefined ? "icline" : "cline", c.inherited?.[i] !== undefined ? "^" + l : l, c.inherited?.[i] !== undefined ? "italic" : "normal");
+      if (c.rows?.[i]) rows[rows.length - 1]!.ref = c.rows[i]!.qualifiedName;
+    });
   }
   if (n.shape === "usecase") {
     // An oval: wider than its text, and the text sits in the middle.
@@ -250,4 +253,10 @@ export function countOutsideParent(vm: ViewModel, abs: ReadonlyMap<string, Box>)
     if (b && p && (b.x < p.x - 0.5 || b.y < p.y - 0.5 || b.x + b.w > p.x + p.w + 0.5 || b.y + b.h > p.y + p.h + 0.5)) count++;
   }
   return count;
+}
+
+/** The boxes of the rows of a node's parts compartment, in the node's own coordinates: each is a diagram object of its own (issue 681). */
+export function partRows(n: VmNode, box: Box, measure: Measure): { ref: string; box: Box }[] {
+  const c = describeBox(n, measure);
+  return c.rows.filter((r) => r.ref !== undefined).map((r) => ({ ref: r.ref!, box: { x: box.x, y: box.y + r.y - 12, w: box.w, h: 16 } }));
 }

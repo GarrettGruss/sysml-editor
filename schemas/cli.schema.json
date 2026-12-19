@@ -80,7 +80,7 @@
       ]
     },
     "Commands": {
-      "description": "Arguments and flags. Common flags on every command: --format text|json (default text), --project DIR (alias --workspace; default: the nearest folder with a sysml.toml at or above the cwd, else the cwd), --no-project, --library-path DIR..., -q/--quiet, -h/--help (ends with two or three described examples, Azure CLI style). Commands that reach a running server (query, create, rename, delete, set, relate, tool, apply, validate, mcp) also accept --pid PID, --prefer-dev and the environment variable SYSML_SERVER_PID (D137); with no server they run headless on disk (D136). -V/--version prints the version.",
+      "description": "Arguments and flags. Common flags on every command: --format text|json (default text; md only for `export requirements`, a usage error elsewhere), --project DIR (alias --workspace; default: the nearest folder with a sysml.toml at or above the cwd, else the cwd), --no-project, --library-path DIR..., -q/--quiet, -h/--help (ends with two or three described examples, Azure CLI style). Commands that reach a running server (query, create, rename, delete, set, relate, tool, apply, validate, mcp) also accept --pid PID, --prefer-dev and the environment variable SYSML_SERVER_PID (D137); with no server they run headless on disk (D136). -V/--version prints the version.",
       "type": "object",
       "properties": {
         "parse": { "const": "sysml parse [FILE...] [--tree] [--no-libraries]" },
@@ -106,7 +106,7 @@
         "lock": { "const": "sysml lock [--locked] [--frozen]" },
         "sync": { "const": "sysml sync [--locked] [--frozen]" },
         "tree": { "const": "sysml tree" },
-        "export": { "const": "sysml export --kpar [-o FILE] [--with-diagrams] [--no-checksum]" },
+        "export": { "const": "sysml export --kpar [-o FILE] [--with-diagrams] [--no-checksum] | sysml export requirements PACKAGE --format md [-o FILE] [--matrix]" },
         "import": { "const": "sysml import FILE.kpar [-d DIR]" },
         "project": { "const": "sysml project check" },
         "model": { "const": "sysml model documents ([PATH...] [--library] | --serve)" },
@@ -144,7 +144,7 @@
         "lock": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Resolve the dependencies and write sysml.lock", "command": "sysml lock"}, {"description": "Fail in CI when sysml.lock would change", "command": "sysml lock --locked --format json"}, {"description": "Fail when anything would be resolved that is not in sysml.lock", "command": "sysml lock --frozen"}] },
         "sync": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Resolve, verify and write sysml.lock (no cache is filled)", "command": "sysml sync"}, {"description": "Fail in CI when sysml.lock is out of date", "command": "sysml sync --locked --format json"}] },
         "tree": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Print the resolved dependency tree", "command": "sysml tree"}, {"description": "Print it as JSON", "command": "sysml tree --format json"}] },
-        "export": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Write NAME-VERSION.kpar with .project.json, .meta.json and the model files", "command": "sysml export --kpar"}, {"description": "Write to a chosen file and include diagrams and .sysml/ids.json", "command": "sysml export --kpar -o dist/app.kpar --with-diagrams"}, {"description": "Leave the SHA-256 checksums out and print the entries as JSON", "command": "sysml export --kpar --no-checksum --format json"}] },
+        "export": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Write NAME-VERSION.kpar with .project.json, .meta.json and the model files", "command": "sysml export --kpar"}, {"description": "Write to a chosen file, include diagrams and .sysml/ids.json, and print the entries as JSON", "command": "sysml export --kpar -o dist/app.kpar --with-diagrams --format json"}, {"description": "Write the requirements specification of a package as Markdown", "command": "sysml export requirements Reqs --format md -o reqs.md"}] },
         "import": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Create ./NAME from an archive (refuses a folder that is not empty)", "command": "sysml import app-0.1.0.kpar"}, {"description": "Import into a chosen new folder and print the report as JSON", "command": "sysml import app-0.1.0.kpar -d restored --format json"}] },
         "project": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Validate the manifest, the dependencies and sysml.lock", "command": "sysml project check"}, {"description": "Print the problems as JSON", "command": "sysml project check --format json"}] },
         "project check": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Validate the manifest, the dependencies and sysml.lock", "command": "sysml project check"}, {"description": "Print the problems as JSON for CI", "command": "sysml project check --format json"}] },

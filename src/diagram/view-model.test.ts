@@ -45,7 +45,7 @@ describe("view model: general view", () => {
   });
   it("compartments list members that are not shown as nodes", () => {
     expect(node("n4").compartments).toEqual([
-      { title: "parts", lines: ["motor : Motor"] },
+      { title: "parts", lines: ["motor : Motor"], rows: { 0: expect.objectContaining({ qualifiedName: expect.stringContaining("motor") }) } },
       { title: "ports", lines: ["supply : Power"] },
     ]);
     expect(node("n2").compartments).toEqual([{ title: "ports", lines: ["output : Power"] }]);

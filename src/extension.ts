@@ -139,6 +139,12 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   };
   diagrams.modelActions = actions;
   const requirements = new RequirementsEditor(context.extensionUri, model, edit, actions, () => diagrams.ui, logger, diagramReader);
+  if (rustClient)
+    requirements.exportDocumentText = async (pkg) => {
+      const r = await rustClient.requests.raw<ServerToolReply>("sysml/tool", { name: "sysml_read_requirements_document", arguments: { package: pkg, export: true }, trusted: vscode.workspace.isTrusted });
+      if (r.isError) throw new Error(r.text);
+      return r.text;
+    };
   const folders = () => (vscode.workspace.workspaceFolders ?? []).map((f) => ({ name: f.name, fsPath: f.uri.fsPath }));
   const surfaces = new SurfaceTracker((qn) => treeIndex.findByQualifiedName(qn).length > 0);
   const diagramService = new VsCodeDiagramService(diagrams, files, folders, surfaces);
