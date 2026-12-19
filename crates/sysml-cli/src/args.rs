@@ -34,7 +34,7 @@ pub struct Cli {
 pub enum Format {
     Text,
     Json,
-    /// Markdown (`export requirements`); text elsewhere
+    /// Markdown, only for `export requirements` (other commands refuse it)
     Md,
 }
 

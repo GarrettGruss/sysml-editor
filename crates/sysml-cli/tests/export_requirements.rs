@@ -61,3 +61,21 @@ fn export_writes_the_whole_document_with_a_header() {
     assert!(text.contains("R599") && text.contains("| "), "{text}");
     let _ = fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn format_md_is_refused_by_other_commands() {
+    let dir = std::env::temp_dir().join(format!("sysml-exp-md-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    fs::create_dir_all(&dir).unwrap();
+    fs::write(dir.join("m.sysml"), model(1)).unwrap();
+    let r = Command::cargo_bin("sysml")
+        .unwrap()
+        .current_dir(&dir)
+        .args(["check", "--format", "md"])
+        .output()
+        .unwrap();
+    assert_eq!(r.status.code(), Some(2));
+    assert!(r.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&r.stderr).contains("--format md is only supported"));
+    let _ = fs::remove_dir_all(&dir);
+}

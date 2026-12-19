@@ -10,7 +10,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_cli__args {
-        // hash: 8034225e4a668ea0
+        // hash: 40bbd843fa502bf8
         @CodeRef { path = "crates/sysml-cli/src/args.rs"; symbol = "crates::sysml-cli::args"; 'language' = "rust"; }
     }
     part crates__sysml_cli__check_cmd {
@@ -42,10 +42,10 @@ package PhysicalModel {
         }
     }
     part crates__sysml_cli__commands {
-        // hash: 996e2fca0644bc91
+        // hash: 6a88d28eab14df9a
         @CodeRef { path = "crates/sysml-cli/src/commands.rs"; symbol = "crates::sysml-cli::commands"; 'language' = "rust"; }
         action run {
-            // hash: 168e750c238fd7cf
+            // hash: 8e188646d4757f48
             @CodeRef { path = "crates/sysml-cli/src/commands.rs"; symbol = "crates::sysml-cli::commands::run"; 'language' = "rust"; }
         }
     }
