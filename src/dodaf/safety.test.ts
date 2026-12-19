@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { readFileSync, mkdtempSync, mkdirSync, symlinkSync, writeFileSync, existsSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ModelIndex } from "../model/index.js";
+import { modelOf } from "../../test/support/model.js";
 import { planViews } from "./plan.js";
 import { escapeMd, renderMarkdown } from "./render.js";
 import { writeDocument } from "./document.js";
@@ -10,11 +10,10 @@ import { workspaceFiles } from "./workspace-files.js";
 
 const LIB = readFileSync(join(__dirname, "../../resources/dodaf/DoDAF.sysml"), "utf8");
 
+const ix = await modelOf({ ["file:///DoDAF.sysml"]: LIB, ["file:///m.sysml"]: "package M { private import DoDAF::*; package A { #OperationalActivity action same; } package B { #OperationalActivity action same; } #OperationalActivity action 'we ird/..name'; }" });
+const plan = planViews(ix, ix.findByQualifiedName("M")[0]!, ["OV-5b"]);
+
 describe("planViews OV-5b names", () => {
-  const ix = new ModelIndex();
-  ix.setDocument("file:///DoDAF.sysml", LIB);
-  ix.setDocument("file:///m.sysml", "package M { private import DoDAF::*; package A { #OperationalActivity action same; } package B { #OperationalActivity action same; } #OperationalActivity action 'we ird/..name'; }");
-  const plan = planViews(ix, ix.findByQualifiedName("M")[0]!, ["OV-5b"]);
   it("sanitizes and de-duplicates file names", () => {
     const names = plan.map((p) => p.fileName!);
     expect(names).toHaveLength(3);
