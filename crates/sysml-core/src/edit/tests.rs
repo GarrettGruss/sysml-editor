@@ -182,6 +182,44 @@ fn create_inserts_into_body_or_creates_one() {
     assert_eq!(out, "package T {\n\tpart def A {\n\t\tpart y;\n\t}\n}\n");
 }
 
+fn create_op(p: &Project, name: &str, ty: Option<&str>, doc: Option<&str>, resolve: bool) -> Op {
+    Op::Create {
+        owner: id_of(p, "T"),
+        decl: None,
+        kind: Some("attribute".into()),
+        name: Some(name.into()),
+        short_name: None,
+        type_text: ty.map(Into::into),
+        multiplicity: None,
+        visibility: None,
+        direction: None,
+        documentation: doc.map(Into::into),
+        value: None,
+        resolve_type: resolve,
+        position: Position::End,
+    }
+}
+
+#[test]
+fn create_with_documentation_indents_the_doc_in_the_new_body() {
+    let out = text_after("package T {\n    part def A;\n}\n", |p| {
+        create_op(p, "x", None, Some("Range */ ok"), false)
+    })
+    .unwrap();
+    assert_eq!(
+        out,
+        "package T {\n    part def A;\n    attribute x {\n        doc /* Range *\\/ ok */\n    }\n}\n"
+    );
+}
+
+#[test]
+fn create_resolves_a_type_and_writes_its_import() {
+    let src = "package L { attribute def Label; }\npackage T {\n    part def A;\n}\n";
+    let out = text_after(src, |p| create_op(p, "label", Some("L::Label"), None, true)).unwrap();
+    assert!(out.contains("import L::Label;"), "{out}");
+    assert!(out.contains("attribute label : Label;"), "{out}");
+}
+
 #[test]
 fn create_refuses_name_clash_and_library_owner() {
     let r = text_after("package T { part def A; }", |p| Op::Create {

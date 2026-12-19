@@ -1,10 +1,9 @@
 /** The questions and messages around model edits, shared by the tree commands and the diagram editor. */
 import * as vscode from "vscode";
-import type { ModelIndex } from "../model/index.js";
 import type { Element } from "../shared/model/types.js";
 import type { ModelReader } from "../shared/model/reader.js";
 import type { DiagramUi } from "../diagram/diagram-editor.js";
-import { ADD_KINDS, confirmationText, definitionKindFor, deleteImpact, impactFromReport, kindLabel, nameProblem, needsConfirmation, spot } from "./support.js";
+import { ADD_KINDS, confirmationText, definitionKindFor, impactFromReport, kindLabel, nameProblem, needsConfirmation, spot } from "./support.js";
 import { allowedChildKinds, kindProblem } from "./kinds.js";
 import { convertTargets, duplicateOwnerProblem, expressionProblem, expressionSpan, formatDeleteImpact, redefinePathProblem, resolveRedefinePath, redefineProblem, type FindReplaceItem, type FindReplaceOptions } from "../edit/index.js";
 import { inheritedMembers } from "../shared/model/inherited.js";
@@ -21,10 +20,8 @@ export class ModelActions {
     readonly service: ModelService,
     private readonly index: ModelReader,
     private readonly ui: () => DiagramUi,
-    /** typescript mode: the TypeScript index the relationship kinds and the delete summary are computed on. Absent in rust mode, where `preview` (the server) answers and no TypeScript index is built. */
-    private readonly planIndex?: () => ModelIndex,
-    /** rust mode: the server's `model/preview`. */
-    private readonly preview?: (params: object) => Promise<unknown>,
+    /** The server's `model/preview`: relationship kinds. */
+    private readonly preview: (params: object) => Promise<unknown>,
   ) {}
 
   /** Show a refusal (with its actions) or the warnings of a success. Returns the result. */
@@ -41,7 +38,9 @@ export class ModelActions {
       const n = r.remainingReferences.count;
       const u = r.remainingReferences.unjudged ?? 0;
       const parts: string[] = [];
-      if (n) parts.push(`${n} reference${n === 1 ? "" : "s"} to it remain elsewhere (${r.remainingReferences.locations.slice(0, 3).map(spot).join(", ")}) and will no longer resolve`);
+      // The server's plan counts the remaining references; it gives no locations.
+      const where = (r.remainingReferences.locations ?? []).slice(0, 3).map(spot).join(", ");
+      if (n) parts.push(`${n} reference${n === 1 ? "" : "s"} to it remain elsewhere${where ? ` (${where})` : ""} and will no longer resolve`);
       if (u) parts.push(`${u} other mention${u === 1 ? "" : "s"} could not be checked`);
       void showWarning(`${what}. ${parts.join("; ")}.`);
     }
@@ -325,7 +324,7 @@ export class ModelActions {
     if (refusal) return this.report(refusal, "");
     await this.service.ready();
     const pick: Pick = (items, o) => this.ui().pick(items as never, o as never) as never;
-    const r = await createRelationshipFromTree(this.planIndex ? { service: this.service, index: this.planIndex(), pick } : { service: this.service, kinds: serverKinds(this.index, this.preview!), pick }, target.element);
+    const r = await createRelationshipFromTree({ service: this.service, kinds: serverKinds(this.index, this.preview), pick }, target.element);
     return r ? this.report(r, "Created the relationship") : undefined;
   }
 
@@ -341,7 +340,7 @@ export class ModelActions {
     if (refusal) return this.report(refusal, "");
     await this.service.ready();
     const report = await this.service.deleteImpact(el);
-    const impact = this.planIndex ? deleteImpact(this.planIndex(), el) : impactFromReport(report, el, this.index);
+    const impact = impactFromReport(report, el, this.index);
     if (opts.alwaysConfirm || needsConfirmation(impact)) {
       const { message, detail: base } = confirmationText(el, impact);
       let detail = base;
