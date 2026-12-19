@@ -70,6 +70,29 @@ describe("layout", () => {
     expect(l.boxes.get(vm.nodes[0]!.id)).toMatchObject({ x: 100, y: 100 });
     expect(countOverlaps(vm, absoluteBoxes(vm, l.boxes))).toBe(0);
   });
+  it("left and up keep nested nodes in their container below its compartments, ports on borders, and stored positions where they are", async () => {
+    for (const d of ["left", "up"] as const) {
+      const vm = { ...vmOf("drivetrain-interconnection.sysmld"), layoutDirection: d };
+      const fwd = await layoutDiagram({ ...vm, layoutDirection: d === "left" ? "right" : "down" }, elk, measure);
+      const l = await layoutDiagram(vm, elk, measure);
+      const abs = absoluteBoxes(vm, l.boxes);
+      expect(countOutsideParent(vm, abs), d).toBe(0);
+      expect(countOverCompartments(vm, abs, measure), d).toBe(0);
+      expect(countOverlaps(vm, abs), d).toBe(0);
+      for (const n of vm.nodes.filter((x) => x.attachedTo !== undefined)) {
+        const b = abs.get(n.id)!, o = abs.get(n.attachedTo!)!, cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+        expect((Math.abs(cx - o.x) <= 2 || Math.abs(cx - (o.x + o.w)) <= 2) && cy >= o.y && cy <= o.y + o.h, `${d} ${n.id}`).toBe(true);
+        // left: a port flips to the other side of its owner
+        if (d === "left") { const f = fwd.boxes.get(n.id)!, m = l.boxes.get(n.id)!; expect(m.x + m.w / 2, n.id).toBe(fwd.boxes.get(n.attachedTo!)!.w - (f.x + f.w / 2)); }
+      }
+      for (const b of abs.values()) { expect(b.x, d).toBeGreaterThanOrEqual(0); expect(b.y, d).toBeGreaterThanOrEqual(0); }
+    }
+    const stored = { ...vmOf("ports-general-auto.sysmld"), layoutDirection: "left" as const };
+    stored.nodes[0]!.geometry = { x: 100, y: 100 };
+    const l = await layoutDiagram(stored, elk, measure);
+    expect(l.boxes.get(stored.nodes[0]!.id)).toMatchObject({ x: 100, y: 100 });
+    expect(countOverlaps(stored, absoluteBoxes(stored, l.boxes))).toBe(0);
+  });
   it("nests children inside their container and puts ports on borders", async () => {
     const vm = vmOf("drivetrain-interconnection.sysmld");
     const l = await layoutDiagram(vm, elk, measure);

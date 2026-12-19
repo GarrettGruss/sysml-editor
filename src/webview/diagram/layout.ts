@@ -133,32 +133,72 @@ const SEARCH_FULL = 45, SEARCH_MAX = 90, SEARCH_FEW = 3;
  */
 interface Pick { pick: number; tries: number }
 
-/** Left and up are the right and down layouts mirrored: placed boxes, ports and routes are reflected about the bounds of the placed top-level nodes. */
+/** The level (container id, undefined for the top) each route of a layout result was laid out at. */
+const routeLevels = new WeakMap<LayoutResult, Map<string, string | undefined>>();
+
+/**
+ * Left and up are the right and down layouts mirrored along the flow axis. Each level is mirrored within the extent of its
+ * own nodes, so nested nodes stay below their container's header and compartments; a level with a stored position is left
+ * as it is (only auto layout mirrors). Ports flip to the other side (left) or are mirrored within their span (up); routes are
+ * mirrored with the level they were laid out at.
+ */
 export async function layoutDiagram(vm: ViewModel, elk0: ElkLike, measure: Measure): Promise<LayoutResult> {
   const dir = vm.layoutDirection;
   if ((dir !== "left" && dir !== "up") || vm.kind === "sequence") return layoutForward(vm, elk0, measure);
   const horizontal = dir === "left";
+  const P = horizontal ? "x" : "y", S = horizontal ? "w" : "h";
   const res = await layoutForward({ ...vm, layoutDirection: horizontal ? "right" : "down" }, elk0, measure);
+  const levels = routeLevels.get(res) ?? new Map<string, string | undefined>();
   const byId = new Map(vm.nodes.map((n) => [n.id, n] as const));
-  const top = [...res.placed].filter((id) => { const n = byId.get(id); return n && (n.attachedTo ?? n.parent) === undefined && res.boxes.has(id); }).map((id) => res.boxes.get(id)!);
-  if (!top.length) return res;
-  const lo = Math.min(...top.map((b) => (horizontal ? b.x : b.y))), hi = Math.max(...top.map((b) => (horizontal ? b.x + b.w : b.y + b.h)));
-  const c = lo + hi;
-  const flip = (b: Box, frame: number | undefined): Box => {
-    const size = horizontal ? b.w : b.h, pos = horizontal ? b.x : b.y;
-    const next = frame === undefined ? c - pos - size : frame - pos - size;
-    return horizontal ? { ...b, x: next } : { ...b, y: next };
-  };
-  const boxes = new Map(res.boxes);
-  for (const id of res.placed) {
-    const n = byId.get(id), b = res.boxes.get(id);
-    if (!n || !b) continue;
-    const pid = n.attachedTo ?? n.parent;
-    const pb = pid !== undefined ? res.boxes.get(pid) : undefined;
-    boxes.set(id, flip(b, pid === undefined ? undefined : pb ? (horizontal ? pb.w : pb.h) : undefined));
+  const kids = new Map<string | undefined, string[]>(), ports = new Map<string, string[]>();
+  for (const id of res.boxes.keys()) {
+    const n = byId.get(id);
+    if (!n) continue;
+    if (n.attachedTo !== undefined) ports.set(n.attachedTo, [...(ports.get(n.attachedTo) ?? []), id]);
+    else kids.set(n.parent, [...(kids.get(n.parent) ?? []), id]);
   }
+  const span = (ids: string[]): [number, number] | undefined => {
+    if (!ids.length || !ids.every((id) => res.placed.has(id))) return undefined;
+    const bs = ids.map((id) => res.boxes.get(id)!);
+    return [Math.min(...bs.map((b) => b[P])), Math.max(...bs.map((b) => b[P] + b[S]))];
+  };
+  const range = new Map<string | undefined, [number, number]>();
+  for (const [pid, ids] of kids) { const r = span(ids); if (r) range.set(pid, r); }
+  const portRange = new Map<string, [number, number]>();
+  for (const [owner, ids] of ports) {
+    const ob = res.boxes.get(owner);
+    const r = horizontal ? (ob && ids.every((id) => res.placed.has(id)) ? ([0, ob.w] as [number, number]) : undefined) : span(ids);
+    if (r) portRange.set(owner, r);
+  }
+  const boxes = new Map(res.boxes);
+  for (const [id, b] of res.boxes) {
+    const n = byId.get(id);
+    if (!n) continue;
+    const r = n.attachedTo !== undefined ? portRange.get(n.attachedTo) : range.get(n.parent);
+    if (r) boxes.set(id, { ...b, [P]: r[0] + r[1] - b[P] - b[S] });
+  }
+  const oldAbs = absoluteBoxes(vm, res.boxes), newAbs = absoluteBoxes(vm, boxes);
   const routes = new Map<string, Pt[]>();
-  for (const [id, pts] of res.routes) routes.set(id, pts.map((p) => (horizontal ? { ...p, x: c - p.x } : { ...p, y: c - p.y })));
+  for (const [id, pts] of res.routes) {
+    const lvl = levels.get(id), r = range.get(lvl);
+    const o0 = lvl === undefined ? 0 : oldAbs.get(lvl)?.[P], o1 = lvl === undefined ? 0 : newAbs.get(lvl)?.[P];
+    if (!r || o0 === undefined || o1 === undefined) { routes.set(id, pts); continue; }
+    const out = pts.map((p) => ({ ...p, [P]: o1 + r[0] + r[1] - (p[P] - o0) }));
+    // A port mirrored within its own span (up) moved by other than the level: the line's end follows it.
+    const e = vm.edges.find((x) => x.id === id);
+    if (!horizontal && e && out.length >= 2) {
+      for (const [end, next] of [[0, 1], [out.length - 1, out.length - 2]] as const) {
+        const nid = end === 0 ? e.source : e.target;
+        if (byId.get(nid)?.attachedTo === undefined) continue;
+        const pb = newAbs.get(nid);
+        if (!pb) continue;
+        const c = pb.y + pb.h / 2;
+        if (out[next]!.y === out[end]!.y) out[next] = { ...out[next]!, y: c };
+        out[end] = { ...out[end]!, y: c };
+      }
+    }
+    routes.set(id, out);
+  }
   return { ...res, boxes, routes };
 }
 
@@ -893,5 +933,7 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
     const shift = r.pid === undefined ? topShift : 0;
     routes.set(r.id, r.pts.map((q) => ({ x: q.x + o.x + shift, y: q.y + o.y + shift })));
   }
-  return { result: { boxes, placed, mins, routes }, gridded, wantZig, zigged };
+  const result = { boxes, placed, mins, routes };
+  routeLevels.set(result, new Map(pending.map((r) => [r.id, r.pid] as const)));
+  return { result, gridded, wantZig, zigged };
 }
