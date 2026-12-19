@@ -7688,11 +7688,15 @@ package PhysicalModel {
         }
     }
     part src_webview_requirements_doc_menu {
-        // hash: 182c81b286004b22
+        // hash: 9f0e4f26218a86e7
         @CodeRef { path = "src/webview/requirements/doc-menu.ts"; symbol = "src/webview/requirements/doc-menu"; 'language' = "typescript"; }
         action gutterCells {
             // hash: 33ea90efee966f58
             @CodeRef { path = "src/webview/requirements/doc-menu.ts"; symbol = "src/webview/requirements/doc-menu#gutterCells"; 'language' = "typescript"; }
+        }
+        action matrixMenuItems {
+            // hash: cd53b134559c9a28
+            @CodeRef { path = "src/webview/requirements/doc-menu.ts"; symbol = "src/webview/requirements/doc-menu#matrixMenuItems"; 'language' = "typescript"; }
         }
         action menuItems {
             // hash: ebedb0fad0873aea
@@ -7704,11 +7708,11 @@ package PhysicalModel {
         }
     }
     part src_webview_requirements_main {
-        // hash: 316516db2525e1be
+        // hash: 27d59ad57146d6d6
         @CodeRef { path = "src/webview/requirements/main.ts"; symbol = "src/webview/requirements/main"; 'language' = "typescript"; }
     }
     part src_webview_requirements_matrix_view {
-        // hash: b1a10e4137868583
+        // hash: 72028421c4450fd3
         @CodeRef { path = "src/webview/requirements/matrix-view.ts"; symbol = "src/webview/requirements/matrix-view"; 'language' = "typescript"; }
         action matrixMetrics {
             // hash: 978b2008b3e5a0d1

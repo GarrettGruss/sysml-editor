@@ -430,9 +430,10 @@
   ],
   "frame": {
     "kind": "act",
-    "title": "lightblue=workflow; lightgreen=frontEnd; khaki=physical; pink=runner; plum=extractor; paleturquoise=allocator; lightsalmon=syntax; lightgray=ids; wheat=drift; thistle=envelope"
+    "title": "TraceCodeToLogicalModelFlow"
   },
   "style": {
     "layoutDirection": "down"
-  }
+  },
+  "banner": "lightblue=workflow; lightgreen=frontEnd; khaki=physical; pink=runner; plum=extractor; paleturquoise=allocator; lightsalmon=syntax; lightgray=ids; wheat=drift; thistle=envelope"
 }
