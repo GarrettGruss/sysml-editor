@@ -9,7 +9,7 @@
  */
 import { realpathSync } from "node:fs";
 import * as path from "node:path";
-import type { PlanOk } from "../edit/index.js";
+import type { PlanOk } from "../shared/edit/types.js";
 import type { ToolResult } from "../agent-tools/index.js";
 
 /** A plan as `sysml/applyPlan` carries it: the shape of `model/plan`'s plan (UTF-16 offset edits). */

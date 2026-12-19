@@ -23,9 +23,9 @@ const MODEL = `package VehicleSpec {
 }
 `;
 
-function setup(script: Partial<{ confirm: boolean; one: string; many: string[]; verification: { existing: string } | { create: string }; name: string }> = {}) {
+async function setup(script: Partial<{ confirm: boolean; one: string; many: string[]; verification: { existing: string } | { create: string }; name: string }> = {}) {
   const host = new FakeHost();
-  host.addDocument(URI, MODEL);
+  await host.addDocument(URI, MODEL);
   const service = new ModelService(host);
   const reports: string[] = [];
   const nav: string[] = [];
@@ -44,14 +44,14 @@ function setup(script: Partial<{ confirm: boolean; one: string; many: string[]; 
 const PR = "VehicleSpec::'Performance Requirements'";
 
 describe("requirements table", () => {
-  test("lists requirements with counts of nested packages", () => {
-    const { state } = setup();
+  test("lists requirements with counts of nested packages", async () => {
+    const { state } = await setup();
     const rows = state().table.rows;
     expect(rows.map((r) => [r.id, r.name, r.text, r.satisfy, r.verify])).toEqual([["R1", "massLimit", "The mass shall be small.", 0, 0], ["R2", "chassisMass", "", 0, 0]]);
     expect(rows[0]!.owner).toBe(PR);
   });
   test("edit text, id and name; add and delete", async () => {
-    const { host, ctl, state } = setup();
+    const { host, ctl, state } = await setup();
     expect((await ctl.handle({ type: "setCell", qn: `${PR}::massLimit`, field: "text", value: "Vehicle mass shall not exceed 2000 kg", expected: "The mass shall be small." })).ok).toBe(true);
     expect(host.buffers.get(URI)).toContain("doc /* Vehicle mass shall not exceed 2000 kg */");
     expect((await ctl.handle({ type: "setCell", qn: `${PR}::massLimit`, field: "id", value: "R7", expected: "R1" })).ok).toBe(true);
@@ -64,20 +64,20 @@ describe("requirements table", () => {
     expect(host.buffers.get(URI)).not.toContain("rangeReq");
   });
   test("delete needs confirmation", async () => {
-    const { host, ctl } = setup({ confirm: false });
+    const { host, ctl } = await setup({ confirm: false });
     const before = host.buffers.get(URI);
     expect((await ctl.handle({ type: "deleteRequirement", qn: `${PR}::massLimit` })).message).toBe("cancelled");
     expect(host.buffers.get(URI)).toBe(before);
   });
   test("satisfy, verify (new case), derivation, and removal; counts update", async () => {
-    const { host, ctl, state } = setup({ one: `${PR}::vehicle`, name: "weighVehicle" });
+    const { host, ctl, state } = await setup({ one: `${PR}::vehicle`, name: "weighVehicle" });
     await ctl.handle({ type: "addSatisfy", qn: `${PR}::massLimit` });
     expect(host.buffers.get(URI)).toContain("satisfy massLimit by vehicle;");
     expect(state().table.rows[0]!.satisfy).toBe(1);
     await ctl.handle({ type: "addVerify", qn: `${PR}::massLimit` }); // no case exists: asks for a name
     expect(host.buffers.get(URI)).toContain("verification weighVehicle {");
     expect(state().table.rows[0]!.verify).toBe(1);
-    const c2 = setup({ one: `${PR}::massLimit` });
+    const c2 = await setup({ one: `${PR}::massLimit` });
     await c2.ctl.handle({ type: "addDerivedFrom", qn: `${PR}::chassisMass` });
     expect(c2.host.buffers.get(URI)).toMatch(/#derivation connection \{\n\s+end #original ::> massLimit;\n\s+end #derive ::> chassisMass;/);
     const rows = c2.state().table.rows;
@@ -91,8 +91,8 @@ describe("requirements table", () => {
     expect(state().table.rows[0]).toMatchObject({ satisfy: 0, verify: 0 });
   });
   test("verify into an existing case; navigation", async () => {
-    const { host, ctl, nav } = setup({ verification: { existing: `${PR}::weigh` } });
-    host.addDocument(URI, MODEL.replace("part vehicle;", "part vehicle;\n        verification def weigh;"));
+    const { host, ctl, nav } = await setup({ verification: { existing: `${PR}::weigh` } });
+    await host.addDocument(URI, MODEL.replace("part vehicle;", "part vehicle;\n        verification def weigh;"));
     await ctl.handle({ type: "addVerify", qn: `${PR}::massLimit` });
     expect(host.buffers.get(URI)).toContain("verify massLimit;");
     await ctl.handle({ type: "navigate", qn: `${PR}::massLimit`, to: "tree" });
@@ -103,8 +103,8 @@ describe("requirements table", () => {
 });
 
 describe("document view operations", () => {
-  test("document view state", () => {
-    const { state } = setup();
+  test("document view state", async () => {
+    const { state } = await setup();
     const d = state().document!;
     expect(d.title).toBe("Vehicle SRS");
     expect(d.sections.map((s) => `${s.number} ${s.heading}`)).toEqual(["1 Performance Requirements", "2 Safety"]);
@@ -113,7 +113,7 @@ describe("document view operations", () => {
     expect(d.sections[0]!.canMoveDown).toBe(true);
   });
   test("add section after, rename with spaces, move, delete with the contents named", async () => {
-    const { host, ctl, state, reports } = setup();
+    const { host, ctl, state, reports } = await setup();
     await ctl.handle({ type: "addSection", parentQn: "VehicleSpec", name: "Reliability", afterQn: PR });
     expect(host.buffers.get(URI)).toContain("package Reliability;");
     expect(state().document!.sections.map((s) => s.heading)).toEqual(["Performance Requirements", "Reliability", "Safety"]);
@@ -129,7 +129,7 @@ describe("document view operations", () => {
     expect(state().document!.sections.map((s) => s.number)).toEqual(["1", "2"]);
   });
   test("appendix and paragraphs", async () => {
-    const { host, ctl, state } = setup();
+    const { host, ctl, state } = await setup();
     await ctl.handle({ type: "addSection", parentQn: "VehicleSpec", name: "Index", appendix: true });
     expect(state().document!.appendices.map((s) => `${s.number} ${s.heading}`)).toEqual(["A Glossary", "B Index"]);
     expect(host.buffers.get(URI)!.match(/DocumentAnnotations::\*/g)).toHaveLength(1);
@@ -147,7 +147,7 @@ describe("document view operations", () => {
 describe("conflicts and stable paragraph keys", () => {
   const SAFETY = "VehicleSpec::Safety";
   test("a stale expected text is a conflict and nothing is applied; overwrite with the new expected applies", async () => {
-    const { host, ctl } = setup();
+    const { host, ctl } = await setup();
     const before = host.buffers.get(URI);
     const r = await ctl.handle({ type: "setCell", qn: `${PR}::massLimit`, field: "text", value: "mine", expected: "something older" });
     expect(r).toMatchObject({ ok: false, conflict: { fieldKey: `${PR}::massLimit|text`, current: "The mass shall be small." } });
@@ -158,12 +158,12 @@ describe("conflicts and stable paragraph keys", () => {
     expect(host.buffers.get(URI)).toContain("doc /* mine */");
   });
   test("a paragraph key survives text inserted above, and a stale expected text is a conflict", async () => {
-    const { host, ctl, state } = setup();
+    const { host, ctl, state } = await setup();
     await ctl.handle({ type: "addParagraph", pkgQn: SAFETY, text: "First." });
     await ctl.handle({ type: "addParagraph", pkgQn: SAFETY, text: "Second." });
     const key = (state().document!.sections[1]!.blocks[1] as { key: string }).key;
     // Insert lines at the top of the file: every offset moves, the key does not.
-    host.addDocument(URI, "// header\n// header 2\n" + host.buffers.get(URI)!);
+    await host.addDocument(URI, "// header\n// header 2\n" + host.buffers.get(URI)!);
     const again = state().document!.sections[1]!.blocks[1] as { key: string; text: string };
     expect(again.key).toBe(key);
     expect(again.text).toBe("Second.");
@@ -190,16 +190,16 @@ describe("requirements authoring: add and move", () => {
     }
 }
 `;
-  function mf() {
+  async function mf() {
     const host = new FakeHost();
-    host.addDocument(URI, MF);
+    await host.addDocument(URI, MF);
     const service = new ModelService(host);
     const ui: RequirementsUi = { confirm: async () => true, pickOne: async () => undefined, pickMany: async () => undefined, pickVerification: async () => undefined, inputName: async () => undefined, report: () => undefined };
     const ctl = new RequirementsController(service, host.index, ui, { revealInTree: () => undefined, goToText: () => undefined, showInDiagram: () => undefined }, () => "MF::Owner");
     return { host, ctl, text: () => host.buffers.get(URI)!, order: () => [...host.buffers.get(URI)!.matchAll(/<'(MFRQ\d+)'>/g)].map((m) => m[1]) };
   }
   test("add above a requirement, at the end, and as a child inside a requirement body", async () => {
-    const { ctl, text, order } = mf();
+    const { ctl, text, order } = await mf();
     expect((await ctl.handle({ type: "addRequirement", kind: "requirement", id: "MFRQ00", name: "Zero", ownerQn: "MF::Owner", beforeQn: "MF::Owner::First" })).ok).toBe(true);
     expect(order()).toEqual(["MFRQ00", "MFRQ01", "MFRQ02", "MFRQ03"]);
     expect((await ctl.handle({ type: "addRequirement", kind: "requirement", id: "MFRQ04", name: "Fourth", ownerQn: "MF::Owner" })).ok).toBe(true);
@@ -209,12 +209,12 @@ describe("requirements authoring: add and move", () => {
     expect((await ctl.handle({ type: "addRequirement", kind: "requirement", id: "X", name: "Nope", ownerQn: "MF::Owner", beforeQn: "MF::Owner::Missing" })).ok).toBe(false);
   });
   test("a comment above the target stays attached: the new requirement goes above the comment", async () => {
-    const { ctl, text } = mf();
+    const { ctl, text } = await mf();
     await ctl.handle({ type: "addRequirement", kind: "requirement", id: "N", name: "New", ownerQn: "MF::Owner", beforeQn: "MF::Owner::Second" });
     expect(text()).toMatch(/<'N'> New;?[\s\S]*\/\/ about the second\s*\n\s*requirement <'MFRQ02'>/);
   });
   test("move up, down, to a gap; the leading comment travels with it", async () => {
-    const { ctl, text, order } = mf();
+    const { ctl, text, order } = await mf();
     expect((await ctl.handle({ type: "moveRequirement", qn: "MF::Owner::Second", how: "up" })).ok).toBe(true);
     expect(order()).toEqual(["MFRQ02", "MFRQ01", "MFRQ03"]);
     expect(text()).toMatch(/\/\/ about the second\s*\n\s*requirement <'MFRQ02'>/);
@@ -225,7 +225,7 @@ describe("requirements authoring: add and move", () => {
     expect((await ctl.handle({ type: "moveRequirement", qn: "MF::Owner::Third", how: "up" })).ok).toBe(false);
   });
   test("dropping onto a requirement nests it, creating { } when it has none; dragging out un-nests", async () => {
-    const { ctl, text, order } = mf();
+    const { ctl, text, order } = await mf();
     const r = await ctl.handle({ type: "moveRequirement", qn: "MF::Owner::Second", how: { ownerQn: "MF::Owner::Third" } });
     expect(r.ok).toBe(true);
     expect(text()).toMatch(/<'MFRQ03'> Third \{[\s\S]*<'MFRQ02'> Second[\s\S]*\}/);
@@ -237,7 +237,7 @@ describe("requirements authoring: add and move", () => {
   test("a move that would change what a name resolves to is refused with a reason, and nothing changes", async () => {
     const host = new FakeHost();
     const text = "package D {\n    package A {\n        requirement <'RA'> X;\n    }\n    package B {\n        requirement <'RB'> X;\n    }\n    package C {\n        private import A::*;\n        part y : X;\n    }\n}\n";
-    host.addDocument(URI, text);
+    await host.addDocument(URI, text);
     const service = new ModelService(host);
     const ui: RequirementsUi = { confirm: async () => true, pickOne: async () => undefined, pickMany: async () => undefined, pickVerification: async () => undefined, inputName: async () => undefined, report: () => undefined };
     const ctl = new RequirementsController(service, host.index, ui, { revealInTree: () => undefined, goToText: () => undefined, showInDiagram: () => undefined }, () => "D");
@@ -247,7 +247,7 @@ describe("requirements authoring: add and move", () => {
     expect(host.buffers.get(URI)).toBe(text);
   });
   test("a gap anchor that is not in the target owner is refused, here and in the plan", async () => {
-    const { ctl, text } = mf();
+    const { ctl, text } = await mf();
     const t0 = text();
     const r = await ctl.handle({ type: "moveRequirement", qn: "MF::Owner::Third", how: { ownerQn: "MF::Owner::First", beforeQn: "MF::Owner::Second" } });
     expect(r.ok).toBe(false);
@@ -259,7 +259,7 @@ describe("requirements authoring: add and move", () => {
   });
   test("a move is refused when the owner cannot hold the kind, or lies outside the open document", async () => {
     const host = new FakeHost();
-    host.addDocument(URI, "package MF {\n    requirement def D1 {\n        requirement <'A'> a;\n    }\n    requirement def D2 {\n        requirement <'B'> b;\n    }\n}\n");
+    await host.addDocument(URI, "package MF {\n    requirement def D1 {\n        requirement <'A'> a;\n    }\n    requirement def D2 {\n        requirement <'B'> b;\n    }\n}\n");
     const service = new ModelService(host);
     const ui: RequirementsUi = { confirm: async () => true, pickOne: async () => undefined, pickMany: async () => undefined, pickVerification: async () => undefined, inputName: async () => undefined, report: () => undefined };
     const ctl = new RequirementsController(service, host.index, ui, { revealInTree: () => undefined, goToText: () => undefined, showInDiagram: () => undefined }, () => "MF::D1");
@@ -273,7 +273,7 @@ describe("requirements authoring: add and move", () => {
   });
   test("a requirement definition cannot be moved into a requirement", async () => {
     const host = new FakeHost();
-    host.addDocument(URI, "package MF {\n    requirement def D1;\n    requirement def D2;\n    requirement r;\n}\n");
+    await host.addDocument(URI, "package MF {\n    requirement def D1;\n    requirement def D2;\n    requirement r;\n}\n");
     const service = new ModelService(host);
     const ui: RequirementsUi = { confirm: async () => true, pickOne: async () => undefined, pickMany: async () => undefined, pickVerification: async () => undefined, inputName: async () => undefined, report: () => undefined };
     const ctl = new RequirementsController(service, host.index, ui, { revealInTree: () => undefined, goToText: () => undefined, showInDiagram: () => undefined }, () => "MF");
@@ -283,7 +283,7 @@ describe("requirements authoring: add and move", () => {
   });
   test("renaming the heading of a requirement-rooted document renames with references, and a stale heading is a conflict", async () => {
     const host = new FakeHost();
-    host.addDocument(URI, "package MF {\n    requirement def Owner {\n        requirement <'A'> a;\n    }\n    part def H {\n        ref requirement x : Owner;\n    }\n}\n");
+    await host.addDocument(URI, "package MF {\n    requirement def Owner {\n        requirement <'A'> a;\n    }\n    part def H {\n        ref requirement x : Owner;\n    }\n}\n");
     const service = new ModelService(host);
     const ui: RequirementsUi = { confirm: async () => true, pickOne: async () => undefined, pickMany: async () => undefined, pickVerification: async () => undefined, inputName: async () => undefined, report: () => undefined };
     const ctl = new RequirementsController(service, host.index, ui, { revealInTree: () => undefined, goToText: () => undefined, showInDiagram: () => undefined }, () => "MF::Owner");

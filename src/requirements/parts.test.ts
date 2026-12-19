@@ -13,9 +13,9 @@ const MODEL = `package Spec {
     requirement <'R1'> massLimit { doc /* Light. */ }
 }
 `;
-function setup(pick?: string, expr: string | null = "mass < 5") {
+async function setup(pick?: string, expr: string | null = "mass < 5") {
   const host = new FakeHost();
-  host.addDocument(URI, MODEL);
+  await host.addDocument(URI, MODEL);
   const service = new ModelService(host);
   const offered: PickItem[][] = [];
   const ui = { confirm: async () => true, pickOne: async (items: PickItem[]) => { offered.push(items); return pick ?? items[0]?.id; }, pickMany: async () => undefined, pickVerification: async () => undefined, inputName: async () => expr ?? undefined, report: () => {} };
@@ -26,7 +26,7 @@ function setup(pick?: string, expr: string | null = "mass < 5") {
 
 describe("requirement parts in the requirements editor", () => {
   test("adds require and assume constraints (asking for the expression) and shows them as parts", async () => {
-    const { host, ctl, item } = setup();
+    const { host, ctl, item } = await setup();
     expect((await ctl.handle({ type: "addRequirementPart", qn: "Spec::massLimit", part: "require" })).ok).toBe(true);
     expect(host.disk.get(URI)).toContain("require constraint required { mass < 5 }");
     expect((await ctl.handle({ type: "addRequirementPart", qn: "Spec::massLimit", part: "assume", expression: "true" })).ok).toBe(true);
@@ -34,7 +34,7 @@ describe("requirement parts in the requirements editor", () => {
     expect(host.applied).toHaveLength(2);
   });
   test("a stakeholder is picked among part usages only; frame and remove work", async () => {
-    const { host, ctl, offered, item } = setup("Spec::owner");
+    const { host, ctl, offered, item } = await setup("Spec::owner");
     expect((await ctl.handle({ type: "addRequirementPart", qn: "Spec::massLimit", part: "stakeholder" })).ok).toBe(true);
     expect(offered[0]!.map((i) => i.id)).toEqual(["Spec::owner"]);
     expect(host.disk.get(URI)).toContain("stakeholder ownerRole ::> owner;");
@@ -44,7 +44,7 @@ describe("requirement parts in the requirements editor", () => {
     expect(host.disk.get(URI)).not.toContain("framed");
   });
   test("adds a subject and an attribute to a requirement, asking for the name (D168)", async () => {
-    const { host, ctl } = setup(undefined, "payload");
+    const { host, ctl } = await setup(undefined, "payload");
     expect((await ctl.handle({ type: "addRequirementMember", qn: "Spec::massLimit", member: "subject" })).ok).toBe(true);
     expect(host.disk.get(URI)).toMatch(/subject payload/);
     expect((await ctl.handle({ type: "addRequirementMember", qn: "Spec::massLimit", member: "attribute", name: "limit" })).ok).toBe(true);
@@ -53,7 +53,7 @@ describe("requirement parts in the requirements editor", () => {
   });
   test("a requirement usage whose definition has a subject refuses its own subject (inherited), without asking for a name", async () => {
     const host = new FakeHost();
-    host.addDocument(URI, "package Spec {\n    part def Person;\n    requirement def R { subject s : Person; }\n    requirement r : R;\n    requirement plain;\n}\n");
+    await host.addDocument(URI, "package Spec {\n    part def Person;\n    requirement def R { subject s : Person; }\n    requirement r : R;\n    requirement plain;\n}\n");
     const service = new ModelService(host);
     let asked = 0;
     const ui = { confirm: async () => true, pickOne: async () => undefined, pickMany: async () => undefined, pickVerification: async () => undefined, inputName: async () => { asked++; return "x"; }, report: () => {} };
@@ -68,7 +68,7 @@ describe("requirement parts in the requirements editor", () => {
     expect(items.map((x) => [x.name, x.hasSubject])).toEqual([["R", true], ["r", true], ["plain", true]]);
   });
   test("refuses an invalid reference and a part that is not a requirement part, changing nothing", async () => {
-    const { host, ctl } = setup();
+    const { host, ctl } = await setup();
     expect((await ctl.handle({ type: "addRequirementPart", qn: "Spec::massLimit", part: "stakeholder", partUsage: "Spec::weight" })).ok).toBe(false);
     expect((await ctl.handle({ type: "addRequirementPart", qn: "Spec::massLimit", part: "stakeholder", partUsage: "Spec::Person" })).ok).toBe(false);
     expect((await ctl.handle({ type: "removeRequirementPart", qn: "Spec::owner" })).ok).toBe(false);
@@ -76,7 +76,7 @@ describe("requirement parts in the requirements editor", () => {
     expect(host.disk.get(URI)).toBe(MODEL);
   });
   test("cancelling the question adds nothing", async () => {
-    const { host, ctl } = setup(undefined, null);
+    const { host, ctl } = await setup(undefined, null);
     expect((await ctl.handle({ type: "addRequirementPart", qn: "Spec::massLimit", part: "require" })).message).toBe("cancelled");
     expect(host.applied).toHaveLength(0);
   });

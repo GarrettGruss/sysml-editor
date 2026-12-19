@@ -1430,7 +1430,10 @@ fn remove(ctx: &ToolContext, a: &Value) -> Handled {
                     }
                 })
                 .collect();
-            let d = super::diagram_model::remove_items(
+            let d = super::diagram_model::remove_items_repointing(
+                ctx,
+                &rv,
+                &f.uri,
                 doc,
                 &resolved,
                 Some(&vm),

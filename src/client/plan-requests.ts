@@ -3,7 +3,8 @@
  * requests, the answer becomes the plan the existing apply path takes (one workspace edit, saved at once, one undo step).
  * Pure: no `vscode` import, so it runs under Vitest.
  */
-import type { LoadedDiagram, PlanFailure, PlanOk, PlanResult } from "../edit/index.js";
+import type { LoadedDiagram } from "../shared/edit/rename.js";
+import type { PlanFailure, PlanOk, PlanResult } from "../shared/edit/types.js";
 
 /** A planner operation (the `Op` of `crates/sysml-core/src/edit`), addressed by qualified name or stable ID. */
 export type ServerIntent = { op: string } & Record<string, unknown>;

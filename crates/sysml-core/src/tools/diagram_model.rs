@@ -425,6 +425,111 @@ fn end_node(
         .map(|n| id_of(n).to_string())
 }
 
+/// Removes white space except inside a quoted name (`'name with spaces'`).
+fn strip_space_outside_quotes(t: &str) -> String {
+    let (mut quoted, mut escaped) = (false, false);
+    t.chars()
+        .filter(|&c| {
+            if escaped {
+                escaped = false;
+            } else if quoted && c == '\\' {
+                escaped = true;
+            } else if c == '\'' {
+                quoted = !quoted;
+            }
+            quoted || !c.is_whitespace()
+        })
+        .collect()
+}
+
+/// Points the stored lines of connections, bindings, satisfy and verify statements at the nodes their ends
+/// name now: a line added before the nested part it joins was drawn sits on the owning part until then (#728).
+pub(super) fn refresh_edges(ctx: &ToolContext, r: &Resolver, uri: &str, doc: Value) -> Value {
+    let res = resolve_doc(ctx, uri, &doc);
+    let mut out = doc.clone();
+    let Some(edges) = out.get_mut("edges").and_then(Value::as_array_mut) else {
+        return doc;
+    };
+    for e in edges.iter_mut() {
+        let Some(n) = res.get(id_of(e)).copied().flatten() else {
+            continue;
+        };
+        let Some(rel) = relation_of(ctx, n) else {
+            continue;
+        };
+        if !matches!(rel.kind, "other" | "satisfy" | "verify") {
+            continue;
+        }
+        let (Some(from), Some(to)) = (
+            end_node(ctx, r, &doc, &rel.source, &res),
+            end_node(ctx, r, &doc, &rel.target, &res),
+        ) else {
+            continue;
+        };
+        if from == to && rel.source.text != rel.target.text {
+            continue;
+        }
+        if e["source"] == json!(from) && e["target"] == json!(to) {
+            continue;
+        }
+        // The stored route, label place and snap points were drawn for the old ends: the line is routed again.
+        if let Some(o) = e.as_object_mut() {
+            for k in ["points", "label", "snap"] {
+                o.remove(k);
+            }
+        }
+        e["source"] = json!(from);
+        e["target"] = json!(to);
+    }
+    out
+}
+
+/// `remove_items`, but a stored line whose end node goes while the element it names is still shown
+/// through an owner moves back to that owner instead of disappearing (#728).
+pub(super) fn remove_items_repointing(
+    ctx: &ToolContext,
+    r: &Resolver,
+    uri: &str,
+    doc: &Value,
+    ids: &[String],
+    vm: Option<&Vm>,
+    keep_members: bool,
+) -> Value {
+    let out = remove_items(doc, ids, vm, keep_members);
+    let node_ids: HashSet<&str> = items(doc, "nodes").iter().map(id_of).collect();
+    let nodes: Vec<String> = ids
+        .iter()
+        .filter(|i| node_ids.contains(i.as_str()))
+        .cloned()
+        .collect();
+    if nodes.is_empty() {
+        return out;
+    }
+    let gone = with_descendants(doc, &nodes, vm, keep_members);
+    let mut kept = doc.clone();
+    kept["nodes"] = out["nodes"].clone();
+    let moved = refresh_edges(ctx, r, uri, kept);
+    let have: HashMap<&str, &Value> = items(&out, "edges").iter().map(|e| (id_of(e), e)).collect();
+    let mut result = out.clone();
+    // Lines that stayed are kept as they were; only those that lost an end are taken from the re-pointed copy.
+    result["edges"] = Value::Array(
+        items(&moved, "edges")
+            .iter()
+            .filter_map(|e| {
+                if let Some(&kept) = have.get(id_of(e)) {
+                    return Some(kept.clone());
+                }
+                let at = |k: &str| e[k].as_str().unwrap_or_default().to_string();
+                (!ids.iter().any(|i| i == id_of(e))
+                    && !gone.contains(&at("source"))
+                    && !gone.contains(&at("target")))
+                .then(|| e.clone())
+            })
+            .collect(),
+    );
+    result
+}
+
 /// The outcome of `addElement`.
 pub(super) struct Added {
     pub doc: Value,
@@ -638,6 +743,7 @@ pub(super) fn add_elements(
             }
         }
     }
+    out.doc = refresh_edges(ctx, r, uri, out.doc);
     // Once for all the elements: the workspace scan is the costly part on a large model.
     if out.doc["kind"] == "requirements" {
         let before = items(&out.doc, "edges").len();
@@ -1066,7 +1172,7 @@ pub(super) fn view_model(ctx: &ToolContext, r: &Resolver, full: &Value, res: &Re
                     continue;
                 }
                 let at = |t: &str| {
-                    let t: String = t.chars().filter(|c| !c.is_whitespace()).collect();
+                    let t = strip_space_outside_quotes(t);
                     r.resolve(&t, m)
                         .or_else(|| p.ws.owner(m).and_then(|o| r.resolve(&t, o)))
                         .and_then(|x| node_of.get(&N::El(x)).cloned())
@@ -1944,6 +2050,25 @@ pub(super) fn create_diagram(
             }
         }
     }
+    if kind == "requirements" && allow.is_none() && bm::kind(p, N::El(root)).contains("requirement")
+    {
+        // A view rooted at a requirement shows what satisfies or verifies it, wherever the statement is owned (#728).
+        for cand in workspace_requirement_statements(ctx) {
+            let Some(rel) = relation_of(ctx, cand) else {
+                continue;
+            };
+            let hits = end_element(ctx, &r, &rel.target, &|x| x == N::El(root)).is_some();
+            let from = end_element(ctx, &r, &rel.source, &|x| {
+                x.el().is_some_and(|e| !p.ws.is_library(e))
+                    && bm::kind(p, x) != "package"
+                    && relation_of(ctx, x).is_none()
+                    && qn_of(ctx, x).is_some()
+            });
+            if let (true, Some(from)) = (hits, from) {
+                doc = add_element(ctx, &r, uri, &doc, from, None, None)?.doc;
+            }
+        }
+    }
     let res = resolve_doc(ctx, uri, &doc);
     for &m in members.iter().filter(|&&m| is_rel(m)) {
         doc = add_element(ctx, &r, uri, &doc, N::El(m), None, Some(&res))?.doc;
@@ -2069,5 +2194,21 @@ mod flow_pin_tests {
         assert_eq!(f("text", "root"), "pin:root:text");
         assert_eq!(f("parse.text", "x"), "pin:parse:text");
         assert_eq!(f("other", "root"), "root");
+    }
+}
+
+#[cfg(test)]
+mod quoted_end_tests {
+    use super::strip_space_outside_quotes;
+
+    #[test]
+    fn white_space_inside_a_quoted_name_is_kept() {
+        assert_eq!(
+            strip_space_outside_quotes("'name with spaces'"),
+            "'name with spaces'"
+        );
+        assert_eq!(strip_space_outside_quotes("a . 'b c'.d"), "a.'b c'.d");
+        assert_eq!(strip_space_outside_quotes("'a\\' b'"), "'a\\' b'");
+        assert_eq!(strip_space_outside_quotes(" a :: b "), "a::b");
     }
 }

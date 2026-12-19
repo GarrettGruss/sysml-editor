@@ -204,30 +204,6 @@
       ]
     },
     {
-      "id": "e18",
-      "ref": "SysMLEditorComponents::SysMLEditor::diagramWebviewToTypeScriptCore",
-      "source": "n7",
-      "target": "n12",
-      "points": [
-        {
-          "x": 1533,
-          "y": 765
-        },
-        {
-          "x": 1533,
-          "y": 892
-        },
-        {
-          "x": 722,
-          "y": 892
-        },
-        {
-          "x": 722,
-          "y": 922
-        }
-      ]
-    },
-    {
       "id": "e19",
       "ref": "SysMLEditorComponents::SysMLEditor::extensionHostToTypeScriptCore",
       "source": "n6",
@@ -284,38 +260,6 @@
       ]
     },
     {
-      "id": "e21",
-      "ref": "SysMLEditorComponents::SysMLEditor::markdownPreviewToTypeScriptCore",
-      "source": "n9",
-      "target": "n12",
-      "points": [
-        {
-          "x": 1629,
-          "y": 359
-        },
-        {
-          "x": 1629,
-          "y": 369
-        },
-        {
-          "x": 1756,
-          "y": 369
-        },
-        {
-          "x": 1756,
-          "y": 902
-        },
-        {
-          "x": 751,
-          "y": 902
-        },
-        {
-          "x": 751,
-          "y": 922
-        }
-      ]
-    },
-    {
       "id": "e22",
       "ref": "SysMLEditorComponents::SysMLEditor::mcpToTypeScriptCore",
       "source": "n10",
@@ -360,30 +304,6 @@
         {
           "x": 136,
           "y": 1125
-        }
-      ]
-    },
-    {
-      "id": "e24",
-      "ref": "SysMLEditorComponents::SysMLEditor::requirementsWebviewToTypeScriptCore",
-      "source": "n8",
-      "target": "n12",
-      "points": [
-        {
-          "x": 808,
-          "y": 359
-        },
-        {
-          "x": 808,
-          "y": 862
-        },
-        {
-          "x": 633,
-          "y": 862
-        },
-        {
-          "x": 633,
-          "y": 922
         }
       ]
     },
@@ -564,30 +484,6 @@
       ]
     },
     {
-      "id": "e32",
-      "ref": "SysMLEditorComponents::SysMLEditor::toolchainToExtensionHost",
-      "source": "n11",
-      "target": "n6",
-      "points": [
-        {
-          "x": 672,
-          "y": 156
-        },
-        {
-          "x": 672,
-          "y": 166
-        },
-        {
-          "x": 1160,
-          "y": 166
-        },
-        {
-          "x": 1160,
-          "y": 516
-        }
-      ]
-    },
-    {
       "id": "e33",
       "ref": "SysMLEditorComponents::SysMLEditor::languageServerToPhysicalModeler",
       "source": "n3",
@@ -608,30 +504,6 @@
         {
           "x": 273,
           "y": 922
-        }
-      ]
-    },
-    {
-      "id": "e34",
-      "ref": "SysMLEditorComponents::SysMLEditor::toolchainToRequirementsWebview",
-      "source": "n11",
-      "target": "n8",
-      "points": [
-        {
-          "x": 638,
-          "y": 156
-        },
-        {
-          "x": 638,
-          "y": 176
-        },
-        {
-          "x": 854,
-          "y": 176
-        },
-        {
-          "x": 854,
-          "y": 313
         }
       ]
     }

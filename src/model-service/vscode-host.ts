@@ -2,7 +2,10 @@
 import { isFileGone } from "../diagram/file-gone.js";
 import * as vscode from "vscode";
 import { logEvent, noopLogger, type Logger } from "../logger.js";
-import { groupByUri, sourceMatches, type DiagramUpdate, type LoadedDiagram, type PlanSource, type TextEdit } from "../edit/index.js";
+import { groupByUri } from "../shared/edit/text.js";
+import { sourceMatches } from "../shared/edit/hash.js";
+import { type DiagramUpdate, type PlanSource, type TextEdit } from "../shared/edit/types.js";
+import { type LoadedDiagram } from "../shared/edit/rename.js";
 import type { DiagramEditorProvider } from "../diagram/diagram-editor.js";
 import type { DiagramFiles } from "../diagram/commands.js";
 import { parseDiagram } from "../shared/diagram-format.js";
@@ -10,7 +13,6 @@ import { forceOnText } from "../diagram/session.js";
 import { makeSourceMapper } from "../diagram/resolve.js";
 import { writeDiagramFile } from "../diagram/write-uri.js";
 import { uriKey } from "../uri-key.js";
-import type { WorkspaceModel } from "../workspace/workspace-model.js";
 import type { ModelReader } from "../shared/model/reader.js";
 import type { DiagramChange } from "./diagram-changes.js";
 import { libraryFolderUris } from "../tree/filters.js";
@@ -25,7 +27,6 @@ const encoder = new TextEncoder();
 const nameOf = (uri: string) => decodeURIComponent(uri.split(/[?#]/, 1)[0]!.split("/").pop() ?? uri);
 
 export class VsCodeModelHost implements ModelHost {
-  readonly index;
   /** Set by the extension once the service exists (undo entries call back into it). */
   service?: ModelService;
   /** With `sysml.core` rust: the server's edit planner (`model/plan`); the plans it returns are applied by `applyAndSave`. */
@@ -48,29 +49,26 @@ export class VsCodeModelHost implements ModelHost {
         await new Promise((r) => setTimeout(r, 25));
       }
     }
-    await this.reader.settled();
+    await this.index.settled();
   }
 
   constructor(
-    private readonly model: WorkspaceModel,
     private readonly diagrams: DiagramEditorProvider,
     private readonly files: DiagramFiles,
     private readonly log: (m: string) => void = () => {},
     private readonly logger: Logger = noopLogger,
-    /** What the host reads (the server's model with `sysml.core` rust); writes go to the TypeScript index. */
-    readonly reader: ModelReader = model.index,
-  ) {
-    this.index = model.index;
-  }
+    /** What the host reads: the server's model. */
+    readonly index: ModelReader,
+  ) {}
 
   async sync(): Promise<void> {
     // The model follows the editors through document sync: wait for the server's model to catch up.
-    await this.reader.settled();
+    await this.index.settled();
   }
 
   /** With a server reader: the next `sync()` waits until the server's model has (or has dropped) this file. */
   private expectFile(uri: string, present: boolean): void {
-    (this.reader as { expectFiles?(created: string[], removed: string[]): void }).expectFiles?.(present ? [uri] : [], present ? [] : [uri]);
+    (this.index as { expectFiles?(created: string[], removed: string[]): void }).expectFiles?.(present ? [uri] : [], present ? [] : [uri]);
   }
 
   openDiagramText(uri: string): string | undefined {

@@ -1,8 +1,7 @@
 /** The model browser (design D109): a quick-pick tree over the model index. `vscode`-free; the quick pick itself is injected. */
-import { type ModelIndex } from "../model/index.js";
+import type { ModelReader } from "../shared/model/reader.js";
 import { isLibraryUri } from "../shared/model/library-uri.js";
 import { type Element } from "../shared/model/types.js";
-import { type ModelReader } from "../shared/model/reader.js";
 
 export interface BrowserItem {
   label: string;

@@ -4,7 +4,9 @@
  */
 import { crossingStore } from "./crossing-store.js";
 import { badConnectIntent } from "./intent-check.js";
-import { looksLikeShorthand, relationshipKinds, stateActionOf } from "../edit/index.js";
+import { looksLikeShorthand } from "../shared/edit/shorthand.js";
+import { relationshipKinds } from "../shared/edit/relationship-kinds.js";
+import { stateActionOf } from "../shared/edit/behavior.js";
 import { chooseKind } from "../tree/create-relationship.js";
 import { randomBytes } from "node:crypto";
 import { readFileSync, statSync } from "node:fs";
@@ -21,7 +23,6 @@ import { showFailure } from "../model-service/vscode-host.js";
 import type { OpFailure, OpResult } from "../model-service/service.js";
 import { commonOwner, type Target } from "../model-service/service.js";
 import { nameProblem, typeCandidates } from "../model-service/support.js";
-import type { WorkspaceModel } from "../workspace/workspace-model.js";
 import { readSettled } from "./read-settled.js";
 import { createDiagramFile, writeDiagramFile } from "./write-uri.js";
 import { exportWithinLimit, IMAGE_TOO_LARGE, MAX_IMAGE_BYTES, RenderQueue } from "./agent-guards.js";
@@ -234,11 +235,11 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   /** Model edits (palette, connection tool, delete from model, rename, properties); set by the extension. */
   modelActions?: ModelActions;
 
-  /** What the diagrams read: the server's model with `sysml.core` rust, else the TypeScript index (built on use). */
-  private get readIndex(): ModelReader { return this.reader?.index ?? this.model.index; }
-  private get readReady(): Promise<void> { return this.reader?.ready ?? this.model.ready; }
+  /** What the diagrams read: the server's model. */
+  private get readIndex(): ModelReader { return this.reader.index; }
+  private get readReady(): Promise<void> { return this.reader.ready; }
 
-  constructor(private readonly extensionUri: vscode.Uri, private readonly model: WorkspaceModel, private readonly log: (m: string) => void = () => {}, private readonly logger: Logger = noopLogger, private readonly reader?: { readonly ready: Promise<void>; readonly index: ModelReader }) {
+  constructor(private readonly extensionUri: vscode.Uri, private readonly log: (m: string) => void = () => {}, private readonly logger: Logger = noopLogger, private readonly reader: { readonly ready: Promise<void>; readonly index: ModelReader }) {
     this.subs.push(this.readIndex.onDidChange(() => this.scheduleRefresh()), this._onDidChange);
     const sync = () => {
       void vscode.commands.executeCommand("setContext", "sysml.diagramActive", this.activeDocument() !== undefined);

@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, test } from "vitest";
 import { modelOf } from "../../test/support/model.js";
 import { browserLevel } from "./browser.js";
 import { nameProblem } from "./support.js";
-import { redefinePathProblem, resolveRedefinePath } from "../edit/index.js";
+import { redefinePathProblem, resolveRedefinePath } from "../shared/edit/redefine.js";
 import { SurfaceTracker } from "../agent-tools/editor-surfaces.js";
 
 const URI = "file:///w/m.sysml";

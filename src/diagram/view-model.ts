@@ -680,7 +680,9 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
       for (const m of allocations) {
         if (m.ends.length < 2) continue;
         const at = (t: string): string | undefined => {
-          const x = index.resolve(t.replace(/\s+/g, ""), m) ?? (m.owner ? index.resolve(t.replace(/\s+/g, ""), m.owner) : undefined);
+          // White space inside a quoted name is part of the name (`allocate R to 'name with spaces'`).
+          const c = t.replace(/('(?:[^'\\]|\\.)*')|\s+/g, (_, q: string | undefined) => q ?? "");
+          const x = index.resolve(c, m) ?? (m.owner ? index.resolve(c, m.owner) : undefined);
           return x ? nodeOfElement.get(x) : undefined;
         };
         const a = at(m.ends[0]!);

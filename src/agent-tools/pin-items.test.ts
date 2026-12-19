@@ -1,14 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { ModelIndex } from "../model/index.js";
+import { modelOf } from "../../test/support/model.js";
 import type { DiagramDocument } from "../shared/diagram-format.js";
 import { callTool, type ToolContext } from "./index.js";
 import { FakeDiagrams } from "./test-support.js";
 
 const SRC = "package P { action def Handle { in item report : Text; out item answer : Text; } action run : Handle; }";
 
-function setup(nodes: object[]) {
-  const index = new ModelIndex();
-  index.setDocument("file:///w/m.sysml", SRC);
+async function setup(nodes: object[]) {
+  const index = await modelOf({ "file:///w/m.sysml": SRC });
   const diagrams = new FakeDiagrams();
   diagrams.files.set("a.sysmld", { version: 1, kind: "actionFlow", root: "P::Handle", sources: [], nodes, edges: [] } as unknown as DiagramDocument);
   diagrams.open.add("a.sysmld");
@@ -23,7 +22,7 @@ const json = async (ctx: ToolContext, name: string, input: object) => {
 
 describe("parameter pins in the tools (#676)", () => {
   it("sysml_read_diagram lists a pin drawn from the model and flags a stored one", async () => {
-    const { ctx } = setup([{ id: "n1", ref: "P::Handle" }, { id: "n2", ref: "P::Handle::answer", parent: "n1" }]);
+    const { ctx } = await setup([{ id: "n1", ref: "P::Handle" }, { id: "n2", ref: "P::Handle::answer", parent: "n1" }]);
     const d = await json(ctx, "sysml_read_diagram", { path: "a.sysmld" });
     const drawn = d.nodes.find((n: { id: string }) => n.id === "pin:n1:report");
     expect(drawn).toMatchObject({ pin: true, derived: true, attachedTo: "n1", resolved: true, element: { qualifiedName: "P::Handle::report", direction: "in", type: "Text" } });
@@ -34,7 +33,7 @@ describe("parameter pins in the tools (#676)", () => {
     expect(d.nodes.some((n: { id: string }) => n.id === "pin:n1:answer")).toBe(false);
   });
   it("sysml_get_editor_context resolves a selected or hovered pin", async () => {
-    const { ctx, diagrams } = setup([{ id: "n1", ref: "P::Handle" }, { id: "n2", ref: "P::Handle::answer", parent: "n1" }]);
+    const { ctx, diagrams } = await setup([{ id: "n1", ref: "P::Handle" }, { id: "n2", ref: "P::Handle::answer", parent: "n1" }]);
     diagrams.editor = { open: ["a.sysmld"], active: { path: "a.sysmld", focused: true, selection: ["pin:n1:report", "n2"], hover: "pin:n1:report" } };
     const c = await json(ctx, "sysml_get_editor_context", {});
     expect(c.hovered).toMatchObject({ id: "pin:n1:report", resolved: true, pin: true, element: { qualifiedName: "P::Handle::report" } });

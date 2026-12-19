@@ -35,15 +35,6 @@ package StructureToolchain {
     }
 
     /* ---- ParserGate ---- */
-    #System part def TsParserGate {
-        doc /* Compares the TypeScript parser with the vendored ANTLR grammar and the official example models, with the DFA snapshot check.
-            Code: scripts/{parser-gate,check-dfa-snapshot,reference-dump,parser-bench}.ts. */
-        perform action gate : GateParser;
-        port fromCi : ~CliPort;
-        port fromRustParserGate : ~CallPort;
-        port toTypeScriptCore : ModelPort;
-        port toExtensionHost : CallPort;
-    }
     #System part def RustParserGate {
         doc /* Compares the Rust parser with the TypeScript parser over the same models, with recorded gaps and an allow list.
             Code: scripts/parser-gate-rust.ts. */
@@ -51,19 +42,7 @@ package StructureToolchain {
         port cli : CliPort;
         port fromCi : ~CliPort;
         port toTypeScriptCore : ModelPort;
-        port toTsParserGate : CallPort;
     }
-    #System part def CoreComparison {
-        doc /* The dump scripts that record the frozen goldens the Rust parity tests read (the nightly comparison was removed with compare mode).
-            Code: scripts/{dump-element-tree,dump-plan-edits,dump-rename-edits,dump-tool-results}.ts; scripts/plan-corpus/{behavior,ctx,diagrams,packages,requirements,structural}.ts. */
-        perform action compare : ReportCoreDifferences;
-        port cli : CliPort;
-        port fromCi : ~CliPort;
-        port toTypeScriptCore : ModelPort;
-        port toExtensionHost : CallPort;
-        port toRequirementsWebview : CallPort;
-    }
-
     /* ---- CiWorkflow ---- */
     #System part def PullRequestChecks {
         doc /* The CI workflow on pull requests and pushes: format, clippy, cargo tests, Windows tests, parser parity, installer test, type check, build, package and VSIX check.

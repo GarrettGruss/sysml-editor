@@ -3,7 +3,7 @@
  *
  * The Model view, the Properties view and the element-detail consumers (inherited members, related groups, expression
  * labels, cursor sync, selection restore) read the model synchronously, many times per refresh, through the read side of
- * `ModelIndex` (`ModelReader`: `uris`, `getDocument`, `resolve`, `findByQualifiedName`, `revision`, `onDidChange`). A
+ * the model (`ModelReader`: `uris`, `getDocument`, `resolve`, `findByQualifiedName`, `revision`, `onDidChange`). A
  * request per read would make every tree expansion a round trip, so this module keeps a cache instead:
  *
  * - `model/documents` returns whole documents as the TypeScript `Element` shape (all members, ranges as UTF-16
@@ -475,7 +475,7 @@ export class ServerIndex implements ModelReader {
     });
     const roots = d.roots.map((i) => els[i] as unknown as Element);
     const clean = d.errors.length === 0;
-    // On syntax errors the last good model stays (TypeScript `ModelIndex.setDocument`).
+    // On syntax errors the last good model stays (as the former TypeScript index did).
     const keep = !clean && prev?.state.everParsedCleanly;
     const state: DocumentState = {
       uri: key,

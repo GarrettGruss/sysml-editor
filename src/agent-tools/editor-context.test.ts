@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
-import { ModelIndex } from "../model/index.js";
+import { beforeAll, describe, expect, it } from "vitest";
+import { modelOf } from "../../test/support/model.js";
+import type { ModelReader } from "../shared/model/reader.js";
 import { SurfaceTracker, textSelectionOf } from "./editor-surfaces.js";
 import { callTool, type ToolContext } from "./index.js";
 import { FakeDiagrams } from "./test-support.js";
@@ -7,9 +8,8 @@ import { FakeDiagrams } from "./test-support.js";
 const URI = "file:///w/m.sysml";
 const SRC = "package P {\n  part def Engine;\n  part def Car { part engine : Engine; part wheel; }\n  requirement R;\n}\n";
 
-function setup() {
-  const index = new ModelIndex();
-  index.setDocument(URI, SRC);
+async function setup() {
+  const index = await modelOf({ [URI]: SRC });
   const diagrams = new FakeDiagrams();
   const ctx: ToolContext = { index, uriToPath: (u) => (u.startsWith("file:///w/") ? u.slice(10) : undefined), pathToUri: () => undefined, diagrams };
   return { index, diagrams, ctx };
@@ -60,7 +60,8 @@ describe("SurfaceTracker, stale state", () => {
 });
 
 describe("textSelectionOf", () => {
-  const { index } = setup();
+  let index: ModelReader;
+  beforeAll(async () => { index = (await setup()).index; });
   it("names the element at the cursor and the elements of a selected range", () => {
     const at = (s: string) => SRC.indexOf(s);
     expect(textSelectionOf(index, URI, at("engine : Engine") + 2, at("engine : Engine") + 2, at("engine : Engine") + 2)).toEqual({ uri: URI, cursor: "P::Car::engine", selection: [] });
@@ -78,7 +79,7 @@ describe("textSelectionOf", () => {
 
 describe("sysml_get_editor_context, other surfaces (D122)", () => {
   it("reports tree, requirements and text selections and the last surface without a diagram editor", async () => {
-    const { ctx, diagrams, index } = setup();
+    const { ctx, diagrams, index } = await setup();
     diagrams.surface = { tree: ["P::Car"], requirements: ["P::R"], text: textSelectionOf(index, URI, SRC.indexOf("wheel"), SRC.indexOf("wheel"), SRC.indexOf("wheel")), lastSurface: "text" };
     const r = await read(ctx);
     expect(r.activeDiagram).toBeNull();
@@ -89,7 +90,7 @@ describe("sysml_get_editor_context, other surfaces (D122)", () => {
     expect(r.lastSurface).toBe("text");
   });
   it("keeps the existing fields and defaults the new ones", async () => {
-    const { ctx, diagrams } = setup();
+    const { ctx, diagrams } = await setup();
     diagrams.editor = { open: ["a.sysmld"] };
     expect(await read(ctx)).toEqual({ activeDiagram: null, hovered: null, selected: [], openDiagrams: ["a.sysmld"], tree: [], requirements: [], text: null, lastSurface: null });
   });

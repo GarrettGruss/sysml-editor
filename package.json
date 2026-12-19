@@ -3575,7 +3575,7 @@
       {
         "name": "sysml_physical_allocate",
         "displayName": "SysML: Physical Allocate",
-        "modelDescription": "Allocate a logical function or component to physical elements, or remove the allocation (same as `sysml physical allocate`). Writes the D176 format into the project's allocation file (default allocations.sysml), sorted and idempotent: an allocation that already exists is reported in `unchanged`. `logical` is a qualified name or e_ ID. Each `physical` entry is `path[::symbol]` (a module, or an entry point of it, as in @CodeRef), a qualified name of the generated model, an e_ ID, or a glob over paths such as `src/dodaf/**` that allocates to every module and entry point under it (one entry instead of one per module; a glob that matches nothing is a physical-allocation-glob-empty warning in check). A short symbol (`src/parser/parse.ts::parse`) works when it is unambiguous; a glob may use `{a,b}` lists, `!GLOB` entries exclude paths from the globs of the same call, `globs` or a `glob:` prefix force a glob even without wildcards, and `batch` allocates many logical elements in one call (one read and write of the file). Run `sysml index` and `sysml physical extract` first so the elements have IDs in .sysml/ids.json. Returns JSON: file, changed, added, removed, unchanged, total, written. Not available in an untrusted workspace.",
+        "modelDescription": "Allocate a logical function or component to physical elements, or remove the allocation (same as `sysml physical allocate`). Writes the D176 format into the project's allocation file (default allocations.sysml), sorted and idempotent: an allocation that already exists is reported in `unchanged`. `logical` is a qualified name or e_ ID. Each `physical` entry is `path[::symbol]` (a module, or an entry point of it, as in @CodeRef), a qualified name of the generated model, an e_ ID, or a glob over paths such as `src/dodaf/**` that allocates to every module and entry point under it (one entry instead of one per module; a glob that matches nothing is a physical-allocation-glob-empty warning in check). A short symbol (`src/shared/edit/types.ts::fail`) works when it is unambiguous; a glob may use `{a,b}` lists, `!GLOB` entries exclude paths from the globs of the same call, `globs` or a `glob:` prefix force a glob even without wildcards, and `batch` allocates many logical elements in one call (one read and write of the file). Run `sysml index` and `sysml physical extract` first so the elements have IDs in .sysml/ids.json. Returns JSON: file, changed, added, removed, unchanged, total, written. Not available in an untrusted workspace.",
         "toolReferenceName": "sysmlPhysicalAllocate",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",
@@ -4298,17 +4298,11 @@
     ]
   },
   "scripts": {
-    "typecheck": "npm run generate:parser && tsc --noEmit",
-    "build": "npm run generate:parser && npm run generate:skills && node esbuild.mjs && node cli/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run generate:skills && node esbuild.mjs && node cli/build.mjs",
     "pretest": "cargo build -q -p sysml-cli --profile test-bin",
-    "test": "npm run generate:parser && vitest run",
+    "test": "vitest run",
     "test:integration": "npm run build && tsc -p tsconfig.integration.json && node out/test/integration/runTest.js",
-    "generate:parser": "antlr-ng -Dlanguage=TypeScript -v -o src/parser/generated --lib vendor/sysml-v2-grammar vendor/sysml-v2-grammar/SysMLv2Lexer.g4 vendor/sysml-v2-grammar/SysMLv2Parser.g4",
-    "generate:dfa": "npm run generate:parser && tsx scripts/generate-dfa-snapshot.ts",
-    "bench:parser": "npm run generate:parser && tsx scripts/parser-bench.ts",
-    "check:dfa": "npm run generate:parser && tsx scripts/check-dfa-snapshot.ts",
-    "gate:parser": "npm run generate:parser && tsx scripts/parser-gate.ts",
-    "gate:parser:record": "npm run generate:parser && tsx scripts/parser-gate.ts --write",
     "generate:parser-reference": "antlr-ng -Dlanguage=TypeScript -v -o tools/parser-reference/generated --lib vendor/sysml-v2-grammar vendor/sysml-v2-grammar/SysMLv2Lexer.g4 vendor/sysml-v2-grammar/SysMLv2Parser.g4",
     "gate:parser:rust": "npm run generate:parser-reference && cargo build --release -p sysml-cli && tsx tools/parser-reference/gate.ts",
     "gate:parser:rust:record": "npm run generate:parser-reference && cargo build --release -p sysml-cli && tsx tools/parser-reference/gate.ts --write",
@@ -4326,6 +4320,7 @@
     "@vscode/vsce": "^4.1.0",
     "ajv": "^8.20.0",
     "antlr-ng": "^1.0.10",
+    "antlr4ng": "^3.0.16",
     "esbuild": "^0.28.2",
     "tsx": "^4.23.15",
     "turndown": "^7.2.5",
@@ -4334,7 +4329,6 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "antlr4ng": "^3.0.16",
     "elkjs": "^0.12.1",
     "vscode-languageclient": "^9.0.1",
     "zod": "^4.6.7"
