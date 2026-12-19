@@ -5,7 +5,7 @@ use crate::commands::Outcome;
 use crate::envelope::{EXIT_FINDINGS, EXIT_OK};
 use serde_json::json;
 use std::path::{Path, PathBuf};
-use sysml_core::diagram::{check::check_text, Loaded};
+use sysml_core::tools::{check_diagrams, diagnostic_json, ToolContext};
 use sysml_core::validate::Severity;
 
 fn collect(p: &Path, out: &mut Vec<PathBuf>) -> std::io::Result<()> {
@@ -53,45 +53,49 @@ pub fn run(ws: &Path, paths: &[PathBuf], strict: bool) -> Outcome {
             return io_error(format!("{}: {e}", abs.display()));
         }
     }
-    let now = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map_or(0, |d| d.as_secs());
-    let loaded = match Loaded::load(&root, now) {
-        Ok(l) => l,
+    let h = match crate::headless::load(&root, false, false) {
+        Ok(h) => h,
         Err(e) => return io_error(e),
     };
-    let dir = loaded.directory();
-    let (mut diags, mut lines, mut errors, mut warnings) = (Vec::new(), Vec::new(), 0, 0);
-    for f in &files {
-        let name = crate::headless::rel(&root, f);
-        let text = match std::fs::read_to_string(f) {
-            Ok(t) => t,
-            Err(e) => return io_error(format!("{}: {e}", f.display())),
-        };
-        for p in check_text(&text, &dir) {
-            match p.severity {
-                Severity::Error => errors += 1,
-                Severity::Warning => warnings += 1,
-            }
-            let item = p
-                .item
-                .as_deref()
-                .map(|i| format!(" [{i}]"))
-                .unwrap_or_default();
-            lines.push(format!(
-                "{name}{item} {} {} {}",
-                p.severity.as_str(),
-                p.code,
-                p.message
-            ));
-            diags.push(json!({
-                "file": name,
-                "range": {"start": {"line": 0, "character": 0}, "end": {"line": 0, "character": 0}},
-                "severity": p.severity.as_str(),
-                "code": p.code,
-                "message": match &p.item { Some(i) => format!("[{i}] {}", p.message), None => p.message.clone() },
-            }));
+    let ctx = ToolContext {
+        project: &h.project,
+        trusted: true,
+    };
+    let rels: Vec<String> = files
+        .iter()
+        .map(|f| {
+            crate::headless::rel(
+                &h.root,
+                &crate::headless::canon(f).unwrap_or_else(|_| f.clone()),
+            )
+        })
+        .collect();
+    let (_, problems) = if rels.is_empty() {
+        (0, Vec::new())
+    } else {
+        match check_diagrams(&ctx, &rels) {
+            Ok(r) => r,
+            Err(e) => return usage(e),
         }
+    };
+    let (mut diags, mut lines, mut errors, mut warnings) = (Vec::new(), Vec::new(), 0, 0);
+    for (name, p) in &problems {
+        match p.severity {
+            Severity::Error => errors += 1,
+            Severity::Warning => warnings += 1,
+        }
+        let item = p
+            .item
+            .as_deref()
+            .map(|i| format!(" [{i}]"))
+            .unwrap_or_default();
+        lines.push(format!(
+            "{name}{item} {} {} {}",
+            p.severity.as_str(),
+            p.code,
+            p.message
+        ));
+        diags.push(diagnostic_json(name, p));
     }
     lines.push(format!(
         "{} diagrams, {errors} errors, {warnings} warnings",

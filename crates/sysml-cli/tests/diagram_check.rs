@@ -84,6 +84,7 @@ fn errors_exit_one() {
     let (code, v) = run(&w, &[]);
     assert_eq!(code, 1);
     let c = codes(&v);
+    // ends.sysmld is refused by the editor's parser; the check still names the missing end.
     for want in ["diagram-unreadable", "unknown-element", "edge-missing-end"] {
         assert!(c.contains(&want.to_string()), "{want} in {c:?}");
     }
@@ -189,4 +190,57 @@ fn check_reports_ids_not_updated_on_syntax_errors() {
     let text = String::from_utf8_lossy(&out.stdout);
     assert!(text.contains("ids: not updated (syntax errors)"), "{text}");
     assert!(!text.contains("0 kept"), "{text}");
+}
+
+/// Elements the editor resolves are not unknown: library elements, quoted names, an implied
+/// `entry; then s;` succession; nested positions are relative to the parent, so a route that
+/// joins a nested box is not stale.
+#[test]
+fn resolves_as_the_editor_and_uses_parent_relative_positions() {
+    let w = ws("resolve");
+    std::fs::write(
+        w.join("s.sysml"),
+        "package S { state def M { entry; then off; state off; } part 'my part'; }\n",
+    )
+    .unwrap();
+    let d = json!({"version": 1, "kind": "stateTransition", "root": "S::M", "sources": ["s.sysml"],
+    "nodes": [
+        {"id": "m", "ref": "S::M", "x": 20, "y": 20, "w": 400, "h": 400},
+        {"id": "s", "ref": "S::M::off", "x": 50, "y": 200, "w": 200, "h": 100, "parent": "m"},
+        {"id": "st", "locator": {"owner": "S::M", "kind": "start", "ends": []}, "x": 140, "y": 40, "w": 20, "h": 20, "parent": "m"},
+        {"id": "lib", "ref": "ScalarValues::Real", "x": 500, "y": 20, "w": 100, "h": 60}
+    ],
+    "edges": [
+        {"id": "e", "locator": {"owner": "S::M", "kind": "succession", "ends": ["start", "off"]},
+         "source": "st", "target": "s", "points": [{"x": 170, "y": 80}, {"x": 170, "y": 220}]}
+    ]});
+    std::fs::write(w.join("m.sysmld"), d.to_string()).unwrap();
+    let (code, v) = run(&w, &[]);
+    assert_eq!((code, codes(&v)), (0, vec![]), "{v}");
+}
+
+#[test]
+fn reachable_as_a_tool() {
+    let w = ws("tool");
+    std::fs::write(
+        w.join("gone.sysmld"),
+        diagram(vec![node("a", "P::Gone", 0, 0)], vec![]),
+    )
+    .unwrap();
+    let out = Command::cargo_bin("sysml")
+        .unwrap()
+        .args([
+            "tool",
+            "sysml_diagram_check",
+            "--args",
+            r#"{"strict":true}"#,
+        ])
+        .args(["--format", "json", "--workspace", w.to_str().unwrap()])
+        .output()
+        .unwrap();
+    let v: Value = serde_json::from_slice(&out.stdout).unwrap();
+    let r = &v["data"];
+    assert_eq!(r["summary"]["errors"], 1, "{v}");
+    assert_eq!(r["ok"], false);
+    assert_eq!(r["diagnostics"][0]["code"], "unknown-element");
 }
