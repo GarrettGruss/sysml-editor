@@ -42,15 +42,6 @@
       "parent": "n1"
     },
     {
-      "id": "n5",
-      "ref": "SysMLEditorComponents::RequirementsEditor::toTypeScriptCore",
-      "x": -7,
-      "y": 127,
-      "w": 14,
-      "h": 14,
-      "parent": "n1"
-    },
-    {
       "id": "n6",
       "ref": "SysMLEditorComponents::RequirementsEditor::toExtensionHost",
       "x": -7,
@@ -81,19 +72,6 @@
         ]
       },
       "source": "n4",
-      "target": "n2"
-    },
-    {
-      "id": "e2",
-      "locator": {
-        "owner": "SysMLEditorComponents::RequirementsEditor",
-        "kind": "bind",
-        "ends": [
-          "toTypeScriptCore",
-          "requirementsHost.toTypeScriptCore"
-        ]
-      },
-      "source": "n5",
       "target": "n2"
     },
     {

@@ -33,24 +33,12 @@ package SysMLEditorLinks {
         item 'sysml parse' : ToolCall;
     }
 
-    interface def ExtensionHostToTypeScriptCore :> ModelLink {
-        doc /* extensionHost uses typeScriptCore through in-process model access. Code: 128 import and call edges from extensionHost to typeScriptCore (diagramHost -> tsEditPlanner, tsModelIndex, tsToolHandlers; dodafGenerator -> tsModelIndex, tsToolHandlers; host -> tsEditPlanner, tsModelIndex, tsToolHandlers; modelHost -> tsEditPlanner, tsModelIndex, tsParser, tsToolHandlers; modelTree -> tsEditPlanner, tsModelIndex; propertiesView -> tsModelIndex; uiDriver -> tsToolHandlers). 36 edges back from typeScriptCore to extensionHost (tsEditPlanner -> diagramHost; tsToolHandlers -> diagramHost, dodafGenerator, modelHost, modelTree, uiDriver). For example src/agent-ui-driver.ts -> src/agent-tools/ui-driver.ts; src/agent-ui-driver.ts -> src/agent-tools/ui-support.ts. */
-    }
-
     interface def LanguageServerToCore :> ModelLink {
         doc /* languageServer uses core through in-process model access. Code: 26 import and call edges from languageServer to core (lspRouter -> editPlanner, editorAssist, elementIds, manifestLoader, modelIndex, parser, toolHandlers, workspaceEngine; planService -> diagramSerializer, editPlanner, elementIds, workspaceEngine; workspaceHub -> editPlanner, elementIds, toolHandlers). For example crates/sysml-ls/src/lib.rs -> crates/sysml-core/src/lib.rs; crates/sysml-ls/src/lib.rs -> crates/sysml-core/src/apply.rs. */
     }
 
-    interface def McpToTypeScriptCore :> ModelLink {
-        doc /* mcp uses typeScriptCore through in-process model access. Code: 4 import and call edges from mcp to typeScriptCore (channels -> tsModelIndex, tsToolHandlers; server -> tsToolHandlers). 1 edges back from typeScriptCore to mcp (tsToolHandlers -> skills). For example src/agent-integration.ts -> src/agent-tools/index.ts; src/agent-integration.ts -> src/model/index.ts. */
-    }
-
     interface def PhysicalModelerToCore :> ModelLink {
         doc /* physicalModeler uses core through in-process model access. Code: 24 import and call edges from physicalModeler to core (allocations -> elementIds, modelIndex, parser; driftChecker -> elementIds, modelIndex, parser; extractor -> elementIds, modelIndex, parser; runner -> manifestLoader, parser, elementIds). For example crates/sysml-physical/src/alloc.rs -> crates/sysml-core/src/lib.rs; crates/sysml-physical/src/alloc.rs -> crates/sysml-core/src/parser/mod.rs. */
-    }
-
-    interface def ToolchainToTypeScriptCore :> ModelLink {
-        doc /* toolchain uses typeScriptCore through in-process model access. Code: 41 import and call edges from toolchain to typeScriptCore (bundler -> tsParser, tsToolHandlers; ci -> tsModelIndex, tsParser; parserGate -> tsEditPlanner, tsModelIndex, tsParser, tsToolHandlers). For example scripts/compare-cores.ts -> src/model/index.ts; scripts/compare-diagnostics.ts -> src/model/index.ts. */
     }
 
     interface def ExtensionHostToDiagramWebview :> PostMessageLink {
@@ -1075,6 +1063,10 @@ package SysMLEditorLinks {
         item searchSet : SysMLEditorWebview::SearchSet;
         item searchReady : SysMLEditorWebview::SearchReady;
         item searchQuery : SysMLEditorWebview::SearchQuery;
+    }
+
+    interface def UiCommandRunnerToGestureReplayer :> CallLink {
+        doc /* uiCommandRunner uses gestureReplayer through in-process calls. Code: the UI driver types and support in src/agent-tools import the gesture replay of src/ui-gestures.ts. For example src/agent-tools/ui-driver.ts -> src/ui-gestures.ts. */
     }
 
     interface def UiCommandRunnerToUserActionRecorder :> CallLink {

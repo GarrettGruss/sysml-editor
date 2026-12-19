@@ -33,15 +33,6 @@
       "parent": "n1"
     },
     {
-      "id": "n4",
-      "ref": "SysMLEditorComponents::Bundler::cliPackager",
-      "x": 175,
-      "y": 278,
-      "w": 284,
-      "h": 46,
-      "parent": "n1"
-    },
-    {
       "id": "n5",
       "ref": "SysMLEditorComponents::Bundler::targetPackager",
       "x": 175,
@@ -64,15 +55,6 @@
       "ref": "SysMLEditorComponents::Bundler::fromRelease",
       "x": -7,
       "y": 251,
-      "w": 14,
-      "h": 14,
-      "parent": "n1"
-    },
-    {
-      "id": "n8",
-      "ref": "SysMLEditorComponents::Bundler::toTypeScriptCore",
-      "x": -7,
-      "y": 332,
       "w": 14,
       "h": 14,
       "parent": "n1"
@@ -130,19 +112,6 @@
       },
       "source": "n7",
       "target": "n5"
-    },
-    {
-      "id": "e5",
-      "locator": {
-        "owner": "SysMLEditorComponents::Bundler",
-        "kind": "bind",
-        "ends": [
-          "toTypeScriptCore",
-          "sourceGenerators.toTypeScriptCore"
-        ]
-      },
-      "source": "n8",
-      "target": "n3"
     }
   ],
   "style": {

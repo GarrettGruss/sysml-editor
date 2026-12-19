@@ -582,11 +582,6 @@ package SysMLEditorFunctions {
         in call : ToolCall;
         out result : ToolResult;
     }
-    #SystemFunction action def ServeToolsTypeScript {
-        doc /* Answer tool calls with the TypeScript handlers, including the UI-control tool definitions (src/agent-tools). */
-        in call : ToolCall;
-        out result : ToolResult;
-    }
     #SystemFunction action def GenerateDoDAFNative {
         doc /* Generate the DoDAF library copy, plan checks, tables and views in Rust for sysml_dodaf_generate (tools/dodaf.rs, dodaf_checks.rs, dodaf_gen.rs, dodaf_tables.rs). */
         in model : ModelSnapshot;
@@ -924,9 +919,6 @@ package SysMLEditorFunctions {
     /* ---- Build, test and release subcomponents ---- */
     #SystemFunction action def GenerateSources {
         doc /* Generate the DFA snapshot, the skills bundle and the manifest contributions that the build needs (scripts/generate-dfa-snapshot.ts, generate-skills.ts, generate-manifest.ts). */
-    }
-    #SystemFunction action def BuildCliPackage {
-        doc /* Bundle the Node installer package of the command line (cli/build.mjs). Allocated by a glob to a file the physical extraction does not read yet (not TypeScript or Rust); tracked in #729, planned for v0.13.0. */
     }
     #SystemFunction action def PackageTargets {
         doc /* Package one VSIX per VS Code target holding one sysml binary (scripts/package-targets.ts). */

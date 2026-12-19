@@ -15,7 +15,6 @@ package StructureRequirementsWebview {
         port fromRequirementsCommandSet : ~CallPort;
         port panel : WebviewPort;
         port toConfigurationsTable : ModelPort;
-        port toTypeScriptCore : ModelPort;
         port toExtensionHost : ModelPort;
         port toRequirementsDocumentModel : ModelPort;
         port toVerificationMatrixBuilder : ModelPort;
@@ -29,14 +28,12 @@ package StructureRequirementsWebview {
         port fromRequirementsEditorPanel : ~ModelPort;
         port fromToolchain : ~CallPort;
         port fromVerificationMatrixBuilder : ~ModelPort;
-        port toTypeScriptCore : ModelPort;
     }
     #System part def VerificationMatrixBuilder {
         doc /* The verification matrix: one row per requirement, nested and numbered, with attribute columns and filters, derived from the model.
             Code: src/requirements/{matrix,matrix-attributes,matrix-shape}.ts. */
         perform action matrix : BuildVerificationMatrix;
         port fromRequirementsEditorPanel : ~ModelPort;
-        port toTypeScriptCore : ModelPort;
         port toRequirementsDocumentModel : ModelPort;
     }
     #System part def ConfigurationsTable {
@@ -45,7 +42,6 @@ package StructureRequirementsWebview {
         perform action configurations : BuildConfigurationsTable;
         port fromRequirementsCommandSet : ~ModelPort;
         port fromRequirementsEditorPanel : ~ModelPort;
-        port toTypeScriptCore : ModelPort;
     }
     #System part def RequirementsCommandSet {
         doc /* Registers the requirements commands and ships the document annotations library.
@@ -56,7 +52,6 @@ package StructureRequirementsWebview {
         perform action openConfigurationsTable : SysMLEditorVsCode::'sysml.openConfigurationsTable';
         perform action copyDocumentAnnotations : SysMLEditorVsCode::'sysml.copyDocumentAnnotations';
         port toConfigurationsTable : ModelPort;
-        port toTypeScriptCore : ModelPort;
         port toExtensionHost : ModelPort;
         port toRequirementsEditorPanel : CallPort;
     }

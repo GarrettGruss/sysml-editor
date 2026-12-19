@@ -22,7 +22,6 @@ package StructureMarkdownPreview {
             Code: src/markdown/resolve.ts. */
         perform action resolve : ResolveLinkedDiagram;
         port fromPreviewHost : ~ModelPort;
-        port toTypeScriptCore : ModelPort;
         port toExtensionHost : CallPort;
         port toLinkDecorator : CallPort;
     }
@@ -30,7 +29,6 @@ package StructureMarkdownPreview {
         doc /* The glue to the VS Code Markdown preview: the markdown-it extension point and the refresh on change; it never writes.
             Code: src/markdown/preview.ts. */
         perform action preview : PreviewMarkdownDiagram;
-        port toTypeScriptCore : ModelPort;
         port toDiagramLinkResolver : ModelPort;
         port toExtensionHost : CallPort;
         port toLinkDecorator : CallPort;
