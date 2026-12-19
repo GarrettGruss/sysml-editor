@@ -2405,6 +2405,9 @@ package Allocations {
     allocation a_e_ysghb6wps9tt_7b3dd0ce {
         @Allocation { source = "e_ysghb6wps9tt"; target = "e_225wsg1nvfsv"; targetPath = "src/tree/tree-provider.ts"; targetSymbol = "src/tree/tree-provider"; }
     }
+    allocation a_e_ysghb6wps9tt_53b1d7a8 {
+        @Allocation { source = "e_ysghb6wps9tt"; target = "e_51mv4v47gmxs"; targetPath = "src/tree/hold-selection.ts"; targetSymbol = "src/tree/hold-selection"; }
+    }
     allocation a_e_ysghb6wps9tt_4dba2680 {
         @Allocation { source = "e_ysghb6wps9tt"; target = "e_q3tx61ta5jxz"; targetPath = "src/tree/drop.ts"; targetSymbol = "src/tree/drop"; }
     }
