@@ -1,5 +1,5 @@
 /** Messages between the extension host and the diagram webview. No `vscode` import, no DOM. */
-import type { EdgeSnaps, LabelLayout } from "./format.js";
+import type { EdgeSnaps, LabelLayout } from "../shared/diagram-format.js";
 import type { ViewModel } from "./view-model.js";
 
 /** `light`: the fixed export theme. `editor-dark`: the editor appearance (selection handles included) in a fixed dark palette, for test artifacts. */

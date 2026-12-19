@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ModelIndex } from "../model/index.js";
 import { createDiagram } from "./create.js";
-import type { DiagramDocument } from "./format.js";
+import type { DiagramDocument } from "../shared/diagram-format.js";
 import { DEFAULT_MAX_ELEMENTS, MAX_DIAGRAM_EXTENT, lintDiagram, nodesWithMessages } from "./lint.js";
 import { makeSourceMapper } from "./resolve.js";
 

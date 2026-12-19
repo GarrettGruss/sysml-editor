@@ -197,7 +197,9 @@ table.matrix a.mx-link:hover { text-decoration: underline; }
 .mx-list { list-style: none; margin: 0 4px 0 0; padding: 0; display: inline; }
 .mx-list li { display: block; padding: 1px 0; }
 .mx-list li.via { color: var(--muted); }
-.mx-list li button.icon { margin-left: 6px; }
+.mx-list li button.icon { margin-left: 4px; opacity: 0; }
+.mx-list li:hover button.icon, .mx-list li:focus-within button.icon { opacity: 1; }
+table.matrix td[data-cell=requirement] .num { margin-right: 2px; }
 .status { display: inline-block; white-space: nowrap; font-size: 11px; border: 1px solid var(--border); border-radius: 8px; padding: 0 7px; }
 .status-not-satisfied { color: var(--danger); border-color: var(--danger); }
 .status-no-verification { color: var(--warn); border-color: var(--warn); }
@@ -208,7 +210,6 @@ table.matrix a.mx-link:hover { text-decoration: underline; }
 .trace-row { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; margin: 4px 0 0 28px; }
 .trace-row .trace { margin: 0; }
 
-.row-actions { display: inline-flex; gap: 4px; margin-left: 8px; }
 .matrix-hierarchy { display: inline-flex; align-items: center; gap: 4px; }
 .matrix-removed { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-bottom: 8px; }
 

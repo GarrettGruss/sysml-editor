@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ModelIndex } from "../model/index.js";
 import { resolveDiagram } from "./resolve.js";
 import { buildViewModel } from "./view-model.js";
-import type { DiagramDocument } from "./format.js";
+import type { DiagramDocument } from "../shared/diagram-format.js";
 
 /** A diagram of 1,000 elements (SR-PERF-02): the host side, resolve and view model, stays well inside the open budget. */
 describe("a 1,000-element diagram", () => {

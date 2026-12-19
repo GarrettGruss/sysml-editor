@@ -6,7 +6,7 @@ import { inheritedMembers, isLibraryUri, quoteName, type Element, type ModelRead
 import { redefineProblem } from "../edit/redefine.js";
 import { canHaveDirection } from "../edit/direction.js";
 import { nodeForElement, resolveNode, type ModelNode } from "../tree/tree-model.js";
-import { unescapeTerminator } from "../edit/comment.js";
+import { unescapeTerminator } from "../shared/terminator.js";
 import { expressionSpan } from "../edit/expression.js";
 
 /** A handle the webview echoes back; the host resolves it again, so a stale panel cannot edit the wrong element. */

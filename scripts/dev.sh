@@ -14,6 +14,12 @@ if [ "$target" = "$repo" ]; then
   echo "Opening the repo root indexes fixtures and worktrees; pass a model folder instead." >&2
 fi
 (cd "$repo" && npm run build)
+# The dev host runs target/release/sysml (then target/debug/sysml); build it so it is never stale (#710).
+if command -v cargo >/dev/null 2>&1; then
+  (cd "$repo" && cargo build --release -p sysml-cli)
+else
+  echo "cargo not found: the dev host may use a stale target/ server binary." >&2
+fi
 marker="$(mktemp)"
 code --disable-workspace-trust --log "garrettgruss.sysml-editor:${SYSML_LOG:-debug}" --extensionDevelopmentPath="$repo" "$target"
 [ "$follow" = 1 ] || { rm -f "$marker"; exit 0; }

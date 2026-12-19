@@ -190,9 +190,10 @@
   ],
   "frame": {
     "kind": "act",
-    "title": "lightblue=workflow; lightgreen=frontEnd; khaki=backend; pink=inspect; plum=manifest; paleturquoise=checker; lightsalmon=ids; lightgray=envelope"
+    "title": "CheckInCiFlow"
   },
   "style": {
     "layoutDirection": "down"
-  }
+  },
+  "banner": "lightblue=workflow; lightgreen=frontEnd; khaki=backend; pink=inspect; plum=manifest; paleturquoise=checker; lightsalmon=ids; lightgray=envelope"
 }

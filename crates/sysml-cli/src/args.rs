@@ -298,7 +298,7 @@ pub enum Command {
         /// Path to a project folder, relative to the current directory
         #[arg(long, value_name = "DIR")]
         path: Option<PathBuf>,
-        /// Version range in Cargo syntax, for example `^2.2.0` (default: `^` the version found)
+        /// Version range in npm syntax, for example `^2.2.0` (default: `^` the version found)
         #[arg(long = "version", value_name = "RANGE")]
         version_req: Option<String>,
     },

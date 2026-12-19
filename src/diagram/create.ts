@@ -1,9 +1,10 @@
 /** Creating diagrams from the model and adding elements to them. No `vscode` import. */
 import { analyze, interactionOf, isActionNode, isActionLike, isStateKind, isStateNode, isLibraryUri, ownsMessages, syntheticMembers, isVirtualKind, type Element, type ModelReader } from "../model/index.js";
 import { isVisible } from "../tree/tree-model.js";
-import type { DiagramDocument, DiagramEdge, DiagramKind, DiagramNode } from "./format.js";
+import type { DiagramDocument, DiagramEdge, DiagramKind, DiagramNode } from "../shared/diagram-format.js";
 import { endElement, relationOf } from "./relations.js";
-import { makeSourceMapper, ownedCandidates, resolveReference, referenceFor, referenceKey, resolveDiagram, type Resolution, type ResolveOptions, type SourceMapper } from "./resolve.js";
+import { makeSourceMapper, ownedCandidates, resolveReference, referenceFor, resolveDiagram, type Resolution, type ResolveOptions, type SourceMapper } from "./resolve.js";
+import { referenceKey } from "../shared/reference-key.js";
 
 export interface CreateOptions {
   /** Restrict the members shown to these qualified names (the root is always shown). */
