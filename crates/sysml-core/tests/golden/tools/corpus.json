@@ -7379,23 +7379,23 @@
    },
    "ok": true,
    "result": {
-    "path": "fixtures/sysml-v2-release/sysml/src/examples/Analysis Examples/Dynamics.sysmld",
     "applied": "file",
-    "note": "Written to the diagram file (it is not open in an editor).",
     "created": true,
+    "diagram": {
+     "edgeCount": 0,
+     "kind": "general",
+     "nodeCount": 3,
+     "root": "Dynamics",
+     "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
+    },
     "notFound": [
      "Nope::X"
     ],
-    "diagram": {
-     "kind": "general",
-     "root": "Dynamics",
-     "nodeCount": 1,
-     "edgeCount": 0,
-     "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
-    }
+    "note": "Written to the diagram file (it is not open in an editor).",
+    "path": "fixtures/sysml-v2-release/sysml/src/examples/Analysis Examples/Dynamics.sysmld"
    },
    "texts": {
-    "fixtures/sysml-v2-release/sysml/src/examples/Analysis Examples/Dynamics.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Dynamics\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Analysis Examples/Dynamics.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Dynamics\"\n    }\n  ],\n  \"edges\": []\n}\n"
+    "fixtures/sysml-v2-release/sysml/src/examples/Analysis Examples/Dynamics.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Dynamics\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Analysis Examples/Dynamics.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Dynamics\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Dynamics::Position::dt\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Dynamics::dyn1::tm\"\n    }\n  ],\n  \"edges\": []\n}\n"
    }
   },
   {
@@ -15250,23 +15250,23 @@
    },
    "ok": true,
    "result": {
-    "path": "fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorway.sysmld",
     "applied": "file",
-    "note": "Written to the diagram file (it is not open in an editor).",
     "created": true,
+    "diagram": {
+     "edgeCount": 0,
+     "kind": "general",
+     "nodeCount": 3,
+     "root": "AHFNorway",
+     "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
+    },
     "notFound": [
      "Nope::X"
     ],
-    "diagram": {
-     "kind": "general",
-     "root": "AHFNorway",
-     "nodeCount": 2,
-     "edgeCount": 0,
-     "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
-    }
+    "note": "Written to the diagram file (it is not open in an editor).",
+    "path": "fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorway.sysmld"
    },
    "texts": {
-    "fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorway.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"AHFNorway\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorwayTopics.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"AHFNorway\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"AHFNorway::Return_Ack\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": []\n}\n"
+    "fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorway.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"AHFNorway\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorwayTopics.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"AHFNorway\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"AHFNorway::Return_Ack\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"AHFNorway::AHFNorway_LocalCloudDD::APISProducer::x\"\n    }\n  ],\n  \"edges\": []\n}\n"
    }
   },
   {
@@ -21660,23 +21660,23 @@
    },
    "ok": true,
    "result": {
-    "path": "fixtures/sysml-v2-release/sysml/src/examples/Association Examples/ProductSelection_UnownedEnds_SysML.sysmld",
     "applied": "file",
-    "note": "Written to the diagram file (it is not open in an editor).",
     "created": true,
+    "diagram": {
+     "edgeCount": 0,
+     "kind": "general",
+     "nodeCount": 3,
+     "root": "ProductSelection_UnownedEnds_SysML",
+     "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
+    },
     "notFound": [
      "Nope::X"
     ],
-    "diagram": {
-     "kind": "general",
-     "root": "ProductSelection_UnownedEnds_SysML",
-     "nodeCount": 1,
-     "edgeCount": 0,
-     "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
-    }
+    "note": "Written to the diagram file (it is not open in an editor).",
+    "path": "fixtures/sysml-v2-release/sysml/src/examples/Association Examples/ProductSelection_UnownedEnds_SysML.sysmld"
    },
    "texts": {
-    "fixtures/sysml-v2-release/sysml/src/examples/Association Examples/ProductSelection_UnownedEnds_SysML.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"ProductSelection_UnownedEnds_SysML\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Association Examples/ProductSelection_UnownedEnds.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"ProductSelection_UnownedEnds_SysML\"\n    }\n  ],\n  \"edges\": []\n}\n"
+    "fixtures/sysml-v2-release/sysml/src/examples/Association Examples/ProductSelection_UnownedEnds_SysML.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"ProductSelection_UnownedEnds_SysML\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Association Examples/ProductSelection_UnownedEnds.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"ProductSelection_UnownedEnds_SysML\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"ProductSelection_UnownedEnds_SysML::ProductSelection::info\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"ProductSelection_UnownedEnds_SysML::OnlineCustomer::info1\"\n    }\n  ],\n  \"edges\": []\n}\n"
    }
   },
   {
@@ -27382,23 +27382,23 @@
    },
    "ok": true,
    "result": {
-    "path": "fixtures/sysml-v2-release/sysml/src/examples/Geometry Examples/ExternalShapeRefExample.sysmld",
     "applied": "file",
-    "note": "Written to the diagram file (it is not open in an editor).",
     "created": true,
+    "diagram": {
+     "edgeCount": 0,
+     "kind": "general",
+     "nodeCount": 3,
+     "root": "ExternalShapeRefExample",
+     "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
+    },
     "notFound": [
      "Nope::X"
     ],
-    "diagram": {
-     "kind": "general",
-     "root": "ExternalShapeRefExample",
-     "nodeCount": 1,
-     "edgeCount": 0,
-     "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
-    }
+    "note": "Written to the diagram file (it is not open in an editor).",
+    "path": "fixtures/sysml-v2-release/sysml/src/examples/Geometry Examples/ExternalShapeRefExample.sysmld"
    },
    "texts": {
-    "fixtures/sysml-v2-release/sysml/src/examples/Geometry Examples/ExternalShapeRefExample.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"ExternalShapeRefExample\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Geometry Examples/ExternalShapeRefExample.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"ExternalShapeRefExample\"\n    }\n  ],\n  \"edges\": []\n}\n"
+    "fixtures/sysml-v2-release/sysml/src/examples/Geometry Examples/ExternalShapeRefExample.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"ExternalShapeRefExample\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Geometry Examples/ExternalShapeRefExample.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"ExternalShapeRefExample\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"ExternalShapeRefExample::ExternalShapeRef::shapeIri\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"ExternalShapeRefExample::myBatteryUnit::envelopingBoxBatteryUnit\"\n    }\n  ],\n  \"edges\": []\n}\n"
    }
   },
   {
@@ -34643,23 +34643,23 @@
    },
    "ok": true,
    "result": {
-    "path": "fixtures/sysml-v2-release/sysml/src/examples/Individuals Examples/AnalysisIndividualExample.sysmld",
     "applied": "file",
-    "note": "Written to the diagram file (it is not open in an editor).",
     "created": true,
+    "diagram": {
+     "edgeCount": 0,
+     "kind": "general",
+     "nodeCount": 3,
+     "root": "AnalysisIndividualExample",
+     "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
+    },
     "notFound": [
      "Nope::X"
     ],
-    "diagram": {
-     "kind": "general",
-     "root": "AnalysisIndividualExample",
-     "nodeCount": 1,
-     "edgeCount": 0,
-     "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
-    }
+    "note": "Written to the diagram file (it is not open in an editor).",
+    "path": "fixtures/sysml-v2-release/sysml/src/examples/Individuals Examples/AnalysisIndividualExample.sysmld"
    },
    "texts": {
-    "fixtures/sysml-v2-release/sysml/src/examples/Individuals Examples/AnalysisIndividualExample.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"AnalysisIndividualExample\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Individuals Examples/AnalysisIndividualExample.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"AnalysisIndividualExample\"\n    }\n  ],\n  \"edges\": []\n}\n"
+    "fixtures/sysml-v2-release/sysml/src/examples/Individuals Examples/AnalysisIndividualExample.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"AnalysisIndividualExample\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Individuals Examples/AnalysisIndividualExample.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"AnalysisIndividualExample\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"AnalysisIndividualExample::VehicleQuantities::hp\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"AnalysisIndividualExample::FuelEconomyAnalysisModel::FuelEconomyAnalysis::fuelConsumption\"\n    }\n  ],\n  \"edges\": []\n}\n"
    }
   },
   {
@@ -42175,23 +42175,23 @@
    },
    "ok": true,
    "result": {
-    "path": "fixtures/sysml-v2-release/sysml/src/examples/Interaction Sequencing Examples/ServerSequenceOutsideRealization_3.sysmld",
     "applied": "file",
-    "note": "Written to the diagram file (it is not open in an editor).",
     "created": true,
+    "diagram": {
+     "edgeCount": 0,
+     "kind": "general",
+     "nodeCount": 3,
+     "root": "ServerSequenceOutsideRealization_3",
+     "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
+    },
     "notFound": [
      "Nope::X"
     ],
-    "diagram": {
-     "kind": "general",
-     "root": "ServerSequenceOutsideRealization_3",
-     "nodeCount": 1,
-     "edgeCount": 0,
-     "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
-    }
+    "note": "Written to the diagram file (it is not open in an editor).",
+    "path": "fixtures/sysml-v2-release/sysml/src/examples/Interaction Sequencing Examples/ServerSequenceOutsideRealization_3.sysmld"
    },
    "texts": {
-    "fixtures/sysml-v2-release/sysml/src/examples/Interaction Sequencing Examples/ServerSequenceOutsideRealization_3.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"ServerSequenceOutsideRealization_3\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Interaction Sequencing Examples/ServerSequenceOutsideRealization-3.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"ServerSequenceOutsideRealization_3\"\n    }\n  ],\n  \"edges\": []\n}\n"
+    "fixtures/sysml-v2-release/sysml/src/examples/Interaction Sequencing Examples/ServerSequenceOutsideRealization_3.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"ServerSequenceOutsideRealization_3\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Interaction Sequencing Examples/ServerSequenceOutsideRealization-3.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"ServerSequenceOutsideRealization_3\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"ServerSequenceOutsideRealization_3::Configuration::server_3::publicationPort\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"ServerSequenceOutsideRealization_3::Configuration::consumer_3\"\n    }\n  ],\n  \"edges\": []\n}\n"
    }
   },
   {
@@ -48707,23 +48707,23 @@
    },
    "ok": true,
    "result": {
-    "path": "fixtures/sysml-v2-release/sysml/src/examples/Mass Roll-up Example/VehicleMasses.sysmld",
     "applied": "file",
-    "note": "Written to the diagram file (it is not open in an editor).",
     "created": true,
+    "diagram": {
+     "edgeCount": 0,
+     "kind": "general",
+     "nodeCount": 3,
+     "root": "VehicleMasses",
+     "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
+    },
     "notFound": [
      "Nope::X"
     ],
-    "diagram": {
-     "kind": "general",
-     "root": "VehicleMasses",
-     "nodeCount": 1,
-     "edgeCount": 0,
-     "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
-    }
+    "note": "Written to the diagram file (it is not open in an editor).",
+    "path": "fixtures/sysml-v2-release/sysml/src/examples/Mass Roll-up Example/VehicleMasses.sysmld"
    },
    "texts": {
-    "fixtures/sysml-v2-release/sysml/src/examples/Mass Roll-up Example/VehicleMasses.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"VehicleMasses\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Mass Roll-up Example/Vehicles.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"VehicleMasses\"\n    }\n  ],\n  \"edges\": []\n}\n"
+    "fixtures/sysml-v2-release/sysml/src/examples/Mass Roll-up Example/VehicleMasses.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"VehicleMasses\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Mass Roll-up Example/Vehicles.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"VehicleMasses\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"VehicleMasses::car::vin\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"VehicleMasses::c::mass\"\n    }\n  ],\n  \"edges\": []\n}\n"
    }
   },
   {
@@ -55323,23 +55323,23 @@
    },
    "ok": true,
    "result": {
-    "path": "fixtures/sysml-v2-release/sysml/src/examples/Requirements Examples/HSUVRequirements.sysmld",
     "applied": "file",
-    "note": "Written to the diagram file (it is not open in an editor).",
     "created": true,
+    "diagram": {
+     "edgeCount": 0,
+     "kind": "general",
+     "nodeCount": 3,
+     "root": "HSUVRequirements",
+     "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
+    },
     "notFound": [
      "Nope::X"
     ],
-    "diagram": {
-     "kind": "general",
-     "root": "HSUVRequirements",
-     "nodeCount": 2,
-     "edgeCount": 0,
-     "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
-    }
+    "note": "Written to the diagram file (it is not open in an editor).",
+    "path": "fixtures/sysml-v2-release/sysml/src/examples/Requirements Examples/HSUVRequirements.sysmld"
    },
    "texts": {
-    "fixtures/sysml-v2-release/sysml/src/examples/Requirements Examples/HSUVRequirements.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"HSUVRequirements\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Requirements Examples/HSUVRequirements.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"HSUVRequirements\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"HSUVRequirements::EcoFriendliness\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": []\n}\n"
+    "fixtures/sysml-v2-release/sysml/src/examples/Requirements Examples/HSUVRequirements.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"HSUVRequirements\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Requirements Examples/HSUVRequirements.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"HSUVRequirements\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"HSUVRequirements::EcoFriendliness\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"HSUVRequirements::Performance::Braking\"\n    }\n  ],\n  \"edges\": []\n}\n"
    }
   },
   {
@@ -61981,23 +61981,23 @@
    },
    "ok": true,
    "result": {
-    "path": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ActionTest.sysmld",
     "applied": "file",
-    "note": "Written to the diagram file (it is not open in an editor).",
     "created": true,
+    "diagram": {
+     "edgeCount": 0,
+     "kind": "general",
+     "nodeCount": 3,
+     "root": "ActionTest",
+     "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
+    },
     "notFound": [
      "Nope::X"
     ],
-    "diagram": {
-     "kind": "general",
-     "root": "ActionTest",
-     "nodeCount": 2,
-     "edgeCount": 0,
-     "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
-    }
+    "note": "Written to the diagram file (it is not open in an editor).",
+    "path": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ActionTest.sysmld"
    },
    "texts": {
-    "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ActionTest.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"ActionTest\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ActionTest.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"ActionTest\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"ActionTest::a1\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": []\n}\n"
+    "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ActionTest.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"ActionTest\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ActionTest.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"ActionTest\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"ActionTest::a1\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"ActionTest::a2::snd::payload\"\n    }\n  ],\n  \"edges\": []\n}\n"
    }
   },
   {
@@ -68827,23 +68827,23 @@
    },
    "ok": true,
    "result": {
-    "path": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/CalculationExample.sysmld",
     "applied": "file",
-    "note": "Written to the diagram file (it is not open in an editor).",
     "created": true,
+    "diagram": {
+     "edgeCount": 0,
+     "kind": "general",
+     "nodeCount": 3,
+     "root": "CalculationExample",
+     "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
+    },
     "notFound": [
      "Nope::X"
     ],
-    "diagram": {
-     "kind": "general",
-     "root": "CalculationExample",
-     "nodeCount": 2,
-     "edgeCount": 0,
-     "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
-    }
+    "note": "Written to the diagram file (it is not open in an editor).",
+    "path": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/CalculationExample.sysmld"
    },
    "texts": {
-    "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/CalculationExample.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"CalculationExample\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/CalculationTest.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"CalculationExample\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"CalculationExample::ms\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": []\n}\n"
+    "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/CalculationExample.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"CalculationExample\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/CalculationTest.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"CalculationExample\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"CalculationExample::ms\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"CalculationExample::vehicle::eng\"\n    }\n  ],\n  \"edges\": []\n}\n"
    }
   },
   {
@@ -76953,23 +76953,23 @@
    },
    "ok": true,
    "result": {
-    "path": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ConstraintTest.sysmld",
     "applied": "file",
-    "note": "Written to the diagram file (it is not open in an editor).",
     "created": true,
+    "diagram": {
+     "edgeCount": 0,
+     "kind": "general",
+     "nodeCount": 3,
+     "root": "ConstraintTest",
+     "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
+    },
     "notFound": [
      "Nope::X"
     ],
-    "diagram": {
-     "kind": "general",
-     "root": "ConstraintTest",
-     "nodeCount": 1,
-     "edgeCount": 0,
-     "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
-    }
+    "note": "Written to the diagram file (it is not open in an editor).",
+    "path": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ConstraintTest.sysmld"
    },
    "texts": {
-    "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ConstraintTest.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"ConstraintTest\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ConstraintTest.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"ConstraintTest\"\n    }\n  ],\n  \"edges\": []\n}\n"
+    "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ConstraintTest.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"ConstraintTest\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ConstraintTest.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"ConstraintTest\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"ConstraintTest::vehicle1a::massAnalysis::totalMass\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"ConstraintTest::vehicle2b::massAnalysis2::totalMass\"\n    }\n  ],\n  \"edges\": []\n}\n"
    }
   },
   {
@@ -83475,23 +83475,23 @@
    },
    "ok": true,
    "result": {
-    "path": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/IndividualTest.sysmld",
     "applied": "file",
-    "note": "Written to the diagram file (it is not open in an editor).",
     "created": true,
+    "diagram": {
+     "edgeCount": 0,
+     "kind": "general",
+     "nodeCount": 3,
+     "root": "IndividualTest",
+     "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
+    },
     "notFound": [
      "Nope::X"
     ],
-    "diagram": {
-     "kind": "general",
-     "root": "IndividualTest",
-     "nodeCount": 2,
-     "edgeCount": 0,
-     "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
-    }
+    "note": "Written to the diagram file (it is not open in an editor).",
+    "path": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/IndividualTest.sysmld"
    },
    "texts": {
-    "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/IndividualTest.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"IndividualTest\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/IndividualTest.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"IndividualTest\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"IndividualTest::IP2\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": []\n}\n"
+    "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/IndividualTest.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"IndividualTest\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/IndividualTest.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"IndividualTest\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"IndividualTest::IP2\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"IndividualTest::I::i\"\n    }\n  ],\n  \"edges\": []\n}\n"
    }
   },
   {
@@ -90839,23 +90839,23 @@
    },
    "ok": true,
    "result": {
-    "path": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/RequirementTest.sysmld",
     "applied": "file",
-    "note": "Written to the diagram file (it is not open in an editor).",
     "created": true,
+    "diagram": {
+     "edgeCount": 0,
+     "kind": "general",
+     "nodeCount": 3,
+     "root": "RequirementTest",
+     "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
+    },
     "notFound": [
      "Nope::X"
     ],
-    "diagram": {
-     "kind": "general",
-     "root": "RequirementTest",
-     "nodeCount": 1,
-     "edgeCount": 0,
-     "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
-    }
+    "note": "Written to the diagram file (it is not open in an editor).",
+    "path": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/RequirementTest.sysmld"
    },
    "texts": {
-    "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/RequirementTest.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"RequirementTest\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/RequirementTest.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"RequirementTest\"\n    }\n  ],\n  \"edges\": []\n}\n"
+    "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/RequirementTest.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"RequirementTest\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/RequirementTest.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"RequirementTest\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"RequirementTest::R::A\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"RequirementTest::q::r\"\n    }\n  ],\n  \"edges\": []\n}\n"
    }
   },
   {
@@ -97874,23 +97874,23 @@
    },
    "ok": true,
    "result": {
-    "path": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysmld",
     "applied": "file",
-    "note": "Written to the diagram file (it is not open in an editor).",
     "created": true,
+    "diagram": {
+     "edgeCount": 0,
+     "kind": "general",
+     "nodeCount": 3,
+     "root": "VariabilityTest",
+     "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
+    },
     "notFound": [
      "Nope::X"
     ],
-    "diagram": {
-     "kind": "general",
-     "root": "VariabilityTest",
-     "nodeCount": 2,
-     "edgeCount": 0,
-     "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
-    }
+    "note": "Written to the diagram file (it is not open in an editor).",
+    "path": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysmld"
    },
    "texts": {
-    "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"VariabilityTest\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"VariabilityTest\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"VariabilityTest::uc1\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": []\n}\n"
+    "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"VariabilityTest\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"VariabilityTest\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"VariabilityTest::uc1\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"VariabilityTest::V::x::b\"\n    }\n  ],\n  \"edges\": []\n}\n"
    }
   },
   {
@@ -106761,23 +106761,23 @@
    },
    "ok": true,
    "result": {
-    "path": "fixtures/sysml-v2-release/sysml/src/examples/State Space Representation Examples/EVSample.sysmld",
     "applied": "file",
-    "note": "Written to the diagram file (it is not open in an editor).",
     "created": true,
+    "diagram": {
+     "edgeCount": 0,
+     "kind": "general",
+     "nodeCount": 3,
+     "root": "EVSample",
+     "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
+    },
     "notFound": [
      "Nope::X"
     ],
-    "diagram": {
-     "kind": "general",
-     "root": "EVSample",
-     "nodeCount": 1,
-     "edgeCount": 0,
-     "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
-    }
+    "note": "Written to the diagram file (it is not open in an editor).",
+    "path": "fixtures/sysml-v2-release/sysml/src/examples/State Space Representation Examples/EVSample.sysmld"
    },
    "texts": {
-    "fixtures/sysml-v2-release/sysml/src/examples/State Space Representation Examples/EVSample.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"EVSample\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/State Space Representation Examples/EVSample.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"EVSample\"\n    }\n  ],\n  \"edges\": []\n}\n"
+    "fixtures/sysml-v2-release/sysml/src/examples/State Space Representation Examples/EVSample.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"EVSample\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/State Space Representation Examples/EVSample.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"EVSample\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"EVSample::RangeRequirement::actualRange\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"EVSample::vehicle_compact::tire\"\n    }\n  ],\n  \"edges\": []\n}\n"
    }
   },
   {
@@ -114350,23 +114350,23 @@
    },
    "ok": true,
    "result": {
-    "path": "fixtures/sysml-v2-release/sysml/src/examples/Vehicle Example/VehicleIndividuals.sysmld",
     "applied": "file",
-    "note": "Written to the diagram file (it is not open in an editor).",
     "created": true,
+    "diagram": {
+     "edgeCount": 0,
+     "kind": "general",
+     "nodeCount": 3,
+     "root": "VehicleIndividuals",
+     "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
+    },
     "notFound": [
      "Nope::X"
     ],
-    "diagram": {
-     "kind": "general",
-     "root": "VehicleIndividuals",
-     "nodeCount": 2,
-     "edgeCount": 0,
-     "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
-    }
+    "note": "Written to the diagram file (it is not open in an editor).",
+    "path": "fixtures/sysml-v2-release/sysml/src/examples/Vehicle Example/VehicleIndividuals.sysmld"
    },
    "texts": {
-    "fixtures/sysml-v2-release/sysml/src/examples/Vehicle Example/VehicleIndividuals.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"VehicleIndividuals\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Vehicle Example/VehicleIndividuals.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"VehicleIndividuals\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"VehicleIndividuals::IndividualConfigurations\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": []\n}\n"
+    "fixtures/sysml-v2-release/sysml/src/examples/Vehicle Example/VehicleIndividuals.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"VehicleIndividuals\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Vehicle Example/VehicleIndividuals.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"VehicleIndividuals\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"VehicleIndividuals::IndividualConfigurations\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"VehicleIndividuals::IndividualDefinitions::Wheel2\"\n    }\n  ],\n  \"edges\": []\n}\n"
    }
   },
   {
@@ -122673,23 +122673,23 @@
    },
    "ok": true,
    "result": {
-    "path": "test/fixtures/requirements/MiningFrigate.sysmld",
     "applied": "file",
-    "note": "Written to the diagram file (it is not open in an editor).",
     "created": true,
+    "diagram": {
+     "edgeCount": 0,
+     "kind": "general",
+     "nodeCount": 3,
+     "root": "MiningFrigate",
+     "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
+    },
     "notFound": [
      "Nope::X"
     ],
-    "diagram": {
-     "kind": "general",
-     "root": "MiningFrigate",
-     "nodeCount": 1,
-     "edgeCount": 0,
-     "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
-    }
+    "note": "Written to the diagram file (it is not open in an editor).",
+    "path": "test/fixtures/requirements/MiningFrigate.sysmld"
    },
    "texts": {
-    "test/fixtures/requirements/MiningFrigate.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"MiningFrigate\",\n  \"sources\": [\n    \"test/fixtures/requirements/mining-frigate.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"MiningFrigate\"\n    }\n  ],\n  \"edges\": []\n}\n"
+    "test/fixtures/requirements/MiningFrigate.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"MiningFrigate\",\n  \"sources\": [\n    \"test/fixtures/requirements/mining-frigate.sysml\",\n    \"test/fixtures/requirements/vehicle-spec.sysml\",\n    \"test/fixtures/requirements/verification-matrix.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"MiningFrigate\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"VehicleSpec::'Performance Requirements'::Acceleration::accel\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"MiningSpec::MiningFrigateRequirements::cargoCapacity::holdSize\"\n    }\n  ],\n  \"edges\": []\n}\n"
    }
   },
   {
@@ -130756,268 +130756,220 @@
    },
    "ok": true,
    "result": {
-    "path": "test/fixtures/dodaf-example/Rescue.sysmld",
     "applied": "file",
-    "note": "Written to the diagram file (it is not open in an editor).",
     "created": true,
     "diagram": {
-     "kind": "requirements",
-     "root": "Rescue",
-     "sources": [
-      "test/fixtures/dodaf-example/Rescue.sysml"
-     ],
-     "nodes": [
-      {
-       "id": "n1",
-       "element": {
-        "kind": "package",
-        "types": [],
-        "name": "Rescue",
-        "qualifiedName": "Rescue"
-       },
-       "resolved": true
-      },
-      {
-       "id": "n2",
-       "element": {
-        "kind": "part",
-        "types": [],
-        "name": "dispatcher",
-        "qualifiedName": "Rescue::dispatcher"
-       },
-       "resolved": true,
-       "parent": "n1"
-      },
-      {
-       "id": "n3",
-       "element": {
-        "kind": "part",
-        "types": [],
-        "name": "responder",
-        "qualifiedName": "Rescue::responder"
-       },
-       "resolved": true,
-       "parent": "n1"
-      },
-      {
-       "id": "n4",
-       "element": {
-        "kind": "part",
-        "types": [],
-        "name": "caller",
-        "qualifiedName": "Rescue::caller"
-       },
-       "resolved": true,
-       "parent": "n1"
-      },
-      {
-       "id": "n5",
-       "element": {
-        "kind": "action",
-        "types": [],
-        "name": "HandleIncident",
-        "qualifiedName": "Rescue::HandleIncident"
-       },
-       "resolved": true,
-       "parent": "n1"
-      },
-      {
-       "id": "n6",
-       "element": {
-        "kind": "part",
-        "types": [
-         "CallSystem"
-        ],
-        "name": "callSystem",
-        "qualifiedName": "Rescue::callSystem"
-       },
-       "resolved": true,
-       "parent": "n1"
-      },
-      {
-       "id": "n7",
-       "element": {
-        "kind": "part",
-        "types": [
-         "MapSystem"
-        ],
-        "name": "mapSystem",
-        "qualifiedName": "Rescue::mapSystem"
-       },
-       "resolved": true,
-       "parent": "n1"
-      },
-      {
-       "id": "n8",
-       "element": {
-        "kind": "action",
-        "types": [],
-        "name": "RecordCall",
-        "qualifiedName": "Rescue::RecordCall"
-       },
-       "resolved": true,
-       "parent": "n1"
-      },
-      {
-       "id": "n9",
-       "element": {
-        "kind": "action",
-        "types": [],
-        "name": "ShowPosition",
-        "qualifiedName": "Rescue::ShowPosition"
-       },
-       "resolved": true,
-       "parent": "n1"
-      }
-     ],
      "edges": [
       {
-       "id": "e1",
+       "behavior": {
+        "from": "caller",
+        "itemType": "IncidentReport",
+        "order": 0,
+        "to": "dispatcher",
+        "type": "message",
+        "unordered": true
+       },
        "element": {
-        "kind": "connection",
-        "types": [],
-        "name": "callLink",
-        "qualifiedName": "Rescue::callLink",
         "ends": [
          "caller",
          "dispatcher"
-        ]
+        ],
+        "kind": "message",
+        "name": "reportIncident",
+        "qualifiedName": "Rescue::reportIncident",
+        "types": []
        },
+       "id": "e1",
        "resolved": true,
        "source": "n4",
        "target": "n2"
       },
       {
-       "id": "e2",
+       "behavior": {
+        "from": "dispatcher",
+        "order": 1,
+        "to": "responder",
+        "type": "message",
+        "unordered": true
+       },
        "element": {
-        "kind": "connection",
-        "types": [],
-        "name": "dispatchLink",
-        "qualifiedName": "Rescue::dispatchLink",
         "ends": [
          "dispatcher",
          "responder"
-        ]
+        ],
+        "kind": "message",
+        "name": "sendTeam",
+        "qualifiedName": "Rescue::sendTeam",
+        "types": []
        },
+       "id": "e2",
        "resolved": true,
        "source": "n2",
        "target": "n3"
       },
       {
-       "id": "e3",
        "element": {
-        "kind": "message",
-        "types": [],
-        "name": "reportIncident",
-        "qualifiedName": "Rescue::reportIncident",
-        "ends": [
-         "caller",
-         "dispatcher"
-        ]
-       },
-       "resolved": true,
-       "source": "n4",
-       "target": "n2",
-       "behavior": {
-        "type": "message",
-        "itemType": "IncidentReport",
-        "from": "caller",
-        "to": "dispatcher",
-        "order": 0,
-        "unordered": true
-       }
-      },
-      {
-       "id": "e4",
-       "element": {
-        "kind": "message",
-        "types": [],
-        "name": "sendTeam",
-        "qualifiedName": "Rescue::sendTeam",
-        "ends": [
-         "dispatcher",
-         "responder"
-        ]
-       },
-       "resolved": true,
-       "source": "n2",
-       "target": "n3",
-       "behavior": {
-        "type": "message",
-        "from": "dispatcher",
-        "to": "responder",
-        "order": 1,
-        "unordered": true
-       }
-      },
-      {
-       "id": "e5",
-       "element": {
-        "kind": "connection",
-        "types": [],
-        "name": "feedLink",
-        "qualifiedName": "Rescue::feedLink",
-        "ends": [
-         "callSystem.intake",
-         "mapSystem.feed"
-        ]
-       },
-       "resolved": true,
-       "source": "n6",
-       "target": "n7"
-      },
-      {
-       "id": "e6",
-       "element": {
-        "kind": "allocation",
-        "types": [],
         "ends": [
          "RecordCall",
          "HandleIncident"
         ],
+        "fingerprint": "e654552e0735",
+        "kind": "allocation",
         "locator": {
-         "owner": "Rescue",
-         "kind": "allocation",
          "ends": [
           "RecordCall",
           "HandleIncident"
-         ]
+         ],
+         "kind": "allocation",
+         "owner": "Rescue"
         },
-        "fingerprint": "e654552e0735"
+        "types": []
        },
+       "id": "e3",
        "resolved": true,
        "source": "n8",
        "target": "n5"
       },
       {
-       "id": "e7",
        "element": {
-        "kind": "allocation",
-        "types": [],
         "ends": [
          "ShowPosition",
          "HandleIncident"
         ],
+        "fingerprint": "6ebfd1d50744",
+        "kind": "allocation",
         "locator": {
-         "owner": "Rescue",
-         "kind": "allocation",
          "ends": [
           "ShowPosition",
           "HandleIncident"
-         ]
+         ],
+         "kind": "allocation",
+         "owner": "Rescue"
         },
-        "fingerprint": "6ebfd1d50744"
+        "types": []
        },
+       "id": "e4",
        "resolved": true,
        "source": "n9",
        "target": "n5"
       }
      ],
+     "kind": "requirements",
+     "nodes": [
+      {
+       "element": {
+        "kind": "package",
+        "name": "Rescue",
+        "qualifiedName": "Rescue",
+        "types": []
+       },
+       "id": "n1",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "part",
+        "name": "dispatcher",
+        "qualifiedName": "Rescue::dispatcher",
+        "types": []
+       },
+       "id": "n2",
+       "parent": "n1",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "part",
+        "name": "responder",
+        "qualifiedName": "Rescue::responder",
+        "types": []
+       },
+       "id": "n3",
+       "parent": "n1",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "part",
+        "name": "caller",
+        "qualifiedName": "Rescue::caller",
+        "types": []
+       },
+       "id": "n4",
+       "parent": "n1",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "action",
+        "name": "HandleIncident",
+        "qualifiedName": "Rescue::HandleIncident",
+        "types": []
+       },
+       "id": "n5",
+       "parent": "n1",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "part",
+        "name": "callSystem",
+        "qualifiedName": "Rescue::callSystem",
+        "types": [
+         "CallSystem"
+        ]
+       },
+       "id": "n6",
+       "parent": "n1",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "part",
+        "name": "mapSystem",
+        "qualifiedName": "Rescue::mapSystem",
+        "types": [
+         "MapSystem"
+        ]
+       },
+       "id": "n7",
+       "parent": "n1",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "action",
+        "name": "RecordCall",
+        "qualifiedName": "Rescue::RecordCall",
+        "types": []
+       },
+       "id": "n8",
+       "parent": "n1",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "action",
+        "name": "ShowPosition",
+        "qualifiedName": "Rescue::ShowPosition",
+        "types": []
+       },
+       "id": "n9",
+       "parent": "n1",
+       "resolved": true
+      }
+     ],
+     "root": "Rescue",
+     "sources": [
+      "test/fixtures/dodaf-example/Rescue.sysml"
+     ],
      "unresolved": []
-    }
+    },
+    "note": "Written to the diagram file (it is not open in an editor).",
+    "path": "test/fixtures/dodaf-example/Rescue.sysmld"
    },
    "texts": {
-    "test/fixtures/dodaf-example/Rescue.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"requirements\",\n  \"root\": \"Rescue\",\n  \"sources\": [\n    \"test/fixtures/dodaf-example/Rescue.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Rescue\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Rescue::dispatcher\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Rescue::responder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Rescue::caller\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Rescue::HandleIncident\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Rescue::callSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n7\",\n      \"ref\": \"Rescue::mapSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n8\",\n      \"ref\": \"Rescue::RecordCall\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n9\",\n      \"ref\": \"Rescue::ShowPosition\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"ref\": \"Rescue::callLink\",\n      \"source\": \"n4\",\n      \"target\": \"n2\"\n    },\n    {\n      \"id\": \"e2\",\n      \"ref\": \"Rescue::dispatchLink\",\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e3\",\n      \"ref\": \"Rescue::reportIncident\",\n      \"source\": \"n4\",\n      \"target\": \"n2\"\n    },\n    {\n      \"id\": \"e4\",\n      \"ref\": \"Rescue::sendTeam\",\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e5\",\n      \"ref\": \"Rescue::feedLink\",\n      \"source\": \"n6\",\n      \"target\": \"n7\"\n    },\n    {\n      \"id\": \"e6\",\n      \"locator\": {\n        \"owner\": \"Rescue\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecordCall\",\n          \"HandleIncident\"\n        ]\n      },\n      \"source\": \"n8\",\n      \"target\": \"n5\"\n    },\n    {\n      \"id\": \"e7\",\n      \"locator\": {\n        \"owner\": \"Rescue\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ShowPosition\",\n          \"HandleIncident\"\n        ]\n      },\n      \"source\": \"n9\",\n      \"target\": \"n5\"\n    }\n  ]\n}\n"
+    "test/fixtures/dodaf-example/Rescue.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"requirements\",\n  \"root\": \"Rescue\",\n  \"sources\": [\n    \"test/fixtures/dodaf-example/Rescue.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Rescue\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Rescue::dispatcher\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Rescue::responder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Rescue::caller\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Rescue::HandleIncident\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Rescue::callSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n7\",\n      \"ref\": \"Rescue::mapSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n8\",\n      \"ref\": \"Rescue::RecordCall\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n9\",\n      \"ref\": \"Rescue::ShowPosition\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"ref\": \"Rescue::reportIncident\",\n      \"source\": \"n4\",\n      \"target\": \"n2\"\n    },\n    {\n      \"id\": \"e2\",\n      \"ref\": \"Rescue::sendTeam\",\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e3\",\n      \"locator\": {\n        \"owner\": \"Rescue\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecordCall\",\n          \"HandleIncident\"\n        ]\n      },\n      \"source\": \"n8\",\n      \"target\": \"n5\"\n    },\n    {\n      \"id\": \"e4\",\n      \"locator\": {\n        \"owner\": \"Rescue\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ShowPosition\",\n          \"HandleIncident\"\n        ]\n      },\n      \"source\": \"n9\",\n      \"target\": \"n5\"\n    }\n  ]\n}\n"
    }
   },
   {
@@ -160794,23 +160746,23 @@
    },
    "ok": true,
    "result": {
-    "path": "test/fixtures/run13/Model.sysmld",
     "applied": "file",
-    "note": "Written to the diagram file (it is not open in an editor).",
     "created": true,
+    "diagram": {
+     "edgeCount": 0,
+     "kind": "general",
+     "nodeCount": 3,
+     "root": "Model",
+     "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
+    },
     "notFound": [
      "Nope::X"
     ],
-    "diagram": {
-     "kind": "general",
-     "root": "Model",
-     "nodeCount": 2,
-     "edgeCount": 0,
-     "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
-    }
+    "note": "Written to the diagram file (it is not open in an editor).",
+    "path": "test/fixtures/run13/Model.sysmld"
    },
    "texts": {
-    "test/fixtures/run13/Model.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model\",\n  \"sources\": [\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::DispatchSystems\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": []\n}\n"
+    "test/fixtures/run13/Model.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model\",\n  \"sources\": [\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::DispatchSystems\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::OperationalNodes::responder\"\n    }\n  ],\n  \"edges\": []\n}\n"
    }
   },
   {
@@ -181216,23 +181168,23 @@
    },
    "ok": true,
    "result": {
-    "path": "test/fixtures/plan-corpus/Structure.sysmld",
     "applied": "file",
-    "note": "Written to the diagram file (it is not open in an editor).",
     "created": true,
+    "diagram": {
+     "edgeCount": 0,
+     "kind": "general",
+     "nodeCount": 2,
+     "root": "Structure",
+     "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
+    },
     "notFound": [
      "Nope::X"
     ],
-    "diagram": {
-     "kind": "general",
-     "root": "Structure",
-     "nodeCount": 1,
-     "edgeCount": 0,
-     "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
-    }
+    "note": "Written to the diagram file (it is not open in an editor).",
+    "path": "test/fixtures/plan-corpus/Structure.sysmld"
    },
    "texts": {
-    "test/fixtures/plan-corpus/Structure.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Structure\",\n  \"sources\": [\n    \"test/fixtures/plan-corpus/structure.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Structure\"\n    }\n  ],\n  \"edges\": []\n}\n"
+    "test/fixtures/plan-corpus/Structure.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Structure\",\n  \"sources\": [\n    \"test/fixtures/plan-corpus/structure.sysml\",\n    \"test/fixtures/plan-corpus/usecase.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Structure\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Cases::Sub\"\n    }\n  ],\n  \"edges\": []\n}\n"
    }
   },
   {
@@ -188839,23 +188791,23 @@
    },
    "ok": true,
    "result": {
-    "path": "test/fixtures/plan-packages/Fleet.sysmld",
     "applied": "file",
-    "note": "Written to the diagram file (it is not open in an editor).",
     "created": true,
+    "diagram": {
+     "edgeCount": 0,
+     "kind": "general",
+     "nodeCount": 3,
+     "root": "Fleet",
+     "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
+    },
     "notFound": [
      "Nope::X"
     ],
-    "diagram": {
-     "kind": "general",
-     "root": "Fleet",
-     "nodeCount": 1,
-     "edgeCount": 0,
-     "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
-    }
+    "note": "Written to the diagram file (it is not open in an editor).",
+    "path": "test/fixtures/plan-packages/Fleet.sysmld"
    },
    "texts": {
-    "test/fixtures/plan-packages/Fleet.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Fleet\",\n  \"sources\": [\n    \"test/fixtures/plan-packages/fleet.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Fleet\"\n    }\n  ],\n  \"edges\": []\n}\n"
+    "test/fixtures/plan-packages/Fleet.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Fleet\",\n  \"sources\": [\n    \"test/fixtures/plan-packages/fleet.sysml\",\n    \"test/fixtures/plan-packages/plant.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Fleet\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Fleet::Config::Deep\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Plant\"\n    }\n  ],\n  \"edges\": []\n}\n"
    }
   },
   {
@@ -197825,23 +197777,23 @@
    },
    "ok": true,
    "result": {
-    "path": "test/fixtures/workspace-basic/Delivery.sysmld",
     "applied": "file",
-    "note": "Written to the diagram file (it is not open in an editor).",
     "created": true,
+    "diagram": {
+     "edgeCount": 0,
+     "kind": "general",
+     "nodeCount": 2,
+     "root": "Delivery",
+     "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
+    },
     "notFound": [
      "Nope::X"
     ],
-    "diagram": {
-     "kind": "general",
-     "root": "Delivery",
-     "nodeCount": 1,
-     "edgeCount": 0,
-     "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
-    }
+    "note": "Written to the diagram file (it is not open in an editor).",
+    "path": "test/fixtures/workspace-basic/Delivery.sysmld"
    },
    "texts": {
-    "test/fixtures/workspace-basic/Delivery.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Delivery\",\n  \"sources\": [\n    \"test/fixtures/workspace-basic/actions.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Delivery\"\n    }\n  ],\n  \"edges\": []\n}\n"
+    "test/fixtures/workspace-basic/Delivery.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Delivery\",\n  \"sources\": [\n    \"test/fixtures/workspace-basic/actions.sysml\",\n    \"test/fixtures/workspace-basic/states.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Delivery\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Lamp::TurnOn\"\n    }\n  ],\n  \"edges\": []\n}\n"
    }
   },
   {

@@ -1882,19 +1882,37 @@ fn create(ctx: &ToolContext, a: &Value) -> Handled {
 /// The qualified name as the index holds it: a name written with an unquoted keyword segment
 /// (`A::interaction::b`) resolves to the quoted form (`A::'interaction'::b`).
 fn canonical_qn(ctx: &ToolContext, q: &str) -> String {
-    if !ctx.project.ws.with_qualified_name(q).is_empty() {
+    let ws = &ctx.project.ws;
+    if !ws.with_qualified_name(q).is_empty() {
         return q.to_string();
     }
-    let quoted = crate::model::names::split_qualified(q)
+    // Each segment unquoted and quoted again only when it needs quotes: `'name'` is `name`.
+    let segs = crate::model::names::split_qualified(q);
+    let quoted = segs
         .iter()
         .map(|s| crate::model::names::quote_name(s))
         .collect::<Vec<_>>()
         .join("::");
-    if !ctx.project.ws.with_qualified_name(&quoted).is_empty() {
-        quoted
-    } else {
-        q.to_string()
+    if !ws.with_qualified_name(&quoted).is_empty() {
+        return quoted;
     }
+    // A path through a usage's type (`A::frontEnd::dispatcher`) names the feature declared there.
+    let first = segs.first().and_then(|s| {
+        ws.with_qualified_name(&crate::model::names::quote_name(s))
+            .first()
+            .copied()
+    });
+    if let Some(first) = first {
+        let r = crate::resolve::Resolver::new(ws);
+        let mut el = Some(first);
+        for s in &segs[1..] {
+            el = el.and_then(|e| super::diagram_model::member_of(ctx, &r, e, s, 0));
+        }
+        if let Some(qn) = el.and_then(|e| ws.el(e).qualified_name.clone()) {
+            return qn;
+        }
+    }
+    q.to_string()
 }
 
 fn add(ctx: &ToolContext, a: &Value) -> Handled {
