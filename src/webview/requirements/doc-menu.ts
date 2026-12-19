@@ -3,6 +3,7 @@
 export type MenuAction =
   | "add-child" | "add-sibling" | "add-assume" | "add-require" | "add-subject" | "add-attribute" | "add-stakeholder" | "add-frame"
   | "satisfied-by" | "verified-by" | "derive-from"
+  | "add-sub" | "remove-from-table"
   | "hide-children" | "show-children" | "move-up" | "move-down" | "rename" | "reveal" | "delete";
 
 export interface MenuItem {
@@ -45,6 +46,21 @@ export function menuItems(c: MenuContext): MenuItem[] {
     item("Edit", "move-up", "Move up", w || !c.canMoveUp, "Alt+Up"),
     item("Edit", "move-down", "Move down", w || !c.canMoveDown, "Alt+Down"),
     item("Edit", "rename", "Rename", w, "F2"),
+    item("Edit", "reveal", "Reveal in Model view", false),
+    item("Edit", "delete", "Delete", w),
+  ];
+}
+
+/** The palette items of one Matrix row: the matrix actions first, then the Document actions that make sense in a table. */
+export function matrixMenuItems(c: { editable: boolean }): MenuItem[] {
+  const w = !c.editable;
+  const item = (group: MenuItem["group"], action: MenuAction, label: string, disabled: boolean): MenuItem => ({ group, action, label, disabled });
+  return [
+    item("Add", "add-sub", "Sub-requirement", w),
+    item("Trace", "satisfied-by", "Satisfied by…", w),
+    item("Trace", "verified-by", "Verified by…", w),
+    item("Trace", "derive-from", "Derive from…", w),
+    item("View", "remove-from-table", "Remove from table", false),
     item("Edit", "reveal", "Reveal in Model view", false),
     item("Edit", "delete", "Delete", w),
   ];

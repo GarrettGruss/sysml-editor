@@ -598,9 +598,9 @@
   ],
   "frame": {
     "kind": "act",
-    "title": "lightblue=bridge; lightgreen=server; khaki=uiDriver; pink=host; plum=router; paleturquoise=tools; lightsalmon=planner; lightgray=engine; wheat=frontEnd; thistle=inspect; lavender=checker"
+    "title": "AgentSessionFlow"
   },
-  "banner": "peachpuff=envelope; powderblue=modelHost; palegreen=mcpCommand; lightcyan=discovery; mistyrose=hub; lemonchiffon=reverseHandler",
+  "banner": "lightblue=bridge; lightgreen=server; khaki=uiDriver; pink=host; plum=router; paleturquoise=tools; lightsalmon=planner; lightgray=engine; wheat=frontEnd; thistle=inspect; lavender=checker; peachpuff=envelope; powderblue=modelHost; palegreen=mcpCommand; lightcyan=discovery; mistyrose=hub; lemonchiffon=reverseHandler",
   "style": {
     "layoutDirection": "down"
   }
