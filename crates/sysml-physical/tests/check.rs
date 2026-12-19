@@ -361,6 +361,7 @@ fn alloc_opts(logical: &str, physical: &[&str], remove: bool) -> AllocateOptions
         physical: physical.iter().map(|s| s.to_string()).collect(),
         remove,
         file: None,
+        ..Default::default()
     }
 }
 
@@ -597,5 +598,163 @@ fn retargeting_one_allocation_keeps_the_names_and_ids_of_the_others() {
     assert_eq!(
         std::fs::read_to_string(p.root().join("allocations.sysml")).unwrap(),
         text
+    );
+}
+
+#[test]
+fn allocate_short_symbols_negation_braces_explicit_globs_and_batch() {
+    let p = Project::new("", LOGICAL);
+    let compute = "Logical::engine::compute";
+    // Short symbol: the tail of the full `@CodeRef` symbol.
+    let r = allocate(p.root(), &alloc_opts(compute, &["src/lib.rs::run"], false)).unwrap();
+    assert_eq!(r.added.len(), 1);
+    assert!(r.added[0]["targetSymbol"]
+        .as_str()
+        .unwrap()
+        .ends_with("run"));
+    let e = allocate(p.root(), &alloc_opts(compute, &["src/lib.rs::nope"], false)).unwrap_err();
+    assert!(e.message().contains("Symbols there"), "{}", e.message());
+    // Negation: stored in one glob spec; brace lists and explicit globs work.
+    let r = allocate(
+        p.root(),
+        &alloc_opts(
+            compute,
+            &["src/**", "!src/util.rs", "src/{lib,util}.rs"],
+            false,
+        ),
+    )
+    .unwrap();
+    assert_eq!(r.added.len(), 2);
+    let a = alloc_file(&p);
+    assert!(a
+        .iter()
+        .any(|x| x.target_glob.as_deref() == Some("src/**;!src/util.rs")));
+    assert!(allocate(p.root(), &alloc_opts(compute, &["!x"], false)).is_err());
+    let mut o = alloc_opts("Logical::storage::keep", &[], false);
+    o.globs = vec!["src/lib.rs".into()];
+    // A glob naming one file; the unrelated `logical` of a batch line goes in the same write.
+    o.batch = vec![sysml_physical::allocate::AllocateRequest {
+        logical: "Logical::storage".into(),
+        physical: vec!["glob:src/util.rs".into()],
+        globs: vec![],
+    }];
+    let r = allocate(p.root(), &o).unwrap();
+    assert_eq!(r.added.len(), 2, "{:?}", r.added);
+    assert!(alloc_file(&p)
+        .iter()
+        .any(|x| x.target_glob.as_deref() == Some("src/util.rs")));
+    // The header no longer claims that every target is an e_ ID.
+    let text = std::fs::read_to_string(p.root().join("allocations.sysml")).unwrap();
+    assert!(text.contains("targetGlob replaces target"), "{text}");
+    // Batch file text.
+    let b = sysml_physical::allocate::parse_batch("# c\nA x y\n\nB z # tail\n").unwrap();
+    assert_eq!(b.len(), 2);
+    assert_eq!(b[0].physical, ["x", "y"]);
+    assert!(sysml_physical::allocate::parse_batch("A\n").is_err());
+}
+
+#[test]
+fn negated_glob_leaves_the_excluded_module_untraced() {
+    let p = Project::new("", LOGICAL);
+    let compute = p.id("logical.sysml", "action", "compute");
+    let keep = p.id("logical.sysml", "action", "keep");
+    let a = vec![
+        Allocation::to_glob(&compute, "src/**;!src/util.rs"),
+        Allocation::to_glob(&keep, "src/lib.rs"),
+    ];
+    std::fs::write(
+        p.root().join("allocations.sysml"),
+        write_allocations("Allocations", &a),
+    )
+    .unwrap();
+    let r = p.check();
+    let untraced: Vec<_> = r
+        .findings
+        .iter()
+        .filter(|f| f.code == CODE_UNTRACED)
+        .collect();
+    assert!(
+        untraced.iter().all(|f| f.message.contains("util.rs")),
+        "{untraced:?}"
+    );
+    assert!(!untraced.is_empty());
+}
+
+#[test]
+fn removed_target_hint_and_single_owner_rule() {
+    let p = Project::new("", LOGICAL);
+    let engine = p.id("logical.sysml", "part", "engine");
+    let storage = p.id("logical.sysml", "part", "storage");
+    let a = vec![
+        Allocation::to_glob(&engine, "src/**"),
+        Allocation::to_glob(&storage, "src/lib.rs"),
+        Allocation::new(&engine, "e_gone00000000"),
+    ];
+    std::fs::write(
+        p.root().join("allocations.sysml"),
+        write_allocations("Allocations", &a),
+    )
+    .unwrap();
+    let r = p.check();
+    let removed = r.findings.iter().find(|f| f.code == CODE_REMOVED).unwrap();
+    assert!(
+        removed.message.contains("sysml physical allocate --remove"),
+        "{}",
+        removed.message
+    );
+    // Off by default.
+    assert!(!codes(&r).contains(&"physical-allocation-multiple-owners"));
+    let mut manifest_text = std::fs::read_to_string(p.root().join("sysml.toml")).unwrap();
+    manifest_text.push_str("single-owner = true\n");
+    std::fs::write(p.root().join("sysml.toml"), manifest_text).unwrap();
+    let r = p.check();
+    let m: Vec<_> = r
+        .findings
+        .iter()
+        .filter(|f| f.code == "physical-allocation-multiple-owners")
+        .collect();
+    assert!(!m.is_empty());
+    assert!(m.iter().all(|f| f.severity == Severity::Warning));
+    assert!(
+        m[0].message.contains("engine") && m[0].message.contains("storage"),
+        "{}",
+        m[0].message
+    );
+}
+
+#[test]
+fn gitignored_files_are_not_extracted() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    let git = |args: &[&str]| {
+        std::process::Command::new("git")
+            .arg("-C")
+            .arg(root)
+            .args(args)
+            .output()
+            .is_ok_and(|o| o.status.success())
+    };
+    if !git(&["init", "-q"]) {
+        return; // git not installed
+    }
+    std::fs::write(root.join("sysml.toml"), manifest("")).unwrap();
+    copy_src(root);
+    std::fs::write(root.join(".gitignore"), "src/util.rs\n").unwrap();
+    let model = |extra: &str| {
+        std::fs::write(root.join("sysml.toml"), manifest(extra)).unwrap();
+        extract_to_disk(root, &ExtractOptions::default()).unwrap();
+        std::fs::read_to_string(root.join("physical/model.sysml")).unwrap()
+    };
+    let m = model("");
+    assert!(
+        m.contains("src/lib.rs") && !m.contains("src/util.rs"),
+        "{m}"
+    );
+    assert!(model("gitignore = false\n").contains("src/util.rs"));
+    // `extend-exclude` adds to the default excludes.
+    let m = model("extend-exclude = [\"src/lib.rs\"]\ngitignore = false\n");
+    assert!(
+        !m.contains("path = \"src/lib.rs\"") && m.contains("src/util.rs"),
+        "{m}"
     );
 }
