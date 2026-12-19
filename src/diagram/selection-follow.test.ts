@@ -85,4 +85,25 @@ describe("DiagramDrivenGuard", () => {
     g.mark(undefined);
     expect(g.isEcho([{ id: "b" }])).toBe(false);
   });
+  it("a slow reveal: its echo is still ignored while it runs; after it settles only a short grace remains", () => {
+    let t = 0;
+    const g = new DiagramDrivenGuard(() => t, 1500);
+    g.mark("a");
+    t = 1400;
+    expect(g.isEcho([{ id: "a" }])).toBe(true);
+    g.settled("a");
+    t = 1500;
+    expect(g.consume([{ id: "a" }])).toBe(true);
+    g.mark("b");
+    t = 1600;
+    g.settled("b"); // no echo came (already selected)
+    t = 1900;
+    expect(g.consume([{ id: "b" }])).toBe(false); // the user's later selection of the same node follows
+  });
+  it("a different tree selection inside the window still follows", () => {
+    const g = new DiagramDrivenGuard(() => 0, 1500);
+    g.mark("a");
+    expect(g.consume([{ id: "vehicle" }])).toBe(false);
+    expect(g.isEcho([{ id: "a" }])).toBe(true);
+  });
 });
