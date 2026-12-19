@@ -227,11 +227,21 @@ export class SvgRenderer implements DiagramRenderer {
     return m;
   }
 
-  private viewMetrics(): Pick<Metrics, "view" | "canvas" | "highlights" | "culled" | "staleDraws" | "focusOutline"> {
+  private viewMetrics(): Pick<Metrics, "view" | "canvas" | "highlights" | "culled" | "staleDraws" | "focusOutline" | "nodeFills"> {
     return {
       view: { ...this.view }, canvas: this.canvasSize(), highlights: this.world.querySelectorAll("[data-highlight]").length, culled: this.hiddenNodes.size, staleDraws: this.staleDraws,
       focusOutline: document.activeElement === this.svg && getComputedStyle(this.svg).outlineStyle !== "none",
+      nodeFills: this.nodeFills(),
     };
+  }
+
+  private nodeFills(): Record<string, string> {
+    const out: Record<string, string> = {};
+    for (const el of Array.from(this.world.querySelectorAll<SVGElement>("[data-node] [data-fill]"))) {
+      const id = el.closest("[data-node]")?.getAttribute("data-node");
+      if (id && !(id in out) && el.tagName !== "text") out[id] = getComputedStyle(el).fill;
+    }
+    return out;
   }
 
   private repaint(): void {

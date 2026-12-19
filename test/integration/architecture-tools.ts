@@ -27,9 +27,9 @@ export function architectureTests(c: Ctx): Test[] {
   const uriOf = (name: string) => vscode.Uri.joinPath(folder, name);
   const doc = (name: string): DiagramDoc => api.diagram.state(uriOf(name)).doc as DiagramDoc;
   const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-  const waitFor = async (cond: () => boolean, ms: number, what: string) => {
+  const waitFor = async (cond: () => boolean | Promise<boolean>, ms: number, what: string) => {
     const end = performance.now() + ms;
-    while (!cond()) {
+    while (!(await cond())) {
       if (performance.now() > end) assert.fail(`timed out waiting for: ${what}`);
       await sleep(25);
     }
@@ -258,6 +258,8 @@ export function architectureTests(c: Ctx): Test[] {
       answers.push("Fill", "Blue");
       await api.diagram.gesture(uriOf(f), { kind: "menu", id: "n1", action: "nodeStyle" });
       await waitFor(() => d().nodes.find((n) => n.id === "n1")!.style?.fill === "#64b5f6", 10000, "the fill is set");
+      // #789: the webview paints the fill (the CSP blocks inline style attributes; the CSSOM is allowed).
+      await waitFor(async () => (await api.diagram.metrics(uriOf(f))).nodeFills["n1"] === "rgb(100, 181, 246)", 10000, "the webview paints the chosen fill");
       answers.push("Font colour", "Custom...", "red");
       await vscode.commands.executeCommand("sysml.diagram.styleNodes");
       await waitFor(() => (d().nodes.find((n) => n.id === "n1")!.style?.font as { color?: string } | undefined)?.color === "red", 10000, "the font colour is set");

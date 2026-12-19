@@ -261,6 +261,8 @@ export interface DiagramMetrics {
   reconnectHandles: number;
   /** Whether the canvas shows a focus outline now (the computed outline style is not "none"). */
   focusOutline: boolean;
+  /** The computed fill of the first user-coloured shape of each node with a fill style (D112), as the webview paints it. */
+  nodeFills: Record<string, string>;
 }
 
 export type WebviewToHost =
