@@ -18,11 +18,13 @@ pub fn set_library_paths(paths: Vec<PathBuf>) {
     let _ = LIBRARY_PATHS.set(paths);
 }
 
-/// Source files of the manifest dependencies of the project at or above `ws`.
+/// Source files of the manifest dependencies of the project at `ws` (already the project root, D159). Not searched
+/// upward: an explicit `--project DIR` without a manifest has no dependencies (#702).
 pub fn dependency_files(ws: &Path) -> Vec<SourceFile> {
-    let Some(root) = sysml_core::project::find_project_root(ws) else {
+    if !ws.join(sysml_core::manifest::MANIFEST_FILE).is_file() {
         return Vec::new();
-    };
+    }
+    let root = ws.to_path_buf();
     let Some(m) = sysml_core::project::load_project(&root).and_then(|p| p.manifest) else {
         return Vec::new();
     };

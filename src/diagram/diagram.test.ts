@@ -5,7 +5,7 @@ import type { JsonSchema } from "../agent-tools/types.js";
 import { ModelIndex } from "../model/index.js";
 import { createDiagram, addElement, nextId } from "./create.js";
 import { describeDiagram, MAX_DESCRIBED_NODES, MAX_DESCRIBED_UNRESOLVED } from "./describe.js";
-import { parseDiagram, serializeDiagram, type DiagramDocument } from "./format.js";
+import { parseDiagram, serializeDiagram, type DiagramDocument } from "../shared/diagram-format.js";
 import { applyUpdates, reconcile, relink, removeItem } from "./reconcile.js";
 import { referenceFor, resolveDiagram, resolveReference } from "./resolve.js";
 

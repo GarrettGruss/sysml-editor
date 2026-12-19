@@ -4,7 +4,7 @@ import { isLibraryUri } from "../model/index.js";
 import { buildDocumentModel, isAppendix, type RequirementItem, type Section, type SectionBlock } from "./document-model.js";
 import type { BlockVM, DocumentVM, ItemVM, RelationVM, RequirementPartVM, RequirementRowVM, RequirementsScope, RequirementsState, SectionVM } from "./protocol.js";
 import { hasSubject } from "../model-service/kinds.js";
-import { isRequirement } from "./relations.js";
+import { isRequirement } from "../shared/requirement-kind.js";
 import { buildMatrix, traceLine, type MatrixRow } from "./matrix.js";
 import { buildConfigurations, hasConfigurations } from "./configurations.js";
 import { buildRelations, listRequirements, type RequirementInfo, type Relations } from "./queries.js";

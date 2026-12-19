@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ModelIndex } from "./index.js";
 import { invokeTool, type ToolContext, type ToolResult } from "../agent-tools/index.js";
-import type { DiagramDocument } from "../diagram/format.js";
+import type { DiagramDocument } from "../shared/diagram-format.js";
 import { resolveDiagram } from "../diagram/resolve.js";
 import { buildViewModel } from "../diagram/view-model.js";
 

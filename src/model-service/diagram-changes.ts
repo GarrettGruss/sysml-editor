@@ -7,9 +7,10 @@
 import type { Element, ModelIndex } from "../model/index.js";
 import { addElement } from "../diagram/create.js";
 import { removeItems } from "../diagram/edits.js";
-import type { DiagramDocument, DiagramEdge, DiagramNode } from "../diagram/format.js";
-import { referenceFor, referenceKey, type SourceMapper } from "../diagram/resolve.js";
-import type { ElementLocator, ElementReference } from "../diagram/format.js";
+import type { DiagramDocument, DiagramEdge, DiagramNode } from "../shared/diagram-format.js";
+import { referenceFor, type SourceMapper } from "../diagram/resolve.js";
+import { referenceKey } from "../shared/reference-key.js";
+import type { ElementLocator, ElementReference } from "../shared/diagram-format.js";
 import { quoteName, splitQualified } from "../model/index.js";
 
 export interface ChangeContext {

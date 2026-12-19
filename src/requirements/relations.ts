@@ -1,7 +1,7 @@
 /** Reading requirement relationships (satisfy, verify, derivation) from the model. No `vscode`, no DOM. */
 import type { Element, ModelReader } from "../model/index.js";
 
-export const isRequirement = (e: Element): boolean => e.kind === "requirement" || e.kind === "requirement def";
+export { isRequirement } from "../shared/requirement-kind.js";
 export const isVerificationCase = (e: Element): boolean => e.kind === "verification" || e.kind === "verification def";
 
 const textOf = (index: ModelReader, e: Element): string => index.getDocument(e.uri)?.text.slice(e.range.start.offset, e.range.end.offset) ?? "";

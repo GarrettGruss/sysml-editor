@@ -1,7 +1,7 @@
 import ELK from "elkjs/lib/elk.bundled.js";
 import { describe, expect, it } from "vitest";
 import { ModelIndex } from "../../model/index.js";
-import { parseDiagram } from "../../diagram/format.js";
+import { parseDiagram } from "../../shared/diagram-format.js";
 import { resolveDiagram } from "../../diagram/resolve.js";
 import { buildViewModel } from "../../diagram/view-model.js";
 import { absoluteBoxes, type Measure } from "./geometry.js";

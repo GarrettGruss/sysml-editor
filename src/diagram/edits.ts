@@ -1,5 +1,5 @@
 /** Pure edits of a diagram document made by the user's layout actions. No `vscode` import. */
-import type { DerivedEdgeLayout, DiagramDocument, EdgeSnaps, LabelLayout, Point } from "./format.js";
+import type { DerivedEdgeLayout, DiagramDocument, EdgeSnaps, LabelLayout, Point } from "../shared/diagram-format.js";
 import type { BoxPatch, EdgePatch, EdgePoints, NodeBox } from "./protocol.js";
 import type { ViewModel } from "./view-model.js";
 import { adjustRoute } from "../webview/diagram/route-edit.js";

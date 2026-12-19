@@ -193,7 +193,7 @@ export const OUTPUT_SCHEMAS: Record<string, Obj> = {
     ["files", "summary", "diagnostics"],
   ),
 
-  sysml_ui_command: obj({ command: str, completed: bool, result: {}, prompts: uiPrompts }, ["command", "completed", "prompts"]),
+  sysml_ui_command: obj({ command: str, completed: bool, result: {}, prompts: uiPrompts, note: str }, ["command", "completed", "prompts"]),
   sysml_ui_answer: obj({ answered: bool, prompts: arr(anyObj) }, ["answered", "prompts"]),
   sysml_ui_state: obj(
     { enabled: bool, reason: str, clipboard: str, menus: arr({}), messages: objs, navigation: arr({}), prompts: arr(anyObj), selection: arr({}), undo: arr({}) },

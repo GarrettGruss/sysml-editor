@@ -4,6 +4,7 @@
  * rule, calls the edit planner, applies ALL text edits of an operation as one workspace edit,
  * saves the touched files, and forces the resulting changes onto diagram files (design D6, D11, D18).
  */
+import { escapeTerminator } from "../shared/terminator.js";
 import type { ServerIntent } from "../client/plan-requests.js";
 import { endOf, redefineArgs, ref, valueExpr } from "./server-ops.js";
 import { logEvent, noopLogger, startTimer, type Logger } from "../logger.js";
@@ -11,7 +12,7 @@ import {
   buildDeclaration, planConnect, planConvert, planReplaceReference, planReverse, planDependency, planSpecialize, planRedefine, type RedefineSpec, planDeleteElement, planInsertMember, planRename, planSatisfy, planSetDocumentation,
   planSetMultiplicity, planSetShortName, planSetType, planSubset, planSetDirection, type ConnectorForm, validatePlan, planAddMetadata, planRemoveMetadata, planWithMetadata, planSetValue, planSetExpression, valueText, type MetadataValue, metadataParts, planAllocate, nameClash, insertWithImports, type MetadataSpec, type FlowSpec,
   isPlanCurrent, sourceMatches, sourceOf,
-  detectIndentUnit, enclosingPackage, escapeTerminator, newCommentDecl, planAddParagraph, planAddSection, planDerivation, planMoveMember, positionBefore, planRemoveDerivation, planRemoveSatisfy,
+  detectIndentUnit, enclosingPackage, newCommentDecl, planAddParagraph, planAddSection, planDerivation, planMoveMember, positionBefore, planRemoveDerivation, planRemoveSatisfy,
   planRemoveVerify, planSetCommentBody, planVerify, type MoveTarget,
   freeNodeName, planAddConnectedNode, planAddPseudoNode, planAddStateAction, planSetStateAction, planRemoveStateAction, type StateActionKind, planAddMessage, planAddSuccession, planReconnect, planAddTransition, planDeleteBehavior, planSetTransition, type MessageSpec, type TransitionParts,
   planAddVariant, planCreateVariation, planMarkVariant, planSetVariant, planSetVariation, type VariationSpec,
@@ -222,7 +223,7 @@ export interface Target {
 }
 
 import { dependentsOf } from "../edit/index.js";
-import { referenceKey as referenceKeyOf } from "../diagram/resolve.js";
+import { referenceKey as referenceKeyOf } from "../shared/reference-key.js";
 const dependentStatements = dependentsOf;
 
 /** Whether a dotted path such as `engine.power` names an inherited feature of `el` (design D109). */
