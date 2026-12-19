@@ -31,6 +31,16 @@ export function requirementsTests(c: Ctx): Test[] {
     }
     if (performance.now() - t0 > 3000) console.log(`  (waited ${Math.round(performance.now() - t0)} ms for: ${what})`);
   };
+  // VS Code drops a raw view.reveal made while the tree refreshes and reports nothing (#776). The product holds its own
+  // reveals (holdSelection); a test's raw reveal has no such hold, so repeat it at most 3 times, waiting on the view's selection.
+  const revealUntil = async (selected: () => boolean, node: ModelNode) => {
+    for (let i = 0; i < 3; i++) {
+      await api.view.reveal(node, { select: true, focus: false });
+      const t0 = performance.now();
+      while (performance.now() - t0 < 3000) { if (selected()) return; await new Promise((r) => setTimeout(r, 100)); }
+    }
+    assert.fail("the tree view never selected the node after 3 reveals");
+  };
   const close = async () => {
     await vscode.commands.executeCommand("workbench.action.revertAndCloseActiveEditor");
     await vscode.commands.executeCommand("workbench.action.closeAllEditors");
@@ -863,7 +873,7 @@ export function requirementsTests(c: Ctx): Test[] {
       let root: ModelNode | undefined;
       await waitFor(async () => !!(root = (await elementRoots(api)).find((r) => label(r) === "ReqCtx")), 20000, "the tree has the package");
       const safety = api.provider.getChildren(root).find((x) => label(x) === "Safety")!;
-      await api.view.reveal(safety, { select: true, focus: false });
+      await revealUntil(() => api.view.selection[0]?.id === safety.id, safety);
       await waitFor(async () => { const x = await ctxOf(); return x.tree[0]?.qualifiedName === qn("Safety") && x.lastSurface === "tree"; }, 10000, "the context reports the tree selection as the last surface");
       // the requirements editor
       await gesture(scope, { kind: "click", selector: `tr[data-qn="${qn("Safety::brakeDistance")}"]` });
@@ -882,8 +892,10 @@ export function requirementsTests(c: Ctx): Test[] {
       ed.selection = new vscode.Selection(doc.positionAt(decl), doc.positionAt(decl + "brakeDistance".length));
       await api.surfaces.noteText({ textEditor: ed, selections: ed.selections, kind: vscode.TextEditorSelectionChangeKind.Keyboard });
       await waitFor(async () => (await ctxOf()).text?.selection.map((e) => e.qualifiedName).join() === qn("Safety::brakeDistance"), 10000, "the selected text names its element");
-      // selecting in the tree again makes the tree the last surface
-      await api.view.reveal(safety, { select: true, focus: false });
+      // selecting in the tree again makes the tree the last surface; this uses the product reveal once, which must hold by itself (#776)
+      await api.provider.reveal(safety);
+      await waitFor(async () => api.view.selection[0]?.id === safety.id, 15000, "the product reveal holds the tree selection");
+      await api.surfaces.noteTree([safety]);
       await waitFor(async () => { const x = await ctxOf(); return x.lastSurface === "tree" && x.tree[0]?.qualifiedName === qn("Safety"); }, 10000, "the tree selection is the last surface again");
     })],
 

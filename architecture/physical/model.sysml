@@ -2940,7 +2940,7 @@ package PhysicalModel {
         }
     }
     part src_agent_tools_editor_surfaces {
-        // hash: fae46e197dda794c
+        // hash: 57089e4b0df6e75b
         @CodeRef { path = "src/agent-tools/editor-surfaces.ts"; symbol = "src/agent-tools/editor-surfaces"; 'language' = "typescript"; }
         action textSelectionOf {
             // hash: dcee32737104fa82
@@ -5346,10 +5346,10 @@ package PhysicalModel {
         }
     }
     part src_extension {
-        // hash: dafaf8f666011631
+        // hash: 17f9b63fac7e1e60
         @CodeRef { path = "src/extension.ts"; symbol = "src/extension"; 'language' = "typescript"; }
         action activate {
-            // hash: a8f35eeada335d05
+            // hash: acb598149b2d8719
             @CodeRef { path = "src/extension.ts"; symbol = "src/extension#activate"; 'language' = "typescript"; }
         }
         action deactivate {
@@ -6576,6 +6576,14 @@ package PhysicalModel {
             @CodeRef { path = "src/tree/filters.ts"; symbol = "src/tree/filters#readTreeFilters"; 'language' = "typescript"; }
         }
     }
+    part src_tree_hold_selection {
+        // hash: 5164c2a21d611ab4
+        @CodeRef { path = "src/tree/hold-selection.ts"; symbol = "src/tree/hold-selection"; 'language' = "typescript"; }
+        action holdSelection {
+            // hash: 01435f9aa3793efc
+            @CodeRef { path = "src/tree/hold-selection.ts"; symbol = "src/tree/hold-selection#holdSelection"; 'language' = "typescript"; }
+        }
+    }
     part src_tree_library_commands {
         // hash: 2de69594669f9bf5
         @CodeRef { path = "src/tree/library-commands.ts"; symbol = "src/tree/library-commands"; 'language' = "typescript"; }
@@ -6957,7 +6965,7 @@ package PhysicalModel {
         }
     }
     part src_tree_tree_provider {
-        // hash: 4f6ff34d090e8539
+        // hash: c1e89c68ebf30e85
         @CodeRef { path = "src/tree/tree-provider.ts"; symbol = "src/tree/tree-provider"; 'language' = "typescript"; }
         action goToDefinition {
             // hash: 7ea24da661298b0b
@@ -11426,6 +11434,8 @@ package PhysicalModel {
     dependency import_src_tree_tree_provider_to_src_tree_drop from src_tree_tree_provider to src_tree_drop;
     /* import edge */
     dependency import_src_tree_tree_provider_to_src_tree_filters from src_tree_tree_provider to src_tree_filters;
+    /* import edge */
+    dependency import_src_tree_tree_provider_to_src_tree_hold_selection from src_tree_tree_provider to src_tree_hold_selection;
     /* import edge */
     dependency import_src_tree_tree_provider_to_src_tree_new_entry from src_tree_tree_provider to src_tree_new_entry;
     /* import edge */
