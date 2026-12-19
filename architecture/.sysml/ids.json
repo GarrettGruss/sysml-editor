@@ -2142,7 +2142,7 @@
     "e_28ez6fvrhwaf": {"contentHash":"ea56995a8de87c8ddc7d5fa49d80473a","file":"logical/interfaces/webview.sysml","kind":"item def","ordinal":0,"path":["e_epnhzv5m3mcp","DiagramPngResult"]},
     "e_28fhaa9n72t0": {"contentHash":"e0f4364dd45dc0cbfb803d6c7e2e1507","file":"logical/functions.sysml","kind":"ref","ordinal":0,"path":["e_vgq9g5xfkmc1","e_1fn4hkqs9ntb","result"]},
     "e_28gaekcaxa84": {"contentHash":"43138c4c039a85f07f94dbf426df0368","file":"physical/model.sysml","kind":"dependency","ordinal":0,"path":["e_28h30mj4286c","import_crates__sysml_core__kpar_to_crates__sysml_core__lock"]},
-    "e_28h30mj4286c": {"contentHash":"acdedfb205473e422de80553b76b0d13","file":"physical/model.sysml","kind":"package","ordinal":0,"path":["PhysicalModel"]},
+    "e_28h30mj4286c": {"contentHash":"9aa38277329bfc5bd5c1b2ea7e89fe6c","file":"physical/model.sysml","kind":"package","ordinal":0,"path":["PhysicalModel"]},
     "e_28jk7vm4gwse": {"contentHash":"64069c6596f2d498d753e907ae88cede","file":"logical/flows/create-edit-diagram.sysml","kind":"succession","ordinal":11,"path":["e_3pe67fqbe57m","e_f65w3anxhh8q",""]},
     "e_28jkmm20pz9p": {"contentHash":"8d048ad139ec8d6f32d2b01f72fdc69a","file":"physical/model.sysml","kind":"metadata","ordinal":0,"path":["e_28h30mj4286c","e_k3nspp88npdy","e_h364zw71wk4q",""]},
     "e_28kyv4sh9hfz": {"contentHash":"f1917449075f2827fec0fe2289780d31","file":"physical/model.sysml","kind":"part","ordinal":0,"path":["e_28h30mj4286c","tools_parser_reference_reference"]},
