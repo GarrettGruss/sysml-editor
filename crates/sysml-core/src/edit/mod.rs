@@ -66,7 +66,7 @@ use crate::workspace::{Eid, Workspace};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
-pub use delete_impact::{format_delete_impact, DeleteImpactReport, DiagramRefs};
+pub use delete_impact::{format_delete_impact, DeleteImpactReport, DiagramRefs, Location};
 pub use diagrams::{
     hash_text, join_qn, serialize_v1, source_of, DiagramItems, DiagramUpdate, EndsRewrite,
     LoadedDiagram, PlanSource,
@@ -112,6 +112,9 @@ pub enum SidecarChange {
 pub struct Remaining {
     pub count: usize,
     pub unjudged: usize,
+    /// Where the first 50 remaining references are (0-based line, UTF-16 column), for the warning after a delete.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub locations: Vec<delete_impact::Location>,
 }
 
 /// A successful plan. Never applied by the core.

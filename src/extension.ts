@@ -57,8 +57,6 @@ export interface TestApi {
   planCount(): number;
   /** Test hook: whether the TypeScript `ModelIndex` has been built. The TypeScript core is gone, so integration tests assert this stays false. */
   typescriptIndexBuilt(): boolean;
-  /** Edits planned by the TypeScript planner (must stay empty: the server plans). */
-  localPlans(): string[];
   dnd: ModelTreeDragAndDrop;
   /** The model-changing operations shared by the tree, the diagrams and the agent tools. */
   edit: ModelService;
@@ -131,7 +129,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   modelHost.serverText = (u) => serverIndex.textOf(u);
   provider.editBlocker = (uri) => edit.blockedReason(uri);
   diagrams.editBlocker = (uri) => edit.blockedReason(uri);
-  const actions = new ModelActions(edit, treeIndex, () => diagrams.ui, undefined, modelHost.serverPreview);
+  const actions = new ModelActions(edit, treeIndex, () => diagrams.ui, modelHost.serverPreview);
   dnd.drop = {
     libraryFolders: () => modelHost.libraryFolders(),
     move: async (element, owner) => actions.report(await edit.moveMember(element, { owner }), "Moved"),
@@ -424,7 +422,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   context.subscriptions.push(markdown);
   // With the server's model the tests read it where they read the TypeScript index (`model.index`, `model.ready`).
   const testModel = new Proxy(model, { get: (t, p) => (p === "index" ? serverIndex : p === "ready" ? serverIndex.ready : Reflect.get(t, p, t) as unknown) });
-  return { rustClient, rustTree, serverIndex, planCount: () => modelHost.planner?.count ?? 0, typescriptIndexBuilt: () => model.indexBuilt, localPlans: () => [...modelHost.localPlans], extendMarkdownIt: (md) => markdown.extendMarkdownIt(md), markdownPreview: markdown, model: testModel, provider: testProvider, view, agent, diagram: diagrams.testApi, dnd, edit, requirements: requirements.testApi, search: { post: (m) => search.handle(m), query: () => provider.query }, properties: { post: (m) => propertiesView.handle(m), state: () => propertiesView.lastState, select: (n) => properties.model.select(n, "tree") }, newEntry: newEntry.testApi, ui: uiDriver, surfaces: { noteTree: (nodes) => noteTreeSelection(nodes, false), noteText: noteTextSelection } };
+  return { rustClient, rustTree, serverIndex, planCount: () => modelHost.planner?.count ?? 0, typescriptIndexBuilt: () => model.indexBuilt, extendMarkdownIt: (md) => markdown.extendMarkdownIt(md), markdownPreview: markdown, model: testModel, provider: testProvider, view, agent, diagram: diagrams.testApi, dnd, edit, requirements: requirements.testApi, search: { post: (m) => search.handle(m), query: () => provider.query }, properties: { post: (m) => propertiesView.handle(m), state: () => propertiesView.lastState, select: (n) => properties.model.select(n, "tree") }, newEntry: newEntry.testApi, ui: uiDriver, surfaces: { noteTree: (nodes) => noteTreeSelection(nodes, false), noteText: noteTextSelection } };
 }
 
 export function deactivate(): void {}

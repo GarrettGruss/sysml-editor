@@ -38,7 +38,6 @@ interface EditApi {
 
 interface GroupApi {
   planCount(): number;
-  localPlans(): string[];
   model: { index: { findByQualifiedName(qn: string): unknown[] } };
   edit: Record<string, (...a: unknown[]) => Promise<{ ok: boolean; reason?: string }>>;
 }
@@ -98,7 +97,6 @@ async function everyGroupThroughTheServer(api: GroupApi, folder: string): Promis
   const impact = (await (svc.deleteImpact as unknown as (e: unknown) => Promise<{ direct: unknown }>)(q("G::Car")));
   assert.ok(impact.direct, "the server reports the delete impact");
   assert.strictEqual(api.planCount(), beforePreviews + 2, "both previews went to the server");
-  assert.deepStrictEqual(api.localPlans(), [], "the TypeScript planner was never used");
   assert.ok(!doc.isDirty, "every edit was saved");
   console.log("ok - rust core: one intent per group is planned by the server and saved; no TypeScript planner");
 }

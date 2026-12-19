@@ -260,7 +260,7 @@ const deleteElement: ToolDefinition = {
       ...(r.remainingReferences && r.remainingReferences.count > 0
         ? {
             remainingReferences: r.remainingReferences.count,
-            remainingReferenceLocations: r.remainingReferences.locations.map((l) => `${pathOf(ctx, l.uri)}:${l.line + 1}:${l.column + 1}`),
+            remainingReferenceLocations: (r.remainingReferences.locations ?? []).map((l) => `${pathOf(ctx, l.uri)}:${l.line + 1}:${l.column + 1}`),
             warning: "References to the deleted element (or to elements it owned) remain and no longer resolve; fix or remove them (see sysml_validate).",
           }
         : {}),

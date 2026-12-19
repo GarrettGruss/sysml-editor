@@ -119,7 +119,7 @@ export interface DiagramService {
   /** The selections made in the Model tree, the requirements editor and a text editor, and the surface used last (#403). */
   surfaces?(): SurfaceSnapshot;
   /** Open diagram: the Auto-layout command (undoable, unsaved). Closed: stored positions are cleared in the file. */
-  layout(path: string, direction?: "down" | "right"): Promise<DiagramWriteResult>;
+  layout(path: string, direction?: "down" | "right" | "left" | "up"): Promise<DiagramWriteResult>;
   /** Open diagram without unsaved changes: reloads its editor from the file on disk (used after the file was recreated). False when not open, dirty or not reloaded. */
   reload?(path: string): Promise<boolean>;
 }

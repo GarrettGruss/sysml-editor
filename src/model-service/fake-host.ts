@@ -1,6 +1,7 @@
 /** An in-memory `ModelHost` for tests (not part of the extension bundle). */
 import { applyEdits, groupByUri, sourceMatches, type DiagramUpdate, type LoadedDiagram, type PlanSource, type TextEdit } from "../edit/index.js";
 import { ModelIndex } from "../model/index.js";
+import { testPlanner } from "../../test/support/plan-server.js";
 import { plannedFollow, structuralChange } from "../diagram/planned-change.js";
 import { parseDiagram, serializeDiagram, type DiagramDocument } from "../shared/diagram-format.js";
 import { makeSourceMapper } from "../diagram/resolve.js";
@@ -9,8 +10,13 @@ import type { ApplyOutcome, ForceOutcome, ModelHost, OpOk } from "./service.js";
 
 export class FakeHost implements ModelHost {
   readonly index: ModelIndex;
-  serverPlan?: ModelHost["serverPlan"];
-  serverPreview?: ModelHost["serverPreview"];
+  /** The Rust server plans every edit: its planner is fed the documents of `buffers` (see `test/support/plan-server.ts`). */
+  private readonly server = testPlanner(this, () => new Map([...this.buffers].filter(([u]) => /\.(sysml|kerml)$/.test(u))));
+  serverPlan: ModelHost["serverPlan"] = (intent, diagrams) => this.server.planner.plan(intent, diagrams);
+  serverPreview: ModelHost["serverPreview"] = (params) => this.server.planner.preview(params);
+  planText(uri: string): string | undefined {
+    return this.server.textOf(uri);
+  }
 
   constructor(index: ModelIndex = new ModelIndex()) {
     this.index = index;

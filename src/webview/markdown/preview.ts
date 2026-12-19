@@ -4,6 +4,7 @@ import type { ViewModel } from "../../diagram/view-model.js";
 import { FONT_FAMILY, FONT_SIZE, SMALL_SIZE, type Measure, type TextStyle } from "../diagram/geometry.js";
 import { layoutDiagram, type ElkLike } from "../diagram/layout.js";
 import { LIGHT_PALETTE, buildSvg, wrapStandalone } from "../diagram/svg.js";
+import { serialTrigger } from "./serial.js";
 
 const ctx = document.createElement("canvas").getContext("2d")!;
 const measure: Measure = (text: string, style: TextStyle) => {
@@ -62,8 +63,10 @@ async function drawAll(): Promise<void> {
 
 // The preview replaces its content when the document or the model changes: draw again whenever the body changes.
 // Nothing is set up until the first placeholder appears, so a Markdown file without diagram links costs nothing.
-let pending = false;
-const schedule = (): void => { if (pending) return; pending = true; setTimeout(() => { pending = false; void drawAll(); }, 0); };
+// One pass at a time: a pass started beside one still laying out (the window's load event, a body change) skipped that diagram
+// as drawn and reported the messages first; a report opens a file over the preview, which reloads its script, so the diagram
+// never got drawn (#835). A trigger during a pass now runs one more pass after it.
+const schedule = serialTrigger(drawAll);
 let observing = false;
 function check(): void {
   if (!observing) {
