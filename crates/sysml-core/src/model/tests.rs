@@ -53,3 +53,18 @@ fn unnamed_parent_hides_qualified_names() {
     assert!(t.elements[0].qualified_name.is_none());
     assert!(t.elements[1].qualified_name.is_none());
 }
+
+#[test]
+fn message_kind_ignores_optional_parts() {
+    // #837: `message from a to b` without `of` was kind `message from`.
+    let t = tree(
+        "part def Pt { part a; part b; message from a to b; message m1 of T from a to b; message m2; }",
+    );
+    let kinds: Vec<_> = t
+        .elements
+        .iter()
+        .filter(|e| e.kind.starts_with("message"))
+        .map(|e| e.kind.as_str())
+        .collect();
+    assert_eq!(kinds, ["message", "message", "message"]);
+}

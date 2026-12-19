@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { ModelIndex } from "../model/index.js";
+import { modelOf } from "../../test/support/model.js";
+import type { ServerIndex } from "../client/server-index.js";
 import { addElement } from "./create.js";
 import { copyNodes, pasteNodes } from "./clipboard.js";
 import type { DiagramDocument } from "../shared/diagram-format.js";
@@ -19,8 +20,7 @@ const TEXT = `package Fleet {
   }
   part def Destroyer :> Frigate;
 }`;
-const ix = new ModelIndex();
-ix.setDocument(URI, TEXT);
+const ix = await modelOf({ [URI]: TEXT });
 const el = (qn: string) => ix.findByQualifiedName(qn)[0]!;
 const empty = (kind: DiagramDocument["kind"] = "general"): DiagramDocument => ({ version: 1, kind, root: "Fleet", sources: ["fleet.sysml"], nodes: [], edges: [] });
 const draw = (d: DiagramDocument, ...qns: string[]) => qns.reduce((acc, q) => addElement(acc, ix, el(q)).doc, d);

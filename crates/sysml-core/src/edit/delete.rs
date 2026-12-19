@@ -173,6 +173,15 @@ pub(super) fn plan_delete(p: &Project, element: Eid) -> PlanResult {
             }
             if seen.insert((r.doc, r.run_start)) {
                 count += 1;
+                if remaining.locations.len() < 50 {
+                    let d = &p.docs[r.doc];
+                    let (line, column) = super::delete_impact::position(&d.text, r.tok.start);
+                    remaining.locations.push(super::delete_impact::Location {
+                        uri: d.uri.clone(),
+                        line,
+                        column,
+                    });
+                }
             }
         }
         remaining.count = count;

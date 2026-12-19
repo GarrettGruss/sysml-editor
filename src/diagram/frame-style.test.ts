@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { ModelIndex } from "../model/index.js";
+import { modelOf } from "../../test/support/model.js";
+import type { ServerIndex } from "../client/server-index.js";
 import { parseDiagram, serializeDiagram, type DiagramDocument } from "../shared/diagram-format.js";
 import { resolveDiagram } from "./resolve.js";
 import { styleCommand, type StyleHost } from "./style-commands.js";
@@ -50,7 +51,7 @@ describe("frame and banner", () => {
     expect("banner" in applyBanner(b, "  ")!).toBe(false);
     expect(applyBanner(doc, null)).toBeUndefined();
   });
-  it("round trip through the file and reach the view model", () => {
+  it("round trip through the file and reach the view model", async () => {
     let d = applyFrame(doc, { title: "T", kind: "bdd" })!;
     d = applyBanner(d, "UNCLASSIFIED")!;
     d = applyNodeStyle(d, ["n1"], { fill: "#102030" })!;
@@ -59,8 +60,7 @@ describe("frame and banner", () => {
     if (!back.ok) return;
     expect(back.doc.frame).toEqual({ title: "T", kind: "bdd" });
     expect(back.doc.banner).toBe("UNCLASSIFIED");
-    const ix = new ModelIndex();
-    ix.setDocument("file:///w/m.sysml", "package M { part def A; part def B; }");
+    const ix = await modelOf({ ["file:///w/m.sysml"]: "package M { part def A; part def B; }" });
     const vm = buildViewModel(back.doc, resolveDiagram(back.doc, ix), ix);
     expect(vm.frame).toEqual({ title: "T", kind: "bdd" });
     expect(vm.banner).toBe("UNCLASSIFIED");

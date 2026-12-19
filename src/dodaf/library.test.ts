@@ -1,29 +1,26 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { ModelIndex } from "../model/index.js";
+import { modelOf } from "../../test/support/model.js";
+import { type ModelReader } from "../shared/model/reader.js";
 import { UAF_TO_DODAF } from "./mapping.js";
 import { addLibrary, annotationNames, selectByMetadata, type LibraryFs } from "./library.js";
 
 const LIB = readFileSync(join(__dirname, "../../resources/dodaf/DoDAF.sysml"), "utf8");
 
-function indexOf(model: string): ModelIndex {
-  const ix = new ModelIndex();
-  ix.setDocument("file:///DoDAF.sysml", LIB);
-  ix.setDocument("file:///m.sysml", model);
-  return ix;
+async function indexOf(model: string): Promise<ModelReader> {
+  return modelOf({ "file:///DoDAF.sysml": LIB, "file:///m.sysml": model });
 }
 
 describe("DoDAF.sysml", () => {
-  it("parses with no errors and declares every metadata def", () => {
-    const ix = new ModelIndex();
-    ix.setDocument("file:///DoDAF.sysml", LIB);
+  it("parses with no errors and declares every metadata def", async () => {
+    const ix = await modelOf({ "file:///DoDAF.sysml": LIB });
     expect(ix.getDocument("file:///DoDAF.sysml")!.errors).toEqual([]);
     for (const { uaf } of UAF_TO_DODAF) expect(ix.findByQualifiedName(`DoDAF::${uaf}`)[0]?.kind, uaf).toBe("metadata def");
   });
 
-  it("parses allocate and metadata annotations on usages", () => {
-    const ix = indexOf(`package M {
+  it("parses allocate and metadata annotations on usages", async () => {
+    const ix = await indexOf(`package M {
       private import DoDAF::*;
       #OperationalActivity action act;
       #SystemFunction action fn;
@@ -35,21 +32,22 @@ describe("DoDAF.sysml", () => {
   });
 });
 
-describe("selectByMetadata", () => {
-  const ix = indexOf(`package M {
-    private import DoDAF::*;
-    #OperationalPerformer part soldier;
-    part tank;
-    #OperationalPerformer #System part both;
-    part owned { @OperationalPerformer; }
-    #OperationalActivity action act;
-    #OperationalPerformer item i;
-    #DoDAF::System part q;
-    #Unknown part u;
-  }`);
-  const names = (d: string) => selectByMetadata(ix, d).map((e) => e.name);
+const selectIx = await indexOf(`package M {
+  private import DoDAF::*;
+  #OperationalPerformer part soldier;
+  part tank;
+  #OperationalPerformer #System part both;
+  part owned { @OperationalPerformer; }
+  #OperationalActivity action act;
+  #OperationalPerformer item i;
+  #DoDAF::System part q;
+  #Unknown part u;
+}`);
 
-  it("finds annotated parts, actions and items and skips unannotated ones", () => {
+describe("selectByMetadata", () => {
+  const names = (d: string) => selectByMetadata(selectIx, d).map((e) => e.name);
+
+  it("finds annotated parts, actions and items and skips unannotated ones", async () => {
     expect(names("OperationalPerformer")).toEqual(["soldier", "both", "owned", "i"]);
     expect(names("OperationalActivity")).toEqual(["act"]);
     expect(names("System")).toEqual(["both", "q"]);
@@ -57,9 +55,9 @@ describe("selectByMetadata", () => {
     expect(names("Nope")).toEqual([]);
   });
 
-  it("lists annotation names as written", () => {
-    const both = ix.findByQualifiedName("M::both")[0]!;
-    expect(annotationNames(ix, both)).toEqual(["OperationalPerformer", "System"]);
+  it("lists annotation names as written", async () => {
+    const both = selectIx.findByQualifiedName("M::both")[0]!;
+    expect(annotationNames(selectIx, both)).toEqual(["OperationalPerformer", "System"]);
   });
 });
 

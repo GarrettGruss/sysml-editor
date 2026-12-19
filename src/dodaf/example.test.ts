@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { ModelIndex } from "../model/index.js";
+import { modelOf } from "../../test/support/model.js";
 import { generateDocument } from "./generate.js";
 import { FakeDiagrams } from "../agent-tools/test-support.js";
 import { VIEW_IDS } from "./mapping.js";
@@ -10,9 +10,7 @@ const dir = join(__dirname, "../../test/fixtures/dodaf-example");
 const expectedPath = join(dir, "expected/Rescue.md");
 
 async function run() {
-  const index = new ModelIndex();
-  index.setDocument("file:///w/DoDAF.sysml", readFileSync(join(__dirname, "../../resources/dodaf/DoDAF.sysml"), "utf8"));
-  index.setDocument("file:///w/Rescue.sysml", readFileSync(join(dir, "Rescue.sysml"), "utf8"));
+  const index = await modelOf({ ["file:///w/DoDAF.sysml"]: readFileSync(join(__dirname, "../../resources/dodaf/DoDAF.sysml"), "utf8"), ["file:///w/Rescue.sysml"]: readFileSync(join(dir, "Rescue.sysml"), "utf8") });
   const out = new Map<string, string | Uint8Array>();
   const report = await generateDocument({
     index,

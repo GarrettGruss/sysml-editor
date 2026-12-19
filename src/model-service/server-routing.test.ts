@@ -7,6 +7,7 @@ const U = "file:///w/m.sysml";
 const MODEL = `package P {
   part def Vehicle { attribute mass; part engine; port p; }
   part def Car :> Vehicle;
+  part def Truck;
   part v : Vehicle;
   part w : Vehicle;
   requirement def R1 { doc /* x */ }
@@ -96,10 +97,10 @@ describe("rust core routing", () => {
     other.addDocument(U, MODEL);
     const o = (qn: string) => other.index.findByQualifiedName(qn)[0]!;
     expect(o("P::v")).not.toBe(q("P::v"));
-    const kinds = await Promise.all([svc.relate(o("P::Car"), o("P::Vehicle"), "specialization"), svc.relate(o("P::v"), o("P::w"), "subsetting"), svc.relate(o("P::v"), o("P::w"), "dependency")]);
+    const kinds = await Promise.all([svc.relate(o("P::Truck"), o("P::Vehicle"), "specialization"), svc.relate(o("P::v"), o("P::w"), "subsetting"), svc.relate(o("P::v"), o("P::w"), "dependency")]);
     expect(kinds.map((r) => r.ok)).toEqual([false, false, false]); // the stub server refuses; the table did not
     expect(kinds.map((r) => ("reason" in r ? r.reason : ""))).toEqual(["stub", "stub", "stub"]);
-    expect(ops(sent)).toEqual(["specialize", "subset", "dependency"]);
+    expect(ops(sent).sort()).toEqual(["dependency", "specialize", "subset"]);
   });
 
   test("delete impact asks the server and maps a foreign element by qualified name", async () => {
@@ -122,7 +123,7 @@ describe("rust core routing", () => {
     const { svc, sent, q } = setup(true);
     const [v, w, car, veh, r1] = [q("P::v"), q("P::w"), q("P::Car"), q("P::Vehicle"), q("P::R1")];
     const a1 = q("P::A::a1"), a2 = q("P::A::a2"), s1 = q("P::S::s1");
-    await svc.relate(car, veh, "specialization");
+    await svc.relate(q("P::Truck"), veh, "specialization");
     await svc.relate(v, w, "subsetting");
     await svc.relate(v, w, "dependency");
     await svc.relate(v, w, "allocate");
