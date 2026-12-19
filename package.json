@@ -1164,6 +1164,26 @@
           ],
           "description": "Glob patterns (relative to the workspace folder) of .sysml files that are not indexed. Hidden folders (any path segment starting with a dot, such as .git or .claude) are always skipped. Applied together with files.exclude and search.exclude, and together with the [scope] of a sysml.toml project manifest (a file must pass both). Changing it restarts the language server."
         },
+        "sysml.inlayHints.inheritedTypes": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the type an untyped redefinition or subsetting inherits, for example `part :>> engine;` shows `: Engine`. Changing it restarts the language server."
+        },
+        "sysml.inlayHints.implicitSpecializations": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the library definition a definition implicitly specializes, for example `part def X` shows `:> Parts::Part`. Changing it restarts the language server."
+        },
+        "sysml.inlayHints.defaultMultiplicities": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the multiplicity a usage gets when none is written (`[1]`, or the one it inherits from the feature it redefines). Changing it restarts the language server."
+        },
+        "sysml.inlayHints.resolvedReferences": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the qualified target of a `perform`, `exhibit`, `satisfy`, `allocate` or connection end written with a short name. Changing it restarts the language server."
+        },
         "sysml.libraryPaths": {
           "type": "array",
           "items": {
@@ -3290,6 +3310,10 @@
               "minLength": 1,
               "maxLength": 4096,
               "description": "Qualified name of the package, e.g. VehicleSpec."
+            },
+            "export": {
+              "type": "boolean",
+              "description": "Return the whole document, never truncated, under a line naming the package and the generation time (what the Export Document command and `sysml export requirements` write). Default false."
             }
           },
           "required": [
@@ -3468,6 +3492,15 @@
               "minLength": 1,
               "maxLength": 200,
               "description": "Document title (the top heading). Default: the root package name followed by \"DoDAF Architecture Description\"."
+            },
+            "diagramLinks": {
+              "type": "string",
+              "enum": [
+                "sysmld",
+                "svg",
+                "both"
+              ],
+              "description": "How the document links each diagram view: `sysmld` (the live diagram file, drawn read-only by VS Code's Markdown preview), `svg` (the static image only) or `both` (the diagram, with the static image as a plain link under it). Default both."
             },
             "plan": {
               "type": "boolean",

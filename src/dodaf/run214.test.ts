@@ -42,7 +42,7 @@ describe("DoDAF export robustness (#214)", () => {
   it("never links an image that was not written, and reports a gap", async () => {
     const r = await go({ failWrite: (p) => p.endsWith("OV-2.svg") });
     expect(r.md).toContain("_Image not exported: images/OV-2.svg was not written_");
-    for (const l of links(r.md)) expect(r.out.has(`docs/dodaf/${l}`), l).toBe(true);
+    for (const l of links(r.md).filter((x) => !x.endsWith(".sysmld"))) expect(r.out.has(`docs/dodaf/${l}`), l).toBe(true);
     expect(r.report.gaps.some((g) => g.message.includes("OV-2") && g.message.includes("not written"))).toBe(true);
   });
 
@@ -158,5 +158,16 @@ describe("DoDAF export robustness (#214)", () => {
     if (!sv1 || sv1 === "invalid") throw new Error("missing");
     expect(sv1.nodes.some((n) => /callStandard|alertStandard|radioStandard/.test(n.ref ?? ""))).toBe(false);
     expect(sv1.nodes.length).toBeGreaterThan(1);
+  });
+});
+
+describe("live diagram links (#686)", () => {
+  it("links the .sysmld next to the static image by default, and only one of them on request", async () => {
+    const { linkDiagrams } = await import("./generate.js");
+    const map = new Map([["images/OV-2.svg", "Model-OV-2.sysmld"]]);
+    const md = "![OV-2 Operational](images/OV-2.svg)\n";
+    expect(linkDiagrams(md, map, "docs/dodaf", "both")).toBe("![OV-2 Operational](../../Model-OV-2.sysmld)\n\n[static image](images/OV-2.svg)\n");
+    expect(linkDiagrams(md, map, "docs/dodaf", "sysmld")).toBe("![OV-2 Operational](../../Model-OV-2.sysmld)\n");
+    expect(linkDiagrams(md, map, "docs/dodaf", "svg")).toBe(md);
   });
 });

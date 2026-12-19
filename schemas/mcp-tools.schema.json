@@ -3966,6 +3966,10 @@
             "minLength": 1,
             "maxLength": 4096,
             "description": "Qualified name of the package, e.g. VehicleSpec."
+          },
+          "export": {
+            "type": "boolean",
+            "description": "Return the whole document, never truncated, under a line naming the package and the generation time (what the Export Document command and `sysml export requirements` write). Default false."
           }
         },
         "required": [
@@ -4312,6 +4316,15 @@
             "minLength": 1,
             "maxLength": 200,
             "description": "Document title (the top heading). Default: the root package name followed by \"DoDAF Architecture Description\"."
+          },
+          "diagramLinks": {
+            "type": "string",
+            "enum": [
+              "sysmld",
+              "svg",
+              "both"
+            ],
+            "description": "How the document links each diagram view: `sysmld` (the live diagram file, drawn read-only by VS Code's Markdown preview), `svg` (the static image only) or `both` (the diagram, with the static image as a plain link under it). Default both."
           },
           "plan": {
             "type": "boolean",

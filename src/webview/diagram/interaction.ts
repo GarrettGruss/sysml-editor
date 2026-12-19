@@ -174,6 +174,18 @@ export function planMove(scene: Scene, ids: Iterable<string>, dx: number, dy: nu
   const sn = (v: number) => (snapToGrid ? snap(v) : v);
   const set = new Set(ids);
   const plan: Plan = new Map();
+  const grow = (node: SceneItem, needW: number, needH: number): void => {
+    for (let cur: SceneItem | undefined = node, w = needW, h = needH; cur; ) {
+      const have = plan.get(cur.id);
+      const nw = Math.max(have?.w ?? cur.rel.w, w), nh = Math.max(have?.h ?? cur.rel.h, h);
+      if (nw === cur.rel.w && nh === cur.rel.h && !have) return;
+      plan.set(cur.id, { x: have?.x ?? cur.rel.x, y: have?.y ?? cur.rel.y, w: nw, h: nh });
+      const up: SceneItem | undefined = cur.parent !== undefined ? scene.get(cur.parent) : undefined;
+      if (!up) return;
+      w = cur.rel.x + nw + PAD; h = cur.rel.y + nh + PAD;
+      cur = up;
+    }
+  };
   for (const id of set) {
     const it = scene.get(id);
     if (!it || scene.hasAncestorIn(id, set)) continue;
@@ -189,8 +201,10 @@ export function planMove(scene: Scene, ids: Iterable<string>, dx: number, dy: nu
     let y = sn(it.rel.y + dy);
     const parent = it.parent !== undefined ? scene.get(it.parent) : undefined;
     if (parent) {
-      x = Math.max(clamp(x, PAD, parent.rel.w - it.rel.w - PAD), PAD);
-      y = Math.max(clamp(y, parent.headerH + PAD, parent.rel.h - it.rel.h - PAD), parent.headerH + PAD);
+      // A child stays inside its parent's top and left; at the right and bottom the parent frame grows to hold it (issue 728).
+      x = Math.max(x, PAD);
+      y = Math.max(y, parent.headerH + PAD);
+      grow(parent, x + it.rel.w + PAD, y + it.rel.h + PAD);
     }
     plan.set(id, { x, y });
   }
