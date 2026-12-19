@@ -372,7 +372,7 @@ package Allocations {
         @Allocation { source = "e_4bafxj7f00s6"; target = "e_k5ntvtwjjmsy"; targetPath = "crates/sysml-core/src/assist.rs"; targetSymbol = "crates::sysml-core::assist"; }
     }
     allocation a_e_4fgcy1rxmzqt_d433052b {
-        @Allocation { source = "e_4fgcy1rxmzqt"; target = "e_kbmme31rsz8v"; targetPath = "esbuild.mjs"; targetSymbol = "esbuild.mjs"; }
+        @Allocation { source = "e_4fgcy1rxmzqt"; target = "e_e61qr4wga3z6"; targetPath = "esbuild.mjs"; targetSymbol = "esbuild.mjs"; }
     }
     allocation a_e_4jgxdtc63y2f_a505363e {
         @Allocation { source = "e_4jgxdtc63y2f"; target = "e_hj3gbtsseyd2"; targetPath = "crates/sysml-cli/src/apply_cmd.rs"; targetSymbol = "crates::sysml-cli::apply_cmd::run"; }
