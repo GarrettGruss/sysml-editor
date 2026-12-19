@@ -123,6 +123,8 @@ jobs:
       - name: Install the toolchain pinned in rust-toolchain.toml
         run: rustup show active-toolchain || rustup toolchain install
       - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: debug-cli
       # The rust-core integration suite starts the server from target/debug (Test mode falls back to the cargo build).
       - run: cargo build -p sysml-cli
       - run: npm ci
@@ -149,7 +151,13 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - name: Install the toolchain pinned in rust-toolchain.toml
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: debug-cli
       - run: npm ci
+      # `npm test` builds the sysml binary first (pretest): the tests read models through `sysml model documents`.
       - run: npm test
 
   gates:

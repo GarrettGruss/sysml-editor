@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, test } from "vitest";
-import { ModelIndex, loadLibrary } from "../model/index.js";
+import { modelOf } from "../../test/support/model.js";
+import { type ModelReader } from "../shared/model/reader.js";
 import { buildState } from "./view-model.js";
 import { buildDocumentModel } from "./document-model.js";
 import { featureValueText } from "./matrix-attributes.js";
@@ -9,17 +10,16 @@ import { buildMatrix, filterRows, matrixToCsv, matrixToMarkdown, traceLine, veri
 
 const URI = "file:///w/matrix.sysml";
 const text = readFileSync(resolve(__dirname, "../../test/fixtures/requirements/verification-matrix.sysml"), "utf8");
-function setup(src = text) {
-  const ix = new ModelIndex();
-  ix.setDocument(URI, src);
+async function setup(src = text) {
+  const ix = await modelOf({ [URI]: src });
   expect(ix.getDocument(URI)!.errors).toEqual([]);
   return ix;
 }
-const matrix = (ix: ModelIndex) => buildMatrix(ix, ix.findByQualifiedName("MiningSpec")[0]!, () => true);
+const matrix = (ix: ModelReader) => buildMatrix(ix, ix.findByQualifiedName("MiningSpec")[0]!, () => true);
 
 describe("verification matrix", () => {
-  test("rows are nested and numbered by ownership", () => {
-    const m = matrix(setup());
+  test("rows are nested and numbered by ownership", async () => {
+    const m = matrix(await setup());
     expect(m.rows.map((r) => `${r.number} ${r.id || r.name}`)).toEqual([
       "1 MFRD", "1.1 MFRQ01", "1.2 MFRQ02", "1.2.1 MFRQ02.1", "1.3 MFRQ03",
       "2 SYS1",
@@ -28,8 +28,8 @@ describe("verification matrix", () => {
     expect(m.rows.find((r) => r.id === "S1.1")!.depth).toBe(2);
   });
 
-  test("the method is read from VerificationMethod metadata on the verification case", () => {
-    const ix = setup();
+  test("the method is read from VerificationMethod metadata on the verification case", async () => {
+    const ix = await setup();
     const m = matrix(ix);
     const r = m.rows.find((x) => x.id === "MFRQ01")!;
     expect(r.methods).toEqual(["test"]);
@@ -40,15 +40,15 @@ describe("verification matrix", () => {
     expect(verificationMethodsOf(ix, ix.findByQualifiedName("MiningSpec::OreExtractionTest")[0]!)).toEqual(["test"]);
   });
 
-  test("a method list and the definition's metadata are read", () => {
-    const ix = setup(`package P { requirement r; part p { satisfy r; }
+  test("a method list and the definition's metadata are read", async () => {
+    const ix = await setup(`package P { requirement r; part p { satisfy r; }
       verification def V { @VerificationMethod { kind = (VerificationMethodKind::demo, VerificationMethodKind::test); } objective { verify r; } }
       verification v : V; }`);
     expect(buildMatrix(ix, ix.findByQualifiedName("P")[0]!, () => true).rows[0]!.methods).toEqual(["demo", "test"]);
   });
 
-  test("status counts a parent's satisfy for its children, and a usage's satisfy for the definition", () => {
-    const m = matrix(setup());
+  test("status counts a parent's satisfy for its children, and a usage's satisfy for the definition", async () => {
+    const m = matrix(await setup());
     const by = (id: string) => m.rows.find((r) => r.id === id)!;
     expect(by("S1").status).toBe("no verification");
     const child = by("S1.1");
@@ -65,8 +65,8 @@ describe("verification matrix", () => {
     expect(by("MFRQ03").status).toBe("no verification");
   });
 
-  test("the summary counts each status and filters show only those rows", () => {
-    const m = matrix(setup());
+  test("the summary counts each status and filters show only those rows", async () => {
+    const m = matrix(await setup());
     expect(m.summary).toEqual({ total: 9, covered: 4, noVerification: 4, notSatisfied: 1, partlySatisfied: 0, percentCovered: 44 });
     expect(filterRows(m.rows, "no verification").map((r) => r.id)).toEqual(["MFRD", "MFRQ03", "SYS1", "S1"]);
     expect(filterRows(m.rows, "not satisfied").map((r) => r.id)).toEqual(["S2"]);
@@ -74,8 +74,8 @@ describe("verification matrix", () => {
     expect(filterRows(m.rows, "all")).toHaveLength(m.rows.length);
   });
 
-  test("CSV and Markdown carry the same rows and columns; fields are escaped", () => {
-    const m = matrix(setup());
+  test("CSV and Markdown carry the same rows and columns; fields are escaped", async () => {
+    const m = matrix(await setup());
     const csv = matrixToCsv(m.rows).trimEnd().split("\r\n");
     expect(csv[0]).toBe("Number,Id,Name,Satisfied by,Verification method,Verified by,Status");
     expect(csv).toHaveLength(m.rows.length + 1);
@@ -84,19 +84,19 @@ describe("verification matrix", () => {
     expect(md).toHaveLength(m.rows.length + 2);
     expect(md[0]).toBe("| Number | Id | Name | Satisfied by | Verification method | Verified by | Status |");
     expect(md.find((l) => l.startsWith("| 3.2 |"))).toBe("| 3.2 | S2 | lonely |  |  |  | not satisfied |");
-    const ix = setup(`package P { requirement <'a,"b"'> r; }`);
+    const ix = await setup(`package P { requirement <'a,"b"'> r; }`);
     expect(matrixToCsv(buildMatrix(ix, ix.findByQualifiedName("P")[0]!, () => true).rows)).toContain(`"a,""b"""`);
   });
 
-  test("the trace line uses plain words for gaps", () => {
-    const m = matrix(setup());
+  test("the trace line uses plain words for gaps", async () => {
+    const m = matrix(await setup());
     const by = (id: string) => m.rows.find((r) => r.id === id)!;
     expect(traceLine(by("S2"))).toBe("Not satisfied yet · Not verified yet");
     expect(traceLine(by("MFRQ01"))).toBe("Satisfied by: frigate (via SYS1 frigateNeeds) · Verified by: OreExtractionTest");
   });
 
-  test("a definition is satisfied only when every usage is; partly satisfied otherwise", () => {
-    const ix = setup(`package P {
+  test("a definition is satisfied only when every usage is; partly satisfied otherwise", async () => {
+    const ix = await setup(`package P {
       requirement def D { requirement <'D1'> inner; }
       requirement <'U1'> u1 : D;
       requirement <'U2'> u2 : D;
@@ -114,42 +114,39 @@ describe("verification matrix", () => {
     expect(filterRows(m.rows, "partly satisfied").map((r) => r.name)).toEqual(["D", "inner"]);
     expect(traceLine(by("D"))).toBe("Partly satisfied (1 of 2 usages) by p (via U1 u1) · Verified by: V");
     // the second usage is satisfied too: now the definition is
-    const ix2 = setup(`package P { requirement def D; requirement u1 : D; requirement u2 : D; part p { satisfy u1; satisfy u2; } }`);
+    const ix2 = await setup(`package P { requirement def D; requirement u1 : D; requirement u2 : D; part p { satisfy u1; satisfy u2; } }`);
     const r = buildMatrix(ix2, ix2.findByQualifiedName("P")[0]!, () => true).rows[0]!;
     expect(r.usages).toEqual({ satisfied: 2, total: 2 });
     expect(r.status).toBe("no verification");
   });
 
-  test("VerificationMethod is read in every form, through specializations, and not from comments", { timeout: 60000 }, () => {
-    const lib = resolve(__dirname, "../../fixtures/sysml-v2-release/sysml.library");
-    const ix = new ModelIndex();
-    loadLibrary(ix, lib);
-    const methods = (body: string, extra = "") => {
-      ix.setDocument(URI, `package P { ${extra} verification def V ${body} }`);
+  test("VerificationMethod is read in every form, through specializations, and not from comments", { timeout: 60000 }, async () => {
+    const methods = async (body: string, extra = "") => {
+      const ix = await modelOf({ [URI]: `package P { ${extra} verification def V ${body} }` });
       return verificationMethodsOf(ix, ix.findByQualifiedName("P::V")[0]!);
     };
-    expect(methods("{ metadata vm : VerificationMethod { kind = VerificationMethodKind::demo; } }")).toEqual(["demo"]);
-    expect(methods("{ metadata VerificationMethod { kind = VerificationMethodKind::analyze; } }")).toEqual(["analyze"]);
-    expect(methods("{ @vm : VerificationMethod { kind = VerificationMethodKind::inspect; } }")).toEqual(["inspect"]);
-    expect(methods("{ @VerificationCases::VerificationMethod { kind = VerificationMethodKind::test; } }")).toEqual(["test"]);
-    expect(methods("{ @VM { kind = VerificationMethodKind::test; } }", "alias VM for VerificationCases::VerificationMethod;")).toEqual(["test"]);
-    expect(methods("{ @Other { kind = VerificationMethodKind::test; } }")).toEqual([]);
-    expect(methods("{ @VerificationMethod { /* kind = test */ // kind = demo\n kind = VerificationMethodKind::inspect; } }")).toEqual(["inspect"]);
-    expect(methods("{ doc /* @VerificationMethod { kind = test; } */ }")).toEqual([]);
-    expect(methods("{ @VerificationMethod { kind = (VerificationMethodKind::demo, VerificationMethodKind::test); } }")).toEqual(["demo", "test"]);
+    expect(await methods("{ metadata vm : VerificationMethod { kind = VerificationMethodKind::demo; } }")).toEqual(["demo"]);
+    expect(await methods("{ metadata VerificationMethod { kind = VerificationMethodKind::analyze; } }")).toEqual(["analyze"]);
+    expect(await methods("{ @vm : VerificationMethod { kind = VerificationMethodKind::inspect; } }")).toEqual(["inspect"]);
+    expect(await methods("{ @VerificationCases::VerificationMethod { kind = VerificationMethodKind::test; } }")).toEqual(["test"]);
+    expect(await methods("{ @VM { kind = VerificationMethodKind::test; } }", "alias VM for VerificationCases::VerificationMethod;")).toEqual(["test"]);
+    expect(await methods("{ @Other { kind = VerificationMethodKind::test; } }")).toEqual([]);
+    expect(await methods("{ @VerificationMethod { /* kind = test */ // kind = demo\n kind = VerificationMethodKind::inspect; } }")).toEqual(["inspect"]);
+    expect(await methods("{ doc /* @VerificationMethod { kind = test; } */ }")).toEqual([]);
+    expect(await methods("{ @VerificationMethod { kind = (VerificationMethodKind::demo, VerificationMethodKind::test); } }")).toEqual(["demo", "test"]);
     // through the definition the case is typed by and the definitions that one specializes (a cycle ends)
-    ix.setDocument(URI, `package P { verification def A :> B { @VerificationMethod { kind = VerificationMethodKind::demo; } } verification def B :> A { @VerificationMethod { kind = VerificationMethodKind::test; } } verification def C :> A; verification c : C; }`);
+    const ix = await modelOf({ [URI]: `package P { verification def A :> B { @VerificationMethod { kind = VerificationMethodKind::demo; } } verification def B :> A { @VerificationMethod { kind = VerificationMethodKind::test; } } verification def C :> A; verification c : C; }` });
     expect(verificationMethodsOf(ix, ix.findByQualifiedName("P::c")[0]!)).toEqual(["demo", "test"]);
   });
 
-  test("CSV cells that look like formulas are neutralised", () => {
-    const ix = setup(`package P { requirement <'=1+1'> r; requirement <'-x'> q; requirement <'@a'> a; requirement <'+b'> b; }`);
+  test("CSV cells that look like formulas are neutralised", async () => {
+    const ix = await setup(`package P { requirement <'=1+1'> r; requirement <'-x'> q; requirement <'@a'> a; requirement <'+b'> b; }`);
     const csv = matrixToCsv(buildMatrix(ix, ix.findByQualifiedName("P")[0]!, () => true).rows);
     for (const f of ["'=1+1", "'-x", "'@a", "'+b"]) expect(csv).toContain("," + f + ",");
   });
-  test("a requirement and a section have the same number in the matrix and in the document", () => {
+  test("a requirement and a section have the same number in the matrix and in the document", async () => {
     const src = "package P {\n  requirement <'A'> a;\n  package S {\n    requirement <'B'> b {\n      requirement <'C'> c;\n    }\n  }\n  requirement <'D'> d;\n}";
-    const ix = setup(src);
+    const ix = await setup(src);
     const root = ix.findByQualifiedName("P")[0]!;
     const doc = buildDocumentModel(ix, root);
     const fromDoc = new Map(doc.toc.map((t) => [t.qualifiedName, t.number]));
@@ -158,8 +155,8 @@ describe("verification matrix", () => {
     for (const r of rows) expect(r.number, r.qn).toBe(fromDoc.get(r.qn));
     expect(rows.map((r) => r.number)).toEqual(["1", "2", "2.1", "2.1.1", "3"]);
   });
-  test("the document items carry the matrix status and trace line, not a second calculation", () => {
-    const ix = setup();
+  test("the document items carry the matrix status and trace line, not a second calculation", async () => {
+    const ix = await setup();
     const st = buildState(ix, { kind: "package", qualifiedName: "MiningSpec" });
     const rows = new Map(st.matrix!.rows.filter((r) => r.kind === "requirement").map((r) => [r.qn, r]));
     const items: { qn: string; status?: string; trace?: string }[] = [];
@@ -181,9 +178,8 @@ describe("attribute columns", () => {
   requirement <'R1'> one : Base { attribute :>> a = "x"; }
   requirement <'R2'> two : Base;
 }`;
-  test("collects declared attributes, redefinitions and defaults; exports them after the seven columns", () => {
-    const ix = new ModelIndex();
-    ix.setDocument("file:///w/p.sysml", src);
+  test("collects declared attributes, redefinitions and defaults; exports them after the seven columns", async () => {
+    const ix = await modelOf({ "file:///w/p.sysml": src });
     const m = buildMatrix(ix, ix.findByQualifiedName("P")[0]!, () => true);
     expect(m.attributeColumns).toEqual(["a", "b"]);
     const by = Object.fromEntries(m.rows.map((r) => [r.id || r.name, r.attributes]));
@@ -195,7 +191,7 @@ describe("attribute columns", () => {
     expect(matrixToMarkdown(m.rows, ["a"]).split("\n")[1]).toBe("| --- | --- | --- | --- | --- | --- | --- | --- |");
     expect(matrixToCsv(m.rows).split("\r\n")[0]).toBe("Number,Id,Name,Satisfied by,Verification method,Verified by,Status");
   });
-  test("featureValueText reads values and ignores comments", () => {
+  test("featureValueText reads values and ignores comments", async () => {
     expect(featureValueText("attribute x : T = 5 /* c */ [kg]; // z")).toBe("5 [kg]");
     expect(featureValueText('attribute :>> s = "a;b {c}";')).toBe("a;b {c}");
     expect(featureValueText("attribute x : T;")).toBeUndefined();
@@ -209,11 +205,9 @@ describe("attribute columns", () => {
 });
 
 describe("NASA SE library", () => {
-  test("NasaRequirement gives the six Table D-1 columns, in declaration order", () => {
-    const ix = new ModelIndex();
+  test("NasaRequirement gives the six Table D-1 columns, in declaration order", async () => {
     const lib = readFileSync(resolve(__dirname, "../../resources/nasa-se/NasaSE.sysml"), "utf8");
-    ix.setDocument("file:///w/NasaSE.sysml", lib);
-    ix.setDocument("file:///w/m.sysml", `package M { requirement dispatchTime : NasaSE::NasaRequirement { attribute :>> successCriteria = "95% within 60 s"; attribute :>> phase = NasaSE::VerificationPhase::qualification; } }`);
+    const ix = await modelOf({ "file:///w/NasaSE.sysml": lib, "file:///w/m.sysml": `package M { requirement dispatchTime : NasaSE::NasaRequirement { attribute :>> successCriteria = "95% within 60 s"; attribute :>> phase = NasaSE::VerificationPhase::qualification; } }` });
     expect(ix.getDocument("file:///w/NasaSE.sysml")!.errors).toEqual([]);
     const m = buildMatrix(ix, ix.findByQualifiedName("M")[0]!, () => true);
     expect(m.attributeColumns).toEqual(["successCriteria", "facility", "phase", "acceptanceRequirement", "preflightAcceptance", "performingOrganization"]);

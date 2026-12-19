@@ -7,7 +7,8 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { ModelIndex, loadLibrary } from "../../src/model/index.js";
+import { type ModelReader } from "../../src/shared/model/reader.js";
+import { modelOf } from "../support/model.js";
 import { findUnresolvedNames } from "../../src/agent-tools/unresolved.js";
 import { VIEW_IDS } from "../../src/dodaf/mapping.js";
 import { parseDiagram } from "../../src/shared/diagram-format.js";
@@ -117,18 +118,19 @@ export function findLibrary(explicit?: string): string | undefined {
 export async function gradeWorkspace(workspace: string, docFolder = "docs/dodaf", libraryDir?: string): Promise<WorkspaceGrade> {
   const root = resolve(workspace);
   const sysml = walk(root, []).filter((f) => /\.(sysml|kerml)$/i.test(f));
-  const index = new ModelIndex();
   const libFile = join(__dirname, "../../resources/dodaf/DoDAF.sysml");
   const hasLibrary = sysml.some((f) => /DoDAF\.sysml$/.test(f));
-  if (!hasLibrary && existsSync(libFile)) index.setDocument(pathToFileURL(libFile).href, readFileSync(libFile, "utf8"));
   const library = findLibrary(libraryDir);
-  if (library) loadLibrary(index, library);
+  // The Rust core reads the files and its built-in standard library; the DoDAF library is added beside the workspace when absent.
+  const texts: Record<string, string> = {};
+  if (!hasLibrary && existsSync(libFile)) texts[`${pathToFileURL(root).href}/.dodaf-library/DoDAF.sysml`] = readFileSync(libFile, "utf8");
   const uris = new Map<string, string>();
   for (const f of sysml) {
     const uri = pathToFileURL(f).href;
     uris.set(uri, f);
-    index.setDocument(uri, readFileSync(f, "utf8"));
+    texts[uri] = readFileSync(f, "utf8");
   }
+  const index = await modelOf(texts);
   await index.settled();
 
   const parse: string[] = [];
@@ -153,7 +155,7 @@ export async function gradeWorkspace(workspace: string, docFolder = "docs/dodaf"
 }
 
 /** The SV-1 structure check (#187): a `*SV-1-Structure*.sysmld` diagram exists and draws at least one composition edge. */
-export function checkStructureDiagram(root: string, files: readonly string[], index: ModelIndex): Check {
+export function checkStructureDiagram(root: string, files: readonly string[], index: ModelReader): Check {
   const diagrams = files.filter((f) => /SV-1-Structure[^/\\]*\.sysmld$/.test(f));
   if (diagrams.length === 0) return check("sv1-structure", ["no *SV-1-Structure*.sysmld diagram"]);
   const sourceOf = makeSourceMapper(pathToFileURL(root).href);
