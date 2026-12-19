@@ -3,7 +3,7 @@ import { isLibraryUri, type Element } from "../model/index.js";
 import { addElements, createDiagram } from "../diagram/create.js";
 import { describeDiagram } from "../diagram/describe.js";
 import { removeItems } from "../diagram/edits.js";
-import { DIAGRAM_KINDS, type DiagramDocument, type DiagramKind } from "../diagram/format.js";
+import { DIAGRAM_KINDS, type DiagramDocument, type DiagramKind } from "../shared/diagram-format.js";
 import { resolveDiagram, type SourceMapper } from "../diagram/resolve.js";
 import { buildViewModel } from "../diagram/view-model.js";
 import { activeAspect, applyAspect, applyBanner, applyFrame, applyNodeStyle, aspectsOf, isColor, type NodeStylePatch } from "../diagram/style.js";

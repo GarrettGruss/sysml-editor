@@ -132,9 +132,10 @@
   ],
   "frame": {
     "kind": "act",
-    "title": "lightblue=checks; lightgreen=bundler; khaki=release; pink=gallery"
+    "title": "ReleaseVersionFlow"
   },
   "style": {
     "layoutDirection": "down"
-  }
+  },
+  "banner": "lightblue=checks; lightgreen=bundler; khaki=release; pink=gallery"
 }

@@ -269,7 +269,7 @@ package SysMLEditorCli {
         @CliCommand { usage = "sysml add <DEP> [--path DIR] [--version RANGE]"; }
         in dep : String { doc /* <DEP>: dependency name. */ }
         in path : String [0..1] { doc /* --path DIR: path to a project folder, relative to the current directory. */ }
-        in versionRange : String [0..1] { doc /* --version RANGE: version range in Cargo syntax, for example ^2.2.0; default ^ the version found. */ }
+        in versionRange : String [0..1] { doc /* --version RANGE: version range in npm syntax, for example ^2.2.0; default ^ the version found. */ }
         out report : String { doc /* Text report on stdout (--format text). */ }
         out envelope : ToolResult { doc /* JSON envelope on stdout (--format json). data: command specific result under the common envelope. */ }
         out exitCode : Integer { doc /* Process exit status. */ }

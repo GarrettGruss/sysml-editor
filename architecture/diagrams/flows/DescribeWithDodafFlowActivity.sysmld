@@ -190,9 +190,10 @@
   ],
   "frame": {
     "kind": "act",
-    "title": "lightblue=generator; lightgreen=resolver; khaki=serializer"
+    "title": "DescribeWithDodafFlow"
   },
   "style": {
     "layoutDirection": "down"
-  }
+  },
+  "banner": "lightblue=generator; lightgreen=resolver; khaki=serializer"
 }

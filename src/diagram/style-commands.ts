@@ -3,7 +3,7 @@
  * memory until the diagram is saved, never a model edit. No `vscode` import.
  */
 import type { StyleCommand } from "../ui-gestures.js";
-import type { DiagramDocument } from "./format.js";
+import type { DiagramDocument } from "../shared/diagram-format.js";
 import { applyBanner, applyFrame, applyNodeStyle, bannerOf, frameOf, isColor, nodeStyleOf, type NodeStylePatch } from "./style.js";
 
 export const STYLE_COMMANDS: readonly StyleCommand[] = ["nodeStyle", "frame", "banner"];

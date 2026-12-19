@@ -1,7 +1,7 @@
 /** An in-memory `ModelHost` for tests (not part of the extension bundle). */
 import { applyEdits, groupByUri, sourceMatches, type DiagramUpdate, type LoadedDiagram, type PlanSource, type TextEdit } from "../edit/index.js";
 import { ModelIndex } from "../model/index.js";
-import { parseDiagram, serializeDiagram, type DiagramDocument } from "../diagram/format.js";
+import { parseDiagram, serializeDiagram, type DiagramDocument } from "../shared/diagram-format.js";
 import { makeSourceMapper } from "../diagram/resolve.js";
 import type { DiagramChange } from "./diagram-changes.js";
 import type { ApplyOutcome, ForceOutcome, ModelHost, OpOk } from "./service.js";

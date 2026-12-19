@@ -243,7 +243,7 @@ agent's tool picker (names start with `sysml_`). With `mcp` the server appears i
 
 ## MCP clients outside VS Code (the bridge)
 
-The quickest setup is the CLI: `sysml mcp install` runs `claude mcp add --scope user sysml -- sysml mcp`, so Claude Code in any folder open in VS Code connects, and the entry survives extension upgrades (it does not contain the versioned extension path). Without `claude` on the PATH it prints the `mcpServers` entry for another client. `sysml mcp install --scope project` writes or merges the entry into `./.mcp.json`; the extension never writes that file. `sysml mcp status` lists the running VS Code servers. `sysml mcp [--workspace <dir>]` (`--project <dir>` is the same option; the nearest `sysml.toml` upward from the folder sets the project root) is the same bridge as below, bundled in the CLI.
+The quickest setup is the CLI: `sysml mcp install` runs `claude mcp add --scope user sysml -- sysml mcp`, so Claude Code in any folder open in VS Code connects, and the entry survives extension upgrades (it does not contain the versioned extension path). Without `claude` on the PATH it prints the `mcpServers` entry for another client. `sysml mcp install --scope project` writes or merges the entry into `./.mcp.json`; the extension never writes that file. `sysml mcp status` lists the running VS Code servers. `sysml mcp [--workspace <dir>]` (`--project <dir>` is the same option; without it the nearest `sysml.toml` upward from the current folder sets the project root, and an explicit `--project <dir>` is used as given, not searched upward) is the same bridge as below, bundled in the CLI.
 
 The manual route:
 
@@ -304,7 +304,7 @@ their relationships, and appendices (`@Appendix`, lettered A, B, ...). Headings 
 `<!-- qn: VehicleSpec::'Performance Requirements'::massLimit -->`; pass that qualified name to the edit tools. Text from the model
 cannot forge a marker (`<!--` and `-->` in model text are escaped).
 
-The Matrix view's row actions (Add sub-requirement, Remove from table, Hierarchy) are editor gestures; agents create a sub-requirement with `sysml_create_requirement` (owner: the requirement) and the removed rows are view state only, so no tool reads them.
+The Matrix view's row actions (the right-click palette: Sub-requirement, Satisfied by, Verified by, Remove from table; and Hierarchy) are editor gestures (`sysml_ui_requirements` mouse `contextmenu` on the row, then click `menu-<action>`); agents create a sub-requirement with `sysml_create_requirement` (owner: the requirement) and the removed rows are view state only, so no tool reads them.
 
 `sysml_read_verification_matrix` returns the matrix of the requirements editor's Matrix view for a package: rows nested and numbered
 by ownership (packages are section rows), each requirement with `satisfiedBy`, `methods`, `verifiedBy` and `status`. The method is

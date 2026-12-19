@@ -3,7 +3,7 @@ import ELK from "elkjs/lib/elk.bundled.js";
 import { describe, expect, it } from "vitest";
 import { ModelIndex } from "../model/index.js";
 import { createDiagram, diagramKindsFor, rootProblem } from "./create.js";
-import { DIAGRAM_KINDS, parseDiagram, serializeDiagram, type DiagramDocument, type DiagramKind } from "./format.js";
+import { DIAGRAM_KINDS, parseDiagram, serializeDiagram, type DiagramDocument, type DiagramKind } from "../shared/diagram-format.js";
 import { resolveDiagram, resolveReference } from "./resolve.js";
 import { buildViewModel } from "./view-model.js";
 import { absoluteBoxes, countOutsideParent, countOverCompartments, countOverlaps, type Measure } from "../webview/diagram/geometry.js";

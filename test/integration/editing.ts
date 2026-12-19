@@ -654,8 +654,17 @@ export function editingTests(c: Ctx): Test[] {
       // nothing. The scenario just created this file, so wait until the view has fetched it.
       const fileNode = api.provider.getParent(api.provider.getParent(vehicle)!)!;
       await waitFor(() => api.provider.viewKnows(fileNode.id), 10000, "the tree view has the new file");
-      await api.view.reveal(vehicle, { select: true, focus: false });
-      await waitFor(async () => (await metrics(diagram)).selected.includes("n2"), 10000, "the diagram selects the Vehicle node");
+      // A reveal made while the view is still settling can be dropped and VS Code does not report it (#776): repeat it
+      // until the diagram reports the selection (a reveal of an already selected node is a no-op), instead of waiting once.
+      let lastReveal = -Infinity;
+      await waitFor(async () => {
+        if ((await metrics(diagram)).selected.includes("n2")) return true;
+        if (performance.now() - lastReveal > 2000) {
+          lastReveal = performance.now();
+          await api.view.reveal(vehicle, { select: true, focus: false });
+        }
+        return false;
+      }, 20000, "the diagram selects the Vehicle node");
       assert.strictEqual(dirty(diagram), false, "following the tree selection does not dirty the diagram");
       assert.strictEqual(onDisk(diagram), diskBefore, "nor save it");
       // library folder: the command records it in the workspace setting; edits are refused

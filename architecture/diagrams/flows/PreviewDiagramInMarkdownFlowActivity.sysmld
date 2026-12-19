@@ -166,9 +166,10 @@
   ],
   "frame": {
     "kind": "act",
-    "title": "lightblue=plugin; lightgreen=linkResolver; khaki=webview; pink=layout; plum=renderer"
+    "title": "PreviewDiagramInMarkdownFlow"
   },
   "style": {
     "layoutDirection": "down"
-  }
+  },
+  "banner": "lightblue=plugin; lightgreen=linkResolver; khaki=webview; pink=layout; plum=renderer"
 }

@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { ModelIndex } from "../model/index.js";
-import { serializeDiagram } from "../diagram/format.js";
+import { serializeDiagram } from "../shared/diagram-format.js";
 import { generateDocument } from "./generate.js";
 import { FakeDiagrams } from "../agent-tools/test-support.js";
 import { gradeWorkspace } from "../../test/acceptance/grade.js";

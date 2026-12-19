@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { ModelIndex } from "../model/index.js";
 import { addElements, createDiagram } from "./create.js";
 import { applyAutoLayout, applyBoxPatches, applyDiagramStyle, applyEdgeLayout, removeItems, withDescendants } from "./edits.js";
-import { parseDiagram, serializeDiagram, type DiagramDocument } from "./format.js";
+import { parseDiagram, serializeDiagram, type DiagramDocument } from "../shared/diagram-format.js";
 import { relink } from "./reconcile.js";
 import { relationOf } from "./relations.js";
 import { makeSourceMapper, resolveDiagram } from "./resolve.js";

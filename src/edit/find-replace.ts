@@ -5,7 +5,7 @@
  */
 import { quoteName, splitQualified, unquoteName, type Element, type ModelIndex } from "../model/index.js";
 import { checkDocument, describeElement } from "./guard.js";
-import { escapeTerminator, unescapeTerminator } from "./comment.js";
+import { escapeTerminator, unescapeTerminator } from "../shared/terminator.js";
 import { scanReferences, type Snapshot } from "./refscan.js";
 import { collides, joinQn, namedOwnerQn, segKey, updateDiagrams, type LoadedDiagram } from "./rename.js";
 import { isBlockComment, tokenize } from "./text.js";

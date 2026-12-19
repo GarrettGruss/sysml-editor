@@ -1036,7 +1036,7 @@ package Allocations {
         @Allocation { source = "e_cwgk37azq4da"; target = "e_6x2y0b1mdyz3"; targetPath = "src/diagram/write-file.ts"; targetSymbol = "src/diagram/write-file"; }
     }
     allocation a_e_cwgk37azq4da_d1f37962 {
-        @Allocation { source = "e_cwgk37azq4da"; target = "e_9fxre6szcd31"; targetPath = "src/diagram/format.ts"; targetSymbol = "src/diagram/format"; }
+        @Allocation { source = "e_cwgk37azq4da"; target = "e_9fxre6szcd31"; targetPath = "src/shared/diagram-format.ts"; targetSymbol = "src/shared/diagram-format"; }
     }
     allocation a_e_cwgk37azq4da_26ab8304 {
         @Allocation { source = "e_cwgk37azq4da"; target = "e_f243emebd0d0"; targetPath = "src/diagram/write-uri.ts"; targetSymbol = "src/diagram/write-uri"; }
@@ -1368,6 +1368,9 @@ package Allocations {
     allocation a_e_j2wmqxdwz08e_e4133015 {
         @Allocation { source = "e_j2wmqxdwz08e"; target = "e_2k2r4ktem1gm"; targetPath = "crates/sysml-cli/src/project_cmd.rs"; targetSymbol = "crates::sysml-cli::project_cmd::export"; }
     }
+    allocation a_e_cwgk37azq4da_shared {
+        @Allocation { source = "e_cwgk37azq4da"; targetGlob = "src/shared/**"; }
+    }
     allocation a_e_j3qkgev3z2j4_f870a033 {
         @Allocation { source = "e_j3qkgev3z2j4"; targetGlob = "src/webview/shared/**"; }
     }
@@ -1609,7 +1612,7 @@ package Allocations {
         @Allocation { source = "e_n5dtz9bvfggj"; target = "e_6x2y0b1mdyz3"; targetPath = "src/diagram/write-file.ts"; targetSymbol = "src/diagram/write-file"; }
     }
     allocation a_e_n5dtz9bvfggj_d1f37962 {
-        @Allocation { source = "e_n5dtz9bvfggj"; target = "e_9fxre6szcd31"; targetPath = "src/diagram/format.ts"; targetSymbol = "src/diagram/format"; }
+        @Allocation { source = "e_n5dtz9bvfggj"; target = "e_9fxre6szcd31"; targetPath = "src/shared/diagram-format.ts"; targetSymbol = "src/shared/diagram-format"; }
     }
     allocation a_e_nhan251th1ts_895ec85e {
         @Allocation { source = "e_nhan251th1ts"; target = "e_6pvh7fawyd86"; targetPath = "crates/sysml-core/src/tools/behavior_tools.rs"; targetSymbol = "crates::sysml-core::tools::behavior_tools::call"; }

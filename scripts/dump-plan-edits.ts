@@ -17,7 +17,7 @@ import { requirementsCases } from "./plan-corpus/requirements.js";
 import { behaviorCases } from "./plan-corpus/behavior.js";
 import { packageCases } from "./plan-corpus/packages.js";
 import { diagramCases } from "./plan-corpus/diagrams.js";
-import { parseDiagram } from "../src/diagram/format.js";
+import { parseDiagram } from "../src/shared/diagram-format.js";
 import { sourceOf } from "../src/edit/hash.js";
 import type { LoadedDiagram } from "../src/edit/index.js";
 

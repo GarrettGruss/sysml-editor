@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ViewModel, VmNode } from "../../diagram/view-model.js";
 import { applyFramePart, frameOf } from "../../diagram/style.js";
-import { parseDiagram, type DiagramDocument } from "../../diagram/format.js";
+import { parseDiagram, type DiagramDocument } from "../../shared/diagram-format.js";
 import { arialMeasure as measure } from "./arial-measure.js";
 import type { Box } from "./geometry.js";
 import { buildSvg, wrapLegend } from "./svg.js";
