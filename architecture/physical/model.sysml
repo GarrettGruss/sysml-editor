@@ -2071,11 +2071,15 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__tools__dodaf_checks {
-        // hash: 928a5dd75017d858
+        // hash: 38d43336d6eca0f7
         @CodeRef { path = "crates/sysml-core/src/tools/dodaf_checks.rs"; symbol = "crates::sysml-core::tools::dodaf_checks"; 'language' = "rust"; }
         action declared_empty {
             // hash: f8090a857e31e723
             @CodeRef { path = "crates/sysml-core/src/tools/dodaf_checks.rs"; symbol = "crates::sysml-core::tools::dodaf_checks::declared_empty"; 'language' = "rust"; }
+        }
+        action exchange_gaps {
+            // hash: e89d9576876df3eb
+            @CodeRef { path = "crates/sysml-core/src/tools/dodaf_checks.rs"; symbol = "crates::sysml-core::tools::dodaf_checks::exchange_gaps"; 'language' = "rust"; }
         }
         action flow_item {
             // hash: b4ff6ace49505b0b
@@ -2099,14 +2103,14 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__tools__dodaf_gen {
-        // hash: 57c82c39dd0d91ad
+        // hash: 4ef0b9a9c1101084
         @CodeRef { path = "crates/sysml-core/src/tools/dodaf_gen.rs"; symbol = "crates::sysml-core::tools::dodaf_gen"; 'language' = "rust"; }
         action clean_title {
             // hash: ebc0a769b84b3c17
             @CodeRef { path = "crates/sysml-core/src/tools/dodaf_gen.rs"; symbol = "crates::sysml-core::tools::dodaf_gen::clean_title"; 'language' = "rust"; }
         }
         action generate {
-            // hash: 613d3c28ed08e74b
+            // hash: ccf06c5efcce2ab5
             @CodeRef { path = "crates/sysml-core/src/tools/dodaf_gen.rs"; symbol = "crates::sysml-core::tools::dodaf_gen::generate"; 'language' = "rust"; }
         }
         action validate_folder {
@@ -4202,11 +4206,15 @@ package PhysicalModel {
         }
     }
     part src_dodaf_checks {
-        // hash: 2a639dc64b0d91dd
+        // hash: 12f8030994dcc1cc
         @CodeRef { path = "src/dodaf/checks.ts"; symbol = "src/dodaf/checks"; 'language' = "typescript"; }
         action declaredEmpty {
             // hash: 914e906a2837e733
             @CodeRef { path = "src/dodaf/checks.ts"; symbol = "src/dodaf/checks#declaredEmpty"; 'language' = "typescript"; }
+        }
+        action exchangeGaps {
+            // hash: 761606ee18e4b60e
+            @CodeRef { path = "src/dodaf/checks.ts"; symbol = "src/dodaf/checks#exchangeGaps"; 'language' = "typescript"; }
         }
         action flowItem {
             // hash: 90ccfd5cb205b939
@@ -4298,14 +4306,14 @@ package PhysicalModel {
         }
     }
     part src_dodaf_generate {
-        // hash: df8344875d7a7bdc
+        // hash: 75fce739576171fb
         @CodeRef { path = "src/dodaf/generate.ts"; symbol = "src/dodaf/generate"; 'language' = "typescript"; }
         action cleanTitle {
             // hash: d1cee06c5159805b
             @CodeRef { path = "src/dodaf/generate.ts"; symbol = "src/dodaf/generate#cleanTitle"; 'language' = "typescript"; }
         }
         action generateDocument {
-            // hash: a82996687d89119e
+            // hash: 443741c1766db575
             @CodeRef { path = "src/dodaf/generate.ts"; symbol = "src/dodaf/generate#generateDocument"; 'language' = "typescript"; }
         }
         action linkDiagrams {
@@ -6471,7 +6479,7 @@ package PhysicalModel {
         }
     }
     part src_skills_bundle_generated {
-        // hash: af999f7fb1d7619b
+        // hash: 36801342b97be40e
         @CodeRef { path = "src/skills/bundle.generated.ts"; symbol = "src/skills/bundle.generated"; 'language' = "typescript"; }
         @Infrastructure;
     }
@@ -13221,6 +13229,8 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__tools__dodaf_gen_generate_to_crates__sysml_core__tools__dodaf_checks_declared_empty from crates__sysml_core__tools__dodaf_gen::generate to crates__sysml_core__tools__dodaf_checks::declared_empty;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_core__tools__dodaf_gen_generate_to_crates__sysml_core__tools__dodaf_checks_exchange_gaps from crates__sysml_core__tools__dodaf_gen::generate to crates__sysml_core__tools__dodaf_checks::exchange_gaps;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__tools__dodaf_gen_generate_to_crates__sysml_core__tools__dodaf_checks_measurable_gap from crates__sysml_core__tools__dodaf_gen::generate to crates__sysml_core__tools__dodaf_checks::measurable_gap;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__tools__dodaf_gen_generate_to_crates__sysml_core__tools__dodaf_checks_standard_gap from crates__sysml_core__tools__dodaf_gen::generate to crates__sysml_core__tools__dodaf_checks::standard_gap;
@@ -13977,6 +13987,12 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_dodaf_checks_declaredEmpty_to_src_dodaf_tables_common_descendants from src_dodaf_checks::declaredEmpty to src_dodaf_tables_common::descendants;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_dodaf_checks_exchangeGaps_to_src_dodaf_tables_common_annotated from src_dodaf_checks::exchangeGaps to src_dodaf_tables_common::annotated;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_dodaf_checks_exchangeGaps_to_src_dodaf_tables_common_descendants from src_dodaf_checks::exchangeGaps to src_dodaf_tables_common::descendants;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_dodaf_checks_exchangeGaps_to_src_dodaf_tables_common_label from src_dodaf_checks::exchangeGaps to src_dodaf_tables_common::label;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_dodaf_checks_measurableGap_to_src_dodaf_checks_hasMeasurable from src_dodaf_checks::measurableGap to src_dodaf_checks::hasMeasurable;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_dodaf_checks_measurableGap_to_src_dodaf_tables_common_descendants from src_dodaf_checks::measurableGap to src_dodaf_tables_common::descendants;
@@ -14022,6 +14038,8 @@ package PhysicalModel {
     dependency call_src_dodaf_document_writeDocument_to_src_dodaf_render_escapeMd from src_dodaf_document::writeDocument to src_dodaf_render::escapeMd;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_dodaf_generate_generateDocument_to_src_dodaf_checks_declaredEmpty from src_dodaf_generate::generateDocument to src_dodaf_checks::declaredEmpty;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_dodaf_generate_generateDocument_to_src_dodaf_checks_exchangeGaps from src_dodaf_generate::generateDocument to src_dodaf_checks::exchangeGaps;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_dodaf_generate_generateDocument_to_src_dodaf_checks_measurableGap from src_dodaf_generate::generateDocument to src_dodaf_checks::measurableGap;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
