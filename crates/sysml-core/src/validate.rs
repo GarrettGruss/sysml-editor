@@ -295,6 +295,41 @@ impl Validator<'_> {
         }
     }
 
+    /// A member named `name` of a sibling usage that redefines `feature` (`part :>> host { ... }`).
+    fn redefinition_member(&self, feature: Eid, name: &str) -> Option<Eid> {
+        let fe = self.el(feature);
+        let fname = fe.name.as_deref()?;
+        let owner = Eid {
+            doc: feature.doc,
+            el: fe.owner? as u32,
+        };
+        for sib in self.ws.members(owner) {
+            let se = self.el(sib);
+            if sib == feature
+                || !se
+                    .redefines
+                    .iter()
+                    .any(|r| unquote_name(r.rsplit("::").next().unwrap_or(r)) == fname)
+            {
+                continue;
+            }
+            let hit = self.ws.members(sib).find(|m| {
+                let x = self.el(*m);
+                x.name.as_deref() == Some(name)
+                    || x.short_name.as_deref() == Some(name)
+                    || (x.name.is_none()
+                        && x.ends.iter().chain(&x.references).any(|r| {
+                            split_chain(r).and_then(|v| v.last().map(|l| unquote_name(l)))
+                                == Some(name.to_string())
+                        }))
+            });
+            if hit.is_some() {
+                return hit;
+            }
+        }
+        None
+    }
+
     /// Check a relationship end written as a plain name or a feature chain (`a.b::c.d`): the
     /// first segment must resolve like a type name, each later segment must be a member of
     /// the previous one (only judged when that element's supertypes are all known).
@@ -374,6 +409,11 @@ impl Validator<'_> {
                 if found.is_some() {
                     break;
                 }
+            }
+            // A sibling `part :>> cur { ... }` adds members to `cur`: the same path resolves
+            // through it as through the redefined feature itself.
+            if found.is_none() {
+                found = self.redefinition_member(cur, &name);
             }
             match found {
                 Some(m) => cur = m,

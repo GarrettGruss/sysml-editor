@@ -17,6 +17,8 @@ export const CORE_COMMANDS: readonly string[] = [
   "workbench.action.files.saveAll",
   "workbench.action.navigateBack",
   "workbench.action.navigateForward",
+  "workbench.action.closeActiveEditor",
+  "workbench.action.closeAllEditors",
 ];
 
 /** `own` is the list of command ids this extension contributes (`contributes.commands`); other extensions' `sysml.*` ids are refused. */
@@ -26,7 +28,7 @@ export function isAllowedCommand(id: string, own: readonly string[]): boolean {
 
 /** The refusal text for a command id that is not allowed: says when a `sysml.*` id does not exist and suggests close ids. */
 export function unknownCommandMessage(id: string, own: readonly string[]): string {
-  const allowed = "Allowed: sysml.* commands, undo, redo, workbench.action.files.save, workbench.action.files.saveAll, workbench.action.navigateBack, workbench.action.navigateForward.";
+  const allowed = "Allowed: sysml.* commands, undo, redo, workbench.action.files.save, workbench.action.files.saveAll, workbench.action.navigateBack, workbench.action.navigateForward, workbench.action.closeActiveEditor, workbench.action.closeAllEditors.";
   if (!id.startsWith("sysml.")) return `The command "${id.slice(0, 60)}" is not on the allowlist. ${allowed}`;
   const words = id.split(/[.\W_]+|(?=[A-Z])/).map((w) => w.toLowerCase()).filter((w) => w.length > 2 && w !== "sysml");
   const near = own.filter((c) => words.some((w) => c.toLowerCase().includes(w))).slice(0, 5);

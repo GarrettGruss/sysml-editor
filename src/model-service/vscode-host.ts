@@ -5,7 +5,7 @@ import { logEvent, noopLogger, type Logger } from "../logger.js";
 import { applyEdits, groupByUri, sourceMatches, type DiagramUpdate, type LoadedDiagram, type PlanSource, type TextEdit } from "../edit/index.js";
 import type { DiagramEditorProvider } from "../diagram/diagram-editor.js";
 import type { DiagramFiles } from "../diagram/commands.js";
-import { parseDiagram } from "../diagram/format.js";
+import { parseDiagram } from "../shared/diagram-format.js";
 import { forceOnText } from "../diagram/session.js";
 import { makeSourceMapper } from "../diagram/resolve.js";
 import { writeDiagramFile } from "../diagram/write-uri.js";

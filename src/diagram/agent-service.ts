@@ -8,7 +8,7 @@ import { crossingStore } from "./crossing-store.js";
 import { diagramTargetFolder, type DiagramFiles } from "./commands.js";
 import type { DiagramEditorProvider } from "./diagram-editor.js";
 import { applyDiagramStyle } from "./edits.js";
-import { parseDiagram, serializeDiagram, type DiagramDocument } from "./format.js";
+import { parseDiagram, serializeDiagram, type DiagramDocument } from "../shared/diagram-format.js";
 import { defaultDiagramFileName, uniqueFileName } from "./new-diagram.js";
 import { makeIndexFilter } from "../workspace/exclude.js";
 import { writeIfUnchanged } from "./agent-guards.js";

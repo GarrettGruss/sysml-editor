@@ -358,9 +358,10 @@
   ],
   "frame": {
     "kind": "act",
-    "title": "lightblue=diagramHost; lightgreen=layout; khaki=renderer; pink=interaction; plum=host; paleturquoise=router; lightsalmon=planService; lightgray=planner; wheat=modelHost"
+    "title": "DrawBehaviorFlow"
   },
   "style": {
     "layoutDirection": "down"
-  }
+  },
+  "banner": "lightblue=diagramHost; lightgreen=layout; khaki=renderer; pink=interaction; plum=host; paleturquoise=router; lightsalmon=planService; lightgray=planner; wheat=modelHost"
 }

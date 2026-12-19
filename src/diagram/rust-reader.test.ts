@@ -3,7 +3,7 @@ import * as path from "node:path";
 import { describe, expect, it } from "vitest";
 import { ModelIndex } from "../model/index.js";
 import { ServerIndex, type DocumentsResult } from "../client/server-index.js";
-import { parseDiagram } from "./format.js";
+import { parseDiagram } from "../shared/diagram-format.js";
 import { DiagramState, refresh } from "./session.js";
 import { lintDiagram } from "./lint.js";
 import { shownIn } from "./shown-in.js";

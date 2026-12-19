@@ -214,9 +214,10 @@
   ],
   "frame": {
     "kind": "act",
-    "title": "lightblue=router; lightgreen=engine; khaki=syntax; pink=resolver; plum=assist; paleturquoise=navigator"
+    "title": "EditTextFlow"
   },
   "style": {
     "layoutDirection": "down"
-  }
+  },
+  "banner": "lightblue=router; lightgreen=engine; khaki=syntax; pink=resolver; plum=assist; paleturquoise=navigator"
 }

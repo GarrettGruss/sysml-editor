@@ -11,16 +11,11 @@ source = ".."
 # `source` is the repository root (relative to this folder); roots, include and @CodeRef paths are
 # relative to it. The sources live outside this project, so the roots cannot name `../crates`.
 languages = ["rust", "typescript"]
-roots = ["crates", "src", "scripts"]
-include = ["crates/*/src/**", "src/**", "scripts/**"]
-# The defaults (dependencies, build output, tests) plus the generated ANTLR parser, which is
-# gitignored: without it, a checkout that ran `npm run build` extracts files CI does not have (#748).
-exclude = [
-  "**/node_modules/**", "**/target/**", "**/.git/**", "**/dist/**",
-  "**/tests.rs", "**/tests_*.rs", "**/tests/**",
-  "**/*.test.ts", "**/*.spec.ts", "**/test/**",
-  "src/parser/generated/**",
-]
+roots = ["crates", "src", "scripts", "cli"]
+include = ["crates/*/src/**", "src/**", "scripts/**", "cli/build.mjs"]
+# Gitignored files (the generated ANTLR parser) are skipped automatically (`gitignore = true`).
+files = ["esbuild.mjs", "cli/build.mjs", "scripts/install.sh", ".github/workflows/deploy-branch-only.yml"]
+# Build and release files outside the three code languages become file-level parts (#729).
 depth = "public"
 # Test files are excluded by the default `exclude` (tests.rs, tests_*.rs, tests/, *.test.ts, test/).
 # Code that implements no logical function: tests, test helpers, generated or bundled text, and the
@@ -33,6 +28,7 @@ infrastructure = [
   "src/workspace/chunked.ts", "src/workspace/exclude.ts", "src/workspace/uri-key.ts",
   "src/diagram/file-gone.ts",
   "src/skills/**",
+  "scripts/scrape-cameo-docs.mjs",
 ]
 # A physical module or entry point that traces to no logical element fails CI instead of warning:
 # new code must be allocated or marked infrastructure.

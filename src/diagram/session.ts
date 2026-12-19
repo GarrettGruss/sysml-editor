@@ -4,11 +4,12 @@
  */
 import { createHash } from "node:crypto";
 import type { ModelReader } from "../model/index.js";
-import { parseDiagram, serializeDiagram, type DiagramDocument, type DiagramProblem } from "./format.js";
+import { parseDiagram, serializeDiagram, type DiagramDocument, type DiagramProblem } from "../shared/diagram-format.js";
 import type { EdgePoints, NodeBox } from "./protocol.js";
 import { removeItems } from "./edits.js";
 import { keepNewNodesVisible } from "./style.js";
-import { referenceKey, resolveDiagram } from "./resolve.js";
+import { resolveDiagram } from "./resolve.js";
+import { referenceKey } from "../shared/reference-key.js";
 import type { DiagramChange } from "../model-service/diagram-changes.js";
 import { applyUpdates, reconcile, type ReferenceUpdate, type Snapshot } from "./reconcile.js";
 import type { ResolveOptions } from "./resolve.js";
