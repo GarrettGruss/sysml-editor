@@ -204460,6 +204460,11 @@
      {
       "view": "SV-10c",
       "message": "SV-10c image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "view": "SV-2",
+      "element": "Model::operations::handOffIncident",
+      "message": "OV-2 exchange of IncidentReport has no SV-2 exchange between systems (an external performer such as the caller is missing from SV-2): add a #System for that performer and a flow of IncidentReport to or from it"
      }
     ],
     "missing": {},
@@ -204620,6 +204625,11 @@
      {
       "view": "SV-1-Structure",
       "message": "SV-1 structure shows no composition for 'dispatchSystems': its systems are parts of an untyped usage; add a system-of-systems `part def` that owns them (e.g. `part def DispatchSystems { part a : A; }`) and type 'dispatchSystems' by it"
+     },
+     {
+      "view": "SV-2",
+      "element": "Model::operations::handOffIncident",
+      "message": "OV-2 exchange of IncidentReport has no SV-2 exchange between systems (an external performer such as the caller is missing from SV-2): add a #System for that performer and a flow of IncidentReport to or from it"
      }
     ],
     "missing": {},
@@ -204948,6 +204958,11 @@
      {
       "view": "SV-10c",
       "message": "SV-10c image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "view": "SV-2",
+      "element": "Model::OperationalNodes::handOffIncident",
+      "message": "OV-2 exchange of IncidentRecord has no SV-2 exchange between systems (an external performer such as the caller is missing from SV-2): add a #System for that performer and a flow of IncidentRecord to or from it"
      }
     ],
     "missing": {},
@@ -205100,7 +205115,13 @@
       "status": "planned"
      }
     ],
-    "gaps": [],
+    "gaps": [
+     {
+      "view": "SV-2",
+      "element": "Model::OperationalNodes::handOffIncident",
+      "message": "OV-2 exchange of IncidentRecord has no SV-2 exchange between systems (an external performer such as the caller is missing from SV-2): add a #System for that performer and a flow of IncidentRecord to or from it"
+     }
+    ],
     "missing": {},
     "viewCount": 17
    }

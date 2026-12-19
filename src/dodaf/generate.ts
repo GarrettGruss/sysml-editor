@@ -10,7 +10,7 @@ import { structureDiagrams, structureHasRelations } from "./structure.js";
 import { VIEWS, VIEW_IDS } from "./mapping.js";
 import { planViews, type ViewPlan } from "./plan.js";
 import { escapeMd, renderMarkdown, type Gap, type Table } from "./render.js";
-import { declaredEmpty, measurableGap, standardGap, weakFlowGap } from "./checks.js";
+import { declaredEmpty, exchangeGaps, measurableGap, standardGap, weakFlowGap } from "./checks.js";
 import { annotated, attributeValue, descendants, doc, metadataMember } from "./tables/common.js";
 import { buildAv1, buildAv2, buildCv1, buildDiv2, buildOv4, buildOv5a, buildStdV1, buildSv5a, buildSv4Functions, buildRequirementTrace } from "./tables/index.js";
 import type { ViewId } from "./mapping.js";
@@ -559,6 +559,7 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
     planned("SV-4") ? weakFlowGap(req.index, req.root) : undefined,
   ];
   for (const g of checks) if (g) gaps.push(g);
+  if (planned("OV-2") || planned("SV-2")) gaps.push(...exchangeGaps(req.index, req.root, planned("SV-2")));
   gaps.splice(0, gaps.length, ...gaps.filter((g) => !emptied.has(g.view)));
 
   // Files the generator did not write are never replaced unless asked (the marker identifies its own document).

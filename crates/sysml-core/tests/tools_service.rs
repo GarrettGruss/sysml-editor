@@ -589,6 +589,15 @@ part def Sys {{ #System part a : S1; #System part b : S2; {sv} }}"
         "{v}"
     );
     assert!(gap_with(&v, "SV-2", "has no SV-2").is_none(), "{v}");
+    // A flow of the item between the activity's own actions also produces it.
+    let v = dodaf_plan(&base(
+        "action x; action y; flow of Rpt from x to y;",
+        "flow of Msg from a to b;",
+    ));
+    assert!(
+        gap_with(&v, "OV-2", "exchange of Rpt is produced").is_none(),
+        "{v}"
+    );
 }
 
 #[test]

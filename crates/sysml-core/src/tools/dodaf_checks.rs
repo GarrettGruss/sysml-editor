@@ -304,7 +304,7 @@ fn related(d: &Dx, a: Eid, b: Eid) -> bool {
 }
 
 /// Exchanges (item flows between tagged performers or systems) that no `#OperationalActivity` or
-/// `#SystemFunction` takes in or puts out, and OV-2 exchanges with no SV-2 counterpart.
+/// `#SystemFunction` takes in or puts out (as a typed member, or as a flow inside or between them), and OV-2 exchanges with no SV-2 counterpart.
 pub(super) fn exchange_gaps(d: &Dx, root: Eid, sv2: bool) -> Vec<Gap> {
     let perf = d.annotated(root, "OperationalPerformer");
     let sys = d.annotated(root, "System");
@@ -322,6 +322,15 @@ pub(super) fn exchange_gaps(d: &Dx, root: Eid, sv2: bool) -> Vec<Gap> {
         .collect();
     let mut gaps = Vec::new();
     if !acts.is_empty() {
+        // Items that flow inside an activity or function, or between activities or functions.
+        let inner: Vec<Eid> = flows
+            .iter()
+            .filter(|g| {
+                g.3.iter().any(|e| ties(*e, &acts))
+                    || acts.iter().any(|&a| d.descendants(a).contains(&g.0))
+            })
+            .map(|g| g.2)
+            .collect();
         let mut seen: Vec<Eid> = Vec::new();
         for f in ov.iter().chain(sv.iter()) {
             if seen.contains(&f.2) {
@@ -332,7 +341,7 @@ pub(super) fn exchange_gaps(d: &Dx, root: Eid, sv2: bool) -> Vec<Gap> {
                 d.descendants(a)
                     .into_iter()
                     .any(|m| d.types(m).iter().any(|&t| related(d, t, f.2)))
-            });
+            }) || inner.iter().any(|&i| related(d, i, f.2));
             if !used {
                 gaps.push(Gap::new(
                     if sv.iter().any(|g| g.2 == f.2) { "SV-2" } else { "OV-2" },
