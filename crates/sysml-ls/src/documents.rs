@@ -51,11 +51,9 @@ pub fn model_documents_cached(
 ) -> Result<Value, String> {
     let root = std::fs::canonicalize(root).map_err(|e| format!("{}: {e}", root.display()))?;
     let (server, conn) = Connection::memory();
-    let handle = std::thread::spawn(move || {
-        let _ = crate::run(&server);
-    });
+    let handle = std::thread::spawn(move || crate::run(&server).map_err(|e| e.to_string()));
     let result = (|| {
-        let uri = format!("file://{}", root.display());
+        let uri = file_uri(&root)?;
         call(
             &conn,
             1,
@@ -82,9 +80,9 @@ pub fn model_documents_cached(
                     root.join(p)
                 };
                 let abs = std::fs::canonicalize(&abs).unwrap_or(abs);
-                format!("file://{}", abs.display())
+                file_uri(&abs)
             })
-            .collect();
+            .collect::<Result<_, _>>()?;
         let mut missing: Vec<String> = Vec::new();
         let mut out: Vec<Value> = if wanted.is_empty() {
             docs
@@ -149,6 +147,47 @@ pub fn model_documents_cached(
         "exit".into(),
         Value::Null,
     )));
-    let _ = handle.join();
-    result
+    let ended = handle.join();
+    // When the server thread failed, its own error says why the calls went unanswered.
+    result.map_err(|e| match ended {
+        Err(panic) => format!("{e} (language server panicked: {})", panic_text(&panic)),
+        Ok(Err(cause)) => format!("{e} (language server stopped: {cause})"),
+        Ok(Ok(_)) => e,
+    })
+}
+
+/// The `file:` URI of an absolute path, as the server forms it (`file:///C:/...` on Windows, also
+/// for the `\\?\` paths that `canonicalize` returns there).
+fn file_uri(path: &Path) -> Result<String, String> {
+    url::Url::from_file_path(path)
+        .map(|u| u.to_string())
+        .map_err(|()| format!("{}: not an absolute file path", path.display()))
+}
+
+fn panic_text(panic: &(dyn std::any::Any + Send)) -> String {
+    panic
+        .downcast_ref::<&str>()
+        .map(|s| (*s).to_string())
+        .or_else(|| panic.downcast_ref::<String>().cloned())
+        .unwrap_or_else(|| "unknown panic".into())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn file_uri_is_the_uri_the_server_forms() {
+        #[cfg(windows)]
+        assert_eq!(
+            file_uri(Path::new(r"\\?\C:\w\a b.sysml")).unwrap(),
+            "file:///C:/w/a%20b.sysml"
+        );
+        #[cfg(not(windows))]
+        assert_eq!(
+            file_uri(Path::new("/w/a b.sysml")).unwrap(),
+            "file:///w/a%20b.sysml"
+        );
+        assert!(file_uri(Path::new("relative")).is_err());
+    }
 }

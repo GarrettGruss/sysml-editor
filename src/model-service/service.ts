@@ -11,7 +11,7 @@ import { logEvent, noopLogger, startTimer, type Logger } from "../logger.js";
 import {
   buildDeclaration, planConnect, planConvert, planReplaceReference, planReverse, planDependency, planSpecialize, planRedefine, type RedefineSpec, planDeleteElement, planInsertMember, planRename, planSatisfy, planSetDocumentation,
   planSetMultiplicity, planSetShortName, planSetType, planSubset, planSetDirection, type ConnectorForm, validatePlan, planAddMetadata, planRemoveMetadata, planWithMetadata, planSetValue, planSetExpression, valueText, type MetadataValue, metadataParts, planAllocate, nameClash, insertWithImports, type MetadataSpec, type FlowSpec,
-  isPlanCurrent, sourceMatches, sourceOf,
+  sourceMatches, sourceOf, staleSources,
   detectIndentUnit, enclosingPackage, newCommentDecl, planAddParagraph, planAddSection, planDerivation, planMoveMember, positionBefore, planRemoveDerivation, planRemoveSatisfy,
   planRemoveVerify, planSetCommentBody, planVerify, type MoveTarget,
   freeNodeName, planAddConnectedNode, planAddPseudoNode, planAddStateAction, planSetStateAction, planRemoveStateAction, type StateActionKind, planAddMessage, planAddSuccession, planReconnect, planAddTransition, planDeleteBehavior, planSetTransition, type MessageSpec, type TransitionParts,
@@ -32,6 +32,9 @@ import { composeChanges, perDiagramChange, nestChange, nameNodesChange, placeEle
 import { referenceFor } from "../diagram/resolve.js";
 import { analyze, isSynthetic, virtualNode } from "../shared/model/behavior.js";
 import { makeRecord, planRedo, planUndo, type EditRecord } from "./undo.js";
+
+/** The refusal of a plan made elsewhere whose sources changed before it was applied. */
+export const STALE_PLAN = "The document changed since the plan was made; nothing was changed. Call the tool again.";
 
 export interface ElementInfo {
   uri: string;
@@ -103,6 +106,8 @@ export interface ModelHost {
   sync(): Promise<void>;
   /** The text of a document as it is now (the open buffer, else the file). */
   currentText(uri: string): Promise<string | undefined>;
+  /** The text of a diagram open in an editor as it is in memory (unsaved layout included); undefined when it is not open. */
+  openDiagramText?(uri: string): string | undefined;
   /**
    * Apply the edits as ONE workspace edit if every edited document still has the text its `sources`
    * entry describes (`sourceMatches`), then save each touched document.
@@ -283,6 +288,11 @@ export class ModelService {
     return [...this.pending.values()].map((p) => `${p.name} (${now - p.since} ms)`);
   }
 
+  /** Resolves once every operation queued so far has finished (its diagram follow-up included). */
+  idle(): Promise<void> {
+    return this.queue.then(() => undefined);
+  }
+
   private serial<T>(fn: () => Promise<T>): Promise<T> {
     const id = ++this.opSeq;
     const name = /at (?:async )?(?:ModelService\.)?([\w$.]+)/.exec(new Error().stack?.split("\n")[2] ?? "")?.[1] ?? "operation";
@@ -400,11 +410,15 @@ export class ModelService {
       // are compared with the model the plan was computed from.
       const present = new Map<string, string | undefined>();
       const written = new Set([...p.edits.map((e) => e.uri), ...(p.diagramUpdates?.map((u) => u.uri) ?? [])]);
-      for (const s of sources) if (written.has(s.uri)) present.set(s.uri, await this.host.currentText(s.uri));
+      // A plan made against the open diagrams' memory (the content sent with the tool call) is checked against that memory.
+      const now = async (u: string) => (this.memoryDiagrams ? this.host.openDiagramText?.(u) : undefined) ?? (await this.host.currentText(u));
+      for (const s of sources) if (written.has(s.uri)) present.set(s.uri, await now(s.uri));
       // A file the plan creates does not exist yet: its source is the empty text (createFiles refuses one that exists).
       const created = new Set((p.newFiles ?? []).filter((f) => !written.has(f.uri)).map((f) => f.uri));
       const read = (u: string): string | undefined => (present.has(u) ? present.get(u) : (this.host.planText?.(u) ?? this.index.getDocument(u)?.text));
-      if (!isPlanCurrent((u) => read(u) ?? (created.has(u) ? "" : undefined), p)) {
+      const stale = staleSources((u) => read(u) ?? (created.has(u) ? "" : undefined), p);
+      if (!p.sources || stale.length) {
+        logEvent(this.logger, "warn", "model.plan.stale", { files: stale.map(nameOfUri), external: this.externalPlan });
         // The planner may have planned from text older than the file's: let it catch up before planning again.
         await this.host.catchUp?.([...sources.map((s) => s.uri), ...written]);
         continue;
@@ -429,6 +443,7 @@ export class ModelService {
       const outcome: ApplyOutcome = p.edits.length === 0 ? { ok: true } : await this.host.applyAndSave(p.edits, sources);
       if (!outcome.ok && made.length) await this.host.removeFiles?.(made.map((f) => f.uri));
       if (!outcome.ok && outcome.stale) {
+        logEvent(this.logger, "warn", "model.apply.stale", { files: [...written].map(nameOfUri), external: this.externalPlan });
         await this.host.catchUp?.([...written]);
         continue;
       }
@@ -745,6 +760,8 @@ export class ModelService {
 
   /** Set while a plan made elsewhere is applied: it was planned by the server, not locally. */
   private externalPlan = false;
+  /** Set while applying an external plan made against the open diagrams' content in memory (not their files). */
+  private memoryDiagrams = false;
   /** The open diagrams the external plan being applied changed (they get its undo entry). */
   private followedUris: string[] = [];
 
@@ -753,17 +770,18 @@ export class ModelService {
    * the same path as every other edit: staleness check, new files (removed again if the edit fails), one saved workspace
    * edit, diagram files. A plan that is stale is not re-planned here; the caller is told to call the tool again.
    */
-  applyExternalPlan(plan: PlanOk, opts: { place?: { diagram: string; created?: string } } = {}): Promise<OpResult> {
+  applyExternalPlan(plan: PlanOk, opts: { place?: { diagram: string; created?: string }; memoryDiagrams?: boolean } = {}): Promise<OpResult> {
     return this.serial(async () => {
       let first = true;
       this.externalPlan = true;
+      this.memoryDiagrams = opts.memoryDiagrams === true;
       this.followedUris = [];
       const place = opts.place;
       let created: Element | undefined;
       try {
         return await this.run(
           () => {
-            if (!first) return fail("The document changed since the plan was made; nothing was changed. Call the tool again.");
+            if (!first) return fail(STALE_PLAN);
             first = false;
             return plan;
           },
@@ -791,6 +809,7 @@ export class ModelService {
         });
       } finally {
         this.externalPlan = false;
+        this.memoryDiagrams = false;
       }
     });
   }
