@@ -50,6 +50,16 @@ pub trait Extractor {
     }
 }
 
+/// Languages that share one extractor and one import namespace (JavaScript uses the TypeScript
+/// grammar, so a `.ts` file can import a `.js` one).
+pub(crate) fn family(language: &str) -> &str {
+    if language == "javascript" {
+        "typescript"
+    } else {
+        language
+    }
+}
+
 pub fn extractor_for(language: &str) -> Option<Box<dyn Extractor>> {
     match language {
         "python" => Some(Box::new(PythonExtractor)),
@@ -191,14 +201,17 @@ pub(crate) fn parse_with(
 pub fn resolve_imports(files: &[FileFacts]) -> Vec<Vec<usize>> {
     let mut by_lang: BTreeMap<&str, BTreeMap<&str, usize>> = BTreeMap::new();
     for (i, f) in files.iter().enumerate() {
-        by_lang.entry(f.language).or_default().insert(&f.key, i);
+        by_lang
+            .entry(family(f.language))
+            .or_default()
+            .insert(&f.key, i);
     }
     files
         .iter()
         .enumerate()
         .map(|(i, f)| {
-            let keys = &by_lang[f.language];
-            let suffix = extractor_for(f.language).is_some_and(|e| e.suffix_match());
+            let keys = &by_lang[family(f.language)];
+            let suffix = extractor_for(family(f.language)).is_some_and(|e| e.suffix_match());
             let mut out: Vec<usize> = Vec::new();
             for cands in &f.imports {
                 let hit = cands.iter().find_map(|c| {

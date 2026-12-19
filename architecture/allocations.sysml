@@ -1,5 +1,7 @@
 // Allocations of logical elements to physical ones (hand-maintained, D176).
-// source and target are e_ IDs from .sysml/ids.json: a rename or move keeps them valid.
+// source is an e_ ID from .sysml/ids.json, and so is target: a rename or move keeps them valid.
+// targetGlob replaces target: a glob over @CodeRef paths (`;` separates patterns, a leading
+// `!` excludes, {a,b} lists alternatives); it covers every module and entry point it matches.
 // targetPath and targetSymbol only name the target in messages if it is removed.
 package Allocations {
     private import Physical::*;
@@ -11,6 +13,9 @@ package Allocations {
     }
     allocation a_e_0ag9j22cvcfq_a74eae18 {
         @Allocation { source = "e_0ag9j22cvcfq"; target = "e_4cmdg1d2nfgz"; targetPath = "crates/sysml-core/src/tools/diagram_tools.rs"; targetSymbol = "crates::sysml-core::tools::diagram_tools"; }
+    }
+    allocation a_e_0eqtnhb2c34e_2e27dff7 {
+        @Allocation { source = "e_0eqtnhb2c34e"; targetGlob = "src/client/rename-save**"; }
     }
     allocation a_e_0eqtnhb2c34e_74d64b38 {
         @Allocation { source = "e_0eqtnhb2c34e"; target = "e_k2repve83w2b"; targetPath = "src/client/plan-requests.ts"; targetSymbol = "src/client/plan-requests"; }
@@ -108,8 +113,8 @@ package Allocations {
     allocation a_e_1j0rkbh343hc_108b84fd {
         @Allocation { source = "e_1j0rkbh343hc"; target = "e_j1hcmq5ay28p"; targetPath = "crates/sysml-ls/src/hub.rs"; targetSymbol = "crates::sysml-ls::hub"; }
     }
-    allocation a_e_1ss2e5ktvp03_331affd6 {
-        @Allocation { source = "e_1ss2e5ktvp03"; targetGlob = ".github/workflows/deploy-branch-only.yml"; }
+    allocation a_e_1ss2e5ktvp03_af51c073 {
+        @Allocation { source = "e_1ss2e5ktvp03"; target = "e_f068gy0kmp70"; targetPath = ".github/workflows/deploy-branch-only.yml"; targetSymbol = ".github/workflows/deploy-branch-only.yml"; }
     }
     allocation a_e_1tsrp7jepk1c_e9ede5a5 {
         @Allocation { source = "e_1tsrp7jepk1c"; target = "e_ebrnf1gc20y5"; targetPath = "src/tree/tree-provider.ts"; targetSymbol = "src/tree/tree-provider#goToDefinition"; }
@@ -372,8 +377,8 @@ package Allocations {
     allocation a_e_4bafxj7f00s6_eda3a761 {
         @Allocation { source = "e_4bafxj7f00s6"; target = "e_k5ntvtwjjmsy"; targetPath = "crates/sysml-core/src/assist.rs"; targetSymbol = "crates::sysml-core::assist"; }
     }
-    allocation a_e_4fgcy1rxmzqt_7c7be53a {
-        @Allocation { source = "e_4fgcy1rxmzqt"; targetGlob = "esbuild.mjs"; }
+    allocation a_e_4fgcy1rxmzqt_d433052b {
+        @Allocation { source = "e_4fgcy1rxmzqt"; target = "e_e61qr4wga3z6"; targetPath = "esbuild.mjs"; targetSymbol = "esbuild.mjs"; }
     }
     allocation a_e_4jgxdtc63y2f_a505363e {
         @Allocation { source = "e_4jgxdtc63y2f"; target = "e_hj3gbtsseyd2"; targetPath = "crates/sysml-cli/src/apply_cmd.rs"; targetSymbol = "crates::sysml-cli::apply_cmd::run"; }
@@ -951,8 +956,8 @@ package Allocations {
     allocation a_e_bfdr4vwn6r4h_9acd6764 {
         @Allocation { source = "e_bfdr4vwn6r4h"; target = "e_r8w68h1ze0zv"; targetPath = "scripts/gallery-lib.ts"; targetSymbol = "scripts/gallery-lib"; }
     }
-    allocation a_e_bgfgbs67ghgr_30712557 {
-        @Allocation { source = "e_bgfgbs67ghgr"; targetGlob = "cli/build.mjs"; }
+    allocation a_e_bgfgbs67ghgr_ca808bd3 {
+        @Allocation { source = "e_bgfgbs67ghgr"; target = "e_9g5w7frbstxm"; targetPath = "cli/build.mjs"; targetSymbol = "cli/build"; }
     }
     allocation a_e_bgzpem7d9dgb_a674e126 {
         @Allocation { source = "e_bgzpem7d9dgb"; target = "e_ys9xf879w8pp"; targetPath = "src/diagram/commands.ts"; targetSymbol = "src/diagram/commands#newDiagram"; }
@@ -1446,8 +1451,8 @@ package Allocations {
     allocation a_e_k0meamdk7d19_f08569f8 {
         @Allocation { source = "e_k0meamdk7d19"; target = "e_xskgpks23nd2"; targetPath = "src/mcp/discovery.ts"; targetSymbol = "src/mcp/discovery"; }
     }
-    allocation a_e_k25xxb8ebt5q_036aa33d {
-        @Allocation { source = "e_k25xxb8ebt5q"; targetGlob = "scripts/install.sh"; }
+    allocation a_e_k25xxb8ebt5q_4dcdf453 {
+        @Allocation { source = "e_k25xxb8ebt5q"; target = "e_7t2tgxyx1jm9"; targetPath = "scripts/install.sh"; targetSymbol = "scripts/install.sh"; }
     }
     allocation a_e_k4f1xhjdp56g_6c6f29e4 {
         @Allocation { source = "e_k4f1xhjdp56g"; target = "e_1b8vaybnwdw2"; targetPath = "crates/sysml-core/src/edit/nest.rs"; targetSymbol = "crates::sysml-core::edit::nest"; }
