@@ -5,6 +5,7 @@
  */
 import type { VmNode, ViewModel } from "../../diagram/view-model.js";
 import { layoutSequence } from "./sequence-layout.js";
+import { routedCrossings } from "./layout-score.js";
 import { labelSize, loopExtent, loopSidesFor, type LoopExtent } from "./loops.js";
 import { PAD, PORT_SIZE, absoluteBoxes, describeBox, type Box, type Measure, type Pt } from "./geometry.js";
 
@@ -406,6 +407,61 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
     return { ...res, children: kids.map((c) => ({ ...c, ...best!.pos.get(c.id)! })), edges: (res.edges ?? []).map((e) => ({ ...e, sections: [] })) };
   };
 
+  /**
+   * Of ELK's first layout and a few reruns of the same graph (other cycle breaking, feedback edges routed round, thorough
+   * crossing minimisation, a hub centred among its neighbours), the one whose drawn lines cross least. ELK's route is used
+   * where it gave one, else a straight line between the node centres, which is how the renderer starts a line.
+   */
+  /** The most lines any one node has (self-loops not counted: they are not ELK edges). */
+  const hubDegree = (edges: NonNullable<ElkGraph["edges"]>): number => {
+    const d = new Map<string, number>();
+    for (const e of edges) for (const id of [e.sources[0]!, e.targets[0]!]) d.set(id, (d.get(id) ?? 0) + 1);
+    return Math.max(0, ...d.values());
+  };
+  const fewestCrossings = async (first: ElkGraph, graph: ElkGraph, edges: NonNullable<ElkGraph["edges"]>, loose: VmNode[], sizes: Map<string, { w: number; h: number }>, states: boolean): Promise<ElkGraph> => {
+    const crossingsIn = (r: ElkGraph): number => {
+      const boxes = new Map((r.children ?? []).map((c) => [c.id, { x: c.x ?? 0, y: c.y ?? 0, w: c.width, h: c.height }] as const));
+      const stored = new Map<string, Pt[]>();
+      for (const e of r.edges ?? []) { const sec = e.sections?.[0]; if (sec) stored.set(e.id, [sec.startPoint, ...(sec.bendPoints ?? []), sec.endPoint]); }
+      return routedCrossings(boxes, vm.edges.filter((e) => boxes.has(e.source) && boxes.has(e.target)), stored);
+    };
+    // The hub: the node with the most lines, if it has at least 6; it goes in the middle of the order with its neighbours either side.
+    const degree = new Map<string, number>();
+    for (const e of edges) for (const id of [e.sources[0]!, e.targets[0]!]) degree.set(id, (degree.get(id) ?? 0) + 1);
+    const hub = [...degree].sort((a, b) => b[1] - a[1])[0];
+    const variants: Record<string, string>[] = [
+      { "elk.layered.crossingMinimization.strategy": "LAYER_SWEEP", "elk.layered.thoroughness": "100" },
+      { "elk.layered.cycleBreaking.strategy": "DEPTH_FIRST", "elk.layered.thoroughness": "100" },
+      { "elk.layered.cycleBreaking.strategy": "GREEDY", "elk.layered.considerModelOrder.strategy": "NONE", "elk.layered.thoroughness": "100" },
+      { "elk.layered.nodePlacement.strategy": "NETWORK_SIMPLEX", "elk.layered.thoroughness": "100" },
+    ];
+    if (states) variants.push({ "elk.layered.feedbackEdges": "true", "elk.layered.cycleBreaking.strategy": "DEPTH_FIRST", "elk.layered.thoroughness": "100" }, { "elk.layered.layering.strategy": "LONGEST_PATH", "elk.layered.cycleBreaking.strategy": "DEPTH_FIRST", "elk.layered.thoroughness": "100" });
+    if (loose.length >= 7 && !states) variants.push({ "elk.layered.wrapping.strategy": "MULTI_EDGE", "elk.aspectRatio": "1.6", "elk.layered.thoroughness": "100" });
+    const orders: (string[] | undefined)[] = [undefined];
+    if (hub && hub[1] >= 6) {
+      const near = [...new Set(edges.flatMap((e) => (e.sources[0] === hub[0] ? [e.targets[0]!] : e.targets[0] === hub[0] ? [e.sources[0]!] : [])))];
+      const others = loose.map((k) => k.id).filter((id) => id !== hub[0] && !near.includes(id));
+      const ring = [...near, ...others];
+      const half = Math.ceil(ring.length / 2);
+      orders.push([...ring.slice(0, half), hub[0], ...ring.slice(half)]);
+    }
+    // A layout wider than the page's shape loses to any other; among the rest the fewest crossings wins.
+    const cost = (r: ElkGraph): number => crossingsIn(r) + (!states && aspectOf(r, sizes) > MAX_ASPECT ? 1000 : 0);
+    let best = first, bestN = cost(first);
+    for (const order of orders) for (const v of variants) {
+      if (bestN === 0) return best;
+      const g = JSON.parse(JSON.stringify(graph)) as ElkGraph;
+      g.layoutOptions = { ...g.layoutOptions, ...v, ...(order ? { "elk.layered.considerModelOrder.strategy": "NODES_AND_EDGES", "elk.layered.crossingMinimization.forceNodeModelOrder": "true" } : {}) };
+      if (order) g.children = order.map((id) => g.children!.find((c) => c.id === id)!);
+      try {
+        const alt = await elk.layout(g);
+        const n = cost(alt);
+        if (n < bestN) { best = alt; bestN = n; }
+      } catch { /* an option this ELK does not take: keep what there is */ }
+    }
+    return best;
+  };
+
   const place = async (pid: string | undefined, loose: VmNode[], sizes: Map<string, { w: number; h: number }>): Promise<{ pos: Map<string, { x: number; y: number }>; routes: { id: string; pts: Pt[] }[] }> => {
     const ids = new Set(loose.map((k) => k.id));
     const seen = new Map<string, NonNullable<ElkGraph["edges"]>[number]>();
@@ -506,6 +562,10 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
     try {
       const retry = JSON.stringify(graph);
       let res = await elk.layout(graph);
+      let searched = false;
+      // A dense flat level (a state machine, a hub with many interfaces) is laid out with a few other ELK settings and node
+      // orders; the result with the fewest crossings is kept (issues 760, 773).
+      if (!tree && !hidden.length && edges.length >= 6 && loose.length >= 5 && !loose.some((k) => children.has(k.id)) && (vm.kind === "stateTransition" || hubDegree(edges) >= 6)) { searched = true; res = await fewestCrossings(res, graph, edges, loose, sizes, flowsDown(vm) && vm.kind === "stateTransition"); }
       const firstRes = res;
       // A long chain makes a strip or a column far from the page's shape: wrap it into rows or columns (#215).
       let wrapped = false;
@@ -533,7 +593,8 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
       }
       const z = innerDown && !flowsDown(vm) ? zigzag(pid, loose, edges, sizes, between) : undefined;
       if (z) { res = { ...res, children: res.children?.map((c) => ({ ...c, ...z.get(c.id)! })) }; wrapped = true; zigged = true; }
-      if (edges.length && loose.length >= 7 && aspectOf(res, sizes) > MAX_ASPECT) {
+      // (A state machine keeps the layered flow chosen above: wrapping it into rows cost crossings.)
+      if (edges.length && loose.length >= 7 && aspectOf(res, sizes) > MAX_ASPECT && !(searched && vm.kind === "stateTransition")) {
         const again = JSON.parse(retry) as ElkGraph;
         again.layoutOptions = { ...again.layoutOptions, "elk.layered.wrapping.strategy": "MULTI_EDGE", "elk.aspectRatio": "1.6" };
         try {
@@ -577,6 +638,20 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
           if (Math.abs(t - y) > 0.5) moved = true;
         }
         if (moved) { res = { ...res, children: res.children.map((c) => ({ ...c, y: top.get(c.id)! })) }; wrapped = true; }
+      }
+      // The nodes of a package stacked in one column (a chain, a deep tree) make a page far taller than wide with its lines
+      // crossing in the margin: they are put in several columns in the order they stood (issue 728).
+      if (!wrapped && pid !== undefined && byId.get(pid)?.shape === "package" && loose.length >= 6 && res.children?.length === loose.length && new Set(res.children.map((c) => Math.round(c.x ?? 0))).size === 1) {
+        const order = [...res.children].sort((p, q) => (p.y ?? 0) - (q.y ?? 0));
+        const cols = Math.ceil(Math.sqrt(order.length)), perCol = Math.ceil(order.length / cols);
+        const colW = Array.from({ length: cols }, (_, c) => Math.max(...order.slice(c * perCol, (c + 1) * perCol).map((k) => k.width)));
+        const place2 = new Map<string, { x: number; y: number }>();
+        order.forEach((k, i) => {
+          const c = Math.floor(i / perCol);
+          place2.set(k.id, { x: colW.slice(0, c).reduce((t, w) => t + w + 80, 0), y: order.slice(c * perCol, i).reduce((t, o) => t + o.height + GAP, 0) });
+        });
+        res = { ...res, children: res.children.map((c) => ({ ...c, ...place2.get(c.id)! })) };
+        wrapped = true;
       }
       // A wrapped layout may leave an empty band above its first row or left of its first column: close it (#222).
       const kidsOut = res.children ?? [];
