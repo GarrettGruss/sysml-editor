@@ -656,27 +656,25 @@ export function editingTests(c: Ctx): Test[] {
       await waitFor(() => api.provider.viewKnows(fileNode.id), 10000, "the tree view has the new file");
       // A reveal made while the view is still settling can be dropped and VS Code does not report it (#776): repeat it
       // until the diagram reports the selection (a reveal of an already selected node is a no-op), instead of waiting once.
+      // The product reveal: it reveals the node object the view holds (a refresh replaces it; a stale one is never found).
       let lastReveal = -Infinity;
-      const traceFrom = api.selectionTrace().length;
-      const tStart = performance.now();
       let reveals = 0;
-      const revealErrors: string[] = [];
-      const chainState = (): string => {
-        const out: string[] = [];
-        for (let n: ModelNode | undefined = vehicle, i = 0; n && i < 10; n = api.provider.getParent(n), i++) out.push(`${n.kind}:${api.provider.viewKnows(n.id) ? "known" : "unknown"}:${api.provider.isHanded(n) ? "handed" : "not-handed"}:${String(api.provider.getTreeItem(n).collapsibleState)}`);
-        return out.join(" < ");
-      };
-      try { await waitFor(async () => {
-        if ((await metrics(diagram)).selected.includes("n2")) return true;
-        if (performance.now() - lastReveal > 2000) {
-          lastReveal = performance.now();
-          reveals++;
-          await api.view.reveal(vehicle, { select: true, focus: false }).then(() => { revealErrors.push("resolved"); }, (err: unknown) => { revealErrors.push(String(err).slice(0, 200)); });
-        }
-        return false;
-      }, 20000, "the diagram selects the Vehicle node"); } catch (e) {
+      const tStart = performance.now();
+      try {
+        await waitFor(async () => {
+          if ((await metrics(diagram)).selected.includes("n2")) return true;
+          if (performance.now() - lastReveal > 2000) {
+            lastReveal = performance.now();
+            reveals++;
+            await api.provider.reveal(vehicle);
+          }
+          return false;
+        }, 20000, "the diagram selects the Vehicle node");
+      } catch (e) {
         const m = await metrics(diagram);
-        assert.fail(`${e instanceof Error ? e.message : String(e)}; after ${Math.round(performance.now() - tStart)} ms and ${reveals} reveals of ${vehicle.id}: tree selection ${JSON.stringify(api.view.selection.map((x) => x.id))} visible=${api.view.visible}; reveals ${JSON.stringify(revealErrors)}; chain ${chainState()}; webview selection ${JSON.stringify(m.selected)}; nodes ${JSON.stringify(m.nodes.map((n) => n.id + ":" + (n.text ?? "")))}\nselection trace:\n${api.selectionTrace().slice(traceFrom).join("\n")}`);
+        const chain: string[] = [];
+        for (let n: ModelNode | undefined = vehicle, i = 0; n && i < 10; n = api.provider.getParent(n), i++) chain.push(`${n.kind}:${api.provider.viewKnows(n.id) ? "known" : "unknown"}:${api.provider.isHanded(n) ? "handed" : "not handed"}`);
+        assert.fail(`${e instanceof Error ? e.message : String(e)}; after ${Math.round(performance.now() - tStart)} ms and ${reveals} reveals: tree selection ${JSON.stringify(api.view.selection.map((x) => x.id))} visible=${api.view.visible}; chain ${chain.join(" < ")}; webview selection ${JSON.stringify(m.selected)}`);
       }
       assert.strictEqual(dirty(diagram), false, "following the tree selection does not dirty the diagram");
       assert.strictEqual(onDisk(diagram), diskBefore, "nor save it");

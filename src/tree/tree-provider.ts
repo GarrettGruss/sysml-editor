@@ -1,5 +1,4 @@
 /** VS Code adapter for the model tree: renders what tree-model.ts computes. */
-import { traceSelection } from "../diagram/selection-trace.js";
 import * as vscode from "vscode";
 import { holdSelection } from "./hold-selection.js";
 import { readTreeOptions, TREE_OPTION_KEYS, type TreeOptions } from "./options.js";
@@ -15,7 +14,7 @@ import { ELEMENT_MIME } from "../diagram/protocol.js";
 import { PLACEHOLDER_ID, effectiveName, placeholderNode, withPlaceholder, type NewEntryKind } from "./new-entry.js";
 import { RescanScheduler } from "./rescan-scheduler.js";
 import { HIDDEN_FOLDERS_GLOB, makeExcludeFilter, patternsFromObject } from "../util/exclude.js";
-import { folderNode, NO_MATCHES_NODE, allChildren, allFolderInfo, buildAllFilter, MAX_AUTO_EXPAND, messageText, tooManyMatchesNode, buildDiagramFilter, buildElementFilter, isMessageNode, keepElementNodes, keepFolderNodes, isExcludedPath, affectedDiagramNodes, affectedFolderNodes, childNodes, diagramChildren, diagramFolderInfo, diagramKindLabel, elementNames, fileChildren, fileName, firstErrorPosition, firstErrorText, diagramRoots, folderChildren, folderInfo, folderParent, folderRoots, isDiagramNode, isErrorNode, isFileNode, isFolderNode, isGroupNode, isLinkNode, isRelationsNode, linkTarget, nodeAtOffset, nodeInfo, resolveNode, elementContextValue, visibleDiagrams, workspaceUris, setMembershipsVisible, type DiagramFilter, type ElementFilter, type FolderEnv, type ModelNode } from "./tree-model.js";
+import { folderNode, NO_MATCHES_NODE, allChildren, allFolderInfo, buildAllFilter, MAX_AUTO_EXPAND, messageText, tooManyMatchesNode, buildDiagramFilter, buildElementFilter, isMessageNode, keepElementNodes, keepFolderNodes, isExcludedPath, revealTarget, affectedDiagramNodes, affectedFolderNodes, childNodes, diagramChildren, diagramFolderInfo, diagramKindLabel, elementNames, fileChildren, fileName, firstErrorPosition, firstErrorText, diagramRoots, folderChildren, folderInfo, folderParent, folderRoots, isDiagramNode, isErrorNode, isFileNode, isFolderNode, isGroupNode, isLinkNode, isRelationsNode, linkTarget, nodeAtOffset, nodeInfo, resolveNode, elementContextValue, visibleDiagrams, workspaceUris, setMembershipsVisible, type DiagramFilter, type ElementFilter, type FolderEnv, type ModelNode } from "./tree-model.js";
 import { type FolderChange } from "../shared/folder-change.js";
 
 export type TreeFilter = "elements" | "diagrams" | "all";
@@ -803,7 +802,7 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
     }
     this.revealTargets.set(node.id, Date.now());
     try {
-      await view.reveal(node, { select: true, focus: false, expand: false });
+      await view.reveal(revealTarget(this.handed, node), { select: true, focus: false, expand: false });
       setTimeout(() => this.revealTargets.delete(node.id), 300);
     } catch (e) {
       this.revealTargets.delete(node.id);
@@ -839,7 +838,7 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
       reveal: () => {
         // The selection this reveal makes is the extension's, not the user's (lastSurface, follow).
         this.revealTargets.set(node.id, Date.now());
-        return Promise.resolve(view.reveal(node, { select: true, focus: false, expand: false })).then(undefined, (e: unknown) => say(`SysML tree: reveal of ${node.id} failed: ${e instanceof Error ? e.message : String(e)}`));
+        return Promise.resolve(view.reveal(revealTarget(this.handed, node), { select: true, focus: false, expand: false })).then(undefined, (e: unknown) => say(`SysML tree: reveal of ${node.id} failed: ${e instanceof Error ? e.message : String(e)}`));
       },
       now: () => Date.now(),
       sleep: (ms) => new Promise<void>((r) => { wake = r; timer = setTimeout(() => { timer = undefined; r(); }, ms); }),
@@ -1141,7 +1140,6 @@ export function keepSelectionAcrossRefresh(index: ModelReader, view: vscode.Tree
     view.onDidChangeSelection((e) => {
       if (e.selection.length === 0 && last.length && Date.now() - refreshedAt < 1000) {
         lost = last;
-        traceSelection(`tree selection lost ${JSON.stringify(last.map((x) => x.id))}`);
         lostAt = Date.now();
         schedule();
         return;

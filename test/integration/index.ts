@@ -29,7 +29,6 @@ export type { Gesture, ReqGesture };
 // Structural copies of the extension's test API (importing src/ would pull the whole bundle into this compile).
 export interface ModelNode { id: string; uri: string; kind?: "folder" | "file" | "diagram" | "message" | "placeholder" | "relations" | "libraries" | "group" | "link" }
 export interface TestApi {
-  selectionTrace(): string[];
   rustClient?: unknown;
   rustTree?: unknown;
   /** The Markdown preview: reports from the preview script when `setReporting(true)` (a click on a link to a scratch file). */

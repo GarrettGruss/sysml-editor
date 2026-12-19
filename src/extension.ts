@@ -5,7 +5,6 @@ import { registerDodafCommands } from "./dodaf/commands.js";
 import * as vscode from "vscode";
 import { logEvent, relPath, type Logger, type LogLevel } from "./logger.js";
 import { registerCommand } from "./command-events.js";
-import { traceSelection, selectionTrace } from "./diagram/selection-trace.js";
 import { DiagramDrivenGuard, ignoreRestoredSelection, PendingFollow, selectionForOpenDiagrams, shouldFollowInTree } from "./diagram/selection-follow.js";
 import { ModelTreeDragAndDrop, ModelTreeProvider, type TreeFilter, VIEW_ID, goToDefinition, registerCursorSync, keepSelectionAcrossRefresh } from "./tree/tree-provider.js";
 import { NewEntryFlow, type NewEntryTestApi } from "./tree/new-entry-flow.js";
@@ -44,7 +43,6 @@ import type { ModelReader } from "./shared/model/reader.js";
 
 /** Returned from `activate` so integration tests can reach the internals. */
 export interface TestApi {
-  selectionTrace(): string[];
   rustClient: RustClient;
   /** The Model view's provider (the server's `model/tree`). */
   rustTree: RustTreeProvider | undefined;
@@ -240,10 +238,9 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     const id = nodeForElement(treeIndex, el)?.id;
     // The diagram selected this element itself, so the diagrams are following its node.
     followedId = id;
-    traceSelection(`markDriven id=${id} reveal=${reveal ? "made" : "skipped"} treeSel=${JSON.stringify(view.selection.map((x) => x.id))}`);
     if (!reveal) return Promise.resolve();
     diagramDriven.mark(id);
-    const done = (): void => { const sn = selectedIs(id); traceSelection(`driven.settled id=${id} selectedNow=${sn} treeSel=${JSON.stringify(view.selection.map((x) => x.id))}`); diagramDriven.settled(id, undefined, sn); };
+    const done = (): void => diagramDriven.settled(id, undefined, selectedIs(id));
     return Promise.resolve(reveal).then(done, done);
   };
   // A tree selection that found nothing to select yet (the diagrams' model has not caught up with the tree's, as with
@@ -258,8 +255,6 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     const pending = nodes.length === 1 && nodes[0]!.id === unfollowed.pending;
     if (!pending) unfollowed.clear();
     const restoredEcho = restored.consume(nodes);
-    const drivenEcho = diagramDriven.isEcho(nodes);
-    traceSelection(`treeSel ${JSON.stringify(nodes.map((x) => x.id))} drivenEcho=${drivenEcho} restoredEcho=${restoredEcho} followedId=${followedId} pending=${pending} ignoreRestored=${ignoreRestoredSelection({ restoredEcho, selection: nodes, followedId })}`);
     if (diagramDriven.consume(nodes) || (ignoreRestoredSelection({ restoredEcho, selection: nodes, followedId }) && !pending) || !vscode.workspace.getConfiguration("sysml").get<boolean>("tree.selectInDiagrams", true)) return;
     // Nothing to select in: do not read (and, with a lazy model, build) the index the diagrams use.
     if (diagrams.openDocuments().size === 0) { followedId = undefined; return; }
@@ -277,7 +272,6 @@ export function activate(context: vscode.ExtensionContext): TestApi {
       unfollowedTimer = setTimeout(followUnfollowed, 300);
     } else unfollowed.clear();
     followedId = nodes.length === 1 && hits.length ? nodes[0]!.id : undefined;
-    traceSelection(`follow hits=${hits.length} open=${diagrams.openDocuments().size} select=${JSON.stringify([...selectionForOpenDiagrams(hits, diagrams.openSelections())].map(([u, i]) => [u.split("/").pop(), i]))}`);
     for (const [uri, ids] of selectionForOpenDiagrams(hits, diagrams.openSelections())) diagrams.selectIfOpen(uri, ids);
   };
   const followUnfollowed = (): void => {
@@ -338,7 +332,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     uiDriver,
     provider,
     view,
-    keepSelectionAcrossRefresh(treeIndex, view, provider, (m) => log.warn(m), (n) => { traceSelection(`restore.mark ${n.id}`); restored.mark(n.id); }, (n) => { traceSelection(`restore.settled ${n.id} selectedNow=${selectedIs(n.id)}`); restored.settled(n.id, undefined, selectedIs(n.id)); }),
+    keepSelectionAcrossRefresh(treeIndex, view, provider, (m) => log.warn(m), (n) => restored.mark(n.id), (n) => restored.settled(n.id, undefined, selectedIs(n.id))),
     view.onDidChangeSelection((e) => followTreeSelection(e.selection)),
     { dispose: () => { if (unfollowedTimer) clearTimeout(unfollowedTimer); unfollowed.clear(); } },
     (diagramReader.index).onDidChange(followUnfollowed),
@@ -438,7 +432,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   context.subscriptions.push(markdown);
   // With the server's model the tests read it through `model.index` and `model.ready`.
   const testModel = new Proxy(model, { get: (t, p) => (p === "index" ? serverIndex : p === "ready" ? serverIndex.ready : Reflect.get(t, p, t) as unknown) });
-  return { selectionTrace, rustClient, rustTree, serverIndex, planCount: () => modelHost.planner?.count ?? 0, extendMarkdownIt: (md) => markdown.extendMarkdownIt(md), markdownPreview: markdown, model: testModel, provider: testProvider, view, agent, diagram: diagrams.testApi, dnd, edit, requirements: requirements.testApi, search: { post: (m) => search.handle(m), query: () => provider.query }, properties: { post: (m) => propertiesView.handle(m), state: () => propertiesView.lastState, select: (n) => properties.model.select(n, "tree") }, newEntry: newEntry.testApi, ui: uiDriver, surfaces: { noteTree: (nodes) => noteTreeSelection(nodes, false), noteText: noteTextSelection } };
+  return { rustClient, rustTree, serverIndex, planCount: () => modelHost.planner?.count ?? 0, extendMarkdownIt: (md) => markdown.extendMarkdownIt(md), markdownPreview: markdown, model: testModel, provider: testProvider, view, agent, diagram: diagrams.testApi, dnd, edit, requirements: requirements.testApi, search: { post: (m) => search.handle(m), query: () => provider.query }, properties: { post: (m) => propertiesView.handle(m), state: () => propertiesView.lastState, select: (n) => properties.model.select(n, "tree") }, newEntry: newEntry.testApi, ui: uiDriver, surfaces: { noteTree: (nodes) => noteTreeSelection(nodes, false), noteText: noteTextSelection } };
 }
 
 export function deactivate(): void {}

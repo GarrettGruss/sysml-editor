@@ -3336,7 +3336,7 @@ package PhysicalModel {
         }
     }
     part src_diagram_diagram_editor {
-        // hash: 11b6ea77ed1339ab
+        // hash: c7e41debe38dd5e7
         @CodeRef { path = "src/diagram/diagram-editor.ts"; symbol = "src/diagram/diagram-editor"; 'language' = "typescript"; }
     }
     part src_diagram_diagram_index {
@@ -3658,7 +3658,7 @@ package PhysicalModel {
         }
     }
     part src_diagram_selection_follow {
-        // hash: cfcd6f9e0b0ee764
+        // hash: 264b07d2df5c1cae
         @CodeRef { path = "src/diagram/selection-follow.ts"; symbol = "src/diagram/selection-follow"; 'language' = "typescript"; }
         action ignoreRestoredSelection {
             // hash: 387ce7519a1d695a
@@ -3671,18 +3671,6 @@ package PhysicalModel {
         action shouldFollowInTree {
             // hash: e780c37326ffdb76
             @CodeRef { path = "src/diagram/selection-follow.ts"; symbol = "src/diagram/selection-follow#shouldFollowInTree"; 'language' = "typescript"; }
-        }
-    }
-    part src_diagram_selection_trace {
-        // hash: 0409eb9948504744
-        @CodeRef { path = "src/diagram/selection-trace.ts"; symbol = "src/diagram/selection-trace"; 'language' = "typescript"; }
-        action selectionTrace {
-            // hash: 22a4e3a2b970cb9f
-            @CodeRef { path = "src/diagram/selection-trace.ts"; symbol = "src/diagram/selection-trace#selectionTrace"; 'language' = "typescript"; }
-        }
-        action traceSelection {
-            // hash: 9f808c9532cc3cdc
-            @CodeRef { path = "src/diagram/selection-trace.ts"; symbol = "src/diagram/selection-trace#traceSelection"; 'language' = "typescript"; }
         }
     }
     part src_diagram_session {
@@ -4326,10 +4314,10 @@ package PhysicalModel {
         }
     }
     part src_extension {
-        // hash: 8519d8a39ee3ac5b
+        // hash: fdc931ee96d4e3f6
         @CodeRef { path = "src/extension.ts"; symbol = "src/extension"; 'language' = "typescript"; }
         action activate {
-            // hash: e73bb8beb75b9d5d
+            // hash: 2fc325d817f1a3ea
             @CodeRef { path = "src/extension.ts"; symbol = "src/extension#activate"; 'language' = "typescript"; }
         }
         action deactivate {
@@ -5781,7 +5769,7 @@ package PhysicalModel {
         }
     }
     part src_tree_tree_model {
-        // hash: ec80683167bac205
+        // hash: 77b6d48425a763b0
         @CodeRef { path = "src/tree/tree-model.ts"; symbol = "src/tree/tree-model"; 'language' = "typescript"; }
         action affectedDiagramNodes {
             // hash: a9651b797b42dc64
@@ -6019,6 +6007,10 @@ package PhysicalModel {
             // hash: f18cc07a0093871f
             @CodeRef { path = "src/tree/tree-model.ts"; symbol = "src/tree/tree-model#resolveNode"; 'language' = "typescript"; }
         }
+        action revealTarget {
+            // hash: 4d88020dc2debb43
+            @CodeRef { path = "src/tree/tree-model.ts"; symbol = "src/tree/tree-model#revealTarget"; 'language' = "typescript"; }
+        }
         action rootNodes {
             // hash: d6ec7cceb2f9d8cf
             @CodeRef { path = "src/tree/tree-model.ts"; symbol = "src/tree/tree-model#rootNodes"; 'language' = "typescript"; }
@@ -6045,14 +6037,14 @@ package PhysicalModel {
         }
     }
     part src_tree_tree_provider {
-        // hash: ab75a77ed2141bfd
+        // hash: 535379a475153bb7
         @CodeRef { path = "src/tree/tree-provider.ts"; symbol = "src/tree/tree-provider"; 'language' = "typescript"; }
         action goToDefinition {
             // hash: 7ea24da661298b0b
             @CodeRef { path = "src/tree/tree-provider.ts"; symbol = "src/tree/tree-provider#goToDefinition"; 'language' = "typescript"; }
         }
         action keepSelectionAcrossRefresh {
-            // hash: 40aff5bea335e3a7
+            // hash: 97a9237eca93ae44
             @CodeRef { path = "src/tree/tree-provider.ts"; symbol = "src/tree/tree-provider#keepSelectionAcrossRefresh"; 'language' = "typescript"; }
         }
         action registerCursorSync {
@@ -8779,8 +8771,6 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_diagram_diagram_editor_to_src_diagram_resolve from src_diagram_diagram_editor to src_diagram_resolve;
     /* import edge */
-    dependency import_src_diagram_diagram_editor_to_src_diagram_selection_trace from src_diagram_diagram_editor to src_diagram_selection_trace;
-    /* import edge */
     dependency import_src_diagram_diagram_editor_to_src_diagram_session from src_diagram_diagram_editor to src_diagram_session;
     /* import edge */
     dependency import_src_diagram_diagram_editor_to_src_diagram_style from src_diagram_diagram_editor to src_diagram_style;
@@ -9318,8 +9308,6 @@ package PhysicalModel {
     dependency import_src_extension_to_src_diagram_resolve from src_extension to src_diagram_resolve;
     /* import edge */
     dependency import_src_extension_to_src_diagram_selection_follow from src_extension to src_diagram_selection_follow;
-    /* import edge */
-    dependency import_src_extension_to_src_diagram_selection_trace from src_extension to src_diagram_selection_trace;
     /* import edge */
     dependency import_src_extension_to_src_dodaf_commands from src_extension to src_dodaf_commands;
     /* import edge */
@@ -10036,8 +10024,6 @@ package PhysicalModel {
     dependency import_src_tree_tree_model_to_src_tree_related from src_tree_tree_model to src_tree_related;
     /* import edge */
     dependency import_src_tree_tree_provider_to_src_diagram_protocol from src_tree_tree_provider to src_diagram_protocol;
-    /* import edge */
-    dependency import_src_tree_tree_provider_to_src_diagram_selection_trace from src_tree_tree_provider to src_diagram_selection_trace;
     /* import edge */
     dependency import_src_tree_tree_provider_to_src_logger from src_tree_tree_provider to src_logger;
     /* import edge */
@@ -12925,8 +12911,6 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_extension_activate_to_src_diagram_selection_follow_shouldFollowInTree from src_extension::activate to src_diagram_selection_follow::shouldFollowInTree;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_extension_activate_to_src_diagram_selection_trace_traceSelection from src_extension::activate to src_diagram_selection_trace::traceSelection;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_extension_activate_to_src_dodaf_commands_registerDodafCommands from src_extension::activate to src_dodaf_commands::registerDodafCommands;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_extension_activate_to_src_logger_logEvent from src_extension::activate to src_logger::logEvent;
@@ -12936,6 +12920,8 @@ package PhysicalModel {
     dependency call_src_extension_activate_to_src_model_service_commands_registerModelCommands from src_extension::activate to src_model_service_commands::registerModelCommands;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_extension_activate_to_src_requirements_commands_registerRequirementsCommands from src_extension::activate to src_requirements_commands::registerRequirementsCommands;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_extension_activate_to_src_tree_library_commands_registerLibraryCommands from src_extension::activate to src_tree_library_commands::registerLibraryCommands;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_logger_logEvent_to_src_logger_formatEvent from src_logger::logEvent to src_logger::formatEvent;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
@@ -13608,8 +13594,6 @@ package PhysicalModel {
     dependency call_src_tree_tree_provider_goToDefinition_to_src_tree_tree_model_linkTarget from src_tree_tree_provider::goToDefinition to src_tree_tree_model::linkTarget;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_tree_tree_provider_goToDefinition_to_src_tree_tree_model_resolveNode from src_tree_tree_provider::goToDefinition to src_tree_tree_model::resolveNode;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_tree_tree_provider_keepSelectionAcrossRefresh_to_src_diagram_selection_trace_traceSelection from src_tree_tree_provider::keepSelectionAcrossRefresh to src_diagram_selection_trace::traceSelection;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_tree_tree_provider_keepSelectionAcrossRefresh_to_src_tree_tree_model_isDiagramNode from src_tree_tree_provider::keepSelectionAcrossRefresh to src_tree_tree_model::isDiagramNode;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
