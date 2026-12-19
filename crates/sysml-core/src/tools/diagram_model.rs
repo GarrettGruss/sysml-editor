@@ -493,8 +493,9 @@ pub(super) fn remove_items_repointing(
     doc: &Value,
     ids: &[String],
     vm: Option<&Vm>,
+    keep_members: bool,
 ) -> Value {
-    let out = remove_items(doc, ids, vm);
+    let out = remove_items(doc, ids, vm, keep_members);
     let node_ids: HashSet<&str> = items(doc, "nodes").iter().map(id_of).collect();
     let nodes: Vec<String> = ids
         .iter()
@@ -504,7 +505,7 @@ pub(super) fn remove_items_repointing(
     if nodes.is_empty() {
         return out;
     }
-    let gone = with_descendants(doc, &nodes, vm);
+    let gone = with_descendants(doc, &nodes, vm, keep_members);
     let mut kept = doc.clone();
     kept["nodes"] = out["nodes"].clone();
     let moved = refresh_edges(ctx, r, uri, kept);
@@ -1507,15 +1508,26 @@ pub(super) fn derived_edges(
 // ---------------------------------------------------------------- edits.ts
 
 /// `withDescendants`: the nodes under `ids` (children, and ports on them).
-pub(super) fn with_descendants(doc: &Value, ids: &[String], vm: Option<&Vm>) -> HashSet<String> {
+///
+/// With `keep_members` only what is attached to a node (its ports) goes with it, not the nodes
+/// drawn inside it.
+pub(super) fn with_descendants(
+    doc: &Value,
+    ids: &[String],
+    vm: Option<&Vm>,
+    keep_members: bool,
+) -> HashSet<String> {
     let mut gone: HashSet<String> = ids.iter().cloned().collect();
     let mut links: Vec<(String, String)> = Vec::new();
-    for n in items(doc, "nodes") {
-        if let Some(p) = n["parent"].as_str() {
-            links.push((id_of(n).to_string(), p.to_string()));
+    if !keep_members {
+        for n in items(doc, "nodes") {
+            if let Some(p) = n["parent"].as_str() {
+                links.push((id_of(n).to_string(), p.to_string()));
+            }
         }
     }
     for (id, parent, attached) in vm.map_or(&[][..], |v| &v.nodes[..]) {
+        let parent = if keep_members { &None } else { parent };
         for x in [parent, attached].into_iter().flatten() {
             links.push((id.clone(), x.clone()));
         }
@@ -1535,7 +1547,15 @@ pub(super) fn with_descendants(doc: &Value, ids: &[String], vm: Option<&Vm>) -> 
 }
 
 /// `removeItems`: nodes with what lies in them, and every line at any of them.
-pub(super) fn remove_items(doc: &Value, ids: &[String], vm: Option<&Vm>) -> Value {
+///
+/// With `keep_members` a removed node's child nodes stay: each moves up to the removed node's
+/// parent (or the top level), keeping its place on the canvas.
+pub(super) fn remove_items(
+    doc: &Value,
+    ids: &[String],
+    vm: Option<&Vm>,
+    keep_members: bool,
+) -> Value {
     let node_ids: HashSet<&str> = items(doc, "nodes").iter().map(id_of).collect();
     let edge_ids: HashSet<&str> = items(doc, "edges").iter().map(id_of).collect();
     let wanted: Vec<String> = ids
@@ -1551,7 +1571,7 @@ pub(super) fn remove_items(doc: &Value, ids: &[String], vm: Option<&Vm>) -> Valu
         .filter(|i| node_ids.contains(i.as_str()))
         .cloned()
         .collect();
-    let gone = with_descendants(doc, &nodes, vm);
+    let gone = with_descendants(doc, &nodes, vm, keep_members);
     let mut gone_edges: HashSet<String> = wanted
         .iter()
         .filter(|i| edge_ids.contains(i.as_str()))
@@ -1567,7 +1587,13 @@ pub(super) fn remove_items(doc: &Value, ids: &[String], vm: Option<&Vm>) -> Valu
         items(doc, "nodes")
             .iter()
             .filter(|n| !gone.contains(id_of(n)))
-            .cloned()
+            .map(|n| {
+                if keep_members {
+                    lifted(doc, n, &gone)
+                } else {
+                    n.clone()
+                }
+            })
             .collect(),
     );
     out["edges"] = Value::Array(
@@ -1582,6 +1608,45 @@ pub(super) fn remove_items(doc: &Value, ids: &[String], vm: Option<&Vm>) -> Valu
             .collect(),
     );
     out
+}
+
+/// A node whose parent was removed, moved up to the nearest kept ancestor with its place on the
+/// canvas unchanged.
+fn lifted(doc: &Value, n: &Value, gone: &HashSet<String>) -> Value {
+    let Some(first) = n["parent"].as_str().filter(|p| gone.contains(*p)) else {
+        return n.clone();
+    };
+    let mut pos = n["x"].as_f64().zip(n["y"].as_f64());
+    let mut up = Some(first.to_string());
+    for _ in 0..100 {
+        let Some(cur) = up.clone().filter(|u| gone.contains(u)) else {
+            break;
+        };
+        let Some(p) = items(doc, "nodes").iter().find(|m| id_of(m) == cur) else {
+            break;
+        };
+        pos = pos.and_then(|(x, y)| Some((x + p["x"].as_f64()?, y + p["y"].as_f64()?)));
+        up = p["parent"].as_str().map(str::to_string);
+    }
+    let mut m = n.as_object().cloned().unwrap_or_default();
+    m.remove("parent");
+    m.remove("x");
+    m.remove("y");
+    if let Some(u) = up.filter(|u| !gone.contains(u)) {
+        m.insert("parent".into(), json!(u));
+    }
+    if let Some((x, y)) = pos {
+        let num = |v: f64| {
+            if v.fract() == 0.0 {
+                json!(v as i64)
+            } else {
+                json!(v)
+            }
+        };
+        m.insert("x".into(), num(x));
+        m.insert("y".into(), num(y));
+    }
+    Value::Object(m)
 }
 
 // ---------------------------------------------------------------- visibility.ts (expose)
@@ -1786,7 +1851,7 @@ pub(super) fn set_members(
             }
             Some(id) if !wanted.contains(&c.key) => {
                 let vm_now = if &cur == doc { vm } else { None };
-                cur = remove_items(&cur, &[id], vm_now);
+                cur = remove_items(&cur, &[id], vm_now, false);
                 removed += 1;
             }
             _ => {}

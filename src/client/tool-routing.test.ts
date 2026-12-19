@@ -37,6 +37,14 @@ describe("tool routing (sysml.core rust)", () => {
     }
   });
 
+  it("marks the diagrams open in an editor in the diagram list (#766)", async () => {
+    const text = JSON.stringify({ diagrams: [{ path: "a.sysmld", open: false }, { path: "b.sysmld", open: false }] });
+    const f = fake({ text, structured: JSON.parse(text) }, { openDiagrams: () => ["b.sysmld"] });
+    const r = await routeTool("sysml_list_diagrams", {}, f.router);
+    expect((JSON.parse(r.text) as { diagrams: { path: string; open: boolean }[] }).diagrams.map((d) => d.open)).toEqual([false, true]);
+    expect((r.structured as { diagrams: { open: boolean }[] }).diagrams.map((d) => d.open)).toEqual([false, true]);
+  });
+
   it("creates in the server and places on an open diagram in the same apply (one undo step)", async () => {
     const plan = { edits: [], description: "Add x" } as never;
     const f = fake({ text: '{"created":{"qualifiedName":"P::x"}}', structured: { created: { qualifiedName: "P::x" } }, tsPlan: plan }, { openDiagrams: () => ["d.sysmld"] });

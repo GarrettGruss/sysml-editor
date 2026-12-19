@@ -142,38 +142,6 @@
       ]
     },
     {
-      "id": "e4",
-      "ref": "SysMLEditorComponents::DiagramHost::diagramAgentServiceToDiagramStyleEditor",
-      "source": "n6",
-      "target": "n4",
-      "points": [
-        {
-          "x": 506,
-          "y": 172
-        },
-        {
-          "x": 506,
-          "y": 182
-        },
-        {
-          "x": 1279,
-          "y": 182
-        },
-        {
-          "x": 1279,
-          "y": 675
-        },
-        {
-          "x": 1085,
-          "y": 675
-        },
-        {
-          "x": 1085,
-          "y": 735
-        }
-      ]
-    },
-    {
       "id": "e5",
       "ref": "SysMLEditorComponents::DiagramHost::diagramCommandBindingToDiagramAuthoring",
       "source": "n5",
