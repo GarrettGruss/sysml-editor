@@ -899,13 +899,12 @@ package SysMLEditorComponents {
     /* ================= Subsystem 5: VS Code extension host (src/) ================= */
 
     #System part def ExtensionHost {
-        doc /* Activates the extension, selects the Rust or TypeScript core, finds and supervises the language server, forwards intents of the webviews, the tree and the agent tools to it.
-            Subcomponents (level 3): Activation, CoreSelector, CompareMode, ServerSupervisor, ProjectSupport, ServerModelClient, PlanClient, ToolRouter, ReverseRequestHandler. The code is listed in each of them. */
+        doc /* Activates the extension, finds and supervises the language server, forwards intents of the webviews, the tree and the agent tools to it.
+            Subcomponents (level 3): Activation, CoreSelector, ServerSupervisor, ProjectSupport, ServerModelClient, PlanClient, ToolRouter, ReverseRequestHandler. The code is listed in each of them. */
         port lsp : LspPort;
         port vscodeApi : VsCodeApiPort;
         part activation : StructureExtensionHost::Activation;
         part coreSelector : StructureExtensionHost::CoreSelector;
-        part compareMode : StructureExtensionHost::CompareMode;
         part serverSupervisor : StructureExtensionHost::ServerSupervisor;
         part projectSupport : StructureExtensionHost::ProjectSupport;
         part serverModelClient : StructureExtensionHost::ServerModelClient;
@@ -923,10 +922,8 @@ package SysMLEditorComponents {
         port toSearchView : CallPort;
         port toUiDriver : CallPort;
         bind fromDodafGenerator = serverModelClient.fromDodafGenerator;
-        bind fromToolchain = compareMode.fromToolchain;
         bind lsp = serverSupervisor.lsp;
         bind toTypeScriptCore = activation.toTypeScriptCore;
-        bind toTypeScriptCore = compareMode.toTypeScriptCore;
         bind toTypeScriptCore = planClient.toTypeScriptCore;
         bind toTypeScriptCore = reverseRequestHandler.toTypeScriptCore;
         bind toTypeScriptCore = serverModelClient.toTypeScriptCore;
@@ -934,15 +931,12 @@ package SysMLEditorComponents {
         bind toDiagramHost = activation.toDiagramHost;
         bind toMcp = activation.toMcp;
         bind toModelHost = activation.toModelHost;
-        bind toModelHost = compareMode.toModelHost;
         bind toModelTree = activation.toModelTree;
         bind toPropertiesView = activation.toPropertiesView;
         bind toSearchView = activation.toSearchView;
         bind toUiDriver = activation.toUiDriver;
         bind toUiDriver = projectSupport.toUiDriver;
         bind vscodeApi = activation.vscodeApi;
-        interface activationToCompareMode : ActivationToCompareMode
-            connect activation.toCompareMode to compareMode.fromActivation;
         interface activationToPlanClient : ActivationToPlanClient
             connect activation.toPlanClient to planClient.fromActivation;
         interface activationToProjectSupport : ActivationToProjectSupport
@@ -955,10 +949,6 @@ package SysMLEditorComponents {
             connect activation.toServerSupervisor to serverSupervisor.fromActivation;
         interface activationToToolRouter : ActivationToToolRouter
             connect activation.toToolRouter to toolRouter.fromActivation;
-        interface compareModeToServerModelClient : CompareModeToServerModelClient
-            connect compareMode.toServerModelClient to serverModelClient.fromCompareMode;
-        interface compareModeToServerSupervisor : CompareModeToServerSupervisor
-            connect compareMode.toServerSupervisor to serverSupervisor.fromCompareMode;
         interface serverSupervisorToCoreSelector : ServerSupervisorToCoreSelector
             connect serverSupervisor.toCoreSelector to coreSelector.fromServerSupervisor;
         interface projectSupportToServerSupervisor : ProjectSupportToServerSupervisor
@@ -1716,24 +1706,20 @@ package SysMLEditorComponents {
             connect rustParserGate.toTsParserGate to tsParserGate.fromRustParserGate;
     }
     #System part def CiWorkflow {
-        doc /* The pull request checks: type check, tests, cargo tests, parser gate, check of the architecture model and drift, deploy-branch-only guard, nightly core comparison.
-            Subcomponents (level 3): PullRequestChecks, DeployBranchGuard, NightlyCompare. The code is listed in each of them.
-            Performs RunCiChecks and RunNightlyCompare for the whole workflow: the scripts those workflows run belong to the leaves of ParserGate, Bundler and ReleaseWorkflow, so the two functions are traced to them from here and no leaf of this component owns a script. */
+        doc /* The pull request checks: type check, tests, cargo tests, parser gate, check of the architecture model and drift, deploy-branch-only guard, .
+            Subcomponents (level 3): PullRequestChecks, DeployBranchGuard. The code is listed in each of them.
+            Performs RunCiChecks for the whole workflow: the scripts those workflows run belong to the leaves of ParserGate, Bundler and ReleaseWorkflow, so the function is traced to them from here and no leaf of this component owns a script. */
         perform action checks : RunCiChecks;
-        perform action nightly : RunNightlyCompare;
         part pullRequestChecks : StructureToolchain::PullRequestChecks;
         part deployBranchGuard : StructureToolchain::DeployBranchGuard;
-        part nightlyCompare : StructureToolchain::NightlyCompare;
         port cli : CliPort;
         port github : GitHubPort;
         port toBundler : CliPort;
         port toParserGate : CliPort;
         bind cli = pullRequestChecks.cli;
         bind github = deployBranchGuard.github;
-        bind github = nightlyCompare.github;
         bind github = pullRequestChecks.github;
         bind toBundler = pullRequestChecks.toBundler;
-        bind toParserGate = nightlyCompare.toParserGate;
         bind toParserGate = pullRequestChecks.toParserGate;
     }
     #System part def ReleaseWorkflow {
@@ -1791,9 +1777,8 @@ package SysMLEditorComponents {
     /* ================= Subsystem 11: TypeScript core (legacy, src/parser, src/model, src/edit, src/agent-tools) ================= */
 
     #System part def TsParser {
-        doc /* The TypeScript copy of the parser (ANTLR4 generated parser, DFA snapshot and exact reference), used when sysml.core is typescript or compare. Must stay free of vscode.
+        doc /* The TypeScript copy of the parser (ANTLR4 generated parser, DFA snapshot and exact reference), kept until the removal PRs of #514. Must stay free of vscode.
             Code: src/parser/**. */
-        perform action parseTs : ParseWithTypeScriptCore;
         port fromExtensionHost : ~ModelPort;
         port fromToolchain : ~ModelPort;
         port fromTsModelIndex : ~ModelPort;
@@ -1843,7 +1828,7 @@ package SysMLEditorComponents {
         port toTsModelIndex : ModelPort;
     }
     part def TypeScriptCore {
-        doc /* Subsystem 11, the legacy TypeScript core (sysml.core set to typescript or compare): the parser, model index, edit planner and tool handlers that ship in the extension bundle, with no vscode import. It is the opt-in alternative to the Rust core (SysmlCore) and is removed in v0.13.0 (issue 514). Its code is in src/parser, src/model, src/edit and src/agent-tools; the extension host, the webviews, the MCP server and the build scripts import it directly, and the Rust components never do.
+        doc /* Subsystem 11, the legacy TypeScript core (unreachable since compare mode and the sysml.core fallback were removed): the parser, model index, edit planner and tool handlers that ship in the extension bundle, with no vscode import. It is no longer selectable (the Rust core is the only core, SysmlCore) and is removed in v0.13.0 (issue 514). Its code is in src/parser, src/model, src/edit and src/agent-tools; the extension host, the webviews, the MCP server and the build scripts import it directly, and the Rust components never do.
             Subcomponents (level 2): TsParser, TsModelIndex, TsEditPlanner, TsToolHandlers. The code is listed in each of them. */
         part tsParser : TsParser;
         part tsModelIndex : TsModelIndex;

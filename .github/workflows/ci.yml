@@ -133,8 +133,12 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run build
-      - run: npm run package
-      - run: npm run check:vsix
+      # No universal vsix (D4): the installed-extension tests use the linux-x64 package with the debug server inside.
+      - name: Package the vsix with the server binary
+        run: |
+          mkdir -p binaries/linux-x64 && cp target/debug/sysml binaries/linux-x64/sysml
+          npx tsx scripts/package-targets.ts --no-build --binaries binaries linux-x64
+          npm run check:vsix -- sysml-editor-linux-x64-*.vsix
       - uses: actions/upload-artifact@v4
         with:
           name: build

@@ -174,7 +174,7 @@ async function editsThroughTheServer(api: EditApi, folder: string, rc: Rc): Prom
 
 /** Runs with `sysml.core: rust` in the user settings (see runTest.ts): the Rust server must publish the diagnostics and survive crashes (D127). */
 /** An edit, a relationship and a delete impact check go through the server and build no TypeScript ModelIndex (#617). */
-async function editServiceBuildsNoIndex(api: { serverIndex: { findByQualifiedName(qn: string): unknown[] }; indexBuilds(): number; edit: GroupApi["edit"]; agent: { call(name: string, input: object): Promise<{ text: string; isError?: boolean }> } }): Promise<void> {
+async function editServiceBuildsNoIndex(api: { serverIndex: { findByQualifiedName(qn: string): unknown[] }; typescriptIndexBuilt(): boolean; edit: GroupApi["edit"]; agent: { call(name: string, input: object): Promise<{ text: string; isError?: boolean }> } }): Promise<void> {
   const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
   for (let i = 0; i < 100 && api.serverIndex.findByQualifiedName("G::Wheel").length === 0; i++) await sleep(200);
   const q = (qn: string): unknown => {
@@ -182,7 +182,6 @@ async function editServiceBuildsNoIndex(api: { serverIndex: { findByQualifiedNam
     assert.ok(e, `${qn} is in the server's model`);
     return e;
   };
-  const builds = api.indexBuilds();
   const svc = api.edit;
   const edit = await svc.setProperties!({ element: q("G::Wheel") }, { documentation: "a wheel" });
   assert.ok(edit.ok, `edit: ${edit.reason ?? "failed"}`);
@@ -199,7 +198,7 @@ async function editServiceBuildsNoIndex(api: { serverIndex: { findByQualifiedNam
   assert.ok(!/No element with qualified name/.test(plan.text), "the generator found G in the server's model");
   const write = await api.agent.call("sysml_dodaf_generate", { root: "G", plan: false });
   assert.ok(!/No element with qualified name/.test(write.text), `the non-plan generator found G in the server's model: ${write.text.slice(0, 200)}`);
-  assert.strictEqual(api.indexBuilds(), builds, "an edit, a relationship, a delete impact check and a DoDAF plan built the TypeScript ModelIndex");
+  assert.strictEqual(api.typescriptIndexBuilt(), false, "an edit, a relationship, a delete impact check and a DoDAF plan built the TypeScript ModelIndex");
   console.log("ok - rust core: edit, relationship, delete impact and DoDAF plan build no TypeScript index");
 }
 
@@ -323,7 +322,7 @@ export async function run(): Promise<void> {
   // Diagram diagnostics (#619): the linter reads the server's index; the TypeScript index is never built in this window.
   const seqUri = vscode.Uri.file(path.join(folder, "seq.sysmld"));
   await until("the diagram problem in Problems", () => vscode.languages.getDiagnostics(seqUri).some((d) => d.source === "sysml" && d.code === "lifeline-without-messages"));
-  assert.strictEqual((api as unknown as { indexBuilds(): number }).indexBuilds(), 0, "the TypeScript index was not built for the diagram diagnostics");
+  assert.strictEqual((api as unknown as { typescriptIndexBuilt(): boolean }).typescriptIndexBuilt(), false, "the TypeScript index was not built for the diagram diagnostics");
   console.log("ok - rust core: a diagram problem reaches Problems with no TypeScript index build");
 
   // One crash: the server restarts, the open buffer is re-sent, diagnostics come back.
