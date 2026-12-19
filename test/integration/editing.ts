@@ -1577,8 +1577,8 @@ export function editingTests(c: Ctx): Test[] {
       await vscode.commands.executeCommand("sysml.goToDefinition", "EdGoTo::Vehicle");
       await waitFor(() => vscode.window.activeTextEditor?.document.uri.fsPath === uriOf(model).fsPath, 10000, "the file opens");
       await waitFor(async () => {
-        const c = JSON.parse((await viaMcp(api, "sysml_get_editor_context", {})).text) as { lastSurface?: string; text?: { cursor?: string } };
-        return c.lastSurface === "text" && c.text?.cursor === "EdGoTo::Vehicle";
+        const c = JSON.parse((await viaMcp(api, "sysml_get_editor_context", {})).text) as { lastSurface?: string; text?: { cursor?: { qualifiedName?: string } | null } };
+        return c.lastSurface === "text" && c.text?.cursor?.qualifiedName === "EdGoTo::Vehicle";
       }, 10000, "the context reports the command's selection as the text selection");
       let failed = "";
       try { await vscode.commands.executeCommand("sysml.goToDefinition", "No::Such"); } catch (e) { failed = String(e); }
