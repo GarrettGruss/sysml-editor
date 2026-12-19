@@ -402,11 +402,19 @@ pub enum PhysicalAction {
     },
     /// Allocate a logical element to physical ones (or remove the allocation) in the allocation file
     Allocate {
-        /// Logical element: qualified name or e_ ID
-        logical: String,
-        /// Physical element: path[::symbol], qualified name, e_ ID, or a glob such as src/dodaf/** (one or more)
-        #[arg(required = true, num_args = 1.., value_name = "PHYSICAL")]
+        /// Logical element: qualified name or e_ ID (omit with --batch)
+        logical: Option<String>,
+        /// Physical element: path[::symbol] (a short symbol works when unambiguous), qualified name,
+        /// e_ ID, or a glob such as src/dodaf/** or src/{a,b}.rs; `!GLOB` excludes paths from the globs
+        #[arg(num_args = 0.., value_name = "PHYSICAL")]
         physical: Vec<String>,
+        /// A glob even without wildcards, for example --glob esbuild.mjs (repeatable)
+        #[arg(long, value_name = "GLOB")]
+        glob: Vec<String>,
+        /// Allocate many at once: a file (or - for stdin) with one `LOGICAL TARGET [TARGET...]` per
+        /// line; `#` starts a comment
+        #[arg(long, value_name = "FILE")]
+        batch: Option<String>,
         /// Remove the allocations instead of adding them
         #[arg(long)]
         remove: bool,

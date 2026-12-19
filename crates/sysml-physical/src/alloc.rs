@@ -213,7 +213,9 @@ pub fn write_allocations(package: &str, allocations: &[Allocation]) -> String {
     all.dedup_by(|a, b| a.key() == b.key());
     let mut o = String::new();
     o.push_str("// Allocations of logical elements to physical ones (hand-maintained, D176).\n");
-    o.push_str("// source and target are e_ IDs from .sysml/ids.json: a rename or move keeps them valid.\n");
+    o.push_str("// source is an e_ ID from .sysml/ids.json, and so is target: a rename or move keeps them valid.\n");
+    o.push_str("// targetGlob replaces target: a glob over @CodeRef paths (`;` separates patterns, a leading\n");
+    o.push_str("// `!` excludes, {a,b} lists alternatives); it covers every module and entry point it matches.\n");
     o.push_str(
         "// targetPath and targetSymbol only name the target in messages if it is removed.\n",
     );
