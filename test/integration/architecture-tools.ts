@@ -240,7 +240,7 @@ export function architectureTests(c: Ctx): Test[] {
       const f = "tmp-fleet-style.sysmld";
       const onDisk = readFileSync(uriOf(f).fsPath, "utf8");
       await open(f);
-      const d = () => doc(f) as unknown as { frame?: { title?: string; kind?: string }; banner?: string; nodes: { id: string; ref?: string; style?: Record<string, unknown> }[] };
+      const d = () => doc(f) as unknown as { frame?: { title?: string; kind?: string; legend?: string }; banner?: string; nodes: { id: string; ref?: string; style?: Record<string, unknown> }[] };
       const answers: (string | undefined)[] = [];
       const messages: string[] = [];
       api.diagram.setUi({
@@ -251,6 +251,9 @@ export function architectureTests(c: Ctx): Test[] {
       answers.push("Fleet overview", "bdd");
       await vscode.commands.executeCommand("sysml.diagram.setFrame");
       await waitFor(() => d().frame?.title === "Fleet overview" && d().frame?.kind === "bdd", 10000, "the frame is set");
+      answers.push("Legend text");
+      await vscode.commands.executeCommand("sysml.diagram.setLegend");
+      await waitFor(() => d().frame?.legend === "Legend text" && d().frame?.title === "Fleet overview", 10000, "the legend is set");
       answers.push("UNCLASSIFIED");
       await vscode.commands.executeCommand("sysml.diagram.setBanner");
       await waitFor(() => d().banner === "UNCLASSIFIED", 10000, "the banner is set");
@@ -281,7 +284,7 @@ export function architectureTests(c: Ctx): Test[] {
       await waitSettled(uriOf(f), { present: ["UNCLASSIFIED", "Fleet overview", "#64b5f6"] }, 15000, "the saved file carries frame, banner and style");
       await close();
       await open(f);
-      assert.deepStrictEqual([d().frame, d().banner, d().nodes.find((n) => n.id === "n1")!.style], [{ title: "Fleet overview", kind: "bdd" }, "UNCLASSIFIED", { fill: "#64b5f6", font: { color: "red" } }], "restored after reopen");
+      assert.deepStrictEqual([d().frame, d().banner, d().nodes.find((n) => n.id === "n1")!.style], [{ title: "Fleet overview", kind: "bdd", legend: "Legend text" }, "UNCLASSIFIED", { fill: "#64b5f6", font: { color: "red" } }], "restored after reopen");
       answers.push("");
       await vscode.commands.executeCommand("sysml.diagram.setBanner");
       await waitFor(() => d().banner === undefined, 10000, "an empty banner removes it");

@@ -11,6 +11,8 @@ const isConnect = (kind: string): boolean => CONNECT_TOOLS.has(kind);
 export type Tool = { kind: "add"; item: PaletteItem } | { kind: "connect"; relation?: Relation };
 export type Field = "name" | "shortName" | "type" | "multiplicity" | "documentation";
 export type TransitionField = "trigger" | "guard" | "effect";
+/** A part of the frame or banner the user can select on the canvas. */
+export type FramePart = "frame" | "legend" | "banner";
 export interface Suggestion { name: string; qualifiedName: string; library: boolean }
 
 export interface ToolsHost {
@@ -23,6 +25,8 @@ export interface ToolsHost {
   toggleLegend(show: boolean): void;
   /** The Requirements View containment edges toggle (D73). */
   toggleContainment(show: boolean): void;
+  /** The frame title, kind or legend, or the banner, changed in Properties (empty text removes it). */
+  onFrameText(part: "title" | "kind" | "legend" | "banner", text: string): void;
 }
 
 export interface PropertiesState {
@@ -226,6 +230,42 @@ export class Tools {
     this.body.replaceChildren(...rows);
   }
 
+  /** Show the fields of the selected frame, legend or banner. */
+  setFrameSelection(vm: ViewModel, part: FramePart): void {
+    this.shown = undefined;
+    this.shownEdge = undefined;
+    this.inputs.clear();
+    const rows: HTMLElement[] = [];
+    const ro = (label: string, value: string) => { const row = el("div", "props-row"); row.append(el("label", undefined, label), el("div", "props-ro props-kind", value)); return row; };
+    const field = (key: "title" | "kind" | "legend" | "banner", label: string, value: string, multiline: boolean, placeholder: string) => {
+      const row = el("div", "props-row");
+      const l = el("label", undefined, label);
+      const input = multiline ? el("textarea") : el("input");
+      input.id = `prop-${key}`;
+      input.dataset.field = key;
+      input.value = value;
+      input.placeholder = placeholder;
+      l.htmlFor = input.id;
+      if (input instanceof HTMLInputElement) input.type = "text"; else input.rows = 4;
+      (input as HTMLElement).addEventListener("keydown", (ev) => { const e = ev as KeyboardEvent; { if (e.key === "Escape") { input.value = value; input.blur(); } else if (e.key === "Enter" && input instanceof HTMLInputElement) input.blur(); e.stopPropagation(); } });
+      input.addEventListener("change", () => { if (input.value !== value) this.cb.onFrameText(key, input.value); });
+      this.inputs.set(key, input);
+      row.append(l, input);
+      rows.push(row);
+    };
+    if (part === "banner") {
+      rows.push(ro("Kind", "Banner"));
+      field("banner", "Banner text", vm.banner ?? "", false, "Empty removes the banner");
+    } else {
+      rows.push(ro("Kind", part === "legend" ? "Frame legend" : "Frame"));
+      field("title", "Title", vm.frame?.title ?? "", false, "Empty removes the frame");
+      field("kind", "Frame kind", vm.frame?.kind ?? "", false, "e.g. bdd, ibd, act, stm");
+      field("legend", "Legend", vm.frame?.legend ?? "", true, "Drawn once inside the frame");
+    }
+    rows.push(el("p", "props-hint", "Kept in memory until the diagram is saved."));
+    this.body.replaceChildren(...rows);
+  }
+
   /** Show the node when exactly one is selected. */
   setSelection(vm: ViewModel | undefined, ids: readonly string[]): void {
     this.shownEdge = undefined;
@@ -335,7 +375,7 @@ export class Tools {
 
   // ---- test API ----------------------------------------------------------------------------
 
-  setField(field: Field | TransitionField, value: string): void {
+  setField(field: Field | TransitionField | "title" | "kind" | "legend" | "banner", value: string): void {
     const input = this.inputs.get(field);
     if (!input) throw new Error(`the properties panel has no ${field} field (select a single element first)`);
     if (input.disabled) throw new Error(`the ${field} field is disabled`);
