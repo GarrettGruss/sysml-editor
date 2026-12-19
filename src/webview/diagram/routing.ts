@@ -1375,9 +1375,10 @@ export function fanColumns(items: FanItem[]): void {
       groups.set(key, g);
     }
   }
-  for (const g of groups.values()) {
-    // An item that is in two groups (both of its ends are hubs) goes with the larger one.
-    const list = g.list.filter((m) => { const rival = [...groups.values()].find((o) => o !== g && o.list.some((x) => x.it === m.it)); return !rival || rival.list.length <= g.list.length; });
+  const all = [...groups.values()];
+  for (const g of all) {
+    // An item that is in two groups (both of its ends are hubs) goes with the larger one; on a tie, with the group made first, so it is never re-routed by both.
+    const list = g.list.filter((m) => { const rival = all.find((o) => o !== g && o.list.some((x) => x.it === m.it)); return !rival || rival.list.length < g.list.length || (rival.list.length === g.list.length && all.indexOf(g) < all.indexOf(rival)); });
     if (list.length < 2 || new Set(list.map((m) => m.other)).size !== list.length) continue;
     const { hub, side } = g, h = side === "R" || side === "L";
     // Local axes: u runs away from the node, v along its side.
