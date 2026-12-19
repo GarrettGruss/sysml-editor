@@ -66,4 +66,10 @@ describe("auto layout ordering", () => {
       expect(columns(vm, r, "pkg")).toBeGreaterThan(1);
     }
   });
+  it("gives the same layout on every run (the candidates tried depend on size, not time)", async () => {
+    for (const vm of [hub(10), hub(20), machine()]) {
+      const a = await layoutDiagram(vm, elk, measure), b = await layoutDiagram(vm, elk, measure);
+      expect([...b.boxes]).toEqual([...a.boxes]);
+    }
+  });
 });

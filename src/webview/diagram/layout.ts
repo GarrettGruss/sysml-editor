@@ -123,6 +123,9 @@ const MAX_DOWN_ASPECT = 2.5;
 /** The widest ratio a laid-out diagram of containers should have before its nested levels are stacked (issue 244). */
 const MAX_CONTAINER_ASPECT = 2;
 
+/** A level of at most this many nodes plus lines tries every candidate layout; up to SEARCH_MAX it tries SEARCH_FEW; above, none. */
+const SEARCH_FULL = 45, SEARCH_MAX = 90, SEARCH_FEW = 3;
+
 export async function layoutDiagram(vm: ViewModel, elk: ElkLike, measure: Measure): Promise<LayoutResult> {
   if (vm.kind === "sequence") return layoutSequence(vm, measure);
   const first = await layoutOnce(vm, elk, measure, false);
@@ -408,7 +411,7 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
   };
 
   /**
-   * Of ELK's first layout and a few reruns of the same graph (other cycle breaking, feedback edges routed round, thorough
+   * Of ELK's first layout and a few reruns of the same graph (other cycle breaking, feedback edges routed round, other
    * crossing minimisation, a hub centred among its neighbours), the one whose drawn lines cross least. ELK's route is used
    * where it gave one, else a straight line between the node centres, which is how the renderer starts a line.
    */
@@ -430,13 +433,13 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
     for (const e of edges) for (const id of [e.sources[0]!, e.targets[0]!]) degree.set(id, (degree.get(id) ?? 0) + 1);
     const hub = [...degree].sort((a, b) => b[1] - a[1])[0];
     const variants: Record<string, string>[] = [
-      { "elk.layered.crossingMinimization.strategy": "LAYER_SWEEP", "elk.layered.thoroughness": "100" },
-      { "elk.layered.cycleBreaking.strategy": "DEPTH_FIRST", "elk.layered.thoroughness": "100" },
-      { "elk.layered.cycleBreaking.strategy": "GREEDY", "elk.layered.considerModelOrder.strategy": "NONE", "elk.layered.thoroughness": "100" },
-      { "elk.layered.nodePlacement.strategy": "NETWORK_SIMPLEX", "elk.layered.thoroughness": "100" },
+      { "elk.layered.crossingMinimization.strategy": "LAYER_SWEEP" },
+      { "elk.layered.cycleBreaking.strategy": "DEPTH_FIRST" },
+      { "elk.layered.cycleBreaking.strategy": "GREEDY", "elk.layered.considerModelOrder.strategy": "NONE" },
+      { "elk.layered.nodePlacement.strategy": "NETWORK_SIMPLEX" },
     ];
-    if (states) variants.push({ "elk.layered.feedbackEdges": "true", "elk.layered.cycleBreaking.strategy": "DEPTH_FIRST", "elk.layered.thoroughness": "100" }, { "elk.layered.layering.strategy": "LONGEST_PATH", "elk.layered.cycleBreaking.strategy": "DEPTH_FIRST", "elk.layered.thoroughness": "100" });
-    if (loose.length >= 7 && !states) variants.push({ "elk.layered.wrapping.strategy": "MULTI_EDGE", "elk.aspectRatio": "1.6", "elk.layered.thoroughness": "100" });
+    if (states) variants.push({ "elk.layered.feedbackEdges": "true", "elk.layered.cycleBreaking.strategy": "DEPTH_FIRST" }, { "elk.layered.layering.strategy": "LONGEST_PATH", "elk.layered.cycleBreaking.strategy": "DEPTH_FIRST" });
+    if (loose.length >= 7 && !states) variants.push({ "elk.layered.wrapping.strategy": "MULTI_EDGE", "elk.aspectRatio": "1.6" });
     const orders: (string[] | undefined)[] = [undefined];
     if (hub && hub[1] >= 6) {
       const near = [...new Set(edges.flatMap((e) => (e.sources[0] === hub[0] ? [e.targets[0]!] : e.targets[0] === hub[0] ? [e.sources[0]!] : [])))];
@@ -448,7 +451,14 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
     // A layout wider than the page's shape loses to any other; among the rest the fewest crossings wins.
     const cost = (r: ElkGraph): number => crossingsIn(r) + (!states && aspectOf(r, sizes) > MAX_ASPECT ? 1000 : 0);
     let best = first, bestN = cost(first);
-    for (const order of orders) for (const v of variants) {
+    // The hub order with the first setting is tried first, then the other settings, then the rest. How many are tried depends
+    // only on the size of the level (never on time), so the same diagram always gets the same layout; a large level keeps
+    // ELK's first layout, so that Auto Layout stays interactive.
+    const tries = [...orders].reverse().flatMap((order) => variants.map((v) => ({ order, v })));
+    tries.sort((p, q) => (p.order && p.v === variants[0] ? -1 : 0) - (q.order && q.v === variants[0] ? -1 : 0) || (p.order ? 1 : 0) - (q.order ? 1 : 0));
+    const size = loose.length + edges.length;
+    const limit = size <= SEARCH_FULL ? tries.length : size <= SEARCH_MAX ? SEARCH_FEW : 0;
+    for (const { order, v } of tries.slice(0, limit)) {
       if (bestN === 0) return best;
       const g = JSON.parse(JSON.stringify(graph)) as ElkGraph;
       g.layoutOptions = { ...g.layoutOptions, ...v, ...(order ? { "elk.layered.considerModelOrder.strategy": "NODES_AND_EDGES", "elk.layered.crossingMinimization.forceNodeModelOrder": "true" } : {}) };

@@ -476,6 +476,14 @@ describe("parent frame growth (issue 728)", () => {
     expect(box.h).toBeGreaterThanOrEqual(kid.y + 60);
     expect(box.w).toBeGreaterThan(400);
   });
+  it("commits the grown frame and the moved child as one layout edit, so one undo reverts both", () => {
+    const t = setup();
+    t.ia.pointerDown(t.ptr(150, 200)); t.ia.pointerMove(t.ptr(550, 500)); t.ia.pointerUp(t.ptr(550, 500));
+    expect(t.edits.length).toBe(1);
+    const e = t.edits[0] as Extract<DiagramEdit, { kind: "layout" }>;
+    expect(e.kind).toBe("layout"); // a layout edit: kept in memory until the diagram is saved, no model change
+    expect(e.boxes.map((b) => b.id).sort()).toEqual(["box", "kid"]);
+  });
   it("still stops a child at the left and top of its parent", () => {
     const plan = planMove(scene(), ["kid"], -500, -500, false);
     expect(plan.get("kid")!.x).toBeGreaterThanOrEqual(0);
