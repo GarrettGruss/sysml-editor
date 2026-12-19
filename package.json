@@ -4292,7 +4292,7 @@
   "scripts": {
     "typecheck": "npm run generate:parser && tsc --noEmit",
     "build": "npm run generate:parser && npm run generate:skills && node esbuild.mjs && node cli/build.mjs",
-    "pretest": "cargo build -q -p sysml-cli",
+    "pretest": "cargo build -q -p sysml-cli --profile test-bin",
     "test": "npm run generate:parser && vitest run",
     "test:integration": "npm run build && tsc -p tsconfig.integration.json && node out/test/integration/runTest.js",
     "generate:parser": "antlr-ng -Dlanguage=TypeScript -v -o src/parser/generated --lib vendor/sysml-v2-grammar vendor/sysml-v2-grammar/SysMLv2Lexer.g4 vendor/sysml-v2-grammar/SysMLv2Parser.g4",
