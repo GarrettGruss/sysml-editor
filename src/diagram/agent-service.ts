@@ -20,7 +20,6 @@ const encoder = new TextEncoder();
 
 const sourceMapperFor = (uri: vscode.Uri): SourceMapper => makeSourceMapper(vscode.workspace.getWorkspaceFolder(uri)?.uri.toString(), uri.toString());
 
-import { withoutLayout } from "./visibility.js";
 
 export class VsCodeDiagramService implements DiagramService {
   /** Writes are serialised so that two tool calls on one diagram never interleave. */
@@ -120,15 +119,20 @@ export class VsCodeDiagramService implements DiagramService {
     return m ? { crossings: { ...m, open } } : {};
   }
 
+  private idsOf(uri: vscode.Uri): Pick<DiagramContent, "elementOfId"> {
+    const r = this.provider.idResolverFor(uri);
+    return r ? { elementOfId: r } : {};
+  }
+
   async read(path: string): Promise<DiagramContent> {
     const uri = await this.toUri(path);
     const open = this.provider.openDocument(uri);
     if (open) {
       const doc = open.state.doc;
       if (!doc) throw new ToolError(`"${path}" is open but is not a valid diagram file: ${(open.state.problems ?? []).slice(0, 5).map((p) => `${p.path} ${p.message}`.trim()).join("; ")}`);
-      return { path, open: true, unsaved: open.state.dirty, doc, sourceOf: sourceMapperFor(uri), ...this.crossingsOf(uri, true) };
+      return { path, open: true, unsaved: open.state.dirty, doc, sourceOf: sourceMapperFor(uri), ...this.crossingsOf(uri, true), ...this.idsOf(uri) };
     }
-    return { path, open: false, unsaved: false, doc: await this.load(uri, path), sourceOf: sourceMapperFor(uri), ...this.crossingsOf(uri, false) };
+    return { path, open: false, unsaved: false, doc: await this.load(uri, path), sourceOf: sourceMapperFor(uri), ...this.crossingsOf(uri, false), ...this.idsOf(uri) };
   }
 
   async reload(path: string): Promise<boolean> {
@@ -154,6 +158,8 @@ export class VsCodeDiagramService implements DiagramService {
       if (request.path !== undefined) {
         uri = await this.toUri(request.path);
         if (await entryExists(uri.fsPath)) throw new ToolError(`"${request.path}" already exists; existing diagrams are never overwritten. Choose another path, or omit path.`);
+        // A file deleted on disk can still be open in an editor, which would keep its old content over the new file (#757).
+        if (this.provider.openDocument(uri)) throw new ToolError(`"${request.path}" is still open in a diagram editor (its file may have been deleted). Close the editor first, or choose another path.`);
       } else {
         const target = diagramTargetFolder(request.root);
         if (!target) throw new ToolError("No workspace folder is open, so there is nowhere to create a diagram.");
@@ -212,34 +218,51 @@ export class VsCodeDiagramService implements DiagramService {
     return true;
   }
 
-  layout(path: string, direction?: "down" | "right"): Promise<DiagramWriteResult> {
+  layout(path: string, direction?: "down" | "right", force = false): Promise<DiagramWriteResult> {
     return this.serial(async () => {
       const uri = await this.toUri(path);
       const sourceOf = sourceMapperFor(uri);
-      for (;;) {
-        const open = this.provider.openDocument(uri);
-        if (open) {
-          const before = open.state.doc;
-          if (!before) throw new ToolError(`"${path}" is open but is not a valid diagram file, so it cannot be laid out.`);
-          const was = JSON.stringify(before);
-          if (direction) {
-            const styled = applyDiagramStyle(before, { layoutDirection: direction });
-            if (styled) this.provider.edit(open, styled, "Layout Direction (agent)");
-          }
-          try {
-            await this.provider.autoLayout(open);
-          } catch (e) {
-            throw new ToolError(`The layout could not be computed: ${e instanceof Error ? e.message : String(e)}`);
-          }
-          const now = open.state.doc ?? before;
-          return { applied: JSON.stringify(now) === was ? "none" : "editor", doc: now, sourceOf, path };
-        }
-        const { text, doc: cur } = await this.loadText(uri, path);
-        const dirDoc = (direction ? applyDiagramStyle(cur, { layoutDirection: direction }) : undefined) ?? cur;
-        const cleared = withoutLayout(cur, dirDoc);
-        if (JSON.stringify(cleared) === JSON.stringify(cur)) return { applied: "none", doc: cur, sourceOf, path };
-        if (await this.write(uri, text, cleared)) return { applied: "file", doc: cleared, sourceOf, path };
+      const open = this.provider.openDocument(uri);
+      // The layout engine runs only in the diagram view of an editor (the tool checks this first).
+      if (!open) throw new ToolError(`sysml_layout_diagram needs ${path} open in the diagram editor; nothing was changed.`);
+      const before = open.state.doc;
+      if (!before) throw new ToolError(`"${path}" is open but is not a valid diagram file, so it cannot be laid out.`);
+      const key = uri.toString();
+      const wasDirty = open.state.dirty;
+      const was = JSON.stringify(before);
+      const crossingsBefore = crossingStore.get(key)?.count;
+      if (direction) {
+        const styled = applyDiagramStyle(before, { layoutDirection: direction });
+        if (styled) this.provider.edit(open, styled, "Layout Direction (agent)");
       }
+      try {
+        await this.provider.autoLayout(open);
+      } catch (e) {
+        throw new ToolError(`The layout could not be computed: ${e instanceof Error ? e.message : String(e)}`);
+      }
+      const now = open.state.doc ?? before;
+      // The view posts its crossings after it drew the new layout; wait briefly for that measure.
+      const crossingsAfter = await this.measuredAfter(key);
+      const worse = !force && crossingsBefore !== undefined && crossingsAfter !== undefined && crossingsAfter > crossingsBefore;
+      const counts = { ...(crossingsBefore !== undefined ? { crossingsBefore } : {}), ...(crossingsAfter !== undefined ? { crossingsAfter } : {}) };
+      if (worse) {
+        // Keep the better stored layout: put the previous document back (an undoable edit).
+        if (JSON.stringify(open.state.doc) !== was) this.provider.edit(open, before, "Layout (kept previous, agent)");
+        return { applied: "none", doc: open.state.doc ?? before, sourceOf, path, layout: { ...counts, kept: "previous", note: `The new layout has more line crossings (${crossingsAfter}) than the stored one (${crossingsBefore}), so the previous layout was kept${wasDirty || open.state.dirty ? "; the diagram has unsaved changes" : ""}. Pass force: true to keep the new layout.` } };
+      }
+      const changed = JSON.stringify(now) !== was;
+      const note = crossingsBefore === undefined || crossingsAfter === undefined ? "The editor had not measured the line crossings, so the layouts could not be compared." : crossingsAfter <= crossingsBefore ? `Line crossings ${crossingsBefore} before, ${crossingsAfter} after.` : `Line crossings went from ${crossingsBefore} to ${crossingsAfter} (force: true).`;
+      return { applied: changed ? "editor" : "none", doc: now, sourceOf, path, layout: { ...counts, kept: "new", note: `${note}${changed ? " The diagram is unsaved until the user saves it." : ""}` } };
+    });
+  }
+
+  /** The crossing count the open diagram view posts after a layout; waits up to 2 s for a new measure, then reads what the store holds. */
+  private measuredAfter(key: string): Promise<number | undefined> {
+    return new Promise((resolve) => {
+      let off: () => void = () => undefined;
+      const done = () => { clearTimeout(timer); off(); resolve(crossingStore.get(key)?.count); };
+      const timer = setTimeout(done, 2000);
+      off = crossingStore.onDidChange((u) => { if (u === key) done(); });
     });
   }
 }

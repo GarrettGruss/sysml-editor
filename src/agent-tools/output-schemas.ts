@@ -85,7 +85,7 @@ export const OUTPUT_SCHEMAS: Record<string, Obj> = {
   sysml_create_diagram: diagramWrite({ created: bool, notFound: strings }),
   sysml_add_to_diagram: diagramWrite({ added: int, notFound: strings, alreadyShownOrNotPlaceable: bool }),
   sysml_remove_from_diagram: diagramWrite({ removed: int, unknownIds: strings }),
-  sysml_layout_diagram: diagramWrite(),
+  sysml_layout_diagram: diagramWrite({ layout: anyObj }),
   sysml_diagram_view: diagramWrite({ added: num, edit: str, layoutNote: str }),
   sysml_apply_diagram_aspect: diagramWrite({ activeAspect: nullable(str), aspects: strings, edit: str, layoutNote: str }),
   sysml_show_hide_diagram_members: diagramWrite({ added: int, removed: int, members: arr(obj({ name: str, kind: str, drawn: bool })), edit: str, layoutNote: str }),

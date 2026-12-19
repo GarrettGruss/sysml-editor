@@ -1682,9 +1682,14 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   });
 
   private idResolver(doc: SysmlDiagramDocument) {
-    if (doc.uri.scheme !== "file") return undefined;
-    const folder = vscode.workspace.getWorkspaceFolder(doc.uri);
-    return this.sidecarFor(doc.uri.fsPath, folder?.uri.fsPath, this.readIndex);
+    return this.idResolverFor(doc.uri);
+  }
+
+  /** The `.sysml/ids.json` resolver for the diagram at `uri` (open or not), for the agent tools to derive the same allocation lines. */
+  idResolverFor(uri: vscode.Uri) {
+    if (uri.scheme !== "file") return undefined;
+    const folder = vscode.workspace.getWorkspaceFolder(uri);
+    return this.sidecarFor(uri.fsPath, folder?.uri.fsPath, this.readIndex);
   }
 
   private opts(doc: SysmlDiagramDocument) {

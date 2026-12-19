@@ -32,7 +32,8 @@ const fails = async (ctx: ToolContext, name: string, input: unknown = {}) => {
 
 describe("diagram write tool replies", () => {
   it("summarise by default and return every node and edge with full: true", async () => {
-    const { ctx } = setup();
+    const { ctx, diagrams } = setup();
+    diagrams.open.add("ports-general.sysmld");
     const r = await callTool("sysml_layout_diagram", { path: "ports-general.sysmld" }, ctx);
     const d = JSON.parse(r.text).diagram;
     expect(d.nodes).toBeUndefined();
@@ -79,6 +80,12 @@ describe("sysml_list_diagrams", () => {
 });
 
 describe("sysml_read_diagram", () => {
+  it("always has a crossings count, from the saved routes when the editor measured none (#759)", async () => {
+    const { ctx } = setup();
+    const r = await ok(ctx, "sysml_read_diagram", { path: "ports-general.sysmld" });
+    expect(typeof r.crossings.count).toBe("number");
+    expect(r.crossings.measuredWhileOpen).toBe(false);
+  });
   it("describes nodes with resolved names, types, containment and positions", async () => {
     const { ctx } = setup();
     const r = await ok(ctx, "sysml_read_diagram", { path: "ports-general.sysmld" });
@@ -222,13 +229,21 @@ describe("sysml_add_to_diagram, sysml_remove_from_diagram and sysml_layout_diagr
     expect(r.removed).toBeGreaterThanOrEqual(1);
     expect(r.unknownIds).toEqual(["Nothing::Here"]);
   });
-  it("layout goes to the service", async () => {
+  it("layout goes to the service for an open diagram and passes force on", async () => {
     const { ctx, diagrams } = setup();
-    expect(await ok(ctx, "sysml_layout_diagram", { path: "ports-general.sysmld" })).toMatchObject({ applied: "file" });
+    diagrams.open.add("ports-general.sysmld");
+    expect(await ok(ctx, "sysml_layout_diagram", { path: "ports-general.sysmld", force: true })).toMatchObject({ applied: "editor" });
     expect(diagrams.laidOut).toEqual(["ports-general.sysmld"]);
+    expect(diagrams.layoutForce).toEqual([true]);
+  });
+  it("layout of a diagram that is not open is refused and changes nothing (#741)", async () => {
+    const { ctx, diagrams } = setup();
+    expect(await fails(ctx, "sysml_layout_diagram", { path: "ports-general.sysmld" })).toContain("open in the diagram editor");
+    expect(diagrams.laidOut).toEqual([]);
   });
   it("layout passes a direction on and rejects an invalid one", async () => {
     const { ctx, diagrams } = setup();
+    diagrams.open.add("ports-general.sysmld");
     await ok(ctx, "sysml_layout_diagram", { path: "ports-general.sysmld", direction: "down" });
     expect(diagrams.layoutDirections).toEqual(["down"]);
     await fails(ctx, "sysml_layout_diagram", { path: "ports-general.sysmld", direction: "up" });

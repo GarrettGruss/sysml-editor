@@ -78,6 +78,21 @@ export async function routeTool(name: string, input: object, r: ToolRouter): Pro
   if (reply.isError) return { isError: true, text: reply.text };
   let text = reply.text;
   let structured: Record<string, unknown> | undefined = reply.structured ?? undefined;
+  // The server reads diagram files, so it cannot tell which are open: mark them from the editors' state (#766).
+  if (name === "sysml_list_diagrams") {
+    const open = r.openDiagrams?.() ?? [];
+    const mark = (v: unknown): unknown => {
+      const list = (v as { diagrams?: { path?: string; open?: boolean }[] } | undefined)?.diagrams;
+      if (!Array.isArray(list)) return v;
+      return { ...(v as object), diagrams: list.map((d) => (typeof d.path === "string" && open.includes(d.path) ? { ...d, open: true } : d)) };
+    };
+    try {
+      text = JSON.stringify(mark(JSON.parse(text)), null, 2);
+    } catch {
+      /* not JSON */
+    }
+    if (structured) structured = mark(structured) as Record<string, unknown>;
+  }
   // A new element or line named for a `diagram` is placed there afterwards (the server plans no placement). On a diagram open in
   // an editor it is placed by the editor's placement path in the same edit as the text (one undo step); on a closed one by the
   // server's `sysml_add_to_diagram`, as a direct call of that tool would be.

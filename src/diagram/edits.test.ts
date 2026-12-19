@@ -41,6 +41,19 @@ describe("removing from a diagram", () => {
   it("follows parent and port ownership from the view model", () => {
     expect([...withDescendants(doc, ["n0"], vm)].sort()).toEqual(["n0", "n1", "n2", "n3", "n4", "n5"]);
   });
+  it("with keepMembers removes only the named node and lifts its children, keeping their place (#756)", () => {
+    const parent = doc.nodes.find((n) => n.id === "n0")!;
+    const next = removeItems(doc, ["n0"], vm, true);
+    expect(next.nodes.find((n) => n.id === "n0")).toBeUndefined();
+    const kept = doc.nodes.filter((k) => k.parent === "n0" && next.nodes.some((m) => m.id === k.id));
+    expect(kept.length).toBeGreaterThan(0);
+    for (const k of kept) {
+      const n = next.nodes.find((m) => m.id === k.id)!;
+      expect(n.parent).toBeUndefined();
+      if (k.x !== undefined && parent.x !== undefined) expect(n.x).toBe(k.x + parent.x);
+    }
+    expect(next.nodes.length).toBeGreaterThan(doc.nodes.length - 6);
+  });
   it("round-trips: the result is a valid canonical document", () => {
     const next = removeItems(doc, ["n2"], vm);
     expect(parseDiagram(serializeDiagram(next)).ok).toBe(true);
