@@ -105,7 +105,7 @@
     },
     {
       "id": "n30",
-      "ref": "PhysicalModel::src_workspace_gone_file",
+      "ref": "PhysicalModel::src_util_gone_file",
       "x": 866,
       "y": 1120,
       "w": 167,
