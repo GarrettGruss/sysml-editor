@@ -176,6 +176,12 @@
         "enablement": "sysml.diagramActive"
       },
       {
+        "command": "sysml.diagram.setLegend",
+        "title": "Set Diagram Legend…",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
         "command": "sysml.diagram.setBanner",
         "title": "Set Diagram Banner…",
         "category": "SysML",
@@ -815,6 +821,10 @@
         },
         {
           "command": "sysml.diagram.setFrame",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.setLegend",
           "when": "sysml.diagramActive"
         },
         {
@@ -1897,18 +1907,23 @@
               "properties": {
                 "title": {
                   "type": "string",
-                  "maxLength": 200
+                  "maxLength": 2000
                 },
                 "kind": {
                   "type": "string",
                   "maxLength": 50
+                },
+                "legend": {
+                  "type": "string",
+                  "maxLength": 20000,
+                  "description": "Text drawn once inside the frame, below the diagram; no 200-character limit."
                 }
               },
               "additionalProperties": false
             },
             "banner": {
               "type": "string",
-              "maxLength": 200,
+              "maxLength": 2000,
               "description": "Text drawn above and below the diagram, such as a classification marking; an empty string removes it."
             },
             "style": {

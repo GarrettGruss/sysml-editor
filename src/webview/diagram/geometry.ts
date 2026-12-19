@@ -95,12 +95,14 @@ export function describeBox(n: VmNode, measure: Measure): BoxContent {
     w = Math.max(w, measure(text, style));
   };
   y += 4;
+  // SysML v2 marks an inherited feature with a ^ before its name.
+  const shown = n.inherited && n.shape !== "unresolved" ? "^" + n.label : n.label;
   if (n.keyword) push("keyword", n.keyword, "italic");
   if (n.shape === "package") {
     // The name sits in the tab, not in the body.
-    rows.push({ kind: "label", text: n.label, y: TAB_H - 4, style: "bold", tab: true });
-    w = Math.max(w, measure(n.label, "bold") + 2 * TAB_PAD - 2 * PAD);
-  } else push("label", n.label, "bold", 18);
+    rows.push({ kind: "label", text: shown, y: TAB_H - 4, style: "bold", tab: true });
+    w = Math.max(w, measure(shown, "bold") + 2 * TAB_PAD - 2 * PAD);
+  } else push("label", shown, "bold", 18);
   if (n.shape === "unresolved") {
     push("warn", "unresolved", "italic");
     for (const l of wrapText(n.unresolvedRef ?? "", WRAP_W, measure, "small")) push("warn", l, "small", 14);
@@ -121,7 +123,7 @@ export function describeBox(n: VmNode, measure: Measure): BoxContent {
     dividers.push(y);
     y += 2;
     if (c.title !== "") push("ctitle", c.title, "italic");
-    c.lines.forEach((l, i) => push(c.inherited?.[i] !== undefined ? "icline" : "cline", l, c.inherited?.[i] !== undefined ? "italic" : "normal"));
+    c.lines.forEach((l, i) => push(c.inherited?.[i] !== undefined ? "icline" : "cline", c.inherited?.[i] !== undefined ? "^" + l : l, c.inherited?.[i] !== undefined ? "italic" : "normal"));
   }
   if (n.shape === "usecase") {
     // An oval: wider than its text, and the text sits in the middle.
