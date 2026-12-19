@@ -1,4 +1,5 @@
 /** VS Code adapter for the model tree: renders what tree-model.ts computes. */
+import { traceSelection } from "../diagram/selection-trace.js";
 import * as vscode from "vscode";
 import { holdSelection } from "./hold-selection.js";
 import { readTreeOptions, TREE_OPTION_KEYS, type TreeOptions } from "./options.js";
@@ -1140,6 +1141,7 @@ export function keepSelectionAcrossRefresh(index: ModelReader, view: vscode.Tree
     view.onDidChangeSelection((e) => {
       if (e.selection.length === 0 && last.length && Date.now() - refreshedAt < 1000) {
         lost = last;
+        traceSelection(`tree selection lost ${JSON.stringify(last.map((x) => x.id))}`);
         lostAt = Date.now();
         schedule();
         return;

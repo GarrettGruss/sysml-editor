@@ -83,6 +83,9 @@ package Allocations {
     allocation a_e_1e9qtcq0d7ap_54d741fc {
         @Allocation { source = "e_1e9qtcq0d7ap"; target = "e_0r9vt86zv25n"; targetPath = "src/diagram/selection-follow.ts"; targetSymbol = "src/diagram/selection-follow"; }
     }
+    allocation a_e_1e9qtcq0d7ap_5e1ec7ra {
+        @Allocation { source = "e_1e9qtcq0d7ap"; target = "e_wmy3smb7fkpc"; targetPath = "src/diagram/selection-trace.ts"; targetSymbol = "src/diagram/selection-trace"; }
+    }
     allocation a_e_1e9qtcq0d7ap_997f018a {
         @Allocation { source = "e_1e9qtcq0d7ap"; target = "e_253f6n120mgf"; targetPath = "src/diagram/planned-change.ts"; targetSymbol = "src/diagram/planned-change"; }
     }

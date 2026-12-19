@@ -657,14 +657,21 @@ export function editingTests(c: Ctx): Test[] {
       // A reveal made while the view is still settling can be dropped and VS Code does not report it (#776): repeat it
       // until the diagram reports the selection (a reveal of an already selected node is a no-op), instead of waiting once.
       let lastReveal = -Infinity;
-      await waitFor(async () => {
+      const traceFrom = api.selectionTrace().length;
+      const tStart = performance.now();
+      let reveals = 0;
+      try { await waitFor(async () => {
         if ((await metrics(diagram)).selected.includes("n2")) return true;
         if (performance.now() - lastReveal > 2000) {
           lastReveal = performance.now();
+          reveals++;
           await api.view.reveal(vehicle, { select: true, focus: false });
         }
         return false;
-      }, 20000, "the diagram selects the Vehicle node");
+      }, 20000, "the diagram selects the Vehicle node"); } catch (e) {
+        const m = await metrics(diagram);
+        assert.fail(`${e instanceof Error ? e.message : String(e)}; after ${Math.round(performance.now() - tStart)} ms and ${reveals} reveals of ${vehicle.id}: tree selection ${JSON.stringify(api.view.selection.map((x) => x.id))} visible=${api.view.visible}; webview selection ${JSON.stringify(m.selected)}; nodes ${JSON.stringify(m.nodes.map((n) => n.id + ":" + (n.text ?? "")))}\nselection trace:\n${api.selectionTrace().slice(traceFrom).join("\n")}`);
+      }
       assert.strictEqual(dirty(diagram), false, "following the tree selection does not dirty the diagram");
       assert.strictEqual(onDisk(diagram), diskBefore, "nor save it");
       // library folder: the command records it in the workspace setting; edits are refused

@@ -377,10 +377,17 @@ export function interactionTests(c: Ctx): Test[] {
       assert.notStrictEqual(m.selected[0], first);
       await gesture(f, { kind: "key", key: "Tab", shift: true });
       assert.deepStrictEqual((await metrics(f)).selected, [first]);
+      const traceFrom = api.selectionTrace().length;
+      const tCtrlA = performance.now();
       await gesture(f, { kind: "key", key: "a", ctrl: true });
       m = await metrics(f);
       assert.strictEqual(m.selected.length, m.nodes.length, "Ctrl+A selects all");
-      await waitFor(async () => (await metrics(f)).selected.length === m.nodes.length, 5000, "Ctrl+A selection is reported");
+      try {
+        await waitFor(async () => (await metrics(f)).selected.length === m.nodes.length, 5000, "Ctrl+A selection is reported");
+      } catch (e) {
+        const now = await metrics(f);
+        assert.fail(`${e instanceof Error ? e.message : String(e)}; after ${Math.round(performance.now() - tCtrlA)} ms the webview reports ${JSON.stringify(now.selected)} of ${m.nodes.length} nodes; tree selection ${JSON.stringify(api.view.selection.map((x) => x.id))}\nselection trace since Tab:\n${api.selectionTrace().slice(Math.max(0, traceFrom - 30)).join("\n")}`);
+      }
       // The webview applies a key asynchronously with respect to the host's metrics read: wait for the reported state, not a sleep.
       await gesture(f, { kind: "key", key: "Escape" });
       await waitFor(async () => (await metrics(f)).selected.length === 0, 5000, "Escape clears the selection");

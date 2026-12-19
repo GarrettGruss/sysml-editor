@@ -29,6 +29,7 @@ export type { Gesture, ReqGesture };
 // Structural copies of the extension's test API (importing src/ would pull the whole bundle into this compile).
 export interface ModelNode { id: string; uri: string; kind?: "folder" | "file" | "diagram" | "message" | "placeholder" | "relations" | "libraries" | "group" | "link" }
 export interface TestApi {
+  selectionTrace(): string[];
   rustClient?: unknown;
   rustTree?: unknown;
   /** The Markdown preview: reports from the preview script when `setReporting(true)` (a click on a link to a scratch file). */
@@ -776,7 +777,12 @@ export async function run(): Promise<void> {
 
   const failures: string[] = [];
   const only = (process.env.SYSML_TEST_GREP ?? process.env.SYSML_TEST_FILTER) ? new RegExp((process.env.SYSML_TEST_GREP ?? process.env.SYSML_TEST_FILTER)!) : undefined;
-  for (const [name, fn] of tests) {
+  // DEBUG (selection flakes): run the tests matching SYSML_TEST_REPEAT_GREP SYSML_TEST_REPEAT times each.
+  const repeatRe = process.env.SYSML_TEST_REPEAT_GREP ? new RegExp(process.env.SYSML_TEST_REPEAT_GREP) : undefined;
+  const repeatN = Number(process.env.SYSML_TEST_REPEAT ?? "1") || 1;
+  const runs: typeof tests = [];
+  for (const t of tests) for (let i = 0; i < (repeatRe?.test(t[0]) ? repeatN : 1); i++) runs.push(i ? [`${t[0]} [repeat ${i}]`, t[1]] : t);
+  for (const [name, fn] of runs) {
     if (only && !only.test(name)) continue;
     try {
       await fn();

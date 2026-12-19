@@ -2,6 +2,7 @@
  * The `.sysmld` custom editor: the VS Code adapter around `DiagramState`. Layout and drawing
  * happen in the webview (design D7); this file only owns documents, messages and files.
  */
+import { traceSelection } from "./selection-trace.js";
 import { crossingStore } from "./crossing-store.js";
 import { badConnectIntent } from "./intent-check.js";
 import { looksLikeShorthand } from "../shared/edit/shorthand.js";
@@ -601,6 +602,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         p.hover = typeof m.id === "string" && this.inView(doc, m.id) ? m.id : undefined;
         break;
       case "selection":
+        traceSelection(`webview.selection ${doc.uri.path.split("/").pop()} ids=${JSON.stringify(m.ids)}`);
         p.selection = Array.isArray(m.ids) ? m.ids.filter((i) => typeof i === "string" && this.inView(doc, i)) : [];
         doc.selection = Array.isArray(m.ids) ? m.ids.filter((i) => typeof i === "string") : [];
         this.syncSelectionKey();
@@ -1383,6 +1385,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       if (p.ready && p.lastHash !== undefined) { this.post(p, { type: "select", ids }); sent = true; }
     }
     doc.pendingSelect = sent ? undefined : ids;
+    traceSelection(`selectIds ${doc.uri.path.split("/").pop()} ids=${JSON.stringify(ids)} sent=${sent}`);
   }
 
   /** diagram.select: the selected element's qualified name and the file it resolved from. */
@@ -1407,6 +1410,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     const el = resolveReference(node, d, this.readIndex, this.opts(doc));
     if (!el) return;
     this.onSelectedElement?.(el);
+    traceSelection(`diagram.follow ${el.qualifiedName} count=${doc.selection.length}`);
     if (follow) this.followInTree!(el, "diagram selection", corr);
   }
 
@@ -1743,6 +1747,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     if (doc.pendingSelect) {
       const ids = doc.pendingSelect;
       doc.pendingSelect = undefined;
+      traceSelection(`pendingSelect flushed ${JSON.stringify(ids)}`);
       for (const p of this.panels.get(doc.key) ?? []) if (p.ready && p.lastHash !== undefined) this.post(p, { type: "select", ids });
     }
   }
