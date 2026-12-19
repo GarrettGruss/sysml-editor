@@ -399,10 +399,10 @@ package PhysicalModel {
         @CodeRef { path = "crates/sysml-core/src/cache.rs"; symbol = "crates::sysml-core::cache"; 'language' = "rust"; }
     }
     part crates__sysml_core__check {
-        // hash: a35b8f1988c798b0
+        // hash: 4308bc6f7fb2a551
         @CodeRef { path = "crates/sysml-core/src/check.rs"; symbol = "crates::sysml-core::check"; 'language' = "rust"; }
         action check_project {
-            // hash: 588a4a3477fb880f
+            // hash: 1cf8e30f3b411cb2
             @CodeRef { path = "crates/sysml-core/src/check.rs"; symbol = "crates::sysml-core::check::check_project"; 'language' = "rust"; }
         }
         action has_errors {
@@ -2091,14 +2091,14 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__tools__dodaf_gen {
-        // hash: 128e6070a3d37806
+        // hash: f1d3af8c4d632ad8
         @CodeRef { path = "crates/sysml-core/src/tools/dodaf_gen.rs"; symbol = "crates::sysml-core::tools::dodaf_gen"; 'language' = "rust"; }
         action clean_title {
             // hash: ebc0a769b84b3c17
             @CodeRef { path = "crates/sysml-core/src/tools/dodaf_gen.rs"; symbol = "crates::sysml-core::tools::dodaf_gen::clean_title"; 'language' = "rust"; }
         }
         action generate {
-            // hash: f79f27dd9fd78b38
+            // hash: 1f3eb3104ed6fb7a
             @CodeRef { path = "crates/sysml-core/src/tools/dodaf_gen.rs"; symbol = "crates::sysml-core::tools::dodaf_gen::generate"; 'language' = "rust"; }
         }
         action validate_folder {
@@ -4290,14 +4290,14 @@ package PhysicalModel {
         }
     }
     part src_dodaf_generate {
-        // hash: f9c51dd2c610cf39
+        // hash: d6eb862c0d2f0bc0
         @CodeRef { path = "src/dodaf/generate.ts"; symbol = "src/dodaf/generate"; 'language' = "typescript"; }
         action cleanTitle {
             // hash: d1cee06c5159805b
             @CodeRef { path = "src/dodaf/generate.ts"; symbol = "src/dodaf/generate#cleanTitle"; 'language' = "typescript"; }
         }
         action generateDocument {
-            // hash: e6afbb10b5b0f715
+            // hash: a4c474d525338c80
             @CodeRef { path = "src/dodaf/generate.ts"; symbol = "src/dodaf/generate#generateDocument"; 'language' = "typescript"; }
         }
         action linkDiagrams {

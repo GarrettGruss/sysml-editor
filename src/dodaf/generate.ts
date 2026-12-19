@@ -544,8 +544,7 @@ export async function generateDocument(request: GenerateRequest): Promise<Genera
               // The live diagram still links when its image failed (#817).
               if ((req.diagramLinks ?? "both") !== "svg") {
                 const rel = posix.relative(req.folder, d.path);
-                if (p.id === "OV-5b" || p.id === "SV-4") section.markdown = [section.markdown, `![${p.id}](${encodeLink(rel)})`].filter(Boolean).join("\n\n");
-                else section.image = rel;
+                link(rel);
               }
             } else {
               const target = `${rel}.${req.imageFormat}`;

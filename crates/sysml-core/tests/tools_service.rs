@@ -879,3 +879,22 @@ fn diagram_links_svg_links_no_diagram() {
     let doc = dodaf_document(json!({"diagramLinks": "svg"}));
     assert!(!doc.contains(".sysmld"), "{doc}");
 }
+
+#[test]
+fn live_ov5b_and_sv4_links_carry_the_view_caption_without_images() {
+    let doc = dodaf_document(json!({}));
+    for (link, caption) in [
+        ("![OV-5b](", "_OV-5b: flow of the operational activity "),
+        ("![SV-4](", "_SV-4: the system functions"),
+    ] {
+        let at = doc.find(link).unwrap_or_else(|| panic!("{link}:\n{doc}"));
+        let rest = &doc[at..];
+        let next = rest[link.len()..]
+            .find("![")
+            .map_or(rest.len(), |i| i + link.len());
+        assert!(
+            rest[..next].contains(caption),
+            "{link} has no caption:\n{doc}"
+        );
+    }
+}

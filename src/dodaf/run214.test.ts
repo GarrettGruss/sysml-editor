@@ -70,6 +70,16 @@ describe("DoDAF export robustness (#214)", () => {
     expect(links(r.md).length).toBeGreaterThan(0);
   });
 
+  it("captions the live OV-5b and SV-4 links like a drawn view when the image failed (#817)", async () => {
+    const diagrams = new FakeDiagrams();
+    diagrams.image = { ok: false, reason: "No diagram file" };
+    const r = await go({ diagrams });
+    for (const id of ["OV-5b", "SV-4"]) {
+      const m = r.md.match(new RegExp(`!\\[${id}\\]\\([^)]+\\.sysmld\\)\\n\\n_${id}[ :]`));
+      expect(m, `${id}:\n${r.md}`).not.toBeNull();
+    }
+  });
+
   it("replaces links kept from an earlier run when their image is gone", async () => {
     const first = await go();
     const disk: Disk = new Map(first.out);

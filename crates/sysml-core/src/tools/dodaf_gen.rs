@@ -1341,6 +1341,42 @@ struct ViewPlan {
     empty: bool,
 }
 
+/// The caption under one OV-5b or SV-4 diagram: what that diagram shows (`viewCaption` in TS).
+fn view_caption(d: &Dx, p: &ViewPlan, grouped: Option<bool>) -> String {
+    let name = d
+        .find(&p.root)
+        .and_then(|e| d.name(e))
+        .map(str::to_string)
+        .unwrap_or_else(|| p.root.clone());
+    match p.variant {
+        Some("overview") => return "SV-4 overview: the systems and the functional flows between them (functions hidden; an arrow stands for one or more flows); see the detail diagrams for their functions.".into(),
+        Some("group") => {
+            let s: Vec<&str> = p
+                .systems
+                .iter()
+                .flatten()
+                .map(|q| q.rsplit("::").next().unwrap_or(q))
+                .collect();
+            return format!("SV-4 detail: other systems ({}), each with its one function.", s.join(", "));
+        }
+        Some("collapsed") => return format!("OV-5b: the operational activity {name} with its sub-activities collapsed; each sub-activity has its own diagram."),
+        _ => {}
+    }
+    if p.id == "OV-5b" {
+        return format!("OV-5b: flow of the operational activity {name}, its activities and the flows between them.");
+    }
+    if p.variant == Some("detail") {
+        return format!(
+            "SV-4 detail of {name}: its functions and the functional flows between them."
+        );
+    }
+    if grouped == Some(false) {
+        "SV-4: the system functions and the functional flows between them (not grouped by system: no function is allocated to a system).".into()
+    } else {
+        "SV-4: the system functions, grouped by the system that performs them, and the functional flows between them.".into()
+    }
+}
+
 fn size_of(
     d: &Dx,
     id: &str,
@@ -2787,8 +2823,18 @@ pub(super) fn generate(d: &Dx, req: &Request) -> Result<(Value, Option<Plan>), S
                                 );
                                 if p.id == "OV-5b" || p.id == "SV-4" {
                                     let l = format!("![{}]({})", p.id, encode_link(&rel));
-                                    section.markdown =
-                                        Some(cat(&[section.markdown.as_deref(), Some(&l)], "\n\n"));
+                                    let c = format!(
+                                        "_{}_",
+                                        escape_md(&view_caption(
+                                            d,
+                                            p,
+                                            grouped.filter(|_| note_el.is_none())
+                                        ))
+                                    );
+                                    section.markdown = Some(cat(
+                                        &[section.markdown.as_deref(), Some(&l), Some(&c)],
+                                        "\n\n",
+                                    ));
                                 } else {
                                     section.image = Some(rel);
                                 }
