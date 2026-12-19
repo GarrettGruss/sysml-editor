@@ -171,7 +171,7 @@ Trigger, guard and effect are never stored in the diagram file. They are read fr
 
 ## Layout direction
 
-`style.layoutDirection` is `"down"` or `"right"`. It sets the direction Auto-layout flows in; any other value is ignored. When absent, Action Flow and State Transition views flow down and the other kinds flow right. The toolbar "Direction" button writes it as a layout edit (in memory until the diagram is saved) and does not re-run layout; use Auto-layout to apply it.
+`style.layoutDirection` is `"down"`, `"right"`, `"left"` or `"up"`. Left and up are the right and down layouts mirrored. It sets the direction Auto-layout flows in; any other value is ignored. When absent, Action Flow and State Transition views flow down and the other kinds flow right. The toolbar "Direction" button writes it as a layout edit (in memory until the diagram is saved) and does not re-run layout; use Auto-layout to apply it.
 
 ## Frame, banner and node style
 
