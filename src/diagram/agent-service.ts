@@ -2,7 +2,7 @@
 import * as vscode from "vscode";
 import { entryExists, fsPathToToolPath, resolveToolPath, type FolderInfo } from "../agent-paths.js";
 import { SurfaceTracker, type SurfaceSnapshot } from "../agent-tools/editor-surfaces.js";
-import { validateDiagramPath } from "./agent/diagram-tools.js";
+import { layoutNeedsOpen, layoutVerdict, validateDiagramPath } from "./agent/diagram-tools.js";
 import { ToolError, type DiagramContent, type EditorState, type DiagramFileInfo, type DiagramImage, type DiagramService, type DiagramWriteResult } from "../agent-tools/types.js";
 import { crossingStore } from "./crossing-store.js";
 import { diagramTargetFolder, type DiagramFiles } from "./commands.js";
@@ -224,45 +224,33 @@ export class VsCodeDiagramService implements DiagramService {
       const sourceOf = sourceMapperFor(uri);
       const open = this.provider.openDocument(uri);
       // The layout engine runs only in the diagram view of an editor (the tool checks this first).
-      if (!open) throw new ToolError(`sysml_layout_diagram needs ${path} open in the diagram editor; nothing was changed.`);
+      if (!open) throw new ToolError(layoutNeedsOpen(path));
       const before = open.state.doc;
       if (!before) throw new ToolError(`"${path}" is open but is not a valid diagram file, so it cannot be laid out.`);
-      const key = uri.toString();
-      const wasDirty = open.state.dirty;
       const was = JSON.stringify(before);
-      const crossingsBefore = crossingStore.get(key)?.count;
-      if (direction) {
-        const styled = applyDiagramStyle(before, { layoutDirection: direction });
-        if (styled) this.provider.edit(open, styled, "Layout Direction (agent)");
-      }
+      const styled = direction ? applyDiagramStyle(before, { layoutDirection: direction }) : undefined;
+      if (styled) this.provider.edit(open, styled, "Layout Direction (agent)");
+      // The new layout is compared with the current one before it is applied: a worse one is refused (no edit, nothing unsaved, #769).
+      // A new direction always takes the new layout (the old one ran the other way).
+      const base = open.state.doc ?? before;
+      let verdict: ReturnType<typeof layoutVerdict> | undefined;
       try {
-        await this.provider.autoLayout(open);
+        await this.provider.autoLayout(open, (next) => {
+          verdict = layoutVerdict(base, next, force || styled !== undefined);
+          return !verdict.kept;
+        });
       } catch (e) {
         throw new ToolError(`The layout could not be computed: ${e instanceof Error ? e.message : String(e)}`);
       }
       const now = open.state.doc ?? before;
-      // The view posts its crossings after it drew the new layout; wait briefly for that measure.
-      const crossingsAfter = await this.measuredAfter(key);
-      const worse = !force && crossingsBefore !== undefined && crossingsAfter !== undefined && crossingsAfter > crossingsBefore;
-      const counts = { ...(crossingsBefore !== undefined ? { crossingsBefore } : {}), ...(crossingsAfter !== undefined ? { crossingsAfter } : {}) };
-      if (worse) {
-        // Keep the better stored layout: put the previous document back (an undoable edit).
-        if (JSON.stringify(open.state.doc) !== was) this.provider.edit(open, before, "Layout (kept previous, agent)");
-        return { applied: "none", doc: open.state.doc ?? before, sourceOf, path, layout: { ...counts, kept: "previous", note: `The new layout has more line crossings (${crossingsAfter}) than the stored one (${crossingsBefore}), so the previous layout was kept${wasDirty || open.state.dirty ? "; the diagram has unsaved changes" : ""}. Pass force: true to keep the new layout.` } };
-      }
       const changed = JSON.stringify(now) !== was;
-      const note = crossingsBefore === undefined || crossingsAfter === undefined ? "The editor had not measured the line crossings, so the layouts could not be compared." : crossingsAfter <= crossingsBefore ? `Line crossings ${crossingsBefore} before, ${crossingsAfter} after.` : `Line crossings went from ${crossingsBefore} to ${crossingsAfter} (force: true).`;
-      return { applied: changed ? "editor" : "none", doc: now, sourceOf, path, layout: { ...counts, kept: "new", note: `${note}${changed ? " The diagram is unsaved until the user saves it." : ""}` } };
-    });
-  }
-
-  /** The crossing count the open diagram view posts after a layout; waits up to 2 s for a new measure, then reads what the store holds. */
-  private measuredAfter(key: string): Promise<number | undefined> {
-    return new Promise((resolve) => {
-      let off: () => void = () => undefined;
-      const done = () => { clearTimeout(timer); off(); resolve(crossingStore.get(key)?.count); };
-      const timer = setTimeout(done, 2000);
-      off = crossingStore.onDidChange((u) => { if (u === key) done(); });
+      const unsaved = open.state.dirty ? " The diagram has unsaved changes until the user saves it." : "";
+      if (!verdict) return { applied: changed ? "editor" : "none", doc: now, sourceOf, path, layout: { kept: false, note: `The editor produced no new layout.${unsaved}` } };
+      const { crossingsBefore, crossingsAfter, kept } = verdict;
+      const note = kept
+        ? `The new layout has more line crossings (${crossingsAfter}) than the current one (${crossingsBefore}), so it was not applied and the previous layout was kept. Pass force: true to apply it.${unsaved}`
+        : `Line crossings ${crossingsBefore} before, ${crossingsAfter} after.${unsaved}`;
+      return { applied: changed ? "editor" : "none", doc: now, sourceOf, path, layout: { crossingsBefore, crossingsAfter, kept, note } };
     });
   }
 }

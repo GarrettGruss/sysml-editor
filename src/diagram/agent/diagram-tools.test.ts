@@ -4,6 +4,7 @@ import { LIBRARY_URI_SCHEME } from "../../shared/model/library-uri.js";
 import { serializeDiagram, type DiagramDocument } from "../../shared/diagram-format.js";
 import { callTool, DIAGRAM_ELEMENT_CAP, DIAGRAM_FILE_CAP, toolDefinitions, validateDiagramPath, type ToolContext } from "../../agent-tools/index.js";
 import { FakeDiagrams, fixtureDiagram, fixtureText } from "../../agent-tools/test-support.js";
+import { layoutVerdict } from "./diagram-tools.js";
 
 const text = fixtureText;
 const diagram = fixtureDiagram;
@@ -238,8 +239,24 @@ describe("sysml_add_to_diagram, sysml_remove_from_diagram and sysml_layout_diagr
   });
   it("layout of a diagram that is not open is refused and changes nothing (#741)", async () => {
     const { ctx, diagrams } = setup();
-    expect(await fails(ctx, "sysml_layout_diagram", { path: "ports-general.sysmld" })).toContain("open in the diagram editor");
+    const was = JSON.stringify(diagrams.files.get("ports-general.sysmld"));
+    const msg = await fails(ctx, "sysml_layout_diagram", { path: "ports-general.sysmld" });
+    expect(msg).toContain("open in the diagram editor");
+    expect(msg).toContain("sysml_ui_diagram");
+    expect(toolDefinitions.some((t) => t.name === "sysml_ui_diagram")).toBe(true);
     expect(diagrams.laidOut).toEqual([]);
+    expect(JSON.stringify(diagrams.files.get("ports-general.sysmld"))).toBe(was);
+  });
+  it("a layout with more crossings keeps the previous one unless forced (#769)", () => {
+    const line = (id: string, x1: number, y1: number, x2: number, y2: number) => ({ id, source: "a", target: "b", points: [{ x: x1, y: y1 }, { x: x2, y: y2 }] });
+    const base = { version: 1, kind: "general", root: "P", sources: [], nodes: [{ id: "a", x: 0, y: 0 }, { id: "b", x: 50, y: 0 }] } as unknown as DiagramDocument;
+    const before = { ...base, edges: [line("e1", 0, 5, 10, 5), line("e2", 0, 50, 10, 50)] } as DiagramDocument;
+    const worse = { ...base, edges: [line("e1", 0, 5, 10, 5), line("e2", 5, 0, 5, 10)] } as DiagramDocument;
+    expect(layoutVerdict(before, worse, false)).toEqual({ crossingsBefore: 0, crossingsAfter: 1, kept: true });
+    expect(layoutVerdict(before, worse, true)).toEqual({ crossingsBefore: 0, crossingsAfter: 1, kept: false });
+    expect(layoutVerdict(worse, before, false).kept).toBe(false);
+    // Nothing placed yet: there is no previous layout to keep.
+    expect(layoutVerdict({ ...worse, nodes: [{ id: "a" }, { id: "b" }] } as DiagramDocument, worse, false).kept).toBe(false);
   });
   it("layout passes a direction on and rejects an invalid one", async () => {
     const { ctx, diagrams } = setup();

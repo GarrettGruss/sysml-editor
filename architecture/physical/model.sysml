@@ -1967,7 +1967,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__tools__diagram_tools {
-        // hash: c1519316575dc506
+        // hash: 596e678f98c81e00
         @CodeRef { path = "crates/sysml-core/src/tools/diagram_tools.rs"; symbol = "crates::sysml-core::tools::diagram_tools"; 'language' = "rust"; }
         action active_aspect {
             // hash: e8292dabe5819c05
@@ -2995,7 +2995,7 @@ package PhysicalModel {
         @CodeRef { path = "src/agent-tools/tools.ts"; symbol = "src/agent-tools/tools"; 'language' = "typescript"; }
     }
     part src_agent_tools_types {
-        // hash: 2501da286bae5a55
+        // hash: fde1d8a884cd4b72
         @CodeRef { path = "src/agent-tools/types.ts"; symbol = "src/agent-tools/types"; 'language' = "typescript"; }
     }
     part src_agent_tools_ui_driver {
@@ -3376,12 +3376,20 @@ package PhysicalModel {
         }
     }
     part src_diagram_agent_service {
-        // hash: afd0b2f1bfdde399
+        // hash: fec5f3b806851e8e
         @CodeRef { path = "src/diagram/agent-service.ts"; symbol = "src/diagram/agent-service"; 'language' = "typescript"; }
     }
     part src_diagram_agent_diagram_tools {
-        // hash: 9684ea8231a872ee
+        // hash: 37ff35a0c69530c6
         @CodeRef { path = "src/diagram/agent/diagram-tools.ts"; symbol = "src/diagram/agent/diagram-tools"; 'language' = "typescript"; }
+        action layoutNeedsOpen {
+            // hash: 641db532b78278fb
+            @CodeRef { path = "src/diagram/agent/diagram-tools.ts"; symbol = "src/diagram/agent/diagram-tools#layoutNeedsOpen"; 'language' = "typescript"; }
+        }
+        action layoutVerdict {
+            // hash: cbe093e7e8ab2aa3
+            @CodeRef { path = "src/diagram/agent/diagram-tools.ts"; symbol = "src/diagram/agent/diagram-tools#layoutVerdict"; 'language' = "typescript"; }
+        }
         action savedCrossings {
             // hash: cdcbbd701c371536
             @CodeRef { path = "src/diagram/agent/diagram-tools.ts"; symbol = "src/diagram/agent/diagram-tools#savedCrossings"; 'language' = "typescript"; }
@@ -3512,7 +3520,7 @@ package PhysicalModel {
         }
     }
     part src_diagram_diagram_editor {
-        // hash: 4085c9d7fa7eb05b
+        // hash: db4c3d7514ef7307
         @CodeRef { path = "src/diagram/diagram-editor.ts"; symbol = "src/diagram/diagram-editor"; 'language' = "typescript"; }
     }
     part src_diagram_diagram_index {
@@ -3520,7 +3528,7 @@ package PhysicalModel {
         @CodeRef { path = "src/diagram/diagram-index.ts"; symbol = "src/diagram/diagram-index"; 'language' = "typescript"; }
     }
     part src_diagram_edits {
-        // hash: 8cf9377ec9f85edd
+        // hash: e85b1916a1b81ff1
         @CodeRef { path = "src/diagram/edits.ts"; symbol = "src/diagram/edits"; 'language' = "typescript"; }
         action applyAutoLayout {
             // hash: 0a306ac45549988a
@@ -13951,6 +13959,8 @@ package PhysicalModel {
     dependency call_src_diagnostics_publisher_registerDiagnostics_to_src_shared_model_library_uri_isLibraryUri from src_diagnostics_publisher::registerDiagnostics to src_shared_model_library_uri::isLibraryUri;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_diagnostics_spec_rules_checkSpecRules_to_src_agent_tools_unresolved_declaredNames from src_diagnostics_spec_rules::checkSpecRules to src_agent_tools_unresolved::declaredNames;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_diagram_agent_diagram_tools_layoutVerdict_to_src_diagram_agent_diagram_tools_savedCrossings from src_diagram_agent_diagram_tools::layoutVerdict to src_diagram_agent_diagram_tools::savedCrossings;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_diagram_agent_diagram_tools_savedCrossings_to_src_webview_diagram_crossings_findCrossings from src_diagram_agent_diagram_tools::savedCrossings to src_webview_diagram_crossings::findCrossings;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */

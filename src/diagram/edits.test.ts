@@ -54,6 +54,29 @@ describe("removing from a diagram", () => {
     }
     expect(next.nodes.length).toBeGreaterThan(doc.nodes.length - 6);
   });
+  it("with keepMembers gives the same document as the Rust core: children lifted two levels, their lines kept (#756)", () => {
+    // The same input and expected output as keep_members_matches_typescript in crates/sysml-core/src/tools/diagram_tools.rs.
+    const d = { version: 1, kind: "general", root: "P", sources: [], nodes: [
+      { id: "a", ref: "P::A", x: 10, y: 20 },
+      { id: "b", ref: "P::A::B", parent: "a", x: 5, y: 6 },
+      { id: "c", ref: "P::A::B::C", parent: "b", x: 1, y: 2 },
+      { id: "d", ref: "P::A::B::D", parent: "b", x: 30, y: 2 },
+    ], edges: [
+      { id: "e1", ref: "P::cd", source: "c", target: "d" },
+      { id: "e2", ref: "P::bc", source: "b", target: "c" },
+    ] } as unknown as DiagramDocument;
+    const next = removeItems(d, ["b"], undefined, true);
+    expect(next.nodes).toEqual([
+      { id: "a", ref: "P::A", x: 10, y: 20 },
+      { id: "c", ref: "P::A::B::C", parent: "a", x: 6, y: 8 },
+      { id: "d", ref: "P::A::B::D", parent: "a", x: 35, y: 8 },
+    ]);
+    expect(next.edges.map((e) => e.id)).toEqual(["e1"]);
+    expect(removeItems(d, ["a", "b"], undefined, true).nodes).toEqual([
+      { id: "c", ref: "P::A::B::C", x: 16, y: 28 },
+      { id: "d", ref: "P::A::B::D", x: 45, y: 28 },
+    ]);
+  });
   it("round-trips: the result is a valid canonical document", () => {
     const next = removeItems(doc, ["n2"], vm);
     expect(parseDiagram(serializeDiagram(next)).ok).toBe(true);

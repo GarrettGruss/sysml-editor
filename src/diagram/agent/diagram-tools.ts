@@ -131,6 +131,22 @@ export function savedCrossings(doc: DiagramDocument): { count: number; lines: { 
   return { count: found.length, lines: found.slice(0, 200).map((c) => ({ a: c.under, b: c.over, aId: c.under, bId: c.over })), measuredWhileOpen: false, source: "saved routes" };
 }
 
+/**
+ * Whether an agent layout of an open diagram keeps the previous layout (#769): both layouts are counted the same way (crossings of
+ * their routes); the new one is refused when it has more crossings, unless `force`. A diagram without stored positions has no
+ * previous layout to keep.
+ */
+export function layoutVerdict(before: DiagramDocument, next: DiagramDocument, force: boolean): { crossingsBefore: number; crossingsAfter: number; kept: boolean } {
+  const crossingsBefore = savedCrossings(before).count;
+  const crossingsAfter = savedCrossings(next).count;
+  const placed = before.nodes.some((n) => n.x !== undefined && n.y !== undefined);
+  return { crossingsBefore, crossingsAfter, kept: !force && placed && crossingsAfter > crossingsBefore };
+}
+
+/** The refusal of a layout of a diagram that is not open (#741); the same sentence as the Rust core. */
+export const layoutNeedsOpen = (path: string): string =>
+  `sysml_layout_diagram needs ${path} open in the diagram editor: the automatic layout is computed by the editor's diagram view. Nothing was changed. Open the diagram (for example with sysml_ui_diagram and gesture {"kind":"flush"}), then call the tool again.`;
+
 /** Parameter pins the view draws (D36): `pin` is set on every pin node; a pin the diagram does not store has `derived: true`. */
 function pinItems(ctx: ToolContext, doc: DiagramDocument, sourceOf: SourceMapper): Map<string, Record<string, unknown>> {
   const out = new Map<string, Record<string, unknown>>();
@@ -328,15 +344,15 @@ const layoutDiagram: ToolDefinition = {
   description:
     "Arrange all nodes and edges of a diagram again (automatic layout), discarding manual positions. The layout is computed by the editor's diagram view, so the diagram must be open in an editor: " +
     "this runs the editor's Auto-layout command and the new layout is shown at once as an undoable, unsaved edit. A diagram that is not open is refused and left unchanged (open it first). " +
-    "Returns JSON with `applied`, the diagram as it is now and `layout` { crossingsBefore, crossingsAfter, kept: new | previous }: when the new layout has more line crossings than the stored one it is not kept " +
-    "(the previous layout stays) unless `force` is true. Only the diagram changes. Not available in an untrusted workspace.",
+    "Returns JSON with `applied`, the diagram as it is now and `layout` { crossingsBefore, crossingsAfter, kept, note }: when the new layout has more line crossings than the current one it is not applied " +
+    "(`kept: true`, the previous layout stays and nothing is left unsaved) unless `force` is true; a new `direction` always takes the new layout. Only the diagram changes. Not available in an untrusted workspace.",
   inputSchema: {
     type: "object",
     properties: {
       full: fullProp,
       path: pathProp,
       direction: { type: "string", enum: ["down", "right"], description: "Optional layout direction, stored in the diagram's style like the toolbar Direction button: down (top to bottom) or right (left to right). Omit to keep the current direction." },
-      force: { type: "boolean", description: "Keep the new layout even when it has more line crossings than the stored one (default false: the previous layout is kept then)." },
+      force: { type: "boolean", description: "Apply the new layout even when it has more line crossings than the current one (default false: the previous layout is kept then)." },
     },
     required: ["path"],
     additionalProperties: false,
@@ -348,7 +364,7 @@ const layoutDiagram: ToolDefinition = {
     if (d !== undefined && d !== "down" && d !== "right") throw new ToolError('direction must be "down" or "right".');
     const path = checkedPath(input);
     // The layout engine runs only in the diagram view of an editor, so a closed diagram cannot be laid out; say so and change nothing (#741).
-    if (!(await svc.read(path)).open) throw new ToolError(`sysml_layout_diagram needs ${path} open in the diagram editor: the automatic layout is computed by the editor's diagram view, and a diagram that is not open has no layout to run. Nothing was changed. Open the diagram, then call the tool again.`);
+    if (!(await svc.read(path)).open) throw new ToolError(layoutNeedsOpen(path));
     const r = await svc.layout(path, d, input.force === true);
     return wrote(ctx, r, r.layout ? { layout: r.layout } : {}, input.full === true);
   },

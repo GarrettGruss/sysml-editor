@@ -887,7 +887,7 @@
       }
     },
     "sysml_layout_diagram": {
-      "description": "Arrange all nodes and edges of a diagram again (automatic layout), discarding manual positions. The layout is computed by the editor's diagram view, so the diagram must be open in an editor: this runs the editor's Auto-layout command and the new layout is shown at once as an undoable, unsaved edit. A diagram that is not open is refused and left unchanged (open it first). Returns JSON with `applied`, the diagram as it is now and `layout` { crossingsBefore, crossingsAfter, kept: new | previous }: when the new layout has more line crossings than the stored one it is not kept (the previous layout stays) unless `force` is true. Only the diagram changes. Not available in an untrusted workspace.",
+      "description": "Arrange all nodes and edges of a diagram again (automatic layout), discarding manual positions. The layout is computed by the editor's diagram view, so the diagram must be open in an editor: this runs the editor's Auto-layout command and the new layout is shown at once as an undoable, unsaved edit. A diagram that is not open is refused and left unchanged (open it first). Returns JSON with `applied`, the diagram as it is now and `layout` { crossingsBefore, crossingsAfter, kept, note }: when the new layout has more line crossings than the current one it is not applied (`kept: true`, the previous layout stays and nothing is left unsaved) unless `force` is true; a new `direction` always takes the new layout. Only the diagram changes. Not available in an untrusted workspace.",
       "readOnly": false,
       "inputSchema": {
         "type": "object",
@@ -911,7 +911,7 @@
           },
           "force": {
             "type": "boolean",
-            "description": "Keep the new layout even when it has more line crossings than the stored one (default false: the previous layout is kept then)."
+            "description": "Apply the new layout even when it has more line crossings than the current one (default false: the previous layout is kept then)."
           }
         },
         "required": [

@@ -1302,7 +1302,7 @@ fn layout(ctx: &ToolContext, a: &Value) -> Handled {
     let path = checked_path(a)?;
     load(ctx, &path)?;
     Err(format!(
-        "sysml_layout_diagram needs {path} open in the diagram editor: the automatic layout is computed by the editor's diagram view, and a diagram that is not open has no layout to run. Nothing was changed. Open the diagram, then call the tool again."
+        "sysml_layout_diagram needs {path} open in the diagram editor: the automatic layout is computed by the editor's diagram view. Nothing was changed. Open the diagram (for example with sysml_ui_diagram and gesture {{\"kind\":\"flush\"}}), then call the tool again."
     ))
 }
 
@@ -2030,6 +2030,44 @@ mod frame_tests {
         let c = saved_crossings(&two);
         assert_eq!(c["count"], 1);
         assert_eq!(c["measuredWhileOpen"], false);
+    }
+
+    #[test]
+    fn keep_members_matches_typescript() {
+        // The same input and expected output as the keepMembers test in src/diagram/edits.test.ts (#756).
+        let doc = json!({"nodes": [
+            {"id": "a", "ref": "P::A", "x": 10, "y": 20},
+            {"id": "b", "ref": "P::A::B", "parent": "a", "x": 5, "y": 6},
+            {"id": "c", "ref": "P::A::B::C", "parent": "b", "x": 1, "y": 2},
+            {"id": "d", "ref": "P::A::B::D", "parent": "b", "x": 30, "y": 2}
+        ], "edges": [
+            {"id": "e1", "ref": "P::cd", "source": "c", "target": "d"},
+            {"id": "e2", "ref": "P::bc", "source": "b", "target": "c"}
+        ]});
+        let rm = |ids: &[&str]| {
+            let ids: Vec<String> = ids.iter().map(|s| s.to_string()).collect();
+            crate::tools::diagram_model::remove_items(&doc, &ids, None, true)
+        };
+        let one = rm(&["b"]);
+        assert_eq!(
+            one["nodes"],
+            json!([
+                {"id": "a", "ref": "P::A", "x": 10, "y": 20},
+                {"id": "c", "ref": "P::A::B::C", "parent": "a", "x": 6, "y": 8},
+                {"id": "d", "ref": "P::A::B::D", "parent": "a", "x": 35, "y": 8}
+            ])
+        );
+        assert_eq!(
+            one["edges"],
+            json!([{"id": "e1", "ref": "P::cd", "source": "c", "target": "d"}])
+        );
+        assert_eq!(
+            rm(&["a", "b"])["nodes"],
+            json!([
+                {"id": "c", "ref": "P::A::B::C", "x": 16, "y": 28},
+                {"id": "d", "ref": "P::A::B::D", "x": 45, "y": 28}
+            ])
+        );
     }
 
     #[test]

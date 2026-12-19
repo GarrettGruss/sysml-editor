@@ -93,8 +93,8 @@ export interface DiagramWriteResult {
   doc: DiagramDocument;
   sourceOf: SourceMapper;
   path: string;
-  /** A layout: the line crossings before and after, and whether the new layout was kept (#769). */
-  layout?: { crossingsBefore?: number; crossingsAfter?: number; kept: "new" | "previous"; note: string };
+  /** A layout: the line crossings before and after, and `kept: true` when the previous layout was kept (the new one was worse, #769). */
+  layout?: { crossingsBefore?: number; crossingsAfter?: number; kept: boolean; note: string };
 }
 
 /** What the user is looking at, as the diagram editors report it. Ids are diagram node and edge ids. */

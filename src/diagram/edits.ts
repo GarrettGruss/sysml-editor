@@ -64,7 +64,7 @@ function lifted(doc: DiagramDocument, n: DiagramDocument["nodes"][number], gone:
     up = p.parent;
   }
   const { parent: _parent, x: _x, y: _y, ...rest } = n;
-  return { ...rest, ...(up !== undefined ? { parent: up } : {}), ...(x !== undefined && y !== undefined ? { x, y } : {}) };
+  return { ...rest, ...(up !== undefined && !gone.has(up) ? { parent: up } : {}), ...(x !== undefined && y !== undefined ? { x, y } : {}) };
 }
 
 /** Absolute box of a node from the stored relative boxes (a port: relative to its owner). Undefined when a box on the way is not stored. */
