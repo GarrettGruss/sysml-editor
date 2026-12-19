@@ -18,7 +18,6 @@ package StructureExtensionHost {
         perform action searchPrevious : SysMLEditorVsCode::'sysml.search.previous';
         perform action treeClearSearch : SysMLEditorVsCode::'sysml.tree.clearSearch';
         perform action treeRefresh : SysMLEditorVsCode::'sysml.tree.refresh';
-        port toCompareMode : CallPort;
         port toTypeScriptCore : ModelPort;
         port toDiagramHost : CallPort;
         port toMcp : CallPort;
@@ -36,21 +35,10 @@ package StructureExtensionHost {
         port vscodeApi : VsCodeApiPort;
     }
     #System part def CoreSelector {
-        doc /* Reads the sysml.core setting (rust, typescript or compare) and prompts to reload when it changes.
+        doc /* Reads the sysml.core setting (deprecated and ignored: the Rust core is the only core), logs a warning for a value other than rust, and finds the server binary candidates.
             Code: src/client/core-setting.ts. */
         perform action select : SelectCore;
         port fromServerSupervisor : ~CallPort;
-    }
-    #System part def CompareMode {
-        doc /* Compare mode: both cores answer, the TypeScript answer is used and every difference between the diagnostics and trees is logged; local only.
-            Code: src/client/{compare,compare-glue,compare-runner}.ts. */
-        perform action compare : CompareCores;
-        port fromActivation : ~CallPort;
-        port fromToolchain : ~CallPort;
-        port toTypeScriptCore : ModelPort;
-        port toModelHost : ModelPort;
-        port toServerModelClient : CallPort;
-        port toServerSupervisor : CallPort;
     }
     #System part def ServerSupervisor {
         doc /* Starts the Rust language server over stdio with its initialization options, restarts it after a crash (3 restarts in 60 s with backoff), registers the reverse requests and stops it on deactivate.
@@ -58,7 +46,6 @@ package StructureExtensionHost {
         perform action supervise : SuperviseServer;
         port lsp : LspPort;
         port fromActivation : ~CallPort;
-        port fromCompareMode : ~CallPort;
         port fromProjectSupport : ~CallPort;
         port toCoreSelector : CallPort;
         port toReverseRequestHandler : CallPort;
@@ -78,7 +65,6 @@ package StructureExtensionHost {
             Code: src/client/{server-index,model-requests,model-tree}.ts. */
         perform action mirror : MirrorServerModel;
         port fromActivation : ~ModelPort;
-        port fromCompareMode : ~CallPort;
         port fromDodafGenerator : ~CallPort;
         port fromServerSupervisor : ~ModelPort;
         port toTypeScriptCore : ModelPort;

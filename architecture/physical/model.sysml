@@ -2595,16 +2595,8 @@ package PhysicalModel {
         @CodeRef { path = "scripts/check-dfa-snapshot.ts"; symbol = "scripts/check-dfa-snapshot"; 'language' = "typescript"; }
     }
     part scripts_check_vsix {
-        // hash: 3e4bb98df07fae7f
+        // hash: 650f623d8c056f6e
         @CodeRef { path = "scripts/check-vsix.ts"; symbol = "scripts/check-vsix"; 'language' = "typescript"; }
-    }
-    part scripts_compare_cores {
-        // hash: 907b1a5bd23ae30e
-        @CodeRef { path = "scripts/compare-cores.ts"; symbol = "scripts/compare-cores"; 'language' = "typescript"; }
-    }
-    part scripts_compare_diagnostics {
-        // hash: dd74bb54825ea4e8
-        @CodeRef { path = "scripts/compare-diagnostics.ts"; symbol = "scripts/compare-diagnostics"; 'language' = "typescript"; }
     }
     part scripts_dfa_training_build_snippets {
         // hash: 429944c4404223cc
@@ -3091,48 +3083,12 @@ package PhysicalModel {
         // hash: 6da55a43d2511305
         @CodeRef { path = "src/agent-ui-driver.ts"; symbol = "src/agent-ui-driver"; 'language' = "typescript"; }
     }
-    part src_client_compare_glue {
-        // hash: 154fea5dcc24720d
-        @CodeRef { path = "src/client/compare-glue.ts"; symbol = "src/client/compare-glue"; 'language' = "typescript"; }
-        action startCompare {
-            // hash: 10228db248d19b39
-            @CodeRef { path = "src/client/compare-glue.ts"; symbol = "src/client/compare-glue#startCompare"; 'language' = "typescript"; }
-        }
-    }
-    part src_client_compare_runner {
-        // hash: 7bc6e5ca2181c4bf
-        @CodeRef { path = "src/client/compare-runner.ts"; symbol = "src/client/compare-runner"; 'language' = "typescript"; }
-        action comparePass {
-            // hash: f0a91490a69d26a8
-            @CodeRef { path = "src/client/compare-runner.ts"; symbol = "src/client/compare-runner#comparePass"; 'language' = "typescript"; }
-        }
-    }
-    part src_client_compare {
-        // hash: 37108529b22b37ba
-        @CodeRef { path = "src/client/compare.ts"; symbol = "src/client/compare"; 'language' = "typescript"; }
-        action diffDiagnostics {
-            // hash: 7472b0328cdd9d37
-            @CodeRef { path = "src/client/compare.ts"; symbol = "src/client/compare#diffDiagnostics"; 'language' = "typescript"; }
-        }
-        action diffTree {
-            // hash: 22af0b5f4bbe7b93
-            @CodeRef { path = "src/client/compare.ts"; symbol = "src/client/compare#diffTree"; 'language' = "typescript"; }
-        }
-        action formatPass {
-            // hash: ba249255033dcbe9
-            @CodeRef { path = "src/client/compare.ts"; symbol = "src/client/compare#formatPass"; 'language' = "typescript"; }
-        }
-        action summarize {
-            // hash: 55f076c6c17a0632
-            @CodeRef { path = "src/client/compare.ts"; symbol = "src/client/compare#summarize"; 'language' = "typescript"; }
-        }
-    }
     part src_client_core_setting {
-        // hash: dc3fad607738654c
+        // hash: 9fd5059d7c7590a3
         @CodeRef { path = "src/client/core-setting.ts"; symbol = "src/client/core-setting"; 'language' = "typescript"; }
-        action parseCore {
-            // hash: 33fc039534b63d49
-            @CodeRef { path = "src/client/core-setting.ts"; symbol = "src/client/core-setting#parseCore"; 'language' = "typescript"; }
+        action coreSettingWarning {
+            // hash: 042f4e3b8b5d0f7e
+            @CodeRef { path = "src/client/core-setting.ts"; symbol = "src/client/core-setting#coreSettingWarning"; 'language' = "typescript"; }
         }
         action serverCandidates {
             // hash: f95ba7726c485776
@@ -3148,19 +3104,15 @@ package PhysicalModel {
         }
     }
     part src_client {
-        // hash: 1da6977f3086c826
+        // hash: cc22de39c7d23e68
         @CodeRef { path = "src/client/index.ts"; symbol = "src/client"; 'language' = "typescript"; }
-        action configuredCore {
-            // hash: 9b69def13d9a09e1
-            @CodeRef { path = "src/client/index.ts"; symbol = "src/client#configuredCore"; 'language' = "typescript"; }
-        }
-        action promptReloadOnCoreChange {
-            // hash: 6603b89d4e034113
-            @CodeRef { path = "src/client/index.ts"; symbol = "src/client#promptReloadOnCoreChange"; 'language' = "typescript"; }
-        }
         action startRustClient {
-            // hash: fb181a4e9f271d9c
+            // hash: 1c16bc56baf8e9ea
             @CodeRef { path = "src/client/index.ts"; symbol = "src/client#startRustClient"; 'language' = "typescript"; }
+        }
+        action warnDeprecatedCore {
+            // hash: ea8a1fd20202faf8
+            @CodeRef { path = "src/client/index.ts"; symbol = "src/client#warnDeprecatedCore"; 'language' = "typescript"; }
         }
     }
     part src_client_model_requests {
@@ -5218,10 +5170,10 @@ package PhysicalModel {
         }
     }
     part src_extension {
-        // hash: cb53831802b6f15b
+        // hash: 65cb7fe2422eef71
         @CodeRef { path = "src/extension.ts"; symbol = "src/extension"; 'language' = "typescript"; }
         action activate {
-            // hash: 93130a0bab24966a
+            // hash: 99610ca3260a3e57
             @CodeRef { path = "src/extension.ts"; symbol = "src/extension#activate"; 'language' = "typescript"; }
         }
         action deactivate {
@@ -9103,16 +9055,6 @@ package PhysicalModel {
     /* import edge */
     dependency import_crates__sysml_physical_to_crates__sysml_core__glob from crates__sysml_physical to crates__sysml_core__glob;
     /* import edge */
-    dependency import_scripts_compare_cores_to_src_client_compare from scripts_compare_cores to src_client_compare;
-    /* import edge */
-    dependency import_scripts_compare_cores_to_src_diagnostics_problems from scripts_compare_cores to src_diagnostics_problems;
-    /* import edge */
-    dependency import_scripts_compare_cores_to_src_model from scripts_compare_cores to src_model;
-    /* import edge */
-    dependency import_scripts_compare_diagnostics_to_src_diagnostics_problems from scripts_compare_diagnostics to src_diagnostics_problems;
-    /* import edge */
-    dependency import_scripts_compare_diagnostics_to_src_model from scripts_compare_diagnostics to src_model;
-    /* import edge */
     dependency import_scripts_dfa_training_build_snippets_to_scripts_dfa_training_snippets from scripts_dfa_training_build_snippets to scripts_dfa_training_snippets;
     /* import edge */
     dependency import_scripts_dfa_training_build_snippets_to_src_parser_parse_core from scripts_dfa_training_build_snippets to src_parser_parse_core;
@@ -9574,22 +9516,6 @@ package PhysicalModel {
     dependency import_src_agent_ui_driver_to_src_tree_tree_provider from src_agent_ui_driver to src_tree_tree_provider;
     /* import edge */
     dependency import_src_agent_ui_driver_to_src_ui_messages from src_agent_ui_driver to src_ui_messages;
-    /* import edge */
-    dependency import_src_client_compare_glue_to_src_client from src_client_compare_glue to src_client;
-    /* import edge */
-    dependency import_src_client_compare_glue_to_src_client_compare_runner from src_client_compare_glue to src_client_compare_runner;
-    /* import edge */
-    dependency import_src_client_compare_glue_to_src_diagnostics_problems from src_client_compare_glue to src_diagnostics_problems;
-    /* import edge */
-    dependency import_src_client_compare_glue_to_src_model from src_client_compare_glue to src_model;
-    /* import edge */
-    dependency import_src_client_compare_glue_to_src_shared_model_library_uri from src_client_compare_glue to src_shared_model_library_uri;
-    /* import edge */
-    dependency import_src_client_compare_glue_to_src_shared_model_types from src_client_compare_glue to src_shared_model_types;
-    /* import edge */
-    dependency import_src_client_compare_runner_to_src_client_compare from src_client_compare_runner to src_client_compare;
-    /* import edge */
-    dependency import_src_client_compare_runner_to_src_client_model_requests from src_client_compare_runner to src_client_model_requests;
     /* import edge */
     dependency import_src_client_model_tree_to_src_client_model_requests from src_client_model_tree to src_client_model_requests;
     /* import edge */
@@ -10941,8 +10867,6 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_extension_to_src_client from src_extension to src_client;
     /* import edge */
-    dependency import_src_extension_to_src_client_compare_glue from src_extension to src_client_compare_glue;
-    /* import edge */
     dependency import_src_extension_to_src_client_model_requests from src_extension to src_client_model_requests;
     /* import edge */
     dependency import_src_extension_to_src_client_model_tree from src_extension to src_client_model_tree;
@@ -10962,8 +10886,6 @@ package PhysicalModel {
     dependency import_src_extension_to_src_command_events from src_extension to src_command_events;
     /* import edge */
     dependency import_src_extension_to_src_diagnostics_diagram_publisher from src_extension to src_diagnostics_diagram_publisher;
-    /* import edge */
-    dependency import_src_extension_to_src_diagnostics_publisher from src_extension to src_diagnostics_publisher;
     /* import edge */
     dependency import_src_extension_to_src_diagram_agent_service from src_extension to src_diagram_agent_service;
     /* import edge */
@@ -11004,8 +10926,6 @@ package PhysicalModel {
     dependency import_src_extension_to_src_tree_properties_view from src_extension to src_tree_properties_view;
     /* import edge */
     dependency import_src_extension_to_src_tree_search_view from src_extension to src_tree_search_view;
-    /* import edge */
-    dependency import_src_extension_to_src_tree_symbols from src_extension to src_tree_symbols;
     /* import edge */
     dependency import_src_extension_to_src_tree_tree_model from src_extension to src_tree_tree_model;
     /* import edge */
@@ -13695,18 +13615,6 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_agent_tools_ui_tools_gateReason_to_src_agent_tools_ui_support_gateFor from src_agent_tools_ui_tools::gateReason to src_agent_tools_ui_support::gateFor;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_client_compare_glue_startCompare_to_src_client_compare_runner_comparePass from src_client_compare_glue::startCompare to src_client_compare_runner::comparePass;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_client_compare_runner_comparePass_to_src_client_compare_diffDiagnostics from src_client_compare_runner::comparePass to src_client_compare::diffDiagnostics;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_client_compare_runner_comparePass_to_src_client_compare_diffTree from src_client_compare_runner::comparePass to src_client_compare::diffTree;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_client_compare_runner_comparePass_to_src_client_compare_formatPass from src_client_compare_runner::comparePass to src_client_compare::formatPass;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_client_compare_runner_comparePass_to_src_client_compare_summarize from src_client_compare_runner::comparePass to src_client_compare::summarize;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_client_configuredCore_to_src_client_core_setting_parseCore from src_client::configuredCore to src_client_core_setting::parseCore;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_client_model_requests_itemData_to_src_client_model_requests_codicon from src_client_model_requests::itemData to src_client_model_requests::codicon;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_client_plan_requests_propertyIntent_to_src_client_plan_requests_renameIntent from src_client_plan_requests::propertyIntent to src_client_plan_requests::renameIntent;
@@ -13724,8 +13632,6 @@ package PhysicalModel {
     dependency call_src_client_project_options_initializationOptions_to_src_client_project_options_bundledLibraries from src_client_project_options::initializationOptions to src_client_project_options::bundledLibraries;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_client_project_options_initializationOptions_to_src_client_project_options_resolveLibraryPaths from src_client_project_options::initializationOptions to src_client_project_options::resolveLibraryPaths;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_client_promptReloadOnCoreChange_to_src_client_configuredCore from src_client::promptReloadOnCoreChange to src_client::configuredCore;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_client_startRustClient_to_src_client_core_setting_serverCandidates from src_client::startRustClient to src_client_core_setting::serverCandidates;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
@@ -13746,6 +13652,8 @@ package PhysicalModel {
     dependency call_src_client_tool_routing_routeTool_to_src_client_tool_routing_isLocalTool from src_client_tool_routing::routeTool to src_client_tool_routing::isLocalTool;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_client_tool_routing_routeTool_to_src_client_tool_routing_needsOpenEditor from src_client_tool_routing::routeTool to src_client_tool_routing::needsOpenEditor;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_client_warnDeprecatedCore_to_src_client_core_setting_coreSettingWarning from src_client::warnDeprecatedCore to src_client_core_setting::coreSettingWarning;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_diagnostics_diagram_publisher_registerDiagramDiagnostics_to_src_diagnostics_lint_plan_indexUsable from src_diagnostics_diagram_publisher::registerDiagramDiagnostics to src_diagnostics_lint_plan::indexUsable;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
@@ -15647,27 +15555,21 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_extension_activate_to_src_agent_tools_editor_surfaces_textSelectionOf from src_extension::activate to src_agent_tools_editor_surfaces::textSelectionOf;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_extension_activate_to_src_client_compare_glue_startCompare from src_extension::activate to src_client_compare_glue::startCompare;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_extension_activate_to_src_client_configuredCore from src_extension::activate to src_client::configuredCore;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_extension_activate_to_src_client_project_commands_registerProjectCommands from src_extension::activate to src_client_project_commands::registerProjectCommands;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_extension_activate_to_src_client_project_options_dependencyFolders from src_extension::activate to src_client_project_options::dependencyFolders;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_extension_activate_to_src_client_project_options_isDependencyUri from src_extension::activate to src_client_project_options::isDependencyUri;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_extension_activate_to_src_client_promptReloadOnCoreChange from src_extension::activate to src_client::promptReloadOnCoreChange;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_extension_activate_to_src_client_reverse_requests_runUiTool from src_extension::activate to src_client_reverse_requests::runUiTool;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_extension_activate_to_src_client_startRustClient from src_extension::activate to src_client::startRustClient;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_extension_activate_to_src_client_warnDeprecatedCore from src_extension::activate to src_client::warnDeprecatedCore;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_extension_activate_to_src_command_events_registerCommand from src_extension::activate to src_command_events::registerCommand;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_extension_activate_to_src_diagnostics_diagram_publisher_registerDiagramDiagnostics from src_extension::activate to src_diagnostics_diagram_publisher::registerDiagramDiagnostics;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_extension_activate_to_src_diagnostics_publisher_registerDiagnostics from src_extension::activate to src_diagnostics_publisher::registerDiagnostics;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_extension_activate_to_src_diagram_commands_registerDiagramCommands from src_extension::activate to src_diagram_commands::registerDiagramCommands;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
@@ -15684,6 +15586,12 @@ package PhysicalModel {
     dependency call_src_extension_activate_to_src_logger_relPath from src_extension::activate to src_logger::relPath;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_extension_activate_to_src_model_service_commands_registerModelCommands from src_extension::activate to src_model_service_commands::registerModelCommands;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_extension_activate_to_src_requirements_commands_registerRequirementsCommands from src_extension::activate to src_requirements_commands::registerRequirementsCommands;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_extension_activate_to_src_tree_library_commands_registerLibraryCommands from src_extension::activate to src_tree_library_commands::registerLibraryCommands;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_extension_activate_to_src_tree_new_entry_newEntryTarget from src_extension::activate to src_tree_new_entry::newEntryTarget;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_logger_logEvent_to_src_logger_formatEvent from src_logger::logEvent to src_logger::formatEvent;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */

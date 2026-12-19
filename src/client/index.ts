@@ -3,15 +3,20 @@ import { existsSync, statSync, readdirSync } from "node:fs";
 import * as path from "node:path";
 import * as vscode from "vscode";
 import { CloseAction, ErrorAction, LanguageClient, State, type LanguageClientOptions, type ServerOptions } from "vscode-languageclient/node";
-import { parseCore, serverCandidates, serverEnv, staleBinaryWarning, type Core } from "./core-setting.js";
+import { coreSettingWarning, serverCandidates, serverEnv, staleBinaryWarning } from "./core-setting.js";
 import { ModelRequests, type ModelChanged } from "./model-requests.js";
 import type { ApplyPlanResult, ServerPlan, UiToolReply } from "./reverse-requests.js";
 import { affectsServerOptions, dependencyFolders, initializationOptions, type ProjectsReply } from "./project-options.js";
 import { versionMatches } from "./restart-policy.js";
 import { Supervisor, type ServerHandle, type SupState } from "./supervisor.js";
 
-export function configuredCore(): Core {
-  return parseCore(vscode.workspace.getConfiguration("sysml").get("core"));
+/** Where the platform builds and the install script are published (the link of the missing-binary error). */
+export const INSTALL_URL = "https://github.com/GarrettGruss/sysml-editor#install";
+
+/** Logs once that the deprecated `sysml.core` setting is ignored (D3): the Rust core is the only one. */
+export function warnDeprecatedCore(log: (m: string) => void): void {
+  const w = coreSettingWarning(vscode.workspace.getConfiguration("sysml").get("core"));
+  if (w) log(w);
 }
 
 export interface RustClient extends vscode.Disposable {
@@ -40,40 +45,20 @@ export interface ReverseHandlers {
   uiTool(params: { name: string; arguments?: unknown }): Promise<UiToolReply>;
 }
 
-/** Middleware that drops the server's diagnostics and answers every provider request with nothing. */
-function quietMiddleware(): LanguageClientOptions["middleware"] {
-  return new Proxy({} as Record<string, unknown>, {
-    get: (_t, k) => {
-      if (k === "handleDiagnostics") return () => undefined;
-      if (typeof k === "string" && /^(provide|prepare|resolve)/.test(k)) return () => undefined;
-      return undefined;
-    },
-  }) as LanguageClientOptions["middleware"];
-}
-
-/** Asks for a reload when `sysml.core` changes, because the registered providers depend on it. */
-export function promptReloadOnCoreChange(active: Core): vscode.Disposable {
-  return vscode.workspace.onDidChangeConfiguration((e) => {
-    if (!e.affectsConfiguration("sysml.core") || configuredCore() === active) return;
-    void vscode.window.showInformationMessage("Changing sysml.core needs a window reload.", "Reload Window").then((a) => {
-      if (a === "Reload Window") void vscode.commands.executeCommand("workbench.action.reloadWindow");
-    });
-  });
-}
-
 /**
  * Starts `sysml server --stdio` under supervision (D127): a crash restarts it with backoff (the new client re-sends the open
  * buffers), and the fourth crash within 60 s stops restarting, shows "Open log" and "Restart", and leaves plain text editing.
  */
-export function startRustClient(context: vscode.ExtensionContext, log: (m: string) => void, compare = false): RustClient | undefined {
-  // Loaded here, not at the top: in typescript mode the library must not be evaluated at activation (it slows it and raced the tree reveal tests).
+export function startRustClient(context: vscode.ExtensionContext, log: (m: string) => void): RustClient | undefined {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { LanguageClient, State } = require("vscode-languageclient/node") as typeof import("vscode-languageclient/node");
   const setting = vscode.workspace.getConfiguration("sysml").get<string>("server.path");
   const exe = process.platform === "win32" ? ".exe" : "";
   const command = serverCandidates(setting, context.extensionPath, path.join, exe, context.extensionMode !== vscode.ExtensionMode.Production).find((p) => existsSync(p));
   if (!command) {
-    void vscode.window.showErrorMessage("sysml.core is rust but no sysml binary was found. Set sysml.server.path, or install the platform build of the extension.");
+    void vscode.window.showErrorMessage("SysML: no sysml binary was found, so the extension cannot start. Set sysml.server.path, or install the platform build of the extension.", "Open install instructions").then((a) => {
+      if (a) void vscode.env.openExternal(vscode.Uri.parse(INSTALL_URL));
+    });
     return undefined;
   }
   const version = String(context.extension.packageJSON.version ?? "0");
@@ -168,7 +153,6 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
       outputChannel: channel,
       // Compare mode (D131): the server only answers requests; the TypeScript core stays authoritative, so the server's
       // diagnostics and every language feature it registers are swallowed here.
-      ...(compare ? { middleware: quietMiddleware() } : {}),
       errorHandler: {
         error: () => ({ action: ErrorAction.Continue }),
         closed: () => {

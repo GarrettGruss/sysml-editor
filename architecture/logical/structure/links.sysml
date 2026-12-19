@@ -602,7 +602,7 @@ package SysMLEditorLinks {
     }
 
     interface def CiToParserGate :> CliLink {
-        doc /* The pull request workflow runs the parser gates and the nightly workflow runs the core comparison (npm run gate:parser, gate:parser:rust, compare-cores). */
+        doc /* The pull request workflow runs the parser gates (npm run gate:parser, gate:parser:rust). */
         @Physical::Protocol;
     }
 
@@ -1030,10 +1030,6 @@ package SysMLEditorLinks {
         doc /* dodafPlanner uses dodafTableBuilder through in-process model access. Code: 3 import and call edges from dodafPlanner to dodafTableBuilder (dodafPlanner -> dodafTableBuilder). 2 edges back from dodafTableBuilder to dodafPlanner (dodafTableBuilder -> dodafPlanner). For example src/dodaf/checks.ts -> src/dodaf/render.ts; src/dodaf/checks.ts -> src/dodaf/tables/common.ts. */
     }
 
-    interface def ActivationToCompareMode :> CallLink {
-        doc /* activation uses compareMode through in-process calls. Code: 1 import and call edges from activation to compareMode (activation -> compareMode). For example src/extension.ts -> src/client/compare-glue.ts. */
-    }
-
     interface def ActivationToPlanClient :> CallLink {
         doc /* activation uses planClient through in-process calls. Code: 1 import and call edges from activation to planClient (activation -> planClient). For example src/extension.ts -> src/client/plan-requests.ts. */
     }
@@ -1056,14 +1052,6 @@ package SysMLEditorLinks {
 
     interface def ActivationToToolRouter :> CallLink {
         doc /* activation uses toolRouter through in-process calls. Code: 1 import and call edges from activation to toolRouter (activation -> toolRouter). For example src/extension.ts -> src/client/tool-routing.ts. */
-    }
-
-    interface def CompareModeToServerModelClient :> CallLink {
-        doc /* compareMode uses serverModelClient through in-process calls. Code: 1 import and call edges from compareMode to serverModelClient (compareMode -> serverModelClient). For example src/client/compare-runner.ts -> src/client/model-requests.ts. */
-    }
-
-    interface def CompareModeToServerSupervisor :> CallLink {
-        doc /* compareMode uses serverSupervisor through in-process calls. Code: 1 import and call edges from compareMode to serverSupervisor (compareMode -> serverSupervisor). For example src/client/compare-glue.ts -> src/client/index.ts. */
     }
 
     interface def ServerSupervisorToCoreSelector :> CallLink {

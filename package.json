@@ -1084,22 +1084,16 @@
         "sysml.core": {
           "type": "string",
           "enum": [
-            "typescript",
-            "rust",
-            "compare"
+            "rust"
           ],
           "default": "rust",
-          "enumDescriptions": [
-            "Language features come from the TypeScript implementation in the extension. Opt-in rollback; the TypeScript core is removed in a later release.",
-            "The default. Language features, the Model view, diagrams, the requirements editor, edits and agent tools come from the Rust language server (sysml server --stdio). Changing this setting needs a window reload.",
-            "Both cores run and the TypeScript result is used. Differences in diagnostics and the tree are listed in the SysML Core Compare output channel. Nothing leaves this machine. Changing this setting needs a window reload."
-          ],
-          "description": "Which implementation answers language features. The default rust starts the Rust language server; typescript is the opt-in rollback. Changing it asks to reload the window."
+          "deprecationMessage": "Deprecated: the setting is ignored. The Rust language server is the only core. It is removed in v0.14.0.",
+          "description": "Deprecated and ignored: the Rust language server is the only core. Removed in v0.14.0."
         },
         "sysml.server.path": {
           "type": "string",
           "default": "",
-          "description": "Path to the sysml binary used when sysml.core is rust or compare. Empty uses the binary bundled with the platform build of this extension (bin/), or in a development host the cargo target folder."
+          "description": "Path to the sysml binary used by the extension. Empty uses the binary bundled with the platform build of this extension (bin/), or in a development host the cargo target folder."
         },
         "sysml.exclude": {
           "type": "array",
