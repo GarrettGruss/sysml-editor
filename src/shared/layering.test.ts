@@ -3,8 +3,7 @@ import { join, relative, resolve, dirname } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const SRC = resolve(__dirname, "..");
-const CORE = ["workspace", "agent-tools"];
-const CORE_AND_HOST_OK = new Set(["shared", "util", ...CORE]);
+const CORE = ["agent-tools"];
 
 function files(dir: string, out: string[] = []): string[] {
   for (const n of readdirSync(dir)) {
@@ -44,23 +43,5 @@ describe("layering", () => {
       return t !== undefined && t !== "shared";
     }).map((s) => `${relative(SRC, f)} -> ${s}`));
     expect(bad).toEqual([]);
-  });
-
-  // The core must not depend on the extension host. The remaining edges are listed here and shrink to nothing as the core is removed (#747, #514).
-  const ALLOWED = new Set<string>([]);
-  it("the core does not import the extension host beyond the allow-list", () => {
-    const seen = new Set<string>();
-    for (const c of ["workspace"]) {
-      for (const f of files(join(SRC, c))) {
-        if (f.endsWith(".test.ts")) continue;
-        for (const s of specifiers(f)) {
-          const t = target(f, s);
-          if (t !== undefined && t !== "" && !CORE_AND_HOST_OK.has(t) && !t.endsWith(".ts") && !t.endsWith(".js") && !t.endsWith(".json")) seen.add(`${relative(SRC, f)} -> ${t}`);
-        }
-      }
-    }
-    expect([...seen].filter((e) => !ALLOWED.has(e)).sort()).toEqual([]);
-    // An edge that is gone must leave the list, so it only shrinks.
-    expect([...ALLOWED].filter((e) => !seen.has(e)).sort()).toEqual([]);
   });
 });
