@@ -513,3 +513,20 @@ fn a_failed_write_leaves_every_file_as_it_was() {
     }
     assert_eq!(ws.read("m.sysml"), before);
 }
+
+#[test]
+fn dodaf_generate_document_links_the_live_sysmld_diagrams() {
+    let ws = Ws::new("dodaf-links");
+    ws.write(
+        "Model.sysml",
+        include_str!("../../../test/fixtures/dodaf-dispatch/Model.sysml"),
+    );
+    let (c, v) = ws.apply(&json!([
+        {"tool": "sysml_dodaf_generate", "args": {"addLibrary": true}},
+        {"tool": "sysml_dodaf_generate", "args": {"root": "Model", "diagramLinks": "sysmld"}},
+    ]));
+    assert_eq!(c, 0, "{v}");
+    let doc = ws.read("docs/dodaf/Model.md");
+    assert!(doc.contains("](../../Model-OV-2.sysmld)"), "{doc}");
+    assert!(!doc.contains("](images/"), "{doc}");
+}

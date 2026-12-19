@@ -548,6 +548,59 @@ part def S {{ #SystemFunction action f : F; #SystemFunction action g : G; #Syste
 }
 
 #[test]
+fn dodaf_plan_flags_unproduced_and_missing_exchanges() {
+    let base = |extra: &str, sv: &str| {
+        format!(
+            "item def Msg; item def Rpt;
+#OperationalActivity action def Act {{ out item m : Msg; {extra} }}
+#OperationalPerformer part def P {{ doc /* p */ }}
+#OperationalPerformer part def Q {{ doc /* q */ }}
+#System part def S1 {{ doc /* s */ }}
+#System part def S2 {{ doc /* s */ }}
+part def Net {{ #OperationalPerformer part p : P; #OperationalPerformer part q : Q;
+  #OperationalExchange flow of Msg from p to q;
+  #OperationalExchange flow of Rpt from q to p; }}
+part def Sys {{ #System part a : S1; #System part b : S2; {sv} }}"
+        )
+    };
+    let v = dodaf_plan(&base("", "flow of Msg from a to b;"));
+    assert!(
+        gap_with(&v, "OV-2", "exchange of Rpt is produced or consumed by no").is_some(),
+        "{v}"
+    );
+    assert!(
+        gap_with(&v, "OV-2", "exchange of Msg is produced").is_none(),
+        "{v}"
+    );
+    assert!(
+        gap_with(&v, "SV-2", "OV-2 exchange of Rpt has no SV-2").is_some(),
+        "{v}"
+    );
+    assert!(
+        gap_with(&v, "SV-2", "OV-2 exchange of Msg has no SV-2").is_none(),
+        "{v}"
+    );
+    let v = dodaf_plan(&base(
+        "in item r : Rpt;",
+        "flow of Msg from a to b; flow of Rpt from b to a;",
+    ));
+    assert!(
+        gap_with(&v, "OV-2", "produced or consumed by no").is_none(),
+        "{v}"
+    );
+    assert!(gap_with(&v, "SV-2", "has no SV-2").is_none(), "{v}");
+    // A flow of the item between the activity's own actions also produces it.
+    let v = dodaf_plan(&base(
+        "action x; action y; flow of Rpt from x to y;",
+        "flow of Msg from a to b;",
+    ));
+    assert!(
+        gap_with(&v, "OV-2", "exchange of Rpt is produced").is_none(),
+        "{v}"
+    );
+}
+
+#[test]
 fn dodaf_plan_reports_the_reason_of_an_intentionally_empty_view() {
     let v = dodaf_plan(
         "#System part def A;\npart def Marker { comment /* StdV-1, OV-4 intentionally left empty: No standards apply to this study. */ }",
@@ -816,4 +869,85 @@ fn dodaf_generate_defaults_to_the_single_top_level_package() {
         "{}",
         out.result.text
     );
+}
+
+fn dodaf_document(extra: serde_json::Value) -> String {
+    let files = [
+        (
+            "file:///ws/DoDAF.sysml",
+            "DoDAF.sysml",
+            include_str!("../../../resources/dodaf/DoDAF.sysml"),
+        ),
+        (
+            "file:///ws/Model.sysml",
+            "Model.sysml",
+            include_str!("../../../test/fixtures/dodaf-dispatch/Model.sysml"),
+        ),
+    ]
+    .map(|(uri, file, text)| SourceFile {
+        uri: uri.into(),
+        file: file.into(),
+        text: text.into(),
+    });
+    let p = Project::new(&files, &Sidecar::default());
+    let ctx = ToolContext {
+        project: &p,
+        trusted: true,
+    };
+    let mut args = json!({"root": "Model"});
+    for (k, v) in extra.as_object().unwrap() {
+        args[k] = v.clone();
+    }
+    let out = call(&ctx, "sysml_dodaf_generate", &args);
+    assert!(!out.result.is_error, "{}", out.result.text);
+    out.plan
+        .unwrap()
+        .new_files
+        .iter()
+        .find(|f| f.uri.ends_with(".md"))
+        .unwrap()
+        .text
+        .clone()
+}
+
+#[test]
+fn diagram_links_sysmld_and_both_link_the_live_diagram_even_without_images() {
+    for args in [
+        json!({}),
+        json!({"diagramLinks": "both"}),
+        json!({"diagramLinks": "sysmld"}),
+    ] {
+        let doc = dodaf_document(args.clone());
+        assert!(doc.contains(".sysmld)"), "{args}:\n{doc}");
+        assert!(
+            doc.contains("](../../"),
+            "{args}: link is relative to docs/dodaf\n{doc}"
+        );
+        assert!(!doc.contains("](images/"), "{args}:\n{doc}");
+    }
+}
+
+#[test]
+fn diagram_links_svg_links_no_diagram() {
+    let doc = dodaf_document(json!({"diagramLinks": "svg"}));
+    assert!(!doc.contains(".sysmld"), "{doc}");
+}
+
+#[test]
+fn live_ov5b_and_sv4_links_carry_the_view_caption_without_images() {
+    let doc = dodaf_document(json!({}));
+    for (link, caption) in [
+        ("![OV-5b](", "_OV-5b: flow of the operational activity "),
+        ("![SV-4](", "_SV-4: the system functions"),
+    ] {
+        let at = doc.find(link).unwrap_or_else(|| panic!("{link}:\n{doc}"));
+        let rest = &doc[at..];
+        let next = rest[link.len()..]
+            .find("![")
+            .map_or(rest.len(), |i| i + link.len());
+        assert!(
+            rest[..next].contains(caption),
+            "{link} has no caption:\n{doc}"
+        );
+    }
 }

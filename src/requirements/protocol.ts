@@ -128,6 +128,8 @@ export interface RequirementsState {
   configurations?: ConfigurationsVM;
   /** Why the scope cannot be shown (no such package, file without a package), when it cannot. */
   problem?: string;
+  /** The host can write the document as Markdown (the server is available and the scope is a package); the button is hidden otherwise (#817). */
+  canExportDocument?: boolean;
 }
 
 /** What the webview asks the host to do. */
