@@ -454,9 +454,10 @@
   ],
   "frame": {
     "kind": "act",
-    "title": "lightblue=host;lightgreen=manifest;khaki=engine;pink=syntax;plum=resolver;paleturquoise=ids;lightsalmon=transport;lightgray=backend;wheat=router;thistle=tree;lavender=search;peachpuff=properties"
+    "title": "BrowseModelTreeFlow"
   },
   "style": {
     "layoutDirection": "down"
-  }
+  },
+  "banner": "lightblue=host;lightgreen=manifest;khaki=engine;pink=syntax;plum=resolver;paleturquoise=ids;lightsalmon=transport;lightgray=backend;wheat=router;thistle=tree;lavender=search;peachpuff=properties"
 }
