@@ -4,7 +4,9 @@
  * runs from the satisfying element to the requirement, a derivation edge from the derived
  * requirement to the original one.
  */
-import { behaviorEnds, interactionOf, isActionLike, type Element, type ModelReader } from "../model/index.js";
+import { behaviorEnds, interactionOf, isActionLike } from "../shared/model/behavior.js";
+import { type Element } from "../shared/model/types.js";
+import { type ModelReader } from "../shared/model/reader.js";
 
 /** One end of a relationship: a name as written (resolved from `scope`), or the nearest shown owner of `scope`. */
 export interface RelationEnd {

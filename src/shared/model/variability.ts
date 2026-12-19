@@ -3,7 +3,7 @@
  * the declaration's leading words. No `vscode`, no DOM.
  */
 import type { Element } from "./types.js";
-import type { ModelReader } from "./index.js";
+import type { ModelReader } from "./reader.js";
 import { inheritedMembers, supertypesOf } from "./inherited.js";
 
 const PREFIX = /^(?:(?:public|private|protected|abstract|variation|variant|ref|readonly|derived|end|individual|in|out|inout)\s+)*/;

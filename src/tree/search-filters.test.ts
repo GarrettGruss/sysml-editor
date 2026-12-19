@@ -1,17 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { ModelIndex } from "../model/index.js";
+import { modelOf } from "../../test/support/model.js";
 import { buildElementFilter, parseSearchQuery } from "./tree-model.js";
 import { workspaceSymbols } from "./symbols.js";
 
 const A = "file:///w/a.sysml";
 const B = "file:///w/b.sysml";
 
-function setup(): ModelIndex {
-  const ix = new ModelIndex();
-  ix.setDocument(A, `package P {\n  part def Engine { doc /* drives the wheels */ }\n  part engine : Engine;\n  package Inner { part def Gear; }\n}\n`);
-  ix.setDocument(B, `package Q { part def Engine; part def Brake; }\n`);
-  return ix;
-}
+const base = await modelOf({
+  [A]: `package P {\n  part def Engine { doc /* drives the wheels */ }\n  part engine : Engine;\n  package Inner { part def Gear; }\n}\n`,
+  [B]: `package Q { part def Engine; part def Brake; }\n`,
+});
+const withData = await modelOf({
+  [A]: `package P {\n  part def Engine { doc /* drives the wheels */ }\n  part engine : Engine;\n  package Inner { part def Gear; }\n}\n`,
+  [B]: `package Q { part def Engine; part def Brake; }\n`,
+  "file:///w/data.sysml": "package D { part def Engine; }",
+});
+const setup = () => base;
 
 describe("parseSearchQuery", () => {
   it("extracts kinds, scope and doc flag", () => {
@@ -25,10 +29,9 @@ describe("filtered search", () => {
     const ix = setup();
     expect(buildElementFilter(ix, "engine in:P").matches).toBe(2);
     expect(buildElementFilter(ix, "engine in:b.sysml").matches).toBe(1);
-    ix.setDocument("file:///w/data.sysml", "package D { part def Engine; }");
-    expect(buildElementFilter(ix, "engine in:a.sysml").matches).toBe(2);
-    expect([...buildElementFilter(ix, "engine kind:part_def").files].sort()).toEqual([A, B, "file:///w/data.sysml"]);
-    expect(buildElementFilter(ix, "engine kind:part_def").matches).toBe(3);
+    expect(buildElementFilter(withData, "engine in:a.sysml").matches).toBe(2);
+    expect([...buildElementFilter(withData, "engine kind:part_def").files].sort()).toEqual([A, B, "file:///w/data.sysml"]);
+    expect(buildElementFilter(withData, "engine kind:part_def").matches).toBe(3);
     expect(buildElementFilter(ix, "kind:part in:P").matches).toBe(1);
   });
 

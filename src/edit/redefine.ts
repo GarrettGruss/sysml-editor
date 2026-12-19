@@ -1,4 +1,9 @@
-import { inheritedMembers, isLibraryUri, quoteName, splitQualified, type Element, type ModelIndex, type ModelReader } from "../model/index.js";
+import { type ModelIndex } from "../model/index.js";
+import { inheritedMembers } from "../shared/model/inherited.js";
+import { isLibraryUri } from "../shared/model/library-uri.js";
+import { quoteName, splitQualified } from "../shared/model/names.js";
+import { type Element } from "../shared/model/types.js";
+import { type ModelReader } from "../shared/model/reader.js";
 import { checkElement, describeElement } from "./guard.js";
 import { insertWithImports, normalizeMultiplicity } from "./insert.js";
 import { referenceText, type ImportNeed } from "./refs.js";

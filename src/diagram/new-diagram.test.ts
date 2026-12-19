@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { ModelIndex, LIBRARY_URI_SCHEME } from "../model/index.js";
+import { ModelIndex } from "../model/index.js";
+import { LIBRARY_URI_SCHEME } from "../shared/model/library-uri.js";
 import { DiagramFileIndex } from "./diagram-index.js";
 import { createDiagram } from "./create.js";
 import { serializeDiagram } from "../shared/diagram-format.js";

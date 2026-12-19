@@ -2,7 +2,8 @@
  * Copy and paste of diagram nodes (D47). The clipboard holds references to elements and lines, never model text, and is
  * shared by all open diagrams. Pasting is a layout edit. No `vscode` import.
  */
-import type { Element, ModelReader } from "../model/index.js";
+import type { Element } from "../shared/model/types.js";
+import type { ModelReader } from "../shared/model/reader.js";
 import type { DiagramDocument, ElementReference } from "../shared/diagram-format.js";
 import { addElement, addElements } from "./create.js";
 import { canShow } from "./related.js";

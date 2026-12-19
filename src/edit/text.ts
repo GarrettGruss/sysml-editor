@@ -1,58 +1,6 @@
-import { CharStream } from "antlr4ng";
-import { SysMLv2Lexer } from "../parser/generated/SysMLv2Lexer.js";
 import type { TextEdit } from "./types.js";
 
-/** A lexer token with UTF-16 offsets (`end` exclusive). */
-export interface Tok {
-  type: number;
-  text: string;
-  start: number;
-  end: number;
-  /** On the hidden channel (whitespace and line comments). Block comments are NOT hidden. */
-  hidden: boolean;
-}
-
-export const T_IDENT = SysMLv2Lexer.IDENTIFIER;
-export const T_QUOTED = SysMLv2Lexer.STRING;
-export const T_WS = SysMLv2Lexer.WS;
-export const T_BLOCK = SysMLv2Lexer.REGULAR_COMMENT;
-export const T_LINE = SysMLv2Lexer.SINGLE_LINE_NOTE;
-export const T_BARE_LINE = SysMLv2Lexer.BARE_LINE_COMMENT;
-
-const cache = new Map<string, Tok[]>();
-
-/** Tokenise with the real lexer, hidden tokens included. Errors are ignored (offsets stay right). */
-export function tokenize(text: string): Tok[] {
-  const hit = cache.get(text);
-  if (hit) return hit;
-  const lexer = new SysMLv2Lexer(CharStream.fromString(text));
-  lexer.removeErrorListeners();
-  let map: number[] | undefined;
-  if (/[\ud800-\udfff]/.test(text)) {
-    map = [];
-    let u = 0;
-    for (const ch of text) {
-      map.push(u);
-      u += ch.length;
-    }
-    map.push(u);
-  }
-  const unit = (cp: number) => (map ? (map[cp] ?? text.length) : cp);
-  const out: Tok[] = [];
-  for (const t of lexer.getAllTokens()) {
-    out.push({ type: t.type, text: t.text ?? "", start: unit(t.start), end: unit(t.stop + 1), hidden: t.channel !== 0 });
-  }
-  cache.set(text, out);
-  if (cache.size > 12) cache.delete(cache.keys().next().value!);
-  return out;
-}
-
-export const isWs = (t: Tok) => t.type === T_WS;
-export const isLineComment = (t: Tok) => t.type === T_LINE || t.type === T_BARE_LINE;
-export const isBlockComment = (t: Tok) => t.type === T_BLOCK;
-export const isName = (t: Tok) => t.type === T_IDENT || t.type === T_QUOTED;
-/** Tokens the parser sees, without block comments. */
-export const isCode = (t: Tok) => !t.hidden && t.type !== T_BLOCK;
+export { tokenize, isWs, isLineComment, isBlockComment, isName, isCode, type Tok } from "../shared/model/tokenizer.js";
 
 // ---------------------------------------------------------------------------- applying edits
 

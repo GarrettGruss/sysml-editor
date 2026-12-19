@@ -11,7 +11,7 @@ import { logEvent, noopLogger, startTimer, type Logger } from "../logger.js";
 import {
   buildDeclaration, planConnect, planConvert, planReplaceReference, planReverse, planDependency, planSpecialize, planRedefine, type RedefineSpec, planDeleteElement, planInsertMember, planRename, planSatisfy, planSetDocumentation,
   planSetMultiplicity, planSetShortName, planSetType, planSubset, planSetDirection, type ConnectorForm, validatePlan, planAddMetadata, planRemoveMetadata, planWithMetadata, planSetValue, planSetExpression, valueText, type MetadataValue, metadataParts, planAllocate, nameClash, insertWithImports, type MetadataSpec, type FlowSpec,
-  isPlanCurrent, sourceMatches, sourceOf,
+  sourceMatches, sourceOf, staleSources,
   detectIndentUnit, enclosingPackage, newCommentDecl, planAddParagraph, planAddSection, planDerivation, planMoveMember, positionBefore, planRemoveDerivation, planRemoveSatisfy,
   planRemoveVerify, planSetCommentBody, planVerify, type MoveTarget,
   freeNodeName, planAddConnectedNode, planAddPseudoNode, planAddStateAction, planSetStateAction, planRemoveStateAction, type StateActionKind, planAddMessage, planAddSuccession, planReconnect, planAddTransition, planDeleteBehavior, planSetTransition, type MessageSpec, type TransitionParts,
@@ -20,13 +20,21 @@ import {
   type DiagramUpdate, type LoadedDiagram, type PlanOk, type PlanResult, type PlanSource, type RemainingReferences, type TextEdit, type UnjudgedReferences,
 } from "../edit/index.js";
 import { libraryRefusal } from "../tree/filters.js";
-import { inheritedVia, isLibraryUri, locate, quoteName, type Element, type ModelIndex, type ModelReader } from "../model/index.js";
+import { type ModelIndex } from "../model/index.js";
+import { inheritedVia, locate } from "../shared/model/inherited.js";
+import { isLibraryUri } from "../shared/model/library-uri.js";
+import { quoteName } from "../shared/model/names.js";
+import { type Element } from "../shared/model/types.js";
+import { type ModelReader } from "../shared/model/reader.js";
 import { ALL_KINDS, DEFINITION_KINDS, USAGE_KINDS, allowedChildKinds, kindProblem } from "./kinds.js";
 import { planFlow, planNest, relationshipKinds, type RelationshipKind } from "../edit/index.js";
-import { composeChanges, nestChange, nameNodesChange, placeElementChange, placeNodeAndLineChange, reconnectChange, addStatementChange, removeEntriesChange, retargetChange, type DiagramChange, type Placement } from "./diagram-changes.js";
+import { composeChanges, perDiagramChange, nestChange, nameNodesChange, placeElementChange, placeNodeAndLineChange, reconnectChange, addStatementChange, removeEntriesChange, retargetChange, type DiagramChange, type Placement } from "./diagram-changes.js";
 import { referenceFor } from "../diagram/resolve.js";
-import { analyze, isSynthetic, virtualNode } from "../model/index.js";
+import { analyze, isSynthetic, virtualNode } from "../shared/model/behavior.js";
 import { makeRecord, planRedo, planUndo, type EditRecord } from "./undo.js";
+
+/** The refusal of a plan made elsewhere whose sources changed before it was applied. */
+export const STALE_PLAN = "The document changed since the plan was made; nothing was changed. Call the tool again.";
 
 export interface ElementInfo {
   uri: string;
@@ -98,6 +106,8 @@ export interface ModelHost {
   sync(): Promise<void>;
   /** The text of a document as it is now (the open buffer, else the file). */
   currentText(uri: string): Promise<string | undefined>;
+  /** The text of a diagram open in an editor as it is in memory (unsaved layout included); undefined when it is not open. */
+  openDiagramText?(uri: string): string | undefined;
   /**
    * Apply the edits as ONE workspace edit if every edited document still has the text its `sources`
    * entry describes (`sourceMatches`), then save each touched document.
@@ -108,6 +118,8 @@ export interface ModelHost {
   /** In-memory state (unsaved changes included) of the diagrams open in editors; used by read-only reports. */
   openDiagrams?(): Promise<LoadedDiagram[]>;
   writeDiagramFiles(updates: readonly DiagramUpdate[]): Promise<void>;
+  /** A server plan's nodes and lines to drop from the diagram open in an editor (in memory); false when it is not open. */
+  followOpenDiagramItems?(uri: string, items: { nodes: readonly string[]; edges: readonly string[] }): Promise<false | { change?: DiagramChange }>;
   /** Create new `.sysml` files with this text (saved at once) and add them to the model; rejects when one exists. */
   createFiles?(files: readonly { uri: string; text: string; createOnly?: boolean }[]): Promise<void>;
   /** Delete files made by `createFiles` and drop them from the model. */
@@ -127,9 +139,10 @@ export interface ModelHost {
   recordUndoEntry?(originDiagram: string, description: string, result: Promise<OpOk>): void;
   /**
    * A diagram open in the diagram editor takes the reference changes of a planned update into its in-memory document (its
-   * unsaved layout is kept) instead of having its file rewritten. True when the diagram was open and so handled.
+   * unsaved layout is kept) instead of having its file rewritten. False when the diagram is not open; else what the open
+   * diagram took (`change`, reverted by the edit's undo).
    */
-  followOpenDiagram?(uri: string, text: string): Promise<boolean>;
+  followOpenDiagram?(uri: string, text: string): Promise<false | { change?: DiagramChange }>;
   /**
    * Why a file must not be written, checked only when an edit is applied (it may resolve symlinks on disk, so it is not
    * part of `editBlocker`, which views ask on every render).
@@ -275,6 +288,11 @@ export class ModelService {
     return [...this.pending.values()].map((p) => `${p.name} (${now - p.since} ms)`);
   }
 
+  /** Resolves once every operation queued so far has finished (its diagram follow-up included). */
+  idle(): Promise<void> {
+    return this.queue.then(() => undefined);
+  }
+
   private serial<T>(fn: () => Promise<T>): Promise<T> {
     const id = ++this.opSeq;
     const name = /at (?:async )?(?:ModelService\.)?([\w$.]+)/.exec(new Error().stack?.split("\n")[2] ?? "")?.[1] ?? "operation";
@@ -381,7 +399,8 @@ export class ModelService {
       const p = await plan();
       if (!p.ok) return this.failure(p.reason, touched());
       if (planned !== undefined && !this.externalPlan && this.host.serverPlanCount!() === planned) this.host.noteLocalPlan?.(p.description);
-      if (p.edits.length === 0 && !p.newFiles?.length) return fail("Nothing to change.");
+      // A server plan may change diagram files only (the server's `sysml_add_to_diagram` placing a new element on a closed diagram).
+      if (p.edits.length === 0 && !p.newFiles?.length && !(this.externalPlan && p.diagramUpdates?.length)) return fail("Nothing to change.");
       // Every file the plan writes must be one the model may edit (inside the workspace, not excluded or a library).
       const blocked = this.guard([...p.edits.map((e) => e.uri), ...(p.newFiles ?? []).map((f) => f.uri), ...(p.diagramUpdates ?? []).map((u) => u.uri)], true);
       if (blocked) return blocked;
@@ -391,11 +410,15 @@ export class ModelService {
       // are compared with the model the plan was computed from.
       const present = new Map<string, string | undefined>();
       const written = new Set([...p.edits.map((e) => e.uri), ...(p.diagramUpdates?.map((u) => u.uri) ?? [])]);
-      for (const s of sources) if (written.has(s.uri)) present.set(s.uri, await this.host.currentText(s.uri));
+      // A plan made against the open diagrams' memory (the content sent with the tool call) is checked against that memory.
+      const now = async (u: string) => (this.memoryDiagrams ? this.host.openDiagramText?.(u) : undefined) ?? (await this.host.currentText(u));
+      for (const s of sources) if (written.has(s.uri)) present.set(s.uri, await now(s.uri));
       // A file the plan creates does not exist yet: its source is the empty text (createFiles refuses one that exists).
       const created = new Set((p.newFiles ?? []).filter((f) => !written.has(f.uri)).map((f) => f.uri));
       const read = (u: string): string | undefined => (present.has(u) ? present.get(u) : (this.host.planText?.(u) ?? this.index.getDocument(u)?.text));
-      if (!isPlanCurrent((u) => read(u) ?? (created.has(u) ? "" : undefined), p)) {
+      const stale = staleSources((u) => read(u) ?? (created.has(u) ? "" : undefined), p);
+      if (!p.sources || stale.length) {
+        logEvent(this.logger, "warn", "model.plan.stale", { files: stale.map(nameOfUri), external: this.externalPlan });
         // The planner may have planned from text older than the file's: let it catch up before planning again.
         await this.host.catchUp?.([...sources.map((s) => s.uri), ...written]);
         continue;
@@ -420,6 +443,7 @@ export class ModelService {
       const outcome: ApplyOutcome = p.edits.length === 0 ? { ok: true } : await this.host.applyAndSave(p.edits, sources);
       if (!outcome.ok && made.length) await this.host.removeFiles?.(made.map((f) => f.uri));
       if (!outcome.ok && outcome.stale) {
+        logEvent(this.logger, "warn", "model.apply.stale", { files: [...written].map(nameOfUri), external: this.externalPlan });
         await this.host.catchUp?.([...written]);
         continue;
       }
@@ -460,11 +484,22 @@ export class ModelService {
       await this.host.sync();
       const diagramFiles: string[] = [];
       const changedMeanwhile: string[] = [];
+      // A plan the server made against the open diagrams names what a delete drops from them.
+      // What open diagrams take from a server plan is part of the edit: its undo reverts it with the text.
+      const followed: DiagramChange[] = [];
+      const took = (uri: string, f: false | { change?: DiagramChange } | undefined) => {
+        if (f && f.change && this.externalPlan) {
+          followed.push(f.change);
+          this.followedUris.push(uri);
+        }
+        return f !== false && f !== undefined;
+      };
+      if (this.externalPlan) for (const it of p.diagramItems ?? []) took(it.uri, await this.host.followOpenDiagramItems?.(it.uri, it));
       if (p.diagramUpdates?.length) {
         // A closed diagram is only written when its file still has the text the update was computed from.
         const fresh: DiagramUpdate[] = [];
         for (const u of p.diagramUpdates) {
-          if (await this.host.followOpenDiagram?.(u.uri, u.text)) continue;
+          if (took(u.uri, await this.host.followOpenDiagram?.(u.uri, u.text))) continue;
           const src = sources.find((x) => x.uri === u.uri);
           if (src && sourceMatches(src, await this.host.currentText(u.uri))) fresh.push(u);
           else changedMeanwhile.push(u.uri);
@@ -473,13 +508,14 @@ export class ModelService {
         diagramFiles.push(...fresh.map((u) => u.uri));
       }
       const el = hooks.element?.();
-      const change = hooks.change?.();
+      const forced = hooks.change?.();
       let diagramProblems: { failed: string[]; skipped: string[] } | undefined;
-      if (change) {
-        const f = await this.host.forceDiagramChange(change, "apply");
+      if (forced) {
+        const f = await this.host.forceDiagramChange(forced, "apply");
         diagramFiles.push(...f.written);
         if (f.failed.length || f.skipped.length) diagramProblems = { failed: f.failed, skipped: f.skipped };
       }
+      const change = perDiagramChange([...followed, ...(forced ? [forced] : [])], p.description);
       const files = [...base.keys(), ...(p.newFiles ?? []).map((f) => f.uri)];
       const result: OpOk = {
         ok: true,
@@ -724,29 +760,56 @@ export class ModelService {
 
   /** Set while a plan made elsewhere is applied: it was planned by the server, not locally. */
   private externalPlan = false;
+  /** Set while applying an external plan made against the open diagrams' content in memory (not their files). */
+  private memoryDiagrams = false;
+  /** The open diagrams the external plan being applied changed (they get its undo entry). */
+  private followedUris: string[] = [];
 
   /**
    * Applies a plan made elsewhere (the Rust server, for a tool call of `sysml mcp`: reverse request `sysml/applyPlan`) through
    * the same path as every other edit: staleness check, new files (removed again if the edit fails), one saved workspace
    * edit, diagram files. A plan that is stale is not re-planned here; the caller is told to call the tool again.
    */
-  applyExternalPlan(plan: PlanOk): Promise<OpResult> {
+  applyExternalPlan(plan: PlanOk, opts: { place?: { diagram: string; created?: string }; memoryDiagrams?: boolean } = {}): Promise<OpResult> {
     return this.serial(async () => {
       let first = true;
       this.externalPlan = true;
+      this.memoryDiagrams = opts.memoryDiagrams === true;
+      this.followedUris = [];
+      const place = opts.place;
+      let created: Element | undefined;
       try {
         return await this.run(
           () => {
-            if (!first) return fail("The document changed since the plan was made; nothing was changed. Call the tool again.");
+            if (!first) return fail(STALE_PLAN);
             first = false;
             return plan;
           },
-          () => ({ extra: {} }),
-          undefined,
+          // With `place` (a diagram open in an editor) the inserted element is placed there by the editor's placement path, in
+          // the same edit: the diagram gets the undo entry, which reverses the text and the node together.
+          () =>
+            place
+              ? {
+                  element: () => (created = insertedElement(this.index, plan.edits, place.created)),
+                  change: () => {
+                    if (!created) return undefined;
+                    const label = `Add ${created.name ?? created.kind}`;
+                    const at = placeElementChange(this.index, () => created, { diagram: place.diagram }, label);
+                    return created.qualifiedName === undefined ? addStatementChange(this.index, () => created, at, label) : at;
+                  },
+                }
+              : { extra: {} },
+          place ? { diagram: place.diagram } : undefined,
           () => [],
-        );
+        ).then((r) => {
+          // A plan from no diagram that changed open ones: the undo entry goes on the first, so Undo there reverses text and diagram together.
+          const at = this.followedUris[0];
+          if (r.ok && !place && at !== undefined && r.record.after.size > 0) this.host.recordUndoEntry?.(at, r.description, Promise.resolve(r));
+          return r;
+        });
       } finally {
         this.externalPlan = false;
+        this.memoryDiagrams = false;
       }
     });
   }
@@ -1849,4 +1912,38 @@ export class ModelService {
       return { textApplied: true };
     });
   }
+}
+
+/**
+ * The element a plan inserted: the one with the qualified name the tool reported (in an edited document), else the outermost
+ * element (not an import) declared entirely inside text the plan inserted. Offsets of the edits are those before the edit.
+ */
+export function insertedElement(index: Pick<ModelIndex, "getDocument" | "findByQualifiedName">, edits: readonly TextEdit[], qn?: string): Element | undefined {
+  const uris = new Set(edits.map((e) => e.uri));
+  if (qn) {
+    const hit = index.findByQualifiedName(qn);
+    const el = hit.find((x) => uris.has(x.uri)) ?? hit[0];
+    if (el) return el;
+  }
+  for (const uri of uris) {
+    let shift = 0;
+    const spans: [number, number][] = [];
+    for (const e of edits.filter((x) => x.uri === uri).sort((a, b) => a.range.start - b.range.start)) {
+      const start = e.range.start + shift;
+      spans.push([start, start + e.newText.length]);
+      shift += e.newText.length - (e.range.end - e.range.start);
+    }
+    const inside = (el: Element) => spans.some(([a, b]) => el.range.start.offset >= a && el.range.end.offset <= b);
+    const walk = (els: readonly Element[]): Element | undefined => {
+      for (const el of els) {
+        if (el.kind !== "import" && inside(el)) return el;
+        const m = walk(el.members);
+        if (m) return m;
+      }
+      return undefined;
+    };
+    const found = walk(index.getDocument(uri)?.model.roots ?? []);
+    if (found) return found;
+  }
+  return undefined;
 }

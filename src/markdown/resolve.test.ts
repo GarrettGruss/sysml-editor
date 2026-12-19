@@ -1,13 +1,13 @@
 import { readFileSync } from "node:fs";
 import * as path from "node:path";
 import { describe, expect, it } from "vitest";
-import { ModelIndex } from "../model/index.js";
+import { modelOf } from "../../test/support/model.js";
 import { DiagramCache, linkTarget, resolveLinkedDiagram, type LinkContext } from "./resolve.js";
 
 const dir = path.resolve(import.meta.dirname, "../../test/fixtures/workspace-basic");
 const file = (n: string) => path.join(dir, n);
-const index = new ModelIndex();
-index.setDocument("file:///ws/ports.sysml", readFileSync(file("ports.sysml"), "utf8"));
+const index = await modelOf({ "file:///ws/ports.sysml": readFileSync(file("ports.sysml"), "utf8") });
+const broken = await modelOf({ "file:///ws/ports.sysml": "package P { part def A { " }, { library: false });
 const ctx = (over: Partial<LinkContext> = {}): LinkContext => ({
   markdownPath: file("notes/readme.md"), index, modelReady: true, rootUri: `file://${dir}`, roots: [dir],
   readFile: (f) => { try { return readFileSync(f, "utf8"); } catch { return undefined; } },
@@ -59,8 +59,6 @@ describe("linked diagram resolution", () => {
   });
 
   it("says so when the model has errors", () => {
-    const broken = new ModelIndex();
-    broken.setDocument("file:///ws/ports.sysml", "package P { part def A { ");
     const r = resolveLinkedDiagram("../ports-general.sysmld", ctx({ index: broken }));
     expect(r.ok).toBe(false);
   });

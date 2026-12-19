@@ -170,18 +170,10 @@ package SysMLEditorRequirements {
                 }
             }
             requirement <'SYNC-15'> coreSelectionAndParity : SpecRequirement {
-                doc /* The `sysml.core` setting SHALL choose the `typescript`, `rust` or `compare` core, and in `compare` the extension SHALL use the TypeScript result and log every difference in diagnostics, tree, planned edits and tool output. */
+                doc /* The Rust core SHALL be the only core: the `sysml.core` setting is deprecated and ignored (removed in v0.14.0), and the extension SHALL show an error with the install link when no `sysml` binary is found. */
                 :>> status = SpecStatus::implemented;
                 @OpenSpecSource { spec = "openspec/changes/rewrite-language-server/specs/model-synchronization/spec.md"; title = "Core selection and parity"; change = "rewrite-language-server"; delta = "ADDED"; }
-                /* Status implemented (rewrite-language-server shipped in v0.9.0 (default sysml.core = rust in package.json); its tasks.md was not ticked, so the status comes from the code); code: sysml.core in package.json, src/client/core-setting.ts, compare*.ts, .github/workflows/nightly-compare.yml; the TypeScript and compare cores are removed by #514 (v0.13.0), which will modify this requirement */
-                requirement <'SYNC-15.1'> compare : AcceptanceCriterion {
-                    doc /* WHEN `sysml.core` is `compare` and the cores disagree on a diagnostic THEN the TypeScript result is shown and the difference is logged */
-                    :>> status = SpecStatus::implemented;
-                }
-                requirement <'SYNC-15.2'> rollback : AcceptanceCriterion {
-                    doc /* WHEN the user sets `sysml.core` to `typescript` after the default moved to `rust` THEN the extension uses the TypeScript core without reinstalling */
-                    :>> status = SpecStatus::implemented;
-                }
+                /* Status implemented (rewrite-language-server shipped in v0.9.0 (default sysml.core = rust in package.json); its tasks.md was not ticked, so the status comes from the code); code: sysml.core in package.json, src/client/core-setting.ts; compare mode and the TypeScript fallback were removed by #514 (v0.13.0) */
             }
             requirement <'SYNC-16'> editsFlowThroughTheServer : SpecRequirement {
                 doc /* A GUI edit SHALL be planned by the server as text edits, applied by the client as one undoable step and saved at once, after which tree and diagram refresh from the re-parsed text. */
@@ -240,10 +232,8 @@ package SysMLEditorRequirements {
         satisfy modelSynchronizationCapability::scaleBudgets by SysMLEditor::core::workspaceEngine::incrementalEngine;
         satisfy modelSynchronizationCapability::scaleBudgets by SysMLEditor::core::workspaceEngine::workspaceIndex;
         satisfy modelSynchronizationCapability::scaleBudgets by SysMLEditor::extensionHost::diagramHost::diagramIndex;
-        /* src/client/core-setting.ts parseCore and serverCandidates; src/client/compare.ts and compare-runner.ts log the differences; .github/workflows/nightly-compare.yml runs the comparison nightly (all removed by #514 in v0.13.0) */
+        /* src/client/core-setting.ts coreSettingWarning and serverCandidates */
         satisfy modelSynchronizationCapability::coreSelectionAndParity by SysMLEditor::extensionHost::host::coreSelector;
-        satisfy modelSynchronizationCapability::coreSelectionAndParity by SysMLEditor::extensionHost::host::compareMode;
-        satisfy modelSynchronizationCapability::coreSelectionAndParity by SysMLEditor::toolchain::ci::nightlyCompare;
         /* src/client/plan-requests.ts ServerPlanner asks the server; crates/sysml-ls/src/plan.rs computes the plan; src/model-service/vscode-host.ts applies it as one undoable step and saves */
         satisfy modelSynchronizationCapability::editsFlowThroughTheServer by SysMLEditor::extensionHost::host::planClient;
         satisfy modelSynchronizationCapability::editsFlowThroughTheServer by SysMLEditor::languageServer::planService;

@@ -371,7 +371,7 @@ describe("createDiagram", () => {
     const ix = new ModelIndex();
     ix.setDocument("file:///ws/simple.sysml", readFileSync(fixture, "utf8"));
     let checked = 0;
-    const visit = (e: import("../model/index.js").Element) => {
+    const visit = (e: import("../shared/model/types.js").Element) => {
       if (!e.qualifiedName || !["package", "part def", "part"].includes(e.kind) || checked > 40) return;
       const doc = createDiagram(ix, e.qualifiedName, "general");
       const res = resolveDiagram(doc, ix);

@@ -1,7 +1,7 @@
 /** Thin VS Code glue of the Markdown preview (D120, #402): the markdown-it extension point and the refresh on change. Never writes. */
 import { readFileSync, statSync } from "node:fs";
 import * as vscode from "vscode";
-import type { ModelReader } from "../model/index.js";
+import type { ModelReader } from "../shared/model/reader.js";
 import type { WorkspaceModel } from "../workspace/workspace-model.js";
 import { sysmldPlugin, type MarkdownItLike } from "./plugin.js";
 import { DiagramCache, linkTarget, resolveLinkedDiagram } from "./resolve.js";

@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import type { ModelIndex } from "./index.js";
-import { LIBRARY_URI_SCHEME } from "./library-uri.js";
+import { LIBRARY_URI_SCHEME } from "../shared/model/library-uri.js";
 
 export interface LoadedLibrary {
   /** URIs of the documents added. */

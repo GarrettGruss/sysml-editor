@@ -1,5 +1,6 @@
 /** The picker flow of `SysML: Generate DoDAF Document`, without `vscode`, so it runs under test. */
-import { isLibraryUri, type ModelReader } from "../model/index.js";
+import { isLibraryUri } from "../shared/model/library-uri.js";
+import { type ModelReader } from "../shared/model/reader.js";
 import type { ToolResult } from "../agent-tools/types.js";
 import { DEFAULT_FOLDER, MISSING_LIBRARY_MESSAGE } from "./generate.js";
 

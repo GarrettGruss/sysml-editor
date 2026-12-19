@@ -1,4 +1,6 @@
-import { unquoteName, type Element, type ModelIndex } from "../model/index.js";
+import { type ModelIndex } from "../model/index.js";
+import { unquoteName } from "../shared/model/names.js";
+import { type Element } from "../shared/model/types.js";
 import { deleteEdit } from "./delete.js";
 import { declarationTokens } from "./decl.js";
 import { checkElement, describeElement } from "./guard.js";

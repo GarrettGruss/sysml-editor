@@ -1,4 +1,5 @@
-import type { Element, ModelIndex } from "../model/index.js";
+import type { ModelIndex } from "../model/index.js";
+import type { Element } from "../shared/model/types.js";
 import { declarationTokens } from "./decl.js";
 import { checkElement, describeElement } from "./guard.js";
 import { isName, type Tok } from "./text.js";

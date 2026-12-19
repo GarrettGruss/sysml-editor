@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { ModelIndex } from "../model/index.js";
+import { modelOf } from "../../test/support/model.js";
+import { type ModelReader } from "../shared/model/reader.js";
 import { childNodes, messageText, nodeInfo, resolveNode, rootNodes, isRelationsNode } from "./tree-model.js";
 import { DEFAULT_TREE_OPTIONS, readTreeOptions, type TreeOptions } from "./options.js";
 
@@ -12,13 +13,12 @@ const SRC = `package P {
   package Inner { part def Deep; }
 }`;
 
+const model = await modelOf({ [URI]: SRC });
 function setup() {
-  const ix = new ModelIndex();
-  ix.setDocument(URI, SRC);
-  return ix;
+  return model;
 }
 const opts = (o: Partial<TreeOptions>): TreeOptions => ({ ...DEFAULT_TREE_OPTIONS, ...o });
-const labels = (ix: ModelIndex, kids: ReturnType<typeof childNodes>, o: TreeOptions) => kids.map((k) => nodeInfo(ix, k, o)!.label);
+const labels = (ix: ModelReader, kids: ReturnType<typeof childNodes>, o: TreeOptions) => kids.map((k) => nodeInfo(ix, k, o)!.label);
 
 describe("tree options", () => {
   it("keeps source order by default", () => {

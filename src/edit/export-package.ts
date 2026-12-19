@@ -3,7 +3,10 @@
  * References that go through the old qualified name are rewritten and imports are added so every name still resolves,
  * or the plan is refused. Nothing here imports `vscode`.
  */
-import { isLibraryUri, quoteName, splitQualified, type Element, type ModelIndex } from "../model/index.js";
+import { type ModelIndex } from "../model/index.js";
+import { isLibraryUri } from "../shared/model/library-uri.js";
+import { quoteName, splitQualified } from "../shared/model/names.js";
+import { type Element } from "../shared/model/types.js";
 import { insertDecls } from "./body.js";
 import { declStart } from "./decl.js";
 import { checkElement, describeElement } from "./guard.js";

@@ -10,7 +10,7 @@ import { defaultProjectName, initArgs } from "./project-options.js";
 export function registerProjectCommands(rust: RustClient | undefined): vscode.Disposable {
   return registerCommand("sysml.initProject", async (arg?: unknown) => {
     if (!rust) {
-      void showError("Initialise SysML Project needs sysml.core set to rust or compare.");
+      void showError("Initialise SysML Project needs the sysml language server, which is not running.");
       return undefined;
     }
     const folders = vscode.workspace.workspaceFolders ?? [];

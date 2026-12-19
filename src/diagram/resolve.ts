@@ -1,7 +1,9 @@
 import { normalizeEnd, endsKey } from "../shared/reference-key.js";
 import { createHash } from "node:crypto";
 /** Resolving diagram references to model elements and back (design D3). No `vscode` import. */
-import { cachedSynthetic, syntheticMembers, type Element, type ModelReader } from "../model/index.js";
+import { cachedSynthetic, syntheticMembers } from "../shared/model/behavior.js";
+import { type Element } from "../shared/model/types.js";
+import { type ModelReader } from "../shared/model/reader.js";
 import type { DiagramDocument, ElementLocator, ElementReference } from "../shared/diagram-format.js";
 
 /** Maps a model URI to the path stored in `sources`. May carry the URI of the diagram it serves (see `makeSourceMapper`). */

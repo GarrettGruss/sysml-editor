@@ -1,5 +1,7 @@
 /** Default names for elements created from the palette and the quick bar. No `vscode` import, no DOM. */
-import { inheritedMembers, type Element, type ModelReader } from "../model/index.js";
+import { inheritedMembers } from "../shared/model/inherited.js";
+import { type Element } from "../shared/model/types.js";
+import { type ModelReader } from "../shared/model/reader.js";
 
 export { defaultStem, nextFreeName } from "./authoring.js";
 import { defaultStem, nextFreeName } from "./authoring.js";

@@ -738,7 +738,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.initProject' {
-        doc /* Initialise Project: ask for a folder, project name and scope (every file, or inferred globs), run the bundled sysml init and open the new sysml.toml. Needs sysml.core set to rust or compare. The handler is a closure in `registerProjectCommands` (src/client/project-commands.ts); it asks for the folder, name and scope and runs `sysml init` through the language server client. */
+        doc /* Initialise Project: ask for a folder, project name and scope (every file, or inferred globs), run the bundled sysml init and open the new sysml.toml. The handler is a closure in `registerProjectCommands` (src/client/project-commands.ts); it asks for the folder, name and scope and runs `sysml init` through the language server client. */
         @VsCodeCommand { commandId = "sysml.initProject"; title = "Initialise Project…"; }
         in folder : String;
         in name : String;
@@ -760,11 +760,11 @@ package SysMLEditorVsCode {
     part def SysMLSettings {
         doc /* The 24 settings of the SysML configuration section, read by the extension host (core selection, server path, exclusions, diagram, tree and agent settings). */
         attribute 'sysml.core' : String = "rust" {
-            doc /* Which implementation answers language features. The default rust starts the Rust language server; typescript is the opt-in rollback. Changing it asks to reload the window. Allowed values: typescript, rust, compare. */
+            doc /* Deprecated and ignored: the Rust language server is the only core. Removed in v0.14.0. Allowed value: rust. */
             @Setting { key = "sysml.core"; valueType = "enum"; defaultValue = "rust"; }
         }
         attribute 'sysml.server.path' : String = "" {
-            doc /* Path to the sysml binary used when sysml.core is rust or compare. Empty uses the binary bundled with the platform build of this extension (bin/), or in a development host the cargo target folder. */
+            doc /* Path to the sysml binary used by the extension. Empty uses the binary bundled with the platform build of this extension (bin/), or in a development host the cargo target folder. */
             @Setting { key = "sysml.server.path"; valueType = "string"; defaultValue = ""; }
         }
         attribute 'sysml.exclude' : String = "[\"**/node_modules/**\"]" {

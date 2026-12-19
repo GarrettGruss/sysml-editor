@@ -4,10 +4,10 @@ import { describe, expect, it } from "vitest";
 import { parse } from "../parser/parse.js";
 import { antlrDocumentParser } from "./antlr-parser.js";
 import { ModelIndex } from "./index.js";
-import { SYSML_KEYWORDS } from "./keywords.js";
+import { SYSML_KEYWORDS } from "../shared/model/keywords.js";
 import { loadLibrary } from "./library.js";
-import { quoteName } from "./names.js";
-import type { Element } from "./types.js";
+import { quoteName } from "../shared/model/names.js";
+import type { Element } from "../shared/model/types.js";
 
 function el(ix: ModelIndex, qn: string): Element {
   const r = ix.findByQualifiedName(qn)[0];

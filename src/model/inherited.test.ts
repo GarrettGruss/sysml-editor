@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { ModelIndex, inheritedFrom, inheritedMembers, isInheritedIn, locate } from "./index.js";
+import { ModelIndex } from "./index.js";
+import { inheritedFrom, inheritedMembers, isInheritedIn, locate } from "../shared/model/inherited.js";
 
 const text = `package M {
   part def Base { part wheel; }

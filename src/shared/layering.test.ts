@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 const SRC = resolve(__dirname, "..");
 const CORE = ["parser", "model", "edit", "workspace", "agent-tools"];
-const CORE_AND_HOST_OK = new Set(["shared", ...CORE]);
+const CORE_AND_HOST_OK = new Set(["shared", "util", ...CORE]);
 
 function files(dir: string, out: string[] = []): string[] {
   for (const n of readdirSync(dir)) {
