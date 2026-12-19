@@ -22,6 +22,7 @@ const cacheDir = path.join(repo, "node_modules", ".cache", "sysml-model");
 
 /** Leading URI path segments shared by every document: the folder the test pretends the files are in. */
 function commonDir(uris: string[]): string {
+  if (uris.length === 0) return "file:///w";
   const dirs = uris.map((u) => u.slice(0, u.lastIndexOf("/")).split("/"));
   const first = dirs[0]!;
   let n = first.length;
