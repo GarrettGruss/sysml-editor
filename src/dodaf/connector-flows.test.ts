@@ -1,15 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { ModelIndex } from "../model/index.js";
+import { modelOf } from "../../test/support/model.js";
 import type { DiagramDocument } from "../shared/diagram-format.js";
 import { generateDocument } from "./generate.js";
 import { FakeDiagrams } from "../agent-tools/test-support.js";
 
 async function run(body: string) {
-  const index = new ModelIndex();
-  index.setDocument("file:///w/DoDAF.sysml", readFileSync(join(__dirname, "../../resources/dodaf/DoDAF.sysml"), "utf8"));
-  index.setDocument("file:///w/Model.sysml", `package Model { private import DoDAF::*;\n${body}\n}`);
+  const index = await modelOf({ ["file:///w/DoDAF.sysml"]: readFileSync(join(__dirname, "../../resources/dodaf/DoDAF.sysml"), "utf8"), ["file:///w/Model.sysml"]: `package Model { private import DoDAF::*;\n${body}\n}` });
   const diagrams = new FakeDiagrams();
   await generateDocument({
     index, root: index.findByQualifiedName("Model")[0]!, folder: "docs/dodaf", imageFormat: "svg", plan: false,
@@ -65,9 +63,7 @@ flow of Msg from ${flow};
 
 describe("empty view reasons and OV-1 caption (#325)", () => {
   async function doc(body: string) {
-    const index = new ModelIndex();
-    index.setDocument("file:///w/DoDAF.sysml", readFileSync(join(__dirname, "../../resources/dodaf/DoDAF.sysml"), "utf8"));
-    index.setDocument("file:///w/Model.sysml", `package Model { private import DoDAF::*;\n${body}\n}`);
+    const index = await modelOf({ ["file:///w/DoDAF.sysml"]: readFileSync(join(__dirname, "../../resources/dodaf/DoDAF.sysml"), "utf8"), ["file:///w/Model.sysml"]: `package Model { private import DoDAF::*;\n${body}\n}` });
     let text = "";
     await generateDocument({
       index, root: index.findByQualifiedName("Model")[0]!, folder: "docs/dodaf", imageFormat: "svg", plan: false,

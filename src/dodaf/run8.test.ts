@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { ModelIndex } from "../model/index.js";
+import { modelOf } from "../../test/support/model.js";
 import { serializeDiagram } from "../shared/diagram-format.js";
 import { generateDocument } from "./generate.js";
 import { FakeDiagrams } from "../agent-tools/test-support.js";
@@ -12,9 +12,7 @@ const dir = join(__dirname, "../../test/fixtures/dodaf-run8");
 const lib = readFileSync(join(__dirname, "../../resources/dodaf/DoDAF.sysml"), "utf8");
 
 async function run(source: string, plan = false, rootName = "Model") {
-  const index = new ModelIndex();
-  index.setDocument("file:///w/DoDAF.sysml", lib);
-  index.setDocument("file:///w/Model.sysml", source);
+  const index = await modelOf({ ["file:///w/DoDAF.sysml"]: lib, ["file:///w/Model.sysml"]: source });
   const diagrams = new FakeDiagrams();
   const out = new Map<string, string | Uint8Array>();
   const report = await generateDocument({
