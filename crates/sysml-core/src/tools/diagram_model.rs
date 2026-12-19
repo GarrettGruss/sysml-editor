@@ -1653,6 +1653,14 @@ pub(super) fn is_structure(kind: &str) -> bool {
     matches!(base, "part" | "item" | "interface" | "connection")
 }
 
+/// A part, item or other structure that owns `perform` or other action steps (#768).
+pub(super) fn performs_actions(ctx: &ToolContext, e: Eid) -> bool {
+    is_structure(bm::eff_kind(ctx.project.ws.el(e)))
+        && bm::members_of(ctx.project, e)
+            .into_iter()
+            .any(|m| bm::is_action_node(ctx.project, N::El(m)))
+}
+
 pub(super) fn owns_messages(ctx: &ToolContext, e: Eid) -> bool {
     bm::members_of(ctx.project, e)
         .into_iter()
@@ -1669,7 +1677,7 @@ pub(super) fn root_problem(ctx: &ToolContext, kind: &str, root: Eid) -> Option<S
     };
     match kind {
         "interconnection" if !is_structure(k) => Some(format!("An Interconnection View needs a part, item, interface or connection definition or usage as its root; {what} is none of these.")),
-        "actionFlow" if !is_action_like(k) => Some(format!("An Action Flow View needs an action or an action definition as its root; {what} is neither.")),
+        "actionFlow" if !is_action_like(k) && !performs_actions(ctx, root) => Some(format!("An Action Flow View needs an action, an action definition, or a part (definition) that performs actions as its root; {what} is none of these.")),
         "stateTransition" if !bm::is_state_kind(k) => Some(format!("A State Transition View needs a state or a state definition as its root; {what} is neither.")),
         "sequence" if !owns_messages(ctx, root) => Some(format!("A Sequence View needs an occurrence, part or interaction that owns messages as its root; {what} owns no `message`.")),
         _ => None,

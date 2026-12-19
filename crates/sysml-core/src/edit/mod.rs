@@ -588,6 +588,9 @@ pub enum Op {
         /// `to` names a part to create in the same edit.
         #[serde(rename = "newPart", default)]
         new_part: bool,
+        /// Write the message after the message with this index in time order (default: after the last one).
+        #[serde(default)]
+        after: Option<usize>,
     },
     /// Delete a node or message with the statements that connect it.
     DeleteBehavior {
@@ -1251,6 +1254,7 @@ impl Project {
                 name,
                 item_type,
                 new_part,
+                after,
             } => behavior::plan_add_message(
                 self,
                 by_id(owner)?,
@@ -1260,6 +1264,7 @@ impl Project {
                     name: name.clone(),
                     item_type: item_type.as_ref().map(|e| end_arg(self, e)).transpose()?,
                     new_part: *new_part,
+                    after: *after,
                 },
             ),
             Op::DeleteBehavior { id } => behavior::plan_delete_behavior(self, by_id(id)?),

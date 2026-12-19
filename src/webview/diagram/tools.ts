@@ -25,6 +25,10 @@ export interface ToolsHost {
   toggleLegend(show: boolean): void;
   /** The Requirements View containment edges toggle (D73). */
   toggleContainment(show: boolean): void;
+  /** The per-diagram "Show quick handles" toggle (issue 680). */
+  toggleQuickHandles(show: boolean): void;
+  /** A Sequence View draws its owner as the context round the lifelines (issue 788). */
+  toggleSequenceContext(show: boolean): void;
   /** The frame title, kind or legend, or the banner, changed in Properties (empty text removes it). */
   onFrameText(part: "title" | "kind" | "legend" | "banner", text: string): void;
 }
@@ -80,6 +84,10 @@ export class Tools {
   private readonly legendRow = el("label", "palette-toggle");
   readonly containmentToggle = document.createElement("input");
   private readonly containmentRow = el("label", "palette-toggle");
+  readonly quickHandlesToggle = document.createElement("input");
+  private readonly quickHandlesRow = el("label", "palette-toggle");
+  readonly contextToggle = document.createElement("input");
+  private readonly contextRow = el("label", "palette-toggle");
 
   constructor(host: HTMLElement, private readonly cb: ToolsHost) {
     this.descriptionToggle.type = "checkbox";
@@ -98,6 +106,16 @@ export class Tools {
     this.containmentToggle.addEventListener("change", () => this.cb.toggleContainment(this.containmentToggle.checked));
     this.containmentRow.title = "Draw a containment line from a requirement to the requirements it owns. Saved with the diagram layout; the model text does not change.";
     this.containmentRow.append(this.containmentToggle, document.createTextNode(" Containment"));
+    this.quickHandlesToggle.type = "checkbox";
+    this.quickHandlesToggle.dataset.toggle = "quickHandles";
+    this.quickHandlesToggle.addEventListener("change", () => this.cb.toggleQuickHandles(this.quickHandlesToggle.checked));
+    this.quickHandlesRow.title = "Show the quick handles that start a line from an element. With them off, the right-click menu still offers every add and connect command. Saved with the diagram layout.";
+    this.quickHandlesRow.append(this.quickHandlesToggle, document.createTextNode(" Show quick handles"));
+    this.contextToggle.type = "checkbox";
+    this.contextToggle.dataset.toggle = "sequenceContext";
+    this.contextToggle.addEventListener("change", () => this.cb.toggleSequenceContext(this.contextToggle.checked));
+    this.contextRow.title = "Draw the part, occurrence or interaction that owns the lifelines as the box they sit in. Saved with the diagram layout.";
+    this.contextRow.append(this.contextToggle, document.createTextNode(" Context"));
     this.searchInput.type = "search";
     this.searchInput.placeholder = "Search tools";
     this.searchInput.setAttribute("aria-label", "Search palette tools");
@@ -128,6 +146,9 @@ export class Tools {
     this.legendToggle.checked = vm.legend === true;
     this.containmentToggle.checked = vm.containment === true;
     this.containmentRow.hidden = vm.kind !== "requirements";
+    this.quickHandlesToggle.checked = vm.quickHandles !== false;
+    this.contextRow.hidden = vm.kind !== "sequence";
+    this.contextToggle.checked = vm.context !== undefined;
     if (this.kind === vm.kind) return;
     this.kind = vm.kind;
     this.palette.replaceChildren(el("div", "panel-title", "Palette"), this.searchRow);
@@ -142,7 +163,7 @@ export class Tools {
       this.palette.append(b);
       this.buttons.push(b);
     }
-    this.palette.append(this.noMatch, this.descriptionRow, this.legendRow, this.containmentRow);
+    this.palette.append(this.noMatch, this.descriptionRow, this.legendRow, this.containmentRow, this.quickHandlesRow, this.contextRow);
     this.applyFilter();
   }
 

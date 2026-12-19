@@ -904,6 +904,8 @@ pub(super) struct MessageSpec {
     pub item_type: Option<EndArg>,
     /// `to` names a part that does not exist yet: `part <to>;` is written in the same edit, after the message.
     pub new_part: bool,
+    /// Insert after the message with this index in time order (None: after the last one).
+    pub after: Option<usize>,
 }
 
 fn src_msgs(p: &Project, o: Eid) -> Vec<Eid> {
@@ -984,7 +986,20 @@ pub(super) fn plan_add_message(
         }
         ty = Some(t);
     }
-    let last = inter.messages.last();
+    let last = match spec.after {
+        Some(k) => match inter.messages.get(k) {
+            Some(m) => Some(m),
+            None => {
+                return refuse(format!(
+                    "{} has no message at position {}.",
+                    p.describe(owner),
+                    k + 1
+                ))
+            }
+        },
+        None => inter.messages.last(),
+    };
+    let mid = spec.after.is_some_and(|k| k + 1 < inter.messages.len());
     let mut words: Vec<String> = Vec::new();
     if last.is_some() {
         words.push("then".into());
@@ -1010,7 +1025,8 @@ pub(super) fn plan_add_message(
         if let Some(nx) = next {
             let gap = &doc.text[ls.end..p.el(nx).span.start];
             let t = gap.trim_end();
-            if t.ends_with("then")
+            if !mid
+                && t.ends_with("then")
                 && !t[..t.len() - 4]
                     .chars()
                     .next_back()
@@ -1078,7 +1094,9 @@ pub(super) fn plan_add_message(
             }
             && (last.is_none()
                 || prev_now.is_some_and(|pn| {
-                    m.order > pn.order && m.order == i2.messages.len() - 1 && unchanged()
+                    m.order > pn.order
+                        && m.order == spec.after.map_or(i2.messages.len() - 1, |k| k + 1)
+                        && unchanged()
                 }))
     });
     if !ok {

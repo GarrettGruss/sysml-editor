@@ -207,6 +207,7 @@ fn message_written_after_last_with_then() {
         name: Some("m2".into()),
         item_type: Some(txt("Order")),
         new_part: false,
+        after: None,
     })
     .unwrap();
     assert!(
@@ -220,6 +221,7 @@ fn message_written_after_last_with_then() {
         name: None,
         item_type: None,
         new_part: false,
+        after: None,
     });
     assert!(unknown.unwrap_err().contains("not a participant"));
     let dup = text_after(INTERACTION, |p| Op::AddMessage {
@@ -229,6 +231,7 @@ fn message_written_after_last_with_then() {
         name: Some("m1".into()),
         item_type: None,
         new_part: false,
+        after: None,
     });
     assert!(dup.unwrap_err().contains("already has a member"));
 }
@@ -242,6 +245,7 @@ fn message_to_a_new_part_writes_both_in_one_plan() {
         name: None,
         item_type: None,
         new_part: true,
+        after: None,
     })
     .unwrap();
     assert!(
@@ -255,6 +259,7 @@ fn message_to_a_new_part_writes_both_in_one_plan() {
         name: None,
         item_type: None,
         new_part: true,
+        after: None,
     });
     assert!(taken.unwrap_err().contains("already has a member"));
     let sender = text_after(INTERACTION, |p| Op::AddMessage {
@@ -264,6 +269,7 @@ fn message_to_a_new_part_writes_both_in_one_plan() {
         name: None,
         item_type: None,
         new_part: true,
+        after: None,
     });
     assert!(sender.unwrap_err().contains("not a participant"));
 }
@@ -278,6 +284,7 @@ fn first_message_has_no_then() {
             name: None,
             item_type: None,
             new_part: false,
+            after: None,
         }
     });
     // a part def is no interaction but its parts are participants
@@ -464,4 +471,37 @@ fn free_node_name_and_queries() {
         behavior::transition_text("a", "b", &behavior::TParts::default(), None),
         "transition first a then b;"
     );
+}
+
+const THREE: &str = "package P {\n  occurrence def I {\n    ref part a;\n    ref part b;\n    message m1 from a to b;\n    then message m3 from b to a;\n  }\n}\n";
+
+#[test]
+fn message_inserted_after_a_given_message_keeps_the_order() {
+    let out = text_after(THREE, |p| Op::AddMessage {
+        owner: id_of(p, "P::I"),
+        from: "a".into(),
+        to: "b".into(),
+        name: Some("m2".into()),
+        item_type: None,
+        new_part: false,
+        after: Some(0),
+    })
+    .unwrap();
+    let (i1, i2, i3) = (
+        out.find("message m1").unwrap(),
+        out.find("message m2").unwrap(),
+        out.find("message m3").unwrap(),
+    );
+    assert!(i1 < i2 && i2 < i3, "{out}");
+    assert!(out.contains("then message m2"), "{out}");
+    let bad = text_after(THREE, |p| Op::AddMessage {
+        owner: id_of(p, "P::I"),
+        from: "a".into(),
+        to: "b".into(),
+        name: None,
+        item_type: None,
+        new_part: false,
+        after: Some(9),
+    });
+    assert!(bad.unwrap_err().contains("no message at position"));
 }

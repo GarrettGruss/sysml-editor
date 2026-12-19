@@ -14,7 +14,7 @@ import { drawnCrossings, hopsEnabled, hopsOf, hoppedPath, type Crossing } from "
 import { endOnSnap, hasFixedSnaps, middleSnap, planSnapSides, putEnd } from "./snap.js";
 import { contains, edgeRoute, generalizationTree, separateHeads, lengthenStubs, moveOffDividers, overlapsWith, runsOnTop, crowdsLabels, placeLabel, placeLabelNear, rectsOverlap, LABEL_REACH, labelPad, boxRouteDist, routeFits, routeThroughBox, separateChannels, spreadEnds, uncrossLegs, fanColumns, routeIntentFailures } from "./routing.js";
 import { SETBACK, type IntentFailure } from "./routing-intents.js";
-import { sequenceFrames } from "./sequence-layout.js";
+import { SEQ_CTX_HEAD, sequenceContext, sequenceFrames } from "./sequence-layout.js";
 import { labelSize, loopSidesFor, planSelfLoops, type SelfLoop } from "./loops.js";
 import { repairRoute, routeHandles } from "./route-edit.js";
 import { legendEntries } from "./legend.js";
@@ -387,6 +387,13 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   const byId = new Map(vm.nodes.map((n) => [n.id, n] as const));
   const selected = extras.selected ?? new Set<string>();
   let out = "";
+  // The owner of a Sequence View's lifelines, drawn behind them as the box they sit in (issue 788).
+  const seqCtx = vm.kind === "sequence" ? sequenceContext(vm, abs, measure) : undefined;
+  if (seqCtx) {
+    out += `<g data-context="${esc(seqCtx.id)}" role="img" aria-label="${esc(`${seqCtx.keyword} ${seqCtx.label}`)}"><rect x="${f(seqCtx.x)}" y="${f(seqCtx.y)}" width="${f(seqCtx.w)}" height="${f(seqCtx.h)}"${paint(o, "none", "edge")}/>`
+      + `<line x1="${f(seqCtx.x)}" y1="${f(seqCtx.y + SEQ_CTX_HEAD)}" x2="${f(seqCtx.x + seqCtx.w)}" y2="${f(seqCtx.y + SEQ_CTX_HEAD)}"${paint(o, "none", "edge")}/>`
+      + text(o, seqCtx.x + seqCtx.w / 2, seqCtx.y + 12, seqCtx.keyword, "small", "subtext", "middle") + text(o, seqCtx.x + seqCtx.w / 2, seqCtx.y + 25, seqCtx.label, "bold", "text", "middle") + "</g>";
+  }
   for (const n of order) if (n.shape !== "port") out += drawNode(n, abs.get(n.id)!, o, measure, selected.has(n.id));
   const parentIds = new Set(vm.nodes.map((n) => n.parent).filter((x): x is string => x !== undefined));
   const headerBand = (n: VmNode): Box => { const b = abs.get(n.id)!; return { x: b.x, y: b.y, w: b.w, h: Math.min(b.h, describeBox(n, measure).bodyTop) }; };
@@ -729,7 +736,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     if (owner) out += drawPortLabel(n, b, owner, o);
   }
   for (const d of drawn) out += drawEdgeLabel(d.e, o, labels.get(d.e.id), labelLines.get(d.e.id) ?? [], d.pts);
-  const shapes = [...abs.values(), ...labels.values()];
+  const shapes = [...abs.values(), ...labels.values(), ...(seqCtx ? [{ x: seqCtx.x, y: seqCtx.y, w: seqCtx.w, h: seqCtx.h }] : [])];
   if (vm.legend) {
     // Right of the drawing, level with its top; part of the content so exports carry it (D49).
     const b = boundsOf(shapes, 0);
