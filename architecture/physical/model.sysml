@@ -7995,8 +7995,16 @@ package PhysicalModel {
         }
     }
     part src_webview_markdown_preview {
-        // hash: e564607752668b04
+        // hash: c3805c8d26dea8fb
         @CodeRef { path = "src/webview/markdown/preview.ts"; symbol = "src/webview/markdown/preview"; 'language' = "typescript"; }
+    }
+    part src_webview_markdown_serial {
+        // hash: d6b629554c05b0b5
+        @CodeRef { path = "src/webview/markdown/serial.ts"; symbol = "src/webview/markdown/serial"; 'language' = "typescript"; }
+        action serialTrigger {
+            // hash: c14654dda23ec0e6
+            @CodeRef { path = "src/webview/markdown/serial.ts"; symbol = "src/webview/markdown/serial#serialTrigger"; 'language' = "typescript"; }
+        }
     }
     part src_webview_properties_main {
         // hash: 3f817c38389f1803
@@ -12157,6 +12165,8 @@ package PhysicalModel {
     dependency import_src_webview_markdown_preview_to_src_webview_diagram_layout from src_webview_markdown_preview to src_webview_diagram_layout;
     /* import edge */
     dependency import_src_webview_markdown_preview_to_src_webview_diagram_svg from src_webview_markdown_preview to src_webview_diagram_svg;
+    /* import edge */
+    dependency import_src_webview_markdown_preview_to_src_webview_markdown_serial from src_webview_markdown_preview to src_webview_markdown_serial;
     /* import edge */
     dependency import_src_webview_properties_main_to_src_model_service_properties from src_webview_properties_main to src_model_service_properties;
     /* import edge */
