@@ -832,6 +832,14 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       const action = pin.attachedTo !== undefined ? this.targetOf(doc, pin.attachedTo)?.element : undefined;
       return action && isInheritedIn(index, element, action) ? { element, context: action } : { element };
     }
+    if (d && !node && id.startsWith("row:")) {
+      // A row of a parts compartment (#681): `row:<node id>:<qualified name of the part usage>`; its node's element is the context when the part is inherited.
+      const rest = id.slice(4), cut = rest.indexOf(":");
+      const element = cut > 0 ? index.findByQualifiedName(rest.slice(cut + 1))[0] : undefined;
+      if (!element) return undefined;
+      const owner = this.targetOf(doc, rest.slice(0, cut))?.element;
+      return owner && isInheritedIn(index, element, owner) ? { element, context: owner } : { element };
+    }
     if (!d || !node) return undefined;
     const element = resolveReference(node, d, index, this.opts(doc));
     if (!element) return undefined;
