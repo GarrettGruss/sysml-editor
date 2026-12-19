@@ -5,8 +5,8 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import ELK from "elkjs/lib/elk.bundled.js";
-import { describe, expect, it } from "vitest";
-import { ModelIndex } from "../../model/index.js";
+import { beforeAll, describe, expect, it } from "vitest";
+import { modelOf } from "../../../test/support/model.js";
 import { parseDiagram } from "../../shared/diagram-format.js";
 import { resolveDiagram } from "../../diagram/resolve.js";
 import { buildViewModel } from "../../diagram/view-model.js";
@@ -30,9 +30,12 @@ const before: Record<string, number> = {
 };
 
 describe("auto layout of the architecture diagrams", () => {
-  const ix = new ModelIndex();
-  for (const f of walk(root).filter((p) => p.endsWith(".sysml"))) ix.setDocument("file://" + f, readFileSync(f, "utf8"));
-  const ids = idResolverFromSidecar(readFileSync(join(root, ".sysml/ids.json"), "utf8"), ix);
+  let ix!: Awaited<ReturnType<typeof modelOf>>;
+  let ids!: ReturnType<typeof idResolverFromSidecar>;
+  beforeAll(async () => {
+    ix = await modelOf(Object.fromEntries(walk(root).filter((p) => p.endsWith(".sysml")).map((f) => ["file://" + f, readFileSync(f, "utf8")])));
+    ids = idResolverFromSidecar(readFileSync(join(root, ".sysml/ids.json"), "utf8"), ix);
+  }, 120_000);
   const elk = new ELK() as unknown as ElkLike;
   for (const [file, max] of Object.entries(before)) {
     it(`${file}: no more crossings than the default layout (${max}), the same on every run`, async () => {

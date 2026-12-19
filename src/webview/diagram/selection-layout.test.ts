@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import ELK from "elkjs/lib/elk.bundled.js";
 import { describe, expect, it } from "vitest";
-import { ModelIndex } from "../../model/index.js";
+import { modelOf } from "../../../test/support/model.js";
 import { parseDiagram } from "../../shared/diagram-format.js";
 import { resolveDiagram } from "../../diagram/resolve.js";
 import { buildViewModel } from "../../diagram/view-model.js";
@@ -41,8 +41,7 @@ describe("placeGroup", () => {
 
 describe("layoutSelection", () => {
   async function setup() {
-    const ix = new ModelIndex();
-    ix.setDocument("file:///ws/ports.sysml", readFileSync(new URL("ports.sysml", dir), "utf8"));
+    const ix = await modelOf({ ["file:///ws/ports.sysml"]: readFileSync(new URL("ports.sysml", dir), "utf8") });
     const r = parseDiagram(readFileSync(new URL("ports-general.sysmld", dir), "utf8"));
     if (!r.ok) throw new Error("fixture does not parse");
     const vm = buildViewModel(r.doc, resolveDiagram(r.doc, ix), ix);
@@ -97,8 +96,7 @@ describe("routeHitsBox", () => {
 
 describe("layoutSelection across containers", () => {
   async function drivetrain() {
-    const ix = new ModelIndex();
-    ix.setDocument("file:///ws/ports.sysml", readFileSync(new URL("ports.sysml", dir), "utf8"));
+    const ix = await modelOf({ ["file:///ws/ports.sysml"]: readFileSync(new URL("ports.sysml", dir), "utf8") });
     const r = parseDiagram(readFileSync(new URL("drivetrain-interconnection.sysmld", dir), "utf8"));
     if (!r.ok) throw new Error("fixture does not parse");
     const vm = buildViewModel(r.doc, resolveDiagram(r.doc, ix), ix);
@@ -134,8 +132,7 @@ describe("layoutSelection across containers", () => {
     expect(out!.edges.some((e) => e.id === "e1")).toBe(false);
   });
   it("drops a kept route that the moved group now lies on", async () => {
-    const ix = new ModelIndex();
-    ix.setDocument("file:///ws/ports.sysml", readFileSync(new URL("ports.sysml", dir), "utf8"));
+    const ix = await modelOf({ ["file:///ws/ports.sysml"]: readFileSync(new URL("ports.sysml", dir), "utf8") });
     const r = parseDiagram(readFileSync(new URL("ports-general.sysmld", dir), "utf8"));
     if (!r.ok) throw new Error("x");
     const vm0 = buildViewModel(r.doc, resolveDiagram(r.doc, ix), ix);

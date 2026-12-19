@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ModelIndex } from "../../model/index.js";
+import { modelOf } from "../../../test/support/model.js";
 import { parseDiagram } from "../../shared/diagram-format.js";
 import { resolveDiagram } from "../../diagram/resolve.js";
 import { buildViewModel } from "../../diagram/view-model.js";
@@ -11,9 +11,8 @@ const MODEL = `package P {
 }`;
 
 describe("part rows in the view model (issue 681)", () => {
-  it("each part row names its part usage, and its composition line names the row", () => {
-    const ix = new ModelIndex();
-    ix.setDocument("file:///ws/m.sysml", MODEL);
+  it("each part row names its part usage, and its composition line names the row", async () => {
+    const ix = await modelOf({ ["file:///ws/m.sysml"]: MODEL });
     const doc = parseDiagram(JSON.stringify({ version: 1, kind: "general", root: "P", sources: ["m.sysml"], nodes: [{ id: "n1", ref: "P::Arch" }, { id: "n2", ref: "P::Dispatcher" }, { id: "n3", ref: "P::Ambulance" }], edges: [] }));
     if (!doc.ok) throw new Error(JSON.stringify(doc.problems));
     const vm = buildViewModel(doc.doc, resolveDiagram(doc.doc, ix), ix);
