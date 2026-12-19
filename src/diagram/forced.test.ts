@@ -1,9 +1,9 @@
 import { describe, expect, test } from "vitest";
 import { ModelIndex } from "../model/index.js";
-import { serializeDiagram, type DiagramDocument } from "./format.js";
+import { serializeDiagram, type DiagramDocument } from "../shared/diagram-format.js";
 import { dropEntriesChange } from "../model-service/diagram-changes.js";
 import { DiagramState, dropKeys, forceChange, forceOnText, refresh, unforceChange } from "./session.js";
-import { referenceKey } from "./resolve.js";
+import { referenceKey } from "../shared/reference-key.js";
 
 const doc = (nodes: DiagramDocument["nodes"]): DiagramDocument => ({ version: 1, kind: "general", root: "P", sources: ["a.sysml"], nodes, edges: [] });
 const text = (d: DiagramDocument) => serializeDiagram(d);

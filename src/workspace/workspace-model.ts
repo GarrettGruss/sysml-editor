@@ -14,7 +14,7 @@ import { HIDDEN_FOLDERS_GLOB, makeIndexFilter } from "./exclude.js";
 import { ScanTracker } from "./scan-tracker.js";
 import { uriKey } from "./uri-key.js";
 import { mayIndex, stillPresent } from "./gone-file.js";
-import type { FolderChange } from "../tree/tree-model.js";
+import type { FolderChange } from "../shared/folder-change.js";
 import { noopLogger, startTimer, type Logger } from "../logger.js";
 
 const DEBOUNCE_MS = 200;

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ModelIndex, LIBRARY_URI_SCHEME } from "../model/index.js";
 import { DiagramFileIndex } from "./diagram-index.js";
 import { createDiagram } from "./create.js";
-import { serializeDiagram } from "./format.js";
+import { serializeDiagram } from "../shared/diagram-format.js";
 import { defaultDiagramFileName, fileNameProblem, fileRoots, listElements, relinkCandidates, uniqueFileName } from "./new-diagram.js";
 import { makeSourceMapper } from "./resolve.js";
 

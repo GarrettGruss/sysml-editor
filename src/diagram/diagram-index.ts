@@ -3,7 +3,7 @@
  * are parsed once and kept; the VS Code adapter keeps it current with a file watcher. No `vscode` import.
  */
 import type { Element, ModelReader } from "../model/index.js";
-import { parseDiagram, type DiagramDocument } from "./format.js";
+import { parseDiagram, type DiagramDocument } from "../shared/diagram-format.js";
 import { resolveDiagram, type SourceMapper } from "./resolve.js";
 import type { DiagramEntry } from "./shown-in.js";
 
