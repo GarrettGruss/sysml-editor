@@ -193,7 +193,7 @@ jobs:
       SYSML_OPEN_BUDGET_MS: "750"
       # DEBUG (selection flakes): repeat the two flaky tests.
       SYSML_TEST_REPEAT_GREP: "^(Tree: selecting an element selects its node in the open diagram|keyboard: Tab selects nodes)"
-      SYSML_TEST_REPEAT: "12"
+      SYSML_TEST_REPEAT: "20"
     steps:
       - uses: actions/checkout@v4
         with:

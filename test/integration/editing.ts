@@ -665,7 +665,7 @@ export function editingTests(c: Ctx): Test[] {
         if (performance.now() - lastReveal > 2000) {
           lastReveal = performance.now();
           reveals++;
-          await api.view.reveal(vehicle, { select: true, focus: false });
+          await api.view.reveal(vehicle, { select: true, focus: false }).then(undefined, () => undefined);
         }
         return false;
       }, 20000, "the diagram selects the Vehicle node"); } catch (e) {
