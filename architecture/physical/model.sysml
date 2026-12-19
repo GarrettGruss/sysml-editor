@@ -18,7 +18,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_cli__args {
-        // hash: 33ff370d74a6b781
+        // hash: 25cbf59e0344facc
         @CodeRef { path = "crates/sysml-cli/src/args.rs"; symbol = "crates::sysml-cli::args"; 'language' = "rust"; }
     }
     part crates__sysml_cli__check_cmd {
@@ -50,10 +50,10 @@ package PhysicalModel {
         }
     }
     part crates__sysml_cli__commands {
-        // hash: 43720e9372173666
+        // hash: 7b1ca142bad4252a
         @CodeRef { path = "crates/sysml-cli/src/commands.rs"; symbol = "crates::sysml-cli::commands"; 'language' = "rust"; }
         action run {
-            // hash: f03d8285b9a8fa2c
+            // hash: 69660ff351a4ffba
             @CodeRef { path = "crates/sysml-cli/src/commands.rs"; symbol = "crates::sysml-cli::commands::run"; 'language' = "rust"; }
         }
     }
@@ -2310,12 +2310,20 @@ package PhysicalModel {
             @CodeRef { path = "crates/sysml-core/src/workspace.rs"; symbol = "crates::sysml-core::workspace::index_tree"; 'language' = "rust"; }
         }
     }
+    part crates__sysml_ls__documents {
+        // hash: 1b40baa348f5b0da
+        @CodeRef { path = "crates/sysml-ls/src/documents.rs"; symbol = "crates::sysml-ls::documents"; 'language' = "rust"; }
+        action model_documents {
+            // hash: 871b90490ee0db0b
+            @CodeRef { path = "crates/sysml-ls/src/documents.rs"; symbol = "crates::sysml-ls::documents::model_documents"; 'language' = "rust"; }
+        }
+    }
     part crates__sysml_ls__hub {
         // hash: c968fedb544b3320
         @CodeRef { path = "crates/sysml-ls/src/hub.rs"; symbol = "crates::sysml-ls::hub"; 'language' = "rust"; }
     }
     part crates__sysml_ls {
-        // hash: ea5c6951ffcf0987
+        // hash: 20094e0deee9b159
         @CodeRef { path = "crates/sysml-ls/src/lib.rs"; symbol = "crates::sysml-ls"; 'language' = "rust"; }
         action contained {
             // hash: 21d977eb6999a037
@@ -7968,6 +7976,8 @@ package PhysicalModel {
     dependency import_crates__sysml_cli__commands_to_crates__sysml_core__parser from crates__sysml_cli__commands to crates__sysml_core__parser;
     /* import edge */
     dependency import_crates__sysml_cli__commands_to_crates__sysml_core__validate from crates__sysml_cli__commands to crates__sysml_core__validate;
+    /* import edge */
+    dependency import_crates__sysml_cli__commands_to_crates__sysml_ls from crates__sysml_cli__commands to crates__sysml_ls;
     /* import edge */
     dependency import_crates__sysml_cli__commands_to_crates__sysml_physical from crates__sysml_cli__commands to crates__sysml_physical;
     /* import edge */

@@ -39,7 +39,9 @@ const WATCH_DEBOUNCE: Duration = Duration::from_millis(50);
 
 type BoxError = Box<dyn std::error::Error + Send + Sync>;
 
+mod documents;
 mod hub;
+pub use documents::model_documents;
 pub mod socket;
 #[cfg(windows)]
 pub mod winpipe;

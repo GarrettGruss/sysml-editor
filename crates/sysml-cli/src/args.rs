@@ -366,12 +366,29 @@ pub enum Command {
         #[command(subcommand)]
         action: PhysicalAction,
     },
+    /// Print the element model of the project (the language server's `model/documents`)
+    Model {
+        #[command(subcommand)]
+        action: ModelAction,
+    },
     /// Run the MCP server on stdio for an agent
     Mcp {
         #[command(flatten)]
         server: ServerSel,
         #[command(subcommand)]
         sub: Option<McpSub>,
+    },
+}
+
+#[derive(Subcommand, Debug)]
+pub enum ModelAction {
+    /// Print the whole element model of the workspace documents as the language server's `model/documents` answer
+    Documents {
+        /// Only these documents (default: every workspace document)
+        paths: Vec<PathBuf>,
+        /// Also include the library documents the chosen documents resolve into
+        #[arg(long)]
+        library: bool,
     },
 }
 
@@ -484,6 +501,7 @@ impl Command {
             Command::Import { .. } => "import",
             Command::Project { .. } => "project",
             Command::Physical { .. } => "physical",
+            Command::Model { .. } => "model",
         }
     }
 }

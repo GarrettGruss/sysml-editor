@@ -436,3 +436,33 @@ fn query_by_kind_includes_unnamed_statements() {
         .iter()
         .all(|m| m["unnamed"].is_null()));
 }
+
+#[test]
+fn model_documents_prints_the_language_server_payload() {
+    let ws = Ws::new("model-documents");
+    let (code, v) = ws.json(&["model", "documents"]);
+    assert_eq!(code, 0, "{v}");
+    let data = &v["data"];
+    assert!(data["revision"].is_number());
+    let docs = data["documents"].as_array().unwrap();
+    assert_eq!(docs.len(), 1);
+    assert_eq!(docs[0]["library"], false);
+    assert!(docs[0]["uri"].as_str().unwrap().ends_with("/m.sysml"));
+    let names: Vec<&str> = docs[0]["elements"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|e| e["name"].as_str())
+        .collect();
+    assert!(
+        names.contains(&"Vehicle") && names.contains(&"Engine"),
+        "{names:?}"
+    );
+    // A named document; one that is not in the workspace is reported as missing.
+    let (code, v) = ws.json(&["model", "documents", "m.sysml", "--library"]);
+    assert_eq!(code, 0, "{v}");
+    assert!(!v["data"]["documents"].as_array().unwrap().is_empty());
+    let (code, v) = ws.json(&["model", "documents", "nope.sysml"]);
+    assert_eq!(code, 1, "{v}");
+    assert_eq!(v["data"]["missing"].as_array().unwrap().len(), 1);
+}

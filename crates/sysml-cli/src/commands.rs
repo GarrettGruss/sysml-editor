@@ -135,6 +135,9 @@ pub fn run(cli: &Cli) -> i32 {
         Command::Project {
             action: crate::args::ProjectAction::Check,
         } => crate::project_cmd::check(&ws, &cli.library_path),
+        Command::Model {
+            action: crate::args::ModelAction::Documents { paths, library },
+        } => model_documents(&ws, &rebase(paths), *library),
         Command::Physical { action } => crate::physical_cmd::run(&ws, &base, action),
         Command::Index { check, rebuild_ids } => crate::index_cmd::run(&ws, *check, *rebuild_ids),
         Command::Query {
@@ -652,5 +655,33 @@ fn validate(
             "
 ",
         ),
+    }
+}
+
+/// `sysml model documents`: the `model/documents` answer of the language server for the project folder.
+fn model_documents(ws: &Path, paths: &[PathBuf], library: bool) -> Outcome {
+    let paths: Vec<String> = paths
+        .iter()
+        .map(|p| p.to_string_lossy().to_string())
+        .collect();
+    match sysml_ls::model_documents(ws, &paths, library) {
+        Ok(data) => {
+            let n = data["documents"].as_array().map_or(0, Vec::len);
+            let missing = data["missing"].as_array().map_or(0, Vec::len);
+            Outcome {
+                exit: if missing == 0 { EXIT_OK } else { EXIT_FINDINGS },
+                text: format!("{n} documents, {missing} missing"),
+                data,
+                diagnostics: vec![],
+                error: None,
+            }
+        }
+        Err(e) => Outcome {
+            exit: EXIT_IO,
+            data: json!({}),
+            diagnostics: vec![],
+            error: Some(e),
+            text: String::new(),
+        },
     }
 }

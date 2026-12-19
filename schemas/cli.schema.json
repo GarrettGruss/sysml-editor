@@ -68,7 +68,7 @@
       "properties": {
         "schemaVersion": { "$ref": "#/$defs/SchemaVersion" },
         "cliVersion": { "type": "string" },
-        "command": { "enum": ["parse", "validate", "check", "apply", "create", "format", "index", "query", "rename", "delete", "set", "relate", "tool", "diagram", "server", "mcp", "skills", "init", "add", "remove", "lock", "sync", "tree", "export", "import", "project", "physical"] },
+        "command": { "enum": ["parse", "validate", "check", "apply", "create", "format", "index", "query", "rename", "delete", "set", "relate", "tool", "diagram", "server", "mcp", "skills", "init", "add", "remove", "lock", "sync", "tree", "export", "import", "project", "physical", "model"] },
         "ok": { "type": "boolean" },
         "exitCode": { "$ref": "#/$defs/ExitCodes" },
         "data": { "type": "object" },
@@ -109,6 +109,7 @@
         "export": { "const": "sysml export --kpar [-o FILE] [--with-diagrams] [--no-checksum]" },
         "import": { "const": "sysml import FILE.kpar [-d DIR]" },
         "project": { "const": "sysml project check" },
+        "model": { "const": "sysml model documents [PATH...] [--library]" },
         "physical": { "const": "sysml physical (extract [SRC] [--lang LANG]... [--out FILE] [--package NAME] [--check] | allocate LOGICAL PHYSICAL... [--remove] [--file FILE] | check [--strict])" }
       }
     },
@@ -147,6 +148,8 @@
         "import": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Create ./NAME from an archive (refuses a folder that is not empty)", "command": "sysml import app-0.1.0.kpar"}, {"description": "Import into a chosen new folder and print the report as JSON", "command": "sysml import app-0.1.0.kpar -d restored --format json"}] },
         "project": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Validate the manifest, the dependencies and sysml.lock", "command": "sysml project check"}, {"description": "Print the problems as JSON", "command": "sysml project check --format json"}] },
         "project check": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Validate the manifest, the dependencies and sysml.lock", "command": "sysml project check"}, {"description": "Print the problems as JSON for CI", "command": "sysml project check --format json"}] },
+        "model": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Print the element model of every document as JSON", "command": "sysml model documents --format json"}, {"description": "Print one document with the library documents it resolves into", "command": "sysml model documents model/vehicle.sysml --library --format json"}] },
+        "model documents": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Print the element model of every document as JSON", "command": "sysml model documents --format json"}, {"description": "Print one document with the library documents it resolves into", "command": "sysml model documents model/vehicle.sysml --library --format json"}] },
         "physical": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Generate the physical model from the source folders of [physical] in sysml.toml", "command": "sysml physical extract"}, {"description": "Check for drift between the logical model, allocations and physical model, as JSON", "command": "sysml physical check --format json"}] },
         "physical extract": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Generate physical/model.sysml from the Rust sources in src", "command": "sysml physical extract src --lang rust"}, {"description": "Fail in CI when regeneration would change the files, without writing", "command": "sysml physical extract --check --format json"}] },
         "physical allocate": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Allocate a logical function to a source module and an entry point (written to allocations.sysml)", "command": "sysml physical allocate Logical::engine::compute src/engine.rs src/engine.rs::src/engine.rs::run --project architecture"}, {"description": "Allocate a component to every module under a folder with one glob entry", "command": "sysml physical allocate Logical::engine 'src/engine/**' --project architecture --format json"}, {"description": "Remove an allocation", "command": "sysml physical allocate Logical::engine::compute src/engine.rs --remove"}] },
