@@ -15,7 +15,7 @@ export function badConnectIntent(i: ModelIntent): string | undefined {
   } else if (i.kind === "connectNewLifeline") {
     if (!str(i.sourceId)) return "The request to add a lifeline was malformed.";
     if (!num(i.x) || !num(i.y)) return "The position of the new lifeline was malformed.";
-    if (i.after !== undefined && !(Number.isInteger(i.after) && i.after >= 0)) return "The message position was malformed.";
+    if (i.after !== undefined && !(Number.isInteger(i.after) && i.after >= -1)) return "The message position was malformed.";
   } else if (i.kind === "relate") {
     if (!str(i.sourceId) || !str(i.targetId) || i.sourceId === i.targetId) return "Create Relationship needs two different selected elements.";
     if (i.relation !== undefined && !RELATE_KINDS.includes(i.relation)) return "The relationship kind is not known.";

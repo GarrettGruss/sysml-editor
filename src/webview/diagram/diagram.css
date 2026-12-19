@@ -52,6 +52,9 @@ html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: 
 .props input:disabled, .props textarea:disabled { opacity: 0.6; }
 .props-ro { font-family: var(--vscode-editor-font-family, monospace); word-break: break-all; font-size: 0.92em; }
 .props-hint, .props-reason, .props-notice { margin: 4px 0; color: var(--vscode-descriptionForeground, inherit); }
+.props-section { font-size: 0.9em; margin: 10px 0 4px; }
+label.props-row.props-check { flex-direction: row; align-items: center; font-size: inherit; color: inherit; }
+.props .props-check input { width: auto; margin: 0 4px 0 0; }
 .props-reason { color: var(--vscode-editorWarning-foreground, inherit); }
 .props-notice { color: var(--vscode-errorForeground, inherit); }
 .props-goto { background: var(--vscode-button-background); color: var(--vscode-button-foreground); border: 1px solid var(--vscode-button-border, transparent); padding: 3px 10px; cursor: pointer; font-family: inherit; font-size: inherit; }

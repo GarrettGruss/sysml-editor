@@ -221,19 +221,17 @@ export function messageRowYs(vm: ViewModel, routes: ReadonlyMap<string, readonly
   return vm.edges.filter((e) => e.order !== undefined).sort((a, b) => a.order! - b.order! || (a.id < b.id ? -1 : 1)).flatMap((e) => { const y = routes.get(e.id)?.[0]?.y; return y === undefined ? [] : [y]; });
 }
 
-/**
- * The place in time order (0-based) a message started at height `y` takes: after the rows above it. A message cannot go before the first
- * one (the plan writes `then message` after an earlier message), so with messages present the place is at least the second.
- */
+/** The place in time order (0-based) a message started at height `y` takes: after the rows above it (0: before the first message). */
 export function landingIndex(rowYs: readonly number[], y: number): number {
-  const above = rowYs.filter((r) => r < y).length;
-  return Math.max(above, Math.min(1, rowYs.length));
+  return rowYs.filter((r) => r < y).length;
 }
 
-/** The index of the message the new one follows (`after` of the add-message plan), or undefined when it is the first message. */
+/**
+ * `after` of the add-message plan: the index of the message the new one follows, -1 to go before the first message,
+ * or undefined when there are no messages yet.
+ */
 export function afterIndexOf(rowYs: readonly number[], y: number): number | undefined {
-  const at = landingIndex(rowYs, y);
-  return at > 0 ? at - 1 : undefined;
+  return rowYs.length ? landingIndex(rowYs, y) - 1 : undefined;
 }
 
 /** `1st`, `2nd`, `3rd`, `4th`, ... for a 0-based place. */

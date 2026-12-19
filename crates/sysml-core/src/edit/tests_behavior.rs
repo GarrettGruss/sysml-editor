@@ -505,3 +505,30 @@ fn message_inserted_after_a_given_message_keeps_the_order() {
     });
     assert!(bad.unwrap_err().contains("no message at position"));
 }
+
+#[test]
+fn message_inserted_before_the_first_message() {
+    let op = |after: i64| {
+        move |p: &Project| Op::AddMessage {
+            owner: id_of(p, "P::I"),
+            from: "b".into(),
+            to: "a".into(),
+            name: Some("m0".into()),
+            item_type: None,
+            new_part: false,
+            after: Some(after),
+        }
+    };
+    let out = text_after(THREE, op(-1)).unwrap();
+    let (i0, i1) = (
+        out.find("message m0").unwrap(),
+        out.find("message m1").unwrap(),
+    );
+    assert!(i0 < i1, "{out}");
+    assert!(
+        out.contains("message m0 from b to a;\n    then message m1"),
+        "{out}"
+    );
+    assert!(!out.contains("then message m0"), "{out}");
+    assert!(text_after(THREE, op(-2)).is_err());
+}

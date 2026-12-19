@@ -74,11 +74,12 @@ describe("lifeline quick handle (#680)", () => {
     expect(lifelineHandle(box, 40, 41, 10)!.y + 5).toBe(50);
     expect(lifelineHandle(box, 40, 999, 10)!.y + 5).toBe(395);
   });
-  it("the place in time order comes from the pointer height; never before the first message", () => {
+  it("the place in time order comes from the pointer height, before the first message too", () => {
     const rows = [100, 150, 200];
     expect(landingIndex(rows, 160)).toBe(2);
     expect(afterIndexOf(rows, 160)).toBe(1);
-    expect(landingIndex(rows, 10)).toBe(1);
+    expect(landingIndex(rows, 10)).toBe(0);
+    expect(afterIndexOf(rows, 10)).toBe(-1);
     expect(afterIndexOf(rows, 999)).toBe(2);
     expect(afterIndexOf([], 50)).toBeUndefined();
     expect(["1st", "2nd", "3rd", "4th", "11th", "22nd"].map((s) => s)).toEqual([0, 1, 2, 3, 10, 21].map((i) => ordinalOf(i).split(" ")[0]));

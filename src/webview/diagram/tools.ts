@@ -208,6 +208,27 @@ export class Tools {
     this.body.replaceChildren(el("p", "props-hint", message));
   }
 
+  /** Nothing selected: the diagram's own Properties, with its Editing section (issue 680 mockup). */
+  showDiagram(vm: ViewModel): void {
+    this.showNothing("Select one element to edit its properties.");
+    this.body.append(...this.editingSection(vm));
+  }
+
+  /** The Editing section of the diagram's Properties: "Show quick handles" (per diagram, default on; issue 680). */
+  private editingSection(vm: ViewModel): HTMLElement[] {
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.id = "prop-quickHandles";
+    box.dataset.diagramSetting = "quickHandles";
+    box.checked = vm.quickHandles !== false;
+    box.addEventListener("change", () => this.cb.toggleQuickHandles(box.checked));
+    const row = el("label", "props-row props-check");
+    row.htmlFor = box.id;
+    row.title = this.quickHandlesRow.title;
+    row.append(box, document.createTextNode(" Show quick handles"));
+    return [el("h3", "props-section", "Editing"), row];
+  }
+
   /** Show an edge: a transition's trigger, guard and effect are text fields; other edges show what they are. */
   setEdgeSelection(edge: VmEdge | undefined): void {
     this.shown = undefined;
@@ -284,6 +305,7 @@ export class Tools {
       field("legend", "Legend", vm.frame?.legend ?? "", true, "Drawn once inside the frame");
     }
     rows.push(el("p", "props-hint", "Kept in memory until the diagram is saved."));
+    if (part !== "banner") rows.push(...this.editingSection(vm));
     this.body.replaceChildren(...rows);
   }
 
@@ -291,6 +313,7 @@ export class Tools {
   setSelection(vm: ViewModel | undefined, ids: readonly string[]): void {
     this.shownEdge = undefined;
     const keepFocus = this.props.contains(document.activeElement) && ids.length === 1 && this.shown?.id === ids[0];
+    if (vm && ids.length === 0) return this.showDiagram(vm);
     if (!vm || ids.length !== 1) return this.showNothing(ids.length > 1 ? "Select a single element to edit its properties." : "Select one element to edit its properties.");
     const node = vm.nodes.find((n) => n.id === ids[0]);
     if (!node) return this.showNothing("Select one element to edit its properties.");
