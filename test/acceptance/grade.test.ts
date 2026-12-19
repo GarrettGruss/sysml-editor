@@ -62,6 +62,12 @@ describe("gradeWorkspace", () => {
     expect(g.checks.find(byId("links-resolve"))!.details).toEqual(["images/missing.svg: missing", "images/empty.svg: empty"]);
   });
 
+  it("resolves DoDAF names when the workspace has no copy of the DoDAF library", async () => {
+    const d = ws();
+    writeFileSync(join(d, "M.sysml"), "package M { private import DoDAF::*; #Capability part def Rescue; }");
+    expect((await gradeWorkspace(d)).checks.find(byId("unresolved-zero"))!.details).toEqual([]);
+  });
+
   it("fails links-resolve for image links to missing files and for image-not-exported notes (#214)", async () => {
     const d = ws();
     mkdirSync(join(d, "docs/dodaf/images"), { recursive: true });

@@ -4,12 +4,13 @@
  * generated document, every link and image resolves and is non-empty. Results are reported as
  * information; nothing here decides pass or fail for the case (D92).
  */
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { type ModelReader } from "../../src/shared/model/reader.js";
-import { modelOf } from "../support/model.js";
-import { findUnresolvedNames } from "../../src/agent-tools/unresolved.js";
+import { binary, modelOf } from "../support/model.js";
 import { VIEW_IDS } from "../../src/dodaf/mapping.js";
 import { parseDiagram } from "../../src/shared/diagram-format.js";
 import { makeSourceMapper, resolveDiagram } from "../../src/diagram/resolve.js";
@@ -124,6 +125,35 @@ export function findLibrary(explicit?: string): string | undefined {
   );
 }
 
+interface CheckDiagnostic { code: string; file: string; message: string; range: { start: { line: number; character: number } } }
+
+/**
+ * Unresolved names by `sysml check --format json` over a scratch copy of the files (the copy carries the DoDAF library when
+ * the workspace has none). Keys of `texts` are file URIs; names are reported relative to `root`.
+ */
+function unresolvedNames(root: string, texts: Record<string, string>): string[] {
+  const tmp = mkdtempSync(join(tmpdir(), "sysml-grade-"));
+  try {
+    const rootUri = pathToFileURL(root).href;
+    for (const [uri, text] of Object.entries(texts)) {
+      const dest = join(tmp, uri.slice(rootUri.length + 1));
+      mkdirSync(dirname(dest), { recursive: true });
+      writeFileSync(dest, text);
+    }
+    let out: string;
+    try {
+      out = execFileSync(binary, ["check", "--format", "json", "--no-project", "--project", tmp], { encoding: "utf8", maxBuffer: 256 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"] });
+    } catch (e) {
+      out = (e as { stdout?: string }).stdout ?? "";
+      if (!out) throw e;
+    }
+    const diagnostics = (JSON.parse(out) as { diagnostics?: CheckDiagnostic[] }).diagnostics ?? [];
+    return diagnostics.filter((d) => d.code === "unresolved-name").map((d) => `${d.file}:${d.range.start.line + 1}:${d.range.start.character + 1} ${d.message}`);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
 /**
  * Grades one workspace. `docFolder` defaults to `docs/dodaf`. Without a standard library, names
  * from it (`ScalarValues`, `ISQ`) show up as unresolved; pass `libraryDir` or build once.
@@ -134,9 +164,9 @@ export async function gradeWorkspace(workspace: string, docFolder = "docs/dodaf"
   const libFile = join(__dirname, "../../resources/dodaf/DoDAF.sysml");
   const hasLibrary = sysml.some((f) => /DoDAF\.sysml$/.test(f));
   const library = findLibrary(libraryDir);
-  // The Rust core reads the files and its built-in standard library; the DoDAF library is added beside the workspace when absent.
+  // The Rust core reads the files and its built-in standard library; the DoDAF library is added beside the workspace when absent (not in a hidden folder: `sysml check` skips those).
   const texts: Record<string, string> = {};
-  if (!hasLibrary && existsSync(libFile)) texts[`${pathToFileURL(root).href}/.dodaf-library/DoDAF.sysml`] = readFileSync(libFile, "utf8");
+  if (!hasLibrary && existsSync(libFile)) texts[`${pathToFileURL(root).href}/zz-dodaf-library/DoDAF.sysml`] = readFileSync(libFile, "utf8");
   const uris = new Map<string, string>();
   for (const f of sysml) {
     const uri = pathToFileURL(f).href;
@@ -151,8 +181,8 @@ export async function gradeWorkspace(workspace: string, docFolder = "docs/dodaf"
   for (const [uri, f] of uris) {
     const rel = relative(root, f);
     for (const e of index.getDocument(uri)?.errors ?? []) parse.push(`${rel}:${e.line + 1}:${e.column + 1} ${e.message}`);
-    for (const u of findUnresolvedNames(index, uri)) unresolved.push(`${rel}:${u.line + 1}:${u.column + 1} ${u.message}`);
   }
+  unresolved.push(...unresolvedNames(root, texts));
 
   const checks: Check[] = [check("parses", parse), check("unresolved-zero", unresolved)];
   const folder = join(root, docFolder);

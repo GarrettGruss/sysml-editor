@@ -117,7 +117,6 @@ jobs:
         run: |
           if [ "$GITHUB_REF_TYPE" = tag ]; then v="${GITHUB_REF_NAME#v}"; else v="$(node -p "require('./package.json').version")"; fi
           [ "$(node -p "require('./package.json').version")" = "$v" ] || { echo "package.json version does not match $GITHUB_REF_NAME"; exit 1; }
-          [ "$(node -p "require('./cli/package.json').version")" = "$v" ] || { echo "cli/package.json version does not match $GITHUB_REF_NAME"; exit 1; }
       - run: npm ci
       - run: npm run typecheck
       - run: npm test

@@ -33,15 +33,6 @@
       "parent": "n1"
     },
     {
-      "id": "n4",
-      "ref": "SysMLEditorComponents::MarkdownPreview::toTypeScriptCore",
-      "x": -7,
-      "y": 113,
-      "w": 14,
-      "h": 14,
-      "parent": "n1"
-    },
-    {
       "id": "n5",
       "ref": "SysMLEditorComponents::MarkdownPreview::toDiagramWebview",
       "x": 828,
@@ -70,19 +61,6 @@
     }
   ],
   "edges": [
-    {
-      "id": "e1",
-      "locator": {
-        "owner": "SysMLEditorComponents::MarkdownPreview",
-        "kind": "bind",
-        "ends": [
-          "toTypeScriptCore",
-          "plugin.toTypeScriptCore"
-        ]
-      },
-      "source": "n4",
-      "target": "n2"
-    },
     {
       "id": "e2",
       "locator": {

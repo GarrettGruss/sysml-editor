@@ -4299,7 +4299,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "build": "npm run generate:skills && node esbuild.mjs && node cli/build.mjs",
+    "build": "npm run generate:skills && node esbuild.mjs",
     "pretest": "cargo build -q -p sysml-cli --profile test-bin",
     "test": "vitest run",
     "test:integration": "npm run build && tsc -p tsconfig.integration.json && node out/test/integration/runTest.js",

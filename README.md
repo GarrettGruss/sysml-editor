@@ -15,8 +15,7 @@ This installs the `sysml` CLI, the VS Code extension (if `code` is on your PATH)
 Manually, from a [release](https://github.com/GarrettGruss/sysml-editor/releases):
 
 ```bash
-npm install -g https://github.com/GarrettGruss/sysml-editor/releases/download/v0.6.0/sysml-editor-0.6.0.tgz   # the CLI
-code --install-extension sysml-editor-0.6.0.vsix                                                                # the extension
+code --install-extension sysml-editor-0.6.0-linux-x64.vsix   # the extension (the platform build bundles the `sysml` binary; use the binary beside it as the CLI)
 ```
 
 ### CLI

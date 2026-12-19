@@ -21,7 +21,7 @@ import { VsCodeDiagramService } from "./diagram/agent-service.js";
 import { AgentIntegration } from "./agent-integration.js";
 import { VsCodeUiDriver } from "./agent-ui-driver.js";
 import { DiagramEditorProvider, VIEW_TYPE as DIAGRAM_VIEW_TYPE, type DiagramTestApi } from "./diagram/diagram-editor.js";
-import { WorkspaceModel } from "./workspace/workspace-model.js";
+import { WorkspaceFiles } from "./client/workspace-files.js";
 import { ModelService, STALE_PLAN } from "./model-service/service.js";
 import { VsCodeModelHost } from "./model-service/vscode-host.js";
 import { ModelActions } from "./model-service/interactive.js";
@@ -48,7 +48,7 @@ export interface TestApi {
   rustTree: RustTreeProvider | undefined;
   /** The client's mirror of the server's model: what the Model and Properties views read. */
   serverIndex: ServerIndex | undefined;
-  model: WorkspaceModel;
+  model: WorkspaceFiles;
   provider: Pick<ModelTreeProvider, "getParent" | "filter" | "setFilter" | "getTreeItem" | "isHanded" | "viewKnows" | "onDidChangeTreeData" | "ioCalls" | "pendingFolderRescans" | "diagramUris" | "diagramLog" | "query" | "setExpanded"> & { getChildren: ModelTreeProvider["getChildren"]; viewGetChildren: ModelTreeProvider["getChildren"]; /** The product reveal (an explicit one, held through refreshes). */ reveal(n: ModelNode): Promise<void> };
   view: vscode.TreeView<ModelNode>;
   agent: AgentIntegration;
@@ -86,7 +86,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   const rustClient = startRustClient(context, (m) => log.info(m));
   if (!rustClient) throw new Error("SysML: no sysml binary was found. Set sysml.server.path or install the platform build of the extension.");
   // The TypeScript index is never built for the extension: every consumer reads the server's model through ServerIndex.
-  const model = new WorkspaceModel();
+  const model = new WorkspaceFiles();
   const serverIndex = new ServerIndex({ request: (m, p) => rustClient.requests.raw(m, p), onChanged: (l) => rustClient.requests.onChanged(l) }, {
       key: (u) => uriKey(vscode.Uri.parse(u)),
       include: (k) => { const u = vscode.Uri.parse(k); return model.indexable(u) || isDependencyUri(k, !!vscode.workspace.getWorkspaceFolder(u)); },

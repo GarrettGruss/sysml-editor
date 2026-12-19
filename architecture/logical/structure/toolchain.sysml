@@ -19,12 +19,6 @@ package StructureToolchain {
         doc /* Generates the DFA snapshot of the TypeScript parser, the skills bundle and the package manifest contributions.
             Code: scripts/{generate-dfa-snapshot,generate-skills,generate-manifest}.ts; scripts/dfa-training/{build-snippets,measure,snippets}.ts. */
         perform action generate : GenerateSources;
-        port toTypeScriptCore : ModelPort;
-    }
-    #System part def CliPackager {
-        doc /* Builds the Node installer package of the command line that installs the agent skills.
-            Code: cli/**. */
-        perform action packageCli : BuildCliPackage;
     }
     #System part def TargetPackager {
         doc /* Packages one VSIX per VS Code target, each holding exactly one sysml binary.
@@ -41,7 +35,6 @@ package StructureToolchain {
         perform action gateRust : GateRustParser;
         port cli : CliPort;
         port fromCi : ~CliPort;
-        port toTypeScriptCore : ModelPort;
     }
     /* ---- CiWorkflow ---- */
     #System part def PullRequestChecks {
