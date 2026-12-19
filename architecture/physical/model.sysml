@@ -1623,7 +1623,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__model {
-        // hash: 6a7b55978353b786
+        // hash: 2ea8c79400484bd6
         @CodeRef { path = "crates/sysml-core/src/model/mod.rs"; symbol = "crates::sysml-core::model"; 'language' = "rust"; }
         action element_referenced_names {
             // hash: 3f6f2a5db1f67155
