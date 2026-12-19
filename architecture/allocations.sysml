@@ -581,6 +581,9 @@ package Allocations {
     allocation a_e_6wpgka5yztx6_38e4a820 {
         @Allocation { source = "e_6wpgka5yztx6"; target = "e_hyssa7z7yy9w"; targetPath = "src/webview/diagram/layout.ts"; targetSymbol = "src/webview/diagram/layout"; }
     }
+    allocation a_e_6wpgka5yztx6_fc9a0582 {
+        @Allocation { source = "e_6wpgka5yztx6"; target = "e_nhkh3wn98ky8"; targetPath = "src/webview/diagram/layout-score.ts"; targetSymbol = "src/webview/diagram/layout-score"; }
+    }
     allocation a_e_6x56nc4r7b5z_2f4fd6b2 {
         @Allocation { source = "e_6x56nc4r7b5z"; target = "e_ssy7jpvww6nr"; targetPath = "crates/sysml-core/src/tools/requirements_tools.rs"; targetSymbol = "crates::sysml-core::tools::requirements_tools::call"; }
     }

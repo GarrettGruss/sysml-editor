@@ -374,6 +374,8 @@ export class RequirementsController {
       }
       case "exportMatrix":
         return { ok: false, message: "Exporting the matrix is handled by the editor." };
+      case "exportDocument":
+        return { ok: false, message: "Exporting the document is handled by the editor." };
       case "deleteSection": {
         const p = this.pkg(intent.qn);
         if (!p) return gone("The section");

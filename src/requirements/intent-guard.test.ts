@@ -19,6 +19,7 @@ const good: unknown[] = [
   { type: "deleteSection", qn: "P" },
   { type: "exportMatrix", format: "csv" },
   { type: "exportMatrix", format: "markdown" },
+  { type: "exportDocument", format: "markdown" },
   { type: "exportMatrix", format: "csv", attributes: ["a", "b"] },
 ];
 const bad: unknown[] = [
@@ -44,6 +45,7 @@ const bad: unknown[] = [
   { type: "exportMatrix", format: "csv", attributes: "a" },
   { type: "exportMatrix", format: "csv", attributes: [1] },
   { type: "exportMatrix" },
+  { type: "exportDocument", format: "csv" },
 ];
 
 describe("intent shape guard", () => {

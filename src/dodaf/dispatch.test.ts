@@ -16,7 +16,7 @@ async function run(plan = false, strip = false, seed: Record<string, string> = {
   const report = await generateDocument({
     index, root: index.findByQualifiedName("Model")[0]!, folder: "docs/dodaf", imageFormat: "svg", plan, ...(views ? { views } : {}),
     uriToPath: (u) => (u.startsWith("file:///w/") ? u.slice(10) : undefined),
-    files: { isTrusted: () => true, exists: async (p) => out.has(p), writeText: async (p, t) => void out.set(p, t), writeBytes: async (p, b) => void out.set(p, b), readBytes: async (p) => { const v = out.get(p); if (v === undefined) throw new Error("none"); return typeof v === "string" ? new TextEncoder().encode(v) : v; }, remove: async (p) => void out.delete(p) },
+    files: { isTrusted: () => true, exists: async (p) => out.has(p) || p.endsWith(".sysmld"), writeText: async (p, t) => void out.set(p, t), writeBytes: async (p, b) => void out.set(p, b), readBytes: async (p) => { const v = out.get(p); if (v === undefined) throw new Error("none"); return typeof v === "string" ? new TextEncoder().encode(v) : v; }, remove: async (p) => void out.delete(p) },
     diagrams,
   });
   const stats = new Map<string, string>();
