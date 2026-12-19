@@ -495,7 +495,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__edit__behavior {
-        // hash: 6c2d7dd7b9b0a14e
+        // hash: e3df5f860bf77382
         @CodeRef { path = "crates/sysml-core/src/edit/behavior.rs"; symbol = "crates::sysml-core::edit::behavior"; 'language' = "rust"; }
         action dependents_of {
             // hash: da203acb94c9789e
@@ -526,7 +526,7 @@ package PhysicalModel {
             @CodeRef { path = "crates/sysml-core/src/edit/behavior.rs"; symbol = "crates::sysml-core::edit::behavior::plan_add_connected_node"; 'language' = "rust"; }
         }
         action plan_add_message {
-            // hash: 5ca03112699a97d2
+            // hash: c1b2349f95f88ef0
             @CodeRef { path = "crates/sysml-core/src/edit/behavior.rs"; symbol = "crates::sysml-core::edit::behavior::plan_add_message"; 'language' = "rust"; }
         }
         action plan_add_pseudo_node {
@@ -12176,6 +12176,8 @@ package PhysicalModel {
     dependency call_crates__sysml_core__edit__behavior_plan_add_message_to_crates__sysml_core__edit__behavior_model_participant_chain from crates__sysml_core__edit__behavior::plan_add_message to crates__sysml_core__edit__behavior_model::participant_chain;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__edit__behavior_plan_add_message_to_crates__sysml_core__edit__behavior_part_problem from crates__sysml_core__edit__behavior::plan_add_message to crates__sysml_core__edit__behavior::part_problem;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_core__edit__behavior_plan_add_message_to_crates__sysml_core__edit__insert_insert_decls from crates__sysml_core__edit__behavior::plan_add_message to crates__sysml_core__edit__insert::insert_decls;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__edit__behavior_plan_add_message_to_crates__sysml_core__edit__refs_import_edits from crates__sysml_core__edit__behavior::plan_add_message to crates__sysml_core__edit__refs::import_edits;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
