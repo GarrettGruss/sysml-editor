@@ -17,7 +17,12 @@ export interface ModelOptions {
 }
 
 const repo = path.resolve(import.meta.dirname, "../..");
-const binary = path.join(repo, "target", "debug", process.platform === "win32" ? "sysml.exe" : "sysml");
+const exe = process.platform === "win32" ? "sysml.exe" : "sysml";
+/** `$SYSML_BIN`, else the debug build, else the release build (acceptance grading may have only a release build). */
+const binary =
+  process.env["SYSML_BIN"] ??
+  [path.join(repo, "target", "debug", exe), path.join(repo, "target", "release", exe)].find((p) => existsSync(p)) ??
+  path.join(repo, "target", "debug", exe);
 const cacheDir = path.join(repo, "node_modules", ".cache", "sysml-model");
 
 /** Leading URI path segments shared by every document: the folder the test pretends the files are in. */
