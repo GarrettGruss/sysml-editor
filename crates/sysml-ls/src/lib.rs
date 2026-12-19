@@ -521,10 +521,47 @@ fn lock_diagnostics_of(
     }
 }
 
+/// Folders below `dir` (a few levels deep, outside hidden, `node_modules` and `target` folders)
+/// that hold a `sysml.toml`; a project's own subfolders are not searched.
+fn nested_projects(dir: &Path, depth: usize, out: &mut Vec<PathBuf>) {
+    const MAX_DEPTH: usize = 3;
+    if depth >= MAX_DEPTH {
+        return;
+    }
+    let Ok(rd) = std::fs::read_dir(dir) else {
+        return;
+    };
+    let mut dirs: Vec<PathBuf> = rd
+        .flatten()
+        .filter(|e| {
+            e.path().is_dir() && !sysml_core::project::skipped_dir(&e.file_name().to_string_lossy())
+        })
+        .map(|e| e.path())
+        .collect();
+    dirs.sort();
+    for p in dirs {
+        if p.join(sysml_core::manifest::MANIFEST_FILE).is_file() {
+            if !out.contains(&p) {
+                out.push(p);
+            }
+        } else {
+            nested_projects(&p, depth + 1, out);
+        }
+    }
+}
+
 /// The projects among `roots` (those with a `sysml.toml`), with their dependencies resolved.
 fn load_projects(roots: &[PathBuf], library_paths: &[PathBuf]) -> Vec<ProjectState> {
-    roots
-        .iter()
+    // A folder opened above a project (the repository, with the project in a subfolder) has no
+    // manifest itself: its nested projects load with their dependencies, as `sysml check` in them does (#728).
+    let mut all: Vec<PathBuf> = roots.to_vec();
+    for r in roots {
+        if !r.join(sysml_core::manifest::MANIFEST_FILE).is_file() {
+            nested_projects(r, 0, &mut all);
+        }
+    }
+    all.dedup();
+    all.iter()
         .filter_map(|r| {
             let project = sysml_core::project::load_project(r)?;
             let resolution = project
@@ -848,6 +885,29 @@ impl Server {
         }
     }
 
+    /// The files of a project's dependencies (bundled text the client gave a folder for, path and library folders).
+    fn dependency_files(&self, p: &ProjectState, found: &mut Vec<PathBuf>) {
+        for pkg in &p.resolution.packages {
+            if pkg.root.is_none() && pkg.source == sysml_core::resolver::PackageSource::Bundled {
+                if let Some(dir) = self.bundled.get(&pkg.name) {
+                    found.extend(sysml_core::project::collect_project_files(
+                        dir,
+                        &Default::default(),
+                        &[],
+                    ));
+                }
+            }
+            if let Some(dir) = &pkg.root {
+                let scope = pkg
+                    .manifest
+                    .as_ref()
+                    .map(|m| m.scope.clone())
+                    .unwrap_or_default();
+                found.extend(sysml_core::project::collect_project_files(dir, &scope, &[]));
+            }
+        }
+    }
+
     /// Every model file in scope: per project root the files `[scope]` selects plus those of the
     /// dependencies, per other root every model file (as before manifests existed).
     fn scope_files(&self) -> Vec<PathBuf> {
@@ -861,33 +921,15 @@ impl Server {
                         &scope,
                         &self.extra_exclude,
                     ));
-                    for pkg in &p.resolution.packages {
-                        if pkg.root.is_none()
-                            && pkg.source == sysml_core::resolver::PackageSource::Bundled
-                        {
-                            if let Some(dir) = self.bundled.get(&pkg.name) {
-                                found.extend(sysml_core::project::collect_project_files(
-                                    dir,
-                                    &Default::default(),
-                                    &[],
-                                ));
-                            }
-                        }
-                        if let Some(dir) = &pkg.root {
-                            let scope = pkg
-                                .manifest
-                                .as_ref()
-                                .map(|m| m.scope.clone())
-                                .unwrap_or_default();
-                            found.extend(sysml_core::project::collect_project_files(
-                                dir,
-                                &scope,
-                                &[],
-                            ));
-                        }
-                    }
+                    self.dependency_files(p, &mut found);
                 }
                 None => collect(r, &mut found),
+            }
+        }
+        // Projects found below a root: their own files are under the root, their dependencies are not.
+        for p in &self.projects {
+            if !self.roots.iter().any(|r| &p.root == r) {
+                self.dependency_files(p, &mut found);
             }
         }
         found.sort();
