@@ -478,9 +478,10 @@
   ],
   "frame": {
     "kind": "act",
-    "title": "lightblue=reqHost; lightgreen=reqView; khaki=host; pink=router; plum=planner; paleturquoise=modelHost"
+    "title": "AuthorRequirementsFlow"
   },
   "style": {
     "layoutDirection": "down"
-  }
+  },
+  "banner": "lightblue=reqHost; lightgreen=reqView; khaki=host; pink=router; plum=planner; paleturquoise=modelHost"
 }
