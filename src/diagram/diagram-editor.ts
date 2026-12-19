@@ -28,7 +28,7 @@ import { applyAutoLayout, applyBoxPatches, applyDiagramStyle, applyEdgeLayout, m
 import { STYLE_COMMANDS, styleCommand } from "./style-commands.js";
 import { setNodeFlag } from "./visibility.js";
 import { VISIBILITY_COMMANDS, visibilityCommand } from "./visibility-commands.js";
-import { activeAspect, applyAspect, applyCompartments, aspectsOf, deleteAspect, saveAspect } from "./style.js";
+import { activeAspect, applyAspect, applyCompartments, applyFramePart, aspectsOf, deleteAspect, saveAspect } from "./style.js";
 import { defaultNameFor } from "./naming.js";
 import { directedKind } from "./authoring.js";
 import { listElements, relinkCandidates } from "./new-diagram.js";
@@ -807,6 +807,10 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         next = Array.isArray(edit.edges) ? applyEdgeLayout(cur, edit.edges, doc.state.viewModel) : undefined;
         label = edit.label === "Label" ? "Edit Label" : edit.label === "Reset" ? "Reset Position" : "Edit Route";
         break;
+      case "frameText":
+        next = typeof edit.text === "string" && ["frame", "title", "kind", "legend", "banner"].includes(edit.part) ? applyFramePart(cur, edit.part, edit.text) : undefined;
+        label = edit.part === "banner" ? (edit.text.trim() ? "Set Banner" : "Remove Banner") : edit.text.trim() ? "Set Frame" : "Remove Frame";
+        break;
       case "remove": {
         const ids = Array.isArray(edit.ids) ? edit.ids.filter((i) => typeof i === "string") : [];
         const removed = removeItems(cur, ids, doc.state.viewModel);
@@ -835,6 +839,14 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       if (!pin || !element) return undefined;
       const action = pin.attachedTo !== undefined ? this.targetOf(doc, pin.attachedTo)?.element : undefined;
       return action && isInheritedIn(index, element, action) ? { element, context: action } : { element };
+    }
+    if (d && !node && id.startsWith("row:")) {
+      // A row of a parts compartment (#681): `row:<node id>:<qualified name of the part usage>`; its node's element is the context when the part is inherited.
+      const rest = id.slice(4), cut = rest.indexOf(":");
+      const element = cut > 0 ? index.findByQualifiedName(rest.slice(cut + 1))[0] : undefined;
+      if (!element) return undefined;
+      const owner = this.targetOf(doc, rest.slice(0, cut))?.element;
+      return owner && isInheritedIn(index, element, owner) ? { element, context: owner } : { element };
     }
     if (!d || !node) return undefined;
     const element = resolveReference(node, d, index, this.opts(doc));

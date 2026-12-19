@@ -176,6 +176,12 @@
         "enablement": "sysml.diagramActive"
       },
       {
+        "command": "sysml.diagram.setLegend",
+        "title": "Set Diagram Legend…",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
         "command": "sysml.diagram.setBanner",
         "title": "Set Diagram Banner…",
         "category": "SysML",
@@ -815,6 +821,10 @@
         },
         {
           "command": "sysml.diagram.setFrame",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.setLegend",
           "when": "sysml.diagramActive"
         },
         {
@@ -1897,18 +1907,23 @@
               "properties": {
                 "title": {
                   "type": "string",
-                  "maxLength": 200
+                  "maxLength": 2000
                 },
                 "kind": {
                   "type": "string",
                   "maxLength": 50
+                },
+                "legend": {
+                  "type": "string",
+                  "maxLength": 20000,
+                  "description": "Text drawn once inside the frame, below the diagram; no 200-character limit."
                 }
               },
               "additionalProperties": false
             },
             "banner": {
               "type": "string",
-              "maxLength": 200,
+              "maxLength": 2000,
               "description": "Text drawn above and below the diagram, such as a classification marking; an empty string removes it."
             },
             "style": {
@@ -3270,6 +3285,10 @@
               "minLength": 1,
               "maxLength": 4096,
               "description": "Qualified name of the package, e.g. VehicleSpec."
+            },
+            "export": {
+              "type": "boolean",
+              "description": "Return the whole document, never truncated, under a line naming the package and the generation time (what the Export Document command and `sysml export requirements` write). Default false."
             }
           },
           "required": [
@@ -3389,7 +3408,7 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 4096,
-              "description": "Qualified name of the architecture root, e.g. Mission."
+              "description": "Qualified name of the architecture root, e.g. Mission. Default: the workspace's only top-level package."
             },
             "folder": {
               "type": "string",
@@ -3448,6 +3467,15 @@
               "minLength": 1,
               "maxLength": 200,
               "description": "Document title (the top heading). Default: the root package name followed by \"DoDAF Architecture Description\"."
+            },
+            "diagramLinks": {
+              "type": "string",
+              "enum": [
+                "sysmld",
+                "svg",
+                "both"
+              ],
+              "description": "How the document links each diagram view: `sysmld` (the live diagram file, drawn read-only by VS Code's Markdown preview), `svg` (the static image only) or `both` (the diagram, with the static image as a plain link under it). Default both."
             },
             "plan": {
               "type": "boolean",

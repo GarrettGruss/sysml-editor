@@ -149,9 +149,9 @@ function drawNodeBody(n: VmNode, b: Box, o: SvgOptions, measure: Measure, select
   const c = describeBox(n, measure);
   const warn = n.shape === "unresolved";
   const inh = n.inherited !== undefined;
-  const stroke: Role = warn ? "warn" : inh ? "subtext" : "line";
+  const stroke: Role = warn ? "warn" : "line";
   const fill: Role = inh ? "inherited" : "node";
-  const dash = warn || inh || n.dashed ? ' stroke-dasharray="5 3"' : "";
+  const dash = warn || n.dashed ? ' stroke-dasharray="5 3"' : "";
   const sw = n.shape === "requirement" ? ' stroke-width="1.5"' : "";
   let g = `<g data-node="${esc(n.id)}" data-shape="${n.shape}" role="img" aria-label="${esc(nodeName(n) + (inh ? " (inherited from " + n.inherited!.from + ")" : ""))}"${inh ? ' data-inherited="true"' : ""}${selected ? ' data-selected="true" aria-current="true"' : ""} transform="translate(${f(b.x)} ${f(b.y)})">`;
   if (n.shape === "port") {
@@ -212,7 +212,7 @@ function drawSpecial(n: VmNode, b: Box, c: Content, o: SvgOptions, fill: Role, s
 function drawPortLabel(n: VmNode, b: Box, owner: Box, o: SvgOptions): string {
   const left = b.x + b.w / 2 < owner.x + owner.w / 2;
   const x = left ? b.x + b.w + 4 : b.x - 4;
-  return text(o, x, b.y + b.h / 2 + 3, n.label, "small", "text", left ? "start" : "end");
+  return text(o, x, b.y + b.h / 2 + 3, n.inherited ? "^" + n.label : n.label, "small", "text", left ? "start" : "end");
 }
 
 /** Offsets a route by `n` fan steps: every segment moves sideways by the same amount; ends stay on their boxes and every segment stays orthogonal. */
@@ -537,21 +537,46 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   // A composition from a whole that lists the part starts level with the part's row, not at the whole's header (issue 270).
   // A reference row of a definition (an association line) does the same (#473, D149): every line of the owner starts at its row.
   for (const d of movable) {
-    if ((d.e.style !== "composition" && d.e.style !== "association") || !d.e.label || d.pts.length < 2) continue;
+    if ((d.e.style !== "composition" && d.e.style !== "association") || (!d.e.label && !d.e.ownerRow) || d.pts.length < 2) continue;
     const whole = byId.get(d.e.source);
     if (!whole || whole.attachedTo !== undefined || whole.shape === "port") continue;
-    const row = describeBox(whole, measure).rows.find((r) => r.kind === "cline" && (r.text === d.e.label || r.text.startsWith(`${d.e.label} :`)));
+    // A line whose end the user placed on a snap point keeps it.
+    if (d.e.snap?.src !== undefined) continue;
+    const rows = describeBox(whole, measure).rows;
+    const row = (d.e.ownerRow !== undefined ? rows.find((r) => r.ref === d.e.ownerRow) : undefined) ?? rows.find((r) => r.kind === "cline" && (r.text === d.e.label || r.text.startsWith(`${d.e.label} :`)));
     const wb = abs.get(whole.id)!, p = d.pts[0]!, q = d.pts[1]!;
-    if (!row || (Math.abs(p.x - wb.x) >= 1 && Math.abs(p.x - wb.x - wb.w) >= 1) || Math.abs(p.y - q.y) >= 1) continue;
+    if (!row) continue;
     const y = Math.round(wb.y + row.y - 4);
-    if (Math.abs(y - p.y) < 1) continue;
-    const dir = Math.sign(q.x - p.x);
-    let next: Pt[];
-    if (d.pts.length > 2) next = [{ x: p.x, y }, { x: q.x, y }, ...d.pts.slice(2)];
-    else {
-      // A straight line: a jog half way, at least the diamond's length out.
-      const mx = Math.round(p.x + dir * Math.max(32, Math.abs(q.x - p.x) / 2));
-      next = [{ x: p.x, y }, { x: mx, y }, { x: mx, y: q.y }, { ...q }];
+    const onSide = Math.abs(p.x - wb.x) < 1 || Math.abs(p.x - wb.x - wb.w) < 1;
+    if (onSide && Math.abs(p.y - q.y) < 1) {
+      if (Math.abs(y - p.y) < 1) continue;
+      const dir = Math.sign(q.x - p.x);
+      let next: Pt[];
+      if (d.pts.length > 2) next = [{ x: p.x, y }, { x: q.x, y }, ...d.pts.slice(2)];
+      else {
+        // A straight line: a jog half way, at least the diamond's length out.
+        const mx = Math.round(p.x + dir * Math.max(32, Math.abs(q.x - p.x) / 2));
+        next = [{ x: p.x, y }, { x: mx, y }, { x: mx, y: q.y }, { ...q }];
+      }
+      if (okFor(d)(next)) d.pts.splice(0, d.pts.length, ...next);
+      continue;
+    }
+    // A line that leaves the top or bottom, or is routed off the row: it starts at the row's left or right edge, whichever faces the other end (#681).
+    const other = abs.get(d.e.target);
+    if (!other) continue;
+    const dir = other.x + other.w / 2 >= wb.x + wb.w / 2 ? 1 : -1;
+    const sx = dir > 0 ? wb.x + wb.w : wb.x, mx = sx + dir * 32;
+    const rest = d.pts.slice(1);
+    const next = [{ x: sx, y }, { x: mx, y }, ...(Math.abs(rest[0]!.y - y) >= 1 ? [{ x: mx, y: rest[0]!.y }] : []), ...rest];
+    // A straight line ended on the other box's top or bottom: the new last leg must not run along that edge, it enters it square.
+    const last = next[next.length - 1]!, prev = next[next.length - 2]!;
+    const onEdge = Math.abs(last.y - other.y) < 1 || Math.abs(last.y - other.y - other.h) < 1;
+    if (rest.length === 1 && next.length > 2 && onEdge && Math.abs(prev.y - last.y) < 1) {
+      if (prev.x > other.x + 1 && prev.x < other.x + other.w - 1) next.pop();
+      else {
+        const ay = last.y + (Math.abs(last.y - other.y) < 1 ? -16 : 16);
+        next.splice(next.length - 2, 2, { x: prev.x, y: ay }, { x: last.x, y: ay }, last);
+      }
     }
     if (okFor(d)(next)) d.pts.splice(0, d.pts.length, ...next);
   }
@@ -760,7 +785,22 @@ const FRAME_PAD = 16;
 const FRAME_HEAD = 22;
 const BANNER_H = 20;
 
-/** The frame (a rectangle with a `kind title` tab) and the banner text above and below, round `inner`. */
+/** Lines of `s` no wider than `max`: it breaks at newlines and between words (a longer word stays whole). */
+export function wrapLegend(s: string, max: number, measure: Measure): string[] {
+  const out: string[] = [];
+  for (const para of s.split(/\r?\n/)) {
+    let line = "";
+    for (const word of para.split(/\s+/).filter(Boolean)) {
+      const t = line ? `${line} ${word}` : word;
+      if (line && measure(t, "normal") > max) { out.push(line); line = word; } else line = t;
+    }
+    out.push(line);
+  }
+  return out;
+}
+const LEGEND_LINE = 14;
+
+/** The frame (a rectangle with a `kind title` tab, and the legend once inside it) and the banner text above and below, round `inner`. The tab, the legend and the banner are parts the user can select (issue 790). */
 function drawFrameAndBanner(vm: ViewModel, inner: Box, o: SvgOptions, measure: Measure): { before: string; after: string; boxes: Box[] } {
   const boxes: Box[] = [];
   let before = "";
@@ -769,19 +809,31 @@ function drawFrameAndBanner(vm: ViewModel, inner: Box, o: SvgOptions, measure: M
   if (vm.frame) {
     const label = [vm.frame.kind, vm.frame.title].filter(Boolean).join(" ");
     const x = inner.x - FRAME_PAD, y = inner.y - FRAME_PAD - FRAME_HEAD;
-    const w = Math.max(inner.w + 2 * FRAME_PAD, Math.ceil(measure(label, "bold")) + 2 * FRAME_PAD), h = inner.h + 2 * FRAME_PAD + FRAME_HEAD;
-    const tab = Math.min(w, Math.ceil(measure(label, "bold")) + 2 * TAB_PAD + 8);
-    before += `<g data-frame="true" pointer-events="none"><rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}"${paint(o, "none", "line")}/>`
-      + `<path d="M${f(x)} ${f(y)}h${f(tab)}v${f(FRAME_HEAD - 8)}l-8 8H${f(x)}z"${paint(o, "node", "line")}/>${text(o, x + TAB_PAD, y + 15, label, "bold", "text")}</g>`;
-    area = { x, y, w, h };
+    const w = Math.max(inner.w + 2 * FRAME_PAD, Math.ceil(measure(label, "bold")) + 2 * FRAME_PAD);
+    const lines = vm.frame.legend ? wrapLegend(vm.frame.legend, Math.max(w - 2 * FRAME_PAD, 240), measure) : [];
+    const lw = lines.length ? Math.max(...lines.map((l) => Math.ceil(measure(l, "normal")))) + 2 * FRAME_PAD : 0;
+    const fw = Math.max(w, lw);
+    const legendH = lines.length ? lines.length * LEGEND_LINE + 8 : 0;
+    const h = inner.h + 2 * FRAME_PAD + FRAME_HEAD + legendH;
+    const tab = Math.min(fw, Math.ceil(measure(label, "bold")) + 2 * TAB_PAD + 8);
+    before += `<g data-frame="true"><rect x="${f(x)}" y="${f(y)}" width="${f(fw)}" height="${f(h)}" pointer-events="none"${paint(o, "none", "line")}/>`
+      + `<g data-frame-part="frame"><path d="M${f(x)} ${f(y)}h${f(tab)}v${f(FRAME_HEAD - 8)}l-8 8H${f(x)}z"${paint(o, "node", "line")}/>${text(o, x + TAB_PAD, y + 15, label, "bold", "text")}</g>`;
+    if (lines.length) {
+      const ly = inner.y + inner.h + FRAME_PAD;
+      before += `<g data-frame-part="legend" data-legend-box="${f(x + FRAME_PAD)},${f(ly - 4)},${f(fw - 2 * FRAME_PAD)},${f(legendH)}">`
+        + `<rect x="${f(x + FRAME_PAD - 4)}" y="${f(ly - 4)}" width="${f(fw - 2 * FRAME_PAD + 8)}" height="${f(legendH)}" fill="transparent"/>`
+        + lines.map((l, i) => text(o, x + FRAME_PAD, ly + 8 + i * LEGEND_LINE, l, "normal", "text")).join("") + "</g>";
+    }
+    before += "</g>";
+    area = { x, y, w: fw, h };
     boxes.push(area);
   }
   if (vm.banner) {
     const bw = Math.ceil(measure(vm.banner, "bold"));
     const w = Math.max(area.w, bw);
     const cx = area.x + area.w / 2;
-    before += `<g data-banner="top" pointer-events="none">${text(o, cx, area.y - 6, vm.banner, "bold", "text", "middle")}</g>`;
-    after += `<g data-banner="bottom" pointer-events="none">${text(o, cx, area.y + area.h + BANNER_H - 6, vm.banner, "bold", "text", "middle")}</g>`;
+    before += `<g data-banner="top" data-frame-part="banner">${text(o, cx, area.y - 6, vm.banner, "bold", "text", "middle")}</g>`;
+    after += `<g data-banner="bottom" data-frame-part="banner">${text(o, cx, area.y + area.h + BANNER_H - 6, vm.banner, "bold", "text", "middle")}</g>`;
     boxes.push({ x: cx - w / 2, y: area.y - BANNER_H, w, h: area.h + 2 * BANNER_H });
   }
   return { before, after, boxes };

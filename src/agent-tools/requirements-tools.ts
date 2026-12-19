@@ -16,7 +16,10 @@ const readRequirementsDocument: ToolDefinition = {
     "`package` is the qualified name of the root package (a nested package reads just that part; a requirement's qualified name is refused). Output is limited to 60000 characters; the end then says it was truncated. Read-only.",
   inputSchema: {
     type: "object",
-    properties: { package: { type: "string", minLength: 1, maxLength: 4096, description: "Qualified name of the package, e.g. VehicleSpec." } },
+    properties: {
+      package: { type: "string", minLength: 1, maxLength: 4096, description: "Qualified name of the package, e.g. VehicleSpec." },
+      export: { type: "boolean", description: "Return the whole document, never truncated, under a line naming the package and the generation time (what the Export Document command and `sysml export requirements` write). Default false." },
+    },
     required: ["package"],
     additionalProperties: false,
   },

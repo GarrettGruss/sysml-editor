@@ -1238,6 +1238,9 @@ package Allocations {
     allocation a_e_fy09nzhwqxrp_14b7de24 {
         @Allocation { source = "e_fy09nzhwqxrp"; targetGlob = "src/webview/search/**"; }
     }
+    allocation a_e_g3nt0f82gh1p_42ebe07f {
+        @Allocation { source = "e_g3nt0f82gh1p"; target = "e_jzr7f30k55zr"; targetPath = "src/diagram/commands.ts"; targetSymbol = "src/diagram/commands#registerDiagramCommands"; }
+    }
     allocation a_e_g589121qxj8c_79e28010 {
         @Allocation { source = "e_g589121qxj8c"; target = "e_jfqdtb97tzvd"; targetPath = "crates/sysml-cli/src/verbs.rs"; targetSymbol = "crates::sysml-cli::verbs::run"; }
     }

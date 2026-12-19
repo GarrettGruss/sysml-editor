@@ -30,6 +30,8 @@ export interface Compartment {
   lines: string[];
   /** Line index to the qualified name of the element that declares the inherited feature on that line. */
   inherited?: Record<number, string>;
+  /** Parts compartment: line index to the part usage the row stands for (issue 681). Each row is an object of its own: selectable, and the start of its composition line. */
+  rows?: Record<number, { qualifiedName: string; props: NodeProps }>;
 }
 
 export interface VmNode {
@@ -120,6 +122,8 @@ export interface VmEdge {
   locked?: string;
   /** The statement is written as part of another declaration and has no statement of its own. */
   implied?: boolean;
+  /** A composition or association drawn from a part listed in the owner's compartment: the qualified name of that part, whose row the line starts at (issue 681). */
+  ownerRow?: string;
   /** The edge's element kind (`succession`, `transition`, `message`, `flow`, ...). */
   elementKind?: string;
 }
@@ -152,7 +156,7 @@ export interface ViewModel {
   expose?: { package: string; recursive: boolean };
   hiddenCount?: number;
   /** The frame and the banner of the diagram (D112). */
-  frame?: { title?: string; kind?: string };
+  frame?: { title?: string; kind?: string; legend?: string };
   banner?: string;
 }
 
@@ -228,14 +232,25 @@ function directed(e: Element): string {
 function compartmentsOf(e: Element, shown: Set<Element>, index: ModelReader, withOwn: boolean, inheritedOwner?: string, dodaf = false): Compartment[] {
   // A DoDAF view does not list the standards a system cites (`ref item nena : NenaI3`, #259).
   const cited = (m: Element): boolean => dodaf && isRefUsage(index, m) && m.typeNames.some((t) => { const r = index.resolve(t, m); return r !== undefined && dodafNames(index, r).includes("Standard"); });
-  const groups = new Map<string, { lines: string[]; inherited: Record<number, string> }>();
-  const group = (kind: string) => groups.get(kind) ?? groups.set(kind, { lines: [], inherited: {} }).get(kind)!;
+  const groups = new Map<string, { lines: string[]; inherited: Record<number, string>; rows: Record<number, { qualifiedName: string; props: NodeProps }> }>();
+  const group = (kind: string) => groups.get(kind) ?? groups.set(kind, { lines: [], inherited: {}, rows: {} }).get(kind)!;
+  const row = (g: { lines: string[]; rows: Record<number, { qualifiedName: string; props: NodeProps }> }, m: Element, locked?: string) => {
+    if (m.kind !== "part" || m.qualifiedName === undefined) return;
+    g.rows[g.lines.length] = { qualifiedName: m.qualifiedName, props: {
+      kind: m.kind, isUsage: m.isUsage, qualifiedName: m.qualifiedName,
+      ...(m.name !== undefined ? { name: m.name } : {}), ...(m.shortName !== undefined ? { shortName: m.shortName } : {}),
+      ...(m.types.length ? { type: m.types.join(", ") } : {}), ...(m.multiplicity !== undefined ? { multiplicity: m.multiplicity } : {}),
+      ...(m.documentation !== undefined ? { documentation: unescapeTerminator(m.documentation) } : {}),
+      ...(isLibraryUri(m.uri) ? { locked: "library" as const } : locked !== undefined ? { locked: "inherited" as const } : {}),
+    } };
+  };
   if (withOwn) {
     for (const m of e.members) {
       if (shown.has(m) || m.name === undefined || !m.isUsage || m.ends.length >= 2 || cited(m)) continue;
       const g = group(m.direction ? "parameter" : m.kind);
       // Lines of a node that is itself inherited (or lies beneath an inherited feature) are inherited too.
       if (inheritedOwner !== undefined) g.inherited[g.lines.length] = inheritedOwner;
+      row(g, m, inheritedOwner);
       g.lines.push(directed(m) + m.name + typed(m));
     }
   }
@@ -244,9 +259,10 @@ function compartmentsOf(e: Element, shown: Set<Element>, index: ModelReader, wit
     if (shown.has(member) || cited(member)) continue;
     const g = group(member.direction ? "parameter" : member.kind);
     g.inherited[g.lines.length] = declaredIn.qualifiedName ?? declaredIn.name ?? "";
+    row(g, member, g.inherited[g.lines.length]);
     g.lines.push(directed(member) + member.name + typed(member));
   }
-  return [...groups].map(([kind, g]) => ({ title: kind.endsWith("s") ? kind : kind + "s", lines: g.lines, ...(Object.keys(g.inherited).length ? { inherited: g.inherited } : {}) }));
+  return [...groups].map(([kind, g]) => ({ title: kind.endsWith("s") ? kind : kind + "s", lines: g.lines, ...(Object.keys(g.inherited).length ? { inherited: g.inherited } : {}), ...(Object.keys(g.rows).length ? { rows: g.rows } : {}) }));
 }
 
 const REQUIREMENT_PARTS: readonly [kind: string, title: string][] = [["require constraint", "require"], ["assume constraint", "assume"], ["stakeholder", "stakeholders"], ["frame concern", "frames"]];
@@ -618,11 +634,11 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
   const containment = doc.kind === "requirements" && showsContainment(doc);
   if (general || containment) {
     const have = new Set(edges.map((e) => `${e.style}\u0000${e.source}\u0000${e.target}`));
-    const add = (style: EdgeStyle, source: string, target: string, label?: string) => {
+    const add = (style: EdgeStyle, source: string, target: string, label?: string, ownerRow?: string) => {
       const key = `${style}\u0000${source}\u0000${target}`;
       if (source === target || have.has(key)) return;
       have.add(key);
-      edges.push({ id: `d:${style}:${source}:${target}`, source, target, style, derived: true, resolved: true, ...(label ? { label } : {}) });
+      edges.push({ id: `d:${style}:${source}:${target}`, source, target, style, derived: true, resolved: true, ...(label ? { label } : {}), ...(ownerRow ? { ownerRow } : {}) });
     };
     if (containment) {
       // D73: owned requirement usages drawn as separate nodes get a composition edge from their owner.
@@ -701,7 +717,7 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
             const tid = t ? nodeOfElement.get(t) : undefined;
             if (tid === undefined) continue;
             const label = m.name ? m.name + (m.multiplicity ? ` ${m.multiplicity}` : "") : undefined;
-            add(isReferenceUsage(index, m) ? "association" : "composition", id, tid, label);
+            add(isReferenceUsage(index, m) ? "association" : "composition", id, tid, label, m.kind === "part" ? m.qualifiedName : undefined);
           }
         }
         for (const s of el.specializes) {

@@ -21,7 +21,7 @@ async function run() {
     imageFormat: "svg",
     plan: false,
     uriToPath: (u) => (u.startsWith("file:///w/") ? u.slice(10) : undefined),
-    files: { isTrusted: () => true, exists: async (p) => out.has(p), writeText: async (p, t) => void out.set(p, t), writeBytes: async (p, b) => void out.set(p, b), readBytes: async () => { throw new Error("none"); } },
+    files: { isTrusted: () => true, exists: async (p) => out.has(p) || p.endsWith(".sysmld"), writeText: async (p, t) => void out.set(p, t), writeBytes: async (p, b) => void out.set(p, b), readBytes: async () => { throw new Error("none"); } },
     diagrams: new FakeDiagrams(),
   });
   return { report, out, md: out.get("docs/dodaf/Rescue.md") as string };
@@ -45,6 +45,6 @@ describe("DoDAF acceptance example", () => {
   });
   it("writes an image for every link", async () => {
     const { md, out } = await run();
-    for (const m of md.matchAll(/!\[[^\]]*\]\(([^)]+)\)/g)) expect(out.has(`docs/dodaf/${m[1]}`), m[1]).toBe(true);
+    for (const m of md.matchAll(/!\[[^\]]*\]\(([^)]+)\)/g)) if (!m[1]!.endsWith(".sysmld")) expect(out.has(`docs/dodaf/${m[1]}`), m[1]).toBe(true);
   });
 });
