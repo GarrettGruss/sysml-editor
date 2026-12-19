@@ -10,6 +10,8 @@
 //! Left out: the image of `sysml_read_diagram` (it needs the diagram editor).
 
 use super::{json_out, Handled, Out, ToolContext};
+
+pub mod check;
 use crate::edit::behavior_model::{self as bm, N};
 use crate::edit::{serialize_v1, source_of, DiagramUpdate, NewFile, Plan};
 use crate::workspace::Eid;
@@ -41,6 +43,7 @@ pub(super) fn call(ctx: &ToolContext, name: &str, a: &Value) -> Handled {
         "sysml_create_diagram" => create(ctx, a),
         "sysml_add_to_diagram" => add(ctx, a),
         "sysml_shown_in" => shown_in(ctx, a),
+        "sysml_diagram_check" => check::tool(ctx, a),
         "sysml_dodaf_generate" => super::dodaf::call(ctx, a),
         _ => Err(format!("Unknown tool \"{name}\".")),
     }

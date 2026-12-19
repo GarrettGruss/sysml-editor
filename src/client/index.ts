@@ -190,7 +190,7 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
       return Promise.resolve(cp);
     };
     const clientOptions: LanguageClientOptions = {
-      // No language is contributed for these files, so match them by path (open buffers sync even as plain text).
+      // The sysml and kerml languages are contributed (package.json); the path pattern keeps files matched when a user association maps them to another language id.
       documentSelector: [{ scheme: "file", pattern: "**/*.{sysml,kerml}" }, { language: "sysml" }, { language: "kerml" }],
       synchronize: { fileEvents: watcher },
       // This client answers the reverse requests, and socket clients (`sysml mcp`) inherit its workspace trust (D128).

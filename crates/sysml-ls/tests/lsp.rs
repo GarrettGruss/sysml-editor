@@ -1025,3 +1025,34 @@ fn inlay_hint_kinds_can_be_switched_off() {
     );
     assert!(h.as_array().unwrap().is_empty(), "{h}");
 }
+
+fn semantic_tokens_full_and_range() {
+    let a = "package P {\n  part def Engine;\n  part e : Engine;\n}\n";
+    let (mut c, ua, _) = nav_setup("sem", a, B);
+    let init = c.request(
+        "textDocument/semanticTokens/full",
+        json!({"textDocument": {"uri": ua}}),
+    );
+    let d: Vec<u64> = init["data"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|v| v.as_u64().unwrap())
+        .collect();
+    // package P (namespace, declaration), Engine (type, declaration+definition),
+    // e (property, declaration), Engine (type, none).
+    assert_eq!(
+        d,
+        vec![
+            0, 8, 1, 0, 1, //
+            1, 11, 6, 1, 3, //
+            1, 7, 1, 4, 1, //
+            0, 4, 6, 1, 0,
+        ]
+    );
+    let r = c.request(
+        "textDocument/semanticTokens/range",
+        json!({"textDocument": {"uri": ua}, "range": {"start": {"line": 2, "character": 0}, "end": {"line": 3, "character": 0}}}),
+    );
+    assert_eq!(r["data"].as_array().unwrap().len(), 10);
+}

@@ -72,8 +72,13 @@ fn success(
         ));
     }
     let data = json!({"written": true, "operations": operations, "filesWritten": written});
-    let (exit, data, diagnostics, list_text) =
-        check_cmd::render(after.project.docs.len(), problems, ids, data);
+    let (exit, data, diagnostics, list_text) = check_cmd::render(
+        after.project.docs.len(),
+        problems,
+        ids,
+        !after.project.docs.iter().all(|d| d.errors == 0),
+        data,
+    );
     Outcome {
         exit,
         data,
