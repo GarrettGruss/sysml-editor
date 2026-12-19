@@ -1,20 +1,15 @@
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
-import { existsSync, mkdtempSync } from "node:fs";
+import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import * as path from "node:path";
 import { ServerPlanner } from "../../src/client/plan-requests.js";
+import { binary } from "./model.js";
 
 /**
  * The Rust language server (`sysml server`, stdio) for unit tests of the edit path: the documents a test holds are sent as
  * `didOpen`/`didChange`, and `model/plan` and `model/preview` are answered by the real planner (the same code the extension
  * uses). One child per test worker; each host that binds to it replaces the documents of the previous one.
  */
-const repo = path.resolve(import.meta.dirname, "../..");
-const exe = process.platform === "win32" ? "sysml.exe" : "sysml";
-const binary =
-  process.env["SYSML_BIN"] ??
-  [path.join(repo, "target", "debug", exe), path.join(repo, "target", "release", exe)].find((p) => existsSync(p)) ??
-  path.join(repo, "target", "debug", exe);
 
 interface Pending {
   resolve(v: unknown): void;
@@ -38,6 +33,11 @@ class Session {
     this.proc.stderr.on("data", () => {});
     this.proc.on("exit", () => {
       for (const p of this.pending.values()) p.reject(new Error("sysml server exited"));
+      this.pending.clear();
+    });
+    // A missing binary is an 'error' event, not an exit: fail the waiting requests at once instead of timing out.
+    this.proc.on("error", (e) => {
+      for (const p of this.pending.values()) p.reject(new Error(`${binary} could not be started: ${e.message} (npm test builds it first)`));
       this.pending.clear();
     });
     this.proc.unref();

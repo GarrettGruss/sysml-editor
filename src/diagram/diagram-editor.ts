@@ -224,9 +224,9 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   get ui(): DiagramUi { return this.uiLayer ? this.uiLayer(this.baseUi) : this.baseUi; }
   set ui(v: DiagramUi) { this.baseUi = v; }
   /** Called when a node is selected in a diagram and the tree should follow (set by the extension). */
-  revealInTree?: (element: Element, cause?: string, corr?: string) => void;
+  revealInTree?: (element: Element, cause?: string, corr?: string) => void | Promise<void>;
   /** Select the element in the tree when a diagram selection changes, without opening the view or an editor (#170). */
-  followInTree?: (element: Element, cause?: string, corr?: string) => void;
+  followInTree?: (element: Element, cause?: string, corr?: string) => void | Promise<void>;
   /** The element of the last node selected in a diagram (feeds the Properties view, D98). */
   onSelectedElement?: (element: Element) => void;
   /** Why a document cannot be edited (library aside); nodes of such elements are locked in the view model. Set by the extension. */
