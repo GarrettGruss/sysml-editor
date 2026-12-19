@@ -3,7 +3,8 @@
   "kind": "actionFlow",
   "root": "Delivery::deliverOrder",
   "sources": [
-    "actions.sysml"
+    "actions.sysml",
+    "tmp-eddupe.sysml"
   ],
   "nodes": [
     {

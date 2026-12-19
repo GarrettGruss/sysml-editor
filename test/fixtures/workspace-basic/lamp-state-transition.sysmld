@@ -3,7 +3,8 @@
   "kind": "stateTransition",
   "root": "Lamp::lamp",
   "sources": [
-    "states.sysml"
+    "states.sysml",
+    "tmp-eddupe.sysml"
   ],
   "nodes": [
     {

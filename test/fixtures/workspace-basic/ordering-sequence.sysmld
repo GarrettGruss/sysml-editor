@@ -3,7 +3,8 @@
   "kind": "sequence",
   "root": "Ordering::OrderInteraction",
   "sources": [
-    "interaction.sysml"
+    "interaction.sysml",
+    "tmp-eddupe.sysml"
   ],
   "nodes": [
     {

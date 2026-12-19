@@ -3,7 +3,8 @@
   "kind": "interconnection",
   "root": "Ports::Drivetrain",
   "sources": [
-    "ports.sysml"
+    "ports.sysml",
+    "tmp-eddupe.sysml"
   ],
   "nodes": [
     {

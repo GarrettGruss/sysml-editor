@@ -3,6 +3,7 @@
   "kind": "general",
   "root": "Mobility::'Provide Transportation'",
   "sources": [
+    "tmp-eddupe.sysml",
     "usecases.sysml"
   ],
   "nodes": [
