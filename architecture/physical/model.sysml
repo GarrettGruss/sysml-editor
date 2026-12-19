@@ -1451,10 +1451,10 @@ package PhysicalModel {
         @CodeRef { path = "crates/sysml-core/src/ids/sidecar.rs"; symbol = "crates::sysml-core::ids::sidecar"; 'language' = "rust"; }
     }
     part crates__sysml_core__inlay {
-        // hash: 1beda2dd490742b2
+        // hash: 7ec8ef037827f791
         @CodeRef { path = "crates/sysml-core/src/inlay.rs"; symbol = "crates::sysml-core::inlay"; 'language' = "rust"; }
         action inlay_hints {
-            // hash: 8106d906546f3914
+            // hash: ffec3602b784ad62
             @CodeRef { path = "crates/sysml-core/src/inlay.rs"; symbol = "crates::sysml-core::inlay::inlay_hints"; 'language' = "rust"; }
         }
     }

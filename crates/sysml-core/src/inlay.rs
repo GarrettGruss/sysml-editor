@@ -73,21 +73,11 @@ fn implicit_super(kind: &str) -> Option<&'static str> {
     })
 }
 
-/// Usage kinds that get the default multiplicity `[1]` when nothing is written.
+/// Usage kinds that get the default multiplicity `[1..1]` when nothing is written (SysML v2.1
+/// 7.6.3): attribute, item, part (not connection kinds) and port usages. Every other usage
+/// defaults to `[0..*]`, which is not shown.
 fn has_default_one(kind: &str) -> bool {
-    matches!(
-        kind,
-        "part"
-            | "item"
-            | "attribute"
-            | "port"
-            | "action"
-            | "state"
-            | "calc"
-            | "constraint"
-            | "occurrence"
-            | "requirement"
-    )
+    matches!(kind, "part" | "item" | "attribute" | "port")
 }
 
 /// Kinds whose written targets are worth resolving.
@@ -250,8 +240,10 @@ pub fn inlay_hints(
                 if let (Some(end), Some(m)) = (rel_end(), inherited_multiplicity(nav, ws, id, 0)) {
                     push(end, m, HintKind::DefaultMultiplicity);
                 }
-            } else if !e.is_reference
-                && !e.name_implicit
+            } else if !e.name_implicit
+                && ws
+                    .owner(id)
+                    .is_some_and(|o| ws.el(o).is_definition || ws.el(o).is_usage)
                 && e.name.is_some()
                 && e.ends.is_empty()
                 && e.references.is_empty()
@@ -349,10 +341,7 @@ mod tests {
         assert_eq!(
             h,
             vec![
-                (
-                    " part def X".to_string(),
-                    ":> Parts::Part".to_string()
-                ),
+                (" part def X".to_string(), ":> Parts::Part".to_string()),
                 (
                     " action def A".to_string(),
                     ":> Actions::Action".to_string()
@@ -363,7 +352,10 @@ mod tests {
 
     #[test]
     fn default_multiplicity_of_usages() {
-        let src = "package P { part def E; part def Car { part e : E; part f[0..1] : E; ref part g : E; } part car : Car { part :>> f; } }";
+        // 7.6.3: only attribute/item/part/port usages owned by a definition or usage, without
+        // owned subsettings or redefinitions, default to [1..1]; `ref` does not matter; package
+        // members and action usages default to [0..*] (no hint).
+        let src = "package P { part def E; part def Car { part e : E; part f[0..1] : E; ref part g : E; action a; } part car : Car { part :>> f; } }";
         let h = hints(src, only(2));
         let labels: Vec<_> = h
             .iter()
@@ -373,7 +365,7 @@ mod tests {
             labels,
             vec![
                 ("part e".to_string(), "[1]".to_string()),
-                ("} part car".to_string(), "[1]".to_string()),
+                ("ref part g".to_string(), "[1]".to_string()),
                 ("part :>> f".to_string(), "[0..1]".to_string()),
             ]
         );
