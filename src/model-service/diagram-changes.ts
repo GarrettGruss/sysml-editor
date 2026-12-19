@@ -4,14 +4,15 @@
  * last SAVED state of every diagram file on disk and to the in-memory document (without dirtying
  * it); its `revert` undoes it, so a combined undo can reverse the diagram part as well.
  */
-import type { Element, ModelIndex } from "../model/index.js";
+import type { ModelIndex } from "../model/index.js";
+import type { Element } from "../shared/model/types.js";
 import { addElement } from "../diagram/create.js";
 import { removeItems } from "../diagram/edits.js";
 import type { DiagramDocument, DiagramEdge, DiagramNode } from "../shared/diagram-format.js";
 import { referenceFor, type SourceMapper } from "../diagram/resolve.js";
 import { referenceKey } from "../shared/reference-key.js";
 import type { ElementLocator, ElementReference } from "../shared/diagram-format.js";
-import { quoteName, splitQualified } from "../model/index.js";
+import { quoteName, splitQualified } from "../shared/model/names.js";
 
 export interface ChangeContext {
   uri: string;

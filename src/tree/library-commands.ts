@@ -3,7 +3,7 @@ import * as vscode from "vscode";
 import { registerCommand } from "../command-events.js";
 import { showInfo, showWarning } from "../ui-messages.js";
 import { libraryEntryFor } from "./filters.js";
-import { uriKey } from "../workspace/uri-key.js";
+import { uriKey } from "../util/uri-key.js";
 import type { ModelNode } from "./tree-model.js";
 
 export function registerLibraryCommands(): vscode.Disposable[] {

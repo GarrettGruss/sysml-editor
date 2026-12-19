@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { ModelIndex, LIBRARY_URI_SCHEME } from "../model/index.js";
+import { ModelIndex } from "../model/index.js";
+import { LIBRARY_URI_SCHEME } from "../shared/model/library-uri.js";
 import { invokeTool, toolDefinitions, NODE_CAP, type ToolContext, type ToolResult } from "./index.js";
 
 /** The existing tools are synchronous. */

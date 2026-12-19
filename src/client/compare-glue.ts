@@ -1,8 +1,9 @@
 /** Compare mode in the extension host (D131): runs a pass after the model changes and logs the differences. Local only. */
 import * as vscode from "vscode";
 import { computeFileProblems } from "../diagnostics/problems.js";
-import { isLibraryUri, type ModelIndex } from "../model/index.js";
-import type { Element } from "../model/types.js";
+import { type ModelIndex } from "../model/index.js";
+import { isLibraryUri } from "../shared/model/library-uri.js";
+import type { Element } from "../shared/model/types.js";
 import { comparePass, type PassResult, type TsFile } from "./compare-runner.js";
 import type { RustClient } from "./index.js";
 

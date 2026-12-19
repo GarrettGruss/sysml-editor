@@ -1,5 +1,9 @@
-import { inheritedMembers, quoteName, type Element, type ModelIndex, type ModelReader } from "../model/index.js";
-import { SYSML_KEYWORDS } from "../model/keywords.js";
+import { type ModelIndex } from "../model/index.js";
+import { inheritedMembers } from "../shared/model/inherited.js";
+import { quoteName } from "../shared/model/names.js";
+import { type Element } from "../shared/model/types.js";
+import { type ModelReader } from "../shared/model/reader.js";
+import { SYSML_KEYWORDS } from "../shared/model/keywords.js";
 import { insertDecls, type EditsResult, type InsertPosition } from "./body.js";
 import { checkElement, describeElement } from "./guard.js";
 import { importEdits, referenceText, type ImportNeed } from "./refs.js";

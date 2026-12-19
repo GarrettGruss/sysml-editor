@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, test } from "vitest";
-import { ModelIndex, isLibraryUri } from "./index.js";
+import { ModelIndex } from "./index.js";
+import { isLibraryUri } from "../shared/model/library-uri.js";
 
 const BUNDLED = readFileSync(resolve(__dirname, "../requirements/DocumentAnnotations.sysml"), "utf8");
 const LIB_URI = "sysml-library:///DocumentAnnotations.sysml";

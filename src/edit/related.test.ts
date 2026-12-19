@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { inheritedMembers } from "../model/index.js";
+import { inheritedMembers } from "../shared/model/inherited.js";
 import { applyEdits, planSetType } from "./index.js";
 import { ModelIndex } from "../model/index.js";
 import { relatedElements } from "./related.js";

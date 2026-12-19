@@ -1,5 +1,7 @@
 import { describe, expect, test } from "vitest";
-import { ModelIndex, defaultDocumentParser, inheritedMembers, isVariant, isVariation, variantsOf } from "../model/index.js";
+import { ModelIndex, defaultDocumentParser } from "../model/index.js";
+import { inheritedMembers } from "../shared/model/inherited.js";
+import { isVariant, isVariation, variantsOf } from "../shared/model/variability.js";
 import { planAddVariant, planCreateVariation, planMarkVariant, planSetVariant, planSetVariation } from "./variability.js";
 import { planInsertMember } from "./insert.js";
 import { applyEdits, groupByUri } from "./text.js";

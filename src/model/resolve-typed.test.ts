@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ModelIndex } from "./index.js";
-import type { Element } from "./types.js";
+import type { Element } from "../shared/model/types.js";
 
 function build(src: string): ModelIndex {
   const index = new ModelIndex();

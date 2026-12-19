@@ -1,6 +1,7 @@
 /** The DoDAF annotation library: selecting elements by metadata (D76) and copying the file (D85). No `vscode` import. */
-import type { Element } from "../model/index.js";
-import { supertypesOf, type ModelReader } from "../model/index.js";
+import type { Element } from "../shared/model/types.js";
+import { supertypesOf } from "../shared/model/inherited.js";
+import { type ModelReader } from "../shared/model/reader.js";
 import { ServerIndex } from "../client/server-index.js";
 
 export const DODAF_PACKAGE = "DoDAF";

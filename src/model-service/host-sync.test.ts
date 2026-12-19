@@ -2,7 +2,7 @@ import { describe, expect, test, vi } from "vitest";
 
 vi.mock("vscode", () => ({ workspace: { textDocuments: [] }, Uri: { parse: (s: string) => s } }));
 
-import type { ModelReader } from "../model/index.js";
+import type { ModelReader } from "../shared/model/reader.js";
 import { VsCodeModelHost } from "./vscode-host.js";
 
 describe("VsCodeModelHost.sync with a server reader", () => {

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { inheritedMembers } from "../model/index.js";
+import { inheritedMembers } from "../shared/model/inherited.js";
 import { FakeHost } from "./fake-host.js";
 import { ModelService } from "./service.js";
 

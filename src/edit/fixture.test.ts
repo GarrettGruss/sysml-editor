@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { ModelIndex, type DocumentModel, type Element } from "../model/index.js";
+import { ModelIndex } from "../model/index.js";
+import { type DocumentModel, type Element } from "../shared/model/types.js";
 import { defaultDocumentParser } from "../model/index.js";
 import {
   applyEdits, planConnect, planDeleteElement, planInsertMember, planRename, planSetDocumentation, planSetType, type PlanResult, type TextEdit,

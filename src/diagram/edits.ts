@@ -6,7 +6,7 @@ import { adjustRoute } from "../webview/diagram/route-edit.js";
 import type { Box } from "../webview/diagram/geometry.js";
 import { MAX_COORD, validBox } from "./session.js";
 import { addElement } from "./create.js";
-import type { ModelReader } from "../model/index.js";
+import type { ModelReader } from "../shared/model/reader.js";
 import type { SourceMapper } from "./resolve.js";
 
 const MAX_POINTS = 1000;

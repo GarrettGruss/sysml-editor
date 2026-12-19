@@ -5,7 +5,8 @@ import {
   planAddVariant, planCreateVariation, planDuplicate, planInclude, planMarkVariant, planMoveMember, planNest, planReplaceReference, planReverse,
   planSetVariant, planSetVariation, planConvert, planDeleteImpact, convertTargets, nestProblem, type PlanResult,
 } from "../../src/edit/index.js";
-import { isVariant, isVariation, variantsOf, type Element } from "../../src/model/index.js";
+import { isVariant, isVariation, variantsOf } from "../../src/shared/model/variability.js";
+import { type Element } from "../../src/shared/model/types.js";
 import type { Ctx, E } from "./ctx.js";
 
 export function structuralCases(c: Ctx): void {

@@ -1,4 +1,5 @@
-import type { DocumentState, Element, ModelIndex } from "../model/index.js";
+import type { ModelIndex } from "../model/index.js";
+import type { DocumentState, Element } from "../shared/model/types.js";
 import { fail, type PlanFailure } from "./types.js";
 
 export type Checked = { ok: true; state: DocumentState } | PlanFailure;

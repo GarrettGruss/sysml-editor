@@ -1,5 +1,6 @@
 /** StdV-1 and DIV-2 (D78). No `vscode` import. */
-import type { Element, ModelReader } from "../../model/index.js";
+import type { Element } from "../../shared/model/types.js";
+import type { ModelReader } from "../../shared/model/reader.js";
 import type { Gap, Table } from "../render.js";
 import { isRefUsage } from "../library.js";
 import { annotated, attributeValue, cmp, descendants, doc, dodafNames, label, sortByName } from "./common.js";

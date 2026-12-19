@@ -1,5 +1,5 @@
 /** A basic diagram linter: warnings about diagrams that are too big or have idle lifelines (#175). No `vscode` import. */
-import type { ModelReader } from "../model/index.js";
+import type { ModelReader } from "../shared/model/reader.js";
 import type { CrossingMeasure } from "./crossing-store.js";
 import type { DiagramDocument } from "../shared/diagram-format.js";
 import { resolveDiagram, type SourceMapper } from "./resolve.js";

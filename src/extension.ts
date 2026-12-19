@@ -16,7 +16,7 @@ import { registerLibraryCommands } from "./tree/library-commands.js";
 import { makeSourceMapper } from "./diagram/resolve.js";
 import { isFolderNode, isLinkNode, linkTarget, nodeForElement, resolveNode, type ModelNode } from "./tree/tree-model.js";
 import { SurfaceTracker, textSelectionOf } from "./agent-tools/editor-surfaces.js";
-import { uriKey } from "./workspace/uri-key.js";
+import { uriKey } from "./util/uri-key.js";
 import { DiagramFiles, registerDiagramCommands } from "./diagram/commands.js";
 import { VsCodeDiagramService } from "./diagram/agent-service.js";
 import { AgentIntegration } from "./agent-integration.js";
@@ -42,7 +42,7 @@ import type { ServerToolReply } from "./client/tool-routing.js";
 import { configuredCore, promptReloadOnCoreChange, startRustClient, type RustClient } from "./client/index.js";
 import { isDependencyUri } from "./client/project-options.js";
 import { ServerIndex } from "./client/server-index.js";
-import type { ModelReader } from "./model/index.js";
+import type { ModelReader } from "./shared/model/reader.js";
 
 /** Returned from `activate` so integration tests can reach the internals. */
 export interface TestApi {

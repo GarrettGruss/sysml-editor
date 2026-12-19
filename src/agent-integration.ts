@@ -13,7 +13,8 @@ import { routeTool, type ToolRouter } from "./client/tool-routing.js";
 import { McpServerController } from "./mcp/server-controller.js";
 import { startMcpServer } from "./mcp/server.js";
 import type { WorkspaceModel } from "./workspace/workspace-model.js";
-import type { ModelIndex, ModelReader } from "./model/index.js";
+import type { ModelIndex } from "./model/index.js";
+import type { ModelReader } from "./shared/model/reader.js";
 
 export const MCP_PROVIDER_ID = "sysml.mcpServer";
 const CHANNELS_SETTING = "sysml.agent.channels";

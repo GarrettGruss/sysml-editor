@@ -21,8 +21,9 @@
  * Pure: no `vscode` import. The extension supplies the request source, the key function (index keys are `uriKey`
  * strings) and the include predicate (`sysml.exclude`, `.sysml` only, as the TypeScript scan).
  */
-import type { DocumentState, Element, ModelChangeEvent, ModelReader, ModelSyntaxError, SourceRange, Disposable } from "../model/index.js";
-import { isLibraryUri } from "../model/library-uri.js";
+import type { DocumentState, Element, ModelSyntaxError, SourceRange } from "../shared/model/types.js";
+import type { ModelChangeEvent, ModelReader, Disposable } from "../shared/model/reader.js";
+import { isLibraryUri } from "../shared/model/library-uri.js";
 import type { ModelChanged } from "./model-requests.js";
 
 interface RangeDto {

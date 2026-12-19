@@ -2,7 +2,7 @@
 // verify, derivation, document sections and paragraphs.
 // Anonymous elements (verify and satisfy statements, derivation connections) have no qualified name, so a case
 // names the owner as its target and the statement as a `path` of { kind, n } steps (the n-th member of that kind).
-import type { Element } from "../../src/model/index.js";
+import type { Element } from "../../src/shared/model/types.js";
 import {
   planAddMetadata, planWithMetadata, planRemoveMetadata, planSetValue, planAddRequirementConstraint, planAddStakeholder, planAddFramedConcern,
   planVerify, planRemoveVerify, planRemoveSatisfy, planDerivation, planRemoveDerivation, planAddSection, planAddParagraph,

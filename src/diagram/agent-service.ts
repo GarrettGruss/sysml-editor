@@ -10,7 +10,7 @@ import type { DiagramEditorProvider } from "./diagram-editor.js";
 import { applyDiagramStyle } from "./edits.js";
 import { parseDiagram, serializeDiagram, type DiagramDocument } from "../shared/diagram-format.js";
 import { defaultDiagramFileName, uniqueFileName } from "./new-diagram.js";
-import { makeIndexFilter } from "../workspace/exclude.js";
+import { makeIndexFilter } from "../util/exclude.js";
 import { writeIfUnchanged } from "./agent-guards.js";
 import { createDiagramFile, writeDiagramFile } from "./write-uri.js";
 import { makeSourceMapper, type SourceMapper } from "./resolve.js";

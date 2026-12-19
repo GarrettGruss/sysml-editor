@@ -5,13 +5,14 @@ import {
   DEFAULT_TREE_FILTERS, LIBRARIES_ID, TREE_FILTER_KEYS, hideLibraryNodes, isLibrariesNode, libraryFolderUris, librariesChildren, librariesContent, librariesLabel, librariesParent, librariesRoot, readTreeFilters, type TreeFilters,
 } from "./filters.js";
 import { logEvent, noopLogger, type Logger } from "../logger.js";
-import { uriKey } from "../workspace/uri-key.js";
-import type { Element, ModelReader } from "../model/index.js";
+import { uriKey } from "../util/uri-key.js";
+import type { Element } from "../shared/model/types.js";
+import type { ModelReader } from "../shared/model/reader.js";
 import { planTreeDrop } from "./drop.js";
 import { ELEMENT_MIME } from "../diagram/protocol.js";
 import { PLACEHOLDER_ID, effectiveName, placeholderNode, withPlaceholder, type NewEntryKind } from "./new-entry.js";
 import { RescanScheduler } from "./rescan-scheduler.js";
-import { HIDDEN_FOLDERS_GLOB, makeExcludeFilter, patternsFromObject } from "../workspace/exclude.js";
+import { HIDDEN_FOLDERS_GLOB, makeExcludeFilter, patternsFromObject } from "../util/exclude.js";
 import { folderNode, NO_MATCHES_NODE, allChildren, allFolderInfo, buildAllFilter, MAX_AUTO_EXPAND, messageText, tooManyMatchesNode, buildDiagramFilter, buildElementFilter, isMessageNode, keepElementNodes, keepFolderNodes, isExcludedPath, affectedDiagramNodes, affectedFolderNodes, childNodes, diagramChildren, diagramFolderInfo, diagramKindLabel, elementNames, fileChildren, fileName, firstErrorPosition, firstErrorText, diagramRoots, folderChildren, folderInfo, folderParent, folderRoots, isDiagramNode, isErrorNode, isFileNode, isFolderNode, isGroupNode, isLinkNode, isRelationsNode, linkTarget, nodeAtOffset, nodeInfo, resolveNode, elementContextValue, visibleDiagrams, workspaceUris, setMembershipsVisible, type DiagramFilter, type ElementFilter, type FolderEnv, type ModelNode } from "./tree-model.js";
 import { type FolderChange } from "../shared/folder-change.js";
 

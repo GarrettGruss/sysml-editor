@@ -1,8 +1,9 @@
 /** The VS Code side of the diagram commands: tree actions, "New Diagram…", pickers and the diagram file watcher. */
 import * as vscode from "vscode";
 import { registerCommand } from "../command-events.js";
-import type { Element, ModelReader } from "../model/index.js";
-import { isLibraryUri } from "../model/index.js";
+import type { Element } from "../shared/model/types.js";
+import type { ModelReader } from "../shared/model/reader.js";
+import { isLibraryUri } from "../shared/model/library-uri.js";
 import type { ModelNode } from "../tree/tree-model.js";
 import { resolveNode } from "../tree/tree-model.js";
 import type { WorkspaceModel } from "../workspace/workspace-model.js";
@@ -14,9 +15,9 @@ import type { AlignCommand, NodeCommand } from "./protocol.js";
 import { readSettled } from "./read-settled.js";
 import { serializeDiagram, type DiagramDocument, type DiagramKind } from "../shared/diagram-format.js";
 import { KIND_LABELS, defaultDiagramFileName, fileRoots, listElements, uniqueFileName } from "./new-diagram.js";
-import { uriKey } from "../workspace/uri-key.js";
+import { uriKey } from "../util/uri-key.js";
 import { makeSourceMapper } from "./resolve.js";
-import { HIDDEN_FOLDERS_GLOB, makeIndexFilter } from "../workspace/exclude.js";
+import { HIDDEN_FOLDERS_GLOB, makeIndexFilter } from "../util/exclude.js";
 import { showError, showInfo, showWarning } from "../ui-messages.js";
 import { shownIn } from "./shown-in.js";
 

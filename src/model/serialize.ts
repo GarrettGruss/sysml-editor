@@ -1,4 +1,4 @@
-import type { DocumentModel, Element } from "./types.js";
+import type { DocumentModel, Element } from "../shared/model/types.js";
 
 /** An element without the `owner` back-reference, so the model is a plain tree. */
 export type SerializedElement = Omit<Element, "owner" | "members"> & { members: SerializedElement[] };

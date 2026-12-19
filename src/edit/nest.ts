@@ -3,7 +3,10 @@
  * the references that would stop resolving to it, or refuse with a reason. Nothing here imports `vscode`.
  */
 import { nestFamily } from "../shared/nest-family.js";
-import { isLibraryUri, quoteName, splitQualified, type Element, type ModelIndex } from "../model/index.js";
+import { type ModelIndex } from "../model/index.js";
+import { isLibraryUri } from "../shared/model/library-uri.js";
+import { quoteName, splitQualified } from "../shared/model/names.js";
+import { type Element } from "../shared/model/types.js";
 import { describeElement } from "./guard.js";
 import { namedOwnerQn } from "./rename.js";
 import { declsOf, resolutionKey, scanReferences, snapshotResolutions, walkReferences } from "./refscan.js";

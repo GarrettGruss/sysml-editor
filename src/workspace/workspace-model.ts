@@ -6,14 +6,16 @@
 import * as path from "node:path";
 import { existsSync } from "node:fs";
 import * as vscode from "vscode";
-import { ModelIndex, isLibraryUri, type ModelChangeEvent } from "../model/index.js";
+import { ModelIndex } from "../model/index.js";
+import { isLibraryUri } from "../shared/model/library-uri.js";
+import { type ModelChangeEvent } from "../shared/model/reader.js";
 import { loadLibraryCached } from "../model/library-cache.js";
-import { inBatches, yieldToEventLoop } from "./chunked.js";
+import { inBatches, yieldToEventLoop } from "../util/chunked.js";
 import { ParseWorkerClient } from "./parse-worker-client.js";
-import { HIDDEN_FOLDERS_GLOB, makeIndexFilter } from "./exclude.js";
+import { HIDDEN_FOLDERS_GLOB, makeIndexFilter } from "../util/exclude.js";
 import { ScanTracker } from "./scan-tracker.js";
-import { uriKey } from "./uri-key.js";
-import { mayIndex, stillPresent } from "./gone-file.js";
+import { uriKey } from "../util/uri-key.js";
+import { mayIndex, stillPresent } from "../util/gone-file.js";
 import type { FolderChange } from "../shared/folder-change.js";
 import { noopLogger, startTimer, type Logger } from "../logger.js";
 

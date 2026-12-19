@@ -2,7 +2,9 @@
  * Edit plans of the requirements editor: verify, derivation (and their removal), moving members, document
  * sections and paragraphs. Nothing here imports `vscode`.
  */
-import { quoteName, type Element, type ModelIndex } from "../model/index.js";
+import { type ModelIndex } from "../model/index.js";
+import { quoteName } from "../shared/model/names.js";
+import { type Element } from "../shared/model/types.js";
 import { derivationForm, derivationOf, isVerificationCase, isVerifyStatement, verifiedRequirement } from "../requirements/relations.js";
 import { isRequirement } from "../shared/requirement-kind.js";
 import { insertDecls, type InsertPosition } from "./body.js";

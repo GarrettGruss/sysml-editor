@@ -1,6 +1,10 @@
 import { importEnd } from "../diagram/resolve.js";
 import { lintDiagram } from "../diagram/lint.js";
-import { inheritedMembers, isLibraryUri, splitQualified, type Element, type ModelIndex } from "../model/index.js";
+import { type ModelIndex } from "../model/index.js";
+import { inheritedMembers } from "../shared/model/inherited.js";
+import { isLibraryUri } from "../shared/model/library-uri.js";
+import { splitQualified } from "../shared/model/names.js";
+import { type Element } from "../shared/model/types.js";
 import { annotationNames } from "../dodaf/library.js";
 import { expressionSpan } from "../edit/expression.js";
 import { isVisible, visibleChildren, workspaceUris } from "../tree/tree-model.js";

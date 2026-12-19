@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { makeExcludeFilter } from "../workspace/exclude.js";
-import { ModelIndex, LIBRARY_URI_SCHEME } from "../model/index.js";
+import { makeExcludeFilter } from "../util/exclude.js";
+import { ModelIndex } from "../model/index.js";
+import { LIBRARY_URI_SCHEME } from "../shared/model/library-uri.js";
 import {
   affectedDiagramNodes, affectedFolderNodes, diagramRoots, diagramChildren, diagramFolderInfo, diagramKindLabel, diagramNode, folderChain, isExcludedPath, visibleDiagrams, hasDiagramBelow, childNodes, fileChildren, folderChildren, folderInfo, folderParent, folderRoots, hasSysmlBelow, fileNode, folderNode, type FolderEnv, elementNames, nodeForElement, firstErrorPosition, firstErrorText, isErrorNode, iconKeyOf, nodeAtOffset, nodeInfo, resolveNode, rootNodes, elementContextValue,
   allChildren, allFolderInfo, buildAllFilter, buildDiagramFilter, buildElementFilter, keepElementNodes, keepFolderNodes, matchesQuery,

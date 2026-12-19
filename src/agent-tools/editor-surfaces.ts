@@ -2,7 +2,8 @@
  * What the user selected outside the diagram editor (design D122, #403): the Model tree, the requirements editor and a `.sysml`
  * text editor, and which of these four surfaces (with the diagram) they used last. Pure: the VS Code listeners feed the tracker.
  */
-import type { Element, ModelReader } from "../model/index.js";
+import type { Element } from "../shared/model/types.js";
+import type { ModelReader } from "../shared/model/reader.js";
 
 export type Surface = "diagram" | "tree" | "requirements" | "text";
 

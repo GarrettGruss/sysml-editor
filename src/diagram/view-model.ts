@@ -2,7 +2,12 @@
  * What the diagram webview draws (design D7): a plain-JSON view model computed from a diagram
  * document, its resolution and the model. No `vscode` import and no DOM.
  */
-import { analyze, inheritedFrom, inheritedMembers, interactionOf, isLibraryUri, isSynthetic, isVariant, isVariation, stateActions, isStateKind, type Element, type ModelReader } from "../model/index.js";
+import { analyze, interactionOf, isSynthetic, stateActions, isStateKind } from "../shared/model/behavior.js";
+import { inheritedFrom, inheritedMembers } from "../shared/model/inherited.js";
+import { isLibraryUri } from "../shared/model/library-uri.js";
+import { isVariant, isVariation } from "../shared/model/variability.js";
+import { type Element } from "../shared/model/types.js";
+import { type ModelReader } from "../shared/model/reader.js";
 import { dodafTag, isRefUsage } from "../dodaf/library.js";
 import { dodafNames } from "../dodaf/tables/common.js";
 import type { DiagramDocument, DiagramKind, DiagramNode, EdgeSnaps, ElementReference, LabelLayout, Point } from "../shared/diagram-format.js";

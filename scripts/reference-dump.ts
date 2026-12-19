@@ -6,7 +6,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { antlrDocumentParser } from "../src/model/antlr-parser.js";
-import type { Element } from "../src/model/types.js";
+import type { Element } from "../src/shared/model/types.js";
 
 export interface RefNode {
   kind: string;

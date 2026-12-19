@@ -1,7 +1,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, test } from "vitest";
-import { ModelIndex, defaultDocumentParser, loadLibrary, type Element } from "../model/index.js";
+import { ModelIndex, defaultDocumentParser, loadLibrary } from "../model/index.js";
+import { type Element } from "../shared/model/types.js";
 import { derivationOf, allDerivations } from "../requirements/relations.js";
 import { applyEdits, groupByUri } from "./text.js";
 import { planAddParagraph, planAddSection, planDerivation, planMoveMember, planRemoveDerivation, planRemoveSatisfy, planRemoveVerify, planVerify } from "./requirements.js";

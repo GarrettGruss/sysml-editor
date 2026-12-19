@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { ModelIndex, type ModelReader } from "../model/index.js";
+import { ModelIndex } from "../model/index.js";
+import { type ModelReader } from "../shared/model/reader.js";
 import { browserLevel } from "./browser.js";
 import { nameProblem } from "./support.js";
 import { redefinePathProblem, resolveRedefinePath } from "../edit/index.js";
