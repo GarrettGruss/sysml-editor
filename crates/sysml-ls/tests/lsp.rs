@@ -1026,6 +1026,7 @@ fn inlay_hint_kinds_can_be_switched_off() {
     assert!(h.as_array().unwrap().is_empty(), "{h}");
 }
 
+#[test]
 fn semantic_tokens_full_and_range() {
     let a = "package P {\n  part def Engine;\n  part e : Engine;\n}\n";
     let (mut c, ua, _) = nav_setup("sem", a, B);
