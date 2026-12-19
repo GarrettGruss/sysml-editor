@@ -220,7 +220,7 @@ export class VsCodeDiagramService implements DiagramService {
     return true;
   }
 
-  layout(path: string, direction?: "down" | "right", force = false): Promise<DiagramWriteResult> {
+  layout(path: string, direction?: "down" | "right" | "left" | "up", force = false): Promise<DiagramWriteResult> {
     return this.serial(async () => {
       const uri = await this.toUri(path);
       const sourceOf = sourceMapperFor(uri);

@@ -424,7 +424,7 @@ pub(super) fn plan_create(p: &Project, owner: Eid, op: &Op) -> PlanResult {
         unreachable!()
     };
     let doc = p.check_element(owner)?;
-    let _ = doc;
+    let unit = super::text::detect_indent_unit(&doc.text);
     let mut needs: Vec<super::refs::ImportNeed> = Vec::new();
     let (text, label, new_name, new_kind): (String, String, Option<String>, String) = match (
         decl, kind,
@@ -496,7 +496,7 @@ pub(super) fn plan_create(p: &Project, owner: Eid, op: &Op) -> PlanResult {
                 visibility.as_deref(),
                 direction.as_deref(),
             )?;
-            let t = with_body(t, value.as_deref(), documentation.as_deref());
+            let t = with_body(t, value.as_deref(), documentation.as_deref(), &unit);
             let label = format!(
                 "{k}{}",
                 name.as_deref().map(|n| format!(" {n}")).unwrap_or_default()
@@ -528,22 +528,26 @@ pub(super) fn plan_create(p: &Project, owner: Eid, op: &Op) -> PlanResult {
     })
 }
 
-/// The declaration with a value (`= v`) and a `doc` body when given.
-fn with_body(decl: String, value: Option<&str>, documentation: Option<&str>) -> String {
+/// The declaration with a value (`= v`) and a `doc` body when given; the body is indented by one `unit`.
+fn with_body(decl: String, value: Option<&str>, documentation: Option<&str>, unit: &str) -> String {
     let mut t = decl.trim_end().trim_end_matches(';').to_string();
     if let Some(v) = value.map(str::trim).filter(|v| !v.is_empty()) {
         t.push_str(&format!(" = {v}"));
     }
     match documentation.map(str::trim).filter(|d| !d.is_empty()) {
-        Some(d) => format!(
-            "{t} {{\n{}\n}}",
-            super::comment::new_comment_decl(
+        Some(d) => {
+            let doc = super::comment::new_comment_decl(
                 "doc",
                 &super::comment::escape_terminator(d),
                 "\n",
-                "  "
-            )
-        ),
+                "",
+            );
+            let body = doc
+                .split('\n')
+                .collect::<Vec<_>>()
+                .join(&format!("\n{unit}"));
+            format!("{t} {{\n{unit}{body}\n}}")
+        }
         None => format!("{t};"),
     }
 }

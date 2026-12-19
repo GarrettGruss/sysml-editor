@@ -123,8 +123,8 @@ export interface DiagramService {
   editorState(): EditorState;
   /** The selections made in the Model tree, the requirements editor and a text editor, and the surface used last (#403). */
   surfaces?(): SurfaceSnapshot;
-  /** Open diagram: the Auto-layout command (undoable, unsaved); the previous layout is kept when the new one has more line crossings, unless `force`. A closed diagram is refused by the tool before this is called (the layout runs only in the editor). */
-  layout(path: string, direction?: "down" | "right", force?: boolean): Promise<DiagramWriteResult>;
+  /** Open diagram: the Auto-layout command (undoable, unsaved); the previous layout is kept when the new one has more line crossings, unless `force`. Closed: stored positions are cleared in the file (the layout runs only in the editor). */
+  layout(path: string, direction?: "down" | "right" | "left" | "up", force?: boolean): Promise<DiagramWriteResult>;
   /** Open diagram without unsaved changes: reloads its editor from the file on disk (used after the file was recreated). False when not open, dirty or not reloaded. */
   reload?(path: string): Promise<boolean>;
 }

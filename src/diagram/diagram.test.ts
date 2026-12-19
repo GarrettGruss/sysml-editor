@@ -2,7 +2,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { validateSchema } from "../agent-tools/schema.js";
 import type { JsonSchema } from "../agent-tools/types.js";
-import { ModelIndex } from "../model/index.js";
+import { modelOf } from "../../test/support/model.js";
+import type { ServerIndex } from "../client/server-index.js";
 import { createDiagram, addElement, nextId } from "./create.js";
 import { describeDiagram, MAX_DESCRIBED_NODES, MAX_DESCRIBED_UNRESOLVED } from "./describe.js";
 import { parseDiagram, serializeDiagram, type DiagramDocument } from "../shared/diagram-format.js";
@@ -12,12 +13,10 @@ import { referenceFor, resolveDiagram, resolveReference } from "./resolve.js";
 const schema = JSON.parse(readFileSync(new URL("../../schemas/sysmld.schema.json", import.meta.url), "utf8")) as JsonSchema;
 const URI = "file:///ws/model/vehicle.sysml";
 
-function model(text: string, uri = URI): ModelIndex {
-  const ix = new ModelIndex();
-  ix.setDocument(uri, text);
-  return ix;
+async function model(text: string, uri = URI): Promise<ServerIndex> {
+  return modelOf({ [uri]: text });
 }
-const el = (ix: ModelIndex, qn: string) => ix.findByQualifiedName(qn)[0]!;
+const el = (ix: ServerIndex, qn: string) => ix.findByQualifiedName(qn)[0]!;
 
 const VEHICLE = `package VehicleModel {
   private import ScalarValues::*;
@@ -169,40 +168,38 @@ describe("format", () => {
 });
 
 describe("resolve", () => {
-  it("resolves a named element by qualified name", () => {
-    const ix = model(VEHICLE);
+  it("resolves a named element by qualified name", async () => {
+    const ix = await model(VEHICLE);
     const e = resolveReference({ ref: "VehicleModel::Vehicle::engine" }, { sources: [] }, ix);
     expect(e?.kind).toBe("part");
     expect(resolveReference({ ref: "VehicleModel::Vehicle::nope" }, { sources: [] }, ix)).toBeUndefined();
   });
 
-  it("prefers the declaration in a listed source", () => {
-    const ix = new ModelIndex();
-    ix.setDocument("file:///ws/a.sysml", "package P { part def X; }");
-    ix.setDocument("file:///ws/b.sysml", "package P { part def X; }");
+  it("prefers the declaration in a listed source", async () => {
+    const ix = await modelOf({ "file:///ws/a.sysml": "package P { part def X; }", "file:///ws/b.sysml": "package P { part def X; }" });
     const doc = { sources: ["b.sysml"] };
     const r = resolveReference({ ref: "P::X" }, doc, ix, { sourceOf: (u) => u.replace("file:///ws/", "") });
     expect(r?.uri).toBe("file:///ws/b.sysml");
   });
 
-  it("builds a locator for an unnamed connection and still resolves after unrelated additions", () => {
-    const ix = model(VEHICLE);
+  it("builds a locator for an unnamed connection and still resolves after unrelated additions", async () => {
+    let ix = await model(VEHICLE);
     const conn = el(ix, "VehicleModel::Vehicle").members.find((m) => m.kind === "connect")!;
     const ref = referenceFor(conn)!;
     expect(ref).toEqual({ locator: { owner: "VehicleModel::Vehicle", kind: "connect", ends: ["engine.drive", "transmission.input"] } });
-    ix.setDocument(URI, VEHICLE.replace("part engine", "attribute mass; part extra; connect extra.a to extra.b;\n part engine"));
+    ix = await modelOf({ [URI]: VEHICLE.replace("part engine", "attribute mass; part extra; connect extra.a to extra.b;\n part engine") });
     const again = resolveReference(ref, { sources: [] }, ix)!;
     expect(again.ends).toEqual(["engine.drive", "transmission.input"]);
   });
 
-  it("normalises whitespace in ends", () => {
-    const ix = model(VEHICLE);
+  it("normalises whitespace in ends", async () => {
+    const ix = await model(VEHICLE);
     const r = resolveReference({ locator: { owner: "VehicleModel::Vehicle", kind: "connect", ends: ["engine . drive", "transmission.input"] } }, { sources: [] }, ix);
     expect(r?.kind).toBe("connect");
   });
 
-  it("uses index only for identical siblings", () => {
-    const ix = model("package P { part def V { part a; part b; connect a to b; attribute z; connect a to b; } }");
+  it("uses index only for identical siblings", async () => {
+    const ix = await model("package P { part def V { part a; part b; connect a to b; attribute z; connect a to b; } }");
     const [c1, c2] = el(ix, "P::V").members.filter((m) => m.kind === "connect") as [any, any];
     const r1 = referenceFor(c1)!, r2 = referenceFor(c2)!;
     expect(r1.locator!.index).toBe(0);
@@ -211,7 +208,7 @@ describe("resolve", () => {
     expect(resolveReference(r2, { sources: [] }, ix)).toBe(c2);
     expect(resolveReference({ locator: { ...r2.locator!, index: 5 } }, { sources: [] }, ix)).toBeUndefined();
     // a distinct connection needs no index
-    const ix2 = model("package P { part def V { part a; part b; connect a to b; } }");
+    const ix2 = await model("package P { part def V { part a; part b; connect a to b; } }");
     const c = el(ix2, "P::V").members.find((m) => m.kind === "connect")!;
     expect(referenceFor(c)!.locator!.index).toBeUndefined();
   });
@@ -230,23 +227,23 @@ describe("reconcile", () => {
     edges: [],
   });
 
-  it("keeps an externally deleted element as unresolved with its view state", () => {
-    const ix = model(SRC);
+  it("keeps an externally deleted element as unresolved with its view state", async () => {
+    let ix = await model(SRC);
     const doc = docFor();
     const first = reconcile(doc, ix);
     expect(first.unresolved).toEqual([]);
-    ix.setDocument(URI, SRC.replace("part other : Engine;", ""));
+    ix = await modelOf({ [URI]: SRC.replace("part other : Engine;", "") });
     const r = reconcile(doc, ix, first.snapshot);
     expect(r.unresolved).toEqual(["n4"]);
     expect(r.updates).toEqual([]);
     expect(doc.nodes.find((n) => n.id === "n4")).toBeDefined();
   });
 
-  it("detects a rename, keeps position, and updates children and the root", () => {
-    const ix = model(SRC);
+  it("detects a rename, keeps position, and updates children and the root", async () => {
+    let ix = await model(SRC);
     const doc = docFor();
     const first = reconcile(doc, ix);
-    ix.setDocument(URI, SRC.replace("part engine", "part motor"));
+    ix = await modelOf({ [URI]: SRC.replace("part engine", "part motor") });
     const r = reconcile(doc, ix, first.snapshot);
     expect(r.unresolved).toEqual([]);
     expect(r.updates.map((u) => [u.itemId, u.to])).toEqual([["n2", { ref: "P::V::motor" }], ["n3", { ref: "P::V::motor::rpm" }]]);
@@ -258,11 +255,11 @@ describe("reconcile", () => {
     expect(reconcile(next, ix, r.snapshot).updates).toEqual([]);
   });
 
-  it("updates the root when the root is renamed", () => {
-    const ix = model(SRC);
+  it("updates the root when the root is renamed", async () => {
+    let ix = await model(SRC);
     const doc = docFor();
     const first = reconcile(doc, ix);
-    ix.setDocument(URI, SRC.replace("part def V ", "part def W "));
+    ix = await modelOf({ [URI]: SRC.replace("part def V ", "part def W ") });
     const r = reconcile(doc, ix, first.snapshot);
     const next = applyUpdates(doc, r.updates);
     expect(next.root).toBe("P::W");
@@ -270,48 +267,48 @@ describe("reconcile", () => {
     expect(r.unresolved).toEqual([]);
   });
 
-  it("leaves ambiguous cases unresolved", () => {
-    const ix = model(SRC);
+  it("leaves ambiguous cases unresolved", async () => {
+    let ix = await model(SRC);
     const doc = docFor();
     const first = reconcile(doc, ix);
     // two new candidates
-    ix.setDocument(URI, SRC.replace("part engine : Engine { attribute rpm; }", "part a : Engine; part b : Engine;"));
+    ix = await modelOf({ [URI]: SRC.replace("part engine : Engine { attribute rpm; }", "part a : Engine; part b : Engine;") });
     expect(reconcile(doc, ix, first.snapshot).unresolved).toContain("n2");
     expect(reconcile(doc, ix, first.snapshot).updates).toEqual([]);
     // zero candidates, different type
-    ix.setDocument(URI, SRC.replace("part engine : Engine", "part motor : Other"));
+    ix = await modelOf({ [URI]: SRC.replace("part engine : Engine", "part motor : Other") });
     expect(reconcile(doc, ix, first.snapshot).unresolved).toContain("n2");
     // two lost items, one new candidate: neither is renamed
-    ix.setDocument(URI, SRC.replace("part engine", "part x").replace("part other", "part x2").replace("part x2 : Engine;", ""));
+    ix = await modelOf({ [URI]: SRC.replace("part engine", "part x").replace("part other", "part x2").replace("part x2 : Engine;", "") });
     const r = reconcile(doc, ix, first.snapshot);
     expect(r.updates.filter((u) => u.itemId === "n4")).toEqual([]);
     // no previous snapshot: no detection
-    ix.setDocument(URI, SRC.replace("part engine", "part motor"));
+    ix = await modelOf({ [URI]: SRC.replace("part engine", "part motor") });
     expect(reconcile(doc, ix).unresolved).toContain("n2");
   });
 
-  it("does not treat an unrelated new element as a rename (delete one, add another)", () => {
-    const ix = model(SRC);
+  it("does not treat an unrelated new element as a rename (delete one, add another)", async () => {
+    let ix = await model(SRC);
     const doc = docFor();
     const first = reconcile(doc, ix);
-    ix.setDocument(URI, SRC.replace("part engine : Engine { attribute rpm; }", "").replace("part other : Engine;", "part other : Engine; part spare : Engine;"));
+    ix = await modelOf({ [URI]: SRC.replace("part engine : Engine { attribute rpm; }", "").replace("part other : Engine;", "part other : Engine; part spare : Engine;") });
     const r = reconcile(doc, ix, first.snapshot);
     expect(r.updates).toEqual([]);
     expect(r.unresolved).toContain("n2");
   });
 
-  it("gives up when text inserted before the element moves its name", () => {
-    const ix = model(SRC);
+  it("gives up when text inserted before the element moves its name", async () => {
+    let ix = await model(SRC);
     const doc = docFor();
     const first = reconcile(doc, ix);
-    ix.setDocument(URI, SRC.replace("part engine", "part  motor").replace("part def Engine;", "part def Engine; part def Extra;"));
+    ix = await modelOf({ [URI]: SRC.replace("part engine", "part  motor").replace("part def Engine;", "part def Engine; part def Extra;") });
     const r = reconcile(doc, ix, first.snapshot);
     expect(r.updates).toEqual([]);
     expect(r.unresolved).toContain("n2");
   });
 
-  it("re-links and removes items", () => {
-    const ix = model(SRC);
+  it("re-links and removes items", async () => {
+    const ix = await model(SRC);
     let doc = docFor();
     doc = { ...doc, edges: [{ id: "e1", ref: "P::V::other", source: "n2", target: "n4" }] };
     const relinked = relink(doc, "n4", el(ix, "P::V::engine"));
@@ -326,8 +323,8 @@ describe("reconcile", () => {
 });
 
 describe("createDiagram", () => {
-  it("shows the root and its visible direct members, with no positions", () => {
-    const ix = model(VEHICLE);
+  it("shows the root and its visible direct members, with no positions", async () => {
+    const ix = await model(VEHICLE);
     const doc = createDiagram(ix, "VehicleModel::Vehicle", "general", { sourceOf: (u) => u.replace("file:///ws/", "") });
     expect(doc.nodes.map((n) => [n.id, n.ref, n.parent])).toEqual([
       ["n1", "VehicleModel::Vehicle", undefined],
@@ -345,16 +342,16 @@ describe("createDiagram", () => {
     expect([...resolveDiagram(doc, ix).values()].every(Boolean)).toBe(true);
   });
 
-  it("restricts to given elements and rejects an unknown root", () => {
-    const ix = model(VEHICLE);
+  it("restricts to given elements and rejects an unknown root", async () => {
+    const ix = await model(VEHICLE);
     const doc = createDiagram(ix, "VehicleModel::Vehicle", "general", { elements: ["VehicleModel::Vehicle::engine"] });
     expect(doc.nodes).toHaveLength(2);
     expect(doc.edges).toEqual([]);
     expect(() => createDiagram(ix, "Nope", "general")).toThrow();
   });
 
-  it("addElement is a no-op for elements already shown and nextId counts up", () => {
-    const ix = model(VEHICLE);
+  it("addElement is a no-op for elements already shown and nextId counts up", async () => {
+    const ix = await model(VEHICLE);
     const doc = createDiagram(ix, "VehicleModel::Vehicle", "general");
     const r = addElement(doc, ix, el(ix, "VehicleModel::Vehicle::engine"));
     expect(r.added).toBe(false);
@@ -367,9 +364,8 @@ describe("createDiagram", () => {
   });
 
   const fixture = "fixtures/sysml-v2-release/sysml/src/examples/Vehicle Example/SysML v2 Spec Annex A SimpleVehicleModel.sysml";
-  it.skipIf(!existsSync(fixture))("every node and edge created from the real fixture resolves back", () => {
-    const ix = new ModelIndex();
-    ix.setDocument("file:///ws/simple.sysml", readFileSync(fixture, "utf8"));
+  it.skipIf(!existsSync(fixture))("every node and edge created from the real fixture resolves back", async () => {
+    const ix = await modelOf({ ["file:///ws/simple.sysml"]: readFileSync(fixture, "utf8") });
     let checked = 0;
     const visit = (e: import("../shared/model/types.js").Element) => {
       if (!e.qualifiedName || !["package", "part def", "part"].includes(e.kind) || checked > 40) return;
@@ -406,36 +402,36 @@ describe("diagram review fixes", () => {
     expect(again.ok && serializeDiagram(again.doc)).toBe(out);
   });
 
-  it("rejects an empty root but accepts a root without a node", () => {
+  it("rejects an empty root but accepts a root without a node", async () => {
     const base = { version: 1, kind: "general", sources: [], nodes: [{ id: "n1", ref: "P::A" }], edges: [] };
     expect(parseDiagram(JSON.stringify({ ...base, root: "" })).ok).toBe(false);
     const r = parseDiagram(JSON.stringify({ ...base, root: "P" }));
     expect(r.ok).toBe(true);
     if (!r.ok) return;
-    const ix = model("package P { part def A; }");
+    const ix = await model("package P { part def A; }");
     expect(describeDiagram(r.doc, ix).nodes).toHaveLength(1);
     expect(reconcile(r.doc, ix).unresolved).toEqual([]);
   });
 
-  it("leaves an ambiguous locator without index unresolved", () => {
-    const ix = model("package P { part def V { part a; part b; connect a to b; connect a to b; } }");
+  it("leaves an ambiguous locator without index unresolved", async () => {
+    const ix = await model("package P { part def V { part a; part b; connect a to b; connect a to b; } }");
     const loc = { owner: "P::V", kind: "connect", ends: ["a", "b"] };
     expect(resolveReference({ locator: loc }, { sources: [] }, ix)).toBeUndefined();
     expect(resolveReference({ locator: { ...loc, index: 1 } }, { sources: [] }, ix)).toBeDefined();
   });
 
-  it("creates a diagram with many connections quickly", () => {
+  it("creates a diagram with many connections quickly", async () => {
     const n = 200;
     const body = Array.from({ length: n }, (_, i) => `part p${i};`).join(" ") + " " + Array.from({ length: n }, (_, i) => `connect p${i} to p${(i + 1) % n};`).join(" ");
-    const ix = model(`package P { part def V { ${body} } }`);
+    const ix = await model(`package P { part def V { ${body} } }`);
     const t = Date.now();
     const doc = createDiagram(ix, "P::V", "general");
     expect(Date.now() - t).toBeLessThan(500);
     expect(doc.edges.length).toBe(n);
   });
 
-  it("caps the unresolved list and notes it", () => {
-    const ix = model("package P { part def A; }");
+  it("caps the unresolved list and notes it", async () => {
+    const ix = await model("package P { part def A; }");
     const nodes = Array.from({ length: MAX_DESCRIBED_UNRESOLVED + 5 }, (_, i) => ({ id: `n${i}`, ref: `P::Gone${i}` }));
     const d = describeDiagram({ version: 1, kind: "general", root: "P", sources: [], nodes, edges: [] }, ix);
     expect(d.unresolved).toHaveLength(MAX_DESCRIBED_UNRESOLVED);
@@ -444,8 +440,8 @@ describe("diagram review fixes", () => {
 });
 
 describe("describeDiagram", () => {
-  it("describes resolved and unresolved items and caps size", () => {
-    const ix = model(VEHICLE);
+  it("describes resolved and unresolved items and caps size", async () => {
+    const ix = await model(VEHICLE);
     let doc = createDiagram(ix, "VehicleModel::Vehicle", "general");
     doc = { ...doc, nodes: [...doc.nodes, { id: "n9", ref: "VehicleModel::Gone", x: 1, y: 2 }] };
     const d = describeDiagram(doc, ix);
@@ -460,8 +456,8 @@ describe("describeDiagram", () => {
     expect(bd.note).toMatch(/600 nodes/);
   });
 
-  it("marks a stored route routeStale when it no longer joins its end boxes", () => {
-    const ix = model(VEHICLE);
+  it("marks a stored route routeStale when it no longer joins its end boxes", async () => {
+    const ix = await model(VEHICLE);
     const doc = createDiagram(ix, "VehicleModel::Vehicle", "general");
     const e = doc.edges[0]!;
     const nodes = doc.nodes.map((n) => (n.id === e.source ? { ...n, parent: undefined, x: 0, y: 0, w: 100, h: 50 } : n.id === e.target ? { ...n, parent: undefined, x: 200, y: 0, w: 100, h: 50 } : n));

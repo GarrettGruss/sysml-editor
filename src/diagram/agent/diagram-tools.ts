@@ -351,7 +351,7 @@ const layoutDiagram: ToolDefinition = {
     properties: {
       full: fullProp,
       path: pathProp,
-      direction: { type: "string", enum: ["down", "right"], description: "Optional layout direction, stored in the diagram's style like the toolbar Direction button: down (top to bottom) or right (left to right). Omit to keep the current direction." },
+      direction: { type: "string", enum: ["down", "right", "left", "up"], description: "Optional layout direction, stored in the diagram's style like the toolbar Direction button: down (top to bottom), right (left to right), left (right to left) or up (bottom to top). Omit to keep the current direction." },
       force: { type: "boolean", description: "Apply the new layout even when it has more line crossings than the current one (default false: the previous layout is kept then)." },
     },
     required: ["path"],
@@ -361,7 +361,7 @@ const layoutDiagram: ToolDefinition = {
   async handler(input, ctx) {
     const svc = writable(ctx);
     const d = (input as { direction?: unknown }).direction;
-    if (d !== undefined && d !== "down" && d !== "right") throw new ToolError('direction must be "down" or "right".');
+    if (d !== undefined && d !== "down" && d !== "right" && d !== "left" && d !== "up") throw new ToolError('direction must be "down", "right", "left" or "up".');
     const path = checkedPath(input);
     const r = await svc.layout(path, d, input.force === true);
     return wrote(ctx, r, r.layout ? { layout: r.layout } : {}, input.full === true);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { ModelIndex } from "../../model/index.js";
-import { LIBRARY_URI_SCHEME } from "../../shared/model/library-uri.js";
+import { modelOf } from "../../../test/support/model.js";
+import type { ServerIndex } from "../../../src/client/server-index.js";
 import { serializeDiagram, type DiagramDocument } from "../../shared/diagram-format.js";
 import { callTool, DIAGRAM_ELEMENT_CAP, DIAGRAM_FILE_CAP, toolDefinitions, validateDiagramPath, type ToolContext } from "../../agent-tools/index.js";
 import { FakeDiagrams, fixtureDiagram, fixtureText } from "../../agent-tools/test-support.js";
@@ -9,14 +9,11 @@ import { layoutVerdict } from "./diagram-tools.js";
 const text = fixtureText;
 const diagram = fixtureDiagram;
 
-function setup() {
-  const index = new ModelIndex();
-  index.setDocument("file:///w/ports.sysml", text("ports.sysml"));
-  index.setDocument("file:///w/vehicle.sysml", text("vehicle.sysml"));
-  index.setDocument(`${LIBRARY_URI_SCHEME}:///Lib.sysml`, "standard library package Lib { part def LibPart; }");
+async function setup() {
+  const index = await modelOf({ "file:///w/ports.sysml": text("ports.sysml"), "file:///w/vehicle.sysml": text("vehicle.sysml") });
   const diagrams = new FakeDiagrams();
   diagrams.files.set("ports-general.sysmld", diagram("ports-general.sysmld"));
-  const ctx: ToolContext = { index, uriToPath: (u) => (u.startsWith("file:///w/") ? u.slice(10) : undefined), pathToUri: () => undefined, diagrams };
+  const ctx: ToolContext = { index: index as unknown as ToolContext["index"], uriToPath: (u) => (u.startsWith("file:///w/") ? u.slice(10) : undefined), pathToUri: () => undefined, diagrams };
   return { ctx, diagrams };
 }
 const WRITE = ["sysml_create_diagram", "sysml_add_to_diagram", "sysml_remove_from_diagram", "sysml_layout_diagram", "sysml_apply_diagram_aspect", "sysml_show_hide_diagram_members", "sysml_diagram_view"];
@@ -33,7 +30,7 @@ const fails = async (ctx: ToolContext, name: string, input: unknown = {}) => {
 
 describe("diagram write tool replies", () => {
   it("summarise by default and return every node and edge with full: true", async () => {
-    const { ctx, diagrams } = setup();
+    const { ctx, diagrams } = await setup();
     diagrams.open.add("ports-general.sysmld");
     const r = await callTool("sysml_layout_diagram", { path: "ports-general.sysmld" }, ctx);
     const d = JSON.parse(r.text).diagram;
@@ -55,14 +52,14 @@ describe("diagram tool definitions", () => {
     for (const bad of ["", "a.sysml", ".sysmld", "../a.sysmld", "a/../../b.sysmld", "/etc/x.sysmld", "C:/x.sysmld", "a\\b.sysmld", "a//b.sysmld", "./a.sysmld"]) expect(validateDiagramPath(bad), bad).toBeDefined();
   });
   it("reports a missing service", async () => {
-    const { ctx } = setup();
+    const { ctx } = await setup();
     expect(await fails({ ...ctx, diagrams: undefined }, "sysml_list_diagrams")).toContain("not available");
   });
 });
 
 describe("sysml_list_diagrams", () => {
   it("lists kind, root, node count, whether it parses and whether it is open", async () => {
-    const { ctx, diagrams } = setup();
+    const { ctx, diagrams } = await setup();
     diagrams.files.set("broken.sysmld", "invalid");
     diagrams.open.add("ports-general.sysmld");
     const r = await ok(ctx, "sysml_list_diagrams");
@@ -72,7 +69,7 @@ describe("sysml_list_diagrams", () => {
     ]);
   });
   it("caps the list with a note", async () => {
-    const { ctx, diagrams } = setup();
+    const { ctx, diagrams } = await setup();
     for (let i = 0; i < DIAGRAM_FILE_CAP + 3; i++) diagrams.files.set(`d${String(i).padStart(4, "0")}.sysmld`, diagram("ports-general.sysmld"));
     const r = await ok(ctx, "sysml_list_diagrams");
     expect(r.diagrams).toHaveLength(DIAGRAM_FILE_CAP);
@@ -82,13 +79,13 @@ describe("sysml_list_diagrams", () => {
 
 describe("sysml_read_diagram", () => {
   it("always has a crossings count, from the saved routes when the editor measured none (#759)", async () => {
-    const { ctx } = setup();
+    const { ctx } = await setup();
     const r = await ok(ctx, "sysml_read_diagram", { path: "ports-general.sysmld" });
     expect(typeof r.crossings.count).toBe("number");
     expect(r.crossings.measuredWhileOpen).toBe(false);
   });
   it("describes nodes with resolved names, types, containment and positions", async () => {
-    const { ctx } = setup();
+    const { ctx } = await setup();
     const r = await ok(ctx, "sysml_read_diagram", { path: "ports-general.sysmld" });
     expect(r).toMatchObject({ path: "ports-general.sysmld", open: false, unsaved: false, kind: "general", root: "Ports" });
     const n5 = r.nodes.find((n: { id: string }) => n.id === "n5");
@@ -97,21 +94,19 @@ describe("sysml_read_diagram", () => {
     expect(r.unresolved).toEqual([]);
   });
   it("resolves duplicate qualified names to the copy in the diagram's folder (#349)", async () => {
-    const index = new ModelIndex();
-    index.setDocument("file:///w/a/m.sysml", "package Model { part def Engine; }");
-    index.setDocument("file:///w/b/m.sysml", "package Model { item def Engine; }");
+    const index = await modelOf({ "file:///w/a/m.sysml": "package Model { part def Engine; }", "file:///w/b/m.sysml": "package Model { item def Engine; }" });
     const diagrams = new FakeDiagrams();
     const d = { version: 1, kind: "general", root: "Model", sources: [], nodes: [{ id: "n1", ref: "Model::Engine", x: 0, y: 0 }], edges: [] } as unknown as DiagramDocument;
     diagrams.files.set("a/d.sysmld", d);
     diagrams.files.set("b/d.sysmld", d);
-    const ctx: ToolContext = { index, uriToPath: (u) => (u.startsWith("file:///w/") ? u.slice(10) : undefined), pathToUri: () => undefined, diagrams };
+    const ctx: ToolContext = { index: index as unknown as ToolContext["index"], uriToPath: (u) => (u.startsWith("file:///w/") ? u.slice(10) : undefined), pathToUri: () => undefined, diagrams };
     for (const dir of ["a", "b"]) {
       const r = await ok(ctx, "sysml_read_diagram", { path: `${dir}/d.sysmld` });
       expect(JSON.stringify(r.nodes.find((n: { id: string }) => n.id === "n1"))).toContain(dir === "a" ? "part def" : "item def");
     }
   });
   it("lists an unresolved reference", async () => {
-    const { ctx, diagrams } = setup();
+    const { ctx, diagrams } = await setup();
     const d = diagram("ports-general.sysmld");
     diagrams.files.set("gone.sysmld", { ...d, nodes: d.nodes.map((n) => (n.id === "n2" ? { ...n, ref: "Ports::Gone" } : n)) });
     const r = await ok(ctx, "sysml_read_diagram", { path: "gone.sysmld" });
@@ -119,13 +114,13 @@ describe("sysml_read_diagram", () => {
     expect(r.nodes.find((n: { id: string }) => n.id === "n2")).toMatchObject({ resolved: false });
   });
   it("reports the in-memory state of an open diagram", async () => {
-    const { ctx, diagrams } = setup();
+    const { ctx, diagrams } = await setup();
     diagrams.open.add("ports-general.sysmld");
     diagrams.unsaved.add("ports-general.sysmld");
     expect(await ok(ctx, "sysml_read_diagram", { path: "ports-general.sysmld" })).toMatchObject({ open: true, unsaved: true });
   });
   it("returns an image only when asked, and a note instead of an error when it cannot be rendered", async () => {
-    const { ctx, diagrams } = setup();
+    const { ctx, diagrams } = await setup();
     const plain = await callTool("sysml_read_diagram", { path: "ports-general.sysmld" }, ctx);
     expect(plain.image).toBeUndefined();
     expect(JSON.parse(plain.text).image).toBeUndefined();
@@ -140,7 +135,7 @@ describe("sysml_read_diagram", () => {
     expect(JSON.parse(failed.text).image).toEqual({ available: false, reason: "timed out" });
   });
   it("returns SVG text with format svg", async () => {
-    const { ctx, diagrams } = setup();
+    const { ctx, diagrams } = await setup();
     const r = await callTool("sysml_read_diagram", { path: "ports-general.sysmld", includeImage: true, format: "svg" }, ctx);
     expect(r.image).toBeUndefined();
     const image = JSON.parse(r.text).image;
@@ -154,7 +149,7 @@ describe("sysml_read_diagram", () => {
     expect(JSON.parse((await callTool("sysml_read_diagram", { path: "ports-general.sysmld", includeImage: true, format: "svg" }, ctx)).text).image).toEqual({ available: false, reason: "no" });
   });
   it("rejects a bad path, a missing file and an invalid file", async () => {
-    const { ctx, diagrams } = setup();
+    const { ctx, diagrams } = await setup();
     diagrams.files.set("bad.sysmld", "invalid");
     expect(await fails(ctx, "sysml_read_diagram", { path: "../x.sysmld" })).toContain("Invalid diagram path");
     expect(await fails(ctx, "sysml_read_diagram", { path: "x.sysml" })).toContain(".sysmld");
@@ -165,7 +160,7 @@ describe("sysml_read_diagram", () => {
 
 describe("sysml_create_diagram", () => {
   it("creates a general view of the root's direct members and returns path and description", async () => {
-    const { ctx, diagrams } = setup();
+    const { ctx, diagrams } = await setup();
     const r = await ok(ctx, "sysml_create_diagram", { root: "Vehicle", kind: "general" });
     expect(r).toMatchObject({ path: "Vehicle.sysmld", applied: "file", created: true });
     expect(r.diagram.kind).toBe("general");
@@ -176,7 +171,7 @@ describe("sysml_create_diagram", () => {
     expect(diagrams.files.has("Vehicle.sysmld")).toBe(true);
   });
   it("restricts members, reports unknown ones, and never overwrites", async () => {
-    const { ctx } = setup();
+    const { ctx } = await setup();
     const r = await ok(ctx, "sysml_create_diagram", { root: "Vehicle", kind: "general", elements: ["Vehicle::Car", "Vehicle::Nope"], path: "views/car.sysmld" });
     expect(r.path).toBe("views/car.sysmld");
     expect(r.diagram.nodes.map((n: { element: { name: string } }) => n.element.name).sort()).toEqual(["Car", "Vehicle"]);
@@ -184,16 +179,19 @@ describe("sysml_create_diagram", () => {
     expect(await fails(ctx, "sysml_create_diagram", { root: "Vehicle", kind: "general", path: "views/car.sysmld" })).toContain("already exists");
   });
   it("rejects paths outside the workspace, other extensions, unknown roots and library roots", async () => {
-    const { ctx } = setup();
+    const { ctx } = await setup();
+    // A workspace file that imports the standard library pulls its documents into the model.
+    const withLib = await modelOf({ "file:///w/lib-user.sysml": "package U { import ScalarValues::*; }" });
+    const libCtx = { ...ctx, index: withLib as unknown as ToolContext["index"] };
     expect(await fails(ctx, "sysml_create_diagram", { root: "Vehicle", kind: "general", path: "../out.sysmld" })).toContain("Invalid diagram path");
     expect(await fails(ctx, "sysml_create_diagram", { root: "Vehicle", kind: "general", path: "/tmp/out.sysmld" })).toContain("Invalid diagram path");
     expect(await fails(ctx, "sysml_create_diagram", { root: "Vehicle", kind: "general", path: "out.json" })).toContain(".sysmld");
     expect(await fails(ctx, "sysml_create_diagram", { root: "Zzz", kind: "general" })).toContain("No element");
-    expect(await fails(ctx, "sysml_create_diagram", { root: "Lib", kind: "general" })).toContain("standard library");
+    expect(await fails(libCtx, "sysml_create_diagram", { root: "ScalarValues", kind: "general" })).toContain("standard library");
     expect(await fails(ctx, "sysml_create_diagram", { root: "Vehicle", kind: "bogus" })).toContain("one of");
   });
   it("caps the number of elements", async () => {
-    const { ctx } = setup();
+    const { ctx } = await setup();
     const many = Array.from({ length: DIAGRAM_ELEMENT_CAP + 1 }, (_, i) => `Vehicle::E${i}`);
     expect(await fails(ctx, "sysml_create_diagram", { root: "Vehicle", kind: "general", elements: many })).toContain("At most");
   });
@@ -201,7 +199,7 @@ describe("sysml_create_diagram", () => {
 
 describe("sysml_add_to_diagram, sysml_remove_from_diagram and sysml_layout_diagram", () => {
   it("add changes only the diagram, as an editor edit when open and a file write when not", async () => {
-    const { ctx, diagrams } = setup();
+    const { ctx, diagrams } = await setup();
     let r = await ok(ctx, "sysml_add_to_diagram", { path: "ports-general.sysmld", elements: ["Ports::Drivetrain::motor", "Ports::Nope"] });
     expect(r).toMatchObject({ applied: "file" });
     expect(r.notFound).toEqual(["Ports::Nope"]);
@@ -215,7 +213,7 @@ describe("sysml_add_to_diagram, sysml_remove_from_diagram and sysml_layout_diagr
     await fails(ctx, "sysml_add_to_diagram", { path: "ports-general.sysmld", elements: ["Nothing::Here"] });
   });
   it("remove takes node ids, removes attached edges, reports unknown ids and fails when none is known", async () => {
-    const { ctx, diagrams } = setup();
+    const { ctx, diagrams } = await setup();
     diagrams.open.add("ports-general.sysmld");
     const r = await ok(ctx, "sysml_remove_from_diagram", { path: "ports-general.sysmld", ids: ["n3", "zz"] });
     expect(r).toMatchObject({ applied: "editor", removed: 1, unknownIds: ["zz"] });
@@ -224,21 +222,21 @@ describe("sysml_add_to_diagram, sysml_remove_from_diagram and sysml_layout_diagr
     expect(await fails(ctx, "sysml_remove_from_diagram", { path: "ports-general.sysmld", ids: ["qq"] })).toContain("No node or edge");
   });
   it("remove also accepts qualified names of shown elements", async () => {
-    const { ctx, diagrams } = setup();
+    const { ctx, diagrams } = await setup();
     diagrams.open.add("ports-general.sysmld");
     const r = await ok(ctx, "sysml_remove_from_diagram", { path: "ports-general.sysmld", ids: ["Ports::Power", "Nothing::Here"] });
     expect(r.removed).toBeGreaterThanOrEqual(1);
     expect(r.unknownIds).toEqual(["Nothing::Here"]);
   });
   it("layout goes to the service for an open diagram and passes force on", async () => {
-    const { ctx, diagrams } = setup();
+    const { ctx, diagrams } = await setup();
     diagrams.open.add("ports-general.sysmld");
     expect(await ok(ctx, "sysml_layout_diagram", { path: "ports-general.sysmld", force: true })).toMatchObject({ applied: "editor" });
     expect(diagrams.laidOut).toEqual(["ports-general.sysmld"]);
     expect(diagrams.layoutForce).toEqual([true]);
   });
   it("layout of a diagram that is not open goes to the service, which writes the file without opening an editor (#741 applies only to the Rust core alone)", async () => {
-    const { ctx, diagrams } = setup();
+    const { ctx, diagrams } = await setup();
     expect(await ok(ctx, "sysml_layout_diagram", { path: "ports-general.sysmld" })).toMatchObject({ applied: "file" });
     expect(diagrams.laidOut).toEqual(["ports-general.sysmld"]);
   });
@@ -254,14 +252,16 @@ describe("sysml_add_to_diagram, sysml_remove_from_diagram and sysml_layout_diagr
     expect(layoutVerdict({ ...worse, nodes: [{ id: "a" }, { id: "b" }] } as DiagramDocument, worse, false).kept).toBe(false);
   });
   it("layout passes a direction on and rejects an invalid one", async () => {
-    const { ctx, diagrams } = setup();
+    const { ctx, diagrams } = await setup();
     diagrams.open.add("ports-general.sysmld");
     await ok(ctx, "sysml_layout_diagram", { path: "ports-general.sysmld", direction: "down" });
-    expect(diagrams.layoutDirections).toEqual(["down"]);
-    await fails(ctx, "sysml_layout_diagram", { path: "ports-general.sysmld", direction: "up" });
+    await ok(ctx, "sysml_layout_diagram", { path: "ports-general.sysmld", direction: "up" });
+    await ok(ctx, "sysml_layout_diagram", { path: "ports-general.sysmld", direction: "left" });
+    expect(diagrams.layoutDirections).toEqual(["down", "up", "left"]);
+    await fails(ctx, "sysml_layout_diagram", { path: "ports-general.sysmld", direction: "sideways" });
   });
   it("all four write tools refuse in an untrusted workspace, and the read tools still work", async () => {
-    const { ctx, diagrams } = setup();
+    const { ctx, diagrams } = await setup();
     diagrams.trusted = false;
     const calls: [string, object][] = [
       ["sysml_create_diagram", { root: "Vehicle", kind: "general" }],
@@ -280,12 +280,12 @@ describe("sysml_add_to_diagram, sysml_remove_from_diagram and sysml_layout_diagr
 
 describe("sysml_get_editor_context", () => {
   it("is none when no diagram editor is active, and still lists open diagrams", async () => {
-    const { ctx, diagrams } = setup();
+    const { ctx, diagrams } = await setup();
     diagrams.editor = { open: ["b.sysmld"] };
     expect(await ok(ctx, "sysml_get_editor_context")).toEqual({ activeDiagram: null, hovered: null, selected: [], openDiagrams: ["b.sysmld"], tree: [], requirements: [], text: null, lastSurface: null });
   });
   it("identifies the hovered and selected items of the active diagram", async () => {
-    const { ctx, diagrams } = setup();
+    const { ctx, diagrams } = await setup();
     const d = diagram("ports-general.sysmld");
     const [a, b] = d.nodes;
     diagrams.open.add("ports-general.sysmld");
@@ -299,7 +299,7 @@ describe("sysml_get_editor_context", () => {
     expect(r.openDiagrams).toEqual(["y.sysmld", "z.sysmld"]);
   });
   it("reports a hovered line as an edge", async () => {
-    const { ctx, diagrams } = setup();
+    const { ctx, diagrams } = await setup();
     const e = diagram("ports-general.sysmld").edges[0];
     if (!e) return;
     diagrams.editor = { active: { path: "ports-general.sysmld", focused: true, hover: e.id, selection: [] }, open: [] };
@@ -309,7 +309,7 @@ describe("sysml_get_editor_context", () => {
 
 describe("sysml_get_editor_context, derived lines", () => {
   it("describes a derived line by its relationship and ends", async () => {
-    const { ctx, diagrams } = setup();
+    const { ctx, diagrams } = await setup();
     diagrams.editor = { active: { path: "ports-general.sysmld", focused: true, hover: "d:composition:n4:n5", selection: [] }, open: [] };
     expect((await ok(ctx, "sysml_get_editor_context")).hovered).toEqual({ id: "d:composition:n4:n5", type: "edge", derived: true, relationship: "composition", source: "n4", target: "n5", resolved: true });
   });
@@ -317,12 +317,12 @@ describe("sysml_get_editor_context, derived lines", () => {
 
 describe("sysml_get_editor_context, focus and unknown ids", () => {
   it("reports focused false for a visible diagram that is not in the active tab", async () => {
-    const { ctx, diagrams } = setup();
+    const { ctx, diagrams } = await setup();
     diagrams.editor = { active: { path: "ports-general.sysmld", focused: false, selection: [] }, open: [] };
     expect((await ok(ctx, "sysml_get_editor_context")).activeDiagram).toMatchObject({ path: "ports-general.sysmld", focused: false });
   });
   it("answers resolved false for ids that are not in the view", async () => {
-    const { ctx, diagrams } = setup();
+    const { ctx, diagrams } = await setup();
     diagrams.editor = { active: { path: "ports-general.sysmld", focused: true, hover: "d:composition:n9:n8", selection: ["nope"] }, open: [] };
     const r = await ok(ctx, "sysml_get_editor_context");
     expect(r.hovered).toEqual({ id: "d:composition:n9:n8", resolved: false });
@@ -331,14 +331,14 @@ describe("sysml_get_editor_context, focus and unknown ids", () => {
 });
 
 describe("sysml_apply_diagram_aspect and sysml_show_hide_diagram_members", () => {
-  const withAspect = () => {
-    const s = setup();
+  const withAspect = async () => {
+    const s = await setup();
     const d = s.diagrams.files.get("ports-general.sysmld") as DiagramDocument;
     s.diagrams.files.set("ports-general.sysmld", { ...d, style: { aspects: { Power: ["n1", "n2"] } } });
     return s;
   };
   it("applies and clears an aspect as a layout edit", async () => {
-    const { ctx, diagrams } = withAspect();
+    const { ctx, diagrams } = await withAspect();
     diagrams.open.add("ports-general.sysmld");
     let r = await ok(ctx, "sysml_apply_diagram_aspect", { path: "ports-general.sysmld", action: "apply", name: "Power" });
     expect(r).toMatchObject({ applied: "editor", edit: "layout", activeAspect: "Power", aspects: ["Power"] });
@@ -347,13 +347,13 @@ describe("sysml_apply_diagram_aspect and sysml_show_hide_diagram_members", () =>
     expect(r).toMatchObject({ edit: "layout", activeAspect: null });
   });
   it("refuses an unknown aspect and a missing name", async () => {
-    const { ctx } = withAspect();
+    const { ctx } = await withAspect();
     expect(await fails(ctx, "sysml_apply_diagram_aspect", { path: "ports-general.sysmld", action: "apply", name: "Nope" })).toContain("No aspect named");
     expect(await fails(ctx, "sysml_apply_diagram_aspect", { path: "ports-general.sysmld", action: "apply" })).toContain("name");
     expect(await fails(ctx, "sysml_apply_diagram_aspect", { path: "ports-general.sysmld", action: "drop" })).toBeTruthy();
   });
   it("refuses both write tools in an untrusted workspace", async () => {
-    const { ctx, diagrams } = withAspect();
+    const { ctx, diagrams } = await withAspect();
     diagrams.trusted = false;
     const before = serializeDiagram(diagrams.files.get("ports-general.sysmld") as DiagramDocument);
     expect(await fails(ctx, "sysml_apply_diagram_aspect", { path: "ports-general.sysmld", action: "apply", name: "Power" })).toContain("not trusted");
@@ -361,7 +361,7 @@ describe("sysml_apply_diagram_aspect and sysml_show_hide_diagram_members", () =>
     expect(serializeDiagram(diagrams.files.get("ports-general.sysmld") as DiagramDocument)).toBe(before);
   });
   it("shows and hides parts and ports of a node, and refuses what is not one", async () => {
-    const { ctx, diagrams } = setup();
+    const { ctx, diagrams } = await setup();
     let r = await ok(ctx, "sysml_show_hide_diagram_members", { path: "ports-general.sysmld", node: "n4", show: ["motor", "supply"], hide: ["battery"] });
     expect(r).toMatchObject({ edit: "layout", added: 2, removed: 1 });
     const refs = (r.diagram.nodes as { element: { qualifiedName: string } }[]).map((n) => n.element.qualifiedName);
@@ -378,7 +378,7 @@ describe("sysml_apply_diagram_aspect and sysml_show_hide_diagram_members", () =>
 
 describe("sysml_validate diagram warnings (#175)", () => {
   it("lints the diagrams of the workspace and honours the element threshold", async () => {
-    const { ctx } = setup();
+    const { ctx } = await setup();
     const isDiagram = (p: { file: string }) => p.file.endsWith(".sysmld");
     expect((await ok(ctx, "sysml_validate")).problems.filter(isDiagram)).toEqual([]);
     const small = { ...ctx, diagramMaxElements: () => 1 };
@@ -390,11 +390,10 @@ describe("sysml_validate diagram warnings (#175)", () => {
 
 describe("sysml_read_diagram derived edges (#216)", () => {
   it("lists specialization lines the view derives, flagged derived", async () => {
-    const index = new ModelIndex();
-    index.setDocument("file:///w/m.sysml", "package P { part def Ship; part def Frigate :> Ship; }");
+    const index = await modelOf({ ["file:///w/m.sysml"]: "package P { part def Ship; part def Frigate :> Ship; }" });
     const diagrams = new FakeDiagrams();
     diagrams.files.set("d.sysmld", { ...diagram("ports-general.sysmld"), root: "P", nodes: [{ id: "n1", ref: "P::Ship" }, { id: "n2", ref: "P::Frigate" }], edges: [] } as DiagramDocument);
-    const ctx: ToolContext = { index, uriToPath: () => undefined, pathToUri: () => undefined, diagrams };
+    const ctx: ToolContext = { index: index as unknown as ToolContext["index"], uriToPath: () => undefined, pathToUri: () => undefined, diagrams };
     const r = await ok(ctx, "sysml_read_diagram", { path: "d.sysmld" });
     expect(r.edges.some((e: { derived?: boolean; relationship?: string }) => e.derived === true && e.relationship === "specialization")).toBe(true);
   });
@@ -402,7 +401,7 @@ describe("sysml_read_diagram derived edges (#216)", () => {
 
 describe("sysml_diagram_view", () => {
   it("hides, fades and pins nodes and turns the options on as a layout edit", async () => {
-    const { ctx, diagrams } = setup();
+    const { ctx, diagrams } = await setup();
     diagrams.open.add("ports-general.sysmld");
     const r = await ok(ctx, "sysml_diagram_view", { path: "ports-general.sysmld", hide: ["n1"], fade: ["n2"], pin: ["n2"], icons: true, inheritedMembers: false });
     expect(r).toMatchObject({ applied: "editor", edit: "layout" });
@@ -412,7 +411,7 @@ describe("sysml_diagram_view", () => {
     expect(d.style).toMatchObject({ icons: true, hideInherited: true });
   });
   it("refuses an unknown node, an empty request and an unknown package", async () => {
-    const { ctx } = setup();
+    const { ctx } = await setup();
     expect(await fails(ctx, "sysml_diagram_view", { path: "ports-general.sysmld", hide: ["nope"] })).toContain("No node with id");
     expect(await fails(ctx, "sysml_diagram_view", { path: "ports-general.sysmld" })).toContain("at least one change");
     expect(await fails(ctx, "sysml_diagram_view", { path: "ports-general.sysmld", expose: "No::Such" })).toContain("No package");
@@ -421,7 +420,7 @@ describe("sysml_diagram_view", () => {
 
 describe("sysml_diagram_view frame, banner and style", () => {
   it("sets and clears a frame, a banner and node style as a layout edit", async () => {
-    const { ctx, diagrams } = setup();
+    const { ctx, diagrams } = await setup();
     diagrams.open.add("ports-general.sysmld");
     const d = () => diagrams.files.get("ports-general.sysmld") as DiagramDocument;
     const r = await ok(ctx, "sysml_diagram_view", { path: "ports-general.sysmld", frame: { title: "Power", kind: "ibd" }, banner: "UNCLASSIFIED", style: { nodes: ["n1"], fill: "#aabbcc", fontColor: "red", bold: true } });
@@ -435,7 +434,7 @@ describe("sysml_diagram_view frame, banner and style", () => {
     expect(d().nodes.find((n) => n.id === "n1")!.style).toBeUndefined();
   });
   it("refuses a bad colour, an unknown node and a malformed frame", async () => {
-    const { ctx } = setup();
+    const { ctx } = await setup();
     expect(await fails(ctx, "sysml_diagram_view", { path: "ports-general.sysmld", style: { nodes: ["n1"], fill: "red;x" } })).toContain("colour");
     expect(await fails(ctx, "sysml_diagram_view", { path: "ports-general.sysmld", style: { nodes: ["nope"], fill: "red" } })).toContain("No node with id");
     expect(await fails(ctx, "sysml_diagram_view", { path: "ports-general.sysmld", frame: { title: 3 } })).toBeTruthy();
@@ -444,7 +443,7 @@ describe("sysml_diagram_view frame, banner and style", () => {
 
 describe("sysml_list_diagrams stale references (#450)", () => {
   it("counts items whose element no longer exists", async () => {
-    const { ctx, diagrams } = setup();
+    const { ctx, diagrams } = await setup();
     const d = structuredClone(diagram("ports-general.sysmld"));
     d.nodes = [...d.nodes, { id: "zz", ref: "Gone::Away" } as never];
     diagrams.files.set("ports-general.sysmld", d);

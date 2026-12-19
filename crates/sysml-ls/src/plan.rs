@@ -158,7 +158,10 @@ fn plan_all(
                         .unwrap_or_default(),
                 })
                 .collect();
-            project = Project::new(&now, sidecar)
+            // Each step reconciles against the sidecar the previous step produced: an element renamed and
+            // changed again by earlier operations is still found by its ID.
+            let previous = project.sidecar().clone();
+            project = Project::new(&now, &previous)
                 .with_dependencies(deps.to_vec())
                 .with_diagrams(diags.clone());
         }

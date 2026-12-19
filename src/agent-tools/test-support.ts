@@ -66,9 +66,9 @@ export class FakeDiagrams implements DiagramService {
     if (this.open.has(path)) this.unsaved.add(path);
     return { applied: this.open.has(path) ? "editor" : "file", doc: next, sourceOf, path };
   }
-  layoutDirections: Array<"down" | "right" | undefined> = [];
+  layoutDirections: Array<"down" | "right" | "left" | "up" | undefined> = [];
   layoutForce: boolean[] = [];
-  async layout(path: string, direction?: "down" | "right", force?: boolean): Promise<DiagramWriteResult> {
+  async layout(path: string, direction?: "down" | "right" | "left" | "up", force?: boolean): Promise<DiagramWriteResult> {
     this.layoutDirections.push(direction);
     this.layoutForce.push(force === true);
     const cur = this.get(path);
