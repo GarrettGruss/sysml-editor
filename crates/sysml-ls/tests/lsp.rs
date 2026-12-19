@@ -925,3 +925,45 @@ fn kerml_files_stay_in_the_default_scope() {
     assert!(has(&t, &furi(&dir.join("k.kerml"))), "{t:?}");
     c.stop();
 }
+
+#[test]
+fn inlay_hints_for_a_range_and_settings() {
+    let a = "package P {\n  part def Engine;\n  part def Car { part engine : Engine; }\n  part car : Car {\n    part :>> engine;\n  }\n}\n";
+    let (mut c, ua, _) = nav_setup("inlay", a, B);
+    let all = c.request(
+        "textDocument/inlayHint",
+        json!({"textDocument": {"uri": ua}, "range": {"start": {"line": 0, "character": 0}, "end": {"line": 7, "character": 0}}}),
+    );
+    let labels: Vec<String> = all
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|h| h["label"].as_str().unwrap().to_string())
+        .collect();
+    assert!(labels.contains(&": Engine".to_string()), "{labels:?}");
+    assert!(labels.contains(&":> Parts::Part".to_string()), "{labels:?}");
+    // Only the last body line.
+    let part = c.request(
+        "textDocument/inlayHint",
+        json!({"textDocument": {"uri": ua}, "range": {"start": {"line": 4, "character": 0}, "end": {"line": 5, "character": 0}}}),
+    );
+    let arr = part.as_array().unwrap();
+    assert_eq!(arr.len(), 1, "{part}");
+    assert_eq!(arr[0]["position"]["line"], 4);
+}
+
+#[test]
+fn inlay_hint_kinds_can_be_switched_off() {
+    let a = "package P {\n  part def Engine;\n}\n";
+    let dir = tmp("inlay-off");
+    std::fs::write(dir.join("a.sysml"), a).unwrap();
+    let mut c = Client::start_with(
+        &dir,
+        json!({"inlayHints": {"implicitSpecializations": false}}),
+    );
+    let h = c.request(
+        "textDocument/inlayHint",
+        json!({"textDocument": {"uri": furi(&dir.join("a.sysml"))}, "range": {"start": {"line": 0, "character": 0}, "end": {"line": 3, "character": 0}}}),
+    );
+    assert!(h.as_array().unwrap().is_empty(), "{h}");
+}

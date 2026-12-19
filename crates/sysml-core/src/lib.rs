@@ -12,6 +12,7 @@ pub mod edit;
 pub mod engine;
 pub mod glob;
 pub mod ids;
+pub mod inlay;
 pub mod kpar;
 pub mod lexer;
 pub mod lock;

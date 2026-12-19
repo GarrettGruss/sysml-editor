@@ -462,6 +462,18 @@ impl<'a> Nav<'a> {
             .map(|x| Target::Reference(x.target, x.start, x.end))
     }
 
+    /// What the written name `raw` (a qualified name or feature chain) of element `id` resolves
+    /// to: the element its last segment names, looked up from where `id` writes it.
+    pub fn resolve_from(&self, raw: &str, id: Eid) -> Option<Eid> {
+        let e = self.ws.el(id);
+        let scope = if e.name_implicit {
+            id
+        } else {
+            self.ws.owner(id).unwrap_or(id)
+        };
+        self.resolve_segments(raw, scope).pop().flatten()
+    }
+
     /// Where the name at `offset` is declared. Nothing for library elements (they have no
     /// workspace file).
     pub fn definition(&self, uri: &str, offset: usize) -> Option<Loc> {
