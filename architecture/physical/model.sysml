@@ -3459,7 +3459,7 @@ package PhysicalModel {
         }
     }
     part src_diagram_diagram_editor {
-        // hash: 1a53e55b6231475c
+        // hash: cfaa955fef3ed42b
         @CodeRef { path = "src/diagram/diagram-editor.ts"; symbol = "src/diagram/diagram-editor"; 'language' = "typescript"; }
     }
     part src_diagram_diagram_index {
@@ -3621,7 +3621,7 @@ package PhysicalModel {
         }
     }
     part src_diagram_protocol {
-        // hash: 438e9946cfddb37c
+        // hash: e9bfcd838c3d469d
         @CodeRef { path = "src/diagram/protocol.ts"; symbol = "src/diagram/protocol"; 'language' = "typescript"; }
     }
     part src_diagram_read_settled {
@@ -7320,7 +7320,7 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_renderer {
-        // hash: 034c60e3898040df
+        // hash: 6b3a3d702578d2b7
         @CodeRef { path = "src/webview/diagram/renderer.ts"; symbol = "src/webview/diagram/renderer"; 'language' = "typescript"; }
     }
     part src_webview_diagram_route_edit {
