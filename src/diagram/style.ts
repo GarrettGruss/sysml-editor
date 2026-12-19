@@ -59,17 +59,19 @@ export function applyNodeStyle(doc: DiagramDocument, ids: readonly string[], pat
   return changed ? { ...doc, nodes } : undefined;
 }
 
-export const frameOf = (doc: Pick<DiagramDocument, "frame">): { title?: string; kind?: string } | undefined => {
+export interface FrameValue { title?: string; kind?: string; /** Text drawn once inside the frame, below the drawing (#771). */ legend?: string }
+export const frameOf = (doc: Pick<DiagramDocument, "frame">): FrameValue | undefined => {
   const f = doc.frame;
   if (!f || typeof f !== "object") return undefined;
   const title = typeof f.title === "string" && f.title.trim() ? f.title.trim() : undefined;
   const kind = typeof f.kind === "string" && f.kind.trim() ? f.kind.trim() : undefined;
-  return title || kind ? { ...(title ? { title } : {}), ...(kind ? { kind } : {}) } : undefined;
+  const legend = typeof f.legend === "string" && f.legend.trim() ? f.legend.trim() : undefined;
+  return title || kind || legend ? { ...(title ? { title } : {}), ...(kind ? { kind } : {}), ...(legend ? { legend } : {}) } : undefined;
 };
 export const bannerOf = (doc: Pick<DiagramDocument, "banner">): string | undefined => (typeof doc.banner === "string" && doc.banner.trim() ? doc.banner.trim() : undefined);
 
 /** Set the frame (`null` or empty: none); undefined when nothing changes. */
-export function applyFrame(doc: DiagramDocument, frame: { title?: string; kind?: string } | null): DiagramDocument | undefined {
+export function applyFrame(doc: DiagramDocument, frame: FrameValue | null): DiagramDocument | undefined {
   const next = frame ? frameOf({ frame }) : undefined;
   if (JSON.stringify(next) === JSON.stringify(frameOf(doc))) return undefined;
   const { frame: _f, ...rest } = doc;
@@ -85,6 +87,12 @@ export function applyBanner(doc: DiagramDocument, text: string | null): DiagramD
 }
 
 export const showsLegend = (doc: Pick<DiagramDocument, "style">): boolean => doc.style?.legend === true;
+
+/** Quick handles are on unless the diagram stores `style.quickHandles: false` (#680). */
+export const showsQuickHandles = (doc: Pick<DiagramDocument, "style">): boolean => doc.style?.quickHandles !== false;
+
+/** A Sequence View draws its owner as the context unless the diagram stores `style.sequenceContext: false` (#788). */
+export const showsSequenceContext = (doc: Pick<DiagramDocument, "style">): boolean => doc.style?.sequenceContext !== false;
 
 export const showsContainment = (doc: Pick<DiagramDocument, "style">): boolean => doc.style?.containment === true;
 /** The stored layout direction (D71); anything but `down` or `right` is ignored. */
@@ -211,4 +219,15 @@ export function visibleDocument(doc: DiagramDocument): DiagramDocument {
   const nodes = doc.nodes.filter((n) => shown(n));
   const ids = new Set(nodes.map((n) => n.id));
   return { ...doc, nodes, edges: doc.edges.filter((e) => ids.has(e.source) && ids.has(e.target)) };
+}
+
+/** Change one part of the frame or the banner from the canvas or the Properties panel (#790); empty text removes the part (`frame`: the whole frame). */
+export function applyFramePart(doc: DiagramDocument, part: "frame" | "title" | "kind" | "legend" | "banner", text: string): DiagramDocument | undefined {
+  if (part === "banner") return applyBanner(doc, text);
+  const cur = frameOf(doc) ?? {};
+  if (part === "frame") return text.trim() === "" ? applyFrame(doc, null) : applyFrame(doc, { ...cur, title: text });
+  if (part === "title" && text.trim() === "") return applyFrame(doc, null);
+  const next: FrameValue = { ...cur };
+  if (text.trim() === "") delete next[part]; else next[part] = text;
+  return applyFrame(doc, next);
 }

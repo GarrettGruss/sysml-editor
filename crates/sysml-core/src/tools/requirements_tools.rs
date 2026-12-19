@@ -2,7 +2,7 @@
 //! requirement, read the verification matrix.
 
 use super::behavior_tools::{guard, locate, raw};
-use super::requirements_model::{document_markdown, matrix_text, Cx};
+use super::requirements_model::{document_markdown, export_markdown, matrix_text, Cx};
 use super::service::summary;
 use super::{Handled, Out, ToolContext};
 use crate::edit::Op;
@@ -10,10 +10,26 @@ use crate::model::names::quote_name;
 use crate::workspace::Eid;
 use serde_json::{json, Value};
 
+/// `sysml export requirements` and the editor's Export Document: the package as Markdown, whole.
+pub fn export_requirements(
+    ctx: &ToolContext,
+    package: &str,
+    matrix: bool,
+    generated: &str,
+) -> Result<String, String> {
+    let (cx, pkg) = package_of(ctx, package)?;
+    Ok(export_markdown(&cx, pkg, package, matrix, generated))
+}
+
 pub(super) fn call(ctx: &ToolContext, name: &str, a: &Value) -> Handled {
     match name {
         "sysml_read_requirements_document" => {
             let (cx, pkg) = package(ctx, a)?;
+            if a["export"].as_bool() == Some(true) {
+                let qn = a["package"].as_str().unwrap_or_default();
+                let at = crate::kpar::created_now();
+                return Ok((Out::Text(export_markdown(&cx, pkg, qn, false, &at)), None));
+            }
             Ok((Out::Text(document_markdown(&cx, pkg)), None))
         }
         "sysml_read_verification_matrix" => {
@@ -39,7 +55,10 @@ pub(super) fn call(ctx: &ToolContext, name: &str, a: &Value) -> Handled {
 }
 
 fn package<'a>(ctx: &'a ToolContext, a: &Value) -> Result<(Cx<'a>, Eid), String> {
-    let qn = a["package"].as_str().unwrap_or_default();
+    package_of(ctx, a["package"].as_str().unwrap_or_default())
+}
+
+fn package_of<'a>(ctx: &'a ToolContext, qn: &str) -> Result<(Cx<'a>, Eid), String> {
     let found = ctx
         .project
         .ws

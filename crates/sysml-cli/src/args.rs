@@ -34,6 +34,8 @@ pub struct Cli {
 pub enum Format {
     Text,
     Json,
+    /// Markdown, only for `export requirements` (other commands refuse it)
+    Md,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, ValueEnum)]
@@ -253,12 +255,6 @@ pub enum Command {
         /// Serve on stdin and stdout
         #[arg(long)]
         stdio: bool,
-        /// Serve on a local socket
-        #[arg(long, value_name = "PATH")]
-        socket: Option<PathBuf>,
-        /// Log level
-        #[arg(long, value_name = "LEVEL")]
-        log_level: Option<String>,
         #[command(subcommand)]
         sub: Option<ServerSub>,
     },
@@ -329,6 +325,12 @@ pub enum Command {
     Tree,
     /// Export the project as a KerML project archive (.kpar)
     Export {
+        /// `requirements PACKAGE`: write the requirements specification of PACKAGE as Markdown
+        #[arg(value_names = ["WHAT", "PACKAGE"], num_args = 0..=2)]
+        what: Vec<String>,
+        /// `export requirements`: write the verification matrix table instead of the document
+        #[arg(long)]
+        matrix: bool,
         /// Write a .kpar archive (.project.json, .meta.json and the model files)
         #[arg(long)]
         kpar: bool,
@@ -472,6 +474,13 @@ pub enum DiagramAction {
     Migrate {
         #[arg(required = true)]
         files: Vec<PathBuf>,
+    },
+    /// Check .sysmld files (files or folders, recursively; default the workspace)
+    Check {
+        paths: Vec<PathBuf>,
+        /// Fail (exit 1) on warnings too
+        #[arg(long)]
+        strict: bool,
     },
 }
 

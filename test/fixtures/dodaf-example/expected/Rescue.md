@@ -51,7 +51,9 @@
 
 _No capability specialises another; the taxonomy is flat._
 
-![CV-2 Capability Taxonomy](images/CV-2.svg)
+![CV-2 Capability Taxonomy](../../Rescue-CV-2.sysmld)
+
+[static image](images/CV-2.svg)
 
 ## OV-1 High-Level Operational Concept Graphic
 
@@ -59,11 +61,15 @@ Show how an incident is received, dispatched and resolved
 
 _This concept graphic is drawn from the model: the operational performers and the connections between them. The operational exchanges are shown in OV-2._
 
-![OV-1 High-Level Operational Concept Graphic](images/OV-1.svg)
+![OV-1 High-Level Operational Concept Graphic](../../Rescue-OV-1.sysmld)
+
+[static image](images/OV-1.svg)
 
 ## OV-2 Operational Resource Flow Description
 
-![OV-2 Operational Resource Flow Description](images/OV-2.svg)
+![OV-2 Operational Resource Flow Description](../../Rescue-OV-2.sysmld)
+
+[static image](images/OV-2.svg)
 
 ## OV-4 Organizational Relationships Chart
 
@@ -87,23 +93,31 @@ _This concept graphic is drawn from the model: the operational performers and th
 
 Each diagram shows one operational activity: the activities it contains, the successions and item flows between them.
 
-![OV-5b](images/OV-5b-HandleIncident.svg)
+![OV-5b](../../Rescue-OV-5b-HandleIncident.sysmld)
+
+[static image](images/OV-5b-HandleIncident.svg)
 
 _OV-5b: flow of the operational activity HandleIncident, its activities and the flows between them._
 
 ## OV-6c Event-Trace Description
 
-![OV-6c Event-Trace Description](images/OV-6c.svg)
+![OV-6c Event-Trace Description](../../Rescue-OV-6c.sysmld)
+
+[static image](images/OV-6c.svg)
 
 ## SV-1 Systems Interface Description
 
 _No interfaces between systems are modelled._
 
-![SV-1 Systems Interface Description](images/SV-1.svg)
+![SV-1 Systems Interface Description](../../Rescue-SV-1.sysmld)
+
+[static image](images/SV-1.svg)
 
 ### SV-1 structure
 
-![SV-1-Structure](images/SV-1-Structure.svg)
+![SV-1-Structure](../../Rescue-SV-1-Structure.sysmld)
+
+[static image](images/SV-1-Structure.svg)
 
 _No specialisation or composition between systems is modelled._
 
@@ -111,13 +125,17 @@ _No specialisation or composition between systems is modelled._
 
 _No resource flows between systems are modelled._
 
-![SV-2 Systems Resource Flow Description](images/SV-2.svg)
+![SV-2 Systems Resource Flow Description](../../Rescue-SV-2.sysmld)
+
+[static image](images/SV-2.svg)
 
 ## SV-4 Systems Functionality Description
 
 The system functions and the functional flows between them. No system is recorded as performing them, so they are not drawn inside systems.
 
-![SV-4](images/SV-4.svg)
+![SV-4](../../Rescue-SV-4.sysmld)
+
+[static image](images/SV-4.svg)
 
 _SV-4: the system functions and the functional flows between them (not grouped by system: no function is allocated to a system)._
 
@@ -131,7 +149,9 @@ The model has no requirements to trace.
 
 ## SV-10c Systems Event-Trace Description
 
-![SV-10c Systems Event-Trace Description](images/SV-10c.svg)
+![SV-10c Systems Event-Trace Description](../../Rescue-SV-10c.sysmld)
+
+[static image](images/SV-10c.svg)
 
 ## StdV-1 Standards Profile
 

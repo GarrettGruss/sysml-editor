@@ -17,7 +17,7 @@ import { allocationLines, type IdResolver } from "./allocation-lines.js";
 import { nestFamily } from "../shared/nest-family.js";
 import { unescapeTerminator } from "../shared/terminator.js";
 import { DOC_SHAPES } from "./authoring.js";
-import { bannerOf, frameOf, nodeStyleOf, exposedPackage, hidesInherited, isFlagged, showsIcons, hiddenCompartments, layoutDirectionOf, showsContainment, showsLegend, visibleDocument } from "./style.js";
+import { bannerOf, frameOf, nodeStyleOf, exposedPackage, hidesInherited, isFlagged, showsIcons, hiddenCompartments, layoutDirectionOf, showsContainment, showsQuickHandles, showsSequenceContext, showsLegend, visibleDocument } from "./style.js";
 
 export type ShapeKind =
   | "definition" | "usage" | "package" | "requirement" | "port" | "unresolved"
@@ -35,6 +35,8 @@ export interface Compartment {
   lines: string[];
   /** Line index to the qualified name of the element that declares the inherited feature on that line. */
   inherited?: Record<number, string>;
+  /** Parts compartment: line index to the part usage the row stands for (issue 681). Each row is an object of its own: selectable, and the start of its composition line. */
+  rows?: Record<number, { qualifiedName: string; props: NodeProps }>;
 }
 
 export interface VmNode {
@@ -125,6 +127,8 @@ export interface VmEdge {
   locked?: string;
   /** The statement is written as part of another declaration and has no statement of its own. */
   implied?: boolean;
+  /** A composition or association drawn from a part listed in the owner's compartment: the qualified name of that part, whose row the line starts at (issue 681). */
+  ownerRow?: string;
   /** The edge's element kind (`succession`, `transition`, `message`, `flow`, ...). */
   elementKind?: string;
 }
@@ -156,9 +160,24 @@ export interface ViewModel {
   hideInherited?: boolean;
   expose?: { package: string; recursive: boolean };
   hiddenCount?: number;
+  /** Quick handles are off for this diagram (style `quickHandles: false`, #680). Absent: on. */
+  quickHandles?: false;
+  /** Sequence views: the part, occurrence or interaction that owns the lifelines, drawn as the enclosing context (#788). */
+  context?: { id: string; keyword: string; label: string; qualifiedName?: string };
   /** The frame and the banner of the diagram (D112). */
-  frame?: { title?: string; kind?: string };
+  frame?: { title?: string; kind?: string; legend?: string };
   banner?: string;
+}
+
+/**
+ * The node a flow end is drawn at (`a.x` is the pin `x` of action `a`). A bare name (`flow from text to parse.text`) is a parameter of
+ * the action that owns the flow: its pin on that action's frame (#728). Falls back to `dflt` when no pin is drawn for the name.
+ */
+export function flowPinEnd(text: string, dflt: string, ownerNode: string | undefined, endNodeOf: (path: string) => string | undefined, pinsOf: ReadonlyMap<string, ReadonlyMap<string, string>>): string {
+  const segs = text.replace(/\s+/g, "").split(".");
+  const last = segs.pop();
+  const action = segs.length ? endNodeOf(segs.join(".")) : ownerNode;
+  return (action !== undefined && last !== undefined ? pinsOf.get(action)?.get(last.replace(/^'|'$/g, "")) : undefined) ?? dflt;
 }
 
 /** An `alt` frame: each branch is a guard and the ids of its message edges. */
@@ -233,14 +252,25 @@ function directed(e: Element): string {
 function compartmentsOf(e: Element, shown: Set<Element>, index: ModelReader, withOwn: boolean, inheritedOwner?: string, dodaf = false): Compartment[] {
   // A DoDAF view does not list the standards a system cites (`ref item nena : NenaI3`, #259).
   const cited = (m: Element): boolean => dodaf && isRefUsage(index, m) && m.typeNames.some((t) => { const r = index.resolve(t, m); return r !== undefined && dodafNames(index, r).includes("Standard"); });
-  const groups = new Map<string, { lines: string[]; inherited: Record<number, string> }>();
-  const group = (kind: string) => groups.get(kind) ?? groups.set(kind, { lines: [], inherited: {} }).get(kind)!;
+  const groups = new Map<string, { lines: string[]; inherited: Record<number, string>; rows: Record<number, { qualifiedName: string; props: NodeProps }> }>();
+  const group = (kind: string) => groups.get(kind) ?? groups.set(kind, { lines: [], inherited: {}, rows: {} }).get(kind)!;
+  const row = (g: { lines: string[]; rows: Record<number, { qualifiedName: string; props: NodeProps }> }, m: Element, locked?: string) => {
+    if (m.kind !== "part" || m.qualifiedName === undefined) return;
+    g.rows[g.lines.length] = { qualifiedName: m.qualifiedName, props: {
+      kind: m.kind, isUsage: m.isUsage, qualifiedName: m.qualifiedName,
+      ...(m.name !== undefined ? { name: m.name } : {}), ...(m.shortName !== undefined ? { shortName: m.shortName } : {}),
+      ...(m.types.length ? { type: m.types.join(", ") } : {}), ...(m.multiplicity !== undefined ? { multiplicity: m.multiplicity } : {}),
+      ...(m.documentation !== undefined ? { documentation: unescapeTerminator(m.documentation) } : {}),
+      ...(isLibraryUri(m.uri) ? { locked: "library" as const } : locked !== undefined ? { locked: "inherited" as const } : {}),
+    } };
+  };
   if (withOwn) {
     for (const m of e.members) {
       if (shown.has(m) || m.name === undefined || !m.isUsage || m.ends.length >= 2 || cited(m)) continue;
       const g = group(m.direction ? "parameter" : m.kind);
       // Lines of a node that is itself inherited (or lies beneath an inherited feature) are inherited too.
       if (inheritedOwner !== undefined) g.inherited[g.lines.length] = inheritedOwner;
+      row(g, m, inheritedOwner);
       g.lines.push(directed(m) + m.name + typed(m));
     }
   }
@@ -249,9 +279,10 @@ function compartmentsOf(e: Element, shown: Set<Element>, index: ModelReader, wit
     if (shown.has(member) || cited(member)) continue;
     const g = group(member.direction ? "parameter" : member.kind);
     g.inherited[g.lines.length] = declaredIn.qualifiedName ?? declaredIn.name ?? "";
+    row(g, member, g.inherited[g.lines.length]);
     g.lines.push(directed(member) + member.name + typed(member));
   }
-  return [...groups].map(([kind, g]) => ({ title: kind.endsWith("s") ? kind : kind + "s", lines: g.lines, ...(Object.keys(g.inherited).length ? { inherited: g.inherited } : {}) }));
+  return [...groups].map(([kind, g]) => ({ title: kind.endsWith("s") ? kind : kind + "s", lines: g.lines, ...(Object.keys(g.inherited).length ? { inherited: g.inherited } : {}), ...(Object.keys(g.rows).length ? { rows: g.rows } : {}) }));
 }
 
 const REQUIREMENT_PARTS: readonly [kind: string, title: string][] = [["require constraint", "require"], ["assume constraint", "assume"], ["stakeholder", "stakeholders"], ["frame concern", "frames"]];
@@ -584,12 +615,8 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
           // A flow runs from pin to pin: the ends are written as paths to features (`a.x`).
           const f = analyze(index, el.owner).flows.find((x) => x.statement === el);
           if (f) {
-            const pinEnd = (text: string, dflt: string): string => {
-              const segs = text.replace(/\s+/g, "").split(".");
-              const last = segs.pop();
-              const action = segs.length ? endNode({ scope: el.owner!, text: segs.join(".") }) : undefined;
-              return (action !== undefined && last !== undefined ? pinsOf.get(action)?.get(last.replace(/^'|'$/g, "")) : undefined) ?? dflt;
-            };
+            const ownerNode = nodeOfElement.get(el.owner);
+            const pinEnd = (text: string, dflt: string): string => flowPinEnd(text, dflt, ownerNode, (path) => endNode({ scope: el.owner!, text: path }), pinsOf);
             source = pinEnd(f.sourceText, source);
             target = pinEnd(f.targetText, target);
           }
@@ -623,11 +650,11 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
   const containment = doc.kind === "requirements" && showsContainment(doc);
   if (general || containment) {
     const have = new Set(edges.map((e) => `${e.style}\u0000${e.source}\u0000${e.target}`));
-    const add = (style: EdgeStyle, source: string, target: string, label?: string) => {
+    const add = (style: EdgeStyle, source: string, target: string, label?: string, ownerRow?: string) => {
       const key = `${style}\u0000${source}\u0000${target}`;
       if (source === target || have.has(key)) return;
       have.add(key);
-      edges.push({ id: `d:${style}:${source}:${target}`, source, target, style, derived: true, resolved: true, ...(label ? { label } : {}) });
+      edges.push({ id: `d:${style}:${source}:${target}`, source, target, style, derived: true, resolved: true, ...(label ? { label } : {}), ...(ownerRow ? { ownerRow } : {}) });
     };
     if (containment) {
       // D73: owned requirement usages drawn as separate nodes get a composition edge from their owner.
@@ -706,7 +733,7 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
             const tid = t ? nodeOfElement.get(t) : undefined;
             if (tid === undefined) continue;
             const label = m.name ? m.name + (m.multiplicity ? ` ${m.multiplicity}` : "") : undefined;
-            add(isReferenceUsage(index, m) ? "association" : "composition", id, tid, label);
+            add(isReferenceUsage(index, m) ? "association" : "composition", id, tid, label, m.kind === "part" ? m.qualifiedName : undefined);
           }
         }
         for (const s of el.specializes) {
@@ -756,7 +783,10 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
   }
   const fragments = doc.kind === "sequence" ? sequenceFragments(edges, resolution, doc) : [];
   const hiddenCount = fullDoc.nodes.filter((n) => isFlagged(n, "hidden")).length;
-  const options = { ...(showsIcons(doc) ? { icons: true } : {}), ...(hidesInherited(doc) ? { hideInherited: true } : {}), ...(exposedPackage(doc) ? { expose: exposedPackage(doc)! } : {}), ...(hiddenCount ? { hiddenCount } : {}) };
+  // A Sequence View draws the part, occurrence or interaction that owns the lifelines as the context they sit in (#788; SysML v2 §8.2.3.9).
+  const ctxEl = hiddenRoot !== undefined && showsSequenceContext(doc) ? resolution.get(hiddenRoot) : undefined;
+  const context = hiddenRoot !== undefined && ctxEl ? { id: hiddenRoot, keyword: `«${ctxEl.kind}»`, label: ctxEl.name ?? doc.root.split("::").pop() ?? doc.root, ...(ctxEl.qualifiedName !== undefined ? { qualifiedName: ctxEl.qualifiedName } : {}) } : undefined;
+  const options = { ...(context ? { context } : {}), ...(showsQuickHandles(doc) ? {} : { quickHandles: false as const }), ...(showsIcons(doc) ? { icons: true } : {}), ...(hidesInherited(doc) ? { hideInherited: true } : {}), ...(exposedPackage(doc) ? { expose: exposedPackage(doc)! } : {}), ...(hiddenCount ? { hiddenCount } : {}) };
   const vm: ViewModel = { kind: doc.kind, root: doc.root, nodes, edges, descriptions: showsDescriptions(doc), ...(showsLegend(doc) ? { legend: true } : {}), ...(showsContainment(doc) ? { containment: true } : {}), ...(layoutDirectionOf(doc) ? { layoutDirection: layoutDirectionOf(doc)! } : {}), ...(fragments.length ? { fragments } : {}), ...(frameOf(doc) ? { frame: frameOf(doc)! } : {}), ...(bannerOf(doc) ? { banner: bannerOf(doc)! } : {}), ...options };
   return hidesInherited(doc) ? withoutInherited(vm) : vm;
 }

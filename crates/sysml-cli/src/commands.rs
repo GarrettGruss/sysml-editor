@@ -1,6 +1,7 @@
 //! Command behaviour. Only `parse` and `format` run; the edit verbs only parse their arguments.
 
 use crate::args::{Cli, Command, DiagramAction, FailOn, Format};
+use crate::check_cmd::usage;
 use crate::envelope::{self, EXIT_FINDINGS, EXIT_IO, EXIT_OK};
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
@@ -54,6 +55,17 @@ pub fn run(cli: &Cli) -> i32 {
     {
         return serve_model_documents();
     }
+
+    // `--format md` is only for `export requirements` (#687); elsewhere it is a usage error,
+    // not silently text.
+    if cli.format == Format::Md
+        && !matches!(&cli.command, Command::Export { what, .. } if !what.is_empty())
+    {
+        eprintln!(
+            "error: --format md is only supported by `sysml export requirements`; use --format text or json"
+        );
+        return crate::check_cmd::EXIT_USAGE;
+    }
     let out = match &cli.command {
         Command::Mcp { sub: Some(sub), .. } => crate::mcp::sub_command(&ws, sub),
         Command::Server { sub: Some(_), .. } => crate::server_cmd::status(&ws),
@@ -79,6 +91,13 @@ pub fn run(cli: &Cli) -> i32 {
         Command::Diagram {
             action: DiagramAction::Migrate { files },
         } => diagram_migrate(&ws, &rebase(files)),
+        Command::Diagram {
+            action: DiagramAction::Check { paths, strict },
+        } => crate::diagram_check_cmd::run(&ws, &rebase(paths), *strict),
+        Command::Server { sub: None, .. } => usage(
+            "sysml server needs --stdio (or the `status` action); sockets and log levels are not supported."
+                .to_string(),
+        ),
         Command::Skills {
             project,
             dir,
@@ -116,6 +135,20 @@ pub fn run(cli: &Cli) -> i32 {
         }
         Command::Tree => crate::project_cmd::tree(&ws, &cli.library_path),
         Command::Export {
+            what,
+            matrix,
+            output,
+            ..
+        } if !what.is_empty() => crate::project_cmd::export_requirements(
+            &ws,
+            what,
+            cli.format == Format::Md,
+            *matrix,
+            output.as_deref(),
+        ),
+        Command::Export {
+            what: _,
+            matrix: _,
             kpar,
             output,
             with_diagrams,
@@ -181,7 +214,7 @@ pub fn run(cli: &Cli) -> i32 {
             );
             println!("{env}");
         }
-        Format::Text => {
+        Format::Text | Format::Md => {
             if cli.quiet {
                 let edit = matches!(
                     cli.command,

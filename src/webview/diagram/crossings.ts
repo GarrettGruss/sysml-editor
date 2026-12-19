@@ -44,11 +44,24 @@ function bendCrossing(a: readonly Pt[], b: readonly Pt[]): { at: Pt; aSeg: numbe
       if (len === 0) continue;
       const t = ((v.x - p.x) * dx + (v.y - p.y) * dy) / len;
       if (t <= END_EPS || t >= len - END_EPS || Math.abs((v.x - p.x) * dy - (v.y - p.y) * dx) / len > 0.5) continue;
-      const side = (r: Pt) => dx * (r.y - p.y) - dy * (r.x - p.x);
+      // A neighbour on the line itself (a shared trunk) is neither side: the line touches there, it does not pass through.
+      const side = (r: Pt) => { const d = (dx * (r.y - p.y) - dy * (r.x - p.x)) / len; return Math.abs(d) < 0.5 ? 0 : d; };
       if (side(a[i - 1]!) * side(a[i + 1]!) < 0) return { at: { x: v.x, y: v.y }, aSeg: i - 1, bSeg: j - 1 };
     }
   }
   return undefined;
+}
+
+/** Lines that start or end at one point (within this) leave or meet there: that is a junction, not a crossing (issue 765). */
+const SHARED_END = 3;
+/** Crossings this close to a shared end are the lines parting from it. */
+const SHARED_CLEAR = 12;
+
+/** The end points that two routes share. */
+function sharedEnds(a: readonly Pt[], b: readonly Pt[]): Pt[] {
+  const out: Pt[] = [];
+  for (const p of [a[0]!, a[a.length - 1]!]) for (const q of [b[0]!, b[b.length - 1]!]) if (Math.hypot(p.x - q.x, p.y - q.y) <= SHARED_END) out.push(p);
+  return out;
 }
 
 /**
@@ -69,6 +82,8 @@ export function findCrossings(routes: ReadonlyMap<string, readonly Pt[]>, order:
       const pb = routes.get(ids[b]!)!;
       if (pb.length < 2) continue;
       const before = out.length;
+      const shared = sharedEnds(pa, pb);
+      const apart = (at: Pt) => shared.every((p) => Math.hypot(at.x - p.x, at.y - p.y) > SHARED_CLEAR);
       for (let i = 1; i < pa.length; i++) {
         const a0 = pa[i - 1]!, a1 = pa[i]!;
         const ax0 = Math.min(a0.x, a1.x) - 1, ax1 = Math.max(a0.x, a1.x) + 1, ay0 = Math.min(a0.y, a1.y) - 1, ay1 = Math.max(a0.y, a1.y) + 1;
@@ -76,13 +91,13 @@ export function findCrossings(routes: ReadonlyMap<string, readonly Pt[]>, order:
           const b0 = pb[j - 1]!, b1 = pb[j]!;
           if (Math.max(b0.x, b1.x) < ax0 || Math.min(b0.x, b1.x) > ax1 || Math.max(b0.y, b1.y) < ay0 || Math.min(b0.y, b1.y) > ay1) continue;
           const at = segmentCrossing(a0, a1, b0, b1);
-          if (at) out.push({ under: ids[a]!, over: ids[b]!, at, underSeg: i - 1, overSeg: j - 1 });
+          if (at && apart(at)) out.push({ under: ids[a]!, over: ids[b]!, at, underSeg: i - 1, overSeg: j - 1 });
         }
       }
       if (out.length === before) {
         const u = bendCrossing(pa, pb);
-        if (u) out.push({ under: ids[a]!, over: ids[b]!, at: u.at, underSeg: u.aSeg, overSeg: u.bSeg });
-        else { const w = bendCrossing(pb, pa); if (w) out.push({ under: ids[a]!, over: ids[b]!, at: w.at, underSeg: w.bSeg, overSeg: w.aSeg }); }
+        if (u && apart(u.at)) out.push({ under: ids[a]!, over: ids[b]!, at: u.at, underSeg: u.aSeg, overSeg: u.bSeg });
+        else if (!u) { const w = bendCrossing(pb, pa); if (w && apart(w.at)) out.push({ under: ids[a]!, over: ids[b]!, at: w.at, underSeg: w.bSeg, overSeg: w.aSeg }); }
       }
     }
   }

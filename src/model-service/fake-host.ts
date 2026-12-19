@@ -67,6 +67,11 @@ export class FakeHost implements ModelHost {
     for (const [uri, text] of this.buffers) this.index.setDocument(uri, text);
   }
 
+  openDiagramText(uri: string): string | undefined {
+    const d = this.diagramMemory.get(uri);
+    return d ? serializeDiagram(d) : undefined;
+  }
+
   async currentText(uri: string): Promise<string | undefined> {
     return this.buffers.get(uri) ?? this.diagramDisk.get(uri);
   }

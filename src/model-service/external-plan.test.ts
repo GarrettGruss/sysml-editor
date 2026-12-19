@@ -35,6 +35,24 @@ describe("applyExternalPlan (sysml/applyPlan shares the model edit path)", () =>
     expect(host.followedItems).toEqual([{ uri: D2, nodes: ["n1"], edges: [] }]);
   });
 
+  test("an open diagram is checked against its memory when the plan was made from it, else against its file", async () => {
+    const memory = JSON.parse(diagram("P::A"));
+    memory.nodes[0].x = 333; // unsaved layout: memory and file differ
+    const setup = () => {
+      const host = new FakeHost();
+      host.addDocument(U, TEXT);
+      host.diagramDisk.set(D2, diagram("P::A"));
+      host.diagramMemory.set(D2, structuredClone(memory));
+      return host;
+    };
+    const planFrom = (text: string) => rename(TEXT, { sources: [sourceOf(U, TEXT), sourceOf(D2, text)], diagramUpdates: [{ uri: D2, text: diagram("P::B") }] });
+    const fromMemory = setup();
+    const mem = fromMemory.openDiagramText(D2)!;
+    expect((await new ModelService(fromMemory).applyExternalPlan(planFrom(mem), { memoryDiagrams: true })).ok).toBe(true);
+    expect((await new ModelService(setup()).applyExternalPlan(planFrom(diagram("P::A")))).ok).toBe(true);
+    expect((await new ModelService(setup()).applyExternalPlan(planFrom(mem))).ok).toBe(false);
+  });
+
   test("a stale plan changes nothing and is not re-planned", async () => {
     const host = new FakeHost();
     host.addDocument(U, TEXT);

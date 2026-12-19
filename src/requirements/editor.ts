@@ -14,7 +14,7 @@ import { RequirementsController, type ControllerResult, type Navigation, type Pi
 import type { Gesture, HostToWebview, Intent, RequirementsMetrics, RequirementsScope, ViewMode, WebviewToHost } from "./protocol.js";
 import { parseIntent } from "./intent-guard.js";
 import { isRequirement } from "../shared/requirement-kind.js";
-import { buildState, scopeRoot } from "./view-model.js";
+import { buildState, canExportDocument, scopeRoot } from "./view-model.js";
 import { matrixToCsv, matrixToMarkdown } from "./matrix.js";
 
 export const REQUIREMENTS_VIEW_TYPE = "sysml.requirements";
@@ -217,6 +217,7 @@ export class RequirementsEditor implements vscode.Disposable {
     if (!p.ready) return;
     await this.readReady.catch(() => undefined);
     const state = buildState(this.read, p.scope, (uri) => this.service.blockedReason(uri) === undefined);
+    state.canExportDocument = canExportDocument(p.scope, this.exportDocumentText !== undefined);
     const hash = JSON.stringify(state);
     if (!force && hash === p.lastHash) return;
     p.lastHash = hash;
@@ -303,7 +304,7 @@ export class RequirementsEditor implements vscode.Disposable {
       return { ok: false, message: checked.reason };
     }
     try {
-      result = checked.intent.type === "exportMatrix" ? await this.exportMatrix(p, checked.intent.format, undefined, checked.intent.attributes) : await this.controller(p.scope).handle(checked.intent);
+      result = checked.intent.type === "exportMatrix" ? await this.exportMatrix(p, checked.intent.format, undefined, checked.intent.attributes) : checked.intent.type === "exportDocument" ? await this.exportDocument(p) : await this.controller(p.scope).handle(checked.intent);
     } catch (e) {
       result = { ok: false, message: e instanceof Error ? e.message : String(e) };
     }
@@ -313,6 +314,19 @@ export class RequirementsEditor implements vscode.Disposable {
     // Always draw what the model says now (a refused edit must not leave a changed field on screen).
     await this.render(p, true);
     return result;
+  }
+
+  /** The whole document as Markdown from the server (set by the extension; the Rust core writes it, #687). */
+  exportDocumentText?: (packageQn: string) => Promise<string>;
+
+  /** Write the specification document as Markdown to a file the user chooses. */
+  private async exportDocument(p: Panel): Promise<ControllerResult> {
+    if (p.scope.kind === "file" || !this.exportDocumentText) return { ok: false, message: "There is no document for this scope." };
+    const qn = p.scope.qualifiedName;
+    const dest = await this.diagramUi().saveFile(vscode.workspace.workspaceFolders?.[0] ? vscode.Uri.joinPath(vscode.workspace.workspaceFolders[0].uri, `${qn.replace(/[^A-Za-z0-9_.-]+/g, "-")}-requirements.md`) : undefined, "Export Document", { Markdown: ["md"] });
+    if (!dest) return { ok: true, message: "cancelled" };
+    await writeFile(dest.fsPath, await this.exportDocumentText(qn), "utf8");
+    return { ok: true, message: `Exported ${dest.fsPath}` };
   }
 
   /** Write the matrix as CSV or Markdown to `target`, or to a file the user chooses. */

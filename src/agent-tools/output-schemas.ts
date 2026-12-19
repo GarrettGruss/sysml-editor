@@ -153,7 +153,8 @@ export const OUTPUT_SCHEMAS: Record<string, Obj> = {
       path: str,
       document: str,
       planOnly: bool,
-      views: arr(obj({ id: str, form: str, status: str, note: str, image: str, diagram: str, diagramCreated: bool, reloaded: bool, kept: bool }, ["id", "status"])),
+      viewCount: num,
+      views: arr(obj({ id: str, form: str, status: str, note: str, image: str, diagram: str, diagramCreated: bool, reloaded: bool, kept: bool, partOf: str }, ["id", "status"])),
       gaps: arr(obj({ view: str, message: str, element: str }, ["view", "message"])),
       missing: d("View id to what is missing for it.", anyObj),
       overwriteRefused: strings,
@@ -190,6 +191,10 @@ export const OUTPUT_SCHEMAS: Record<string, Obj> = {
   sysml_physical_check: obj(
     { files: int, summary: obj({ errors: int, warnings: int }, ["errors", "warnings"]), diagnostics: objs },
     ["files", "summary", "diagnostics"],
+  ),
+  sysml_diagram_check: obj(
+    { files: int, summary: obj({ errors: int, warnings: int }, ["errors", "warnings"]), ok: bool, diagnostics: objs },
+    ["files", "summary", "ok", "diagnostics"],
   ),
 
   sysml_ui_command: obj({ command: str, completed: bool, result: {}, prompts: uiPrompts, note: str }, ["command", "completed", "prompts"]),

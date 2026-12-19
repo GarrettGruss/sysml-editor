@@ -128,6 +128,8 @@ export interface RequirementsState {
   configurations?: ConfigurationsVM;
   /** Why the scope cannot be shown (no such package, file without a package), when it cannot. */
   problem?: string;
+  /** The host can write the document as Markdown (the server is available and the scope is a package); the button is hidden otherwise (#817). */
+  canExportDocument?: boolean;
 }
 
 /** What the webview asks the host to do. */
@@ -162,7 +164,9 @@ export type Intent =
   /** Choose the variant of a variation point of the configurations table's root (a usage); without `variant` the choice is cleared. */
   | { type: "setVariant"; rootQn: string; point: string; variant?: string }
   /** Write the matrix as CSV or Markdown to a file the user chooses. */
-  | { type: "exportMatrix"; format: "csv" | "markdown"; attributes?: string[] };
+  | { type: "exportMatrix"; format: "csv" | "markdown"; attributes?: string[] }
+  /** Write the document as Markdown (never truncated, with a header line) to a file the user chooses. */
+  | { type: "exportDocument"; format: "markdown" };
 
 export type Gesture = RequirementsGesture;
 

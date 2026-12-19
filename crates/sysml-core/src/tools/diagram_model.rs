@@ -253,6 +253,41 @@ pub(super) fn relation_of(ctx: &ToolContext, n: N) -> Option<Relation> {
     None
 }
 
+/// Satisfy and verify statements anywhere in the workspace, wherever they are owned.
+fn workspace_requirement_statements(ctx: &ToolContext) -> Vec<N> {
+    let ws = &ctx.project.ws;
+    let mut out = Vec::new();
+    for (slot, _) in ws.workspace_docs() {
+        for (i, x) in ws.tree(slot).elements.iter().enumerate() {
+            if x.kind.contains("satisfy") || x.kind.contains("verify") {
+                out.push(N::El(ws.eid(slot, i as _)));
+            }
+        }
+    }
+    out
+}
+
+/// Adds the satisfy and verify lines among the shown elements of a requirements diagram.
+fn add_requirement_lines(
+    ctx: &ToolContext,
+    r: &Resolver,
+    uri: &str,
+    doc: Value,
+) -> Result<Value, String> {
+    if doc["kind"] != "requirements" {
+        return Ok(doc);
+    }
+    // Lines do not change which element a node shows: resolve the nodes once.
+    let res = resolve_doc(ctx, uri, &doc);
+    let mut cur = doc;
+    for cand in workspace_requirement_statements(ctx) {
+        if relation_of(ctx, cand).is_some() {
+            cur = add_element(ctx, r, uri, &cur, cand, None, Some(&res))?.doc;
+        }
+    }
+    Ok(cur)
+}
+
 /// `endElement`: the element an end names (the deepest shown one along a dotted name), or without
 /// a name the nearest owner of the scope for which `has` holds.
 pub(super) fn end_element(
@@ -275,17 +310,13 @@ pub(super) fn end_element(
         }
         return None;
     };
-    let flat: String = text
-        .chars()
-        .filter(|c| !c.is_whitespace())
-        .collect::<String>()
-        .replace("::", ".");
-    let mut segs = flat.split('.');
+    let segs_v = crate::model::names::split_qualified(text);
+    let mut segs = segs_v.iter().map(String::as_str);
     let first = segs.next().unwrap_or("");
     let mut el = if first.is_empty() {
         None
     } else {
-        r.resolve(first, end.scope)
+        r.resolve(&crate::model::names::quote_name(first), end.scope)
     };
     let mut hit = el.filter(|&e| has(N::El(e))).map(N::El);
     for seg in segs {
@@ -298,7 +329,13 @@ pub(super) fn end_element(
     hit
 }
 
-fn member_of(ctx: &ToolContext, r: &Resolver, el: Eid, name: &str, depth: u32) -> Option<Eid> {
+pub(super) fn member_of(
+    ctx: &ToolContext,
+    r: &Resolver,
+    el: Eid,
+    name: &str,
+    depth: u32,
+) -> Option<Eid> {
     let p = ctx.project;
     let own =
         p.ws.members(el)
@@ -448,6 +485,19 @@ pub(super) fn add_element(
         let (Some(from), Some(to)) = (from, to) else {
             return Ok(same(None));
         };
+        // A requirements view shows requirement relationships, not interconnections.
+        if doc["kind"] == "requirements"
+            && matches!(rel.kind, "other")
+            && ["connection", "interface", "binding", "connect", "bind"]
+                .iter()
+                .any(|w| bm::kind(ctx.project, n).split(' ').any(|k| k == *w))
+        {
+            return Ok(same(None));
+        }
+        // Ends naming different nested parts that are not drawn fall on one node: no self-loop.
+        if from == to && rel.source.text != rel.target.text {
+            return Ok(same(None));
+        }
         let id = next_id(doc, 'e');
         let mut e = Map::new();
         e.insert("id".into(), json!(id));
@@ -559,9 +609,16 @@ pub(super) fn add_elements(
             .as_deref()
             .and_then(|pid| res0.get(pid).copied().flatten());
         let mut owners: Vec<N> = Vec::new();
+        let mut up = el_owner.and_then(|o| p.ws.owner(o));
+        let mut chain: Vec<N> = Vec::new();
+        while let Some(u) = up {
+            chain.push(N::El(u));
+            up = p.ws.owner(u);
+        }
         for o in [Some(el), el_owner.map(N::El), parent_el, root_el]
             .into_iter()
             .flatten()
+            .chain(chain)
         {
             if !owners.contains(&o) {
                 owners.push(o);
@@ -580,6 +637,14 @@ pub(super) fn add_elements(
                 }
             }
         }
+    }
+    // Once for all the elements: the workspace scan is the costly part on a large model.
+    if out.doc["kind"] == "requirements" {
+        let before = items(&out.doc, "edges").len();
+        out.doc = add_requirement_lines(ctx, r, uri, out.doc)?;
+        let all = items(&out.doc, "edges");
+        out.added
+            .extend(all[before..].iter().map(|e| id_of(e).to_string()));
     }
     Ok(out)
 }
@@ -863,6 +928,15 @@ pub(super) fn view_model(ctx: &ToolContext, r: &Resolver, full: &Value, res: &Re
         end_element(ctx, r, end, &|x| node_of.contains_key(&x))
             .and_then(|e| node_of.get(&e).cloned())
     };
+    let mut pins_of: HashMap<String, HashMap<String, String>> = HashMap::new();
+    for (pid, _, attached, el) in pin_nodes(ctx, &doc, res) {
+        if let Some(name) = el["name"].as_str() {
+            pins_of
+                .entry(attached)
+                .or_default()
+                .insert(name.to_string(), pid);
+        }
+    }
     for e in items(&doc, "edges") {
         let (s0, t0) = (
             e["source"].as_str().unwrap_or_default(),
@@ -880,6 +954,30 @@ pub(super) fn view_model(ctx: &ToolContext, r: &Resolver, full: &Value, res: &Re
             }
             if let Some(t) = vm_end(&rel.target) {
                 target = t;
+            }
+            // A flow runs from pin to pin (`flowPinEnd` of view-model.ts, #728): `a.x` is the pin `x` of step `a`, a bare
+            // name a parameter of the action that owns the flow.
+            if let (true, Some(x)) = (rel.kind == "flow" && !pins_of.is_empty(), el) {
+                let owner = bm::owner_of(p, x);
+                let ends = ends_of(ctx, x);
+                if let (Some(o), true) = (owner, ends.len() >= 2) {
+                    if bm::analyze(p, o)
+                        .flows
+                        .iter()
+                        .any(|f| Some(f.statement) == x.el())
+                    {
+                        let owner_node = node_of.get(&N::El(o)).map(String::as_str);
+                        let end_of = |path: &str| vm_end(&text_end(o, path));
+                        source = flow_pin_end(&ends[0], source, owner_node, &end_of, &pins_of);
+                        target = flow_pin_end(
+                            &ends[ends.len() - 1],
+                            target,
+                            owner_node,
+                            &end_of,
+                            &pins_of,
+                        );
+                    }
+                }
             }
             if rel.kind == "derivation" {
                 style = "derivation";
@@ -1206,6 +1304,31 @@ pub(super) fn view_model(ctx: &ToolContext, r: &Resolver, full: &Value, res: &Re
             .retain(|e| !gone.contains(&e.source) && !gone.contains(&e.target));
     }
     vm
+}
+
+/// `flowPinEnd` of view-model.ts: the node a flow end `text` is drawn at. `a.x` is the pin `x` of the node of
+/// step `a`; a bare name is a parameter of the action that owns the flow, the pin on `owner_node` (#728).
+/// Falls back to `dflt` when no pin is drawn for the name.
+pub(super) fn flow_pin_end(
+    text: &str,
+    dflt: String,
+    owner_node: Option<&str>,
+    end_node_of: &dyn Fn(&str) -> Option<String>,
+    pins_of: &HashMap<String, HashMap<String, String>>,
+) -> String {
+    let t: String = text.chars().filter(|c| !c.is_whitespace()).collect();
+    let mut segs: Vec<&str> = t.split('.').collect();
+    let last = segs.pop().unwrap_or_default();
+    let action = if segs.is_empty() {
+        owner_node.map(str::to_string)
+    } else {
+        end_node_of(&segs.join("."))
+    };
+    let name = last.strip_prefix('\'').unwrap_or(last);
+    let name = name.strip_suffix('\'').unwrap_or(name);
+    action
+        .and_then(|a| pins_of.get(&a)?.get(name).cloned())
+        .unwrap_or(dflt)
 }
 
 /// The parameter pins an Action Flow view draws (`addPins`): the directed features of every action
@@ -1588,6 +1711,14 @@ pub(super) fn is_structure(kind: &str) -> bool {
     matches!(base, "part" | "item" | "interface" | "connection")
 }
 
+/// A part, item or other structure that owns `perform` or other action steps (#768).
+pub(super) fn performs_actions(ctx: &ToolContext, e: Eid) -> bool {
+    is_structure(bm::eff_kind(ctx.project.ws.el(e)))
+        && bm::members_of(ctx.project, e)
+            .into_iter()
+            .any(|m| bm::is_action_node(ctx.project, N::El(m)))
+}
+
 pub(super) fn owns_messages(ctx: &ToolContext, e: Eid) -> bool {
     bm::members_of(ctx.project, e)
         .into_iter()
@@ -1604,7 +1735,7 @@ pub(super) fn root_problem(ctx: &ToolContext, kind: &str, root: Eid) -> Option<S
     };
     match kind {
         "interconnection" if !is_structure(k) => Some(format!("An Interconnection View needs a part, item, interface or connection definition or usage as its root; {what} is none of these.")),
-        "actionFlow" if !is_action_like(k) => Some(format!("An Action Flow View needs an action or an action definition as its root; {what} is neither.")),
+        "actionFlow" if !is_action_like(k) && !performs_actions(ctx, root) => Some(format!("An Action Flow View needs an action, an action definition, or a part (definition) that performs actions as its root; {what} is none of these.")),
         "stateTransition" if !bm::is_state_kind(k) => Some(format!("A State Transition View needs a state or a state definition as its root; {what} is neither.")),
         "sequence" if !owns_messages(ctx, root) => Some(format!("A Sequence View needs an occurrence, part or interaction that owns messages as its root; {what} owns no `message`.")),
         _ => None,
@@ -1681,6 +1812,13 @@ pub(super) fn create_diagram(
     if kind == "requirements" && allow.is_none() {
         members = requirements_members(ctx, &r, members);
     }
+    // Given elements that are not direct members of the root (nested, or in another package).
+    let extra: Vec<Eid> = elements
+        .iter()
+        .flat_map(|e| e.iter())
+        .filter_map(|q| p.ws.with_qualified_name(q).first().copied())
+        .filter(|&e| e != root && !members.contains(&e) && !p.ws.is_library(e))
+        .collect();
     let src = source_file(ctx, N::El(root));
     let doc = json!({"version": 1, "kind": kind, "root": root_qn, "sources": [src], "nodes": [], "edges": []});
     let mut doc = add_element(ctx, &r, uri, &doc, N::El(root), None, None)?.doc;
@@ -1715,6 +1853,15 @@ pub(super) fn create_diagram(
         )?
         .doc;
     }
+    let extra_nodes: Vec<N> = extra
+        .iter()
+        .filter(|&&e| !is_rel(e))
+        .map(|&e| N::El(e))
+        .collect();
+    if !extra_nodes.is_empty() {
+        doc = add_elements(ctx, &r, uri, &doc, &extra_nodes)?.doc;
+    }
+    members.extend(extra.iter().copied().filter(|&e| is_rel(e)));
     if kind == "requirements" {
         for &m in members.iter().filter(|&&m| is_rel(m)) {
             let Some(rel) = relation_of(ctx, N::El(m)) else {
@@ -1737,7 +1884,27 @@ pub(super) fn create_diagram(
     for &m in members.iter().filter(|&&m| is_rel(m)) {
         doc = add_element(ctx, &r, uri, &doc, N::El(m), None, Some(&res))?.doc;
     }
-    Ok(doc)
+    if allow.is_some() {
+        // The lines between the listed elements, wherever their statements are owned.
+        let res = resolve_doc(ctx, uri, &doc);
+        let mut owners: Vec<Eid> = vec![root];
+        for n in res.values().flatten() {
+            let Some(e) = n.el() else { continue };
+            for o in [Some(e), p.ws.owner(e)].into_iter().flatten() {
+                if !owners.contains(&o) {
+                    owners.push(o);
+                }
+            }
+        }
+        for o in owners {
+            for (cand, _) in owned(ctx, o) {
+                if relation_of(ctx, cand).is_some() {
+                    doc = add_element(ctx, &r, uri, &doc, cand, None, Some(&res))?.doc;
+                }
+            }
+        }
+    }
+    add_requirement_lines(ctx, &r, uri, doc)
 }
 
 /// `createBehavior`: the root and what it owns, nested, then the successions, flows or transitions.
@@ -1813,4 +1980,30 @@ fn create_behavior(
         }
     }
     Ok(doc)
+}
+
+#[cfg(test)]
+mod flow_pin_tests {
+    use super::flow_pin_end;
+    use std::collections::HashMap;
+
+    /// The same input as "flow ends at the action's own parameters (#728)" in sequence-context.test.ts.
+    #[test]
+    fn flow_ends_at_the_actions_own_parameters() {
+        let pins: HashMap<String, HashMap<String, String>> =
+            [("root", "pin:root:text"), ("parse", "pin:parse:text")]
+                .into_iter()
+                .map(|(a, p)| {
+                    (
+                        a.to_string(),
+                        HashMap::from([("text".to_string(), p.to_string())]),
+                    )
+                })
+                .collect();
+        let end_node_of = |p: &str| (p == "parse").then(|| "parse".to_string());
+        let f = |t: &str, d: &str| flow_pin_end(t, d.into(), Some("root"), &end_node_of, &pins);
+        assert_eq!(f("text", "root"), "pin:root:text");
+        assert_eq!(f("parse.text", "x"), "pin:parse:text");
+        assert_eq!(f("other", "root"), "root");
+    }
 }

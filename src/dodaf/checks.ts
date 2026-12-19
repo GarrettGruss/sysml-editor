@@ -116,3 +116,52 @@ export function weakFlowGap(index: ModelReader, root: Element): Gap | undefined 
   if (weak.length === 0) return undefined;
   return { view: "SV-4", message: `SV-4 function chain is weak: ${weak.slice(0, 12).join("; ")}${weak.length > 12 ? "; ..." : ""}. Give each flow between functions the item that one function outputs and the next takes in (matching types)` };
 }
+
+/** Flows under `root` that carry a named item, with the item, its resolved element and the two end elements. */
+function itemFlows(index: ModelReader, root: Element): { flow: Element; name: string; item: Element; ends: (Element | undefined)[] }[] {
+  const out: { flow: Element; name: string; item: Element; ends: (Element | undefined)[] }[] = [];
+  for (const m of descendants(root)) {
+    if (m.kind !== "flow" || m.ends.length < 2) continue;
+    const name = flowItem(textOf(index, m));
+    if (!name) continue;
+    const item = index.resolve(name, m);
+    if (!item) continue;
+    out.push({ flow: m, name, item, ends: m.ends.slice(0, 2).map((e) => index.resolve(e.split(".")[0] ?? "", m)) });
+  }
+  return out;
+}
+
+/** #673: exchanges (item flows between tagged performers or systems) that no `#OperationalActivity` or `#SystemFunction` takes in or puts out (as a typed member, or as a flow inside or between them), and OV-2 exchanges with no SV-2 counterpart. Mirrors `exchange_gaps` in `dodaf_checks.rs`. */
+export function exchangeGaps(index: ModelReader, root: Element, sv2: boolean): Gap[] {
+  const perf = annotated(index, root, "OperationalPerformer");
+  const sys = annotated(index, root, "System");
+  const acts = [...annotated(index, root, "OperationalActivity"), ...annotated(index, root, "SystemFunction")];
+  const kin = (e: Element): Element[] => [e, ...e.specializes.map((s) => index.resolve(s, e)).filter((s): s is Element => s !== undefined)];
+  const related = (a: Element, b: Element): boolean => kin(a).includes(b) || kin(b).includes(a);
+  const types = (e: Element): Element[] => e.typeNames.map((t) => index.resolve(t, e)).filter((t): t is Element => t !== undefined);
+  const flows = itemFlows(index, root);
+  const ties = (e: Element | undefined, set: Element[]): boolean => e !== undefined && set.includes(e);
+  const ov = flows.filter((f) => ties(f.ends[0], perf) || ties(f.ends[1], perf));
+  const sv = flows.filter((f) => ties(f.ends[0], sys) && ties(f.ends[1], sys));
+  const gaps: Gap[] = [];
+  if (acts.length > 0) {
+    // Items that flow inside an activity or function, or between activities or functions.
+    const inner = flows.filter((g) => g.ends.some((e) => ties(e, acts)) || acts.some((a) => descendants(a).includes(g.flow))).map((g) => g.item);
+    const seen: Element[] = [];
+    for (const f of [...ov, ...sv]) {
+      if (seen.includes(f.item)) continue;
+      seen.push(f.item);
+      const used = acts.some((a) => descendants(a).some((m) => types(m).some((t) => related(t, f.item)))) || inner.some((i) => related(i, f.item));
+      if (!used) gaps.push({ view: sv.some((g) => g.item === f.item) ? "SV-2" : "OV-2", element: label(f.flow), message: `exchange of ${f.name} is produced or consumed by no OV-5 activity or SV-4 function: give an activity or function an \`out item\` or \`in item\` of type ${f.name}` });
+    }
+  }
+  if (sv2 && sys.length > 0) {
+    const seen: Element[] = [];
+    for (const f of ov) {
+      if (seen.includes(f.item) || sv.some((g) => related(g.item, f.item))) continue;
+      seen.push(f.item);
+      gaps.push({ view: "SV-2", element: label(f.flow), message: `OV-2 exchange of ${f.name} has no SV-2 exchange between systems (an external performer such as the caller is missing from SV-2): add a #System for that performer and a flow of ${f.name} to or from it` });
+    }
+  }
+  return gaps;
+}

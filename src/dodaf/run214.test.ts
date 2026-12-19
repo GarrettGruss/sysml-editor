@@ -42,7 +42,7 @@ describe("DoDAF export robustness (#214)", () => {
   it("never links an image that was not written, and reports a gap", async () => {
     const r = await go({ failWrite: (p) => p.endsWith("OV-2.svg") });
     expect(r.md).toContain("_Image not exported: images/OV-2.svg was not written_");
-    for (const l of links(r.md)) expect(r.out.has(`docs/dodaf/${l}`), l).toBe(true);
+    for (const l of links(r.md).filter((x) => !x.endsWith(".sysmld"))) expect(r.out.has(`docs/dodaf/${l}`), l).toBe(true);
     expect(r.report.gaps.some((g) => g.message.includes("OV-2") && g.message.includes("not written"))).toBe(true);
   });
 
@@ -65,7 +65,19 @@ describe("DoDAF export robustness (#214)", () => {
     expect(r.report.views.find((v) => v.id === "OV-1")!.note).toContain("image not exported");
     expect((r.report as { notice?: string }).notice).toContain("MCP in VS Code");
     expect(r.report.gaps.some((g) => g.message.includes("OV-1 image not exported: No diagram file"))).toBe(true);
-    expect(links(r.md)).toEqual([]);
+    // No image link, but the live diagram still links (#817).
+    expect(links(r.md).every((l) => l.endsWith(".sysmld"))).toBe(true);
+    expect(links(r.md).length).toBeGreaterThan(0);
+  });
+
+  it("captions the live OV-5b and SV-4 links like a drawn view when the image failed (#817)", async () => {
+    const diagrams = new FakeDiagrams();
+    diagrams.image = { ok: false, reason: "No diagram file" };
+    const r = await go({ diagrams });
+    for (const id of ["OV-5b", "SV-4"]) {
+      const m = r.md.match(new RegExp(`!\\[${id}\\]\\([^)]+\\.sysmld\\)\\n\\n_${id}[ :]`));
+      expect(m, `${id}:\n${r.md}`).not.toBeNull();
+    }
   });
 
   it("replaces links kept from an earlier run when their image is gone", async () => {
@@ -158,5 +170,16 @@ describe("DoDAF export robustness (#214)", () => {
     if (!sv1 || sv1 === "invalid") throw new Error("missing");
     expect(sv1.nodes.some((n) => /callStandard|alertStandard|radioStandard/.test(n.ref ?? ""))).toBe(false);
     expect(sv1.nodes.length).toBeGreaterThan(1);
+  });
+});
+
+describe("live diagram links (#686)", () => {
+  it("links the .sysmld next to the static image by default, and only one of them on request", async () => {
+    const { linkDiagrams } = await import("./generate.js");
+    const map = new Map([["images/OV-2.svg", "Model-OV-2.sysmld"]]);
+    const md = "![OV-2 Operational](images/OV-2.svg)\n";
+    expect(linkDiagrams(md, map, "docs/dodaf", "both")).toBe("![OV-2 Operational](../../Model-OV-2.sysmld)\n\n[static image](images/OV-2.svg)\n");
+    expect(linkDiagrams(md, map, "docs/dodaf", "sysmld")).toBe("![OV-2 Operational](../../Model-OV-2.sysmld)\n");
+    expect(linkDiagrams(md, map, "docs/dodaf", "svg")).toBe(md);
   });
 });

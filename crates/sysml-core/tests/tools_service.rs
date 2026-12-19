@@ -548,6 +548,59 @@ part def S {{ #SystemFunction action f : F; #SystemFunction action g : G; #Syste
 }
 
 #[test]
+fn dodaf_plan_flags_unproduced_and_missing_exchanges() {
+    let base = |extra: &str, sv: &str| {
+        format!(
+            "item def Msg; item def Rpt;
+#OperationalActivity action def Act {{ out item m : Msg; {extra} }}
+#OperationalPerformer part def P {{ doc /* p */ }}
+#OperationalPerformer part def Q {{ doc /* q */ }}
+#System part def S1 {{ doc /* s */ }}
+#System part def S2 {{ doc /* s */ }}
+part def Net {{ #OperationalPerformer part p : P; #OperationalPerformer part q : Q;
+  #OperationalExchange flow of Msg from p to q;
+  #OperationalExchange flow of Rpt from q to p; }}
+part def Sys {{ #System part a : S1; #System part b : S2; {sv} }}"
+        )
+    };
+    let v = dodaf_plan(&base("", "flow of Msg from a to b;"));
+    assert!(
+        gap_with(&v, "OV-2", "exchange of Rpt is produced or consumed by no").is_some(),
+        "{v}"
+    );
+    assert!(
+        gap_with(&v, "OV-2", "exchange of Msg is produced").is_none(),
+        "{v}"
+    );
+    assert!(
+        gap_with(&v, "SV-2", "OV-2 exchange of Rpt has no SV-2").is_some(),
+        "{v}"
+    );
+    assert!(
+        gap_with(&v, "SV-2", "OV-2 exchange of Msg has no SV-2").is_none(),
+        "{v}"
+    );
+    let v = dodaf_plan(&base(
+        "in item r : Rpt;",
+        "flow of Msg from a to b; flow of Rpt from b to a;",
+    ));
+    assert!(
+        gap_with(&v, "OV-2", "produced or consumed by no").is_none(),
+        "{v}"
+    );
+    assert!(gap_with(&v, "SV-2", "has no SV-2").is_none(), "{v}");
+    // A flow of the item between the activity's own actions also produces it.
+    let v = dodaf_plan(&base(
+        "action x; action y; flow of Rpt from x to y;",
+        "flow of Msg from a to b;",
+    ));
+    assert!(
+        gap_with(&v, "OV-2", "exchange of Rpt is produced").is_none(),
+        "{v}"
+    );
+}
+
+#[test]
 fn dodaf_plan_reports_the_reason_of_an_intentionally_empty_view() {
     let v = dodaf_plan(
         "#System part def A;\npart def Marker { comment /* StdV-1, OV-4 intentionally left empty: No standards apply to this study. */ }",
@@ -702,4 +755,199 @@ fn a_no_op_set_element_properties_succeeds_with_an_info_note() {
         .result
         .text
         .contains("Info: the element already has these values"));
+}
+
+const USAGE_SAT: &str = r#"package S {
+  requirement def Sp;
+  part def Impl;
+  part impl : Impl;
+  requirement def <'P'> Parent {
+    requirement def <'P1'> Kid;
+    requirement;
+  }
+  requirement use1 : Parent::Kid;
+  satisfy use1 by impl;
+}
+"#;
+
+#[test]
+fn matrix_counts_children_satisfied_through_usages() {
+    // `Kid` is satisfied only through `use1`, a usage of it.
+    let p = project(USAGE_SAT);
+    let ctx = ToolContext {
+        project: &p,
+        trusted: true,
+    };
+    let out = call(
+        &ctx,
+        "sysml_read_verification_matrix",
+        &json!({"package": "S"}),
+    );
+    assert!(!out.result.is_error, "{}", out.result.text);
+    let v: serde_json::Value = serde_json::from_str(&out.result.text).unwrap();
+    let row = v["rows"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|r| r["id"] == "P")
+        .unwrap();
+    assert_ne!(row["status"], "not satisfied", "{v}");
+}
+
+#[test]
+fn document_omits_the_marker_of_an_unnamed_requirement() {
+    let p = project(USAGE_SAT);
+    let ctx = ToolContext {
+        project: &p,
+        trusted: true,
+    };
+    let out = call(
+        &ctx,
+        "sysml_read_requirements_document",
+        &json!({"package": "S"}),
+    );
+    assert!(!out.result.is_error, "{}", out.result.text);
+    assert!(
+        !out.result.text.contains("<!-- qn:  -->"),
+        "{}",
+        out.result.text
+    );
+    assert!(!out.result.text.contains("qn: -->"), "{}", out.result.text);
+}
+
+#[test]
+fn check_warns_on_an_unresolved_metadata_tag() {
+    use sysml_core::check::check_project;
+    let p = project(
+        "package M {\n  #Capability part def A;\n  metadata def Tag;\n  #Tag part def B;\n}\n",
+    );
+    let problems = check_project(&p, None, false);
+    let msgs: Vec<&str> = problems.iter().map(|x| x.message.as_str()).collect();
+    assert!(msgs.iter().any(|m| m.contains("'Capability'")), "{msgs:?}");
+    assert!(!msgs.iter().any(|m| m.contains("'Tag'")), "{msgs:?}");
+}
+
+#[test]
+fn dodaf_generate_defaults_to_the_single_top_level_package() {
+    // The copied DoDAF library is not a candidate root (#709).
+    let p = Project::new(
+        &[
+            SourceFile {
+                uri: URI.into(),
+                file: "m.sysml".into(),
+                text: "package M { part def Sys; }\n".into(),
+            },
+            SourceFile {
+                uri: "file:///ws/DoDAF.sysml".into(),
+                file: "DoDAF.sysml".into(),
+                text: "package DoDAF { metadata def Capability; }\n".into(),
+            },
+        ],
+        &Sidecar::default(),
+    );
+    let ctx = ToolContext {
+        project: &p,
+        trusted: true,
+    };
+    let out = call(&ctx, "sysml_dodaf_generate", &json!({"plan": true}));
+    assert!(!out.result.is_error, "{}", out.result.text);
+    let v: serde_json::Value = serde_json::from_str(&out.result.text).unwrap();
+    assert_eq!(v["document"], "docs/dodaf/M.md", "{v}");
+    let views = v["views"].as_array().unwrap();
+    let parts = views.iter().filter(|x| x["partOf"] == "SV-1").count();
+    assert_eq!(v["viewCount"], views.len() - parts, "{v}");
+
+    let two = project("package A;\npackage B;\n");
+    let ctx = ToolContext {
+        project: &two,
+        trusted: true,
+    };
+    let out = call(&ctx, "sysml_dodaf_generate", &json!({"plan": true}));
+    assert!(out.result.is_error);
+    assert!(
+        out.result.text.contains("2 top-level packages (A, B)"),
+        "{}",
+        out.result.text
+    );
+}
+
+fn dodaf_document(extra: serde_json::Value) -> String {
+    let files = [
+        (
+            "file:///ws/DoDAF.sysml",
+            "DoDAF.sysml",
+            include_str!("../../../resources/dodaf/DoDAF.sysml"),
+        ),
+        (
+            "file:///ws/Model.sysml",
+            "Model.sysml",
+            include_str!("../../../test/fixtures/dodaf-dispatch/Model.sysml"),
+        ),
+    ]
+    .map(|(uri, file, text)| SourceFile {
+        uri: uri.into(),
+        file: file.into(),
+        text: text.into(),
+    });
+    let p = Project::new(&files, &Sidecar::default());
+    let ctx = ToolContext {
+        project: &p,
+        trusted: true,
+    };
+    let mut args = json!({"root": "Model"});
+    for (k, v) in extra.as_object().unwrap() {
+        args[k] = v.clone();
+    }
+    let out = call(&ctx, "sysml_dodaf_generate", &args);
+    assert!(!out.result.is_error, "{}", out.result.text);
+    out.plan
+        .unwrap()
+        .new_files
+        .iter()
+        .find(|f| f.uri.ends_with(".md"))
+        .unwrap()
+        .text
+        .clone()
+}
+
+#[test]
+fn diagram_links_sysmld_and_both_link_the_live_diagram_even_without_images() {
+    for args in [
+        json!({}),
+        json!({"diagramLinks": "both"}),
+        json!({"diagramLinks": "sysmld"}),
+    ] {
+        let doc = dodaf_document(args.clone());
+        assert!(doc.contains(".sysmld)"), "{args}:\n{doc}");
+        assert!(
+            doc.contains("](../../"),
+            "{args}: link is relative to docs/dodaf\n{doc}"
+        );
+        assert!(!doc.contains("](images/"), "{args}:\n{doc}");
+    }
+}
+
+#[test]
+fn diagram_links_svg_links_no_diagram() {
+    let doc = dodaf_document(json!({"diagramLinks": "svg"}));
+    assert!(!doc.contains(".sysmld"), "{doc}");
+}
+
+#[test]
+fn live_ov5b_and_sv4_links_carry_the_view_caption_without_images() {
+    let doc = dodaf_document(json!({}));
+    for (link, caption) in [
+        ("![OV-5b](", "_OV-5b: flow of the operational activity "),
+        ("![SV-4](", "_SV-4: the system functions"),
+    ] {
+        let at = doc.find(link).unwrap_or_else(|| panic!("{link}:\n{doc}"));
+        let rest = &doc[at..];
+        let next = rest[link.len()..]
+            .find("![")
+            .map_or(rest.len(), |i| i + link.len());
+        assert!(
+            rest[..next].contains(caption),
+            "{link} has no caption:\n{doc}"
+        );
+    }
 }

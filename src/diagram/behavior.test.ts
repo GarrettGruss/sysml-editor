@@ -106,7 +106,7 @@ describe("diagram kinds", () => {
   });
   it("a root that does not fit the kind is a clear error", () => {
     const index = load(WS + "states.sysml");
-    expect(() => createDiagram(index, "Lamp::lamp", "actionFlow")).toThrow(/needs an action or an action definition/);
+    expect(() => createDiagram(index, "Lamp::lamp", "actionFlow")).toThrow(/needs an action, an action definition/);
     expect(() => createDiagram(index, "Lamp::logEvent", "stateTransition")).toThrow(/needs a state or a state definition/);
     expect(() => createDiagram(index, "Lamp::lamp", "sequence")).toThrow(/owns no `message`/);
     expect(rootProblem("stateTransition", index.findByQualifiedName("Lamp::lamp")[0]!)).toBeUndefined();
@@ -207,7 +207,8 @@ describe("sequence views", () => {
     expect(boxes[0]!.n.label).toMatch(/^shop/);
     expect(boxes[0]!.b.w).toBe(200);
     for (let i = 1; i < boxes.length; i++) expect(boxes[i]!.b.x).toBeGreaterThanOrEqual(boxes[i - 1]!.b.x + boxes[i - 1]!.b.w);
-    expect(boxes.every((x) => x.b.y === 0)).toBe(true);
+    // The owner of the lifelines is drawn round them (#788), so they all start at the same height below its header, not at 0.
+    expect(boxes.every((x) => x.b.y === boxes[0]!.b.y)).toBe(true);
   });
   it("messages the model leaves unordered keep source order and are marked", async () => {
     const r = await build(load(REL + "examples/Interaction Sequencing Examples/ServerSequenceModel.sysml"), "ServerSequenceModel::PubSubSequence", "sequence");
