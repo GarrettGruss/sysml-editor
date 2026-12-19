@@ -61,7 +61,7 @@ jobs:
   # D125 parity gate: the Rust parser against the ANTLR reference (about 3 minutes with a warm cache).
   parser-parity:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -74,6 +74,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # The TypeScript parser gates move here from the former gates job; they go with the TS parser (#514).
+      - run: npm run gate:parser
+      - run: npm run check:dfa
       - run: npm run gate:parser:rust
 
   vsix-linux-x64:
@@ -159,20 +162,6 @@ jobs:
       - run: npm ci
       # `npm test` builds the sysml binary first (pretest): the tests read models through `sysml model documents`.
       - run: npm test
-
-  gates:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          submodules: recursive
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run gate:parser
-      - run: npm run check:dfa
 
   integration:
     needs: build

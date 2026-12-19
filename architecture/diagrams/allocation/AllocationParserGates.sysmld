@@ -25,7 +25,7 @@
     },
     {
       "id": "n22",
-      "ref": "PhysicalModel::scripts_parser_gate_rust",
+      "ref": "PhysicalModel::tools_parser_reference_gate",
       "x": 58,
       "y": 401,
       "w": 164,
@@ -57,7 +57,7 @@
     },
     {
       "id": "n38",
-      "ref": "PhysicalModel::scripts_reference_dump",
+      "ref": "PhysicalModel::tools_parser_reference_reference",
       "x": 864,
       "y": 401,
       "w": 160,

@@ -2722,12 +2722,8 @@ package PhysicalModel {
         // hash: 192ba5633df7b6d9
         @CodeRef { path = "scripts/parser-bench.ts"; symbol = "scripts/parser-bench"; 'language' = "typescript"; }
     }
-    part scripts_parser_gate_rust {
-        // hash: 4e9164528fa0a3e2
-        @CodeRef { path = "scripts/parser-gate-rust.ts"; symbol = "scripts/parser-gate-rust"; 'language' = "typescript"; }
-    }
     part scripts_parser_gate {
-        // hash: 0f27b60e992375e6
+        // hash: cf06c823c8536335
         @CodeRef { path = "scripts/parser-gate.ts"; symbol = "scripts/parser-gate"; 'language' = "typescript"; }
     }
     part scripts_plan_corpus_behavior {
@@ -2772,14 +2768,6 @@ package PhysicalModel {
         action structuralCases {
             // hash: 692ec6da30701f10
             @CodeRef { path = "scripts/plan-corpus/structural.ts"; symbol = "scripts/plan-corpus/structural#structuralCases"; 'language' = "typescript"; }
-        }
-    }
-    part scripts_reference_dump {
-        // hash: 4db1152458117d8e
-        @CodeRef { path = "scripts/reference-dump.ts"; symbol = "scripts/reference-dump"; 'language' = "typescript"; }
-        action referenceOf {
-            // hash: aac211adae8d4a82
-            @CodeRef { path = "scripts/reference-dump.ts"; symbol = "scripts/reference-dump#referenceOf"; 'language' = "typescript"; }
         }
     }
     part scripts_scrape_cameo_docs {
@@ -7946,6 +7934,63 @@ package PhysicalModel {
             @CodeRef { path = "src/workspace/workspace-model.ts"; symbol = "src/workspace/workspace-model#isSysmlUri"; 'language' = "typescript"; }
         }
     }
+    part tools_parser_reference_builder {
+        // hash: b80189fda542f69c
+        @CodeRef { path = "tools/parser-reference/builder.ts"; symbol = "tools/parser-reference/builder"; 'language' = "typescript"; }
+        @Infrastructure;
+        action buildDocumentModel {
+            // hash: 703c2f06af97e84a
+            @CodeRef { path = "tools/parser-reference/builder.ts"; symbol = "tools/parser-reference/builder#buildDocumentModel"; 'language' = "typescript"; }
+            @Infrastructure;
+        }
+        action documentFromParse {
+            // hash: 694d634a244967ff
+            @CodeRef { path = "tools/parser-reference/builder.ts"; symbol = "tools/parser-reference/builder#documentFromParse"; 'language' = "typescript"; }
+            @Infrastructure;
+        }
+        action mapSyntaxErrors {
+            // hash: faab3aa5304e7f75
+            @CodeRef { path = "tools/parser-reference/builder.ts"; symbol = "tools/parser-reference/builder#mapSyntaxErrors"; 'language' = "typescript"; }
+            @Infrastructure;
+        }
+    }
+    part tools_parser_reference_gate {
+        // hash: 88aa589f5e7c233b
+        @CodeRef { path = "tools/parser-reference/gate.ts"; symbol = "tools/parser-reference/gate"; 'language' = "typescript"; }
+    }
+    part tools_parser_reference_mutants {
+        // hash: ba4f591f9b13fea3
+        @CodeRef { path = "tools/parser-reference/mutants.ts"; symbol = "tools/parser-reference/mutants"; 'language' = "typescript"; }
+        @Infrastructure;
+        action mutants {
+            // hash: 1c7aed1d28398b6e
+            @CodeRef { path = "tools/parser-reference/mutants.ts"; symbol = "tools/parser-reference/mutants#mutants"; 'language' = "typescript"; }
+            @Infrastructure;
+        }
+        action seededRandom {
+            // hash: 75cfb4ad063514c6
+            @CodeRef { path = "tools/parser-reference/mutants.ts"; symbol = "tools/parser-reference/mutants#seededRandom"; 'language' = "typescript"; }
+            @Infrastructure;
+        }
+    }
+    part tools_parser_reference_parse {
+        // hash: 6ff2f0f41541c0ad
+        @CodeRef { path = "tools/parser-reference/parse.ts"; symbol = "tools/parser-reference/parse"; 'language' = "typescript"; }
+        @Infrastructure;
+        action parse {
+            // hash: 5cf4aca70191a987
+            @CodeRef { path = "tools/parser-reference/parse.ts"; symbol = "tools/parser-reference/parse#parse"; 'language' = "typescript"; }
+            @Infrastructure;
+        }
+    }
+    part tools_parser_reference_reference {
+        // hash: cba19cb296f2a217
+        @CodeRef { path = "tools/parser-reference/reference.ts"; symbol = "tools/parser-reference/reference"; 'language' = "typescript"; }
+        action referenceOf {
+            // hash: 3eaece26516ba8c4
+            @CodeRef { path = "tools/parser-reference/reference.ts"; symbol = "tools/parser-reference/reference#referenceOf"; 'language' = "typescript"; }
+        }
+    }
     /* import edge */
     dependency import_crates__sysml_cli__apply_cmd_to_crates__sysml_cli__args from crates__sysml_cli__apply_cmd to crates__sysml_cli__args;
     /* import edge */
@@ -9221,14 +9266,6 @@ package PhysicalModel {
     /* import edge */
     dependency import_scripts_parser_bench_to_src_workspace_parse_worker_client from scripts_parser_bench to src_workspace_parse_worker_client;
     /* import edge */
-    dependency import_scripts_parser_gate_rust_to_scripts_reference_dump from scripts_parser_gate_rust to scripts_reference_dump;
-    /* import edge */
-    dependency import_scripts_parser_gate_rust_to_src_parser_exact_reference from scripts_parser_gate_rust to src_parser_exact_reference;
-    /* import edge */
-    dependency import_scripts_parser_gate_rust_to_src_parser_parse from scripts_parser_gate_rust to src_parser_parse;
-    /* import edge */
-    dependency import_scripts_parser_gate_rust_to_src_parser_parse_core from scripts_parser_gate_rust to src_parser_parse_core;
-    /* import edge */
     dependency import_scripts_parser_gate_to_src_parser_exact_reference from scripts_parser_gate to src_parser_exact_reference;
     /* import edge */
     dependency import_scripts_parser_gate_to_src_parser_parse from scripts_parser_gate to src_parser_parse;
@@ -9280,10 +9317,6 @@ package PhysicalModel {
     dependency import_scripts_plan_corpus_structural_to_src_shared_model_types from scripts_plan_corpus_structural to src_shared_model_types;
     /* import edge */
     dependency import_scripts_plan_corpus_structural_to_src_shared_model_variability from scripts_plan_corpus_structural to src_shared_model_variability;
-    /* import edge */
-    dependency import_scripts_reference_dump_to_src_model_antlr_parser from scripts_reference_dump to src_model_antlr_parser;
-    /* import edge */
-    dependency import_scripts_reference_dump_to_src_shared_model_types from scripts_reference_dump to src_shared_model_types;
     /* import edge */
     dependency import_src_agent_integration_to_src_agent_channels from src_agent_integration to src_agent_channels;
     /* import edge */
@@ -11986,6 +12019,22 @@ package PhysicalModel {
     dependency import_src_workspace_workspace_model_to_src_workspace_parse_worker_client from src_workspace_workspace_model to src_workspace_parse_worker_client;
     /* import edge */
     dependency import_src_workspace_workspace_model_to_src_workspace_scan_tracker from src_workspace_workspace_model to src_workspace_scan_tracker;
+    /* import edge */
+    dependency import_tools_parser_reference_builder_to_src_shared_model_names from tools_parser_reference_builder to src_shared_model_names;
+    /* import edge */
+    dependency import_tools_parser_reference_builder_to_src_shared_model_types from tools_parser_reference_builder to src_shared_model_types;
+    /* import edge */
+    dependency import_tools_parser_reference_builder_to_tools_parser_reference_parse from tools_parser_reference_builder to tools_parser_reference_parse;
+    /* import edge */
+    dependency import_tools_parser_reference_gate_to_tools_parser_reference_mutants from tools_parser_reference_gate to tools_parser_reference_mutants;
+    /* import edge */
+    dependency import_tools_parser_reference_gate_to_tools_parser_reference_reference from tools_parser_reference_gate to tools_parser_reference_reference;
+    /* import edge */
+    dependency import_tools_parser_reference_reference_to_src_shared_model_types from tools_parser_reference_reference to src_shared_model_types;
+    /* import edge */
+    dependency import_tools_parser_reference_reference_to_tools_parser_reference_builder from tools_parser_reference_reference to tools_parser_reference_builder;
+    /* import edge */
+    dependency import_tools_parser_reference_reference_to_tools_parser_reference_parse from tools_parser_reference_reference to tools_parser_reference_parse;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_cli__apply_cmd_run_to_crates__sysml_cli__check_cmd_io_error from crates__sysml_cli__apply_cmd::run to crates__sysml_cli__check_cmd::io_error;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
@@ -13706,8 +13755,6 @@ package PhysicalModel {
     dependency call_scripts_plan_corpus_structural_structuralCases_to_src_shared_model_variability_isVariation from scripts_plan_corpus_structural::structuralCases to src_shared_model_variability::isVariation;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_scripts_plan_corpus_structural_structuralCases_to_src_shared_model_variability_variantsOf from scripts_plan_corpus_structural::structuralCases to src_shared_model_variability::variantsOf;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_scripts_reference_dump_referenceOf_to_src_model_antlr_parser_antlrDocumentParser from scripts_reference_dump::referenceOf to src_model_antlr_parser::antlrDocumentParser;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_agent_channels_planChannels_to_src_agent_channels_parseChannels from src_agent_channels::planChannels to src_agent_channels::parseChannels;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
@@ -16696,4 +16743,14 @@ package PhysicalModel {
     dependency call_src_webview_requirements_matrix_view_matrixView_to_src_webview_requirements_matrix_view_summaryText from src_webview_requirements_matrix_view::matrixView to src_webview_requirements_matrix_view::summaryText;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_shared_highlight_bindHighlighter_to_src_webview_shared_highlight_hasForeignMutation from src_webview_shared_highlight::bindHighlighter to src_webview_shared_highlight::hasForeignMutation;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_tools_parser_reference_builder_documentFromParse_to_tools_parser_reference_builder_buildDocumentModel from tools_parser_reference_builder::documentFromParse to tools_parser_reference_builder::buildDocumentModel;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_tools_parser_reference_builder_documentFromParse_to_tools_parser_reference_builder_mapSyntaxErrors from tools_parser_reference_builder::documentFromParse to tools_parser_reference_builder::mapSyntaxErrors;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_tools_parser_reference_mutants_mutants_to_tools_parser_reference_mutants_seededRandom from tools_parser_reference_mutants::mutants to tools_parser_reference_mutants::seededRandom;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_tools_parser_reference_reference_referenceOf_to_tools_parser_reference_builder_documentFromParse from tools_parser_reference_reference::referenceOf to tools_parser_reference_builder::documentFromParse;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_tools_parser_reference_reference_referenceOf_to_tools_parser_reference_parse_parse from tools_parser_reference_reference::referenceOf to tools_parser_reference_parse::parse;
 }
