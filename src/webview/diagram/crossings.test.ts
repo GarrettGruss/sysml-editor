@@ -55,3 +55,22 @@ describe("crossing detection (D147)", () => {
     expect(performance.now() - t).toBeLessThan(50);
   });
 });
+
+describe("lines that share an end are not crossing (#765)", () => {
+  it("a fan from one point over a shared trunk is not a crossing, even with a hair of offset", () => {
+    const routes = new Map([
+      ["a", [P(0, 0), P(50, 0.2), P(50, 100), P(100, 100)]],
+      ["b", [P(0, 0), P(80, 0), P(80, -100), P(100, -100)]],
+      ["c", [P(0, 0), P(50, 0), P(50, -100), P(100, -100)]],
+    ]);
+    expect(findCrossings(routes)).toEqual([]);
+  });
+  it("two lines that end at one point do not cross there", () => {
+    const routes = new Map([["a", [P(0, 0), P(100, 0)]], ["b", [P(100, 1), P(98, 1), P(98, -50)]]]);
+    expect(findCrossings(routes)).toEqual([]);
+  });
+  it("two lines that truly cross are still counted", () => {
+    const routes = new Map([["a", [P(0, 50), P(100, 50)]], ["b", [P(50, 0), P(50, 100)]]]);
+    expect(findCrossings(routes)).toHaveLength(1);
+  });
+});
