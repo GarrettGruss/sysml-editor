@@ -92,3 +92,60 @@ fn lines_follow_nested_parts_added_later() {
     assert_eq!(e[0]["source"], id("P::s::a::x"), "{text}");
     assert_eq!(e[0]["target"], id("P::s::b::y"), "{text}");
 }
+
+#[test]
+fn removing_the_nested_parts_moves_the_line_back_to_the_owners() {
+    let own = vec![SourceFile {
+        uri: "file:///w/m.sysml".into(),
+        file: "m.sysml".into(),
+        text:
+            "package P { part s { part a { part x; } part b { part y; } connect a.x to b.y; } }\n"
+                .into(),
+    }];
+    let op = |tool: &str, args: Value| Op {
+        tool: tool.into(),
+        args,
+    };
+    let ops = [
+        op(
+            "sysml_create_diagram",
+            json!({"root": "P::s", "kind": "general", "path": "d.sysmld"}),
+        ),
+        op(
+            "sysml_add_to_diagram",
+            json!({"path": "d.sysmld", "elements": ["P::s::a::x", "P::s::b::y"]}),
+        ),
+        op(
+            "sysml_remove_from_diagram",
+            json!({"path": "d.sysmld", "ids": ["P::s::a::x", "P::s::b::y"]}),
+        ),
+    ];
+    let a = run_ops(
+        "file:///w/",
+        own,
+        vec![],
+        vec![],
+        &Sidecar::default(),
+        &ops,
+        true,
+    )
+    .unwrap_or_else(|f| panic!("op {}: {}", f.index, f.error));
+    let text = &a
+        .files
+        .iter()
+        .find(|(u, _)| u.ends_with("d.sysmld"))
+        .expect("diagram")
+        .1;
+    let v: Value = serde_json::from_str(text).unwrap_or_else(|e| panic!("{e}: {text}"));
+    let id = |q: &str| {
+        v["nodes"]
+            .as_array()
+            .and_then(|n| n.iter().find(|n| n["ref"] == q))
+            .map(|n| n["id"].clone())
+            .unwrap_or_else(|| panic!("{q} not in {text}"))
+    };
+    let e = v["edges"].as_array().expect("edges");
+    assert_eq!(e.len(), 1, "{text}");
+    assert_eq!(e[0]["source"], id("P::s::a"), "{text}");
+    assert_eq!(e[0]["target"], id("P::s::b"), "{text}");
+}

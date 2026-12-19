@@ -427,10 +427,14 @@ fn end_node(
 
 /// Removes white space except inside a quoted name (`'name with spaces'`).
 fn strip_space_outside_quotes(t: &str) -> String {
-    let mut quoted = false;
+    let (mut quoted, mut escaped) = (false, false);
     t.chars()
         .filter(|&c| {
-            if c == '\'' {
+            if escaped {
+                escaped = false;
+            } else if quoted && c == '\\' {
+                escaped = true;
+            } else if c == '\'' {
                 quoted = !quoted;
             }
             quoted || !c.is_whitespace()
@@ -465,10 +469,64 @@ pub(super) fn refresh_edges(ctx: &ToolContext, r: &Resolver, uri: &str, doc: Val
         if from == to && rel.source.text != rel.target.text {
             continue;
         }
+        if e["source"] == json!(from) && e["target"] == json!(to) {
+            continue;
+        }
+        // The stored route, label place and snap points were drawn for the old ends: the line is routed again.
+        if let Some(o) = e.as_object_mut() {
+            for k in ["points", "label", "snap"] {
+                o.remove(k);
+            }
+        }
         e["source"] = json!(from);
         e["target"] = json!(to);
     }
     out
+}
+
+/// `remove_items`, but a stored line whose end node goes while the element it names is still shown
+/// through an owner moves back to that owner instead of disappearing (#728).
+pub(super) fn remove_items_repointing(
+    ctx: &ToolContext,
+    r: &Resolver,
+    uri: &str,
+    doc: &Value,
+    ids: &[String],
+    vm: Option<&Vm>,
+) -> Value {
+    let out = remove_items(doc, ids, vm);
+    let node_ids: HashSet<&str> = items(doc, "nodes").iter().map(id_of).collect();
+    let nodes: Vec<String> = ids
+        .iter()
+        .filter(|i| node_ids.contains(i.as_str()))
+        .cloned()
+        .collect();
+    if nodes.is_empty() {
+        return out;
+    }
+    let gone = with_descendants(doc, &nodes, vm);
+    let mut kept = doc.clone();
+    kept["nodes"] = out["nodes"].clone();
+    let moved = refresh_edges(ctx, r, uri, kept);
+    let have: HashMap<&str, &Value> = items(&out, "edges").iter().map(|e| (id_of(e), e)).collect();
+    let mut result = out.clone();
+    // Lines that stayed are kept as they were; only those that lost an end are taken from the re-pointed copy.
+    result["edges"] = Value::Array(
+        items(&moved, "edges")
+            .iter()
+            .filter_map(|e| {
+                if let Some(&kept) = have.get(id_of(e)) {
+                    return Some(kept.clone());
+                }
+                let at = |k: &str| e[k].as_str().unwrap_or_default().to_string();
+                (!ids.iter().any(|i| i == id_of(e))
+                    && !gone.contains(&at("source"))
+                    && !gone.contains(&at("target")))
+                .then(|| e.clone())
+            })
+            .collect(),
+    );
+    result
 }
 
 /// The outcome of `addElement`.
@@ -2085,5 +2143,7 @@ mod quoted_end_tests {
             "'name with spaces'"
         );
         assert_eq!(strip_space_outside_quotes("a . 'b c'.d"), "a.'b c'.d");
+        assert_eq!(strip_space_outside_quotes("'a\\' b'"), "'a\\' b'");
+        assert_eq!(strip_space_outside_quotes(" a :: b "), "a::b");
     }
 }

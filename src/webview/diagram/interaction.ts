@@ -207,15 +207,10 @@ export function planMove(scene: Scene, ids: Iterable<string>, dx: number, dy: nu
     plan.set(id, { x, y });
   }
   // A child dragged past its parent's left or top edge: the frame extends that way and its other contents keep their place on the canvas.
-  const extend = new Map<string, { dx: number; dy: number }>();
+  const extend = new Set<string>();
   for (const id of set) {
-    const it = scene.get(id), at = plan.get(id);
-    const parent = it?.parent !== undefined ? scene.get(it.parent) : undefined;
-    if (!it || !at || !parent || it.owner !== undefined || scene.hasAncestorIn(id, set)) continue;
-    const need = extend.get(parent.id) ?? { dx: 0, dy: 0 };
-    need.dx = Math.max(need.dx, PAD - at.x);
-    need.dy = Math.max(need.dy, parent.headerH + PAD - at.y);
-    extend.set(parent.id, need);
+    const it = scene.get(id);
+    if (it?.parent !== undefined && it.owner === undefined && !scene.hasAncestorIn(id, set)) extend.add(it.parent);
   }
   const shiftBy = (id: string, dx: number, dy: number): void => {
     const it = scene.get(id);
@@ -239,7 +234,19 @@ export function planMove(scene: Scene, ids: Iterable<string>, dx: number, dy: nu
     const up = frame.parent !== undefined ? scene.get(frame.parent) : undefined;
     if (up) extendFrame(up.id, PAD - x, up.headerH + PAD - y, depth + 1);
   };
-  for (const [id, n] of extend) extendFrame(id, n.dx, n.dy);
+  // Measured again from the plan: a frame an inner frame's growth already extended needs no more than what is still outside it.
+  for (const id of extend) {
+    const frame = scene.get(id);
+    if (!frame) continue;
+    let dx = 0, dy = 0;
+    for (const m of set) {
+      const it = scene.get(m), at = plan.get(m);
+      if (!it || !at || it.parent !== id || it.owner !== undefined || scene.hasAncestorIn(m, set)) continue;
+      dx = Math.max(dx, PAD - at.x);
+      dy = Math.max(dy, frame.headerH + PAD - at.y);
+    }
+    extendFrame(id, dx, dy);
+  }
   return plan;
 }
 

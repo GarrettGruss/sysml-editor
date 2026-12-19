@@ -1883,7 +1883,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__tools__diagram_model {
-        // hash: 3bd931d7b801272a
+        // hash: 7b2b5f7cbdb04bf5
         @CodeRef { path = "crates/sysml-core/src/tools/diagram_model.rs"; symbol = "crates::sysml-core::tools::diagram_model"; 'language' = "rust"; }
         action add_element {
             // hash: 37cefde5899bf4d1
@@ -1958,7 +1958,7 @@ package PhysicalModel {
             @CodeRef { path = "crates/sysml-core/src/tools/diagram_model.rs"; symbol = "crates::sysml-core::tools::diagram_model::reference_key"; 'language' = "rust"; }
         }
         action refresh_edges {
-            // hash: 5bd2203a57769742
+            // hash: ad48b9f7d912c1c6
             @CodeRef { path = "crates/sysml-core/src/tools/diagram_model.rs"; symbol = "crates::sysml-core::tools::diagram_model::refresh_edges"; 'language' = "rust"; }
         }
         action relation_of {
@@ -1968,6 +1968,10 @@ package PhysicalModel {
         action remove_items {
             // hash: 678cba96eb8c5505
             @CodeRef { path = "crates/sysml-core/src/tools/diagram_model.rs"; symbol = "crates::sysml-core::tools::diagram_model::remove_items"; 'language' = "rust"; }
+        }
+        action remove_items_repointing {
+            // hash: f4b2055dab6e70f9
+            @CodeRef { path = "crates/sysml-core/src/tools/diagram_model.rs"; symbol = "crates::sysml-core::tools::diagram_model::remove_items_repointing"; 'language' = "rust"; }
         }
         action resolve_doc {
             // hash: a0fc25c5911c0716
@@ -1995,7 +1999,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__tools__diagram_tools {
-        // hash: a07f69171c06a3fd
+        // hash: a1f0ef25f1e334ac
         @CodeRef { path = "crates/sysml-core/src/tools/diagram_tools.rs"; symbol = "crates::sysml-core::tools::diagram_tools"; 'language' = "rust"; }
         action active_aspect {
             // hash: e8292dabe5819c05
@@ -7399,7 +7403,7 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_interaction {
-        // hash: 668a761bc301b28a
+        // hash: ba056aafef409576
         @CodeRef { path = "src/webview/diagram/interaction.ts"; symbol = "src/webview/diagram/interaction"; 'language' = "typescript"; }
         action applyPlan {
             // hash: 647b259014c898cc
@@ -7434,7 +7438,7 @@ package PhysicalModel {
             @CodeRef { path = "src/webview/diagram/interaction.ts"; symbol = "src/webview/diagram/interaction#normalizeRect"; 'language' = "typescript"; }
         }
         action planMove {
-            // hash: 4e61feaecebe53f5
+            // hash: 8aa1932b1c53e2cd
             @CodeRef { path = "src/webview/diagram/interaction.ts"; symbol = "src/webview/diagram/interaction#planMove"; 'language' = "typescript"; }
         }
         action planResize {
@@ -13643,6 +13647,14 @@ package PhysicalModel {
     dependency call_crates__sysml_core__tools__diagram_model_relation_of_to_crates__sysml_core__tools__diagram_model_is_action_like from crates__sysml_core__tools__diagram_model::relation_of to crates__sysml_core__tools__diagram_model::is_action_like;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__tools__diagram_model_relation_of_to_crates__sysml_core__tools__diagram_tools_ends_of from crates__sysml_core__tools__diagram_model::relation_of to crates__sysml_core__tools__diagram_tools::ends_of;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_core__tools__diagram_model_remove_items_repointing_to_crates__sysml_core__tools__diagram_model_refresh_edges from crates__sysml_core__tools__diagram_model::remove_items_repointing to crates__sysml_core__tools__diagram_model::refresh_edges;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_core__tools__diagram_model_remove_items_repointing_to_crates__sysml_core__tools__diagram_model_remove_items from crates__sysml_core__tools__diagram_model::remove_items_repointing to crates__sysml_core__tools__diagram_model::remove_items;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_core__tools__diagram_model_remove_items_repointing_to_crates__sysml_core__tools__diagram_model_with_descendants from crates__sysml_core__tools__diagram_model::remove_items_repointing to crates__sysml_core__tools__diagram_model::with_descendants;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_core__tools__diagram_model_remove_items_repointing_to_crates__sysml_core__tools__diagram_tools_items from crates__sysml_core__tools__diagram_model::remove_items_repointing to crates__sysml_core__tools__diagram_tools::items;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__tools__diagram_model_remove_items_to_crates__sysml_core__tools__diagram_model_with_descendants from crates__sysml_core__tools__diagram_model::remove_items to crates__sysml_core__tools__diagram_model::with_descendants;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */

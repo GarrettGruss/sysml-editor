@@ -510,3 +510,47 @@ describe("parent frame growth (issue 728)", () => {
     expect(box.w).toBe(400 + (100 - box.x));
   });
 });
+
+describe("left and top frame growth, nested (issue 728)", () => {
+  const item = (id: string, rel: Box, abs: Box, extra: Partial<SceneItem> = {}): SceneItem => ({ id, rel, abs, min: { w: 20, h: 20 }, headerH: 30, ...extra });
+  // outer (0,0) > mid (40,40) > inner (40,40) > leaf (20,40); a port on the outer frame's left border.
+  const nested = () => new Scene([
+    item("outer", { x: 0, y: 0, w: 600, h: 500 }, { x: 0, y: 0, w: 600, h: 500 }),
+    item("mid", { x: 40, y: 40, w: 400, h: 300 }, { x: 40, y: 40, w: 400, h: 300 }, { parent: "outer" }),
+    item("inner", { x: 40, y: 40, w: 200, h: 150 }, { x: 80, y: 80, w: 200, h: 150 }, { parent: "mid" }),
+    item("leaf", { x: 20, y: 40, w: 60, h: 40 }, { x: 100, y: 120, w: 60, h: 40 }, { parent: "inner" }),
+    item("other", { x: 100, y: 40, w: 60, h: 40 }, { x: 180, y: 120, w: 60, h: 40 }, { parent: "inner" }),
+    item("p", { x: -7, y: 100, w: 14, h: 14 }, { x: -7, y: 100, w: 14, h: 14 }, { owner: "outer", min: { w: 14, h: 14 } }),
+  ]);
+  const abs = (s: Scene, p: ReturnType<typeof planMove>, id: string): { x: number; y: number } => {
+    const it = s.get(id)!, at = p.get(id) ?? it.rel;
+    const up = it.parent !== undefined ? abs(s, p, it.parent) : { x: 0, y: 0 };
+    return { x: up.x + at.x, y: up.y + at.y };
+  };
+  it("grows every frame up the chain, keeps the leaf under the pointer and the others in place", () => {
+    const s = nested();
+    const p = planMove(s, ["leaf"], -200, -200, false);
+    expect(abs(s, p, "leaf")).toEqual({ x: 100 - 200, y: 120 - 200 });
+    expect(abs(s, p, "other")).toEqual({ x: 180, y: 120 });
+    for (const f of ["inner", "mid", "outer"]) {
+      const it = s.get(f)!, at = p.get(f)!;
+      // Right and bottom edges stay where they were on the canvas.
+      expect(abs(s, p, f).x + at.w!).toBe(it.abs.x + it.rel.w);
+      expect(abs(s, p, f).y + at.h!).toBe(it.abs.y + it.rel.h);
+    }
+    // The port stays on the outer frame's left border at the same canvas height.
+    expect(p.get("p")!.x).toBe(-7);
+    expect(abs(s, p, "outer").y + p.get("p")!.y).toBe(100);
+  });
+  it("does not grow when the move stays inside the frame", () => {
+    const p = planMove(nested(), ["leaf"], 8, 8, false);
+    expect([...p.keys()]).toEqual(["leaf"]);
+  });
+  it("grows a frame once when a child and a nested child both go past its left edge", () => {
+    const s = nested();
+    const p = planMove(s, ["leaf", "mid"], -100, 0, false);
+    // mid moved by -100 inside outer: outer grows by what mid went beyond, not twice.
+    expect(abs(s, p, "outer").x).toBe(-100 + 40 - 10);
+    expect(abs(s, p, "mid").x).toBe(-60);
+  });
+});

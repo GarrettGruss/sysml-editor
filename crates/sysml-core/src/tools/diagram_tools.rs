@@ -1431,7 +1431,14 @@ fn remove(ctx: &ToolContext, a: &Value) -> Handled {
                     }
                 })
                 .collect();
-            let d = super::diagram_model::remove_items(doc, &resolved, Some(&vm));
+            let d = super::diagram_model::remove_items_repointing(
+                ctx,
+                &rv,
+                &f.uri,
+                doc,
+                &resolved,
+                Some(&vm),
+            );
             removed = items(doc, "nodes").len() - items(&d, "nodes").len()
                 + items(doc, "edges").len()
                 - items(&d, "edges").len();

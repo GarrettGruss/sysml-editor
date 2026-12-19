@@ -455,6 +455,11 @@
   "side": "rust"
  },
  {
+  "case": "test/fixtures/workspace-basic sysml_remove_from_diagram {\"ids\":[\"n6\"],\"path\":\"test/fixtures/workspace-basic/requirements.sysmld\"}",
+  "reason": "#728: a stored line whose nested end node is removed moves back to the owner still shown (satisfy EngineMass by vehicle.engine returns to vehicle); the TypeScript golden dropped the line",
+  "side": "rust"
+ },
+ {
   "case": "test/fixtures/workspace-basic sysml_dodaf_generate {}",
   "reason": "#709: without `root` the workspace's single top-level package (the copied DoDAF library excluded) is the root; the TypeScript golden predates this and always refused",
   "side": "rust"
