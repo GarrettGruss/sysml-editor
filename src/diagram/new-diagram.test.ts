@@ -52,6 +52,7 @@ describe("element lists", () => {
     const names = listElements(ix).map((e) => e.qualifiedName);
     expect(names).toContain("P::Car::w");
     expect(names).toContain("P::R1");
+    expect(ix.findByQualifiedName("ScalarValues::Real")).not.toHaveLength(0);
     expect(names).not.toContain("ScalarValues::Real");
     expect(names.every((n) => !!n)).toBe(true);
     expect(names).toEqual([...names].sort((a, b) => a!.localeCompare(b!)));
@@ -111,5 +112,14 @@ describe("New Diagram on a file", () => {
     expect(!empty.ok && empty.reason).toMatch(/no top-level elements/);
     const broken = fileRoots(m, "file:///w/broken.sysml");
     expect(!broken.ok && broken.reason).toMatch(/syntax errors/);
+  });
+  it("offers the model the reader keeps for a file that now has errors", async () => {
+    // The reader (ServerIndex) keeps the last good model while the text has errors; see server-index.test.ts.
+    const m = await modelOf({ "file:///w/x.sysml": "package A { part def X; }" });
+    const good = m.getDocument("file:///w/x.sysml")!;
+    const stale = { ...good, text: "package A { part def X; ((( }", errors: [{ line: 0, column: 24, message: "boom" }], stale: true };
+    const reader = new Proxy(m, { get: (t, k) => (k === "getDocument" ? (uri: string) => (uri === "file:///w/x.sysml" ? stale : t.getDocument(uri)) : Reflect.get(t, k)) });
+    const r = fileRoots(reader, "file:///w/x.sysml");
+    expect(r.ok && r.roots.map((e) => e.qualifiedName)).toEqual(["A"]);
   });
 });

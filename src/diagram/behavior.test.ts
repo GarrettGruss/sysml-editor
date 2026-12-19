@@ -169,7 +169,7 @@ describe("structural locators of successions, transitions and messages (design D
     expect(await survives(path, "P::Pt", "sequence", "Pt", "    attribute extra;")).toBe(3);
   });
   it("twin statements are told apart by index", async () => {
-    const index = await modelOf({ ["file:///w/m.sysml"]: "package P { item def T; part def Pt { part a; part b; message of T from a to b; message of T from a to b; } }" });
+    const index = await modelOf({ ["file:///w/m.sysml"]: "package P { part def Pt { part a; part b; message from a to b; message from a to b; } }" });
     const doc = createDiagram(index, "P::Pt", "sequence");
     const idx = doc.edges.map((e) => e.locator?.index);
     expect(idx).toEqual([0, 1]);
