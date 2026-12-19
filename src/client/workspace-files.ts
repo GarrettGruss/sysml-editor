@@ -12,7 +12,7 @@ export function isSysmlUri(uri: vscode.Uri): boolean {
   return uri.scheme === "file" && uri.path.toLowerCase().endsWith(".sysml");
 }
 
-export class WorkspaceModel implements vscode.Disposable {
+export class WorkspaceFiles implements vscode.Disposable {
   private readonly subs: vscode.Disposable[] = [];
   private readonly folderEmitter = new vscode.EventEmitter<FolderChange>();
   /** A folder (or other non-`.sysml` path) was created or deleted; carries the key of its parent folder. */
