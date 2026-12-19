@@ -2146,6 +2146,40 @@ fn encode_semantic(text: &str, toks: &[sysml_core::nav::SemToken]) -> Vec<u32> {
 #[cfg(test)]
 mod tests {
     #[test]
+    fn semantic_encoding_counts_utf16_columns() {
+        use sysml_core::nav::{SemKind, SemToken};
+        // 'Ä𝔸' is 2 + 1 UTF-16 units wide before `x` is written; `b` follows on the next line.
+        let text = "part 'Ä𝔸' x;\n  b";
+        let x = text.find(" x").unwrap() + 1;
+        let b = text.rfind('b').unwrap();
+        let q = text.find('\'').unwrap();
+        let toks = [
+            SemToken {
+                start: q,
+                end: x - 1,
+                kind: SemKind::Property,
+                modifiers: 1,
+            },
+            SemToken {
+                start: x,
+                end: x + 1,
+                kind: SemKind::Type,
+                modifiers: 0,
+            },
+            SemToken {
+                start: b,
+                end: b + 1,
+                kind: SemKind::Property,
+                modifiers: 0,
+            },
+        ];
+        assert_eq!(
+            super::encode_semantic(text, &toks),
+            vec![0, 5, 5, 4, 1, 0, 6, 1, 1, 0, 1, 2, 1, 4, 0]
+        );
+    }
+
+    #[test]
     fn path_comparison() {
         use std::path::Path;
         assert!(super::path_under(

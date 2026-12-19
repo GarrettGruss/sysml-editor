@@ -476,27 +476,36 @@ impl<'a> Nav<'a> {
         self.index.get_or_init(|| {
             let mut out = Vec::new();
             for (doc, d) in self.ws.workspace_docs() {
-                let Some(text) = (self.text)(&d.uri) else {
-                    continue;
-                };
-                for occ in self.occurrences(doc) {
-                    let raw = &text[occ.start..occ.end];
-                    let resolved = self.resolve_segments(raw, occ.scope);
-                    for ((s, e), t) in segments(raw).into_iter().zip(resolved) {
-                        if let Some(t) = t {
-                            out.push(Site {
-                                uri: d.uri.clone(),
-                                start: occ.start + s,
-                                end: occ.start + e,
-                                target: self.canon(t),
-                                expr: occ.expr,
-                            });
-                        }
-                    }
-                }
+                self.doc_sites(doc, &d.uri, None, &mut out);
             }
             out
         })
+    }
+
+    /// The resolved reference segments written in document `doc` (`uri`), only those whose
+    /// reference overlaps the byte `range` when one is given.
+    fn doc_sites(&self, doc: u32, uri: &str, range: Option<(usize, usize)>, out: &mut Vec<Site>) {
+        let Some(text) = (self.text)(uri) else {
+            return;
+        };
+        for occ in self.occurrences(doc) {
+            if range.is_some_and(|(a, b)| occ.end <= a || occ.start >= b) {
+                continue;
+            }
+            let raw = &text[occ.start..occ.end];
+            let resolved = self.resolve_segments(raw, occ.scope);
+            for ((s, e), t) in segments(raw).into_iter().zip(resolved) {
+                if let Some(t) = t {
+                    out.push(Site {
+                        uri: uri.to_string(),
+                        start: occ.start + s,
+                        end: occ.start + e,
+                        target: self.canon(t),
+                        expr: occ.expr,
+                    });
+                }
+            }
+        }
     }
 
     /// The declaration name or resolved reference segment at `offset` of document `uri`.
@@ -547,7 +556,11 @@ impl<'a> Nav<'a> {
                 modifiers: mods,
             });
         }
-        for x in self.sites().iter().filter(|x| x.uri == uri) {
+        // Only this document's references (not the workspace-wide index: this runs on every
+        // edit), and for a range request only those overlapping it.
+        let mut sites = Vec::new();
+        self.doc_sites(doc, uri, range, &mut sites);
+        for x in &sites {
             let t = self.ws.el(x.target);
             let Some((kind, mut mods)) = sem_class(&t.kind) else {
                 continue;

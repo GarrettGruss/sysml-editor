@@ -1639,7 +1639,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__nav {
-        // hash: 9a747c034c913f09
+        // hash: ae6f5b78e36a11af
         @CodeRef { path = "crates/sysml-core/src/nav.rs"; symbol = "crates::sysml-core::nav"; 'language' = "rust"; }
         action sym_kind {
             // hash: f24d3c6dc2c9d23d
@@ -2295,7 +2295,7 @@ package PhysicalModel {
         @CodeRef { path = "crates/sysml-ls/src/hub.rs"; symbol = "crates::sysml-ls::hub"; 'language' = "rust"; }
     }
     part crates__sysml_ls {
-        // hash: efb51dfc9b9584c4
+        // hash: 1cdb5e8b2350bff6
         @CodeRef { path = "crates/sysml-ls/src/lib.rs"; symbol = "crates::sysml-ls"; 'language' = "rust"; }
         action contained {
             // hash: 21d977eb6999a037
