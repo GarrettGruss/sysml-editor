@@ -395,10 +395,10 @@ package PhysicalModel {
         @CodeRef { path = "crates/sysml-core/src/cache.rs"; symbol = "crates::sysml-core::cache"; 'language' = "rust"; }
     }
     part crates__sysml_core__check {
-        // hash: a35b8f1988c798b0
+        // hash: ff07a76c1153d887
         @CodeRef { path = "crates/sysml-core/src/check.rs"; symbol = "crates::sysml-core::check"; 'language' = "rust"; }
         action check_project {
-            // hash: 588a4a3477fb880f
+            // hash: b7c7ae518c08e900
             @CodeRef { path = "crates/sysml-core/src/check.rs"; symbol = "crates::sysml-core::check::check_project"; 'language' = "rust"; }
         }
         action has_errors {
@@ -2047,10 +2047,10 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__tools__dodaf {
-        // hash: c64612446097695a
+        // hash: 88f4dc9d7c194ba0
         @CodeRef { path = "crates/sysml-core/src/tools/dodaf.rs"; symbol = "crates::sysml-core::tools::dodaf"; 'language' = "rust"; }
         action call {
-            // hash: 56a8f720e0b861a1
+            // hash: b8e271fedb855b4d
             @CodeRef { path = "crates/sysml-core/src/tools/dodaf.rs"; symbol = "crates::sysml-core::tools::dodaf::call"; 'language' = "rust"; }
         }
     }
@@ -2083,14 +2083,14 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__tools__dodaf_gen {
-        // hash: 4cd6e6e2120acc29
+        // hash: 57c82c39dd0d91ad
         @CodeRef { path = "crates/sysml-core/src/tools/dodaf_gen.rs"; symbol = "crates::sysml-core::tools::dodaf_gen"; 'language' = "rust"; }
         action clean_title {
             // hash: ebc0a769b84b3c17
             @CodeRef { path = "crates/sysml-core/src/tools/dodaf_gen.rs"; symbol = "crates::sysml-core::tools::dodaf_gen::clean_title"; 'language' = "rust"; }
         }
         action generate {
-            // hash: c0f31b10319827c2
+            // hash: 613d3c28ed08e74b
             @CodeRef { path = "crates/sysml-core/src/tools/dodaf_gen.rs"; symbol = "crates::sysml-core::tools::dodaf_gen::generate"; 'language' = "rust"; }
         }
         action validate_folder {
@@ -2235,7 +2235,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__tools__requirements_model {
-        // hash: bbeabba88a6e47dd
+        // hash: 2c5c7a45e9895712
         @CodeRef { path = "crates/sysml-core/src/tools/requirements_model.rs"; symbol = "crates::sysml-core::tools::requirements_model"; 'language' = "rust"; }
         action build_relations {
             // hash: eb16c7ebb67a2c0e
@@ -2868,7 +2868,7 @@ package PhysicalModel {
         }
     }
     part src_agent_tools_dodaf_tools {
-        // hash: ea24622ce195046b
+        // hash: 430ef6d42ee2d1cd
         @CodeRef { path = "src/agent-tools/dodaf-tools.ts"; symbol = "src/agent-tools/dodaf-tools"; 'language' = "typescript"; }
     }
     part src_agent_tools_duplicate_tool {
@@ -2964,7 +2964,7 @@ package PhysicalModel {
         }
     }
     part src_agent_tools_output_schemas {
-        // hash: 7c51848446c90921
+        // hash: ad85c01f2214ca5e
         @CodeRef { path = "src/agent-tools/output-schemas.ts"; symbol = "src/agent-tools/output-schemas"; 'language' = "typescript"; }
     }
     part src_agent_tools_physical_tools {
@@ -4194,10 +4194,10 @@ package PhysicalModel {
         }
     }
     part src_dodaf_command_flow {
-        // hash: 8f05fba1cdb8dd3e
+        // hash: 0d91d395b6310b6d
         @CodeRef { path = "src/dodaf/command-flow.ts"; symbol = "src/dodaf/command-flow"; 'language' = "typescript"; }
         action rootCandidates {
-            // hash: df9f534f378a6646
+            // hash: 0029f29080755afb
             @CodeRef { path = "src/dodaf/command-flow.ts"; symbol = "src/dodaf/command-flow#rootCandidates"; 'language' = "typescript"; }
         }
         action runGenerateCommand {
@@ -4262,14 +4262,14 @@ package PhysicalModel {
         }
     }
     part src_dodaf_generate {
-        // hash: 717294e00a1bc0b6
+        // hash: 749ed64afa923b67
         @CodeRef { path = "src/dodaf/generate.ts"; symbol = "src/dodaf/generate"; 'language' = "typescript"; }
         action cleanTitle {
             // hash: d1cee06c5159805b
             @CodeRef { path = "src/dodaf/generate.ts"; symbol = "src/dodaf/generate#cleanTitle"; 'language' = "typescript"; }
         }
         action generateDocument {
-            // hash: ece6427ea3587e07
+            // hash: 4f3c8a820168b1c7
             @CodeRef { path = "src/dodaf/generate.ts"; symbol = "src/dodaf/generate#generateDocument"; 'language' = "typescript"; }
         }
         action sv2Note {
@@ -9366,6 +9366,8 @@ package PhysicalModel {
     dependency import_src_agent_tools_diagram_tools_to_src_shared_diagram_format from src_agent_tools_diagram_tools to src_shared_diagram_format;
     /* import edge */
     dependency import_src_agent_tools_dodaf_tools_to_src_agent_tools_types from src_agent_tools_dodaf_tools to src_agent_tools_types;
+    /* import edge */
+    dependency import_src_agent_tools_dodaf_tools_to_src_dodaf_command_flow from src_agent_tools_dodaf_tools to src_dodaf_command_flow;
     /* import edge */
     dependency import_src_agent_tools_dodaf_tools_to_src_dodaf_generate from src_agent_tools_dodaf_tools to src_dodaf_generate;
     /* import edge */
