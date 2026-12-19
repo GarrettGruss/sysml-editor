@@ -28,6 +28,9 @@ export function markdownPreviewTests(c: Ctx): Test[] {
       const before = files.map((f) => readFileSync(file(f), "utf8"));
       const seen: string[] = [];
       const sub = vscode.workspace.onDidOpenTextDocument((d) => { const n = path.basename(d.uri.fsPath); if (n.startsWith("tmp-prev-")) seen.push(n); });
+      // A document that stays loaded after its tab was closed does not fire onDidOpenTextDocument again when a restarted preview script
+      // reports again (a refresh during the draw), so tab opens count as reports too.
+      const tabSub = vscode.window.tabGroups.onDidChangeTabs((e) => { for (const t of e.opened) if (/^tmp-prev-.*\.txt$/.test(t.label) && !seen.includes(t.label)) seen.push(t.label); });
       // A reported file opens in the preview's group and hides the preview: close those tabs, which shows the preview again.
       const closer = setInterval(() => { const t = vscode.window.tabGroups.all.flatMap((g) => g.tabs).filter((x) => /^tmp-prev-.*\.txt$/.test(x.label)); if (t.length) void vscode.window.tabGroups.close(t); }, 50);
       const drawnLines = () => seen.filter((n) => /^tmp-prev-drawn-n1-l\d+\.txt$/.test(n)).map((n) => Number(/-l(\d+)\./.exec(n)![1]));
@@ -43,6 +46,8 @@ export function markdownPreviewTests(c: Ctx): Test[] {
         await vscode.window.showTextDocument(vscode.Uri.file(file(files[2]!)), { viewColumn: vscode.ViewColumn.One });
         await vscode.commands.executeCommand("markdown.showPreviewToSide", vscode.Uri.file(file(files[2]!)));
         await c.eventually(async () => {
+          // A preview that reloaded without drawing (the model settled late) is asked again while no report has come.
+          if (drawnLines().length === 0 && !vscode.window.tabGroups.all.flatMap((g) => g.tabs).some((t) => /^tmp-prev-.*\.txt$/.test(t.label))) void vscode.commands.executeCommand("markdown.preview.refresh");
           assert.ok(drawnLines().length > 0, `the preview script drew the diagram (opened: ${seen.join(", ")})`);
           assert.ok(seen.includes("tmp-prev-error.txt"), `the preview script showed the message (opened: ${seen.join(", ")})`);
         }, "the preview draws the diagram and the message", 30_000);
@@ -67,6 +72,7 @@ export function markdownPreviewTests(c: Ctx): Test[] {
         await waitSettled(vscode.Uri.file(file(files[2]!)), { equals: before[2]! }, 10_000, "the Markdown file is unchanged");
       } finally {
         sub.dispose();
+        tabSub.dispose();
         clearInterval(closer);
         api.markdownPreview.setReporting(false);
         await vscode.commands.executeCommand("workbench.action.closeAllEditors");
