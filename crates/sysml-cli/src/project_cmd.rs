@@ -853,3 +853,64 @@ pub fn check(ws: &Path, lib: &[PathBuf]) -> Outcome {
         text: lines.join("\n"),
     }
 }
+
+/// `sysml export requirements PACKAGE --format md [-o FILE] [--matrix]` (#687): the specification
+/// document, or with `--matrix` the verification matrix, as whole Markdown. Without `-o` it is printed.
+pub fn export_requirements(
+    ws: &Path,
+    what: &[String],
+    md: bool,
+    matrix: bool,
+    output: Option<&Path>,
+) -> Outcome {
+    if what.first().map(String::as_str) != Some("requirements") || what.len() != 2 {
+        return usage(
+            "usage: sysml export requirements PACKAGE --format md [-o FILE] [--matrix]".to_string(),
+        );
+    }
+    if !md {
+        return usage("sysml export requirements needs --format md".to_string());
+    }
+    let h = match crate::headless::load(ws, false, false) {
+        Ok(h) => h,
+        Err(e) => return io_error(e),
+    };
+    let ctx = sysml_core::tools::ToolContext {
+        project: &h.project,
+        trusted: true,
+    };
+    let at = sysml_core::kpar::created_now();
+    let text = match sysml_core::tools::export_requirements(&ctx, &what[1], matrix, &at) {
+        Ok(t) => t,
+        Err(e) => {
+            return Outcome {
+                exit: EXIT_FINDINGS,
+                data: json!({}),
+                diagnostics: vec![],
+                error: Some(e.clone()),
+                text: e,
+            }
+        }
+    };
+    match output {
+        Some(out) => {
+            if let Err(e) = std::fs::write(out, &text) {
+                return io_error(format!("cannot write {}: {e}", out.display()));
+            }
+            Outcome {
+                exit: EXIT_OK,
+                data: json!({"path": out.to_string_lossy(), "package": what[1], "matrix": matrix}),
+                diagnostics: vec![],
+                error: None,
+                text: format!("wrote {}", out.display()),
+            }
+        }
+        None => Outcome {
+            exit: EXIT_OK,
+            data: json!({"package": what[1], "matrix": matrix, "markdown": text}),
+            diagnostics: vec![],
+            error: None,
+            text,
+        },
+    }
+}

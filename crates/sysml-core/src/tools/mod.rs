@@ -25,6 +25,7 @@ mod package_tools;
 mod read;
 mod requirements_model;
 mod requirements_tools;
+pub use requirements_tools::export_requirements;
 mod schema;
 pub mod service;
 mod write;

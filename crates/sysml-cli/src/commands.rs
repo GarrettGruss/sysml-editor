@@ -110,6 +110,20 @@ pub fn run(cli: &Cli) -> i32 {
         }
         Command::Tree => crate::project_cmd::tree(&ws, &cli.library_path),
         Command::Export {
+            what,
+            matrix,
+            output,
+            ..
+        } if !what.is_empty() => crate::project_cmd::export_requirements(
+            &ws,
+            what,
+            cli.format == Format::Md,
+            *matrix,
+            output.as_deref(),
+        ),
+        Command::Export {
+            what: _,
+            matrix: _,
             kpar,
             output,
             with_diagrams,
@@ -172,7 +186,7 @@ pub fn run(cli: &Cli) -> i32 {
             );
             println!("{env}");
         }
-        Format::Text => {
+        Format::Text | Format::Md => {
             if cli.quiet {
                 let edit = matches!(
                     cli.command,

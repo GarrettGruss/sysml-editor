@@ -970,8 +970,45 @@ fn toc(sections: &[Section], out: &mut Vec<String>) {
     }
 }
 
-/// The package as a Markdown specification document (`documentToMarkdown(buildDocumentModel(..))`).
+/// The package as a Markdown specification document, cut at the agent reply cap
+/// (`documentToMarkdown(buildDocumentModel(..))`).
 pub(super) fn document_markdown(cx: &Cx, root: Eid) -> String {
+    let text = document_markdown_full(cx, root);
+    if text.chars().count() <= DOCUMENT_CHAR_CAP {
+        return text;
+    }
+    let mut text: String = text.chars().take(DOCUMENT_CHAR_CAP).collect();
+    if let Some(i) = text.rfind('\n') {
+        text.truncate(i + 1);
+    } else {
+        text.clear();
+    }
+    format!("{text}\n[Truncated at {DOCUMENT_CHAR_CAP} characters. Request a nested package (its qualified name is in the <!-- qn: --> marker of its heading) to read the rest.]\n")
+}
+
+/// The export of a package (#687): the whole document, or with `matrix` the whole verification
+/// matrix, never truncated, under a line naming the source package and the generation time.
+pub(super) fn export_markdown(
+    cx: &Cx,
+    root: Eid,
+    qn: &str,
+    matrix: bool,
+    generated: &str,
+) -> String {
+    let body = if matrix {
+        let m = build_matrix(cx, root);
+        let attrs = m.attribute_columns.clone();
+        matrix_markdown(&m.rows, &attrs)
+    } else {
+        document_markdown_full(cx, root)
+    };
+    format!(
+        "_Exported from package `{}` on {generated}. A snapshot: regenerate it to refresh._\n\n{body}",
+        safe(qn).replace('`', "'")
+    )
+}
+
+fn document_markdown_full(cx: &Cx, root: Eid) -> String {
     let rel = build_relations(cx);
     let ann = annotations_of(cx, root)
         .into_iter()
@@ -1036,17 +1073,7 @@ pub(super) fn document_markdown(cx: &Cx, root: Eid) -> String {
     while text.contains("\n\n\n") {
         text = text.replace("\n\n\n", "\n\n");
     }
-    let mut text = format!("{}\n", text.trim_end());
-    if text.chars().count() <= DOCUMENT_CHAR_CAP {
-        return text;
-    }
-    text = text.chars().take(DOCUMENT_CHAR_CAP).collect();
-    if let Some(i) = text.rfind('\n') {
-        text.truncate(i + 1);
-    } else {
-        text.clear();
-    }
-    format!("{text}\n[Truncated at {DOCUMENT_CHAR_CAP} characters. Request a nested package (its qualified name is in the <!-- qn: --> marker of its heading) to read the rest.]\n")
+    format!("{}\n", text.trim_end())
 }
 
 // ---- matrix.ts ------------------------------------------------------------------------------

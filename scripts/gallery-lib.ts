@@ -25,6 +25,13 @@ export function imageLinks(markdown: string): string[] {
   return [...markdown.matchAll(IMAGE_LINK)].map((m) => m[1]!).filter((l) => !/^[a-z]+:/i.test(l));
 }
 
+/** Every local link target of the document, image or plain (decoded, without anchors). */
+export function linkTargets(markdown: string): string[] {
+  return [...markdown.matchAll(/!?\[[^\]]*\]\(([^)\s]+)\)/g)]
+    .map((m) => { try { return decodeURIComponent(m[1]!.split("#")[0]!); } catch { return m[1]!; } })
+    .filter((l) => l && !/^[a-z]+:/i.test(l));
+}
+
 async function copyTo(from: string, to: string): Promise<void> {
   await mkdir(dirname(to), { recursive: true });
   await cp(from, to);
@@ -52,7 +59,19 @@ export async function galleryAdd(version: string, caseName: string, runDir: stri
     if (rel.startsWith(docPrefix)) continue;
     if (f.endsWith(".sysml") || f.endsWith(".sysmld")) await copyTo(f, join(out, "model", rel));
   }
-  await copyTo(join(docDir, docName), join(out, "document", docName));
+  // The document is written with its diagram links pointing at the copies beside it.
+  let published = docText;
+  for (const l of linkTargets(docText).filter((x) => x.endsWith(".sysmld"))) {
+    const name = l.split("/").pop()!;
+    published = published.split(l).join(`diagrams/${name}`).split(encodeURI(l)).join(`diagrams/${name}`);
+  }
+  await mkdir(join(out, "document"), { recursive: true });
+  await writeFile(join(out, "document", docName), published);
+  // The live diagrams the document links (#686) go beside it, so a viewer can draw them; links stay valid relative to the document.
+  for (const l of linkTargets(docText).filter((x) => x.endsWith(".sysmld"))) {
+    const from = join(docDir, l);
+    if (existsSync(from)) await copyTo(from, join(out, "document", "diagrams", l.split("/").pop()!));
+  }
   for (const s of svgs) await copyTo(s, join(out, "document", "images", relative(join(docDir, "images"), s)));
   return out;
 }
