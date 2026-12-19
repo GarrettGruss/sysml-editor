@@ -3148,7 +3148,7 @@ package PhysicalModel {
         }
     }
     part src_client {
-        // hash: 1da6977f3086c826
+        // hash: b7c5bbba73f9ab13
         @CodeRef { path = "src/client/index.ts"; symbol = "src/client"; 'language' = "typescript"; }
         action configuredCore {
             // hash: 9b69def13d9a09e1
@@ -3159,7 +3159,7 @@ package PhysicalModel {
             @CodeRef { path = "src/client/index.ts"; symbol = "src/client#promptReloadOnCoreChange"; 'language' = "typescript"; }
         }
         action startRustClient {
-            // hash: fb181a4e9f271d9c
+            // hash: 22ad9463336dd6d5
             @CodeRef { path = "src/client/index.ts"; symbol = "src/client#startRustClient"; 'language' = "typescript"; }
         }
     }
@@ -3245,6 +3245,22 @@ package PhysicalModel {
         action resolveLibraryPaths {
             // hash: d45e807904046af0
             @CodeRef { path = "src/client/project-options.ts"; symbol = "src/client/project-options#resolveLibraryPaths"; 'language' = "typescript"; }
+        }
+    }
+    part src_client_rename_save {
+        // hash: c2b5441c6df88bc4
+        @CodeRef { path = "src/client/rename-save.ts"; symbol = "src/client/rename-save"; 'language' = "typescript"; }
+        action cleanBefore {
+            // hash: c05cb32e7623be74
+            @CodeRef { path = "src/client/rename-save.ts"; symbol = "src/client/rename-save#cleanBefore"; 'language' = "typescript"; }
+        }
+        action editedUris {
+            // hash: ab608c656e3452d1
+            @CodeRef { path = "src/client/rename-save.ts"; symbol = "src/client/rename-save#editedUris"; 'language' = "typescript"; }
+        }
+        action saveRenamed {
+            // hash: b2721331def92d27
+            @CodeRef { path = "src/client/rename-save.ts"; symbol = "src/client/rename-save#saveRenamed"; 'language' = "typescript"; }
         }
     }
     part src_client_restart_policy {
@@ -9564,6 +9580,8 @@ package PhysicalModel {
     dependency import_src_client_to_src_client_model_requests from src_client to src_client_model_requests;
     /* import edge */
     dependency import_src_client_to_src_client_project_options from src_client to src_client_project_options;
+    /* import edge */
+    dependency import_src_client_to_src_client_rename_save from src_client to src_client_rename_save;
     /* import edge */
     dependency import_src_client_to_src_client_restart_policy from src_client to src_client_restart_policy;
     /* import edge */
