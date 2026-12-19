@@ -111,8 +111,9 @@ async function render(vm: ViewModel, gen: number): Promise<void> {
   generation = gen;
   {
     // Posted only when the crossings changed, so a render that moves nothing sends the host nothing.
-    const pairs = renderer.crossingPairs(), key = pairs.map((p) => `${p.aId}|${p.bId}|${p.x}|${p.y}`).join(";");
-    if (key !== lastCrossings) { lastCrossings = key; post({ type: "crossings", edgeCrossings: pairs.length, pairs }); }
+    const pairs = renderer.crossingPairs(), intents = renderer.intentFailures();
+    const key = pairs.map((p) => `${p.aId}|${p.bId}|${p.x}|${p.y}`).join(";") + "#" + intents.map((f) => `${f.edge}:${f.failed.map((x) => `${x.intent}=${x.shortfall}`).join(",")}`).join(";");
+    if (key !== lastCrossings) { lastCrossings = key; post({ type: "crossings", edgeCrossings: pairs.length, pairs, intents }); }
   }
   lastBoxes = new Map([...layout.boxes].map(([id, b]) => [id, { x: b.x, y: b.y, w: b.w, h: b.h }]));
   if (first) {

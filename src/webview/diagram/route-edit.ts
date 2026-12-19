@@ -1,11 +1,12 @@
 /** Editing an orthogonal route by hand (draw.io conventions): segment and bend drags, new bends. No DOM, so it is unit tested. */
 import type { Box, Pt } from "./geometry.js";
+import { SETBACK } from "./routing-intents.js";
 import { clean, onBorder, routeFits, routeThroughBox } from "./routing.js";
 import type { ViewModel, VmEdge } from "../../diagram/view-model.js";
 import { hasFixedSnaps, nearestSnap, putEnd, snapPointAt, type SnapRef } from "./snap.js";
 
 /** Longest stub left at a node when an end segment is dragged past the node's edge. */
-export const STUB_MAX = 20;
+export const STUB_MAX = SETBACK;
 /** Size of the step a double-click adds to a straight segment. */
 export const JOG = 16;
 

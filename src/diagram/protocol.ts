@@ -165,6 +165,9 @@ export interface MetricsEdge {
 }
 
 /** Two lines that cross, as the webview measured them: edge ids, drawn names, and the point (canvas coordinates). */
+/** The routing intents one automatically routed line fails (#682): `shortfall` is px for the end setback, else a count. */
+export interface IntentFailureReport { edge: string; name: string; failed: { intent: string; shortfall: number }[] }
+
 export interface CrossingPair { a: string; b: string; aId: string; bId: string; x: number; y: number }
 
 export interface DiagramMetrics {
@@ -272,7 +275,7 @@ export type WebviewToHost =
   /** Positions the webview computed for nodes that had none (relative to the parent node), and routes for edges. */
   | { type: "layoutChanged"; nodes: NodeBox[]; edges: EdgePoints[] }
   /** The line crossings of the drawing after a layout or render (D148): the lint reads them; the host routes nothing. */
-  | { type: "crossings"; edgeCrossings: number; pairs: CrossingPair[] }
+  | { type: "crossings"; edgeCrossings: number; pairs: CrossingPair[]; intents?: IntentFailureReport[] }
   /** `generation` is that of the last render the edit was made on. */
   | { type: "edit"; edit: DiagramEdit; generation?: number }
   | { type: "selection"; ids: string[] }
