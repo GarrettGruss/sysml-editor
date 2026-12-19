@@ -21,8 +21,11 @@ export interface ServerToolReply {
 export interface ToolRouter {
   /** The `sysml/tool` request. */
   request(params: { name: string; arguments: unknown; trusted: boolean; diagrams?: { uri: string; text: string }[] }): Promise<ServerToolReply>;
-  /** Applies a plan the server made (the editor's apply path). */
-  applyPlan(plan: ServerPlan): Promise<ApplyPlanResult>;
+  /**
+   * Applies a plan the server made (the editor's apply path). With `place` (the workspace-relative path of a diagram open in an
+   * editor) the element the plan inserts is placed there in the same edit: one undo step for text and node (`placed` says whether).
+   */
+  applyPlan(plan: ServerPlan, opts?: { place?: string; created?: string }): Promise<ApplyPlanResult & { placed?: boolean }>;
   /** The in-extension handlers (the TypeScript core). */
   local(name: string, input: object): Promise<ToolResult>;
   trusted(): boolean;
@@ -75,27 +78,27 @@ export async function routeTool(name: string, input: object, r: ToolRouter): Pro
   if (reply.isError) return { isError: true, text: reply.text };
   let text = reply.text;
   let structured: Record<string, unknown> | undefined = reply.structured ?? undefined;
+  // A new element or line named for a `diagram` is placed there afterwards (the server plans no placement). On a diagram open in
+  // an editor it is placed by the editor's placement path in the same edit as the text (one undo step); on a closed one by the
+  // server's `sysml_add_to_diagram`, as a direct call of that tool would be.
+  const target = (input as { diagram?: unknown }).diagram;
+  const place = (name === "sysml_create_element" || name === "sysml_create_relationship") && typeof target === "string" && target ? target : undefined;
+  const openTarget = place !== undefined && (r.openDiagrams?.() ?? []).includes(place);
+  const createdQn = (structured?.created as { qualifiedName?: unknown } | undefined)?.qualifiedName;
+  let placed = false;
   if (reply.tsPlan) {
-    const applied = await r.applyPlan(reply.tsPlan);
+    const applied = openTarget ? await r.applyPlan(reply.tsPlan, { place: place!, ...(typeof createdQn === "string" ? { created: createdQn } : {}) }) : await r.applyPlan(reply.tsPlan);
     if (!applied.ok) return { isError: true, text: `The edit was not applied: ${applied.reason}` };
+    placed = applied.placed === true;
     if (applied.unsaved?.length) {
       const note = `Applied, but not saved: ${applied.unsaved.join(", ")}.`;
       text += `\n${note}`;
       structured = { ...(structured ?? {}), filesNotSaved: applied.unsaved, note };
     }
   }
-  // The server plans no placement: a new element or line named for a `diagram` is placed there afterwards by the editor's own
-  // placement path (`sysml_add_to_diagram`: in memory for an open diagram, the file for a closed one).
-  const target = (input as { diagram?: unknown }).diagram;
-  if ((name === "sysml_create_element" || name === "sysml_create_relationship") && typeof target === "string" && target) {
-    const qn = (structured?.created as { qualifiedName?: unknown } | undefined)?.qualifiedName;
-    let placed = false;
-    if (typeof qn === "string") {
-      await r.settled?.();
-      const p = await r.local("sysml_add_to_diagram", { path: target, elements: [qn] });
-      placed = !p.isError;
-    }
-    const diagram = { path: target, placed };
+  if (place !== undefined) {
+    if (!openTarget && typeof createdQn === "string") placed = await placeOnClosed(place, createdQn, r);
+    const diagram = { path: place, placed, ...(placed || typeof createdQn === "string" ? {} : { note: "The new relationship has no name, so it was not placed on the closed diagram; open the diagram and repeat, or add a name." }) };
     structured = { ...(structured ?? {}), diagram };
     try {
       text = JSON.stringify({ ...(JSON.parse(text) as object), diagram }, null, 2);
@@ -104,4 +107,16 @@ export async function routeTool(name: string, input: object, r: ToolRouter): Pro
     }
   }
   return { text, ...(structured ? { structured } : {}) };
+}
+
+/** Places `qn` on the closed diagram `path` through the server's `sysml_add_to_diagram` and applies its plan; true when it was placed. */
+async function placeOnClosed(path: string, qn: string, r: ToolRouter): Promise<boolean> {
+  try {
+    await r.settled?.();
+    const p = await r.request({ name: "sysml_add_to_diagram", arguments: { path, elements: [qn] }, trusted: r.trusted() });
+    if (p.isError || !p.tsPlan) return false;
+    return (await r.applyPlan(p.tsPlan)).ok;
+  } catch {
+    return false;
+  }
 }

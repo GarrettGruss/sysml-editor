@@ -3256,7 +3256,7 @@ package PhysicalModel {
         @CodeRef { path = "src/client/supervisor.ts"; symbol = "src/client/supervisor"; 'language' = "typescript"; }
     }
     part src_client_tool_routing {
-        // hash: c08fbc1a343c4e6a
+        // hash: 0f6fc8718ebeacfd
         @CodeRef { path = "src/client/tool-routing.ts"; symbol = "src/client/tool-routing"; 'language' = "typescript"; }
         action isDiagramWriteTool {
             // hash: b702919a54242fd3
@@ -3267,11 +3267,11 @@ package PhysicalModel {
             @CodeRef { path = "src/client/tool-routing.ts"; symbol = "src/client/tool-routing#isLocalTool"; 'language' = "typescript"; }
         }
         action needsOpenEditor {
-            // hash: 8c5f0837cb7f912c
+            // hash: 4be2ac2ca29159a8
             @CodeRef { path = "src/client/tool-routing.ts"; symbol = "src/client/tool-routing#needsOpenEditor"; 'language' = "typescript"; }
         }
         action routeTool {
-            // hash: 1b9b7be36c290432
+            // hash: eff97f3edf4ae554
             @CodeRef { path = "src/client/tool-routing.ts"; symbol = "src/client/tool-routing#routeTool"; 'language' = "typescript"; }
         }
     }
@@ -5218,10 +5218,10 @@ package PhysicalModel {
         }
     }
     part src_extension {
-        // hash: c8ef24f5f40a0780
+        // hash: 3a3f4e4be801c82d
         @CodeRef { path = "src/extension.ts"; symbol = "src/extension"; 'language' = "typescript"; }
         action activate {
-            // hash: 8cb038b4c970f8a7
+            // hash: 14abc56b0eeb9e90
             @CodeRef { path = "src/extension.ts"; symbol = "src/extension#activate"; 'language' = "typescript"; }
         }
         action deactivate {
@@ -5551,11 +5551,15 @@ package PhysicalModel {
         }
     }
     part src_model_service_service {
-        // hash: f07cff1a07dc86aa
+        // hash: e9fc85616c484853
         @CodeRef { path = "src/model-service/service.ts"; symbol = "src/model-service/service"; 'language' = "typescript"; }
         action commonOwner {
             // hash: 244c347eeff912b6
             @CodeRef { path = "src/model-service/service.ts"; symbol = "src/model-service/service#commonOwner"; 'language' = "typescript"; }
+        }
+        action insertedElement {
+            // hash: 24f56d6f261d88c1
+            @CodeRef { path = "src/model-service/service.ts"; symbol = "src/model-service/service#insertedElement"; 'language' = "typescript"; }
         }
     }
     part src_model_service_support {

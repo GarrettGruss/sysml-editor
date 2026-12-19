@@ -37,18 +37,43 @@ describe("tool routing (sysml.core rust)", () => {
     }
   });
 
-  it("creates in the server, then places the result on the named diagram (open or closed)", async () => {
-    for (const open of [["d.sysmld"], []]) {
-      const f = fake({ text: '{"created":{"qualifiedName":"P::x"}}', structured: { created: { qualifiedName: "P::x" } } }, { openDiagrams: () => open });
-      const r = await routeTool("sysml_create_element", { owner: "P", kind: "part", name: "x", diagram: "d.sysmld" }, f.router);
-      expect(f.request).toHaveBeenCalled();
-      expect(f.local).toHaveBeenCalledWith("sysml_add_to_diagram", { path: "d.sysmld", elements: ["P::x"] });
-      expect(r.structured).toMatchObject({ diagram: { path: "d.sysmld", placed: true } });
-      expect(JSON.parse(r.text).diagram).toEqual({ path: "d.sysmld", placed: true });
-    }
+  it("creates in the server and places on an open diagram in the same apply (one undo step)", async () => {
+    const plan = { edits: [], description: "Add x" } as never;
+    const f = fake({ text: '{"created":{"qualifiedName":"P::x"}}', structured: { created: { qualifiedName: "P::x" } }, tsPlan: plan }, { openDiagrams: () => ["d.sysmld"] });
+    f.applyPlan.mockResolvedValue({ ok: true, placed: true } as never);
+    const r = await routeTool("sysml_create_element", { owner: "P", kind: "part", name: "x", diagram: "d.sysmld" }, f.router);
+    expect(f.applyPlan).toHaveBeenCalledWith(plan, { place: "d.sysmld", created: "P::x" });
+    expect(f.local).not.toHaveBeenCalled();
+    expect(f.request).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(r.text).diagram).toEqual({ path: "d.sysmld", placed: true });
+  });
+
+  it("places an unnamed relationship on an open diagram without a qualified name", async () => {
+    const plan = { edits: [], description: "Connect" } as never;
+    const f = fake({ text: '{"created":{"kind":"connection"}}', structured: { created: { kind: "connection" } }, tsPlan: plan }, { openDiagrams: () => ["d.sysmld"] });
+    f.applyPlan.mockResolvedValue({ ok: true, placed: true } as never);
+    const r = await routeTool("sysml_create_relationship", { kind: "connection", source: "P::a", target: "P::b", diagram: "d.sysmld" }, f.router);
+    expect(f.applyPlan).toHaveBeenCalledWith(plan, { place: "d.sysmld" });
+    expect(r.structured).toMatchObject({ diagram: { path: "d.sysmld", placed: true } });
+  });
+
+  it("places on a closed diagram through the server's sysml_add_to_diagram, as a direct call would", async () => {
+    const plan = { edits: [], description: "Add x" } as never;
+    const f = fake({ text: '{"created":{"qualifiedName":"P::x"}}', structured: { created: { qualifiedName: "P::x" } }, tsPlan: plan }, { openDiagrams: () => [] });
+    const r = await routeTool("sysml_create_element", { owner: "P", kind: "part", name: "x", diagram: "d.sysmld" }, f.router);
+    expect(f.applyPlan).toHaveBeenNthCalledWith(1, plan);
+    expect(f.request).toHaveBeenLastCalledWith({ name: "sysml_add_to_diagram", arguments: { path: "d.sysmld", elements: ["P::x"] }, trusted: true });
+    expect(f.applyPlan).toHaveBeenCalledTimes(2);
+    expect(f.local).not.toHaveBeenCalled();
+    expect(JSON.parse(r.text).diagram).toEqual({ path: "d.sysmld", placed: true });
+    const u = fake({ text: '{"created":{"kind":"connection"}}', structured: { created: { kind: "connection" } }, tsPlan: plan });
+    const ru = await routeTool("sysml_create_relationship", { kind: "connection", diagram: "d.sysmld" }, u.router);
+    expect(u.request).toHaveBeenCalledTimes(1);
+    expect(ru.structured).toMatchObject({ diagram: { path: "d.sysmld", placed: false } });
     const g = fake({ text: "{}", structured: { created: { qualifiedName: "P::x" } } });
     await routeTool("sysml_create_element", { owner: "P", kind: "part", name: "x" }, g.router);
     expect(g.local).not.toHaveBeenCalled();
+    expect(g.request).toHaveBeenCalledTimes(1);
   });
 
   it("keeps reading an open diagram, diagram writes and DoDAF generation local", async () => {

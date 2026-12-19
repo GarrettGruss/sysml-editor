@@ -195,9 +195,10 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   if (rustClient && core === "rust")
     agent.useServer({
       request: (p) => rustClient.requests.raw<ServerToolReply>("sysml/tool", p),
-      applyPlan: async (plan) => {
-        const r = await edit.applyExternalPlan({ ...plan, ok: true });
-        return r.ok ? { ok: true, ...(r.saveError?.unsaved.length ? { unsaved: r.saveError.unsaved } : {}) } : { ok: false, reason: r.reason };
+      applyPlan: async (plan, opts) => {
+        const place = opts?.place ? { diagram: await diagramService.uriForPath(opts.place), ...(opts.created ? { created: opts.created } : {}) } : undefined;
+        const r = await edit.applyExternalPlan({ ...plan, ok: true }, place ? { place } : {});
+        return r.ok ? { ok: true, ...(place ? { placed: r.diagramChange !== undefined } : {}), ...(r.saveError?.unsaved.length ? { unsaved: r.saveError.unsaved } : {}) } : { ok: false, reason: r.reason };
       },
       trusted: () => vscode.workspace.isTrusted,
       ...(serverIndex ? { settled: () => serverIndex.settled() } : {}),

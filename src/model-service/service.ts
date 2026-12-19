@@ -388,7 +388,8 @@ export class ModelService {
       const p = await plan();
       if (!p.ok) return this.failure(p.reason, touched());
       if (planned !== undefined && !this.externalPlan && this.host.serverPlanCount!() === planned) this.host.noteLocalPlan?.(p.description);
-      if (p.edits.length === 0 && !p.newFiles?.length) return fail("Nothing to change.");
+      // A server plan may change diagram files only (the server's `sysml_add_to_diagram` placing a new element on a closed diagram).
+      if (p.edits.length === 0 && !p.newFiles?.length && !(this.externalPlan && p.diagramUpdates?.length)) return fail("Nothing to change.");
       // Every file the plan writes must be one the model may edit (inside the workspace, not excluded or a library).
       const blocked = this.guard([...p.edits.map((e) => e.uri), ...(p.newFiles ?? []).map((f) => f.uri), ...(p.diagramUpdates ?? []).map((u) => u.uri)], true);
       if (blocked) return blocked;
@@ -739,10 +740,12 @@ export class ModelService {
    * the same path as every other edit: staleness check, new files (removed again if the edit fails), one saved workspace
    * edit, diagram files. A plan that is stale is not re-planned here; the caller is told to call the tool again.
    */
-  applyExternalPlan(plan: PlanOk): Promise<OpResult> {
+  applyExternalPlan(plan: PlanOk, opts: { place?: { diagram: string; created?: string } } = {}): Promise<OpResult> {
     return this.serial(async () => {
       let first = true;
       this.externalPlan = true;
+      const place = opts.place;
+      let created: Element | undefined;
       try {
         return await this.run(
           () => {
@@ -750,8 +753,21 @@ export class ModelService {
             first = false;
             return plan;
           },
-          () => ({ extra: {} }),
-          undefined,
+          // With `place` (a diagram open in an editor) the inserted element is placed there by the editor's placement path, in
+          // the same edit: the diagram gets the undo entry, which reverses the text and the node together.
+          () =>
+            place
+              ? {
+                  element: () => (created = insertedElement(this.index, plan.edits, place.created)),
+                  change: () => {
+                    if (!created) return undefined;
+                    const label = `Add ${created.name ?? created.kind}`;
+                    const at = placeElementChange(this.index, () => created, { diagram: place.diagram }, label);
+                    return created.qualifiedName === undefined ? addStatementChange(this.index, () => created, at, label) : at;
+                  },
+                }
+              : { extra: {} },
+          place ? { diagram: place.diagram } : undefined,
           () => [],
         );
       } finally {
@@ -1858,4 +1874,38 @@ export class ModelService {
       return { textApplied: true };
     });
   }
+}
+
+/**
+ * The element a plan inserted: the one with the qualified name the tool reported (in an edited document), else the outermost
+ * element (not an import) declared entirely inside text the plan inserted. Offsets of the edits are those before the edit.
+ */
+export function insertedElement(index: Pick<ModelIndex, "getDocument" | "findByQualifiedName">, edits: readonly TextEdit[], qn?: string): Element | undefined {
+  const uris = new Set(edits.map((e) => e.uri));
+  if (qn) {
+    const hit = index.findByQualifiedName(qn);
+    const el = hit.find((x) => uris.has(x.uri)) ?? hit[0];
+    if (el) return el;
+  }
+  for (const uri of uris) {
+    let shift = 0;
+    const spans: [number, number][] = [];
+    for (const e of edits.filter((x) => x.uri === uri).sort((a, b) => a.range.start - b.range.start)) {
+      const start = e.range.start + shift;
+      spans.push([start, start + e.newText.length]);
+      shift += e.newText.length - (e.range.end - e.range.start);
+    }
+    const inside = (el: Element) => spans.some(([a, b]) => el.range.start.offset >= a && el.range.end.offset <= b);
+    const walk = (els: readonly Element[]): Element | undefined => {
+      for (const el of els) {
+        if (el.kind !== "import" && inside(el)) return el;
+        const m = walk(el.members);
+        if (m) return m;
+      }
+      return undefined;
+    };
+    const found = walk(index.getDocument(uri)?.model.roots ?? []);
+    if (found) return found;
+  }
+  return undefined;
 }

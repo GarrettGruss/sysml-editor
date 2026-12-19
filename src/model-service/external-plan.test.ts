@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { sourceOf } from "../edit/hash.js";
 import type { PlanOk } from "../edit/index.js";
 import { FakeHost } from "./fake-host.js";
-import { ModelService } from "./service.js";
+import { insertedElement, ModelService } from "./service.js";
 
 const U = "file:///w/m.sysml";
 const D1 = "file:///w/closed.sysmld";
@@ -102,5 +102,41 @@ describe("applyExternalPlan (sysml/applyPlan shares the model edit path)", () =>
     expect(host.diagramDisk.get(D1)).toContain("P::B");
     expect(host.diagramDisk.get(D2)).toContain("P::A");
     expect(host.followed.map((f) => f.uri)).toEqual([D2]);
+  });
+
+  test("create-and-place on an open diagram: the node is placed in the same edit, with one undo entry on the diagram", async () => {
+    const host = new FakeHost();
+    host.addDocument(U, TEXT);
+    host.addDiagram(D2, diagram("P::A"), true);
+    const at = TEXT.indexOf("}\n");
+    const plan: PlanOk = { ok: true, description: "Add part x", edits: [{ uri: U, range: { start: at, end: at }, newText: "  part x;\n" }], sources: [sourceOf(U, TEXT)] };
+    const r = await new ModelService(host).applyExternalPlan(plan, { place: { diagram: D2, created: "P::x" } });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.diagramChange).toBeDefined();
+    expect(host.diagramMemory.get(D2)!.nodes.map((n) => n.ref)).toContain("P::x");
+    expect(host.entries.map((e) => e.origin)).toEqual([D2]);
+  });
+
+  test("a server plan that changes only diagram files (placing on a closed diagram) is applied", async () => {
+    const host = new FakeHost();
+    host.addDocument(U, TEXT);
+    host.addDiagram(D1, diagram("P::A"));
+    const plan: PlanOk = { ok: true, description: "Add to Diagram", edits: [], diagramUpdates: [{ uri: D1, text: diagram("P::B") }], sources: [sourceOf(D1, diagram("P::A"))] };
+    expect((await new ModelService(host).applyExternalPlan(plan)).ok).toBe(true);
+    expect(host.diagramDisk.get(D1)).toContain("P::B");
+  });
+});
+
+describe("insertedElement", () => {
+  test("finds an unnamed relationship by the text the plan inserted", async () => {
+    const host = new FakeHost();
+    const text = "package P {\n  part a;\n  part b;\n  connect a to b;\n}\n";
+    host.addDocument(U, text);
+    const at = text.indexOf("  connect");
+    const el = insertedElement(host.index, [{ uri: U, range: { start: at, end: at }, newText: "  connect a to b;\n" }]);
+    expect(el?.kind).toBe("connect");
+    expect(el?.qualifiedName).toBeUndefined();
+    expect(insertedElement(host.index, [], "P::b")?.name).toBe("b");
   });
 });
