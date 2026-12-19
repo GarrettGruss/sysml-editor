@@ -1082,8 +1082,6 @@ package SysMLEditorComponents {
             connect diagramAgentService.toDiagramCustomEditor to diagramCustomEditor.fromDiagramAgentService;
         interface diagramAgentServiceToDiagramFileStore : DiagramAgentServiceToDiagramFileStore
             connect diagramAgentService.toDiagramFileStore to diagramFileStore.fromDiagramAgentService;
-        interface diagramAgentServiceToDiagramStyleEditor : DiagramAgentServiceToDiagramStyleEditor
-            connect diagramAgentService.toDiagramStyleEditor to diagramStyleEditor.fromDiagramAgentService;
         interface diagramAgentServiceToDiagramViewModelBuilder : DiagramAgentServiceToDiagramViewModelBuilder
             connect diagramAgentService.toDiagramViewModelBuilder to diagramViewModelBuilder.fromDiagramAgentService;
         interface diagramCommandBindingToDiagramAuthoring : DiagramCommandBindingToDiagramAuthoring

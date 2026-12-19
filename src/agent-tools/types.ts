@@ -2,6 +2,7 @@ import type { Element } from "../shared/model/types.js";
 import type { ModelReader } from "../shared/model/reader.js";
 import type { DiagramDocument, DiagramProblem } from "../shared/diagram-format.js";
 import type { CrossingMeasure } from "../diagram/crossing-store.js";
+import type { IdResolver } from "../diagram/allocation-lines.js";
 import type { SourceMapper } from "../diagram/resolve.js";
 import type { ModelService } from "../model-service/service.js";
 import type { UiDriver } from "./ui-driver.js";
@@ -75,6 +76,8 @@ export interface DiagramContent {
   sourceOf: SourceMapper;
   /** The line crossings the diagram webview last measured (D148); `open` says they are current. Absent when it never measured. */
   crossings?: CrossingMeasure & { open: boolean };
+  /** Resolves an `e_` ID of the workspace's `.sysml/ids.json` to its element, so `@Allocation` record lines are derived as the editor draws them (#755). */
+  elementOfId?: IdResolver;
 }
 
 export type DiagramImage = { ok: true; png: Uint8Array; svg?: undefined } | { ok: true; svg: string; png?: undefined } | { ok: false; reason: string };
@@ -87,6 +90,8 @@ export interface DiagramWriteResult {
   doc: DiagramDocument;
   sourceOf: SourceMapper;
   path: string;
+  /** A layout: the line crossings before and after, and `kept: true` when the previous layout was kept (the new one was worse, #769). */
+  layout?: { crossingsBefore?: number; crossingsAfter?: number; kept: boolean; note: string };
 }
 
 /** What the user is looking at, as the diagram editors report it. Ids are diagram node and edge ids. */
@@ -115,8 +120,8 @@ export interface DiagramService {
   editorState(): EditorState;
   /** The selections made in the Model tree, the requirements editor and a text editor, and the surface used last (#403). */
   surfaces?(): SurfaceSnapshot;
-  /** Open diagram: the Auto-layout command (undoable, unsaved). Closed: stored positions are cleared in the file. */
-  layout(path: string, direction?: "down" | "right" | "left" | "up"): Promise<DiagramWriteResult>;
+  /** Open diagram: the Auto-layout command (undoable, unsaved); the previous layout is kept when the new one has more line crossings, unless `force`. Closed: stored positions are cleared in the file (the layout runs only in the editor). */
+  layout(path: string, direction?: "down" | "right" | "left" | "up", force?: boolean): Promise<DiagramWriteResult>;
   /** Open diagram without unsaved changes: reloads its editor from the file on disk (used after the file was recreated). False when not open, dirty or not reloaded. */
   reload?(path: string): Promise<boolean>;
 }

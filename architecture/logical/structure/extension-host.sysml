@@ -263,7 +263,6 @@ package StructureExtensionHost {
         doc /* View state kept in the .sysmld file: style, frame, banner, hide, fade, pin, expose, legend and aspects, and the commands that ask for their values.
             Code: src/diagram/{style,style-commands,visibility,visibility-commands}.ts. */
         perform action style : StyleDiagram;
-        port fromDiagramAgentService : ~CallPort;
         port fromDiagramCustomEditor : ~CallPort;
         port fromToolchain : ~CallPort;
         port toTypeScriptCore : ModelPort;
@@ -352,7 +351,6 @@ package StructureExtensionHost {
         port toDiagramCommandBinding : CallPort;
         port toDiagramCustomEditor : CallPort;
         port toDiagramFileStore : CallPort;
-        port toDiagramStyleEditor : CallPort;
         port toDiagramViewModelBuilder : ModelPort;
         port toMcp : CallPort;
     }

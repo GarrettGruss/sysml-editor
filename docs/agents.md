@@ -85,7 +85,8 @@ Each write tool call is one edit, applied without an approval prompt:
   `sysml_layout_diagram` runs the same code path as the Auto-layout command.
 - **The diagram is not open**: the change is written to the `.sysmld` file. `sysml_layout_diagram` cannot compute a layout
   without the editor, so for a closed diagram it clears the stored positions and routes in the file; the layout is
-  computed the next time the diagram is opened or rendered.
+  computed the next time the diagram is opened or rendered. Without VS Code (the `sysml` CLI or `sysml mcp` alone) there is
+  no layout engine, so `sysml_layout_diagram` refuses with a message saying so and changes nothing.
 - `sysml_create_diagram` always writes a new file. Without `path` it goes beside the root's source file under the root's name
   (a library element or a source outside the workspace uses the first workspace folder) and never overwrites: a taken name gets a number.
   An explicit `path` must be workspace-relative, end in `.sysmld`, stay inside the workspace, and must not exist.

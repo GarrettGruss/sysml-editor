@@ -112,6 +112,8 @@ export class SysmlDiagramDocument implements vscode.CustomDocument {
   pendingSelect?: string[];
   /** Resolvers of callers waiting for the webview's answer to an Auto-layout command. */
   layoutWaiters: Array<() => void> = [];
+  /** While an agent layout waits: decides whether the webview's Auto-layout result is applied (false: rejected, nothing changes, #769). */
+  layoutGate?: (next: FileDoc) => boolean;
   /** Whether the root has been checked against the kind since the document was opened. */
   rootChecked = false;
   /** Count of webview model edits dropped for a stale generation; a driven gesture compares it to report the drop. */
@@ -589,6 +591,8 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         // An edit made on a render of an earlier load (revert, external change) must not be applied to the document now.
         if (m.generation !== doc.state.generation) {
           this.log(`diagram: dropped an edit from generation ${String(m.generation)} (document is at ${doc.state.generation})`);
+          this.post(p, { type: "editRejected" });
+        } else if (m.edit?.kind === "autoLayout" && doc.layoutGate && !this.layoutAccepted(doc, m.edit)) {
           this.post(p, { type: "editRejected" });
         } else this.post(p, { type: this.userEdit(doc, m.edit) ? "editApplied" : "editRejected" });
         if (m.edit?.kind === "autoLayout") this.layoutDone(doc);
@@ -1691,9 +1695,14 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   });
 
   private idResolver(doc: SysmlDiagramDocument) {
-    if (doc.uri.scheme !== "file") return undefined;
-    const folder = vscode.workspace.getWorkspaceFolder(doc.uri);
-    return this.sidecarFor(doc.uri.fsPath, folder?.uri.fsPath, this.readIndex);
+    return this.idResolverFor(doc.uri);
+  }
+
+  /** The `.sysml/ids.json` resolver for the diagram at `uri` (open or not), for the agent tools to derive the same allocation lines. */
+  idResolverFor(uri: vscode.Uri) {
+    if (uri.scheme !== "file") return undefined;
+    const folder = vscode.workspace.getWorkspaceFolder(uri);
+    return this.sidecarFor(uri.fsPath, folder?.uri.fsPath, this.readIndex);
   }
 
   private opts(doc: SysmlDiagramDocument) {
@@ -1990,6 +1999,14 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     }
   }
 
+  /** The agent layout's gate on the webview's Auto-layout result: a refused layout is not applied (no edit, nothing unsaved). */
+  private layoutAccepted(doc: SysmlDiagramDocument, edit: DiagramEdit): boolean {
+    const cur = doc.state.doc;
+    if (!cur || edit.kind !== "autoLayout" || !Array.isArray(edit.boxes)) return true;
+    const next = applyAutoLayout(cur, edit.boxes, Array.isArray(edit.edges) ? edit.edges : []);
+    return !next || doc.layoutGate!(next);
+  }
+
   private layoutDone(doc: SysmlDiagramDocument): void {
     const waiters = doc.layoutWaiters;
     doc.layoutWaiters = [];
@@ -2000,7 +2017,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
    * Run the Auto-layout command in the open editor, the same code path as the command, and wait until the webview has
    * answered with its edit (or nothing changed). Rejects when the editor does not answer in time.
    */
-  async autoLayout(doc: SysmlDiagramDocument): Promise<void> {
+  async autoLayout(doc: SysmlDiagramDocument, gate?: (next: FileDoc) => boolean): Promise<void> {
     await this.waitUntil(() => this.renderedPanel(doc.key) !== undefined, 10_000, "the diagram editor to render", doc.key);
     let timer: ReturnType<typeof setTimeout> | undefined;
     const done = new Promise<void>((resolve, reject) => {
@@ -2008,9 +2025,11 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       timer = setTimeout(() => reject(new Error(`the diagram editor did not finish the layout in ${RENDER_TIMEOUT_MS} ms${this.errorSuffix()}`)), RENDER_TIMEOUT_MS);
     });
     try {
+      doc.layoutGate = gate;
       if (!this.runCommand(doc, "autoLayout", true)) throw new Error("the diagram editor is not ready");
       await done;
     } finally {
+      doc.layoutGate = undefined;
       clearTimeout(timer);
     }
   }
