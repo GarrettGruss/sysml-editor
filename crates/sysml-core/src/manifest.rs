@@ -5,8 +5,8 @@ use crate::{Diagnostic, Position, Severity};
 use semver::{Version, VersionReq};
 
 /// Parse a version range in the npm syntax D151 specifies: comparators separated by spaces (`>=1.2 <2`, as well as
-/// the comma form), and `x`, `X` or `*` as wildcards (`1.2.x`). Every npm form that is also valid Cargo syntax
-/// (`^1.2`, `~1.2.3`, `1.2.3`, `=1.0.0`) is read the same way. `||` alternatives are not supported (#702).
+/// the comma form), and `x`, `X` or `*` as wildcards (`1.2.x`). A bare version is exact as in npm (`1.2.3` is
+/// `=1.2.3`, `1.2` is `1.2.x`), not a caret range as in Cargo. `||` alternatives are not supported (#702).
 pub fn parse_range(text: &str) -> Result<VersionReq, semver::Error> {
     let t = text.trim();
     let normalised: String = if t.contains(',') {
@@ -24,7 +24,20 @@ pub fn parse_range(text: &str) -> Result<VersionReq, semver::Error> {
         }
         parts.join(", ")
     };
-    VersionReq::parse(&normalised.replace(['X'], "x"))
+    // npm reads a bare version as exact (`1.2` = `1.2.x`); Cargo would read it as `^1.2`.
+    let exact: Vec<String> = normalised
+        .replace('X', "x")
+        .split(',')
+        .map(|c| {
+            let c = c.trim();
+            if c.starts_with(|ch: char| ch.is_ascii_digit()) {
+                format!("={c}")
+            } else {
+                c.to_string()
+            }
+        })
+        .collect();
+    VersionReq::parse(&exact.join(", "))
 }
 use toml_edit::{ImDocument, Item, TableLike};
 
@@ -716,6 +729,13 @@ standard = true
             .unwrap()
             .matches(&Version::parse("1.2.9").unwrap()));
         assert!(parse_range("^1 || ^2").is_err());
+        // A bare version is exact as in npm, not a caret range.
+        assert!(!parse_range("1.2.3")
+            .unwrap()
+            .matches(&Version::parse("1.2.4").unwrap()));
+        assert!(!parse_range("1.2")
+            .unwrap()
+            .matches(&Version::parse("1.3.0").unwrap()));
         let req = VersionReq::parse("^2.2").unwrap();
         assert!(req.matches(&Version::parse(bundled_library("dodaf").unwrap().version).unwrap()));
     }

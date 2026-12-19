@@ -34,7 +34,7 @@ const isDriver = (x: UiDriver | ToolResult): x is UiDriver => "runCommand" in x;
 const sysmlUiCommand: ToolDefinition = {
   name: "sysml_ui_command",
   description:
-    "Run an editor command as the user would from the command palette or a menu: any `sysml.*` command, or core undo, redo, save, save all, back and forward (ids: undo, redo, workbench.action.files.save, workbench.action.files.saveAll, workbench.action.navigateBack, workbench.action.navigateForward). Other ids are refused. " +
+    "Run an editor command as the user would from the command palette or a menu: any `sysml.*` command, or core undo, redo, save, save all, back, forward, close editor and close all editors (ids: undo, redo, workbench.action.files.save, workbench.action.files.saveAll, workbench.action.navigateBack, workbench.action.navigateForward, workbench.action.closeActiveEditor, workbench.action.closeAllEditors). Other ids are refused. " +
     "`args` are the command's arguments (JSON values; strings that are file paths must lie inside the workspace). The call returns when the command finishes or as soon as it opens a prompt (a quick pick, input box, confirmation or dialog); the result lists the open prompts, which you answer with sysml_ui_answer. " +
     "Delete commands ask for confirmation, which you must answer explicitly. Works only when the user has turned on the setting sysml.agent.uiControl in a trusted workspace; every call is logged.",
   inputSchema: {

@@ -377,7 +377,7 @@ pub fn add(
     if let Some(v) = version {
         if sysml_core::manifest::parse_range(v).is_err() {
             return usage(format!(
-                "`{v}` is not a version range in Cargo syntax, for example `^2.2.0`."
+                "`{v}` is not a version range in npm syntax, for example `^2.2.0` or `>=2.2 <3`."
             ));
         }
     }
