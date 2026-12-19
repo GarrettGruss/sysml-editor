@@ -1,13 +1,14 @@
 /** Orthogonal edge routes and label placement. No DOM, so it is unit tested. */
 import type { Box, Pt } from "./geometry.js";
 import { endOnSnap, fractions, middleSnap, putEnd } from "./snap.js";
+import { ROUTE_INTENTS, SETBACK, failedIntents, intentCosts, type IntentContext, type IntentFailure } from "./routing-intents.js";
 import { contains, onBorder, isOrthogonal, segmentThroughBox, routeThroughBox, routeFits } from "../../diagram/route-fit.js";
 
 export { contains, onBorder, isOrthogonal, segmentThroughBox, routeThroughBox, routeFits };
 
 export type Side = "L" | "R" | "U" | "D";
 
-const STUB = 16;
+const STUB = SETBACK;
 /** Distance of a route's middle segment from a box it passes (the obstacles are already inflated by a margin). */
 const LANE = 4;
 const horiz = (d: Side) => d === "L" || d === "R";
@@ -176,7 +177,8 @@ export function routeOrthogonal(a: Box, b: Box, aSide?: Side, bSide?: Side, obst
   return m && !crosses(m) ? m : best;
 }
 
-function routeShapes(a: Box, b: Box, aSide: Side | undefined, bSide: Side | undefined, obstacles: readonly Box[], others: readonly (readonly Pt[])[], frames: readonly Box[], first: Pt[]): Pt[] {
+/** The measures the intents use for a line from `a` to `b` among `obstacles`, `frames` and the `others` already drawn. */
+function intentSetup(a: Box, b: Box, obstacles: readonly Box[], others: readonly (readonly Pt[])[], frames: readonly Box[]) {
   // The drawing's extent: a route out on the canvas margin, outside every node, is worse than one that stays among them (issue 289).
   const all = [a, b, ...obstacles, ...frames];
   const ext = { x0: Math.min(...all.map((o) => o.x)), y0: Math.min(...all.map((o) => o.y)), x1: Math.max(...all.map((o) => o.x + o.w)), y1: Math.max(...all.map((o) => o.y + o.h)) };
@@ -202,25 +204,44 @@ function routeShapes(a: Box, b: Box, aSide: Side | undefined, bSide: Side | unde
   // A route that loops out around the whole drawing is worse than one with a bend more that stays near its ends (issue 281).
   const strays = (r: Pt[]) => Number(r.some((p) => p.x < area.x || p.y < area.y || p.x > area.x + area.w || p.y > area.y + area.h));
   const othersB = others.map((o) => ptsBounds(o, 0));
-  const cost = (r: Pt[]): number[] => [collisionsAll(r), hugs(r), overlapsWith(r, others, othersB), onMargin(r), strays(r), r.length, offCentre(r[0]!, a) + offCentre(r[r.length - 1]!, b), length(r)];
+  // The goals of the router, in priority order (routing-intents.ts); a route is better when its measures compare lower in that order.
+  const ctx: IntentContext = { a, b, collisions: collisionsAll, hugs, overlap: (r) => overlapsWith(r, others, othersB), onMargin, strays, offCentre: (r) => offCentre(r[0]!, a) + offCentre(r[r.length - 1]!, b), length };
+  return { ctx, obstacles, area, othersB, length };
+}
+
+/** The reportable intents a finished route fails (one entry each, with its shortfall); empty when the route meets them all. */
+export function routeIntentFailures(pts: Pt[], a: Box, b: Box, obstacles: readonly Box[] = [], others: readonly (readonly Pt[])[] = [], frames: readonly Box[] = []): IntentFailure[] {
+  return failedIntents(pts, intentSetup(a, b, obstacles, others, frames).ctx);
+}
+
+function routeShapes(a: Box, b: Box, aSide: Side | undefined, bSide: Side | undefined, obstacles: readonly Box[], others: readonly (readonly Pt[])[], frames: readonly Box[], first: Pt[]): Pt[] {
+  const setup = intentSetup(a, b, obstacles, others, frames);
+  const { ctx, area, length } = setup;
+  obstacles = setup.obstacles;
+  const active = ROUTE_INTENTS.map((i) => i.applies(ctx));
+  const last = ROUTE_INTENTS.length - 1;
+  const cost = (r: Pt[]): number[] => intentCosts(r, ctx);
   // The cost of `r` if it beats `than`, else undefined. Costs compare lexicographically, so the dear terms are skipped once a cheaper one has lost.
   const costIfBetter = (r: Pt[], than: number[]): number[] | undefined => {
     const c: number[] = [];
     let ahead = false;
-    for (let i = 0; i < 7; i++) {
-      const v = i === 0 ? collisionsAll(r, than[0]) : i === 1 ? hugs(r) : i === 2 ? overlapsWith(r, others, othersB) : i === 3 ? onMargin(r) : i === 4 ? strays(r) : i === 5 ? r.length : offCentre(r[0]!, a) + offCentre(r[r.length - 1]!, b);
+    for (let i = 0; i < last; i++) {
+      const v = active[i] ? ROUTE_INTENTS[i]!.measure(r, ctx, i === 0 ? than[0] : undefined) : 0;
       c.push(v);
       if (!ahead) { if (v > than[i]!) return undefined; if (v < than[i]!) ahead = true; }
     }
     c.push(length(r));
-    return ahead || c[7]! < than[7]! - 0.01 ? c : undefined;
+    return ahead || c[last]! < than[last]! - 0.01 ? c : undefined;
   };
   let bestCost = cost(first);
-  if (bestCost[0] === 0 && bestCost[1] === 0 && bestCost[2] === 0) return first;
+  const setbackAt = ROUTE_INTENTS.findIndex((i) => i.id === "end-setback");
+  if (bestCost[0] === 0 && bestCost[1] === 0 && bestCost[2] === 0 && bestCost[setbackAt] === 0) return first;
   // Candidate lanes for the middle segment: halfway, and just outside every box that could be in the way.
   const boxes = [a, b, ...obstacles.filter((o) => rectsOverlap(o, area))];
   const lanesX = new Set<number>(), lanesY = new Set<number>();
   for (const o of boxes) { lanesX.add(o.x - LANE); lanesX.add(o.x + o.w + LANE); lanesY.add(o.y - LANE); lanesY.add(o.y + o.h + LANE); }
+  // Lanes a setback out of the two ends, offered only when the first route misses the setback, so a route between close nodes can still leave each straight for SETBACK px.
+  if (bestCost[setbackAt]! > 0) for (const o of [a, b]) { lanesX.add(o.x - SETBACK); lanesX.add(o.x + o.w + SETBACK); lanesY.add(o.y - SETBACK); lanesY.add(o.y + o.h + SETBACK); }
   for (const f of frames) for (const d of [-FRAME_CLEAR - LANE, FRAME_CLEAR + LANE]) { lanesX.add(f.x + d); lanesX.add(f.x + f.w + d); lanesY.add(f.y + d); lanesY.add(f.y + f.h + d); }
   let best = first;
   const sides: Side[] = ["L", "R", "U", "D"];
@@ -1338,7 +1359,7 @@ function shiftSide(items: DividerItem[], box: Box, x: number, bad: (y: number) =
 /** Lines leaving one node toward boxes on one side: the last bend of a line and the first of the next are this far apart at least. */
 const FAN_LANE = 12;
 const FAN_MIN_LANE = 3;
-const FAN_STUB = 16;
+const FAN_STUB = SETBACK;
 
 export interface FanItem { pts: Pt[]; src: Box; tgt: Box; locked?: boolean; ok: (pts: Pt[]) => boolean }
 

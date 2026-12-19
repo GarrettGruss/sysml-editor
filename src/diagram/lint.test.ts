@@ -79,3 +79,14 @@ describe("edge-crossings (D148)", () => {
     expect(lintDiagram(doc, index, sourceOf)).toEqual([]);
   });
 });
+
+describe("routing-intent (issue 682)", () => {
+  it("gives one information warning per auto-routed line that misses an intent", () => {
+    const index = setup();
+    const doc = createDiagram(index, "P::S", "general");
+    const intents = [{ edge: "e1", name: "callFlow", failed: [{ intent: "end-setback", shortfall: 6 }] }];
+    const w = lintDiagram(doc, index, sourceOf, { crossings: { count: 0, pairs: [], intents, open: true } });
+    expect(w.map((x) => [x.code, x.severity])).toEqual([["routing-intent", "info"]]);
+    expect(w[0]!.message).toContain("end-setback (6 px short)");
+  });
+});
