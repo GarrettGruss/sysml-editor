@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { analyze, interactionOf } from "../model/index.js";
+import { analyze, interactionOf } from "../shared/model/behavior.js";
 import { FakeHost } from "./fake-host.js";
 import { ModelService, type OpOk } from "./service.js";
 

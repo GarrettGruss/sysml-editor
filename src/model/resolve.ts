@@ -1,6 +1,6 @@
-import { isLibraryUri } from "./library-uri.js";
-import { splitQualified } from "./names.js";
-import type { DocumentModel, Element } from "./types.js";
+import { isLibraryUri } from "../shared/model/library-uri.js";
+import { splitQualified } from "../shared/model/names.js";
+import type { DocumentModel, Element } from "../shared/model/types.js";
 
 /** What the resolver needs from the index. */
 export interface ResolveContext {

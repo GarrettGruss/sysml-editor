@@ -3,8 +3,8 @@ import { withStructured } from "./index.js";
 import { validateSchema } from "./schema.js";
 import { toolDefinitions } from "./tools.js";
 
-// Every successful result of every tool in all the other tool tests is validated against its outputSchema by
-// validate-outputs.setup.ts; this file checks the schemas themselves and the validator extensions.
+// The Rust results are validated against each outputSchema by crates/sysml-core/tests/tools_parity.rs;
+// this file checks the schemas themselves and the validator extensions.
 describe("tool output schemas", () => {
   it("every tool declares an object outputSchema", () => {
     for (const t of toolDefinitions) expect(t.outputSchema.type, t.name).toBe("object");

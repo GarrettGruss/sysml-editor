@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ModelIndex } from "../model/index.js";
+import { modelOf } from "../../test/support/model.js";
 import { FILE_TEMPLATES, freePackageName, packageNameFor, templateText } from "./templates.js";
 
 describe("file templates", () => {
@@ -13,9 +13,8 @@ describe("file templates", () => {
     expect(freePackageName("Model", (n) => used.has(n))).toBe("Model3");
     expect(freePackageName("Fresh", (n) => used.has(n))).toBe("Fresh");
   });
-  it.each(FILE_TEMPLATES.map((t) => [t.id, t] as const))("%s parses without errors and declares the package", (_id, t) => {
-    const ix = new ModelIndex();
-    ix.setDocument("file:///w/x.sysml", templateText(t, "Demo"));
+  it.each(FILE_TEMPLATES.map((t) => [t.id, t] as const))("%s parses without errors and declares the package", async (_id, t) => {
+    const ix = await modelOf({ "file:///w/x.sysml": templateText(t, "Demo") }, { library: false });
     expect(ix.getDocument("file:///w/x.sysml")!.errors).toHaveLength(0);
     expect(ix.findByQualifiedName("Demo")).toHaveLength(1);
   });

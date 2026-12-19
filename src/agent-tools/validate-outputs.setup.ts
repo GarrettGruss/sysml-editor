@@ -1,6 +1,7 @@
 /**
- * Vitest setup: every successful tool result produced by any test is checked against the tool's `outputSchema`,
- * so the schemas are validated across the fixtures of all the existing tool tests. A mismatch fails the call.
+ * Vitest setup: every successful result of a tool that still runs in TypeScript (UI tools, diagram writes, DoDAF generation
+ * and open-editor fallbacks) is checked against the tool's `outputSchema` across the fixtures of all tool tests.
+ * The Rust results are checked in `crates/sysml-core/tests/tools_parity.rs`. Remove with the TypeScript handlers.
  */
 import { withStructured } from "./index.js";
 import { validateSchema } from "./schema.js";

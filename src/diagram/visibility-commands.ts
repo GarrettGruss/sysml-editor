@@ -3,7 +3,8 @@
  * display paths, the icon and inherited toggles and the selection modes. Every one is a layout edit of the diagram file or a
  * selection change, never a model edit. No `vscode` import.
  */
-import type { ModelReader, Element } from "../model/index.js";
+import type { ModelReader } from "../shared/model/reader.js";
+import type { Element } from "../shared/model/types.js";
 import type { VisibilityCommand } from "../ui-gestures.js";
 import type { DiagramDocument } from "../shared/diagram-format.js";
 import type { ResolveOptions } from "./resolve.js";

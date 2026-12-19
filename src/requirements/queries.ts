@@ -2,7 +2,8 @@
  * Requirement queries over the model: requirements within a scope, with documentation and their satisfy,
  * verify and derivation relationships. No `vscode`, no DOM.
  */
-import type { Element, ModelReader } from "../model/index.js";
+import type { Element } from "../shared/model/types.js";
+import type { ModelReader } from "../shared/model/reader.js";
 import { unescapeTerminator } from "../shared/terminator.js";
 import { allDerivations, isNegatedSatisfy, isVerifyStatement, satisfyParts, verificationCaseOf, verifiedRequirement } from "./relations.js";
 import { isRequirement } from "../shared/requirement-kind.js";

@@ -1,5 +1,6 @@
 /** Helpers shared by the table builders. No `vscode` import. */
-import type { Element, ModelReader } from "../../model/index.js";
+import type { Element } from "../../shared/model/types.js";
+import type { ModelReader } from "../../shared/model/reader.js";
 import { annotationNames, DODAF_PACKAGE, isRefUsage } from "../library.js";
 import { UAF_TO_DODAF } from "../mapping.js";
 

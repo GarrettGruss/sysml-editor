@@ -4,14 +4,15 @@
  * last SAVED state of every diagram file on disk and to the in-memory document (without dirtying
  * it); its `revert` undoes it, so a combined undo can reverse the diagram part as well.
  */
-import type { Element, ModelIndex } from "../model/index.js";
+import type { ModelIndex } from "../model/index.js";
+import type { Element } from "../shared/model/types.js";
 import { addElement } from "../diagram/create.js";
 import { removeItems } from "../diagram/edits.js";
 import type { DiagramDocument, DiagramEdge, DiagramNode } from "../shared/diagram-format.js";
 import { referenceFor, type SourceMapper } from "../diagram/resolve.js";
 import { referenceKey } from "../shared/reference-key.js";
 import type { ElementLocator, ElementReference } from "../shared/diagram-format.js";
-import { quoteName, splitQualified } from "../model/index.js";
+import { quoteName, splitQualified } from "../shared/model/names.js";
 
 export interface ChangeContext {
   uri: string;
@@ -455,5 +456,17 @@ export function reconnectChange(oldKey: string | undefined, next: () => ElementR
       });
       return changed ? { ...doc, edges } : doc;
     },
+  };
+}
+
+/** Changes of single diagrams as one: each applies (and reverts, in reverse order) only to its own diagram. */
+export function perDiagramChange(changes: readonly DiagramChange[], label: string): DiagramChange | undefined {
+  if (changes.length <= 1) return changes[0];
+  const mine = (c: DiagramChange, uri: string) => c.target === "all" || c.target.uri === uri;
+  return {
+    target: "all",
+    label,
+    apply: (doc, ctx) => changes.reduce((d, c) => (mine(c, ctx.uri) ? c.apply(d, ctx) : d), doc),
+    revert: (doc, ctx) => [...changes].reverse().reduce((d, c) => (mine(c, ctx.uri) ? c.revert(d, ctx) : d), doc),
   };
 }

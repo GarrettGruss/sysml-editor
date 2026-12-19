@@ -4,7 +4,9 @@
  * span is read from the declaration's tokens; `planSetExpression` replaces only that slice, and the edited file is
  * parsed again, so text that does not parse (or names something that does not exist) is refused. Nothing here imports `vscode`.
  */
-import { type Element, type ModelIndex, type ModelReader } from "../model/index.js";
+import { type ModelIndex } from "../model/index.js";
+import { type Element } from "../shared/model/types.js";
+import { type ModelReader } from "../shared/model/reader.js";
 import { checkElement, describeElement } from "./guard.js";
 import { applyEdits, detectIndentUnit, isCode, lineIndent, tokenize, type Tok } from "./text.js";
 import { fail, type PlanResult, type TextEdit } from "./types.js";

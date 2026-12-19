@@ -1,5 +1,6 @@
 // Shared context handed to the per-group corpus generators of scripts/dump-plan-edits.ts.
-import type { Element, ModelIndex } from "../../src/model/index.js";
+import type { ModelIndex } from "../../src/model/index.js";
+import type { Element } from "../../src/shared/model/types.js";
 import type { LoadedDiagram, PlanResult } from "../../src/edit/index.js";
 
 export interface Ref {

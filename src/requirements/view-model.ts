@@ -1,6 +1,7 @@
 /** Builds the view models of the requirements editor from the model. No `vscode`, no DOM. */
-import type { Element, ModelReader } from "../model/index.js";
-import { isLibraryUri } from "../model/index.js";
+import type { Element } from "../shared/model/types.js";
+import type { ModelReader } from "../shared/model/reader.js";
+import { isLibraryUri } from "../shared/model/library-uri.js";
 import { buildDocumentModel, isAppendix, type RequirementItem, type Section, type SectionBlock } from "./document-model.js";
 import type { BlockVM, DocumentVM, ItemVM, RelationVM, RequirementPartVM, RequirementRowVM, RequirementsScope, RequirementsState, SectionVM } from "./protocol.js";
 import { hasSubject } from "../model-service/kinds.js";

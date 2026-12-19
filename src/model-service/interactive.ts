@@ -1,11 +1,14 @@
 /** The questions and messages around model edits, shared by the tree commands and the diagram editor. */
 import * as vscode from "vscode";
-import type { Element, ModelIndex, ModelReader } from "../model/index.js";
+import type { ModelIndex } from "../model/index.js";
+import type { Element } from "../shared/model/types.js";
+import type { ModelReader } from "../shared/model/reader.js";
 import type { DiagramUi } from "../diagram/diagram-editor.js";
 import { ADD_KINDS, confirmationText, definitionKindFor, deleteImpact, impactFromReport, kindLabel, nameProblem, needsConfirmation, spot } from "./support.js";
 import { allowedChildKinds, kindProblem } from "./kinds.js";
 import { convertTargets, duplicateOwnerProblem, expressionProblem, expressionSpan, formatDeleteImpact, redefinePathProblem, resolveRedefinePath, redefineProblem, type FindReplaceItem, type FindReplaceOptions } from "../edit/index.js";
-import { inheritedMembers, quoteName } from "../model/index.js";
+import { inheritedMembers } from "../shared/model/inherited.js";
+import { quoteName } from "../shared/model/names.js";
 import { browseModel } from "./browser.js";
 import { type AddSpec, type ModelService, type Origin, type OpResult, type Target } from "./service.js";
 import type { Placement } from "./diagram-changes.js";

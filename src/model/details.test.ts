@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { emptyModel } from "./types.js";
+import { emptyModel } from "../shared/model/types.js";
 import { ModelIndex, DETAILS_PENDING_MESSAGE, DETAILS_UNAVAILABLE_MESSAGE, antlrDocumentParser } from "./index.js";
-import type { DetailsProvider, DetailsReply, DetailsRequest } from "./types.js";
+import type { DetailsProvider, DetailsReply, DetailsRequest } from "../shared/model/types.js";
 import { callTool, type ToolContext } from "../agent-tools/index.js";
 
 /** A provider whose replies the test releases by hand. */

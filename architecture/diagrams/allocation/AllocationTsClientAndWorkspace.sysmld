@@ -48,14 +48,6 @@
       "h": 176
     },
     {
-      "id": "n23",
-      "ref": "StructureExtensionHost::CompareMode",
-      "x": 22,
-      "y": 659,
-      "w": 258,
-      "h": 256
-    },
-    {
       "id": "n24",
       "ref": "StructureExtensionHost::ProjectSupport",
       "x": 864,
@@ -105,7 +97,7 @@
     },
     {
       "id": "n30",
-      "ref": "PhysicalModel::src_workspace_gone_file",
+      "ref": "PhysicalModel::src_util_gone_file",
       "x": 866,
       "y": 1120,
       "w": 167,
@@ -149,30 +141,6 @@
       "x": 73,
       "y": 353,
       "w": 155,
-      "h": 46
-    },
-    {
-      "id": "n36",
-      "ref": "PhysicalModel::src_client_compare",
-      "x": 20,
-      "y": 1072,
-      "w": 133,
-      "h": 46
-    },
-    {
-      "id": "n37",
-      "ref": "PhysicalModel::src_client_compare_glue",
-      "x": 193,
-      "y": 1072,
-      "w": 165,
-      "h": 46
-    },
-    {
-      "id": "n38",
-      "ref": "PhysicalModel::src_client_compare_runner",
-      "x": 398,
-      "y": 1072,
-      "w": 178,
       "h": 46
     },
     {

@@ -1,6 +1,6 @@
 //! Print the diagnostics of each file given on the command line (or listed one per line on
 //! stdin when there are none) as JSON lines, validated alone on top of the embedded standard
-//! library. Used by `scripts/compare-diagnostics.ts` to compare against the TypeScript validator.
+//! library. Kept as a manual aid (the TypeScript comparison script was removed).
 
 use std::io::BufRead;
 use sysml_core::model::ElementTree;

@@ -1,4 +1,6 @@
-import { quoteName, splitQualified, type Element, type ModelIndex } from "../model/index.js";
+import { type ModelIndex } from "../model/index.js";
+import { quoteName, splitQualified } from "../shared/model/names.js";
+import { type Element } from "../shared/model/types.js";
 import { parseDiagram, serializeDiagram, type DiagramDocument, type ElementLocator } from "../shared/diagram-format.js";
 import { sourceOf } from "./hash.js";
 import { checkElement, describeElement } from "./guard.js";

@@ -2,7 +2,10 @@
  * Pure mapping from the ModelIndex to tree nodes. No `vscode` import: the VS Code adapter in
  * tree-provider.ts only renders what this module computes.
  */
-import { inheritedMembers, isLibraryUri, type Element, type ModelReader } from "../model/index.js";
+import { inheritedMembers } from "../shared/model/inherited.js";
+import { isLibraryUri } from "../shared/model/library-uri.js";
+import { type Element } from "../shared/model/types.js";
+import { type ModelReader } from "../shared/model/reader.js";
 import { redefineProblem } from "../edit/redefine.js";
 import { expressionText } from "../edit/expression.js";
 import { relatedGroups } from "./related.js";

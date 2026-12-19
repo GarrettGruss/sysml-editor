@@ -4,7 +4,9 @@
 // Usage: npx tsx scripts/dump-plan-edits.ts [out.json]
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
-import { ModelIndex, inheritedMembers, type Element } from "../src/model/index.js";
+import { ModelIndex } from "../src/model/index.js";
+import { inheritedMembers } from "../src/shared/model/inherited.js";
+import { type Element } from "../src/shared/model/types.js";
 import { loadLibrary } from "../src/model/library.js";
 import {
   planDeleteElement, planInsertMember, planRename, planSetMultiplicity, planSetShortName, planSetVisibility, type PlanResult,

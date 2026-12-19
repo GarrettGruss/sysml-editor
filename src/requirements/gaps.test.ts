@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { ModelIndex } from "../model/index.js";
+import { modelOf } from "../../test/support/model.js";
 import { allowedForMove, allowedForNew, gapsOf, subtreeOf } from "./gaps.js";
 import { buildState } from "./view-model.js";
 
@@ -12,9 +12,8 @@ const TEXT = `package P {
   package Sec { requirement <'S1'> One; }
   package Sec2;
 }`;
+const ix = await modelOf({ [URI]: TEXT }, { library: false });
 function vm(root: string) {
-  const ix = new ModelIndex();
-  ix.setDocument(URI, TEXT);
   expect(ix.getDocument(URI)!.errors).toEqual([]);
   return buildState(ix, { kind: "package", qualifiedName: root }).document!;
 }

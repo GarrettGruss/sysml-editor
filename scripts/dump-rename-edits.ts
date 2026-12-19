@@ -11,7 +11,7 @@ const uri = "file:///" + file;
 const ix = new ModelIndex();
 ix.setDocument(uri, readFileSync(file, "utf8"));
 const out: Record<string, string[] | null> = {};
-const walk = (e: import("../src/model/index.js").Element) => {
+const walk = (e: import("../src/shared/model/types.js").Element) => {
   if (e.qualifiedName !== undefined && e.name !== undefined && !e.nameImplicit && e.kind !== "import" && !(e.qualifiedName in out)) {
     const p = planRename(ix, e, "Zed Name");
     out[e.qualifiedName] = p.ok ? p.edits.map((x) => `${x.range.start}-${x.range.end}`).sort() : null;

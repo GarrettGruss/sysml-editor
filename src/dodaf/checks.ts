@@ -1,5 +1,6 @@
 /** Plan checks beyond the tables: intentionally empty views (#583), a missing measurable requirement (#569), a missing Standard (#570) and weak SV-4 flows (#602). Mirrored in `crates/sysml-core/src/tools/dodaf_checks.rs`. No `vscode` import. */
-import type { Element, ModelReader } from "../model/index.js";
+import type { Element } from "../shared/model/types.js";
+import type { ModelReader } from "../shared/model/reader.js";
 import { VIEW_IDS } from "./mapping.js";
 import type { Gap } from "./render.js";
 import { annotated, attributeValue, descendants, label, metadataMembers, textOf } from "./tables/common.js";

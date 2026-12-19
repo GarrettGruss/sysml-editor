@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { ModelIndex, defaultDocumentParser, type Element } from "../model/index.js";
+import { ModelIndex, defaultDocumentParser } from "../model/index.js";
+import { type Element } from "../shared/model/types.js";
 import { applyEdits, groupByUri, planAddMetadata, planAllocate, planFlow, planSetValue, planWithMetadata, newCommentDecl, type PlanResult } from "./index.js";
 
 const A = "file:///ws/a.sysml";

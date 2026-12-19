@@ -21,8 +21,8 @@
  * the parse tree. They are given synthetic `Element`s (cached per owner) so diagrams can reference them with
  * structural locators like any other unnamed element.
  */
-import { isCode, tokenize, type Tok } from "../edit/text.js";
-import type { ModelReader } from "./index.js";
+import { isCode, tokenize, type Tok } from "./tokenizer.js";
+import type { ModelReader } from "./reader.js";
 import { unquoteName } from "./names.js";
 import type { Element } from "./types.js";
 

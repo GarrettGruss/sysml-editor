@@ -2,7 +2,8 @@
 //
 // Elements without a qualified name (statements, unnamed control nodes) are addressed as the n-th direct member of a kind
 // under the target owner: `{ member: { kind, index } }`. A node argument is `{ text: "start" | "done" }`, `{ ref }` or `{ member }`.
-import { analyze, interactionOf, isActionNode, isControlNode, isStateNode, isStateKind, virtualNode, type Element } from "../../src/model/index.js";
+import { analyze, interactionOf, isActionNode, isControlNode, isStateNode, isStateKind, virtualNode } from "../../src/shared/model/behavior.js";
+import { type Element } from "../../src/shared/model/types.js";
 import {
   planAddConnectedNode, planAddMessage, planAddPseudoNode, planAddStateAction, planAddSuccession, planAddTransition, planDeleteBehavior,
   planReconnect, planRemoveStateAction, planSetStateAction, planSetTransition, type PlanResult,

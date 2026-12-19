@@ -33,15 +33,6 @@
       "parent": "n1"
     },
     {
-      "id": "n4",
-      "ref": "SysMLEditorComponents::CiWorkflow::nightlyCompare",
-      "x": 142,
-      "y": 278,
-      "w": 332,
-      "h": 46,
-      "parent": "n1"
-    },
-    {
       "id": "n5",
       "ref": "SysMLEditorComponents::CiWorkflow::cli",
       "x": -7,
@@ -106,19 +97,6 @@
       "target": "n3"
     },
     {
-      "id": "e3",
-      "locator": {
-        "owner": "SysMLEditorComponents::CiWorkflow",
-        "kind": "bind",
-        "ends": [
-          "github",
-          "nightlyCompare.github"
-        ]
-      },
-      "source": "n6",
-      "target": "n4"
-    },
-    {
       "id": "e4",
       "locator": {
         "owner": "SysMLEditorComponents::CiWorkflow",
@@ -143,19 +121,6 @@
       },
       "source": "n7",
       "target": "n2"
-    },
-    {
-      "id": "e6",
-      "locator": {
-        "owner": "SysMLEditorComponents::CiWorkflow",
-        "kind": "bind",
-        "ends": [
-          "toParserGate",
-          "nightlyCompare.toParserGate"
-        ]
-      },
-      "source": "n8",
-      "target": "n4"
     },
     {
       "id": "e7",

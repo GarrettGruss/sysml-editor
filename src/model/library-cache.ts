@@ -12,7 +12,7 @@ import { mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promise
 import { join, relative, sep } from "node:path";
 import type { ModelIndex } from "./index.js";
 import { collect, type LoadedLibrary } from "./library.js";
-import { LIBRARY_URI_SCHEME } from "./library-uri.js";
+import { LIBRARY_URI_SCHEME } from "../shared/model/library-uri.js";
 import { deserializeModel, serializeModel, type SerializedModel } from "./serialize.js";
 
 const FORMAT = 1;

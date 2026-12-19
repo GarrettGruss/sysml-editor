@@ -65,6 +65,8 @@ export interface PlanOk {
   remainingReferences?: RemainingReferences;
   /** Rename: diagram files that could not be parsed and were therefore not updated. */
   skippedDiagrams?: string[];
+  /** Server plans: the nodes and lines of a loaded diagram that show an element the plan deletes (the open ones are dropped in memory). */
+  diagramItems?: { uri: string; nodes: string[]; edges: string[] }[];
   /**
    * Every document (and diagram file) the plan read or changes, with the text it was computed from.
    * Set by `validatePlan`; see `isPlanCurrent`.

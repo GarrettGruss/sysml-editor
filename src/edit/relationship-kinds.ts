@@ -1,6 +1,8 @@
 /** D96: the one table of relationship kinds, for a pair of elements: which are valid, and why the others are not. No `vscode`. */
-import type { Element, ModelIndex, ModelReader } from "../model/index.js";
-import { isActionNode, isControlNode, isStateNode } from "../model/behavior.js";
+import type { ModelIndex } from "../model/index.js";
+import type { Element } from "../shared/model/types.js";
+import type { ModelReader } from "../shared/model/reader.js";
+import { isActionNode, isControlNode, isStateNode } from "../shared/model/behavior.js";
 import { describeElement } from "./guard.js";
 import { planAllocate, planDependency, planSatisfy } from "./connect.js";
 import { planDerivation, planVerify } from "./requirements.js";

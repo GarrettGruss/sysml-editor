@@ -1,4 +1,5 @@
-import type { Element, ModelIndex } from "../model/index.js";
+import type { ModelIndex } from "../model/index.js";
+import type { Element } from "../shared/model/types.js";
 import { attachedStart, declStart } from "./decl.js";
 import { checkElement } from "./guard.js";
 import {
