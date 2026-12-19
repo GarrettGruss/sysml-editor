@@ -20,7 +20,7 @@ export function rootCandidates(index: ModelReader): string[] {
   const out: string[] = [];
   for (const uri of index.uris()) {
     if (isLibraryUri(uri) || index.isReadOnly(uri)) continue;
-    for (const e of index.getDocument(uri)?.model.roots ?? []) if (e.kind === "package" && e.qualifiedName) out.push(e.qualifiedName);
+    for (const e of index.getDocument(uri)?.model.roots ?? []) if (e.kind === "package" && e.qualifiedName && e.qualifiedName !== "DoDAF") out.push(e.qualifiedName);
   }
   return out.sort();
 }
