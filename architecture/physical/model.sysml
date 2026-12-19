@@ -3870,7 +3870,7 @@ package PhysicalModel {
         }
     }
     part src_diagram_selection_follow {
-        // hash: b746e7b004d35f3d
+        // hash: 137eedcff4a09784
         @CodeRef { path = "src/diagram/selection-follow.ts"; symbol = "src/diagram/selection-follow"; 'language' = "typescript"; }
         action selectionForOpenDiagrams {
             // hash: 56eef26a808fd654
@@ -5306,10 +5306,10 @@ package PhysicalModel {
         }
     }
     part src_extension {
-        // hash: e61b8fc57265132e
+        // hash: 6a1ab97b9fa9a722
         @CodeRef { path = "src/extension.ts"; symbol = "src/extension"; 'language' = "typescript"; }
         action activate {
-            // hash: eab59be053c80b02
+            // hash: bc2bc3d0375bab56
             @CodeRef { path = "src/extension.ts"; symbol = "src/extension#activate"; 'language' = "typescript"; }
         }
         action deactivate {

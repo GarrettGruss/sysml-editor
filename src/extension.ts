@@ -236,6 +236,8 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   // The echo window restarts when the reveal settles: a slow reveal (a loaded machine, a parent chain still being fetched)
   // must not let its own echo through as a user selection.
   const markDriven = (el: Parameters<NonNullable<typeof diagrams.revealInTree>>[0], reveal: void | Promise<void>): Promise<void> => {
+    // Only a reveal that was made has an echo: a skipped one (already selected, tree hidden) must not swallow the next selection.
+    if (!reveal) return Promise.resolve();
     const id = nodeForElement(treeIndex, el)?.id;
     diagramDriven.mark(id);
     const done = (): void => diagramDriven.settled(id);
