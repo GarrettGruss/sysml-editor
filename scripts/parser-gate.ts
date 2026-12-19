@@ -12,7 +12,7 @@ const gateStart = performance.now();
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
 // Hand-maintained input: files excused from the gate. This script never writes it.
 const excusedList: { file: string; reason: string }[] = JSON.parse(
-  readFileSync(join(root, "scripts/expected-invalid.json"), "utf8"),
+  readFileSync(join(root, "tools/parser-reference/expected-invalid.json"), "utf8"),
 );
 const excused = new Map(excusedList.map((e) => [e.file, e.reason]));
 const pct = (num: number, den: number): number => (den === 0 ? 100 : +(100 * (num / den)).toFixed(2));
