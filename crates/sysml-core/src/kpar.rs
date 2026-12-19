@@ -9,7 +9,7 @@ use crate::manifest::{
 use crate::pipeline::parse_text;
 use crate::project::collect_project_files;
 use crate::Severity;
-use semver::{Version, VersionReq};
+use semver::Version;
 use serde_json::{json, Map, Value};
 use std::collections::BTreeMap;
 use std::io::Write;
@@ -620,7 +620,7 @@ fn map_usage(project: &Value, notes: &mut Vec<ImportNote>) -> Vec<(String, Strin
             continue; // the implicit standard library (D153)
         }
         let constraint = u["versionConstraint"].as_str();
-        let valid = constraint.filter(|c| VersionReq::parse(c).is_ok());
+        let valid = constraint.filter(|c| crate::manifest::parse_range(c).is_ok());
         if let (Some(c), None) = (constraint, valid) {
             notes.push(warn(
                 PROJECT_JSON,

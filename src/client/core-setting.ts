@@ -21,3 +21,10 @@ export function serverCandidates(setting: string | undefined, extensionPath: str
 export function serverEnv(base: NodeJS.ProcessEnv, version: string, devHost: boolean): NodeJS.ProcessEnv {
   return { ...base, SYSML_EXTENSION: `sysml-editor ${version}`, SYSML_DEV_HOST: devHost ? "1" : "0" };
 }
+
+/** A warning when the server binary is older than the newest source file (dev host only, #710); undefined when it is current. */
+export function staleBinaryWarning(binary: string, binaryMtimeMs: number, newestSource: { path: string; mtimeMs: number } | undefined): string | undefined {
+  if (!newestSource || newestSource.mtimeMs <= binaryMtimeMs) return undefined;
+  const days = Math.max(0, Math.round((newestSource.mtimeMs - binaryMtimeMs) / 86_400_000));
+  return `The server binary ${binary} is older than the sources (${newestSource.path} is newer${days ? ` by about ${days} day(s)` : ""}). Run \`cargo build --release -p sysml-cli\` or scripts/dev.sh.`;
+}

@@ -67,7 +67,7 @@ export interface DiagramUi {
   /** A plain message (nothing to do, a result worth telling). */
   notify(message: string): void;
   /** A message with action buttons; resolves to the chosen action, or undefined when dismissed. */
-  choose(message: string, actions: readonly string[]): Promise<string | undefined>;
+  choose(message: string, actions: readonly string[], detail?: string): Promise<string | undefined>;
   /** Ask where to save a new diagram whose intended path is taken. */
   saveAs(suggested: vscode.Uri): Promise<vscode.Uri | undefined>;
   /** Ask where to save the diagram image; the extension (`.png` or `.svg`) picks the format. */
@@ -87,7 +87,7 @@ export const defaultUi: DiagramUi = {
   },
   notify: (message) => void showInfo(message),
   fail: (f) => showFailure(f),
-  choose: (message, actions) => Promise.resolve(vscode.window.showWarningMessage(message, ...actions)),
+  choose: (message, actions, detail) => Promise.resolve(detail ? vscode.window.showWarningMessage(message, { modal: true, detail }, ...actions) : vscode.window.showWarningMessage(message, ...actions)),
   confirm: async (message, detail, action) => (await vscode.window.showWarningMessage(message, { modal: true, detail }, action)) === action,
   saveAs: async (suggested) => Promise.resolve(vscode.window.showSaveDialog({ defaultUri: suggested, filters: { "SysML diagram": ["sysmld"] }, title: "Save Diagram" })),
   saveImage: async (suggested) => Promise.resolve(vscode.window.showSaveDialog({ defaultUri: suggested, filters: { PNG: ["png"], SVG: ["svg"] }, title: "Save Diagram as Image" })),
@@ -408,7 +408,8 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     if (decision === "conflict") {
       const overwrite = "Overwrite";
       const revert = "Revert to file on disk";
-      const pick = await vscode.window.showWarningMessage(`${name} was changed on disk since it was opened or last saved.`, { modal: true, detail: "Overwrite replaces the file with this diagram. Revert discards the unsaved changes and shows the file on disk." }, overwrite, revert);
+      // Through the UI seam so an agent driving the editor sees it in `prompts` (#740).
+      const pick = await this.ui.choose(`${name} was changed on disk since it was opened or last saved.`, [overwrite, revert], "Overwrite replaces the file with this diagram. Revert discards the unsaved changes and shows the file on disk.");
       if (pick === revert) {
         await this.revertCustomDocument(doc);
         return;
@@ -437,7 +438,13 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       this.rerender(doc);
       return;
     }
-    doc.state.load(decoder.decode(await vscode.workspace.fs.readFile(doc.uri)));
+    let text: string;
+    try {
+      text = decoder.decode(await vscode.workspace.fs.readFile(doc.uri));
+    } catch {
+      return; // the file was deleted meanwhile (#776): keep what is shown, nothing to revert to
+    }
+    doc.state.load(text);
     this.rerender(doc);
   }
 
