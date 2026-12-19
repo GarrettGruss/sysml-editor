@@ -3496,7 +3496,7 @@ package PhysicalModel {
         }
     }
     part src_diagram_diagram_editor {
-        // hash: 901c892d9d172350
+        // hash: 4f498b3005b7598b
         @CodeRef { path = "src/diagram/diagram-editor.ts"; symbol = "src/diagram/diagram-editor"; 'language' = "typescript"; }
     }
     part src_diagram_diagram_index {
@@ -3646,8 +3646,16 @@ package PhysicalModel {
         }
     }
     part src_diagram_planned_change {
-        // hash: e7e66f8071e0225d
+        // hash: 8d67e1e527d1632c
         @CodeRef { path = "src/diagram/planned-change.ts"; symbol = "src/diagram/planned-change"; 'language' = "typescript"; }
+        action plannedFollow {
+            // hash: e5ea42e233b366a2
+            @CodeRef { path = "src/diagram/planned-change.ts"; symbol = "src/diagram/planned-change#plannedFollow"; 'language' = "typescript"; }
+        }
+        action referenceChange {
+            // hash: 17a39237e3008b08
+            @CodeRef { path = "src/diagram/planned-change.ts"; symbol = "src/diagram/planned-change#referenceChange"; 'language' = "typescript"; }
+        }
         action structuralChange {
             // hash: 4088ed0bdaf91428
             @CodeRef { path = "src/diagram/planned-change.ts"; symbol = "src/diagram/planned-change#structuralChange"; 'language' = "typescript"; }
@@ -5430,7 +5438,7 @@ package PhysicalModel {
         }
     }
     part src_model_service_diagram_changes {
-        // hash: f250caeaa4691e6c
+        // hash: 392801ee3f7f1ae7
         @CodeRef { path = "src/model-service/diagram-changes.ts"; symbol = "src/model-service/diagram-changes"; 'language' = "typescript"; }
         action addStatementChange {
             // hash: fb0c7d3e83fad436
@@ -5451,6 +5459,10 @@ package PhysicalModel {
         action nestChange {
             // hash: 9f6ac360e31e2042
             @CodeRef { path = "src/model-service/diagram-changes.ts"; symbol = "src/model-service/diagram-changes#nestChange"; 'language' = "typescript"; }
+        }
+        action perDiagramChange {
+            // hash: 5f792a88be47f10d
+            @CodeRef { path = "src/model-service/diagram-changes.ts"; symbol = "src/model-service/diagram-changes#perDiagramChange"; 'language' = "typescript"; }
         }
         action placeElementChange {
             // hash: 486449bd067326ae
@@ -5482,7 +5494,7 @@ package PhysicalModel {
         }
     }
     part src_model_service_fake_host {
-        // hash: 61f471aa606a2e77
+        // hash: fd7e6d574b6ef8a7
         @CodeRef { path = "src/model-service/fake-host.ts"; symbol = "src/model-service/fake-host"; 'language' = "typescript"; }
         @Infrastructure;
     }
@@ -5551,7 +5563,7 @@ package PhysicalModel {
         }
     }
     part src_model_service_service {
-        // hash: e9fc85616c484853
+        // hash: b1555edc581e6d2e
         @CodeRef { path = "src/model-service/service.ts"; symbol = "src/model-service/service"; 'language' = "typescript"; }
         action commonOwner {
             // hash: 244c347eeff912b6
@@ -5623,7 +5635,7 @@ package PhysicalModel {
         }
     }
     part src_model_service_vscode_host {
-        // hash: 611e18b59b7c6831
+        // hash: 709b5ed7c099fb6f
         @CodeRef { path = "src/model-service/vscode-host.ts"; symbol = "src/model-service/vscode-host"; 'language' = "typescript"; }
         action showFailure {
             // hash: 74a8de4e46ef02ba
@@ -11163,6 +11175,8 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_model_service_diagram_changes_to_src_shared_reference_key from src_model_service_diagram_changes to src_shared_reference_key;
     /* import edge */
+    dependency import_src_model_service_fake_host_to_src_diagram_planned_change from src_model_service_fake_host to src_diagram_planned_change;
+    /* import edge */
     dependency import_src_model_service_fake_host_to_src_diagram_resolve from src_model_service_fake_host to src_diagram_resolve;
     /* import edge */
     dependency import_src_model_service_fake_host_to_src_edit from src_model_service_fake_host to src_edit;
@@ -13974,6 +13988,14 @@ package PhysicalModel {
     dependency call_src_diagram_new_diagram_listElements_to_src_tree_tree_model_workspaceUris from src_diagram_new_diagram::listElements to src_tree_tree_model::workspaceUris;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_diagram_new_diagram_relinkCandidates_to_src_diagram_new_diagram_listElements from src_diagram_new_diagram::relinkCandidates to src_diagram_new_diagram::listElements;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_diagram_planned_change_plannedFollow_to_src_diagram_planned_change_referenceChange from src_diagram_planned_change::plannedFollow to src_diagram_planned_change::referenceChange;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_diagram_planned_change_plannedFollow_to_src_diagram_planned_change_structuralChange from src_diagram_planned_change::plannedFollow to src_diagram_planned_change::structuralChange;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_diagram_planned_change_plannedFollow_to_src_model_service_diagram_changes_perDiagramChange from src_diagram_planned_change::plannedFollow to src_model_service_diagram_changes::perDiagramChange;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_diagram_planned_change_referenceChange_to_src_diagram_reconcile_applyUpdates from src_diagram_planned_change::referenceChange to src_diagram_reconcile::applyUpdates;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_diagram_planned_change_structuralChange_to_src_diagram_reconcile_removeItem from src_diagram_planned_change::structuralChange to src_diagram_reconcile::removeItem;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */

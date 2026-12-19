@@ -458,3 +458,15 @@ export function reconnectChange(oldKey: string | undefined, next: () => ElementR
     },
   };
 }
+
+/** Changes of single diagrams as one: each applies (and reverts, in reverse order) only to its own diagram. */
+export function perDiagramChange(changes: readonly DiagramChange[], label: string): DiagramChange | undefined {
+  if (changes.length <= 1) return changes[0];
+  const mine = (c: DiagramChange, uri: string) => c.target === "all" || c.target.uri === uri;
+  return {
+    target: "all",
+    label,
+    apply: (doc, ctx) => changes.reduce((d, c) => (mine(c, ctx.uri) ? c.apply(d, ctx) : d), doc),
+    revert: (doc, ctx) => [...changes].reverse().reduce((d, c) => (mine(c, ctx.uri) ? c.revert(d, ctx) : d), doc),
+  };
+}

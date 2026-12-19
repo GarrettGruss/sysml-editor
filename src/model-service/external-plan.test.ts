@@ -128,6 +128,40 @@ describe("applyExternalPlan (sysml/applyPlan shares the model edit path)", () =>
   });
 });
 
+describe("undo of a server plan reverts what open diagrams took", () => {
+  test("delete with the diagram open, undo: the node is back", async () => {
+    const host = new FakeHost();
+    host.addDocument(U, TEXT);
+    host.addDiagram(D2, diagram("P::A"), true);
+    const svc = new ModelService(host);
+    const at = TEXT.indexOf("  part def A;\n");
+    const plan: PlanOk = { ok: true, description: "Delete P::A", edits: [{ uri: U, range: { start: at, end: at + 14 }, newText: "" }], sources: [sourceOf(U, TEXT)], diagramItems: [{ uri: D2, nodes: ["n1"], edges: [] }] };
+    const r = await svc.applyExternalPlan(plan);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(host.diagramMemory.get(D2)!.nodes).toEqual([]);
+    expect(host.entries.map((e) => e.origin)).toEqual([D2]);
+    expect((await svc.undo(await host.entries[0]!.result)).textReverted).toBe(true);
+    expect(host.disk.get(U)).toBe(TEXT);
+    expect(host.diagramMemory.get(D2)!.nodes.map((n) => n.ref)).toEqual(["P::A"]);
+  });
+
+  test("rename with the diagram open, undo: the reference is back", async () => {
+    const host = new FakeHost();
+    host.addDocument(U, TEXT);
+    host.addDiagram(D2, diagram("P::A"), true);
+    const svc = new ModelService(host);
+    const r = await svc.applyExternalPlan(rename(TEXT, { diagramUpdates: [{ uri: D2, text: diagram("P::B") }], sources: [sourceOf(U, TEXT), sourceOf(D2, diagram("P::A"))] }));
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(host.diagramMemory.get(D2)!.nodes[0]!.ref).toBe("P::B");
+    expect(host.diagramDisk.get(D2)).toContain("P::A");
+    await svc.undo(r);
+    expect(host.disk.get(U)).toBe(TEXT);
+    expect(host.diagramMemory.get(D2)!.nodes[0]!.ref).toBe("P::A");
+  });
+});
+
 describe("insertedElement", () => {
   test("finds an unnamed relationship by the text the plan inserted", async () => {
     const host = new FakeHost();

@@ -28,7 +28,7 @@ import { type Element } from "../shared/model/types.js";
 import { type ModelReader } from "../shared/model/reader.js";
 import { ALL_KINDS, DEFINITION_KINDS, USAGE_KINDS, allowedChildKinds, kindProblem } from "./kinds.js";
 import { planFlow, planNest, relationshipKinds, type RelationshipKind } from "../edit/index.js";
-import { composeChanges, nestChange, nameNodesChange, placeElementChange, placeNodeAndLineChange, reconnectChange, addStatementChange, removeEntriesChange, retargetChange, type DiagramChange, type Placement } from "./diagram-changes.js";
+import { composeChanges, perDiagramChange, nestChange, nameNodesChange, placeElementChange, placeNodeAndLineChange, reconnectChange, addStatementChange, removeEntriesChange, retargetChange, type DiagramChange, type Placement } from "./diagram-changes.js";
 import { referenceFor } from "../diagram/resolve.js";
 import { analyze, isSynthetic, virtualNode } from "../shared/model/behavior.js";
 import { makeRecord, planRedo, planUndo, type EditRecord } from "./undo.js";
@@ -114,7 +114,7 @@ export interface ModelHost {
   openDiagrams?(): Promise<LoadedDiagram[]>;
   writeDiagramFiles(updates: readonly DiagramUpdate[]): Promise<void>;
   /** A server plan's nodes and lines to drop from the diagram open in an editor (in memory); false when it is not open. */
-  followOpenDiagramItems?(uri: string, items: { nodes: readonly string[]; edges: readonly string[] }): Promise<boolean>;
+  followOpenDiagramItems?(uri: string, items: { nodes: readonly string[]; edges: readonly string[] }): Promise<false | { change?: DiagramChange }>;
   /** Create new `.sysml` files with this text (saved at once) and add them to the model; rejects when one exists. */
   createFiles?(files: readonly { uri: string; text: string; createOnly?: boolean }[]): Promise<void>;
   /** Delete files made by `createFiles` and drop them from the model. */
@@ -134,9 +134,10 @@ export interface ModelHost {
   recordUndoEntry?(originDiagram: string, description: string, result: Promise<OpOk>): void;
   /**
    * A diagram open in the diagram editor takes the reference changes of a planned update into its in-memory document (its
-   * unsaved layout is kept) instead of having its file rewritten. True when the diagram was open and so handled.
+   * unsaved layout is kept) instead of having its file rewritten. False when the diagram is not open; else what the open
+   * diagram took (`change`, reverted by the edit's undo).
    */
-  followOpenDiagram?(uri: string, text: string): Promise<boolean>;
+  followOpenDiagram?(uri: string, text: string): Promise<false | { change?: DiagramChange }>;
   /**
    * Why a file must not be written, checked only when an edit is applied (it may resolve symlinks on disk, so it is not
    * part of `editBlocker`, which views ask on every render).
@@ -469,12 +470,21 @@ export class ModelService {
       const diagramFiles: string[] = [];
       const changedMeanwhile: string[] = [];
       // A plan the server made against the open diagrams names what a delete drops from them.
-      if (this.externalPlan) for (const it of p.diagramItems ?? []) await this.host.followOpenDiagramItems?.(it.uri, it);
+      // What open diagrams take from a server plan is part of the edit: its undo reverts it with the text.
+      const followed: DiagramChange[] = [];
+      const took = (uri: string, f: false | { change?: DiagramChange } | undefined) => {
+        if (f && f.change && this.externalPlan) {
+          followed.push(f.change);
+          this.followedUris.push(uri);
+        }
+        return f !== false && f !== undefined;
+      };
+      if (this.externalPlan) for (const it of p.diagramItems ?? []) took(it.uri, await this.host.followOpenDiagramItems?.(it.uri, it));
       if (p.diagramUpdates?.length) {
         // A closed diagram is only written when its file still has the text the update was computed from.
         const fresh: DiagramUpdate[] = [];
         for (const u of p.diagramUpdates) {
-          if (await this.host.followOpenDiagram?.(u.uri, u.text)) continue;
+          if (took(u.uri, await this.host.followOpenDiagram?.(u.uri, u.text))) continue;
           const src = sources.find((x) => x.uri === u.uri);
           if (src && sourceMatches(src, await this.host.currentText(u.uri))) fresh.push(u);
           else changedMeanwhile.push(u.uri);
@@ -483,13 +493,14 @@ export class ModelService {
         diagramFiles.push(...fresh.map((u) => u.uri));
       }
       const el = hooks.element?.();
-      const change = hooks.change?.();
+      const forced = hooks.change?.();
       let diagramProblems: { failed: string[]; skipped: string[] } | undefined;
-      if (change) {
-        const f = await this.host.forceDiagramChange(change, "apply");
+      if (forced) {
+        const f = await this.host.forceDiagramChange(forced, "apply");
         diagramFiles.push(...f.written);
         if (f.failed.length || f.skipped.length) diagramProblems = { failed: f.failed, skipped: f.skipped };
       }
+      const change = perDiagramChange([...followed, ...(forced ? [forced] : [])], p.description);
       const files = [...base.keys(), ...(p.newFiles ?? []).map((f) => f.uri)];
       const result: OpOk = {
         ok: true,
@@ -734,6 +745,8 @@ export class ModelService {
 
   /** Set while a plan made elsewhere is applied: it was planned by the server, not locally. */
   private externalPlan = false;
+  /** The open diagrams the external plan being applied changed (they get its undo entry). */
+  private followedUris: string[] = [];
 
   /**
    * Applies a plan made elsewhere (the Rust server, for a tool call of `sysml mcp`: reverse request `sysml/applyPlan`) through
@@ -744,6 +757,7 @@ export class ModelService {
     return this.serial(async () => {
       let first = true;
       this.externalPlan = true;
+      this.followedUris = [];
       const place = opts.place;
       let created: Element | undefined;
       try {
@@ -769,7 +783,12 @@ export class ModelService {
               : { extra: {} },
           place ? { diagram: place.diagram } : undefined,
           () => [],
-        );
+        ).then((r) => {
+          // A plan from no diagram that changed open ones: the undo entry goes on the first, so Undo there reverses text and diagram together.
+          const at = this.followedUris[0];
+          if (r.ok && !place && at !== undefined && r.record.after.size > 0) this.host.recordUndoEntry?.(at, r.description, Promise.resolve(r));
+          return r;
+        });
       } finally {
         this.externalPlan = false;
       }
