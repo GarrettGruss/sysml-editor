@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { ModelIndex } from "../model/index.js";
+import { modelOf } from "../../test/support/model.js";
 import { FakeHost } from "../model-service/fake-host.js";
 import { ModelService } from "../model-service/service.js";
 import { RequirementsController } from "./controller.js";
@@ -24,9 +24,10 @@ const MODEL = `package P {
 }
 `;
 const editable = () => true;
+const ix = await modelOf({ [URI]: MODEL }, { library: false });
+const releaseText = readFileSync(new URL("../../fixtures/sysml-v2-release/sysml/src/examples/Variability Examples/VehicleVariabilityModel.sysml", import.meta.url), "utf8");
+const releaseModel = await modelOf({ "file:///w/v.sysml": releaseText });
 function setup() {
-  const ix = new ModelIndex();
-  ix.setDocument(URI, MODEL);
   return { ix, q: (qn: string) => ix.findByQualifiedName(qn)[0]! };
 }
 
@@ -67,9 +68,7 @@ describe("buildConfigurations", () => {
     expect(t.rows.filter((r) => r.variation).every((r) => !r.canChoose && r.reason)).toBe(true);
   });
   test("reads the example model of the release", () => {
-    const text = readFileSync(new URL("../../fixtures/sysml-v2-release/sysml/src/examples/Variability Examples/VehicleVariabilityModel.sysml", import.meta.url), "utf8");
-    const ix = new ModelIndex();
-    ix.setDocument("file:///w/v.sysml", text);
+    const ix = releaseModel;
     const root = ix.findByQualifiedName("VehicleVariabilityModel::'100% Model'::vehicle4Cyl")[0];
     expect(root, "vehicle4Cyl").toBeDefined();
     const t = buildConfigurations(ix, root!, editable);

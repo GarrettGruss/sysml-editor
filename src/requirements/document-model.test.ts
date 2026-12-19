@@ -1,13 +1,12 @@
 import { describe, expect, test } from "vitest";
-import { ModelIndex } from "../model/index.js";
+import { modelOf } from "../../test/support/model.js";
 import { buildDocumentModel, sectionLabel } from "./document-model.js";
 import { listRequirements } from "./queries.js";
 import { parseMarkdown, inlineText } from "./markdown.js";
 
 const URI = "file:///w/spec.sysml";
-function model(text: string, root: string) {
-  const ix = new ModelIndex();
-  ix.setDocument(URI, text);
+async function model(text: string, root: string) {
+  const ix = await modelOf({ [URI]: text });
   expect(ix.getDocument(URI)!.errors).toEqual([]);
   return { ix, doc: buildDocumentModel(ix, ix.findByQualifiedName(root)[0]!) };
 }
@@ -28,8 +27,8 @@ const ANNOTATED = `package VehicleSpec {
 }`;
 
 describe("DocumentModel", () => {
-  test("annotated source renders as a document", () => {
-    const { doc } = model(ANNOTATED, "VehicleSpec");
+  test("annotated source renders as a document", async () => {
+    const { doc } = await model(ANNOTATED, "VehicleSpec");
     expect(doc.title).toBe("Vehicle SRS");
     expect(doc.version).toBe("1.2");
     expect(doc.annotated).toBe(true);
@@ -37,8 +36,8 @@ describe("DocumentModel", () => {
     expect(doc.appendices.map((s) => sectionLabel(s))).toEqual(["Appendix A Glossary", "Appendix B Index"]);
     expect(doc.toc.filter((t) => t.kind === "section").map((t) => `${t.number} ${t.heading}`)).toEqual(["1 Performance Requirements", "1.2 Sub", "2 Safety", "A Glossary", "B Index"]);
   });
-  test("section content: paragraphs in order, requirement items, model elements", () => {
-    const { doc } = model(ANNOTATED, "VehicleSpec");
+  test("section content: paragraphs in order, requirement items, model elements", async () => {
+    const { doc } = await model(ANNOTATED, "VehicleSpec");
     const s = doc.sections[0]!;
     expect(s.blocks.map((b) => b.kind)).toEqual(["paragraph", "paragraph", "item", "elements"]);
     const [p1, p2, item, els] = s.blocks as [any, any, any, any];
@@ -50,32 +49,32 @@ describe("DocumentModel", () => {
     expect(els.items.map((i: any) => i.name)).toEqual(["TestRig"]);
     expect(s.children[0]!.level).toBe(2);
   });
-  test("unannotated package: title is the package name, nested packages are sections, no appendices", () => {
-    const { doc } = model("package Plain { package A; package B { package C; } }", "Plain");
+  test("unannotated package: title is the package name, nested packages are sections, no appendices", async () => {
+    const { doc } = await model("package Plain { package A; package B { package C; } }", "Plain");
     expect(doc.title).toBe("Plain");
     expect(doc.annotated).toBe(false);
     expect(doc.sections.map((s) => s.number)).toEqual(["1", "2"]);
     expect(doc.sections[1]!.children[0]!.number).toBe("2.1");
     expect(doc.appendices).toEqual([]);
   });
-  test("reordering renumbers and the text has no numbers", () => {
-    const a = model("package D { package One; package Two; package Three; }", "D").doc;
-    const b = model("package D { package One; package Three; package Two; }", "D").doc;
+  test("reordering renumbers and the text has no numbers", async () => {
+    const a = (await model("package D { package One; package Two; package Three; }", "D")).doc;
+    const b = (await model("package D { package One; package Three; package Two; }", "D")).doc;
     expect(a.toc.map((t) => `${t.number}${t.heading}`)).toEqual(["1One", "2Two", "3Three"]);
     expect(b.toc.map((t) => `${t.number}${t.heading}`)).toEqual(["1One", "2Three", "3Two"]);
   });
-  test("the comment terminator convention is shown as the terminator", () => {
-    const { doc } = model("package D { package S { doc /* use *\\/ here */ } }", "D");
+  test("the comment terminator convention is shown as the terminator", async () => {
+    const { doc } = await model("package D { package S { doc /* use *\\/ here */ } }", "D");
     expect((doc.sections[0]!.blocks[0] as any).text).toBe("use */ here");
   });
-  test("relationship summaries on items and requirement listing", () => {
+  test("relationship summaries on items and requirement listing", async () => {
     const text = `package D { private import RequirementDerivation::*;
       requirement a; requirement b; part v;
       satisfy a by v;
       verification def t { objective { verify a; } }
       #derivation connection { end #original ::> a; end #derive ::> b; }
     }`;
-    const { ix, doc } = model(text, "D");
+    const { ix, doc } = await model(text, "D");
     const items = doc.blocks.filter((b) => b.kind === "item") as any[];
     expect(items[0].summary).toEqual({ satisfiedBy: ["v"], verifiedBy: ["t"], derivedFrom: [], derives: ["b"] });
     expect(items[1].summary.derivedFrom).toEqual(["a"]);
@@ -88,19 +87,19 @@ describe("DocumentModel", () => {
 });
 
 describe("Markdown subset", () => {
-  test("the comment terminator convention stays text", () => {
+  test("the comment terminator convention stays text", async () => {
     const [p] = parseMarkdown("Comments end with */ and start with /*.");
     expect(inlineText((p as any).c)).toBe("Comments end with */ and start with /*.");
     expect((p as any).c.every((n: any) => n.t === "text")).toBe(true);
     expect(inlineText((parseMarkdown("a * b * c")[0] as any).c)).toBe("a * b * c");
     expect((parseMarkdown("*em* and **strong** and _u_")[0] as any).c.map((n: any) => n.t)).toEqual(["em", "text", "strong", "text", "em"]);
   });
-  test("a bulleted list", () => {
+  test("a bulleted list", async () => {
     const b = parseMarkdown("Intro\n\n- one\n- two *em*\n\n1. first\n2. second");
     expect(b.map((x) => x.t)).toEqual(["p", "ul", "ol"]);
     expect((b[1] as any).items.map((i: any) => inlineText(i))).toEqual(["one", "two em"]);
   });
-  test("emphasis, strong, code and safe links only", () => {
+  test("emphasis, strong, code and safe links only", async () => {
     const [p] = parseMarkdown("**b** *i* `c` [ok](https://example.com/a) [bad](javascript:alert(1)) <script>x</script>");
     const kinds = (p as any).c.map((n: any) => n.t);
     expect(kinds).toContain("strong");
@@ -126,8 +125,8 @@ const MINING = `package MiningFrigate {
 }`;
 
 describe("requirement hierarchy and numbering", () => {
-  test("a plain requirement definition is the document: owner heading, requirements as items with computed numbers", () => {
-    const { doc } = model(MINING, "MiningFrigate::MiningFrigateRequirementsDef");
+  test("a plain requirement definition is the document: owner heading, requirements as items with computed numbers", async () => {
+    const { doc } = await model(MINING, "MiningFrigate::MiningFrigateRequirementsDef");
     expect(doc.title).toBe("MiningFrigateRequirementsDef");
     expect(doc.annotated).toBe(false);
     const items = doc.blocks.filter((b) => b.kind === "item") as any[];
@@ -138,12 +137,12 @@ describe("requirement hierarchy and numbering", () => {
     // the owner's own doc is a paragraph of the document, not a requirement
     expect(doc.blocks.filter((b) => b.kind === "paragraph")).toHaveLength(1);
   });
-  test("numbers are never part of the text", () => {
-    const { doc } = model(MINING, "MiningFrigate::MiningFrigateRequirementsDef");
+  test("numbers are never part of the text", async () => {
+    const { doc } = await model(MINING, "MiningFrigate::MiningFrigateRequirementsDef");
     expect(JSON.stringify(doc.blocks.filter((b) => b.kind === "item").map((b: any) => b.info.text))).not.toMatch(/1\.1/);
   });
-  test("the table of contents has the requirement headings, nested, in document order", () => {
-    const { doc } = model(MINING, "MiningFrigate::MiningFrigateRequirementsDef");
+  test("the table of contents has the requirement headings, nested, in document order", async () => {
+    const { doc } = await model(MINING, "MiningFrigate::MiningFrigateRequirementsDef");
     expect(doc.toc.map((t) => `${t.kind}:${t.number} ${t.heading}:${t.level}`)).toEqual([
       "requirement:1 MFRQ01 : OreExtractionEfficiencyRequirement:1",
       "requirement:1.1 MFRQ01_1 : Yield:2",
@@ -152,8 +151,8 @@ describe("requirement hierarchy and numbering", () => {
       "requirement:2 MFRQ02 : Cargo:1",
     ]);
   });
-  test("one counter in source order shared by sections and requirements", () => {
-    const { doc } = model(MINING, "MiningFrigate");
+  test("one counter in source order shared by sections and requirements", async () => {
+    const { doc } = await model(MINING, "MiningFrigate");
     // the requirement definition is member 1 of the package, the section member 2
     expect(doc.blocks.filter((b) => b.kind === "item").map((b: any) => b.number)).toEqual(["1"]);
     expect(doc.sections.map((s) => s.number)).toEqual(["2"]);
@@ -161,10 +160,10 @@ describe("requirement hierarchy and numbering", () => {
     expect((s.blocks.find((b) => b.kind === "item") as any).number).toBe("2.1");
     expect(s.children[0]!.number).toBe("2.2");
   });
-  test("adding a member shifts only the numbers after it", () => {
+  test("adding a member shifts only the numbers after it", async () => {
     const text = "package P {\n  requirement <'A'> a;\n  package S { requirement <'B'> b; }\n  requirement <'C'> c;\n}";
-    const before = model(text, "P").doc.toc.map((t) => `${t.number} ${t.heading}`);
-    const after = model(text.replace("  package S", "  requirement <'N'> n;\n  package S"), "P").doc.toc.map((t) => `${t.number} ${t.heading}`);
+    const before = (await model(text, "P")).doc.toc.map((t) => `${t.number} ${t.heading}`);
+    const after = (await model(text.replace("  package S", "  requirement <'N'> n;\n  package S"), "P")).doc.toc.map((t) => `${t.number} ${t.heading}`);
     expect(before).toEqual(expect.arrayContaining(["1 A : a", "2 S", "2.1 B : b", "3 C : c"]));
     expect(after).toEqual(expect.arrayContaining(["1 A : a", "2 N : n", "3 S", "3.1 B : b", "4 C : c"]));
   });

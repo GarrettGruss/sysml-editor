@@ -3,9 +3,9 @@
  * list, the diagram palette, the agent tool's enum and the check in `ModelService.addElement`. No `vscode`
  * import, no DOM.
  */
-import type { Element } from "../model/types.js";
-import { inheritedMembers } from "../model/inherited.js";
-import type { ModelReader } from "../model/index.js";
+import type { Element } from "../shared/model/types.js";
+import { inheritedMembers } from "../shared/model/inherited.js";
+import type { ModelReader } from "../shared/model/reader.js";
 
 export const DEFINITION_KINDS = ["package", "part def", "port def", "attribute def", "item def", "action def", "state def", "requirement def", "verification def", "use case def"];
 export const USAGE_KINDS = ["part", "port", "attribute", "item", "action", "state", "requirement", "verification", "use case"];

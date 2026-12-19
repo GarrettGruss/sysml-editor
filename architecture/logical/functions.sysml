@@ -481,11 +481,6 @@ package SysMLEditorFunctions {
         in text : SysmlText;
         out tokens : TokenStream;
     }
-    #SystemFunction action def ParseWithTypeScriptCore {
-        doc /* Parse text with the ANTLR-based TypeScript parser when sysml.core is typescript or compare (src/parser). */
-        in text : SysmlText;
-        out tree : SyntaxTree;
-    }
     #SystemFunction action def ResolveNames {
         doc /* Look up a name in scope following the SysML rules for imports, inheritance, aliases and feature chains (resolve.rs). */
         in tree : SyntaxTree;
@@ -756,11 +751,6 @@ package SysMLEditorFunctions {
     }
 
     /* ---- Extension host subcomponents ---- */
-    #SystemFunction action def CompareCores {
-        doc /* Run both cores, use the TypeScript answer and log every difference of diagnostics and tree (src/client/compare.ts). */
-        in model : ModelSnapshot;
-        out problems : Diagnostic;
-    }
     #SystemFunction action def SupportProjectManifest {
         doc /* Pass the sysml.toml options to the server and register the init and add commands (src/client/project-options.ts, project-commands.ts). */
         in manifest : ProjectManifest;
@@ -971,16 +961,11 @@ package SysMLEditorFunctions {
         out report : TestReport;
     }
     #SystemFunction action def ReportCoreDifferences {
-        doc /* Report differences between the Rust and the TypeScript core over the fixture corpus (scripts/compare-cores.ts). */
+        doc /* Record the frozen goldens (the dump scripts in scripts/) that the Rust parity tests compare with. */
         out report : TestReport;
     }
     #SystemFunction action def GuardDeployBranch {
         doc /* Fail a pull request that targets main from a branch that is not a deploy branch (.github/workflows/deploy-branch-only.yml). Allocated by a glob to a file the physical extraction does not read yet (not TypeScript or Rust); tracked in #729, planned for v0.13.0. */
-        in request : GitHubRequest;
-        out response : GitHubRequest;
-    }
-    #SystemFunction action def RunNightlyCompare {
-        doc /* Run the scheduled core comparison and publish its report in the job summary (.github/workflows/nightly-compare.yml). Performed by CiWorkflow. */
         in request : GitHubRequest;
         out response : GitHubRequest;
     }

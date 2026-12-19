@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { analyze, interactionOf, ModelIndex, type Element } from "../model/index.js";
+import { ModelIndex } from "../model/index.js";
+import { analyze, interactionOf } from "../shared/model/behavior.js";
+import { type Element } from "../shared/model/types.js";
 import { applyEdits } from "./text.js";
 import { describeDependents, dependentsOf, planAddMessage, planAddSuccession, planAddTransition, planDeleteBehavior, planSetTransition, transitionParts, transitionText } from "./behavior.js";
 import type { PlanResult } from "./types.js";

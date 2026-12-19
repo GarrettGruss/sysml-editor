@@ -41,7 +41,7 @@ package SysMLEditorSystemContext {
         port store : ~FilePort;
     }
     part def GitHubActions {
-        doc /* GitHub Actions: runs ci.yml, deploy-branch-only.yml, nightly-compare.yml and release.yml. */
+        doc /* GitHub Actions: runs ci.yml, deploy-branch-only.yml and release.yml. */
     }
     part def GitHubReleases {
         doc /* GitHub Releases: holds the VSIX, the platform binaries of the sysml command line and the installer. */

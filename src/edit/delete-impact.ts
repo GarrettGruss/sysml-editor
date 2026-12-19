@@ -1,5 +1,7 @@
-import type { Element, ModelIndex } from "../model/index.js";
-import { inheritedMembers, splitQualified } from "../model/index.js";
+import type { ModelIndex } from "../model/index.js";
+import type { Element } from "../shared/model/types.js";
+import { inheritedMembers } from "../shared/model/inherited.js";
+import { splitQualified } from "../shared/model/names.js";
 import { describeDependents } from "./behavior.js";
 import { referencesAfterDelete } from "./delete.js";
 import { describeElement } from "./guard.js";

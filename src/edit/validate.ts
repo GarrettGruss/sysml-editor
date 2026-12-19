@@ -1,4 +1,5 @@
-import { defaultDocumentParser, type Element, type ModelIndex } from "../model/index.js";
+import { defaultDocumentParser, type ModelIndex } from "../model/index.js";
+import { type Element } from "../shared/model/types.js";
 import { sourceOf } from "./hash.js";
 import { snapshotResolutions, resolutionKey, type Decl, type Snapshot } from "./refscan.js";
 import { applyEdits, groupByUri, positionOf } from "./text.js";

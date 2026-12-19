@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { SERVER_NOT_READY, ServerIndex, type DocumentsResult, type ServerDocumentDto, type ServerElementDto } from "./server-index.js";
 import type { ModelChanged } from "./model-requests.js";
 import { rootNodes, childNodes, nodeInfo, resolveNode } from "../tree/tree-model.js";
-import { inheritedMembers } from "../model/index.js";
+import { inheritedMembers } from "../shared/model/inherited.js";
 
 const r = (a: number, b: number) => ({ start: { offset: a, line: 0, column: a }, end: { offset: b, line: 0, column: b } });
 function el(p: Partial<ServerElementDto> & { kind: string }): ServerElementDto {

@@ -1,4 +1,7 @@
-import { quoteName, splitQualified, unquoteName, type Element, type ModelIndex, type ModelReader } from "../model/index.js";
+import { type ModelIndex } from "../model/index.js";
+import { quoteName, splitQualified, unquoteName } from "../shared/model/names.js";
+import { type Element } from "../shared/model/types.js";
+import { type ModelReader } from "../shared/model/reader.js";
 import { declarationTokens, findRuns, nameTokens, type Run } from "./decl.js";
 import { isName, positionOf, tokenize, type Tok } from "./text.js";
 import type { SourceLocation } from "./types.js";

@@ -1,4 +1,8 @@
-import { inheritedMembers, quoteName, type Element, type ModelIndex, type ModelReader } from "../model/index.js";
+import { type ModelIndex } from "../model/index.js";
+import { inheritedMembers } from "../shared/model/inherited.js";
+import { quoteName } from "../shared/model/names.js";
+import { type Element } from "../shared/model/types.js";
+import { type ModelReader } from "../shared/model/reader.js";
 import { declarationTokens, findRuns } from "./decl.js";
 import { checkElement, describeElement } from "./guard.js";
 import { importEdits, referenceText } from "./refs.js";

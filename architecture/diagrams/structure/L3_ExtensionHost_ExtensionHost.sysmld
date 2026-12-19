@@ -60,15 +60,6 @@
       "parent": "n1"
     },
     {
-      "id": "n6",
-      "ref": "SysMLEditorComponents::ExtensionHost::compareMode",
-      "x": 87,
-      "y": 309,
-      "w": 341,
-      "h": 46,
-      "parent": "n1"
-    },
-    {
       "id": "n7",
       "ref": "SysMLEditorComponents::ExtensionHost::serverSupervisor",
       "x": 788,
@@ -97,22 +88,6 @@
     }
   ],
   "edges": [
-    {
-      "id": "e20",
-      "ref": "SysMLEditorComponents::ExtensionHost::activationToCompareMode",
-      "source": "n4",
-      "target": "n6",
-      "points": [
-        {
-          "x": 278,
-          "y": 172
-        },
-        {
-          "x": 278,
-          "y": 329
-        }
-      ]
-    },
     {
       "id": "e21",
       "ref": "SysMLEditorComponents::ExtensionHost::activationToPlanClient",
@@ -270,70 +245,6 @@
         {
           "x": 1946,
           "y": 445
-        }
-      ]
-    },
-    {
-      "id": "e27",
-      "ref": "SysMLEditorComponents::ExtensionHost::compareModeToServerModelClient",
-      "source": "n6",
-      "target": "n9",
-      "points": [
-        {
-          "x": 221,
-          "y": 375
-        },
-        {
-          "x": 221,
-          "y": 617
-        },
-        {
-          "x": 913,
-          "y": 617
-        },
-        {
-          "x": 913,
-          "y": 704
-        },
-        {
-          "x": 1201,
-          "y": 704
-        },
-        {
-          "x": 1201,
-          "y": 764
-        }
-      ]
-    },
-    {
-      "id": "e28",
-      "ref": "SysMLEditorComponents::ExtensionHost::compareModeToServerSupervisor",
-      "source": "n6",
-      "target": "n7",
-      "points": [
-        {
-          "x": 335,
-          "y": 375
-        },
-        {
-          "x": 335,
-          "y": 385
-        },
-        {
-          "x": 398,
-          "y": 385
-        },
-        {
-          "x": 398,
-          "y": 501
-        },
-        {
-          "x": 902,
-          "y": 501
-        },
-        {
-          "x": 902,
-          "y": 561
         }
       ]
     },

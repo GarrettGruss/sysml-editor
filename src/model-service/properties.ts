@@ -2,7 +2,11 @@
  * The state of the Properties panel (design D98, D99): what one selected element shows, built from the index.
  * `vscode`-free. The host owns this state and sends it by postMessage; the webview only renders it.
  */
-import { inheritedMembers, isLibraryUri, quoteName, type Element, type ModelReader } from "../model/index.js";
+import { inheritedMembers } from "../shared/model/inherited.js";
+import { isLibraryUri } from "../shared/model/library-uri.js";
+import { quoteName } from "../shared/model/names.js";
+import { type Element } from "../shared/model/types.js";
+import { type ModelReader } from "../shared/model/reader.js";
 import { redefineProblem } from "../edit/redefine.js";
 import { canHaveDirection } from "../edit/direction.js";
 import { nodeForElement, resolveNode, type ModelNode } from "../tree/tree-model.js";

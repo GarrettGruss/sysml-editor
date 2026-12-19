@@ -1,5 +1,6 @@
 /** Reading requirement relationships (satisfy, verify, derivation) from the model. No `vscode`, no DOM. */
-import type { Element, ModelReader } from "../model/index.js";
+import type { Element } from "../shared/model/types.js";
+import type { ModelReader } from "../shared/model/reader.js";
 
 export { isRequirement } from "../shared/requirement-kind.js";
 export const isVerificationCase = (e: Element): boolean => e.kind === "verification" || e.kind === "verification def";

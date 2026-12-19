@@ -10,7 +10,7 @@
 import { ErrorNode, ParserRuleContext, TerminalNode, Token } from "antlr4ng";
 import type { ParseResult, SyntaxErrorInfo } from "../parser/parse-core.js";
 import { SysMLv2Parser } from "../parser/generated/SysMLv2Parser.js";
-import { processDocComment, quoteName, unquoteName } from "./names.js";
+import { processDocComment, quoteName, unquoteName } from "../shared/model/names.js";
 import type {
   DocumentModel,
   ExpressionRef,
@@ -22,7 +22,7 @@ import type {
   SourceRange,
   Visibility,
   FeatureDirection,
-} from "./types.js";
+} from "../shared/model/types.js";
 
 const RULE_NAMES = SysMLv2Parser.ruleNames;
 const EOF = Token.EOF;

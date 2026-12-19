@@ -1,8 +1,9 @@
 /** Moving an element by dropping it in the tree (D118). Pure: the move itself goes through the model service. */
-import type { Element, ModelReader } from "../model/index.js";
+import type { Element } from "../shared/model/types.js";
+import type { ModelReader } from "../shared/model/reader.js";
 import { resolveNode, isFileNode, isFolderNode, isErrorNode, type ModelNode } from "./tree-model.js";
 import { inLibraryFolder } from "./filters.js";
-import { isLibraryUri } from "../model/index.js";
+import { isLibraryUri } from "../shared/model/library-uri.js";
 import { kindProblem } from "../model-service/kinds.js";
 
 export interface DropMove {

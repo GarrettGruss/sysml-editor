@@ -1,5 +1,6 @@
 /** Element references and ends for the planner operations of the Rust server (`model/plan`). Pure data helpers; no planning. */
-import { isSynthetic, type Element } from "../model/index.js";
+import { isSynthetic } from "../shared/model/behavior.js";
+import { type Element } from "../shared/model/types.js";
 
 /** An element by qualified name, or by where it starts when it has none: the server turns it into a stable ID. */
 export const ref = (e: Element): { $el: string | { uri: string; offset: number } } => ({ $el: e.qualifiedName ?? { uri: e.uri, offset: e.range.start.offset } });

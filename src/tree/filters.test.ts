@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { ModelIndex } from "../model/index.js";
+import { modelOf } from "../../test/support/model.js";
 import {
   DEFAULT_TREE_FILTERS, LIBRARIES_ID, LIBRARIES_STANDARD_ID, LIBRARIES_USER_ID, hideLibraryNodes, libraryFolderUris, libraryKind, librariesChildren, librariesContent, librariesParent, librariesRoot, readTreeFilters,
 } from "./filters.js";
@@ -41,9 +41,8 @@ describe("tree filters", () => {
     expect(hideLibraryNodes(nodes, ["file:///w/lib"]).map((n) => n.uri)).toEqual(["file:///w/app"]);
   });
 
-  test("memberships and root namespaces toggles change what a file shows", () => {
-    const index = new ModelIndex();
-    index.setDocument("file:///w/app/m.sysml", "package P { private import ScalarValues::*; part def A; }");
+  test("memberships and root namespaces toggles change what a file shows", async () => {
+    const index = await modelOf({ "file:///w/app/m.sysml": "package P { private import ScalarValues::*; part def A; }" });
     try {
       const file = rootNodes(index)[0]!;
       expect(childNodes(index, file)).toHaveLength(1);

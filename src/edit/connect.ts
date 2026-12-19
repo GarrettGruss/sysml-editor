@@ -1,4 +1,6 @@
-import { quoteName, type Element, type ModelIndex } from "../model/index.js";
+import { type ModelIndex } from "../model/index.js";
+import { quoteName } from "../shared/model/names.js";
+import { type Element } from "../shared/model/types.js";
 import { checkElement, describeElement } from "./guard.js";
 import { insertWithImports, nameClash } from "./insert.js";
 import { detectIndentUnit } from "./text.js";

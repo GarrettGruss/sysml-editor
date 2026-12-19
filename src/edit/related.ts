@@ -1,5 +1,6 @@
 /** Related elements (D118): what an element refers to and what refers to it. `vscode`-free. */
-import type { Element, ModelIndex } from "../model/index.js";
+import type { ModelIndex } from "../model/index.js";
+import type { Element } from "../shared/model/types.js";
 import { walkReferences } from "./refscan.js";
 
 export interface RelatedElement {

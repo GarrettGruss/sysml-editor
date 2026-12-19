@@ -125,14 +125,6 @@
       "h": 46
     },
     {
-      "id": "n22",
-      "ref": "SysMLEditorComponents::ExtensionHost::compareMode",
-      "x": 942,
-      "y": 150,
-      "w": 341,
-      "h": 46
-    },
-    {
       "id": "n23",
       "ref": "SysMLEditorComponents::ExtensionHost::activation",
       "x": 20,
@@ -311,29 +303,6 @@
         {
           "x": 1475,
           "y": 207
-        }
-      ]
-    },
-    {
-      "id": "e13",
-      "locator": {
-        "owner": "SysMLEditorRequirements::ModelSynchronization",
-        "kind": "satisfy",
-        "ends": [
-          "modelSynchronizationCapability::coreSelectionAndParity",
-          "SysMLEditor::extensionHost::host::compareMode"
-        ]
-      },
-      "source": "n22",
-      "target": "n11",
-      "points": [
-        {
-          "x": 1283,
-          "y": 173
-        },
-        {
-          "x": 1475,
-          "y": 173
         }
       ]
     },

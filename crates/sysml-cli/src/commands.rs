@@ -49,6 +49,13 @@ pub fn run(cli: &Cli) -> i32 {
             .map_or(true, |v| v != "0" && !v.eq_ignore_ascii_case("false"));
         return crate::mcp::serve(&ws, server, trust);
     }
+    if let Command::Model {
+        action: crate::args::ModelAction::Documents { serve: true, .. },
+    } = &cli.command
+    {
+        return serve_model_documents();
+    }
+
     // `--format md` is only for `export requirements` (#687); elsewhere it is a usage error,
     // not silently text.
     if cli.format == Format::Md
@@ -167,6 +174,9 @@ pub fn run(cli: &Cli) -> i32 {
         Command::Project {
             action: crate::args::ProjectAction::Check,
         } => crate::project_cmd::check(&ws, &cli.library_path),
+        Command::Model {
+            action: crate::args::ModelAction::Documents { paths, library, .. },
+        } => model_documents(&ws, &rebase(paths), *library),
         Command::Physical { action } => crate::physical_cmd::run(&ws, &base, action),
         Command::Index { check, rebuild_ids } => crate::index_cmd::run(&ws, *check, *rebuild_ids),
         Command::Query {
@@ -685,4 +695,67 @@ fn validate(
 ",
         ),
     }
+}
+
+/// `sysml model documents`: the `model/documents` answer of the language server for the project folder.
+fn model_documents(ws: &Path, paths: &[PathBuf], library: bool) -> Outcome {
+    let paths: Vec<String> = paths
+        .iter()
+        .map(|p| p.to_string_lossy().to_string())
+        .collect();
+    match sysml_ls::model_documents(ws, &paths, library) {
+        Ok(data) => {
+            let n = data["documents"].as_array().map_or(0, Vec::len);
+            let missing = data["missing"].as_array().map_or(0, Vec::len);
+            Outcome {
+                exit: if missing == 0 { EXIT_OK } else { EXIT_FINDINGS },
+                text: format!("{n} documents, {missing} missing"),
+                data,
+                diagnostics: vec![],
+                error: None,
+            }
+        }
+        Err(e) => Outcome {
+            exit: EXIT_IO,
+            data: json!({}),
+            diagnostics: vec![],
+            error: Some(e),
+            text: String::new(),
+        },
+    }
+}
+
+/// `sysml model documents --serve`: one `model/documents` answer per request line on stdin.
+fn serve_model_documents() -> i32 {
+    use std::io::{BufRead, Write};
+    let mut cache = sysml_ls::LibraryCache::default();
+    let stdout = std::io::stdout();
+    for line in std::io::stdin().lock().lines() {
+        let Ok(line) = line else { return EXIT_IO };
+        if line.trim().is_empty() {
+            continue;
+        }
+        let answer = match serde_json::from_str::<Value>(&line) {
+            Err(e) => json!({"error": format!("bad request: {e}")}),
+            Ok(req) => match req["workspace"].as_str() {
+                None => json!({"error": "bad request: no workspace"}),
+                Some(ws) => {
+                    let library = req["library"].as_bool().unwrap_or(true);
+                    match sysml_ls::model_documents_cached(Path::new(ws), &[], library, &mut cache)
+                    {
+                        Ok(data) => json!({"data": data}),
+                        Err(e) => json!({"error": e}),
+                    }
+                }
+            },
+        };
+        let mut out = stdout.lock();
+        if writeln!(out, "{answer}")
+            .and_then(|()| out.flush())
+            .is_err()
+        {
+            return EXIT_IO;
+        }
+    }
+    EXIT_OK
 }

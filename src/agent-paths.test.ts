@@ -2,7 +2,7 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { makeIndexFilter } from "./workspace/exclude.js";
+import { makeIndexFilter } from "./util/exclude.js";
 import { entryExists, fsPathToToolPath, resolveToolPath, toolPathToFsPath, type FolderInfo } from "./agent-paths.js";
 
 const folders: FolderInfo[] = [

@@ -1,7 +1,7 @@
 //! Integration tests of `create`, `index`, `query` and the edit verbs, headless on disk.
 
 use assert_cmd::Command;
-use serde_json::Value;
+use serde_json::{json, Value};
 use std::path::PathBuf;
 
 const MODEL: &str = "package P {\n  part def Vehicle;\n  part def Engine;\n}\n";
@@ -435,4 +435,75 @@ fn query_by_kind_includes_unnamed_statements() {
         .unwrap()
         .iter()
         .all(|m| m["unnamed"].is_null()));
+}
+
+#[test]
+fn model_documents_prints_the_language_server_payload() {
+    let ws = Ws::new("model-documents");
+    let (code, v) = ws.json(&["model", "documents"]);
+    assert_eq!(code, 0, "{v}");
+    let data = &v["data"];
+    assert!(data["revision"].is_number());
+    let docs = data["documents"].as_array().unwrap();
+    assert_eq!(docs.len(), 1);
+    assert_eq!(docs[0]["library"], false);
+    assert!(docs[0]["uri"].as_str().unwrap().ends_with("/m.sysml"));
+    let names: Vec<&str> = docs[0]["elements"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|e| e["name"].as_str())
+        .collect();
+    assert!(
+        names.contains(&"Vehicle") && names.contains(&"Engine"),
+        "{names:?}"
+    );
+    // A named document; one that is not in the workspace is reported as missing.
+    let (code, v) = ws.json(&["model", "documents", "m.sysml", "--library"]);
+    assert_eq!(code, 0, "{v}");
+    assert!(!v["data"]["documents"].as_array().unwrap().is_empty());
+    let (code, v) = ws.json(&["model", "documents", "nope.sysml"]);
+    assert_eq!(code, 1, "{v}");
+    assert_eq!(v["data"]["missing"].as_array().unwrap().len(), 1);
+}
+
+#[test]
+fn model_documents_serve_answers_one_line_per_request_like_the_single_call() {
+    let ws = Ws::new("model-documents-serve");
+    std::fs::write(
+        ws.0.join("lib.sysml"),
+        "package L { private import ScalarValues::*; attribute x : Real; }",
+    )
+    .unwrap();
+    let (code, single) = ws.json(&["model", "documents", "--library"]);
+    assert_eq!(code, 0, "{single}");
+    let req = format!(
+        "{}\n{}\nnot json\n",
+        json!({"workspace": ws.0, "library": true}),
+        json!({"workspace": ws.0, "library": true})
+    );
+    let out = Command::cargo_bin("sysml")
+        .unwrap()
+        .args(["model", "documents", "--serve"])
+        .write_stdin(req)
+        .output()
+        .unwrap();
+    assert_eq!(out.status.code(), Some(0));
+    let lines: Vec<Value> = String::from_utf8_lossy(&out.stdout)
+        .lines()
+        .map(|l| serde_json::from_str(l).unwrap())
+        .collect();
+    assert_eq!(lines.len(), 3);
+    // The second answer comes from the library cache and is the same as the first and the single call.
+    assert_eq!(lines[0]["data"], single["data"]);
+    assert_eq!(lines[1]["data"], single["data"]);
+    assert!(lines[2]["error"].is_string());
+    // Only the library documents the workspace reaches, not the whole library.
+    let docs = single["data"]["documents"].as_array().unwrap();
+    assert!(docs
+        .iter()
+        .any(|d| d["uri"].as_str().unwrap().ends_with("ScalarValues.kerml")));
+    assert!(!docs
+        .iter()
+        .any(|d| d["uri"].as_str().unwrap().ends_with("ISQ.sysml")));
 }

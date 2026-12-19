@@ -4,7 +4,9 @@
  * stored as `*\/` and shown as `*` `/`. Reading strips the comment delimiters and ` * ` margins (`processDocComment`).
  */
 import { escapeTerminator, unescapeTerminator } from "../shared/terminator.js";
-import { processDocComment, type Element, type ModelIndex } from "../model/index.js";
+import { type ModelIndex } from "../model/index.js";
+import { processDocComment } from "../shared/model/names.js";
+import { type Element } from "../shared/model/types.js";
 import { checkElement, describeElement } from "./guard.js";
 import { declStart } from "./decl.js";
 import { deleteEdit } from "./delete.js";

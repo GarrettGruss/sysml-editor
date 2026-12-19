@@ -1,5 +1,6 @@
-import type { Element, ModelIndex } from "../model/index.js";
-import { quoteName } from "../model/index.js";
+import type { ModelIndex } from "../model/index.js";
+import type { Element } from "../shared/model/types.js";
+import { quoteName } from "../shared/model/names.js";
 import { insertDecls, type EditsResult } from "./body.js";
 import { fail, type PlanFailure, type TextEdit } from "./types.js";
 import { checkResolutionPreserved } from "./validate.js";

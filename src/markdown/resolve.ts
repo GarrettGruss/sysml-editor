@@ -5,7 +5,7 @@
  */
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { ModelReader } from "../model/index.js";
+import type { ModelReader } from "../shared/model/reader.js";
 import { DiagramState, refresh } from "../diagram/session.js";
 import { makeSourceMapper } from "../diagram/resolve.js";
 import { diagramPath, type LinkedDiagram } from "./plugin.js";

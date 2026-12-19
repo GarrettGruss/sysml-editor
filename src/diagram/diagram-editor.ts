@@ -11,7 +11,11 @@ import { readFileSync, statSync } from "node:fs";
 import { sidecarResolverCache } from "./allocation-lines.js";
 import { describeWebviewMessage, logEvent, newId, noopLogger, relPath, startTimer, type Logger } from "../logger.js";
 import * as vscode from "vscode";
-import { interactionOf, isInheritedIn, isLibraryUri, type ModelReader, isStateKind, isStateNode, isSynthetic, participantName, virtualNode, type Element } from "../model/index.js";
+import { interactionOf, isStateKind, isStateNode, isSynthetic, participantName, virtualNode } from "../shared/model/behavior.js";
+import { isInheritedIn } from "../shared/model/inherited.js";
+import { isLibraryUri } from "../shared/model/library-uri.js";
+import { type ModelReader } from "../shared/model/reader.js";
+import { type Element } from "../shared/model/types.js";
 import type { ModelActions } from "../model-service/interactive.js";
 import { showFailure } from "../model-service/vscode-host.js";
 import type { OpFailure, OpResult } from "../model-service/service.js";
@@ -42,7 +46,8 @@ import { referenceKey } from "../shared/reference-key.js";
 import { DiagramState, decideSave, followRename, forceChange, hashViewModel, noteExternalChange, refresh, unforceChange } from "./session.js";
 import { dropEntriesChange, type DiagramChange } from "../model-service/diagram-changes.js";
 import type { DiagramDocument as FileDoc, DiagramDocument as DiagramFile, DiagramProblem, ElementReference } from "../shared/diagram-format.js";
-import { parseDiagram } from "../shared/diagram-format.js";
+import { parseDiagram, serializeDiagram } from "../shared/diagram-format.js";
+import { plannedFollow, structuralChange } from "./planned-change.js";
 import { showError, showInfo, showWarning } from "../ui-messages.js";
 import { runGestureReportingDrops } from "./gesture-drop.js";
 
@@ -1846,26 +1851,20 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   /**
    * A planned version 1 update (`text`) of a diagram that is open: its reference changes are applied to the in-memory
    * document through the rename-follow path (written at once when the document is clean, kept in memory with the
-   * unsaved layout otherwise). Nothing else of the planned text is taken. False when the diagram is not open.
+   * unsaved layout otherwise), the nodes and lines it adds (an element the plan placed) and drops (a deleted element's) through
+   * the forced-change path of a model edit (`forceOpen`: no dirty flag, no undo entry). Layout and style are not taken. False when the diagram is not open.
    */
-  async followPlannedUpdate(uri: vscode.Uri, text: string): Promise<boolean> {
+  async followPlannedUpdate(uri: vscode.Uri, text: string): Promise<false | { change?: DiagramChange }> {
     const doc = this.openDocument(uri);
     if (!doc) return false;
     const cur = doc.state.doc;
     const next = parseDiagram(text);
-    if (!cur || !next.ok) return true;
-    const refOf = (i: { ref?: string; locator?: unknown }): ElementReference => (i.ref !== undefined ? { ref: i.ref } : { locator: i.locator }) as ElementReference;
-    const updates: ReferenceUpdate[] = [];
-    const planned = new Map([...next.doc.nodes, ...next.doc.edges].map((i) => [i.id, i] as const));
-    for (const item of [...cur.nodes, ...cur.edges]) {
-      const p = planned.get(item.id);
-      if (!p) continue;
-      const from = refOf(item), to = refOf(p);
-      if (JSON.stringify(from) !== JSON.stringify(to)) updates.push({ itemId: item.id, from, to });
-    }
-    if (next.doc.root !== cur.root) updates.push({ itemId: "$root", from: cur.root, to: next.doc.root });
+    if (!cur || !next.ok) return {};
+    const { updates, structure, change } = plannedFollow(cur, next.doc, uri.toString());
     if (updates.length) await this.followRename(doc, updates);
-    return true;
+    if (structure) await this.forceOpen(doc, structure, "apply");
+    // What the open diagram took, for the edit's undo (reverts the references and the nodes and lines together).
+    return change ? { change } : {};
   }
 
   /**
@@ -1886,6 +1885,23 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     const open = [...this.docs.keys()].filter((k) => k !== doc?.key);
     if (!doc) return { open };
     return { active: { uri: doc.key, focused, ...(p?.hover !== undefined ? { hover: p.hover } : {}), selection: [...(p?.selection ?? doc.selection)] }, open };
+  }
+
+  /** A server plan's nodes and lines to drop from an open diagram (what a delete removes), through the forced-change path. False when it is not open. */
+  async followPlannedItems(uri: vscode.Uri, items: { nodes: readonly string[]; edges: readonly string[] }): Promise<false | { change?: DiagramChange }> {
+    const doc = this.openDocument(uri);
+    if (!doc) return false;
+    const cur = doc.state.doc;
+    if (!cur) return {};
+    const gone = new Set([...items.nodes, ...items.edges]);
+    const change = structuralChange(cur, { ...cur, nodes: cur.nodes.filter((n) => !gone.has(n.id)), edges: cur.edges.filter((e) => !gone.has(e.id)) }, uri.toString());
+    if (change) await this.forceOpen(doc, change, "apply");
+    return change ? { change } : {};
+  }
+
+  /** Open version 1 diagrams with the content they hold now (unsaved layout included), for the server to plan against. */
+  openContents(): { uri: string; text: string }[] {
+    return [...this.docs.entries()].flatMap(([uri, d]) => (d.state.doc ? [{ uri, text: serializeDiagram(d.state.doc) }] : []));
   }
 
   /** URIs of the diagrams open in editors. */

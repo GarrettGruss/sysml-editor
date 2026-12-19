@@ -1,8 +1,9 @@
 /** AV-1, AV-2 and CV-1 (D78). No `vscode` import. */
-import type { Element, ModelReader } from "../../model/index.js";
+import type { Element } from "../../shared/model/types.js";
+import type { ModelReader } from "../../shared/model/reader.js";
 import type { Gap, Table } from "../render.js";
 import { isRefUsage } from "../library.js";
-import { supertypesOf } from "../../model/index.js";
+import { supertypesOf } from "../../shared/model/inherited.js";
 import { annotated, attributeValue, cmp, descendants, dodafKind, doc, docOrDefinition, dodafNames, isElementLike, label, metadataMember } from "./common.js";
 
 /** AV-1: field/value rows from the root's `@ArchitectureDescription` and documentation. */

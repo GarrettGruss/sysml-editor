@@ -14,7 +14,7 @@ import { defaultNameFor } from "./naming.js";
 import { fileRoots } from "./new-diagram.js";
 import { relationshipKinds, stateActionOf } from "../edit/index.js";
 import { typeCandidates, nameProblem } from "../model-service/support.js";
-import type { Element } from "../model/index.js";
+import type { Element } from "../shared/model/types.js";
 
 /**
  * Diagrams on the server's model (#618): the view model of every `workspace-basic` diagram, built from a `ServerIndex` that is fed

@@ -13,7 +13,7 @@
  */
 import { Worker } from "node:worker_threads";
 import { deserializeModel } from "../model/serialize.js";
-import type { DetailsProvider, DetailsReply, DetailsRequest } from "../model/types.js";
+import type { DetailsProvider, DetailsReply, DetailsRequest } from "../shared/model/types.js";
 import type { WorkerData, WorkerReply, WorkerRequest } from "./parse-worker-protocol.js";
 
 interface Job {

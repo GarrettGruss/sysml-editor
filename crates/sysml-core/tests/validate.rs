@@ -183,7 +183,7 @@ fn collect(dir: &Path, out: &mut Vec<PathBuf>) {
 }
 
 /// No panic anywhere in the release examples, and few specification errors (the TypeScript
-/// validator reports the same ones, see scripts/compare-diagnostics.ts).
+/// validator reported the same ones when compare mode existed).
 #[test]
 fn release_examples_validate_without_panics() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/sysml-v2-release");

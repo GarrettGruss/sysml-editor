@@ -1137,22 +1137,16 @@
         "sysml.core": {
           "type": "string",
           "enum": [
-            "typescript",
-            "rust",
-            "compare"
+            "rust"
           ],
           "default": "rust",
-          "enumDescriptions": [
-            "Language features come from the TypeScript implementation in the extension. Opt-in rollback; the TypeScript core is removed in a later release.",
-            "The default. Language features, the Model view, diagrams, the requirements editor, edits and agent tools come from the Rust language server (sysml server --stdio). Changing this setting needs a window reload.",
-            "Both cores run and the TypeScript result is used. Differences in diagnostics and the tree are listed in the SysML Core Compare output channel. Nothing leaves this machine. Changing this setting needs a window reload."
-          ],
-          "description": "Which implementation answers language features. The default rust starts the Rust language server; typescript is the opt-in rollback. Changing it asks to reload the window."
+          "deprecationMessage": "Deprecated: the setting is ignored. The Rust language server is the only core. It is removed in v0.14.0.",
+          "description": "Deprecated and ignored: the Rust language server is the only core. Removed in v0.14.0."
         },
         "sysml.server.path": {
           "type": "string",
           "default": "",
-          "description": "Path to the sysml binary used when sysml.core is rust or compare. Empty uses the binary bundled with the platform build of this extension (bin/), or in a development host the cargo target folder."
+          "description": "Path to the sysml binary used by the extension. Empty uses the binary bundled with the platform build of this extension (bin/), or in a development host the cargo target folder."
         },
         "sysml.exclude": {
           "type": "array",
@@ -4296,6 +4290,7 @@
   "scripts": {
     "typecheck": "npm run generate:parser && tsc --noEmit",
     "build": "npm run generate:parser && npm run generate:skills && node esbuild.mjs && node cli/build.mjs",
+    "pretest": "cargo build -q -p sysml-cli",
     "test": "npm run generate:parser && vitest run",
     "test:integration": "npm run build && tsc -p tsconfig.integration.json && node out/test/integration/runTest.js",
     "generate:parser": "antlr-ng -Dlanguage=TypeScript -v -o src/parser/generated --lib vendor/sysml-v2-grammar vendor/sysml-v2-grammar/SysMLv2Lexer.g4 vendor/sysml-v2-grammar/SysMLv2Parser.g4",
@@ -4304,8 +4299,9 @@
     "check:dfa": "npm run generate:parser && tsx scripts/check-dfa-snapshot.ts",
     "gate:parser": "npm run generate:parser && tsx scripts/parser-gate.ts",
     "gate:parser:record": "npm run generate:parser && tsx scripts/parser-gate.ts --write",
-    "gate:parser:rust": "npm run generate:parser && cargo build --release -p sysml-cli && tsx scripts/parser-gate-rust.ts",
-    "gate:parser:rust:record": "npm run generate:parser && cargo build --release -p sysml-cli && tsx scripts/parser-gate-rust.ts --write",
+    "generate:parser-reference": "antlr-ng -Dlanguage=TypeScript -v -o tools/parser-reference/generated --lib vendor/sysml-v2-grammar vendor/sysml-v2-grammar/SysMLv2Lexer.g4 vendor/sysml-v2-grammar/SysMLv2Parser.g4",
+    "gate:parser:rust": "npm run generate:parser-reference && cargo build --release -p sysml-cli && tsx tools/parser-reference/gate.ts",
+    "gate:parser:rust:record": "npm run generate:parser-reference && cargo build --release -p sysml-cli && tsx tools/parser-reference/gate.ts --write",
     "generate:skills": "tsx scripts/generate-skills.ts",
     "generate:manifest": "tsx scripts/generate-manifest.ts",
     "package": "npm run build && vsce package --no-dependencies",

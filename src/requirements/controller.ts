@@ -3,7 +3,9 @@
  * Questions to the user and navigation are interfaces (`RequirementsUi`, `Navigation`), so this is testable without
  * VS Code. No `vscode`, no DOM.
  */
-import { findVariationPoint, variantName, variantsOf, type Element, type ModelReader } from "../model/index.js";
+import { findVariationPoint, variantName, variantsOf } from "../shared/model/variability.js";
+import { type Element } from "../shared/model/types.js";
+import { type ModelReader } from "../shared/model/reader.js";
 import type { ModelService, OpResult } from "../model-service/service.js";
 import { allowedChildKinds, kindProblem } from "../model-service/kinds.js";
 import type { Intent } from "./protocol.js";

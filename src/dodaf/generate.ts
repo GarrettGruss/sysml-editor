@@ -1,5 +1,6 @@
 /** The DoDAF generator: creates or reuses diagrams, requests images, writes tables and the document (D80, D82, D83). No `vscode` import. */
-import type { Element, ModelReader } from "../model/index.js";
+import type { Element } from "../shared/model/types.js";
+import type { ModelReader } from "../shared/model/reader.js";
 import { makeSourceMapper } from "../diagram/resolve.js";
 import { buildable, candidateBuilds, makeDiagram, missingRootAdvice, noteDiagram } from "./diagram-builds.js";
 import { posix } from "node:path";

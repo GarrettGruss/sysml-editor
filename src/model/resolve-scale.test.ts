@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ModelIndex } from "./index.js";
 import { loadLibrary } from "./library.js";
-import type { Element } from "./types.js";
+import type { Element } from "../shared/model/types.js";
 
 const dir = resolve(__dirname, "../../test/fixtures/resolver-scale");
 const libDir = resolve(__dirname, "../../fixtures/sysml-v2-release/sysml.library");

@@ -1,24 +1,24 @@
 // Rust parity gate (design D125, criteria 1 to 4): the Rust parser behind `target/release/sysml` against the
-// vendored ANTLR grammar (reference) over the same corpus groups and expected-invalid excusals as `gate:parser`.
-//   npm run gate:parser:rust           run the gate (build the CLI first: cargo build --release -p sysml-cli)
-//   npm run gate:parser:rust:record    also write scripts/parser-gate-rust-result.json
-// (1) acceptance per group >= the recorded TypeScript baseline (scripts/parser-gate-result.json)
+// vendored ANTLR grammar, run live as the oracle (dev only, tools/parser-reference), over the corpus groups and
+// expected-invalid excusals of `gate:parser`.
+//   npm run gate:parser:rust           run the gate (builds the CLI and the reference parser first)
+//   npm run gate:parser:rust:record    also write tools/parser-reference/result.json
+// (1) every gated file the reference accepts is accepted: 100% per group (no recorded TypeScript baseline)
 // (2) every file the reference rejects is rejected: expected-invalid files, test/parser-negative/, seeded mutants
 // (3) accepted files: element tree (kind, name, qualified name, span) equals the reference's, except the entries of
-//     scripts/parser-gate-rust-allow.json (each with a reason, matched by exact count so stale entries fail)
-// (4) full .sysml corpus in < 1.5x the TypeScript fast-path time on one core, and a generated 10 MB file in < 1 s
+//     tools/parser-reference/allow.json (each with a reason, matched by exact count so stale entries fail)
+// (4) absolute budgets: the full .sysml corpus in < 500 ms (one call), and a generated 10 MB file in < 2 s.
+//     Release build. CI (ubuntu-latest) measured 77 ms and 630 ms; the budgets leave about 3x to 6x margin.
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { extname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { tryFastParse } from "../src/parser/parse.js";
-import { assertShortcutsAvailable } from "../src/parser/parse-core.js";
-import { mutants } from "../src/parser/exact-reference.js";
-import { referenceOf, type RefNode } from "./reference-dump.js";
+import { mutants } from "./mutants.js";
+import { referenceOf, type RefNode } from "./reference.js";
 
-assertShortcutsAvailable();
-const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
+const root = resolve(fileURLToPath(new URL("../..", import.meta.url)));
+const here = join(root, "tools/parser-reference");
 const cli = join(root, "target/release/sysml" + (process.platform === "win32" ? ".exe" : ""));
 if (!existsSync(cli)) {
   console.error(`missing ${cli}: run cargo build --release -p sysml-cli`);
@@ -32,18 +32,15 @@ const groups: Record<string, string> = {
   "standard library": "fixtures/sysml-v2-release/sysml.library",
   "community models": "fixtures/sysml-v2-models",
 };
-const excusedList: { file: string; reason: string }[] = JSON.parse(readFileSync(join(root, "scripts/expected-invalid.json"), "utf8"));
+const excusedList: { file: string; reason: string }[] = JSON.parse(readFileSync(join(here, "expected-invalid.json"), "utf8"));
 const excused = new Set(excusedList.map((e) => e.file));
-const baseline = JSON.parse(readFileSync(join(root, "scripts/parser-gate-result.json"), "utf8")) as {
-  groups: Record<string, Record<string, { percentClean: number }>>;
-};
 interface Allow { file: string; side: "reference-only" | "rust-only"; kind: string; count: number; reason: string }
-const allowPath = join(root, "scripts/parser-gate-rust-allow.json");
+const allowPath = join(here, "allow.json");
 const allow: Allow[] = existsSync(allowPath) ? JSON.parse(readFileSync(allowPath, "utf8")) : [];
 for (const a of allow) if (!a.reason?.trim()) problems.push(`allowlist entry without a reason: ${a.file} ${a.kind}`);
 // Known divergences on seeded mutants (names depend on the corpus and `mutants` seeds; a stale entry fails the gate).
 interface Gap { name: string; kind: "missed" | "false-reject"; reason: string }
-const gapPath = join(root, "scripts/parser-gate-rust-gaps.json");
+const gapPath = join(here, "gaps.json");
 const gaps: Gap[] = existsSync(gapPath) ? JSON.parse(readFileSync(gapPath, "utf8")) : [];
 for (const g of gaps) if (!g.reason?.trim()) problems.push(`gap entry without a reason: ${g.name}`);
 const seenGaps = new Set<string>();
@@ -109,17 +106,11 @@ const files = new Map<string, string[]>(); // group -> root-relative paths
 for (const [g, rel] of Object.entries(groups)) files.set(g, walk(join(root, rel)).map((f) => relative(root, f)));
 const sysmlAll = [...files.values()].flat().filter((f) => f.endsWith(".sysml"));
 
-// (4) timing first, before the reference parse warms anything: the TypeScript fast path over the corpus, cold, then warm.
+// (4) timing first, before the reference parse warms anything.
 const texts = new Map(sysmlAll.map((f) => [f, readFileSync(join(root, f), "utf8")]));
-function tsFastMs(): number {
-  const t0 = performance.now();
-  for (const t of texts.values()) tryFastParse(t, { ll: true });
-  return performance.now() - t0;
-}
-const tsCold = tsFastMs();
-const tsWarm = tsFastMs();
-const tsMs = Math.min(tsCold, tsWarm);
 const rustRuns = [0, 1, 2].map(() => runRust(root, sysmlAll, false));
+const CORPUS_BUDGET_MS = 500;
+const BIG_FILE_BUDGET_MS = 2000;
 const rustMs = Math.min(...rustRuns.map((r) => r.wallMs));
 const rustParseMs = Math.min(...rustRuns.map((r) => r.out.data.elapsedMs));
 const tmp = mkdtempSync(join(tmpdir(), "sysml-gate-"));
@@ -144,7 +135,7 @@ const bigClean = bigRuns[0]!.out.diagnostics.length === 0;
 const bigBytes = statSync(big).size;
 
 // ---- (1), (2), (3) per group ---------------------------------------------------------------------------------------
-interface GroupStat { files: number; expectedInvalid: number; rustRejected: number; percentClean: number; baseline: number | null; kermlFiles?: number; kermlRejected?: number }
+interface GroupStat { files: number; expectedInvalid: number; rustRejected: number; percentClean: number; kermlFiles?: number; kermlRejected?: number }
 const summary: Record<string, GroupStat> = {};
 const kindDiff: Record<string, { referenceOnly: number; rustOnly: number }> = {};
 const unallowed: string[] = [];
@@ -222,18 +213,15 @@ for (const [g, list] of files) {
     expectedInvalid: exp,
     rustRejected: bad,
     percentClean: pct(gated - bad, gated),
-    baseline: baseline.groups[g]?.[".sysml"]?.percentClean ?? null,
   };
   if (kerml.length) {
-    // The reference does not parse KerML (the TypeScript parser skips .kerml); report the Rust result only.
+    // The reference does not parse KerML (the ANTLR grammar here is SysML only); report the Rust result only.
     const k = runRust(root, kerml, false);
     stat.kermlFiles = kerml.length;
     stat.kermlRejected = rejectedFiles(k.out).size;
   }
   summary[g] = stat;
-  if (stat.baseline !== null && stat.files > 0 && stat.percentClean < stat.baseline) {
-    problems.push(`(1) ${g}: ${stat.percentClean}% < baseline ${stat.baseline}%`);
-  }
+  if (stat.files > 0 && stat.percentClean < 100) problems.push(`(1) ${g}: ${stat.percentClean}% of the gated files accepted (need 100%)`);
 }
 for (const a of allow) {
   const k = `${a.file}|${a.side}|${a.kind}`;
@@ -255,7 +243,7 @@ for (const f of negFiles) {
   negHand++;
   if (!negRej.has(f)) problems.push(`(2) test/parser-negative/${f}: reference rejects, Rust accepts`);
 }
-const heldOut: string[] = JSON.parse(readFileSync(join(root, "scripts/dfa-training/heldout-snippets.json"), "utf8"));
+const heldOut: string[] = JSON.parse(readFileSync(join(here, "heldout-snippets.json"), "utf8"));
 const sample = [...[...texts.entries()].filter(([f, t]) => !excused.has(f) && t.length <= 8000).map(([, t]) => t).filter((_, i) => i % 3 === 0).slice(0, 300), ...heldOut.slice(0, 300)];
 const mdir = join(tmp, "mutants");
 mkdirSync(mdir);
@@ -297,13 +285,12 @@ for (const g of gaps) if (!seenGaps.has(`${g.name}|${g.kind}`)) problems.push(`(
 rmSync(tmp, { recursive: true, force: true });
 
 // (4) verdicts
-const timingRatio = +(rustMs / tsMs).toFixed(3);
-if (rustMs >= 1.5 * tsMs) problems.push(`(4) corpus time ${Math.round(rustMs)} ms >= 1.5 x TypeScript fast path ${Math.round(tsMs)} ms`);
-if (bigMs >= 1000) problems.push(`(4) ${Math.round(bigBytes / 1e6)} MB file took ${Math.round(bigMs)} ms (limit 1000)`);
+if (rustMs >= CORPUS_BUDGET_MS) problems.push(`(4) corpus time ${Math.round(rustMs)} ms >= ${CORPUS_BUDGET_MS} ms`);
+if (bigMs >= BIG_FILE_BUDGET_MS) problems.push(`(4) ${Math.round(bigBytes / 1e6)} MB file took ${Math.round(bigMs)} ms (limit ${BIG_FILE_BUDGET_MS})`);
 if (!bigClean) problems.push("(4) the generated 10 MB file has syntax errors");
 
 const crit = {
-  "1 acceptance >= baseline": !problems.some((p) => p.startsWith("(1)") || p.includes("stale expected")),
+  "1 acceptance 100%": !problems.some((p) => p.startsWith("(1)") || p.includes("stale expected")),
   "2 reference rejections rejected": !problems.some((p) => p.startsWith("(2)") || p.includes("negative file")),
   "3 element trees equal": !problems.some((p) => p.startsWith("(3)") || p.includes("allowlist")),
   "4 timing": !problems.some((p) => p.startsWith("(4)")),
@@ -315,13 +302,13 @@ const result = {
   criteria: crit,
   tree: { filesCompared: treeFiles, equal: treeEqual, equalOnlyThroughAllowlist: allowedDiffs, kindDiff },
   negative: { handWritten: negHand, mutants: variants.length, mutantsReferenceRejects: mutInvalid, mutantsRustMissed: mutMissed, mutantGapsKnown: gaps.length, mutantsReferenceAccepts: mutValid, mutantsRustFalseReject: mutFalse, expectedInvalidFiles: excusedList.length, referenceRejectedCorpusFiles: reasonRejected.length },
-  timing: { sysmlFiles: sysmlAll.length, tsFastPathColdMs: Math.round(tsCold), tsFastPathWarmMs: Math.round(tsWarm), rustWallMs: Math.round(rustMs), rustParseMs: Math.round(rustParseMs), ratioRustToTs: timingRatio, bigFileBytes: bigBytes, bigFileMs: Math.round(bigMs) },
+  timing: { sysmlFiles: sysmlAll.length, rustWallMs: Math.round(rustMs), rustParseMs: Math.round(rustParseMs), corpusBudgetMs: CORPUS_BUDGET_MS, bigFileBudgetMs: BIG_FILE_BUDGET_MS, bigFileBytes: bigBytes, bigFileMs: Math.round(bigMs) },
   problems: problems.length,
   pass,
 };
 const tplIdx = process.argv.indexOf("--template");
 if (tplIdx > 0) writeFileSync(process.argv[tplIdx + 1]!, JSON.stringify(template, null, 2) + "\n");
-if (write) writeFileSync(join(root, "scripts/parser-gate-rust-result.json"), JSON.stringify(result, null, 2) + "\n");
+if (write) writeFileSync(join(here, "result.json"), JSON.stringify(result, null, 2) + "\n");
 console.log(JSON.stringify(result, null, 2));
 const shown = process.argv.includes("--all") ? Infinity : 40;
 const order = (p: string) => (p.startsWith("(3)") ? 1 : 0);

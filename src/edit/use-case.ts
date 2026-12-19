@@ -1,5 +1,6 @@
 /** Use case planners (D121): `include use case i : U;` in a use case. No `vscode`. */
-import type { Element, ModelIndex } from "../model/index.js";
+import type { ModelIndex } from "../model/index.js";
+import type { Element } from "../shared/model/types.js";
 import { checkElement, describeElement } from "./guard.js";
 import { buildDeclaration, insertWithImports, nameClash } from "./insert.js";
 import { fail, type PlanResult } from "./types.js";

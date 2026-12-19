@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { analyze, ModelIndex, stateActions } from "../model/index.js";
+import { ModelIndex } from "../model/index.js";
+import { analyze, stateActions } from "../shared/model/behavior.js";
 import { applyEdits, groupByUri, planAddPseudoNode, planAddStateAction, planRemoveStateAction, planSetStateAction, type PlanResult } from "./index.js";
 
 const URI = "file:///w/m.sysml";

@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { ModelIndex, LIBRARY_URI_SCHEME, defaultDocumentParser } from "../model/index.js";
+import { ModelIndex, defaultDocumentParser } from "../model/index.js";
+import { LIBRARY_URI_SCHEME } from "../shared/model/library-uri.js";
 import { applyEdits, groupByUri } from "./text.js";
 import { planDuplicate, type DuplicateOptions } from "./duplicate.js";
 import type { PlanResult } from "./types.js";

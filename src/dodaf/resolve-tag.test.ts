@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { ModelIndex, type Element } from "../model/index.js";
+import { ModelIndex } from "../model/index.js";
+import { type Element } from "../shared/model/types.js";
 import { ServerIndex, type DocumentsResult, type ServerDocumentDto, type ServerElementDto } from "../client/server-index.js";
 import { annotationNames, resolveTag, selectByMetadata } from "./library.js";
 
