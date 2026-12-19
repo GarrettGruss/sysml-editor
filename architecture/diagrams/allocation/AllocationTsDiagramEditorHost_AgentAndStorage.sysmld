@@ -49,7 +49,7 @@
     },
     {
       "id": "n15",
-      "ref": "PhysicalModel::src_diagram_format",
+      "ref": "PhysicalModel::src_shared_diagram_format",
       "x": 815,
       "y": 529,
       "w": 136,
