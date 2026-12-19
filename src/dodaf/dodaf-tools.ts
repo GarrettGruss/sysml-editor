@@ -1,9 +1,9 @@
 /** The DoDAF generator tool. Transport-free; files and diagrams are reached through the context. */
 import { isLibraryUri } from "../shared/model/library-uri.js";
 import { type ModelReader } from "../shared/model/reader.js";
-import { DEFAULT_FOLDER, generateDocument, validateFolder } from "../dodaf/generate.js";
-import { VIEW_IDS } from "../dodaf/mapping.js";
-import { ToolError, type ToolDefinition } from "./types.js";
+import { DEFAULT_FOLDER, generateDocument, validateFolder } from "./generate.js";
+import { VIEW_IDS } from "./mapping.js";
+import { ToolError, type ToolDefinition } from "../agent-tools/types.js";
 
 const GAP_CAP = 200;
 

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { diagramToolDefinitions } from "../agent-tools/diagram-tools.js";
+import { diagramToolDefinitions } from "../diagram/agent/diagram-tools.js";
 import { isLocalTool, routeTool, type ServerToolReply, type ToolRouter } from "./tool-routing.js";
 
 function fake(reply: Partial<ServerToolReply> = {}, over: Partial<ToolRouter> = {}) {

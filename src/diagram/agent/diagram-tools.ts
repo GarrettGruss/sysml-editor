@@ -1,16 +1,16 @@
 /** The diagram tools: list, read (JSON and PNG), create, add, remove and lay out. Transport-free; the editor is reached through `ctx.diagrams`. */
-import { isLibraryUri } from "../shared/model/library-uri.js";
-import { type Element } from "../shared/model/types.js";
-import { addElements, createDiagram } from "../diagram/create.js";
-import { describeDiagram } from "../diagram/describe.js";
-import { removeItems } from "../diagram/edits.js";
-import { DIAGRAM_KINDS, type DiagramDocument, type DiagramKind } from "../shared/diagram-format.js";
-import { resolveDiagram, type SourceMapper } from "../diagram/resolve.js";
-import { buildViewModel } from "../diagram/view-model.js";
-import { activeAspect, applyAspect, applyBanner, applyFrame, applyNodeStyle, aspectsOf, isColor, type NodeStylePatch } from "../diagram/style.js";
-import { applyViewOptions, clearExpose, exposePackage, setNodeFlag, showAllHidden, type NodeFlag } from "../diagram/visibility.js";
-import { FREE_KINDS, memberChoices, setMembers } from "../diagram/related.js";
-import { ToolError, type DiagramService, type DiagramWriteResult, type JsonSchema, type ToolContext, type ToolDefinition } from "./types.js";
+import { isLibraryUri } from "../../shared/model/library-uri.js";
+import { type Element } from "../../shared/model/types.js";
+import { addElements, createDiagram } from "../create.js";
+import { describeDiagram } from "../describe.js";
+import { removeItems } from "../edits.js";
+import { DIAGRAM_KINDS, type DiagramDocument, type DiagramKind } from "../../shared/diagram-format.js";
+import { resolveDiagram, type SourceMapper } from "../resolve.js";
+import { buildViewModel } from "../view-model.js";
+import { activeAspect, applyAspect, applyBanner, applyFrame, applyNodeStyle, aspectsOf, isColor, type NodeStylePatch } from "../style.js";
+import { applyViewOptions, clearExpose, exposePackage, setNodeFlag, showAllHidden, type NodeFlag } from "../visibility.js";
+import { FREE_KINDS, memberChoices, setMembers } from "../related.js";
+import { ToolError, type DiagramService, type DiagramWriteResult, type JsonSchema, type ToolContext, type ToolDefinition } from "../../agent-tools/types.js";
 
 export const DIAGRAM_FILE_CAP = 500;
 export const DIAGRAM_ELEMENT_CAP = 200;

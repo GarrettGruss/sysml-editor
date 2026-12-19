@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { ModelIndex } from "../model/index.js";
-import { LIBRARY_URI_SCHEME } from "../shared/model/library-uri.js";
-import { serializeDiagram, type DiagramDocument } from "../shared/diagram-format.js";
-import { callTool, DIAGRAM_ELEMENT_CAP, DIAGRAM_FILE_CAP, toolDefinitions, validateDiagramPath, type ToolContext } from "./index.js";
-import { FakeDiagrams, fixtureDiagram, fixtureText } from "./test-support.js";
+import { ModelIndex } from "../../model/index.js";
+import { LIBRARY_URI_SCHEME } from "../../shared/model/library-uri.js";
+import { serializeDiagram, type DiagramDocument } from "../../shared/diagram-format.js";
+import { callTool, DIAGRAM_ELEMENT_CAP, DIAGRAM_FILE_CAP, toolDefinitions, validateDiagramPath, type ToolContext } from "../../agent-tools/index.js";
+import { FakeDiagrams, fixtureDiagram, fixtureText } from "../../agent-tools/test-support.js";
 
 const text = fixtureText;
 const diagram = fixtureDiagram;

@@ -8,9 +8,10 @@ import type { AddressInfo } from "node:net";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { CallToolRequestSchema, GetPromptRequestSchema, ListPromptsRequestSchema, ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
-import { callTool, toolDefinitions, type ToolContext, type ToolResult } from "../agent-tools/index.js";
+import { callTool, type ToolContext, type ToolResult } from "../agent-tools/index.js";
 import { SKILLS } from "../skills/bundle.generated.js";
 import { SERVER_INSTRUCTIONS } from "../skills/instructions.js";
+import { contractTools } from "./tool-contract.js";
 import { removeDiscoveryFile, writeDiscoveryFile } from "./discovery.js";
 
 export const MCP_PATH = "/mcp";
@@ -54,11 +55,11 @@ function createProtocolServer(opts: McpServerOptions): Server {
     { capabilities: { tools: { listChanged: true }, prompts: { listChanged: true } }, instructions: SERVER_INSTRUCTIONS },
   );
   server.setRequestHandler(ListToolsRequestSchema, () => ({
-    tools: toolDefinitions.map((t) => ({
+    tools: contractTools().map((t) => ({
       name: t.name,
       description: t.description,
-      inputSchema: t.inputSchema as { type: "object" },
-      outputSchema: t.outputSchema as { type: "object" },
+      inputSchema: t.inputSchema,
+      outputSchema: t.outputSchema,
       annotations: t.readOnly ? { readOnlyHint: true } : { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     })),
   }));
