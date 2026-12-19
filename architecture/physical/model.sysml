@@ -3537,7 +3537,7 @@ package PhysicalModel {
         }
     }
     part src_diagram_lint {
-        // hash: 8f5e8da63c69d6af
+        // hash: 4f45a293afa46a31
         @CodeRef { path = "src/diagram/lint.ts"; symbol = "src/diagram/lint"; 'language' = "typescript"; }
         action crossingsMessage {
             // hash: b55d0fef4b4e707b
@@ -3548,7 +3548,7 @@ package PhysicalModel {
             @CodeRef { path = "src/diagram/lint.ts"; symbol = "src/diagram/lint#intentMessage"; 'language' = "typescript"; }
         }
         action lintDiagram {
-            // hash: 56678a46564b1f09
+            // hash: 1838e31be805209b
             @CodeRef { path = "src/diagram/lint.ts"; symbol = "src/diagram/lint#lintDiagram"; 'language' = "typescript"; }
         }
         action nodesWithMessages {
@@ -7632,14 +7632,14 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_svg {
-        // hash: 742b7f1985481e32
+        // hash: 4e2f4e18df946091
         @CodeRef { path = "src/webview/diagram/svg.ts"; symbol = "src/webview/diagram/svg"; 'language' = "typescript"; }
         action applyNodeStyles {
             // hash: dce45c925aa9fbef
             @CodeRef { path = "src/webview/diagram/svg.ts"; symbol = "src/webview/diagram/svg#applyNodeStyles"; 'language' = "typescript"; }
         }
         action buildSvg {
-            // hash: c6e8a8132d0ff954
+            // hash: 28bd9b96f88a9d09
             @CodeRef { path = "src/webview/diagram/svg.ts"; symbol = "src/webview/diagram/svg#buildSvg"; 'language' = "typescript"; }
         }
         action edgeHandlesSvg {

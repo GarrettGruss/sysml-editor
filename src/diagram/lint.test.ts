@@ -90,3 +90,16 @@ describe("routing-intent (issue 682)", () => {
     expect(w[0]!.message).toContain("end-setback (6 px short)");
   });
 });
+
+describe("routing-intent noise (issue 682)", () => {
+  it("merges lines with one message and caps the list", () => {
+    const index = setup();
+    const doc = createDiagram(index, "P::S", "general");
+    const f = (edge: string, name: string) => ({ edge, name, failed: [{ intent: "end-setback", shortfall: 6 }] });
+    const intents = [f("e1", "flow"), f("e2", "flow"), ...Array.from({ length: 30 }, (_, i) => f(`x${i}`, `n${i}`))];
+    const w = lintDiagram(doc, index, sourceOf, { crossings: { count: 0, pairs: [], intents, open: true } }).filter((x) => x.code === "routing-intent");
+    expect(w).toHaveLength(11);
+    expect(w[0]!.message).toMatch(/^2 lines flow miss/);
+    expect(w[10]!.message).toMatch(/^21 more lines/);
+  });
+});

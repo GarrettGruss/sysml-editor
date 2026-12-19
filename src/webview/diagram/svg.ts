@@ -738,7 +738,8 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   }
   // The intents each auto-routed line still fails after the later passes (#682); a line the user routed is exempt.
   const intentFailures: { edge: string; failed: IntentFailure[] }[] = [];
-  for (const [id, among] of autoRouted) {
+  // Not measured on a drag preview: it is O(lines²) and the host reads it only after a full render.
+  if (!extras.preview) for (const [id, among] of autoRouted) {
     const pts = routes.get(id), e = edgeById.get(id), sb = e && abs.get(e.source), tb = e && abs.get(e.target);
     if (!pts || !e || !sb || !tb || e.source === e.target || byId.get(e.source)?.attachedTo !== undefined || byId.get(e.target)?.attachedTo !== undefined) continue;
     const failed = routeIntentFailures(pts, sb, tb, among.obstacles, [...routes].filter(([k]) => k !== id).map(([, p]) => p), among.frames);

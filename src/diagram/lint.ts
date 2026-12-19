@@ -9,6 +9,8 @@ import { resolveDiagram, type SourceMapper } from "./resolve.js";
 export const DEFAULT_MAX_ELEMENTS = 20;
 /** A diagram whose stored positions span more than this many pixels, in width or height, is too large to read. */
 export const MAX_DIAGRAM_EXTENT = 2400;
+/** At most this many routing-intent warnings are listed for one diagram; the rest are summed in one more. */
+export const MAX_INTENT_WARNINGS = 10;
 
 export type DiagramWarningCode = "too-many-elements" | "too-large" | "lifeline-without-messages" | "edge-crossings" | "routing-intent";
 
@@ -83,7 +85,14 @@ export function lintDiagram(doc: DiagramDocument, index: ModelReader, sourceOf: 
     }
   }
   // One information-level warning per automatically routed line that misses a routing intent (#682); a line the user routed is not reported.
-  for (const f of options.crossings?.intents ?? []) out.push({ code: "routing-intent", message: intentMessage(f), severity: "info" });
+  // Lines with one message (same name, same failures) give one warning, and at most MAX_INTENT_WARNINGS are listed so a big diagram does not flood the Problems panel.
+  const intentMsgs = new Map<string, number>();
+  for (const f of options.crossings?.intents ?? []) { const m = intentMessage(f); intentMsgs.set(m, (intentMsgs.get(m) ?? 0) + 1); }
+  let listed = 0;
+  for (const [m, n] of intentMsgs) {
+    if (listed++ >= MAX_INTENT_WARNINGS) { out.push({ code: "routing-intent", message: `${intentMsgs.size - MAX_INTENT_WARNINGS} more lines miss routing intents; run auto layout.`, severity: "info" }); break; }
+    out.push({ code: "routing-intent", message: n > 1 ? m.replace(/^Line /, `${n} lines `).replace(" misses ", " miss ") : m, severity: "info" });
+  }
   const sev = options.crossingsSeverity ?? "warning";
   if (sev !== "off" && options.crossings && options.crossings.count >= Math.max(1, options.crossingsMin ?? 1))
     out.push({ code: "edge-crossings", message: crossingsMessage(options.crossings), severity: sev });
