@@ -560,6 +560,16 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     const sx = dir > 0 ? wb.x + wb.w : wb.x, mx = sx + dir * 32;
     const rest = d.pts.slice(1);
     const next = [{ x: sx, y }, { x: mx, y }, ...(Math.abs(rest[0]!.y - y) >= 1 ? [{ x: mx, y: rest[0]!.y }] : []), ...rest];
+    // A straight line ended on the other box's top or bottom: the new last leg must not run along that edge, it enters it square.
+    const last = next[next.length - 1]!, prev = next[next.length - 2]!;
+    const onEdge = Math.abs(last.y - other.y) < 1 || Math.abs(last.y - other.y - other.h) < 1;
+    if (rest.length === 1 && next.length > 2 && onEdge && Math.abs(prev.y - last.y) < 1) {
+      if (prev.x > other.x + 1 && prev.x < other.x + other.w - 1) next.pop();
+      else {
+        const ay = last.y + (Math.abs(last.y - other.y) < 1 ? -16 : 16);
+        next.splice(next.length - 2, 2, { x: prev.x, y: ay }, { x: last.x, y: ay }, last);
+      }
+    }
     if (okFor(d)(next)) d.pts.splice(0, d.pts.length, ...next);
   }
   // The risers of the compositions leaving one side of a whole stand at least RISER_GAP apart, the farther ones moved out (issue 275).

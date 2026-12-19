@@ -7604,14 +7604,14 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_svg {
-        // hash: 071af51b955da482
+        // hash: 2b148e669e4155d3
         @CodeRef { path = "src/webview/diagram/svg.ts"; symbol = "src/webview/diagram/svg"; 'language' = "typescript"; }
         action applyNodeStyles {
             // hash: dce45c925aa9fbef
             @CodeRef { path = "src/webview/diagram/svg.ts"; symbol = "src/webview/diagram/svg#applyNodeStyles"; 'language' = "typescript"; }
         }
         action buildSvg {
-            // hash: 175c7fdbdb73b57d
+            // hash: 115b457e5c9c8162
             @CodeRef { path = "src/webview/diagram/svg.ts"; symbol = "src/webview/diagram/svg#buildSvg"; 'language' = "typescript"; }
         }
         action edgeHandlesSvg {

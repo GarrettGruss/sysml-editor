@@ -51,4 +51,14 @@ describe("composition lines start at the part's row (issue 681)", () => {
     const kept = buildSvg(vm(true, [placed]), rel(0, 760), measure).routes.get("d:composition:n1:n2")![0]!;
     expect(kept.y).not.toBe(plain.y);
   });
+  it("enters a box straight below the owner square, not along its top edge", () => {
+    for (const x of [300, 340, 420]) {
+      const boxes = rel(x, 760);
+      const pts = buildSvg(vm(true, [comp("n2", "dispatcher")]), boxes, measure).routes.get("d:composition:n1:n2")!;
+      const a = pts[pts.length - 2]!, b = pts[pts.length - 1]!, t = boxes.get("n2")!;
+      expect(Math.abs(b.y - t.y)).toBeLessThan(1);
+      expect(a.x).toBe(b.x);
+      expect(a.y).toBeLessThan(b.y);
+    }
+  });
 });
