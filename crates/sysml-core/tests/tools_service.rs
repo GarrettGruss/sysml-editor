@@ -817,3 +817,65 @@ fn dodaf_generate_defaults_to_the_single_top_level_package() {
         out.result.text
     );
 }
+
+fn dodaf_document(extra: serde_json::Value) -> String {
+    let files = [
+        (
+            "file:///ws/DoDAF.sysml",
+            "DoDAF.sysml",
+            include_str!("../../../resources/dodaf/DoDAF.sysml"),
+        ),
+        (
+            "file:///ws/Model.sysml",
+            "Model.sysml",
+            include_str!("../../../test/fixtures/dodaf-dispatch/Model.sysml"),
+        ),
+    ]
+    .map(|(uri, file, text)| SourceFile {
+        uri: uri.into(),
+        file: file.into(),
+        text: text.into(),
+    });
+    let p = Project::new(&files, &Sidecar::default());
+    let ctx = ToolContext {
+        project: &p,
+        trusted: true,
+    };
+    let mut args = json!({"root": "Model"});
+    for (k, v) in extra.as_object().unwrap() {
+        args[k] = v.clone();
+    }
+    let out = call(&ctx, "sysml_dodaf_generate", &args);
+    assert!(!out.result.is_error, "{}", out.result.text);
+    out.plan
+        .unwrap()
+        .new_files
+        .iter()
+        .find(|f| f.uri.ends_with(".md"))
+        .unwrap()
+        .text
+        .clone()
+}
+
+#[test]
+fn diagram_links_sysmld_and_both_link_the_live_diagram_even_without_images() {
+    for args in [
+        json!({}),
+        json!({"diagramLinks": "both"}),
+        json!({"diagramLinks": "sysmld"}),
+    ] {
+        let doc = dodaf_document(args.clone());
+        assert!(doc.contains(".sysmld)"), "{args}:\n{doc}");
+        assert!(
+            doc.contains("](../../"),
+            "{args}: link is relative to docs/dodaf\n{doc}"
+        );
+        assert!(!doc.contains("](images/"), "{args}:\n{doc}");
+    }
+}
+
+#[test]
+fn diagram_links_svg_links_no_diagram() {
+    let doc = dodaf_document(json!({"diagramLinks": "svg"}));
+    assert!(!doc.contains(".sysmld"), "{doc}");
+}

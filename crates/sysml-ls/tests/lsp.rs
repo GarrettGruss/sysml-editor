@@ -1015,3 +1015,22 @@ fn semantic_tokens_full_and_range() {
     );
     assert_eq!(r["data"].as_array().unwrap().len(), 10);
 }
+
+#[test]
+fn unresolved_metadata_tag_is_a_warning_like_in_check() {
+    let dir = tmp("tag");
+    let file = dir.join("a.sysml");
+    let src = "package P {\n  metadata def Known;\n  #Known part def A;\n  #Nope part def B;\n  part def C { @Missing; }\n}\n";
+    std::fs::write(&file, src).unwrap();
+    let uri = furi(&file);
+    let c = Client::start(&dir);
+    c.open(&uri, src);
+    let d = c.diags(&uri);
+    assert_eq!(codes(&d), ["unresolved-name", "unresolved-name"]);
+    assert!(d.iter().all(|x| x["severity"] == 2), "{d:?}");
+    let msgs: Vec<&str> = d.iter().map(|x| x["message"].as_str().unwrap()).collect();
+    assert!(
+        msgs[0].contains("'Nope'") && msgs[1].contains("'Missing'"),
+        "{msgs:?}"
+    );
+}
