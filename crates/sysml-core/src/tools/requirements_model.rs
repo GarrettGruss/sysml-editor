@@ -845,6 +845,9 @@ fn safe(s: &str) -> String {
     s.replace("<!--", "&lt;!--").replace("-->", "--&gt;")
 }
 fn marker(qn: &str) -> String {
+    if qn.is_empty() {
+        return String::new();
+    }
     format!("<!-- qn: {} -->", safe(qn))
 }
 fn one_line(s: &str) -> String {
@@ -888,17 +891,21 @@ fn item_lines(it: &Item, out: &mut Vec<String>) {
             } else {
                 head_name
             };
-            out.push(format!(
-                "{}**{}** ({}) {}",
-                if it.number.is_empty() {
-                    String::new()
-                } else {
-                    format!("{} ", it.number)
-                },
-                one_line(&head_name),
-                i.kind,
-                marker(&i.qualified_name)
-            ));
+            out.push(
+                format!(
+                    "{}**{}** ({}) {}",
+                    if it.number.is_empty() {
+                        String::new()
+                    } else {
+                        format!("{} ", it.number)
+                    },
+                    one_line(&head_name),
+                    i.kind,
+                    marker(&i.qualified_name)
+                )
+                .trim_end()
+                .to_string(),
+            );
             out.push(String::new());
             if !i.text.is_empty() {
                 out.push(safe(&i.text));
@@ -933,12 +940,16 @@ fn item_lines(it: &Item, out: &mut Vec<String>) {
 }
 
 fn section_lines(s: &Section, out: &mut Vec<String>) {
-    out.push(format!(
-        "{} {} {}",
-        "#".repeat((s.level + 1).min(6)),
-        one_line(&section_label(s)),
-        marker(&s.qualified_name)
-    ));
+    out.push(
+        format!(
+            "{} {} {}",
+            "#".repeat((s.level + 1).min(6)),
+            one_line(&section_label(s)),
+            marker(&s.qualified_name)
+        )
+        .trim_end()
+        .to_string(),
+    );
     out.push(String::new());
     for b in &s.blocks {
         block_lines(b, out);
@@ -1796,7 +1807,15 @@ fn build_matrix(cx: &Cx, scope: Eid) -> Matrix {
 
     /// A parent with no satisfaction of its own: what its child requirements (and theirs, when
     /// they have none) are satisfied by, each link once, with how many children are satisfied.
-    fn roll_up(cx: &Cx, e: Eid, depth: usize, own: &dyn Fn(Eid) -> Vec<Link>) -> Sat {
+    fn roll_up(
+        cx: &Cx,
+        e: Eid,
+        depth: usize,
+        usages_of: &HashMap<Eid, Vec<Eid>>,
+        own: &dyn Fn(Eid) -> Vec<Link>,
+        by_label: &dyn Fn(Eid) -> String,
+        memo: &mut HashMap<Eid, Sat>,
+    ) -> Sat {
         let kids: Vec<Eid> = cx
             .members(e)
             .into_iter()
@@ -1805,9 +1824,10 @@ fn build_matrix(cx: &Cx, scope: Eid) -> Matrix {
         let mut links: Vec<Link> = Vec::new();
         let mut ok = 0;
         for &k in &kids {
-            let mut l = own(k);
+            // A child counts as satisfied however it is: own link, usages, or its own children.
+            let mut l = satisfy_of(cx, k, 0, usages_of, own, by_label, memo).links;
             if l.is_empty() && depth < 20 {
-                l = roll_up(cx, k, depth + 1, own).links;
+                l = roll_up(cx, k, depth + 1, usages_of, own, by_label, memo).links;
             }
             if !l.is_empty() {
                 ok += 1;
@@ -1860,7 +1880,7 @@ fn build_matrix(cx: &Cx, scope: Eid) -> Matrix {
             if cx.is_req(m) {
                 let mut sat = satisfy_of(cx, m, 0, w.usages_of, w.own_sat, w.by_label, w.sat_memo);
                 if sat.links.is_empty() && sat.usages.is_none() {
-                    sat = roll_up(cx, m, 0, w.own_sat);
+                    sat = roll_up(cx, m, 0, w.usages_of, w.own_sat, w.by_label, w.sat_memo);
                 }
                 let (vlinks, verifiers) = verify_of(cx, m, 0, w.rel, w.verify_own, w.by_label);
                 let mut methods: HashSet<&'static str> = HashSet::new();

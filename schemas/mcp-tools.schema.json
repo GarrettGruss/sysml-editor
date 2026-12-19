@@ -4253,7 +4253,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 4096,
-            "description": "Qualified name of the architecture root, e.g. Mission."
+            "description": "Qualified name of the architecture root, e.g. Mission. Default: the workspace's only top-level package."
           },
           "folder": {
             "type": "string",
@@ -4336,6 +4336,9 @@
           "planOnly": {
             "type": "boolean"
           },
+          "viewCount": {
+            "type": "number"
+          },
           "views": {
             "type": "array",
             "items": {
@@ -4367,6 +4370,9 @@
                 },
                 "kept": {
                   "type": "boolean"
+                },
+                "partOf": {
+                  "type": "string"
                 }
               },
               "required": [
