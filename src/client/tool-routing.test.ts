@@ -37,13 +37,18 @@ describe("tool routing (sysml.core rust)", () => {
     }
   });
 
-  it("keeps creating an element on an open diagram local (the server plans no placement)", async () => {
-    const f = fake({}, { openDiagrams: () => ["d.sysmld"] });
-    await routeTool("sysml_create_element", { owner: "P", kind: "part", name: "x", diagram: "d.sysmld" }, f.router);
-    expect(f.local).toHaveBeenCalled();
-    const g = fake({}, { openDiagrams: () => ["d.sysmld"] });
-    await routeTool("sysml_create_element", { owner: "P", kind: "part", name: "x", diagram: "closed.sysmld" }, g.router);
-    expect(g.request).toHaveBeenCalled();
+  it("creates in the server, then places the result on the named diagram (open or closed)", async () => {
+    for (const open of [["d.sysmld"], []]) {
+      const f = fake({ text: '{"created":{"qualifiedName":"P::x"}}', structured: { created: { qualifiedName: "P::x" } } }, { openDiagrams: () => open });
+      const r = await routeTool("sysml_create_element", { owner: "P", kind: "part", name: "x", diagram: "d.sysmld" }, f.router);
+      expect(f.request).toHaveBeenCalled();
+      expect(f.local).toHaveBeenCalledWith("sysml_add_to_diagram", { path: "d.sysmld", elements: ["P::x"] });
+      expect(r.structured).toMatchObject({ diagram: { path: "d.sysmld", placed: true } });
+      expect(JSON.parse(r.text).diagram).toEqual({ path: "d.sysmld", placed: true });
+    }
+    const g = fake({ text: "{}", structured: { created: { qualifiedName: "P::x" } } });
+    await routeTool("sysml_create_element", { owner: "P", kind: "part", name: "x" }, g.router);
+    expect(g.local).not.toHaveBeenCalled();
   });
 
   it("keeps reading an open diagram, diagram writes and DoDAF generation local", async () => {

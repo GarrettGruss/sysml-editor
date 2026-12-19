@@ -52,16 +52,12 @@ export function isLocalTool(name: string, input: object): boolean {
 }
 
 /**
- * True when the call reads an open diagram, or creates an element on one (`diagram`): the server reads diagram files from disk, so a read of an open diagram runs here
+ * True when the call reads an open diagram: the server reads diagram files from disk, so a read of an open diagram runs here
  * (its state in memory). Model writes go to the server even with diagrams open: it plans against the content sent with the
  * request and returns `diagramUpdates` for the open diagrams, which the editor applies to their state in memory.
  */
 export function needsOpenEditor(name: string, input: object, open: readonly string[]): boolean {
-  const path = String((input as { path?: unknown }).path ?? "");
-  if (name === "sysml_read_diagram") return open.includes(path);
-  // Placing a new element or line on an open diagram (`diagram`) is still the editor's: the server plans no placement.
-  const into = (input as { diagram?: unknown }).diagram;
-  return (name === "sysml_create_element" || name === "sysml_create_relationship") && typeof into === "string" && open.includes(into);
+  return name === "sysml_read_diagram" && open.includes(String((input as { path?: unknown }).path ?? ""));
 }
 
 export async function routeTool(name: string, input: object, r: ToolRouter): Promise<ToolResult> {
@@ -86,6 +82,25 @@ export async function routeTool(name: string, input: object, r: ToolRouter): Pro
       const note = `Applied, but not saved: ${applied.unsaved.join(", ")}.`;
       text += `\n${note}`;
       structured = { ...(structured ?? {}), filesNotSaved: applied.unsaved, note };
+    }
+  }
+  // The server plans no placement: a new element or line named for a `diagram` is placed there afterwards by the editor's own
+  // placement path (`sysml_add_to_diagram`: in memory for an open diagram, the file for a closed one).
+  const target = (input as { diagram?: unknown }).diagram;
+  if ((name === "sysml_create_element" || name === "sysml_create_relationship") && typeof target === "string" && target) {
+    const qn = (structured?.created as { qualifiedName?: unknown } | undefined)?.qualifiedName;
+    let placed = false;
+    if (typeof qn === "string") {
+      await r.settled?.();
+      const p = await r.local("sysml_add_to_diagram", { path: target, elements: [qn] });
+      placed = !p.isError;
+    }
+    const diagram = { path: target, placed };
+    structured = { ...(structured ?? {}), diagram };
+    try {
+      text = JSON.stringify({ ...(JSON.parse(text) as object), diagram }, null, 2);
+    } catch {
+      /* not JSON: the structured result carries it */
     }
   }
   return { text, ...(structured ? { structured } : {}) };
