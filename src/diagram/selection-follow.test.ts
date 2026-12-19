@@ -85,4 +85,19 @@ describe("DiagramDrivenGuard", () => {
     g.mark(undefined);
     expect(g.isEcho([{ id: "b" }])).toBe(false);
   });
+  it("a slow reveal: the window restarts when the reveal settles, so its late echo is still ignored", () => {
+    let t = 0;
+    const g = new DiagramDrivenGuard(() => t, 1500);
+    g.mark("a");
+    t = 1400;
+    g.settled("a"); // the reveal took 1.4 s
+    t = 2800;
+    expect(g.consume([{ id: "a" }])).toBe(true);
+    g.settled("a"); // already echoed: nothing to renew
+    expect(g.isEcho([{ id: "a" }])).toBe(false);
+    g.mark("b");
+    t = 4400;
+    g.settled("b"); // too late: expired before it settled
+    expect(g.isEcho([{ id: "b" }])).toBe(false);
+  });
 });

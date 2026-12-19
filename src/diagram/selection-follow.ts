@@ -46,6 +46,16 @@ export class DiagramDrivenGuard {
     if (id !== undefined) this.pending.set(id, this.now() + this.windowMs);
   }
 
+  /**
+   * The reveal of `id` finished (resolved or failed): its echo has arrived by now or arrives right after, so the window restarts
+   * from here. A reveal can take longer than the window on a loaded machine (VS Code resolves the parent chain first); timing it
+   * from `mark` alone let a late echo through, which re-selected one node in the diagram after Ctrl+A had selected all.
+   */
+  settled(id: string | undefined): void {
+    this.expire();
+    if (id !== undefined && this.pending.has(id)) this.pending.set(id, this.now() + this.windowMs);
+  }
+
   /** True when the tree selection is exactly one node the diagram asked to reveal and whose echo has not arrived yet. */
   isEcho(selection: readonly { id: string }[]): boolean {
     this.expire();
