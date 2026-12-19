@@ -11,10 +11,10 @@ source = ".."
 # `source` is the repository root (relative to this folder); roots, include and @CodeRef paths are
 # relative to it. The sources live outside this project, so the roots cannot name `../crates`.
 languages = ["rust", "typescript"]
-roots = ["tools", "crates", "src", "scripts", "cli"]
-include = ["tools/parser-reference/*.ts", "crates/*/src/**", "src/**", "scripts/**", "cli/build.mjs"]
+roots = ["tools", "crates", "src", "scripts"]
+include = ["tools/parser-reference/*.ts", "crates/*/src/**", "src/**", "scripts/**"]
 # Gitignored files (the generated ANTLR parser) are skipped automatically (`gitignore = true`).
-files = ["tools/parser-reference/gate.ts", "tools/parser-reference/reference.ts", "esbuild.mjs", "cli/build.mjs", "scripts/install.sh", ".github/workflows/deploy-branch-only.yml"]
+files = ["tools/parser-reference/gate.ts", "tools/parser-reference/reference.ts", "esbuild.mjs", "scripts/install.sh", ".github/workflows/deploy-branch-only.yml"]
 # Build and release files outside the three code languages become file-level parts (#729).
 depth = "public"
 # Test files are excluded by the default `exclude` (tests.rs, tests_*.rs, tests/, *.test.ts, test/).

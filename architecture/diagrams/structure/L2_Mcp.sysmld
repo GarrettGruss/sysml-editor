@@ -85,15 +85,6 @@
       "w": 14,
       "h": 14,
       "parent": "n1"
-    },
-    {
-      "id": "n9",
-      "ref": "SysMLEditorComponents::McpIntegration::toTypeScriptCore",
-      "x": 723,
-      "y": 443,
-      "w": 14,
-      "h": 14,
-      "parent": "n1"
     }
   ],
   "edges": [
@@ -164,32 +155,6 @@
       },
       "source": "n8",
       "target": "n4"
-    },
-    {
-      "id": "e5",
-      "locator": {
-        "owner": "SysMLEditorComponents::McpIntegration",
-        "kind": "bind",
-        "ends": [
-          "toTypeScriptCore",
-          "channels.toTypeScriptCore"
-        ]
-      },
-      "source": "n9",
-      "target": "n4"
-    },
-    {
-      "id": "e6",
-      "locator": {
-        "owner": "SysMLEditorComponents::McpIntegration",
-        "kind": "bind",
-        "ends": [
-          "toTypeScriptCore",
-          "server.toTypeScriptCore"
-        ]
-      },
-      "source": "n9",
-      "target": "n2"
     },
     {
       "id": "e7",

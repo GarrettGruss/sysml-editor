@@ -58,15 +58,6 @@
       "w": 14,
       "h": 14,
       "parent": "n1"
-    },
-    {
-      "id": "n7",
-      "ref": "SysMLEditorComponents::DiagramEditor::toTypeScriptCore",
-      "x": 643,
-      "y": 404,
-      "w": 14,
-      "h": 14,
-      "parent": "n1"
     }
   ],
   "edges": [
@@ -108,19 +99,6 @@
       },
       "source": "n2",
       "target": "n5"
-    },
-    {
-      "id": "e4",
-      "locator": {
-        "owner": "SysMLEditorComponents::DiagramEditor",
-        "kind": "bind",
-        "ends": [
-          "toTypeScriptCore",
-          "renderer.toTypeScriptCore"
-        ]
-      },
-      "source": "n7",
-      "target": "n4"
     },
     {
       "id": "e5",

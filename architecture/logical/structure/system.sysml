@@ -7,7 +7,7 @@ package SysMLEditorComponents {
 
     doc /* Decomposition of the SysML Editor.
         Level 0: SysMLEditor, the system of interest.
-        Level 1: eleven subsystems, the parts of SysMLEditor: core, languageServer, cli, physicalModeler, extensionHost, diagramWebview, requirementsWebview, markdownPreview, mcp, toolchain, typeScriptCore.
+        Level 1: ten subsystems, the parts of SysMLEditor: core, languageServer, cli, physicalModeler, extensionHost, diagramWebview, requirementsWebview, markdownPreview, mcp, toolchain.
         Level 2: the components of each subsystem, each owning source folders or modules (named in its doc under "Code").
         Level 3 (subcomponents where a component has distinct parts) is in structure/<subsystem>.sysml and nested in the level 2 part defs below.
         Performs: a function (action def of SysMLEditorFunctions) is performed by exactly one level 2 or level 3 component.
@@ -474,7 +474,7 @@ package SysMLEditorComponents {
         port toWorkspaceEngine : ModelPort;
     }
     part def SysmlCore {
-        doc /* Subsystem 1, the Rust core library crates/sysml-core (the legacy TypeScript core is subsystem 11, TypeScriptCore): no LSP or VS Code types, so it runs in tests, the CLI and the server. */
+        doc /* Subsystem 1, the Rust core library crates/sysml-core: no LSP or VS Code types, so it runs in tests, the CLI and the server. */
         part parser : Parser;
         part modelIndex : ModelIndex;
         part elementIds : ElementIds;
@@ -913,7 +913,6 @@ package SysMLEditorComponents {
         part reverseRequestHandler : StructureExtensionHost::ReverseRequestHandler;
         port fromDodafGenerator : ~CallPort;
         port fromToolchain : ~CallPort;
-        port toTypeScriptCore : ModelPort;
         port toDiagramHost : CallPort;
         port toMcp : CallPort;
         port toModelHost : ModelPort;
@@ -923,11 +922,6 @@ package SysMLEditorComponents {
         port toUiDriver : CallPort;
         bind fromDodafGenerator = serverModelClient.fromDodafGenerator;
         bind lsp = serverSupervisor.lsp;
-        bind toTypeScriptCore = activation.toTypeScriptCore;
-        bind toTypeScriptCore = planClient.toTypeScriptCore;
-        bind toTypeScriptCore = reverseRequestHandler.toTypeScriptCore;
-        bind toTypeScriptCore = serverModelClient.toTypeScriptCore;
-        bind toTypeScriptCore = toolRouter.toTypeScriptCore;
         bind toDiagramHost = activation.toDiagramHost;
         bind toMcp = activation.toMcp;
         bind toModelHost = activation.toModelHost;
@@ -975,7 +969,6 @@ package SysMLEditorComponents {
         port fromPropertiesView : ~ModelPort;
         port fromRequirementsWebview : ~ModelPort;
         port fromToolchain : ~CallPort;
-        port toTypeScriptCore : ModelPort;
         port toDiagramHost : ModelPort;
         port toModelTree : ModelPort;
         port toUiDriver : CallPort;
@@ -993,11 +986,6 @@ package SysMLEditorComponents {
         bind fromToolchain = editApplier.fromToolchain;
         bind fromToolchain = modelService.fromToolchain;
         bind fromToolchain = workspaceModel.fromToolchain;
-        bind toTypeScriptCore = diagramLintPublisher.toTypeScriptCore;
-        bind toTypeScriptCore = editApplier.toTypeScriptCore;
-        bind toTypeScriptCore = modelInteraction.toTypeScriptCore;
-        bind toTypeScriptCore = modelService.toTypeScriptCore;
-        bind toTypeScriptCore = workspaceModel.toTypeScriptCore;
         bind toDiagramHost = diagramLintPublisher.toDiagramHost;
         bind toDiagramHost = editApplier.toDiagramHost;
         bind toDiagramHost = modelInteraction.toDiagramHost;
@@ -1033,7 +1021,6 @@ package SysMLEditorComponents {
         port fromModelHost : ~ModelPort;
         port fromRequirementsWebview : ~ModelPort;
         port fromToolchain : ~CallPort;
-        port toTypeScriptCore : ModelPort;
         port toMcp : CallPort;
         port toModelTree : ModelPort;
         port toUiDriver : CallPort;
@@ -1059,13 +1046,6 @@ package SysMLEditorComponents {
         bind fromToolchain = diagramFileStore.fromToolchain;
         bind fromToolchain = diagramStyleEditor.fromToolchain;
         bind fromToolchain = diagramViewModelBuilder.fromToolchain;
-        bind toTypeScriptCore = diagramAgentService.toTypeScriptCore;
-        bind toTypeScriptCore = diagramAuthoring.toTypeScriptCore;
-        bind toTypeScriptCore = diagramCommandBinding.toTypeScriptCore;
-        bind toTypeScriptCore = diagramCustomEditor.toTypeScriptCore;
-        bind toTypeScriptCore = diagramIndex.toTypeScriptCore;
-        bind toTypeScriptCore = diagramStyleEditor.toTypeScriptCore;
-        bind toTypeScriptCore = diagramViewModelBuilder.toTypeScriptCore;
         bind toMcp = diagramAgentService.toMcp;
         bind toModelTree = diagramAuthoring.toModelTree;
         bind toModelTree = diagramCommandBinding.toModelTree;
@@ -1128,12 +1108,21 @@ package SysMLEditorComponents {
         part uiCommandRunner : StructureExtensionHost::UiCommandRunner;
         part userActionRecorder : StructureExtensionHost::UserActionRecorder;
         part gestureReplayer : StructureExtensionHost::GestureReplayer;
+        perform action getEditorContext : SysMLEditorMcp::sysml_get_editor_context;
+        perform action uiCommand : SysMLEditorMcp::sysml_ui_command;
+        perform action uiAnswer : SysMLEditorMcp::sysml_ui_answer;
+        perform action uiState : SysMLEditorMcp::sysml_ui_state;
+        perform action uiDiagram : SysMLEditorMcp::sysml_ui_diagram;
+        perform action uiRequirements : SysMLEditorMcp::sysml_ui_requirements;
+        perform action uiTree : SysMLEditorMcp::sysml_ui_tree;
+        perform action uiScreenshot : SysMLEditorMcp::sysml_ui_screenshot;
+        perform action uiHighlight : SysMLEditorMcp::sysml_ui_highlight;
+        perform action uiWaitForUser : SysMLEditorMcp::sysml_ui_wait_for_user;
         port fromDiagramHost : ~CallPort;
         port fromDodafGenerator : ~CallPort;
         port fromHost : ~CallPort;
         port fromModelHost : ~CallPort;
         port fromRequirementsWebview : ~ModelPort;
-        port toTypeScriptCore : ModelPort;
         port toModelTree : CallPort;
         bind fromDiagramHost = gestureReplayer.fromDiagramHost;
         bind fromDiagramHost = userActionRecorder.fromDiagramHost;
@@ -1143,9 +1132,10 @@ package SysMLEditorComponents {
         bind fromModelHost = userActionRecorder.fromModelHost;
         bind fromRequirementsWebview = gestureReplayer.fromRequirementsWebview;
         bind fromRequirementsWebview = userActionRecorder.fromRequirementsWebview;
-        bind toTypeScriptCore = uiCommandRunner.toTypeScriptCore;
         bind toModelTree = uiCommandRunner.toModelTree;
         bind vscodeApi = uiCommandRunner.vscodeApi;
+        interface uiCommandRunnerToGestureReplayer : UiCommandRunnerToGestureReplayer
+            connect uiCommandRunner.toGestureReplayer to gestureReplayer.fromUiCommandRunner;
         interface uiCommandRunnerToUserActionRecorder : UiCommandRunnerToUserActionRecorder
             connect uiCommandRunner.toUserActionRecorder to userActionRecorder.fromUiCommandRunner;
     }
@@ -1163,7 +1153,6 @@ package SysMLEditorComponents {
         port fromPropertiesView : ~ModelPort;
         port fromRequirementsWebview : ~ModelPort;
         port fromUiDriver : ~CallPort;
-        port toTypeScriptCore : ModelPort;
         bind fromDiagramHost = relationshipCreator.fromDiagramHost;
         bind fromDiagramHost = treeModel.fromDiagramHost;
         bind fromHost = newEntryFlow.fromHost;
@@ -1177,9 +1166,6 @@ package SysMLEditorComponents {
         bind fromUiDriver = newEntryFlow.fromUiDriver;
         bind fromUiDriver = treeModel.fromUiDriver;
         bind fromUiDriver = treeProvider.fromUiDriver;
-        bind toTypeScriptCore = relationshipCreator.toTypeScriptCore;
-        bind toTypeScriptCore = treeModel.toTypeScriptCore;
-        bind toTypeScriptCore = treeProvider.toTypeScriptCore;
         bind vscodeApi = treeProvider.vscodeApi;
         interface newEntryFlowToTreeModel : NewEntryFlowToTreeModel
             connect newEntryFlow.toTreeModel to treeModel.fromNewEntryFlow;
@@ -1195,11 +1181,9 @@ package SysMLEditorComponents {
         part propertiesPanelHost : StructureExtensionHost::PropertiesPanelHost;
         part propertiesWebview : StructureExtensionHost::PropertiesWebview;
         port fromHost : ~CallPort;
-        port toTypeScriptCore : ModelPort;
         port toModelHost : ModelPort;
         port toModelTree : ModelPort;
         bind fromHost = propertiesPanelHost.fromHost;
-        bind toTypeScriptCore = propertiesPanelHost.toTypeScriptCore;
         bind toModelHost = propertiesPanelHost.toModelHost;
         bind toModelHost = propertiesWebview.toModelHost;
         bind toModelTree = propertiesPanelHost.toModelTree;
@@ -1235,18 +1219,12 @@ package SysMLEditorComponents {
         part dodafDocumentWriter : StructureExtensionHost::DodafDocumentWriter;
         part dodafLibrary : StructureExtensionHost::DodafLibrary;
         part dodafCommandFlow : StructureExtensionHost::DodafCommandFlow;
-        port toTypeScriptCore : ModelPort;
         port toDiagramHost : CallPort;
         port toHost : CallPort;
         port toMcp : CallPort;
         port toModelHost : ModelPort;
         port toUiDriver : CallPort;
         bind files = dodafDocumentWriter.files;
-        bind toTypeScriptCore = dodafCommandFlow.toTypeScriptCore;
-        bind toTypeScriptCore = dodafDocumentWriter.toTypeScriptCore;
-        bind toTypeScriptCore = dodafLibrary.toTypeScriptCore;
-        bind toTypeScriptCore = dodafPlanner.toTypeScriptCore;
-        bind toTypeScriptCore = dodafTableBuilder.toTypeScriptCore;
         bind toDiagramHost = dodafDocumentWriter.toDiagramHost;
         bind toDiagramHost = dodafPlanner.toDiagramHost;
         bind toHost = dodafLibrary.toHost;
@@ -1289,7 +1267,6 @@ package SysMLEditorComponents {
         port fromRequirementsWebview : ~ModelPort;
         port fromToolchain : ~CallPort;
         port lsp : LspPort;
-        port toTypeScriptCore : ModelPort;
         port toMcp : CallPort;
         port vscodeApi : VsCodeApiPort;
         bind diagramView = diagramHost.diagramView;
@@ -1306,13 +1283,6 @@ package SysMLEditorComponents {
         bind fromToolchain = host.fromToolchain;
         bind fromToolchain = modelHost.fromToolchain;
         bind lsp = host.lsp;
-        bind toTypeScriptCore = diagramHost.toTypeScriptCore;
-        bind toTypeScriptCore = dodafGenerator.toTypeScriptCore;
-        bind toTypeScriptCore = host.toTypeScriptCore;
-        bind toTypeScriptCore = modelHost.toTypeScriptCore;
-        bind toTypeScriptCore = modelTree.toTypeScriptCore;
-        bind toTypeScriptCore = propertiesView.toTypeScriptCore;
-        bind toTypeScriptCore = uiDriver.toTypeScriptCore;
         bind toMcp = diagramHost.toMcp;
         bind toMcp = dodafGenerator.toMcp;
         bind toMcp = host.toMcp;
@@ -1395,11 +1365,9 @@ package SysMLEditorComponents {
         part svgNotation : StructureDiagramWebview::SvgNotation;
         part imageExporter : StructureDiagramWebview::ImageExporter;
         port fromMarkdownPreview : ~CallPort;
-        port toTypeScriptCore : ModelPort;
         port toInteraction : CallPort;
         port toLayout : CallPort;
         bind fromMarkdownPreview = svgNotation.fromMarkdownPreview;
-        bind toTypeScriptCore = svgNotation.toTypeScriptCore;
         bind toInteraction = svgNotation.toInteraction;
         bind toLayout = imageExporter.toLayout;
         bind toLayout = svgNotation.toLayout;
@@ -1425,11 +1393,9 @@ package SysMLEditorComponents {
         part renderer : DiagramRenderer;
         part interaction : DiagramInteraction;
         port fromMarkdownPreview : ~CallPort;
-        port toTypeScriptCore : ModelPort;
         bind fromMarkdownPreview = layout.fromMarkdownPreview;
         bind fromMarkdownPreview = renderer.fromMarkdownPreview;
         bind host = 'interaction'.host;
-        bind toTypeScriptCore = renderer.toTypeScriptCore;
         interface interactionToLayout : InteractionToLayout
             connect 'interaction'.toLayout to layout.fromInteraction;
         interface rendererToInteraction : RendererToInteraction
@@ -1451,15 +1417,9 @@ package SysMLEditorComponents {
         part configurationsTable : StructureRequirementsWebview::ConfigurationsTable;
         part requirementsCommandSet : StructureRequirementsWebview::RequirementsCommandSet;
         port fromToolchain : ~CallPort;
-        port toTypeScriptCore : ModelPort;
         port toExtensionHost : ModelPort;
         bind fromToolchain = requirementsDocumentModel.fromToolchain;
         bind panel = requirementsEditorPanel.panel;
-        bind toTypeScriptCore = configurationsTable.toTypeScriptCore;
-        bind toTypeScriptCore = requirementsCommandSet.toTypeScriptCore;
-        bind toTypeScriptCore = requirementsDocumentModel.toTypeScriptCore;
-        bind toTypeScriptCore = requirementsEditorPanel.toTypeScriptCore;
-        bind toTypeScriptCore = verificationMatrixBuilder.toTypeScriptCore;
         bind toExtensionHost = requirementsCommandSet.toExtensionHost;
         bind toExtensionHost = requirementsEditorPanel.toExtensionHost;
         bind vscodeApi = requirementsEditorPanel.vscodeApi;
@@ -1498,11 +1458,9 @@ package SysMLEditorComponents {
         part requirementsHost : RequirementsHost;
         part requirementsView : RequirementsView;
         port fromToolchain : ~CallPort;
-        port toTypeScriptCore : ModelPort;
         port toExtensionHost : ModelPort;
         port vscodeApi : VsCodeApiPort;
         bind fromToolchain = requirementsHost.fromToolchain;
-        bind toTypeScriptCore = requirementsHost.toTypeScriptCore;
         bind toExtensionHost = requirementsHost.toExtensionHost;
         bind toExtensionHost = requirementsView.toExtensionHost;
         bind vscodeApi = requirementsHost.vscodeApi;
@@ -1520,11 +1478,8 @@ package SysMLEditorComponents {
         part diagramLinkResolver : StructureMarkdownPreview::DiagramLinkResolver;
         part previewHost : StructureMarkdownPreview::PreviewHost;
         port embed : EmbedPort;
-        port toTypeScriptCore : ModelPort;
         port toExtensionHost : CallPort;
         bind embed = linkDecorator.embed;
-        bind toTypeScriptCore = diagramLinkResolver.toTypeScriptCore;
-        bind toTypeScriptCore = previewHost.toTypeScriptCore;
         bind toExtensionHost = diagramLinkResolver.toExtensionHost;
         bind toExtensionHost = linkDecorator.toExtensionHost;
         bind toExtensionHost = previewHost.toExtensionHost;
@@ -1548,11 +1503,9 @@ package SysMLEditorComponents {
         doc /* Subsystem 8, the Markdown preview: shows diagrams linked from Markdown files; writes nothing. */
         part plugin : MarkdownPlugin;
         part webview : MarkdownWebview;
-        port toTypeScriptCore : ModelPort;
         port toDiagramWebview : CallPort;
         port toExtensionHost : CallPort;
         port vscodeApi : VsCodeApiPort;
-        bind toTypeScriptCore = plugin.toTypeScriptCore;
         bind toDiagramWebview = webview.toDiagramWebview;
         bind toExtensionHost = plugin.toExtensionHost;
         bind toExtensionHost = webview.toExtensionHost;
@@ -1572,13 +1525,11 @@ package SysMLEditorComponents {
         part mcpServerController : StructureMcp::McpServerController;
         part mcpDiscoveryFile : StructureMcp::McpDiscoveryFile;
         port fromChannels : ~CallPort;
-        port toTypeScriptCore : ModelPort;
         port toSkills : CallPort;
         bind files = mcpDiscoveryFile.files;
         bind fromChannels = mcpHttpServer.fromChannels;
         bind fromChannels = mcpServerController.fromChannels;
         bind mcp = mcpHttpServer.mcp;
-        bind toTypeScriptCore = mcpHttpServer.toTypeScriptCore;
         bind toSkills = mcpHttpServer.toSkills;
         interface mcpHttpServerToMcpDiscoveryFile : McpHttpServerToMcpDiscoveryFile
             connect mcpHttpServer.toMcpDiscoveryFile to mcpDiscoveryFile.fromMcpHttpServer;
@@ -1606,12 +1557,9 @@ package SysMLEditorComponents {
         part channelPlanner : StructureMcp::ChannelPlanner;
         part agentIntegrationAdapter : StructureMcp::AgentIntegrationAdapter;
         port fromExtensionHost : ~CallPort;
-        port toTypeScriptCore : ModelPort;
         port toServer : CallPort;
         bind fromExtensionHost = agentIntegrationAdapter.fromExtensionHost;
         bind fromExtensionHost = channelPlanner.fromExtensionHost;
-        bind toTypeScriptCore = agentIntegrationAdapter.toTypeScriptCore;
-        bind toTypeScriptCore = channelPlanner.toTypeScriptCore;
         bind toServer = agentIntegrationAdapter.toServer;
         bind vscodeApi = agentIntegrationAdapter.vscodeApi;
         interface agentIntegrationAdapterToChannelPlanner : AgentIntegrationAdapterToChannelPlanner
@@ -1632,14 +1580,11 @@ package SysMLEditorComponents {
         port agent : ~McpStdioPort;
         port files : FilePort;
         port fromExtensionHost : ~CallPort;
-        port toTypeScriptCore : ModelPort;
         port vscodeApi : VsCodeApiPort;
         bind agent = bridge.agent;
         bind files = bridge.files;
         bind files = server.files;
         bind fromExtensionHost = channels.fromExtensionHost;
-        bind toTypeScriptCore = channels.toTypeScriptCore;
-        bind toTypeScriptCore = server.toTypeScriptCore;
         bind vscodeApi = channels.vscodeApi;
         interface bridgeToServer : BridgeToServer
             connect bridge.server to server.mcp;
@@ -1653,19 +1598,16 @@ package SysMLEditorComponents {
 
     #System part def Bundler {
         doc /* Builds the extension, the webviews, the MCP bridge and the Rust binaries; generates the parser, skills and manifest.
-            Subcomponents (level 3): ExtensionBundler, SourceGenerators, CliPackager, TargetPackager. The code is listed in each of them. */
+            Subcomponents (level 3): ExtensionBundler, SourceGenerators, TargetPackager. The code is listed in each of them. */
         part extensionBundler : StructureToolchain::ExtensionBundler;
         part sourceGenerators : StructureToolchain::SourceGenerators;
-        part cliPackager : StructureToolchain::CliPackager;
         part targetPackager : StructureToolchain::TargetPackager;
         port fromCi : ~CliPort;
         port fromRelease : ~CliPort;
-        port toTypeScriptCore : ModelPort;
         bind fromCi = extensionBundler.fromCi;
         bind fromCi = targetPackager.fromCi;
         bind fromRelease = extensionBundler.fromRelease;
         bind fromRelease = targetPackager.fromRelease;
-        bind toTypeScriptCore = sourceGenerators.toTypeScriptCore;
     }
     #System part def ParserGate {
         doc /* Checks the parser against the vendored ANTLR grammar and the official example models, for the TypeScript and the Rust parser.
@@ -1673,10 +1615,8 @@ package SysMLEditorComponents {
         part rustParserGate : StructureToolchain::RustParserGate;
         port cli : CliPort;
         port fromCi : ~CliPort;
-        port toTypeScriptCore : ModelPort;
         bind cli = rustParserGate.cli;
         bind fromCi = rustParserGate.fromCi;
-        bind toTypeScriptCore = rustParserGate.toTypeScriptCore;
     }
     #System part def CiWorkflow {
         doc /* The pull request checks: type check, tests, cargo tests, parser gate, check of the architecture model and drift, deploy-branch-only guard, .
@@ -1727,14 +1667,11 @@ package SysMLEditorComponents {
         part gallery : GalleryPublisher;
         port cli : CliPort;
         port github : GitHubPort;
-        port toTypeScriptCore : ModelPort;
         bind cli = ci.cli;
         bind cli = parserGate.cli;
         bind github = ci.github;
         bind github = gallery.github;
         bind github = release.github;
-        bind toTypeScriptCore = bundler.toTypeScriptCore;
-        bind toTypeScriptCore = parserGate.toTypeScriptCore;
         interface ciToBundler : CiToBundler
             connect ci.toBundler to bundler.fromCi;
         interface releaseToBundler : ReleaseToBundler
@@ -1743,45 +1680,10 @@ package SysMLEditorComponents {
             connect ci.toParserGate to parserGate.fromCi;
     }
 
-    /* ================= Subsystem 11: TypeScript core (legacy, src/parser, src/model, src/edit, src/agent-tools) ================= */
-
-    #System part def TsToolHandlers {
-        doc /* The TypeScript copy of the tool handlers, transport-free, with the schema validator, output schemas, the UI-control tools and the tracker of what the user selected outside the diagram editor. Must stay free of vscode. The sysml_ui_* handlers here are served by UiDriver at run time.
-            Code: src/agent-tools/**. */
-        perform action serveTs : ServeToolsTypeScript;
-        perform action getEditorContext : SysMLEditorMcp::sysml_get_editor_context;
-        perform action uiCommand : SysMLEditorMcp::sysml_ui_command;
-        perform action uiAnswer : SysMLEditorMcp::sysml_ui_answer;
-        perform action uiState : SysMLEditorMcp::sysml_ui_state;
-        perform action uiDiagram : SysMLEditorMcp::sysml_ui_diagram;
-        perform action uiRequirements : SysMLEditorMcp::sysml_ui_requirements;
-        perform action uiTree : SysMLEditorMcp::sysml_ui_tree;
-        perform action uiScreenshot : SysMLEditorMcp::sysml_ui_screenshot;
-        perform action uiHighlight : SysMLEditorMcp::sysml_ui_highlight;
-        perform action uiWaitForUser : SysMLEditorMcp::sysml_ui_wait_for_user;
-        port fromExtensionHost : ~ModelPort;
-        port fromMcp : ~ModelPort;
-        port fromToolchain : ~ModelPort;
-    }
-    part def TypeScriptCore {
-        doc /* Subsystem 11, the legacy TypeScript core (unreachable since compare mode and the sysml.core fallback were removed): the parser, model index, edit planner and tool handlers that ship in the extension bundle, with no vscode import. It is no longer selectable (the Rust core is the only core, SysmlCore) and is removed in v0.13.0 (issue 514). Its code is in src/parser, src/model, src/edit and src/agent-tools; the extension host, the webviews, the MCP server and the build scripts import it directly, and the Rust components never do.
-            Subcomponents (level 2): TsToolHandlers. The code is listed in each of them. */
-        part tsToolHandlers : TsToolHandlers;
-        port fromDiagramWebview : ~ModelPort;
-        port fromExtensionHost : ~ModelPort;
-        port fromMarkdownPreview : ~ModelPort;
-        port fromMcp : ~ModelPort;
-        port fromRequirementsWebview : ~ModelPort;
-        port fromToolchain : ~ModelPort;
-        bind fromExtensionHost = tsToolHandlers.fromExtensionHost;
-        bind fromMcp = tsToolHandlers.fromMcp;
-        bind fromToolchain = tsToolHandlers.fromToolchain;
-    }
-
     /* ================= Level 0: the system ================= */
 
     part def SysMLEditor {
-        doc /* The whole product: eleven subsystems and the connections between processes. */
+        doc /* The whole product: ten subsystems and the connections between processes. */
         part core : SysmlCore;
         part languageServer : LanguageServer;
         part cli : Cli;
@@ -1792,7 +1694,6 @@ package SysMLEditorComponents {
         part markdownPreview : MarkdownPreview;
         part mcp : McpIntegration;
         part toolchain : BuildToolchain;
-        part typeScriptCore : TypeScriptCore;
         port cliInvocation : ~CliPort;
         port files : FilePort;
         port github : GitHubPort;
@@ -1819,16 +1720,10 @@ package SysMLEditorComponents {
             connect cli.physical to physicalModeler.invocation;
         interface toolchainToCli : ToolchainToCli
             connect toolchain.cli to cli.invocation;
-        interface extensionHostToTypeScriptCore : ExtensionHostToTypeScriptCore
-            connect extensionHost.toTypeScriptCore to typeScriptCore.fromExtensionHost;
         interface languageServerToCore : LanguageServerToCore
             connect languageServer.toCore to core.fromLanguageServer;
-        interface mcpToTypeScriptCore : McpToTypeScriptCore
-            connect mcp.toTypeScriptCore to typeScriptCore.fromMcp;
         interface physicalModelerToCore : PhysicalModelerToCore
             connect physicalModeler.toCore to core.fromPhysicalModeler;
-        interface toolchainToTypeScriptCore : ToolchainToTypeScriptCore
-            connect toolchain.toTypeScriptCore to typeScriptCore.fromToolchain;
         interface extensionHostToDiagramWebview : ExtensionHostToDiagramWebview
             connect extensionHost.diagramView to diagramWebview.host;
         interface markdownPreviewToDiagramWebview : MarkdownPreviewToDiagramWebview

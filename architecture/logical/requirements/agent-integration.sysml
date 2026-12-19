@@ -656,7 +656,6 @@ package SysMLEditorRequirements {
         satisfy agentIntegrationCapability::validateModel by SysMLEditor::languageServer::lspRouter;
         /* AGT-05: src/agent-tools/output-schemas.ts and manifest.ts declare the output schemas and scripts/generate-manifest.ts writes schemas/mcp-tools.schema.json; src/mcp/server.ts and crates/sysml-cli/src/mcp.rs (tool_list, structuredContent) publish them and return structured content with the text; crates/sysml-core/src/tools/schema.rs validates input against them */
         satisfy agentIntegrationCapability::publishedToolContract by SysMLEditor::toolchain::bundler::sourceGenerators;
-        satisfy agentIntegrationCapability::publishedToolContract by SysMLEditor::typeScriptCore::tsToolHandlers;
         satisfy agentIntegrationCapability::publishedToolContract by SysMLEditor::mcp::server::mcpHttpServer;
         satisfy agentIntegrationCapability::publishedToolContract by SysMLEditor::cli::serverCommands;
         /* AGT-06: crates/sysml-core/src/tools/diagram_tools.rs (sysml_list_diagrams) lists closed diagrams; src/diagram/agent-service.ts (list) lists the open ones */
@@ -668,11 +667,9 @@ package SysMLEditorRequirements {
         satisfy agentIntegrationCapability::readDiagramAsStructureAndImage by SysMLEditor::diagramWebview::renderer::imageExporter;
         /* AGT-08: crates/sysml-core/src/tools/diagram_tools.rs (create_diagram) and src/agent-tools/diagram-tools.ts with src/diagram/agent-service.ts (create) write the new file and return its path and description */
         satisfy agentIntegrationCapability::generateDiagrams by SysMLEditor::core::toolHandlers::diagramToolHandlers;
-        satisfy agentIntegrationCapability::generateDiagrams by SysMLEditor::typeScriptCore::tsToolHandlers;
         satisfy agentIntegrationCapability::generateDiagrams by SysMLEditor::extensionHost::diagramHost::diagramAgentService;
         /* AGT-09: crates/sysml-core/src/tools/diagram_tools.rs (add_to_diagram, remove_from_diagram, layout) and src/agent-tools/diagram-tools.ts with agent-service.ts (edit) change only the diagram file */
         satisfy agentIntegrationCapability::editDiagramContents by SysMLEditor::core::toolHandlers::diagramToolHandlers;
-        satisfy agentIntegrationCapability::editDiagramContents by SysMLEditor::typeScriptCore::tsToolHandlers;
         satisfy agentIntegrationCapability::editDiagramContents by SysMLEditor::extensionHost::diagramHost::diagramAgentService;
         /* AGT-10: src/diagram/agent-service.ts (edit) applies at once: an open diagram through DiagramEditorProvider.edit as one undoable, unsaved edit (src/diagram/diagram-editor.ts), a closed one by writing the file; tsToolHandlers not linked: the edit and undo step are in agent-service.ts and diagram-editor.ts */
         satisfy agentIntegrationCapability::agentDiagramEditsApplyDirectlyAndAreUndoable by SysMLEditor::extensionHost::diagramHost::diagramAgentService;
@@ -683,7 +680,7 @@ package SysMLEditorRequirements {
         satisfy agentIntegrationCapability::liveViewsReflectAgentEdits by SysMLEditor::requirementsWebview::requirementsHost::requirementsEditorPanel;
         satisfy agentIntegrationCapability::liveViewsReflectAgentEdits by SysMLEditor::extensionHost::diagramHost::diagramCustomEditor;
         /* AGT-12: src/agent-tools/diagram-tools.ts (sysml_get_editor_context) with src/agent-tools/editor-surfaces.ts (SurfaceTracker) and src/agent-ui-driver.ts (editor-context report) */
-        satisfy agentIntegrationCapability::readWhatTheUserIsLookingAt by SysMLEditor::typeScriptCore::tsToolHandlers;
+        satisfy agentIntegrationCapability::readWhatTheUserIsLookingAt by SysMLEditor::extensionHost::uiDriver;
         satisfy agentIntegrationCapability::readWhatTheUserIsLookingAt by SysMLEditor::extensionHost::uiDriver::uiCommandRunner;
         /* AGT-13: crates/sysml-core/src/tools/edit_tools.rs and write.rs plan every model change as format-preserving edits through crates/sysml-core/src/edit/mod.rs (refusal on parse errors) and edit/diagrams.rs (diagram references follow a rename) */
         satisfy agentIntegrationCapability::behaviorParityWithTheGUI by SysMLEditor::core::toolHandlers::editToolHandlers;
@@ -712,30 +709,29 @@ package SysMLEditorRequirements {
         /* AGT-21: src/diagram/agent-service.ts (renderImage with format png or svg) and crates/sysml-core/src/tools/diagram_tools.rs (sysml_show_hide_diagram_members, sysml_apply_diagram_aspect, layout-edit result text, untrusted refusal) with src/agent-tools/diagram-tools.ts */
         satisfy agentIntegrationCapability::imageFormatAndAspectTools by SysMLEditor::core::toolHandlers::diagramToolHandlers;
         satisfy agentIntegrationCapability::imageFormatAndAspectTools by SysMLEditor::extensionHost::diagramHost::diagramAgentService;
-        satisfy agentIntegrationCapability::imageFormatAndAspectTools by SysMLEditor::typeScriptCore::tsToolHandlers;
         /* AGT-22: src/agent-ui-driver.ts (gate, UI_CONTROL_SETTING, the SysML Agent UI output channel) and src/agent-tools/ui-tools.ts (gateReason refusals naming the missing condition) */
         satisfy agentIntegrationCapability::uiControlGate by SysMLEditor::extensionHost::uiDriver::uiCommandRunner;
-        satisfy agentIntegrationCapability::uiControlGate by SysMLEditor::typeScriptCore::tsToolHandlers;
+        satisfy agentIntegrationCapability::uiControlGate by SysMLEditor::extensionHost::uiDriver;
         /* AGT-23: src/agent-tools/ui-tools.ts (isAllowedCommand allowlist, sysml_ui_command) and src/agent-ui-driver.ts (runCommand, path resolution, prompts answered with sysml_ui_answer) */
-        satisfy agentIntegrationCapability::allowlistedEditorCommands by SysMLEditor::typeScriptCore::tsToolHandlers;
+        satisfy agentIntegrationCapability::allowlistedEditorCommands by SysMLEditor::extensionHost::uiDriver;
         satisfy agentIntegrationCapability::allowlistedEditorCommands by SysMLEditor::extensionHost::uiDriver::uiCommandRunner;
         /* AGT-24: src/agent-tools/ui-tools.ts (sysml_ui_diagram) sends the gestures through src/ui-gestures.ts to the diagram webview, whose renderer.ts handles them and returns the observed state; svgNotation not linked: gesture replay is the driver (ui-gestures.ts, gestureReplayer), not the notation */
-        satisfy agentIntegrationCapability::diagramWebviewActions by SysMLEditor::typeScriptCore::tsToolHandlers;
+        satisfy agentIntegrationCapability::diagramWebviewActions by SysMLEditor::extensionHost::uiDriver;
         satisfy agentIntegrationCapability::diagramWebviewActions by SysMLEditor::extensionHost::uiDriver::gestureReplayer;
         /* AGT-25: src/agent-tools/ui-tools.ts (sysml_ui_requirements) and src/ui-gestures.ts drive the requirements webview; src/requirements/editor.ts (RequirementsTestApi) and src/webview/requirements/main.ts (gesture, metrics) return the outline, items, matrix rows and pending edits */
-        satisfy agentIntegrationCapability::requirementsEditorActions by SysMLEditor::typeScriptCore::tsToolHandlers;
+        satisfy agentIntegrationCapability::requirementsEditorActions by SysMLEditor::extensionHost::uiDriver;
         satisfy agentIntegrationCapability::requirementsEditorActions by SysMLEditor::extensionHost::uiDriver::gestureReplayer;
         satisfy agentIntegrationCapability::requirementsEditorActions by SysMLEditor::requirementsWebview::requirementsHost::requirementsEditorPanel;
         satisfy agentIntegrationCapability::requirementsEditorActions by SysMLEditor::requirementsWebview::requirementsView::requirementsDocumentView;
         /* AGT-26: src/agent-tools/ui-tools.ts (sysml_ui_tree) and src/agent-ui-driver.ts (treeList, treeNode, tree commands offered for a node) */
-        satisfy agentIntegrationCapability::treeActions by SysMLEditor::typeScriptCore::tsToolHandlers;
+        satisfy agentIntegrationCapability::treeActions by SysMLEditor::extensionHost::uiDriver;
         satisfy agentIntegrationCapability::treeActions by SysMLEditor::extensionHost::uiDriver::uiCommandRunner;
         satisfy agentIntegrationCapability::treeActions by SysMLEditor::extensionHost::modelTree::treeProvider;
         /* AGT-27: src/agent-tools/ui-tools.ts (sysml_ui_answer) and src/agent-ui-driver.ts (answer, PromptBroker in agent-tools/ui-support.ts, save-path check) */
-        satisfy agentIntegrationCapability::answeringPrompts by SysMLEditor::typeScriptCore::tsToolHandlers;
+        satisfy agentIntegrationCapability::answeringPrompts by SysMLEditor::extensionHost::uiDriver;
         satisfy agentIntegrationCapability::answeringPrompts by SysMLEditor::extensionHost::uiDriver::uiCommandRunner;
         /* AGT-28: src/agent-tools/ui-tools.ts (sysml_ui_state) and src/agent-ui-driver.ts (state, message log) */
-        satisfy agentIntegrationCapability::uiStateObservation by SysMLEditor::typeScriptCore::tsToolHandlers;
+        satisfy agentIntegrationCapability::uiStateObservation by SysMLEditor::extensionHost::uiDriver;
         satisfy agentIntegrationCapability::uiStateObservation by SysMLEditor::extensionHost::uiDriver::uiCommandRunner;
         /* AGT-29: src/agent-ui-driver.ts (screenshot) asks the open diagram editor (src/diagram/diagram-editor.ts testApi.pngWindow) and the requirements editor (src/requirements/editor.ts testApi.png) for the PNG of the live webview */
         satisfy agentIntegrationCapability::webviewScreenshots by SysMLEditor::extensionHost::uiDriver::uiCommandRunner;
@@ -743,21 +739,21 @@ package SysMLEditorRequirements {
         satisfy agentIntegrationCapability::webviewScreenshots by SysMLEditor::requirementsWebview::requirementsHost::requirementsEditorPanel;
         /* AGT-31: src/agent-ui-driver.ts (TUTOR_SETTING, gate, audit channel) and src/agent-tools/ui-tools.ts (gateReason with the tutor purpose) */
         satisfy agentIntegrationCapability::tutorGate by SysMLEditor::extensionHost::uiDriver::uiCommandRunner;
-        satisfy agentIntegrationCapability::tutorGate by SysMLEditor::typeScriptCore::tsToolHandlers;
+        satisfy agentIntegrationCapability::tutorGate by SysMLEditor::extensionHost::uiDriver;
         /* AGT-32: src/webview/shared/highlight.ts draws the spotlight and callout, src/agent-ui-driver.ts (highlight) resolves the target and src/agent-tools/ui-tools.ts (sysml_ui_highlight) lists valid targets */
         satisfy agentIntegrationCapability::highlightATarget by SysMLEditor::extensionHost::webviewHighlighter;
         satisfy agentIntegrationCapability::highlightATarget by SysMLEditor::extensionHost::uiDriver::uiCommandRunner;
-        satisfy agentIntegrationCapability::highlightATarget by SysMLEditor::typeScriptCore::tsToolHandlers;
+        satisfy agentIntegrationCapability::highlightATarget by SysMLEditor::extensionHost::uiDriver;
         /* AGT-33: src/agent-ui-driver.ts (highlightInner reveals and focuses the chrome view) and src/agent-tools/ui-tools.ts (sysml_ui_highlight returns the textual location and says no overlay was drawn) */
         satisfy agentIntegrationCapability::vsCodeChromeTargets by SysMLEditor::extensionHost::uiDriver::uiCommandRunner;
-        satisfy agentIntegrationCapability::vsCodeChromeTargets by SysMLEditor::typeScriptCore::tsToolHandlers;
+        satisfy agentIntegrationCapability::vsCodeChromeTargets by SysMLEditor::extensionHost::uiDriver;
         /* AGT-34: src/webview/shared/highlight.ts (CALLOUT_MAX 280, text only through textContent) and ui-tools.ts (cuts the text) */
         satisfy agentIntegrationCapability::calloutTextIsUntrusted by SysMLEditor::extensionHost::webviewHighlighter;
-        satisfy agentIntegrationCapability::calloutTextIsUntrusted by SysMLEditor::typeScriptCore::tsToolHandlers;
+        satisfy agentIntegrationCapability::calloutTextIsUntrusted by SysMLEditor::extensionHost::uiDriver;
         /* AGT-35: src/agent-ui-driver.ts (waitForUser, UserEventQueue, ActionGrace drops agent-made actions), src/command-events.ts (commands the user ran) and ui-tools.ts (sysml_ui_wait_for_user) */
         satisfy agentIntegrationCapability::waitForTheUser by SysMLEditor::extensionHost::uiDriver::uiCommandRunner;
         satisfy agentIntegrationCapability::waitForTheUser by SysMLEditor::extensionHost::uiDriver::userActionRecorder;
-        satisfy agentIntegrationCapability::waitForTheUser by SysMLEditor::typeScriptCore::tsToolHandlers;
+        satisfy agentIntegrationCapability::waitForTheUser by SysMLEditor::extensionHost::uiDriver;
         /* AGT-36: crates/sysml-core/src/tools/read.rs (kinds) lists valid kinds with the refusal reasons from crates/sysml-core/src/edit/kinds.rs */
         satisfy agentIntegrationCapability::relationshipKindsQuery by SysMLEditor::core::toolHandlers::readToolHandlers;
         satisfy agentIntegrationCapability::relationshipKindsQuery by SysMLEditor::core::editPlanner::connectionEditor;
@@ -779,7 +775,7 @@ package SysMLEditorRequirements {
         satisfy agentIntegrationCapability::useCaseTools by SysMLEditor::core::editPlanner::behaviorEditor;
         satisfy agentIntegrationCapability::useCaseTools by SysMLEditor::core::editPlanner::connectionEditor;
         /* AGT-43: src/agent-tools/diagram-tools.ts and editor-surfaces.ts (SurfaceTracker adds the tree, requirements, cursor and last-surface fields) and src/agent-ui-driver.ts (editor-context report) */
-        satisfy agentIntegrationCapability::editorContextReportsEverySelection by SysMLEditor::typeScriptCore::tsToolHandlers;
+        satisfy agentIntegrationCapability::editorContextReportsEverySelection by SysMLEditor::extensionHost::uiDriver;
         satisfy agentIntegrationCapability::editorContextReportsEverySelection by SysMLEditor::extensionHost::uiDriver::uiCommandRunner;
         /* AGT-44: src/diagram/crossing-store.ts keeps the crossings the webview measured (src/webview/diagram/crossings.ts), src/diagram/agent-service.ts hands them to sysml_validate and sysml_read_diagram, and src/diagnostics/diagram-publisher.ts and src/diagram/lint.ts publish the edge-crossings warning */
         satisfy agentIntegrationCapability::crossingsInValidation by SysMLEditor::extensionHost::modelHost::diagramLintPublisher;

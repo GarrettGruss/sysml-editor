@@ -5,10 +5,6 @@ package PhysicalModel {
         // hash: abd7e8819d4c6050
         @CodeRef { path = ".github/workflows/deploy-branch-only.yml"; symbol = ".github/workflows/deploy-branch-only.yml"; 'language' = "file"; }
     }
-    part cli_build {
-        // hash: cfb88ac4ae2f4fb9
-        @CodeRef { path = "cli/build.mjs"; symbol = "cli/build"; 'language' = "javascript"; }
-    }
     part crates__sysml_cli__apply_cmd {
         // hash: 8756734c2f5a53fa
         @CodeRef { path = "crates/sysml-cli/src/apply_cmd.rs"; symbol = "crates::sysml-cli::apply_cmd"; 'language' = "rust"; }
@@ -2930,18 +2926,6 @@ package PhysicalModel {
             @CodeRef { path = "src/agent-tools/ui-tools.ts"; symbol = "src/agent-tools/ui-tools#parseDiagramGesture"; 'language' = "typescript"; }
         }
     }
-    part src_agent_tools_unresolved {
-        // hash: 42b98557353d6b3c
-        @CodeRef { path = "src/agent-tools/unresolved.ts"; symbol = "src/agent-tools/unresolved"; 'language' = "typescript"; }
-        action declaredNames {
-            // hash: d6c4df42c428b4bb
-            @CodeRef { path = "src/agent-tools/unresolved.ts"; symbol = "src/agent-tools/unresolved#declaredNames"; 'language' = "typescript"; }
-        }
-        action findUnresolvedNames {
-            // hash: 9562ed7040fa8087
-            @CodeRef { path = "src/agent-tools/unresolved.ts"; symbol = "src/agent-tools/unresolved#findUnresolvedNames"; 'language' = "typescript"; }
-        }
-    }
     part src_agent_tools_validate_outputs_setup {
         // hash: 46f16c2ca4747ad1
         @CodeRef { path = "src/agent-tools/validate-outputs.setup.ts"; symbol = "src/agent-tools/validate-outputs.setup"; 'language' = "typescript"; }
@@ -3129,6 +3113,14 @@ package PhysicalModel {
         action routeTool {
             // hash: 9acb244d9a606c9e
             @CodeRef { path = "src/client/tool-routing.ts"; symbol = "src/client/tool-routing#routeTool"; 'language' = "typescript"; }
+        }
+    }
+    part src_client_workspace_files {
+        // hash: d08f399cf99c083b
+        @CodeRef { path = "src/client/workspace-files.ts"; symbol = "src/client/workspace-files"; 'language' = "typescript"; }
+        action isSysmlUri {
+            // hash: e746cf717533df2a
+            @CodeRef { path = "src/client/workspace-files.ts"; symbol = "src/client/workspace-files#isSysmlUri"; 'language' = "typescript"; }
         }
     }
     part src_command_events {
@@ -4298,10 +4290,10 @@ package PhysicalModel {
         }
     }
     part src_extension {
-        // hash: 3283e89383e76a77
+        // hash: ec40fee4da1c1e3d
         @CodeRef { path = "src/extension.ts"; symbol = "src/extension"; 'language' = "typescript"; }
         action activate {
-            // hash: ec8f33573832f4ad
+            // hash: 092eac20967e1a43
             @CodeRef { path = "src/extension.ts"; symbol = "src/extension#activate"; 'language' = "typescript"; }
         }
         action deactivate {
@@ -7107,14 +7099,6 @@ package PhysicalModel {
             @CodeRef { path = "src/webview/shared/highlight.ts"; symbol = "src/webview/shared/highlight#truncateText"; 'language' = "typescript"; }
         }
     }
-    part src_workspace_workspace_model {
-        // hash: 4c3320a103215f2d
-        @CodeRef { path = "src/workspace/workspace-model.ts"; symbol = "src/workspace/workspace-model"; 'language' = "typescript"; }
-        action isSysmlUri {
-            // hash: e746cf717533df2a
-            @CodeRef { path = "src/workspace/workspace-model.ts"; symbol = "src/workspace/workspace-model#isSysmlUri"; 'language' = "typescript"; }
-        }
-    }
     part tools_parser_reference_builder {
         // hash: b80189fda542f69c
         @CodeRef { path = "tools/parser-reference/builder.ts"; symbol = "tools/parser-reference/builder"; 'language' = "typescript"; }
@@ -8481,12 +8465,6 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_agent_tools_ui_tools_to_src_agent_tools_ui_support from src_agent_tools_ui_tools to src_agent_tools_ui_support;
     /* import edge */
-    dependency import_src_agent_tools_unresolved_to_src_shared_model_names from src_agent_tools_unresolved to src_shared_model_names;
-    /* import edge */
-    dependency import_src_agent_tools_unresolved_to_src_shared_model_reader from src_agent_tools_unresolved to src_shared_model_reader;
-    /* import edge */
-    dependency import_src_agent_tools_unresolved_to_src_shared_model_types from src_agent_tools_unresolved to src_shared_model_types;
-    /* import edge */
     dependency import_src_agent_tools_validate_outputs_setup_to_src_agent_tools from src_agent_tools_validate_outputs_setup to src_agent_tools;
     /* import edge */
     dependency import_src_agent_tools_validate_outputs_setup_to_src_agent_tools_schema from src_agent_tools_validate_outputs_setup to src_agent_tools_schema;
@@ -8560,6 +8538,12 @@ package PhysicalModel {
     dependency import_src_client_tool_routing_to_src_agent_tools from src_client_tool_routing to src_agent_tools;
     /* import edge */
     dependency import_src_client_tool_routing_to_src_client_reverse_requests from src_client_tool_routing to src_client_reverse_requests;
+    /* import edge */
+    dependency import_src_client_workspace_files_to_src_shared_folder_change from src_client_workspace_files to src_shared_folder_change;
+    /* import edge */
+    dependency import_src_client_workspace_files_to_src_uri_key from src_client_workspace_files to src_uri_key;
+    /* import edge */
+    dependency import_src_client_workspace_files_to_src_util_exclude from src_client_workspace_files to src_util_exclude;
     /* import edge */
     dependency import_src_diagnostics_diagram_publisher_to_src_diagnostics_lint_plan from src_diagnostics_diagram_publisher to src_diagnostics_lint_plan;
     /* import edge */
@@ -9275,6 +9259,8 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_extension_to_src_client_tool_routing from src_extension to src_client_tool_routing;
     /* import edge */
+    dependency import_src_extension_to_src_client_workspace_files from src_extension to src_client_workspace_files;
+    /* import edge */
     dependency import_src_extension_to_src_command_events from src_extension to src_command_events;
     /* import edge */
     dependency import_src_extension_to_src_diagnostics_diagram_publisher from src_extension to src_diagnostics_diagram_publisher;
@@ -9326,8 +9312,6 @@ package PhysicalModel {
     dependency import_src_extension_to_src_ui_messages from src_extension to src_ui_messages;
     /* import edge */
     dependency import_src_extension_to_src_uri_key from src_extension to src_uri_key;
-    /* import edge */
-    dependency import_src_extension_to_src_workspace_workspace_model from src_extension to src_workspace_workspace_model;
     /* import edge */
     dependency import_src_markdown_plugin_to_src_diagram_view_model from src_markdown_plugin to src_diagram_view_model;
     /* import edge */
@@ -10306,12 +10290,6 @@ package PhysicalModel {
     dependency import_src_webview_requirements_matrix_view_to_src_requirements_matrix_shape from src_webview_requirements_matrix_view to src_requirements_matrix_shape;
     /* import edge */
     dependency import_src_webview_requirements_matrix_view_to_src_requirements_protocol from src_webview_requirements_matrix_view to src_requirements_protocol;
-    /* import edge */
-    dependency import_src_workspace_workspace_model_to_src_shared_folder_change from src_workspace_workspace_model to src_shared_folder_change;
-    /* import edge */
-    dependency import_src_workspace_workspace_model_to_src_uri_key from src_workspace_workspace_model to src_uri_key;
-    /* import edge */
-    dependency import_src_workspace_workspace_model_to_src_util_exclude from src_workspace_workspace_model to src_util_exclude;
     /* import edge */
     dependency import_tools_parser_reference_builder_to_src_shared_model_names from tools_parser_reference_builder to src_shared_model_names;
     /* import edge */

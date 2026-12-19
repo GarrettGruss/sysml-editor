@@ -72,14 +72,6 @@
       "y": 540,
       "w": 343,
       "h": 240
-    },
-    {
-      "id": "n9",
-      "ref": "SysMLEditorComponents::TsToolHandlers",
-      "x": 1291,
-      "y": 540,
-      "w": 353,
-      "h": 400
     }
   ],
   "edges": [],

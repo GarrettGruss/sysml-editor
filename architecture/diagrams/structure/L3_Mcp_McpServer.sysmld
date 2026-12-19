@@ -69,15 +69,6 @@
       "parent": "n1"
     },
     {
-      "id": "n8",
-      "ref": "SysMLEditorComponents::McpServer::toTypeScriptCore",
-      "x": -7,
-      "y": 258,
-      "w": 14,
-      "h": 14,
-      "parent": "n1"
-    },
-    {
       "id": "n9",
       "ref": "SysMLEditorComponents::McpServer::toSkills",
       "x": -7,
@@ -138,19 +129,6 @@
         ]
       },
       "source": "n2",
-      "target": "n4"
-    },
-    {
-      "id": "e5",
-      "locator": {
-        "owner": "SysMLEditorComponents::McpServer",
-        "kind": "bind",
-        "ends": [
-          "toTypeScriptCore",
-          "mcpHttpServer.toTypeScriptCore"
-        ]
-      },
-      "source": "n8",
       "target": "n4"
     },
     {

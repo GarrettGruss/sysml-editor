@@ -49,7 +49,6 @@ package StructureDiagramWebview {
             Code: src/webview/diagram/{svg,renderer,legend,cull,metrics,arial-measure}.ts; src/webview/diagram/diagram.css. */
         perform action draw : RenderDiagram;
         port fromMarkdownPreview : ~CallPort;
-        port toTypeScriptCore : ModelPort;
         port toInteraction : CallPort;
         port toLayout : CallPort;
     }
