@@ -748,8 +748,14 @@ fn write_import_atomically(
             write(rel, b)?;
         }
         if target.is_dir() {
-            // Checked empty by the caller; an empty folder is replaced.
-            std::fs::remove_dir(target).map_err(|e| format!("{}: {e}", target.display()))?;
+            // Checked empty by the caller. The folder is kept and filled, never deleted and renamed over, so
+            // there is no moment without it (#702).
+            for e in std::fs::read_dir(&stage).map_err(|e| format!("{}: {e}", stage.display()))? {
+                let e = e.map_err(|e| format!("{}: {e}", stage.display()))?;
+                let to = target.join(e.file_name());
+                std::fs::rename(e.path(), &to).map_err(|e| format!("{}: {e}", to.display()))?;
+            }
+            return std::fs::remove_dir(&stage).map_err(|e| format!("{}: {e}", stage.display()));
         }
         std::fs::rename(&stage, target).map_err(|e| format!("{}: {e}", target.display()))
     })();

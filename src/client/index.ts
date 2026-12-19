@@ -129,7 +129,11 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
   });
   const show = (s: SupState, detail: string): void => {
     // A restarted server has rebuilt its model: views fetch again.
-    if (s === "running") emitChanged({ revision: 0, changed: [], affected: [] });
+    if (s === "running") {
+      emitChanged({ revision: 0, changed: [], affected: [] });
+      // The first refresh can run before the restarted client is initialised: repeat it once the server answers (#702).
+      void sup.ready().then(refreshProjects, () => undefined);
+    }
     status.text = `${icons[s]} SysML ${s}`;
     status.tooltip = detail || `SysML language server: ${s}`;
     status.show();

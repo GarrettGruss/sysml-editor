@@ -238,9 +238,10 @@
   ],
   "frame": {
     "kind": "act",
-    "title": "lightblue=bridge; lightgreen=server; khaki=uiDriver; pink=interaction; plum=renderer; paleturquoise=highlighter"
+    "title": "DriveEditorUiFlow"
   },
   "style": {
     "layoutDirection": "down"
-  }
+  },
+  "banner": "lightblue=bridge; lightgreen=server; khaki=uiDriver; pink=interaction; plum=renderer; paleturquoise=highlighter"
 }
