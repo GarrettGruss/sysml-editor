@@ -25,6 +25,10 @@ export interface ToolsHost {
   toggleLegend(show: boolean): void;
   /** The Requirements View containment edges toggle (D73). */
   toggleContainment(show: boolean): void;
+  /** The per-diagram "Show quick handles" toggle (issue 680). */
+  toggleQuickHandles(show: boolean): void;
+  /** A Sequence View draws its owner as the context round the lifelines (issue 788). */
+  toggleSequenceContext(show: boolean): void;
   /** The frame title, kind or legend, or the banner, changed in Properties (empty text removes it). */
   onFrameText(part: "title" | "kind" | "legend" | "banner", text: string): void;
 }
@@ -80,6 +84,10 @@ export class Tools {
   private readonly legendRow = el("label", "palette-toggle");
   readonly containmentToggle = document.createElement("input");
   private readonly containmentRow = el("label", "palette-toggle");
+  readonly quickHandlesToggle = document.createElement("input");
+  private readonly quickHandlesRow = el("label", "palette-toggle");
+  readonly contextToggle = document.createElement("input");
+  private readonly contextRow = el("label", "palette-toggle");
 
   constructor(host: HTMLElement, private readonly cb: ToolsHost) {
     this.descriptionToggle.type = "checkbox";
@@ -98,6 +106,16 @@ export class Tools {
     this.containmentToggle.addEventListener("change", () => this.cb.toggleContainment(this.containmentToggle.checked));
     this.containmentRow.title = "Draw a containment line from a requirement to the requirements it owns. Saved with the diagram layout; the model text does not change.";
     this.containmentRow.append(this.containmentToggle, document.createTextNode(" Containment"));
+    this.quickHandlesToggle.type = "checkbox";
+    this.quickHandlesToggle.dataset.toggle = "quickHandles";
+    this.quickHandlesToggle.addEventListener("change", () => this.cb.toggleQuickHandles(this.quickHandlesToggle.checked));
+    this.quickHandlesRow.title = "Show the quick handles that start a line from an element. With them off, the right-click menu still offers every add and connect command. Saved with the diagram layout.";
+    this.quickHandlesRow.append(this.quickHandlesToggle, document.createTextNode(" Show quick handles"));
+    this.contextToggle.type = "checkbox";
+    this.contextToggle.dataset.toggle = "sequenceContext";
+    this.contextToggle.addEventListener("change", () => this.cb.toggleSequenceContext(this.contextToggle.checked));
+    this.contextRow.title = "Draw the part, occurrence or interaction that owns the lifelines as the box they sit in. Saved with the diagram layout.";
+    this.contextRow.append(this.contextToggle, document.createTextNode(" Context"));
     this.searchInput.type = "search";
     this.searchInput.placeholder = "Search tools";
     this.searchInput.setAttribute("aria-label", "Search palette tools");
@@ -128,6 +146,9 @@ export class Tools {
     this.legendToggle.checked = vm.legend === true;
     this.containmentToggle.checked = vm.containment === true;
     this.containmentRow.hidden = vm.kind !== "requirements";
+    this.quickHandlesToggle.checked = vm.quickHandles !== false;
+    this.contextRow.hidden = vm.kind !== "sequence";
+    this.contextToggle.checked = vm.context !== undefined;
     if (this.kind === vm.kind) return;
     this.kind = vm.kind;
     this.palette.replaceChildren(el("div", "panel-title", "Palette"), this.searchRow);
@@ -142,7 +163,7 @@ export class Tools {
       this.palette.append(b);
       this.buttons.push(b);
     }
-    this.palette.append(this.noMatch, this.descriptionRow, this.legendRow, this.containmentRow);
+    this.palette.append(this.noMatch, this.descriptionRow, this.legendRow, this.containmentRow, this.quickHandlesRow, this.contextRow);
     this.applyFilter();
   }
 
@@ -185,6 +206,27 @@ export class Tools {
     this.shownEdge = undefined;
     this.inputs.clear();
     this.body.replaceChildren(el("p", "props-hint", message));
+  }
+
+  /** Nothing selected: the diagram's own Properties, with its Editing section (issue 680 mockup). */
+  showDiagram(vm: ViewModel): void {
+    this.showNothing("Select one element to edit its properties.");
+    this.body.append(...this.editingSection(vm));
+  }
+
+  /** The Editing section of the diagram's Properties: "Show quick handles" (per diagram, default on; issue 680). */
+  private editingSection(vm: ViewModel): HTMLElement[] {
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.id = "prop-quickHandles";
+    box.dataset.diagramSetting = "quickHandles";
+    box.checked = vm.quickHandles !== false;
+    box.addEventListener("change", () => this.cb.toggleQuickHandles(box.checked));
+    const row = el("label", "props-row props-check");
+    row.htmlFor = box.id;
+    row.title = this.quickHandlesRow.title;
+    row.append(box, document.createTextNode(" Show quick handles"));
+    return [el("h3", "props-section", "Editing"), row];
   }
 
   /** Show an edge: a transition's trigger, guard and effect are text fields; other edges show what they are. */
@@ -230,6 +272,14 @@ export class Tools {
     this.body.replaceChildren(...rows);
   }
 
+  /** Show the part usage a selected row of a parts compartment stands for (issue 681). */
+  setRowSelection(nodeId: string, row: { qualifiedName: string; props: NonNullable<VmNode["props"]> }): void {
+    const node: VmNode = { id: `row:${nodeId}:${row.qualifiedName}`, shape: "usage", label: row.props.name ?? row.qualifiedName, resolved: true, props: row.props };
+    this.shownEdge = undefined;
+    this.shown = node;
+    this.build(node);
+  }
+
   /** Show the fields of the selected frame, legend or banner. */
   setFrameSelection(vm: ViewModel, part: FramePart): void {
     this.shown = undefined;
@@ -263,6 +313,7 @@ export class Tools {
       field("legend", "Legend", vm.frame?.legend ?? "", true, "Drawn once inside the frame");
     }
     rows.push(el("p", "props-hint", "Kept in memory until the diagram is saved."));
+    if (part !== "banner") rows.push(...this.editingSection(vm));
     this.body.replaceChildren(...rows);
   }
 
@@ -270,6 +321,7 @@ export class Tools {
   setSelection(vm: ViewModel | undefined, ids: readonly string[]): void {
     this.shownEdge = undefined;
     const keepFocus = this.props.contains(document.activeElement) && ids.length === 1 && this.shown?.id === ids[0];
+    if (vm && ids.length === 0) return this.showDiagram(vm);
     if (!vm || ids.length !== 1) return this.showNothing(ids.length > 1 ? "Select a single element to edit its properties." : "Select one element to edit its properties.");
     const node = vm.nodes.find((n) => n.id === ids[0]);
     if (!node) return this.showNothing("Select one element to edit its properties.");

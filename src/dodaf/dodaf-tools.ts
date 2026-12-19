@@ -2,6 +2,7 @@
 import { isLibraryUri } from "../shared/model/library-uri.js";
 import { type ModelReader } from "../shared/model/reader.js";
 import { DEFAULT_FOLDER, generateDocument, validateFolder } from "./generate.js";
+import { rootCandidates } from "./command-flow.js";
 import { VIEW_IDS } from "./mapping.js";
 import { ToolError, type ToolDefinition } from "../agent-tools/types.js";
 
@@ -18,7 +19,7 @@ const generate: ToolDefinition = {
   inputSchema: {
     type: "object",
     properties: {
-      root: { type: "string", minLength: 1, maxLength: 4096, description: "Qualified name of the architecture root, e.g. Mission." },
+      root: { type: "string", minLength: 1, maxLength: 4096, description: "Qualified name of the architecture root, e.g. Mission. Default: the workspace's only top-level package." },
       folder: { type: "string", minLength: 1, maxLength: 1000, description: `Workspace-relative output folder. Default ${DEFAULT_FOLDER}.` },
       views: { type: "array", items: { type: "string", enum: [...VIEW_IDS] }, description: "View ids to produce. Default: all 17. A run with views updates only those sections of an existing document written by this tool and keeps the others; a document this tool did not write is refused unless overwrite is given." },
       format: { type: "string", enum: ["svg", "png"], description: "Image format for diagram views. Default svg." },
@@ -26,6 +27,7 @@ const generate: ToolDefinition = {
       refresh: { type: "boolean", description: "Recreate the diagram files this call plans (<Root>-<VIEW>.sysmld) from the current model even when they exist, so model changes show; hand-made layout in those files is lost. A diagram open in an editor is recreated and its editor reloaded when it has no unsaved changes, and kept (with a gap) when it has. Default false: existing diagrams are never rewritten." },
       addLibrary: { type: "boolean", description: "Copy DoDAF.sysml into the workspace root (never overwrites) instead of generating; `root` is not needed." },
       title: { type: "string", minLength: 1, maxLength: 200, description: "Document title (the top heading). Default: the root package name followed by \"DoDAF Architecture Description\"." },
+      diagramLinks: { type: "string", enum: ["sysmld", "svg", "both"], description: "How the document links each diagram view: `sysmld` (the live diagram file, drawn read-only by VS Code's Markdown preview), `svg` (the static image only) or `both` (the diagram, with the static image as a plain link under it). Default both." },
       plan: { type: "boolean", description: "Only report what would be produced and the gaps; write nothing." },
     },
     additionalProperties: false,
@@ -41,18 +43,25 @@ const generate: ToolDefinition = {
       await files.writeText("DoDAF.sysml", await files.libraryText());
       return { text: JSON.stringify({ library: "copied", path: "DoDAF.sysml" }) };
     }
-    if (typeof input.root !== "string" || input.root === "") throw new ToolError("`root` is required unless `addLibrary` is true.");
+    const rootGiven = typeof input.root === "string" && input.root !== "";
     const plan = input.plan === true;
     if (!plan && !files.isTrusted())
       throw new ToolError("This workspace is not trusted, so the DoDAF generator is disabled. Ask the user to trust the workspace (Workspace Trust) to allow it. `plan: true` still works.");
     const folder = typeof input.folder === "string" ? input.folder.replace(/\/+$/, "") : DEFAULT_FOLDER;
     const bad = validateFolder(folder);
     if (bad) throw new ToolError(`Invalid folder "${folder.slice(0, 100)}": ${bad}.`);
-    const qn = input.root as string;
     await ctx.readerReady?.();
     // A plan reports the gaps of the files as they are now: wait for the server to hold what is on disk and in the editors.
     await ctx.reader?.settled(undefined, true);
     const index: ModelReader = ctx.reader ?? ctx.index;
+    // Without `root` the workspace's single top-level package is the root (#709).
+    let qn = rootGiven ? (input.root as string) : "";
+    if (!rootGiven) {
+      const roots = rootCandidates(index);
+      if (roots.length !== 1)
+        throw new ToolError(`\`root\` is required unless \`addLibrary\` is true${roots.length ? `: the workspace has ${roots.length} top-level packages (${roots.slice(0, 8).join(", ")}), name one` : " (the workspace has no top-level package)"}.`);
+      qn = roots[0]!;
+    }
     const root = index.findByQualifiedName(qn)[0];
     if (!root) throw new ToolError(`No element with qualified name "${qn}". Use sysml_get_element_tree to find qualified names.`);
     if (isLibraryUri(root.uri)) throw new ToolError(`"${qn}" is standard library content and cannot be the architecture root.`);
@@ -67,6 +76,7 @@ const generate: ToolDefinition = {
       ...(input.overwrite === true ? { overwrite: true } : {}),
       ...(typeof input.title === "string" && input.title.trim() ? { title: input.title.trim() } : {}),
       ...(input.refresh === true ? { refresh: true } : {}),
+      ...(input.diagramLinks === "sysmld" || input.diagramLinks === "svg" ? { diagramLinks: input.diagramLinks } : {}),
       uriToPath: ctx.uriToPath,
       files,
       ...(ctx.diagrams ? { diagrams: ctx.diagrams } : {}),

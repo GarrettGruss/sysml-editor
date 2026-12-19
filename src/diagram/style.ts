@@ -88,6 +88,12 @@ export function applyBanner(doc: DiagramDocument, text: string | null): DiagramD
 
 export const showsLegend = (doc: Pick<DiagramDocument, "style">): boolean => doc.style?.legend === true;
 
+/** Quick handles are on unless the diagram stores `style.quickHandles: false` (#680). */
+export const showsQuickHandles = (doc: Pick<DiagramDocument, "style">): boolean => doc.style?.quickHandles !== false;
+
+/** A Sequence View draws its owner as the context unless the diagram stores `style.sequenceContext: false` (#788). */
+export const showsSequenceContext = (doc: Pick<DiagramDocument, "style">): boolean => doc.style?.sequenceContext !== false;
+
 export const showsContainment = (doc: Pick<DiagramDocument, "style">): boolean => doc.style?.containment === true;
 /** The stored layout direction (D71); anything but `down` or `right` is ignored. */
 export function layoutDirectionOf(doc: Pick<DiagramDocument, "style">): "down" | "right" | undefined {

@@ -928,6 +928,15 @@ pub(super) fn view_model(ctx: &ToolContext, r: &Resolver, full: &Value, res: &Re
         end_element(ctx, r, end, &|x| node_of.contains_key(&x))
             .and_then(|e| node_of.get(&e).cloned())
     };
+    let mut pins_of: HashMap<String, HashMap<String, String>> = HashMap::new();
+    for (pid, _, attached, el) in pin_nodes(ctx, &doc, res) {
+        if let Some(name) = el["name"].as_str() {
+            pins_of
+                .entry(attached)
+                .or_default()
+                .insert(name.to_string(), pid);
+        }
+    }
     for e in items(&doc, "edges") {
         let (s0, t0) = (
             e["source"].as_str().unwrap_or_default(),
@@ -945,6 +954,30 @@ pub(super) fn view_model(ctx: &ToolContext, r: &Resolver, full: &Value, res: &Re
             }
             if let Some(t) = vm_end(&rel.target) {
                 target = t;
+            }
+            // A flow runs from pin to pin (`flowPinEnd` of view-model.ts, #728): `a.x` is the pin `x` of step `a`, a bare
+            // name a parameter of the action that owns the flow.
+            if let (true, Some(x)) = (rel.kind == "flow" && !pins_of.is_empty(), el) {
+                let owner = bm::owner_of(p, x);
+                let ends = ends_of(ctx, x);
+                if let (Some(o), true) = (owner, ends.len() >= 2) {
+                    if bm::analyze(p, o)
+                        .flows
+                        .iter()
+                        .any(|f| Some(f.statement) == x.el())
+                    {
+                        let owner_node = node_of.get(&N::El(o)).map(String::as_str);
+                        let end_of = |path: &str| vm_end(&text_end(o, path));
+                        source = flow_pin_end(&ends[0], source, owner_node, &end_of, &pins_of);
+                        target = flow_pin_end(
+                            &ends[ends.len() - 1],
+                            target,
+                            owner_node,
+                            &end_of,
+                            &pins_of,
+                        );
+                    }
+                }
             }
             if rel.kind == "derivation" {
                 style = "derivation";
@@ -1271,6 +1304,31 @@ pub(super) fn view_model(ctx: &ToolContext, r: &Resolver, full: &Value, res: &Re
             .retain(|e| !gone.contains(&e.source) && !gone.contains(&e.target));
     }
     vm
+}
+
+/// `flowPinEnd` of view-model.ts: the node a flow end `text` is drawn at. `a.x` is the pin `x` of the node of
+/// step `a`; a bare name is a parameter of the action that owns the flow, the pin on `owner_node` (#728).
+/// Falls back to `dflt` when no pin is drawn for the name.
+pub(super) fn flow_pin_end(
+    text: &str,
+    dflt: String,
+    owner_node: Option<&str>,
+    end_node_of: &dyn Fn(&str) -> Option<String>,
+    pins_of: &HashMap<String, HashMap<String, String>>,
+) -> String {
+    let t: String = text.chars().filter(|c| !c.is_whitespace()).collect();
+    let mut segs: Vec<&str> = t.split('.').collect();
+    let last = segs.pop().unwrap_or_default();
+    let action = if segs.is_empty() {
+        owner_node.map(str::to_string)
+    } else {
+        end_node_of(&segs.join("."))
+    };
+    let name = last.strip_prefix('\'').unwrap_or(last);
+    let name = name.strip_suffix('\'').unwrap_or(name);
+    action
+        .and_then(|a| pins_of.get(&a)?.get(name).cloned())
+        .unwrap_or(dflt)
 }
 
 /// The parameter pins an Action Flow view draws (`addPins`): the directed features of every action
@@ -1717,6 +1775,14 @@ pub(super) fn is_structure(kind: &str) -> bool {
     matches!(base, "part" | "item" | "interface" | "connection")
 }
 
+/// A part, item or other structure that owns `perform` or other action steps (#768).
+pub(super) fn performs_actions(ctx: &ToolContext, e: Eid) -> bool {
+    is_structure(bm::eff_kind(ctx.project.ws.el(e)))
+        && bm::members_of(ctx.project, e)
+            .into_iter()
+            .any(|m| bm::is_action_node(ctx.project, N::El(m)))
+}
+
 pub(super) fn owns_messages(ctx: &ToolContext, e: Eid) -> bool {
     bm::members_of(ctx.project, e)
         .into_iter()
@@ -1733,7 +1799,7 @@ pub(super) fn root_problem(ctx: &ToolContext, kind: &str, root: Eid) -> Option<S
     };
     match kind {
         "interconnection" if !is_structure(k) => Some(format!("An Interconnection View needs a part, item, interface or connection definition or usage as its root; {what} is none of these.")),
-        "actionFlow" if !is_action_like(k) => Some(format!("An Action Flow View needs an action or an action definition as its root; {what} is neither.")),
+        "actionFlow" if !is_action_like(k) && !performs_actions(ctx, root) => Some(format!("An Action Flow View needs an action, an action definition, or a part (definition) that performs actions as its root; {what} is none of these.")),
         "stateTransition" if !bm::is_state_kind(k) => Some(format!("A State Transition View needs a state or a state definition as its root; {what} is neither.")),
         "sequence" if !owns_messages(ctx, root) => Some(format!("A Sequence View needs an occurrence, part or interaction that owns messages as its root; {what} owns no `message`.")),
         _ => None,
@@ -1978,4 +2044,30 @@ fn create_behavior(
         }
     }
     Ok(doc)
+}
+
+#[cfg(test)]
+mod flow_pin_tests {
+    use super::flow_pin_end;
+    use std::collections::HashMap;
+
+    /// The same input as "flow ends at the action's own parameters (#728)" in sequence-context.test.ts.
+    #[test]
+    fn flow_ends_at_the_actions_own_parameters() {
+        let pins: HashMap<String, HashMap<String, String>> =
+            [("root", "pin:root:text"), ("parse", "pin:parse:text")]
+                .into_iter()
+                .map(|(a, p)| {
+                    (
+                        a.to_string(),
+                        HashMap::from([("text".to_string(), p.to_string())]),
+                    )
+                })
+                .collect();
+        let end_node_of = |p: &str| (p == "parse").then(|| "parse".to_string());
+        let f = |t: &str, d: &str| flow_pin_end(t, d.into(), Some("root"), &end_node_of, &pins);
+        assert_eq!(f("text", "root"), "pin:root:text");
+        assert_eq!(f("parse.text", "x"), "pin:parse:text");
+        assert_eq!(f("other", "root"), "root");
+    }
 }

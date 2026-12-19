@@ -806,7 +806,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         break;
       case "style":
         next = applyDiagramStyle(cur, edit);
-        label = edit.layoutDirection !== undefined ? "Layout Direction" : edit.containment !== undefined ? (edit.containment ? "Show Containment" : "Hide Containment") : edit.legend !== undefined ? (edit.legend ? "Show Legend" : "Hide Legend") : edit.descriptions ? "Show Descriptions" : "Hide Descriptions";
+        label = edit.quickHandles !== undefined ? (edit.quickHandles ? "Show Quick Handles" : "Hide Quick Handles") : edit.sequenceContext !== undefined ? (edit.sequenceContext ? "Show Context" : "Hide Context") : edit.layoutDirection !== undefined ? "Layout Direction" : edit.containment !== undefined ? (edit.containment ? "Show Containment" : "Hide Containment") : edit.legend !== undefined ? (edit.legend ? "Show Legend" : "Hide Legend") : edit.descriptions ? "Show Descriptions" : "Hide Descriptions";
         break;
       case "compartments":
         next = typeof edit.id === "string" ? applyCompartments(cur, edit.id, edit.hidden) : undefined;
@@ -848,6 +848,14 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       if (!pin || !element) return undefined;
       const action = pin.attachedTo !== undefined ? this.targetOf(doc, pin.attachedTo)?.element : undefined;
       return action && isInheritedIn(index, element, action) ? { element, context: action } : { element };
+    }
+    if (d && !node && id.startsWith("row:")) {
+      // A row of a parts compartment (#681): `row:<node id>:<qualified name of the part usage>`; its node's element is the context when the part is inherited.
+      const rest = id.slice(4), cut = rest.indexOf(":");
+      const element = cut > 0 ? index.findByQualifiedName(rest.slice(cut + 1))[0] : undefined;
+      if (!element) return undefined;
+      const owner = this.targetOf(doc, rest.slice(0, cut))?.element;
+      return owner && isInheritedIn(index, element, owner) ? { element, context: owner } : { element };
     }
     if (!d || !node) return undefined;
     const element = resolveReference(node, d, index, this.opts(doc));
@@ -947,7 +955,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         const a = this.targetOf(doc, intent.sourceId);
         const b = this.targetOf(doc, intent.targetId);
         if (!a || !b) return this.notice(doc, "Both ends of a connection must be resolved elements.");
-        if (intent.relation === "succession" || intent.relation === "transition" || intent.relation === "message") return this.drawBehaviorEdge(doc, actions, intent.relation, a, b, origin);
+        if (intent.relation === "succession" || intent.relation === "transition" || intent.relation === "message") return this.drawBehaviorEdge(doc, actions, intent.relation, a, b, origin, intent.after);
         if (intent.relation === "specialization" || intent.relation === "dependency") {
           // Both are model edits saved at once (D51): `:>` on the source definition, or a `dependency` statement placed on this diagram.
           const refusal = actions.service.refuseIfInherited(a, intent.relation === "specialization" ? "specialized" : "made a dependency client");
@@ -1076,7 +1084,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         // An existing part is shown first: that is a layout change only, and it stays harmlessly if the message is refused.
         const to = makeNew ? defaultNameFor(this.readIndex, owner, "part") : pick.label;
         if (!makeNew) this.addElementsTo(doc, [pick.element!], { x: intent.x, y: intent.y });
-        const r = await actions.service.addMessage(owner, from, to, makeNew ? { newPart: true } : {}, { ...origin, placement: { diagram: origin.diagram } });
+        const r = await actions.service.addMessage(owner, from, to, { ...(makeNew ? { newPart: true } : {}), ...(intent.after !== undefined ? { after: intent.after } : {}) }, { ...origin, placement: { diagram: origin.diagram } });
         const done = await actions.report(r, "Added message");
         if (!done.ok) return this.notice(doc, done.reason);
         if (makeNew) {
@@ -1280,7 +1288,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
    * A succession, transition or message drawn between two nodes. The statement goes into the element that owns both
    * (the root for a message); the same `ModelService` operations serve the agent tools.
    */
-  private async drawBehaviorEdge(doc: SysmlDiagramDocument, actions: ModelActions, relation: "succession" | "transition" | "message", a: Target, b: Target, origin: { diagram: string }): Promise<void> {
+  private async drawBehaviorEdge(doc: SysmlDiagramDocument, actions: ModelActions, relation: "succession" | "transition" | "message", a: Target, b: Target, origin: { diagram: string }, after?: number): Promise<void> {
     const d = doc.state.doc;
     if (!d) return;
     const index = this.readIndex;
@@ -1300,7 +1308,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       if (!owner || !from || !to) return this.notice(doc, "A message goes between two named lifelines of a resolved interaction.");
       const typed = await this.ui.input({ title: "New message", prompt: `Name of the message from ${from} to ${to} (optional; leave empty for none)`, validateInput: (v) => (v.trim() === "" ? undefined : nameProblem(v, owner, undefined, index)) });
       if (typed === undefined) return;
-      r = await actions.service.addMessage(owner, from, to, typed.trim() === "" ? {} : { name: typed.trim() }, { ...origin, placement: { diagram: origin.diagram } });
+      r = await actions.service.addMessage(owner, from, to, { ...(typed.trim() === "" ? {} : { name: typed.trim() }), ...(after !== undefined ? { after } : {}) }, { ...origin, placement: { diagram: origin.diagram } });
     } else {
       const owner = isSynthetic(a.element) ? a.element.owner : isSynthetic(b.element) ? b.element.owner : a.element.owner === b.element.owner ? a.element.owner : commonOwner(a.element, b.element);
       const root = resolveReference({ ref: d.root }, d, index, this.opts(doc));

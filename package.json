@@ -1158,6 +1158,26 @@
           ],
           "description": "Glob patterns (relative to the workspace folder) of .sysml files that are not indexed. Hidden folders (any path segment starting with a dot, such as .git or .claude) are always skipped. Applied together with files.exclude and search.exclude, and together with the [scope] of a sysml.toml project manifest (a file must pass both). Changing it restarts the language server."
         },
+        "sysml.inlayHints.inheritedTypes": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the type an untyped redefinition or subsetting inherits, for example `part :>> engine;` shows `: Engine`. Changing it restarts the language server."
+        },
+        "sysml.inlayHints.implicitSpecializations": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the library definition a definition implicitly specializes, for example `part def X` shows `:> Parts::Part`. Changing it restarts the language server."
+        },
+        "sysml.inlayHints.defaultMultiplicities": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the multiplicity a usage gets when none is written (`[1]`, or the one it inherits from the feature it redefines). Changing it restarts the language server."
+        },
+        "sysml.inlayHints.resolvedReferences": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the qualified target of a `perform`, `exhibit`, `satisfy`, `allocate` or connection end written with a short name. Changing it restarts the language server."
+        },
         "sysml.libraryPaths": {
           "type": "array",
           "items": {
@@ -1179,6 +1199,11 @@
           ],
           "default": "light",
           "description": "Theme of images saved or copied from a diagram: a fixed light theme, or the editor's current theme."
+        },
+        "sysml.diagram.quickHandles": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether a new diagram shows the quick handles that start a line from an element. Each diagram keeps its own choice (\"Show quick handles\" in its palette); the right-click menu offers every add and connect command either way."
         },
         "sysml.diagram.maxElements": {
           "type": "number",
@@ -1522,7 +1547,7 @@
       {
         "name": "sysml_create_diagram",
         "displayName": "SysML: Create Diagram",
-        "modelDescription": "Create a new diagram file for a model element and return its path and description. `root` is the qualified name of the element shown as the diagram's root (for example Vehicle::Car); the diagram is pre-populated with the root and its direct members (for a requirements view, the requirements and what the relationships tie them to). `kind` is general (definitions and usages with specialization, composition and typing; use cases with their actors and includes), interconnection (parts nested in a part, with ports and connections), requirements, actionFlow (root: an action or action def; its actions, start/done, fork/join/decide/merge nodes, successions with guards and flows), stateTransition (root: a state or state def; its states, entry/do/exit actions and transitions with trigger, guard and effect) or sequence (root: an occurrence, part or interaction that owns `message` usages; lifelines and the messages between them in time order). A root that does not fit the kind is refused with the reason. `elements` optionally restricts the members shown to those qualified names. `path` is workspace-relative and must end in .sysmld; by default the file is created beside the root's source file under the element's name, and an existing file is never overwritten (a numbered name is used, or an explicit existing path is rejected). The new diagram has no stored positions; the editor lays it out when it is opened. Changes the diagram file only, never the model. Not available in an untrusted workspace.",
+        "modelDescription": "Create a new diagram file for a model element and return its path and description. `root` is the qualified name of the element shown as the diagram's root (for example Vehicle::Car); the diagram is pre-populated with the root and its direct members (for a requirements view, the requirements and what the relationships tie them to). `kind` is general (definitions and usages with specialization, composition and typing; use cases with their actors and includes), interconnection (parts nested in a part, with ports and connections), requirements, actionFlow (root: an action, an action def, or a part or part def that performs actions; its actions, start/done, fork/join/decide/merge nodes, successions with guards and flows), stateTransition (root: a state or state def; its states, entry/do/exit actions and transitions with trigger, guard and effect) or sequence (root: an occurrence, part or interaction that owns `message` usages; lifelines and the messages between them in time order). A root that does not fit the kind is refused with the reason. `elements` optionally restricts the members shown to those qualified names. `path` is workspace-relative and must end in .sysmld; by default the file is created beside the root's source file under the element's name, and an existing file is never overwritten (a numbered name is used, or an explicit existing path is rejected). The new diagram has no stored positions; the editor lays it out when it is opened. Changes the diagram file only, never the model. Not available in an untrusted workspace.",
         "toolReferenceName": "sysmlCreateDiagram",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",
@@ -3287,6 +3312,10 @@
               "minLength": 1,
               "maxLength": 4096,
               "description": "Qualified name of the package, e.g. VehicleSpec."
+            },
+            "export": {
+              "type": "boolean",
+              "description": "Return the whole document, never truncated, under a line naming the package and the generation time (what the Export Document command and `sysml export requirements` write). Default false."
             }
           },
           "required": [
@@ -3406,7 +3435,7 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 4096,
-              "description": "Qualified name of the architecture root, e.g. Mission."
+              "description": "Qualified name of the architecture root, e.g. Mission. Default: the workspace's only top-level package."
             },
             "folder": {
               "type": "string",
@@ -3465,6 +3494,15 @@
               "minLength": 1,
               "maxLength": 200,
               "description": "Document title (the top heading). Default: the root package name followed by \"DoDAF Architecture Description\"."
+            },
+            "diagramLinks": {
+              "type": "string",
+              "enum": [
+                "sysmld",
+                "svg",
+                "both"
+              ],
+              "description": "How the document links each diagram view: `sysmld` (the live diagram file, drawn read-only by VS Code's Markdown preview), `svg` (the static image only) or `both` (the diagram, with the static image as a plain link under it). Default both."
             },
             "plan": {
               "type": "boolean",

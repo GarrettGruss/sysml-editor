@@ -157,4 +157,22 @@ describe("tool routing (sysml.core rust)", () => {
     await routeTool("sysml_validate", {}, f.router);
     expect(order).toEqual(["settled", "request"]);
   });
+
+  it("plans again, with the open diagrams as they are now, when the plan went stale before it was applied", async () => {
+    let n = 0;
+    const f = fake({ text: "renamed", tsPlan: {} as never }, { openContents: () => [{ uri: "d.sysmld", text: `v${++n}` }], settled: vi.fn(async () => {}) });
+    f.applyPlan.mockResolvedValueOnce({ ok: false, reason: "changed", stale: true } as never);
+    const r = await routeTool("sysml_rename_element", {}, f.router);
+    expect(r).toEqual({ text: "renamed" });
+    expect(f.request).toHaveBeenCalledTimes(2);
+    expect((f.request.mock.calls[1] as unknown as [{ diagrams: unknown }])[0].diagrams).toEqual([{ uri: "d.sysmld", text: "v2" }]);
+    expect(f.router.settled).toHaveBeenCalledTimes(2);
+  });
+
+  it("reports a plan that is stale a second time", async () => {
+    const f = fake({ text: "x", tsPlan: {} as never });
+    f.applyPlan.mockResolvedValue({ ok: false, reason: "changed", stale: true } as never);
+    expect(await routeTool("sysml_rename_element", {}, f.router)).toEqual({ isError: true, text: "The edit was not applied: changed" });
+    expect(f.request).toHaveBeenCalledTimes(2);
+  });
 });

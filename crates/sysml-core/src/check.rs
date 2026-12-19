@@ -61,6 +61,9 @@ impl Problem {
     }
 }
 
+/// The fix for an unresolved `#Tag`/`@Tag` (#709): most are DoDAF tags without the import.
+const TAG_HINT: &str = "import the package that defines the tag (DoDAF tags: `private import DoDAF::*;`, library via `sysml tool sysml_dodaf_generate --args '{\"addLibrary\":true}'`)";
+
 fn hint_for(code: &str) -> &'static str {
     match code {
         SYNTAX_CODE => "fix the syntax at this position (a missing ';', '}' or keyword is the usual cause); other problems of this file show once it parses",
@@ -266,7 +269,11 @@ pub fn check_project(p: &Project, only: Option<&[String]>, dodaf: bool) -> Vec<P
                 end_line: x.end.line,
                 end_column: x.end.column,
                 severity: x.severity,
-                hint: hint_for(&x.code).into(),
+                hint: if x.message.starts_with("Unresolved metadata tag") {
+                    TAG_HINT.into()
+                } else {
+                    hint_for(&x.code).into()
+                },
                 code: x.code,
                 message: x.message,
             });

@@ -34,6 +34,8 @@ pub struct Cli {
 pub enum Format {
     Text,
     Json,
+    /// Markdown, only for `export requirements` (other commands refuse it)
+    Md,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, ValueEnum)]
@@ -323,6 +325,12 @@ pub enum Command {
     Tree,
     /// Export the project as a KerML project archive (.kpar)
     Export {
+        /// `requirements PACKAGE`: write the requirements specification of PACKAGE as Markdown
+        #[arg(value_names = ["WHAT", "PACKAGE"], num_args = 0..=2)]
+        what: Vec<String>,
+        /// `export requirements`: write the verification matrix table instead of the document
+        #[arg(long)]
+        matrix: bool,
         /// Write a .kpar archive (.project.json, .meta.json and the model files)
         #[arg(long)]
         kpar: bool,

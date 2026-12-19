@@ -32,10 +32,15 @@ export function diagramKindsFor(element: Element): DiagramKind[] {
   const kinds: DiagramKind[] = ["general"];
   if (isStructure(element)) kinds.push("interconnection");
   kinds.push("requirements");
-  if (isActionLike(element) && element.qualifiedName !== undefined) kinds.push("actionFlow");
+  if ((isActionLike(element) || performsActions(element)) && element.qualifiedName !== undefined) kinds.push("actionFlow");
   if (isStateKind(element.kind) && element.qualifiedName !== undefined) kinds.push("stateTransition");
   if (ownsMessages(element)) kinds.push("sequence");
   return kinds;
+}
+
+/** Whether a part, item or other structure owns `perform` or other action steps: an Action Flow View of it shows what it performs (#768). */
+export function performsActions(e: Element): boolean {
+  return isStructure(e) && e.members.some(isActionNode);
 }
 
 const STRUCTURE_KEYWORDS = new Set(["part", "item", "interface", "connection"]);
@@ -51,7 +56,7 @@ export function isStructure(e: Element): boolean {
 export function rootProblem(kind: DiagramKind, element: Element): string | undefined {
   const what = `${element.kind}${element.name !== undefined ? ` '${element.name}'` : ""}`;
   if (kind === "interconnection" && !isStructure(element)) return `An Interconnection View needs a part, item, interface or connection definition or usage as its root; ${what} is none of these.`;
-  if (kind === "actionFlow" && !isActionLike(element)) return `An Action Flow View needs an action or an action definition as its root; ${what} is neither.`;
+  if (kind === "actionFlow" && !isActionLike(element) && !performsActions(element)) return `An Action Flow View needs an action, an action definition, or a part (definition) that performs actions as its root; ${what} is none of these.`;
   if (kind === "stateTransition" && !isStateKind(element.kind)) return `A State Transition View needs a state or a state definition as its root; ${what} is neither.`;
   if (kind === "sequence" && !ownsMessages(element)) return `A Sequence View needs an occurrence, part or interaction that owns messages as its root; ${what} owns no \`message\`.`;
   return undefined;

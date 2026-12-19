@@ -17,6 +17,9 @@ export const SEQ_ROW = 50;
 export const SEQ_TAIL = 28;
 export const SEQ_SELF_W = 38;
 export const SEQ_SELF_H = 20;
+/** The header row of the context box (the owner of the lifelines, issue 788) and the space it leaves round them. */
+export const SEQ_CTX_HEAD = 30;
+export const SEQ_CTX_PAD = 10;
 /** Extra height of the guard row a branch of an `alt` frame starts with. */
 export const SEQ_GUARD = 22;
 
@@ -110,11 +113,12 @@ export function layoutSequence(vm: ViewModel, measure: Measure): LayoutResult {
   const rows = messageRows(vm);
   const offsets = rowOffsets(vm, rows);
   const lastRowY = headH + SEQ_FIRST + Math.max(0, rows.length - 1) * SEQ_ROW + (offsets[rows.length - 1] ?? 0);
+  const top = vm.context ? SEQ_CTX_HEAD + SEQ_CTX_PAD / 2 : 0;
   const height = rows.length ? lastRowY + SEQ_SELF_H + SEQ_TAIL : headH + 80;
 
   let right = -Infinity;
   const put = (id: string, x: number, w: number) => {
-    boxes.set(id, { x, y: 0, w, h: height });
+    boxes.set(id, { x, y: top, w, h: height });
     right = x + w;
   };
   for (const n of stored) {
@@ -139,11 +143,30 @@ export function layoutSequence(vm: ViewModel, measure: Measure): LayoutResult {
   rows.forEach((e, i) => {
     const s = boxes.get(e.source), t = boxes.get(e.target);
     if (!s || !t) return;
-    const y = Math.round(headH + SEQ_FIRST + i * SEQ_ROW + offsets[i]!);
+    const y = Math.round(top + headH + SEQ_FIRST + i * SEQ_ROW + offsets[i]!);
     const sx = Math.round(s.x + s.w / 2), tx = Math.round(t.x + t.w / 2);
     routes.set(e.id, e.source === e.target
       ? [{ x: sx, y }, { x: sx + SEQ_SELF_W, y }, { x: sx + SEQ_SELF_W, y: y + SEQ_SELF_H }, { x: sx, y: y + SEQ_SELF_H }]
       : [{ x: sx, y }, { x: tx, y }]);
   });
   return { boxes, placed, mins, routes };
+}
+
+export interface SeqContext { x: number; y: number; w: number; h: number; keyword: string; label: string; id: string }
+
+/**
+ * The box of the context a Sequence View draws round its lifelines (issue 788): the owner's keyword and name in a header, the lifelines and
+ * messages in its sequence compartment. Undefined when the diagram has no context (no root node, or the style turns it off). No DOM.
+ */
+export function sequenceContext(vm: ViewModel, boxes: ReadonlyMap<string, Box>, measure: Measure): SeqContext | undefined {
+  const ctx = vm.context;
+  const lifelines = vm.nodes.map((n) => boxes.get(n.id)).filter((b): b is Box => b !== undefined);
+  if (!ctx || !lifelines.length) return undefined;
+  const hasSelf = vm.edges.some((e) => e.order !== undefined && e.source === e.target);
+  let x0 = Math.min(...lifelines.map((b) => b.x)) - SEQ_CTX_PAD;
+  let x1 = Math.max(...lifelines.map((b) => b.x + b.w)) + SEQ_CTX_PAD + (hasSelf ? SEQ_SELF_W : 0);
+  const head = Math.max(measure(ctx.keyword, "small"), measure(ctx.label, "bold")) + 24;
+  if (x1 - x0 < head) { const grow = head - (x1 - x0); x0 -= grow / 2; x1 += grow / 2; }
+  const y1 = Math.max(...lifelines.map((b) => b.y + b.h)) + SEQ_CTX_PAD;
+  return { id: ctx.id, keyword: ctx.keyword, label: ctx.label, x: x0, y: 0, w: x1 - x0, h: y1 };
 }

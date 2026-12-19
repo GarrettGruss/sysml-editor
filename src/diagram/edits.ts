@@ -286,7 +286,7 @@ export function materializePins(doc: DiagramDocument, patches: readonly BoxPatch
  * showing removes the key); `legend` turns the legend on (`style.legend: true`). An empty `style` is removed. Layout only.
  * Undefined when nothing changes.
  */
-export function applyDiagramStyle(doc: DiagramDocument, patch: { descriptions?: boolean; legend?: boolean; containment?: boolean; layoutDirection?: "down" | "right" }): DiagramDocument | undefined {
+export function applyDiagramStyle(doc: DiagramDocument, patch: { descriptions?: boolean; legend?: boolean; containment?: boolean; layoutDirection?: "down" | "right"; quickHandles?: boolean; sequenceContext?: boolean }): DiagramDocument | undefined {
   const d = typeof patch?.descriptions === "boolean" ? patch.descriptions : undefined;
   const l = typeof patch?.legend === "boolean" ? patch.legend : undefined;
   const c = typeof patch?.containment === "boolean" ? patch.containment : undefined;
@@ -303,6 +303,14 @@ export function applyDiagramStyle(doc: DiagramDocument, patch: { descriptions?: 
   if (c !== undefined && c !== (doc.style?.containment === true)) {
     if (c) style.containment = true;
     else delete style.containment;
+  }
+  // Both default to on; only the off state is stored, so old files and new files without the key read the same.
+  for (const k of ["quickHandles", "sequenceContext"] as const) {
+    const v = patch?.[k];
+    if (typeof v === "boolean" && v !== (doc.style?.[k] !== false)) {
+      if (v) delete style[k];
+      else style[k] = false;
+    }
   }
   if (patch?.layoutDirection === "down" || patch?.layoutDirection === "right") style.layoutDirection = patch.layoutDirection;
   if (JSON.stringify(style) === JSON.stringify(old ?? {})) return undefined;

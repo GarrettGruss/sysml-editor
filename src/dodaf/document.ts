@@ -70,7 +70,7 @@ export function mergeDocument(previous: string, title: string, sections: readonl
 export async function dropDanglingImages(md: string, exists: (target: string) => Promise<boolean>): Promise<{ text: string; missing: string[] }> {
   const missing: string[] = [];
   const cache = new Map<string, boolean>();
-  const links = [...md.matchAll(/!\[[^\]]*\]\(([^)\s]+)\)/g)];
+  const links = [...md.matchAll(/(?:!\[[^\]]*\]|\[static image\])\(([^)\s]+)\)/g)];
   for (const m of links) {
     const raw = m[1]!;
     if (/^[a-z][a-z0-9+.-]*:/i.test(raw) || cache.has(raw)) continue;
@@ -79,7 +79,7 @@ export async function dropDanglingImages(md: string, exists: (target: string) =>
     cache.set(raw, await exists(target).catch(() => false));
     if (!cache.get(raw)) missing.push(target);
   }
-  const text = md.replace(/!\[[^\]]*\]\(([^)\s]+)\)/g, (all, raw: string) => (cache.get(raw) === false ? `_Image not exported: ${escapeMd(decodeURIComponentSafe(raw))} was not written_` : all));
+  const text = md.replace(/(?:!\[[^\]]*\]|\[static image\])\(([^)\s]+)\)/g, (all, raw: string) => (cache.get(raw) === false ? `_Image not exported: ${escapeMd(decodeURIComponentSafe(raw))} was not written_` : all));
   return { text, missing };
 }
 

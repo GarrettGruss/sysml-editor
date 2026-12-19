@@ -25,11 +25,14 @@ export interface ToolRouter {
    * Applies a plan the server made (the editor's apply path). With `place` (the workspace-relative path of a diagram open in an
    * editor) the element the plan inserts is placed there in the same edit: one undo step for text and node (`placed` says whether).
    */
-  applyPlan(plan: ServerPlan, opts?: { place?: string; created?: string }): Promise<ApplyPlanResult & { placed?: boolean }>;
+  applyPlan(plan: ServerPlan, opts?: { place?: string; created?: string }): Promise<ApplyPlanResult & { placed?: boolean; stale?: boolean }>;
   /** The in-extension handlers (the TypeScript core). */
   local(name: string, input: object): Promise<ToolResult>;
   trusted(): boolean;
-  /** Waits until the server holds the editor's current text. */
+  /**
+   * Waits until the edits queued before are finished and the server holds the editors' current text: a model write is planned
+   * only then, so two calls in a row (either channel) plan against the text and open diagrams the first one left.
+   */
   settled?(): Promise<void>;
   /** Workspace-relative paths of the diagrams open in an editor (their state in memory is the extension's, not the server's). */
   openDiagrams?(): readonly string[];
@@ -65,6 +68,14 @@ export function needsOpenEditor(name: string, input: object, open: readonly stri
 
 export async function routeTool(name: string, input: object, r: ToolRouter): Promise<ToolResult> {
   if (isLocalTool(name, input) || needsOpenEditor(name, input, r.openDiagrams?.() ?? [])) return r.local(name, input);
+  // A plan that went stale before it was applied (an edit or a diagram follow-up landed meanwhile) is made once more.
+  for (let attempt = 0; ; attempt++) {
+    const out = await planAndApply(name, input, r, attempt === 0);
+    if (out !== "stale") return out;
+  }
+}
+
+async function planAndApply(name: string, input: object, r: ToolRouter, retry: boolean): Promise<ToolResult | "stale"> {
   let reply: ServerToolReply;
   try {
     await r.settled?.();
@@ -103,6 +114,7 @@ export async function routeTool(name: string, input: object, r: ToolRouter): Pro
   let placed = false;
   if (reply.tsPlan) {
     const applied = openTarget ? await r.applyPlan(reply.tsPlan, { place: place!, ...(typeof createdQn === "string" ? { created: createdQn } : {}) }) : await r.applyPlan(reply.tsPlan);
+    if (!applied.ok && applied.stale && retry) return "stale";
     if (!applied.ok) return { isError: true, text: `The edit was not applied: ${applied.reason}` };
     placed = applied.placed === true;
     if (applied.unsaved?.length) {

@@ -1,15 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { ModelIndex } from "../model/index.js";
+import { modelOf } from "../../test/support/model.js";
 import { generateDocument } from "./generate.js";
 import { FakeDiagrams } from "../agent-tools/test-support.js";
 
 describe("diagram of an intentionally empty view (#583)", () => {
   it("draws only the comment and shows the reason beside the image", async () => {
-    const index = new ModelIndex();
-    index.setDocument("file:///w/DoDAF.sysml", readFileSync(join(__dirname, "../../resources/dodaf/DoDAF.sysml"), "utf8"));
-    index.setDocument("file:///w/Model.sysml", `package Model { private import DoDAF::*;\n#System part def A;\ncomment /* OV-1 is intentionally left empty: no operational concept is needed. */\n}`);
+    const index = await modelOf({ ["file:///w/DoDAF.sysml"]: readFileSync(join(__dirname, "../../resources/dodaf/DoDAF.sysml"), "utf8"), ["file:///w/Model.sysml"]: `package Model { private import DoDAF::*;\n#System part def A;\ncomment /* OV-1 is intentionally left empty: no operational concept is needed. */\n}` });
     const out = new Map<string, string | Uint8Array>();
     const diagrams = new FakeDiagrams();
     const r = await generateDocument({
@@ -29,9 +27,7 @@ describe("diagram of an intentionally empty view (#583)", () => {
   });
 
   const run = async (model: string, diagrams = new FakeDiagrams()) => {
-    const index = new ModelIndex();
-    index.setDocument("file:///w/DoDAF.sysml", readFileSync(join(__dirname, "../../resources/dodaf/DoDAF.sysml"), "utf8"));
-    index.setDocument("file:///w/Model.sysml", `package Model { private import DoDAF::*;\n${model}\n}`);
+    const index = await modelOf({ ["file:///w/DoDAF.sysml"]: readFileSync(join(__dirname, "../../resources/dodaf/DoDAF.sysml"), "utf8"), ["file:///w/Model.sysml"]: `package Model { private import DoDAF::*;\n${model}\n}` });
     const out = new Map<string, string | Uint8Array>();
     const r = await generateDocument({
       index, root: index.findByQualifiedName("Model")[0]!, folder: "docs/dodaf", imageFormat: "svg", plan: false,

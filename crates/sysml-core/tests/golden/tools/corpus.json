@@ -6266,7 +6266,7 @@
    },
    "ok": true,
    "result": {
-    "text": "# DoDAF documents from a SysML v2 model\n\n## Alpha software: report what you find\n\nThe SysML Editor is in alpha. Expect gaps: SysML constructs it does not parse or draw, layouts that read badly, tools that refuse or return less than you need. Do not silently work around a deficiency. When you notice one, report it to the user in your final answer. File a GitHub issue on https://github.com/GarrettGruss/sysml-editor only if the user asks you to; never file one on your own. If the user asks:\n\n1. Search first (`gh issue list --repo GarrettGruss/sysml-editor --search \"<words>\"`); add a comment to a matching issue instead of opening a duplicate.\n2. Tell the user what you plan to file, since an issue is public.\n3. Title it `fix(<area>): …` or `feat(<area>): …`. In the body give the editor version, the current behavior, the expected behavior, and a minimal example: a small `.sysml` file and, for diagrams, the `.sysmld` file, plus the steps to see it.\n4. File with `gh issue create --repo GarrettGruss/sysml-editor`, then give the user the issue link and carry on with the task.\n\nWrite the model as SysML text and run `sysml check --dodaf`, as the `sysml-modeling` skill teaches (it also lists the `sysml_create_relationship` parameters per kind, for refactors and for elements you add one at a time). Rarely needed detail is in the `sysml-dodaf-reference` skill (`sysml_guide` topic). `sysml_dodaf_generate` is a model tool, so run it with `sysml tool sysml_dodaf_generate --args '{\"root\":\"<package>\",\"plan\":true}' --format json` (or over MCP). `sysml_ui_command` needs the live VS Code session and is MCP-only. The CLI reaches the live editor only with `sysml.core` set to `rust` (check `sysml mcp status`); with `typescript` it edits the files on disk (the editor reloads them) and cannot draw diagram images, so generate the document with images over MCP in VS Code. A CLI generate that cannot draw images links none and returns a `notice`.\n\n## The idea\n\nThe generator never guesses. It picks elements only by metadata annotations from the DoDAF library (`DoDAF.sysml`) and reports what is missing. Tag first (in the text), check, plan, fill the gaps, then generate. `sysml check --dodaf` lists the plan gaps as warnings next to the syntax and rule problems, so one call after writing shows both.\n\n## Steps\n\n1. **Library.** Call `sysml_dodaf_generate` with `addLibrary: true` (never overwrites;; do not use `sysml_ui_command` or `sysml tool sysml_ui_command` for this, it is MCP-only; or ask the user to run `SysML: Add DoDAF Library`). No tool adds an import: the first DoDAF tag you add writes `private import DoDAF::*;` automatically. Check with `sysml_get_element` on the package or `sysml_validate` (an unresolved `DoDAF::` name means it is missing).\n2. **Tag.** Annotate elements, for example `#OperationalPerformer part dispatcher;`, `#OperationalActivity action HandleIncident { ... }`, `#System part callSystem : CallSystem;`. Put `@ArchitectureDescription { purpose = \"...\"; scope = \"...\"; dateModified = \"YYYY-MM-DD\"; }` (AV-1 shows `dateModified`; leave it out and the field is empty) in the root package (name that package after the system, for example `EmergencyDispatch`, not `Model`) and `@Vision { text = \"...\"; }` in each `#Capability`. Write all of it in one or a few `.sysml` files, using the patterns in the cheat-sheet (`sysml_guide` topic `sysml-dodaf-reference`, section \"DoDAF tag patterns in text\"), then run `sysml check --dodaf` and fix what it lists. Give every tagged element a `doc`.\n   - Write tags and relations as text (`#Capability part def X;`, `allocate f to s;`, `flow ... from a to b;`, `message ...`, `connect a to b;`); the tools (`metadata` on `sysml_create_element`, `addMetadata` on `sysml_set_element_properties`, `sysml_create_relationship`) do the same one element per call, for an element that already exists. Tag a definition once (usages typed by it count). Avoid SysML keywords as names; use `ScalarValues::String` etc. for attribute types. More in the reference, \"Tagging details\".\n   - Naming (SysML v2): payload definitions are UpperCamelCase nouns (`item def CallData;`); name a message for the event, as a verb phrase in lowerCamelCase, never with a `Msg`/`Message` suffix. Labels show the exact name plus ` : PayloadType`, e.g. `message reportIncident of CallData from caller.out to taker.in;` shows `reportIncident : CallData`.\n   - Messages and flows (OV-6c, SV-10c, SV-1, SV-2): own each `message` by a part that is, or contains, a tagged performer or system; put `flow`/`connection` statements in the part that owns both ends; create messages one at a time, in order; a flow and a message in one owner cannot share a name. Details: `sysml_guide` topic `sysml-dodaf-reference`, section \"Messages, flows and connections\".\n   - Give every definition a `doc`; a usage without its own `doc` falls back to the doc of the definition that types it (AV-2, CV-1, OV-4, OV-5a), so only an untyped usage needs one. AV-2 lists each data item (`item def`) with its attributes and every untagged `flow` owned by a part or part def, like the tagged operational ones. Put the systems or performers in one `part def` container that owns their `connection`, `flow` and `message` statements, and declare one `part` typed by it. Details: reference, section \"Containers and documentation\".\n   - SV-4: link functions with a package-level `flow`, and allocate each function to its system. StdV-1: a `#Standard` item def cited by a `ref item` owned by a part def or part (never a package). Details: reference, section \"SV-4, StdV-1 and the `ref item` citation\".\n   - Write a `requirement` for every timing, throughput or count the input implies, with the value marked. Prefer TBR: when a defensible estimate exists (typical domain values count), write it and flag it TBR (\"within 10 s (TBR) after the call is answered\"), with the requirement's doc/rationale saying why it is a best estimate and what would resolve it. Use TBD only when there is no basis for any estimate (\"within TBD s\"); minimise TBDs. Never write an assumed value unmarked, and never leave a requirement qualitative-only. List every TBD/TBR to the user at the end. Writing checklist (NASA SE handbook App. C): \"shall\" is a requirement, \"will\" a fact or purpose, \"should\" a goal; form \"The <product> shall <verb> ...\" in active voice; one thought per requirement; say what, not how; positive statements (avoid \"shall not\"); tolerances on performance values (less than, ±); no unverifiable terms (fast, easy, adequate, sufficient, robust, user-friendly, as appropriate, etc., and/or, minimize/maximize, -ly words); each requirement has a rationale, a unique id and traces to a capability or parent. When the input states or implies a timing between two events (call answered to responder dispatched), write one end-to-end requirement with that exact start and end event (value TBR per the rule above); optional sub-requirements may allocate the budget; link each sub-budget requirement to the end-to-end requirement with a model relation (`derivation`, or `subrequirement`), and trace each requirement to the capability it supports with a model relation (`dependency` or `satisfy`), not only in its text. Model each direct exchange the input names between two parties as one `connection`, `flow` or `message` between them; an intermediary performer (a call taker) is allowed when the input implies one. Put measurable needs from the source in `requirement` elements (`sysml_create_requirement`) linked with `sysml_create_relationship` `kind: \"satisfy\"` to the system that meets them; keep `@Vision` for capability intent. CV-2 capability hierarchy uses `:>`.\n   - Tag per view: AV-1 `@ArchitectureDescription`; CV-1/CV-2 `@Capability`; OV-1/OV-2/OV-6c `@OperationalPerformer`; OV-4 `@Organization`; OV-5a/OV-5b `@OperationalActivity` (allocate each OV-5b activity to the operational performer that carries it out); SV-1/SV-2/SV-10c `@System`; SV-4 `@SystemFunction`; SV-5a `allocate <function> to <activity>;`; StdV-1 `@Standard`; DIV-2 `item def` with typed attributes. The reference has the full rules for each.\n3. **Plan.** Call `sysml_dodaf_generate` with `{ \"root\": \"<package>\", \"plan\": true }` (writes nothing). Read `missing`, `gaps`, each view's `status` and `notes`. Details: reference, \"Plan step in full\".\n4. **Fill the gaps.** Tag or document what is missing, or, when a view is intentionally empty, add a standard SysML comment such as `comment /* OV-4 is intentionally left empty: the system is operated by one team. */` (anywhere under the root; the text must name the view id and say \"intentionally left empty\"; several ids may share one comment; case is ignored; the reason is reported on the view and its gaps are dropped; a marked view that also has content gets a note and its gaps are reported as normal) and tell the user; plan again. Gaps now also cover a missing measurable requirement (a number with a unit), a missing Standard, SV-2 flows with no matching SV-4 function flow, and SV-4 flows that carry no item or one that does not match the functions they join. Do not invent content to silence a gap; ask the user. SV views need at least two systems joined by `connection` with flows and messages; decomposing the named system into the subsystems its functions imply is normal modelling, but standards, numbers (a best estimate flagged (TBR), or TBD only with no basis), requirements and values the input does not imply are not. An organization the domain clearly implies (a 911 PSAP or call centre) may be modelled for OV-4 and must be reported to the user as an assumption; otherwise leave OV-4 empty and say so. Details: reference, \"Gap handling in full\".\n5. **Generate.** Call `sysml_dodaf_generate` without `plan` (options `folder`, `views`, `format`, `overwrite`, `refresh`, `title`; `title` is the document heading, default the root package name followed by \"DoDAF Architecture Description\"). It writes `docs/dodaf/<Root>.md`, images and `<Root>-<VIEW>.sysmld` diagrams; a file it did not write makes the call fail unless `overwrite: true`, which you set only when the user agrees. Details: reference, \"Generate step in full\".\n6. **Review.** Read the document and `sysml_read_diagram` for the diagrams. Check skipped or empty views, image notes such as \"image not exported\", and that tables say what the user meant. Report remaining gaps to the user.\n\n## Rules\n\n- The tool is refused in an untrusted workspace (`plan: true` still works). Tell the user to trust the workspace; do not look for a way around it.\n- Keep each view's diagram to about 20 elements. Split a complex view into sub-diagrams (per subsystem, per operational activity, per scenario) named consistently, e.g. `SV-4-<Function>`; sequence diagrams show only lifelines that send or receive a message. After creating diagrams, run `sysml_validate` and act on diagram-size warnings.\n- Folder paths are workspace-relative. Do not point `folder` at a directory holding files you want to keep: files the tool wrote are replaced and others are refused without `overwrite: true`.\n- Report editor deficiencies you hit (a view that cannot be drawn, a wrong table) to the user; file an issue only if they ask, as described above.\n"
+    "text": "# DoDAF documents from a SysML v2 model\n\n## Alpha software: report what you find\n\nThe SysML Editor is in alpha. Expect gaps: SysML constructs it does not parse or draw, layouts that read badly, tools that refuse or return less than you need. Do not silently work around a deficiency. When you notice one, report it to the user in your final answer. File a GitHub issue on https://github.com/GarrettGruss/sysml-editor only if the user asks you to; never file one on your own. If the user asks:\n\n1. Search first (`gh issue list --repo GarrettGruss/sysml-editor --search \"<words>\"`); add a comment to a matching issue instead of opening a duplicate.\n2. Tell the user what you plan to file, since an issue is public.\n3. Title it `fix(<area>): …` or `feat(<area>): …`. In the body give the editor version, the current behavior, the expected behavior, and a minimal example: a small `.sysml` file and, for diagrams, the `.sysmld` file, plus the steps to see it.\n4. File with `gh issue create --repo GarrettGruss/sysml-editor`, then give the user the issue link and carry on with the task.\n\nWrite the model as SysML text and run `sysml check --dodaf`, as the `sysml-modeling` skill teaches (it also lists the `sysml_create_relationship` parameters per kind, for refactors and for elements you add one at a time). Rarely needed detail is in the `sysml-dodaf-reference` skill (`sysml_guide` topic). `sysml_dodaf_generate` is a model tool, so run it with `sysml tool sysml_dodaf_generate --args '{\"root\":\"<package>\",\"plan\":true}' --format json` (or over MCP). `sysml_ui_command` needs the live VS Code session and is MCP-only. The CLI reaches the live editor only with `sysml.core` set to `rust` (check `sysml mcp status`); with `typescript` it edits the files on disk (the editor reloads them) and cannot draw diagram images, so generate the document with images over MCP in VS Code. A CLI generate that cannot draw images links none and returns a `notice`.\n\n## The idea\n\nThe generator never guesses. It picks elements only by metadata annotations from the DoDAF library (`DoDAF.sysml`) and reports what is missing. Tag first (in the text), check, plan, fill the gaps, then generate. `sysml check --dodaf` lists the plan gaps as warnings next to the syntax and rule problems, so one call after writing shows both.\n\n## Steps\n\n1. **Library.** Call `sysml_dodaf_generate` with `addLibrary: true` (never overwrites;; do not use `sysml_ui_command` or `sysml tool sysml_ui_command` for this, it is MCP-only; or ask the user to run `SysML: Add DoDAF Library`). No tool adds an import: the first DoDAF tag you add writes `private import DoDAF::*;` automatically. Check with `sysml_get_element` on the package or `sysml_validate` (an unresolved `DoDAF::` name means it is missing).\n2. **Tag.** Annotate elements, for example `#OperationalPerformer part dispatcher;`, `#OperationalActivity action HandleIncident { ... }`, `#System part callSystem : CallSystem;`. Put `@ArchitectureDescription { purpose = \"...\"; scope = \"...\"; dateModified = \"YYYY-MM-DD\"; }` (AV-1 shows `dateModified`; leave it out and the field is empty) in the root package (name that package after the system, for example `EmergencyDispatch`, not `Model`) and `@Vision { text = \"...\"; }` in each `#Capability`. Write all of it in one or a few `.sysml` files, using the patterns in the cheat-sheet (`sysml_guide` topic `sysml-dodaf-reference`, section \"DoDAF tag patterns in text\"), then run `sysml check --dodaf` and fix what it lists. Give every tagged element a `doc`.\n   - Write tags and relations as text (`#Capability part def X;`, `allocate f to s;`, `flow ... from a to b;`, `message ...`, `connect a to b;`); the tools (`metadata` on `sysml_create_element`, `addMetadata` on `sysml_set_element_properties`, `sysml_create_relationship`) do the same one element per call, for an element that already exists. Tag a definition once (usages typed by it count). Avoid SysML keywords as names; use `ScalarValues::String` etc. for attribute types. More in the reference, \"Tagging details\".\n   - Naming (SysML v2): payload definitions are UpperCamelCase nouns (`item def CallData;`); name a message for the event, as a verb phrase in lowerCamelCase, never with a `Msg`/`Message` suffix. Labels show the exact name plus ` : PayloadType`, e.g. `message reportIncident of CallData from caller.out to taker.in;` shows `reportIncident : CallData`.\n   - Messages and flows (OV-6c, SV-10c, SV-1, SV-2): own each `message` by a part that is, or contains, a tagged performer or system; put `flow`/`connection` statements in the part that owns both ends; create messages one at a time, in order; a flow and a message in one owner cannot share a name. Details: `sysml_guide` topic `sysml-dodaf-reference`, section \"Messages, flows and connections\".\n   - Give every definition a `doc`; a usage without its own `doc` falls back to the doc of the definition that types it (AV-2, CV-1, OV-4, OV-5a), so only an untyped usage needs one. AV-2 lists each data item (`item def`) with its attributes and every untagged `flow` owned by a part or part def, like the tagged operational ones. Put the systems or performers in one `part def` container that owns their `connection`, `flow` and `message` statements, and declare one `part` typed by it. Details: reference, section \"Containers and documentation\".\n   - SV-4: link functions with a package-level `flow`, and allocate each function to its system. StdV-1: a `#Standard` item def cited by a `ref item` owned by a part def or part (never a package). Details: reference, section \"SV-4, StdV-1 and the `ref item` citation\".\n   - Write a `requirement` for every timing, throughput or count the input implies, with the value marked. Prefer TBR: when a defensible estimate exists (typical domain values count), write it and flag it TBR (\"within 10 s (TBR) after the call is answered\"), with the requirement's doc/rationale saying why it is a best estimate and what would resolve it. Use TBD only when there is no basis for any estimate (\"within TBD s\"); minimise TBDs. Never write an assumed value unmarked, and never leave a requirement qualitative-only. List every TBD/TBR to the user at the end. Writing checklist (NASA SE handbook App. C): \"shall\" is a requirement, \"will\" a fact or purpose, \"should\" a goal; form \"The <product> shall <verb> ...\" in active voice; one thought per requirement; say what, not how; positive statements (avoid \"shall not\"); tolerances on performance values (less than, ±); no unverifiable terms (fast, easy, adequate, sufficient, robust, user-friendly, as appropriate, etc., and/or, minimize/maximize, -ly words); each requirement has a rationale, a unique id and traces to a capability or parent. When the input states or implies a timing between two events (call answered to responder dispatched), write one end-to-end requirement with that exact start and end event (value TBR per the rule above); optional sub-requirements may allocate the budget; link each sub-budget requirement to the end-to-end requirement with a model relation (`derivation`, or `subrequirement`), and trace each requirement to the capability it supports with a model relation (`dependency` or `satisfy`), not only in its text. Model each direct exchange the input names between two parties as one `connection`, `flow` or `message` between them; an intermediary performer (a call taker) is allowed when the input implies one. Put measurable needs from the source in `requirement` elements (`sysml_create_requirement`) linked with `sysml_create_relationship` `kind: \"satisfy\"` to the system that meets them; keep `@Vision` for capability intent. CV-2 is a capability breakdown (a capability is made of sub-capabilities), not a taxonomy of kinds: relate parent and child as the reference says, and do not use it to list types of the same thing. An end-to-end requirement is satisfied by a concrete system that composes the subsystems, not by an abstract parent. Allocate each operational performer to the system that carries it out (OV-to-SV) explicitly, not only through functions and activities. Every OV-2/SV-2 exchange needs an OV-5 activity or SV-4 function that produces or consumes its item, and an OV-2 exchange with an external performer (the caller) needs a matching SV-2 exchange; the plan warns when either is missing.\n   - Tag per view: AV-1 `@ArchitectureDescription`; CV-1/CV-2 `@Capability`; OV-1/OV-2/OV-6c `@OperationalPerformer`; OV-4 `@Organization`; OV-5a/OV-5b `@OperationalActivity` (allocate each OV-5b activity to the operational performer that carries it out); SV-1/SV-2/SV-10c `@System`; SV-4 `@SystemFunction`; SV-5a `allocate <function> to <activity>;`; StdV-1 `@Standard`; DIV-2 `item def` with typed attributes. The reference has the full rules for each.\n3. **Plan.** Call `sysml_dodaf_generate` with `{ \"root\": \"<package>\", \"plan\": true }` (writes nothing). Read `missing`, `gaps`, each view's `status` and `notes`. Details: reference, \"Plan step in full\".\n4. **Fill the gaps.** Tag or document what is missing, or, when a view is intentionally empty, add a standard SysML comment such as `comment /* OV-4 is intentionally left empty: the system is operated by one team. */` (anywhere under the root; the text must name the view id and say \"intentionally left empty\"; several ids may share one comment; case is ignored; the reason is reported on the view and its gaps are dropped; a marked view that also has content gets a note and its gaps are reported as normal) and tell the user; plan again. Gaps now also cover a missing measurable requirement (a number with a unit), a missing Standard, SV-2 flows with no matching SV-4 function flow, and SV-4 flows that carry no item or one that does not match the functions they join. Do not invent content to silence a gap; ask the user. SV views need at least two systems joined by `connection` with flows and messages; decomposing the named system into the subsystems its functions imply is normal modelling, but standards, numbers (a best estimate flagged (TBR), or TBD only with no basis), requirements and values the input does not imply are not. An organization the domain clearly implies (a 911 PSAP or call centre) may be modelled for OV-4 and must be reported to the user as an assumption; otherwise leave OV-4 empty and say so. Details: reference, \"Gap handling in full\".\n5. **Generate.** Call `sysml_dodaf_generate` without `plan` (options `folder`, `views`, `format`, `overwrite`, `refresh`, `title`; `title` is the document heading, default the root package name followed by \"DoDAF Architecture Description\"). It writes `docs/dodaf/<Root>.md`, images and `<Root>-<VIEW>.sysmld` diagrams; a file it did not write makes the call fail unless `overwrite: true`, which you set only when the user agrees. Details: reference, \"Generate step in full\".\n6. **Review.** Read the document and `sysml_read_diagram` for the diagrams. Check skipped or empty views, image notes such as \"image not exported\", and that tables say what the user meant. Report remaining gaps to the user.\n\n## Rules\n\n- The tool is refused in an untrusted workspace (`plan: true` still works). Tell the user to trust the workspace; do not look for a way around it.\n- Keep each view's diagram to about 20 elements. Split a complex view into sub-diagrams (per subsystem, per operational activity, per scenario) named consistently, e.g. `SV-4-<Function>`; sequence diagrams show only lifelines that send or receive a message. After creating diagrams, run `sysml_validate` and act on diagram-size warnings.\n- Folder paths are workspace-relative. Do not point `folder` at a directory holding files you want to keep: files the tool wrote are replaced and others are refused without `overwrite: true`.\n- Report editor deficiencies you hit (a view that cannot be drawn, a wrong table) to the user; file an issue only if they ask, as described above.\n"
    }
   },
   {
@@ -8102,6 +8102,111 @@
       "column": 17,
       "severity": "warning",
       "message": "Unresolved import target 'AHFCoreLib': no element with that name is visible here"
+     },
+     {
+      "file": "fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorwayTopics.sysml",
+      "line": 11,
+      "column": 2,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'service': no definition with that name is visible here"
+     },
+     {
+      "file": "fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorwayTopics.sysml",
+      "line": 19,
+      "column": 2,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'servicedd': no definition with that name is visible here"
+     },
+     {
+      "file": "fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorwayTopics.sysml",
+      "line": 22,
+      "column": 3,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'idd': no definition with that name is visible here"
+     },
+     {
+      "file": "fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorwayTopics.sysml",
+      "line": 28,
+      "column": 3,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'idd': no definition with that name is visible here"
+     },
+     {
+      "file": "fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorwayTopics.sysml",
+      "line": 47,
+      "column": 2,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'clouddd': no definition with that name is visible here"
+     },
+     {
+      "file": "fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorwayTopics.sysml",
+      "line": 48,
+      "column": 3,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'systemdd': no definition with that name is visible here"
+     },
+     {
+      "file": "fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorwayTopics.sysml",
+      "line": 49,
+      "column": 4,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'servicedd': no definition with that name is visible here"
+     },
+     {
+      "file": "fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorwayTopics.sysml",
+      "line": 50,
+      "column": 4,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'servicedd': no definition with that name is visible here"
+     },
+     {
+      "file": "fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorwayTopics.sysml",
+      "line": 70,
+      "column": 3,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'systemdd': no definition with that name is visible here"
+     },
+     {
+      "file": "fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorwayTopics.sysml",
+      "line": 71,
+      "column": 4,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'servicedd': no definition with that name is visible here"
+     },
+     {
+      "file": "fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorwayTopics.sysml",
+      "line": 72,
+      "column": 4,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'servicedd': no definition with that name is visible here"
+     },
+     {
+      "file": "fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorwayTopics.sysml",
+      "line": 73,
+      "column": 4,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'servicedd': no definition with that name is visible here"
+     },
+     {
+      "file": "fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorwayTopics.sysml",
+      "line": 104,
+      "column": 3,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'systemdd': no definition with that name is visible here"
+     },
+     {
+      "file": "fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorwayTopics.sysml",
+      "line": 105,
+      "column": 4,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'servicedd': no definition with that name is visible here"
+     },
+     {
+      "file": "fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorwayTopics.sysml",
+      "line": 106,
+      "column": 4,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'servicedd': no definition with that name is visible here"
      }
     ]
    }
@@ -8135,6 +8240,111 @@
       "column": 17,
       "severity": "warning",
       "message": "Unresolved import target 'AHFCoreLib': no element with that name is visible here"
+     },
+     {
+      "file": "fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorwayTopics.sysml",
+      "line": 11,
+      "column": 2,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'service': no definition with that name is visible here"
+     },
+     {
+      "file": "fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorwayTopics.sysml",
+      "line": 19,
+      "column": 2,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'servicedd': no definition with that name is visible here"
+     },
+     {
+      "file": "fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorwayTopics.sysml",
+      "line": 22,
+      "column": 3,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'idd': no definition with that name is visible here"
+     },
+     {
+      "file": "fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorwayTopics.sysml",
+      "line": 28,
+      "column": 3,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'idd': no definition with that name is visible here"
+     },
+     {
+      "file": "fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorwayTopics.sysml",
+      "line": 47,
+      "column": 2,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'clouddd': no definition with that name is visible here"
+     },
+     {
+      "file": "fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorwayTopics.sysml",
+      "line": 48,
+      "column": 3,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'systemdd': no definition with that name is visible here"
+     },
+     {
+      "file": "fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorwayTopics.sysml",
+      "line": 49,
+      "column": 4,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'servicedd': no definition with that name is visible here"
+     },
+     {
+      "file": "fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorwayTopics.sysml",
+      "line": 50,
+      "column": 4,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'servicedd': no definition with that name is visible here"
+     },
+     {
+      "file": "fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorwayTopics.sysml",
+      "line": 70,
+      "column": 3,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'systemdd': no definition with that name is visible here"
+     },
+     {
+      "file": "fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorwayTopics.sysml",
+      "line": 71,
+      "column": 4,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'servicedd': no definition with that name is visible here"
+     },
+     {
+      "file": "fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorwayTopics.sysml",
+      "line": 72,
+      "column": 4,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'servicedd': no definition with that name is visible here"
+     },
+     {
+      "file": "fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorwayTopics.sysml",
+      "line": 73,
+      "column": 4,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'servicedd': no definition with that name is visible here"
+     },
+     {
+      "file": "fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorwayTopics.sysml",
+      "line": 104,
+      "column": 3,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'systemdd': no definition with that name is visible here"
+     },
+     {
+      "file": "fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorwayTopics.sysml",
+      "line": 105,
+      "column": 4,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'servicedd': no definition with that name is visible here"
+     },
+     {
+      "file": "fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorwayTopics.sysml",
+      "line": 106,
+      "column": 4,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'servicedd': no definition with that name is visible here"
      }
     ]
    }
@@ -90049,7 +90259,7 @@
    },
    "ok": true,
    "result": {
-    "text": "# RequirementTest <!-- qn: RequirementTest -->\n\n1 **R** (requirement def) <!-- qn: RequirementTest::R -->\n\n1.1 **(unnamed requirement)** (requirement) <!-- qn:  -->\n\n1.2 **1 A** (requirement def) <!-- qn: RequirementTest::R::A -->\n\nText\n\n2 **R1** (requirement def) <!-- qn: RequirementTest::R1 -->\n\n3 **r1** (requirement) <!-- qn: RequirementTest::r1 -->\n\n4 **R2** (requirement def) <!-- qn: RequirementTest::R2 -->\n\nModel elements: constraint def C, constraint c, part p, part q, constraint c1, constraint c2, concern c3\n"
+    "text": "# RequirementTest <!-- qn: RequirementTest -->\n\n1 **R** (requirement def) <!-- qn: RequirementTest::R -->\n\n1.1 **(unnamed requirement)** (requirement)\n\n1.2 **1 A** (requirement def) <!-- qn: RequirementTest::R::A -->\n\nText\n\n2 **R1** (requirement def) <!-- qn: RequirementTest::R1 -->\n\n3 **r1** (requirement) <!-- qn: RequirementTest::r1 -->\n\n4 **R2** (requirement def) <!-- qn: RequirementTest::R2 -->\n\nModel elements: constraint def C, constraint c, part p, part q, constraint c1, constraint c2, concern c3\n"
    }
   },
   {
@@ -123386,6 +123596,153 @@
       "column": 20,
       "severity": "warning",
       "message": "Unresolved import target 'DoDAF': no element with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/dodaf-example/Rescue.sysml",
+      "line": 7,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'ArchitectureDescription': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/dodaf-example/Rescue.sysml",
+      "line": 16,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Capability': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/dodaf-example/Rescue.sysml",
+      "line": 18,
+      "column": 9,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Vision': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/dodaf-example/Rescue.sysml",
+      "line": 19,
+      "column": 9,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Capability': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/dodaf-example/Rescue.sysml",
+      "line": 19,
+      "column": 82,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Vision': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/dodaf-example/Rescue.sysml",
+      "line": 20,
+      "column": 9,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Capability': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/dodaf-example/Rescue.sysml",
+      "line": 20,
+      "column": 88,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Vision': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/dodaf-example/Rescue.sysml",
+      "line": 24,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Organization': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/dodaf-example/Rescue.sysml",
+      "line": 26,
+      "column": 9,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Organization': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/dodaf-example/Rescue.sysml",
+      "line": 27,
+      "column": 9,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Organization': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/dodaf-example/Rescue.sysml",
+      "line": 29,
+      "column": 13,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Organization': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/dodaf-example/Rescue.sysml",
+      "line": 34,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalPerformer': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/dodaf-example/Rescue.sysml",
+      "line": 35,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalPerformer': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/dodaf-example/Rescue.sysml",
+      "line": 36,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalPerformer': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/dodaf-example/Rescue.sysml",
+      "line": 37,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalExchange': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/dodaf-example/Rescue.sysml",
+      "line": 45,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalActivity': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/dodaf-example/Rescue.sysml",
+      "line": 57,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'System': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/dodaf-example/Rescue.sysml",
+      "line": 58,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'System': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/dodaf-example/Rescue.sysml",
+      "line": 62,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'SystemFunction': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/dodaf-example/Rescue.sysml",
+      "line": 63,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'SystemFunction': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/dodaf-example/Rescue.sysml",
+      "line": 68,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Standard': no definition with that name is visible here"
      }
     ]
    }
@@ -123405,6 +123762,153 @@
       "column": 20,
       "severity": "warning",
       "message": "Unresolved import target 'DoDAF': no element with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/dodaf-example/Rescue.sysml",
+      "line": 7,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'ArchitectureDescription': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/dodaf-example/Rescue.sysml",
+      "line": 16,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Capability': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/dodaf-example/Rescue.sysml",
+      "line": 18,
+      "column": 9,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Vision': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/dodaf-example/Rescue.sysml",
+      "line": 19,
+      "column": 9,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Capability': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/dodaf-example/Rescue.sysml",
+      "line": 19,
+      "column": 82,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Vision': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/dodaf-example/Rescue.sysml",
+      "line": 20,
+      "column": 9,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Capability': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/dodaf-example/Rescue.sysml",
+      "line": 20,
+      "column": 88,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Vision': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/dodaf-example/Rescue.sysml",
+      "line": 24,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Organization': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/dodaf-example/Rescue.sysml",
+      "line": 26,
+      "column": 9,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Organization': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/dodaf-example/Rescue.sysml",
+      "line": 27,
+      "column": 9,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Organization': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/dodaf-example/Rescue.sysml",
+      "line": 29,
+      "column": 13,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Organization': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/dodaf-example/Rescue.sysml",
+      "line": 34,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalPerformer': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/dodaf-example/Rescue.sysml",
+      "line": 35,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalPerformer': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/dodaf-example/Rescue.sysml",
+      "line": 36,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalPerformer': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/dodaf-example/Rescue.sysml",
+      "line": 37,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalExchange': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/dodaf-example/Rescue.sysml",
+      "line": 45,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalActivity': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/dodaf-example/Rescue.sysml",
+      "line": 57,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'System': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/dodaf-example/Rescue.sysml",
+      "line": 58,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'System': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/dodaf-example/Rescue.sysml",
+      "line": 62,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'SystemFunction': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/dodaf-example/Rescue.sysml",
+      "line": 63,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'SystemFunction': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/dodaf-example/Rescue.sysml",
+      "line": 68,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Standard': no definition with that name is visible here"
      }
     ]
    }
@@ -132854,6 +133358,244 @@
       "column": 20,
       "severity": "warning",
       "message": "Unresolved import target 'DoDAF': no element with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 9,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'ArchitectureDescription': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 10,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Capability': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 11,
+      "column": 6,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Vision': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 14,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Capability': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 15,
+      "column": 6,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Vision': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 18,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Capability': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 19,
+      "column": 6,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Vision': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 22,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalPerformer': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 25,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalPerformer': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 28,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalPerformer': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 31,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalPerformer': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 34,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Organization': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 45,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Organization': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 51,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalActivity': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 54,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalActivity': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 57,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalActivity': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 60,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalActivity': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 63,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalActivity': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 66,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalActivity': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 90,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'System': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 94,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'System': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 99,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'System': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 103,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'System': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 127,
+      "column": 6,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalExchange': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 130,
+      "column": 6,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalExchange': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 133,
+      "column": 6,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalExchange': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 136,
+      "column": 6,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalExchange': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 193,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Standard': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 197,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Standard': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 201,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'SystemFunction': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 204,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'SystemFunction': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 207,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'SystemFunction': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 210,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'SystemFunction': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 213,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'SystemFunction': no definition with that name is visible here"
      }
     ]
    }
@@ -132873,6 +133615,244 @@
       "column": 20,
       "severity": "warning",
       "message": "Unresolved import target 'DoDAF': no element with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 9,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'ArchitectureDescription': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 10,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Capability': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 11,
+      "column": 6,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Vision': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 14,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Capability': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 15,
+      "column": 6,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Vision': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 18,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Capability': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 19,
+      "column": 6,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Vision': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 22,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalPerformer': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 25,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalPerformer': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 28,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalPerformer': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 31,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalPerformer': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 34,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Organization': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 45,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Organization': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 51,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalActivity': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 54,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalActivity': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 57,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalActivity': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 60,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalActivity': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 63,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalActivity': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 66,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalActivity': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 90,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'System': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 94,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'System': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 99,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'System': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 103,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'System': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 127,
+      "column": 6,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalExchange': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 130,
+      "column": 6,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalExchange': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 133,
+      "column": 6,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalExchange': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 136,
+      "column": 6,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalExchange': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 193,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Standard': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 197,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Standard': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 201,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'SystemFunction': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 204,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'SystemFunction': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 207,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'SystemFunction': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 210,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'SystemFunction': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run12/model.sysml",
+      "line": 213,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'SystemFunction': no definition with that name is visible here"
      }
     ]
    }
@@ -150346,6 +151326,237 @@
       "column": 20,
       "severity": "warning",
       "message": "Unresolved import target 'DoDAF': no element with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 8,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'ArchitectureDescription': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 9,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Capability': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 10,
+      "column": 6,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Vision': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 13,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Capability': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 14,
+      "column": 6,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Vision': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 19,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Capability': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 20,
+      "column": 6,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Vision': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 23,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalPerformer': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 26,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalPerformer': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 29,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalPerformer': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 32,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalPerformer': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 35,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Organization': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 46,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Organization': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 100,
+      "column": 6,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalExchange': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 103,
+      "column": 6,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalExchange': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 106,
+      "column": 6,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalExchange': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 109,
+      "column": 6,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalExchange': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 120,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalActivity': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 123,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalActivity': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 126,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalActivity': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 129,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalActivity': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 132,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalActivity': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 135,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalActivity': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 159,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'System': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 165,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'System': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 173,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'System': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 207,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'SystemFunction': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 210,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'SystemFunction': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 213,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'SystemFunction': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 216,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'SystemFunction': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 219,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'SystemFunction': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 244,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Standard': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 248,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Standard': no definition with that name is visible here"
      }
     ]
    }
@@ -150365,6 +151576,237 @@
       "column": 20,
       "severity": "warning",
       "message": "Unresolved import target 'DoDAF': no element with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 8,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'ArchitectureDescription': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 9,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Capability': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 10,
+      "column": 6,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Vision': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 13,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Capability': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 14,
+      "column": 6,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Vision': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 19,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Capability': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 20,
+      "column": 6,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Vision': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 23,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalPerformer': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 26,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalPerformer': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 29,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalPerformer': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 32,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalPerformer': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 35,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Organization': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 46,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Organization': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 100,
+      "column": 6,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalExchange': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 103,
+      "column": 6,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalExchange': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 106,
+      "column": 6,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalExchange': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 109,
+      "column": 6,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalExchange': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 120,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalActivity': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 123,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalActivity': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 126,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalActivity': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 129,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalActivity': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 132,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalActivity': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 135,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'OperationalActivity': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 159,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'System': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 165,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'System': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 173,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'System': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 207,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'SystemFunction': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 210,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'SystemFunction': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 213,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'SystemFunction': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 216,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'SystemFunction': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 219,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'SystemFunction': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 244,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Standard': no definition with that name is visible here"
+     },
+     {
+      "file": "test/fixtures/run13/model.sysml",
+      "line": 248,
+      "column": 5,
+      "severity": "warning",
+      "message": "Unresolved metadata tag 'Standard': no definition with that name is visible here"
      }
     ]
    }
@@ -202072,7 +203514,8 @@
       "status": "skipped",
       "diagram": "test/fixtures/dodaf-example/Rescue-SV-1-Structure.sysmld",
       "diagramCreated": true,
-      "note": "SV-1-Structure; image not exported: only the diagram view in VS Code draws diagram images"
+      "note": "SV-1-Structure; image not exported: only the diagram view in VS Code draws diagram images",
+      "partOf": "SV-1"
      },
      {
       "id": "SV-2",
@@ -202169,7 +203612,8 @@
      }
     ],
     "missing": {},
-    "notice": "Some diagram images could not be drawn, so the document links none of them. Only the diagram view in VS Code draws images: generate through MCP in VS Code (sysml_dodaf_generate) to get them."
+    "notice": "Some diagram images could not be drawn, so the document links none of them. Only the diagram view in VS Code draws images: generate through MCP in VS Code (sysml_dodaf_generate) to get them.",
+    "viewCount": 17
    },
    "texts": {
     "test/fixtures/dodaf-example/Rescue-CV-2.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Rescue\",\n  \"sources\": [\n    \"test/fixtures/dodaf-example/Rescue.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Rescue::RescueCapability\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Rescue::RescueCapability::DispatchCapability\",\n      \"parent\": \"n2\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Rescue::RescueCapability::LocateCapability\",\n      \"parent\": \"n2\"\n    }\n  ],\n  \"edges\": [],\n  \"dodaf\": true\n}\n",
@@ -202182,7 +203626,7 @@
     "test/fixtures/dodaf-example/Rescue-SV-2.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"interconnection\",\n  \"root\": \"Rescue::callSystem\",\n  \"sources\": [\n    \"test/fixtures/dodaf-example/Rescue.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Rescue::callSystem\"\n    }\n  ],\n  \"edges\": [],\n  \"dodaf\": true\n}\n",
     "test/fixtures/dodaf-example/Rescue-SV-4.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"actionFlow\",\n  \"root\": \"Rescue::RecordCall\",\n  \"sources\": [\n    \"test/fixtures/dodaf-example/Rescue.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Rescue::RecordCall\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Rescue::ShowPosition\"\n    }\n  ],\n  \"edges\": [],\n  \"dodaf\": true\n}\n",
     "test/fixtures/dodaf-example/Rescue-SV-10c.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"sequence\",\n  \"root\": \"Rescue\",\n  \"sources\": [\n    \"test/fixtures/dodaf-example/Rescue.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Rescue\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Rescue::dispatcher\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Rescue::responder\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Rescue::caller\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"ref\": \"Rescue::reportIncident\",\n      \"source\": \"n6\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e2\",\n      \"ref\": \"Rescue::sendTeam\",\n      \"source\": \"n4\",\n      \"target\": \"n5\"\n    }\n  ],\n  \"dodaf\": true\n}\n",
-    "docs/dodaf/Rescue.md": "<!-- generated by sysml_dodaf_generate -->\n# Rescue DoDAF Architecture Description\n\n## AV-1 Overview and Summary Information\n\n| Field | Value |\n| --- | --- |\n| Architecture | Rescue |\n| Description | A small search and rescue coordination architecture. Dispatch hears of an incident and sends a rescue team. |\n| Purpose | Show how an incident is received, dispatched and resolved |\n| Scope | One regional rescue service |\n| Viewpoint | Search and rescue |\n| Date created | 2026-01-10 |\n| Date modified | 2026-02-01 |\n\n## AV-2 Integrated Dictionary\n\n| Name | Kind | Definition | Attributes |\n| --- | --- | --- | --- |\n| caller | Performer | Person who reports the incident. |  |\n| CallSystem | Part |  |  |\n| callSystem | System (resource performer) | Records calls. |  |\n| DispatchCapability | Capability | Assign the nearest team. |  |\n| DispatchCenter | Organization | Takes calls and assigns teams. |  |\n| dispatcher | Performer | Person who assigns the team. |  |\n| FieldDivision | Organization | Teams that go out. |  |\n| HandleIncident | Operational Activity | Receive, dispatch and resolve an incident. |  |\n| IncidentReport | Data item |  | id : String<br>location : String<br>notes : String |\n| incidentReport | Resource Flow (OV-2) | The report that moves between performers. |  |\n| iso22320 | Standard | Emergency management standard. |  |\n| LocateCapability | Capability | Find the position of the caller. |  |\n| MapSystem | Part |  |  |\n| mapSystem | System (resource performer) | Shows positions. |  |\n| RecordCall | System Function (SV-4) | Store the call details. |  |\n| Rescue | Architectural Description (AV-1) | A small search and rescue coordination architecture. Dispatch hears of an incident and sends a rescue team. |  |\n| RescueCapability | Capability | Recover people in distress quickly. |  |\n| RescueService | Organization | The regional rescue service. |  |\n| responder | Performer | Person who reaches the incident. |  |\n| ShowPosition | System Function (SV-4) | Display the caller position. |  |\n| Team1 | Organization | First response team. |  |\n\n## CV-1 Vision\n\n| Capability | Description | Vision |\n| --- | --- | --- |\n| RescueCapability | Recover people in distress quickly. | Every call is answered within one minute. |\n| DispatchCapability | Assign the nearest team. | No call is left waiting. |\n| LocateCapability | Find the position of the caller. | Position known within 50 metres. |\n\n## CV-2 Capability Taxonomy\n\n_No capability specialises another; the taxonomy is flat._\n\n_The image for this view could not be produced._\n\n## OV-1 High-Level Operational Concept Graphic\n\nShow how an incident is received, dispatched and resolved\n\n_This concept graphic is drawn from the model: the operational performers and the connections between them. The operational exchanges are shown in OV-2._\n\n_The image for this view could not be produced._\n\n## OV-2 Operational Resource Flow Description\n\n_The image for this view could not be produced._\n\n## OV-4 Organizational Relationships Chart\n\n| Level | Organization | Description |\n| --- | --- | --- |\n| 1 | RescueService | The regional rescue service. |\n| 2 | &nbsp;&nbsp;DispatchCenter | Takes calls and assigns teams. |\n| 2 | &nbsp;&nbsp;FieldDivision | Teams that go out. |\n| 3 | &nbsp;&nbsp;&nbsp;&nbsp;Team1 | First response team. |\n\n## OV-5a Operational Activity Decomposition Tree\n\n| Level | Activity | Description |\n| --- | --- | --- |\n| 1 | HandleIncident | Receive, dispatch and resolve an incident. |\n| 2 | &nbsp;&nbsp;receive | Take the call. |\n| 2 | &nbsp;&nbsp;dispatch | Send a team. |\n| 2 | &nbsp;&nbsp;resolve | Resolve the incident. |\n\n## OV-5b Operational Activity Model\n\nEach diagram shows one operational activity: the activities it contains, the successions and item flows between them.\n\n_The image for this view could not be produced._\n\n## OV-6c Event-Trace Description\n\n_The image for this view could not be produced._\n\n## SV-1 Systems Interface Description\n\n_No interfaces between systems are modelled._\n\n_The image for this view could not be produced._\n\n## SV-2 Systems Resource Flow Description\n\n_No resource flows between systems are modelled._\n\n_The image for this view could not be produced._\n\n## SV-4 Systems Functionality Description\n\nThe system functions and the functional flows between them. No system is recorded as performing them, so they are not drawn inside systems.\n\n_The image for this view could not be produced._\n\n## SV-5a Operational Activity to Systems Function Traceability Matrix\n\n| Activity / Function | RecordCall | ShowPosition |\n| --- | --- | --- |\n| HandleIncident | X | X |\n\nThe model has no requirements to trace.\n\n## SV-10c Systems Event-Trace Description\n\n_The image for this view could not be produced._\n\n## StdV-1 Standards Profile\n\n| Standard | Identifier | Title | Cited by |\n| --- | --- | --- | --- |\n| iso22320 | ISO 22320 | Emergency management | audit |\n\n## DIV-2 Logical Data Model\n\n| Entity | Attribute | Type | Multiplicity |\n| --- | --- | --- | --- |\n| IncidentReport | id | String | \\[1\\] |\n| IncidentReport | location | String | \\[1\\] |\n| IncidentReport | notes | String | \\[0..1\\] |\n"
+    "docs/dodaf/Rescue.md": "<!-- generated by sysml_dodaf_generate -->\n# Rescue DoDAF Architecture Description\n\n## AV-1 Overview and Summary Information\n\n| Field | Value |\n| --- | --- |\n| Architecture | Rescue |\n| Description | A small search and rescue coordination architecture. Dispatch hears of an incident and sends a rescue team. |\n| Purpose | Show how an incident is received, dispatched and resolved |\n| Scope | One regional rescue service |\n| Viewpoint | Search and rescue |\n| Date created | 2026-01-10 |\n| Date modified | 2026-02-01 |\n\n## AV-2 Integrated Dictionary\n\n| Name | Kind | Definition | Attributes |\n| --- | --- | --- | --- |\n| caller | Performer | Person who reports the incident. |  |\n| CallSystem | Part |  |  |\n| callSystem | System (resource performer) | Records calls. |  |\n| DispatchCapability | Capability | Assign the nearest team. |  |\n| DispatchCenter | Organization | Takes calls and assigns teams. |  |\n| dispatcher | Performer | Person who assigns the team. |  |\n| FieldDivision | Organization | Teams that go out. |  |\n| HandleIncident | Operational Activity | Receive, dispatch and resolve an incident. |  |\n| IncidentReport | Data item |  | id : String<br>location : String<br>notes : String |\n| incidentReport | Resource Flow (OV-2) | The report that moves between performers. |  |\n| iso22320 | Standard | Emergency management standard. |  |\n| LocateCapability | Capability | Find the position of the caller. |  |\n| MapSystem | Part |  |  |\n| mapSystem | System (resource performer) | Shows positions. |  |\n| RecordCall | System Function (SV-4) | Store the call details. |  |\n| Rescue | Architectural Description (AV-1) | A small search and rescue coordination architecture. Dispatch hears of an incident and sends a rescue team. |  |\n| RescueCapability | Capability | Recover people in distress quickly. |  |\n| RescueService | Organization | The regional rescue service. |  |\n| responder | Performer | Person who reaches the incident. |  |\n| ShowPosition | System Function (SV-4) | Display the caller position. |  |\n| Team1 | Organization | First response team. |  |\n\n## CV-1 Vision\n\n| Capability | Description | Vision |\n| --- | --- | --- |\n| RescueCapability | Recover people in distress quickly. | Every call is answered within one minute. |\n| DispatchCapability | Assign the nearest team. | No call is left waiting. |\n| LocateCapability | Find the position of the caller. | Position known within 50 metres. |\n\n## CV-2 Capability Taxonomy\n\n_No capability specialises another; the taxonomy is flat._\n\n_The image for this view could not be produced._\n\n![CV-2 Capability Taxonomy](../../test/fixtures/dodaf-example/Rescue-CV-2.sysmld)\n\n## OV-1 High-Level Operational Concept Graphic\n\nShow how an incident is received, dispatched and resolved\n\n_This concept graphic is drawn from the model: the operational performers and the connections between them. The operational exchanges are shown in OV-2._\n\n_The image for this view could not be produced._\n\n![OV-1 High-Level Operational Concept Graphic](../../test/fixtures/dodaf-example/Rescue-OV-1.sysmld)\n\n## OV-2 Operational Resource Flow Description\n\n_The image for this view could not be produced._\n\n![OV-2 Operational Resource Flow Description](../../test/fixtures/dodaf-example/Rescue-OV-2.sysmld)\n\n## OV-4 Organizational Relationships Chart\n\n| Level | Organization | Description |\n| --- | --- | --- |\n| 1 | RescueService | The regional rescue service. |\n| 2 | &nbsp;&nbsp;DispatchCenter | Takes calls and assigns teams. |\n| 2 | &nbsp;&nbsp;FieldDivision | Teams that go out. |\n| 3 | &nbsp;&nbsp;&nbsp;&nbsp;Team1 | First response team. |\n\n## OV-5a Operational Activity Decomposition Tree\n\n| Level | Activity | Description |\n| --- | --- | --- |\n| 1 | HandleIncident | Receive, dispatch and resolve an incident. |\n| 2 | &nbsp;&nbsp;receive | Take the call. |\n| 2 | &nbsp;&nbsp;dispatch | Send a team. |\n| 2 | &nbsp;&nbsp;resolve | Resolve the incident. |\n\n## OV-5b Operational Activity Model\n\nEach diagram shows one operational activity: the activities it contains, the successions and item flows between them.\n\n_The image for this view could not be produced._\n\n![OV-5b](../../test/fixtures/dodaf-example/Rescue-OV-5b-HandleIncident.sysmld)\n\n_OV-5b: flow of the operational activity HandleIncident, its activities and the flows between them._\n\n## OV-6c Event-Trace Description\n\n_The image for this view could not be produced._\n\n![OV-6c Event-Trace Description](../../test/fixtures/dodaf-example/Rescue-OV-6c.sysmld)\n\n## SV-1 Systems Interface Description\n\n_No interfaces between systems are modelled._\n\n_The image for this view could not be produced._\n\n![SV-1 Systems Interface Description](../../test/fixtures/dodaf-example/Rescue-SV-1.sysmld)\n\n### SV-1 structure\n\n![SV-1-Structure](../../test/fixtures/dodaf-example/Rescue-SV-1-Structure.sysmld)\n\n## SV-2 Systems Resource Flow Description\n\n_No resource flows between systems are modelled._\n\n_The image for this view could not be produced._\n\n![SV-2 Systems Resource Flow Description](../../test/fixtures/dodaf-example/Rescue-SV-2.sysmld)\n\n## SV-4 Systems Functionality Description\n\nThe system functions and the functional flows between them. No system is recorded as performing them, so they are not drawn inside systems.\n\n_The image for this view could not be produced._\n\n![SV-4](../../test/fixtures/dodaf-example/Rescue-SV-4.sysmld)\n\n_SV-4: the system functions and the functional flows between them (not grouped by system: no function is allocated to a system)._\n\n## SV-5a Operational Activity to Systems Function Traceability Matrix\n\n| Activity / Function | RecordCall | ShowPosition |\n| --- | --- | --- |\n| HandleIncident | X | X |\n\nThe model has no requirements to trace.\n\n## SV-10c Systems Event-Trace Description\n\n_The image for this view could not be produced._\n\n![SV-10c Systems Event-Trace Description](../../test/fixtures/dodaf-example/Rescue-SV-10c.sysmld)\n\n## StdV-1 Standards Profile\n\n| Standard | Identifier | Title | Cited by |\n| --- | --- | --- | --- |\n| iso22320 | ISO 22320 | Emergency management | audit |\n\n## DIV-2 Logical Data Model\n\n| Entity | Attribute | Type | Multiplicity |\n| --- | --- | --- | --- |\n| IncidentReport | id | String | \\[1\\] |\n| IncidentReport | location | String | \\[1\\] |\n| IncidentReport | notes | String | \\[0..1\\] |\n"
    }
   },
   {
@@ -202280,7 +203724,8 @@
       "diagram": "test/fixtures/dodaf-example/Rescue-SV-1-Structure.sysmld",
       "diagramCreated": false,
       "note": "SV-1 structure: Rescue",
-      "image": "docs/dodaf/images/SV-1-Structure.svg"
+      "image": "docs/dodaf/images/SV-1-Structure.svg",
+      "partOf": "SV-1"
      },
      {
       "id": "SV-2",
@@ -202336,7 +203781,8 @@
       "message": "SV-4 shows system functions without flows to the others (RecordCall, ShowPosition): add `succession` or `flow` statements between the @SystemFunction actions"
      }
     ],
-    "missing": {}
+    "missing": {},
+    "viewCount": 17
    }
   },
   {
@@ -202386,7 +203832,8 @@
       "status": "skipped",
       "diagram": "test/fixtures/dodaf-example/Rescue-SV-1-Structure.sysmld",
       "diagramCreated": true,
-      "note": "SV-1-Structure; image not exported: only the diagram view in VS Code draws diagram images"
+      "note": "SV-1-Structure; image not exported: only the diagram view in VS Code draws diagram images",
+      "partOf": "SV-1"
      },
      {
       "id": "SV-4",
@@ -202433,14 +203880,15 @@
      }
     ],
     "missing": {},
-    "notice": "Some diagram images could not be drawn, so the document links none of them. Only the diagram view in VS Code draws images: generate through MCP in VS Code (sysml_dodaf_generate) to get them."
+    "notice": "Some diagram images could not be drawn, so the document links none of them. Only the diagram view in VS Code draws images: generate through MCP in VS Code (sysml_dodaf_generate) to get them.",
+    "viewCount": 5
    },
    "texts": {
     "test/fixtures/dodaf-example/Rescue-OV-5b-HandleIncident.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"actionFlow\",\n  \"root\": \"Rescue::HandleIncident\",\n  \"sources\": [\n    \"test/fixtures/dodaf-example/Rescue.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Rescue::HandleIncident\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Rescue::HandleIncident::receive\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Rescue::HandleIncident::dispatch\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Rescue::HandleIncident::resolve\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"locator\": {\n        \"owner\": \"Rescue::HandleIncident\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"receive\",\n          \"dispatch\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e2\",\n      \"locator\": {\n        \"owner\": \"Rescue::HandleIncident\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"dispatch\",\n          \"resolve\"\n        ]\n      },\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    }\n  ],\n  \"dodaf\": true\n}\n",
     "test/fixtures/dodaf-example/Rescue-SV-1.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"interconnection\",\n  \"root\": \"Rescue::callSystem\",\n  \"sources\": [\n    \"test/fixtures/dodaf-example/Rescue.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Rescue::callSystem\"\n    }\n  ],\n  \"edges\": [],\n  \"dodaf\": true\n}\n",
     "test/fixtures/dodaf-example/Rescue-SV-1-Structure.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Rescue\",\n  \"sources\": [\n    \"test/fixtures/dodaf-example/Rescue.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Rescue::CallSystem\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Rescue::MapSystem\"\n    }\n  ],\n  \"edges\": [],\n  \"dodaf\": true\n}\n",
     "test/fixtures/dodaf-example/Rescue-SV-4.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"actionFlow\",\n  \"root\": \"Rescue::RecordCall\",\n  \"sources\": [\n    \"test/fixtures/dodaf-example/Rescue.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Rescue::RecordCall\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Rescue::ShowPosition\"\n    }\n  ],\n  \"edges\": [],\n  \"dodaf\": true\n}\n",
-    "out/arch/Rescue.md": "<!-- generated by sysml_dodaf_generate -->\n# Rescue DoDAF Architecture Description\n\n## AV-1 Overview and Summary Information\n\n| Field | Value |\n| --- | --- |\n| Architecture | Rescue |\n| Description | A small search and rescue coordination architecture. Dispatch hears of an incident and sends a rescue team. |\n| Purpose | Show how an incident is received, dispatched and resolved |\n| Scope | One regional rescue service |\n| Viewpoint | Search and rescue |\n| Date created | 2026-01-10 |\n| Date modified | 2026-02-01 |\n\n## OV-5b Operational Activity Model\n\nEach diagram shows one operational activity: the activities it contains, the successions and item flows between them.\n\n_The image for this view could not be produced._\n\n## SV-1 Systems Interface Description\n\n_No interfaces between systems are modelled._\n\n_The image for this view could not be produced._\n\n## SV-4 Systems Functionality Description\n\nThe system functions and the functional flows between them. No system is recorded as performing them, so they are not drawn inside systems.\n\n_The image for this view could not be produced._\n\n## DIV-2 Logical Data Model\n\n| Entity | Attribute | Type | Multiplicity |\n| --- | --- | --- | --- |\n| IncidentReport | id | String | \\[1\\] |\n| IncidentReport | location | String | \\[1\\] |\n| IncidentReport | notes | String | \\[0..1\\] |\n"
+    "out/arch/Rescue.md": "<!-- generated by sysml_dodaf_generate -->\n# Rescue DoDAF Architecture Description\n\n## AV-1 Overview and Summary Information\n\n| Field | Value |\n| --- | --- |\n| Architecture | Rescue |\n| Description | A small search and rescue coordination architecture. Dispatch hears of an incident and sends a rescue team. |\n| Purpose | Show how an incident is received, dispatched and resolved |\n| Scope | One regional rescue service |\n| Viewpoint | Search and rescue |\n| Date created | 2026-01-10 |\n| Date modified | 2026-02-01 |\n\n## OV-5b Operational Activity Model\n\nEach diagram shows one operational activity: the activities it contains, the successions and item flows between them.\n\n_The image for this view could not be produced._\n\n![OV-5b](../../test/fixtures/dodaf-example/Rescue-OV-5b-HandleIncident.sysmld)\n\n_OV-5b: flow of the operational activity HandleIncident, its activities and the flows between them._\n\n## SV-1 Systems Interface Description\n\n_No interfaces between systems are modelled._\n\n_The image for this view could not be produced._\n\n![SV-1 Systems Interface Description](../../test/fixtures/dodaf-example/Rescue-SV-1.sysmld)\n\n### SV-1 structure\n\n![SV-1-Structure](../../test/fixtures/dodaf-example/Rescue-SV-1-Structure.sysmld)\n\n## SV-4 Systems Functionality Description\n\nThe system functions and the functional flows between them. No system is recorded as performing them, so they are not drawn inside systems.\n\n_The image for this view could not be produced._\n\n![SV-4](../../test/fixtures/dodaf-example/Rescue-SV-4.sysmld)\n\n_SV-4: the system functions and the functional flows between them (not grouped by system: no function is allocated to a system)._\n\n## DIV-2 Logical Data Model\n\n| Entity | Attribute | Type | Multiplicity |\n| --- | --- | --- | --- |\n| IncidentReport | id | String | \\[1\\] |\n| IncidentReport | location | String | \\[1\\] |\n| IncidentReport | notes | String | \\[0..1\\] |\n"
    }
   },
   {
@@ -202585,7 +204033,8 @@
       "status": "skipped",
       "diagram": "test/fixtures/run12/Model-SV-1-Structure.sysmld",
       "diagramCreated": true,
-      "note": "SV-1-Structure; image not exported: only the diagram view in VS Code draws diagram images"
+      "note": "SV-1-Structure; image not exported: only the diagram view in VS Code draws diagram images",
+      "partOf": "SV-1"
      },
      {
       "id": "SV-2",
@@ -202671,10 +204120,16 @@
      {
       "view": "SV-10c",
       "message": "SV-10c image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "view": "SV-2",
+      "element": "Model::operations::handOffIncident",
+      "message": "OV-2 exchange of IncidentReport has no SV-2 exchange between systems (an external performer such as the caller is missing from SV-2): add a #System for that performer and a flow of IncidentReport to or from it"
      }
     ],
     "missing": {},
-    "notice": "Some diagram images could not be drawn, so the document links none of them. Only the diagram view in VS Code draws images: generate through MCP in VS Code (sysml_dodaf_generate) to get them."
+    "notice": "Some diagram images could not be drawn, so the document links none of them. Only the diagram view in VS Code draws images: generate through MCP in VS Code (sysml_dodaf_generate) to get them.",
+    "viewCount": 17
    },
    "texts": {
     "test/fixtures/run12/Model-CV-2.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model\",\n  \"sources\": [\n    \"test/fixtures/run12/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::EmergencyResponse\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::CallHandling\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::IncidentDispatch\"\n    }\n  ],\n  \"edges\": [],\n  \"dodaf\": true\n}\n",
@@ -202685,7 +204140,7 @@
     "test/fixtures/run12/Model-SV-1-Structure.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model\",\n  \"sources\": [\n    \"test/fixtures/run12/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::CallSystem\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::CadSystem\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::RadioSystem\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::VehicleLocator\"\n    }\n  ],\n  \"edges\": [],\n  \"dodaf\": true\n}\n",
     "test/fixtures/run12/Model-SV-2.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"interconnection\",\n  \"root\": \"Model::dispatchSystems\",\n  \"sources\": [\n    \"test/fixtures/run12/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model::dispatchSystems\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::dispatchSystems::callSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::dispatchSystems::cadSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::dispatchSystems::radioSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::dispatchSystems::vehicleLocator\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e4\",\n      \"ref\": \"Model::dispatchSystems::callData\",\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e5\",\n      \"ref\": \"Model::dispatchSystems::orderData\",\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e6\",\n      \"ref\": \"Model::dispatchSystems::positionData\",\n      \"source\": \"n5\",\n      \"target\": \"n3\"\n    }\n  ],\n  \"dodaf\": true\n}\n",
     "test/fixtures/run12/Model-SV-10c.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"sequence\",\n  \"root\": \"Model::dispatchSystems\",\n  \"sources\": [\n    \"test/fixtures/run12/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model::dispatchSystems\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::dispatchSystems::callSystem\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::dispatchSystems::cadSystem\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::dispatchSystems::radioSystem\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"ref\": \"Model::dispatchSystems::deliverCall\",\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e2\",\n      \"ref\": \"Model::dispatchSystems::sendOrderMsg\",\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    }\n  ],\n  \"dodaf\": true\n}\n",
-    "docs/dodaf/Model.md": "<!-- generated by sysml_dodaf_generate -->\n# Model DoDAF Architecture Description\n\n## AV-1 Overview and Summary Information\n\n| Field | Value |\n| --- | --- |\n| Architecture | Model |\n| Description | Emergency dispatch architecture: takes 911 calls and sends responders to incidents. |\n| Purpose | Describe how the emergency dispatch enterprise receives 911 calls and dispatches responders to incidents. |\n| Scope | Public safety answering point, dispatch center and field responders for one county. |\n| Date modified | 2026-12-02 |\n\n## AV-2 Integrated Dictionary\n\n| Name | Kind | Definition | Attributes |\n| --- | --- | --- | --- |\n| AnswerCall | Operational Activity | Answer an incoming 911 call and obtain the caller location. |  |\n| AnswerWithinTenSeconds | Requirement | The system shall answer 90 percent of 911 calls within 10 seconds of arrival. |  |\n| AssignResponder | Operational Activity | Select the nearest suitable responder unit for the incident. |  |\n| CadSystem | System (resource performer) | Computer-aided dispatch system that records incidents and recommends responder assignments. |  |\n| callData | Flow | Call data and caller location sent to CAD. |  |\n| Caller | Performer | Member of the public who dials 911 to report an emergency. |  |\n| CallHandling | Capability | Ability to answer, locate and triage 911 calls. |  |\n| CallSystem | System (resource performer) | Telephony system that receives 911 calls and provides caller location. |  |\n| CallTaker | Performer | Operator who answers 911 calls and records the incident. |  |\n| ClassifyIncident | Operational Activity | Determine the incident type and priority from the caller's report. |  |\n| Dispatcher | Performer | Operator who assigns responders to incidents and monitors their status. |  |\n| DispatchOrder | Data item | Instruction sending a responder unit to an incident. | unitId : String<br>destination : String |\n| DispatchWithinSixtySeconds | Requirement | The system shall dispatch a responder within 60 seconds of call answer for high-priority incidents. |  |\n| EmergencyCall | Data item | A 911 call with the caller's voice and location. | callerNumber : String<br>callerLocation : String |\n| EmergencyResponse | Capability | Ability to get the right responders to an emergency quickly. |  |\n| HandleEmergency | Operational Activity | End-to-end handling of an emergency from 911 call to incident closure. |  |\n| handOffIncident | Resource Flow (OV-2) | Call taker hands the classified incident to the dispatcher. |  |\n| IncidentDispatch | Capability | Ability to assign and send responders to an incident and track them. |  |\n| IncidentReport | Data item | Record of the incident type, priority and location. | incidentType : String<br>priority : Integer |\n| Model | Architectural Description (AV-1) | Emergency dispatch architecture: takes 911 calls and sends responders to incidents. |  |\n| Nena_i3 | Standard | NENA i3 standard for next-generation 911 call delivery. | id |\n| orderData | Flow | Dispatch order sent to the radio network. |  |\n| P25Radio | Standard | APCO Project 25 standard for public safety land mobile radio. | id |\n| positionData | Flow | Unit positions sent to CAD. |  |\n| Psap | Organization | Public safety answering point that receives 911 calls and dispatches responders. |  |\n| RadioSystem | System (resource performer) | Radio network that carries dispatch messages to responder units. |  |\n| ReceiveCall | System Function (SV-4) | Accept and route an incoming 911 call and its location data. |  |\n| RecommendUnit | System Function (SV-4) | Recommend the nearest available responder unit for an incident. |  |\n| RecordIncident | System Function (SV-4) | Create and store the incident record with its type and priority. |  |\n| reportEmergency | Resource Flow (OV-2) | Caller reports the emergency by phone. |  |\n| reportStatus | Resource Flow (OV-2) | Responder reports its status to the dispatcher. |  |\n| ReportUnitPosition | System Function (SV-4) | Report responder unit positions and availability. |  |\n| Responder | Performer | Police, fire or medical unit sent to an incident. |  |\n| ResponderAgency | Organization | Police, fire and emergency medical agencies that field responders. |  |\n| sendOrder | Resource Flow (OV-2) | Dispatcher orders the responder to the incident. |  |\n| SendResponder | Operational Activity | Notify the assigned responder and send it to the incident scene. |  |\n| TrackIncident | Operational Activity | Monitor responder status until the incident is closed. |  |\n| TransmitOrder | System Function (SV-4) | Transmit a dispatch order to the responder unit over the radio network. |  |\n| UnitStatus | Data item | Position and availability of a responder unit. | unitId : String<br>available : Boolean |\n| VehicleLocator | System (resource performer) | Automatic vehicle location service that reports responder unit positions. |  |\n\n## CV-1 Vision\n\n| Capability | Description | Vision |\n| --- | --- | --- |\n| EmergencyResponse | Ability to get the right responders to an emergency quickly. | Every 911 caller reaches help and the nearest suitable responder is on the way within minutes. |\n| CallHandling | Ability to answer, locate and triage 911 calls. | Every 911 call is answered and the caller and incident are located. |\n| IncidentDispatch | Ability to assign and send responders to an incident and track them. | The nearest suitable responder is assigned and dispatched within seconds of triage. |\n\n## CV-2 Capability Taxonomy\n\n_The image for this view could not be produced._\n\n## OV-1 High-Level Operational Concept Graphic\n\nDescribe how the emergency dispatch enterprise receives 911 calls and dispatches responders to incidents.\n\n_This concept graphic is drawn from the model: the operational performers and the connections between them. The operational exchanges are shown in OV-2._\n\n_The image for this view could not be produced._\n\n## OV-2 Operational Resource Flow Description\n\n_The image for this view could not be produced._\n\n## OV-4 Organizational Relationships Chart\n\n| Level | Organization | Description |\n| --- | --- | --- |\n| 1 | Psap | Public safety answering point that receives 911 calls and dispatches responders. |\n| 2 | &nbsp;&nbsp;callTaker : CallTaker | Call takers staffed in the PSAP. |\n| 2 | &nbsp;&nbsp;dispatcher : Dispatcher | Dispatchers staffed in the PSAP. |\n| 1 | ResponderAgency | Police, fire and emergency medical agencies that field responders. |\n| 2 | &nbsp;&nbsp;responder : Responder | Responder units fielded by the agency. |\n\n## OV-5a Operational Activity Decomposition Tree\n\n| Level | Activity | Description |\n| --- | --- | --- |\n| 1 | HandleEmergency | End-to-end handling of an emergency from 911 call to incident closure. |\n| 2 | &nbsp;&nbsp;AnswerCall (answerCall) | Answer the incoming 911 call. |\n| 2 | &nbsp;&nbsp;ClassifyIncident (classifyIncident) | Classify the incident type and priority. |\n| 2 | &nbsp;&nbsp;AssignResponder (assignResponder) | Assign the nearest suitable responder. |\n| 2 | &nbsp;&nbsp;SendResponder (sendResponder) | Send the responder to the scene. |\n| 2 | &nbsp;&nbsp;TrackIncident (trackIncident) | Track the responder until the incident closes. |\n\n## OV-5b Operational Activity Model\n\nEach diagram shows one operational activity: the activities it contains, the successions and item flows between them.\n\n_The image for this view could not be produced._\n\n## OV-6c Event-Trace Description\n\n_The image for this view could not be produced._\n\n## SV-1 Systems Interface Description\n\n_The image for this view could not be produced._\n\n## SV-2 Systems Resource Flow Description\n\n_The image for this view could not be produced._\n\n## SV-4 Systems Functionality Description\n\nThe functions the systems perform, drawn inside the system that performs each one, with the functional flows between them.\n\n_The image for this view could not be produced._\n\n**Functions per system**\n\n| System | Functions |\n| --- | --- |\n| CadSystem | RecommendUnit, RecordIncident |\n| CallSystem | ReceiveCall |\n| RadioSystem | TransmitOrder |\n| VehicleLocator | ReportUnitPosition |\n\n## SV-5a Operational Activity to Systems Function Traceability Matrix\n\n| Activity / Function | ReceiveCall | RecommendUnit | RecordIncident | ReportUnitPosition | TransmitOrder |\n| --- | --- | --- | --- | --- | --- |\n| AnswerCall | X |  |  |  |  |\n| AssignResponder |  | X |  |  |  |\n| ClassifyIncident |  |  | X |  |  |\n| SendResponder |  |  |  |  | X |\n| TrackIncident |  |  |  | X |  |\n\n\n**Requirements traceability**\n\n| Id | Requirement | Text | Satisfied by |\n| --- | --- | --- | --- |\n| REQ-1 | AnswerWithinTenSeconds | The system shall answer 90 percent of 911 calls within 10 seconds of arrival. | CallSystem |\n| REQ-2 | DispatchWithinSixtySeconds | The system shall dispatch a responder within 60 seconds of call answer for high-priority incidents. | CadSystem |\n\n## SV-10c Systems Event-Trace Description\n\n_The image for this view could not be produced._\n\n## StdV-1 Standards Profile\n\n| Standard | Identifier | Title | Cited by |\n| --- | --- | --- | --- |\n| Nena_i3 | NENA-STA-010 | NENA i3 standard for next-generation 911 call delivery. | CallSystem |\n| P25Radio | TIA-102 | APCO Project 25 standard for public safety land mobile radio. | RadioSystem |\n\n## DIV-2 Logical Data Model\n\n| Entity | Attribute | Type | Multiplicity |\n| --- | --- | --- | --- |\n| DispatchOrder | unitId | String | \\[1\\] |\n| DispatchOrder | destination | String | \\[1\\] |\n| EmergencyCall | callerNumber | String | \\[1\\] |\n| EmergencyCall | callerLocation | String | \\[1\\] |\n| IncidentReport | incidentType | String | \\[1\\] |\n| IncidentReport | priority | Integer | \\[1\\] |\n| UnitStatus | unitId | String | \\[1\\] |\n| UnitStatus | available | Boolean | \\[1\\] |\n"
+    "docs/dodaf/Model.md": "<!-- generated by sysml_dodaf_generate -->\n# Model DoDAF Architecture Description\n\n## AV-1 Overview and Summary Information\n\n| Field | Value |\n| --- | --- |\n| Architecture | Model |\n| Description | Emergency dispatch architecture: takes 911 calls and sends responders to incidents. |\n| Purpose | Describe how the emergency dispatch enterprise receives 911 calls and dispatches responders to incidents. |\n| Scope | Public safety answering point, dispatch center and field responders for one county. |\n| Date modified | 2026-12-02 |\n\n## AV-2 Integrated Dictionary\n\n| Name | Kind | Definition | Attributes |\n| --- | --- | --- | --- |\n| AnswerCall | Operational Activity | Answer an incoming 911 call and obtain the caller location. |  |\n| AnswerWithinTenSeconds | Requirement | The system shall answer 90 percent of 911 calls within 10 seconds of arrival. |  |\n| AssignResponder | Operational Activity | Select the nearest suitable responder unit for the incident. |  |\n| CadSystem | System (resource performer) | Computer-aided dispatch system that records incidents and recommends responder assignments. |  |\n| callData | Flow | Call data and caller location sent to CAD. |  |\n| Caller | Performer | Member of the public who dials 911 to report an emergency. |  |\n| CallHandling | Capability | Ability to answer, locate and triage 911 calls. |  |\n| CallSystem | System (resource performer) | Telephony system that receives 911 calls and provides caller location. |  |\n| CallTaker | Performer | Operator who answers 911 calls and records the incident. |  |\n| ClassifyIncident | Operational Activity | Determine the incident type and priority from the caller's report. |  |\n| Dispatcher | Performer | Operator who assigns responders to incidents and monitors their status. |  |\n| DispatchOrder | Data item | Instruction sending a responder unit to an incident. | unitId : String<br>destination : String |\n| DispatchWithinSixtySeconds | Requirement | The system shall dispatch a responder within 60 seconds of call answer for high-priority incidents. |  |\n| EmergencyCall | Data item | A 911 call with the caller's voice and location. | callerNumber : String<br>callerLocation : String |\n| EmergencyResponse | Capability | Ability to get the right responders to an emergency quickly. |  |\n| HandleEmergency | Operational Activity | End-to-end handling of an emergency from 911 call to incident closure. |  |\n| handOffIncident | Resource Flow (OV-2) | Call taker hands the classified incident to the dispatcher. |  |\n| IncidentDispatch | Capability | Ability to assign and send responders to an incident and track them. |  |\n| IncidentReport | Data item | Record of the incident type, priority and location. | incidentType : String<br>priority : Integer |\n| Model | Architectural Description (AV-1) | Emergency dispatch architecture: takes 911 calls and sends responders to incidents. |  |\n| Nena_i3 | Standard | NENA i3 standard for next-generation 911 call delivery. | id |\n| orderData | Flow | Dispatch order sent to the radio network. |  |\n| P25Radio | Standard | APCO Project 25 standard for public safety land mobile radio. | id |\n| positionData | Flow | Unit positions sent to CAD. |  |\n| Psap | Organization | Public safety answering point that receives 911 calls and dispatches responders. |  |\n| RadioSystem | System (resource performer) | Radio network that carries dispatch messages to responder units. |  |\n| ReceiveCall | System Function (SV-4) | Accept and route an incoming 911 call and its location data. |  |\n| RecommendUnit | System Function (SV-4) | Recommend the nearest available responder unit for an incident. |  |\n| RecordIncident | System Function (SV-4) | Create and store the incident record with its type and priority. |  |\n| reportEmergency | Resource Flow (OV-2) | Caller reports the emergency by phone. |  |\n| reportStatus | Resource Flow (OV-2) | Responder reports its status to the dispatcher. |  |\n| ReportUnitPosition | System Function (SV-4) | Report responder unit positions and availability. |  |\n| Responder | Performer | Police, fire or medical unit sent to an incident. |  |\n| ResponderAgency | Organization | Police, fire and emergency medical agencies that field responders. |  |\n| sendOrder | Resource Flow (OV-2) | Dispatcher orders the responder to the incident. |  |\n| SendResponder | Operational Activity | Notify the assigned responder and send it to the incident scene. |  |\n| TrackIncident | Operational Activity | Monitor responder status until the incident is closed. |  |\n| TransmitOrder | System Function (SV-4) | Transmit a dispatch order to the responder unit over the radio network. |  |\n| UnitStatus | Data item | Position and availability of a responder unit. | unitId : String<br>available : Boolean |\n| VehicleLocator | System (resource performer) | Automatic vehicle location service that reports responder unit positions. |  |\n\n## CV-1 Vision\n\n| Capability | Description | Vision |\n| --- | --- | --- |\n| EmergencyResponse | Ability to get the right responders to an emergency quickly. | Every 911 caller reaches help and the nearest suitable responder is on the way within minutes. |\n| CallHandling | Ability to answer, locate and triage 911 calls. | Every 911 call is answered and the caller and incident are located. |\n| IncidentDispatch | Ability to assign and send responders to an incident and track them. | The nearest suitable responder is assigned and dispatched within seconds of triage. |\n\n## CV-2 Capability Taxonomy\n\n_The image for this view could not be produced._\n\n![CV-2 Capability Taxonomy](../../test/fixtures/run12/Model-CV-2.sysmld)\n\n## OV-1 High-Level Operational Concept Graphic\n\nDescribe how the emergency dispatch enterprise receives 911 calls and dispatches responders to incidents.\n\n_This concept graphic is drawn from the model: the operational performers and the connections between them. The operational exchanges are shown in OV-2._\n\n_The image for this view could not be produced._\n\n![OV-1 High-Level Operational Concept Graphic](../../test/fixtures/run12/Model-OV-1.sysmld)\n\n## OV-2 Operational Resource Flow Description\n\n_The image for this view could not be produced._\n\n![OV-2 Operational Resource Flow Description](../../test/fixtures/run12/Model-OV-2.sysmld)\n\n## OV-4 Organizational Relationships Chart\n\n| Level | Organization | Description |\n| --- | --- | --- |\n| 1 | Psap | Public safety answering point that receives 911 calls and dispatches responders. |\n| 2 | &nbsp;&nbsp;callTaker : CallTaker | Call takers staffed in the PSAP. |\n| 2 | &nbsp;&nbsp;dispatcher : Dispatcher | Dispatchers staffed in the PSAP. |\n| 1 | ResponderAgency | Police, fire and emergency medical agencies that field responders. |\n| 2 | &nbsp;&nbsp;responder : Responder | Responder units fielded by the agency. |\n\n## OV-5a Operational Activity Decomposition Tree\n\n| Level | Activity | Description |\n| --- | --- | --- |\n| 1 | HandleEmergency | End-to-end handling of an emergency from 911 call to incident closure. |\n| 2 | &nbsp;&nbsp;AnswerCall (answerCall) | Answer the incoming 911 call. |\n| 2 | &nbsp;&nbsp;ClassifyIncident (classifyIncident) | Classify the incident type and priority. |\n| 2 | &nbsp;&nbsp;AssignResponder (assignResponder) | Assign the nearest suitable responder. |\n| 2 | &nbsp;&nbsp;SendResponder (sendResponder) | Send the responder to the scene. |\n| 2 | &nbsp;&nbsp;TrackIncident (trackIncident) | Track the responder until the incident closes. |\n\n## OV-5b Operational Activity Model\n\nEach diagram shows one operational activity: the activities it contains, the successions and item flows between them.\n\n_The image for this view could not be produced._\n\n![OV-5b](../../test/fixtures/run12/Model-OV-5b-HandleEmergency.sysmld)\n\n_OV-5b: flow of the operational activity HandleEmergency, its activities and the flows between them._\n\n## OV-6c Event-Trace Description\n\n_The image for this view could not be produced._\n\n![OV-6c Event-Trace Description](../../test/fixtures/run12/Model-OV-6c.sysmld)\n\n## SV-1 Systems Interface Description\n\n_The image for this view could not be produced._\n\n![SV-1 Systems Interface Description](../../test/fixtures/run12/Model-SV-1.sysmld)\n\n### SV-1 structure\n\n![SV-1-Structure](../../test/fixtures/run12/Model-SV-1-Structure.sysmld)\n\n## SV-2 Systems Resource Flow Description\n\n_The image for this view could not be produced._\n\n![SV-2 Systems Resource Flow Description](../../test/fixtures/run12/Model-SV-2.sysmld)\n\n## SV-4 Systems Functionality Description\n\nThe functions the systems perform, drawn inside the system that performs each one, with the functional flows between them.\n\n_The image for this view could not be produced._\n\n**Functions per system**\n\n| System | Functions |\n| --- | --- |\n| CadSystem | RecommendUnit, RecordIncident |\n| CallSystem | ReceiveCall |\n| RadioSystem | TransmitOrder |\n| VehicleLocator | ReportUnitPosition |\n\n\n![SV-4](../../test/fixtures/run12/Model-SV-4.sysmld)\n\n_SV-4: the system functions, grouped by the system that performs them, and the functional flows between them._\n\n## SV-5a Operational Activity to Systems Function Traceability Matrix\n\n| Activity / Function | ReceiveCall | RecommendUnit | RecordIncident | ReportUnitPosition | TransmitOrder |\n| --- | --- | --- | --- | --- | --- |\n| AnswerCall | X |  |  |  |  |\n| AssignResponder |  | X |  |  |  |\n| ClassifyIncident |  |  | X |  |  |\n| SendResponder |  |  |  |  | X |\n| TrackIncident |  |  |  | X |  |\n\n\n**Requirements traceability**\n\n| Id | Requirement | Text | Satisfied by |\n| --- | --- | --- | --- |\n| REQ-1 | AnswerWithinTenSeconds | The system shall answer 90 percent of 911 calls within 10 seconds of arrival. | CallSystem |\n| REQ-2 | DispatchWithinSixtySeconds | The system shall dispatch a responder within 60 seconds of call answer for high-priority incidents. | CadSystem |\n\n## SV-10c Systems Event-Trace Description\n\n_The image for this view could not be produced._\n\n![SV-10c Systems Event-Trace Description](../../test/fixtures/run12/Model-SV-10c.sysmld)\n\n## StdV-1 Standards Profile\n\n| Standard | Identifier | Title | Cited by |\n| --- | --- | --- | --- |\n| Nena_i3 | NENA-STA-010 | NENA i3 standard for next-generation 911 call delivery. | CallSystem |\n| P25Radio | TIA-102 | APCO Project 25 standard for public safety land mobile radio. | RadioSystem |\n\n## DIV-2 Logical Data Model\n\n| Entity | Attribute | Type | Multiplicity |\n| --- | --- | --- | --- |\n| DispatchOrder | unitId | String | \\[1\\] |\n| DispatchOrder | destination | String | \\[1\\] |\n| EmergencyCall | callerNumber | String | \\[1\\] |\n| EmergencyCall | callerLocation | String | \\[1\\] |\n| IncidentReport | incidentType | String | \\[1\\] |\n| IncidentReport | priority | Integer | \\[1\\] |\n| UnitStatus | unitId | String | \\[1\\] |\n| UnitStatus | available | Boolean | \\[1\\] |\n"
    }
   },
   {
@@ -202782,7 +204237,8 @@
       "diagram": "test/fixtures/run12/Model-SV-1-Structure.sysmld",
       "diagramCreated": false,
       "note": "SV-1 structure: Model",
-      "image": "docs/dodaf/images/SV-1-Structure.svg"
+      "image": "docs/dodaf/images/SV-1-Structure.svg",
+      "partOf": "SV-1"
      },
      {
       "id": "SV-2",
@@ -202829,9 +204285,15 @@
      {
       "view": "SV-1-Structure",
       "message": "SV-1 structure shows no composition for 'dispatchSystems': its systems are parts of an untyped usage; add a system-of-systems `part def` that owns them (e.g. `part def DispatchSystems { part a : A; }`) and type 'dispatchSystems' by it"
+     },
+     {
+      "view": "SV-2",
+      "element": "Model::operations::handOffIncident",
+      "message": "OV-2 exchange of IncidentReport has no SV-2 exchange between systems (an external performer such as the caller is missing from SV-2): add a #System for that performer and a flow of IncidentReport to or from it"
      }
     ],
-    "missing": {}
+    "missing": {},
+    "viewCount": 17
    }
   },
   {
@@ -202881,7 +204343,8 @@
       "status": "skipped",
       "diagram": "test/fixtures/run12/Model-SV-1-Structure.sysmld",
       "diagramCreated": true,
-      "note": "SV-1-Structure; image not exported: only the diagram view in VS Code draws diagram images"
+      "note": "SV-1-Structure; image not exported: only the diagram view in VS Code draws diagram images",
+      "partOf": "SV-1"
      },
      {
       "id": "SV-4",
@@ -202920,13 +204383,14 @@
      }
     ],
     "missing": {},
-    "notice": "Some diagram images could not be drawn, so the document links none of them. Only the diagram view in VS Code draws images: generate through MCP in VS Code (sysml_dodaf_generate) to get them."
+    "notice": "Some diagram images could not be drawn, so the document links none of them. Only the diagram view in VS Code draws images: generate through MCP in VS Code (sysml_dodaf_generate) to get them.",
+    "viewCount": 5
    },
    "texts": {
     "test/fixtures/run12/Model-OV-5b-HandleEmergency.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"actionFlow\",\n  \"root\": \"Model::HandleEmergency\",\n  \"sources\": [\n    \"test/fixtures/run12/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model::HandleEmergency\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::HandleEmergency::answerCall\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::HandleEmergency::classifyIncident\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::HandleEmergency::assignResponder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::HandleEmergency::sendResponder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::HandleEmergency::trackIncident\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n7\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"start\",\n        \"ends\": []\n      },\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n8\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"done\",\n        \"ends\": []\n      },\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"start\",\n          \"answerCall\"\n        ]\n      },\n      \"source\": \"n7\",\n      \"target\": \"n2\"\n    },\n    {\n      \"id\": \"e2\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"answerCall\",\n          \"classifyIncident\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e3\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"classifyIncident\",\n          \"assignResponder\"\n        ]\n      },\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e4\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"assignResponder\",\n          \"sendResponder\"\n        ]\n      },\n      \"source\": \"n4\",\n      \"target\": \"n5\"\n    },\n    {\n      \"id\": \"e5\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"trackIncident\",\n          \"done\"\n        ]\n      },\n      \"source\": \"n6\",\n      \"target\": \"n8\"\n    },\n    {\n      \"id\": \"e6\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"sendResponder\",\n          \"trackIncident\"\n        ]\n      },\n      \"source\": \"n5\",\n      \"target\": \"n6\"\n    }\n  ],\n  \"dodaf\": true\n}\n",
     "test/fixtures/run12/Model-SV-1.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"interconnection\",\n  \"root\": \"Model::dispatchSystems\",\n  \"sources\": [\n    \"test/fixtures/run12/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model::dispatchSystems\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::dispatchSystems::callSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::dispatchSystems::cadSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::dispatchSystems::radioSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::dispatchSystems::vehicleLocator\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"locator\": {\n        \"owner\": \"Model::dispatchSystems\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"callSystem\",\n          \"cadSystem\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e2\",\n      \"locator\": {\n        \"owner\": \"Model::dispatchSystems\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"cadSystem\",\n          \"radioSystem\"\n        ]\n      },\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e3\",\n      \"locator\": {\n        \"owner\": \"Model::dispatchSystems\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"vehicleLocator\",\n          \"cadSystem\"\n        ]\n      },\n      \"source\": \"n5\",\n      \"target\": \"n3\"\n    }\n  ],\n  \"dodaf\": true\n}\n",
     "test/fixtures/run12/Model-SV-1-Structure.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model\",\n  \"sources\": [\n    \"test/fixtures/run12/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::CallSystem\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::CadSystem\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::RadioSystem\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::VehicleLocator\"\n    }\n  ],\n  \"edges\": [],\n  \"dodaf\": true\n}\n",
-    "out/arch/Model.md": "<!-- generated by sysml_dodaf_generate -->\n# Model DoDAF Architecture Description\n\n## AV-1 Overview and Summary Information\n\n| Field | Value |\n| --- | --- |\n| Architecture | Model |\n| Description | Emergency dispatch architecture: takes 911 calls and sends responders to incidents. |\n| Purpose | Describe how the emergency dispatch enterprise receives 911 calls and dispatches responders to incidents. |\n| Scope | Public safety answering point, dispatch center and field responders for one county. |\n| Date modified | 2026-12-02 |\n\n## OV-5b Operational Activity Model\n\nEach diagram shows one operational activity: the activities it contains, the successions and item flows between them.\n\n_The image for this view could not be produced._\n\n## SV-1 Systems Interface Description\n\n_The image for this view could not be produced._\n\n## SV-4 Systems Functionality Description\n\nThe functions the systems perform, drawn inside the system that performs each one, with the functional flows between them.\n\n_The image for this view could not be produced._\n\n**Functions per system**\n\n| System | Functions |\n| --- | --- |\n| CadSystem | RecommendUnit, RecordIncident |\n| CallSystem | ReceiveCall |\n| RadioSystem | TransmitOrder |\n| VehicleLocator | ReportUnitPosition |\n\n## DIV-2 Logical Data Model\n\n| Entity | Attribute | Type | Multiplicity |\n| --- | --- | --- | --- |\n| DispatchOrder | unitId | String | \\[1\\] |\n| DispatchOrder | destination | String | \\[1\\] |\n| EmergencyCall | callerNumber | String | \\[1\\] |\n| EmergencyCall | callerLocation | String | \\[1\\] |\n| IncidentReport | incidentType | String | \\[1\\] |\n| IncidentReport | priority | Integer | \\[1\\] |\n| UnitStatus | unitId | String | \\[1\\] |\n| UnitStatus | available | Boolean | \\[1\\] |\n"
+    "out/arch/Model.md": "<!-- generated by sysml_dodaf_generate -->\n# Model DoDAF Architecture Description\n\n## AV-1 Overview and Summary Information\n\n| Field | Value |\n| --- | --- |\n| Architecture | Model |\n| Description | Emergency dispatch architecture: takes 911 calls and sends responders to incidents. |\n| Purpose | Describe how the emergency dispatch enterprise receives 911 calls and dispatches responders to incidents. |\n| Scope | Public safety answering point, dispatch center and field responders for one county. |\n| Date modified | 2026-12-02 |\n\n## OV-5b Operational Activity Model\n\nEach diagram shows one operational activity: the activities it contains, the successions and item flows between them.\n\n_The image for this view could not be produced._\n\n![OV-5b](../../test/fixtures/run12/Model-OV-5b-HandleEmergency.sysmld)\n\n_OV-5b: flow of the operational activity HandleEmergency, its activities and the flows between them._\n\n## SV-1 Systems Interface Description\n\n_The image for this view could not be produced._\n\n![SV-1 Systems Interface Description](../../test/fixtures/run12/Model-SV-1.sysmld)\n\n### SV-1 structure\n\n![SV-1-Structure](../../test/fixtures/run12/Model-SV-1-Structure.sysmld)\n\n## SV-4 Systems Functionality Description\n\nThe functions the systems perform, drawn inside the system that performs each one, with the functional flows between them.\n\n_The image for this view could not be produced._\n\n**Functions per system**\n\n| System | Functions |\n| --- | --- |\n| CadSystem | RecommendUnit, RecordIncident |\n| CallSystem | ReceiveCall |\n| RadioSystem | TransmitOrder |\n| VehicleLocator | ReportUnitPosition |\n\n\n![SV-4](../../test/fixtures/run12/Model-SV-4.sysmld)\n\n_SV-4: the system functions, grouped by the system that performs them, and the functional flows between them._\n\n## DIV-2 Logical Data Model\n\n| Entity | Attribute | Type | Multiplicity |\n| --- | --- | --- | --- |\n| DispatchOrder | unitId | String | \\[1\\] |\n| DispatchOrder | destination | String | \\[1\\] |\n| EmergencyCall | callerNumber | String | \\[1\\] |\n| EmergencyCall | callerLocation | String | \\[1\\] |\n| IncidentReport | incidentType | String | \\[1\\] |\n| IncidentReport | priority | Integer | \\[1\\] |\n| UnitStatus | unitId | String | \\[1\\] |\n| UnitStatus | available | Boolean | \\[1\\] |\n"
    }
   },
   {
@@ -203071,7 +204535,8 @@
       "status": "skipped",
       "diagram": "test/fixtures/run13/Model-SV-1-Structure.sysmld",
       "diagramCreated": false,
-      "note": "SV-1-Structure; image not exported: only the diagram view in VS Code draws diagram images"
+      "note": "SV-1-Structure; image not exported: only the diagram view in VS Code draws diagram images",
+      "partOf": "SV-1"
      },
      {
       "id": "SV-2",
@@ -203153,10 +204618,16 @@
      {
       "view": "SV-10c",
       "message": "SV-10c image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "view": "SV-2",
+      "element": "Model::OperationalNodes::handOffIncident",
+      "message": "OV-2 exchange of IncidentRecord has no SV-2 exchange between systems (an external performer such as the caller is missing from SV-2): add a #System for that performer and a flow of IncidentRecord to or from it"
      }
     ],
     "missing": {},
-    "notice": "Some diagram images could not be drawn, so the document links none of them. Only the diagram view in VS Code draws images: generate through MCP in VS Code (sysml_dodaf_generate) to get them."
+    "notice": "Some diagram images could not be drawn, so the document links none of them. Only the diagram view in VS Code draws images: generate through MCP in VS Code (sysml_dodaf_generate) to get them.",
+    "viewCount": 17
    },
    "texts": {
     "test/fixtures/run13/Model-OV-1.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model::OperationalNodes\",\n  \"sources\": [\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model::OperationalNodes\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::OperationalNodes::caller\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::OperationalNodes::callTaker\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::OperationalNodes::dispatcher\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::OperationalNodes::responder\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"locator\": {\n        \"owner\": \"Model::OperationalNodes\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"caller\",\n          \"callTaker\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e2\",\n      \"locator\": {\n        \"owner\": \"Model::OperationalNodes\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"callTaker\",\n          \"dispatcher\"\n        ]\n      },\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e3\",\n      \"locator\": {\n        \"owner\": \"Model::OperationalNodes\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"dispatcher\",\n          \"responder\"\n        ]\n      },\n      \"source\": \"n4\",\n      \"target\": \"n5\"\n    }\n  ],\n  \"dodaf\": true\n}\n",
@@ -203164,7 +204635,7 @@
     "test/fixtures/run13/Model-OV-6c.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"sequence\",\n  \"root\": \"Model::OperationalNodes\",\n  \"sources\": [\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model::OperationalNodes\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::OperationalNodes::caller\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::OperationalNodes::callTaker\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::OperationalNodes::dispatcher\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::OperationalNodes::responder\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"ref\": \"Model::OperationalNodes::report\",\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e2\",\n      \"ref\": \"Model::OperationalNodes::handOff\",\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e3\",\n      \"ref\": \"Model::OperationalNodes::order\",\n      \"source\": \"n4\",\n      \"target\": \"n5\"\n    },\n    {\n      \"id\": \"e4\",\n      \"ref\": \"Model::OperationalNodes::status\",\n      \"source\": \"n5\",\n      \"target\": \"n4\"\n    }\n  ],\n  \"dodaf\": true\n}\n",
     "test/fixtures/run13/Model-SV-1.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"interconnection\",\n  \"root\": \"Model::DispatchSystems\",\n  \"sources\": [\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model::DispatchSystems\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::DispatchSystems::callSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::DispatchSystems::dispatchSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::DispatchSystems::mobileTerminal\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"locator\": {\n        \"owner\": \"Model::DispatchSystems\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"callSystem\",\n          \"dispatchSystem\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e2\",\n      \"locator\": {\n        \"owner\": \"Model::DispatchSystems\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"dispatchSystem\",\n          \"mobileTerminal\"\n        ]\n      },\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    }\n  ],\n  \"dodaf\": true\n}\n",
     "test/fixtures/run13/Model-SV-10c.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"sequence\",\n  \"root\": \"Model::DispatchSystems\",\n  \"sources\": [\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model::DispatchSystems\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::DispatchSystems::callSystem\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::DispatchSystems::dispatchSystem\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::DispatchSystems::mobileTerminal\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"ref\": \"Model::DispatchSystems::callDataMsg\",\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e2\",\n      \"ref\": \"Model::DispatchSystems::orderMsg\",\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e3\",\n      \"ref\": \"Model::DispatchSystems::statusMsg\",\n      \"source\": \"n4\",\n      \"target\": \"n3\"\n    }\n  ],\n  \"dodaf\": true\n}\n",
-    "docs/dodaf/Model.md": "<!-- generated by sysml_dodaf_generate -->\n# Model DoDAF Architecture Description\n\n## AV-1 Overview and Summary Information\n\n| Field | Value |\n| --- | --- |\n| Architecture | Model |\n| Description | Emergency dispatch architecture: takes 911 calls and sends responders to incidents. |\n| Purpose | Describe how an emergency dispatch system takes 911 calls and sends responders to incidents. |\n| Scope | Public safety answering point, dispatch center and field responders for one jurisdiction. |\n| Viewpoint | Emergency Dispatch Architect |\n| Date created | 2026-12-02 |\n| Date modified | 2026-12-02 |\n\n## AV-2 Integrated Dictionary\n\n| Name | Kind | Definition | Attributes |\n| --- | --- | --- | --- |\n| AnswerCall | Operational Activity | Answer the incoming 911 call and greet the caller. |  |\n| AnswerWithinTenSeconds | Requirement | The call system shall deliver 90 percent of 911 calls to a call-taker within 10 seconds of arrival. |  |\n| callData | Flow | Call data and caller location sent to the dispatch system. |  |\n| Caller | Performer | A member of the public reporting an emergency by phone. |  |\n| CallHandling | Capability | Ability to answer 911 calls and capture the caller's location and emergency details. |  |\n| CallSystem | System (resource performer) | Next-generation 911 telephony system that terminates emergency calls. |  |\n| CallTaker | Performer | Answers 911 calls and records the incident details. |  |\n| CapCoding | Standard | OASIS Common Alerting Protocol for alert and incident messages. | id |\n| CaptureIncidentDetails | Operational Activity | Obtain location, nature and priority of the emergency from the caller. |  |\n| Dispatcher | Performer | Selects and sends responders to an incident and tracks them. |  |\n| DispatchOrder | Data item | Instruction sent to a responder to go to an incident. | unitId : String |\n| DispatchResponder | Operational Activity | Send the dispatch order to the chosen responder. |  |\n| DispatchSystem | System (resource performer) | Computer-aided dispatch system that holds incidents and recommends units. |  |\n| DispatchWithinSixtySeconds | Requirement | The dispatch system shall transmit a dispatch order within 60 seconds of the incident record being completed. |  |\n| EmergencyReport | Data item | Spoken or data report of an emergency from a caller. | callerNumber : String |\n| EmergencyResponse | Capability | Ability to receive an emergency report and deliver help to the scene. |  |\n| HandleEmergency | Operational Activity | End-to-end handling of an emergency from call to incident closure. |  |\n| handOffIncident | Resource Flow (OV-2) | Call-taker passes the incident record to the dispatcher. |  |\n| IncidentRecord | Data item | Structured record of an incident held by the dispatch center. | incidentId : String<br>location : String<br>priority : Integer |\n| MobileTerminal | System (resource performer) | Vehicle-mounted terminal that receives dispatch orders and sends unit status. |  |\n| Model | Architectural Description (AV-1) | Emergency dispatch architecture: takes 911 calls and sends responders to incidents. |  |\n| NenaI3 | Standard | NENA i3 standard for next-generation 911 call delivery. | id |\n| orderData | Flow | Dispatch order sent to the mobile terminal. |  |\n| Psap | Organization | Public safety answering point that receives 911 calls and dispatches responders. |  |\n| ReceiveCallSignal | System Function (SV-4) | Terminate the incoming call and deliver caller location and audio. |  |\n| RecommendUnit | System Function (SV-4) | Rank available units by distance and capability for the incident. |  |\n| RecordIncident | System Function (SV-4) | Create and store the incident record. |  |\n| reportEmergency | Resource Flow (OV-2) | Caller reports the emergency to the call-taker. |  |\n| reportStatus | Resource Flow (OV-2) | Responder reports status back to the dispatcher. |  |\n| ReportUnitStatus | System Function (SV-4) | Capture and send the unit's status and position. |  |\n| Responder | Performer | Police, fire or medical crew that travels to and handles the incident. |  |\n| ResponderAgency | Organization | Police, fire and emergency medical agencies that supply field responders. |  |\n| ResponderDispatch | Capability | Ability to select, send and track responders for an incident. |  |\n| SelectResponder | Operational Activity | Choose the nearest suitable responder for the incident. |  |\n| sendOrder | Resource Flow (OV-2) | Dispatcher sends the dispatch order to the responder. |  |\n| statusData | Flow | Unit status sent back to the dispatch system. |  |\n| StatusUpdate | Data item | Responder status and progress report. |  |\n| TrackResponse | Operational Activity | Monitor responder status until the incident is closed. |  |\n| TransmitOrder | System Function (SV-4) | Send the dispatch order to the unit's terminal. |  |\n\n## CV-1 Vision\n\n| Capability | Description | Vision |\n| --- | --- | --- |\n| EmergencyResponse | Ability to receive an emergency report and deliver help to the scene. | Every 911 caller gets timely, appropriate help. |\n| CallHandling | Ability to answer 911 calls and capture the caller's location and emergency details. | Answer every call within seconds and capture an accurate location. |\n| ResponderDispatch | Ability to select, send and track responders for an incident. | Send the nearest suitable responder to every incident. |\n\n## CV-2 Capability Taxonomy\n\n_The image for this view could not be produced._\n\n## OV-1 High-Level Operational Concept Graphic\n\nDescribe how an emergency dispatch system takes 911 calls and sends responders to incidents.\n\n_This concept graphic is drawn from the model: the operational performers and the connections between them. The operational exchanges are shown in OV-2._\n\n_The image for this view could not be produced._\n\n## OV-2 Operational Resource Flow Description\n\n_The image for this view could not be produced._\n\n## OV-4 Organizational Relationships Chart\n\n| Level | Organization | Description |\n| --- | --- | --- |\n| 1 | Psap | Public safety answering point that receives 911 calls and dispatches responders. |\n| 2 | &nbsp;&nbsp;callTaker : CallTaker | The call-taker role staffed by the answering point. |\n| 2 | &nbsp;&nbsp;dispatcher : Dispatcher | The dispatcher role staffed by the answering point. |\n| 1 | ResponderAgency | Police, fire and emergency medical agencies that supply field responders. |\n| 2 | &nbsp;&nbsp;responder : Responder | The field responder role supplied by the agency. |\n\n## OV-5a Operational Activity Decomposition Tree\n\n| Level | Activity | Description |\n| --- | --- | --- |\n| 1 | HandleEmergency | End-to-end handling of an emergency from call to incident closure. |\n| 2 | &nbsp;&nbsp;AnswerCall (answer) | Step: answer the call. |\n| 2 | &nbsp;&nbsp;CaptureIncidentDetails (capture) | Step: capture incident details. |\n| 2 | &nbsp;&nbsp;SelectResponder (select) | Step: select a responder. |\n| 2 | &nbsp;&nbsp;DispatchResponder (dispatch) | Step: dispatch the responder. |\n| 2 | &nbsp;&nbsp;TrackResponse (track) | Step: track the response. |\n\n## OV-5b Operational Activity Model\n\nEach diagram shows one operational activity: the activities it contains, the successions and item flows between them.\n\n_The image for this view could not be produced._\n\n## OV-6c Event-Trace Description\n\n_The image for this view could not be produced._\n\n## SV-1 Systems Interface Description\n\n_The image for this view could not be produced._\n\n## SV-2 Systems Resource Flow Description\n\n_The image for this view could not be produced._\n\n## SV-4 Systems Functionality Description\n\nThe functions the systems perform, drawn inside the system that performs each one, with the functional flows between them.\n\n_The image for this view could not be produced._\n\n**Functions per system**\n\n| System | Functions |\n| --- | --- |\n| CallSystem | ReceiveCallSignal |\n| DispatchSystem | RecommendUnit, RecordIncident, TransmitOrder |\n| MobileTerminal | ReportUnitStatus |\n\n## SV-5a Operational Activity to Systems Function Traceability Matrix\n\n| Activity / Function | ReceiveCallSignal | RecommendUnit | RecordIncident | ReportUnitStatus | TransmitOrder |\n| --- | --- | --- | --- | --- | --- |\n| AnswerCall | X |  |  |  |  |\n| CaptureIncidentDetails |  |  | X |  |  |\n| DispatchResponder |  |  |  |  | X |\n| SelectResponder |  | X |  |  |  |\n| TrackResponse |  |  |  | X |  |\n\n\n**Requirements traceability**\n\n| Id | Requirement | Text | Satisfied by |\n| --- | --- | --- | --- |\n| R1 | AnswerWithinTenSeconds | The call system shall deliver 90 percent of 911 calls to a call-taker within 10 seconds of arrival. | CallSystem |\n| R2 | DispatchWithinSixtySeconds | The dispatch system shall transmit a dispatch order within 60 seconds of the incident record being completed. | DispatchSystem |\n\n## SV-10c Systems Event-Trace Description\n\n_The image for this view could not be produced._\n\n## StdV-1 Standards Profile\n\n| Standard | Identifier | Title | Cited by |\n| --- | --- | --- | --- |\n| CapCoding | OASIS-CAP-1.2 | OASIS Common Alerting Protocol for alert and incident messages. | DispatchSystem |\n| NenaI3 | NENA-STA-010 | NENA i3 standard for next-generation 911 call delivery. | CallSystem |\n\n## DIV-2 Logical Data Model\n\n| Entity | Attribute | Type | Multiplicity |\n| --- | --- | --- | --- |\n| DispatchOrder | unitId | String | \\[1\\] |\n| EmergencyReport | callerNumber | String | \\[1\\] |\n| IncidentRecord | incidentId | String | \\[1\\] |\n| IncidentRecord | location | String | \\[1\\] |\n| IncidentRecord | priority | Integer | \\[1\\] |\n"
+    "docs/dodaf/Model.md": "<!-- generated by sysml_dodaf_generate -->\n# Model DoDAF Architecture Description\n\n## AV-1 Overview and Summary Information\n\n| Field | Value |\n| --- | --- |\n| Architecture | Model |\n| Description | Emergency dispatch architecture: takes 911 calls and sends responders to incidents. |\n| Purpose | Describe how an emergency dispatch system takes 911 calls and sends responders to incidents. |\n| Scope | Public safety answering point, dispatch center and field responders for one jurisdiction. |\n| Viewpoint | Emergency Dispatch Architect |\n| Date created | 2026-12-02 |\n| Date modified | 2026-12-02 |\n\n## AV-2 Integrated Dictionary\n\n| Name | Kind | Definition | Attributes |\n| --- | --- | --- | --- |\n| AnswerCall | Operational Activity | Answer the incoming 911 call and greet the caller. |  |\n| AnswerWithinTenSeconds | Requirement | The call system shall deliver 90 percent of 911 calls to a call-taker within 10 seconds of arrival. |  |\n| callData | Flow | Call data and caller location sent to the dispatch system. |  |\n| Caller | Performer | A member of the public reporting an emergency by phone. |  |\n| CallHandling | Capability | Ability to answer 911 calls and capture the caller's location and emergency details. |  |\n| CallSystem | System (resource performer) | Next-generation 911 telephony system that terminates emergency calls. |  |\n| CallTaker | Performer | Answers 911 calls and records the incident details. |  |\n| CapCoding | Standard | OASIS Common Alerting Protocol for alert and incident messages. | id |\n| CaptureIncidentDetails | Operational Activity | Obtain location, nature and priority of the emergency from the caller. |  |\n| Dispatcher | Performer | Selects and sends responders to an incident and tracks them. |  |\n| DispatchOrder | Data item | Instruction sent to a responder to go to an incident. | unitId : String |\n| DispatchResponder | Operational Activity | Send the dispatch order to the chosen responder. |  |\n| DispatchSystem | System (resource performer) | Computer-aided dispatch system that holds incidents and recommends units. |  |\n| DispatchWithinSixtySeconds | Requirement | The dispatch system shall transmit a dispatch order within 60 seconds of the incident record being completed. |  |\n| EmergencyReport | Data item | Spoken or data report of an emergency from a caller. | callerNumber : String |\n| EmergencyResponse | Capability | Ability to receive an emergency report and deliver help to the scene. |  |\n| HandleEmergency | Operational Activity | End-to-end handling of an emergency from call to incident closure. |  |\n| handOffIncident | Resource Flow (OV-2) | Call-taker passes the incident record to the dispatcher. |  |\n| IncidentRecord | Data item | Structured record of an incident held by the dispatch center. | incidentId : String<br>location : String<br>priority : Integer |\n| MobileTerminal | System (resource performer) | Vehicle-mounted terminal that receives dispatch orders and sends unit status. |  |\n| Model | Architectural Description (AV-1) | Emergency dispatch architecture: takes 911 calls and sends responders to incidents. |  |\n| NenaI3 | Standard | NENA i3 standard for next-generation 911 call delivery. | id |\n| orderData | Flow | Dispatch order sent to the mobile terminal. |  |\n| Psap | Organization | Public safety answering point that receives 911 calls and dispatches responders. |  |\n| ReceiveCallSignal | System Function (SV-4) | Terminate the incoming call and deliver caller location and audio. |  |\n| RecommendUnit | System Function (SV-4) | Rank available units by distance and capability for the incident. |  |\n| RecordIncident | System Function (SV-4) | Create and store the incident record. |  |\n| reportEmergency | Resource Flow (OV-2) | Caller reports the emergency to the call-taker. |  |\n| reportStatus | Resource Flow (OV-2) | Responder reports status back to the dispatcher. |  |\n| ReportUnitStatus | System Function (SV-4) | Capture and send the unit's status and position. |  |\n| Responder | Performer | Police, fire or medical crew that travels to and handles the incident. |  |\n| ResponderAgency | Organization | Police, fire and emergency medical agencies that supply field responders. |  |\n| ResponderDispatch | Capability | Ability to select, send and track responders for an incident. |  |\n| SelectResponder | Operational Activity | Choose the nearest suitable responder for the incident. |  |\n| sendOrder | Resource Flow (OV-2) | Dispatcher sends the dispatch order to the responder. |  |\n| statusData | Flow | Unit status sent back to the dispatch system. |  |\n| StatusUpdate | Data item | Responder status and progress report. |  |\n| TrackResponse | Operational Activity | Monitor responder status until the incident is closed. |  |\n| TransmitOrder | System Function (SV-4) | Send the dispatch order to the unit's terminal. |  |\n\n## CV-1 Vision\n\n| Capability | Description | Vision |\n| --- | --- | --- |\n| EmergencyResponse | Ability to receive an emergency report and deliver help to the scene. | Every 911 caller gets timely, appropriate help. |\n| CallHandling | Ability to answer 911 calls and capture the caller's location and emergency details. | Answer every call within seconds and capture an accurate location. |\n| ResponderDispatch | Ability to select, send and track responders for an incident. | Send the nearest suitable responder to every incident. |\n\n## CV-2 Capability Taxonomy\n\n_The image for this view could not be produced._\n\n![CV-2 Capability Taxonomy](../../test/fixtures/run13/Model-CV-2.sysmld)\n\n## OV-1 High-Level Operational Concept Graphic\n\nDescribe how an emergency dispatch system takes 911 calls and sends responders to incidents.\n\n_This concept graphic is drawn from the model: the operational performers and the connections between them. The operational exchanges are shown in OV-2._\n\n_The image for this view could not be produced._\n\n![OV-1 High-Level Operational Concept Graphic](../../test/fixtures/run13/Model-OV-1.sysmld)\n\n## OV-2 Operational Resource Flow Description\n\n_The image for this view could not be produced._\n\n![OV-2 Operational Resource Flow Description](../../test/fixtures/run13/Model-OV-2.sysmld)\n\n## OV-4 Organizational Relationships Chart\n\n| Level | Organization | Description |\n| --- | --- | --- |\n| 1 | Psap | Public safety answering point that receives 911 calls and dispatches responders. |\n| 2 | &nbsp;&nbsp;callTaker : CallTaker | The call-taker role staffed by the answering point. |\n| 2 | &nbsp;&nbsp;dispatcher : Dispatcher | The dispatcher role staffed by the answering point. |\n| 1 | ResponderAgency | Police, fire and emergency medical agencies that supply field responders. |\n| 2 | &nbsp;&nbsp;responder : Responder | The field responder role supplied by the agency. |\n\n## OV-5a Operational Activity Decomposition Tree\n\n| Level | Activity | Description |\n| --- | --- | --- |\n| 1 | HandleEmergency | End-to-end handling of an emergency from call to incident closure. |\n| 2 | &nbsp;&nbsp;AnswerCall (answer) | Step: answer the call. |\n| 2 | &nbsp;&nbsp;CaptureIncidentDetails (capture) | Step: capture incident details. |\n| 2 | &nbsp;&nbsp;SelectResponder (select) | Step: select a responder. |\n| 2 | &nbsp;&nbsp;DispatchResponder (dispatch) | Step: dispatch the responder. |\n| 2 | &nbsp;&nbsp;TrackResponse (track) | Step: track the response. |\n\n## OV-5b Operational Activity Model\n\nEach diagram shows one operational activity: the activities it contains, the successions and item flows between them.\n\n_The image for this view could not be produced._\n\n![OV-5b](../../test/fixtures/run13/Model-OV-5b-HandleEmergency.sysmld)\n\n_OV-5b: flow of the operational activity HandleEmergency, its activities and the flows between them._\n\n## OV-6c Event-Trace Description\n\n_The image for this view could not be produced._\n\n![OV-6c Event-Trace Description](../../test/fixtures/run13/Model-OV-6c.sysmld)\n\n## SV-1 Systems Interface Description\n\n_The image for this view could not be produced._\n\n![SV-1 Systems Interface Description](../../test/fixtures/run13/Model-SV-1.sysmld)\n\n### SV-1 structure\n\n![SV-1-Structure](../../test/fixtures/run13/Model-SV-1-Structure.sysmld)\n\n## SV-2 Systems Resource Flow Description\n\n_The image for this view could not be produced._\n\n![SV-2 Systems Resource Flow Description](../../test/fixtures/run13/Model-SV-2.sysmld)\n\n## SV-4 Systems Functionality Description\n\nThe functions the systems perform, drawn inside the system that performs each one, with the functional flows between them.\n\n_The image for this view could not be produced._\n\n**Functions per system**\n\n| System | Functions |\n| --- | --- |\n| CallSystem | ReceiveCallSignal |\n| DispatchSystem | RecommendUnit, RecordIncident, TransmitOrder |\n| MobileTerminal | ReportUnitStatus |\n\n\n![SV-4](../../test/fixtures/run13/Model-SV-4.sysmld)\n\n_SV-4: the system functions, grouped by the system that performs them, and the functional flows between them._\n\n## SV-5a Operational Activity to Systems Function Traceability Matrix\n\n| Activity / Function | ReceiveCallSignal | RecommendUnit | RecordIncident | ReportUnitStatus | TransmitOrder |\n| --- | --- | --- | --- | --- | --- |\n| AnswerCall | X |  |  |  |  |\n| CaptureIncidentDetails |  |  | X |  |  |\n| DispatchResponder |  |  |  |  | X |\n| SelectResponder |  | X |  |  |  |\n| TrackResponse |  |  |  | X |  |\n\n\n**Requirements traceability**\n\n| Id | Requirement | Text | Satisfied by |\n| --- | --- | --- | --- |\n| R1 | AnswerWithinTenSeconds | The call system shall deliver 90 percent of 911 calls to a call-taker within 10 seconds of arrival. | CallSystem |\n| R2 | DispatchWithinSixtySeconds | The dispatch system shall transmit a dispatch order within 60 seconds of the incident record being completed. | DispatchSystem |\n\n## SV-10c Systems Event-Trace Description\n\n_The image for this view could not be produced._\n\n![SV-10c Systems Event-Trace Description](../../test/fixtures/run13/Model-SV-10c.sysmld)\n\n## StdV-1 Standards Profile\n\n| Standard | Identifier | Title | Cited by |\n| --- | --- | --- | --- |\n| CapCoding | OASIS-CAP-1.2 | OASIS Common Alerting Protocol for alert and incident messages. | DispatchSystem |\n| NenaI3 | NENA-STA-010 | NENA i3 standard for next-generation 911 call delivery. | CallSystem |\n\n## DIV-2 Logical Data Model\n\n| Entity | Attribute | Type | Multiplicity |\n| --- | --- | --- | --- |\n| DispatchOrder | unitId | String | \\[1\\] |\n| EmergencyReport | callerNumber | String | \\[1\\] |\n| IncidentRecord | incidentId | String | \\[1\\] |\n| IncidentRecord | location | String | \\[1\\] |\n| IncidentRecord | priority | Integer | \\[1\\] |\n"
    }
   },
   {
@@ -203261,7 +204732,8 @@
       "diagram": "test/fixtures/run13/Model-SV-1-Structure.sysmld",
       "diagramCreated": false,
       "note": "SV-1 structure: Model",
-      "image": "docs/dodaf/images/SV-1-Structure.svg"
+      "image": "docs/dodaf/images/SV-1-Structure.svg",
+      "partOf": "SV-1"
      },
      {
       "id": "SV-2",
@@ -203303,8 +204775,15 @@
       "status": "planned"
      }
     ],
-    "gaps": [],
-    "missing": {}
+    "gaps": [
+     {
+      "view": "SV-2",
+      "element": "Model::OperationalNodes::handOffIncident",
+      "message": "OV-2 exchange of IncidentRecord has no SV-2 exchange between systems (an external performer such as the caller is missing from SV-2): add a #System for that performer and a flow of IncidentRecord to or from it"
+     }
+    ],
+    "missing": {},
+    "viewCount": 17
    }
   },
   {
@@ -203354,7 +204833,8 @@
       "status": "skipped",
       "diagram": "test/fixtures/run13/Model-SV-1-Structure.sysmld",
       "diagramCreated": false,
-      "note": "SV-1-Structure; image not exported: only the diagram view in VS Code draws diagram images"
+      "note": "SV-1-Structure; image not exported: only the diagram view in VS Code draws diagram images",
+      "partOf": "SV-1"
      },
      {
       "id": "SV-4",
@@ -203389,12 +204869,13 @@
      }
     ],
     "missing": {},
-    "notice": "Some diagram images could not be drawn, so the document links none of them. Only the diagram view in VS Code draws images: generate through MCP in VS Code (sysml_dodaf_generate) to get them."
+    "notice": "Some diagram images could not be drawn, so the document links none of them. Only the diagram view in VS Code draws images: generate through MCP in VS Code (sysml_dodaf_generate) to get them.",
+    "viewCount": 5
    },
    "texts": {
     "test/fixtures/run13/Model-OV-5b-HandleEmergency.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"actionFlow\",\n  \"root\": \"Model::HandleEmergency\",\n  \"sources\": [\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model::HandleEmergency\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::HandleEmergency::answer\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::HandleEmergency::capture\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::HandleEmergency::select\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::HandleEmergency::dispatch\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::HandleEmergency::track\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n7\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"start\",\n        \"ends\": []\n      },\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n8\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"done\",\n        \"ends\": []\n      },\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"start\",\n          \"answer\"\n        ]\n      },\n      \"source\": \"n7\",\n      \"target\": \"n2\"\n    },\n    {\n      \"id\": \"e2\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"answer\",\n          \"capture\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e3\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"capture\",\n          \"select\"\n        ]\n      },\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e4\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"select\",\n          \"dispatch\"\n        ]\n      },\n      \"source\": \"n4\",\n      \"target\": \"n5\"\n    },\n    {\n      \"id\": \"e5\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"track\",\n          \"done\"\n        ]\n      },\n      \"source\": \"n6\",\n      \"target\": \"n8\"\n    },\n    {\n      \"id\": \"e6\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"dispatch\",\n          \"track\"\n        ]\n      },\n      \"source\": \"n5\",\n      \"target\": \"n6\"\n    }\n  ],\n  \"dodaf\": true\n}\n",
     "test/fixtures/run13/Model-SV-1.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"interconnection\",\n  \"root\": \"Model::DispatchSystems\",\n  \"sources\": [\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model::DispatchSystems\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::DispatchSystems::callSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::DispatchSystems::dispatchSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::DispatchSystems::mobileTerminal\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"locator\": {\n        \"owner\": \"Model::DispatchSystems\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"callSystem\",\n          \"dispatchSystem\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e2\",\n      \"locator\": {\n        \"owner\": \"Model::DispatchSystems\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"dispatchSystem\",\n          \"mobileTerminal\"\n        ]\n      },\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    }\n  ],\n  \"dodaf\": true\n}\n",
-    "out/arch/Model.md": "<!-- generated by sysml_dodaf_generate -->\n# Model DoDAF Architecture Description\n\n## AV-1 Overview and Summary Information\n\n| Field | Value |\n| --- | --- |\n| Architecture | Model |\n| Description | Emergency dispatch architecture: takes 911 calls and sends responders to incidents. |\n| Purpose | Describe how an emergency dispatch system takes 911 calls and sends responders to incidents. |\n| Scope | Public safety answering point, dispatch center and field responders for one jurisdiction. |\n| Viewpoint | Emergency Dispatch Architect |\n| Date created | 2026-12-02 |\n| Date modified | 2026-12-02 |\n\n## OV-5b Operational Activity Model\n\nEach diagram shows one operational activity: the activities it contains, the successions and item flows between them.\n\n_The image for this view could not be produced._\n\n## SV-1 Systems Interface Description\n\n_The image for this view could not be produced._\n\n## SV-4 Systems Functionality Description\n\nThe functions the systems perform, drawn inside the system that performs each one, with the functional flows between them.\n\n_The image for this view could not be produced._\n\n**Functions per system**\n\n| System | Functions |\n| --- | --- |\n| CallSystem | ReceiveCallSignal |\n| DispatchSystem | RecommendUnit, RecordIncident, TransmitOrder |\n| MobileTerminal | ReportUnitStatus |\n\n## DIV-2 Logical Data Model\n\n| Entity | Attribute | Type | Multiplicity |\n| --- | --- | --- | --- |\n| DispatchOrder | unitId | String | \\[1\\] |\n| EmergencyReport | callerNumber | String | \\[1\\] |\n| IncidentRecord | incidentId | String | \\[1\\] |\n| IncidentRecord | location | String | \\[1\\] |\n| IncidentRecord | priority | Integer | \\[1\\] |\n"
+    "out/arch/Model.md": "<!-- generated by sysml_dodaf_generate -->\n# Model DoDAF Architecture Description\n\n## AV-1 Overview and Summary Information\n\n| Field | Value |\n| --- | --- |\n| Architecture | Model |\n| Description | Emergency dispatch architecture: takes 911 calls and sends responders to incidents. |\n| Purpose | Describe how an emergency dispatch system takes 911 calls and sends responders to incidents. |\n| Scope | Public safety answering point, dispatch center and field responders for one jurisdiction. |\n| Viewpoint | Emergency Dispatch Architect |\n| Date created | 2026-12-02 |\n| Date modified | 2026-12-02 |\n\n## OV-5b Operational Activity Model\n\nEach diagram shows one operational activity: the activities it contains, the successions and item flows between them.\n\n_The image for this view could not be produced._\n\n![OV-5b](../../test/fixtures/run13/Model-OV-5b-HandleEmergency.sysmld)\n\n_OV-5b: flow of the operational activity HandleEmergency, its activities and the flows between them._\n\n## SV-1 Systems Interface Description\n\n_The image for this view could not be produced._\n\n![SV-1 Systems Interface Description](../../test/fixtures/run13/Model-SV-1.sysmld)\n\n### SV-1 structure\n\n![SV-1-Structure](../../test/fixtures/run13/Model-SV-1-Structure.sysmld)\n\n## SV-4 Systems Functionality Description\n\nThe functions the systems perform, drawn inside the system that performs each one, with the functional flows between them.\n\n_The image for this view could not be produced._\n\n**Functions per system**\n\n| System | Functions |\n| --- | --- |\n| CallSystem | ReceiveCallSignal |\n| DispatchSystem | RecommendUnit, RecordIncident, TransmitOrder |\n| MobileTerminal | ReportUnitStatus |\n\n\n![SV-4](../../test/fixtures/run13/Model-SV-4.sysmld)\n\n_SV-4: the system functions, grouped by the system that performs them, and the functional flows between them._\n\n## DIV-2 Logical Data Model\n\n| Entity | Attribute | Type | Multiplicity |\n| --- | --- | --- | --- |\n| DispatchOrder | unitId | String | \\[1\\] |\n| EmergencyReport | callerNumber | String | \\[1\\] |\n| IncidentRecord | incidentId | String | \\[1\\] |\n| IncidentRecord | location | String | \\[1\\] |\n| IncidentRecord | priority | Integer | \\[1\\] |\n"
    }
   },
   {

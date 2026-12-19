@@ -985,6 +985,48 @@ fn closed_file_unlinked_and_rewritten_is_reloaded() {
 }
 
 #[test]
+fn inlay_hints_for_a_range_and_settings() {
+    let a = "package P {\n  part def Engine;\n  part def Car { part engine : Engine; }\n  part car : Car {\n    part :>> engine;\n  }\n}\n";
+    let (mut c, ua, _) = nav_setup("inlay", a, B);
+    let all = c.request(
+        "textDocument/inlayHint",
+        json!({"textDocument": {"uri": ua}, "range": {"start": {"line": 0, "character": 0}, "end": {"line": 7, "character": 0}}}),
+    );
+    let labels: Vec<String> = all
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|h| h["label"].as_str().unwrap().to_string())
+        .collect();
+    assert!(labels.contains(&": Engine".to_string()), "{labels:?}");
+    assert!(labels.contains(&":> Parts::Part".to_string()), "{labels:?}");
+    // Only the last body line.
+    let part = c.request(
+        "textDocument/inlayHint",
+        json!({"textDocument": {"uri": ua}, "range": {"start": {"line": 4, "character": 0}, "end": {"line": 5, "character": 0}}}),
+    );
+    let arr = part.as_array().unwrap();
+    assert_eq!(arr.len(), 1, "{part}");
+    assert_eq!(arr[0]["position"]["line"], 4);
+}
+
+#[test]
+fn inlay_hint_kinds_can_be_switched_off() {
+    let a = "package P {\n  part def Engine;\n}\n";
+    let dir = tmp("inlay-off");
+    std::fs::write(dir.join("a.sysml"), a).unwrap();
+    let mut c = Client::start_with(
+        &dir,
+        json!({"inlayHints": {"implicitSpecializations": false}}),
+    );
+    let h = c.request(
+        "textDocument/inlayHint",
+        json!({"textDocument": {"uri": furi(&dir.join("a.sysml"))}, "range": {"start": {"line": 0, "character": 0}, "end": {"line": 3, "character": 0}}}),
+    );
+    assert!(h.as_array().unwrap().is_empty(), "{h}");
+}
+
+#[test]
 fn semantic_tokens_full_and_range() {
     let a = "package P {\n  part def Engine;\n  part e : Engine;\n}\n";
     let (mut c, ua, _) = nav_setup("sem", a, B);
@@ -1014,4 +1056,23 @@ fn semantic_tokens_full_and_range() {
         json!({"textDocument": {"uri": ua}, "range": {"start": {"line": 2, "character": 0}, "end": {"line": 3, "character": 0}}}),
     );
     assert_eq!(r["data"].as_array().unwrap().len(), 10);
+}
+
+#[test]
+fn unresolved_metadata_tag_is_a_warning_like_in_check() {
+    let dir = tmp("tag");
+    let file = dir.join("a.sysml");
+    let src = "package P {\n  metadata def Known;\n  #Known part def A;\n  #Nope part def B;\n  part def C { @Missing; }\n}\n";
+    std::fs::write(&file, src).unwrap();
+    let uri = furi(&file);
+    let c = Client::start(&dir);
+    c.open(&uri, src);
+    let d = c.diags(&uri);
+    assert_eq!(codes(&d), ["unresolved-name", "unresolved-name"]);
+    assert!(d.iter().all(|x| x["severity"] == 2), "{d:?}");
+    let msgs: Vec<&str> = d.iter().map(|x| x["message"].as_str().unwrap()).collect();
+    assert!(
+        msgs[0].contains("'Nope'") && msgs[1].contains("'Missing'"),
+        "{msgs:?}"
+    );
 }

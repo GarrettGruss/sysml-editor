@@ -97,9 +97,22 @@ export function checkDocument(docPath: string): Check[] {
   }
   // An image the generator could not export is a gap even though no link dangles.
   for (const m of md.matchAll(/_Image not exported: ([^\n]*?)_(?:\n|$)/g)) bad.push(`${m[1]!.trim()}: image not exported`);
+  // A diagram view links its live .sysmld (#686): it must exist and parse as a diagram (JSON text with a root).
+  const badDiagrams: string[] = [];
+  for (const link of localLinks(md).filter((l) => l.endsWith(".sysmld"))) {
+    const p = resolve(dirname(docPath), link);
+    if (!existsSync(p)) continue; // reported by links-resolve
+    try {
+      const d = JSON.parse(readFileSync(p, "utf8")) as { root?: unknown };
+      if (typeof d.root !== "string") badDiagrams.push(`${link}: not a diagram (no root)`);
+    } catch {
+      badDiagrams.push(`${link}: does not parse`);
+    }
+  }
   return [
     check("views-17", missing.map((v) => `missing ${v}`)),
     check("links-resolve", bad),
+    check("diagram-links-parse", badDiagrams),
   ];
 }
 

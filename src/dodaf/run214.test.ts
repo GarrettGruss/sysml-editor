@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ModelIndex } from "../model/index.js";
+import { modelOf } from "../../test/support/model.js";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { dropDanglingImages } from "./document.js";
@@ -14,9 +14,7 @@ type Disk = Map<string, string | Uint8Array>;
 
 /** Runs the generator over an in-memory workspace: `disk` holds the files, `diagrams` the (possibly stale) diagram index. */
 async function go(opts: { refresh?: boolean; diagrams?: FakeDiagrams; disk?: Disk; failWrite?: (p: string) => boolean; views?: string[]; model?: string } = {}) {
-  const index = new ModelIndex();
-  index.setDocument("file:///w/DoDAF.sysml", lib);
-  index.setDocument("file:///w/Model.sysml", opts.model ?? model);
+  const index = await modelOf({ ["file:///w/DoDAF.sysml"]: lib, ["file:///w/Model.sysml"]: opts.model ?? model });
   const diagrams = opts.diagrams ?? new FakeDiagrams();
   const out = opts.disk ?? new Map();
   const report = await generateDocument({
@@ -42,7 +40,7 @@ describe("DoDAF export robustness (#214)", () => {
   it("never links an image that was not written, and reports a gap", async () => {
     const r = await go({ failWrite: (p) => p.endsWith("OV-2.svg") });
     expect(r.md).toContain("_Image not exported: images/OV-2.svg was not written_");
-    for (const l of links(r.md)) expect(r.out.has(`docs/dodaf/${l}`), l).toBe(true);
+    for (const l of links(r.md).filter((x) => !x.endsWith(".sysmld"))) expect(r.out.has(`docs/dodaf/${l}`), l).toBe(true);
     expect(r.report.gaps.some((g) => g.message.includes("OV-2") && g.message.includes("not written"))).toBe(true);
   });
 
@@ -65,7 +63,19 @@ describe("DoDAF export robustness (#214)", () => {
     expect(r.report.views.find((v) => v.id === "OV-1")!.note).toContain("image not exported");
     expect((r.report as { notice?: string }).notice).toContain("MCP in VS Code");
     expect(r.report.gaps.some((g) => g.message.includes("OV-1 image not exported: No diagram file"))).toBe(true);
-    expect(links(r.md)).toEqual([]);
+    // No image link, but the live diagram still links (#817).
+    expect(links(r.md).every((l) => l.endsWith(".sysmld"))).toBe(true);
+    expect(links(r.md).length).toBeGreaterThan(0);
+  });
+
+  it("captions the live OV-5b and SV-4 links like a drawn view when the image failed (#817)", async () => {
+    const diagrams = new FakeDiagrams();
+    diagrams.image = { ok: false, reason: "No diagram file" };
+    const r = await go({ diagrams });
+    for (const id of ["OV-5b", "SV-4"]) {
+      const m = r.md.match(new RegExp(`!\\[${id}\\]\\([^)]+\\.sysmld\\)\\n\\n_${id}[ :]`));
+      expect(m, `${id}:\n${r.md}`).not.toBeNull();
+    }
   });
 
   it("replaces links kept from an earlier run when their image is gone", async () => {
@@ -89,9 +99,7 @@ describe("DoDAF export robustness (#214)", () => {
     const stale = new FakeDiagrams();
     stale.files.set("Model-OV-1.sysmld", doc);
     // The index lists the diagram but the file system no longer has it.
-    const index = new ModelIndex();
-    index.setDocument("file:///w/DoDAF.sysml", lib);
-    index.setDocument("file:///w/Model.sysml", model);
+    const index = await modelOf({ ["file:///w/DoDAF.sysml"]: lib, ["file:///w/Model.sysml"]: model });
     const out: Disk = new Map();
     const report = await generateDocument({
       index, root: index.findByQualifiedName("Model")[0]!, folder: "docs/dodaf", imageFormat: "svg", plan: false,
@@ -158,5 +166,16 @@ describe("DoDAF export robustness (#214)", () => {
     if (!sv1 || sv1 === "invalid") throw new Error("missing");
     expect(sv1.nodes.some((n) => /callStandard|alertStandard|radioStandard/.test(n.ref ?? ""))).toBe(false);
     expect(sv1.nodes.length).toBeGreaterThan(1);
+  });
+});
+
+describe("live diagram links (#686)", () => {
+  it("links the .sysmld next to the static image by default, and only one of them on request", async () => {
+    const { linkDiagrams } = await import("./generate.js");
+    const map = new Map([["images/OV-2.svg", "Model-OV-2.sysmld"]]);
+    const md = "![OV-2 Operational](images/OV-2.svg)\n";
+    expect(linkDiagrams(md, map, "docs/dodaf", "both")).toBe("![OV-2 Operational](../../Model-OV-2.sysmld)\n\n[static image](images/OV-2.svg)\n");
+    expect(linkDiagrams(md, map, "docs/dodaf", "sysmld")).toBe("![OV-2 Operational](../../Model-OV-2.sysmld)\n");
+    expect(linkDiagrams(md, map, "docs/dodaf", "svg")).toBe(md);
   });
 });
