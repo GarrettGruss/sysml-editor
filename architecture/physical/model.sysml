@@ -3104,7 +3104,7 @@ package PhysicalModel {
         @CodeRef { path = "src/client/supervisor.ts"; symbol = "src/client/supervisor"; 'language' = "typescript"; }
     }
     part src_client_tool_routing {
-        // hash: f575e6547d138d82
+        // hash: 616d3f34006ef900
         @CodeRef { path = "src/client/tool-routing.ts"; symbol = "src/client/tool-routing"; 'language' = "typescript"; }
         action isDiagramWriteTool {
             // hash: b702919a54242fd3
@@ -4314,10 +4314,10 @@ package PhysicalModel {
         }
     }
     part src_extension {
-        // hash: 2a72fb7a5226f8ad
+        // hash: fdc931ee96d4e3f6
         @CodeRef { path = "src/extension.ts"; symbol = "src/extension"; 'language' = "typescript"; }
         action activate {
-            // hash: 526006b5d37cc6e7
+            // hash: 2fc325d817f1a3ea
             @CodeRef { path = "src/extension.ts"; symbol = "src/extension#activate"; 'language' = "typescript"; }
         }
         action deactivate {
@@ -4651,7 +4651,7 @@ package PhysicalModel {
         }
     }
     part src_model_service_service {
-        // hash: 0494131d6b338427
+        // hash: f38923cca1834081
         @CodeRef { path = "src/model-service/service.ts"; symbol = "src/model-service/service"; 'language' = "typescript"; }
         action commonOwner {
             // hash: 244c347eeff912b6
@@ -7124,7 +7124,7 @@ package PhysicalModel {
         }
     }
     part tools_parser_reference_builder {
-        // hash: b80189fda542f69c
+        // hash: dc991891fbcc95b6
         @CodeRef { path = "tools/parser-reference/builder.ts"; symbol = "tools/parser-reference/builder"; 'language' = "typescript"; }
         @Infrastructure;
         action buildDocumentModel {
@@ -7148,7 +7148,7 @@ package PhysicalModel {
         @CodeRef { path = "tools/parser-reference/gate.ts"; symbol = "tools/parser-reference/gate"; 'language' = "typescript"; }
     }
     part tools_parser_reference_mutants {
-        // hash: ba4f591f9b13fea3
+        // hash: d1c741c85909dbd7
         @CodeRef { path = "tools/parser-reference/mutants.ts"; symbol = "tools/parser-reference/mutants"; 'language' = "typescript"; }
         @Infrastructure;
         action mutants {
