@@ -1446,9 +1446,28 @@ pub(super) fn plan_delete_behavior(p: &Project, el: Eid) -> PlanResult {
             .count();
         let count = ri.count.saturating_sub(ri.locations.len() - kept);
         if count > 0 || ri.unjudged > 0 {
+            let locations = ri
+                .locations
+                .iter()
+                .filter(|(u, off)| {
+                    !gone
+                        .iter()
+                        .any(|(gu, s, e)| u == gu && *off >= *s && *off <= *e)
+                })
+                .filter_map(|(u, off)| {
+                    let d = p.docs.iter().find(|d| &d.uri == u)?;
+                    let (line, column) = super::delete_impact::position(&d.text, *off);
+                    Some(super::delete_impact::Location {
+                        uri: u.clone(),
+                        line,
+                        column,
+                    })
+                })
+                .collect();
             remaining = Some(Remaining {
                 count,
                 unjudged: ri.unjudged,
+                locations,
             });
         }
     }

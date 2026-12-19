@@ -467,7 +467,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__edit__behavior {
-        // hash: aa31ce04454fcf35
+        // hash: 15df8c0ce968d4ec
         @CodeRef { path = "crates/sysml-core/src/edit/behavior.rs"; symbol = "crates::sysml-core::edit::behavior"; 'language' = "rust"; }
         action dependents_of {
             // hash: da203acb94c9789e
@@ -518,7 +518,7 @@ package PhysicalModel {
             @CodeRef { path = "crates/sysml-core/src/edit/behavior.rs"; symbol = "crates::sysml-core::edit::behavior::plan_add_transition"; 'language' = "rust"; }
         }
         action plan_delete_behavior {
-            // hash: 45940608b686c162
+            // hash: eae3a01bd9872e2d
             @CodeRef { path = "crates/sysml-core/src/edit/behavior.rs"; symbol = "crates::sysml-core::edit::behavior::plan_delete_behavior"; 'language' = "rust"; }
         }
         action plan_reconnect {
@@ -763,19 +763,19 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__edit__delete {
-        // hash: b1e21f8adcd4ba63
+        // hash: d17b50e5109ac08d
         @CodeRef { path = "crates/sysml-core/src/edit/delete.rs"; symbol = "crates::sysml-core::edit::delete"; 'language' = "rust"; }
         action delete_edit {
             // hash: cf2e9ed81f1624f6
             @CodeRef { path = "crates/sysml-core/src/edit/delete.rs"; symbol = "crates::sysml-core::edit::delete::delete_edit"; 'language' = "rust"; }
         }
         action plan_delete {
-            // hash: fe58d4631f2c8659
+            // hash: 72829b045735078d
             @CodeRef { path = "crates/sysml-core/src/edit/delete.rs"; symbol = "crates::sysml-core::edit::delete::plan_delete"; 'language' = "rust"; }
         }
     }
     part crates__sysml_core__edit__delete_impact {
-        // hash: b8b040089e5ea1de
+        // hash: d45c8938fbb095c1
         @CodeRef { path = "crates/sysml-core/src/edit/delete_impact.rs"; symbol = "crates::sysml-core::edit::delete_impact"; 'language' = "rust"; }
         action format_delete_impact {
             // hash: c58702be112afbd9
@@ -784,6 +784,10 @@ package PhysicalModel {
         action plan_delete_impact {
             // hash: db1c761e8695a7ba
             @CodeRef { path = "crates/sysml-core/src/edit/delete_impact.rs"; symbol = "crates::sysml-core::edit::delete_impact::plan_delete_impact"; 'language' = "rust"; }
+        }
+        action position {
+            // hash: 39ae3660faad56f9
+            @CodeRef { path = "crates/sysml-core/src/edit/delete_impact.rs"; symbol = "crates::sysml-core::edit::delete_impact::position"; 'language' = "rust"; }
         }
     }
     part crates__sysml_core__edit__diagrams {
@@ -943,7 +947,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__edit {
-        // hash: ef1a8410aff041da
+        // hash: fb38209e644ddfee
         @CodeRef { path = "crates/sysml-core/src/edit/mod.rs"; symbol = "crates::sysml-core::edit"; 'language' = "rust"; }
         action file_name {
             // hash: 789be00c2bebbd5d
@@ -5455,7 +5459,7 @@ package PhysicalModel {
         @CodeRef { path = "src/model-service/index.ts"; symbol = "src/model-service"; 'language' = "typescript"; }
     }
     part src_model_service_interactive {
-        // hash: eb2b3f178afd5096
+        // hash: ba5a8236369ad63d
         @CodeRef { path = "src/model-service/interactive.ts"; symbol = "src/model-service/interactive"; 'language' = "typescript"; }
     }
     part src_model_service_kinds {

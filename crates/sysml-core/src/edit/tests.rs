@@ -126,7 +126,17 @@ fn delete_removes_lines_and_imports_and_reports_references() {
         apply(&p, &plan)["a.sysml"],
         "package T {\n\tpart def A;\n\n\tpart b : B;\n}\n"
     );
-    assert_eq!(plan.remaining_references.unwrap().count, 1);
+    let rem = plan.remaining_references.unwrap();
+    assert_eq!(rem.count, 1);
+    assert_eq!(rem.locations.len(), 1);
+    assert_eq!(
+        (
+            rem.locations[0].uri.as_str(),
+            rem.locations[0].line,
+            rem.locations[0].column
+        ),
+        ("file:///a.sysml", 5, 10)
+    );
     assert!(matches!(plan.sidecar[0], SidecarChange::Remove { .. }));
     let imp = project(&[
         ("a.sysml", "package P { part def X; }\n"),

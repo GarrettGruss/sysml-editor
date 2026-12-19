@@ -38,7 +38,7 @@ export class ModelActions {
       const n = r.remainingReferences.count;
       const u = r.remainingReferences.unjudged ?? 0;
       const parts: string[] = [];
-      // The server's plan counts the remaining references; it gives no locations.
+      // The server sends the locations only when there are any.
       const where = (r.remainingReferences.locations ?? []).slice(0, 3).map(spot).join(", ");
       if (n) parts.push(`${n} reference${n === 1 ? "" : "s"} to it remain elsewhere${where ? ` (${where})` : ""} and will no longer resolve`);
       if (u) parts.push(`${u} other mention${u === 1 ? "" : "s"} could not be checked`);
