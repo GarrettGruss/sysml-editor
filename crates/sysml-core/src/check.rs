@@ -172,6 +172,37 @@ fn inherited_shadow(p: &Project, r: &Resolver, owner: Eid, m: Eid) -> Option<Eid
     None
 }
 
+/// A `#Tag` prefix or `@Tag` annotation whose definition is not visible (a DoDAF tag without
+/// `import DoDAF::*`) is as unresolved as a type name (#709).
+fn walk_tags(p: &Project, r: &Resolver, d: &Doc, el: Eid, out: &mut Vec<Problem>) {
+    let e = p.el(el);
+    if let Some(text) = d.text.get(e.span.start..e.span.end) {
+        let scope = p.ws.owner(el).unwrap_or(el);
+        for tag in tools::tag_names(text, &e.kind) {
+            if r.resolve(&tag, scope).is_some() {
+                continue;
+            }
+            let (line, col) = (e.span.start_pos.line, e.span.start_pos.column);
+            out.push(Problem {
+                file: d.file.clone(),
+                line,
+                column: col,
+                end_line: line,
+                end_column: col + tag.chars().count() as u32 + 1,
+                severity: Severity::Warning,
+                code: UNRESOLVED_CODE.into(),
+                message: format!(
+                    "Unresolved metadata tag '{tag}': no definition with that name is visible here"
+                ),
+                hint: "import the package that defines the tag (DoDAF tags: `private import DoDAF::*;`, library via `sysml tool sysml_dodaf_generate --args '{\"addLibrary\":true}'`)".into(),
+            });
+        }
+    }
+    for m in p.ws.members(el) {
+        walk_tags(p, r, d, m, out);
+    }
+}
+
 fn walk_inherited(p: &Project, r: &Resolver, d: &Doc, el: Eid, out: &mut Vec<Problem>) {
     let owner = p.el(el);
     if owner.is_usage && owner.kind != "unknown" {
@@ -237,6 +268,7 @@ pub fn check_project(p: &Project, only: Option<&[String]>, dodaf: bool) -> Vec<P
         }
         for root in p.ws.doc_roots(d.slot) {
             walk_inherited(p, &r, d, root, &mut out);
+            walk_tags(p, &r, d, root, &mut out);
         }
     }
     shadow_problems(p, only, &mut out);

@@ -703,3 +703,73 @@ fn a_no_op_set_element_properties_succeeds_with_an_info_note() {
         .text
         .contains("Info: the element already has these values"));
 }
+
+const USAGE_SAT: &str = r#"package S {
+  requirement def Sp;
+  part def Impl;
+  part impl : Impl;
+  requirement def <'P'> Parent {
+    requirement def <'P1'> Kid;
+    requirement;
+  }
+  requirement use1 : Parent::Kid;
+  satisfy use1 by impl;
+}
+"#;
+
+#[test]
+fn matrix_counts_children_satisfied_through_usages() {
+    // `Kid` is satisfied only through `use1`, a usage of it.
+    let p = project(USAGE_SAT);
+    let ctx = ToolContext {
+        project: &p,
+        trusted: true,
+    };
+    let out = call(
+        &ctx,
+        "sysml_read_verification_matrix",
+        &json!({"package": "S"}),
+    );
+    assert!(!out.result.is_error, "{}", out.result.text);
+    let v: serde_json::Value = serde_json::from_str(&out.result.text).unwrap();
+    let row = v["rows"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|r| r["id"] == "P")
+        .unwrap();
+    assert_ne!(row["status"], "not satisfied", "{v}");
+}
+
+#[test]
+fn document_omits_the_marker_of_an_unnamed_requirement() {
+    let p = project(USAGE_SAT);
+    let ctx = ToolContext {
+        project: &p,
+        trusted: true,
+    };
+    let out = call(
+        &ctx,
+        "sysml_read_requirements_document",
+        &json!({"package": "S"}),
+    );
+    assert!(!out.result.is_error, "{}", out.result.text);
+    assert!(
+        !out.result.text.contains("<!-- qn:  -->"),
+        "{}",
+        out.result.text
+    );
+    assert!(!out.result.text.contains("qn: -->"), "{}", out.result.text);
+}
+
+#[test]
+fn check_warns_on_an_unresolved_metadata_tag() {
+    use sysml_core::check::check_project;
+    let p = project(
+        "package M {\n  #Capability part def A;\n  metadata def Tag;\n  #Tag part def B;\n}\n",
+    );
+    let problems = check_project(&p, None, false);
+    let msgs: Vec<&str> = problems.iter().map(|x| x.message.as_str()).collect();
+    assert!(msgs.iter().any(|m| m.contains("'Capability'")), "{msgs:?}");
+    assert!(!msgs.iter().any(|m| m.contains("'Tag'")), "{msgs:?}");
+}
