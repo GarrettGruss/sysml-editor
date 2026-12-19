@@ -650,6 +650,10 @@ fn allocate_short_symbols_negation_braces_explicit_globs_and_batch() {
     let b = sysml_physical::allocate::parse_batch("# c\nA x y\n\nB z # tail\n").unwrap();
     assert_eq!(b.len(), 2);
     assert_eq!(b[0].physical, ["x", "y"]);
+    assert_eq!(b[1].physical, ["z"]);
+    // `#` inside a word is part of a TypeScript symbol, not a comment.
+    let b = sysml_physical::allocate::parse_batch("A src/a.ts::src/a#f\n").unwrap();
+    assert_eq!(b[0].physical, ["src/a.ts::src/a#f"]);
     assert!(sysml_physical::allocate::parse_batch("A\n").is_err());
 }
 

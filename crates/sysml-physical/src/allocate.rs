@@ -102,15 +102,19 @@ fn is_glob(s: &str) -> bool {
     s.contains(['*', '?', '{'])
 }
 
-/// Parse a batch file: one request per line, `LOGICAL TARGET [TARGET...]`, `#` starts a comment.
+/// Parse a batch file: one request per line, `LOGICAL TARGET [TARGET...]`. A word starting with
+/// `#` starts a comment (a `#` inside a word, as in `a.ts::src/a#f`, is part of a symbol).
 pub fn parse_batch(text: &str) -> Result<Vec<AllocateRequest>, String> {
     let mut out = Vec::new();
     for (i, line) in text.lines().enumerate() {
-        let line = line.split('#').next().unwrap_or("").trim();
-        if line.is_empty() {
+        let words: Vec<&str> = line
+            .split_whitespace()
+            .take_while(|w| !w.starts_with('#'))
+            .collect();
+        if words.is_empty() {
             continue;
         }
-        let mut w = line.split_whitespace();
+        let mut w = words.into_iter();
         let logical = w.next().unwrap_or("").to_string();
         let physical: Vec<String> = w.map(String::from).collect();
         if physical.is_empty() {
