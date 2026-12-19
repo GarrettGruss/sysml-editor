@@ -537,21 +537,46 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   // A composition from a whole that lists the part starts level with the part's row, not at the whole's header (issue 270).
   // A reference row of a definition (an association line) does the same (#473, D149): every line of the owner starts at its row.
   for (const d of movable) {
-    if ((d.e.style !== "composition" && d.e.style !== "association") || !d.e.label || d.pts.length < 2) continue;
+    if ((d.e.style !== "composition" && d.e.style !== "association") || (!d.e.label && !d.e.ownerRow) || d.pts.length < 2) continue;
     const whole = byId.get(d.e.source);
     if (!whole || whole.attachedTo !== undefined || whole.shape === "port") continue;
-    const row = describeBox(whole, measure).rows.find((r) => r.kind === "cline" && (r.text === d.e.label || r.text.startsWith(`${d.e.label} :`)));
+    // A line whose end the user placed on a snap point keeps it.
+    if (d.e.snap?.src !== undefined) continue;
+    const rows = describeBox(whole, measure).rows;
+    const row = (d.e.ownerRow !== undefined ? rows.find((r) => r.ref === d.e.ownerRow) : undefined) ?? rows.find((r) => r.kind === "cline" && (r.text === d.e.label || r.text.startsWith(`${d.e.label} :`)));
     const wb = abs.get(whole.id)!, p = d.pts[0]!, q = d.pts[1]!;
-    if (!row || (Math.abs(p.x - wb.x) >= 1 && Math.abs(p.x - wb.x - wb.w) >= 1) || Math.abs(p.y - q.y) >= 1) continue;
+    if (!row) continue;
     const y = Math.round(wb.y + row.y - 4);
-    if (Math.abs(y - p.y) < 1) continue;
-    const dir = Math.sign(q.x - p.x);
-    let next: Pt[];
-    if (d.pts.length > 2) next = [{ x: p.x, y }, { x: q.x, y }, ...d.pts.slice(2)];
-    else {
-      // A straight line: a jog half way, at least the diamond's length out.
-      const mx = Math.round(p.x + dir * Math.max(32, Math.abs(q.x - p.x) / 2));
-      next = [{ x: p.x, y }, { x: mx, y }, { x: mx, y: q.y }, { ...q }];
+    const onSide = Math.abs(p.x - wb.x) < 1 || Math.abs(p.x - wb.x - wb.w) < 1;
+    if (onSide && Math.abs(p.y - q.y) < 1) {
+      if (Math.abs(y - p.y) < 1) continue;
+      const dir = Math.sign(q.x - p.x);
+      let next: Pt[];
+      if (d.pts.length > 2) next = [{ x: p.x, y }, { x: q.x, y }, ...d.pts.slice(2)];
+      else {
+        // A straight line: a jog half way, at least the diamond's length out.
+        const mx = Math.round(p.x + dir * Math.max(32, Math.abs(q.x - p.x) / 2));
+        next = [{ x: p.x, y }, { x: mx, y }, { x: mx, y: q.y }, { ...q }];
+      }
+      if (okFor(d)(next)) d.pts.splice(0, d.pts.length, ...next);
+      continue;
+    }
+    // A line that leaves the top or bottom, or is routed off the row: it starts at the row's left or right edge, whichever faces the other end (#681).
+    const other = abs.get(d.e.target);
+    if (!other) continue;
+    const dir = other.x + other.w / 2 >= wb.x + wb.w / 2 ? 1 : -1;
+    const sx = dir > 0 ? wb.x + wb.w : wb.x, mx = sx + dir * 32;
+    const rest = d.pts.slice(1);
+    const next = [{ x: sx, y }, { x: mx, y }, ...(Math.abs(rest[0]!.y - y) >= 1 ? [{ x: mx, y: rest[0]!.y }] : []), ...rest];
+    // A straight line ended on the other box's top or bottom: the new last leg must not run along that edge, it enters it square.
+    const last = next[next.length - 1]!, prev = next[next.length - 2]!;
+    const onEdge = Math.abs(last.y - other.y) < 1 || Math.abs(last.y - other.y - other.h) < 1;
+    if (rest.length === 1 && next.length > 2 && onEdge && Math.abs(prev.y - last.y) < 1) {
+      if (prev.x > other.x + 1 && prev.x < other.x + other.w - 1) next.pop();
+      else {
+        const ay = last.y + (Math.abs(last.y - other.y) < 1 ? -16 : 16);
+        next.splice(next.length - 2, 2, { x: prev.x, y: ay }, { x: last.x, y: ay }, last);
+      }
     }
     if (okFor(d)(next)) d.pts.splice(0, d.pts.length, ...next);
   }
