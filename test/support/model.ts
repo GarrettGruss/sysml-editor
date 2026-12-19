@@ -18,11 +18,18 @@ export interface ModelOptions {
 
 const repo = path.resolve(import.meta.dirname, "../..");
 const exe = process.platform === "win32" ? "sysml.exe" : "sysml";
-/** `$SYSML_BIN`, else the debug build, else the release build (acceptance grading may have only a release build). */
-const binary =
+/**
+ * `$SYSML_BIN`, else the newest of the `test-bin` build (`npm test` builds it: optimized, about 8x faster than debug on a large
+ * workspace), the debug build and the release build (acceptance grading may have only a release build).
+ */
+/** The `sysml` binary the unit tests run (`modelOf` here and the planner server in plan-server.ts). */
+export const binary =
   process.env["SYSML_BIN"] ??
-  [path.join(repo, "target", "debug", exe), path.join(repo, "target", "release", exe)].find((p) => existsSync(p)) ??
-  path.join(repo, "target", "debug", exe);
+  ["test-bin", "debug", "release"]
+    .map((profile) => path.join(repo, "target", profile, exe))
+    .filter((p) => existsSync(p))
+    .sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs)[0] ??
+  path.join(repo, "target", "test-bin", exe);
 const cacheDir = path.join(repo, "node_modules", ".cache", "sysml-model");
 
 /** Leading URI path segments shared by every document: the folder the test pretends the files are in. */
@@ -83,7 +90,7 @@ function ask(dir: string, library: boolean): Promise<string> {
 }
 
 async function runBinary(files: Record<string, string>, library: boolean): Promise<string> {
-  if (!existsSync(binary)) throw new Error(`${binary} is missing: run "cargo build -p sysml-cli" (npm test does this first)`);
+  if (!existsSync(binary)) throw new Error(`${binary} is missing: run "cargo build -p sysml-cli --profile test-bin" (npm test does this first)`);
   const uris = Object.keys(files);
   const base = commonDir(uris);
   const dir = realpathSync(mkdtempSync(path.join(tmpdir(), "sysml-model-")));
@@ -119,7 +126,7 @@ async function runBinary(files: Record<string, string>, library: boolean): Promi
 }
 
 async function documentsOf(files: Record<string, string>, library: boolean): Promise<DocumentsResult> {
-  if (!existsSync(binary)) throw new Error(`${binary} is missing: run "cargo build -p sysml-cli" (npm test does this first)`);
+  if (!existsSync(binary)) throw new Error(`${binary} is missing: run "cargo build -p sysml-cli --profile test-bin" (npm test does this first)`);
   const st = statSync(binary);
   const hash = createHash("sha256");
   hash.update(`${st.size}:${Math.floor(st.mtimeMs)}:${library}\n`);

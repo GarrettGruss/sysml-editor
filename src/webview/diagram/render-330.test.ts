@@ -6,7 +6,7 @@
 import { readFileSync } from "node:fs";
 import ELK from "elkjs/lib/elk.bundled.js";
 import { describe, expect, it } from "vitest";
-import { ModelIndex } from "../../model/index.js";
+import { modelOf } from "../../../test/support/model.js";
 import { parseDiagram, type DiagramDocument } from "../../shared/diagram-format.js";
 import { resolveDiagram } from "../../diagram/resolve.js";
 import { buildViewModel, type ViewModel } from "../../diagram/view-model.js";
@@ -30,8 +30,7 @@ describe("export after a drag in a container routes from the current boxes (issu
   const files = ["run32/Model-SV-4.sysmld", "run32/Model-SV-2.sysmld", "run32/Model-OV-2.sysmld", "run30/Model-SV-4.sysmld", "run29/Dispatch-SV-4.sysmld", "run28/Model-SV-4.sysmld", "run27/Model-SV-4.sysmld"];
   it.each(files.flatMap((f) => Array.from({ length: 12 }, (_, i) => [f, i] as const)))("%s node %i", async (file, which) => {
     const dir = new URL(`../../../test/fixtures/${file.split("/")[0]}/`, import.meta.url);
-    const ix = new ModelIndex();
-    for (const f of ["model.sysml", "DoDAF.sysml"]) ix.setDocument(`file:///ws/${f}`, readFileSync(new URL(f, dir), "utf8"));
+    const ix = await modelOf(Object.fromEntries(["model.sysml", "DoDAF.sysml"].map((f) => [`file:///ws/${f}`, readFileSync(new URL(f, dir), "utf8")])));
     const vmOf = (doc: DiagramDocument): ViewModel => buildViewModel(doc, resolveDiagram(doc, ix), ix);
     const r = parseDiagram(readFileSync(new URL(file.split("/")[1]!, dir), "utf8"));
     if (!r.ok) throw new Error("fixture does not parse");
