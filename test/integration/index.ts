@@ -39,6 +39,7 @@ export interface TestApi {
     getChildren(n?: ModelNode): ModelNode[];
     /** Like getChildren, but records the nodes as VS Code would (targeted refreshes use those objects). */
     viewGetChildren(n?: ModelNode): ModelNode[];
+    reveal(n: ModelNode): Promise<void>;
     getParent(n: ModelNode): ModelNode | undefined;
     /** Whether the node is an object getChildren handed out (VS Code only refreshes such objects). */
     isHanded(n: ModelNode): boolean;

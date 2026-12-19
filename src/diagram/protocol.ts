@@ -56,7 +56,7 @@ export type DiagramEdit =
   | { kind: "layout"; label: "Move" | "Resize" | "Nudge" | "Align"; boxes: BoxPatch[]; routes?: EdgePoints[]; drop?: string[]; /** Nodes pinned in the same edit (a Ctrl drag, D144). */ pin?: string[] }
   | { kind: "autoLayout"; boxes: NodeBox[]; edges: EdgePoints[] }
   /** The per-diagram style (D35): show or hide the descriptions (first `doc`) on the nodes. Layout only; the `.sysml` text is untouched. */
-  | { kind: "style"; descriptions?: boolean; /** The legend of the kinds drawn (D49). */ legend?: boolean; containment?: boolean; /** Layout direction (D71). */ layoutDirection?: "down" | "right" }
+  | { kind: "style"; descriptions?: boolean; /** The legend of the kinds drawn (D49). */ legend?: boolean; containment?: boolean; /** Layout direction (D71). */ layoutDirection?: "down" | "right"; /** Quick handles on or off (#680). */ quickHandles?: boolean; /** Draw the owner of a Sequence View as its context (#788). */ sequenceContext?: boolean }
   /** Show or hide compartments of one node (D49); `hidden` lists the titles that are hidden. Diagram style only. */
   | { kind: "compartments"; id: string; hidden: string[] }
   /** A hand-edited route or label layout of lines. */
@@ -80,13 +80,13 @@ export type ModelIntent =
   /** Create an element of `kind` in the element of node `ownerId` (the diagram's root when absent), placed at (x, y) relative to that node. */
   | { kind: "add"; paletteKind: string; ownerId?: string; x: number; y: number; /** The name confirmed in the inline input (the next free one when absent). */ name?: string }
   /** `relation`: a relationship tool of the palette (satisfy, verify, derivation, succession, transition, message); absent: a connection. */
-  | { kind: "connect"; sourceId: string; targetId: string; relation?: ConnectRelation }
+  | { kind: "connect"; sourceId: string; targetId: string; relation?: ConnectRelation; /** A message from a lifeline handle: the index in time order of the message it follows, -1 before the first (#680); absent: after the last one. */ after?: number }
   /** Create Relationship... on two selected nodes (D97): the host asks the relationship-kind table, picks a valid kind (or uses `relation`) and writes it as one model edit. */
   | { kind: "relate"; sourceId: string; targetId: string; relation?: RelationshipKind }
   /** A node of `paletteKind` and the `relation` line from `sourceId` to it, as one edit; the node at (x, y) relative to the source's container. */
   | { kind: "connectNew"; sourceId: string; relation: "succession" | "transition"; paletteKind: string; x: number; y: number; /** The name confirmed in the inline input (the next free one when absent). */ name?: string; /** `node`: select the new node afterwards (a quick handle gesture) instead of the line. */ focus?: "node" }
   /** A message from lifeline `sourceId` to a lifeline the host adds (D154): it asks which part to show, shows it near (x, y) and writes the message after the previous one, as one model edit. */
-  | { kind: "connectNewLifeline"; sourceId: string; x: number; y: number }
+  | { kind: "connectNewLifeline"; sourceId: string; x: number; y: number; /** The message goes after the message with this index in time order, -1 before the first (#680). */ after?: number }
   /** Rewrite one end of the line `id` to end at `nodeId`. */
   | { kind: "reconnect"; id: string; end: "source" | "target"; nodeId: string }
   /** Trigger, guard and effect of the transition edge `id`, as text (a missing field is left as it is). */

@@ -353,6 +353,7 @@ async function addStructure(req: GenerateRequest, p: ViewPlan, baseName: string,
         gaps.push({ view: "SV-1-Structure", message: `SV-1 structure image not exported: ${img.reason}` });
         entry.note = `${stem}; image not exported: ${img.reason}`;
         entry.status = "skipped";
+        if ((req.diagramLinks ?? "both") !== "svg") section.markdown = [section.markdown, `### ${escapeMd(stem.replace(/^SV-1-Structure-?/, "SV-1 structure: ").replace(/: $/, ""))}`, `![${stem}](${encodeLink(posix.relative(req.folder, path))})`].filter(Boolean).join("\n\n");
         continue;
       }
       const out = join(req.folder, target);
@@ -540,6 +541,11 @@ export async function generateDocument(request: GenerateRequest): Promise<Genera
               gaps.push({ view: p.id, message: `${p.id} image not exported: ${img.reason}` });
               const text = `_The image for this view could not be produced._`;
               section.narrative = [section.narrative, text].filter(Boolean).join("\n\n");
+              // The live diagram still links when its image failed (#817).
+              if ((req.diagramLinks ?? "both") !== "svg") {
+                const rel = posix.relative(req.folder, d.path);
+                link(rel);
+              }
             } else {
               const target = `${rel}.${req.imageFormat}`;
               report.image = join(req.folder, target);
