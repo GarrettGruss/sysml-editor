@@ -6956,14 +6956,14 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_crossings {
-        // hash: 9bce066304bac02d
+        // hash: 7870774fdf10dd9a
         @CodeRef { path = "src/webview/diagram/crossings.ts"; symbol = "src/webview/diagram/crossings"; 'language' = "typescript"; }
         action drawnCrossings {
             // hash: 3bca30480193e5e8
             @CodeRef { path = "src/webview/diagram/crossings.ts"; symbol = "src/webview/diagram/crossings#drawnCrossings"; 'language' = "typescript"; }
         }
         action findCrossings {
-            // hash: b51b83a9d22d1fcc
+            // hash: 47379c251ad3212c
             @CodeRef { path = "src/webview/diagram/crossings.ts"; symbol = "src/webview/diagram/crossings#findCrossings"; 'language' = "typescript"; }
         }
         action hoppedPath {
@@ -7320,11 +7320,11 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_renderer {
-        // hash: 6b3a3d702578d2b7
+        // hash: 7aecc3488752e703
         @CodeRef { path = "src/webview/diagram/renderer.ts"; symbol = "src/webview/diagram/renderer"; 'language' = "typescript"; }
     }
     part src_webview_diagram_route_edit {
-        // hash: 5e148f9a232ed62f
+        // hash: 58706fdd6644b1e2
         @CodeRef { path = "src/webview/diagram/route-edit.ts"; symbol = "src/webview/diagram/route-edit"; 'language' = "typescript"; }
         action addBend {
             // hash: 2ee9a12cc23482cc
@@ -7386,9 +7386,13 @@ package PhysicalModel {
             // hash: 0cb381d101765212
             @CodeRef { path = "src/webview/diagram/route-edit.ts"; symbol = "src/webview/diagram/route-edit#snapRouteEnds"; 'language' = "typescript"; }
         }
+        action staleRoute {
+            // hash: af0732d6bff5bbd8
+            @CodeRef { path = "src/webview/diagram/route-edit.ts"; symbol = "src/webview/diagram/route-edit#staleRoute"; 'language' = "typescript"; }
+        }
     }
     part src_webview_diagram_routing {
-        // hash: 87c941b3279d9bcb
+        // hash: ff2682d27df620d0
         @CodeRef { path = "src/webview/diagram/routing.ts"; symbol = "src/webview/diagram/routing"; 'language' = "typescript"; }
         action alongBorder {
             // hash: 9002b8c55ffd82d4
@@ -7419,8 +7423,12 @@ package PhysicalModel {
             @CodeRef { path = "src/webview/diagram/routing.ts"; symbol = "src/webview/diagram/routing#crowdsLabels"; 'language' = "typescript"; }
         }
         action edgeRoute {
-            // hash: 76bd5c352e6fefcc
+            // hash: cbb1b8834f98012b
             @CodeRef { path = "src/webview/diagram/routing.ts"; symbol = "src/webview/diagram/routing#edgeRoute"; 'language' = "typescript"; }
+        }
+        action fanColumns {
+            // hash: bc1cfe369302b96e
+            @CodeRef { path = "src/webview/diagram/routing.ts"; symbol = "src/webview/diagram/routing#fanColumns"; 'language' = "typescript"; }
         }
         action generalizationTree {
             // hash: 4d34ceb26e405c63
@@ -7596,14 +7604,14 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_svg {
-        // hash: e79bdd35295ce60a
+        // hash: f17f38d338ad3db1
         @CodeRef { path = "src/webview/diagram/svg.ts"; symbol = "src/webview/diagram/svg"; 'language' = "typescript"; }
         action applyNodeStyles {
             // hash: dce45c925aa9fbef
             @CodeRef { path = "src/webview/diagram/svg.ts"; symbol = "src/webview/diagram/svg#applyNodeStyles"; 'language' = "typescript"; }
         }
         action buildSvg {
-            // hash: b8657a619abf6948
+            // hash: 020ca89a3b742639
             @CodeRef { path = "src/webview/diagram/svg.ts"; symbol = "src/webview/diagram/svg#buildSvg"; 'language' = "typescript"; }
         }
         action edgeHandlesSvg {
@@ -11277,6 +11285,8 @@ package PhysicalModel {
     dependency import_src_webview_diagram_renderer_to_src_webview_diagram_tools from src_webview_diagram_renderer to src_webview_diagram_tools;
     /* import edge */
     dependency import_src_webview_diagram_renderer_to_src_webview_diagram_view_input from src_webview_diagram_renderer to src_webview_diagram_view_input;
+    /* import edge */
+    dependency import_src_webview_diagram_route_edit_to_src_diagram_view_model from src_webview_diagram_route_edit to src_diagram_view_model;
     /* import edge */
     dependency import_src_webview_diagram_route_edit_to_src_webview_diagram_geometry from src_webview_diagram_route_edit to src_webview_diagram_geometry;
     /* import edge */
@@ -15706,6 +15716,12 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_routing_edgeRoute_to_src_webview_diagram_snap_putEnd from src_webview_diagram_routing::edgeRoute to src_webview_diagram_snap::putEnd;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_diagram_routing_fanColumns_to_src_diagram_route_fit_isOrthogonal from src_webview_diagram_routing::fanColumns to src_diagram_route_fit::isOrthogonal;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_diagram_routing_fanColumns_to_src_webview_diagram_routing_clean from src_webview_diagram_routing::fanColumns to src_webview_diagram_routing::clean;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_diagram_routing_fanColumns_to_src_webview_diagram_routing_cornerClear from src_webview_diagram_routing::fanColumns to src_webview_diagram_routing::cornerClear;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_routing_labelOnRoute_to_src_diagram_route_fit_segmentThroughBox from src_webview_diagram_routing::labelOnRoute to src_diagram_route_fit::segmentThroughBox;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_routing_mazeRoute_to_src_diagram_route_fit_contains from src_webview_diagram_routing::mazeRoute to src_diagram_route_fit::contains;
@@ -15808,6 +15824,8 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_svg_buildSvg_to_src_webview_diagram_routing_edgeRoute from src_webview_diagram_svg::buildSvg to src_webview_diagram_routing::edgeRoute;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_diagram_svg_buildSvg_to_src_webview_diagram_routing_fanColumns from src_webview_diagram_svg::buildSvg to src_webview_diagram_routing::fanColumns;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_svg_buildSvg_to_src_webview_diagram_routing_generalizationTree from src_webview_diagram_svg::buildSvg to src_webview_diagram_routing::generalizationTree;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_svg_buildSvg_to_src_webview_diagram_routing_labelPad from src_webview_diagram_svg::buildSvg to src_webview_diagram_routing::labelPad;
@@ -15815,8 +15833,6 @@ package PhysicalModel {
     dependency call_src_webview_diagram_svg_buildSvg_to_src_webview_diagram_routing_lengthenStubs from src_webview_diagram_svg::buildSvg to src_webview_diagram_routing::lengthenStubs;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_svg_buildSvg_to_src_webview_diagram_routing_moveOffDividers from src_webview_diagram_svg::buildSvg to src_webview_diagram_routing::moveOffDividers;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_webview_diagram_svg_buildSvg_to_src_webview_diagram_routing_placeLabel from src_webview_diagram_svg::buildSvg to src_webview_diagram_routing::placeLabel;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_svg_edgeHandlesSvg_to_src_webview_diagram_labels_labelHandleBoxes from src_webview_diagram_svg::edgeHandlesSvg to src_webview_diagram_labels::labelHandleBoxes;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */

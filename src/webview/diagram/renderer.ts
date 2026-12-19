@@ -23,7 +23,7 @@ import { snapPointsOf } from "./snap.js";
 import type { EdgeSnaps } from "../../diagram/format.js";
 import { compartmentLabel, relatePair, showMenu, type MenuItem } from "./menu.js";
 import { labelHit, layoutAt, moveBox, resizeBox, toggleWrap, type LabelLayout } from "./labels.js";
-import { addBend, adjustRoute, moveEndToSnap, dragBend, dragSegment, isHorizontal, routeHandleAt, keepSnapPoints, segmentAt, snapRouteEnds } from "./route-edit.js";
+import { addBend, adjustRoute, staleRoute, moveEndToSnap, dragBend, dragSegment, isHorizontal, routeHandleAt, keepSnapPoints, segmentAt, snapRouteEnds } from "./route-edit.js";
 import { clean, pickEdge, routeFits, type Side } from "./routing.js";
 import { defaultNodeSize, handleOwner, endProblem, ghostRoute, ghostSvg, handleBoxesOf, handleKey, handleKeyActs, handleRelation, handleSides, hasHandles, inHandleZone, nearestLifeline, pickerKey, sideAt, successorPlacement } from "./connect.js";
 import { handlePickerItems, quickBarItems, type PaletteItem } from "../../diagram/palette.js";
@@ -344,7 +344,8 @@ export class SvgRenderer implements DiagramRenderer {
       const r = adjustRoute(e.points, os, ot, ns, nt);
       const sh = (id: string) => vm.nodes.find((n) => n.id === id)?.shape ?? "";
       const kept = r ? keepSnapPoints(e.points, r, { shape: sh(e.source), box: ns, was: os }, { shape: sh(e.target), box: nt, was: ot }) : undefined;
-      if (!kept) drop.push(e.id);
+      // A route that no longer stays in the frame of its ends or runs through another node is stale: it is dropped and routed afresh (#770).
+      if (!kept || staleRoute(vm, e, kept, now)) drop.push(e.id);
       else routes.push({ id: e.id, points: kept.map((q) => ({ x: Math.round(q.x * 100) / 100, y: Math.round(q.y * 100) / 100 })) });
     }
     return routes.length || drop.length ? { ...edit, ...(routes.length ? { routes } : {}), ...(drop.length ? { drop } : {}) } : edit;

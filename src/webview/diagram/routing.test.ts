@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { findCrossings } from "./crossings.js";
 import { collinearOverlap, edgeRoute, isOrthogonal, labelOnRoute, overlapsWith, placeLabel, rectsOverlap, routeFits, routeOrthogonal, routeThroughBox, outwardSide } from "./routing.js";
 
 const box = (x: number, y: number, w = 100, h = 60) => ({ x, y, w, h });
@@ -209,5 +210,33 @@ describe("frames a route crosses (#275)", () => {
     const frame = { x: -50, y: -100, w: 400, h: 101 };
     const r = routeOrthogonal(a, b, undefined, undefined, nodes, [], [frame]);
     expect(nodes.some((n) => routeThroughBox(r, n)), JSON.stringify(r)).toBe(false);
+  });
+});
+
+describe("fan out to a column (#764)", () => {
+  it("orders lines by target so they do not cross, and keeps their routes valid", async () => {
+    const { fanColumns } = await import("./routing.js");
+    const hub = box(0, 100, 90, 30);
+    const targets = Array.from({ length: 12 }, (_, i) => box(300, i * 70, 100, 40));
+    // Routes as a first-come router leaves them: lanes in arrival order, so they cross.
+    const items = targets.map((t, i) => {
+      const y = 105 + (i * 7) % 20, x = 120 + ((i * 5) % 12) * 10;
+      return { pts: [{ x: 90, y }, { x, y }, { x, y: t.y + 20 }, { x: 300, y: t.y + 20 }], src: hub, tgt: t, ok: () => true };
+    });
+    const count = () => { let n = 0; for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) n += findCrossings(new Map([["a", items[i]!.pts], ["b", items[j]!.pts]])).length; return n; };
+    expect(count()).toBeGreaterThan(5);
+    fanColumns(items);
+    expect(count()).toBe(0);
+    for (const it of items) expect(isOrthogonal(it.pts)).toBe(true);
+  });
+});
+
+describe("delegation from a boundary port (#772)", () => {
+  it("leaves a port on the owner's border toward the inside when the other end is inside", () => {
+    const owner = box(0, 0, 400, 300), port = box(-6, 140, 12, 12), inner = box(200, 120, 100, 60);
+    const r = edgeRoute({ box: port, owner }, { box: inner });
+    for (const p of r) expect(p.x).toBeGreaterThanOrEqual(-6);
+    expect(r.every((p) => p.x >= 0 || p.x === -6)).toBe(true);
+    expect(r[1]!.x).toBeGreaterThan(r[0]!.x);
   });
 });
