@@ -129,6 +129,25 @@ pub fn run_with(conn: &Connection, on_listen: Option<OnListen>) -> Result<i32, B
             ..Default::default()
         }),
         workspace_symbol_provider: Some(OneOf::Left(true)),
+        semantic_tokens_provider: Some(
+            lsp_types::SemanticTokensServerCapabilities::SemanticTokensOptions(
+                lsp_types::SemanticTokensOptions {
+                    legend: lsp_types::SemanticTokensLegend {
+                        token_types: sysml_core::nav::SEM_TYPES
+                            .iter()
+                            .map(|t| lsp_types::SemanticTokenType::new(t))
+                            .collect(),
+                        token_modifiers: sysml_core::nav::SEM_MODIFIERS
+                            .iter()
+                            .map(|t| lsp_types::SemanticTokenModifier::new(t))
+                            .collect(),
+                    },
+                    range: Some(true),
+                    full: Some(lsp_types::SemanticTokensFullOptions::Bool(true)),
+                    work_done_progress_options: Default::default(),
+                },
+            ),
+        ),
         ..Default::default()
     };
     let init = conn.initialize(serde_json::to_value(caps)?)?;
@@ -1729,6 +1748,23 @@ impl Server {
                 };
                 Ok(serde_json::to_value(list).unwrap_or(Value::Null))
             }
+            "textDocument/semanticTokens/full" | "textDocument/semanticTokens/range" => {
+                let uri = params["textDocument"]["uri"].as_str().unwrap_or("");
+                let key = canonical(uri);
+                let range = if method.ends_with("range") {
+                    let r: Range = serde_json::from_value(params["range"].clone()).map_err(bad)?;
+                    match (self.offset(&key, r.start), self.offset(&key, r.end)) {
+                        (Some(a), Some(b)) => Some((a, b)),
+                        (Some(a), None) => Some((a, usize::MAX)),
+                        _ => return Ok(json!({"data": []})),
+                    }
+                } else {
+                    None
+                };
+                let text = self.text_of(&key).map(String::as_str).unwrap_or("");
+                let toks = nav.semantic_tokens(&key, range);
+                Ok(json!({"data": encode_semantic(text, &toks)}))
+            }
             "textDocument/documentSymbol" => {
                 let p: lsp_types::DocumentSymbolParams =
                     serde_json::from_value(params).map_err(bad)?;
@@ -2077,6 +2113,34 @@ fn uri_to_path(uri: &str) -> Option<PathBuf> {
 /// The workspace key of a client URI, or the URI itself when it is not a file URI.
 fn canonical(uri: &str) -> String {
     key_of_uri(uri).unwrap_or_else(|| uri.to_string())
+}
+
+/// LSP relative encoding of semantic tokens (UTF-16 columns), one pass over the text.
+fn encode_semantic(text: &str, toks: &[sysml_core::nav::SemToken]) -> Vec<u32> {
+    let mut data = Vec::with_capacity(toks.len() * 5);
+    let (mut line, mut line_start) = (0u32, 0usize);
+    let (mut prev_line, mut prev_col) = (0u32, 0u32);
+    let mut cursor = 0usize;
+    for t in toks {
+        // Advance the line counter up to the token start.
+        if let Some(seg) = text.get(cursor..t.start) {
+            for (i, _) in seg.match_indices('\n') {
+                line += 1;
+                line_start = cursor + i + 1;
+            }
+            cursor = t.start;
+        } else {
+            continue;
+        }
+        let col = text[line_start..t.start].encode_utf16().count() as u32;
+        let len = text[t.start..t.end].encode_utf16().count() as u32;
+        let dl = line - prev_line;
+        let dc = if dl == 0 { col - prev_col } else { col };
+        data.extend([dl, dc, len, t.kind as u32, t.modifiers]);
+        prev_line = line;
+        prev_col = col;
+    }
+    data
 }
 
 #[cfg(test)]

@@ -64,6 +64,61 @@ pub struct WorkspaceSymbol {
     pub loc: Loc,
 }
 
+/// Semantic token types, in legend order ([`SEM_TYPES`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SemKind {
+    Namespace = 0,
+    Type = 1,
+    Enum = 2,
+    Interface = 3,
+    Property = 4,
+    EnumMember = 5,
+    Function = 6,
+    Decorator = 7,
+}
+
+/// The token type legend the server advertises; index = `SemKind as usize`.
+pub const SEM_TYPES: [&str; 8] = [
+    "namespace",
+    "type",
+    "enum",
+    "interface",
+    "property",
+    "enumMember",
+    "function",
+    "decorator",
+];
+/// The token modifier legend; bit n = `SEM_MODIFIERS[n]`.
+pub const SEM_MODIFIERS: [&str; 4] = ["declaration", "definition", "readonly", "defaultLibrary"];
+pub const SEM_DECLARATION: u32 = 1;
+pub const SEM_DEFINITION: u32 = 2;
+pub const SEM_READONLY: u32 = 4;
+pub const SEM_DEFAULT_LIBRARY: u32 = 8;
+
+/// One semantic token: byte range, type and modifier bits.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SemToken {
+    pub start: usize,
+    pub end: usize,
+    pub kind: SemKind,
+    pub modifiers: u32,
+}
+
+/// Token type and base modifiers for an element kind; `None` for kinds without a name token.
+fn sem_class(kind: &str) -> Option<(SemKind, u32)> {
+    Some(match kind {
+        "package" | "library package" => (SemKind::Namespace, 0),
+        "enum def" => (SemKind::Enum, 0),
+        "enum" => (SemKind::EnumMember, SEM_READONLY),
+        "interface def" | "port def" => (SemKind::Interface, 0),
+        k if k.starts_with("metadata") => (SemKind::Decorator, 0),
+        "import" | "alias" | "comment" | "doc" | "expose" => return None,
+        k if k.ends_with(" def") => (SemKind::Type, 0),
+        k if k.starts_with("action") || k.starts_with("calc") => (SemKind::Function, 0),
+        _ => (SemKind::Property, 0),
+    })
+}
+
 /// What the cursor is on.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Target {
@@ -460,6 +515,68 @@ impl<'a> Nav<'a> {
             .iter()
             .find(|x| x.uri == uri && x.start <= offset && offset <= x.end)
             .map(|x| Target::Reference(x.target, x.start, x.end))
+    }
+
+    /// Semantic tokens of document `uri` in source order: declared names and resolved
+    /// reference segments, classified by the element they name. `range` limits the result to
+    /// tokens overlapping it. Tokens never overlap; a name that spans lines is left out.
+    pub fn semantic_tokens(&self, uri: &str, range: Option<(usize, usize)>) -> Vec<SemToken> {
+        let Some(doc) = self.ws.slot_of(uri) else {
+            return Vec::new();
+        };
+        let text = (self.text)(uri).unwrap_or("");
+        let mut out: Vec<SemToken> = Vec::new();
+        for i in 0..self.ws.tree(doc).elements.len() {
+            let id = self.ws.eid(doc, i);
+            let e = self.ws.el(id);
+            let Some(ns) = e.name_span else { continue };
+            if e.name_implicit || ns.end <= ns.start {
+                continue;
+            }
+            let Some((kind, mut mods)) = sem_class(&e.kind) else {
+                continue;
+            };
+            mods |= SEM_DECLARATION;
+            if e.kind.ends_with(" def") {
+                mods |= SEM_DEFINITION;
+            }
+            out.push(SemToken {
+                start: ns.start,
+                end: ns.end,
+                kind,
+                modifiers: mods,
+            });
+        }
+        for x in self.sites().iter().filter(|x| x.uri == uri) {
+            let t = self.ws.el(x.target);
+            let Some((kind, mut mods)) = sem_class(&t.kind) else {
+                continue;
+            };
+            if self.ws.is_library(x.target) {
+                mods |= SEM_DEFAULT_LIBRARY;
+            }
+            out.push(SemToken {
+                start: x.start,
+                end: x.end,
+                kind,
+                modifiers: mods,
+            });
+        }
+        out.sort_by_key(|t| (t.start, t.end));
+        let mut res: Vec<SemToken> = Vec::with_capacity(out.len());
+        for t in out {
+            if res.last().is_some_and(|l| t.start < l.end) {
+                continue;
+            }
+            if t.end > text.len() || text.get(t.start..t.end).is_none_or(|s| s.contains('\n')) {
+                continue;
+            }
+            if range.is_some_and(|(a, b)| t.end <= a || t.start >= b) {
+                continue;
+            }
+            res.push(t);
+        }
+        res
     }
 
     /// Where the name at `offset` is declared. Nothing for library elements (they have no
@@ -926,6 +1043,45 @@ mod tests {
     const A: &str = "package Lib { part def Engine; part def 'My Part'; }";
     const B: &str =
         "package App { private import Lib::*; part e : Engine; part m : Lib::'My Part'; }";
+
+    #[test]
+    fn semantic_tokens_classify_declarations_and_references() {
+        let src = "package P { part def Engine; part e : Engine; enum def Color { enum red; } action run; part f : Parts::Part; }";
+        let (ws, texts) = setup(&[("a", src)]);
+        let get = |u: &str| texts.get(u).map(String::as_str);
+        let nav = Nav::new(&ws, &get);
+        let toks = nav.semantic_tokens("a", None);
+        let find = |name: &str, nth: usize| {
+            let mut idx = src.match_indices(name).map(|(i, _)| i);
+            let at = idx.nth(nth).unwrap();
+            *toks.iter().find(|t| t.start == at).unwrap()
+        };
+        let p = find("P", 0);
+        assert_eq!(p.kind, SemKind::Namespace);
+        assert_eq!(p.modifiers, SEM_DECLARATION);
+        let def = find("Engine", 0);
+        assert_eq!(def.kind, SemKind::Type);
+        assert_eq!(def.modifiers, SEM_DECLARATION | SEM_DEFINITION);
+        let usage = find("e :", 0);
+        assert_eq!(usage.kind, SemKind::Property);
+        assert_eq!(usage.modifiers, SEM_DECLARATION);
+        let r = find("Engine", 1);
+        assert_eq!((r.kind, r.modifiers), (SemKind::Type, 0));
+        assert_eq!(find("Color", 0).kind, SemKind::Enum);
+        let m = find("red", 0);
+        assert_eq!(m.kind, SemKind::EnumMember);
+        assert_ne!(m.modifiers & SEM_READONLY, 0);
+        assert_eq!(find("run", 0).kind, SemKind::Function);
+        let lib = find("Part;", 0);
+        assert_eq!(lib.kind, SemKind::Type);
+        assert_ne!(lib.modifiers & SEM_DEFAULT_LIBRARY, 0);
+        assert!(toks.windows(2).all(|w| w[0].end <= w[1].start));
+        // A range keeps only overlapping tokens.
+        let at = src.find("Engine;").unwrap();
+        let some = nav.semantic_tokens("a", Some((at, at + 6)));
+        assert_eq!(some.len(), 1);
+        assert!(nav.semantic_tokens("missing", None).is_empty());
+    }
 
     #[test]
     fn definition_and_references_across_files() {

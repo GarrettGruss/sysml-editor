@@ -1,0 +1,119 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "SysML v2",
+  "scopeName": "source.sysml",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#quoted-name"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "include": "#keywords"
+    },
+    {
+      "include": "#operators"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.block.documentation.sysml",
+          "begin": "/\\*\\*(?!/)",
+          "end": "\\*/"
+        },
+        {
+          "name": "comment.block.sysml",
+          "begin": "//\\*|/\\*",
+          "end": "\\*/"
+        },
+        {
+          "name": "comment.line.double-slash.sysml",
+          "match": "//.*$"
+        }
+      ]
+    },
+    "strings": {
+      "name": "string.quoted.double.sysml",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        {
+          "name": "constant.character.escape.sysml",
+          "match": "\\\\."
+        }
+      ]
+    },
+    "quoted-name": {
+      "name": "entity.name.quoted.sysml",
+      "begin": "'",
+      "end": "'",
+      "patterns": [
+        {
+          "name": "constant.character.escape.sysml",
+          "match": "\\\\."
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.sysml",
+          "match": "(?<![A-Za-z0-9_])(?:\\d+\\.\\d*|\\.\\d+|\\d+)(?:[eE][+-]?\\d+)?"
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "constant.language.sysml",
+          "match": "\\b(?:false|null|true)\\b"
+        },
+        {
+          "name": "storage.type.sysml",
+          "match": "\\bdef\\b"
+        },
+        {
+          "name": "keyword.control.sysml",
+          "match": "\\b(?:terminate|hastype|implies|accept|assign|decide|istype|return|after|entry|first|merge|until|while|else|exit|fork|from|join|loop|meta|send|then|when|and|for|new|not|via|xor|as|at|by|do|if|or|to)\\b"
+        },
+        {
+          "name": "keyword.other.sysml",
+          "match": "\\b(?:specialization|subclassifier|multiplicity|redefinition|verification|conjugation|differences|interaction|requirement|specializes|stakeholder|allocation|classifier|conjugates|connection|constraint|dependency|disjoining|individual|intersects|occurrence|references|succession|transition|attribute|composite|conjugate|connector|featuring|interface|inverting|metaclass|namespace|nonunique|objective|predicate|protected|redefines|rendering|timeslice|variation|viewpoint|abstract|allocate|analysis|behavior|constant|datatype|disjoint|featured|function|language|metadata|parallel|snapshot|standard|binding|comment|concern|connect|crosses|default|defined|derived|exhibit|feature|include|inverse|library|message|ordered|package|perform|portion|private|require|satisfy|subject|subsets|subtype|variant|action|assert|assume|chains|expose|filter|import|locale|member|public|render|struct|subset|typing|unions|verify|about|actor|alias|assoc|class|const|event|frame|inout|state|typed|bind|bool|calc|case|enum|expr|flow|item|part|port|step|type|view|all|doc|end|inv|out|ref|rep|use|var|in|of)\\b"
+        }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        {
+          "name": "keyword.operator.specialization.sysml",
+          "match": ":>>|::>|:>"
+        },
+        {
+          "name": "keyword.operator.namespace.sysml",
+          "match": "::"
+        },
+        {
+          "name": "keyword.operator.comparison.sysml",
+          "match": "===|!==|==|!=|<=|>=|=>|->|<|>"
+        },
+        {
+          "name": "keyword.operator.arithmetic.sysml",
+          "match": "\\.\\.|\\*\\*|\\?\\?|@@|[-+*/%^&|~!?@#=]"
+        },
+        {
+          "name": "punctuation.separator.sysml",
+          "match": "[;,.:]"
+        }
+      ]
+    }
+  }
+}
