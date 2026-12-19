@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ModelIndex } from "../model/index.js";
-import type { DiagramDocument } from "../diagram/format.js";
+import type { DiagramDocument } from "../shared/diagram-format.js";
 import { generateDocument } from "./generate.js";
 import { FakeDiagrams } from "../agent-tools/test-support.js";
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ModelIndex } from "../model/index.js";
-import { parseDiagram, serializeDiagram, type DiagramDocument } from "./format.js";
+import { parseDiagram, serializeDiagram, type DiagramDocument } from "../shared/diagram-format.js";
 import { resolveDiagram } from "./resolve.js";
 import { buildViewModel } from "./view-model.js";
 import { withoutLayout, applyContent, applyFilterAction, applyViewOptions, clearExpose, displayPaths, exposePackage, kindsDrawn, matchNodes, setNodeFlag, showAllHidden } from "./visibility.js";

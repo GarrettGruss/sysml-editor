@@ -3,7 +3,7 @@
  * Removal is a plain delete of the member. No `vscode`.
  */
 import type { Element, ModelIndex } from "../model/index.js";
-import { isRequirement } from "../requirements/relations.js";
+import { isRequirement } from "../shared/requirement-kind.js";
 import { checkElement, describeElement } from "./guard.js";
 import { buildDeclaration, insertWithImports, nameClash } from "./insert.js";
 import { referenceText } from "./refs.js";

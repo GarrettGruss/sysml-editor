@@ -16,12 +16,29 @@ use sysml_core::parser::parse_with;
 pub const DEFAULT_FILE: &str = "allocations.sysml";
 pub const DEFAULT_ALLOCATION_PACKAGE: &str = "Allocations";
 
-#[derive(Debug, Default)]
-pub struct AllocateOptions {
+/// One logical element and its physical targets (a line of a batch).
+#[derive(Debug, Default, Clone)]
+pub struct AllocateRequest {
     /// Logical element: qualified name or `e_` ID.
     pub logical: String,
-    /// Physical targets: `path[::symbol]`, qualified name, `e_` ID, or a glob over paths.
+    /// Physical targets: `path[::symbol]`, qualified name, `e_` ID, or a glob over paths
+    /// (`*`, `?`, `**`, `{a,b}`). A target starting with `!` excludes paths from the globs of the
+    /// same request; `glob:PATTERN` forces a glob (one that names a single file).
     pub physical: Vec<String>,
+    /// Explicit globs (same as `glob:` targets).
+    pub globs: Vec<String>,
+}
+
+#[derive(Debug, Default)]
+pub struct AllocateOptions {
+    /// Logical element: qualified name or `e_` ID. Empty when only `batch` is given.
+    pub logical: String,
+    /// Physical targets of `logical`, see [`AllocateRequest::physical`].
+    pub physical: Vec<String>,
+    /// Explicit globs of `logical`.
+    pub globs: Vec<String>,
+    /// More requests, applied in one read and one write of the allocation file.
+    pub batch: Vec<AllocateRequest>,
     pub remove: bool,
     /// Allocation file relative to the project folder (default [`DEFAULT_FILE`]).
     pub file: Option<String>,
@@ -82,7 +99,46 @@ fn is_id(s: &str) -> bool {
 }
 
 fn is_glob(s: &str) -> bool {
-    s.contains('*') || s.contains('?')
+    s.contains(['*', '?', '{'])
+}
+
+/// Parse a batch file: one request per line, `LOGICAL TARGET [TARGET...]`. A word starting with
+/// `#` starts a comment (a `#` inside a word, as in `a.ts::src/a#f`, is part of a symbol).
+pub fn parse_batch(text: &str) -> Result<Vec<AllocateRequest>, String> {
+    let mut out = Vec::new();
+    for (i, line) in text.lines().enumerate() {
+        let words: Vec<&str> = line
+            .split_whitespace()
+            .take_while(|w| !w.starts_with('#'))
+            .collect();
+        if words.is_empty() {
+            continue;
+        }
+        let mut w = words.into_iter();
+        let logical = w.next().unwrap_or("").to_string();
+        let physical: Vec<String> = w.map(String::from).collect();
+        if physical.is_empty() {
+            return Err(format!(
+                "batch line {}: `{logical}` has no physical target.",
+                i + 1
+            ));
+        }
+        out.push(AllocateRequest {
+            logical,
+            physical,
+            globs: Vec::new(),
+        });
+    }
+    Ok(out)
+}
+
+/// Candidates for a short `path::symbol`: the symbol is the tail of a full symbol after `#`, `::`
+/// or `.`.
+fn short_match(full: &str, short: &str) -> bool {
+    full == short
+        || ["#", "::", "."]
+            .iter()
+            .any(|sep| full.ends_with(&format!("{sep}{short}")))
 }
 
 fn package_name(text: &str) -> String {
@@ -137,9 +193,29 @@ fn pick<'a>(what: &str, spec: &str, found: Vec<&'a El>) -> Result<&'a El, Alloca
 /// Add or remove allocations from `logical` to each of `physical`.
 pub fn allocate(root: &Path, o: &AllocateOptions) -> Result<AllocateReport, AllocateError> {
     let io = AllocateError::Io;
-    if o.physical.is_empty() {
+    let mut requests: Vec<AllocateRequest> = Vec::new();
+    if !o.logical.is_empty() || !o.physical.is_empty() || !o.globs.is_empty() {
+        requests.push(AllocateRequest {
+            logical: o.logical.clone(),
+            physical: o.physical.clone(),
+            globs: o.globs.clone(),
+        });
+    }
+    requests.extend(o.batch.iter().cloned());
+    for r in &requests {
+        if r.logical.is_empty() {
+            return Err(AllocateError::Usage("Give the logical element.".into()));
+        }
+        if r.physical.is_empty() && r.globs.is_empty() {
+            return Err(AllocateError::Usage(format!(
+                "Give at least one physical element for `{}`.",
+                r.logical
+            )));
+        }
+    }
+    if requests.is_empty() {
         return Err(AllocateError::Usage(
-            "Give at least one physical element.".into(),
+            "Give a logical element and at least one physical element, or a batch.".into(),
         ));
     }
     if let Some(f) = &o.file {
@@ -217,78 +293,145 @@ pub fn allocate(root: &Path, o: &AllocateOptions) -> Result<AllocateReport, Allo
         ))
     };
 
-    // Source.
-    let source: String = if is_id(&o.logical) {
-        if !o.remove && !persisted(&o.logical) {
+    let mut wanted: Vec<Allocation> = Vec::new();
+    for req in &requests {
+        // Source.
+        let source: String = if is_id(&req.logical) {
+            if !o.remove && !persisted(&req.logical) {
+                return Err(AllocateError::Usage(format!(
+                    "Logical element {} is not in .sysml/ids.json.",
+                    req.logical
+                )));
+            }
+            req.logical.clone()
+        } else {
+            let found: Vec<&El> = logical.iter().filter(|e| e.qn == req.logical).collect();
+            let el = pick("logical element", &req.logical, found)?;
+            if !persisted(&el.id) {
+                return Err(need_index("Logical element", &req.logical));
+            }
+            el.id.clone()
+        };
+        // Globs (explicit, `glob:`, or recognised by their characters) and their exclusions.
+        let mut globs: Vec<String> = req.globs.clone();
+        let mut negs: Vec<String> = Vec::new();
+        let mut plain: Vec<&String> = Vec::new();
+        for spec in &req.physical {
+            if let Some(g) = spec.strip_prefix("glob:") {
+                globs.push(g.to_string());
+            } else if let Some(n) = spec.strip_prefix('!') {
+                negs.push(n.trim_start_matches("./").to_string());
+            } else if is_glob(spec) {
+                globs.push(spec.clone());
+            } else {
+                plain.push(spec);
+            }
+        }
+        if !negs.is_empty() && globs.is_empty() {
             return Err(AllocateError::Usage(format!(
-                "Logical element {} is not in .sysml/ids.json.",
-                o.logical
+                "`!{}` excludes paths from a glob, but `{}` has no glob target.",
+                negs[0], req.logical
             )));
         }
-        o.logical.clone()
-    } else {
-        let found: Vec<&El> = logical.iter().filter(|e| e.qn == o.logical).collect();
-        let el = pick("logical element", &o.logical, found)?;
-        if !persisted(&el.id) {
-            return Err(need_index("Logical element", &o.logical));
+        for g in &globs {
+            let mut spec = g.trim_start_matches("./").to_string();
+            for n in &negs {
+                spec.push_str(";!");
+                spec.push_str(n);
+            }
+            wanted.push(Allocation::to_glob(&source, &spec));
         }
-        el.id.clone()
-    };
-
-    // Targets: (allocation to add or remove).
-    let mut wanted: Vec<Allocation> = Vec::new();
-    for spec in &o.physical {
-        let hint = |a: &mut Allocation, el: &El| {
-            if let Some((p, s)) = &el.code {
-                a.target_path = Some(p.clone());
-                a.target_symbol = Some(s.clone());
-            }
-        };
-        let a = if is_glob(spec) {
-            Allocation::to_glob(&source, spec.trim_start_matches("./"))
-        } else if is_id(spec) {
-            let mut a = Allocation::new(&source, spec);
-            match physical.iter().find(|e| e.id == *spec) {
-                Some(el) => hint(&mut a, el),
-                None if !o.remove => {
-                    return Err(AllocateError::Usage(format!(
-                        "Physical element {spec} is not in the generated physical model; run `sysml physical extract`."
-                    )))
+        for spec in plain {
+            let hint = |a: &mut Allocation, el: &El| {
+                if let Some((p, s)) = &el.code {
+                    a.target_path = Some(p.clone());
+                    a.target_symbol = Some(s.clone());
                 }
-                None => {}
-            }
-            a
-        } else {
-            let by_qn: Vec<&El> = physical.iter().filter(|e| e.qn == *spec).collect();
-            let found = if by_qn.is_empty() {
-                let (path, symbol) = match spec.split_once("::") {
-                    Some((p, s)) => (p, Some(s)),
-                    None => (spec.as_str(), None),
-                };
-                physical
-                    .iter()
-                    .filter(|e| {
-                        e.code.as_ref().is_some_and(|(p, s)| {
-                            p == path
-                                && match symbol {
-                                    Some(sym) => s == sym,
-                                    None => e.kind == "part",
-                                }
-                        })
-                    })
-                    .collect()
-            } else {
-                by_qn
             };
-            let el = pick("physical element", spec, found)?;
-            if !persisted(&el.id) {
-                return Err(need_index("Physical element", spec));
-            }
-            let mut a = Allocation::new(&source, &el.id);
-            hint(&mut a, el);
-            a
-        };
-        wanted.push(a);
+            let a = if is_id(spec) {
+                let mut a = Allocation::new(&source, spec);
+                match physical.iter().find(|e| e.id == *spec) {
+                    Some(el) => hint(&mut a, el),
+                    None if !o.remove => {
+                        return Err(AllocateError::Usage(format!(
+                            "Physical element {spec} is not in the generated physical model; run `sysml physical extract`."
+                        )))
+                    }
+                    None => {}
+                }
+                a
+            } else {
+                let by_qn: Vec<&El> = physical.iter().filter(|e| e.qn == *spec).collect();
+                let found = if by_qn.is_empty() {
+                    let (path, symbol) = match spec.split_once("::") {
+                        Some((p, s)) => (p, Some(s)),
+                        None => (spec.as_str(), None),
+                    };
+                    let on_path: Vec<&El> = physical
+                        .iter()
+                        .filter(|e| e.code.as_ref().is_some_and(|(p, _)| p == path))
+                        .collect();
+                    match symbol {
+                        None => on_path.into_iter().filter(|e| e.kind == "part").collect(),
+                        Some(sym) => {
+                            let exact: Vec<&El> = on_path
+                                .iter()
+                                .copied()
+                                .filter(|e| e.code.as_ref().is_some_and(|(_, s)| s == sym))
+                                .collect();
+                            if !exact.is_empty() {
+                                exact
+                            } else {
+                                // Short symbol: the tail of a full symbol, when unambiguous.
+                                let short: Vec<&El> = on_path
+                                    .iter()
+                                    .copied()
+                                    .filter(|e| {
+                                        e.code.as_ref().is_some_and(|(_, s)| short_match(s, sym))
+                                    })
+                                    .collect();
+                                if short.is_empty() && !on_path.is_empty() {
+                                    let all: Vec<String> = on_path
+                                        .iter()
+                                        .filter_map(|e| e.code.as_ref().map(|c| c.1.clone()))
+                                        .take(8)
+                                        .collect();
+                                    return Err(AllocateError::Usage(format!(
+                                        "No symbol `{sym}` in `{path}`. Symbols there: {}.",
+                                        all.join(", ")
+                                    )));
+                                }
+                                if short.len() > 1 {
+                                    return Err(AllocateError::Usage(format!(
+                                        "`{spec}` is ambiguous; use the full symbol: {}.",
+                                        short
+                                            .iter()
+                                            .take(8)
+                                            .filter_map(|e| e
+                                                .code
+                                                .as_ref()
+                                                .map(|c| format!("{path}::{}", c.1)))
+                                            .collect::<Vec<_>>()
+                                            .join(", ")
+                                    )));
+                                }
+                                short
+                            }
+                        }
+                    }
+                } else {
+                    by_qn
+                };
+                let el = pick("physical element", spec, found)?;
+                if !persisted(&el.id) {
+                    return Err(need_index("Physical element", spec));
+                }
+                let mut a = Allocation::new(&source, &el.id);
+                hint(&mut a, el);
+                a
+            };
+            wanted.push(a);
+        }
     }
 
     // Allocation files: every file with allocations plus the one to write to. The path is

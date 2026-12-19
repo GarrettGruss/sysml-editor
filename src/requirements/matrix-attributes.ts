@@ -4,7 +4,7 @@
  */
 import type { Element, ModelReader } from "../model/index.js";
 import { isLibraryUri } from "../model/library-uri.js";
-import { isRequirement } from "./relations.js";
+import { isRequirement } from "../shared/requirement-kind.js";
 
 /** The index of the quote that closes the string starting at `i` (the end of the text when it never closes). */
 function skipQuoted(s: string, i: number): number {
