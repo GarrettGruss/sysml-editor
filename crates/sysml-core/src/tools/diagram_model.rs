@@ -274,13 +274,15 @@ fn add_requirement_lines(
     uri: &str,
     doc: Value,
 ) -> Result<Value, String> {
-    let mut cur = doc;
-    if cur["kind"] != "requirements" {
-        return Ok(cur);
+    if doc["kind"] != "requirements" {
+        return Ok(doc);
     }
+    // Lines do not change which element a node shows: resolve the nodes once.
+    let res = resolve_doc(ctx, uri, &doc);
+    let mut cur = doc;
     for cand in workspace_requirement_statements(ctx) {
         if relation_of(ctx, cand).is_some() {
-            cur = add_element(ctx, r, uri, &cur, cand, None, None)?.doc;
+            cur = add_element(ctx, r, uri, &cur, cand, None, Some(&res))?.doc;
         }
     }
     Ok(cur)
@@ -635,13 +637,14 @@ pub(super) fn add_elements(
                 }
             }
         }
-        if out.doc["kind"] == "requirements" {
-            let before = items(&out.doc, "edges").len();
-            out.doc = add_requirement_lines(ctx, r, uri, out.doc)?;
-            let all = items(&out.doc, "edges");
-            out.added
-                .extend(all[before..].iter().map(|e| id_of(e).to_string()));
-        }
+    }
+    // Once for all the elements: the workspace scan is the costly part on a large model.
+    if out.doc["kind"] == "requirements" {
+        let before = items(&out.doc, "edges").len();
+        out.doc = add_requirement_lines(ctx, r, uri, out.doc)?;
+        let all = items(&out.doc, "edges");
+        out.added
+            .extend(all[before..].iter().map(|e| id_of(e).to_string()));
     }
     Ok(out)
 }
@@ -1830,7 +1833,7 @@ pub(super) fn create_diagram(
         for o in owners {
             for (cand, _) in owned(ctx, o) {
                 if relation_of(ctx, cand).is_some() {
-                    doc = add_element(ctx, &r, uri, &doc, cand, None, None)?.doc;
+                    doc = add_element(ctx, &r, uri, &doc, cand, None, Some(&res))?.doc;
                 }
             }
         }

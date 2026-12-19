@@ -6,7 +6,7 @@ use sysml_core::tools::{call, ToolContext};
 
 const MODEL: &str = "package Sys {
   part def Cmd { part dispatcher; part 'other part'; }
-  part def Lsp { part def Inner; action 'initialize'; }
+  part def Lsp { part def Inner; action 'initialize'; part 'action'; part 'a/b'; }
   part cli { part frontEnd : Cmd; part lsp : Lsp; }
   part def Host { part a : Cmd; part b : Cmd; connect a.dispatcher to b.dispatcher; }
   part def Two { part m; part n; }
@@ -59,6 +59,48 @@ fn quoted_plain_identifier_resolves() {
     );
     assert!(v.get("notFound").is_none(), "{v}");
     assert!(v.to_string().contains("Sys::Lsp::initialize"), "{v}");
+}
+
+#[test]
+fn names_that_need_quotes_stay_quoted() {
+    let p = project();
+    let v = run(
+        &p,
+        "sysml_create_diagram",
+        json!({"root": "Sys::Lsp", "kind": "general", "path": "q.sysmld",
+               "elements": ["Sys::Lsp::action", "Sys::Lsp::'a/b'", "Sys::Cmd::'other part'",
+                            "Sys::Lsp::'Inner'"], "full": true}),
+    );
+    assert!(v.get("notFound").is_none(), "{v}");
+    let text = v.to_string();
+    for want in [
+        "Sys::Lsp::'action'",
+        "Sys::Lsp::'a/b'",
+        "Sys::Cmd::'other part'",
+        "Sys::Lsp::Inner",
+    ] {
+        assert!(text.contains(&format!("\"{want}\"")), "{want} missing: {v}");
+    }
+}
+
+#[test]
+fn elements_list_is_exact() {
+    // A listed nested element comes without its own children.
+    let p = project();
+    let v = run(
+        &p,
+        "sysml_create_diagram",
+        json!({"root": "Sys", "kind": "general", "path": "x.sysmld",
+               "elements": ["Sys::Host", "Sys::Own::t"], "full": true}),
+    );
+    let text = v.to_string();
+    assert!(text.contains("\"Sys::Own::t\""), "{v}");
+    for absent in ["Sys::Host::a", "Sys::Own::t::m", "Sys::cli", "Sys::Own\""] {
+        assert!(
+            !text.contains(&format!("\"{absent}")),
+            "{absent} added: {v}"
+        );
+    }
 }
 
 #[test]
