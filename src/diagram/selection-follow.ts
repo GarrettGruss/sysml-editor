@@ -38,45 +38,61 @@ export function selectionForOpenDiagrams(
  * which re-selected one node in the diagram after Ctrl+A had selected all, or after Escape had cleared it.
  */
 export class DiagramDrivenGuard {
-  private readonly pending = new Map<string, number>();
+  /**
+   * Per tree node: the echoes still expected and the reveals still in flight. The same node can be revealed twice before
+   * either echo arrives (Tab, Tab, Shift+Tab come back to it), and each reveal that changes the selection has its own echo:
+   * one entry per id let the second echo through, which re-selected that one node after Ctrl+A had selected all.
+   */
+  private readonly pending = new Map<string, { echoes: number; inflight: number; until: number }>();
   constructor(private readonly now: () => number = Date.now, private readonly windowMs = 1500) {}
 
   /** The diagram is revealing the tree node `id` (undefined: the element has no tree node, nothing to expect). */
   mark(id: string | undefined): void {
-    if (id !== undefined) this.pending.set(id, this.now() + this.windowMs);
+    if (id === undefined) return;
+    this.expire();
+    const e = this.pending.get(id) ?? { echoes: 0, inflight: 0, until: 0 };
+    e.echoes++;
+    e.inflight++;
+    e.until = this.now() + this.windowMs;
+    this.pending.set(id, e);
   }
 
   /**
-   * The reveal of `id` finished (resolved or failed). VS Code delivers the selection event before the reveal's answer, so its
-   * echo has arrived by now: keep the entry only for a short grace. A slow reveal (longer than the window) no longer lets its
-   * echo through (which re-selected one node after Ctrl+A), and a reveal whose echo never comes (the node was already
-   * selected) does not swallow a later tree selection of the same node for a whole window.
+   * One reveal of `id` finished (resolved or failed). VS Code delivers the selection event before the reveal's answer, so its
+   * echo has arrived by now. While another reveal of the same node is still in flight its echo is still expected, so the
+   * entry stays. When the last one settles: if the tree shows `id` selected, every echo was delivered (and used up) or will
+   * never come, so nothing is left to ignore; otherwise keep the entry only for a short grace. A slow reveal (longer than the
+   * window) no longer lets its echo through, and a reveal whose echo never comes does not swallow a later user selection.
    */
   settled(id: string | undefined, graceMs = 200, selectedNow = false): void {
     this.expire();
-    if (id === undefined || !this.pending.has(id)) return;
-    // The extension host updates the tree view's selection and fires its event together: if the tree already shows `id`
-    // selected, its echo was delivered (and used up) or will never come, so nothing is left to ignore.
-    if (selectedNow) this.pending.delete(id);
-    else this.pending.set(id, this.now() + graceMs);
+    const e = id === undefined ? undefined : this.pending.get(id);
+    if (!e) return;
+    e.inflight = Math.max(0, e.inflight - 1);
+    if (e.inflight > 0) return;
+    if (selectedNow) this.pending.delete(id!);
+    else e.until = this.now() + graceMs;
   }
 
   /** True when the tree selection is exactly one node the diagram asked to reveal and whose echo has not arrived yet. */
   isEcho(selection: readonly { id: string }[]): boolean {
     this.expire();
-    return selection.length === 1 && this.pending.has(selection[0]!.id);
+    return selection.length === 1 && (this.pending.get(selection[0]!.id)?.echoes ?? 0) > 0;
   }
 
-  /** Like isEcho, and the echo is used up: a later selection of the same node is the user's. */
+  /** Like isEcho, and one echo is used up: once all are, a later selection of the same node is the user's. */
   consume(selection: readonly { id: string }[]): boolean {
     if (!this.isEcho(selection)) return false;
-    this.pending.delete(selection[0]!.id);
+    const id = selection[0]!.id;
+    const e = this.pending.get(id)!;
+    e.echoes--;
+    if (e.echoes === 0 && e.inflight === 0) this.pending.delete(id);
     return true;
   }
 
   private expire(): void {
     const t = this.now();
-    for (const [id, until] of this.pending) if (t >= until) this.pending.delete(id);
+    for (const [id, e] of this.pending) if (t >= e.until) this.pending.delete(id);
   }
 }
 

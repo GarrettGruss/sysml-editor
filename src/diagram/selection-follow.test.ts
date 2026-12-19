@@ -139,3 +139,33 @@ describe("tree selection races (regression from #843)", () => {
     expect(g.consume([{ id: "b" }])).toBe(true);
   });
 });
+
+describe("DiagramDrivenGuard: the same node revealed twice (Tab, Tab, Shift+Tab, then Ctrl+A)", () => {
+  it("both echoes are ignored even when the first reveal settles with the node selected before the second echo arrives", () => {
+    const g = new DiagramDrivenGuard(() => 0, 1500);
+    g.mark("drivetrain"); // Tab
+    g.mark("power"); // Tab
+    g.mark("drivetrain"); // Shift+Tab, before either echo
+    g.mark("battery"); // Ctrl+A follows the last selected node
+    // The echoes and answers arrive late, in this order (CI trace, run 50553236676):
+    expect(g.consume([{ id: "drivetrain" }])).toBe(true);
+    g.settled("drivetrain", 200, true);
+    expect(g.consume([{ id: "power" }])).toBe(true);
+    g.settled("power", 200, true);
+    expect(g.consume([{ id: "drivetrain" }])).toBe(true); // the second reveal's echo: must not re-select one node
+    g.settled("drivetrain", 200, true);
+    expect(g.consume([{ id: "battery" }])).toBe(true);
+    g.settled("battery", 200, true);
+    // Nothing left: the user's next selection of any of them follows.
+    expect(g.consume([{ id: "drivetrain" }])).toBe(false);
+    expect(g.consume([{ id: "battery" }])).toBe(false);
+  });
+  it("an entry ends with the window even when a reveal never settles", () => {
+    let t = 0;
+    const g = new DiagramDrivenGuard(() => t, 1500);
+    g.mark("a");
+    g.mark("a");
+    t = 1500;
+    expect(g.consume([{ id: "a" }])).toBe(false);
+  });
+});

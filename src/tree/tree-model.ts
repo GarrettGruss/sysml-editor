@@ -845,3 +845,12 @@ export function elementContextValue(index: ModelReader, el: Element, readOnly: b
   if (readOnly) return "sysmlElementReadOnly";
   return el.isUsage && inheritedMembers(index, el).some((i) => redefineProblem(index, el, i.member) === undefined) ? "sysmlElementRedefinable" : "sysmlElement";
 }
+
+/**
+ * The object to reveal for `node`: the one the view was last handed under its id. VS Code finds a revealed element by object
+ * identity, and after a refresh it holds the object getChildren handed it then; an equal object built afresh (nodeForElement,
+ * a node read before the refresh) fails with "Data tree node not found" on every retry, and the selection never happens.
+ */
+export function revealTarget<T extends { id: string }>(handed: ReadonlyMap<string, T>, node: T): T {
+  return handed.get(node.id) ?? node;
+}
