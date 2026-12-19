@@ -53,11 +53,14 @@ export async function styleCommand(h: StyleHost, command: StyleCommand): Promise
     const title = await h.ui.input({ title: "Diagram Frame", prompt: "Title of the frame (empty removes the frame)", value: f?.title ?? "" });
     if (title === undefined) return;
     let kind: string | undefined;
+    let legend: string | undefined;
     if (title.trim()) {
       kind = await h.ui.input({ title: "Diagram Frame", prompt: "Kind of diagram shown in the frame, such as bdd, ibd, act or stm (optional)", value: f?.kind ?? "" });
       if (kind === undefined) return;
+      legend = await h.ui.input({ title: "Diagram Frame", prompt: "Legend drawn once inside the frame, below the diagram (optional, no length limit)", value: f?.legend ?? "" });
+      if (legend === undefined) return;
     }
-    const next = applyFrame(h.now() ?? cur, title.trim() ? { title, ...(kind?.trim() ? { kind } : {}) } : null);
+    const next = applyFrame(h.now() ?? cur, title.trim() ? { title, ...(kind?.trim() ? { kind } : {}), ...(legend?.trim() ? { legend } : {}) } : null);
     if (next) h.edit(next, title.trim() ? "Set Frame" : "Remove Frame");
     return;
   }

@@ -61,7 +61,9 @@ export type DiagramEdit =
   | { kind: "compartments"; id: string; hidden: string[] }
   /** A hand-edited route or label layout of lines. */
   | { kind: "edgeLayout"; label: "Route" | "Label" | "Reset"; edges: EdgePatch[] }
-  | { kind: "remove"; ids: string[] };
+  | { kind: "remove"; ids: string[] }
+  /** The frame title, kind or legend, or the banner, edited on the canvas or in Properties (#790); empty text removes the part (`frame`: the whole frame). Layout only. */
+  | { kind: "frameText"; part: "frame" | "title" | "kind" | "legend" | "banner"; text: string };
 
 /** What the properties panel edits; `null` removes a value. */
 export interface PropertyChanges {
