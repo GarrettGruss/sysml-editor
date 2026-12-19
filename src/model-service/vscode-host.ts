@@ -93,6 +93,10 @@ export class VsCodeModelHost implements ModelHost {
     (this.reader as { expectFiles?(created: string[], removed: string[]): void }).expectFiles?.(present ? [uri] : [], present ? [] : [uri]);
   }
 
+  openDiagramText(uri: string): string | undefined {
+    return this.diagrams.openContents().find((d) => d.uri === uri)?.text;
+  }
+
   async currentText(uri: string): Promise<string | undefined> {
     const u = vscode.Uri.parse(uri);
     const open = vscode.workspace.textDocuments.find((d) => uriKey(d.uri) === uri && !d.isClosed);

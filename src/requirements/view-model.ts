@@ -141,6 +141,11 @@ export function scopeRoot(index: ModelReader, scope: RequirementsScope): Element
   return index.getDocument(scope.uri)?.model.roots.find(isPkg);
 }
 
+/** Export Document needs the server's Markdown and a package scope (a file scope has no document). */
+export function canExportDocument(scope: RequirementsScope, serverAvailable: boolean): boolean {
+  return serverAvailable && scope.kind !== "file";
+}
+
 export function scopeName(index: ModelReader, scope: RequirementsScope): string {
   if (scope.kind === "package" || scope.kind === "configurations") return scope.qualifiedName;
   return decodeURIComponent(scope.uri.split("/").pop() ?? scope.uri);
