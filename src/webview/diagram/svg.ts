@@ -12,7 +12,7 @@ import { HANDLES, handleBoxes } from "./interaction.js";
 import { laidOutLabel, labelHandleBoxes, LABEL_LINE, type LabelLayout } from "./labels.js";
 import { drawnCrossings, hopsEnabled, hopsOf, hoppedPath, type Crossing } from "./crossings.js";
 import { endOnSnap, hasFixedSnaps, middleSnap, planSnapSides, putEnd } from "./snap.js";
-import { contains, edgeRoute, generalizationTree, separateHeads, lengthenStubs, moveOffDividers, overlapsWith, runsOnTop, crowdsLabels, placeLabel, placeLabelNear, rectsOverlap, LABEL_REACH, labelPad, boxRouteDist, routeFits, routeThroughBox, separateChannels, spreadEnds, uncrossLegs } from "./routing.js";
+import { contains, edgeRoute, generalizationTree, separateHeads, lengthenStubs, moveOffDividers, overlapsWith, runsOnTop, crowdsLabels, placeLabel, placeLabelNear, rectsOverlap, LABEL_REACH, labelPad, boxRouteDist, routeFits, routeThroughBox, separateChannels, spreadEnds, uncrossLegs, fanColumns } from "./routing.js";
 import { sequenceFrames } from "./sequence-layout.js";
 import { labelSize, loopSidesFor, planSelfLoops, type SelfLoop } from "./loops.js";
 import { repairRoute, routeHandles } from "./route-edit.js";
@@ -511,6 +511,8 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   };
   const movable = drawn.filter((d) => !d.e.fixed && d.e.source !== d.e.target && !extras.overrides?.get(d.e.id)?.points);
   spreadEnds(movable.map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, locked: !!byId.get(d.e.source)?.attachedTo || !!byId.get(d.e.target)?.attachedTo || keptBases.has(d.e.id), ok: okFor(d) })));
+  // Lines fanning out of one node toward a column (or into it) are ordered by where they go so they do not cross (#764).
+  fanColumns(movable.map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, locked: !!byId.get(d.e.source)?.attachedTo || !!byId.get(d.e.target)?.attachedTo || keptBases.has(d.e.id), ok: okFor(d) })));
   // Different pairs that still run on one channel are pulled apart (#227).
   separateChannels(movable.map((d) => ({ pts: d.pts, pair: pairKey(d.e), ok: okFor(d) })));
   // Two lines whose middle legs cross in one gap trade those legs (issue 299).

@@ -10,6 +10,8 @@
 //! Left out: the image of `sysml_read_diagram` (it needs the diagram editor).
 
 use super::{json_out, Handled, Out, ToolContext};
+
+pub mod check;
 use crate::edit::behavior_model::{self as bm, N};
 use crate::edit::{serialize_v1, source_of, DiagramUpdate, NewFile, Plan};
 use crate::workspace::Eid;
@@ -41,6 +43,7 @@ pub(super) fn call(ctx: &ToolContext, name: &str, a: &Value) -> Handled {
         "sysml_create_diagram" => create(ctx, a),
         "sysml_add_to_diagram" => add(ctx, a),
         "sysml_shown_in" => shown_in(ctx, a),
+        "sysml_diagram_check" => check::tool(ctx, a),
         "sysml_dodaf_generate" => super::dodaf::call(ctx, a),
         _ => Err(format!("Unknown tool \"{name}\".")),
     }
@@ -1814,7 +1817,9 @@ fn create(ctx: &ToolContext, a: &Value) -> Handled {
     let root_qn = a["root"].as_str().unwrap_or_default();
     let root = workspace_element(ctx, root_qn)?;
     let kind = a["kind"].as_str().unwrap_or_default();
-    let elements: Option<Vec<String>> = a.get("elements").map(strs);
+    let elements: Option<Vec<String>> = a
+        .get("elements")
+        .map(|v| strs(v).iter().map(|q| canonical_qn(ctx, q)).collect());
     if elements.as_ref().is_some_and(|e| e.len() > ELEMENT_CAP) {
         return Err(format!("At most {ELEMENT_CAP} elements can be given; use fewer, or add more later with sysml_add_to_diagram."));
     }
@@ -1884,10 +1889,31 @@ fn create(ctx: &ToolContext, a: &Value) -> Handled {
     Ok((Out::Json(Value::Object(out)), Some(plan)))
 }
 
+/// The qualified name as the index holds it: a name written with an unquoted keyword segment
+/// (`A::interaction::b`) resolves to the quoted form (`A::'interaction'::b`).
+fn canonical_qn(ctx: &ToolContext, q: &str) -> String {
+    if !ctx.project.ws.with_qualified_name(q).is_empty() {
+        return q.to_string();
+    }
+    let quoted = crate::model::names::split_qualified(q)
+        .iter()
+        .map(|s| crate::model::names::quote_name(s))
+        .collect::<Vec<_>>()
+        .join("::");
+    if !ctx.project.ws.with_qualified_name(&quoted).is_empty() {
+        quoted
+    } else {
+        q.to_string()
+    }
+}
+
 fn add(ctx: &ToolContext, a: &Value) -> Handled {
     writable(ctx)?;
     let path = checked_path(a)?;
-    let names = strs(&a["elements"]);
+    let names: Vec<String> = strs(&a["elements"])
+        .iter()
+        .map(|q| canonical_qn(ctx, q))
+        .collect();
     if names.len() > ELEMENT_CAP {
         return Err(format!(
             "At most {ELEMENT_CAP} elements per call; split the request."
