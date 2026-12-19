@@ -1,6 +1,6 @@
 # v0.12.0 acceptance (#591): architecture of this repository, final run
 
-Case: `test/acceptance/cases/architecture/case.md`. Branch `acceptance/architecture-v2`, extension commit `dd066f10`. Four grading rounds; builders Sonnet (high effort), graders Opus (low effort). Skills used: sysml-modeling `ea67cf22`, sysml-dodaf `6f50f177`, sysml-tutor `9de9d517`, sysml-ui-testing `8e3ee4b3` (last commit touching each `src/skills/` folder). This run replaces the earlier, thinner snapshot of the same case.
+Case: `test/acceptance/cases/architecture/case.md`. The model also holds the repository's OpenSpec requirements decomposed into SysML requirements, each satisfied by components (303 requirements, 525 criteria, 684 satisfy links, 64 requirements and satisfaction diagrams). Branch `acceptance/architecture-v2`, extension commit `dd066f10`. Four grading rounds for the architecture and two for the requirements; builders Sonnet (high effort), graders Opus (low effort). Skills used: sysml-modeling `ea67cf22`, sysml-dodaf `6f50f177`, sysml-tutor `9de9d517`, sysml-ui-testing `8e3ee4b3` (last commit touching each `src/skills/` folder). This run replaces the earlier, thinner snapshot of the same case.
 
 ## Scores
 
@@ -11,6 +11,11 @@ Case: `test/acceptance/cases/architecture/case.md`. Branch `acceptance/architect
 | Decomposition | 3 | 4 | 5 | 5 |
 | Interface consistency | 4 | 4 | 4 | 5 |
 | Diagram readability | 3 | 3 | 3 | 4 |
+| Requirements completeness | – | – | – | 5 |
+| Requirements text fidelity | – | – | – | 5 |
+| Requirements decomposition | – | – | – | 5 |
+| Requirements satisfaction | – | – | – | 4.5 |
+| Requirements diagram readability | – | – | – | 4 |
 
 Verdict (round 4): ready to publish as the v0.12.0 acceptance result; no blocking defect.
 
@@ -44,7 +49,8 @@ The LSP, webview message and format counts are from the round 2 and 3 reports; r
 - 818 allocations to code (323 module targets and 11 globs for components; functions, commands and tools to modules or entry points).
 - 15 flows with 196 steps and 269 messages; 3 state machines.
 - 274 pair interface definitions and 265 interface usages inside the structure (architecture check reports no violation).
-- 44 `.sysml` files, 130 diagrams.
+- 61 `.sysml` files (17 of them requirements), 194 diagrams (130 architecture, 23 requirements trees, 41 satisfaction views).
+- 303 requirements with 525 acceptance criteria and 684 `satisfy` links (see Requirements below).
 
 ## What each round fixed
 
@@ -107,6 +113,161 @@ Issues found by the run and its parents, newest milestone state from GitHub on 2
 - #772 Interconnection views draw boundary-port delegation lines outside the frame (v0.13.0, open)
 - #773 State-machine layout: auto-layout gives many crossings (v0.13.0, open)
 
+## Requirements (decomposition and satisfaction)
+
+Source: the 11 OpenSpec main specs (`openspec/specs/`) plus the delta specs of the unarchived changes (those of rewrite-language-server, add-text-first-authoring, add-logical-physical-model, add-project-manifest and add-agent-acceptance hold the six capabilities not yet in `openspec/specs/`; MODIFIED requirements use the modified text). The model files are `logical/requirements/*.sysml`, one per capability: capability, then requirement, then acceptance criterion, each requirement carrying its source spec and a status, and `satisfy` links to the components that implement it.
+
+| Code | Capability | Source spec | Requirements | Criteria | Proposed or out of scope | Satisfied | Satisfy links |
+|---|---|---|---:|---:|---:|---:|---:|
+| SYNC | model-synchronization | `openspec/specs/model-synchronization/spec.md` | 16 | 26 | 0 | 16 | 37 |
+| EDIT | model-editing | `openspec/specs/model-editing/spec.md` | 11 | 20 | 0 | 11 | 21 |
+| TREE | model-tree-view | `openspec/specs/model-tree-view/spec.md` | 28 | 52 | 0 | 28 | 52 |
+| DGF | diagram-files | `openspec/specs/diagram-files/spec.md` | 14 | 25 | 0 | 14 | 38 |
+| DGE | diagram-editor | `openspec/specs/diagram-editor/spec.md` | 91 | 153 | 0 | 91 | 214 |
+| REQ | requirements-editor | `openspec/specs/requirements-editor/spec.md` | 34 | 49 | 0 | 34 | 81 |
+| AGT | agent-integration | `openspec/specs/agent-integration/spec.md` | 48 | 96 | 1 | 47 | 112 |
+| DODD | dodaf-document | `openspec/specs/dodaf-document/spec.md` | 4 | 4 | 0 | 4 | 9 |
+| DODL | dodaf-library | `openspec/specs/dodaf-library/spec.md` | 3 | 3 | 0 | 3 | 7 |
+| DODT | dodaf-tables | `openspec/specs/dodaf-tables/spec.md` | 3 | 3 | 0 | 3 | 6 |
+| MDP | markdown-preview | `openspec/specs/markdown-preview/spec.md` | 2 | 3 | 0 | 2 | 7 |
+| CLI | cli | `openspec/changes/rewrite-language-server/specs/cli/spec.md` | 12 | 25 | 0 | 12 | 26 |
+| LS | language-server | `openspec/changes/rewrite-language-server/specs/language-server/spec.md` | 9 | 22 | 0 | 9 | 26 |
+| TFA | text-first-authoring | `openspec/changes/add-text-first-authoring/specs/text-first-authoring/spec.md` | 4 | 4 | 1 | 3 | 6 |
+| PHYS | physical-model | `openspec/changes/add-logical-physical-model/specs/physical-model/spec.md` | 5 | 9 | 0 | 5 | 12 |
+| PROJ | project-manifest | `openspec/changes/add-project-manifest/specs/project-manifest/spec.md` | 13 | 25 | 0 | 13 | 30 |
+| ACC | agent-acceptance | `openspec/changes/add-agent-acceptance/specs/agent-acceptance/spec.md` | 6 | 6 | 6 | 0 | 0 |
+| | Total | | 303 | 525 | 8 | 295 | 684 |
+
+- 295 requirements are implemented and each is satisfied by at least one component (684 links in all).
+- 1 proposed: TFA-04 (unsaved-buffer notice for `.sysml` documents; task 3.1 of add-text-first-authoring is open).
+- 7 out of scope, with a reason in the model: ACC-01 to ACC-05 (issue template, skill, grader and statistics are acceptance tooling), ACC-06 (runs need VS Code, a process rule) and AGT-30 (a coverage table and a test rerun, not product behaviour).
+
+### Grading
+
+- Round 1 (model only): requirements 303/303 and criteria 525/525, texts identical to the sources, all 296 then-implemented requirements linked. Found: ACC-06 marked implemented and satisfied by `mcpDiscoveryFile` (wrong; now out of scope without a link), contradictory comments on ACC-01..05 (fixed), `svgNotation` added as a blanket co-satisfier of 54 requirements (removed where another component does the work, each removal commented), DGE-13 lacking the core edit planner (memberEditor and refactorEditor now linked). Scores 5, 5, 5 and satisfaction 4.
+- Round 2 (model, diagrams, documents, final): defects fixed, 303 and 525 unchanged, every requirement in exactly one tree and all 684 satisfy statements drawn once. Scores below.
+- Sampled links: 27 in round 1 (22 correct, 4 coarse, 1 wrong) and 15 new in round 2 (12 correct, 3 coarse, 0 wrong); 34 of 42 correct, 7 coarse, 1 wrong (fixed). Coarse: DGE-80, DGF-05, REQ-27 and the `svgNotation` links.
+- `sysml check --strict --project architecture`: 60 files, 0 errors, 0 warnings, IDs kept. `physical check`: 0 errors, the same 4 empty-glob warnings. `physical extract`: unchanged.
+
+Remaining polish (round 2):
+
+1. SatisfactionCore_ToolHandlers_Part1 is a very wide two-row strip, illegible at fit-to-window; re-lay out as columns.
+2. Tree grids are not in ID order.
+3. A few interaction-only `svgNotation` links remain (multiSelectWithModifiers, ctrlDragPinsANode, realPointerGestures, inlineRename, outsideClickConfirmsARoute).
+4. Matrix tool: outOfScope requirements show "not satisfied", and the Status column mixes satisfaction and verification.
+5. The sysmld JSON Schema and `requirements.css` are not modelled as allocated files (DGF-05, REQ-27).
+6. The 4 empty physical allocation globs (as in the structure model).
+
+### Tool fixes and issues
+
+Fixed in v0.12.0 by this run: #780 (nested requirements in the document tool) and #781 (matrix roll-up counts read "child requirements"; attribute columns filled), merged as PR #782. Filed: #783 (diagram tools cannot draw `satisfy` lines owned by another package), #784, #785, #786. Comments added on #687 (uncapped document export), #742 (create_diagram limited to direct members) and #761.
+
+### Documents and matrices
+
+Exported with `sysml_read_requirements_document` and `sysml_read_verification_matrix` (markdown). The AgentIntegration and DiagramEditor documents are cut at the tool's 60,000-character cap; an uncapped export is #687 (v0.13.0).
+
+| Capability | Document | Verification matrix |
+|---|---|---|
+| model-synchronization | [document](requirements/document/ModelSynchronization.md) | [matrix](requirements/matrix/ModelSynchronization.md) |
+| model-editing | [document](requirements/document/ModelEditing.md) | [matrix](requirements/matrix/ModelEditing.md) |
+| model-tree-view | [document](requirements/document/ModelTreeView.md) | [matrix](requirements/matrix/ModelTreeView.md) |
+| diagram-files | [document](requirements/document/DiagramFiles.md) | [matrix](requirements/matrix/DiagramFiles.md) |
+| diagram-editor | [document](requirements/document/DiagramEditor.md) (truncated, #687) | [matrix](requirements/matrix/DiagramEditor.md) |
+| requirements-editor | [document](requirements/document/RequirementsEditor.md) | [matrix](requirements/matrix/RequirementsEditor.md) |
+| agent-integration | [document](requirements/document/AgentIntegration.md) (truncated, #687) | [matrix](requirements/matrix/AgentIntegration.md) |
+| dodaf-document | [document](requirements/document/DodafDocument.md) | [matrix](requirements/matrix/DodafDocument.md) |
+| dodaf-library | [document](requirements/document/DodafLibrary.md) | [matrix](requirements/matrix/DodafLibrary.md) |
+| dodaf-tables | [document](requirements/document/DodafTables.md) | [matrix](requirements/matrix/DodafTables.md) |
+| markdown-preview | [document](requirements/document/MarkdownPreview.md) | [matrix](requirements/matrix/MarkdownPreview.md) |
+| cli | [document](requirements/document/Cli.md) | [matrix](requirements/matrix/Cli.md) |
+| language-server | [document](requirements/document/LanguageServer.md) | [matrix](requirements/matrix/LanguageServer.md) |
+| text-first-authoring | [document](requirements/document/TextFirstAuthoring.md) | [matrix](requirements/matrix/TextFirstAuthoring.md) |
+| physical-model | [document](requirements/document/PhysicalModel.md) | [matrix](requirements/matrix/PhysicalModel.md) |
+| project-manifest | [document](requirements/document/ProjectManifest.md) | [matrix](requirements/matrix/ProjectManifest.md) |
+| agent-acceptance | [document](requirements/document/AgentAcceptance.md) | [matrix](requirements/matrix/AgentAcceptance.md) |
+
+### Requirements trees (23)
+
+One tree per capability, split above 25 requirements; containment is drawn as nesting. Crossings are 0 for all.
+
+| Diagram | Crossings | Files |
+|---|---:|---|
+| AgentAcceptanceRequirements | 0 | [sysmld](model/diagrams/requirements/AgentAcceptanceRequirements.sysmld), [svg](svg/requirements/AgentAcceptanceRequirements.svg) |
+| AgentIntegration_1 | 0 | [sysmld](model/diagrams/requirements/AgentIntegration_1.sysmld), [svg](svg/requirements/AgentIntegration_1.svg) |
+| AgentIntegration_2 | 0 | [sysmld](model/diagrams/requirements/AgentIntegration_2.sysmld), [svg](svg/requirements/AgentIntegration_2.svg) |
+| CliRequirements | 0 | [sysmld](model/diagrams/requirements/CliRequirements.sysmld), [svg](svg/requirements/CliRequirements.svg) |
+| DiagramEditor_1 | 0 | [sysmld](model/diagrams/requirements/DiagramEditor_1.sysmld), [svg](svg/requirements/DiagramEditor_1.svg) |
+| DiagramEditor_2 | 0 | [sysmld](model/diagrams/requirements/DiagramEditor_2.sysmld), [svg](svg/requirements/DiagramEditor_2.svg) |
+| DiagramEditor_3 | 0 | [sysmld](model/diagrams/requirements/DiagramEditor_3.sysmld), [svg](svg/requirements/DiagramEditor_3.svg) |
+| DiagramEditor_4 | 0 | [sysmld](model/diagrams/requirements/DiagramEditor_4.sysmld), [svg](svg/requirements/DiagramEditor_4.svg) |
+| DiagramFilesRequirements | 0 | [sysmld](model/diagrams/requirements/DiagramFilesRequirements.sysmld), [svg](svg/requirements/DiagramFilesRequirements.svg) |
+| DodafDocumentRequirements | 0 | [sysmld](model/diagrams/requirements/DodafDocumentRequirements.sysmld), [svg](svg/requirements/DodafDocumentRequirements.svg) |
+| DodafLibraryRequirements | 0 | [sysmld](model/diagrams/requirements/DodafLibraryRequirements.sysmld), [svg](svg/requirements/DodafLibraryRequirements.svg) |
+| DodafTablesRequirements | 0 | [sysmld](model/diagrams/requirements/DodafTablesRequirements.sysmld), [svg](svg/requirements/DodafTablesRequirements.svg) |
+| LanguageServerRequirements | 0 | [sysmld](model/diagrams/requirements/LanguageServerRequirements.sysmld), [svg](svg/requirements/LanguageServerRequirements.svg) |
+| MarkdownPreviewRequirements | 0 | [sysmld](model/diagrams/requirements/MarkdownPreviewRequirements.sysmld), [svg](svg/requirements/MarkdownPreviewRequirements.svg) |
+| ModelEditingRequirements | 0 | [sysmld](model/diagrams/requirements/ModelEditingRequirements.sysmld), [svg](svg/requirements/ModelEditingRequirements.svg) |
+| ModelSynchronizationRequirements | 0 | [sysmld](model/diagrams/requirements/ModelSynchronizationRequirements.sysmld), [svg](svg/requirements/ModelSynchronizationRequirements.svg) |
+| ModelTreeView_1 | 0 | [sysmld](model/diagrams/requirements/ModelTreeView_1.sysmld), [svg](svg/requirements/ModelTreeView_1.svg) |
+| ModelTreeView_2 | 0 | [sysmld](model/diagrams/requirements/ModelTreeView_2.sysmld), [svg](svg/requirements/ModelTreeView_2.svg) |
+| PhysicalModelRequirements | 0 | [sysmld](model/diagrams/requirements/PhysicalModelRequirements.sysmld), [svg](svg/requirements/PhysicalModelRequirements.svg) |
+| ProjectManifestRequirements | 0 | [sysmld](model/diagrams/requirements/ProjectManifestRequirements.sysmld), [svg](svg/requirements/ProjectManifestRequirements.svg) |
+| RequirementsEditor_1 | 0 | [sysmld](model/diagrams/requirements/RequirementsEditor_1.sysmld), [svg](svg/requirements/RequirementsEditor_1.svg) |
+| RequirementsEditor_2 | 0 | [sysmld](model/diagrams/requirements/RequirementsEditor_2.sysmld), [svg](svg/requirements/RequirementsEditor_2.svg) |
+| TextFirstAuthoringRequirements | 0 | [sysmld](model/diagrams/requirements/TextFirstAuthoringRequirements.sysmld), [svg](svg/requirements/TextFirstAuthoringRequirements.svg) |
+
+![Requirements tree, CLI](svg/requirements/CliRequirements.svg)
+
+### Satisfaction views (41)
+
+Per subsystem, split by leaf group at 20 requirements or fewer; each draws the `satisfy` lines from components to requirements, 684 in total. The 41 views were generated from the model by script, because the tools could not draw `satisfy` lines owned by another package (#783), then laid out and saved in the editor.
+
+| Diagram | Crossings | Files |
+|---|---:|---|
+| SatisfactionCli_BackendAndInspectCommands | 0 | [sysmld](model/diagrams/satisfaction/SatisfactionCli_BackendAndInspectCommands.sysmld), [svg](svg/satisfaction/SatisfactionCli_BackendAndInspectCommands.svg) |
+| SatisfactionCli_FrontEndAndServerCommands | 2 | [sysmld](model/diagrams/satisfaction/SatisfactionCli_FrontEndAndServerCommands.sysmld), [svg](svg/satisfaction/SatisfactionCli_FrontEndAndServerCommands.svg) |
+| SatisfactionCore_DiagramSerializerAndParser | 0 | [sysmld](model/diagrams/satisfaction/SatisfactionCore_DiagramSerializerAndParser.sysmld), [svg](svg/satisfaction/SatisfactionCore_DiagramSerializerAndParser.svg) |
+| SatisfactionCore_EditPlanner_Part1 | 1 | [sysmld](model/diagrams/satisfaction/SatisfactionCore_EditPlanner_Part1.sysmld), [svg](svg/satisfaction/SatisfactionCore_EditPlanner_Part1.svg) |
+| SatisfactionCore_EditPlanner_Part2 | 0 | [sysmld](model/diagrams/satisfaction/SatisfactionCore_EditPlanner_Part2.sysmld), [svg](svg/satisfaction/SatisfactionCore_EditPlanner_Part2.svg) |
+| SatisfactionCore_EditPlanner_Part3 | 0 | [sysmld](model/diagrams/satisfaction/SatisfactionCore_EditPlanner_Part3.sysmld), [svg](svg/satisfaction/SatisfactionCore_EditPlanner_Part3.svg) |
+| SatisfactionCore_EditPlanner_Part4 | 0 | [sysmld](model/diagrams/satisfaction/SatisfactionCore_EditPlanner_Part4.sysmld), [svg](svg/satisfaction/SatisfactionCore_EditPlanner_Part4.svg) |
+| SatisfactionCore_ManifestLoaderAndElementIds | 4 | [sysmld](model/diagrams/satisfaction/SatisfactionCore_ManifestLoaderAndElementIds.sysmld), [svg](svg/satisfaction/SatisfactionCore_ManifestLoaderAndElementIds.svg) |
+| SatisfactionCore_ToolHandlers_Part1 | 4 | [sysmld](model/diagrams/satisfaction/SatisfactionCore_ToolHandlers_Part1.sysmld), [svg](svg/satisfaction/SatisfactionCore_ToolHandlers_Part1.svg) |
+| SatisfactionCore_ToolHandlers_Part2 | 0 | [sysmld](model/diagrams/satisfaction/SatisfactionCore_ToolHandlers_Part2.sysmld), [svg](svg/satisfaction/SatisfactionCore_ToolHandlers_Part2.svg) |
+| SatisfactionCore_WorkspaceEngineAndToolHandlers | 0 | [sysmld](model/diagrams/satisfaction/SatisfactionCore_WorkspaceEngineAndToolHandlers.sysmld), [svg](svg/satisfaction/SatisfactionCore_WorkspaceEngineAndToolHandlers.svg) |
+| SatisfactionDiagramWebview_Interaction_Part1 | 0 | [sysmld](model/diagrams/satisfaction/SatisfactionDiagramWebview_Interaction_Part1.sysmld), [svg](svg/satisfaction/SatisfactionDiagramWebview_Interaction_Part1.svg) |
+| SatisfactionDiagramWebview_Interaction_Part2 | 0 | [sysmld](model/diagrams/satisfaction/SatisfactionDiagramWebview_Interaction_Part2.sysmld), [svg](svg/satisfaction/SatisfactionDiagramWebview_Interaction_Part2.svg) |
+| SatisfactionDiagramWebview_Layout_Part1 | 0 | [sysmld](model/diagrams/satisfaction/SatisfactionDiagramWebview_Layout_Part1.sysmld), [svg](svg/satisfaction/SatisfactionDiagramWebview_Layout_Part1.svg) |
+| SatisfactionDiagramWebview_Layout_Part2 | 0 | [sysmld](model/diagrams/satisfaction/SatisfactionDiagramWebview_Layout_Part2.sysmld), [svg](svg/satisfaction/SatisfactionDiagramWebview_Layout_Part2.svg) |
+| SatisfactionDiagramWebview_Renderer_Part1 | 0 | [sysmld](model/diagrams/satisfaction/SatisfactionDiagramWebview_Renderer_Part1.sysmld), [svg](svg/satisfaction/SatisfactionDiagramWebview_Renderer_Part1.svg) |
+| SatisfactionDiagramWebview_Renderer_Part2 | 2 | [sysmld](model/diagrams/satisfaction/SatisfactionDiagramWebview_Renderer_Part2.sysmld), [svg](svg/satisfaction/SatisfactionDiagramWebview_Renderer_Part2.svg) |
+| SatisfactionExtensionHost_DiagramHostAndOverview | 0 | [sysmld](model/diagrams/satisfaction/SatisfactionExtensionHost_DiagramHostAndOverview.sysmld), [svg](svg/satisfaction/SatisfactionExtensionHost_DiagramHostAndOverview.svg) |
+| SatisfactionExtensionHost_DiagramHostAndWebviewHighlighter | 0 | [sysmld](model/diagrams/satisfaction/SatisfactionExtensionHost_DiagramHostAndWebviewHighlighter.sysmld), [svg](svg/satisfaction/SatisfactionExtensionHost_DiagramHostAndWebviewHighlighter.svg) |
+| SatisfactionExtensionHost_DiagramHost_Part1 | 0 | [sysmld](model/diagrams/satisfaction/SatisfactionExtensionHost_DiagramHost_Part1.sysmld), [svg](svg/satisfaction/SatisfactionExtensionHost_DiagramHost_Part1.svg) |
+| SatisfactionExtensionHost_DiagramHost_Part2 | 0 | [sysmld](model/diagrams/satisfaction/SatisfactionExtensionHost_DiagramHost_Part2.sysmld), [svg](svg/satisfaction/SatisfactionExtensionHost_DiagramHost_Part2.svg) |
+| SatisfactionExtensionHost_DiagramHost_Part3 | 0 | [sysmld](model/diagrams/satisfaction/SatisfactionExtensionHost_DiagramHost_Part3.sysmld), [svg](svg/satisfaction/SatisfactionExtensionHost_DiagramHost_Part3.svg) |
+| SatisfactionExtensionHost_DiagramHost_Part4 | 0 | [sysmld](model/diagrams/satisfaction/SatisfactionExtensionHost_DiagramHost_Part4.sysmld), [svg](svg/satisfaction/SatisfactionExtensionHost_DiagramHost_Part4.svg) |
+| SatisfactionExtensionHost_DiagramHost_Part5 | 0 | [sysmld](model/diagrams/satisfaction/SatisfactionExtensionHost_DiagramHost_Part5.sysmld), [svg](svg/satisfaction/SatisfactionExtensionHost_DiagramHost_Part5.svg) |
+| SatisfactionExtensionHost_DodafGenerator | 0 | [sysmld](model/diagrams/satisfaction/SatisfactionExtensionHost_DodafGenerator.sysmld), [svg](svg/satisfaction/SatisfactionExtensionHost_DodafGenerator.svg) |
+| SatisfactionExtensionHost_Host | 0 | [sysmld](model/diagrams/satisfaction/SatisfactionExtensionHost_Host.sysmld), [svg](svg/satisfaction/SatisfactionExtensionHost_Host.svg) |
+| SatisfactionExtensionHost_ModelHost | 0 | [sysmld](model/diagrams/satisfaction/SatisfactionExtensionHost_ModelHost.sysmld), [svg](svg/satisfaction/SatisfactionExtensionHost_ModelHost.svg) |
+| SatisfactionExtensionHost_ModelHostAndPropertiesView | 3 | [sysmld](model/diagrams/satisfaction/SatisfactionExtensionHost_ModelHostAndPropertiesView.sysmld), [svg](svg/satisfaction/SatisfactionExtensionHost_ModelHostAndPropertiesView.svg) |
+| SatisfactionExtensionHost_ModelTree | 0 | [sysmld](model/diagrams/satisfaction/SatisfactionExtensionHost_ModelTree.sysmld), [svg](svg/satisfaction/SatisfactionExtensionHost_ModelTree.svg) |
+| SatisfactionExtensionHost_ModelTreeAndSearchView | 0 | [sysmld](model/diagrams/satisfaction/SatisfactionExtensionHost_ModelTreeAndSearchView.sysmld), [svg](svg/satisfaction/SatisfactionExtensionHost_ModelTreeAndSearchView.svg) |
+| SatisfactionExtensionHost_UiDriver | 0 | [sysmld](model/diagrams/satisfaction/SatisfactionExtensionHost_UiDriver.sysmld), [svg](svg/satisfaction/SatisfactionExtensionHost_UiDriver.svg) |
+| SatisfactionLanguageServer | 1 | [sysmld](model/diagrams/satisfaction/SatisfactionLanguageServer.sysmld), [svg](svg/satisfaction/SatisfactionLanguageServer.svg) |
+| SatisfactionMarkdownPreview | 3 | [sysmld](model/diagrams/satisfaction/SatisfactionMarkdownPreview.sysmld), [svg](svg/satisfaction/SatisfactionMarkdownPreview.svg) |
+| SatisfactionMcp | 1 | [sysmld](model/diagrams/satisfaction/SatisfactionMcp.sysmld), [svg](svg/satisfaction/SatisfactionMcp.svg) |
+| SatisfactionPhysicalModeler | 0 | [sysmld](model/diagrams/satisfaction/SatisfactionPhysicalModeler.sysmld), [svg](svg/satisfaction/SatisfactionPhysicalModeler.svg) |
+| SatisfactionRequirementsWebview_RequirementsHost_Part1 | 0 | [sysmld](model/diagrams/satisfaction/SatisfactionRequirementsWebview_RequirementsHost_Part1.sysmld), [svg](svg/satisfaction/SatisfactionRequirementsWebview_RequirementsHost_Part1.svg) |
+| SatisfactionRequirementsWebview_RequirementsHost_Part2 | 0 | [sysmld](model/diagrams/satisfaction/SatisfactionRequirementsWebview_RequirementsHost_Part2.sysmld), [svg](svg/satisfaction/SatisfactionRequirementsWebview_RequirementsHost_Part2.svg) |
+| SatisfactionRequirementsWebview_RequirementsView_Part1 | 0 | [sysmld](model/diagrams/satisfaction/SatisfactionRequirementsWebview_RequirementsView_Part1.sysmld), [svg](svg/satisfaction/SatisfactionRequirementsWebview_RequirementsView_Part1.svg) |
+| SatisfactionRequirementsWebview_RequirementsView_Part2 | 0 | [sysmld](model/diagrams/satisfaction/SatisfactionRequirementsWebview_RequirementsView_Part2.sysmld), [svg](svg/satisfaction/SatisfactionRequirementsWebview_RequirementsView_Part2.svg) |
+| SatisfactionToolchain | 0 | [sysmld](model/diagrams/satisfaction/SatisfactionToolchain.sysmld), [svg](svg/satisfaction/SatisfactionToolchain.svg) |
+| SatisfactionTypeScriptCore | 0 | [sysmld](model/diagrams/satisfaction/SatisfactionTypeScriptCore.sysmld), [svg](svg/satisfaction/SatisfactionTypeScriptCore.svg) |
+
+![Satisfaction view, manifest loader and element IDs](svg/satisfaction/SatisfactionCore_ManifestLoaderAndElementIds.svg)
+
 ## Model files
 
 All paths are relative to this folder. `model/` is the repository's `architecture/` folder without `.sysml/`.
@@ -130,7 +291,8 @@ All paths are relative to this folder. `model/` is the repository's `architectur
 | [logical/interfaces/](model/logical/interfaces/) | CLI, MCP, VS Code, LSP and webview inventories |
 | [logical/structure/](model/logical/structure/) | Subsystems and components (12 files) and `links.sysml` (pair interface defs) |
 | [logical/flows/](model/logical/flows/) | 15 flows, each with an action flow and a sequence view |
-| [diagrams/](model/diagrams/) | 130 `.sysmld` diagrams in six groups |
+| [logical/requirements/](model/logical/requirements/) | 17 files, one per capability: 303 requirements, 525 criteria, 684 `satisfy` links |
+| [diagrams/](model/diagrams/) | 194 `.sysmld` diagrams in eight groups |
 
 ## Diagrams
 

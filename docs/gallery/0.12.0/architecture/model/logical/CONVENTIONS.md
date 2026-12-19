@@ -10,7 +10,7 @@ The logical model is the SysML v2 description of the SysML Editor itself: who us
 4. Read `functions.sysml` for what the system does. It has two layers. The coarse functions at the top (`PlanEdit`, `ServeTools`, `RouteLspRequest`, ...) say what a whole component does. The finer functions from the section "Core subcomponents" on say what one level 3 part does. A coarse function is a decomposition: its nested action usages are typed by the finer functions it is made of. Every top-level function is performed by exactly one component (`perform action` in its part def).
 5. Read the interface files for the surfaces: `interfaces/cli.sysml` (commands), `interfaces/mcp.sysml` (agent tools), `interfaces/vscode.sysml` (commands, settings, views, language model tool contributions), `interfaces/webview.sysml` (postMessage protocols), `interfaces/lsp.sysml` (language server methods). Each command or tool is an `action def` with a nested `action implementedBy : <Function>;`.
 6. Read `flows/` for the user flows: one file per flow, each a use case and an ordered action flow whose steps are `perform action` usages inside the participating components.
-7. `data/` holds the shared items, ports and file formats, `requirements.sysml` the constraints and capability requirements, `states.sysml` the state machines and `capabilities.sysml` the capabilities.
+7. `data/` holds the shared items, ports and file formats, `requirements.sysml` the constraints and `requirements/` the OpenSpec requirements per capability, `states.sysml` the state machines and `capabilities.sysml` the capabilities.
 
 What `implementedBy` means: it traces a command, tool or VS Code command to the logical function that does the work, and through the function's performer to a component and its code. A trace names the finest function that fits. A flow step is `perform action stepX : T;` inside a component usage, where `T` is a function or a command or tool; a step that names a command or tool continues through that command's `implementedBy`.
 
@@ -29,7 +29,8 @@ Every file holds exactly one top-level package. A package cannot be split over t
 | `structure/<subsystem>.sysml` | `StructureCore`, `StructureLanguageServer`, `StructureCli`, `StructurePhysical`, `StructureExtensionHost`, `StructureDiagramWebview`, `StructureRequirementsWebview`, `StructureMarkdownPreview`, `StructureMcp`, `StructureToolchain` | Level 3 subcomponents of that subsystem and their ports |
 | `functions.sysml` | `SysMLEditorFunctions` | Logical functions (top-level `action def`), the two pipelines |
 | `interfaces/cli.sysml` | `SysMLEditorCli` | CLI commands, the CLI port and interface defs, the five command modules (`InspectCommands`, `EditCommands`, `ProjectCommands`, `PhysicalCommands`, `ServerCommands`) |
-| `requirements.sysml` | `SysMLEditorRequirements` | Architecture constraints of `CLAUDE.md` and one requirement per capability area of `openspec/specs/` |
+| `requirements.sysml` | `SysMLEditorRequirements` | The requirement defs, the architecture constraints of `CLAUDE.md` (`ARCH-01` to `ARCH-16`) and their satisfy links |
+| `requirements/<capability>.sysml` | `SysMLEditorRequirements::<Capability>` | The requirements of one OpenSpec capability: capability requirement, spec requirements, acceptance criteria (see section 4, Requirements from OpenSpec) |
 | `interfaces/mcp.sysml` | `SysMLEditorMcp` | MCP agent tools, the MCP port and interface defs, the MCP session messages; no part defs |
 | `interfaces/vscode.sysml` | `SysMLEditorVsCode` | Commands, settings, views, custom editors, menus, keybindings, walkthroughs, language model tools; no part defs |
 | `interfaces/webview.sysml` | `SysMLEditorWebview` | postMessage protocols, one port def and interface def per webview |
@@ -344,7 +345,37 @@ Qualified name: `SysMLEditorStates::LanguageServerLifecycle`. Say in `doc` which
 - **Command or tool to function.** Each command, tool and VS Code command has exactly one nested `action implementedBy : <Function>;`. If a command needs more than one function, add `action alsoUses<Function> : <Function>;`. If no function fits, add a function with a performer instead of tracing to a coarser one.
 - **Finest function.** `implementedBy` and flow steps name the finest function that fits. A coarse catch-all (`PlanEdit`, `ServeTools`, `RouteIntentToServer`, `AnalyzeImpact`, `CreateFromTemplate`, `RunCommand`) is used only when the command or step really spans its finer functions.
 - **Command or tool to performer.** The leaf component whose code handles the command (the one that owns the module its allocation points to) holds `perform action <shortName> : SysMLEditorMcp::<tool>;` (or `SysMLEditorCli::'sysml ...'`, `SysMLEditorVsCode::'sysml....'`) in its part def, next to its function performs. Each command, tool and VS Code command is performed by exactly one leaf, and that leaf is the only one that owns the module the command is allocated to. There are no command or tool group parts: do not add a part def that only performs commands. When a command moves to another module, move its `perform` with it. The check is `python3 arch-owners.py --traces` (a leaf that owns a module and a different leaf that performs a command allocated to it is reported); it must print nothing.
-- **Requirement to component.** `satisfy <Requirement> by SysMLEditor::<usage path>;` in `requirements.sysml`. Current paths: `SysMLEditor::core`, `SysMLEditor::physicalModeler`, `SysMLEditor::diagramWebview`, `SysMLEditor::extensionHost::host`, `SysMLEditor::core::editPlanner`, `SysMLEditor::core::parser`, `SysMLEditor::cli`, `SysMLEditor::core::modelIndex`.
+- **Requirement to component.** `satisfy <Requirement> by SysMLEditor::<usage path>;` in `requirements.sysml` (ARCH) or in the capability file under `requirements/`. Current paths: `SysMLEditor::core`, `SysMLEditor::physicalModeler`, `SysMLEditor::diagramWebview`, `SysMLEditor::extensionHost::host`, `SysMLEditor::core::editPlanner`, `SysMLEditor::core::parser`, `SysMLEditor::cli`, `SysMLEditor::core::modelIndex`.
+
+### Requirements from OpenSpec
+
+`requirements/<capability>.sysml` holds one file per capability, in a nested package of `SysMLEditorRequirements` (the package of the capability in PascalCase). Every requirement of `openspec/specs/*/spec.md`, plus the delta specs of the changes not yet archived (`openspec/changes/*/specs/`, with ADDED, MODIFIED, REMOVED and RENAMED applied in the order rewrite-language-server, add-logical-physical-model, add-project-manifest, add-text-first-authoring, add-agent-acceptance, add-diagram-open-budget, refine-quick-handles, refine-requirements-document-view), appears exactly once at three levels:
+
+- **Capability requirement** (`CapabilityRequirement`), short name `<CAP>`, doc = the Purpose of the spec (for a capability with no Purpose, text written from the proposal of its change, said in the doc), attributes `area` and `spec`.
+- **Spec requirement** (`SpecRequirement`), nested in it, short name `<CAP>-NN` in source order, camelCase name from the title, doc = the requirement statement with SHALL kept, attribute `status` (`SpecStatus::implemented` or `SpecStatus::proposed`), and `@OpenSpecSource { spec; title; change; delta }` (metadata def in `metadata.sysml`): the spec file, the exact requirement title and, for a delta requirement, the change and ADDED or MODIFIED. A proposed requirement carries a comment that names the change and the evidence; an implemented one from a delta spec carries a comment with its evidence.
+- **Acceptance criterion** (`AcceptanceCriterion`), nested in the spec requirement, short name `<CAP>-NN.k`, name from the scenario title, doc = the WHEN, THEN and AND lines, the status of its requirement.
+
+A comment cannot hold `*/`; the text stores it as `*\/` (the convention of the requirements editor, shown as `*/` in the document view). A status `proposed` means open tasks or no code: it needs no satisfy link. Satisfy links go on the spec requirement (the criteria are covered through it) and go in the capability file after the requirements (`satisfy` of the requirement by the leaf component or subsystem). The old per-capability summary requirements (`SYNC-1` and so on) were removed; `requirements.sysml` keeps `ARCH-01` to `ARCH-16`.
+
+| Code | Capability | Package | Requirements | Scenarios | Source |
+|---|---|---|---|---|---|
+| `SYNC` | model-synchronization | `ModelSynchronization` | 16 | 26 | openspec/specs/model-synchronization/spec.md |
+| `EDIT` | model-editing | `ModelEditing` | 11 | 20 | openspec/specs/model-editing/spec.md |
+| `TREE` | model-tree-view | `ModelTreeView` | 28 | 52 | openspec/specs/model-tree-view/spec.md |
+| `DGF` | diagram-files | `DiagramFiles` | 14 | 25 | openspec/specs/diagram-files/spec.md |
+| `DGE` | diagram-editor | `DiagramEditor` | 91 | 153 | openspec/specs/diagram-editor/spec.md |
+| `REQ` | requirements-editor | `RequirementsEditor` | 34 | 49 | openspec/specs/requirements-editor/spec.md |
+| `AGT` | agent-integration | `AgentIntegration` | 48 | 96 | openspec/specs/agent-integration/spec.md |
+| `DODD` | dodaf-document | `DodafDocument` | 4 | 4 | openspec/specs/dodaf-document/spec.md |
+| `DODL` | dodaf-library | `DodafLibrary` | 3 | 3 | openspec/specs/dodaf-library/spec.md |
+| `DODT` | dodaf-tables | `DodafTables` | 3 | 3 | openspec/specs/dodaf-tables/spec.md |
+| `MDP` | markdown-preview | `MarkdownPreview` | 2 | 3 | openspec/specs/markdown-preview/spec.md |
+| `CLI` | cli | `Cli` | 12 | 25 | delta spec of rewrite-language-server |
+| `LS` | language-server | `LanguageServer` | 9 | 22 | delta spec of rewrite-language-server |
+| `TFA` | text-first-authoring | `TextFirstAuthoring` | 4 | 4 | delta spec of add-text-first-authoring |
+| `PHYS` | physical-model | `PhysicalModel` | 5 | 9 | delta spec of add-logical-physical-model |
+| `PROJ` | project-manifest | `ProjectManifest` | 13 | 25 | delta spec of add-project-manifest |
+| `ACC` | agent-acceptance | `AgentAcceptance` | 6 | 6 | delta spec of add-agent-acceptance |
 
 ### The drift check rule
 

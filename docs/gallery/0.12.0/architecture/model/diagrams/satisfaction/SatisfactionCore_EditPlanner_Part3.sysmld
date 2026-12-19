@@ -1,0 +1,799 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "SysMLEditorRequirements",
+  "sources": [
+    "logical/requirements/agent-integration.sysml",
+    "logical/requirements/diagram-editor.sysml",
+    "logical/requirements/model-editing.sysml",
+    "logical/requirements/requirements-editor.sysml",
+    "logical/structure/system.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::agentToolsEditBehaviour",
+      "x": 1358,
+      "y": 1140,
+      "w": 251,
+      "h": 100
+    },
+    {
+      "id": "n10",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::propertiesPanelForAnyElement",
+      "x": 529,
+      "y": 720,
+      "w": 261,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::actionFlowStartAndDoneNodes",
+      "x": 1358,
+      "y": 720,
+      "w": 261,
+      "h": 100
+    },
+    {
+      "id": "n12",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::stateAuthoring",
+      "x": 1358,
+      "y": 160,
+      "w": 235,
+      "h": 100
+    },
+    {
+      "id": "n13",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::useCasePaletteItems",
+      "x": 1358,
+      "y": 580,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n14",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::sequenceViewQuickHandles",
+      "x": 1358,
+      "y": 300,
+      "w": 244,
+      "h": 100
+    },
+    {
+      "id": "n15",
+      "ref": "SysMLEditorRequirements::ModelEditing::modelEditingCapability::labelShorthand",
+      "x": 529,
+      "y": 300,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n16",
+      "ref": "SysMLEditorRequirements::ModelEditing::modelEditingCapability::visibilityAndModelBrowser",
+      "x": 529,
+      "y": 1000,
+      "w": 243,
+      "h": 100
+    },
+    {
+      "id": "n17",
+      "ref": "SysMLEditorRequirements::ModelEditing::modelEditingCapability::editExpressions",
+      "x": 529,
+      "y": 580,
+      "w": 246,
+      "h": 100
+    },
+    {
+      "id": "n18",
+      "ref": "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::editRequirementProperties",
+      "x": 529,
+      "y": 1140,
+      "w": 240,
+      "h": 100
+    },
+    {
+      "id": "n19",
+      "ref": "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::documentEditsProduceValidSysMLV2",
+      "x": 529,
+      "y": 440,
+      "w": 296,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::useCaseTools",
+      "x": 1358,
+      "y": 1280,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n20",
+      "ref": "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::commentTerminatorInParagraphs",
+      "x": 529,
+      "y": 1280,
+      "w": 273,
+      "h": 100
+    },
+    {
+      "id": "n21",
+      "ref": "SysMLEditorComponents::EditPlanner::behaviorEditor",
+      "x": 845,
+      "y": 66,
+      "w": 291,
+      "h": 46
+    },
+    {
+      "id": "n22",
+      "ref": "SysMLEditorComponents::EditPlanner::propertyEditor",
+      "x": 20,
+      "y": 66,
+      "w": 287,
+      "h": 46
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::inlineAndPropertyEditing",
+      "x": 529,
+      "y": 160,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::editActionsFromTheActionFlowView",
+      "x": 1358,
+      "y": 20,
+      "w": 290,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::editStatesFromTheStateTransitionView",
+      "x": 1358,
+      "y": 440,
+      "w": 304,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::editMessagesFromTheSequenceView",
+      "x": 1358,
+      "y": 860,
+      "w": 295,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::transitionsBetweenNestedStates",
+      "x": 1358,
+      "y": 1000,
+      "w": 268,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::directedFeatures",
+      "x": 529,
+      "y": 860,
+      "w": 238,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::editDocumentationInline",
+      "x": 529,
+      "y": 20,
+      "w": 255,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "SysMLEditorRequirements::AgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "agentIntegrationCapability::agentToolsEditBehaviour",
+          "SysMLEditor::core::editPlanner::behaviorEditor"
+        ]
+      },
+      "source": "n21",
+      "target": "n1",
+      "points": [
+        {
+          "x": 1136,
+          "y": 103
+        },
+        {
+          "x": 1156,
+          "y": 103
+        },
+        {
+          "x": 1156,
+          "y": 1190
+        },
+        {
+          "x": 1358,
+          "y": 1190
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::sequenceViewQuickHandles",
+          "SysMLEditor::core::editPlanner::behaviorEditor"
+        ]
+      },
+      "source": "n21",
+      "target": "n14",
+      "points": [
+        {
+          "x": 1136,
+          "y": 78
+        },
+        {
+          "x": 1216,
+          "y": 78
+        },
+        {
+          "x": 1216,
+          "y": 350
+        },
+        {
+          "x": 1358,
+          "y": 350
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::inlineAndPropertyEditing",
+          "SysMLEditor::core::editPlanner::propertyEditor"
+        ]
+      },
+      "source": "n22",
+      "target": "n3",
+      "points": [
+        {
+          "x": 307,
+          "y": 74
+        },
+        {
+          "x": 397,
+          "y": 74
+        },
+        {
+          "x": 397,
+          "y": 210
+        },
+        {
+          "x": 529,
+          "y": 210
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::directedFeatures",
+          "SysMLEditor::core::editPlanner::propertyEditor"
+        ]
+      },
+      "source": "n22",
+      "target": "n8",
+      "points": [
+        {
+          "x": 307,
+          "y": 95
+        },
+        {
+          "x": 347,
+          "y": 95
+        },
+        {
+          "x": 347,
+          "y": 910
+        },
+        {
+          "x": 529,
+          "y": 910
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::editDocumentationInline",
+          "SysMLEditor::core::editPlanner::propertyEditor"
+        ]
+      },
+      "source": "n22",
+      "target": "n9",
+      "points": [
+        {
+          "x": 307,
+          "y": 70
+        },
+        {
+          "x": 529,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::propertiesPanelForAnyElement",
+          "SysMLEditor::core::editPlanner::propertyEditor"
+        ]
+      },
+      "source": "n22",
+      "target": "n10",
+      "points": [
+        {
+          "x": 307,
+          "y": 91
+        },
+        {
+          "x": 357,
+          "y": 91
+        },
+        {
+          "x": 357,
+          "y": 770
+        },
+        {
+          "x": 529,
+          "y": 770
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ModelEditing",
+        "kind": "satisfy",
+        "ends": [
+          "modelEditingCapability::labelShorthand",
+          "SysMLEditor::core::editPlanner::propertyEditor"
+        ]
+      },
+      "source": "n22",
+      "target": "n15",
+      "points": [
+        {
+          "x": 307,
+          "y": 78
+        },
+        {
+          "x": 387,
+          "y": 78
+        },
+        {
+          "x": 387,
+          "y": 350
+        },
+        {
+          "x": 529,
+          "y": 350
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ModelEditing",
+        "kind": "satisfy",
+        "ends": [
+          "modelEditingCapability::visibilityAndModelBrowser",
+          "SysMLEditor::core::editPlanner::propertyEditor"
+        ]
+      },
+      "source": "n22",
+      "target": "n16",
+      "points": [
+        {
+          "x": 307,
+          "y": 99
+        },
+        {
+          "x": 337,
+          "y": 99
+        },
+        {
+          "x": 337,
+          "y": 1050
+        },
+        {
+          "x": 529,
+          "y": 1050
+        }
+      ]
+    },
+    {
+      "id": "e17",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ModelEditing",
+        "kind": "satisfy",
+        "ends": [
+          "modelEditingCapability::editExpressions",
+          "SysMLEditor::core::editPlanner::propertyEditor"
+        ]
+      },
+      "source": "n22",
+      "target": "n17",
+      "points": [
+        {
+          "x": 307,
+          "y": 87
+        },
+        {
+          "x": 367,
+          "y": 87
+        },
+        {
+          "x": 367,
+          "y": 630
+        },
+        {
+          "x": 529,
+          "y": 630
+        }
+      ]
+    },
+    {
+      "id": "e18",
+      "locator": {
+        "owner": "SysMLEditorRequirements::RequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "requirementsEditorCapability::editRequirementProperties",
+          "SysMLEditor::core::editPlanner::propertyEditor"
+        ]
+      },
+      "source": "n22",
+      "target": "n18",
+      "points": [
+        {
+          "x": 307,
+          "y": 103
+        },
+        {
+          "x": 327,
+          "y": 103
+        },
+        {
+          "x": 327,
+          "y": 1190
+        },
+        {
+          "x": 529,
+          "y": 1190
+        }
+      ]
+    },
+    {
+      "id": "e19",
+      "locator": {
+        "owner": "SysMLEditorRequirements::RequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "requirementsEditorCapability::documentEditsProduceValidSysMLV2",
+          "SysMLEditor::core::editPlanner::propertyEditor"
+        ]
+      },
+      "source": "n22",
+      "target": "n19",
+      "points": [
+        {
+          "x": 307,
+          "y": 83
+        },
+        {
+          "x": 377,
+          "y": 83
+        },
+        {
+          "x": 377,
+          "y": 490
+        },
+        {
+          "x": 529,
+          "y": 490
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "SysMLEditorRequirements::AgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "agentIntegrationCapability::useCaseTools",
+          "SysMLEditor::core::editPlanner::behaviorEditor"
+        ]
+      },
+      "source": "n21",
+      "target": "n2",
+      "points": [
+        {
+          "x": 1136,
+          "y": 108
+        },
+        {
+          "x": 1146,
+          "y": 108
+        },
+        {
+          "x": 1146,
+          "y": 1330
+        },
+        {
+          "x": 1358,
+          "y": 1330
+        }
+      ]
+    },
+    {
+      "id": "e20",
+      "locator": {
+        "owner": "SysMLEditorRequirements::RequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "requirementsEditorCapability::commentTerminatorInParagraphs",
+          "SysMLEditor::core::editPlanner::propertyEditor"
+        ]
+      },
+      "source": "n22",
+      "target": "n20",
+      "points": [
+        {
+          "x": 307,
+          "y": 108
+        },
+        {
+          "x": 317,
+          "y": 108
+        },
+        {
+          "x": 317,
+          "y": 1330
+        },
+        {
+          "x": 529,
+          "y": 1330
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::editActionsFromTheActionFlowView",
+          "SysMLEditor::core::editPlanner::behaviorEditor"
+        ]
+      },
+      "source": "n21",
+      "target": "n4",
+      "points": [
+        {
+          "x": 1136,
+          "y": 70
+        },
+        {
+          "x": 1358,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::editStatesFromTheStateTransitionView",
+          "SysMLEditor::core::editPlanner::behaviorEditor"
+        ]
+      },
+      "source": "n21",
+      "target": "n5",
+      "points": [
+        {
+          "x": 1136,
+          "y": 83
+        },
+        {
+          "x": 1206,
+          "y": 83
+        },
+        {
+          "x": 1206,
+          "y": 490
+        },
+        {
+          "x": 1358,
+          "y": 490
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::editMessagesFromTheSequenceView",
+          "SysMLEditor::core::editPlanner::behaviorEditor"
+        ]
+      },
+      "source": "n21",
+      "target": "n6",
+      "points": [
+        {
+          "x": 1136,
+          "y": 95
+        },
+        {
+          "x": 1176,
+          "y": 95
+        },
+        {
+          "x": 1176,
+          "y": 910
+        },
+        {
+          "x": 1358,
+          "y": 910
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::transitionsBetweenNestedStates",
+          "SysMLEditor::core::editPlanner::behaviorEditor"
+        ]
+      },
+      "source": "n21",
+      "target": "n7",
+      "points": [
+        {
+          "x": 1136,
+          "y": 99
+        },
+        {
+          "x": 1166,
+          "y": 99
+        },
+        {
+          "x": 1166,
+          "y": 1050
+        },
+        {
+          "x": 1358,
+          "y": 1050
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::actionFlowStartAndDoneNodes",
+          "SysMLEditor::core::editPlanner::behaviorEditor"
+        ]
+      },
+      "source": "n21",
+      "target": "n11",
+      "points": [
+        {
+          "x": 1136,
+          "y": 91
+        },
+        {
+          "x": 1186,
+          "y": 91
+        },
+        {
+          "x": 1186,
+          "y": 770
+        },
+        {
+          "x": 1358,
+          "y": 770
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::stateAuthoring",
+          "SysMLEditor::core::editPlanner::behaviorEditor"
+        ]
+      },
+      "source": "n21",
+      "target": "n12",
+      "points": [
+        {
+          "x": 1136,
+          "y": 74
+        },
+        {
+          "x": 1226,
+          "y": 74
+        },
+        {
+          "x": 1226,
+          "y": 210
+        },
+        {
+          "x": 1358,
+          "y": 210
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::useCasePaletteItems",
+          "SysMLEditor::core::editPlanner::behaviorEditor"
+        ]
+      },
+      "source": "n21",
+      "target": "n13",
+      "points": [
+        {
+          "x": 1136,
+          "y": 87
+        },
+        {
+          "x": 1196,
+          "y": 87
+        },
+        {
+          "x": 1196,
+          "y": 630
+        },
+        {
+          "x": 1358,
+          "y": 630
+        }
+      ]
+    }
+  ],
+  "style": {
+    "layoutDirection": "right"
+  }
+}

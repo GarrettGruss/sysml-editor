@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "SysMLEditorRequirements::DodafLibrary::dodafLibraryCapability",
+  "sources": [
+    "logical/requirements/dodaf-library.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorRequirements::DodafLibrary::dodafLibraryCapability",
+      "x": 20,
+      "y": 20,
+      "w": 413,
+      "h": 480
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorRequirements::DodafLibrary::dodafLibraryCapability::shippedMetadataLibrary",
+      "x": 30,
+      "y": 90,
+      "w": 259,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorRequirements::DodafLibrary::dodafLibraryCapability::modelsAreFoundByMetadataThenByStructure",
+      "x": 30,
+      "y": 230,
+      "w": 353,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorRequirements::DodafLibrary::dodafLibraryCapability::mappingTable",
+      "x": 30,
+      "y": 370,
+      "w": 250,
+      "h": 100,
+      "parent": "n1"
+    }
+  ],
+  "edges": [],
+  "style": {
+    "layoutDirection": "down"
+  }
+}
