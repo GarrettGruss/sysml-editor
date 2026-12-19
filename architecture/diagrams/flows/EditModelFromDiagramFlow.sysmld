@@ -1,0 +1,253 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "FlowEditModelFromDiagram::EditModelFromDiagramFlow",
+  "sources": [
+    "logical/flows/edit-model-from-diagram.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow"
+    },
+    {
+      "id": "n10",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::router",
+      "x": 1910,
+      "w": 332
+    },
+    {
+      "id": "n11",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::planService",
+      "x": 2288,
+      "w": 332
+    },
+    {
+      "id": "n12",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::planner",
+      "x": 2666,
+      "w": 332
+    },
+    {
+      "id": "n13",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::modelHost",
+      "x": 3044,
+      "w": 332
+    },
+    {
+      "id": "n14",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::engine",
+      "x": 4178,
+      "w": 332
+    },
+    {
+      "id": "n15",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::resolver",
+      "x": 4556,
+      "w": 332
+    },
+    {
+      "id": "n16",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::layout",
+      "x": 5312,
+      "w": 332
+    },
+    {
+      "id": "n17",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::renderer",
+      "x": 5690,
+      "w": 332
+    },
+    {
+      "id": "n18",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::diagramWebview",
+      "x": 6068,
+      "w": 332
+    },
+    {
+      "id": "n2",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::person",
+      "x": 20,
+      "w": 332
+    },
+    {
+      "id": "n3",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::vscode",
+      "x": 3422,
+      "w": 332
+    },
+    {
+      "id": "n4",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::files",
+      "x": 3800,
+      "w": 332
+    },
+    {
+      "id": "n5",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::'interaction'",
+      "x": 398,
+      "w": 332
+    },
+    {
+      "id": "n6",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::diagramHost",
+      "x": 776,
+      "w": 332
+    },
+    {
+      "id": "n7",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::modelService",
+      "x": 1154,
+      "w": 332
+    },
+    {
+      "id": "n8",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::host",
+      "x": 1532,
+      "w": 332
+    },
+    {
+      "id": "n9",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::mirror",
+      "x": 4934,
+      "w": 332
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::msgGesture",
+      "source": "n2",
+      "target": "n5"
+    },
+    {
+      "id": "e10",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::msgSavedText",
+      "source": "n13",
+      "target": "n4"
+    },
+    {
+      "id": "e11",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::msgDiagramPlacement",
+      "source": "n13",
+      "target": "n6"
+    },
+    {
+      "id": "e12",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::msgDiagramFileSaved",
+      "source": "n6",
+      "target": "n4"
+    },
+    {
+      "id": "e13",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::msgDidChange",
+      "source": "n3",
+      "target": "n10"
+    },
+    {
+      "id": "e14",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::msgReparse",
+      "source": "n10",
+      "target": "n14"
+    },
+    {
+      "id": "e15",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::msgReparsedModel",
+      "source": "n14",
+      "target": "n15"
+    },
+    {
+      "id": "e16",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::msgDiagnostics",
+      "source": "n15",
+      "target": "n10"
+    },
+    {
+      "id": "e17",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::msgPublishDiagnostics",
+      "source": "n10",
+      "target": "n3"
+    },
+    {
+      "id": "e18",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::msgAnnounceChange",
+      "source": "n10",
+      "target": "n10"
+    },
+    {
+      "id": "e19",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::msgModelChanged",
+      "source": "n10",
+      "target": "n9"
+    },
+    {
+      "id": "e2",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::msgModelIntent",
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e20",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::msgRefresh",
+      "source": "n9",
+      "target": "n6"
+    },
+    {
+      "id": "e21",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::msgRenderAgain",
+      "source": "n6",
+      "target": "n16"
+    },
+    {
+      "id": "e22",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::msgScene",
+      "source": "n16",
+      "target": "n17"
+    },
+    {
+      "id": "e3",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::msgIntent",
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e4",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::msgRunIntent",
+      "source": "n7",
+      "target": "n8"
+    },
+    {
+      "id": "e5",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::msgModelPlanRequest",
+      "source": "n8",
+      "target": "n10"
+    },
+    {
+      "id": "e6",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::msgPlanIntent",
+      "source": "n10",
+      "target": "n11"
+    },
+    {
+      "id": "e7",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::msgPlanOps",
+      "source": "n11",
+      "target": "n12"
+    },
+    {
+      "id": "e8",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::msgEditPlan",
+      "source": "n12",
+      "target": "n13"
+    },
+    {
+      "id": "e9",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::msgApplyEdit",
+      "source": "n13",
+      "target": "n3"
+    }
+  ],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

@@ -405,3 +405,34 @@ fn help_has_examples() {
         assert!(t.contains("Examples:") && t.contains(example), "{cmd}: {t}");
     }
 }
+
+#[test]
+fn query_by_kind_includes_unnamed_statements() {
+    let ws = Ws::new("unnamed");
+    std::fs::write(
+        ws.0.join("m.sysml"),
+        "package Q {\n part def A { port p; }\n requirement def R;\n part s { part a : A; part b : A;\n  satisfy R by s;\n  perform act;\n  action act;\n  connect a.p to b.p;\n } }\n",
+    )
+    .unwrap();
+    for (kind, want) in [
+        ("SatisfyRequirementUsage", "SatisfyUsage"),
+        ("PerformActionUsage", "PerformUsage"),
+        ("ConnectorAsUsage", "ConnectUsage"),
+    ] {
+        let (_, v) = ws.json(&["query", "--kind", kind]);
+        let m = v["data"]["matches"].as_array().unwrap();
+        assert_eq!(m.len(), 1, "{kind}: {v}");
+        assert_eq!(m[0]["kind"], want);
+        assert_eq!(m[0]["unnamed"], true);
+        assert!(m[0]["qualifiedName"]
+            .as_str()
+            .unwrap()
+            .starts_with("Q::s::<"));
+    }
+    let (_, v) = ws.json(&["query", "--name", "*"]);
+    assert!(v["data"]["matches"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .all(|m| m["unnamed"].is_null()));
+}

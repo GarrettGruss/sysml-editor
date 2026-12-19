@@ -246,9 +246,15 @@ fn remove_socket(r: &Record) {
     }
 }
 
-/// Read every live record of a workspace; delete records of dead processes.
+fn canon(p: &Path) -> PathBuf {
+    fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf())
+}
+
+/// Read every live record of a workspace; delete records of dead processes. Records whose
+/// `workspace` is another folder (a copied `.sysml/`) are ignored and left in place.
 pub fn live_records(workspace: &Path) -> Vec<Record> {
     let mut out = Vec::new();
+    let here = canon(workspace);
     let Ok(rd) = fs::read_dir(workspace.join(".sysml")) else {
         return out;
     };
@@ -259,7 +265,11 @@ pub fn live_records(workspace: &Path) -> Vec<Record> {
         }
         let path = e.path();
         match fs::read_to_string(&path).ok().and_then(|t| parse(&t)) {
-            Some(r) if is_live(&r) && socket_accepts(&r) => out.push(r),
+            Some(r) if is_live(&r) && socket_accepts(&r) => {
+                if canon(Path::new(&r.workspace)) == here {
+                    out.push(r);
+                }
+            }
             Some(r) => {
                 let _ = fs::remove_file(&path);
                 remove_socket(&r);
@@ -345,5 +355,41 @@ mod no_server_note_tests {
         assert!(NO_SERVER_NOTE.contains("typescript core"));
         assert!(NO_SERVER_NOTE.contains("files on disk"));
         assert!(NO_SERVER_NOTE.contains("sysml.core: rust"));
+    }
+}
+
+#[cfg(test)]
+mod workspace_match_tests {
+    use super::*;
+
+    fn setup(name: &str, rec_ws: &Path) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("sysml-disc-{name}-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(dir.join(".sysml")).unwrap();
+        let v = json!({
+            "pid": std::process::id(), "extension": "t", "serverVersion": "0",
+            "startedAt": "x", "startedMs": now_ms(), "devHost": false,
+            "workspace": rec_ws.to_string_lossy(), "transport": "stdio",
+        });
+        fs::write(dir.join(".sysml/server.json"), v.to_string()).unwrap();
+        dir
+    }
+
+    #[test]
+    fn record_for_another_workspace_is_ignored() {
+        let dir = setup("other", Path::new("/some/other/workspace"));
+        assert!(live_records(&dir).is_empty());
+        assert!(dir.join(".sysml/server.json").exists());
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn record_for_this_workspace_is_returned() {
+        let dir = setup("same", Path::new("placeholder"));
+        let v = fs::read_to_string(dir.join(".sysml/server.json")).unwrap();
+        let v = v.replace("placeholder", &dir.to_string_lossy().replace('\\', "\\\\"));
+        fs::write(dir.join(".sysml/server.json"), v).unwrap();
+        assert_eq!(live_records(&dir).len(), 1);
+        let _ = fs::remove_dir_all(&dir);
     }
 }

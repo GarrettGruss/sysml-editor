@@ -1,5 +1,5 @@
 /** The document view as Markdown for agents: generated numbers, a table of contents, and qualified-name markers. No `vscode`. */
-import { sectionLabel, type DocumentModel, type Section, type SectionBlock } from "./document-model.js";
+import { sectionLabel, type DocumentModel, type RequirementItem, type Section, type SectionBlock } from "./document-model.js";
 
 /** Characters kept in one result; the note says how to read the rest. */
 export const DOCUMENT_CHAR_CAP = 60000;
@@ -9,11 +9,22 @@ const safe = (s: string) => s.replace(/<!--/g, "&lt;!--").replace(/-->/g, "--&gt
 const marker = (qn: string) => `<!-- qn: ${safe(qn)} -->`;
 const oneLine = (s: string) => safe(s.replace(/\s+/g, " ").trim());
 
+/** A requirement, then the requirements it owns, depth first; the number carries the nesting (1, 1.1, 1.1.1). */
+function itemLines(b: RequirementItem): string[] {
+  const out = itemHead(b);
+  for (const c of b.children) out.push(...itemLines(c));
+  return out;
+}
+
 function blockLines(b: SectionBlock): string[] {
   if (b.kind === "paragraph") return [safe(b.text), ""];
   if (b.kind === "elements") return [`Model elements: ${b.items.map((i) => `${i.kind} ${oneLine(i.name)}`).join(", ")}`, ""];
+  return itemLines(b);
+}
+
+function itemHead(b: RequirementItem): string[] {
   const i = b.info;
-  const head = `**${oneLine([i.shortName, i.name].filter((x) => x !== undefined).join(" ") || "(unnamed requirement)")}** (${i.kind}) ${marker(i.qualifiedName)}`;
+  const head = `${b.number ? b.number + " " : ""}**${oneLine([i.shortName, i.name].filter((x) => x !== undefined).join(" ") || "(unnamed requirement)")}** (${i.kind}) ${marker(i.qualifiedName)}`;
   const out = [head, ""];
   if (i.text) out.push(safe(i.text), "");
   const rel = [

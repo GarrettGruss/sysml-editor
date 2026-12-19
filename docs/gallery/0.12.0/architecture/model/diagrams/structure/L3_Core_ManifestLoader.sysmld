@@ -1,0 +1,203 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "SysMLEditorComponents::ManifestLoader",
+  "sources": [
+    "logical/structure/system.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorComponents::ManifestLoader",
+      "x": 20,
+      "y": 20,
+      "w": 681,
+      "h": 771
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorComponents::ManifestLoader::manifestParser",
+      "x": 304,
+      "y": 715,
+      "w": 293,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorComponents::ManifestLoader::lockFileManager",
+      "x": 199,
+      "y": 106,
+      "w": 312,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorComponents::ManifestLoader::dependencyResolver",
+      "x": 95,
+      "y": 309,
+      "w": 363,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorComponents::ManifestLoader::projectScope",
+      "x": 314,
+      "y": 512,
+      "w": 273,
+      "h": 46,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e18",
+      "ref": "SysMLEditorComponents::ManifestLoader::lockFileManagerToDependencyResolver",
+      "source": "n3",
+      "target": "n4",
+      "points": [
+        {
+          "x": 297,
+          "y": 172
+        },
+        {
+          "x": 297,
+          "y": 329
+        }
+      ]
+    },
+    {
+      "id": "e19",
+      "ref": "SysMLEditorComponents::ManifestLoader::dependencyResolverToManifestParser",
+      "source": "n4",
+      "target": "n2",
+      "points": [
+        {
+          "x": 236,
+          "y": 375
+        },
+        {
+          "x": 236,
+          "y": 675
+        },
+        {
+          "x": 397,
+          "y": 675
+        },
+        {
+          "x": 397,
+          "y": 735
+        }
+      ]
+    },
+    {
+      "id": "e20",
+      "ref": "SysMLEditorComponents::ManifestLoader::dependencyResolverToProjectScope",
+      "source": "n4",
+      "target": "n5",
+      "points": [
+        {
+          "x": 357,
+          "y": 375
+        },
+        {
+          "x": 357,
+          "y": 385
+        },
+        {
+          "x": 425,
+          "y": 385
+        },
+        {
+          "x": 425,
+          "y": 532
+        }
+      ]
+    },
+    {
+      "id": "e21",
+      "ref": "SysMLEditorComponents::ManifestLoader::lockFileManagerToManifestParser",
+      "source": "n3",
+      "target": "n2",
+      "points": [
+        {
+          "x": 453,
+          "y": 172
+        },
+        {
+          "x": 453,
+          "y": 182
+        },
+        {
+          "x": 853,
+          "y": 182
+        },
+        {
+          "x": 853,
+          "y": 675
+        },
+        {
+          "x": 544,
+          "y": 675
+        },
+        {
+          "x": 544,
+          "y": 735
+        }
+      ]
+    },
+    {
+      "id": "e22",
+      "ref": "SysMLEditorComponents::ManifestLoader::lockFileManagerToProjectScope",
+      "source": "n3",
+      "target": "n5",
+      "points": [
+        {
+          "x": 375,
+          "y": 172
+        },
+        {
+          "x": 375,
+          "y": 192
+        },
+        {
+          "x": 676,
+          "y": 192
+        },
+        {
+          "x": 676,
+          "y": 472
+        },
+        {
+          "x": 516,
+          "y": 472
+        },
+        {
+          "x": 516,
+          "y": 532
+        }
+      ]
+    },
+    {
+      "id": "e23",
+      "ref": "SysMLEditorComponents::ManifestLoader::projectScopeToManifestParser",
+      "source": "n5",
+      "target": "n2",
+      "points": [
+        {
+          "x": 471,
+          "y": 578
+        },
+        {
+          "x": 471,
+          "y": 735
+        }
+      ]
+    }
+  ],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

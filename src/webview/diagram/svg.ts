@@ -80,8 +80,18 @@ function paint(o: SvgOptions, fill: Role | "none", stroke: Role | "none"): strin
   const fillC = ns && fill !== "none" ? (fill === "node" || fill === "inherited" ? ns.fill : fill === "text" ? ns.fontColor : undefined) : undefined;
   const lineC = ns && stroke === "line" ? ns.line : undefined;
   if (o.palette) return ` fill="${fill === "none" ? "none" : esc(fillC ?? o.palette[fill])}" stroke="${stroke === "none" ? "none" : esc(lineC ?? o.palette[stroke])}"`;
-  const style = fillC || lineC ? ` style="${fillC ? `fill:${esc(fillC)};` : ""}${lineC ? `stroke:${esc(lineC)};` : ""}"` : "";
-  return ` class="${fill === "none" ? "f-none" : "f-" + fill} ${stroke === "none" ? "s-none" : "s-" + stroke}"${style}`;
+  // Data attributes, not `style=`: the webview CSP blocks inline style attributes; applyNodeStyles sets them through the CSSOM.
+  const data = (fillC ? ` data-fill="${esc(fillC)}"` : "") + (lineC ? ` data-stroke="${esc(lineC)}"` : "");
+  return ` class="${fill === "none" ? "f-none" : "f-" + fill} ${stroke === "none" ? "s-none" : "s-" + stroke}"${data}`;
+}
+
+/** Apply the user node colours (data-fill, data-stroke) to the drawn elements under `root` with the CSSOM (allowed by the CSP). High-contrast themes keep their outlines. */
+export function applyNodeStyles(root: ParentNode, highContrast = false): void {
+  for (const el of Array.from(root.querySelectorAll<SVGElement>("[data-fill], [data-stroke]"))) {
+    const fill = el.getAttribute("data-fill"), stroke = el.getAttribute("data-stroke");
+    if (fill) el.style.setProperty("fill", fill);
+    if (stroke && !highContrast) el.style.setProperty("stroke", stroke);
+  }
 }
 
 function text(o: SvgOptions, x: number, y: number, s: string, style: TextStyle, role: Role, anchor: "start" | "middle" | "end" = "start"): string {

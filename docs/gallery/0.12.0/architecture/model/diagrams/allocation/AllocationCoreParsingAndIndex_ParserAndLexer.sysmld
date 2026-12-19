@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "PhysicalModel",
+  "sources": [
+    "logical/structure/core.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "PhysicalModel::crates__sysml_core__parser",
+      "x": 297,
+      "y": 433,
+      "w": 185,
+      "h": 46
+    },
+    {
+      "id": "n11",
+      "ref": "PhysicalModel::crates__sysml_core__cst",
+      "x": 522,
+      "y": 433,
+      "w": 166,
+      "h": 46
+    },
+    {
+      "id": "n12",
+      "ref": "PhysicalModel::crates__sysml_core__syntax_kind",
+      "x": 20,
+      "y": 880,
+      "w": 218,
+      "h": 46
+    },
+    {
+      "id": "n13",
+      "ref": "PhysicalModel::crates__sysml_core__lexer",
+      "x": 278,
+      "y": 880,
+      "w": 177,
+      "h": 46
+    },
+    {
+      "id": "n14",
+      "ref": "PhysicalModel::crates__sysml_core",
+      "x": 81,
+      "y": 433,
+      "w": 135,
+      "h": 46
+    },
+    {
+      "id": "n7",
+      "ref": "StructureCore::SyntaxTreeParser",
+      "x": 305,
+      "y": 20,
+      "w": 254,
+      "h": 256
+    },
+    {
+      "id": "n8",
+      "ref": "StructureCore::Lexer",
+      "x": 46,
+      "y": 499,
+      "w": 249,
+      "h": 224
+    },
+    {
+      "id": "n9",
+      "ref": "StructureCore::SourceFormatter",
+      "x": 20,
+      "y": 20,
+      "w": 257,
+      "h": 256
+    }
+  ],
+  "edges": [],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

@@ -1,0 +1,212 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "SysMLEditorComponents::EditPlanner",
+  "sources": [
+    "logical/structure/system.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorComponents::EditPlanner",
+      "x": 20,
+      "y": 20,
+      "w": 1271,
+      "h": 568
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorComponents::EditPlanner::planEngine",
+      "x": 353,
+      "y": 512,
+      "w": 250,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorComponents::EditPlanner::diagramSyncEditor",
+      "x": 282,
+      "y": 309,
+      "w": 341,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorComponents::EditPlanner::deleteImpactAnalyzer",
+      "x": 856,
+      "y": 309,
+      "w": 368,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorComponents::EditPlanner::findReplaceEngine",
+      "x": 77,
+      "y": 106,
+      "w": 339,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorComponents::EditPlanner::packageExporter",
+      "x": 489,
+      "y": 106,
+      "w": 315,
+      "h": 46,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "SysMLEditorComponents::EditPlanner::deleteImpactAnalyzerToPlanEngine",
+      "source": "n4",
+      "target": "n2",
+      "points": [
+        {
+          "x": 1060,
+          "y": 375
+        },
+        {
+          "x": 1060,
+          "y": 482
+        },
+        {
+          "x": 573,
+          "y": 482
+        },
+        {
+          "x": 573,
+          "y": 532
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "SysMLEditorComponents::EditPlanner::findReplaceEngineToDiagramSyncEditor",
+      "source": "n5",
+      "target": "n3",
+      "points": [
+        {
+          "x": 323,
+          "y": 172
+        },
+        {
+          "x": 323,
+          "y": 182
+        },
+        {
+          "x": 416,
+          "y": 182
+        },
+        {
+          "x": 416,
+          "y": 329
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "SysMLEditorComponents::EditPlanner::packageExporterToDiagramSyncEditor",
+      "source": "n6",
+      "target": "n3",
+      "points": [
+        {
+          "x": 614,
+          "y": 172
+        },
+        {
+          "x": 614,
+          "y": 269
+        },
+        {
+          "x": 530,
+          "y": 269
+        },
+        {
+          "x": 530,
+          "y": 329
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "ref": "SysMLEditorComponents::EditPlanner::diagramSyncEditorToPlanEngine",
+      "source": "n3",
+      "target": "n2",
+      "points": [
+        {
+          "x": 473,
+          "y": 375
+        },
+        {
+          "x": 473,
+          "y": 532
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "ref": "SysMLEditorComponents::EditPlanner::findReplaceEngineToPlanEngine",
+      "source": "n5",
+      "target": "n2",
+      "points": [
+        {
+          "x": 210,
+          "y": 172
+        },
+        {
+          "x": 210,
+          "y": 472
+        },
+        {
+          "x": 423,
+          "y": 472
+        },
+        {
+          "x": 423,
+          "y": 532
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "ref": "SysMLEditorComponents::EditPlanner::packageExporterToPlanEngine",
+      "source": "n6",
+      "target": "n2",
+      "points": [
+        {
+          "x": 719,
+          "y": 172
+        },
+        {
+          "x": 719,
+          "y": 182
+        },
+        {
+          "x": 835,
+          "y": 182
+        },
+        {
+          "x": 835,
+          "y": 472
+        },
+        {
+          "x": 523,
+          "y": 472
+        },
+        {
+          "x": 523,
+          "y": 532
+        }
+      ]
+    }
+  ],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

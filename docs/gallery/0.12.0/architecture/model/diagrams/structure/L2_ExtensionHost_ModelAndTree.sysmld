@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "SysMLEditorComponents::VsCodeExtension",
+  "sources": [
+    "logical/structure/system.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorComponents::VsCodeExtension",
+      "x": 20,
+      "y": 20,
+      "w": 664,
+      "h": 374
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorComponents::VsCodeExtension::host",
+      "x": 61,
+      "y": 106,
+      "w": 141,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorComponents::VsCodeExtension::modelHost",
+      "x": 430,
+      "y": 106,
+      "w": 154,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorComponents::VsCodeExtension::uiDriver",
+      "x": 446,
+      "y": 212,
+      "w": 123,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorComponents::VsCodeExtension::modelTree",
+      "x": 432,
+      "y": 318,
+      "w": 151,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorComponents::VsCodeExtension::propertiesView",
+      "x": 30,
+      "y": 212,
+      "w": 203,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "SysMLEditorComponents::VsCodeExtension::searchView",
+      "x": 50,
+      "y": 318,
+      "w": 164,
+      "h": 46,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "SysMLEditorComponents::VsCodeExtension::hostToModelHost",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e10",
+      "ref": "SysMLEditorComponents::VsCodeExtension::uiDriverToModelTree",
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e2",
+      "ref": "SysMLEditorComponents::VsCodeExtension::hostToModelTree",
+      "source": "n2",
+      "target": "n5"
+    },
+    {
+      "id": "e3",
+      "ref": "SysMLEditorComponents::VsCodeExtension::hostToPropertiesView",
+      "source": "n2",
+      "target": "n6"
+    },
+    {
+      "id": "e4",
+      "ref": "SysMLEditorComponents::VsCodeExtension::hostToSearchView",
+      "source": "n2",
+      "target": "n7"
+    },
+    {
+      "id": "e5",
+      "ref": "SysMLEditorComponents::VsCodeExtension::hostToUiDriver",
+      "source": "n2",
+      "target": "n4"
+    },
+    {
+      "id": "e6",
+      "ref": "SysMLEditorComponents::VsCodeExtension::modelHostToModelTree",
+      "source": "n3",
+      "target": "n5"
+    },
+    {
+      "id": "e7",
+      "ref": "SysMLEditorComponents::VsCodeExtension::propertiesViewToModelHost",
+      "source": "n6",
+      "target": "n3"
+    },
+    {
+      "id": "e8",
+      "ref": "SysMLEditorComponents::VsCodeExtension::modelHostToUiDriver",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e9",
+      "ref": "SysMLEditorComponents::VsCodeExtension::propertiesViewToModelTree",
+      "source": "n6",
+      "target": "n5"
+    }
+  ],
+  "style": {
+    "layoutDirection": "right"
+  }
+}

@@ -2,7 +2,7 @@
   "name": "sysml-editor",
   "displayName": "SysML Editor",
   "description": "Graphical and model-aware editor for SysML v2",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "publisher": "garrettgruss",
   "license": "MIT",
   "repository": {
@@ -3180,7 +3180,7 @@
       {
         "name": "sysml_read_requirements_document",
         "displayName": "SysML: Read Requirements Document",
-        "modelDescription": "Read a package as a specification document, the same projection the requirements editor's Document view shows, as Markdown: the title (from a @DocumentRoot annotation, else the package name), a table of contents, numbered sections (1, 1.1, ...; nested packages), their paragraphs (doc and comment text), requirement items (id, name, text, satisfied by / verified by / derived from) and appendices (packages annotated @Appendix, lettered A, B, ...). Section numbers are generated from the nesting and source order and are not stored in the model. Each heading and each requirement is followed by a marker such as `<!-- qn: VehicleSpec::Performance::accel -->` with the qualified name to pass to the edit tools (sysml_set_element_properties, sysml_create_requirement, sysml_create_relationship, ...). `package` is the qualified name of the root package (a nested package reads just that part). Output is limited to 60000 characters; the end then says it was truncated. Read-only.",
+        "modelDescription": "Read a package as a specification document, the same projection the requirements editor's Document view shows, as Markdown: the title (from a @DocumentRoot annotation, else the package name), a table of contents, numbered sections (1, 1.1, ...; nested packages), their paragraphs (doc and comment text), requirement items (number, id, name, text, satisfied by / verified by / derived from; requirements nested in a requirement follow their parent, numbered 1, 1.1, 1.1.1 like the matrix) and appendices (packages annotated @Appendix, lettered A, B, ...). Section numbers are generated from the nesting and source order and are not stored in the model. Each heading and each requirement is followed by a marker such as `<!-- qn: VehicleSpec::Performance::accel -->` with the qualified name to pass to the edit tools (sysml_set_element_properties, sysml_create_requirement, sysml_create_relationship, ...). `package` is the qualified name of the root package (a nested package reads just that part; a requirement's qualified name is refused). Output is limited to 60000 characters; the end then says it was truncated. Read-only.",
         "toolReferenceName": "sysmlReadRequirementsDocument",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",
@@ -3378,6 +3378,142 @@
             "plan": {
               "type": "boolean",
               "description": "Only report what would be produced and the gaps; write nothing."
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "sysml_physical_extract",
+        "displayName": "SysML: Physical Extract",
+        "modelDescription": "Generate the physical SysML model from source code (Python, TypeScript, Rust): a `part` per module and an `action` per public entry point, each with @CodeRef { path; symbol; language; }, plus import and best-effort call dependencies. Same as `sysml physical extract`. Settings come from the [physical] table of the project's sysml.toml. The output (default physical/model.sysml, with the Physical.sysml metadata library beside it) is generated: never edit it, regenerate. Elements keep their e_ IDs (and so their allocations) when a symbol only moved or was renamed; symbols that disappeared are reported in `removed`. `check: true` writes nothing and reports whether the files would change. Returns JSON: out, library, elements, changed, written, reused (moved or renamed symbols that kept their ID), removed, diagnostics. Not available in an untrusted workspace unless `check` is true.",
+        "toolReferenceName": "sysmlPhysicalExtract",
+        "canBeReferencedInPrompt": true,
+        "when": "config.sysml.agent.channels != 'mcp'",
+        "tags": [
+          "sysml",
+          "edits-model"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "project": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000,
+              "description": "Workspace-relative folder that holds sysml.toml (for example architecture). Default: the workspace folder."
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000,
+              "description": "Workspace-relative source folder; @CodeRef paths are relative to it. Default: the project folder, using `roots` of [physical]."
+            },
+            "languages": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "python",
+                  "typescript",
+                  "rust"
+                ]
+              },
+              "description": "Languages to read. Default: `languages` of [physical]."
+            },
+            "out": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000,
+              "description": "Output file relative to the project folder. Default physical/model.sysml."
+            },
+            "package": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "description": "Name of the generated package. Default PhysicalModel."
+            },
+            "check": {
+              "type": "boolean",
+              "description": "Write nothing; report whether the generated files would change."
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "sysml_physical_allocate",
+        "displayName": "SysML: Physical Allocate",
+        "modelDescription": "Allocate a logical function or component to physical elements, or remove the allocation (same as `sysml physical allocate`). Writes the D176 format into the project's allocation file (default allocations.sysml), sorted and idempotent: an allocation that already exists is reported in `unchanged`. `logical` is a qualified name or e_ ID. Each `physical` entry is `path[::symbol]` (a module, or an entry point of it, as in @CodeRef), a qualified name of the generated model, an e_ ID, or a glob over paths such as `src/dodaf/**` that allocates to every module and entry point under it (one entry instead of one per module; a glob that matches nothing is a physical-allocation-glob-empty warning in check). Run `sysml index` and `sysml physical extract` first so the elements have IDs in .sysml/ids.json. Returns JSON: file, changed, added, removed, unchanged, total, written. Not available in an untrusted workspace.",
+        "toolReferenceName": "sysmlPhysicalAllocate",
+        "canBeReferencedInPrompt": true,
+        "when": "config.sysml.agent.channels != 'mcp'",
+        "tags": [
+          "sysml",
+          "edits-diagram"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "project": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000,
+              "description": "Workspace-relative folder that holds sysml.toml (for example architecture). Default: the workspace folder."
+            },
+            "logical": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000,
+              "description": "Logical element: qualified name or e_ ID."
+            },
+            "physical": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "description": "Physical elements: path[::symbol], qualified name, e_ ID or a glob such as src/dodaf/**."
+            },
+            "remove": {
+              "type": "boolean",
+              "description": "Remove the allocations instead of adding them."
+            },
+            "file": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000,
+              "description": "Allocation file relative to the project folder. Default allocations.sysml."
+            }
+          },
+          "required": [
+            "logical",
+            "physical"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "sysml_physical_check",
+        "displayName": "SysML: Physical Check",
+        "modelDescription": "Report drift between the hand-written logical model, the allocation file and the generated physical model (same findings as `sysml physical check` and `sysml validate`). Codes: physical-unallocated-function (error: a logical action has no allocation), physical-untraced-element (warning, error with `untraced = \"error\"`: a physical part or action traces to no logical element and is not infrastructure), physical-allocation-removed (error: an allocation targets a symbol that is gone; names the symbol and path), physical-allocation-source-missing, physical-allocation-format, and with `architecture-check = true` in [physical] physical-interface-unrealized and physical-architecture-violation (warnings). Allocations are `@Allocation { source = \"e_..\"; target = \"e_..\"; }` elements in a .sysml file, keyed by the e_ IDs of .sysml/ids.json (run `sysml index` first so hand-written elements have IDs). Returns JSON: files, summary { errors, warnings } and diagnostics [{ file, range, severity, code, message }]. Read-only.",
+        "toolReferenceName": "sysmlPhysicalCheck",
+        "canBeReferencedInPrompt": true,
+        "when": "config.sysml.agent.channels != 'mcp'",
+        "tags": [
+          "sysml",
+          "read-only"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "project": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000,
+              "description": "Workspace-relative folder that holds sysml.toml (for example architecture). Default: the workspace folder."
             }
           },
           "additionalProperties": false

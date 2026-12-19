@@ -16,4 +16,16 @@ package Spec {
     attribute :>> successCriteria = "boots";
   }
   requirement <'R3'> plain;
+  // Roll-up (#781): a parent with no satisfaction of its own shows its children's; `:>> status = v;`
+  // fills the attribute column, headed "status (attribute)" beside the fixed Status column.
+  requirement def Sp { attribute status : ScalarValues::String; }
+  part def Impl;
+  part impl : Impl;
+  requirement <'C'> cap {
+    requirement <'C1'> one : Sp { :>> status = "done"; requirement <'C1.1'> crit : Sp { :>> status = "todo"; } }
+    requirement <'C2'> two : Sp { :>> status = "open"; }
+    requirement <'C3'> three { requirement <'C3.1'> deep; }
+  }
+  satisfy cap::one by impl;
+  satisfy cap::three::deep by impl;
 }

@@ -325,6 +325,18 @@ impl Bridge {
     }
 
     fn call(&mut self, name: &str, args: Value) -> Reply {
+        // The physical-model tools work on the files of the workspace, with or without a server.
+        if sysml_physical::tools::is_physical_tool(name) {
+            return match sysml_physical::tools::call(&self.ws, name, &args, self.trust) {
+                Ok(r) => Reply {
+                    text: r.text,
+                    is_error: false,
+                    structured: Some(r.structured),
+                    image: None,
+                },
+                Err(e) => Reply::error(e),
+            };
+        }
         match self.selection() {
             Selection::Unavailable(msg) => Reply::error(msg),
             Selection::One(rec) if rec.socket.is_some() => self.call_server(&rec, name, args),

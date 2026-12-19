@@ -1,0 +1,220 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "SysMLEditorComponents::EditPlanner",
+  "sources": [
+    "logical/structure/system.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorComponents::EditPlanner",
+      "x": 20,
+      "y": 20,
+      "w": 1253,
+      "h": 365
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorComponents::EditPlanner::planEngine",
+      "x": 708,
+      "y": 309,
+      "w": 250,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorComponents::EditPlanner::memberEditor",
+      "x": 386,
+      "y": 309,
+      "w": 282,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorComponents::EditPlanner::behaviorEditor",
+      "x": 85,
+      "y": 106,
+      "w": 291,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorComponents::EditPlanner::requirementEditor",
+      "x": 416,
+      "y": 106,
+      "w": 332,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorComponents::EditPlanner::variabilityEditor",
+      "x": 899,
+      "y": 106,
+      "w": 302,
+      "h": 46,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "SysMLEditorComponents::EditPlanner::behaviorEditorToMemberEditor",
+      "source": "n4",
+      "target": "n3",
+      "points": [
+        {
+          "x": 202,
+          "y": 172
+        },
+        {
+          "x": 202,
+          "y": 279
+        },
+        {
+          "x": 476,
+          "y": 279
+        },
+        {
+          "x": 476,
+          "y": 329
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "SysMLEditorComponents::EditPlanner::behaviorEditorToPlanEngine",
+      "source": "n4",
+      "target": "n2",
+      "points": [
+        {
+          "x": 299,
+          "y": 172
+        },
+        {
+          "x": 299,
+          "y": 182
+        },
+        {
+          "x": 354,
+          "y": 182
+        },
+        {
+          "x": 354,
+          "y": 269
+        },
+        {
+          "x": 790,
+          "y": 269
+        },
+        {
+          "x": 790,
+          "y": 329
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "SysMLEditorComponents::EditPlanner::requirementEditorToMemberEditor",
+      "source": "n5",
+      "target": "n3",
+      "points": [
+        {
+          "x": 547,
+          "y": 172
+        },
+        {
+          "x": 547,
+          "y": 329
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "ref": "SysMLEditorComponents::EditPlanner::variabilityEditorToMemberEditor",
+      "source": "n6",
+      "target": "n3",
+      "points": [
+        {
+          "x": 1020,
+          "y": 172
+        },
+        {
+          "x": 1020,
+          "y": 279
+        },
+        {
+          "x": 617,
+          "y": 279
+        },
+        {
+          "x": 617,
+          "y": 329
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "ref": "SysMLEditorComponents::EditPlanner::requirementEditorToPlanEngine",
+      "source": "n5",
+      "target": "n2",
+      "points": [
+        {
+          "x": 657,
+          "y": 172
+        },
+        {
+          "x": 657,
+          "y": 182
+        },
+        {
+          "x": 853,
+          "y": 182
+        },
+        {
+          "x": 853,
+          "y": 329
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "ref": "SysMLEditorComponents::EditPlanner::variabilityEditorToPlanEngine",
+      "source": "n6",
+      "target": "n2",
+      "points": [
+        {
+          "x": 1120,
+          "y": 172
+        },
+        {
+          "x": 1120,
+          "y": 182
+        },
+        {
+          "x": 1175,
+          "y": 182
+        },
+        {
+          "x": 1175,
+          "y": 289
+        },
+        {
+          "x": 915,
+          "y": 289
+        },
+        {
+          "x": 915,
+          "y": 329
+        }
+      ]
+    }
+  ],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

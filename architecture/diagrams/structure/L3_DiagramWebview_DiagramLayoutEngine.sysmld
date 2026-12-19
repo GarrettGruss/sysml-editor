@@ -1,0 +1,208 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "SysMLEditorComponents::DiagramLayoutEngine",
+  "sources": [
+    "logical/structure/system.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorComponents::DiagramLayoutEngine",
+      "x": 20,
+      "y": 20,
+      "w": 1376,
+      "h": 374
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorComponents::DiagramLayoutEngine::structureLayout",
+      "x": 804,
+      "y": 106,
+      "w": 376,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorComponents::DiagramLayoutEngine::selectionLayout",
+      "x": 198,
+      "y": 212,
+      "w": 376,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorComponents::DiagramLayoutEngine::sequenceLayout",
+      "x": 195,
+      "y": 106,
+      "w": 382,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorComponents::DiagramLayoutEngine::edgeRouter",
+      "x": 223,
+      "y": 318,
+      "w": 326,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorComponents::DiagramLayoutEngine::fromInteraction",
+      "x": -7,
+      "y": 182,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "SysMLEditorComponents::DiagramLayoutEngine::fromMarkdownPreview",
+      "x": 1369,
+      "y": 228,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "SysMLEditorComponents::DiagramLayoutEngine::fromRenderer",
+      "x": -7,
+      "y": 274,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "SysMLEditorComponents::DiagramLayoutEngine",
+        "kind": "bind",
+        "ends": [
+          "fromInteraction",
+          "edgeRouter.fromInteraction"
+        ]
+      },
+      "source": "n6",
+      "target": "n5"
+    },
+    {
+      "id": "e10",
+      "ref": "SysMLEditorComponents::DiagramLayoutEngine::selectionLayoutToStructureLayout",
+      "source": "n3",
+      "target": "n2"
+    },
+    {
+      "id": "e11",
+      "ref": "SysMLEditorComponents::DiagramLayoutEngine::sequenceLayoutToStructureLayout",
+      "source": "n4",
+      "target": "n2"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "SysMLEditorComponents::DiagramLayoutEngine",
+        "kind": "bind",
+        "ends": [
+          "fromInteraction",
+          "selectionLayout.fromInteraction"
+        ]
+      },
+      "source": "n6",
+      "target": "n3"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "SysMLEditorComponents::DiagramLayoutEngine",
+        "kind": "bind",
+        "ends": [
+          "fromInteraction",
+          "structureLayout.fromInteraction"
+        ]
+      },
+      "source": "n6",
+      "target": "n2"
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "SysMLEditorComponents::DiagramLayoutEngine",
+        "kind": "bind",
+        "ends": [
+          "fromMarkdownPreview",
+          "structureLayout.fromMarkdownPreview"
+        ]
+      },
+      "source": "n7",
+      "target": "n2"
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "SysMLEditorComponents::DiagramLayoutEngine",
+        "kind": "bind",
+        "ends": [
+          "fromRenderer",
+          "edgeRouter.fromRenderer"
+        ]
+      },
+      "source": "n8",
+      "target": "n5"
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "SysMLEditorComponents::DiagramLayoutEngine",
+        "kind": "bind",
+        "ends": [
+          "fromRenderer",
+          "selectionLayout.fromRenderer"
+        ]
+      },
+      "source": "n8",
+      "target": "n3"
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "SysMLEditorComponents::DiagramLayoutEngine",
+        "kind": "bind",
+        "ends": [
+          "fromRenderer",
+          "sequenceLayout.fromRenderer"
+        ]
+      },
+      "source": "n8",
+      "target": "n4"
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "SysMLEditorComponents::DiagramLayoutEngine",
+        "kind": "bind",
+        "ends": [
+          "fromRenderer",
+          "structureLayout.fromRenderer"
+        ]
+      },
+      "source": "n8",
+      "target": "n2"
+    },
+    {
+      "id": "e9",
+      "ref": "SysMLEditorComponents::DiagramLayoutEngine::edgeRouterToStructureLayout",
+      "source": "n5",
+      "target": "n2"
+    }
+  ],
+  "style": {
+    "layoutDirection": "right"
+  }
+}

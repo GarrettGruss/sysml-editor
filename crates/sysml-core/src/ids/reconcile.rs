@@ -171,11 +171,14 @@ pub fn reconcile(prev: &Sidecar, files: &[FileInput], now: u64) -> Result<Reconc
                 if nlist.len() == 1 && olist.len() == 1 {
                     pairs.push((nlist[0], olist[0].clone()));
                 } else if rule == 1 {
+                    // First old entry per ordinal (keeps the earlier `find` behaviour) in a map,
+                    // so a group of n duplicates costs O(n log n), not O(n^2).
+                    let mut by_ord: BTreeMap<u32, &String> = BTreeMap::new();
+                    for id in olist {
+                        by_ord.entry(prev.elements[*id].ordinal).or_insert(*id);
+                    }
                     for &i in nlist {
-                        if let Some(id) = olist
-                            .iter()
-                            .find(|id| prev.elements[**id].ordinal == news[i].ordinal)
-                        {
+                        if let Some(id) = by_ord.get(&news[i].ordinal) {
                             pairs.push((i, (*id).clone()));
                         }
                     }

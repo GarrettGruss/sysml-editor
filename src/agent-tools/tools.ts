@@ -18,6 +18,7 @@ import { impactToolDefinitions } from "./impact-tools.js";
 import { queryToolDefinitions } from "./query-tools.js";
 import { requirementsToolDefinitions } from "./requirements-tools.js";
 import { dodafToolDefinitions } from "./dodaf-tools.js";
+import { physicalToolDefinitions } from "./physical-tools.js";
 import { relationshipToolDefinitions } from "./relationship-tools.js";
 import { uiToolDefinitions } from "./ui-tools.js";
 import { guideTool } from "./guide-tool.js";
@@ -387,7 +388,7 @@ const validate: ToolDefinition = {
   },
 };
 
-export const toolDefinitions: readonly PublishedTool[] = [listFiles, getElementTree, getElement, validate, guideTool, ...diagramToolDefinitions, ...editToolDefinitions, ...findReplaceToolDefinitions, ...duplicateToolDefinitions, ...exportToolDefinitions, ...stateToolDefinitions, ...useCaseToolDefinitions, ...variabilityToolDefinitions, ...requirementPartToolDefinitions, ...impactToolDefinitions, ...queryToolDefinitions, ...expressionToolDefinitions, ...requirementsToolDefinitions, ...dodafToolDefinitions, ...relationshipToolDefinitions, ...uiToolDefinitions].map((t) => {
+export const toolDefinitions: readonly PublishedTool[] = [listFiles, getElementTree, getElement, validate, guideTool, ...diagramToolDefinitions, ...editToolDefinitions, ...findReplaceToolDefinitions, ...duplicateToolDefinitions, ...exportToolDefinitions, ...stateToolDefinitions, ...useCaseToolDefinitions, ...variabilityToolDefinitions, ...requirementPartToolDefinitions, ...impactToolDefinitions, ...queryToolDefinitions, ...expressionToolDefinitions, ...requirementsToolDefinitions, ...dodafToolDefinitions, ...physicalToolDefinitions, ...relationshipToolDefinitions, ...uiToolDefinitions].map((t) => {
   const outputSchema = OUTPUT_SCHEMAS[t.name];
   if (!outputSchema) throw new Error(`Tool ${t.name} has no output schema (add it to output-schemas.ts)`);
   return { ...t, outputSchema };

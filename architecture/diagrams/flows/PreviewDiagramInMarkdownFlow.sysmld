@@ -1,0 +1,133 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "FlowMarkdownPreview::PreviewDiagramInMarkdownFlow",
+  "sources": [
+    "logical/flows/markdown-preview.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowMarkdownPreview::PreviewDiagramInMarkdownFlow"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowMarkdownPreview::PreviewDiagramInMarkdownFlow::person",
+      "x": 20,
+      "w": 392
+    },
+    {
+      "id": "n3",
+      "ref": "FlowMarkdownPreview::PreviewDiagramInMarkdownFlow::vscode",
+      "x": 436,
+      "w": 392
+    },
+    {
+      "id": "n4",
+      "ref": "FlowMarkdownPreview::PreviewDiagramInMarkdownFlow::files",
+      "x": 1684,
+      "w": 392
+    },
+    {
+      "id": "n5",
+      "ref": "FlowMarkdownPreview::PreviewDiagramInMarkdownFlow::plugin",
+      "x": 852,
+      "w": 392
+    },
+    {
+      "id": "n6",
+      "ref": "FlowMarkdownPreview::PreviewDiagramInMarkdownFlow::linkResolver",
+      "x": 1268,
+      "w": 392
+    },
+    {
+      "id": "n7",
+      "ref": "FlowMarkdownPreview::PreviewDiagramInMarkdownFlow::webview",
+      "x": 2100,
+      "w": 392
+    },
+    {
+      "id": "n8",
+      "ref": "FlowMarkdownPreview::PreviewDiagramInMarkdownFlow::layout",
+      "x": 2516,
+      "w": 392
+    },
+    {
+      "id": "n9",
+      "ref": "FlowMarkdownPreview::PreviewDiagramInMarkdownFlow::renderer",
+      "x": 2932,
+      "w": 392
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "FlowMarkdownPreview::PreviewDiagramInMarkdownFlow::msgOpenPreview",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e10",
+      "ref": "FlowMarkdownPreview::PreviewDiagramInMarkdownFlow::msgDrawn",
+      "source": "n9",
+      "target": "n5"
+    },
+    {
+      "id": "e11",
+      "ref": "FlowMarkdownPreview::PreviewDiagramInMarkdownFlow::msgRefreshCommand",
+      "source": "n5",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "ref": "FlowMarkdownPreview::PreviewDiagramInMarkdownFlow::msgRenderMarkdown",
+      "source": "n3",
+      "target": "n5"
+    },
+    {
+      "id": "e3",
+      "ref": "FlowMarkdownPreview::PreviewDiagramInMarkdownFlow::msgDecorateLinks",
+      "source": "n5",
+      "target": "n5"
+    },
+    {
+      "id": "e4",
+      "ref": "FlowMarkdownPreview::PreviewDiagramInMarkdownFlow::msgResolveLink",
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e5",
+      "ref": "FlowMarkdownPreview::PreviewDiagramInMarkdownFlow::msgReadDiagram",
+      "source": "n4",
+      "target": "n6"
+    },
+    {
+      "id": "e6",
+      "ref": "FlowMarkdownPreview::PreviewDiagramInMarkdownFlow::msgViewModel",
+      "source": "n6",
+      "target": "n5"
+    },
+    {
+      "id": "e7",
+      "ref": "FlowMarkdownPreview::PreviewDiagramInMarkdownFlow::msgPlaceholder",
+      "source": "n5",
+      "target": "n7"
+    },
+    {
+      "id": "e8",
+      "ref": "FlowMarkdownPreview::PreviewDiagramInMarkdownFlow::msgLayoutRequest",
+      "source": "n7",
+      "target": "n8"
+    },
+    {
+      "id": "e9",
+      "ref": "FlowMarkdownPreview::PreviewDiagramInMarkdownFlow::msgScene",
+      "source": "n8",
+      "target": "n9"
+    }
+  ],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

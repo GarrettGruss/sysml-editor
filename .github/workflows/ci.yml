@@ -23,6 +23,26 @@ jobs:
           cargo build -p sysml-cli
           target/debug/sysml validate test/cli-validate/clean
           if target/debug/sysml validate test/cli-validate/error; then echo "expected non-zero exit"; exit 1; fi
+      - name: Physical model of architecture/ is current and has no drift
+        run: |
+          if [ ! -f architecture/sysml.toml ]; then
+            echo "architecture/sysml.toml is absent: skipping the physical model check"
+            exit 0
+          fi
+          cargo build -p sysml-cli
+          # Regenerate from the repository sources (`source = ".."` in architecture/sysml.toml is the
+          # repository root); the committed files must not change.
+          target/debug/sysml physical extract --project architecture
+          # The logical model itself: 0 errors, 0 warnings. `check` also assigns IDs to new
+          # elements, so an element added without running it shows up in the diff below.
+          target/debug/sysml check --strict --project architecture
+          if [ -n "$(git status --porcelain -- architecture)" ]; then
+            echo "architecture/ differs after regeneration: run 'sysml physical extract --project architecture' and 'sysml check --project architecture', then commit"
+            git status --short -- architecture
+            git diff -- architecture | head -200
+            exit 1
+          fi
+          target/debug/sysml physical check --project architecture
 
   # D128/#546: `sysml server` listens on a named pipe on Windows; the end-to-end tests run there.
   rust-windows:

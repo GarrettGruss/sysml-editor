@@ -1,0 +1,248 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "PhysicalModel",
+  "sources": [
+    "logical/structure/core.sysml",
+    "logical/structure/system.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n18",
+      "ref": "StructureCore::LibrarySnapshot",
+      "x": 1303,
+      "y": 515,
+      "w": 255,
+      "h": 240
+    },
+    {
+      "id": "n19",
+      "ref": "StructureCore::WorkspaceIndex",
+      "x": 568,
+      "y": 515,
+      "w": 258,
+      "h": 320
+    },
+    {
+      "id": "n20",
+      "ref": "StructureCore::IncrementalEngine",
+      "x": 863,
+      "y": 515,
+      "w": 241,
+      "h": 256
+    },
+    {
+      "id": "n21",
+      "ref": "StructureCore::ParseCache",
+      "x": 1379,
+      "y": 20,
+      "w": 259,
+      "h": 240
+    },
+    {
+      "id": "n22",
+      "ref": "StructureCore::LockFileManager",
+      "x": 1658,
+      "y": 20,
+      "w": 258,
+      "h": 272
+    },
+    {
+      "id": "n23",
+      "ref": "StructureCore::ManifestParser",
+      "x": 293,
+      "y": 515,
+      "w": 255,
+      "h": 288
+    },
+    {
+      "id": "n24",
+      "ref": "StructureCore::DependencyResolver",
+      "x": 53,
+      "y": 1058,
+      "w": 245,
+      "h": 272
+    },
+    {
+      "id": "n25",
+      "ref": "StructureCore::ProjectScope",
+      "x": 20,
+      "y": 515,
+      "w": 253,
+      "h": 288
+    },
+    {
+      "id": "n26",
+      "ref": "StructureCore::DiagramMigrator",
+      "x": 833,
+      "y": 20,
+      "w": 247,
+      "h": 240
+    },
+    {
+      "id": "n27",
+      "ref": "StructureCore::DiagramFileCodec",
+      "x": 555,
+      "y": 20,
+      "w": 255,
+      "h": 224
+    },
+    {
+      "id": "n28",
+      "ref": "SysMLEditorComponents::ProjectArchive",
+      "x": 1102,
+      "y": 20,
+      "w": 257,
+      "h": 240
+    },
+    {
+      "id": "n29",
+      "ref": "SysMLEditorComponents::ModelChecker",
+      "x": 299,
+      "y": 20,
+      "w": 236,
+      "h": 256
+    },
+    {
+      "id": "n30",
+      "ref": "SysMLEditorComponents::EditorAssist",
+      "x": 20,
+      "y": 20,
+      "w": 259,
+      "h": 208
+    },
+    {
+      "id": "n31",
+      "ref": "PhysicalModel::crates__sysml_core__snapshot",
+      "x": 1287,
+      "y": 912,
+      "w": 202,
+      "h": 46
+    },
+    {
+      "id": "n32",
+      "ref": "PhysicalModel::crates__sysml_core__snapshot_codec",
+      "x": 1529,
+      "y": 912,
+      "w": 243,
+      "h": 46
+    },
+    {
+      "id": "n33",
+      "ref": "PhysicalModel::crates__sysml_core__workspace",
+      "x": 592,
+      "y": 992,
+      "w": 211,
+      "h": 46
+    },
+    {
+      "id": "n34",
+      "ref": "PhysicalModel::crates__sysml_core__pipeline",
+      "x": 846,
+      "y": 928,
+      "w": 194,
+      "h": 46
+    },
+    {
+      "id": "n35",
+      "ref": "PhysicalModel::crates__sysml_core__engine",
+      "x": 1080,
+      "y": 928,
+      "w": 187,
+      "h": 46
+    },
+    {
+      "id": "n36",
+      "ref": "PhysicalModel::crates__sysml_core__cache",
+      "x": 1417,
+      "y": 417,
+      "w": 183,
+      "h": 46
+    },
+    {
+      "id": "n37",
+      "ref": "PhysicalModel::crates__sysml_core__lock",
+      "x": 1701,
+      "y": 449,
+      "w": 173,
+      "h": 46
+    },
+    {
+      "id": "n38",
+      "ref": "PhysicalModel::crates__sysml_core__manifest",
+      "x": 322,
+      "y": 960,
+      "w": 198,
+      "h": 46
+    },
+    {
+      "id": "n39",
+      "ref": "PhysicalModel::crates__sysml_core__dependencies",
+      "x": 20,
+      "y": 1487,
+      "w": 229,
+      "h": 46
+    },
+    {
+      "id": "n40",
+      "ref": "PhysicalModel::crates__sysml_core__resolver",
+      "x": 289,
+      "y": 1487,
+      "w": 195,
+      "h": 46
+    },
+    {
+      "id": "n41",
+      "ref": "PhysicalModel::crates__sysml_core__project",
+      "x": 52,
+      "y": 960,
+      "w": 189,
+      "h": 46
+    },
+    {
+      "id": "n42",
+      "ref": "PhysicalModel::crates__sysml_core__diagram__migrate",
+      "x": 830,
+      "y": 417,
+      "w": 252,
+      "h": 46
+    },
+    {
+      "id": "n43",
+      "ref": "PhysicalModel::crates__sysml_core__diagram",
+      "x": 585,
+      "y": 401,
+      "w": 195,
+      "h": 46
+    },
+    {
+      "id": "n44",
+      "ref": "PhysicalModel::crates__sysml_core__kpar",
+      "x": 1144,
+      "y": 417,
+      "w": 174,
+      "h": 46
+    },
+    {
+      "id": "n45",
+      "ref": "PhysicalModel::crates__sysml_core__check",
+      "x": 326,
+      "y": 433,
+      "w": 183,
+      "h": 46
+    },
+    {
+      "id": "n46",
+      "ref": "PhysicalModel::crates__sysml_core__assist",
+      "x": 58,
+      "y": 385,
+      "w": 183,
+      "h": 46
+    }
+  ],
+  "edges": [],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

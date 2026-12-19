@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "PhysicalModel",
+  "sources": [
+    "logical/structure/system.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "SysMLEditorComponents::TsEditPlanner",
+      "x": 51,
+      "y": 20,
+      "w": 257,
+      "h": 256
+    },
+    {
+      "id": "n11",
+      "ref": "PhysicalModel::src_edit_decl",
+      "x": 32,
+      "y": 443,
+      "w": 97,
+      "h": 46
+    },
+    {
+      "id": "n12",
+      "ref": "PhysicalModel::src_edit_insert",
+      "x": 169,
+      "y": 443,
+      "w": 106,
+      "h": 46
+    },
+    {
+      "id": "n13",
+      "ref": "PhysicalModel::src_edit_nest",
+      "x": 315,
+      "y": 443,
+      "w": 98,
+      "h": 46
+    },
+    {
+      "id": "n14",
+      "ref": "PhysicalModel::src_edit_delete",
+      "x": 453,
+      "y": 443,
+      "w": 108,
+      "h": 46
+    },
+    {
+      "id": "n15",
+      "ref": "PhysicalModel::src_edit_duplicate",
+      "x": 601,
+      "y": 443,
+      "w": 126,
+      "h": 46
+    },
+    {
+      "id": "n16",
+      "ref": "PhysicalModel::src_edit_redefine",
+      "x": 767,
+      "y": 443,
+      "w": 120,
+      "h": 46
+    },
+    {
+      "id": "n17",
+      "ref": "PhysicalModel::src_edit_specialize",
+      "x": 927,
+      "y": 443,
+      "w": 130,
+      "h": 46
+    },
+    {
+      "id": "n18",
+      "ref": "PhysicalModel::src_edit_connect",
+      "x": 1097,
+      "y": 443,
+      "w": 119,
+      "h": 46
+    }
+  ],
+  "edges": [],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

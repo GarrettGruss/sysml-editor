@@ -1,0 +1,680 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "SysMLEditorRequirements",
+  "sources": [
+    "logical/requirements/diagram-editor.sysml",
+    "logical/requirements/diagram-files.sysml",
+    "logical/structure/system.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::layoutEditing",
+      "x": 672,
+      "y": 2120,
+      "w": 245,
+      "h": 100
+    },
+    {
+      "id": "n10",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::lassoSelect",
+      "x": 672,
+      "y": 440,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::quickConnectHandlesStayReachable",
+      "x": 672,
+      "y": 160,
+      "w": 293,
+      "h": 100
+    },
+    {
+      "id": "n12",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::ctrlDragPinsANode",
+      "x": 672,
+      "y": 1140,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n13",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::connectionSnapPoints",
+      "x": 672,
+      "y": 720,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n14",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::snapPointChoiceAndDragging",
+      "x": 672,
+      "y": 1000,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n15",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::quickHandleClickAndKeyboard",
+      "x": 672,
+      "y": 1840,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n16",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::sequenceViewQuickHandles",
+      "x": 672,
+      "y": 1980,
+      "w": 244,
+      "h": 100
+    },
+    {
+      "id": "n17",
+      "ref": "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::storedLineEndSnapPoint",
+      "x": 672,
+      "y": 1700,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n18",
+      "ref": "SysMLEditorComponents::DiagramInteraction::gestureEngine",
+      "x": 20,
+      "y": 67,
+      "w": 360,
+      "h": 46
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::themeAndAccessibility",
+      "x": 672,
+      "y": 2260,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::layoutOfBehaviourDiagrams",
+      "x": 672,
+      "y": 20,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::wheelZoomSpeed",
+      "x": 672,
+      "y": 580,
+      "w": 252,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::arrowKeysPan",
+      "x": 672,
+      "y": 1420,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::ghostLineForConnectionTools",
+      "x": 672,
+      "y": 1560,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::quickConnectHandles",
+      "x": 672,
+      "y": 1280,
+      "w": 254,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::nestByDropping",
+      "x": 672,
+      "y": 300,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::canvasTools",
+      "x": 672,
+      "y": 860,
+      "w": 254,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::layoutEditing",
+          "SysMLEditor::diagramWebview::interaction::gestureEngine"
+        ]
+      },
+      "source": "n18",
+      "target": "n1",
+      "points": [
+        {
+          "x": 380,
+          "y": 108
+        },
+        {
+          "x": 400,
+          "y": 108
+        },
+        {
+          "x": 400,
+          "y": 2170
+        },
+        {
+          "x": 672,
+          "y": 2170
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::lassoSelect",
+          "SysMLEditor::diagramWebview::interaction::gestureEngine"
+        ]
+      },
+      "source": "n18",
+      "target": "n10",
+      "points": [
+        {
+          "x": 380,
+          "y": 78
+        },
+        {
+          "x": 520,
+          "y": 78
+        },
+        {
+          "x": 520,
+          "y": 490
+        },
+        {
+          "x": 672,
+          "y": 490
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::quickConnectHandlesStayReachable",
+          "SysMLEditor::diagramWebview::interaction::gestureEngine"
+        ]
+      },
+      "source": "n18",
+      "target": "n11",
+      "points": [
+        {
+          "x": 380,
+          "y": 73
+        },
+        {
+          "x": 540,
+          "y": 73
+        },
+        {
+          "x": 540,
+          "y": 210
+        },
+        {
+          "x": 672,
+          "y": 210
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::ctrlDragPinsANode",
+          "SysMLEditor::diagramWebview::interaction::gestureEngine"
+        ]
+      },
+      "source": "n18",
+      "target": "n12",
+      "points": [
+        {
+          "x": 380,
+          "y": 90
+        },
+        {
+          "x": 470,
+          "y": 90
+        },
+        {
+          "x": 470,
+          "y": 1190
+        },
+        {
+          "x": 672,
+          "y": 1190
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::connectionSnapPoints",
+          "SysMLEditor::diagramWebview::interaction::gestureEngine"
+        ]
+      },
+      "source": "n18",
+      "target": "n13",
+      "points": [
+        {
+          "x": 380,
+          "y": 83
+        },
+        {
+          "x": 500,
+          "y": 83
+        },
+        {
+          "x": 500,
+          "y": 770
+        },
+        {
+          "x": 672,
+          "y": 770
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::snapPointChoiceAndDragging",
+          "SysMLEditor::diagramWebview::interaction::gestureEngine"
+        ]
+      },
+      "source": "n18",
+      "target": "n14",
+      "points": [
+        {
+          "x": 380,
+          "y": 88
+        },
+        {
+          "x": 480,
+          "y": 88
+        },
+        {
+          "x": 480,
+          "y": 1050
+        },
+        {
+          "x": 672,
+          "y": 1050
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::quickHandleClickAndKeyboard",
+          "SysMLEditor::diagramWebview::interaction::gestureEngine"
+        ]
+      },
+      "source": "n18",
+      "target": "n15",
+      "points": [
+        {
+          "x": 380,
+          "y": 103
+        },
+        {
+          "x": 420,
+          "y": 103
+        },
+        {
+          "x": 420,
+          "y": 1890
+        },
+        {
+          "x": 672,
+          "y": 1890
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::sequenceViewQuickHandles",
+          "SysMLEditor::diagramWebview::interaction::gestureEngine"
+        ]
+      },
+      "source": "n18",
+      "target": "n16",
+      "points": [
+        {
+          "x": 380,
+          "y": 106
+        },
+        {
+          "x": 410,
+          "y": 106
+        },
+        {
+          "x": 410,
+          "y": 2030
+        },
+        {
+          "x": 672,
+          "y": 2030
+        }
+      ]
+    },
+    {
+      "id": "e17",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramFiles",
+        "kind": "satisfy",
+        "ends": [
+          "diagramFilesCapability::storedLineEndSnapPoint",
+          "SysMLEditor::diagramWebview::interaction::gestureEngine"
+        ]
+      },
+      "source": "n18",
+      "target": "n17",
+      "points": [
+        {
+          "x": 380,
+          "y": 101
+        },
+        {
+          "x": 430,
+          "y": 101
+        },
+        {
+          "x": 430,
+          "y": 1750
+        },
+        {
+          "x": 672,
+          "y": 1750
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::themeAndAccessibility",
+          "SysMLEditor::diagramWebview::interaction::gestureEngine"
+        ]
+      },
+      "source": "n18",
+      "target": "n2",
+      "points": [
+        {
+          "x": 380,
+          "y": 111
+        },
+        {
+          "x": 390,
+          "y": 111
+        },
+        {
+          "x": 390,
+          "y": 2310
+        },
+        {
+          "x": 672,
+          "y": 2310
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::layoutOfBehaviourDiagrams",
+          "SysMLEditor::diagramWebview::interaction::gestureEngine"
+        ]
+      },
+      "source": "n18",
+      "target": "n3",
+      "points": [
+        {
+          "x": 380,
+          "y": 70
+        },
+        {
+          "x": 672,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::wheelZoomSpeed",
+          "SysMLEditor::diagramWebview::interaction::gestureEngine"
+        ]
+      },
+      "source": "n18",
+      "target": "n4",
+      "points": [
+        {
+          "x": 380,
+          "y": 80
+        },
+        {
+          "x": 510,
+          "y": 80
+        },
+        {
+          "x": 510,
+          "y": 630
+        },
+        {
+          "x": 672,
+          "y": 630
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::arrowKeysPan",
+          "SysMLEditor::diagramWebview::interaction::gestureEngine"
+        ]
+      },
+      "source": "n18",
+      "target": "n5",
+      "points": [
+        {
+          "x": 380,
+          "y": 96
+        },
+        {
+          "x": 450,
+          "y": 96
+        },
+        {
+          "x": 450,
+          "y": 1470
+        },
+        {
+          "x": 672,
+          "y": 1470
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::ghostLineForConnectionTools",
+          "SysMLEditor::diagramWebview::interaction::gestureEngine"
+        ]
+      },
+      "source": "n18",
+      "target": "n6",
+      "points": [
+        {
+          "x": 380,
+          "y": 98
+        },
+        {
+          "x": 440,
+          "y": 98
+        },
+        {
+          "x": 440,
+          "y": 1610
+        },
+        {
+          "x": 672,
+          "y": 1610
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::quickConnectHandles",
+          "SysMLEditor::diagramWebview::interaction::gestureEngine"
+        ]
+      },
+      "source": "n18",
+      "target": "n7",
+      "points": [
+        {
+          "x": 380,
+          "y": 93
+        },
+        {
+          "x": 460,
+          "y": 93
+        },
+        {
+          "x": 460,
+          "y": 1330
+        },
+        {
+          "x": 672,
+          "y": 1330
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::nestByDropping",
+          "SysMLEditor::diagramWebview::interaction::gestureEngine"
+        ]
+      },
+      "source": "n18",
+      "target": "n8",
+      "points": [
+        {
+          "x": 380,
+          "y": 75
+        },
+        {
+          "x": 530,
+          "y": 75
+        },
+        {
+          "x": 530,
+          "y": 350
+        },
+        {
+          "x": 672,
+          "y": 350
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::canvasTools",
+          "SysMLEditor::diagramWebview::interaction::gestureEngine"
+        ]
+      },
+      "source": "n18",
+      "target": "n9",
+      "points": [
+        {
+          "x": 380,
+          "y": 85
+        },
+        {
+          "x": 490,
+          "y": 85
+        },
+        {
+          "x": 490,
+          "y": 910
+        },
+        {
+          "x": 672,
+          "y": 910
+        }
+      ]
+    }
+  ],
+  "style": {
+    "layoutDirection": "right"
+  }
+}

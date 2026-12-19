@@ -1,0 +1,463 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "SysMLEditorComponents::DiagramHost",
+  "sources": [
+    "logical/structure/system.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorComponents::DiagramHost",
+      "x": 20,
+      "y": 20,
+      "w": 2888,
+      "h": 771
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorComponents::DiagramHost::diagramFileStore",
+      "x": 1260,
+      "y": 715,
+      "w": 374,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorComponents::DiagramHost::diagramIndex",
+      "x": 311,
+      "y": 309,
+      "w": 334,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorComponents::DiagramHost::diagramCustomEditor",
+      "x": 685,
+      "y": 309,
+      "w": 430,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorComponents::DiagramHost::diagramViewModelBuilder",
+      "x": 1208,
+      "y": 512,
+      "w": 477,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorComponents::DiagramHost::diagramAuthoring",
+      "x": 1517,
+      "y": 309,
+      "w": 386,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "SysMLEditorComponents::DiagramHost::diagramStyleEditor",
+      "x": 1943,
+      "y": 309,
+      "w": 398,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "SysMLEditorComponents::DiagramHost::diagramCommandBinding",
+      "x": 129,
+      "y": 106,
+      "w": 478,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "SysMLEditorComponents::DiagramHost::diagramAgentService",
+      "x": 2381,
+      "y": 309,
+      "w": 425,
+      "h": 46,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "SysMLEditorComponents::DiagramHost::diagramAgentServiceToDiagramFileStore",
+      "source": "n9",
+      "target": "n2",
+      "points": [
+        {
+          "x": 2684,
+          "y": 375
+        },
+        {
+          "x": 2684,
+          "y": 385
+        },
+        {
+          "x": 2961,
+          "y": 385
+        },
+        {
+          "x": 2961,
+          "y": 695
+        },
+        {
+          "x": 1607,
+          "y": 695
+        },
+        {
+          "x": 1607,
+          "y": 735
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "ref": "SysMLEditorComponents::DiagramHost::diagramIndexToDiagramFileStore",
+      "source": "n3",
+      "target": "n2",
+      "points": [
+        {
+          "x": 442,
+          "y": 375
+        },
+        {
+          "x": 442,
+          "y": 685
+        },
+        {
+          "x": 1373,
+          "y": 685
+        },
+        {
+          "x": 1373,
+          "y": 735
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "ref": "SysMLEditorComponents::DiagramHost::diagramStyleEditorToDiagramFileStore",
+      "source": "n7",
+      "target": "n2",
+      "points": [
+        {
+          "x": 2228,
+          "y": 375
+        },
+        {
+          "x": 2228,
+          "y": 395
+        },
+        {
+          "x": 2752,
+          "y": 395
+        },
+        {
+          "x": 2752,
+          "y": 685
+        },
+        {
+          "x": 1560,
+          "y": 685
+        },
+        {
+          "x": 1560,
+          "y": 735
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "ref": "SysMLEditorComponents::DiagramHost::diagramViewModelBuilderToDiagramFileStore",
+      "source": "n5",
+      "target": "n2",
+      "points": [
+        {
+          "x": 1467,
+          "y": 578
+        },
+        {
+          "x": 1467,
+          "y": 735
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "ref": "SysMLEditorComponents::DiagramHost::diagramIndexToDiagramViewModelBuilder",
+      "source": "n3",
+      "target": "n5",
+      "points": [
+        {
+          "x": 553,
+          "y": 375
+        },
+        {
+          "x": 553,
+          "y": 395
+        },
+        {
+          "x": 1062,
+          "y": 395
+        },
+        {
+          "x": 1062,
+          "y": 472
+        },
+        {
+          "x": 1296,
+          "y": 472
+        },
+        {
+          "x": 1296,
+          "y": 532
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "ref": "SysMLEditorComponents::DiagramHost::diagramStyleEditorToDiagramViewModelBuilder",
+      "source": "n7",
+      "target": "n5",
+      "points": [
+        {
+          "x": 2096,
+          "y": 375
+        },
+        {
+          "x": 2096,
+          "y": 482
+        },
+        {
+          "x": 1569,
+          "y": 482
+        },
+        {
+          "x": 1569,
+          "y": 532
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "SysMLEditorComponents::DiagramHost::diagramAgentServiceToDiagramViewModelBuilder",
+      "source": "n9",
+      "target": "n5",
+      "points": [
+        {
+          "x": 2543,
+          "y": 375
+        },
+        {
+          "x": 2543,
+          "y": 492
+        },
+        {
+          "x": 1637,
+          "y": 492
+        },
+        {
+          "x": 1637,
+          "y": 532
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "SysMLEditorComponents::DiagramHost::diagramAuthoringToDiagramFileStore",
+      "source": "n6",
+      "target": "n2",
+      "points": [
+        {
+          "x": 1794,
+          "y": 375
+        },
+        {
+          "x": 1794,
+          "y": 405
+        },
+        {
+          "x": 2554,
+          "y": 405
+        },
+        {
+          "x": 2554,
+          "y": 675
+        },
+        {
+          "x": 1513,
+          "y": 675
+        },
+        {
+          "x": 1513,
+          "y": 735
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "ref": "SysMLEditorComponents::DiagramHost::diagramAuthoringToDiagramViewModelBuilder",
+      "source": "n6",
+      "target": "n5",
+      "points": [
+        {
+          "x": 1666,
+          "y": 375
+        },
+        {
+          "x": 1666,
+          "y": 472
+        },
+        {
+          "x": 1501,
+          "y": 472
+        },
+        {
+          "x": 1501,
+          "y": 532
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "ref": "SysMLEditorComponents::DiagramHost::diagramCommandBindingToDiagramFileStore",
+      "source": "n8",
+      "target": "n2",
+      "points": [
+        {
+          "x": 268,
+          "y": 172
+        },
+        {
+          "x": 268,
+          "y": 695
+        },
+        {
+          "x": 1326,
+          "y": 695
+        },
+        {
+          "x": 1326,
+          "y": 735
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "ref": "SysMLEditorComponents::DiagramHost::diagramCommandBindingToDiagramIndex",
+      "source": "n8",
+      "target": "n3",
+      "points": [
+        {
+          "x": 388,
+          "y": 172
+        },
+        {
+          "x": 388,
+          "y": 192
+        },
+        {
+          "x": 498,
+          "y": 192
+        },
+        {
+          "x": 498,
+          "y": 329
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "ref": "SysMLEditorComponents::DiagramHost::diagramCommandBindingToDiagramViewModelBuilder",
+      "source": "n8",
+      "target": "n5",
+      "points": [
+        {
+          "x": 507,
+          "y": 172
+        },
+        {
+          "x": 507,
+          "y": 182
+        },
+        {
+          "x": 1433,
+          "y": 182
+        },
+        {
+          "x": 1433,
+          "y": 532
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "ref": "SysMLEditorComponents::DiagramHost::diagramCustomEditorToDiagramFileStore",
+      "source": "n4",
+      "target": "n2",
+      "points": [
+        {
+          "x": 848,
+          "y": 375
+        },
+        {
+          "x": 848,
+          "y": 675
+        },
+        {
+          "x": 1420,
+          "y": 675
+        },
+        {
+          "x": 1420,
+          "y": 735
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "ref": "SysMLEditorComponents::DiagramHost::diagramCustomEditorToDiagramViewModelBuilder",
+      "source": "n4",
+      "target": "n5",
+      "points": [
+        {
+          "x": 991,
+          "y": 375
+        },
+        {
+          "x": 991,
+          "y": 385
+        },
+        {
+          "x": 1312,
+          "y": 385
+        },
+        {
+          "x": 1312,
+          "y": 472
+        },
+        {
+          "x": 1365,
+          "y": 472
+        },
+        {
+          "x": 1365,
+          "y": 532
+        }
+      ]
+    }
+  ],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

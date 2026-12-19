@@ -1,0 +1,20 @@
+[package]
+name = "sysml-physical"
+description = "Generated physical model from source code: CodeRef metadata, [physical] config (add-logical-physical-model)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+sysml-core = { path = "../sysml-core" }
+toml_edit = { version = "0.22", default-features = false, features = ["parse"] }
+tree-sitter = "0.25"
+tree-sitter-python = "0.23"
+tree-sitter-typescript = "0.23"
+tree-sitter-rust = "0.23"
+serde_json = "1"
+walkdir = "2.5"
+
+[dev-dependencies]
+tempfile = "3"

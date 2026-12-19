@@ -1,0 +1,157 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "FlowEditTextLive::EditTextFlow",
+  "sources": [
+    "logical/flows/edit-text-live.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowEditTextLive::EditTextFlow"
+    },
+    {
+      "id": "n10",
+      "ref": "FlowEditTextLive::EditTextFlow::vscode",
+      "x": 2692,
+      "w": 264
+    },
+    {
+      "id": "n2",
+      "ref": "FlowEditTextLive::EditTextFlow::person",
+      "x": 20,
+      "w": 264
+    },
+    {
+      "id": "n3",
+      "ref": "FlowEditTextLive::EditTextFlow::host",
+      "x": 354,
+      "w": 264
+    },
+    {
+      "id": "n4",
+      "ref": "FlowEditTextLive::EditTextFlow::router",
+      "x": 688,
+      "w": 264
+    },
+    {
+      "id": "n5",
+      "ref": "FlowEditTextLive::EditTextFlow::engine",
+      "x": 1022,
+      "w": 264
+    },
+    {
+      "id": "n6",
+      "ref": "FlowEditTextLive::EditTextFlow::syntax",
+      "x": 1356,
+      "w": 264
+    },
+    {
+      "id": "n7",
+      "ref": "FlowEditTextLive::EditTextFlow::resolver",
+      "x": 1690,
+      "w": 264
+    },
+    {
+      "id": "n8",
+      "ref": "FlowEditTextLive::EditTextFlow::assist",
+      "x": 2024,
+      "w": 264
+    },
+    {
+      "id": "n9",
+      "ref": "FlowEditTextLive::EditTextFlow::navigator",
+      "x": 2358,
+      "w": 264
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "FlowEditTextLive::EditTextFlow::msgTyping",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e10",
+      "ref": "FlowEditTextLive::EditTextFlow::msgHover",
+      "source": "n3",
+      "target": "n8"
+    },
+    {
+      "id": "e11",
+      "ref": "FlowEditTextLive::EditTextFlow::msgCompletion",
+      "source": "n3",
+      "target": "n8"
+    },
+    {
+      "id": "e12",
+      "ref": "FlowEditTextLive::EditTextFlow::msgHoverResult",
+      "source": "n8",
+      "target": "n3"
+    },
+    {
+      "id": "e13",
+      "ref": "FlowEditTextLive::EditTextFlow::msgRename",
+      "source": "n3",
+      "target": "n9"
+    },
+    {
+      "id": "e14",
+      "ref": "FlowEditTextLive::EditTextFlow::msgWorkspaceEdit",
+      "source": "n9",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "ref": "FlowEditTextLive::EditTextFlow::msgDidChange",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "ref": "FlowEditTextLive::EditTextFlow::msgRouteChange",
+      "source": "n4",
+      "target": "n4"
+    },
+    {
+      "id": "e4",
+      "ref": "FlowEditTextLive::EditTextFlow::msgHoldChange",
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e5",
+      "ref": "FlowEditTextLive::EditTextFlow::msgParseText",
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e6",
+      "ref": "FlowEditTextLive::EditTextFlow::msgSyntaxTree",
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e7",
+      "ref": "FlowEditTextLive::EditTextFlow::msgIndexedModel",
+      "source": "n7",
+      "target": "n7"
+    },
+    {
+      "id": "e8",
+      "ref": "FlowEditTextLive::EditTextFlow::msgDiagnostics",
+      "source": "n7",
+      "target": "n4"
+    },
+    {
+      "id": "e9",
+      "ref": "FlowEditTextLive::EditTextFlow::msgPublishDiagnostics",
+      "source": "n4",
+      "target": "n3"
+    }
+  ],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "PhysicalModel",
+  "sources": [
+    "logical/structure/core.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "PhysicalModel::crates__sysml_core__ids__live",
+      "x": 769,
+      "y": 481,
+      "w": 199,
+      "h": 46
+    },
+    {
+      "id": "n11",
+      "ref": "PhysicalModel::crates__sysml_core__ids__reconcile",
+      "x": 301,
+      "y": 449,
+      "w": 232,
+      "h": 46
+    },
+    {
+      "id": "n12",
+      "ref": "PhysicalModel::crates__sysml_core__ids",
+      "x": 563,
+      "y": 481,
+      "w": 166,
+      "h": 46
+    },
+    {
+      "id": "n6",
+      "ref": "StructureCore::IdSidecarStore",
+      "x": 20,
+      "y": 20,
+      "w": 250,
+      "h": 192
+    },
+    {
+      "id": "n7",
+      "ref": "StructureCore::LiveIdTable",
+      "x": 564,
+      "y": 20,
+      "w": 245,
+      "h": 304
+    },
+    {
+      "id": "n8",
+      "ref": "StructureCore::IdReconciler",
+      "x": 290,
+      "y": 20,
+      "w": 253,
+      "h": 272
+    },
+    {
+      "id": "n9",
+      "ref": "PhysicalModel::crates__sysml_core__ids__sidecar",
+      "x": 35,
+      "y": 369,
+      "w": 221,
+      "h": 46
+    }
+  ],
+  "edges": [],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

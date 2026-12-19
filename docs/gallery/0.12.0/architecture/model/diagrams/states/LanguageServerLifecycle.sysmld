@@ -1,0 +1,351 @@
+{
+  "version": 1,
+  "kind": "stateTransition",
+  "root": "SysMLEditorStates::LanguageServerLifecycle",
+  "sources": [
+    "logical/states.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorStates::LanguageServerLifecycle",
+      "x": 20,
+      "y": 20,
+      "w": 1277,
+      "h": 1068,
+      "style": {
+        "hiddenCompartments": [
+          "transitions"
+        ]
+      }
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorStates::LanguageServerLifecycle::stopped",
+      "x": 337,
+      "y": 974,
+      "w": 239,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorStates::LanguageServerLifecycle::starting",
+      "x": 988,
+      "y": 554,
+      "w": 259,
+      "h": 122,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorStates::LanguageServerLifecycle::initialising",
+      "x": 30,
+      "y": 268,
+      "w": 237,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorStates::LanguageServerLifecycle::indexing",
+      "x": 663,
+      "y": 209,
+      "w": 255,
+      "h": 122,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorStates::LanguageServerLifecycle::ready",
+      "x": 33,
+      "y": 106,
+      "w": 234,
+      "h": 122,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "SysMLEditorStates::LanguageServerLifecycle::restarting",
+      "x": 337,
+      "y": 588,
+      "w": 256,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "SysMLEditorStates::LanguageServerLifecycle::failed",
+      "x": 338,
+      "y": 728,
+      "w": 253,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "locator": {
+        "owner": "SysMLEditorStates::LanguageServerLifecycle",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 247,
+      "y": 1012,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "SysMLEditorStates::LanguageServerLifecycle",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "stopped"
+        ]
+      },
+      "source": "n9",
+      "target": "n2"
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "SysMLEditorStates::LanguageServerLifecycle",
+        "kind": "transition",
+        "ends": [
+          "indexing",
+          "failed"
+        ]
+      },
+      "source": "n5",
+      "target": "n8"
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "SysMLEditorStates::LanguageServerLifecycle",
+        "kind": "transition",
+        "ends": [
+          "ready",
+          "restarting"
+        ]
+      },
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "SysMLEditorStates::LanguageServerLifecycle",
+        "kind": "transition",
+        "ends": [
+          "ready",
+          "failed"
+        ]
+      },
+      "source": "n6",
+      "target": "n8"
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "SysMLEditorStates::LanguageServerLifecycle",
+        "kind": "transition",
+        "ends": [
+          "ready",
+          "starting"
+        ]
+      },
+      "source": "n6",
+      "target": "n3"
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "SysMLEditorStates::LanguageServerLifecycle",
+        "kind": "transition",
+        "ends": [
+          "restarting",
+          "starting"
+        ]
+      },
+      "source": "n7",
+      "target": "n3"
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "SysMLEditorStates::LanguageServerLifecycle",
+        "kind": "transition",
+        "ends": [
+          "failed",
+          "starting"
+        ]
+      },
+      "source": "n8",
+      "target": "n3"
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "SysMLEditorStates::LanguageServerLifecycle",
+        "kind": "transition",
+        "ends": [
+          "starting",
+          "stopped"
+        ]
+      },
+      "source": "n3",
+      "target": "n2"
+    },
+    {
+      "id": "e17",
+      "locator": {
+        "owner": "SysMLEditorStates::LanguageServerLifecycle",
+        "kind": "transition",
+        "ends": [
+          "ready",
+          "stopped"
+        ]
+      },
+      "source": "n6",
+      "target": "n2"
+    },
+    {
+      "id": "e18",
+      "locator": {
+        "owner": "SysMLEditorStates::LanguageServerLifecycle",
+        "kind": "transition",
+        "ends": [
+          "restarting",
+          "stopped"
+        ]
+      },
+      "source": "n7",
+      "target": "n2"
+    },
+    {
+      "id": "e19",
+      "locator": {
+        "owner": "SysMLEditorStates::LanguageServerLifecycle",
+        "kind": "transition",
+        "ends": [
+          "failed",
+          "stopped"
+        ]
+      },
+      "source": "n8",
+      "target": "n2"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "SysMLEditorStates::LanguageServerLifecycle",
+        "kind": "transition",
+        "ends": [
+          "stopped",
+          "starting"
+        ]
+      },
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "SysMLEditorStates::LanguageServerLifecycle",
+        "kind": "transition",
+        "ends": [
+          "starting",
+          "initialising"
+        ]
+      },
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "SysMLEditorStates::LanguageServerLifecycle",
+        "kind": "transition",
+        "ends": [
+          "starting",
+          "failed"
+        ]
+      },
+      "source": "n3",
+      "target": "n8"
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "SysMLEditorStates::LanguageServerLifecycle",
+        "kind": "transition",
+        "ends": [
+          "initialising",
+          "indexing"
+        ]
+      },
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "SysMLEditorStates::LanguageServerLifecycle",
+        "kind": "transition",
+        "ends": [
+          "initialising",
+          "restarting"
+        ]
+      },
+      "source": "n4",
+      "target": "n7"
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "SysMLEditorStates::LanguageServerLifecycle",
+        "kind": "transition",
+        "ends": [
+          "initialising",
+          "failed"
+        ]
+      },
+      "source": "n4",
+      "target": "n8"
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "SysMLEditorStates::LanguageServerLifecycle",
+        "kind": "transition",
+        "ends": [
+          "indexing",
+          "ready"
+        ]
+      },
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "SysMLEditorStates::LanguageServerLifecycle",
+        "kind": "transition",
+        "ends": [
+          "indexing",
+          "restarting"
+        ]
+      },
+      "source": "n5",
+      "target": "n7"
+    }
+  ],
+  "style": {
+    "layoutDirection": "right"
+  }
+}

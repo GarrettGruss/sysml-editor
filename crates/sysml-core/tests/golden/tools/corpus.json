@@ -6288,7 +6288,7 @@
    },
    "ok": true,
    "result": {
-    "text": "# SysML modeling: write text, check, use tools for refactors\n\n## Alpha software: report what you find\n\nThe SysML Editor is in alpha. Expect gaps: SysML constructs it does not parse or draw, layouts that read badly, tools that refuse or return less than you need. Do not silently work around a deficiency. When you notice one, report it to the user in your final answer. File a GitHub issue on https://github.com/GarrettGruss/sysml-editor only if the user asks you to; never file one on your own. If the user asks:\n\n1. Search first (`gh issue list --repo GarrettGruss/sysml-editor --search \"<words>\"`); add a comment to a matching issue instead of opening a duplicate.\n2. Tell the user what you plan to file, since an issue is public.\n3. Title it `fix(<area>): …` or `feat(<area>): …`. In the body give the editor version, the current behavior, the expected behavior, and a minimal example: a small `.sysml` file and, for diagrams, the `.sysmld` file, plus the steps to see it.\n4. File with `gh issue create --repo GarrettGruss/sysml-editor`, then give the user the issue link and carry on with the task.\n\n## Text first\n\nNew content is written as SysML text, several elements per file write, and then checked once. This takes a handful of calls where one create call per element takes hundreds.\n\n1. Read what exists: `sysml_get_element_tree` (or `sysml query --name 'Eng*'`) and, for a package you extend, its file.\n2. Write or extend `.sysml` files with your file tools: packages, definitions, usages, connections, flows, messages, requirements and DoDAF metadata tags (`#Tag part x;`, `@Annotation { attr = \"v\"; }`). Write whole files, not half-finished ones. Name the root package after the system, not `Model`.\n3. Run `sysml check` (all files; or `sysml check FILE...`, names still resolve against the whole workspace). Each problem is `path:line:col severity code message (hint: ...)`; fix by the hint and run it again until it prints 0 errors. Exit 0 means no errors (warnings allowed), 1 errors, 2 a usage error, 3 an I/O error. `--dodaf` adds DoDAF plan gaps as warnings (`dodaf.*` codes). `--strict` also exits 1 on warnings (use it in CI). `--format json` gives the same list in `diagnostics`, with `data.ids`.\n4. No shell or no file write access: put the operations in a list and run `sysml apply --ops ops.json` (or `--ops -` for stdin): `[{ \"tool\": \"sysml_create_element\", \"args\": {...} }, ...]`. All operations run in order on one snapshot, each sees the result of the previous one, and if one fails nothing is written and the output names the failed index and error. Success prints the same problem list as `check`.\n\n`check` keeps element IDs by qualified name. Do not rename in text: it reads as one element removed and one added, so diagrams and references that name the element by ID lose the link (`check` reports a `probable-rename` warning with this hint). Rename with `sysml rename --qualified-name P::Old New`, which rewrites references and keeps the ID.\n\nA usage must not change a feature it inherits from its definition: declaring `attribute mass;` in a usage typed by a definition that has `mass` is the error `inherited-feature`. Change the definition, or redefine in the usage with `:>> mass = 5;`.\n\nUse the tools (below) where a text edit is risky: `rename`, `delete` (with impact), move (`sysml_export_package`, drag in the tree), `sysml_redefine_feature`, find and replace, and everything about diagrams and the live editor. Each tool call is one edit saved at once.\n\n## CLI first, MCP for the live session\n\nRead the model, check it and refactor it with the `sysml` command line (the release binary, installed with the installer; there is no npm package). It costs fewer tokens than the MCP tool schemas and works in a shell, in CI and in scripts. Each call goes to the running VS Code server of the workspace when there is one, so it sees unsaved edits; otherwise it runs on the files on disk. `sysml mcp status` says which case applies. With no live server (`sysml.core` = `typescript`, the opt-in rollback, publishes none, even with the editor open), CLI edits are written to the files on disk and the open editor reloads them; they do not go through the editor. The CLI reaches the live editor with the default `sysml.core` = `rust` (check `sysml mcp status`), and anything that needs the editor (DoDAF document generation with images) must go through MCP when it is `typescript`. Learn a command from `sysml <command> -h`, which ends with examples. The `create` verb also takes `--doc TEXT`, `--metadata SPEC` (repeatable: `#Name`, `Pkg::Name` or `Name` tags; `Name:key=value;key=value` annotates, values typed like `--value`, a \"double-quoted\" value is text and may hold `;`), `--value VALUE` (an attribute: true/false or an exactly written number is typed, anything else is text), `--value-raw TEXT` (source text such as `10 [kg]` or an enum literal) and `--ref` (a ref usage). `--quiet` prints only the qualified name of the element that create, rename, delete, set or relate edited (nothing for other commands), for scripts. Add `--format json` to get data back; a refusal exits 1 with the reason and changes nothing.\n\n```\nsysml check\nsysml check model/vehicle.sysml --format json\nsysml check --strict\nsysml apply --ops ops.json --format json\nsysml validate\nsysml query --name 'Engine*' --format json\nsysml query --qualified-name Vehicle::engine --format json\nsysml create part engine --in Vehicle --file model/vehicle.sysml --dry-run --format json\nsysml create 'part def' Dispatcher --in Ops --doc 'Routes calls.' --metadata '#OperationalPerformer' --quiet\nsysml create attribute id --in Standards::Nena --value NENA-i3\nsysml create item std --in Ops::Dispatcher --type Standards::Nena --ref\nsysml rename --qualified-name Vehicle::engine motor --dry-run --format json\nsysml delete --qualified-name Vehicle::engine --dry-run --format json\nsysml set --qualified-name Vehicle::engine type=Engine multiplicity=2\nsysml relate satisfy --from Vehicle --to Reqs::MaxMass --dry-run\nsysml tool sysml_relationship_kinds --args '{\"source\":\"Vehicle::engine\",\"target\":\"Vehicle::transmission\"}' --format json\n```\n\n- `sysml tool NAME --args JSON` (or `--args-file FILE`) reaches every model tool named below, so any `sysml_*` tool in this skill has a CLI form. Pass `--format json` to get the tool output unchanged. The `sysml_ui_*` tools, `sysml_get_editor_context` and screenshots need the live editor and are MCP-only; `sysml tool NAME` refuses them with exit 2.\n- Preview with `--dry-run` (`create`, `rename`, `delete`, `set`, `relate`) before you write.\n- If two VS Code windows serve one folder the command fails with exit 4 and lists them; choose with `--pid PID`, `--prefer-dev` or `SYSML_SERVER_PID`. `sysml mcp status` lists the live servers.\n- Scope: a `sysml.toml` marks a project. Commands and the editor use the nearest one at or above the current folder and read only the files its `[scope]` selects plus its dependencies (dependency elements are read-only). `--project DIR` (alias `--workspace`) picks the folder, `--no-project` ignores the manifest, `--library-path DIR` adds a library folder (also the `sysml.libraryPaths` setting). Do not edit `sysml.lock` by hand.\n- Manage a project with `sysml init --name vehicle` (add `--lib` for a library, `--from-folder` to infer the scope), `sysml add dodaf` / `sysml add lib --path ../lib --version ^1.0`, `sysml remove dodaf`, `sysml lock`, `sysml sync`, `sysml tree`, `sysml project check`. In CI use `sysml lock --locked` (or `--frozen`). Dependencies come from a path, a library folder or the bundled `dodaf` and `nasa-se` projects; there are no git, URL or registry sources.\n- `sysml export --kpar` (or `sysml export --kpar -o model.kpar --with-diagrams`) writes a KerML project archive; `sysml import model.kpar -d imported` unpacks one into a new folder (`.sysml` and `.kerml` only).\n- `sysml skills -p` installs these skills into `./.claude/skills` (`--local` is the long form of `-p`, formerly `--project`; `-d DIR` for another folder, `-f` to overwrite, `-n` to preview).\n- Clients without a shell use the MCP server instead: `sysml mcp` (stdio; `sysml mcp install` registers it with Claude Code; `--workspace <absolute folder>` picks a workspace). If it prints `VS Code must be open on this workspace`, ask the user to open that folder.\n\nThe sections below name the model tools; call each through `sysml tool NAME`, or directly over MCP.\n\n## Read before you write\n\n1. `sysml_list_files`: files, root packages, syntax errors. Fix or report files with errors first; edits to them are refused.\n2. `sysml_get_element_tree` (subtree by qualified name; unnamed connect, flow, satisfy and allocate statements carry a `summary` such as `connect a to b`, and `metadata` lists the tags and annotations on an element) and `sysml_get_element` for details, relationships, file and lines.\n3. `sysml_validate` for syntax errors and unresolved names.\n4. Requirements: `sysml_read_requirements_document`, `sysml_read_verification_matrix` (attributes declared on the requirements' definitions are extra columns; `attributes` picks and orders them; `SysML: Add NASA SE Library` adds `NasaSE::NasaRequirement` for NASA Table D-1).\n5. What the user is looking at: `sysml_get_editor_context` (the diagram selection, plus `tree`, `requirements` and `text` selections; `lastSurface` says which one the user used last, so \"the selected X\" means that one).\n\n## Edit with tools\n\nThe Properties view in the SysML sidebar shows and edits the selected element (name, type, multiplicity, documentation, relationships; inherited features are read-only with a Redefine button); there is no tool for the panel, because `sysml_set_element_properties` edits the same fields.\n\nWrite tools: `sysml_create_element`, `sysml_delete_element`, `sysml_rename_element`, `sysml_duplicate_element`, `sysml_export_package`, `sysml_add_case_member`, `sysml_create_variation`, `sysml_set_variant`, `sysml_requirement_part`, `sysml_set_visibility`, `sysml_set_element_properties`, `sysml_create_relationship`, `sysml_set_transition`, `sysml_repair_element`, `sysml_create_requirement`, `sysml_find_replace`.\n\n- Bulk text changes: `sysml_find_replace` previews by default (names only; `scope: documentation` or `both` is opt-in) and applies as one edit with `apply: true`. Preview first; a name clash refuses the whole replace.\n\n- The element a tool targets is `qualifiedName` in most tools; `sysml_get_element_tree` calls it `root`, and `sysml_delete_element`, `sysml_rename_element` and a few others call it `element`. Keep those names; every one of them also accepts `qualifiedName` as an alias.\n- Write a requirement for every timing, rate or quantity the input implies (`sysml_create_requirement`), preferring a TBR-flagged estimate over TBD, as the `sysml-dodaf` skill describes, and report them to the user. Model a direct exchange the input names as one relationship between those two parts; an intermediary performer (a call taker between caller and dispatcher) is allowed when the input implies one.\n- Name the root package after the system being modeled (`EmergencyDispatch`, `PatientMonitor`), not `Model`; it becomes the title of generated documents.\n- An activity (`action def` or `action`) does not need a `done` succession: the validator does not ask for one and no tool adds one. Add `succession` from the last action to `done` (`sysml_create_relationship`, `target: \"done\"`) only when the flow should show an explicit end node in a diagram.\n- Requirement traceability is by model relation, not text alone: link each sub-budget requirement to the end-to-end requirement it divides with `sysml_create_relationship` kind `derivation` (or make it a `subrequirement` of it), and trace a requirement to the capability it supports with a relation (`dependency` or `satisfy`), not only a mention in its text or doc.\n- `satisfy` adds a wildcard `private import Pkg::*;` of the requirement's package when that does not change how existing names resolve (later requirements of that package then need no import); otherwise it falls back to a single-element `private import Pkg::Req;` per requirement. Do not add imports by hand.\n- Each tool call is one edit, saved at once to the `.sysml` files, with no approval prompt. Do not repeat an edit after a failed save; read `filesChanged`, `filesSaved`, `filesNotSaved` in the result.\n- A refusal is an error with a reason and nothing changed (syntax errors in the file, library content, a kind not allowed for the owner, a duplicate name, an untrusted workspace).\n- A feature a usage only inherits from its definition cannot be changed from the usage. The error names the declaring definition; use that definition's qualified name instead. A usage can instead redefine an inherited feature in its own body with `sysml_redefine_feature` (`usage`, `feature`, optional `type`, `multiplicity`, `value`): it inserts `:>> name;` into the usage and leaves the definition unchanged. `sysml_get_element` lists a usage's `inheritedFeatures`.\n- Tag and annotate in the text (`#Tag part x;`, `@Annotation { attr = value; }`), or with tools on an element that already exists: `metadata` on `sysml_create_element` and `addMetadata`/`removeMetadata` on `sysml_set_element_properties` write `#Tag` and `@Annotation { attr = value; }`; `sysml_create_relationship` kinds `allocate` and `flow` (with `itemType`, `name`, `documentation`) write allocations and item flows (both, and `connection`, take `metadata` such as `[{ name: \"OperationalExchange\", hash: true }]`); `hash: true` writes a bare `#Tag` and takes no `values` (the call is refused if both are given), while `values` need `hash` left out or false and write an `@Annotation { attr = value; }`; `value` on `sysml_create_element` / `sysml_set_element_properties` sets an attribute value (`attribute id = \"x\";`); `ref: true` on `sysml_create_element` adds a ref usage citing an element.\n- Requirement parts: `sysml_requirement_part` adds `require` or `assume` constraints (`expression`), a `stakeholder` that refers to an existing part usage (`partUsage`; anything else is refused) or a framed `concern`, and removes them with `op: \"remove\"`.\n- Occurrences and variability: `sysml_create_element` kinds `timeslice` and `snapshot` (members of an occurrence, item or part); `sysml_create_variation` creates `variation` elements with variants, adds variants, or marks an element; `sysml_set_variant` chooses a variant in a usage (`part :>> engine = engine::four;`) and never edits the definition of the variation point.\n- Use cases: `sysml_create_element` kinds `use case def` and `use case`; `sysml_add_case_member` adds an `actor` or the one `subject` (`subject s : S;`, `actor a : A;`); `sysml_create_relationship` kind `include` writes `include use case i : U;` in the including use case (target a use case definition).\n- Pass `diagram` to a create tool to place the new node on a diagram in the same operation.\n- `sysml_create_relationship` parameters by `kind` (all values are qualified names; names the tool cannot resolve are refused with the reason):\n\n  | kind | parameters | meaning |\n  |---|---|---|\n  | `connection`, `interface`, `binding` | `owner`, `source`, `target` | ends are features of `owner`; `owner` is required |\n  | `specialization` | `source`, `target` | `source` is the specializing definition, `target` the one it specializes |\n  | `dependency`, `subsetting`, `allocate`, `include` | `source`, `target` | `allocate`: function to the system or activity it is allocated to |\n  | `satisfy` | `requirement`, `by`, optional `owner` | CLI `sysml relate satisfy --from <by> --to <requirement>` |\n  | `verify` | `requirement`, `verificationCase` or `newVerificationCase` | |\n  | `derivation` | `original`, `derived` (list) | |\n  | `succession`, `transition` | `owner`, `source`, `target`, optional `guard`; transition also `trigger`, `effect` | `source`/`target` may be `start` or `done` |\n  | `message` | `owner`, `from`, `to`, optional `name`, `itemType` | `from` and `to` are bare member names of `owner` |\n  | `flow` | `owner`, `from`, `to`, optional `itemType`, `name`, `documentation` | `from` and `to` are feature paths inside `owner` |\n\n  `connection`, `flow` and `allocate` also take `metadata`; any kind takes `diagram` to place the edge. The kind is `connection`, never `connect`.\n- Specialization: make `part def Car :> Vehicle` with `sysml_create_relationship` `{ kind: \"specialization\", source: \"M::Car\", target: \"M::Vehicle\" }` (CLI: `sysml relate specialization --from M::Car --to M::Vehicle`); `sysml_create_element` has no parameter for it.\n- Before `sysml_create_relationship` on a pair you are unsure about, `sysml_relationship_kinds { source, target }` (read-only) lists the valid kinds and the reason for each refused one.\n- Unnamed statements (succession, transition, message, dependency, satisfy, derivation, connection; also for `sysml_delete_element`) are addressed by the `statement` locator and `fingerprint` from `sysml_read_diagram`.\n- `sysml_delete_element` deletes from the model. `sysml_remove_from_diagram` only removes a node from a diagram.\n\n## Diagrams\n\n- `sysml_list_diagrams`, `sysml_read_diagram` (add `includeImage: true` for a PNG), `sysml_create_diagram` (`root` and `kind` required; `root` is the qualified name of the diagram root, `kind` is general, interconnection, requirements, actionFlow, stateTransition or sequence; optional `path`, a workspace-relative file ending in .sysmld, and `elements`), `sysml_add_to_diagram`, `sysml_remove_from_diagram`, `sysml_layout_diagram` (optional `direction`: `down` or `right`), `sysml_diagram_view` (hide, show, fade, pin nodes; icons; inherited members; expose a package, optionally recursive; frame, banner and node style; view state only).\n- Diagram edits to an open diagram stay unsaved and undoable; a model edit never saves a diagram's layout.\n- Keep each diagram to about 20 elements. Split a complex view into sub-diagrams (per subsystem, per operational activity, per scenario) and name them consistently, e.g. `SV-4-<Function>`.\n- In a sequence diagram include only lifelines that send or receive a message.\n- A requirements diagram with many `satisfy` edges can exceed 20 elements: make one diagram per satisfying subsystem or per requirement group, each showing its requirements, the satisfiers and the edges between them.\n- After creating diagrams, run `sysml_validate` and act on any diagram-size warning (over 20 elements, oversized layout, idle lifelines) by splitting or trimming.\n\n## Verify\n\nAfter writing text: `sysml check`. After a tool edit: `sysml check` (or `sysml_validate`), then `sysml_get_element` (or `sysml_read_diagram`) on the changed element and check name, type, multiplicity and the `filesChanged` list. Report what you read, not what you assumed.\n"
+    "text": "# SysML modeling: write text, check, use tools for refactors\n\n## Alpha software: report what you find\n\nThe SysML Editor is in alpha. Expect gaps: SysML constructs it does not parse or draw, layouts that read badly, tools that refuse or return less than you need. Do not silently work around a deficiency. When you notice one, report it to the user in your final answer. File a GitHub issue on https://github.com/GarrettGruss/sysml-editor only if the user asks you to; never file one on your own. If the user asks:\n\n1. Search first (`gh issue list --repo GarrettGruss/sysml-editor --search \"<words>\"`); add a comment to a matching issue instead of opening a duplicate.\n2. Tell the user what you plan to file, since an issue is public.\n3. Title it `fix(<area>): …` or `feat(<area>): …`. In the body give the editor version, the current behavior, the expected behavior, and a minimal example: a small `.sysml` file and, for diagrams, the `.sysmld` file, plus the steps to see it.\n4. File with `gh issue create --repo GarrettGruss/sysml-editor`, then give the user the issue link and carry on with the task.\n\n## Text first\n\nNew content is written as SysML text, several elements per file write, and then checked once. This takes a handful of calls where one create call per element takes hundreds.\n\n1. Read what exists: `sysml_get_element_tree` (or `sysml query --name 'Eng*'`) and, for a package you extend, its file.\n2. Write or extend `.sysml` files with your file tools: packages, definitions, usages, connections, flows, messages, requirements and DoDAF metadata tags (`#Tag part x;`, `@Annotation { attr = \"v\"; }`). Write whole files, not half-finished ones. Name the root package after the system, not `Model`.\n3. Run `sysml check` (all files; or `sysml check FILE...`, names still resolve against the whole workspace). Each problem is `path:line:col severity code message (hint: ...)`; fix by the hint and run it again until it prints 0 errors. Exit 0 means no errors (warnings allowed), 1 errors, 2 a usage error, 3 an I/O error. `--dodaf` adds DoDAF plan gaps as warnings (`dodaf.*` codes). `--strict` also exits 1 on warnings (use it in CI). `--format json` gives the same list in `diagnostics`, with `data.ids`.\n4. No shell or no file write access: put the operations in a list and run `sysml apply --ops ops.json` (or `--ops -` for stdin): `[{ \"tool\": \"sysml_create_element\", \"args\": {...} }, ...]`. All operations run in order on one snapshot, each sees the result of the previous one, and if one fails nothing is written and the output names the failed index and error. Success prints the same problem list as `check`.\n\n`check` keeps element IDs by qualified name. Do not rename in text: it reads as one element removed and one added, so diagrams and references that name the element by ID lose the link (`check` reports a `probable-rename` warning with this hint). Rename with `sysml rename --qualified-name P::Old New`, which rewrites references and keeps the ID.\n\nA usage must not change a feature it inherits from its definition: declaring `attribute mass;` in a usage typed by a definition that has `mass` is the error `inherited-feature`. Change the definition, or redefine in the usage with `:>> mass = 5;`.\n\nUse the tools (below) where a text edit is risky: `rename`, `delete` (with impact), move (`sysml_export_package`, drag in the tree), `sysml_redefine_feature`, find and replace, and everything about diagrams and the live editor. Each tool call is one edit saved at once.\n\n## CLI first, MCP for the live session\n\nRead the model, check it and refactor it with the `sysml` command line (the release binary, installed with the installer; there is no npm package). It costs fewer tokens than the MCP tool schemas and works in a shell, in CI and in scripts. Each call goes to the running VS Code server of the workspace when there is one, so it sees unsaved edits; otherwise it runs on the files on disk. `sysml mcp status` says which case applies. With no live server (`sysml.core` = `typescript`, the opt-in rollback, publishes none, even with the editor open), CLI edits are written to the files on disk and the open editor reloads them; they do not go through the editor. The CLI reaches the live editor with the default `sysml.core` = `rust` (check `sysml mcp status`), and anything that needs the editor (DoDAF document generation with images) must go through MCP when it is `typescript`. Learn a command from `sysml <command> -h`, which ends with examples. The `create` verb also takes `--doc TEXT`, `--metadata SPEC` (repeatable: `#Name`, `Pkg::Name` or `Name` tags; `Name:key=value;key=value` annotates, values typed like `--value`, a \"double-quoted\" value is text and may hold `;`), `--value VALUE` (an attribute: true/false or an exactly written number is typed, anything else is text), `--value-raw TEXT` (source text such as `10 [kg]` or an enum literal) and `--ref` (a ref usage). `--quiet` prints only the qualified name of the element that create, rename, delete, set or relate edited (nothing for other commands), for scripts. Add `--format json` to get data back; a refusal exits 1 with the reason and changes nothing.\n\n```\nsysml check\nsysml check model/vehicle.sysml --format json\nsysml check --strict\nsysml apply --ops ops.json --format json\nsysml validate\nsysml query --name 'Engine*' --format json\nsysml query --qualified-name Vehicle::engine --format json\nsysml create part engine --in Vehicle --file model/vehicle.sysml --dry-run --format json\nsysml create 'part def' Dispatcher --in Ops --doc 'Routes calls.' --metadata '#OperationalPerformer' --quiet\nsysml create attribute id --in Standards::Nena --value NENA-i3\nsysml create item std --in Ops::Dispatcher --type Standards::Nena --ref\nsysml rename --qualified-name Vehicle::engine motor --dry-run --format json\nsysml delete --qualified-name Vehicle::engine --dry-run --format json\nsysml set --qualified-name Vehicle::engine type=Engine multiplicity=2\nsysml relate satisfy --from Vehicle --to Reqs::MaxMass --dry-run\nsysml tool sysml_relationship_kinds --args '{\"source\":\"Vehicle::engine\",\"target\":\"Vehicle::transmission\"}' --format json\n```\n\n- `sysml tool NAME --args JSON` (or `--args-file FILE`) reaches every model tool named below, so any `sysml_*` tool in this skill has a CLI form. Pass `--format json` to get the tool output unchanged. The `sysml_ui_*` tools, `sysml_get_editor_context` and screenshots need the live editor and are MCP-only; `sysml tool NAME` refuses them with exit 2.\n- Preview with `--dry-run` (`create`, `rename`, `delete`, `set`, `relate`) before you write.\n- If two VS Code windows serve one folder the command fails with exit 4 and lists them; choose with `--pid PID`, `--prefer-dev` or `SYSML_SERVER_PID`. `sysml mcp status` lists the live servers.\n- Scope: a `sysml.toml` marks a project. Commands and the editor use the nearest one at or above the current folder and read only the files its `[scope]` selects plus its dependencies (dependency elements are read-only). `--project DIR` (alias `--workspace`) picks the folder, `--no-project` ignores the manifest, `--library-path DIR` adds a library folder (also the `sysml.libraryPaths` setting). Do not edit `sysml.lock` by hand.\n- Manage a project with `sysml init --name vehicle` (add `--lib` for a library, `--from-folder` to infer the scope), `sysml add dodaf` / `sysml add lib --path ../lib --version ^1.0`, `sysml remove dodaf`, `sysml lock`, `sysml sync`, `sysml tree`, `sysml project check`. In CI use `sysml lock --locked` (or `--frozen`). Dependencies come from a path, a library folder or the bundled `dodaf` and `nasa-se` projects; there are no git, URL or registry sources.\n- Logical-physical mapping: when the user keeps code and a hand-written logical model together, `sysml physical extract SRC --project DIR` generates `physical/model.sysml` (never edit it by hand; `--check` writes nothing and exits 1 if stale) and `sysml physical check` (add `--strict` to fail on warnings) reports drift: unallocated logical functions, allocations to removed symbols (errors) and untraced physical elements (warning). Do not hand-write allocations: use `sysml physical allocate LOGICAL PHYSICAL --project DIR` (qualified name, `e_` ID, a source path (module), `path::symbol` copied from the element's `@CodeRef` in `physical/model.sysml`, or a glob such as `src/engine/**` as the target; `--remove` deletes) or the tool `sysml_physical_allocate`; it edits `allocations.sysml`, the only part of the physical side that holds allocations. Configure with the `[physical]` table of `sysml.toml` (`source` sets the folder SRC defaults to). Run extract, then check, after changing code or the logical model; the tools `sysml_physical_extract`, `sysml_physical_check` and `sysml_physical_allocate` do the same without a shell. Call edges are best effort.\n- `sysml export --kpar` (or `sysml export --kpar -o model.kpar --with-diagrams`) writes a KerML project archive; `sysml import model.kpar -d imported` unpacks one into a new folder (`.sysml` and `.kerml` only).\n- `sysml skills -p` installs these skills into `./.claude/skills` (`--local` is the long form of `-p`, formerly `--project`; `-d DIR` for another folder, `-f` to overwrite, `-n` to preview).\n- Clients without a shell use the MCP server instead: `sysml mcp` (stdio; `sysml mcp install` registers it with Claude Code; `--workspace <absolute folder>` picks a workspace). If it prints `VS Code must be open on this workspace`, ask the user to open that folder.\n\nThe sections below name the model tools; call each through `sysml tool NAME`, or directly over MCP.\n\n## Read before you write\n\n1. `sysml_list_files`: files, root packages, syntax errors. Fix or report files with errors first; edits to them are refused.\n2. `sysml_get_element_tree` (subtree by qualified name; unnamed connect, flow, satisfy and allocate statements carry a `summary` such as `connect a to b`, and `metadata` lists the tags and annotations on an element) and `sysml_get_element` for details, relationships, file and lines.\n3. `sysml_validate` for syntax errors and unresolved names.\n4. Requirements: `sysml_read_requirements_document`, `sysml_read_verification_matrix` (attributes declared on the requirements' definitions are extra columns; `attributes` picks and orders them; `SysML: Add NASA SE Library` adds `NasaSE::NasaRequirement` for NASA Table D-1).\n5. What the user is looking at: `sysml_get_editor_context` (the diagram selection, plus `tree`, `requirements` and `text` selections; `lastSurface` says which one the user used last, so \"the selected X\" means that one).\n\n## Edit with tools\n\nThe Properties view in the SysML sidebar shows and edits the selected element (name, type, multiplicity, documentation, relationships; inherited features are read-only with a Redefine button); there is no tool for the panel, because `sysml_set_element_properties` edits the same fields.\n\nWrite tools: `sysml_create_element`, `sysml_delete_element`, `sysml_rename_element`, `sysml_duplicate_element`, `sysml_export_package`, `sysml_add_case_member`, `sysml_create_variation`, `sysml_set_variant`, `sysml_requirement_part`, `sysml_set_visibility`, `sysml_set_element_properties`, `sysml_create_relationship`, `sysml_set_transition`, `sysml_repair_element`, `sysml_create_requirement`, `sysml_find_replace`.\n\n- Bulk text changes: `sysml_find_replace` previews by default (names only; `scope: documentation` or `both` is opt-in) and applies as one edit with `apply: true`. Preview first; a name clash refuses the whole replace.\n\n- The element a tool targets is `qualifiedName` in most tools; `sysml_get_element_tree` calls it `root`, and `sysml_delete_element`, `sysml_rename_element` and a few others call it `element`. Keep those names; every one of them also accepts `qualifiedName` as an alias.\n- Write a requirement for every timing, rate or quantity the input implies (`sysml_create_requirement`), preferring a TBR-flagged estimate over TBD, as the `sysml-dodaf` skill describes, and report them to the user. Model a direct exchange the input names as one relationship between those two parts; an intermediary performer (a call taker between caller and dispatcher) is allowed when the input implies one.\n- Name the root package after the system being modeled (`EmergencyDispatch`, `PatientMonitor`), not `Model`; it becomes the title of generated documents.\n- An activity (`action def` or `action`) does not need a `done` succession: the validator does not ask for one and no tool adds one. Add `succession` from the last action to `done` (`sysml_create_relationship`, `target: \"done\"`) only when the flow should show an explicit end node in a diagram.\n- Requirement traceability is by model relation, not text alone: link each sub-budget requirement to the end-to-end requirement it divides with `sysml_create_relationship` kind `derivation` (or make it a `subrequirement` of it), and trace a requirement to the capability it supports with a relation (`dependency` or `satisfy`), not only a mention in its text or doc.\n- `satisfy` adds a wildcard `private import Pkg::*;` of the requirement's package when that does not change how existing names resolve (later requirements of that package then need no import); otherwise it falls back to a single-element `private import Pkg::Req;` per requirement. Do not add imports by hand.\n- Each tool call is one edit, saved at once to the `.sysml` files, with no approval prompt. Do not repeat an edit after a failed save; read `filesChanged`, `filesSaved`, `filesNotSaved` in the result.\n- A refusal is an error with a reason and nothing changed (syntax errors in the file, library content, a kind not allowed for the owner, a duplicate name, an untrusted workspace).\n- A feature a usage only inherits from its definition cannot be changed from the usage. The error names the declaring definition; use that definition's qualified name instead. A usage can instead redefine an inherited feature in its own body with `sysml_redefine_feature` (`usage`, `feature`, optional `type`, `multiplicity`, `value`): it inserts `:>> name;` into the usage and leaves the definition unchanged. `sysml_get_element` lists a usage's `inheritedFeatures`.\n- Tag and annotate in the text (`#Tag part x;`, `@Annotation { attr = value; }`), or with tools on an element that already exists: `metadata` on `sysml_create_element` and `addMetadata`/`removeMetadata` on `sysml_set_element_properties` write `#Tag` and `@Annotation { attr = value; }`; `sysml_create_relationship` kinds `allocate` and `flow` (with `itemType`, `name`, `documentation`) write allocations and item flows (both, and `connection`, take `metadata` such as `[{ name: \"OperationalExchange\", hash: true }]`); `hash: true` writes a bare `#Tag` and takes no `values` (the call is refused if both are given), while `values` need `hash` left out or false and write an `@Annotation { attr = value; }`; `value` on `sysml_create_element` / `sysml_set_element_properties` sets an attribute value (`attribute id = \"x\";`); `ref: true` on `sysml_create_element` adds a ref usage citing an element.\n- Requirement parts: `sysml_requirement_part` adds `require` or `assume` constraints (`expression`), a `stakeholder` that refers to an existing part usage (`partUsage`; anything else is refused) or a framed `concern`, and removes them with `op: \"remove\"`.\n- Occurrences and variability: `sysml_create_element` kinds `timeslice` and `snapshot` (members of an occurrence, item or part); `sysml_create_variation` creates `variation` elements with variants, adds variants, or marks an element; `sysml_set_variant` chooses a variant in a usage (`part :>> engine = engine::four;`) and never edits the definition of the variation point.\n- Use cases: `sysml_create_element` kinds `use case def` and `use case`; `sysml_add_case_member` adds an `actor` or the one `subject` (`subject s : S;`, `actor a : A;`); `sysml_create_relationship` kind `include` writes `include use case i : U;` in the including use case (target a use case definition).\n- Pass `diagram` to a create tool to place the new node on a diagram in the same operation.\n- `sysml_create_relationship` parameters by `kind` (all values are qualified names; names the tool cannot resolve are refused with the reason):\n\n  | kind | parameters | meaning |\n  |---|---|---|\n  | `connection`, `interface`, `binding` | `owner`, `source`, `target` | ends are features of `owner`; `owner` is required |\n  | `specialization` | `source`, `target` | `source` is the specializing definition, `target` the one it specializes |\n  | `dependency`, `subsetting`, `allocate`, `include` | `source`, `target` | `allocate`: function to the system or activity it is allocated to |\n  | `satisfy` | `requirement`, `by`, optional `owner` | CLI `sysml relate satisfy --from <by> --to <requirement>` |\n  | `verify` | `requirement`, `verificationCase` or `newVerificationCase` | |\n  | `derivation` | `original`, `derived` (list) | |\n  | `succession`, `transition` | `owner`, `source`, `target`, optional `guard`; transition also `trigger`, `effect` | `source`/`target` may be `start` or `done` |\n  | `message` | `owner`, `from`, `to`, optional `name`, `itemType` | `from` and `to` are bare member names of `owner` |\n  | `flow` | `owner`, `from`, `to`, optional `itemType`, `name`, `documentation` | `from` and `to` are feature paths inside `owner` |\n\n  `connection`, `flow` and `allocate` also take `metadata`; any kind takes `diagram` to place the edge. The kind is `connection`, never `connect`.\n- Specialization: make `part def Car :> Vehicle` with `sysml_create_relationship` `{ kind: \"specialization\", source: \"M::Car\", target: \"M::Vehicle\" }` (CLI: `sysml relate specialization --from M::Car --to M::Vehicle`); `sysml_create_element` has no parameter for it.\n- Before `sysml_create_relationship` on a pair you are unsure about, `sysml_relationship_kinds { source, target }` (read-only) lists the valid kinds and the reason for each refused one.\n- Unnamed statements (succession, transition, message, dependency, satisfy, derivation, connection; also for `sysml_delete_element`) are addressed by the `statement` locator and `fingerprint` from `sysml_read_diagram`.\n- `sysml_delete_element` deletes from the model. `sysml_remove_from_diagram` only removes a node from a diagram.\n\n## Diagrams\n\n- `sysml_list_diagrams`, `sysml_read_diagram` (add `includeImage: true` for a PNG), `sysml_create_diagram` (`root` and `kind` required; `root` is the qualified name of the diagram root, `kind` is general, interconnection, requirements, actionFlow, stateTransition or sequence; optional `path`, a workspace-relative file ending in .sysmld, and `elements`), `sysml_add_to_diagram`, `sysml_remove_from_diagram`, `sysml_layout_diagram` (optional `direction`: `down` or `right`), `sysml_diagram_view` (hide, show, fade, pin nodes; icons; inherited members; expose a package, optionally recursive; frame, banner and node style; view state only).\n- Diagram edits to an open diagram stay unsaved and undoable; a model edit never saves a diagram's layout.\n- Keep each diagram to about 20 elements. Split a complex view into sub-diagrams (per subsystem, per operational activity, per scenario) and name them consistently, e.g. `SV-4-<Function>`.\n- In a sequence diagram include only lifelines that send or receive a message.\n- A requirements diagram with many `satisfy` edges can exceed 20 elements: make one diagram per satisfying subsystem or per requirement group, each showing its requirements, the satisfiers and the edges between them.\n- After creating diagrams, run `sysml_validate` and act on any diagram-size warning (over 20 elements, oversized layout, idle lifelines) by splitting or trimming.\n\n## Verify\n\nAfter writing text: `sysml check`. After a tool edit: `sysml check` (or `sysml_validate`), then `sysml_get_element` (or `sysml_read_diagram`) on the changed element and check name, type, multiplicity and the `filesChanged` list. Report what you read, not what you assumed.\n"
    }
   },
   {
@@ -54663,7 +54663,7 @@
    },
    "ok": true,
    "result": {
-    "text": "# HSUVRequirements <!-- qn: HSUVRequirements -->\n\n**UR1.1 Load** (requirement) <!-- qn: HSUVRequirements::Load -->\n\n**UR1.2 EcoFriendliness** (requirement) <!-- qn: HSUVRequirements::EcoFriendliness -->\n\n**UR1.3 Performance** (requirement) <!-- qn: HSUVRequirements::Performance -->\n\n**UR1.4 Ergonomics** (requirement) <!-- qn: HSUVRequirements::Ergonomics -->\n\n**HybridSUVSpec** (requirement) <!-- qn: HSUVRequirements::HybridSUVSpec -->\n"
+    "text": "# HSUVRequirements <!-- qn: HSUVRequirements -->\n\n1 **UR1.1 Load** (requirement) <!-- qn: HSUVRequirements::Load -->\n\n1.1 **Passengers** (requirement) <!-- qn: HSUVRequirements::Load::Passengers -->\n\n1.2 **FuelCapacity** (requirement) <!-- qn: HSUVRequirements::Load::FuelCapacity -->\n\n1.3 **Cargo** (requirement) <!-- qn: HSUVRequirements::Load::Cargo -->\n\n2 **UR1.2 EcoFriendliness** (requirement) <!-- qn: HSUVRequirements::EcoFriendliness -->\n\n2.1 **URI1.2.1 Emissions** (requirement) <!-- qn: HSUVRequirements::EcoFriendliness::Emissions -->\n\n3 **UR1.3 Performance** (requirement) <!-- qn: HSUVRequirements::Performance -->\n\n3.1 **Acceleration** (requirement) <!-- qn: HSUVRequirements::Performance::Acceleration -->\n\n3.2 **UR1.3.1 FuelEconomy** (requirement) <!-- qn: HSUVRequirements::Performance::FuelEconomy -->\n\n3.3 **Braking** (requirement) <!-- qn: HSUVRequirements::Performance::Braking -->\n\n3.4 **Range** (requirement) <!-- qn: HSUVRequirements::Performance::Range -->\n\n3.5 **Power** (requirement) <!-- qn: HSUVRequirements::Performance::Power -->\n\n4 **UR1.4 Ergonomics** (requirement) <!-- qn: HSUVRequirements::Ergonomics -->\n\n5 **HybridSUVSpec** (requirement) <!-- qn: HSUVRequirements::HybridSUVSpec -->\n"
    }
   },
   {
@@ -90049,7 +90049,7 @@
    },
    "ok": true,
    "result": {
-    "text": "# RequirementTest <!-- qn: RequirementTest -->\n\n**R** (requirement def) <!-- qn: RequirementTest::R -->\n\n**R1** (requirement def) <!-- qn: RequirementTest::R1 -->\n\n**r1** (requirement) <!-- qn: RequirementTest::r1 -->\n\n**R2** (requirement def) <!-- qn: RequirementTest::R2 -->\n\nModel elements: constraint def C, constraint c, part p, part q, constraint c1, constraint c2, concern c3\n"
+    "text": "# RequirementTest <!-- qn: RequirementTest -->\n\n1 **R** (requirement def) <!-- qn: RequirementTest::R -->\n\n1.1 **(unnamed requirement)** (requirement) <!-- qn:  -->\n\n1.2 **1 A** (requirement def) <!-- qn: RequirementTest::R::A -->\n\nText\n\n2 **R1** (requirement def) <!-- qn: RequirementTest::R1 -->\n\n3 **r1** (requirement) <!-- qn: RequirementTest::r1 -->\n\n4 **R2** (requirement def) <!-- qn: RequirementTest::R2 -->\n\nModel elements: constraint def C, constraint c, part p, part q, constraint c1, constraint c2, concern c3\n"
    }
   },
   {
@@ -97199,7 +97199,7 @@
    },
    "ok": true,
    "result": {
-    "text": "# VariabilityTest <!-- qn: VariabilityTest -->\n\n**r** (requirement) <!-- qn: VariabilityTest::r -->\n\nModel elements: part def P, part def Q, attribute def B, part def V, part q, part v, part y, action def A, use case uc1, analysis a1, verification v1\n"
+    "text": "# VariabilityTest <!-- qn: VariabilityTest -->\n\n1 **r** (requirement) <!-- qn: VariabilityTest::r -->\n\n1.1 **r1** (requirement) <!-- qn: VariabilityTest::r::r1 -->\n\nModel elements: part def P, part def Q, attribute def B, part def V, part q, part v, part y, action def A, use case uc1, analysis a1, verification v1\n"
    }
   },
   {
@@ -105882,7 +105882,7 @@
    },
    "ok": true,
    "result": {
-    "text": "# EVSample <!-- qn: EVSample -->\n\n**VehicleRequirement** (requirement def) <!-- qn: EVSample::VehicleRequirement -->\n\n**RangeRequirement** (requirement def) <!-- qn: EVSample::RangeRequirement -->\n\nThe range of EV must be longer than the required spec under the flat road.\n\n**EfficiencyRequirement** (requirement def) <!-- qn: EVSample::EfficiencyRequirement -->\n\nThe efficiency of EV must be better than the required spec.\n\n**MaxSpeedRequirement** (requirement def) <!-- qn: EVSample::MaxSpeedRequirement -->\n\nThe maximum speed of EV must be larger than the required spec.\n\nModel elements: attribute ampere hour, part def Vehicle, part def Battery, part def Motor, part def Tire, analysis def VehicleAnalysis, analysis def RangeAnalysis, analysis def EfficiencyAnalysis, analysis def MaxSpeedAnalysis, part vehicle, part vehicle_compact, part smallEVRangeContext, part vehicle_large, part largeEVRangeContext\n"
+    "text": "# EVSample <!-- qn: EVSample -->\n\n1 **VehicleRequirement** (requirement def) <!-- qn: EVSample::VehicleRequirement -->\n\n2 **RangeRequirement** (requirement def) <!-- qn: EVSample::RangeRequirement -->\n\nThe range of EV must be longer than the required spec under the flat road.\n\n3 **EfficiencyRequirement** (requirement def) <!-- qn: EVSample::EfficiencyRequirement -->\n\nThe efficiency of EV must be better than the required spec.\n\n4 **MaxSpeedRequirement** (requirement def) <!-- qn: EVSample::MaxSpeedRequirement -->\n\nThe maximum speed of EV must be larger than the required spec.\n\nModel elements: attribute ampere hour, part def Vehicle, part def Battery, part def Motor, part def Tire, analysis def VehicleAnalysis, analysis def RangeAnalysis, analysis def EfficiencyAnalysis, analysis def MaxSpeedAnalysis, part vehicle, part vehicle_compact, part smallEVRangeContext, part vehicle_large, part largeEVRangeContext\n"
    }
   },
   {
@@ -121939,7 +121939,7 @@
    },
    "ok": true,
    "result": {
-    "text": "# MiningFrigate <!-- qn: MiningFrigate -->\n\n## Table of contents\n\n- 2 Appendices\n\n**MiningFrigateRequirementsDef** (requirement def) <!-- qn: MiningFrigate::MiningFrigateRequirementsDef -->\n\n## 2 Appendices <!-- qn: MiningFrigate::Appendices -->\n\nNotes.\n"
+    "text": "# MiningFrigate <!-- qn: MiningFrigate -->\n\n## Table of contents\n\n- 2 Appendices\n\n1 **MiningFrigateRequirementsDef** (requirement def) <!-- qn: MiningFrigate::MiningFrigateRequirementsDef -->\n\n1.1 **MFRQ01 OreExtractionEfficiencyRequirement** (requirement) <!-- qn: MiningFrigate::MiningFrigateRequirementsDef::OreExtractionEfficiencyRequirement -->\n\nThe Mining Frigate shall extract ore at an efficiency of at least 85 percent.\n\n1.1.1 **MFRQ01_1 ExtractorYield** (requirement) <!-- qn: MiningFrigate::MiningFrigateRequirementsDef::OreExtractionEfficiencyRequirement::ExtractorYield -->\n\nThe extractor shall yield at least 40 tonnes per hour.\n\n1.1.2 **MFRQ01_2 ExtractorWear** (requirement) <!-- qn: MiningFrigate::MiningFrigateRequirementsDef::OreExtractionEfficiencyRequirement::ExtractorWear -->\n\nThe extractor shall run 500 hours between services.\n\n1.2 **MFRQ02 CargoCapacityRequirement** (requirement) <!-- qn: MiningFrigate::MiningFrigateRequirementsDef::CargoCapacityRequirement -->\n\nThe cargo hold shall carry at least 12000 tonnes of ore.\n\n1.3 **MFRQ03 ShieldRequirement** (requirement) <!-- qn: MiningFrigate::MiningFrigateRequirementsDef::ShieldRequirement -->\n\nThe shield shall withstand 3 hits.\n\n## 2 Appendices <!-- qn: MiningFrigate::Appendices -->\n\nNotes.\n"
    }
   },
   {
@@ -122082,7 +122082,7 @@
    },
    "ok": true,
    "result": {
-    "text": "# Performance Requirements <!-- qn: VehicleSpec::'Performance Requirements' -->\n\n## Table of contents\n\n- 3 Acceleration\n\nScope of the performance requirements.\n\nRules that apply to every requirement:\n- mass is measured fully loaded\n- range uses the standard cycle\n\n**R1 massLimit** (requirement) <!-- qn: VehicleSpec::'Performance Requirements'::massLimit -->\n\nThe vehicle mass shall not exceed 2000 kg.\n\n- Satisfied by: vehicle\n- Verified by: weighVehicle\n- Derives: R2 chassisMass\n\n**R2 chassisMass** (requirement) <!-- qn: VehicleSpec::'Performance Requirements'::chassisMass -->\n\nThe chassis mass shall not exceed 600 kg.\n\n- Derived from: R1 massLimit\n\nModel elements: part def TestRig\n\n## 3 Acceleration <!-- qn: VehicleSpec::'Performance Requirements'::Acceleration -->\n\n**R3 accel** (requirement) <!-- qn: VehicleSpec::'Performance Requirements'::Acceleration::accel -->\n\nThe vehicle shall accelerate from 0 to 100 km/h in under 8 s.\n"
+    "text": "# Performance Requirements <!-- qn: VehicleSpec::'Performance Requirements' -->\n\n## Table of contents\n\n- 3 Acceleration\n\nScope of the performance requirements.\n\nRules that apply to every requirement:\n- mass is measured fully loaded\n- range uses the standard cycle\n\n1 **R1 massLimit** (requirement) <!-- qn: VehicleSpec::'Performance Requirements'::massLimit -->\n\nThe vehicle mass shall not exceed 2000 kg.\n\n- Satisfied by: vehicle\n- Verified by: weighVehicle\n- Derives: R2 chassisMass\n\n2 **R2 chassisMass** (requirement) <!-- qn: VehicleSpec::'Performance Requirements'::chassisMass -->\n\nThe chassis mass shall not exceed 600 kg.\n\n- Derived from: R1 massLimit\n\nModel elements: part def TestRig\n\n## 3 Acceleration <!-- qn: VehicleSpec::'Performance Requirements'::Acceleration -->\n\n3.1 **R3 accel** (requirement) <!-- qn: VehicleSpec::'Performance Requirements'::Acceleration::accel -->\n\nThe vehicle shall accelerate from 0 to 100 km/h in under 8 s.\n"
    }
   },
   {
@@ -140379,7 +140379,7 @@
    },
    "ok": true,
    "result": {
-    "text": "# Model <!-- qn: Model -->\n\nEmergency dispatch architecture: takes 911 calls and sends responders to incidents.\n\n**REQ-1 AnswerWithinTenSeconds** (requirement) <!-- qn: Model::AnswerWithinTenSeconds -->\n\nThe system shall answer 90 percent of 911 calls within 10 seconds of arrival.\n\n- Satisfied by: CallSystem\n\n**REQ-2 DispatchWithinSixtySeconds** (requirement) <!-- qn: Model::DispatchWithinSixtySeconds -->\n\nThe system shall dispatch a responder within 60 seconds of call answer for high-priority incidents.\n\n- Satisfied by: CadSystem\n\nModel elements: part def EmergencyResponse, part def CallHandling, part def IncidentDispatch, part def Caller, part def CallTaker, part def Dispatcher, part def Responder, part def Psap, part def ResponderAgency, action def AnswerCall, action def ClassifyIncident, action def AssignResponder, action def SendResponder, action def TrackIncident, action def HandleEmergency, part def CallSystem, part def CadSystem, part def RadioSystem, part def VehicleLocator, part operations, part dispatchSystems, item def EmergencyCall, item def IncidentReport, item def DispatchOrder, item def UnitStatus, item def Nena_i3, item def P25Radio, action def ReceiveCall, action def RecordIncident, action def RecommendUnit, action def TransmitOrder, action def ReportUnitPosition, allocation (unnamed), allocation (unnamed), allocation (unnamed), allocation (unnamed), allocation (unnamed), allocation (unnamed), allocation (unnamed), allocation (unnamed), allocation (unnamed), allocation (unnamed), flow callToRecord, flow incidentToRecommend, flow recommendToTransmit, flow positionToRecommend\n"
+    "text": "# Model <!-- qn: Model -->\n\nEmergency dispatch architecture: takes 911 calls and sends responders to incidents.\n\n1 **REQ-1 AnswerWithinTenSeconds** (requirement) <!-- qn: Model::AnswerWithinTenSeconds -->\n\nThe system shall answer 90 percent of 911 calls within 10 seconds of arrival.\n\n- Satisfied by: CallSystem\n\n2 **REQ-2 DispatchWithinSixtySeconds** (requirement) <!-- qn: Model::DispatchWithinSixtySeconds -->\n\nThe system shall dispatch a responder within 60 seconds of call answer for high-priority incidents.\n\n- Satisfied by: CadSystem\n\nModel elements: part def EmergencyResponse, part def CallHandling, part def IncidentDispatch, part def Caller, part def CallTaker, part def Dispatcher, part def Responder, part def Psap, part def ResponderAgency, action def AnswerCall, action def ClassifyIncident, action def AssignResponder, action def SendResponder, action def TrackIncident, action def HandleEmergency, part def CallSystem, part def CadSystem, part def RadioSystem, part def VehicleLocator, part operations, part dispatchSystems, item def EmergencyCall, item def IncidentReport, item def DispatchOrder, item def UnitStatus, item def Nena_i3, item def P25Radio, action def ReceiveCall, action def RecordIncident, action def RecommendUnit, action def TransmitOrder, action def ReportUnitPosition, allocation (unnamed), allocation (unnamed), allocation (unnamed), allocation (unnamed), allocation (unnamed), allocation (unnamed), allocation (unnamed), allocation (unnamed), allocation (unnamed), allocation (unnamed), flow callToRecord, flow incidentToRecommend, flow recommendToTransmit, flow positionToRecommend\n"
    }
   },
   {
@@ -158684,7 +158684,7 @@
    },
    "ok": true,
    "result": {
-    "text": "# Model <!-- qn: Model -->\n\nEmergency dispatch architecture: takes 911 calls and sends responders to incidents.\n\n**R1 AnswerWithinTenSeconds** (requirement) <!-- qn: Model::AnswerWithinTenSeconds -->\n\nThe call system shall deliver 90 percent of 911 calls to a call-taker within 10 seconds of arrival.\n\n- Satisfied by: CallSystem\n\n**R2 DispatchWithinSixtySeconds** (requirement) <!-- qn: Model::DispatchWithinSixtySeconds -->\n\nThe dispatch system shall transmit a dispatch order within 60 seconds of the incident record being completed.\n\n- Satisfied by: DispatchSystem\n\nModel elements: part def EmergencyResponse, part def CallHandling, part def ResponderDispatch, part def Caller, part def CallTaker, part def Dispatcher, part def Responder, part def Psap, part def ResponderAgency, item def EmergencyReport, item def IncidentRecord, item def DispatchOrder, item def StatusUpdate, part def OperationalNodes, part operations, action def AnswerCall, action def CaptureIncidentDetails, action def SelectResponder, action def DispatchResponder, action def TrackResponse, action def HandleEmergency, part def CallSystem, part def DispatchSystem, part def MobileTerminal, part def DispatchSystems, part systems, action def ReceiveCallSignal, action def RecordIncident, action def RecommendUnit, action def TransmitOrder, action def ReportUnitStatus, flow fnCallData, flow fnIncident, flow fnOrder, flow fnStatus, allocation (unnamed), allocation (unnamed), allocation (unnamed), allocation (unnamed), allocation (unnamed), allocation (unnamed), allocation (unnamed), allocation (unnamed), allocation (unnamed), allocation (unnamed), item def NenaI3, item def CapCoding\n"
+    "text": "# Model <!-- qn: Model -->\n\nEmergency dispatch architecture: takes 911 calls and sends responders to incidents.\n\n1 **R1 AnswerWithinTenSeconds** (requirement) <!-- qn: Model::AnswerWithinTenSeconds -->\n\nThe call system shall deliver 90 percent of 911 calls to a call-taker within 10 seconds of arrival.\n\n- Satisfied by: CallSystem\n\n2 **R2 DispatchWithinSixtySeconds** (requirement) <!-- qn: Model::DispatchWithinSixtySeconds -->\n\nThe dispatch system shall transmit a dispatch order within 60 seconds of the incident record being completed.\n\n- Satisfied by: DispatchSystem\n\nModel elements: part def EmergencyResponse, part def CallHandling, part def ResponderDispatch, part def Caller, part def CallTaker, part def Dispatcher, part def Responder, part def Psap, part def ResponderAgency, item def EmergencyReport, item def IncidentRecord, item def DispatchOrder, item def StatusUpdate, part def OperationalNodes, part operations, action def AnswerCall, action def CaptureIncidentDetails, action def SelectResponder, action def DispatchResponder, action def TrackResponse, action def HandleEmergency, part def CallSystem, part def DispatchSystem, part def MobileTerminal, part def DispatchSystems, part systems, action def ReceiveCallSignal, action def RecordIncident, action def RecommendUnit, action def TransmitOrder, action def ReportUnitStatus, flow fnCallData, flow fnIncident, flow fnOrder, flow fnStatus, allocation (unnamed), allocation (unnamed), allocation (unnamed), allocation (unnamed), allocation (unnamed), allocation (unnamed), allocation (unnamed), allocation (unnamed), allocation (unnamed), allocation (unnamed), item def NenaI3, item def CapCoding\n"
    }
   },
   {
@@ -202577,7 +202577,8 @@
      "performingOrganization",
      "margin",
      "turns",
-     "tag"
+     "tag",
+     "status (attribute)"
     ],
     "attributeColumns": [
      "successCriteria",
@@ -202588,14 +202589,15 @@
      "performingOrganization",
      "margin",
      "turns",
-     "tag"
+     "tag",
+     "status"
     ],
     "summary": {
-     "total": 4,
+     "total": 11,
      "covered": 0,
-     "noVerification": 0,
-     "notSatisfied": 4,
-     "partlySatisfied": 0,
+     "noVerification": 4,
+     "notSatisfied": 5,
+     "partlySatisfied": 2,
      "percentCovered": 0
     },
     "rows": [
@@ -202672,6 +202674,159 @@
       "verifiedBy": [],
       "status": "not satisfied",
       "editable": true
+     },
+     {
+      "kind": "requirement",
+      "number": "5",
+      "depth": 0,
+      "qn": "Spec::Sp",
+      "id": "",
+      "name": "Sp",
+      "satisfiedBy": [
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "via": "C1 one"
+       },
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "via": "C1 one"
+       }
+      ],
+      "usages": {
+       "satisfied": 2,
+       "total": 3
+      },
+      "methods": [],
+      "verifiedBy": [],
+      "status": "partly satisfied",
+      "editable": true
+     },
+     {
+      "kind": "requirement",
+      "number": "6",
+      "depth": 0,
+      "qn": "Spec::cap",
+      "id": "C",
+      "name": "cap",
+      "satisfiedBy": [
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "via": "children"
+       }
+      ],
+      "usages": {
+       "satisfied": 2,
+       "total": 3
+      },
+      "methods": [],
+      "verifiedBy": [],
+      "status": "partly satisfied",
+      "editable": true
+     },
+     {
+      "kind": "requirement",
+      "number": "6.1",
+      "depth": 1,
+      "qn": "Spec::cap::one",
+      "id": "C1",
+      "name": "one",
+      "satisfiedBy": [
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "statementKey": "file:///ws/crates/sysml-core/tests/golden/tools/attr-matrix/spec.sysml#1438"
+       }
+      ],
+      "methods": [],
+      "verifiedBy": [],
+      "status": "no verification",
+      "editable": true,
+      "attributes": {
+       "status": "done"
+      }
+     },
+     {
+      "kind": "requirement",
+      "number": "6.1.1",
+      "depth": 2,
+      "qn": "Spec::cap::one::crit",
+      "id": "C1.1",
+      "name": "crit",
+      "satisfiedBy": [
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "via": "C1 one"
+       }
+      ],
+      "methods": [],
+      "verifiedBy": [],
+      "status": "no verification",
+      "editable": true,
+      "attributes": {
+       "status": "todo"
+      }
+     },
+     {
+      "kind": "requirement",
+      "number": "6.2",
+      "depth": 1,
+      "qn": "Spec::cap::two",
+      "id": "C2",
+      "name": "two",
+      "satisfiedBy": [],
+      "methods": [],
+      "verifiedBy": [],
+      "status": "not satisfied",
+      "editable": true,
+      "attributes": {
+       "status": "open"
+      }
+     },
+     {
+      "kind": "requirement",
+      "number": "6.3",
+      "depth": 1,
+      "qn": "Spec::cap::three",
+      "id": "C3",
+      "name": "three",
+      "satisfiedBy": [
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "via": "children"
+       }
+      ],
+      "usages": {
+       "satisfied": 1,
+       "total": 1
+      },
+      "methods": [],
+      "verifiedBy": [],
+      "status": "no verification",
+      "editable": true
+     },
+     {
+      "kind": "requirement",
+      "number": "6.3.1",
+      "depth": 2,
+      "qn": "Spec::cap::three::deep",
+      "id": "C3.1",
+      "name": "deep",
+      "satisfiedBy": [
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "statementKey": "file:///ws/crates/sysml-core/tests/golden/tools/attr-matrix/spec.sysml#1466"
+       }
+      ],
+      "methods": [],
+      "verifiedBy": [],
+      "status": "no verification",
+      "editable": true
      }
     ]
    }
@@ -202685,7 +202840,7 @@
    },
    "ok": true,
    "result": {
-    "text": "| Number | Id | Name | Satisfied by | Verification method | Verified by | Status | successCriteria | facility | phase | acceptanceRequirement | preflightAcceptance | performingOrganization | margin | turns | tag |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| 1 |  | FlightRequirement | [0 of 1 usage] |  |  | not satisfied |  | Pad 39 |  |  |  |  | 1.5 [1] | 3 | t |\n| 2 | R1 | dispatchTime |  |  |  | not satisfied | 95% in \"60\" s, \\| piped |  | NasaSE::VerificationPhase::qualification | true |  |  |  |  |  |\n| 3 | R2 | boot |  |  |  | not satisfied | boots | Pad 39 |  |  |  |  | 1.5 [1] | 3 | t |\n| 4 | R3 | plain |  |  |  | not satisfied |  |  |  |  |  |  |  |  |  |\n"
+    "text": "| Number | Id | Name | Satisfied by | Verification method | Verified by | Status | successCriteria | facility | phase | acceptanceRequirement | preflightAcceptance | performingOrganization | margin | turns | tag | status (attribute) |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| 1 |  | FlightRequirement | [0 of 1 usage] |  |  | not satisfied |  | Pad 39 |  |  |  |  | 1.5 [1] | 3 | t |  |\n| 2 | R1 | dispatchTime |  |  |  | not satisfied | 95% in \"60\" s, \\| piped |  | NasaSE::VerificationPhase::qualification | true |  |  |  |  |  |  |\n| 3 | R2 | boot |  |  |  | not satisfied | boots | Pad 39 |  |  |  |  | 1.5 [1] | 3 | t |  |\n| 4 | R3 | plain |  |  |  | not satisfied |  |  |  |  |  |  |  |  |  |  |\n| 5 |  | Sp | impl (via C1 one); impl (via C1 one) [2 of 3 usages] |  |  | partly satisfied |  |  |  |  |  |  |  |  |  |  |\n| 6 | C | cap | impl (via children) [2 of 3 child requirements] |  |  | partly satisfied |  |  |  |  |  |  |  |  |  |  |\n| 6.1 | C1 | one | impl |  |  | no verification |  |  |  |  |  |  |  |  |  | done |\n| 6.1.1 | C1.1 | crit | impl (via C1 one) |  |  | no verification |  |  |  |  |  |  |  |  |  | todo |\n| 6.2 | C2 | two |  |  |  | not satisfied |  |  |  |  |  |  |  |  |  | open |\n| 6.3 | C3 | three | impl (via children) [1 of 1 child requirement] |  |  | no verification |  |  |  |  |  |  |  |  |  |  |\n| 6.3.1 | C3.1 | deep | impl |  |  | no verification |  |  |  |  |  |  |  |  |  |  |\n"
    }
   },
   {
@@ -202697,7 +202852,7 @@
    },
    "ok": true,
    "result": {
-    "text": "Number,Id,Name,Satisfied by,Verification method,Verified by,Status,successCriteria,facility,phase,acceptanceRequirement,preflightAcceptance,performingOrganization,margin,turns,tag\r\n1,,FlightRequirement,[0 of 1 usage],,,not satisfied,,Pad 39,,,,,1.5 [1],3,t\r\n2,R1,dispatchTime,,,,not satisfied,\"95% in \"\"60\"\" s, | piped\",,NasaSE::VerificationPhase::qualification,true,,,,,\r\n3,R2,boot,,,,not satisfied,boots,Pad 39,,,,,1.5 [1],3,t\r\n4,R3,plain,,,,not satisfied,,,,,,,,,\r\n"
+    "text": "Number,Id,Name,Satisfied by,Verification method,Verified by,Status,successCriteria,facility,phase,acceptanceRequirement,preflightAcceptance,performingOrganization,margin,turns,tag,status (attribute)\r\n1,,FlightRequirement,[0 of 1 usage],,,not satisfied,,Pad 39,,,,,1.5 [1],3,t,\r\n2,R1,dispatchTime,,,,not satisfied,\"95% in \"\"60\"\" s, | piped\",,NasaSE::VerificationPhase::qualification,true,,,,,,\r\n3,R2,boot,,,,not satisfied,boots,Pad 39,,,,,1.5 [1],3,t,\r\n4,R3,plain,,,,not satisfied,,,,,,,,,,\r\n5,,Sp,impl (via C1 one); impl (via C1 one) [2 of 3 usages],,,partly satisfied,,,,,,,,,,\r\n6,C,cap,impl (via children) [2 of 3 child requirements],,,partly satisfied,,,,,,,,,,\r\n6.1,C1,one,impl,,,no verification,,,,,,,,,,done\r\n6.1.1,C1.1,crit,impl (via C1 one),,,no verification,,,,,,,,,,todo\r\n6.2,C2,two,,,,not satisfied,,,,,,,,,,open\r\n6.3,C3,three,impl (via children) [1 of 1 child requirement],,,no verification,,,,,,,,,,\r\n6.3.1,C3.1,deep,impl,,,no verification,,,,,,,,,,\r\n"
    }
   },
   {
@@ -202810,7 +202965,8 @@
      "performingOrganization",
      "margin",
      "turns",
-     "tag"
+     "tag",
+     "status (attribute)"
     ],
     "attributeColumns": [
      "successCriteria",
@@ -202821,14 +202977,15 @@
      "performingOrganization",
      "margin",
      "turns",
-     "tag"
+     "tag",
+     "status"
     ],
     "summary": {
-     "total": 4,
+     "total": 11,
      "covered": 0,
-     "noVerification": 0,
-     "notSatisfied": 4,
-     "partlySatisfied": 0,
+     "noVerification": 4,
+     "notSatisfied": 5,
+     "partlySatisfied": 2,
      "percentCovered": 0
     },
     "rows": [
@@ -202905,6 +203062,159 @@
       "verifiedBy": [],
       "status": "not satisfied",
       "editable": true
+     },
+     {
+      "kind": "requirement",
+      "number": "5",
+      "depth": 0,
+      "qn": "Spec::Sp",
+      "id": "",
+      "name": "Sp",
+      "satisfiedBy": [
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "via": "C1 one"
+       },
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "via": "C1 one"
+       }
+      ],
+      "usages": {
+       "satisfied": 2,
+       "total": 3
+      },
+      "methods": [],
+      "verifiedBy": [],
+      "status": "partly satisfied",
+      "editable": true
+     },
+     {
+      "kind": "requirement",
+      "number": "6",
+      "depth": 0,
+      "qn": "Spec::cap",
+      "id": "C",
+      "name": "cap",
+      "satisfiedBy": [
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "via": "children"
+       }
+      ],
+      "usages": {
+       "satisfied": 2,
+       "total": 3
+      },
+      "methods": [],
+      "verifiedBy": [],
+      "status": "partly satisfied",
+      "editable": true
+     },
+     {
+      "kind": "requirement",
+      "number": "6.1",
+      "depth": 1,
+      "qn": "Spec::cap::one",
+      "id": "C1",
+      "name": "one",
+      "satisfiedBy": [
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "statementKey": "file:///ws/crates/sysml-core/tests/golden/tools/attr-matrix/spec.sysml#1438"
+       }
+      ],
+      "methods": [],
+      "verifiedBy": [],
+      "status": "no verification",
+      "editable": true,
+      "attributes": {
+       "status": "done"
+      }
+     },
+     {
+      "kind": "requirement",
+      "number": "6.1.1",
+      "depth": 2,
+      "qn": "Spec::cap::one::crit",
+      "id": "C1.1",
+      "name": "crit",
+      "satisfiedBy": [
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "via": "C1 one"
+       }
+      ],
+      "methods": [],
+      "verifiedBy": [],
+      "status": "no verification",
+      "editable": true,
+      "attributes": {
+       "status": "todo"
+      }
+     },
+     {
+      "kind": "requirement",
+      "number": "6.2",
+      "depth": 1,
+      "qn": "Spec::cap::two",
+      "id": "C2",
+      "name": "two",
+      "satisfiedBy": [],
+      "methods": [],
+      "verifiedBy": [],
+      "status": "not satisfied",
+      "editable": true,
+      "attributes": {
+       "status": "open"
+      }
+     },
+     {
+      "kind": "requirement",
+      "number": "6.3",
+      "depth": 1,
+      "qn": "Spec::cap::three",
+      "id": "C3",
+      "name": "three",
+      "satisfiedBy": [
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "via": "children"
+       }
+      ],
+      "usages": {
+       "satisfied": 1,
+       "total": 1
+      },
+      "methods": [],
+      "verifiedBy": [],
+      "status": "no verification",
+      "editable": true
+     },
+     {
+      "kind": "requirement",
+      "number": "6.3.1",
+      "depth": 2,
+      "qn": "Spec::cap::three::deep",
+      "id": "C3.1",
+      "name": "deep",
+      "satisfiedBy": [
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "statementKey": "file:///ws/crates/sysml-core/tests/golden/tools/attr-matrix/spec.sysml#1466"
+       }
+      ],
+      "methods": [],
+      "verifiedBy": [],
+      "status": "no verification",
+      "editable": true
      }
     ]
    }
@@ -202942,14 +203252,15 @@
      "performingOrganization",
      "margin",
      "turns",
-     "tag"
+     "tag",
+     "status"
     ],
     "summary": {
-     "total": 4,
+     "total": 11,
      "covered": 0,
-     "noVerification": 0,
-     "notSatisfied": 4,
-     "partlySatisfied": 0,
+     "noVerification": 4,
+     "notSatisfied": 5,
+     "partlySatisfied": 2,
      "percentCovered": 0
     },
     "rows": [
@@ -203018,6 +203329,150 @@
       "verifiedBy": [],
       "status": "not satisfied",
       "editable": true
+     },
+     {
+      "kind": "requirement",
+      "number": "5",
+      "depth": 0,
+      "qn": "Spec::Sp",
+      "id": "",
+      "name": "Sp",
+      "satisfiedBy": [
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "via": "C1 one"
+       },
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "via": "C1 one"
+       }
+      ],
+      "usages": {
+       "satisfied": 2,
+       "total": 3
+      },
+      "methods": [],
+      "verifiedBy": [],
+      "status": "partly satisfied",
+      "editable": true
+     },
+     {
+      "kind": "requirement",
+      "number": "6",
+      "depth": 0,
+      "qn": "Spec::cap",
+      "id": "C",
+      "name": "cap",
+      "satisfiedBy": [
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "via": "children"
+       }
+      ],
+      "usages": {
+       "satisfied": 2,
+       "total": 3
+      },
+      "methods": [],
+      "verifiedBy": [],
+      "status": "partly satisfied",
+      "editable": true
+     },
+     {
+      "kind": "requirement",
+      "number": "6.1",
+      "depth": 1,
+      "qn": "Spec::cap::one",
+      "id": "C1",
+      "name": "one",
+      "satisfiedBy": [
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "statementKey": "file:///ws/crates/sysml-core/tests/golden/tools/attr-matrix/spec.sysml#1438"
+       }
+      ],
+      "methods": [],
+      "verifiedBy": [],
+      "status": "no verification",
+      "editable": true
+     },
+     {
+      "kind": "requirement",
+      "number": "6.1.1",
+      "depth": 2,
+      "qn": "Spec::cap::one::crit",
+      "id": "C1.1",
+      "name": "crit",
+      "satisfiedBy": [
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "via": "C1 one"
+       }
+      ],
+      "methods": [],
+      "verifiedBy": [],
+      "status": "no verification",
+      "editable": true
+     },
+     {
+      "kind": "requirement",
+      "number": "6.2",
+      "depth": 1,
+      "qn": "Spec::cap::two",
+      "id": "C2",
+      "name": "two",
+      "satisfiedBy": [],
+      "methods": [],
+      "verifiedBy": [],
+      "status": "not satisfied",
+      "editable": true
+     },
+     {
+      "kind": "requirement",
+      "number": "6.3",
+      "depth": 1,
+      "qn": "Spec::cap::three",
+      "id": "C3",
+      "name": "three",
+      "satisfiedBy": [
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "via": "children"
+       }
+      ],
+      "usages": {
+       "satisfied": 1,
+       "total": 1
+      },
+      "methods": [],
+      "verifiedBy": [],
+      "status": "no verification",
+      "editable": true
+     },
+     {
+      "kind": "requirement",
+      "number": "6.3.1",
+      "depth": 2,
+      "qn": "Spec::cap::three::deep",
+      "id": "C3.1",
+      "name": "deep",
+      "satisfiedBy": [
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "statementKey": "file:///ws/crates/sysml-core/tests/golden/tools/attr-matrix/spec.sysml#1466"
+       }
+      ],
+      "methods": [],
+      "verifiedBy": [],
+      "status": "no verification",
+      "editable": true
      }
     ]
    }
@@ -203050,14 +203505,15 @@
      "performingOrganization",
      "margin",
      "turns",
-     "tag"
+     "tag",
+     "status"
     ],
     "summary": {
-     "total": 4,
+     "total": 11,
      "covered": 0,
-     "noVerification": 0,
-     "notSatisfied": 4,
-     "partlySatisfied": 0,
+     "noVerification": 4,
+     "notSatisfied": 5,
+     "partlySatisfied": 2,
      "percentCovered": 0
     },
     "rows": [
@@ -203116,6 +203572,150 @@
       "verifiedBy": [],
       "status": "not satisfied",
       "editable": true
+     },
+     {
+      "kind": "requirement",
+      "number": "5",
+      "depth": 0,
+      "qn": "Spec::Sp",
+      "id": "",
+      "name": "Sp",
+      "satisfiedBy": [
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "via": "C1 one"
+       },
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "via": "C1 one"
+       }
+      ],
+      "usages": {
+       "satisfied": 2,
+       "total": 3
+      },
+      "methods": [],
+      "verifiedBy": [],
+      "status": "partly satisfied",
+      "editable": true
+     },
+     {
+      "kind": "requirement",
+      "number": "6",
+      "depth": 0,
+      "qn": "Spec::cap",
+      "id": "C",
+      "name": "cap",
+      "satisfiedBy": [
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "via": "children"
+       }
+      ],
+      "usages": {
+       "satisfied": 2,
+       "total": 3
+      },
+      "methods": [],
+      "verifiedBy": [],
+      "status": "partly satisfied",
+      "editable": true
+     },
+     {
+      "kind": "requirement",
+      "number": "6.1",
+      "depth": 1,
+      "qn": "Spec::cap::one",
+      "id": "C1",
+      "name": "one",
+      "satisfiedBy": [
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "statementKey": "file:///ws/crates/sysml-core/tests/golden/tools/attr-matrix/spec.sysml#1438"
+       }
+      ],
+      "methods": [],
+      "verifiedBy": [],
+      "status": "no verification",
+      "editable": true
+     },
+     {
+      "kind": "requirement",
+      "number": "6.1.1",
+      "depth": 2,
+      "qn": "Spec::cap::one::crit",
+      "id": "C1.1",
+      "name": "crit",
+      "satisfiedBy": [
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "via": "C1 one"
+       }
+      ],
+      "methods": [],
+      "verifiedBy": [],
+      "status": "no verification",
+      "editable": true
+     },
+     {
+      "kind": "requirement",
+      "number": "6.2",
+      "depth": 1,
+      "qn": "Spec::cap::two",
+      "id": "C2",
+      "name": "two",
+      "satisfiedBy": [],
+      "methods": [],
+      "verifiedBy": [],
+      "status": "not satisfied",
+      "editable": true
+     },
+     {
+      "kind": "requirement",
+      "number": "6.3",
+      "depth": 1,
+      "qn": "Spec::cap::three",
+      "id": "C3",
+      "name": "three",
+      "satisfiedBy": [
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "via": "children"
+       }
+      ],
+      "usages": {
+       "satisfied": 1,
+       "total": 1
+      },
+      "methods": [],
+      "verifiedBy": [],
+      "status": "no verification",
+      "editable": true
+     },
+     {
+      "kind": "requirement",
+      "number": "6.3.1",
+      "depth": 2,
+      "qn": "Spec::cap::three::deep",
+      "id": "C3.1",
+      "name": "deep",
+      "satisfiedBy": [
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "statementKey": "file:///ws/crates/sysml-core/tests/golden/tools/attr-matrix/spec.sysml#1466"
+       }
+      ],
+      "methods": [],
+      "verifiedBy": [],
+      "status": "no verification",
+      "editable": true
      }
     ]
    }
@@ -203130,7 +203730,7 @@
     ]
    },
    "ok": false,
-   "error": "Unknown attribute column: nope. Available: successCriteria, facility, phase, acceptanceRequirement, preflightAcceptance, performingOrganization, margin, turns, tag."
+   "error": "Unknown attribute column: nope. Available: successCriteria, facility, phase, acceptanceRequirement, preflightAcceptance, performingOrganization, margin, turns, tag, status."
   },
   {
    "workspace": "crates/sysml-core/tests/golden/tools/attr-matrix",
@@ -203145,7 +203745,7 @@
    },
    "ok": true,
    "result": {
-    "text": "Number,Id,Name,Satisfied by,Verification method,Verified by,Status,phase,margin\r\n1,,FlightRequirement,[0 of 1 usage],,,not satisfied,,1.5 [1]\r\n2,R1,dispatchTime,,,,not satisfied,NasaSE::VerificationPhase::qualification,\r\n3,R2,boot,,,,not satisfied,,1.5 [1]\r\n4,R3,plain,,,,not satisfied,,\r\n"
+    "text": "Number,Id,Name,Satisfied by,Verification method,Verified by,Status,phase,margin\r\n1,,FlightRequirement,[0 of 1 usage],,,not satisfied,,1.5 [1]\r\n2,R1,dispatchTime,,,,not satisfied,NasaSE::VerificationPhase::qualification,\r\n3,R2,boot,,,,not satisfied,,1.5 [1]\r\n4,R3,plain,,,,not satisfied,,\r\n5,,Sp,impl (via C1 one); impl (via C1 one) [2 of 3 usages],,,partly satisfied,,\r\n6,C,cap,impl (via children) [2 of 3 child requirements],,,partly satisfied,,\r\n6.1,C1,one,impl,,,no verification,,\r\n6.1.1,C1.1,crit,impl (via C1 one),,,no verification,,\r\n6.2,C2,two,,,,not satisfied,,\r\n6.3,C3,three,impl (via children) [1 of 1 child requirement],,,no verification,,\r\n6.3.1,C3.1,deep,impl,,,no verification,,\r\n"
    }
   },
   {
@@ -203157,7 +203757,7 @@
    },
    "ok": true,
    "result": {
-    "text": "| Number | Id | Name | Satisfied by | Verification method | Verified by | Status | successCriteria | facility | phase | acceptanceRequirement | preflightAcceptance | performingOrganization | margin | turns | tag |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| 1 |  | FlightRequirement | [0 of 1 usage] |  |  | not satisfied |  | Pad 39 |  |  |  |  | 1.5 [1] | 3 | t |\n| 2 | R1 | dispatchTime |  |  |  | not satisfied | 95% in \"60\" s, \\| piped |  | NasaSE::VerificationPhase::qualification | true |  |  |  |  |  |\n| 3 | R2 | boot |  |  |  | not satisfied | boots | Pad 39 |  |  |  |  | 1.5 [1] | 3 | t |\n| 4 | R3 | plain |  |  |  | not satisfied |  |  |  |  |  |  |  |  |  |\n"
+    "text": "| Number | Id | Name | Satisfied by | Verification method | Verified by | Status | successCriteria | facility | phase | acceptanceRequirement | preflightAcceptance | performingOrganization | margin | turns | tag | status (attribute) |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| 1 |  | FlightRequirement | [0 of 1 usage] |  |  | not satisfied |  | Pad 39 |  |  |  |  | 1.5 [1] | 3 | t |  |\n| 2 | R1 | dispatchTime |  |  |  | not satisfied | 95% in \"60\" s, \\| piped |  | NasaSE::VerificationPhase::qualification | true |  |  |  |  |  |  |\n| 3 | R2 | boot |  |  |  | not satisfied | boots | Pad 39 |  |  |  |  | 1.5 [1] | 3 | t |  |\n| 4 | R3 | plain |  |  |  | not satisfied |  |  |  |  |  |  |  |  |  |  |\n| 5 |  | Sp | impl (via C1 one); impl (via C1 one) [2 of 3 usages] |  |  | partly satisfied |  |  |  |  |  |  |  |  |  |  |\n| 6 | C | cap | impl (via children) [2 of 3 child requirements] |  |  | partly satisfied |  |  |  |  |  |  |  |  |  |  |\n| 6.1 | C1 | one | impl |  |  | no verification |  |  |  |  |  |  |  |  |  | done |\n| 6.1.1 | C1.1 | crit | impl (via C1 one) |  |  | no verification |  |  |  |  |  |  |  |  |  | todo |\n| 6.2 | C2 | two |  |  |  | not satisfied |  |  |  |  |  |  |  |  |  | open |\n| 6.3 | C3 | three | impl (via children) [1 of 1 child requirement] |  |  | no verification |  |  |  |  |  |  |  |  |  |  |\n| 6.3.1 | C3.1 | deep | impl |  |  | no verification |  |  |  |  |  |  |  |  |  |  |\n"
    }
   },
   {

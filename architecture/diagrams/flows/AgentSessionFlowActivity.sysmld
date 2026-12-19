@@ -1,0 +1,607 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowAgentSessionMcp::AgentSessionFlow::bridge::stepBridgeContext",
+  "sources": [
+    "logical/flows/agent-session-mcp.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::bridge::stepBridgeContext",
+      "x": 97,
+      "y": 306,
+      "w": 201,
+      "h": 94,
+      "style": {
+        "fill": "lightblue"
+      }
+    },
+    {
+      "id": "n10",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::router::stepRouteTree",
+      "x": 469,
+      "y": 470,
+      "w": 217,
+      "h": 94,
+      "style": {
+        "fill": "plum"
+      }
+    },
+    {
+      "id": "n11",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::router::stepRouteRename",
+      "x": 781,
+      "y": 1302,
+      "w": 239,
+      "h": 94,
+      "style": {
+        "fill": "plum"
+      }
+    },
+    {
+      "id": "n12",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::tools::stepTree",
+      "x": 415,
+      "y": 678,
+      "w": 325,
+      "h": 138,
+      "style": {
+        "fill": "paleturquoise"
+      }
+    },
+    {
+      "id": "n13",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::tools::stepRename",
+      "x": 1061,
+      "y": 20,
+      "w": 343,
+      "h": 380,
+      "style": {
+        "fill": "paleturquoise"
+      }
+    },
+    {
+      "id": "n14",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::planner::stepPlan",
+      "x": 1156,
+      "y": 470,
+      "w": 153,
+      "h": 94,
+      "style": {
+        "fill": "lightsalmon"
+      }
+    },
+    {
+      "id": "n15",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::engine::stepReloadFromDisk",
+      "x": 457,
+      "y": 930,
+      "w": 242,
+      "h": 94,
+      "style": {
+        "fill": "lightgray"
+      }
+    },
+    {
+      "id": "n16",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::frontEnd::stepRun",
+      "x": 497,
+      "y": 1094,
+      "w": 161,
+      "h": 94,
+      "style": {
+        "fill": "wheat"
+      }
+    },
+    {
+      "id": "n17",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::inspect::stepCheck",
+      "x": 445,
+      "y": 1258,
+      "w": 266,
+      "h": 182,
+      "style": {
+        "fill": "thistle"
+      }
+    },
+    {
+      "id": "n18",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::checker::stepCheckModel",
+      "x": 802,
+      "y": 163,
+      "w": 197,
+      "h": 94,
+      "style": {
+        "fill": "lavender"
+      }
+    },
+    {
+      "id": "n19",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::envelope::stepWrite",
+      "x": 816,
+      "y": 470,
+      "w": 169,
+      "h": 94,
+      "style": {
+        "fill": "peachpuff"
+      }
+    },
+    {
+      "id": "n2",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::bridge::stepBridgeTree",
+      "x": 107,
+      "y": 930,
+      "w": 181,
+      "h": 94,
+      "style": {
+        "fill": "lightblue"
+      }
+    },
+    {
+      "id": "n20",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::modelHost::stepApply",
+      "x": 1160,
+      "y": 700,
+      "w": 145,
+      "h": 94,
+      "style": {
+        "fill": "powderblue"
+      }
+    },
+    {
+      "id": "n21",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::modelHost::stepApplyReverse",
+      "x": 1497,
+      "y": 930,
+      "w": 192,
+      "h": 94,
+      "style": {
+        "fill": "powderblue"
+      }
+    },
+    {
+      "id": "n22",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::mcpCommand::stepServeStdio",
+      "x": 1116,
+      "y": 930,
+      "w": 233,
+      "h": 94,
+      "style": {
+        "fill": "palegreen"
+      }
+    },
+    {
+      "id": "n23",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::discovery::stepDiscover",
+      "x": 1496,
+      "y": 174,
+      "w": 195,
+      "h": 72,
+      "style": {
+        "fill": "lightcyan"
+      }
+    },
+    {
+      "id": "n24",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::hub::stepServeSocket",
+      "x": 1473,
+      "y": 470,
+      "w": 240,
+      "h": 94,
+      "style": {
+        "fill": "mistyrose"
+      }
+    },
+    {
+      "id": "n25",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::reverseHandler::stepApplyPlanRequest",
+      "x": 1445,
+      "y": 700,
+      "w": 296,
+      "h": 94,
+      "style": {
+        "fill": "lemonchiffon"
+      }
+    },
+    {
+      "id": "n3",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::bridge::stepBridgeRename",
+      "x": 799,
+      "y": 700,
+      "w": 203,
+      "h": 94,
+      "style": {
+        "fill": "lightblue"
+      }
+    },
+    {
+      "id": "n4",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::server::stepServeContext",
+      "x": 79,
+      "y": 470,
+      "w": 236,
+      "h": 94,
+      "style": {
+        "fill": "lightgreen"
+      }
+    },
+    {
+      "id": "n5",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::server::stepServeTree",
+      "x": 89,
+      "y": 1094,
+      "w": 216,
+      "h": 94,
+      "style": {
+        "fill": "lightgreen"
+      }
+    },
+    {
+      "id": "n6",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::server::stepServeRename",
+      "x": 782,
+      "y": 930,
+      "w": 238,
+      "h": 94,
+      "style": {
+        "fill": "lightgreen"
+      }
+    },
+    {
+      "id": "n7",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::uiDriver::stepContext",
+      "x": 20,
+      "y": 634,
+      "w": 354,
+      "h": 226,
+      "style": {
+        "fill": "khaki"
+      }
+    },
+    {
+      "id": "n8",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::host::stepForwardTree",
+      "x": 474,
+      "y": 163,
+      "w": 208,
+      "h": 94,
+      "style": {
+        "fill": "pink"
+      }
+    },
+    {
+      "id": "n9",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::host::stepForwardRename",
+      "x": 786,
+      "y": 1094,
+      "w": 230,
+      "h": 94,
+      "style": {
+        "fill": "pink"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowAgentSessionMcp::AgentSessionFlow",
+        "kind": "succession",
+        "ends": [
+          "bridge.stepBridgeContext",
+          "server.stepServeContext"
+        ]
+      },
+      "source": "n1",
+      "target": "n4"
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "FlowAgentSessionMcp::AgentSessionFlow",
+        "kind": "succession",
+        "ends": [
+          "frontEnd.stepRun",
+          "inspect.stepCheck"
+        ]
+      },
+      "source": "n16",
+      "target": "n17"
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "FlowAgentSessionMcp::AgentSessionFlow",
+        "kind": "succession",
+        "ends": [
+          "inspect.stepCheck",
+          "checker.stepCheckModel"
+        ]
+      },
+      "source": "n17",
+      "target": "n18"
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "FlowAgentSessionMcp::AgentSessionFlow",
+        "kind": "succession",
+        "ends": [
+          "checker.stepCheckModel",
+          "envelope.stepWrite"
+        ]
+      },
+      "source": "n18",
+      "target": "n19"
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "FlowAgentSessionMcp::AgentSessionFlow",
+        "kind": "succession",
+        "ends": [
+          "envelope.stepWrite",
+          "bridge.stepBridgeRename"
+        ]
+      },
+      "source": "n19",
+      "target": "n3"
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "FlowAgentSessionMcp::AgentSessionFlow",
+        "kind": "succession",
+        "ends": [
+          "bridge.stepBridgeRename",
+          "server.stepServeRename"
+        ]
+      },
+      "source": "n3",
+      "target": "n6"
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "FlowAgentSessionMcp::AgentSessionFlow",
+        "kind": "succession",
+        "ends": [
+          "server.stepServeRename",
+          "host.stepForwardRename"
+        ]
+      },
+      "source": "n6",
+      "target": "n9"
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "FlowAgentSessionMcp::AgentSessionFlow",
+        "kind": "succession",
+        "ends": [
+          "host.stepForwardRename",
+          "router.stepRouteRename"
+        ]
+      },
+      "source": "n9",
+      "target": "n11"
+    },
+    {
+      "id": "e17",
+      "locator": {
+        "owner": "FlowAgentSessionMcp::AgentSessionFlow",
+        "kind": "succession",
+        "ends": [
+          "router.stepRouteRename",
+          "tools.stepRename"
+        ]
+      },
+      "source": "n11",
+      "target": "n13"
+    },
+    {
+      "id": "e18",
+      "locator": {
+        "owner": "FlowAgentSessionMcp::AgentSessionFlow",
+        "kind": "succession",
+        "ends": [
+          "tools.stepRename",
+          "planner.stepPlan"
+        ]
+      },
+      "source": "n13",
+      "target": "n14"
+    },
+    {
+      "id": "e19",
+      "locator": {
+        "owner": "FlowAgentSessionMcp::AgentSessionFlow",
+        "kind": "succession",
+        "ends": [
+          "planner.stepPlan",
+          "modelHost.stepApply"
+        ]
+      },
+      "source": "n14",
+      "target": "n20"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "FlowAgentSessionMcp::AgentSessionFlow",
+        "kind": "succession",
+        "ends": [
+          "server.stepServeContext",
+          "uiDriver.stepContext"
+        ]
+      },
+      "source": "n4",
+      "target": "n7"
+    },
+    {
+      "id": "e20",
+      "locator": {
+        "owner": "FlowAgentSessionMcp::AgentSessionFlow",
+        "kind": "succession",
+        "ends": [
+          "modelHost.stepApply",
+          "mcpCommand.stepServeStdio"
+        ]
+      },
+      "source": "n20",
+      "target": "n22"
+    },
+    {
+      "id": "e21",
+      "locator": {
+        "owner": "FlowAgentSessionMcp::AgentSessionFlow",
+        "kind": "succession",
+        "ends": [
+          "mcpCommand.stepServeStdio",
+          "discovery.stepDiscover"
+        ]
+      },
+      "source": "n22",
+      "target": "n23"
+    },
+    {
+      "id": "e22",
+      "locator": {
+        "owner": "FlowAgentSessionMcp::AgentSessionFlow",
+        "kind": "succession",
+        "ends": [
+          "discovery.stepDiscover",
+          "hub.stepServeSocket"
+        ]
+      },
+      "source": "n23",
+      "target": "n24"
+    },
+    {
+      "id": "e23",
+      "locator": {
+        "owner": "FlowAgentSessionMcp::AgentSessionFlow",
+        "kind": "succession",
+        "ends": [
+          "hub.stepServeSocket",
+          "reverseHandler.stepApplyPlanRequest"
+        ]
+      },
+      "source": "n24",
+      "target": "n25"
+    },
+    {
+      "id": "e24",
+      "locator": {
+        "owner": "FlowAgentSessionMcp::AgentSessionFlow",
+        "kind": "succession",
+        "ends": [
+          "reverseHandler.stepApplyPlanRequest",
+          "modelHost.stepApplyReverse"
+        ]
+      },
+      "source": "n25",
+      "target": "n21"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "FlowAgentSessionMcp::AgentSessionFlow",
+        "kind": "succession",
+        "ends": [
+          "uiDriver.stepContext",
+          "bridge.stepBridgeTree"
+        ]
+      },
+      "source": "n7",
+      "target": "n2"
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "FlowAgentSessionMcp::AgentSessionFlow",
+        "kind": "succession",
+        "ends": [
+          "bridge.stepBridgeTree",
+          "server.stepServeTree"
+        ]
+      },
+      "source": "n2",
+      "target": "n5"
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "FlowAgentSessionMcp::AgentSessionFlow",
+        "kind": "succession",
+        "ends": [
+          "server.stepServeTree",
+          "host.stepForwardTree"
+        ]
+      },
+      "source": "n5",
+      "target": "n8"
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "FlowAgentSessionMcp::AgentSessionFlow",
+        "kind": "succession",
+        "ends": [
+          "host.stepForwardTree",
+          "router.stepRouteTree"
+        ]
+      },
+      "source": "n8",
+      "target": "n10"
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "FlowAgentSessionMcp::AgentSessionFlow",
+        "kind": "succession",
+        "ends": [
+          "router.stepRouteTree",
+          "tools.stepTree"
+        ]
+      },
+      "source": "n10",
+      "target": "n12"
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "FlowAgentSessionMcp::AgentSessionFlow",
+        "kind": "succession",
+        "ends": [
+          "tools.stepTree",
+          "engine.stepReloadFromDisk"
+        ]
+      },
+      "source": "n12",
+      "target": "n15"
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "FlowAgentSessionMcp::AgentSessionFlow",
+        "kind": "succession",
+        "ends": [
+          "engine.stepReloadFromDisk",
+          "frontEnd.stepRun"
+        ]
+      },
+      "source": "n15",
+      "target": "n16"
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "title": "AgentSessionFlow"
+  },
+  "banner": "lightblue=bridge; lightgreen=server; khaki=uiDriver; pink=host; plum=router; paleturquoise=tools; lightsalmon=planner; lightgray=engine; wheat=frontEnd; thistle=inspect; lavender=checker; peachpuff=envelope; powderblue=modelHost; palegreen=mcpCommand; lightcyan=discovery; mistyrose=hub; lemonchiffon=reverseHandler",
+  "style": {
+    "layoutDirection": "down"
+  }
+}

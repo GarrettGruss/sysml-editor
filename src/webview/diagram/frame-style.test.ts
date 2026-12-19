@@ -32,9 +32,9 @@ describe("frame, banner and node style are drawn (D112)", () => {
   it("a node style sets the fill, line and text colour on the node only, live and in an export", () => {
     const styled = vm({}, { style: { fill: "#102030", line: "red", fontColor: "blue", bold: true } });
     const live = buildSvg(styled, rel, measure).content;
-    expect(live).toContain("fill:#102030;");
-    expect(live).toContain("stroke:red;");
-    expect(live).toContain("fill:blue;");
+    expect(live).toContain('data-fill="#102030"');
+    expect(live).toContain('data-stroke="red"');
+    expect(live).toContain('data-fill="blue"');
     expect(live).toContain('font-weight="bold"');
     const exported = buildSvg(styled, rel, measure, { palette: LIGHT_PALETTE }).content;
     expect(exported).toContain('fill="#102030"');
@@ -45,6 +45,6 @@ describe("frame, banner and node style are drawn (D112)", () => {
     const two = vm({}, { style: { fill: "#102030" } });
     two.nodes.push({ id: "n2", shape: "definition", label: "B", resolved: true });
     const c = buildSvg(two, new Map([...rel, ["n2", { x: 200, y: 0, w: 120, h: 60 }]]), measure).content;
-    expect(c.split("fill:#102030;").length - 1).toBe(1);
+    expect(c.split('data-fill="#102030"').length - 1).toBe(1);
   });
 });

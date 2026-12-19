@@ -1,0 +1,41 @@
+[project]
+name = "sysml-editor-architecture"
+version = "0.1.0"
+
+[dependencies]
+dodaf = "^2.2.0"
+# Add dependencies with `sysml add NAME`.
+
+[physical]
+source = ".."
+# `source` is the repository root (relative to this folder); roots, include and @CodeRef paths are
+# relative to it. The sources live outside this project, so the roots cannot name `../crates`.
+languages = ["rust", "typescript"]
+roots = ["crates", "src", "scripts"]
+include = ["crates/*/src/**", "src/**", "scripts/**"]
+# The defaults (dependencies, build output, tests) plus the generated ANTLR parser, which is
+# gitignored: without it, a checkout that ran `npm run build` extracts files CI does not have (#748).
+exclude = [
+  "**/node_modules/**", "**/target/**", "**/.git/**", "**/dist/**",
+  "**/tests.rs", "**/tests_*.rs", "**/tests/**",
+  "**/*.test.ts", "**/*.spec.ts", "**/test/**",
+  "src/parser/generated/**",
+]
+depth = "public"
+# Test files are excluded by the default `exclude` (tests.rs, tests_*.rs, tests/, *.test.ts, test/).
+# Code that implements no logical function: tests, test helpers, generated or bundled text, and the
+# small shared helpers every component uses (logging, user messages, URI keys, glob matching, event-loop
+# slicing, file-gone check). Everything else is allocated (D178 rule 2).
+infrastructure = [
+  "crates/sysml-cli/src/skills_test.rs",
+  "**/test-support.ts", "**/*.setup.ts", "src/model-service/fake-host.ts",
+  "src/logger.ts", "src/util.ts", "src/ui-messages.ts",
+  "src/workspace/chunked.ts", "src/workspace/exclude.ts", "src/workspace/uri-key.ts",
+  "src/diagram/file-gone.ts",
+  "src/skills/**",
+]
+# A physical module or entry point that traces to no logical element fails CI instead of warning:
+# new code must be allocated or marked infrastructure.
+untraced = "error"
+# Rule 4 (D178): every code edge between components needs an interface, and every interface a code edge or @Protocol.
+architecture-check = true

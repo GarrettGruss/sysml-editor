@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "PhysicalModel",
+  "sources": [
+    "logical/structure/system.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "PhysicalModel::src_model_antlr_builder",
+      "x": 20,
+      "y": 465,
+      "w": 160,
+      "h": 46
+    },
+    {
+      "id": "n11",
+      "ref": "PhysicalModel::src_model_antlr_parser",
+      "x": 220,
+      "y": 465,
+      "w": 157,
+      "h": 46
+    },
+    {
+      "id": "n12",
+      "ref": "PhysicalModel::src_model_kerml_outline",
+      "x": 417,
+      "y": 465,
+      "w": 165,
+      "h": 46
+    },
+    {
+      "id": "n13",
+      "ref": "PhysicalModel::src_model_keywords",
+      "x": 622,
+      "y": 465,
+      "w": 143,
+      "h": 46
+    },
+    {
+      "id": "n14",
+      "ref": "PhysicalModel::src_model_names",
+      "x": 805,
+      "y": 465,
+      "w": 125,
+      "h": 46
+    },
+    {
+      "id": "n15",
+      "ref": "PhysicalModel::src_model_serialize",
+      "x": 970,
+      "y": 465,
+      "w": 135,
+      "h": 46
+    },
+    {
+      "id": "n16",
+      "ref": "PhysicalModel::src_model_types",
+      "x": 1145,
+      "y": 465,
+      "w": 119,
+      "h": 46
+    },
+    {
+      "id": "n9",
+      "ref": "SysMLEditorComponents::TsModelIndex",
+      "x": 69,
+      "y": 20,
+      "w": 245,
+      "h": 288
+    }
+  ],
+  "edges": [],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

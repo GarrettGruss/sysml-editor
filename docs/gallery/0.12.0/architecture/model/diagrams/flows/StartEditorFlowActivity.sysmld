@@ -1,0 +1,247 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowActivationCoreSelection::StartEditorFlow::host::stepActivate",
+  "sources": [
+    "logical/flows/activation-core-selection.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowActivationCoreSelection::StartEditorFlow::host::stepActivate",
+      "x": 32,
+      "y": 20,
+      "w": 207,
+      "h": 46,
+      "style": {
+        "fill": "lightblue"
+      }
+    },
+    {
+      "id": "n10",
+      "ref": "FlowActivationCoreSelection::StartEditorFlow::server::stepPublishDiscovery",
+      "x": 601,
+      "y": 136,
+      "w": 281,
+      "h": 46,
+      "style": {
+        "fill": "plum"
+      }
+    },
+    {
+      "id": "n2",
+      "ref": "FlowActivationCoreSelection::StartEditorFlow::host::stepSelectCore",
+      "x": 45,
+      "y": 160,
+      "w": 181,
+      "h": 46,
+      "style": {
+        "fill": "lightblue"
+      }
+    },
+    {
+      "id": "n3",
+      "ref": "FlowActivationCoreSelection::StartEditorFlow::host::stepCheckVersion",
+      "x": 20,
+      "y": 300,
+      "w": 230,
+      "h": 46,
+      "style": {
+        "fill": "lightblue"
+      }
+    },
+    {
+      "id": "n4",
+      "ref": "FlowActivationCoreSelection::StartEditorFlow::host::stepSupervise",
+      "x": 31,
+      "y": 416,
+      "w": 208,
+      "h": 46,
+      "style": {
+        "fill": "lightblue"
+      }
+    },
+    {
+      "id": "n5",
+      "ref": "FlowActivationCoreSelection::StartEditorFlow::transport::stepPublishServer",
+      "x": 291,
+      "y": 20,
+      "w": 269,
+      "h": 46,
+      "style": {
+        "fill": "lightgreen"
+      }
+    },
+    {
+      "id": "n6",
+      "ref": "FlowActivationCoreSelection::StartEditorFlow::backend::stepWriteRecord",
+      "x": 308,
+      "y": 136,
+      "w": 235,
+      "h": 94,
+      "style": {
+        "fill": "khaki"
+      }
+    },
+    {
+      "id": "n7",
+      "ref": "FlowActivationCoreSelection::StartEditorFlow::channels::stepPlan",
+      "x": 328,
+      "y": 300,
+      "w": 195,
+      "h": 46,
+      "style": {
+        "fill": "pink"
+      }
+    },
+    {
+      "id": "n8",
+      "ref": "FlowActivationCoreSelection::StartEditorFlow::channels::stepRegister",
+      "x": 306,
+      "y": 416,
+      "w": 240,
+      "h": 46,
+      "style": {
+        "fill": "pink"
+      }
+    },
+    {
+      "id": "n9",
+      "ref": "FlowActivationCoreSelection::StartEditorFlow::server::stepStartMcp",
+      "x": 636,
+      "y": 20,
+      "w": 211,
+      "h": 46,
+      "style": {
+        "fill": "plum"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowActivationCoreSelection::StartEditorFlow",
+        "kind": "succession",
+        "ends": [
+          "host.stepActivate",
+          "host.stepSelectCore"
+        ]
+      },
+      "source": "n1",
+      "target": "n2"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "FlowActivationCoreSelection::StartEditorFlow",
+        "kind": "succession",
+        "ends": [
+          "host.stepSelectCore",
+          "host.stepCheckVersion"
+        ]
+      },
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "FlowActivationCoreSelection::StartEditorFlow",
+        "kind": "succession",
+        "ends": [
+          "host.stepCheckVersion",
+          "host.stepSupervise"
+        ]
+      },
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "FlowActivationCoreSelection::StartEditorFlow",
+        "kind": "succession",
+        "ends": [
+          "host.stepSupervise",
+          "transport.stepPublishServer"
+        ]
+      },
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "FlowActivationCoreSelection::StartEditorFlow",
+        "kind": "succession",
+        "ends": [
+          "transport.stepPublishServer",
+          "backend.stepWriteRecord"
+        ]
+      },
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "FlowActivationCoreSelection::StartEditorFlow",
+        "kind": "succession",
+        "ends": [
+          "backend.stepWriteRecord",
+          "channels.stepPlan"
+        ]
+      },
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "FlowActivationCoreSelection::StartEditorFlow",
+        "kind": "succession",
+        "ends": [
+          "channels.stepPlan",
+          "channels.stepRegister"
+        ]
+      },
+      "source": "n7",
+      "target": "n8"
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "FlowActivationCoreSelection::StartEditorFlow",
+        "kind": "succession",
+        "ends": [
+          "channels.stepRegister",
+          "server.stepStartMcp"
+        ]
+      },
+      "source": "n8",
+      "target": "n9"
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "FlowActivationCoreSelection::StartEditorFlow",
+        "kind": "succession",
+        "ends": [
+          "server.stepStartMcp",
+          "server.stepPublishDiscovery"
+        ]
+      },
+      "source": "n9",
+      "target": "n10"
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "title": "StartEditorFlow"
+  },
+  "style": {
+    "layoutDirection": "down"
+  },
+  "banner": "lightblue=host; lightgreen=transport; khaki=backend; pink=channels; plum=server"
+}

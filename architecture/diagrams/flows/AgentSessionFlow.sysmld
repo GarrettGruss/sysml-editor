@@ -1,0 +1,325 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "FlowAgentSessionMcp::AgentSessionFlow",
+  "sources": [
+    "logical/flows/agent-session-mcp.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow"
+    },
+    {
+      "id": "n10",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::planner",
+      "x": 5571,
+      "w": 403
+    },
+    {
+      "id": "n11",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::engine",
+      "x": 3436,
+      "w": 403
+    },
+    {
+      "id": "n12",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::frontEnd",
+      "x": 3863,
+      "w": 403
+    },
+    {
+      "id": "n13",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::inspect",
+      "x": 4290,
+      "w": 403
+    },
+    {
+      "id": "n14",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::checker",
+      "x": 4717,
+      "w": 403
+    },
+    {
+      "id": "n15",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::envelope",
+      "x": 5144,
+      "w": 403
+    },
+    {
+      "id": "n16",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::modelHost",
+      "x": 5998,
+      "w": 403
+    },
+    {
+      "id": "n17",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::mcpCommand",
+      "x": 6425,
+      "w": 403
+    },
+    {
+      "id": "n18",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::discovery",
+      "x": 6852,
+      "w": 403
+    },
+    {
+      "id": "n19",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::hub",
+      "x": 7279,
+      "w": 403
+    },
+    {
+      "id": "n2",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::agent",
+      "x": 20,
+      "w": 403
+    },
+    {
+      "id": "n20",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::reverseHandler",
+      "x": 7706,
+      "w": 403
+    },
+    {
+      "id": "n21",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::cli",
+      "x": 8133,
+      "w": 403
+    },
+    {
+      "id": "n3",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::files",
+      "x": 3009,
+      "w": 403
+    },
+    {
+      "id": "n4",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::bridge",
+      "x": 447,
+      "w": 403
+    },
+    {
+      "id": "n5",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::server",
+      "x": 874,
+      "w": 403
+    },
+    {
+      "id": "n6",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::uiDriver",
+      "x": 1301,
+      "w": 403
+    },
+    {
+      "id": "n7",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::host",
+      "x": 1728,
+      "w": 403
+    },
+    {
+      "id": "n8",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::router",
+      "x": 2155,
+      "w": 403
+    },
+    {
+      "id": "n9",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::tools",
+      "x": 2582,
+      "w": 403
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::msgContextCall",
+      "source": "n2",
+      "target": "n4"
+    },
+    {
+      "id": "e10",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::msgWriteText",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e11",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::msgWatchedFile",
+      "source": "n3",
+      "target": "n11"
+    },
+    {
+      "id": "e12",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::msgCheckCommand",
+      "source": "n2",
+      "target": "n12"
+    },
+    {
+      "id": "e13",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::msgCheckDispatch",
+      "source": "n12",
+      "target": "n13"
+    },
+    {
+      "id": "e14",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::msgCheckRequest",
+      "source": "n13",
+      "target": "n14"
+    },
+    {
+      "id": "e15",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::msgCheckOutcome",
+      "source": "n14",
+      "target": "n15"
+    },
+    {
+      "id": "e16",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::msgCheckResult",
+      "source": "n15",
+      "target": "n2"
+    },
+    {
+      "id": "e17",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::msgRenameCall",
+      "source": "n2",
+      "target": "n4"
+    },
+    {
+      "id": "e18",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::msgRenameForward",
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e19",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::msgRenameRoute",
+      "source": "n5",
+      "target": "n7"
+    },
+    {
+      "id": "e2",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::msgContextForward",
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e20",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::msgSysmlToolRename",
+      "source": "n7",
+      "target": "n8"
+    },
+    {
+      "id": "e21",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::msgRenameAsk",
+      "source": "n8",
+      "target": "n9"
+    },
+    {
+      "id": "e22",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::msgRenameIntent",
+      "source": "n9",
+      "target": "n10"
+    },
+    {
+      "id": "e23",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::msgRenamePlan",
+      "source": "n10",
+      "target": "n16"
+    },
+    {
+      "id": "e24",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::msgRenameSaved",
+      "source": "n16",
+      "target": "n3"
+    },
+    {
+      "id": "e25",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::msgRenameResult",
+      "source": "n16",
+      "target": "n4"
+    },
+    {
+      "id": "e26",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::msgMcpStdioCall",
+      "source": "n2",
+      "target": "n17"
+    },
+    {
+      "id": "e27",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::msgReadServerRecord",
+      "source": "n3",
+      "target": "n18"
+    },
+    {
+      "id": "e28",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::msgSocketToolCall",
+      "source": "n17",
+      "target": "n19"
+    },
+    {
+      "id": "e29",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::msgApplyPlanRequest",
+      "source": "n19",
+      "target": "n20"
+    },
+    {
+      "id": "e3",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::msgContextAsk",
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e30",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::msgReversePlan",
+      "source": "n20",
+      "target": "n16"
+    },
+    {
+      "id": "e31",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::msgReverseSaved",
+      "source": "n16",
+      "target": "n3"
+    },
+    {
+      "id": "e4",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::msgTreeCall",
+      "source": "n2",
+      "target": "n4"
+    },
+    {
+      "id": "e5",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::msgTreeForward",
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e6",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::msgTreeRoute",
+      "source": "n5",
+      "target": "n7"
+    },
+    {
+      "id": "e7",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::msgSysmlTool",
+      "source": "n7",
+      "target": "n8"
+    },
+    {
+      "id": "e8",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::msgTreeAsk",
+      "source": "n8",
+      "target": "n9"
+    },
+    {
+      "id": "e9",
+      "ref": "FlowAgentSessionMcp::AgentSessionFlow::msgTreeResult",
+      "source": "n9",
+      "target": "n4"
+    }
+  ],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

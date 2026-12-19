@@ -1,0 +1,439 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::'interaction'::stepGesture",
+  "sources": [
+    "logical/flows/edit-model-from-diagram.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::'interaction'::stepGesture",
+      "x": 20,
+      "y": 20,
+      "w": 235,
+      "h": 94,
+      "style": {
+        "fill": "lightblue"
+      }
+    },
+    {
+      "id": "n10",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::router::stepPublish",
+      "x": 819,
+      "y": 20,
+      "w": 248,
+      "h": 94,
+      "style": {
+        "fill": "paleturquoise"
+      }
+    },
+    {
+      "id": "n11",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::router::stepAnnounce",
+      "x": 817,
+      "y": 184,
+      "w": 252,
+      "h": 94,
+      "style": {
+        "fill": "paleturquoise"
+      }
+    },
+    {
+      "id": "n12",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::planService::stepServePlans",
+      "x": 313,
+      "y": 184,
+      "w": 185,
+      "h": 94,
+      "style": {
+        "fill": "lightsalmon"
+      }
+    },
+    {
+      "id": "n13",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::planner::stepPlan",
+      "x": 341,
+      "y": 348,
+      "w": 129,
+      "h": 116,
+      "style": {
+        "fill": "lightgray"
+      }
+    },
+    {
+      "id": "n14",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::modelHost::stepApply",
+      "x": 333,
+      "y": 534,
+      "w": 145,
+      "h": 94,
+      "style": {
+        "fill": "wheat"
+      }
+    },
+    {
+      "id": "n15",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::engine::stepReload",
+      "x": 555,
+      "y": 359,
+      "w": 221,
+      "h": 94,
+      "style": {
+        "fill": "thistle"
+      }
+    },
+    {
+      "id": "n16",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::resolver::stepValidate",
+      "x": 575,
+      "y": 534,
+      "w": 181,
+      "h": 94,
+      "style": {
+        "fill": "lavender"
+      }
+    },
+    {
+      "id": "n17",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::layout::stepLayout",
+      "x": 1110,
+      "y": 20,
+      "w": 185,
+      "h": 94,
+      "style": {
+        "fill": "peachpuff"
+      }
+    },
+    {
+      "id": "n18",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::renderer::stepDraw",
+      "x": 1115,
+      "y": 184,
+      "w": 175,
+      "h": 94,
+      "style": {
+        "fill": "powderblue"
+      }
+    },
+    {
+      "id": "n2",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::diagramHost::stepIntent",
+      "x": 56,
+      "y": 184,
+      "w": 163,
+      "h": 94,
+      "style": {
+        "fill": "lightgreen"
+      }
+    },
+    {
+      "id": "n3",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::diagramHost::stepPlace",
+      "x": 585,
+      "y": 20,
+      "w": 162,
+      "h": 94,
+      "style": {
+        "fill": "lightgreen"
+      }
+    },
+    {
+      "id": "n4",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::diagramHost::stepRefresh",
+      "x": 856,
+      "y": 534,
+      "w": 175,
+      "h": 94,
+      "style": {
+        "fill": "lightgreen"
+      }
+    },
+    {
+      "id": "n5",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::modelService::stepRun",
+      "x": 41,
+      "y": 359,
+      "w": 194,
+      "h": 94,
+      "style": {
+        "fill": "khaki"
+      }
+    },
+    {
+      "id": "n6",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::host::stepForward",
+      "x": 27,
+      "y": 534,
+      "w": 221,
+      "h": 94,
+      "style": {
+        "fill": "pink"
+      }
+    },
+    {
+      "id": "n7",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::mirror::stepMirror",
+      "x": 845,
+      "y": 359,
+      "w": 197,
+      "h": 94,
+      "style": {
+        "fill": "plum"
+      }
+    },
+    {
+      "id": "n8",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::router::stepRoutePlan",
+      "x": 296,
+      "y": 20,
+      "w": 218,
+      "h": 94,
+      "style": {
+        "fill": "paleturquoise"
+      }
+    },
+    {
+      "id": "n9",
+      "ref": "FlowEditModelFromDiagram::EditModelFromDiagramFlow::router::stepSync",
+      "x": 576,
+      "y": 184,
+      "w": 179,
+      "h": 94,
+      "style": {
+        "fill": "paleturquoise"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowEditModelFromDiagram::EditModelFromDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "interaction.stepGesture",
+          "diagramHost.stepIntent"
+        ]
+      },
+      "source": "n1",
+      "target": "n2"
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "FlowEditModelFromDiagram::EditModelFromDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "router.stepSync",
+          "engine.stepReload"
+        ]
+      },
+      "source": "n9",
+      "target": "n15"
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "FlowEditModelFromDiagram::EditModelFromDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "engine.stepReload",
+          "resolver.stepValidate"
+        ]
+      },
+      "source": "n15",
+      "target": "n16"
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "FlowEditModelFromDiagram::EditModelFromDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "resolver.stepValidate",
+          "router.stepPublish"
+        ]
+      },
+      "source": "n16",
+      "target": "n10"
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "FlowEditModelFromDiagram::EditModelFromDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "router.stepPublish",
+          "router.stepAnnounce"
+        ]
+      },
+      "source": "n10",
+      "target": "n11"
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "FlowEditModelFromDiagram::EditModelFromDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "router.stepAnnounce",
+          "mirror.stepMirror"
+        ]
+      },
+      "source": "n11",
+      "target": "n7"
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "FlowEditModelFromDiagram::EditModelFromDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "mirror.stepMirror",
+          "diagramHost.stepRefresh"
+        ]
+      },
+      "source": "n7",
+      "target": "n4"
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "FlowEditModelFromDiagram::EditModelFromDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "diagramHost.stepRefresh",
+          "layout.stepLayout"
+        ]
+      },
+      "source": "n4",
+      "target": "n17"
+    },
+    {
+      "id": "e17",
+      "locator": {
+        "owner": "FlowEditModelFromDiagram::EditModelFromDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "layout.stepLayout",
+          "renderer.stepDraw"
+        ]
+      },
+      "source": "n17",
+      "target": "n18"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "FlowEditModelFromDiagram::EditModelFromDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "diagramHost.stepIntent",
+          "modelService.stepRun"
+        ]
+      },
+      "source": "n2",
+      "target": "n5"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "FlowEditModelFromDiagram::EditModelFromDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "modelService.stepRun",
+          "host.stepForward"
+        ]
+      },
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "FlowEditModelFromDiagram::EditModelFromDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "host.stepForward",
+          "router.stepRoutePlan"
+        ]
+      },
+      "source": "n6",
+      "target": "n8"
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "FlowEditModelFromDiagram::EditModelFromDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "router.stepRoutePlan",
+          "planService.stepServePlans"
+        ]
+      },
+      "source": "n8",
+      "target": "n12"
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "FlowEditModelFromDiagram::EditModelFromDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "planService.stepServePlans",
+          "planner.stepPlan"
+        ]
+      },
+      "source": "n12",
+      "target": "n13"
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "FlowEditModelFromDiagram::EditModelFromDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "planner.stepPlan",
+          "modelHost.stepApply"
+        ]
+      },
+      "source": "n13",
+      "target": "n14"
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "FlowEditModelFromDiagram::EditModelFromDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "modelHost.stepApply",
+          "diagramHost.stepPlace"
+        ]
+      },
+      "source": "n14",
+      "target": "n3"
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "FlowEditModelFromDiagram::EditModelFromDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "diagramHost.stepPlace",
+          "router.stepSync"
+        ]
+      },
+      "source": "n3",
+      "target": "n9"
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "title": "EditModelFromDiagramFlow"
+  },
+  "banner": "lightblue=interaction; lightgreen=diagramHost; khaki=modelService; pink=host; plum=mirror; paleturquoise=router; lightsalmon=planService; lightgray=planner; wheat=modelHost; thistle=engine; lavender=resolver; peachpuff=layout; powderblue=renderer",
+  "style": {
+    "layoutDirection": "down"
+  }
+}

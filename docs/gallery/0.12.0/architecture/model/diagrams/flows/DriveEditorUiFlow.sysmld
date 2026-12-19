@@ -1,0 +1,223 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "FlowAgentUiTutor::DriveEditorUiFlow",
+  "sources": [
+    "logical/flows/agent-ui-tutor.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow"
+    },
+    {
+      "id": "n10",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::highlighter",
+      "x": 1966,
+      "w": 208
+    },
+    {
+      "id": "n2",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::agent",
+      "x": 20,
+      "w": 208
+    },
+    {
+      "id": "n3",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::person",
+      "x": 2244,
+      "w": 208
+    },
+    {
+      "id": "n4",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::vscode",
+      "x": 1132,
+      "w": 208
+    },
+    {
+      "id": "n5",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::bridge",
+      "x": 298,
+      "w": 208
+    },
+    {
+      "id": "n6",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::server",
+      "x": 576,
+      "w": 208
+    },
+    {
+      "id": "n7",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::uiDriver",
+      "x": 854,
+      "w": 208
+    },
+    {
+      "id": "n8",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::'interaction'",
+      "x": 1410,
+      "w": 208
+    },
+    {
+      "id": "n9",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::renderer",
+      "x": 1688,
+      "w": 208
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgCommandCall",
+      "source": "n2",
+      "target": "n5"
+    },
+    {
+      "id": "e10",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgScreenshotCall",
+      "source": "n2",
+      "target": "n5"
+    },
+    {
+      "id": "e11",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgScreenshotForward",
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e12",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgScreenshotTool",
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e13",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgExportPng",
+      "source": "n7",
+      "target": "n9"
+    },
+    {
+      "id": "e14",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgPngResult",
+      "source": "n9",
+      "target": "n7"
+    },
+    {
+      "id": "e15",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgHighlightCall",
+      "source": "n2",
+      "target": "n5"
+    },
+    {
+      "id": "e16",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgHighlightForward",
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e17",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgHighlightTool",
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e18",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgHighlight",
+      "source": "n7",
+      "target": "n10"
+    },
+    {
+      "id": "e19",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgWaitCall",
+      "source": "n2",
+      "target": "n5"
+    },
+    {
+      "id": "e2",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgCommandForward",
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e20",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgWaitForward",
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e21",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgWaitTool",
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e22",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgUserActs",
+      "source": "n3",
+      "target": "n7"
+    },
+    {
+      "id": "e23",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgUserEvent",
+      "source": "n7",
+      "target": "n6"
+    },
+    {
+      "id": "e24",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgUserEventForward",
+      "source": "n6",
+      "target": "n5"
+    },
+    {
+      "id": "e25",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgUserEventReply",
+      "source": "n5",
+      "target": "n2"
+    },
+    {
+      "id": "e3",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgCommandTool",
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e4",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgRunCommand",
+      "source": "n7",
+      "target": "n4"
+    },
+    {
+      "id": "e5",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgGestureCall",
+      "source": "n2",
+      "target": "n5"
+    },
+    {
+      "id": "e6",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgGestureForward",
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e7",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgGestureTool",
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e8",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgTestGesture",
+      "source": "n7",
+      "target": "n8"
+    },
+    {
+      "id": "e9",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgGestureResult",
+      "source": "n8",
+      "target": "n7"
+    }
+  ],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "PhysicalModel",
+  "sources": [
+    "logical/structure/diagram-webview.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n17",
+      "ref": "StructureDiagramWebview::SvgNotation",
+      "x": 101,
+      "y": 930,
+      "w": 255,
+      "h": 224
+    },
+    {
+      "id": "n18",
+      "ref": "StructureDiagramWebview::ImageExporter",
+      "x": 20,
+      "y": 20,
+      "w": 254,
+      "h": 176
+    },
+    {
+      "id": "n19",
+      "ref": "StructureDiagramWebview::StructureLayout",
+      "x": 610,
+      "y": 20,
+      "w": 257,
+      "h": 256
+    },
+    {
+      "id": "n20",
+      "ref": "StructureDiagramWebview::SequenceLayout",
+      "x": 294,
+      "y": 20,
+      "w": 256,
+      "h": 192
+    },
+    {
+      "id": "n21",
+      "ref": "StructureDiagramWebview::EdgeRouter",
+      "x": 66,
+      "y": 499,
+      "w": 259,
+      "h": 208
+    },
+    {
+      "id": "n22",
+      "ref": "PhysicalModel::src_webview_diagram_arial_measure",
+      "x": 20,
+      "y": 1311,
+      "w": 235,
+      "h": 46
+    },
+    {
+      "id": "n23",
+      "ref": "PhysicalModel::src_webview_diagram_cull",
+      "x": 295,
+      "y": 1311,
+      "w": 175,
+      "h": 46
+    },
+    {
+      "id": "n24",
+      "ref": "PhysicalModel::src_webview_diagram_svg",
+      "x": 510,
+      "y": 1311,
+      "w": 175,
+      "h": 46
+    },
+    {
+      "id": "n25",
+      "ref": "PhysicalModel::src_webview_diagram_metrics",
+      "x": 725,
+      "y": 1311,
+      "w": 197,
+      "h": 46
+    },
+    {
+      "id": "n26",
+      "ref": "PhysicalModel::src_webview_diagram_renderer",
+      "x": 962,
+      "y": 1311,
+      "w": 203,
+      "h": 46
+    },
+    {
+      "id": "n27",
+      "ref": "PhysicalModel::src_webview_diagram_legend",
+      "x": 1205,
+      "y": 1311,
+      "w": 193,
+      "h": 46
+    },
+    {
+      "id": "n28",
+      "ref": "PhysicalModel::src_webview_diagram_export_map",
+      "x": 36,
+      "y": 353,
+      "w": 223,
+      "h": 46
+    },
+    {
+      "id": "n29",
+      "ref": "PhysicalModel::src_webview_diagram_geometry",
+      "x": 570,
+      "y": 433,
+      "w": 209,
+      "h": 46
+    },
+    {
+      "id": "n30",
+      "ref": "PhysicalModel::src_webview_diagram_layout",
+      "x": 819,
+      "y": 433,
+      "w": 190,
+      "h": 46
+    },
+    {
+      "id": "n31",
+      "ref": "PhysicalModel::src_webview_diagram_loops",
+      "x": 1049,
+      "y": 433,
+      "w": 187,
+      "h": 46
+    },
+    {
+      "id": "n32",
+      "ref": "PhysicalModel::src_webview_diagram_sequence_layout",
+      "x": 296,
+      "y": 369,
+      "w": 252,
+      "h": 46
+    },
+    {
+      "id": "n33",
+      "ref": "PhysicalModel::src_webview_diagram_routing",
+      "x": 20,
+      "y": 864,
+      "w": 196,
+      "h": 46
+    },
+    {
+      "id": "n34",
+      "ref": "PhysicalModel::src_webview_diagram_labels",
+      "x": 256,
+      "y": 864,
+      "w": 189,
+      "h": 46
+    },
+    {
+      "id": "n35",
+      "ref": "PhysicalModel::src_webview_diagram_crossings",
+      "x": 485,
+      "y": 864,
+      "w": 211,
+      "h": 46
+    },
+    {
+      "id": "n36",
+      "ref": "PhysicalModel::src_webview_diagram_route_edit",
+      "x": 736,
+      "y": 864,
+      "w": 213,
+      "h": 46
+    }
+  ],
+  "edges": [],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

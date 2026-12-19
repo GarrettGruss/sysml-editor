@@ -212,12 +212,19 @@ fn render(structured: Value, has_plan: bool, changes: Vec<Value>, dry_run: bool)
         data["dryRun"] = json!(true);
         data["changes"] = json!(changes);
     }
+    // A read tool that answers with data (the verification matrix in JSON) prints that data, not "done".
+    let fallback = match data.as_object() {
+        Some(o) if !has_plan && !o.is_empty() => {
+            serde_json::to_string_pretty(&data).unwrap_or_else(|_| "done".into())
+        }
+        _ => "done".to_string(),
+    };
     let desc = data
         .get("description")
         .and_then(Value::as_str)
         .or_else(|| data.get("text").and_then(Value::as_str))
-        .unwrap_or("done")
-        .to_string();
+        .map(String::from)
+        .unwrap_or(fallback);
     let text = if dry_run && has_plan {
         let mut t = format!("Dry run, nothing written: {desc}");
         for c in &changes {
@@ -592,6 +599,38 @@ fn tool(
     file: &Option<PathBuf>,
     sel: &ServerSel,
 ) -> Outcome {
+    if sysml_physical::tools::is_physical_tool(name) {
+        // Served by sysml-physical on the files of the project (D179), not by the core.
+        let input: Value = match args.as_deref().map(serde_json::from_str) {
+            Some(Ok(v)) => v,
+            Some(Err(e)) => {
+                return fail(
+                    EXIT_USAGE,
+                    format!("The tool arguments are not valid JSON: {e}"),
+                )
+            }
+            None => match file.as_ref().map(std::fs::read_to_string) {
+                Some(Ok(t)) => serde_json::from_str(&t).unwrap_or_else(|_| json!({})),
+                Some(Err(e)) => return fail(EXIT_IO, e.to_string()),
+                None => json!({}),
+            },
+        };
+        let trusted = std::env::var("SYSML_WORKSPACE_TRUSTED")
+            .map_or(true, |v| v != "0" && !v.eq_ignore_ascii_case("false"));
+        return match sysml_physical::tools::call(ws, name, &input, trusted) {
+            Ok(r) => {
+                let failed = r.structured["summary"]["errors"].as_i64().unwrap_or(0) > 0;
+                Outcome {
+                    exit: if failed { EXIT_FINDINGS } else { EXIT_OK },
+                    data: r.structured,
+                    diagnostics: vec![],
+                    error: None,
+                    text: r.text,
+                }
+            }
+            Err(e) => fail(EXIT_USAGE, e),
+        };
+    }
     if !tools::CORE_TOOLS.contains(&name) {
         return fail(
             EXIT_USAGE,

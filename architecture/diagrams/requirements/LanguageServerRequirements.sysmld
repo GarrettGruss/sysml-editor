@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "SysMLEditorRequirements::LanguageServer::languageServerCapability",
+  "sources": [
+    "logical/requirements/language-server.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorRequirements::LanguageServer::languageServerCapability",
+      "x": 20,
+      "y": 20,
+      "w": 911,
+      "h": 496
+    },
+    {
+      "id": "n10",
+      "ref": "SysMLEditorRequirements::LanguageServer::languageServerCapability::discoveryRecord",
+      "x": 30,
+      "y": 106,
+      "w": 256,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorRequirements::LanguageServer::languageServerCapability::languageServerProcess",
+      "x": 326,
+      "y": 106,
+      "w": 259,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorRequirements::LanguageServer::languageServerCapability::languageFeaturesOverLSP",
+      "x": 625,
+      "y": 106,
+      "w": 248,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorRequirements::LanguageServer::languageServerCapability::customModelRequests",
+      "x": 30,
+      "y": 246,
+      "w": 231,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorRequirements::LanguageServer::languageServerCapability::editPlannerReturnsTextEdits",
+      "x": 301,
+      "y": 246,
+      "w": 257,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorRequirements::LanguageServer::languageServerCapability::stableElementIDs",
+      "x": 598,
+      "y": 246,
+      "w": 254,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "SysMLEditorRequirements::LanguageServer::languageServerCapability::parserConformance",
+      "x": 30,
+      "y": 386,
+      "w": 258,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "SysMLEditorRequirements::LanguageServer::languageServerCapability::performanceBudget",
+      "x": 328,
+      "y": 386,
+      "w": 256,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "SysMLEditorRequirements::LanguageServer::languageServerCapability::distribution",
+      "x": 624,
+      "y": 386,
+      "w": 257,
+      "h": 100,
+      "parent": "n1"
+    }
+  ],
+  "edges": [],
+  "style": {
+    "layoutDirection": "down"
+  }
+}
