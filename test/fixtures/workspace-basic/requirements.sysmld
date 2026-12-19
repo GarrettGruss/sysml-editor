@@ -3,8 +3,7 @@
   "kind": "requirements",
   "root": "Design",
   "sources": [
-    "requirements.sysml",
-    "tmp-eddupe.sysml"
+    "requirements.sysml"
   ],
   "nodes": [
     {

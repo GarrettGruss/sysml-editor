@@ -3,8 +3,7 @@
   "kind": "general",
   "root": "Ports",
   "sources": [
-    "ports.sysml",
-    "tmp-eddupe.sysml"
+    "ports.sysml"
   ],
   "nodes": [
     {
