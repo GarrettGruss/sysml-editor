@@ -11,7 +11,9 @@ use super::diagram_model::{
     add_element, add_elements, create_diagram, relation_of, resolve_doc, root_problem, source_file,
 };
 use super::diagram_tools::{diagram_paths, items, owned, root_of};
-use super::dodaf_checks::{declared_empty, measurable_gap, standard_gap, weak_flow_gap};
+use super::dodaf_checks::{
+    declared_empty, exchange_gaps, measurable_gap, standard_gap, weak_flow_gap,
+};
 use super::dodaf_tables::*;
 use crate::edit::behavior_model::{self as bm, N};
 use crate::edit::{serialize_v1, source_of, DiagramUpdate, NewFile, Plan};
@@ -2773,6 +2775,9 @@ pub(super) fn generate(d: &Dx, req: &Request) -> Result<(Value, Option<Plan>), S
         },
     ];
     run.gaps.extend(checks.into_iter().flatten());
+    if planned("OV-2") || planned("SV-2") {
+        run.gaps.extend(exchange_gaps(d, root, planned("SV-2")));
+    }
     run.gaps.retain(|g| !emptied.contains(g.view.as_str()));
 
     let mut plan = None;

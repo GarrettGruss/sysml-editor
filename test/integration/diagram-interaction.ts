@@ -380,8 +380,10 @@ export function interactionTests(c: Ctx): Test[] {
       await gesture(f, { kind: "key", key: "a", ctrl: true });
       m = await metrics(f);
       assert.strictEqual(m.selected.length, m.nodes.length, "Ctrl+A selects all");
+      await waitFor(async () => (await metrics(f)).selected.length === m.nodes.length, 5000, "Ctrl+A selection is reported");
+      // The webview applies a key asynchronously with respect to the host's metrics read: wait for the reported state, not a sleep.
       await gesture(f, { kind: "key", key: "Escape" });
-      assert.deepStrictEqual((await metrics(f)).selected, [], "Escape clears the selection");
+      await waitFor(async () => (await metrics(f)).selected.length === 0, 5000, "Escape clears the selection");
       // nudge: three presses within 500 ms are one edit of three grid steps
       await gesture(f, { kind: "select", id: "n1" });
       const x0 = node(f, "n1").x!;
