@@ -44,9 +44,9 @@ import type { ModelReader } from "./shared/model/reader.js";
 /** Returned from `activate` so integration tests can reach the internals. */
 export interface TestApi {
   rustClient: RustClient;
-  /** The Model view's provider  (the server's `model/tree`). */
+  /** The Model view's provider (the server's `model/tree`). */
   rustTree: RustTreeProvider | undefined;
-  /** The client's mirror of the server's model : what the Model and Properties views read. */
+  /** The client's mirror of the server's model: what the Model and Properties views read. */
   serverIndex: ServerIndex | undefined;
   model: WorkspaceModel;
   provider: Pick<ModelTreeProvider, "getParent" | "filter" | "setFilter" | "getTreeItem" | "isHanded" | "viewKnows" | "onDidChangeTreeData" | "ioCalls" | "pendingFolderRescans" | "diagramUris" | "diagramLog" | "query" | "setExpanded"> & { getChildren: ModelTreeProvider["getChildren"]; viewGetChildren: ModelTreeProvider["getChildren"] };

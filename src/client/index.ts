@@ -151,8 +151,6 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
         existsSync,
       ),
       outputChannel: channel,
-      // Compare mode (D131): the server only answers requests; the TypeScript core stays authoritative, so the server's
-      // diagnostics and every language feature it registers are swallowed here.
       errorHandler: {
         error: () => ({ action: ErrorAction.Continue }),
         closed: () => {

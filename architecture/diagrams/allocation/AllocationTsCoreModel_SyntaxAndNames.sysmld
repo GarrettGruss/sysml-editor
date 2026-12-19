@@ -32,35 +32,11 @@
       "h": 46
     },
     {
-      "id": "n13",
-      "ref": "PhysicalModel::src_model_keywords",
-      "x": 622,
-      "y": 465,
-      "w": 143,
-      "h": 46
-    },
-    {
-      "id": "n14",
-      "ref": "PhysicalModel::src_model_names",
-      "x": 805,
-      "y": 465,
-      "w": 125,
-      "h": 46
-    },
-    {
       "id": "n15",
       "ref": "PhysicalModel::src_model_serialize",
       "x": 970,
       "y": 465,
       "w": 135,
-      "h": 46
-    },
-    {
-      "id": "n16",
-      "ref": "PhysicalModel::src_model_types",
-      "x": 1145,
-      "y": 465,
-      "w": 119,
       "h": 46
     },
     {
