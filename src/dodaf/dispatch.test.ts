@@ -1,16 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { ModelIndex } from "../model/index.js";
+import { modelOf } from "../../test/support/model.js";
 import { generateDocument } from "./generate.js";
 import { FakeDiagrams } from "../agent-tools/test-support.js";
 
 const dir = join(__dirname, "../../test/fixtures/dodaf-dispatch");
 
 async function run(plan = false, strip = false, seed: Record<string, string> = {}, views?: string[]) {
-  const index = new ModelIndex();
-  index.setDocument("file:///w/DoDAF.sysml", readFileSync(join(__dirname, "../../resources/dodaf/DoDAF.sysml"), "utf8"));
-  index.setDocument("file:///w/Model.sysml", readFileSync(join(dir, "Model.sysml"), "utf8").replace(strip ? /^.*\bmessage\b.*$/gm : /$^/g, ""));
+  const index = await modelOf({ ["file:///w/DoDAF.sysml"]: readFileSync(join(__dirname, "../../resources/dodaf/DoDAF.sysml"), "utf8"), ["file:///w/Model.sysml"]: readFileSync(join(dir, "Model.sysml"), "utf8").replace(strip ? /^.*\bmessage\b.*$/gm : /$^/g, "") });
   const out = new Map<string, string | Uint8Array>(Object.entries(seed));
   const diagrams = new FakeDiagrams();
   const report = await generateDocument({

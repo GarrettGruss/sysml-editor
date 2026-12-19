@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { ModelIndex } from "../model/index.js";
+import { modelOf } from "../../test/support/model.js";
+import { type ModelReader } from "../shared/model/reader.js";
 import { callTool, toolDefinitions, validateSchema, type DodafFiles, type ToolContext } from "../agent-tools/index.js";
 import { FakeDiagrams } from "../agent-tools/test-support.js";
 import { lmToolManifest } from "../mcp/tool-contract.js";
@@ -17,10 +18,8 @@ const MODEL = `package M {
   #OV1Graphic part pic { attribute path = "art/ov1.png"; }
 }`;
 
-function setup(over: { trusted?: boolean; model?: string } = {}) {
-  const index = new ModelIndex();
-  index.setDocument("file:///w/DoDAF.sysml", LIB);
-  index.setDocument("file:///w/m.sysml", over.model ?? MODEL);
+async function setup(over: { trusted?: boolean; model?: string; noLib?: boolean } = {}) {
+  const index = await modelOf({ ...(over.noLib ? {} : { "file:///w/DoDAF.sysml": LIB }), "file:///w/m.sysml": over.model ?? MODEL });
   const diagrams = new FakeDiagrams();
   const out = new Map<string, string | Uint8Array>();
   const existing = new Map<string, string>();
@@ -36,12 +35,17 @@ function setup(over: { trusted?: boolean; model?: string } = {}) {
       throw new Error("missing");
     },
   };
-  const ctx: ToolContext = { index, uriToPath: (u) => (u.startsWith("file:///w/") ? u.slice(10) : undefined), pathToUri: () => undefined, diagrams, dodaf: files };
+  const ctx: ToolContext = { index: index as never, reader: index, uriToPath: (u) => (u.startsWith("file:///w/") ? u.slice(10) : undefined), pathToUri: () => undefined, diagrams, dodaf: files };
   return { ctx, diagrams, out, index, existing };
 }
 const call = async (ctx: ToolContext, input: unknown) => {
   const r = await callTool("sysml_dodaf_generate", input, ctx);
   return { r, json: r.isError ? undefined : JSON.parse(r.text) };
+};
+
+const bind = (o: ModelReader, k: string | symbol): unknown => {
+  const v = (o as unknown as Record<string | symbol, unknown>)[k];
+  return typeof v === "function" ? (v as (...a: unknown[]) => unknown).bind(o) : v;
 };
 
 describe("sysml_dodaf_generate", () => {
@@ -54,7 +58,7 @@ describe("sysml_dodaf_generate", () => {
   });
 
   it("reads the server's reader, never the TypeScript index (sysml.core rust)", async () => {
-    const { ctx: base, index: ts } = setup();
+    const { ctx: base, index: ts } = await setup();
     // As `ServerIndex` offers it: only the `ModelReader` members. The context's `index` must not be read at all.
     const allowed = new Set(["uris", "getDocument", "onDidChange", "resolve", "resolveAll", "findByQualifiedName", "isReadOnly", "settled", "pendingDetails", "revision"]);
     const reader = new Proxy({}, {
@@ -75,19 +79,21 @@ describe("sysml_dodaf_generate", () => {
   });
 
   it("waits for the reader to settle, so a plan right after an edit sees the edited model", async () => {
-    const { ctx: base, index: ts } = setup();
+    const { ctx: base, index: before } = await setup();
+    const edited = await modelOf({ "file:///w/DoDAF.sysml": LIB, "file:///w/m.sysml": MODEL, "file:///w/n.sysml": "package N { private import DoDAF::*; #OperationalActivity action a1; }" });
     // The edit reaches the reader only when its `settled()` resolves (the server has not yet sent the new text).
-    const reader = new Proxy(ts, {
-      get: (t, k) => (k === "settled" ? async () => { await new Promise((r) => setTimeout(r, 20)); t.setDocument("file:///w/n.sysml", "package N { private import DoDAF::*; #OperationalActivity action n1; }"); } : Reflect.get(t, k, t) as unknown),
+    let current: ModelReader = before;
+    const reader = new Proxy(before, {
+      get: (_t, k) => (k === "settled" ? async () => { await new Promise((r) => setTimeout(r, 20)); current = edited; } : bind(current, k)),
     });
-    expect(ts.findByQualifiedName("N")).toEqual([]);
+    expect(current.findByQualifiedName("N")).toEqual([]);
     const { r, json } = await call({ ...base, reader }, { root: "N", plan: true });
     expect(r.isError).toBeFalsy();
     expect(json.planOnly).toBe(true);
   });
 
   it("plan: true writes nothing and creates no diagram", async () => {
-    const { ctx, diagrams, out } = setup();
+    const { ctx, diagrams, out } = await setup();
     const { json } = await call(ctx, { root: "M", plan: true });
     expect(out.size).toBe(0);
     expect(diagrams.files.size).toBe(0);
@@ -98,7 +104,7 @@ describe("sysml_dodaf_generate", () => {
   });
 
   it("creates diagrams, writes images and the document in docs/dodaf, linking only what exists", async () => {
-    const { ctx, diagrams, out } = setup();
+    const { ctx, diagrams, out } = await setup();
     const { json } = await call(ctx, { root: "M" });
     expect(json.document).toBe("docs/dodaf/M.md");
     expect(diagrams.files.has("M-OV-2.sysmld")).toBe(true);
@@ -109,7 +115,7 @@ describe("sysml_dodaf_generate", () => {
   });
 
   it("copies the author's OV-1 graphic into images/", async () => {
-    const { ctx, out } = setup();
+    const { ctx, out } = await setup();
     const { json } = await call(ctx, { root: "M", views: ["OV-1"] });
     expect(out.get("docs/dodaf/images/OV-1.png")).toEqual(new Uint8Array([1, 2, 3]));
     expect(out.get("docs/dodaf/M.md")).toContain("(images/OV-1.png)");
@@ -117,13 +123,13 @@ describe("sysml_dodaf_generate", () => {
   });
 
   it("does not rewrite an existing diagram and skips sections without a diagram view", async () => {
-    const { ctx, diagrams, index, out } = setup();
+    const { ctx, diagrams, index, out } = await setup();
     await call(ctx, { root: "M", views: ["OV-2"] });
     const first = diagrams.files.get("M-OV-2.sysmld");
     const { json } = await call(ctx, { root: "M", views: ["OV-2"] });
     expect(diagrams.files.get("M-OV-2.sysmld")).toBe(first);
     expect(json.views[0].diagramCreated).toBe(false);
-    const bare: ToolContext = { ...ctx, index };
+    const bare: ToolContext = { ...ctx };
     delete bare.diagrams;
     const r = await call(bare, { root: "M", views: ["OV-2"] });
     expect(r.json.views[0].status).toBe("skipped");
@@ -131,7 +137,7 @@ describe("sysml_dodaf_generate", () => {
   });
 
   it("still writes tables when image export fails", async () => {
-    const { ctx, diagrams, out } = setup();
+    const { ctx, diagrams, out } = await setup();
     diagrams.image = { ok: false, reason: "no webview" };
     const { json } = await call(ctx, { root: "M", views: ["AV-2", "OV-2"] });
     expect(json.views.find((v: { id: string }) => v.id === "OV-2").note).toContain("no webview");
@@ -140,18 +146,18 @@ describe("sysml_dodaf_generate", () => {
   });
 
   it("refuses untrusted workspaces (plan still works), bad folders, unknown roots", async () => {
-    const { ctx, out: out0, diagrams: d0 } = setup({ trusted: false });
+    const { ctx, out: out0, diagrams: d0 } = await setup({ trusted: false });
     expect((await call(ctx, { root: "M" })).r.isError).toBe(true);
     expect((await call(ctx, { root: "M", plan: true })).r.isError).toBeUndefined();
     expect(out0.size).toBe(0);
     expect(d0.files.size).toBe(0);
-    const t = setup().ctx;
+    const t = (await setup()).ctx;
     for (const folder of ["../x", "/abs", "a/../b", "C:/x", "a\\b", "a\0b"]) expect((await call(t, { root: "M", folder })).r.isError, folder).toBe(true);
     expect((await call(t, { root: "Nope" })).r.isError).toBe(true);
   });
 
   it("rejects an OV-1 graphic path that escapes the workspace", async () => {
-    const { ctx, out } = setup({ model: MODEL.replace("art/ov1.png", "../secret.png") });
+    const { ctx, out } = await setup({ model: MODEL.replace("art/ov1.png", "../secret.png") });
     const { json } = await call(ctx, { root: "M", views: ["OV-1"] });
     expect(json.gaps.some((g: { message: string }) => g.message.includes("@OV1Graphic"))).toBe(true);
     expect([...out.keys()].some((k) => k.includes("secret"))).toBe(false);
@@ -160,7 +166,7 @@ describe("sysml_dodaf_generate", () => {
 
 describe("sysml_dodaf_generate safety", () => {
   it("refuses to replace files it did not write unless overwrite is given", async () => {
-    const { ctx, out, existing } = setup();
+    const { ctx, out, existing } = await setup();
     existing.set("docs/dodaf/M.md", "my own notes");
     const r = await call(ctx, { root: "M", views: ["AV-2"] });
     expect(r.r.isError).toBe(true);
@@ -171,20 +177,20 @@ describe("sysml_dodaf_generate safety", () => {
   });
 
   it("replaces its own document and images on a rerun", async () => {
-    const { ctx, out } = setup();
+    const { ctx, out } = await setup();
     await call(ctx, { root: "M", views: ["OV-2"] });
     expect((await call(ctx, { root: "M", views: ["OV-2"] })).r.isError).toBeUndefined();
   });
 
   it("refuses a foreign image even when no document exists", async () => {
-    const { ctx, existing } = setup();
+    const { ctx, existing } = await setup();
     existing.set("docs/dodaf/images/OV-2.svg", "mine");
     expect((await call(ctx, { root: "M", views: ["OV-2"] })).r.isError).toBe(true);
   });
 
   it("escapes HTML, links and the title in the document", async () => {
     const m = MODEL.replace("doc /* The mission. */", "doc /* <script>x</script> [a](http://e) ![i](u) */").replace("package M", "package M");
-    const { ctx, out } = setup({ model: m });
+    const { ctx, out } = await setup({ model: m });
     await call(ctx, { root: "M", views: ["OV-1"] });
     const md = out.get("docs/dodaf/M.md") as string;
     expect(md).not.toContain("<script>");
@@ -194,7 +200,7 @@ describe("sysml_dodaf_generate safety", () => {
 
   it("gives same-named OV-5b activities distinct files", async () => {
     const m = `package M { private import DoDAF::*; #OperationalActivity action a { action x; } #OperationalActivity action b { action a2; } }`;
-    const { ctx } = setup({ model: m.replace("action b", "action a") });
+    const { ctx } = await setup({ model: m.replace("action b", "action a") });
     const { json } = await call(ctx, { root: "M", plan: true, views: ["OV-5b"] });
     const files = json.views.map((v: { diagram?: string }) => v.diagram);
     expect(new Set(files).size).toBe(files.length);
@@ -203,7 +209,7 @@ describe("sysml_dodaf_generate safety", () => {
 
 describe("Generate DoDAF Document command flow", () => {
   it("asks for root and folder, then runs the tool", async () => {
-    const { ctx, index } = setup();
+    const { ctx, index } = await setup();
     expect(rootCandidates(index)).toContain("M");
     const calls: unknown[] = [];
     const msgs: string[] = [];
@@ -220,7 +226,7 @@ describe("Generate DoDAF Document command flow", () => {
   });
 
   it("does nothing when a picker is cancelled", async () => {
-    const { index } = setup();
+    const { index } = await setup();
     let ran = false;
     await runGenerateCommand(index, { pickRoot: async () => undefined, inputFolder: async () => "x", run: async () => ((ran = true), { text: "{}" }), info: () => {}, warn: () => {}, offerAddLibrary: async () => false });
     expect(ran).toBe(false);
@@ -238,7 +244,7 @@ describe("sysml_dodaf_generate addLibrary", () => {
       readBytes: async () => new Uint8Array(),
       libraryText: async () => "LIB",
     };
-    const ctx: ToolContext = { index: new ModelIndex(), uriToPath: () => undefined, pathToUri: () => undefined, dodaf: files };
+    const ctx: ToolContext = { index: undefined as never, reader: await modelOf({}), uriToPath: () => undefined, pathToUri: () => undefined, dodaf: files };
     expect(JSON.parse((await callTool("sysml_dodaf_generate", { addLibrary: true }, ctx)).text).library).toBe("copied");
     expect(out.get("DoDAF.sysml")).toBe("LIB");
     expect(JSON.parse((await callTool("sysml_dodaf_generate", { addLibrary: true }, ctx)).text).library).toBe("exists");
@@ -255,8 +261,7 @@ describe("bundled DoDAF library path", () => {
   });
 
   it("fails before writing when the DoDAF library is not in the model", async () => {
-    const { ctx, index, out } = setup();
-    index.removeDocument("file:///w/DoDAF.sysml");
+    const { ctx, out } = await setup({ noLib: true });
     for (const plan of [false, true]) {
       const { r } = await call(ctx, { root: "M", plan });
       expect(r.isError).toBe(true);
@@ -267,8 +272,11 @@ describe("bundled DoDAF library path", () => {
   });
 
   it("offers to add the library from the command and generates again", async () => {
-    const { ctx, index } = setup();
-    index.removeDocument("file:///w/DoDAF.sysml");
+    const { ctx: base, index: bare } = await setup({ noLib: true });
+    const full = await modelOf({ "file:///w/DoDAF.sysml": LIB, "file:///w/m.sysml": MODEL });
+    let current: ModelReader = bare;
+    const index = new Proxy(bare, { get: (_t, k) => bind(current, k) });
+    const ctx: ToolContext = { ...base, reader: index };
     let offered = 0;
     const msgs: string[] = [];
     await runGenerateCommand(index, {
@@ -277,14 +285,14 @@ describe("bundled DoDAF library path", () => {
       run: (input) => callTool("sysml_dodaf_generate", input, ctx),
       info: (m) => msgs.push(m),
       warn: (m) => msgs.push("W " + m),
-      offerAddLibrary: async () => (offered++, index.setDocument("file:///w/DoDAF.sysml", LIB), true),
+      offerAddLibrary: async () => (offered++, (current = full), true),
     });
     expect(offered).toBe(1);
     expect(msgs[0]).toContain("out/M.md");
   });
 
   it("reports an unresolved tag in gaps", async () => {
-    const { ctx } = setup({ model: MODEL.replace("#System part s;", "#Sytem part s;") });
+    const { ctx } = await setup({ model: MODEL.replace("#System part s;", "#Sytem part s;") });
     const { json } = await call(ctx, { root: "M", plan: true });
     expect(json.gaps.some((g: { message: string }) => g.message.includes('"Sytem"'))).toBe(true);
   });
