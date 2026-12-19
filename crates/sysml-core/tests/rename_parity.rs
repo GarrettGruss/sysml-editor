@@ -1,5 +1,6 @@
-//! Rename edits equal the TypeScript edit planner's. The `.json` in `tests/golden/rename` was
-//! produced by `npx tsx scripts/dump-rename-edits.ts <absolute path of the .sysml>` for every
+//! Rename edits equal the former TypeScript edit planner's. The `.json` in `tests/golden/rename` was
+//! produced by that planner (`scripts/dump-rename-edits.ts`, removed in v0.13.0; the goldens are frozen and maintained by
+//! hand) for every
 //! named element renamed to `Zed Name`; `null` means the planner refused (Rust must refuse too).
 
 use std::collections::BTreeMap;

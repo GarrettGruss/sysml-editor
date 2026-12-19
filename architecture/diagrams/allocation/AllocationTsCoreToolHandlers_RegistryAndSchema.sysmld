@@ -40,14 +40,6 @@
       "h": 46
     },
     {
-      "id": "n14",
-      "ref": "PhysicalModel::src_agent_tools_output_schemas",
-      "x": 621,
-      "y": 587,
-      "w": 215,
-      "h": 46
-    },
-    {
       "id": "n15",
       "ref": "PhysicalModel::src_agent_tools_types",
       "x": 876,

@@ -21,7 +21,7 @@ const DIAGRAM = JSON.stringify({
 describe("ModelService.nest", () => {
   test("moves the declaration, rewrites references, follows in the diagram and undoes as one", async () => {
     const host = new FakeHost();
-    host.addDocument(URI, MODEL);
+    await host.addDocument(URI, MODEL);
     host.addDiagram(D, DIAGRAM, true);
     const svc = new ModelService(host);
     const q = (qn: string) => host.index.findByQualifiedName(qn)[0]!;
@@ -46,7 +46,7 @@ describe("ModelService.nest", () => {
 
   test("refuses an inherited feature seen from a usage, and a target that cannot own it", async () => {
     const host = new FakeHost();
-    host.addDocument(URI, "package P {\n  part def A { part x; }\n  part def B;\n  part a : A;\n  state s;\n}\n");
+    await host.addDocument(URI, "package P {\n  part def A { part x; }\n  part def B;\n  part a : A;\n  state s;\n}\n");
     const svc = new ModelService(host);
     const q = (qn: string) => host.index.findByQualifiedName(qn)[0]!;
     const inherited = await svc.nest({ element: q("P::A::x"), context: q("P::a") }, q("P::B"));

@@ -9,7 +9,6 @@ import type { ModelReader } from "../shared/model/reader.js";
 import type { ModelActions } from "../model-service/interactive.js";
 import type { ModelService } from "../model-service/service.js";
 import { nodeForElement, resolveNode, type ModelNode } from "../tree/tree-model.js";
-import type { WorkspaceModel } from "../workspace/workspace-model.js";
 import { RequirementsController, type ControllerResult, type Navigation, type PickItem, type RequirementsUi } from "./controller.js";
 import type { Gesture, HostToWebview, Intent, RequirementsMetrics, RequirementsScope, ViewMode, WebviewToHost } from "./protocol.js";
 import { parseIntent } from "./intent-guard.js";
@@ -80,13 +79,12 @@ export class RequirementsEditor implements vscode.Disposable {
 
   constructor(
     private readonly extensionUri: vscode.Uri,
-    private readonly model: WorkspaceModel,
     private readonly service: ModelService,
     private readonly actions: ModelActions,
     private readonly diagramUi: () => DiagramUi,
     private readonly logger: Logger = noopLogger,
-    /** With sysml.core rust, the server's model: the document, matrix and table are built from it and the TypeScript index is not built to show them. */
-    private readonly reader?: { ready: Promise<void>; index: ModelReader },
+    /** The server's model: the document, matrix and table are built from it. */
+    private readonly reader: { ready: Promise<void>; index: ModelReader },
   ) {
     this.subs.push(this.read.onDidChange(() => this.schedule()));
     this.subs.push(vscode.window.registerWebviewPanelSerializer(REQUIREMENTS_VIEW_TYPE, {
@@ -100,13 +98,13 @@ export class RequirementsEditor implements vscode.Disposable {
     }));
   }
 
-  /** What the views read: the reader when there is one, else the TypeScript index. */
+  /** What the views read. */
   private get read(): ModelReader {
-    return this.reader?.index ?? this.model.index;
+    return this.reader.index;
   }
 
   private get readReady(): Promise<void> {
-    return this.reader?.ready ?? this.model.ready;
+    return this.reader.ready;
   }
 
   /** The element of the read model that stands for `el` of the TypeScript index, matched by qualified name (identity does not carry across models). */

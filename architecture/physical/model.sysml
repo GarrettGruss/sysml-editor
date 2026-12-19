@@ -2691,60 +2691,12 @@ package PhysicalModel {
         }
     }
     part esbuild_mjs {
-        // hash: 3ee2538c539ba2fd
+        // hash: f23c984913033d0c
         @CodeRef { path = "esbuild.mjs"; symbol = "esbuild.mjs"; 'language' = "file"; }
     }
-    part scripts_check_dfa_snapshot {
-        // hash: c4588280980c7461
-        @CodeRef { path = "scripts/check-dfa-snapshot.ts"; symbol = "scripts/check-dfa-snapshot"; 'language' = "typescript"; }
-    }
     part scripts_check_vsix {
-        // hash: 650f623d8c056f6e
+        // hash: f76404dbe0f58ffa
         @CodeRef { path = "scripts/check-vsix.ts"; symbol = "scripts/check-vsix"; 'language' = "typescript"; }
-    }
-    part scripts_dfa_training_build_snippets {
-        // hash: 429944c4404223cc
-        @CodeRef { path = "scripts/dfa-training/build-snippets.ts"; symbol = "scripts/dfa-training/build-snippets"; 'language' = "typescript"; }
-    }
-    part scripts_dfa_training_measure {
-        // hash: d0c4bd73629399e3
-        @CodeRef { path = "scripts/dfa-training/measure.ts"; symbol = "scripts/dfa-training/measure"; 'language' = "typescript"; }
-    }
-    part scripts_dfa_training_snippets {
-        // hash: 59af17f9ccac2fbe
-        @CodeRef { path = "scripts/dfa-training/snippets.ts"; symbol = "scripts/dfa-training/snippets"; 'language' = "typescript"; }
-        action decl {
-            // hash: 37c1d4ba70ec4652
-            @CodeRef { path = "scripts/dfa-training/snippets.ts"; symbol = "scripts/dfa-training/snippets#decl"; 'language' = "typescript"; }
-        }
-        action heldOutSnippets {
-            // hash: 18751cbdbdb9062d
-            @CodeRef { path = "scripts/dfa-training/snippets.ts"; symbol = "scripts/dfa-training/snippets#heldOutSnippets"; 'language' = "typescript"; }
-        }
-        action shapeSnippets {
-            // hash: 8201aac1b8fa96fe
-            @CodeRef { path = "scripts/dfa-training/snippets.ts"; symbol = "scripts/dfa-training/snippets#shapeSnippets"; 'language' = "typescript"; }
-        }
-        action trainingSnippets {
-            // hash: e1dae37f1f703c5c
-            @CodeRef { path = "scripts/dfa-training/snippets.ts"; symbol = "scripts/dfa-training/snippets#trainingSnippets"; 'language' = "typescript"; }
-        }
-    }
-    part scripts_dump_element_tree {
-        // hash: 6cc13c8067aeb7aa
-        @CodeRef { path = "scripts/dump-element-tree.ts"; symbol = "scripts/dump-element-tree"; 'language' = "typescript"; }
-    }
-    part scripts_dump_plan_edits {
-        // hash: 04b3acf4e455cc27
-        @CodeRef { path = "scripts/dump-plan-edits.ts"; symbol = "scripts/dump-plan-edits"; 'language' = "typescript"; }
-    }
-    part scripts_dump_rename_edits {
-        // hash: 46fabc882954499f
-        @CodeRef { path = "scripts/dump-rename-edits.ts"; symbol = "scripts/dump-rename-edits"; 'language' = "typescript"; }
-    }
-    part scripts_dump_tool_results {
-        // hash: 82468f6359f5993f
-        @CodeRef { path = "scripts/dump-tool-results.ts"; symbol = "scripts/dump-tool-results"; 'language' = "typescript"; }
     }
     part scripts_gallery_add {
         // hash: d8e1eca9fc93de3a
@@ -2794,10 +2746,6 @@ package PhysicalModel {
             @CodeRef { path = "scripts/gallery-lib.ts"; symbol = "scripts/gallery-lib#writeText"; 'language' = "typescript"; }
         }
     }
-    part scripts_generate_dfa_snapshot {
-        // hash: 62ff89d92a918b46
-        @CodeRef { path = "scripts/generate-dfa-snapshot.ts"; symbol = "scripts/generate-dfa-snapshot"; 'language' = "typescript"; }
-    }
     part scripts_generate_manifest {
         // hash: 9bcf5fefadf3a6ae
         @CodeRef { path = "scripts/generate-manifest.ts"; symbol = "scripts/generate-manifest"; 'language' = "typescript"; }
@@ -2813,58 +2761,6 @@ package PhysicalModel {
     part scripts_package_targets {
         // hash: 93f0ccf6bd95a749
         @CodeRef { path = "scripts/package-targets.ts"; symbol = "scripts/package-targets"; 'language' = "typescript"; }
-    }
-    part scripts_parser_bench {
-        // hash: 192ba5633df7b6d9
-        @CodeRef { path = "scripts/parser-bench.ts"; symbol = "scripts/parser-bench"; 'language' = "typescript"; }
-    }
-    part scripts_parser_gate {
-        // hash: cf06c823c8536335
-        @CodeRef { path = "scripts/parser-gate.ts"; symbol = "scripts/parser-gate"; 'language' = "typescript"; }
-    }
-    part scripts_plan_corpus_behavior {
-        // hash: 8d3939a0f70e79d8
-        @CodeRef { path = "scripts/plan-corpus/behavior.ts"; symbol = "scripts/plan-corpus/behavior"; 'language' = "typescript"; }
-        action behaviorCases {
-            // hash: 49a33ca685fffe8f
-            @CodeRef { path = "scripts/plan-corpus/behavior.ts"; symbol = "scripts/plan-corpus/behavior#behaviorCases"; 'language' = "typescript"; }
-        }
-    }
-    part scripts_plan_corpus_ctx {
-        // hash: f60da7af6b022d97
-        @CodeRef { path = "scripts/plan-corpus/ctx.ts"; symbol = "scripts/plan-corpus/ctx"; 'language' = "typescript"; }
-    }
-    part scripts_plan_corpus_diagrams {
-        // hash: e13c088667411d91
-        @CodeRef { path = "scripts/plan-corpus/diagrams.ts"; symbol = "scripts/plan-corpus/diagrams"; 'language' = "typescript"; }
-        action diagramCases {
-            // hash: 1b0d9663b67dd3d5
-            @CodeRef { path = "scripts/plan-corpus/diagrams.ts"; symbol = "scripts/plan-corpus/diagrams#diagramCases"; 'language' = "typescript"; }
-        }
-    }
-    part scripts_plan_corpus_packages {
-        // hash: 7292f0bf71dbef5f
-        @CodeRef { path = "scripts/plan-corpus/packages.ts"; symbol = "scripts/plan-corpus/packages"; 'language' = "typescript"; }
-        action packageCases {
-            // hash: 5bf4b279277fd895
-            @CodeRef { path = "scripts/plan-corpus/packages.ts"; symbol = "scripts/plan-corpus/packages#packageCases"; 'language' = "typescript"; }
-        }
-    }
-    part scripts_plan_corpus_requirements {
-        // hash: 94513e4de8f31852
-        @CodeRef { path = "scripts/plan-corpus/requirements.ts"; symbol = "scripts/plan-corpus/requirements"; 'language' = "typescript"; }
-        action requirementsCases {
-            // hash: 33a8801c3392804a
-            @CodeRef { path = "scripts/plan-corpus/requirements.ts"; symbol = "scripts/plan-corpus/requirements#requirementsCases"; 'language' = "typescript"; }
-        }
-    }
-    part scripts_plan_corpus_structural {
-        // hash: e39c1554810f0acd
-        @CodeRef { path = "scripts/plan-corpus/structural.ts"; symbol = "scripts/plan-corpus/structural"; 'language' = "typescript"; }
-        action structuralCases {
-            // hash: 692ec6da30701f10
-            @CodeRef { path = "scripts/plan-corpus/structural.ts"; symbol = "scripts/plan-corpus/structural#structuralCases"; 'language' = "typescript"; }
-        }
     }
     part scripts_scrape_cameo_docs {
         // hash: 2526f5e77d7a7ee3
@@ -2884,7 +2780,7 @@ package PhysicalModel {
         }
     }
     part src_agent_integration {
-        // hash: bf3788d48e587b64
+        // hash: 6affb7365f51211f
         @CodeRef { path = "src/agent-integration.ts"; symbol = "src/agent-integration"; 'language' = "typescript"; }
     }
     part src_agent_paths {
@@ -2907,42 +2803,6 @@ package PhysicalModel {
             @CodeRef { path = "src/agent-paths.ts"; symbol = "src/agent-paths#toolPathToFsPath"; 'language' = "typescript"; }
         }
     }
-    part src_agent_tools_duplicate_tool {
-        // hash: 9ac9f7f6bb786ce8
-        @CodeRef { path = "src/agent-tools/duplicate-tool.ts"; symbol = "src/agent-tools/duplicate-tool"; 'language' = "typescript"; }
-    }
-    part src_agent_tools_edit_tools {
-        // hash: 019db4d99ef4c8a2
-        @CodeRef { path = "src/agent-tools/edit-tools.ts"; symbol = "src/agent-tools/edit-tools"; 'language' = "typescript"; }
-        action dottedPath {
-            // hash: f966821d6904931d
-            @CodeRef { path = "src/agent-tools/edit-tools.ts"; symbol = "src/agent-tools/edit-tools#dottedPath"; 'language' = "typescript"; }
-        }
-        action editing {
-            // hash: dffd658928340347
-            @CodeRef { path = "src/agent-tools/edit-tools.ts"; symbol = "src/agent-tools/edit-tools#editing"; 'language' = "typescript"; }
-        }
-        action keywordNameWarning {
-            // hash: 535b93ada0216872
-            @CodeRef { path = "src/agent-tools/edit-tools.ts"; symbol = "src/agent-tools/edit-tools#keywordNameWarning"; 'language' = "typescript"; }
-        }
-        action locate {
-            // hash: d36bd00a6066c85b
-            @CodeRef { path = "src/agent-tools/edit-tools.ts"; symbol = "src/agent-tools/edit-tools#locate"; 'language' = "typescript"; }
-        }
-        action ok {
-            // hash: 6e30d347a8203ed9
-            @CodeRef { path = "src/agent-tools/edit-tools.ts"; symbol = "src/agent-tools/edit-tools#ok"; 'language' = "typescript"; }
-        }
-        action staleCheck {
-            // hash: cac16fb00d95daaf
-            @CodeRef { path = "src/agent-tools/edit-tools.ts"; symbol = "src/agent-tools/edit-tools#staleCheck"; 'language' = "typescript"; }
-        }
-        action summary {
-            // hash: dc07ba9a71c97a6b
-            @CodeRef { path = "src/agent-tools/edit-tools.ts"; symbol = "src/agent-tools/edit-tools#summary"; 'language' = "typescript"; }
-        }
-    }
     part src_agent_tools_editor_surfaces {
         // hash: f8b0c4e9b750964b
         @CodeRef { path = "src/agent-tools/editor-surfaces.ts"; symbol = "src/agent-tools/editor-surfaces"; 'language' = "typescript"; }
@@ -2951,28 +2811,8 @@ package PhysicalModel {
             @CodeRef { path = "src/agent-tools/editor-surfaces.ts"; symbol = "src/agent-tools/editor-surfaces#textSelectionOf"; 'language' = "typescript"; }
         }
     }
-    part src_agent_tools_export_tool {
-        // hash: 0c73b1400f5902ca
-        @CodeRef { path = "src/agent-tools/export-tool.ts"; symbol = "src/agent-tools/export-tool"; 'language' = "typescript"; }
-    }
-    part src_agent_tools_expression_tool {
-        // hash: 0ef47637bbb2a616
-        @CodeRef { path = "src/agent-tools/expression-tool.ts"; symbol = "src/agent-tools/expression-tool"; 'language' = "typescript"; }
-    }
-    part src_agent_tools_find_replace_tool {
-        // hash: 901aef6ed080f071
-        @CodeRef { path = "src/agent-tools/find-replace-tool.ts"; symbol = "src/agent-tools/find-replace-tool"; 'language' = "typescript"; }
-    }
-    part src_agent_tools_guide_tool {
-        // hash: c9ee22ac5f77618f
-        @CodeRef { path = "src/agent-tools/guide-tool.ts"; symbol = "src/agent-tools/guide-tool"; 'language' = "typescript"; }
-    }
-    part src_agent_tools_impact_tools {
-        // hash: d744d2362c3dc2ec
-        @CodeRef { path = "src/agent-tools/impact-tools.ts"; symbol = "src/agent-tools/impact-tools"; 'language' = "typescript"; }
-    }
     part src_agent_tools {
-        // hash: 3a9737f6a826ca69
+        // hash: af5d56492b22bcb7
         @CodeRef { path = "src/agent-tools/index.ts"; symbol = "src/agent-tools"; 'language' = "typescript"; }
         action callTool {
             // hash: 4d2242534ea714d2
@@ -2987,30 +2827,6 @@ package PhysicalModel {
             @CodeRef { path = "src/agent-tools/index.ts"; symbol = "src/agent-tools#withStructured"; 'language' = "typescript"; }
         }
     }
-    part src_agent_tools_output_schemas {
-        // hash: ad85c01f2214ca5e
-        @CodeRef { path = "src/agent-tools/output-schemas.ts"; symbol = "src/agent-tools/output-schemas"; 'language' = "typescript"; }
-    }
-    part src_agent_tools_physical_tools {
-        // hash: 4c3470d2f6a94ffa
-        @CodeRef { path = "src/agent-tools/physical-tools.ts"; symbol = "src/agent-tools/physical-tools"; 'language' = "typescript"; }
-    }
-    part src_agent_tools_query_tools {
-        // hash: d0dab82f030f96b3
-        @CodeRef { path = "src/agent-tools/query-tools.ts"; symbol = "src/agent-tools/query-tools"; 'language' = "typescript"; }
-    }
-    part src_agent_tools_relationship_tools {
-        // hash: be713c4b25906e8b
-        @CodeRef { path = "src/agent-tools/relationship-tools.ts"; symbol = "src/agent-tools/relationship-tools"; 'language' = "typescript"; }
-    }
-    part src_agent_tools_requirement_part_tool {
-        // hash: 46b4c3f41e0a87b8
-        @CodeRef { path = "src/agent-tools/requirement-part-tool.ts"; symbol = "src/agent-tools/requirement-part-tool"; 'language' = "typescript"; }
-    }
-    part src_agent_tools_requirements_tools {
-        // hash: c5e2a4570d910033
-        @CodeRef { path = "src/agent-tools/requirements-tools.ts"; symbol = "src/agent-tools/requirements-tools"; 'language' = "typescript"; }
-    }
     part src_agent_tools_schema {
         // hash: e3c611b3aa4ebe36
         @CodeRef { path = "src/agent-tools/schema.ts"; symbol = "src/agent-tools/schema"; 'language' = "typescript"; }
@@ -3018,10 +2834,6 @@ package PhysicalModel {
             // hash: 8f3f227662b5a842
             @CodeRef { path = "src/agent-tools/schema.ts"; symbol = "src/agent-tools/schema#validateSchema"; 'language' = "typescript"; }
         }
-    }
-    part src_agent_tools_state_tools {
-        // hash: b71a581fda223e2e
-        @CodeRef { path = "src/agent-tools/state-tools.ts"; symbol = "src/agent-tools/state-tools"; 'language' = "typescript"; }
     }
     part src_agent_tools_test_support {
         // hash: 50fe9c4c47a7f5f9
@@ -3039,11 +2851,11 @@ package PhysicalModel {
         }
     }
     part src_agent_tools_tools {
-        // hash: 9d7d840d0135ac46
+        // hash: 7afdfa6c8a2e1b26
         @CodeRef { path = "src/agent-tools/tools.ts"; symbol = "src/agent-tools/tools"; 'language' = "typescript"; }
     }
     part src_agent_tools_types {
-        // hash: 646c78b786372bf8
+        // hash: a1526e9ed2bac0ec
         @CodeRef { path = "src/agent-tools/types.ts"; symbol = "src/agent-tools/types"; 'language' = "typescript"; }
     }
     part src_agent_tools_ui_driver {
@@ -3138,18 +2950,10 @@ package PhysicalModel {
             @CodeRef { path = "src/agent-tools/unresolved.ts"; symbol = "src/agent-tools/unresolved#findUnresolvedNames"; 'language' = "typescript"; }
         }
     }
-    part src_agent_tools_use_case_tool {
-        // hash: 1ace9c318dacec02
-        @CodeRef { path = "src/agent-tools/use-case-tool.ts"; symbol = "src/agent-tools/use-case-tool"; 'language' = "typescript"; }
-    }
     part src_agent_tools_validate_outputs_setup {
         // hash: 46f16c2ca4747ad1
         @CodeRef { path = "src/agent-tools/validate-outputs.setup.ts"; symbol = "src/agent-tools/validate-outputs.setup"; 'language' = "typescript"; }
         @Infrastructure;
-    }
-    part src_agent_tools_variability_tool {
-        // hash: 6f37eb75bfc3a6ed
-        @CodeRef { path = "src/agent-tools/variability-tool.ts"; symbol = "src/agent-tools/variability-tool"; 'language' = "typescript"; }
     }
     part src_agent_ui_driver {
         // hash: 6da55a43d2511305
@@ -3204,7 +3008,7 @@ package PhysicalModel {
         @CodeRef { path = "src/client/model-tree.ts"; symbol = "src/client/model-tree"; 'language' = "typescript"; }
     }
     part src_client_plan_requests {
-        // hash: 8328161603f2fbf9
+        // hash: c55ce154b94bd7bd
         @CodeRef { path = "src/client/plan-requests.ts"; symbol = "src/client/plan-requests"; 'language' = "typescript"; }
         action createIntent {
             // hash: 31c262c402df275f
@@ -3296,7 +3100,7 @@ package PhysicalModel {
         }
     }
     part src_client_reverse_requests {
-        // hash: c484dff208062101
+        // hash: 47d639c30ec0d0c2
         @CodeRef { path = "src/client/reverse-requests.ts"; symbol = "src/client/reverse-requests"; 'language' = "typescript"; }
         action isInside {
             // hash: c9bf3b2704dfe321
@@ -3308,7 +3112,7 @@ package PhysicalModel {
         }
     }
     part src_client_server_index {
-        // hash: a2f388559796d9b1
+        // hash: 4be5e4ba43735ec1
         @CodeRef { path = "src/client/server-index.ts"; symbol = "src/client/server-index"; 'language' = "typescript"; }
     }
     part src_client_supervisor {
@@ -3373,38 +3177,6 @@ package PhysicalModel {
         action runBatched {
             // hash: 535ed3d8f9ea6f85
             @CodeRef { path = "src/diagnostics/lint-plan.ts"; symbol = "src/diagnostics/lint-plan#runBatched"; 'language' = "typescript"; }
-        }
-    }
-    part src_diagnostics_problems {
-        // hash: 671d9a24fb5b5588
-        @CodeRef { path = "src/diagnostics/problems.ts"; symbol = "src/diagnostics/problems"; 'language' = "typescript"; }
-        action computeFileProblems {
-            // hash: b080b38aa0b253a4
-            @CodeRef { path = "src/diagnostics/problems.ts"; symbol = "src/diagnostics/problems#computeFileProblems"; 'language' = "typescript"; }
-        }
-        action computeSpecProblems {
-            // hash: 84ddf34a1b57735b
-            @CodeRef { path = "src/diagnostics/problems.ts"; symbol = "src/diagnostics/problems#computeSpecProblems"; 'language' = "typescript"; }
-        }
-    }
-    part src_diagnostics_publisher {
-        // hash: 470756324ed10f24
-        @CodeRef { path = "src/diagnostics/publisher.ts"; symbol = "src/diagnostics/publisher"; 'language' = "typescript"; }
-        action registerDiagnostics {
-            // hash: 7e349dc4b25ac123
-            @CodeRef { path = "src/diagnostics/publisher.ts"; symbol = "src/diagnostics/publisher#registerDiagnostics"; 'language' = "typescript"; }
-        }
-    }
-    part src_diagnostics_spec_cache {
-        // hash: dd29c462778c67df
-        @CodeRef { path = "src/diagnostics/spec-cache.ts"; symbol = "src/diagnostics/spec-cache"; 'language' = "typescript"; }
-    }
-    part src_diagnostics_spec_rules {
-        // hash: 178332652edb1b4f
-        @CodeRef { path = "src/diagnostics/spec-rules.ts"; symbol = "src/diagnostics/spec-rules"; 'language' = "typescript"; }
-        action checkSpecRules {
-            // hash: aa8c28a9ec1d2954
-            @CodeRef { path = "src/diagnostics/spec-rules.ts"; symbol = "src/diagnostics/spec-rules#checkSpecRules"; 'language' = "typescript"; }
         }
     }
     part src_diagram_agent_guards {
@@ -3484,7 +3256,7 @@ package PhysicalModel {
         }
     }
     part src_diagram_commands {
-        // hash: 15abc81e402d344a
+        // hash: 7ef81ca9e8e9bcfb
         @CodeRef { path = "src/diagram/commands.ts"; symbol = "src/diagram/commands"; 'language' = "typescript"; }
         action addToActiveDiagram {
             // hash: 69a8f21c396e784e
@@ -3560,7 +3332,7 @@ package PhysicalModel {
         }
     }
     part src_diagram_diagram_editor {
-        // hash: d96be8cfd3873c00
+        // hash: 47f6cf530c915805
         @CodeRef { path = "src/diagram/diagram-editor.ts"; symbol = "src/diagram/diagram-editor"; 'language' = "typescript"; }
     }
     part src_diagram_diagram_index {
@@ -3730,7 +3502,7 @@ package PhysicalModel {
         }
     }
     part src_diagram_protocol {
-        // hash: 2f869ce863b6a6c9
+        // hash: f580f9cd460db4a5
         @CodeRef { path = "src/diagram/protocol.ts"; symbol = "src/diagram/protocol"; 'language' = "typescript"; }
     }
     part src_diagram_read_settled {
@@ -3882,8 +3654,12 @@ package PhysicalModel {
         }
     }
     part src_diagram_selection_follow {
-        // hash: 137eedcff4a09784
+        // hash: cfcd6f9e0b0ee764
         @CodeRef { path = "src/diagram/selection-follow.ts"; symbol = "src/diagram/selection-follow"; 'language' = "typescript"; }
+        action ignoreRestoredSelection {
+            // hash: 387ce7519a1d695a
+            @CodeRef { path = "src/diagram/selection-follow.ts"; symbol = "src/diagram/selection-follow#ignoreRestoredSelection"; 'language' = "typescript"; }
+        }
         action selectionForOpenDiagrams {
             // hash: 56eef26a808fd654
             @CodeRef { path = "src/diagram/selection-follow.ts"; symbol = "src/diagram/selection-follow#selectionForOpenDiagrams"; 'language' = "typescript"; }
@@ -4298,7 +4074,7 @@ package PhysicalModel {
         }
     }
     part src_dodaf_dodaf_tools {
-        // hash: d570f3a2b3cfc206
+        // hash: e2324f903d7c5576
         @CodeRef { path = "src/dodaf/dodaf-tools.ts"; symbol = "src/dodaf/dodaf-tools"; 'language' = "typescript"; }
     }
     part src_dodaf_generate {
@@ -4533,795 +4309,11 @@ package PhysicalModel {
             @CodeRef { path = "src/dodaf/workspace-files.ts"; symbol = "src/dodaf/workspace-files#workspaceFiles"; 'language' = "typescript"; }
         }
     }
-    part src_edit_behavior {
-        // hash: ef114ff6e49e9264
-        @CodeRef { path = "src/edit/behavior.ts"; symbol = "src/edit/behavior"; 'language' = "typescript"; }
-        action dependentsOf {
-            // hash: c3294aedfe13fb14
-            @CodeRef { path = "src/edit/behavior.ts"; symbol = "src/edit/behavior#dependentsOf"; 'language' = "typescript"; }
-        }
-        action describeDependents {
-            // hash: 4e6907a2aaf9f3fb
-            @CodeRef { path = "src/edit/behavior.ts"; symbol = "src/edit/behavior#describeDependents"; 'language' = "typescript"; }
-        }
-        action freeNodeName {
-            // hash: 9177cc55ea9fb811
-            @CodeRef { path = "src/edit/behavior.ts"; symbol = "src/edit/behavior#freeNodeName"; 'language' = "typescript"; }
-        }
-        action hasPseudoNode {
-            // hash: 503e017dbadcce00
-            @CodeRef { path = "src/edit/behavior.ts"; symbol = "src/edit/behavior#hasPseudoNode"; 'language' = "typescript"; }
-        }
-        action partProblem {
-            // hash: d005b7e1658955ec
-            @CodeRef { path = "src/edit/behavior.ts"; symbol = "src/edit/behavior#partProblem"; 'language' = "typescript"; }
-        }
-        action planAddConnectedNode {
-            // hash: 106de9e69fc8d91e
-            @CodeRef { path = "src/edit/behavior.ts"; symbol = "src/edit/behavior#planAddConnectedNode"; 'language' = "typescript"; }
-        }
-        action planAddMessage {
-            // hash: 3e27c7e66088d997
-            @CodeRef { path = "src/edit/behavior.ts"; symbol = "src/edit/behavior#planAddMessage"; 'language' = "typescript"; }
-        }
-        action planAddPseudoNode {
-            // hash: f117356d1c7e9ee8
-            @CodeRef { path = "src/edit/behavior.ts"; symbol = "src/edit/behavior#planAddPseudoNode"; 'language' = "typescript"; }
-        }
-        action planAddStateAction {
-            // hash: 2c32385d6faab301
-            @CodeRef { path = "src/edit/behavior.ts"; symbol = "src/edit/behavior#planAddStateAction"; 'language' = "typescript"; }
-        }
-        action planAddSuccession {
-            // hash: 02f59ca052f40f19
-            @CodeRef { path = "src/edit/behavior.ts"; symbol = "src/edit/behavior#planAddSuccession"; 'language' = "typescript"; }
-        }
-        action planAddTransition {
-            // hash: 7be1bcb708045b5e
-            @CodeRef { path = "src/edit/behavior.ts"; symbol = "src/edit/behavior#planAddTransition"; 'language' = "typescript"; }
-        }
-        action planDeleteBehavior {
-            // hash: fddd7162d0801d9d
-            @CodeRef { path = "src/edit/behavior.ts"; symbol = "src/edit/behavior#planDeleteBehavior"; 'language' = "typescript"; }
-        }
-        action planReconnect {
-            // hash: 3facba64ea0d883d
-            @CodeRef { path = "src/edit/behavior.ts"; symbol = "src/edit/behavior#planReconnect"; 'language' = "typescript"; }
-        }
-        action planRemoveStateAction {
-            // hash: 65569a3b8cf21495
-            @CodeRef { path = "src/edit/behavior.ts"; symbol = "src/edit/behavior#planRemoveStateAction"; 'language' = "typescript"; }
-        }
-        action planSetStateAction {
-            // hash: 029f832066fda5ed
-            @CodeRef { path = "src/edit/behavior.ts"; symbol = "src/edit/behavior#planSetStateAction"; 'language' = "typescript"; }
-        }
-        action planSetTransition {
-            // hash: bc35eb707bb15d09
-            @CodeRef { path = "src/edit/behavior.ts"; symbol = "src/edit/behavior#planSetTransition"; 'language' = "typescript"; }
-        }
-        action stateActionOf {
-            // hash: 64092210303ffc29
-            @CodeRef { path = "src/edit/behavior.ts"; symbol = "src/edit/behavior#stateActionOf"; 'language' = "typescript"; }
-        }
-        action transitionParts {
-            // hash: 13d7869113e5fdfd
-            @CodeRef { path = "src/edit/behavior.ts"; symbol = "src/edit/behavior#transitionParts"; 'language' = "typescript"; }
-        }
-        action transitionText {
-            // hash: d9ce8f50da22f298
-            @CodeRef { path = "src/edit/behavior.ts"; symbol = "src/edit/behavior#transitionText"; 'language' = "typescript"; }
-        }
-    }
-    part src_edit_body {
-        // hash: 149d2841331cff63
-        @CodeRef { path = "src/edit/body.ts"; symbol = "src/edit/body"; 'language' = "typescript"; }
-        action insertDecls {
-            // hash: 9adc1caadcc096f2
-            @CodeRef { path = "src/edit/body.ts"; symbol = "src/edit/body#insertDecls"; 'language' = "typescript"; }
-        }
-    }
-    part src_edit_comment {
-        // hash: b84ee43ab9f149ad
-        @CodeRef { path = "src/edit/comment.ts"; symbol = "src/edit/comment"; 'language' = "typescript"; }
-        action buildComment {
-            // hash: 683f6f34b6504f38
-            @CodeRef { path = "src/edit/comment.ts"; symbol = "src/edit/comment#buildComment"; 'language' = "typescript"; }
-        }
-        action commentBodyText {
-            // hash: a3a33295160deed0
-            @CodeRef { path = "src/edit/comment.ts"; symbol = "src/edit/comment#commentBodyText"; 'language' = "typescript"; }
-        }
-        action commentStyle {
-            // hash: b5c8a0732002fe97
-            @CodeRef { path = "src/edit/comment.ts"; symbol = "src/edit/comment#commentStyle"; 'language' = "typescript"; }
-        }
-        action newCommentDecl {
-            // hash: 1fb82f4ebb867f23
-            @CodeRef { path = "src/edit/comment.ts"; symbol = "src/edit/comment#newCommentDecl"; 'language' = "typescript"; }
-        }
-        action planSetCommentBody {
-            // hash: 3ebc288fd28f5b59
-            @CodeRef { path = "src/edit/comment.ts"; symbol = "src/edit/comment#planSetCommentBody"; 'language' = "typescript"; }
-        }
-        action trimBlankLines {
-            // hash: 4a9d7d118f3bb954
-            @CodeRef { path = "src/edit/comment.ts"; symbol = "src/edit/comment#trimBlankLines"; 'language' = "typescript"; }
-        }
-    }
-    part src_edit_connect {
-        // hash: 9337ad878fc521c2
-        @CodeRef { path = "src/edit/connect.ts"; symbol = "src/edit/connect"; 'language' = "typescript"; }
-        action planAllocate {
-            // hash: 5dd1e8cf58b27241
-            @CodeRef { path = "src/edit/connect.ts"; symbol = "src/edit/connect#planAllocate"; 'language' = "typescript"; }
-        }
-        action planConnect {
-            // hash: c9bc757e64a25374
-            @CodeRef { path = "src/edit/connect.ts"; symbol = "src/edit/connect#planConnect"; 'language' = "typescript"; }
-        }
-        action planDependency {
-            // hash: b210222b471f4ef9
-            @CodeRef { path = "src/edit/connect.ts"; symbol = "src/edit/connect#planDependency"; 'language' = "typescript"; }
-        }
-        action planFlow {
-            // hash: 80038046350a2be1
-            @CodeRef { path = "src/edit/connect.ts"; symbol = "src/edit/connect#planFlow"; 'language' = "typescript"; }
-        }
-        action planSatisfy {
-            // hash: e3e857ed82f5728f
-            @CodeRef { path = "src/edit/connect.ts"; symbol = "src/edit/connect#planSatisfy"; 'language' = "typescript"; }
-        }
-    }
-    part src_edit_decl {
-        // hash: e0b9f4f26cab966f
-        @CodeRef { path = "src/edit/decl.ts"; symbol = "src/edit/decl"; 'language' = "typescript"; }
-        action attachedStart {
-            // hash: c0b3aa036521e072
-            @CodeRef { path = "src/edit/decl.ts"; symbol = "src/edit/decl#attachedStart"; 'language' = "typescript"; }
-        }
-        action declStart {
-            // hash: 2162911e95ffbabc
-            @CodeRef { path = "src/edit/decl.ts"; symbol = "src/edit/decl#declStart"; 'language' = "typescript"; }
-        }
-        action declarationTokens {
-            // hash: 8467231bf7f24717
-            @CodeRef { path = "src/edit/decl.ts"; symbol = "src/edit/decl#declarationTokens"; 'language' = "typescript"; }
-        }
-        action findRuns {
-            // hash: 5671f59d798a79dd
-            @CodeRef { path = "src/edit/decl.ts"; symbol = "src/edit/decl#findRuns"; 'language' = "typescript"; }
-        }
-        action nameTokens {
-            // hash: f1789c3b16d25519
-            @CodeRef { path = "src/edit/decl.ts"; symbol = "src/edit/decl#nameTokens"; 'language' = "typescript"; }
-        }
-        action siblingsOf {
-            // hash: 50aa0bbdec666946
-            @CodeRef { path = "src/edit/decl.ts"; symbol = "src/edit/decl#siblingsOf"; 'language' = "typescript"; }
-        }
-    }
-    part src_edit_delete_impact {
-        // hash: 4541e0c7bdeb559d
-        @CodeRef { path = "src/edit/delete-impact.ts"; symbol = "src/edit/delete-impact"; 'language' = "typescript"; }
-        action formatDeleteImpact {
-            // hash: aac807860fd4c55c
-            @CodeRef { path = "src/edit/delete-impact.ts"; symbol = "src/edit/delete-impact#formatDeleteImpact"; 'language' = "typescript"; }
-        }
-        action planDeleteImpact {
-            // hash: 493f469408e09bf7
-            @CodeRef { path = "src/edit/delete-impact.ts"; symbol = "src/edit/delete-impact#planDeleteImpact"; 'language' = "typescript"; }
-        }
-    }
-    part src_edit_delete {
-        // hash: f08f7a6bd476b327
-        @CodeRef { path = "src/edit/delete.ts"; symbol = "src/edit/delete"; 'language' = "typescript"; }
-        action deleteEdit {
-            // hash: ac071b1a4cbcf0a3
-            @CodeRef { path = "src/edit/delete.ts"; symbol = "src/edit/delete#deleteEdit"; 'language' = "typescript"; }
-        }
-        action planDeleteElement {
-            // hash: 04e54457bdaec439
-            @CodeRef { path = "src/edit/delete.ts"; symbol = "src/edit/delete#planDeleteElement"; 'language' = "typescript"; }
-        }
-        action referencesAfterDelete {
-            // hash: 1a8d555f309e08b6
-            @CodeRef { path = "src/edit/delete.ts"; symbol = "src/edit/delete#referencesAfterDelete"; 'language' = "typescript"; }
-        }
-        action refsAndImports {
-            // hash: 4422ae82b0c647de
-            @CodeRef { path = "src/edit/delete.ts"; symbol = "src/edit/delete#refsAndImports"; 'language' = "typescript"; }
-        }
-    }
-    part src_edit_direction {
-        // hash: 20be4840479e1bf1
-        @CodeRef { path = "src/edit/direction.ts"; symbol = "src/edit/direction"; 'language' = "typescript"; }
-        action canHaveDirection {
-            // hash: 52e11ff681ebfc35
-            @CodeRef { path = "src/edit/direction.ts"; symbol = "src/edit/direction#canHaveDirection"; 'language' = "typescript"; }
-        }
-        action planSetDirection {
-            // hash: c42a1dbfd03d5917
-            @CodeRef { path = "src/edit/direction.ts"; symbol = "src/edit/direction#planSetDirection"; 'language' = "typescript"; }
-        }
-    }
-    part src_edit_duplicate {
-        // hash: 1756969abb3b3dec
-        @CodeRef { path = "src/edit/duplicate.ts"; symbol = "src/edit/duplicate"; 'language' = "typescript"; }
-        action duplicateOwnerProblem {
-            // hash: c1989457b3b65210
-            @CodeRef { path = "src/edit/duplicate.ts"; symbol = "src/edit/duplicate#duplicateOwnerProblem"; 'language' = "typescript"; }
-        }
-        action planDuplicate {
-            // hash: e04da38a7a079688
-            @CodeRef { path = "src/edit/duplicate.ts"; symbol = "src/edit/duplicate#planDuplicate"; 'language' = "typescript"; }
-        }
-    }
-    part src_edit_export_package {
-        // hash: 8cac7f276c9b500e
-        @CodeRef { path = "src/edit/export-package.ts"; symbol = "src/edit/export-package"; 'language' = "typescript"; }
-        action planExportPackage {
-            // hash: 1ff59986b2fa094f
-            @CodeRef { path = "src/edit/export-package.ts"; symbol = "src/edit/export-package#planExportPackage"; 'language' = "typescript"; }
-        }
-        action planImportPackage {
-            // hash: 58639080d5771102
-            @CodeRef { path = "src/edit/export-package.ts"; symbol = "src/edit/export-package#planImportPackage"; 'language' = "typescript"; }
-        }
-    }
-    part src_edit_expression {
-        // hash: d2c8006f21b7f54c
-        @CodeRef { path = "src/edit/expression.ts"; symbol = "src/edit/expression"; 'language' = "typescript"; }
-        action expressionProblem {
-            // hash: a35a683e1fd6ebdb
-            @CodeRef { path = "src/edit/expression.ts"; symbol = "src/edit/expression#expressionProblem"; 'language' = "typescript"; }
-        }
-        action expressionSpan {
-            // hash: 1085c969f86b4d65
-            @CodeRef { path = "src/edit/expression.ts"; symbol = "src/edit/expression#expressionSpan"; 'language' = "typescript"; }
-        }
-        action expressionText {
-            // hash: 079d5824a6e3d862
-            @CodeRef { path = "src/edit/expression.ts"; symbol = "src/edit/expression#expressionText"; 'language' = "typescript"; }
-        }
-        action planSetExpression {
-            // hash: 0062660d6310476c
-            @CodeRef { path = "src/edit/expression.ts"; symbol = "src/edit/expression#planSetExpression"; 'language' = "typescript"; }
-        }
-    }
-    part src_edit_find_replace {
-        // hash: aa3625a30ca13249
-        @CodeRef { path = "src/edit/find-replace.ts"; symbol = "src/edit/find-replace"; 'language' = "typescript"; }
-        action planFindReplace {
-            // hash: 8a7dbbde3d8373c0
-            @CodeRef { path = "src/edit/find-replace.ts"; symbol = "src/edit/find-replace#planFindReplace"; 'language' = "typescript"; }
-        }
-        action previewFindReplace {
-            // hash: 266a711767220b5e
-            @CodeRef { path = "src/edit/find-replace.ts"; symbol = "src/edit/find-replace#previewFindReplace"; 'language' = "typescript"; }
-        }
-    }
-    part src_edit_guard {
-        // hash: e3a4d5fe93f35813
-        @CodeRef { path = "src/edit/guard.ts"; symbol = "src/edit/guard"; 'language' = "typescript"; }
-        action checkDocument {
-            // hash: 3cba19433a30e7e0
-            @CodeRef { path = "src/edit/guard.ts"; symbol = "src/edit/guard#checkDocument"; 'language' = "typescript"; }
-        }
-        action checkElement {
-            // hash: db733751839d89d4
-            @CodeRef { path = "src/edit/guard.ts"; symbol = "src/edit/guard#checkElement"; 'language' = "typescript"; }
-        }
-        action describeElement {
-            // hash: f47e2dc5bb510643
-            @CodeRef { path = "src/edit/guard.ts"; symbol = "src/edit/guard#describeElement"; 'language' = "typescript"; }
-        }
-        action describeLocation {
-            // hash: 3b18c9419f7dad39
-            @CodeRef { path = "src/edit/guard.ts"; symbol = "src/edit/guard#describeLocation"; 'language' = "typescript"; }
-        }
-    }
-    part src_edit_hash {
-        // hash: 04cd69eefdc91332
-        @CodeRef { path = "src/edit/hash.ts"; symbol = "src/edit/hash"; 'language' = "typescript"; }
-        action hashText {
-            // hash: 1ed934fb4d916202
-            @CodeRef { path = "src/edit/hash.ts"; symbol = "src/edit/hash#hashText"; 'language' = "typescript"; }
-        }
-        action isPlanCurrent {
-            // hash: e84a6922f4ad6912
-            @CodeRef { path = "src/edit/hash.ts"; symbol = "src/edit/hash#isPlanCurrent"; 'language' = "typescript"; }
-        }
-        action sourceMatches {
-            // hash: d7bcb16e85bfe18a
-            @CodeRef { path = "src/edit/hash.ts"; symbol = "src/edit/hash#sourceMatches"; 'language' = "typescript"; }
-        }
-        action sourceOf {
-            // hash: a495a5709ce059b0
-            @CodeRef { path = "src/edit/hash.ts"; symbol = "src/edit/hash#sourceOf"; 'language' = "typescript"; }
-        }
-        action staleSources {
-            // hash: 7f36cf523e973d8d
-            @CodeRef { path = "src/edit/hash.ts"; symbol = "src/edit/hash#staleSources"; 'language' = "typescript"; }
-        }
-    }
-    part src_edit {
-        // hash: aa8e53f1a5ec033e
-        @CodeRef { path = "src/edit/index.ts"; symbol = "src/edit"; 'language' = "typescript"; }
-    }
-    part src_edit_insert {
-        // hash: ac84ab5013302de7
-        @CodeRef { path = "src/edit/insert.ts"; symbol = "src/edit/insert"; 'language' = "typescript"; }
-        action buildDeclaration {
-            // hash: 1aa664136833dae5
-            @CodeRef { path = "src/edit/insert.ts"; symbol = "src/edit/insert#buildDeclaration"; 'language' = "typescript"; }
-        }
-        action insertWithImports {
-            // hash: 05270f068e30e51f
-            @CodeRef { path = "src/edit/insert.ts"; symbol = "src/edit/insert#insertWithImports"; 'language' = "typescript"; }
-        }
-        action nameClash {
-            // hash: 50a42820bc93ddbc
-            @CodeRef { path = "src/edit/insert.ts"; symbol = "src/edit/insert#nameClash"; 'language' = "typescript"; }
-        }
-        action normalizeMultiplicity {
-            // hash: 74d8385bc8c6bf77
-            @CodeRef { path = "src/edit/insert.ts"; symbol = "src/edit/insert#normalizeMultiplicity"; 'language' = "typescript"; }
-        }
-        action planInsertMember {
-            // hash: 12970ca44191f52f
-            @CodeRef { path = "src/edit/insert.ts"; symbol = "src/edit/insert#planInsertMember"; 'language' = "typescript"; }
-        }
-        action shortNameText {
-            // hash: 4a4fdb3fc5e731b3
-            @CodeRef { path = "src/edit/insert.ts"; symbol = "src/edit/insert#shortNameText"; 'language' = "typescript"; }
-        }
-    }
-    part src_edit_nest {
-        // hash: 6ce45f833305b230
-        @CodeRef { path = "src/edit/nest.ts"; symbol = "src/edit/nest"; 'language' = "typescript"; }
-        action nestProblem {
-            // hash: ba10aa64f6a0b11d
-            @CodeRef { path = "src/edit/nest.ts"; symbol = "src/edit/nest#nestProblem"; 'language' = "typescript"; }
-        }
-        action planNest {
-            // hash: 8aedea7d010895b4
-            @CodeRef { path = "src/edit/nest.ts"; symbol = "src/edit/nest#planNest"; 'language' = "typescript"; }
-        }
-    }
-    part src_edit_props {
-        // hash: b927abe0e3452b01
-        @CodeRef { path = "src/edit/props.ts"; symbol = "src/edit/props"; 'language' = "typescript"; }
-        action planSetDocumentation {
-            // hash: 3463466c1dc8ebf9
-            @CodeRef { path = "src/edit/props.ts"; symbol = "src/edit/props#planSetDocumentation"; 'language' = "typescript"; }
-        }
-        action planSetMultiplicity {
-            // hash: f5f9fd46a10cba23
-            @CodeRef { path = "src/edit/props.ts"; symbol = "src/edit/props#planSetMultiplicity"; 'language' = "typescript"; }
-        }
-        action planSetShortName {
-            // hash: 54f5e0b9bcf29210
-            @CodeRef { path = "src/edit/props.ts"; symbol = "src/edit/props#planSetShortName"; 'language' = "typescript"; }
-        }
-        action planSetType {
-            // hash: a231557ae49557b4
-            @CodeRef { path = "src/edit/props.ts"; symbol = "src/edit/props#planSetType"; 'language' = "typescript"; }
-        }
-        action planSetVisibility {
-            // hash: 4a33d8df0031c943
-            @CodeRef { path = "src/edit/props.ts"; symbol = "src/edit/props#planSetVisibility"; 'language' = "typescript"; }
-        }
-    }
-    part src_edit_redefine {
-        // hash: 4b0e75d4f1e216cc
-        @CodeRef { path = "src/edit/redefine.ts"; symbol = "src/edit/redefine"; 'language' = "typescript"; }
-        action planRedefine {
-            // hash: 757d10977286fdb0
-            @CodeRef { path = "src/edit/redefine.ts"; symbol = "src/edit/redefine#planRedefine"; 'language' = "typescript"; }
-        }
-        action planRedefinePath {
-            // hash: 34844c0598bf1f51
-            @CodeRef { path = "src/edit/redefine.ts"; symbol = "src/edit/redefine#planRedefinePath"; 'language' = "typescript"; }
-        }
-        action redefinePathProblem {
-            // hash: c7c4936d6f66c2d2
-            @CodeRef { path = "src/edit/redefine.ts"; symbol = "src/edit/redefine#redefinePathProblem"; 'language' = "typescript"; }
-        }
-        action redefineProblem {
-            // hash: 18b0c085396d46cc
-            @CodeRef { path = "src/edit/redefine.ts"; symbol = "src/edit/redefine#redefineProblem"; 'language' = "typescript"; }
-        }
-        action resolveRedefinePath {
-            // hash: ca6b65ad2d613aba
-            @CodeRef { path = "src/edit/redefine.ts"; symbol = "src/edit/redefine#resolveRedefinePath"; 'language' = "typescript"; }
-        }
-    }
-    part src_edit_refs {
-        // hash: f5e12ae0191f48b0
-        @CodeRef { path = "src/edit/refs.ts"; symbol = "src/edit/refs"; 'language' = "typescript"; }
-        action enclosingPackage {
-            // hash: 09c50e1e32d3b521
-            @CodeRef { path = "src/edit/refs.ts"; symbol = "src/edit/refs#enclosingPackage"; 'language' = "typescript"; }
-        }
-        action importEdits {
-            // hash: a0d04df58ca45106
-            @CodeRef { path = "src/edit/refs.ts"; symbol = "src/edit/refs#importEdits"; 'language' = "typescript"; }
-        }
-        action referenceText {
-            // hash: 4944dfc7ee191867
-            @CodeRef { path = "src/edit/refs.ts"; symbol = "src/edit/refs#referenceText"; 'language' = "typescript"; }
-        }
-        action widenToPackageImport {
-            // hash: 54114d25d3dabd08
-            @CodeRef { path = "src/edit/refs.ts"; symbol = "src/edit/refs#widenToPackageImport"; 'language' = "typescript"; }
-        }
-        action writeReference {
-            // hash: d04b3ab2ab113dfd
-            @CodeRef { path = "src/edit/refs.ts"; symbol = "src/edit/refs#writeReference"; 'language' = "typescript"; }
-        }
-    }
-    part src_edit_refscan {
-        // hash: f75b627ed589258c
-        @CodeRef { path = "src/edit/refscan.ts"; symbol = "src/edit/refscan"; 'language' = "typescript"; }
-        action declsOf {
-            // hash: 0f0b0559f39545b4
-            @CodeRef { path = "src/edit/refscan.ts"; symbol = "src/edit/refscan#declsOf"; 'language' = "typescript"; }
-        }
-        action recordResolutions {
-            // hash: 8d1cf84cfbbc60e3
-            @CodeRef { path = "src/edit/refscan.ts"; symbol = "src/edit/refscan#recordResolutions"; 'language' = "typescript"; }
-        }
-        action resolutionKey {
-            // hash: d6034043b0674435
-            @CodeRef { path = "src/edit/refscan.ts"; symbol = "src/edit/refscan#resolutionKey"; 'language' = "typescript"; }
-        }
-        action resolvePrefixes {
-            // hash: 4a5deb810da874a7
-            @CodeRef { path = "src/edit/refscan.ts"; symbol = "src/edit/refscan#resolvePrefixes"; 'language' = "typescript"; }
-        }
-        action scanReferences {
-            // hash: 278b21695947f95c
-            @CodeRef { path = "src/edit/refscan.ts"; symbol = "src/edit/refscan#scanReferences"; 'language' = "typescript"; }
-        }
-        action snapshotResolutions {
-            // hash: edd44eed4f16c65b
-            @CodeRef { path = "src/edit/refscan.ts"; symbol = "src/edit/refscan#snapshotResolutions"; 'language' = "typescript"; }
-        }
-        action walkReferences {
-            // hash: 870096bf8dbbb227
-            @CodeRef { path = "src/edit/refscan.ts"; symbol = "src/edit/refscan#walkReferences"; 'language' = "typescript"; }
-        }
-    }
-    part src_edit_related {
-        // hash: 0f063b068f4061fa
-        @CodeRef { path = "src/edit/related.ts"; symbol = "src/edit/related"; 'language' = "typescript"; }
-        action relatedElements {
-            // hash: 43eb8dd5a82584ac
-            @CodeRef { path = "src/edit/related.ts"; symbol = "src/edit/related#relatedElements"; 'language' = "typescript"; }
-        }
-    }
-    part src_edit_relationship_kinds {
-        // hash: 8189df2784c8d473
-        @CodeRef { path = "src/edit/relationship-kinds.ts"; symbol = "src/edit/relationship-kinds"; 'language' = "typescript"; }
-        action refusalText {
-            // hash: 60b4d2f0546337b4
-            @CodeRef { path = "src/edit/relationship-kinds.ts"; symbol = "src/edit/relationship-kinds#refusalText"; 'language' = "typescript"; }
-        }
-        action relationshipKinds {
-            // hash: 0aa2bb45ca18f5ee
-            @CodeRef { path = "src/edit/relationship-kinds.ts"; symbol = "src/edit/relationship-kinds#relationshipKinds"; 'language' = "typescript"; }
-        }
-    }
-    part src_edit_rename {
-        // hash: 944294a5405a6ca5
-        @CodeRef { path = "src/edit/rename.ts"; symbol = "src/edit/rename"; 'language' = "typescript"; }
-        action collides {
-            // hash: 3a65ef7acd0150dd
-            @CodeRef { path = "src/edit/rename.ts"; symbol = "src/edit/rename#collides"; 'language' = "typescript"; }
-        }
-        action joinQn {
-            // hash: e28741f5a3efe552
-            @CodeRef { path = "src/edit/rename.ts"; symbol = "src/edit/rename#joinQn"; 'language' = "typescript"; }
-        }
-        action namedOwnerQn {
-            // hash: 882f30b50abc8cd7
-            @CodeRef { path = "src/edit/rename.ts"; symbol = "src/edit/rename#namedOwnerQn"; 'language' = "typescript"; }
-        }
-        action planRename {
-            // hash: 4dc3f48cdf1109b2
-            @CodeRef { path = "src/edit/rename.ts"; symbol = "src/edit/rename#planRename"; 'language' = "typescript"; }
-        }
-        action segKey {
-            // hash: 621ff97751e33ae7
-            @CodeRef { path = "src/edit/rename.ts"; symbol = "src/edit/rename#segKey"; 'language' = "typescript"; }
-        }
-        action updateDiagrams {
-            // hash: b3d33a0ce4ec4bb1
-            @CodeRef { path = "src/edit/rename.ts"; symbol = "src/edit/rename#updateDiagrams"; 'language' = "typescript"; }
-        }
-    }
-    part src_edit_repair {
-        // hash: 5f2e66b1e2079ab7
-        @CodeRef { path = "src/edit/repair.ts"; symbol = "src/edit/repair"; 'language' = "typescript"; }
-        action convertTargets {
-            // hash: bd63da794c0cca8c
-            @CodeRef { path = "src/edit/repair.ts"; symbol = "src/edit/repair#convertTargets"; 'language' = "typescript"; }
-        }
-        action planConvert {
-            // hash: a6b5534a6817d917
-            @CodeRef { path = "src/edit/repair.ts"; symbol = "src/edit/repair#planConvert"; 'language' = "typescript"; }
-        }
-        action planReplaceReference {
-            // hash: f0bdaf788e121dca
-            @CodeRef { path = "src/edit/repair.ts"; symbol = "src/edit/repair#planReplaceReference"; 'language' = "typescript"; }
-        }
-        action planReverse {
-            // hash: dabf27c159d99fb1
-            @CodeRef { path = "src/edit/repair.ts"; symbol = "src/edit/repair#planReverse"; 'language' = "typescript"; }
-        }
-    }
-    part src_edit_requirement_parts {
-        // hash: 82edfebcba191ace
-        @CodeRef { path = "src/edit/requirement-parts.ts"; symbol = "src/edit/requirement-parts"; 'language' = "typescript"; }
-        action constraintExpressionProblem {
-            // hash: 131585cc180df99e
-            @CodeRef { path = "src/edit/requirement-parts.ts"; symbol = "src/edit/requirement-parts#constraintExpressionProblem"; 'language' = "typescript"; }
-        }
-        action planAddFramedConcern {
-            // hash: 56dc1ae1f63313f7
-            @CodeRef { path = "src/edit/requirement-parts.ts"; symbol = "src/edit/requirement-parts#planAddFramedConcern"; 'language' = "typescript"; }
-        }
-        action planAddRequirementConstraint {
-            // hash: 94727e63eee789cd
-            @CodeRef { path = "src/edit/requirement-parts.ts"; symbol = "src/edit/requirement-parts#planAddRequirementConstraint"; 'language' = "typescript"; }
-        }
-        action planAddStakeholder {
-            // hash: a80b640ec26c42ab
-            @CodeRef { path = "src/edit/requirement-parts.ts"; symbol = "src/edit/requirement-parts#planAddStakeholder"; 'language' = "typescript"; }
-        }
-        action requirementPartKind {
-            // hash: 6567fae340723033
-            @CodeRef { path = "src/edit/requirement-parts.ts"; symbol = "src/edit/requirement-parts#requirementPartKind"; 'language' = "typescript"; }
-        }
-        action stakeholderProblem {
-            // hash: 879fd6d8565423d2
-            @CodeRef { path = "src/edit/requirement-parts.ts"; symbol = "src/edit/requirement-parts#stakeholderProblem"; 'language' = "typescript"; }
-        }
-    }
-    part src_edit_requirements {
-        // hash: ee701209a747d23d
-        @CodeRef { path = "src/edit/requirements.ts"; symbol = "src/edit/requirements"; 'language' = "typescript"; }
-        action planAddParagraph {
-            // hash: eb2891de1f33a768
-            @CodeRef { path = "src/edit/requirements.ts"; symbol = "src/edit/requirements#planAddParagraph"; 'language' = "typescript"; }
-        }
-        action planAddSection {
-            // hash: cd32ad35697237a3
-            @CodeRef { path = "src/edit/requirements.ts"; symbol = "src/edit/requirements#planAddSection"; 'language' = "typescript"; }
-        }
-        action planDerivation {
-            // hash: 9b8e315801e8d0a3
-            @CodeRef { path = "src/edit/requirements.ts"; symbol = "src/edit/requirements#planDerivation"; 'language' = "typescript"; }
-        }
-        action planMoveMember {
-            // hash: 3e3bd961a18db3a6
-            @CodeRef { path = "src/edit/requirements.ts"; symbol = "src/edit/requirements#planMoveMember"; 'language' = "typescript"; }
-        }
-        action planRemoveDerivation {
-            // hash: 9b89036f4f97306d
-            @CodeRef { path = "src/edit/requirements.ts"; symbol = "src/edit/requirements#planRemoveDerivation"; 'language' = "typescript"; }
-        }
-        action planRemoveSatisfy {
-            // hash: d5a0b7e83268ebbd
-            @CodeRef { path = "src/edit/requirements.ts"; symbol = "src/edit/requirements#planRemoveSatisfy"; 'language' = "typescript"; }
-        }
-        action planRemoveVerify {
-            // hash: faace4eb4fe9ce0f
-            @CodeRef { path = "src/edit/requirements.ts"; symbol = "src/edit/requirements#planRemoveVerify"; 'language' = "typescript"; }
-        }
-        action planVerify {
-            // hash: 49119fdf3eb28c23
-            @CodeRef { path = "src/edit/requirements.ts"; symbol = "src/edit/requirements#planVerify"; 'language' = "typescript"; }
-        }
-        action positionBefore {
-            // hash: 3264cb483c4833f2
-            @CodeRef { path = "src/edit/requirements.ts"; symbol = "src/edit/requirements#positionBefore"; 'language' = "typescript"; }
-        }
-    }
-    part src_edit_shorthand {
-        // hash: 9ec8d9de5eee8559
-        @CodeRef { path = "src/edit/shorthand.ts"; symbol = "src/edit/shorthand"; 'language' = "typescript"; }
-        action planSetRedefinition {
-            // hash: 69d5fbf148b27042
-            @CodeRef { path = "src/edit/shorthand.ts"; symbol = "src/edit/shorthand#planSetRedefinition"; 'language' = "typescript"; }
-        }
-        action planSetSubsetting {
-            // hash: f6fa81c22d51c49a
-            @CodeRef { path = "src/edit/shorthand.ts"; symbol = "src/edit/shorthand#planSetSubsetting"; 'language' = "typescript"; }
-        }
-    }
-    part src_edit_specialize {
-        // hash: be4ba2ab055c18fe
-        @CodeRef { path = "src/edit/specialize.ts"; symbol = "src/edit/specialize"; 'language' = "typescript"; }
-        action planSpecialize {
-            // hash: 29e86346b93b0a5d
-            @CodeRef { path = "src/edit/specialize.ts"; symbol = "src/edit/specialize#planSpecialize"; 'language' = "typescript"; }
-        }
-        action planSubset {
-            // hash: fc72c51b754ede50
-            @CodeRef { path = "src/edit/specialize.ts"; symbol = "src/edit/specialize#planSubset"; 'language' = "typescript"; }
-        }
-        action specializationProblem {
-            // hash: 69838512d2262387
-            @CodeRef { path = "src/edit/specialize.ts"; symbol = "src/edit/specialize#specializationProblem"; 'language' = "typescript"; }
-        }
-        action subsettingProblem {
-            // hash: 1f9326db320c78cc
-            @CodeRef { path = "src/edit/specialize.ts"; symbol = "src/edit/specialize#subsettingProblem"; 'language' = "typescript"; }
-        }
-    }
-    part src_edit_tagging {
-        // hash: 61905f6683ca157d
-        @CodeRef { path = "src/edit/tagging.ts"; symbol = "src/edit/tagging"; 'language' = "typescript"; }
-        action metadataParts {
-            // hash: 7b62ffb3e8715b64
-            @CodeRef { path = "src/edit/tagging.ts"; symbol = "src/edit/tagging#metadataParts"; 'language' = "typescript"; }
-        }
-        action planAddMetadata {
-            // hash: 50e5a8bd97dc8fc3
-            @CodeRef { path = "src/edit/tagging.ts"; symbol = "src/edit/tagging#planAddMetadata"; 'language' = "typescript"; }
-        }
-        action planRemoveMetadata {
-            // hash: 537a8a588014defe
-            @CodeRef { path = "src/edit/tagging.ts"; symbol = "src/edit/tagging#planRemoveMetadata"; 'language' = "typescript"; }
-        }
-        action planSetValue {
-            // hash: 0208680fb7b4954f
-            @CodeRef { path = "src/edit/tagging.ts"; symbol = "src/edit/tagging#planSetValue"; 'language' = "typescript"; }
-        }
-        action planWithMetadata {
-            // hash: 1cd277968f676c63
-            @CodeRef { path = "src/edit/tagging.ts"; symbol = "src/edit/tagging#planWithMetadata"; 'language' = "typescript"; }
-        }
-        action valueText {
-            // hash: e9942684efad1ac0
-            @CodeRef { path = "src/edit/tagging.ts"; symbol = "src/edit/tagging#valueText"; 'language' = "typescript"; }
-        }
-    }
-    part src_edit_text {
-        // hash: 2737f52ba4cc8767
-        @CodeRef { path = "src/edit/text.ts"; symbol = "src/edit/text"; 'language' = "typescript"; }
-        action applyEdits {
-            // hash: ef662c7d2681d417
-            @CodeRef { path = "src/edit/text.ts"; symbol = "src/edit/text#applyEdits"; 'language' = "typescript"; }
-        }
-        action detectEol {
-            // hash: 33cb94b72ff8a056
-            @CodeRef { path = "src/edit/text.ts"; symbol = "src/edit/text#detectEol"; 'language' = "typescript"; }
-        }
-        action detectIndentUnit {
-            // hash: 704ad63ea17217d5
-            @CodeRef { path = "src/edit/text.ts"; symbol = "src/edit/text#detectIndentUnit"; 'language' = "typescript"; }
-        }
-        action groupByUri {
-            // hash: 339f48e12f12029b
-            @CodeRef { path = "src/edit/text.ts"; symbol = "src/edit/text#groupByUri"; 'language' = "typescript"; }
-        }
-        action indentLines {
-            // hash: 13aa7f48de7b5cf1
-            @CodeRef { path = "src/edit/text.ts"; symbol = "src/edit/text#indentLines"; 'language' = "typescript"; }
-        }
-        action lineBreakAt {
-            // hash: 5cf5493ab9b7f468
-            @CodeRef { path = "src/edit/text.ts"; symbol = "src/edit/text#lineBreakAt"; 'language' = "typescript"; }
-        }
-        action lineIndent {
-            // hash: 132bceff2fb41c2d
-            @CodeRef { path = "src/edit/text.ts"; symbol = "src/edit/text#lineIndent"; 'language' = "typescript"; }
-        }
-        action lineStart {
-            // hash: b601bbaf5b8ff4c3
-            @CodeRef { path = "src/edit/text.ts"; symbol = "src/edit/text#lineStart"; 'language' = "typescript"; }
-        }
-        action positionOf {
-            // hash: 8432d1108455fec1
-            @CodeRef { path = "src/edit/text.ts"; symbol = "src/edit/text#positionOf"; 'language' = "typescript"; }
-        }
-        action startsOwnLine {
-            // hash: e3af783ca55ec68e
-            @CodeRef { path = "src/edit/text.ts"; symbol = "src/edit/text#startsOwnLine"; 'language' = "typescript"; }
-        }
-    }
-    part src_edit_types {
-        // hash: 450ec95b89c2b49d
-        @CodeRef { path = "src/edit/types.ts"; symbol = "src/edit/types"; 'language' = "typescript"; }
-        action fail {
-            // hash: 0230121e48cb48c8
-            @CodeRef { path = "src/edit/types.ts"; symbol = "src/edit/types#fail"; 'language' = "typescript"; }
-        }
-    }
-    part src_edit_use_case {
-        // hash: f8d065c4f67b522e
-        @CodeRef { path = "src/edit/use-case.ts"; symbol = "src/edit/use-case"; 'language' = "typescript"; }
-        action includeProblem {
-            // hash: f060f3ed868d123a
-            @CodeRef { path = "src/edit/use-case.ts"; symbol = "src/edit/use-case#includeProblem"; 'language' = "typescript"; }
-        }
-        action isUseCase {
-            // hash: 56ca226ecb28c23e
-            @CodeRef { path = "src/edit/use-case.ts"; symbol = "src/edit/use-case#isUseCase"; 'language' = "typescript"; }
-        }
-        action planInclude {
-            // hash: 856245c14c06e6a3
-            @CodeRef { path = "src/edit/use-case.ts"; symbol = "src/edit/use-case#planInclude"; 'language' = "typescript"; }
-        }
-    }
-    part src_edit_validate {
-        // hash: 9aff13fe95e3c039
-        @CodeRef { path = "src/edit/validate.ts"; symbol = "src/edit/validate"; 'language' = "typescript"; }
-        action checkResolutionPreserved {
-            // hash: fc11ed496b8c2677
-            @CodeRef { path = "src/edit/validate.ts"; symbol = "src/edit/validate#checkResolutionPreserved"; 'language' = "typescript"; }
-        }
-        action mapOffset {
-            // hash: 55b2eac9eb501e90
-            @CodeRef { path = "src/edit/validate.ts"; symbol = "src/edit/validate#mapOffset"; 'language' = "typescript"; }
-        }
-        action validatePlan {
-            // hash: 2905183342543d06
-            @CodeRef { path = "src/edit/validate.ts"; symbol = "src/edit/validate#validatePlan"; 'language' = "typescript"; }
-        }
-    }
-    part src_edit_variability {
-        // hash: 32e604b3ac7d0316
-        @CodeRef { path = "src/edit/variability.ts"; symbol = "src/edit/variability"; 'language' = "typescript"; }
-        action choiceMember {
-            // hash: cfaa264638dec32b
-            @CodeRef { path = "src/edit/variability.ts"; symbol = "src/edit/variability#choiceMember"; 'language' = "typescript"; }
-        }
-        action choiceText {
-            // hash: cfeecda6885bb803
-            @CodeRef { path = "src/edit/variability.ts"; symbol = "src/edit/variability#choiceText"; 'language' = "typescript"; }
-        }
-        action chosenVariant {
-            // hash: 8ae618879fc3d068
-            @CodeRef { path = "src/edit/variability.ts"; symbol = "src/edit/variability#chosenVariant"; 'language' = "typescript"; }
-        }
-        action headOf {
-            // hash: 854d8f842de3dd1c
-            @CodeRef { path = "src/edit/variability.ts"; symbol = "src/edit/variability#headOf"; 'language' = "typescript"; }
-        }
-        action planAddVariant {
-            // hash: 68e741f29f920df8
-            @CodeRef { path = "src/edit/variability.ts"; symbol = "src/edit/variability#planAddVariant"; 'language' = "typescript"; }
-        }
-        action planCreateVariation {
-            // hash: fe8530a4a5d0d6eb
-            @CodeRef { path = "src/edit/variability.ts"; symbol = "src/edit/variability#planCreateVariation"; 'language' = "typescript"; }
-        }
-        action planMarkVariant {
-            // hash: 59629290acffee37
-            @CodeRef { path = "src/edit/variability.ts"; symbol = "src/edit/variability#planMarkVariant"; 'language' = "typescript"; }
-        }
-        action planSetVariant {
-            // hash: 2d41003c4ad910d7
-            @CodeRef { path = "src/edit/variability.ts"; symbol = "src/edit/variability#planSetVariant"; 'language' = "typescript"; }
-        }
-        action planSetVariation {
-            // hash: c4ec28684208802d
-            @CodeRef { path = "src/edit/variability.ts"; symbol = "src/edit/variability#planSetVariation"; 'language' = "typescript"; }
-        }
-        action valueSpan {
-            // hash: 032a439383c3769d
-            @CodeRef { path = "src/edit/variability.ts"; symbol = "src/edit/variability#valueSpan"; 'language' = "typescript"; }
-        }
-    }
     part src_extension {
-        // hash: 76c3b11feed7e9d9
+        // hash: 38dcb685e3c1af07
         @CodeRef { path = "src/extension.ts"; symbol = "src/extension"; 'language' = "typescript"; }
         action activate {
-            // hash: 473d0e08af52f103
+            // hash: 7248376b20e2d2d9
             @CodeRef { path = "src/extension.ts"; symbol = "src/extension#activate"; 'language' = "typescript"; }
         }
         action deactivate {
@@ -5386,7 +4378,7 @@ package PhysicalModel {
         }
     }
     part src_markdown_preview {
-        // hash: 8ac311aa85e572a1
+        // hash: 968029741c194f21
         @CodeRef { path = "src/markdown/preview.ts"; symbol = "src/markdown/preview"; 'language' = "typescript"; }
     }
     part src_markdown_resolve {
@@ -5498,7 +4490,7 @@ package PhysicalModel {
         }
     }
     part src_model_service_browser {
-        // hash: f55e24a1d3daa80c
+        // hash: fccd7b9ce07eff7d
         @CodeRef { path = "src/model-service/browser.ts"; symbol = "src/model-service/browser"; 'language' = "typescript"; }
         action browseModel {
             // hash: 9c83cd713aa8acf2
@@ -5510,10 +4502,10 @@ package PhysicalModel {
         }
     }
     part src_model_service_commands {
-        // hash: adc478282661b22a
+        // hash: f16383047f0f8476
         @CodeRef { path = "src/model-service/commands.ts"; symbol = "src/model-service/commands"; 'language' = "typescript"; }
         action registerModelCommands {
-            // hash: 42cca3b0cc9b4895
+            // hash: 6280991b53b5d19e
             @CodeRef { path = "src/model-service/commands.ts"; symbol = "src/model-service/commands#registerModelCommands"; 'language' = "typescript"; }
         }
     }
@@ -5530,10 +4522,10 @@ package PhysicalModel {
         }
     }
     part src_model_service_diagram_changes {
-        // hash: 392801ee3f7f1ae7
+        // hash: 6d45858ed7f77c2f
         @CodeRef { path = "src/model-service/diagram-changes.ts"; symbol = "src/model-service/diagram-changes"; 'language' = "typescript"; }
         action addStatementChange {
-            // hash: fb0c7d3e83fad436
+            // hash: 26a320fb6aef3d99
             @CodeRef { path = "src/model-service/diagram-changes.ts"; symbol = "src/model-service/diagram-changes#addStatementChange"; 'language' = "typescript"; }
         }
         action composeChanges {
@@ -5557,7 +4549,7 @@ package PhysicalModel {
             @CodeRef { path = "src/model-service/diagram-changes.ts"; symbol = "src/model-service/diagram-changes#perDiagramChange"; 'language' = "typescript"; }
         }
         action placeElementChange {
-            // hash: 486449bd067326ae
+            // hash: 71f1884e649f32d3
             @CodeRef { path = "src/model-service/diagram-changes.ts"; symbol = "src/model-service/diagram-changes#placeElementChange"; 'language' = "typescript"; }
         }
         action placeNodeAndLineChange {
@@ -5586,7 +4578,7 @@ package PhysicalModel {
         }
     }
     part src_model_service_fake_host {
-        // hash: 3de2a43018ee85f3
+        // hash: a37c11d9d84a4356
         @CodeRef { path = "src/model-service/fake-host.ts"; symbol = "src/model-service/fake-host"; 'language' = "typescript"; }
         @Infrastructure;
     }
@@ -5595,7 +4587,7 @@ package PhysicalModel {
         @CodeRef { path = "src/model-service/index.ts"; symbol = "src/model-service"; 'language' = "typescript"; }
     }
     part src_model_service_interactive {
-        // hash: ba5a8236369ad63d
+        // hash: 8092ab4bda32b5f0
         @CodeRef { path = "src/model-service/interactive.ts"; symbol = "src/model-service/interactive"; 'language' = "typescript"; }
     }
     part src_model_service_kinds {
@@ -5615,7 +4607,7 @@ package PhysicalModel {
         }
     }
     part src_model_service_properties {
-        // hash: 1731f41737175c87
+        // hash: 31023a6ad7710c5f
         @CodeRef { path = "src/model-service/properties.ts"; symbol = "src/model-service/properties"; 'language' = "typescript"; }
         action buildProperties {
             // hash: 7b0033940672cd97
@@ -5655,19 +4647,19 @@ package PhysicalModel {
         }
     }
     part src_model_service_service {
-        // hash: 4337adbae8386b9f
+        // hash: 0494131d6b338427
         @CodeRef { path = "src/model-service/service.ts"; symbol = "src/model-service/service"; 'language' = "typescript"; }
         action commonOwner {
             // hash: 244c347eeff912b6
             @CodeRef { path = "src/model-service/service.ts"; symbol = "src/model-service/service#commonOwner"; 'language' = "typescript"; }
         }
         action insertedElement {
-            // hash: 24f56d6f261d88c1
+            // hash: 0aeae1ba7148632e
             @CodeRef { path = "src/model-service/service.ts"; symbol = "src/model-service/service#insertedElement"; 'language' = "typescript"; }
         }
     }
     part src_model_service_support {
-        // hash: a8561bf230d1c509
+        // hash: 16b40c6046f30031
         @CodeRef { path = "src/model-service/support.ts"; symbol = "src/model-service/support"; 'language' = "typescript"; }
         action confirmationText {
             // hash: 774ea302e5804f1f
@@ -5703,7 +4695,7 @@ package PhysicalModel {
         }
     }
     part src_model_service_undo {
-        // hash: 41957b9d5e19adf6
+        // hash: 3cf62963fa4c2113
         @CodeRef { path = "src/model-service/undo.ts"; symbol = "src/model-service/undo"; 'language' = "typescript"; }
         action inverseEdits {
             // hash: ae226667809fcc4e
@@ -5723,202 +4715,18 @@ package PhysicalModel {
         }
     }
     part src_model_service_vscode_host {
-        // hash: 9ffd4471b3068f26
+        // hash: dc14bed9b155da20
         @CodeRef { path = "src/model-service/vscode-host.ts"; symbol = "src/model-service/vscode-host"; 'language' = "typescript"; }
         action showFailure {
             // hash: 74a8de4e46ef02ba
             @CodeRef { path = "src/model-service/vscode-host.ts"; symbol = "src/model-service/vscode-host#showFailure"; 'language' = "typescript"; }
         }
     }
-    part src_model_antlr_builder {
-        // hash: c631e67454b12679
-        @CodeRef { path = "src/model/antlr-builder.ts"; symbol = "src/model/antlr-builder"; 'language' = "typescript"; }
-        action buildDocumentModel {
-            // hash: 703c2f06af97e84a
-            @CodeRef { path = "src/model/antlr-builder.ts"; symbol = "src/model/antlr-builder#buildDocumentModel"; 'language' = "typescript"; }
-        }
-        action documentFromParse {
-            // hash: 694d634a244967ff
-            @CodeRef { path = "src/model/antlr-builder.ts"; symbol = "src/model/antlr-builder#documentFromParse"; 'language' = "typescript"; }
-        }
-        action mapSyntaxErrors {
-            // hash: faab3aa5304e7f75
-            @CodeRef { path = "src/model/antlr-builder.ts"; symbol = "src/model/antlr-builder#mapSyntaxErrors"; 'language' = "typescript"; }
-        }
-    }
-    part src_model_antlr_parser {
-        // hash: 522a178c911996ad
-        @CodeRef { path = "src/model/antlr-parser.ts"; symbol = "src/model/antlr-parser"; 'language' = "typescript"; }
-        action antlrDocumentParser {
-            // hash: 43b27801ccab996d
-            @CodeRef { path = "src/model/antlr-parser.ts"; symbol = "src/model/antlr-parser#antlrDocumentParser"; 'language' = "typescript"; }
-        }
-    }
-    part src_model {
-        // hash: 60b4636b24f575d2
-        @CodeRef { path = "src/model/index.ts"; symbol = "src/model"; 'language' = "typescript"; }
-        action defaultDocumentParser {
-            // hash: f476adc3e55ccf15
-            @CodeRef { path = "src/model/index.ts"; symbol = "src/model#defaultDocumentParser"; 'language' = "typescript"; }
-        }
-    }
-    part src_model_kerml_outline {
-        // hash: 6594076cea86f593
-        @CodeRef { path = "src/model/kerml-outline.ts"; symbol = "src/model/kerml-outline"; 'language' = "typescript"; }
-        action buildKermlOutline {
-            // hash: 2ae2032e1ae8b137
-            @CodeRef { path = "src/model/kerml-outline.ts"; symbol = "src/model/kerml-outline#buildKermlOutline"; 'language' = "typescript"; }
-        }
-        action kermlOutlineParser {
-            // hash: 334423c44cd014c1
-            @CodeRef { path = "src/model/kerml-outline.ts"; symbol = "src/model/kerml-outline#kermlOutlineParser"; 'language' = "typescript"; }
-        }
-    }
-    part src_model_library_cache {
-        // hash: 354a97105a97b033
-        @CodeRef { path = "src/model/library-cache.ts"; symbol = "src/model/library-cache"; 'language' = "typescript"; }
-        action loadLibraryCached {
-            // hash: fc1dd552a0374e57
-            @CodeRef { path = "src/model/library-cache.ts"; symbol = "src/model/library-cache#loadLibraryCached"; 'language' = "typescript"; }
-        }
-    }
-    part src_model_library {
-        // hash: 6b6edf3e54fb885f
-        @CodeRef { path = "src/model/library.ts"; symbol = "src/model/library"; 'language' = "typescript"; }
-        action collect {
-            // hash: 71855b6492c52c93
-            @CodeRef { path = "src/model/library.ts"; symbol = "src/model/library#collect"; 'language' = "typescript"; }
-        }
-        action loadLibrary {
-            // hash: 4a1711a4ee089942
-            @CodeRef { path = "src/model/library.ts"; symbol = "src/model/library#loadLibrary"; 'language' = "typescript"; }
-        }
-        action loadLibraryChunked {
-            // hash: 6880916febd9e198
-            @CodeRef { path = "src/model/library.ts"; symbol = "src/model/library#loadLibraryChunked"; 'language' = "typescript"; }
-        }
-    }
-    part src_model_resolve {
-        // hash: 1b9ec2058f9f8f59
-        @CodeRef { path = "src/model/resolve.ts"; symbol = "src/model/resolve"; 'language' = "typescript"; }
-    }
-    part src_model_serialize {
-        // hash: abe5f7ac59d5d8f8
-        @CodeRef { path = "src/model/serialize.ts"; symbol = "src/model/serialize"; 'language' = "typescript"; }
-        action deserializeModel {
-            // hash: 2b2519deb77e5a41
-            @CodeRef { path = "src/model/serialize.ts"; symbol = "src/model/serialize#deserializeModel"; 'language' = "typescript"; }
-        }
-        action serializeModel {
-            // hash: 27eb6df0ff71eba3
-            @CodeRef { path = "src/model/serialize.ts"; symbol = "src/model/serialize#serializeModel"; 'language' = "typescript"; }
-        }
-    }
-    part src_parse_worker {
-        // hash: 4f8cbebf3f915211
-        @CodeRef { path = "src/parse-worker.ts"; symbol = "src/parse-worker"; 'language' = "typescript"; }
-    }
-    part src_parser_dfa_snapshot {
-        // hash: 1c1cba25cffb1f86
-        @CodeRef { path = "src/parser/dfa-snapshot.ts"; symbol = "src/parser/dfa-snapshot"; 'language' = "typescript"; }
-        action atnHash {
-            // hash: 59134734a86f5231
-            @CodeRef { path = "src/parser/dfa-snapshot.ts"; symbol = "src/parser/dfa-snapshot#atnHash"; 'language' = "typescript"; }
-        }
-        action extractSnapshot {
-            // hash: e3b12558433cf4b1
-            @CodeRef { path = "src/parser/dfa-snapshot.ts"; symbol = "src/parser/dfa-snapshot#extractSnapshot"; 'language' = "typescript"; }
-        }
-        action isSnapshotActive {
-            // hash: fdf06fa2e87406a9
-            @CodeRef { path = "src/parser/dfa-snapshot.ts"; symbol = "src/parser/dfa-snapshot#isSnapshotActive"; 'language' = "typescript"; }
-        }
-        action loadSnapshot {
-            // hash: 8ccf0ae743f6d830
-            @CodeRef { path = "src/parser/dfa-snapshot.ts"; symbol = "src/parser/dfa-snapshot#loadSnapshot"; 'language' = "typescript"; }
-        }
-        action purgeSnapshotDfas {
-            // hash: 861f9e01a026faa5
-            @CodeRef { path = "src/parser/dfa-snapshot.ts"; symbol = "src/parser/dfa-snapshot#purgeSnapshotDfas"; 'language' = "typescript"; }
-        }
-    }
-    part src_parser_exact_reference {
-        // hash: 3b2290d332f6846f
-        @CodeRef { path = "src/parser/exact-reference.ts"; symbol = "src/parser/exact-reference"; 'language' = "typescript"; }
-        action compareWithExact {
-            // hash: 01e0555c8c54508c
-            @CodeRef { path = "src/parser/exact-reference.ts"; symbol = "src/parser/exact-reference#compareWithExact"; 'language' = "typescript"; }
-        }
-        action exactParse {
-            // hash: 792fadf46f417e61
-            @CodeRef { path = "src/parser/exact-reference.ts"; symbol = "src/parser/exact-reference#exactParse"; 'language' = "typescript"; }
-        }
-        action firstDifference {
-            // hash: 9e007212ad9206b3
-            @CodeRef { path = "src/parser/exact-reference.ts"; symbol = "src/parser/exact-reference#firstDifference"; 'language' = "typescript"; }
-        }
-        action mutants {
-            // hash: 1c7aed1d28398b6e
-            @CodeRef { path = "src/parser/exact-reference.ts"; symbol = "src/parser/exact-reference#mutants"; 'language' = "typescript"; }
-        }
-        action negativeCorpus {
-            // hash: 36ebf70fa8a7a3ea
-            @CodeRef { path = "src/parser/exact-reference.ts"; symbol = "src/parser/exact-reference#negativeCorpus"; 'language' = "typescript"; }
-        }
-        action seededRandom {
-            // hash: 75cfb4ad063514c6
-            @CodeRef { path = "src/parser/exact-reference.ts"; symbol = "src/parser/exact-reference#seededRandom"; 'language' = "typescript"; }
-        }
-    }
-    part src_parser_parse_core {
-        // hash: 1574c4241a4eec4e
-        @CodeRef { path = "src/parser/parse-core.ts"; symbol = "src/parser/parse-core"; 'language' = "typescript"; }
-        action assertShortcutsAvailable {
-            // hash: 6aeb4783ce09da97
-            @CodeRef { path = "src/parser/parse-core.ts"; symbol = "src/parser/parse-core#assertShortcutsAvailable"; 'language' = "typescript"; }
-        }
-        action checkShortcutFacts {
-            // hash: 8fe191487ea564a1
-            @CodeRef { path = "src/parser/parse-core.ts"; symbol = "src/parser/parse-core#checkShortcutFacts"; 'language' = "typescript"; }
-        }
-        action fastParse {
-            // hash: e322a94b2be290b2
-            @CodeRef { path = "src/parser/parse-core.ts"; symbol = "src/parser/parse-core#fastParse"; 'language' = "typescript"; }
-        }
-        action newSim {
-            // hash: 7d45c2427bcce703
-            @CodeRef { path = "src/parser/parse-core.ts"; symbol = "src/parser/parse-core#newSim"; 'language' = "typescript"; }
-        }
-        action setShortcutFault {
-            // hash: 8129af691da1b3fe
-            @CodeRef { path = "src/parser/parse-core.ts"; symbol = "src/parser/parse-core#setShortcutFault"; 'language' = "typescript"; }
-        }
-        action shortcutInfo {
-            // hash: d66525d0c5cb4e98
-            @CodeRef { path = "src/parser/parse-core.ts"; symbol = "src/parser/parse-core#shortcutInfo"; 'language' = "typescript"; }
-        }
-        action twoStage {
-            // hash: c292e048113eaacf
-            @CodeRef { path = "src/parser/parse-core.ts"; symbol = "src/parser/parse-core#twoStage"; 'language' = "typescript"; }
-        }
-    }
-    part src_parser_parse {
-        // hash: 5f7859fbdf7e11ff
-        @CodeRef { path = "src/parser/parse.ts"; symbol = "src/parser/parse"; 'language' = "typescript"; }
-        action parse {
-            // hash: f5268a56bc507ce7
-            @CodeRef { path = "src/parser/parse.ts"; symbol = "src/parser/parse#parse"; 'language' = "typescript"; }
-        }
-        action tryFastParse {
-            // hash: 68b24b490f4fe07c
-            @CodeRef { path = "src/parser/parse.ts"; symbol = "src/parser/parse#tryFastParse"; 'language' = "typescript"; }
-        }
-    }
     part src_requirements_commands {
-        // hash: 7c994c95b93dcaf1
+        // hash: 6675f8922edd7896
         @CodeRef { path = "src/requirements/commands.ts"; symbol = "src/requirements/commands"; 'language' = "typescript"; }
         action registerRequirementsCommands {
-            // hash: 76284a3dc259ad2b
+            // hash: 36e1d854603c2b8d
             @CodeRef { path = "src/requirements/commands.ts"; symbol = "src/requirements/commands#registerRequirementsCommands"; 'language' = "typescript"; }
         }
     }
@@ -5927,7 +4735,7 @@ package PhysicalModel {
         @CodeRef { path = "src/requirements/configurations-shape.ts"; symbol = "src/requirements/configurations-shape"; 'language' = "typescript"; }
     }
     part src_requirements_configurations {
-        // hash: aa821cea70e56e1a
+        // hash: 802f5bd39dab6c06
         @CodeRef { path = "src/requirements/configurations.ts"; symbol = "src/requirements/configurations"; 'language' = "typescript"; }
         action buildConfigurations {
             // hash: f2a5c3f376cd6290
@@ -5939,7 +4747,7 @@ package PhysicalModel {
         }
     }
     part src_requirements_controller {
-        // hash: 44916368769afe48
+        // hash: bd752a81ec4db3f2
         @CodeRef { path = "src/requirements/controller.ts"; symbol = "src/requirements/controller"; 'language' = "typescript"; }
         action countContents {
             // hash: abc561d94e322f19
@@ -5983,7 +4791,7 @@ package PhysicalModel {
         }
     }
     part src_requirements_editor {
-        // hash: b3ff2f8a88ebbec8
+        // hash: 7164f518df04ac5f
         @CodeRef { path = "src/requirements/editor.ts"; symbol = "src/requirements/editor"; 'language' = "typescript"; }
         action scopeKey {
             // hash: ee74cf67302a29c8
@@ -6234,6 +5042,238 @@ package PhysicalModel {
             @CodeRef { path = "src/shared/diagram-format.ts"; symbol = "src/shared/diagram-format#serializeDiagram"; 'language' = "typescript"; }
         }
     }
+    part src_shared_edit_behavior {
+        // hash: a0a5a6501d98e339
+        @CodeRef { path = "src/shared/edit/behavior.ts"; symbol = "src/shared/edit/behavior"; 'language' = "typescript"; }
+        action dependentsOf {
+            // hash: bf6d6ca8fa455099
+            @CodeRef { path = "src/shared/edit/behavior.ts"; symbol = "src/shared/edit/behavior#dependentsOf"; 'language' = "typescript"; }
+        }
+        action freeNodeName {
+            // hash: 1eb2bb0fa21ead78
+            @CodeRef { path = "src/shared/edit/behavior.ts"; symbol = "src/shared/edit/behavior#freeNodeName"; 'language' = "typescript"; }
+        }
+        action stateActionOf {
+            // hash: 64092210303ffc29
+            @CodeRef { path = "src/shared/edit/behavior.ts"; symbol = "src/shared/edit/behavior#stateActionOf"; 'language' = "typescript"; }
+        }
+    }
+    part src_shared_edit_connect {
+        // hash: 524c96ad2784f8ca
+        @CodeRef { path = "src/shared/edit/connect.ts"; symbol = "src/shared/edit/connect"; 'language' = "typescript"; }
+    }
+    part src_shared_edit_delete_impact {
+        // hash: 4354d5852e209a1c
+        @CodeRef { path = "src/shared/edit/delete-impact.ts"; symbol = "src/shared/edit/delete-impact"; 'language' = "typescript"; }
+        action formatDeleteImpact {
+            // hash: aac807860fd4c55c
+            @CodeRef { path = "src/shared/edit/delete-impact.ts"; symbol = "src/shared/edit/delete-impact#formatDeleteImpact"; 'language' = "typescript"; }
+        }
+    }
+    part src_shared_edit_direction {
+        // hash: c42aa083f1a2f98d
+        @CodeRef { path = "src/shared/edit/direction.ts"; symbol = "src/shared/edit/direction"; 'language' = "typescript"; }
+        action canHaveDirection {
+            // hash: 52e11ff681ebfc35
+            @CodeRef { path = "src/shared/edit/direction.ts"; symbol = "src/shared/edit/direction#canHaveDirection"; 'language' = "typescript"; }
+        }
+    }
+    part src_shared_edit_duplicate {
+        // hash: 58d3469a94613faf
+        @CodeRef { path = "src/shared/edit/duplicate.ts"; symbol = "src/shared/edit/duplicate"; 'language' = "typescript"; }
+        action duplicateOwnerProblem {
+            // hash: c1989457b3b65210
+            @CodeRef { path = "src/shared/edit/duplicate.ts"; symbol = "src/shared/edit/duplicate#duplicateOwnerProblem"; 'language' = "typescript"; }
+        }
+    }
+    part src_shared_edit_export_package {
+        // hash: 1e47a08c83f46909
+        @CodeRef { path = "src/shared/edit/export-package.ts"; symbol = "src/shared/edit/export-package"; 'language' = "typescript"; }
+    }
+    part src_shared_edit_expression {
+        // hash: cab4bfc3f5c5f803
+        @CodeRef { path = "src/shared/edit/expression.ts"; symbol = "src/shared/edit/expression"; 'language' = "typescript"; }
+        action expressionProblem {
+            // hash: a35a683e1fd6ebdb
+            @CodeRef { path = "src/shared/edit/expression.ts"; symbol = "src/shared/edit/expression#expressionProblem"; 'language' = "typescript"; }
+        }
+        action expressionSpan {
+            // hash: 1085c969f86b4d65
+            @CodeRef { path = "src/shared/edit/expression.ts"; symbol = "src/shared/edit/expression#expressionSpan"; 'language' = "typescript"; }
+        }
+        action expressionText {
+            // hash: 079d5824a6e3d862
+            @CodeRef { path = "src/shared/edit/expression.ts"; symbol = "src/shared/edit/expression#expressionText"; 'language' = "typescript"; }
+        }
+    }
+    part src_shared_edit_find_replace {
+        // hash: 4f88d8fa67e7a2d1
+        @CodeRef { path = "src/shared/edit/find-replace.ts"; symbol = "src/shared/edit/find-replace"; 'language' = "typescript"; }
+    }
+    part src_shared_edit_guard {
+        // hash: 539b9766dc1430af
+        @CodeRef { path = "src/shared/edit/guard.ts"; symbol = "src/shared/edit/guard"; 'language' = "typescript"; }
+        action describeElement {
+            // hash: f47e2dc5bb510643
+            @CodeRef { path = "src/shared/edit/guard.ts"; symbol = "src/shared/edit/guard#describeElement"; 'language' = "typescript"; }
+        }
+    }
+    part src_shared_edit_hash {
+        // hash: 52501881e56adc41
+        @CodeRef { path = "src/shared/edit/hash.ts"; symbol = "src/shared/edit/hash"; 'language' = "typescript"; }
+        action hashText {
+            // hash: 1ed934fb4d916202
+            @CodeRef { path = "src/shared/edit/hash.ts"; symbol = "src/shared/edit/hash#hashText"; 'language' = "typescript"; }
+        }
+        action sourceMatches {
+            // hash: d7bcb16e85bfe18a
+            @CodeRef { path = "src/shared/edit/hash.ts"; symbol = "src/shared/edit/hash#sourceMatches"; 'language' = "typescript"; }
+        }
+        action sourceOf {
+            // hash: a495a5709ce059b0
+            @CodeRef { path = "src/shared/edit/hash.ts"; symbol = "src/shared/edit/hash#sourceOf"; 'language' = "typescript"; }
+        }
+        action staleSources {
+            // hash: 7f36cf523e973d8d
+            @CodeRef { path = "src/shared/edit/hash.ts"; symbol = "src/shared/edit/hash#staleSources"; 'language' = "typescript"; }
+        }
+    }
+    part src_shared_edit_insert {
+        // hash: 37987e8f8d56aac0
+        @CodeRef { path = "src/shared/edit/insert.ts"; symbol = "src/shared/edit/insert"; 'language' = "typescript"; }
+        action nameClash {
+            // hash: 50a42820bc93ddbc
+            @CodeRef { path = "src/shared/edit/insert.ts"; symbol = "src/shared/edit/insert#nameClash"; 'language' = "typescript"; }
+        }
+    }
+    part src_shared_edit_redefine {
+        // hash: d1c4f4097307f806
+        @CodeRef { path = "src/shared/edit/redefine.ts"; symbol = "src/shared/edit/redefine"; 'language' = "typescript"; }
+        action redefinePathProblem {
+            // hash: c7c4936d6f66c2d2
+            @CodeRef { path = "src/shared/edit/redefine.ts"; symbol = "src/shared/edit/redefine#redefinePathProblem"; 'language' = "typescript"; }
+        }
+        action redefineProblem {
+            // hash: 18b0c085396d46cc
+            @CodeRef { path = "src/shared/edit/redefine.ts"; symbol = "src/shared/edit/redefine#redefineProblem"; 'language' = "typescript"; }
+        }
+        action resolveRedefinePath {
+            // hash: ca6b65ad2d613aba
+            @CodeRef { path = "src/shared/edit/redefine.ts"; symbol = "src/shared/edit/redefine#resolveRedefinePath"; 'language' = "typescript"; }
+        }
+    }
+    part src_shared_edit_refs {
+        // hash: e94c7754ec714049
+        @CodeRef { path = "src/shared/edit/refs.ts"; symbol = "src/shared/edit/refs"; 'language' = "typescript"; }
+        action enclosingPackage {
+            // hash: 09c50e1e32d3b521
+            @CodeRef { path = "src/shared/edit/refs.ts"; symbol = "src/shared/edit/refs#enclosingPackage"; 'language' = "typescript"; }
+        }
+    }
+    part src_shared_edit_relationship_kinds {
+        // hash: 9831a14c7e67677e
+        @CodeRef { path = "src/shared/edit/relationship-kinds.ts"; symbol = "src/shared/edit/relationship-kinds"; 'language' = "typescript"; }
+        action refusalText {
+            // hash: 60b4d2f0546337b4
+            @CodeRef { path = "src/shared/edit/relationship-kinds.ts"; symbol = "src/shared/edit/relationship-kinds#refusalText"; 'language' = "typescript"; }
+        }
+        action relationshipKinds {
+            // hash: b48d6938f516aa00
+            @CodeRef { path = "src/shared/edit/relationship-kinds.ts"; symbol = "src/shared/edit/relationship-kinds#relationshipKinds"; 'language' = "typescript"; }
+        }
+    }
+    part src_shared_edit_rename {
+        // hash: 78d2c3a621548b6c
+        @CodeRef { path = "src/shared/edit/rename.ts"; symbol = "src/shared/edit/rename"; 'language' = "typescript"; }
+    }
+    part src_shared_edit_repair {
+        // hash: 6aec5263aaf8459d
+        @CodeRef { path = "src/shared/edit/repair.ts"; symbol = "src/shared/edit/repair"; 'language' = "typescript"; }
+        action convertTargets {
+            // hash: bd63da794c0cca8c
+            @CodeRef { path = "src/shared/edit/repair.ts"; symbol = "src/shared/edit/repair#convertTargets"; 'language' = "typescript"; }
+        }
+    }
+    part src_shared_edit_requirement_parts {
+        // hash: 1b8fe832ba785795
+        @CodeRef { path = "src/shared/edit/requirement-parts.ts"; symbol = "src/shared/edit/requirement-parts"; 'language' = "typescript"; }
+        action requirementPartKind {
+            // hash: 6567fae340723033
+            @CodeRef { path = "src/shared/edit/requirement-parts.ts"; symbol = "src/shared/edit/requirement-parts#requirementPartKind"; 'language' = "typescript"; }
+        }
+    }
+    part src_shared_edit_requirements {
+        // hash: c6c203494ff2838b
+        @CodeRef { path = "src/shared/edit/requirements.ts"; symbol = "src/shared/edit/requirements"; 'language' = "typescript"; }
+    }
+    part src_shared_edit_shorthand {
+        // hash: 163f621c2ea00356
+        @CodeRef { path = "src/shared/edit/shorthand.ts"; symbol = "src/shared/edit/shorthand"; 'language' = "typescript"; }
+    }
+    part src_shared_edit_specialize {
+        // hash: b9851240b287dcd7
+        @CodeRef { path = "src/shared/edit/specialize.ts"; symbol = "src/shared/edit/specialize"; 'language' = "typescript"; }
+        action specializationProblem {
+            // hash: 69838512d2262387
+            @CodeRef { path = "src/shared/edit/specialize.ts"; symbol = "src/shared/edit/specialize#specializationProblem"; 'language' = "typescript"; }
+        }
+        action subsettingProblem {
+            // hash: 1f9326db320c78cc
+            @CodeRef { path = "src/shared/edit/specialize.ts"; symbol = "src/shared/edit/specialize#subsettingProblem"; 'language' = "typescript"; }
+        }
+    }
+    part src_shared_edit_tagging {
+        // hash: 6334e9ab2ce9e915
+        @CodeRef { path = "src/shared/edit/tagging.ts"; symbol = "src/shared/edit/tagging"; 'language' = "typescript"; }
+    }
+    part src_shared_edit_text {
+        // hash: 802ccb98c41a21b7
+        @CodeRef { path = "src/shared/edit/text.ts"; symbol = "src/shared/edit/text"; 'language' = "typescript"; }
+        action applyEdits {
+            // hash: ef662c7d2681d417
+            @CodeRef { path = "src/shared/edit/text.ts"; symbol = "src/shared/edit/text#applyEdits"; 'language' = "typescript"; }
+        }
+        action groupByUri {
+            // hash: 339f48e12f12029b
+            @CodeRef { path = "src/shared/edit/text.ts"; symbol = "src/shared/edit/text#groupByUri"; 'language' = "typescript"; }
+        }
+    }
+    part src_shared_edit_types {
+        // hash: 9ff6881b98ec3f3a
+        @CodeRef { path = "src/shared/edit/types.ts"; symbol = "src/shared/edit/types"; 'language' = "typescript"; }
+    }
+    part src_shared_edit_use_case {
+        // hash: 3ebfc1e4a3ab5851
+        @CodeRef { path = "src/shared/edit/use-case.ts"; symbol = "src/shared/edit/use-case"; 'language' = "typescript"; }
+        action includeProblem {
+            // hash: f060f3ed868d123a
+            @CodeRef { path = "src/shared/edit/use-case.ts"; symbol = "src/shared/edit/use-case#includeProblem"; 'language' = "typescript"; }
+        }
+        action isUseCase {
+            // hash: 56ca226ecb28c23e
+            @CodeRef { path = "src/shared/edit/use-case.ts"; symbol = "src/shared/edit/use-case#isUseCase"; 'language' = "typescript"; }
+        }
+    }
+    part src_shared_edit_variability {
+        // hash: 71d5d6d77ce363e4
+        @CodeRef { path = "src/shared/edit/variability.ts"; symbol = "src/shared/edit/variability"; 'language' = "typescript"; }
+        action choiceMember {
+            // hash: cfaa264638dec32b
+            @CodeRef { path = "src/shared/edit/variability.ts"; symbol = "src/shared/edit/variability#choiceMember"; 'language' = "typescript"; }
+        }
+        action chosenVariant {
+            // hash: 8ae618879fc3d068
+            @CodeRef { path = "src/shared/edit/variability.ts"; symbol = "src/shared/edit/variability#chosenVariant"; 'language' = "typescript"; }
+        }
+        action headOf {
+            // hash: 854d8f842de3dd1c
+            @CodeRef { path = "src/shared/edit/variability.ts"; symbol = "src/shared/edit/variability#headOf"; 'language' = "typescript"; }
+        }
+        action valueSpan {
+            // hash: 032a439383c3769d
+            @CodeRef { path = "src/shared/edit/variability.ts"; symbol = "src/shared/edit/variability#valueSpan"; 'language' = "typescript"; }
+        }
+    }
     part src_shared_folder_change {
         // hash: 869f4a141496425f
         @CodeRef { path = "src/shared/folder-change.ts"; symbol = "src/shared/folder-change"; 'language' = "typescript"; }
@@ -6379,7 +5419,7 @@ package PhysicalModel {
         }
     }
     part src_shared_model_reader {
-        // hash: 03a1bad528841787
+        // hash: a2ef51d055558b18
         @CodeRef { path = "src/shared/model/reader.ts"; symbol = "src/shared/model/reader"; 'language' = "typescript"; }
     }
     part src_shared_model_tokenizer {
@@ -6513,14 +5553,14 @@ package PhysicalModel {
         @Infrastructure;
     }
     part src_tree_create_relationship {
-        // hash: 61c011359179d950
+        // hash: be55289e1fff6d4d
         @CodeRef { path = "src/tree/create-relationship.ts"; symbol = "src/tree/create-relationship"; 'language' = "typescript"; }
         action chooseKind {
             // hash: c679b7917972c343
             @CodeRef { path = "src/tree/create-relationship.ts"; symbol = "src/tree/create-relationship#chooseKind"; 'language' = "typescript"; }
         }
         action createRelationshipFromTree {
-            // hash: 5c571795c478d495
+            // hash: 93cb3ccee3627e44
             @CodeRef { path = "src/tree/create-relationship.ts"; symbol = "src/tree/create-relationship#createRelationshipFromTree"; 'language' = "typescript"; }
         }
         action noKindMessage {
@@ -6528,7 +5568,7 @@ package PhysicalModel {
             @CodeRef { path = "src/tree/create-relationship.ts"; symbol = "src/tree/create-relationship#noKindMessage"; 'language' = "typescript"; }
         }
         action relationCandidates {
-            // hash: bc327833cfd86487
+            // hash: 1e4a668b2bf7ddd8
             @CodeRef { path = "src/tree/create-relationship.ts"; symbol = "src/tree/create-relationship#relationCandidates"; 'language' = "typescript"; }
         }
         action serverKinds {
@@ -6725,7 +5765,7 @@ package PhysicalModel {
         }
     }
     part src_tree_tree_model {
-        // hash: a7f8c5359a5af812
+        // hash: ec80683167bac205
         @CodeRef { path = "src/tree/tree-model.ts"; symbol = "src/tree/tree-model"; 'language' = "typescript"; }
         action affectedDiagramNodes {
             // hash: a9651b797b42dc64
@@ -7062,21 +6102,6 @@ package PhysicalModel {
             @Infrastructure;
         }
     }
-    part src_util_chunked {
-        // hash: 7a59c776ecd6d635
-        @CodeRef { path = "src/util/chunked.ts"; symbol = "src/util/chunked"; 'language' = "typescript"; }
-        @Infrastructure;
-        action inBatches {
-            // hash: 26259105c9109630
-            @CodeRef { path = "src/util/chunked.ts"; symbol = "src/util/chunked#inBatches"; 'language' = "typescript"; }
-            @Infrastructure;
-        }
-        action yieldToEventLoop {
-            // hash: d3a8ebbae0d68663
-            @CodeRef { path = "src/util/chunked.ts"; symbol = "src/util/chunked#yieldToEventLoop"; 'language' = "typescript"; }
-            @Infrastructure;
-        }
-    }
     part src_util_exclude {
         // hash: 1505132ceea3576f
         @CodeRef { path = "src/util/exclude.ts"; symbol = "src/util/exclude"; 'language' = "typescript"; }
@@ -7100,18 +6125,6 @@ package PhysicalModel {
             // hash: 9be28d9a3aa57369
             @CodeRef { path = "src/util/exclude.ts"; symbol = "src/util/exclude#patternsFromObject"; 'language' = "typescript"; }
             @Infrastructure;
-        }
-    }
-    part src_util_gone_file {
-        // hash: 3e214d241f2541fa
-        @CodeRef { path = "src/util/gone-file.ts"; symbol = "src/util/gone-file"; 'language' = "typescript"; }
-        action mayIndex {
-            // hash: cee7989a509d4613
-            @CodeRef { path = "src/util/gone-file.ts"; symbol = "src/util/gone-file#mayIndex"; 'language' = "typescript"; }
-        }
-        action stillPresent {
-            // hash: 19706a678e9c9828
-            @CodeRef { path = "src/util/gone-file.ts"; symbol = "src/util/gone-file#stillPresent"; 'language' = "typescript"; }
         }
     }
     part src_webview_diagram_align {
@@ -8106,20 +7119,8 @@ package PhysicalModel {
             @CodeRef { path = "src/webview/shared/highlight.ts"; symbol = "src/webview/shared/highlight#truncateText"; 'language' = "typescript"; }
         }
     }
-    part src_workspace_parse_worker_client {
-        // hash: 18e3327112c8d894
-        @CodeRef { path = "src/workspace/parse-worker-client.ts"; symbol = "src/workspace/parse-worker-client"; 'language' = "typescript"; }
-    }
-    part src_workspace_parse_worker_protocol {
-        // hash: f75f32ac5725d938
-        @CodeRef { path = "src/workspace/parse-worker-protocol.ts"; symbol = "src/workspace/parse-worker-protocol"; 'language' = "typescript"; }
-    }
-    part src_workspace_scan_tracker {
-        // hash: b446ddb8b0dcd3e0
-        @CodeRef { path = "src/workspace/scan-tracker.ts"; symbol = "src/workspace/scan-tracker"; 'language' = "typescript"; }
-    }
     part src_workspace_workspace_model {
-        // hash: 4024d44b7ddfde81
+        // hash: 4c3320a103215f2d
         @CodeRef { path = "src/workspace/workspace-model.ts"; symbol = "src/workspace/workspace-model"; 'language' = "typescript"; }
         action isSysmlUri {
             // hash: e746cf717533df2a
@@ -8178,9 +7179,11 @@ package PhysicalModel {
     part tools_parser_reference_reference {
         // hash: cba19cb296f2a217
         @CodeRef { path = "tools/parser-reference/reference.ts"; symbol = "tools/parser-reference/reference"; 'language' = "typescript"; }
+        @Infrastructure;
         action referenceOf {
             // hash: 3eaece26516ba8c4
             @CodeRef { path = "tools/parser-reference/reference.ts"; symbol = "tools/parser-reference/reference#referenceOf"; 'language' = "typescript"; }
+            @Infrastructure;
         }
     }
     /* import edge */
@@ -9402,137 +8405,11 @@ package PhysicalModel {
     /* import edge */
     dependency import_crates__sysml_physical_to_crates__sysml_core__glob from crates__sysml_physical to crates__sysml_core__glob;
     /* import edge */
-    dependency import_scripts_dfa_training_build_snippets_to_scripts_dfa_training_snippets from scripts_dfa_training_build_snippets to scripts_dfa_training_snippets;
-    /* import edge */
-    dependency import_scripts_dfa_training_build_snippets_to_src_parser_parse_core from scripts_dfa_training_build_snippets to src_parser_parse_core;
-    /* import edge */
-    dependency import_scripts_dfa_training_measure_to_src_parser_parse from scripts_dfa_training_measure to src_parser_parse;
-    /* import edge */
-    dependency import_scripts_dump_element_tree_to_src_model_antlr_parser from scripts_dump_element_tree to src_model_antlr_parser;
-    /* import edge */
-    dependency import_scripts_dump_element_tree_to_src_shared_model_types from scripts_dump_element_tree to src_shared_model_types;
-    /* import edge */
-    dependency import_scripts_dump_plan_edits_to_scripts_plan_corpus_behavior from scripts_dump_plan_edits to scripts_plan_corpus_behavior;
-    /* import edge */
-    dependency import_scripts_dump_plan_edits_to_scripts_plan_corpus_ctx from scripts_dump_plan_edits to scripts_plan_corpus_ctx;
-    /* import edge */
-    dependency import_scripts_dump_plan_edits_to_scripts_plan_corpus_diagrams from scripts_dump_plan_edits to scripts_plan_corpus_diagrams;
-    /* import edge */
-    dependency import_scripts_dump_plan_edits_to_scripts_plan_corpus_packages from scripts_dump_plan_edits to scripts_plan_corpus_packages;
-    /* import edge */
-    dependency import_scripts_dump_plan_edits_to_scripts_plan_corpus_requirements from scripts_dump_plan_edits to scripts_plan_corpus_requirements;
-    /* import edge */
-    dependency import_scripts_dump_plan_edits_to_scripts_plan_corpus_structural from scripts_dump_plan_edits to scripts_plan_corpus_structural;
-    /* import edge */
-    dependency import_scripts_dump_plan_edits_to_src_edit from scripts_dump_plan_edits to src_edit;
-    /* import edge */
-    dependency import_scripts_dump_plan_edits_to_src_edit_hash from scripts_dump_plan_edits to src_edit_hash;
-    /* import edge */
-    dependency import_scripts_dump_plan_edits_to_src_model from scripts_dump_plan_edits to src_model;
-    /* import edge */
-    dependency import_scripts_dump_plan_edits_to_src_model_library from scripts_dump_plan_edits to src_model_library;
-    /* import edge */
-    dependency import_scripts_dump_plan_edits_to_src_shared_diagram_format from scripts_dump_plan_edits to src_shared_diagram_format;
-    /* import edge */
-    dependency import_scripts_dump_plan_edits_to_src_shared_model_inherited from scripts_dump_plan_edits to src_shared_model_inherited;
-    /* import edge */
-    dependency import_scripts_dump_plan_edits_to_src_shared_model_types from scripts_dump_plan_edits to src_shared_model_types;
-    /* import edge */
-    dependency import_scripts_dump_rename_edits_to_src_edit_rename from scripts_dump_rename_edits to src_edit_rename;
-    /* import edge */
-    dependency import_scripts_dump_rename_edits_to_src_model from scripts_dump_rename_edits to src_model;
-    /* import edge */
-    dependency import_scripts_dump_tool_results_to_src_agent_tools from scripts_dump_tool_results to src_agent_tools;
-    /* import edge */
-    dependency import_scripts_dump_tool_results_to_src_agent_tools_types from scripts_dump_tool_results to src_agent_tools_types;
-    /* import edge */
-    dependency import_scripts_dump_tool_results_to_src_diagram_edits from scripts_dump_tool_results to src_diagram_edits;
-    /* import edge */
-    dependency import_scripts_dump_tool_results_to_src_diagram_new_diagram from scripts_dump_tool_results to src_diagram_new_diagram;
-    /* import edge */
-    dependency import_scripts_dump_tool_results_to_src_diagram_related from scripts_dump_tool_results to src_diagram_related;
-    /* import edge */
-    dependency import_scripts_dump_tool_results_to_src_diagram_resolve from scripts_dump_tool_results to src_diagram_resolve;
-    /* import edge */
-    dependency import_scripts_dump_tool_results_to_src_diagram_visibility from scripts_dump_tool_results to src_diagram_visibility;
-    /* import edge */
-    dependency import_scripts_dump_tool_results_to_src_model from scripts_dump_tool_results to src_model;
-    /* import edge */
-    dependency import_scripts_dump_tool_results_to_src_model_library from scripts_dump_tool_results to src_model_library;
-    /* import edge */
-    dependency import_scripts_dump_tool_results_to_src_model_service_fake_host from scripts_dump_tool_results to src_model_service_fake_host;
-    /* import edge */
-    dependency import_scripts_dump_tool_results_to_src_model_service_service from scripts_dump_tool_results to src_model_service_service;
-    /* import edge */
-    dependency import_scripts_dump_tool_results_to_src_shared_diagram_format from scripts_dump_tool_results to src_shared_diagram_format;
-    /* import edge */
-    dependency import_scripts_dump_tool_results_to_src_shared_model_inherited from scripts_dump_tool_results to src_shared_model_inherited;
-    /* import edge */
-    dependency import_scripts_dump_tool_results_to_src_shared_model_types from scripts_dump_tool_results to src_shared_model_types;
-    /* import edge */
     dependency import_scripts_gallery_add_to_scripts_gallery_lib from scripts_gallery_add to scripts_gallery_lib;
     /* import edge */
     dependency import_scripts_gallery_build_to_scripts_gallery_lib from scripts_gallery_build to scripts_gallery_lib;
     /* import edge */
     dependency import_scripts_generate_manifest_to_src_mcp_tool_contract from scripts_generate_manifest to src_mcp_tool_contract;
-    /* import edge */
-    dependency import_scripts_parser_bench_to_src_model from scripts_parser_bench to src_model;
-    /* import edge */
-    dependency import_scripts_parser_bench_to_src_parser_parse from scripts_parser_bench to src_parser_parse;
-    /* import edge */
-    dependency import_scripts_parser_bench_to_src_workspace_parse_worker_client from scripts_parser_bench to src_workspace_parse_worker_client;
-    /* import edge */
-    dependency import_scripts_parser_gate_to_src_parser_exact_reference from scripts_parser_gate to src_parser_exact_reference;
-    /* import edge */
-    dependency import_scripts_parser_gate_to_src_parser_parse from scripts_parser_gate to src_parser_parse;
-    /* import edge */
-    dependency import_scripts_parser_gate_to_src_parser_parse_core from scripts_parser_gate to src_parser_parse_core;
-    /* import edge */
-    dependency import_scripts_plan_corpus_behavior_to_scripts_plan_corpus_ctx from scripts_plan_corpus_behavior to scripts_plan_corpus_ctx;
-    /* import edge */
-    dependency import_scripts_plan_corpus_behavior_to_src_edit from scripts_plan_corpus_behavior to src_edit;
-    /* import edge */
-    dependency import_scripts_plan_corpus_behavior_to_src_shared_model_behavior from scripts_plan_corpus_behavior to src_shared_model_behavior;
-    /* import edge */
-    dependency import_scripts_plan_corpus_behavior_to_src_shared_model_types from scripts_plan_corpus_behavior to src_shared_model_types;
-    /* import edge */
-    dependency import_scripts_plan_corpus_ctx_to_src_edit from scripts_plan_corpus_ctx to src_edit;
-    /* import edge */
-    dependency import_scripts_plan_corpus_ctx_to_src_model from scripts_plan_corpus_ctx to src_model;
-    /* import edge */
-    dependency import_scripts_plan_corpus_ctx_to_src_shared_model_types from scripts_plan_corpus_ctx to src_shared_model_types;
-    /* import edge */
-    dependency import_scripts_plan_corpus_diagrams_to_scripts_plan_corpus_ctx from scripts_plan_corpus_diagrams to scripts_plan_corpus_ctx;
-    /* import edge */
-    dependency import_scripts_plan_corpus_diagrams_to_src_edit from scripts_plan_corpus_diagrams to src_edit;
-    /* import edge */
-    dependency import_scripts_plan_corpus_diagrams_to_src_edit_hash from scripts_plan_corpus_diagrams to src_edit_hash;
-    /* import edge */
-    dependency import_scripts_plan_corpus_diagrams_to_src_model_service_diagram_changes from scripts_plan_corpus_diagrams to src_model_service_diagram_changes;
-    /* import edge */
-    dependency import_scripts_plan_corpus_diagrams_to_src_shared_diagram_format from scripts_plan_corpus_diagrams to src_shared_diagram_format;
-    /* import edge */
-    dependency import_scripts_plan_corpus_diagrams_to_src_shared_model_types from scripts_plan_corpus_diagrams to src_shared_model_types;
-    /* import edge */
-    dependency import_scripts_plan_corpus_packages_to_scripts_plan_corpus_ctx from scripts_plan_corpus_packages to scripts_plan_corpus_ctx;
-    /* import edge */
-    dependency import_scripts_plan_corpus_packages_to_src_edit from scripts_plan_corpus_packages to src_edit;
-    /* import edge */
-    dependency import_scripts_plan_corpus_requirements_to_scripts_plan_corpus_ctx from scripts_plan_corpus_requirements to scripts_plan_corpus_ctx;
-    /* import edge */
-    dependency import_scripts_plan_corpus_requirements_to_src_edit from scripts_plan_corpus_requirements to src_edit;
-    /* import edge */
-    dependency import_scripts_plan_corpus_requirements_to_src_requirements_relations from scripts_plan_corpus_requirements to src_requirements_relations;
-    /* import edge */
-    dependency import_scripts_plan_corpus_requirements_to_src_shared_model_types from scripts_plan_corpus_requirements to src_shared_model_types;
-    /* import edge */
-    dependency import_scripts_plan_corpus_structural_to_scripts_plan_corpus_ctx from scripts_plan_corpus_structural to scripts_plan_corpus_ctx;
-    /* import edge */
-    dependency import_scripts_plan_corpus_structural_to_src_edit from scripts_plan_corpus_structural to src_edit;
-    /* import edge */
-    dependency import_scripts_plan_corpus_structural_to_src_shared_model_types from scripts_plan_corpus_structural to src_shared_model_types;
-    /* import edge */
-    dependency import_scripts_plan_corpus_structural_to_src_shared_model_variability from scripts_plan_corpus_structural to src_shared_model_variability;
     /* import edge */
     dependency import_src_agent_integration_to_src_agent_channels from src_agent_integration to src_agent_channels;
     /* import edge */
@@ -9548,113 +8425,15 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_agent_integration_to_src_mcp_server_controller from src_agent_integration to src_mcp_server_controller;
     /* import edge */
-    dependency import_src_agent_integration_to_src_model from src_agent_integration to src_model;
-    /* import edge */
     dependency import_src_agent_integration_to_src_shared_model_reader from src_agent_integration to src_shared_model_reader;
     /* import edge */
-    dependency import_src_agent_integration_to_src_workspace_workspace_model from src_agent_integration to src_workspace_workspace_model;
-    /* import edge */
     dependency import_src_agent_paths_to_src_agent_tools_types from src_agent_paths to src_agent_tools_types;
-    /* import edge */
-    dependency import_src_agent_tools_duplicate_tool_to_src_agent_tools_edit_tools from src_agent_tools_duplicate_tool to src_agent_tools_edit_tools;
-    /* import edge */
-    dependency import_src_agent_tools_duplicate_tool_to_src_agent_tools_types from src_agent_tools_duplicate_tool to src_agent_tools_types;
-    /* import edge */
-    dependency import_src_agent_tools_edit_tools_to_src_agent_tools_types from src_agent_tools_edit_tools to src_agent_tools_types;
-    /* import edge */
-    dependency import_src_agent_tools_edit_tools_to_src_diagram_resolve from src_agent_tools_edit_tools to src_diagram_resolve;
-    /* import edge */
-    dependency import_src_agent_tools_edit_tools_to_src_dodaf_library from src_agent_tools_edit_tools to src_dodaf_library;
-    /* import edge */
-    dependency import_src_agent_tools_edit_tools_to_src_edit from src_agent_tools_edit_tools to src_edit;
-    /* import edge */
-    dependency import_src_agent_tools_edit_tools_to_src_edit_text from src_agent_tools_edit_tools to src_edit_text;
-    /* import edge */
-    dependency import_src_agent_tools_edit_tools_to_src_model_service_kinds from src_agent_tools_edit_tools to src_model_service_kinds;
-    /* import edge */
-    dependency import_src_agent_tools_edit_tools_to_src_model_service_service from src_agent_tools_edit_tools to src_model_service_service;
-    /* import edge */
-    dependency import_src_agent_tools_edit_tools_to_src_shared_model_behavior from src_agent_tools_edit_tools to src_shared_model_behavior;
-    /* import edge */
-    dependency import_src_agent_tools_edit_tools_to_src_shared_model_inherited from src_agent_tools_edit_tools to src_shared_model_inherited;
-    /* import edge */
-    dependency import_src_agent_tools_edit_tools_to_src_shared_model_keywords from src_agent_tools_edit_tools to src_shared_model_keywords;
-    /* import edge */
-    dependency import_src_agent_tools_edit_tools_to_src_shared_model_library_uri from src_agent_tools_edit_tools to src_shared_model_library_uri;
-    /* import edge */
-    dependency import_src_agent_tools_edit_tools_to_src_shared_model_names from src_agent_tools_edit_tools to src_shared_model_names;
-    /* import edge */
-    dependency import_src_agent_tools_edit_tools_to_src_shared_model_types from src_agent_tools_edit_tools to src_shared_model_types;
     /* import edge */
     dependency import_src_agent_tools_editor_surfaces_to_src_shared_model_reader from src_agent_tools_editor_surfaces to src_shared_model_reader;
     /* import edge */
     dependency import_src_agent_tools_editor_surfaces_to_src_shared_model_types from src_agent_tools_editor_surfaces to src_shared_model_types;
     /* import edge */
-    dependency import_src_agent_tools_export_tool_to_src_agent_tools_edit_tools from src_agent_tools_export_tool to src_agent_tools_edit_tools;
-    /* import edge */
-    dependency import_src_agent_tools_export_tool_to_src_agent_tools_types from src_agent_tools_export_tool to src_agent_tools_types;
-    /* import edge */
-    dependency import_src_agent_tools_expression_tool_to_src_agent_tools_edit_tools from src_agent_tools_expression_tool to src_agent_tools_edit_tools;
-    /* import edge */
-    dependency import_src_agent_tools_expression_tool_to_src_agent_tools_types from src_agent_tools_expression_tool to src_agent_tools_types;
-    /* import edge */
-    dependency import_src_agent_tools_expression_tool_to_src_diagram_resolve from src_agent_tools_expression_tool to src_diagram_resolve;
-    /* import edge */
-    dependency import_src_agent_tools_expression_tool_to_src_shared_model_types from src_agent_tools_expression_tool to src_shared_model_types;
-    /* import edge */
-    dependency import_src_agent_tools_find_replace_tool_to_src_agent_tools_edit_tools from src_agent_tools_find_replace_tool to src_agent_tools_edit_tools;
-    /* import edge */
-    dependency import_src_agent_tools_find_replace_tool_to_src_agent_tools_types from src_agent_tools_find_replace_tool to src_agent_tools_types;
-    /* import edge */
-    dependency import_src_agent_tools_find_replace_tool_to_src_edit from src_agent_tools_find_replace_tool to src_edit;
-    /* import edge */
-    dependency import_src_agent_tools_guide_tool_to_src_agent_tools_types from src_agent_tools_guide_tool to src_agent_tools_types;
-    /* import edge */
-    dependency import_src_agent_tools_guide_tool_to_src_skills_bundle_generated from src_agent_tools_guide_tool to src_skills_bundle_generated;
-    /* import edge */
-    dependency import_src_agent_tools_impact_tools_to_src_agent_tools_edit_tools from src_agent_tools_impact_tools to src_agent_tools_edit_tools;
-    /* import edge */
-    dependency import_src_agent_tools_impact_tools_to_src_agent_tools_types from src_agent_tools_impact_tools to src_agent_tools_types;
-    /* import edge */
-    dependency import_src_agent_tools_impact_tools_to_src_edit from src_agent_tools_impact_tools to src_edit;
-    /* import edge */
-    dependency import_src_agent_tools_output_schemas_to_src_agent_tools_types from src_agent_tools_output_schemas to src_agent_tools_types;
-    /* import edge */
-    dependency import_src_agent_tools_physical_tools_to_src_agent_tools_types from src_agent_tools_physical_tools to src_agent_tools_types;
-    /* import edge */
-    dependency import_src_agent_tools_query_tools_to_src_agent_tools_types from src_agent_tools_query_tools to src_agent_tools_types;
-    /* import edge */
-    dependency import_src_agent_tools_query_tools_to_src_diagram_resolve from src_agent_tools_query_tools to src_diagram_resolve;
-    /* import edge */
-    dependency import_src_agent_tools_query_tools_to_src_diagram_shown_in from src_agent_tools_query_tools to src_diagram_shown_in;
-    /* import edge */
-    dependency import_src_agent_tools_query_tools_to_src_edit_related from src_agent_tools_query_tools to src_edit_related;
-    /* import edge */
-    dependency import_src_agent_tools_relationship_tools_to_src_agent_tools_types from src_agent_tools_relationship_tools to src_agent_tools_types;
-    /* import edge */
-    dependency import_src_agent_tools_relationship_tools_to_src_edit from src_agent_tools_relationship_tools to src_edit;
-    /* import edge */
-    dependency import_src_agent_tools_requirement_part_tool_to_src_agent_tools_edit_tools from src_agent_tools_requirement_part_tool to src_agent_tools_edit_tools;
-    /* import edge */
-    dependency import_src_agent_tools_requirement_part_tool_to_src_agent_tools_types from src_agent_tools_requirement_part_tool to src_agent_tools_types;
-    /* import edge */
-    dependency import_src_agent_tools_requirement_part_tool_to_src_edit_requirement_parts from src_agent_tools_requirement_part_tool to src_edit_requirement_parts;
-    /* import edge */
-    dependency import_src_agent_tools_requirements_tools_to_src_agent_tools_edit_tools from src_agent_tools_requirements_tools to src_agent_tools_edit_tools;
-    /* import edge */
-    dependency import_src_agent_tools_requirements_tools_to_src_agent_tools_types from src_agent_tools_requirements_tools to src_agent_tools_types;
-    /* import edge */
-    dependency import_src_agent_tools_requirements_tools_to_src_requirements_document_markdown from src_agent_tools_requirements_tools to src_requirements_document_markdown;
-    /* import edge */
-    dependency import_src_agent_tools_requirements_tools_to_src_requirements_document_model from src_agent_tools_requirements_tools to src_requirements_document_model;
-    /* import edge */
-    dependency import_src_agent_tools_requirements_tools_to_src_requirements_matrix from src_agent_tools_requirements_tools to src_requirements_matrix;
-    /* import edge */
     dependency import_src_agent_tools_schema_to_src_agent_tools_types from src_agent_tools_schema to src_agent_tools_types;
-    /* import edge */
-    dependency import_src_agent_tools_state_tools_to_src_agent_tools_edit_tools from src_agent_tools_state_tools to src_agent_tools_edit_tools;
-    /* import edge */
-    dependency import_src_agent_tools_state_tools_to_src_agent_tools_types from src_agent_tools_state_tools to src_agent_tools_types;
     /* import edge */
     dependency import_src_agent_tools_test_support_to_src_agent_tools_editor_surfaces from src_agent_tools_test_support to src_agent_tools_editor_surfaces;
     /* import edge */
@@ -9663,8 +8442,6 @@ package PhysicalModel {
     dependency import_src_agent_tools_test_support_to_src_diagram_resolve from src_agent_tools_test_support to src_diagram_resolve;
     /* import edge */
     dependency import_src_agent_tools_test_support_to_src_shared_diagram_format from src_agent_tools_test_support to src_shared_diagram_format;
-    /* import edge */
-    dependency import_src_agent_tools_to_src_agent_tools_edit_tools from src_agent_tools to src_agent_tools_edit_tools;
     /* import edge */
     dependency import_src_agent_tools_to_src_agent_tools_schema from src_agent_tools to src_agent_tools_schema;
     /* import edge */
@@ -9678,71 +8455,17 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_agent_tools_to_src_agent_tools_ui_tools from src_agent_tools to src_agent_tools_ui_tools;
     /* import edge */
-    dependency import_src_agent_tools_to_src_agent_tools_unresolved from src_agent_tools to src_agent_tools_unresolved;
-    /* import edge */
     dependency import_src_agent_tools_to_src_diagram_agent_diagram_tools from src_agent_tools to src_diagram_agent_diagram_tools;
-    /* import edge */
-    dependency import_src_agent_tools_tools_to_src_agent_tools_duplicate_tool from src_agent_tools_tools to src_agent_tools_duplicate_tool;
-    /* import edge */
-    dependency import_src_agent_tools_tools_to_src_agent_tools_edit_tools from src_agent_tools_tools to src_agent_tools_edit_tools;
-    /* import edge */
-    dependency import_src_agent_tools_tools_to_src_agent_tools_export_tool from src_agent_tools_tools to src_agent_tools_export_tool;
-    /* import edge */
-    dependency import_src_agent_tools_tools_to_src_agent_tools_expression_tool from src_agent_tools_tools to src_agent_tools_expression_tool;
-    /* import edge */
-    dependency import_src_agent_tools_tools_to_src_agent_tools_find_replace_tool from src_agent_tools_tools to src_agent_tools_find_replace_tool;
-    /* import edge */
-    dependency import_src_agent_tools_tools_to_src_agent_tools_guide_tool from src_agent_tools_tools to src_agent_tools_guide_tool;
-    /* import edge */
-    dependency import_src_agent_tools_tools_to_src_agent_tools_impact_tools from src_agent_tools_tools to src_agent_tools_impact_tools;
-    /* import edge */
-    dependency import_src_agent_tools_tools_to_src_agent_tools_output_schemas from src_agent_tools_tools to src_agent_tools_output_schemas;
-    /* import edge */
-    dependency import_src_agent_tools_tools_to_src_agent_tools_physical_tools from src_agent_tools_tools to src_agent_tools_physical_tools;
-    /* import edge */
-    dependency import_src_agent_tools_tools_to_src_agent_tools_query_tools from src_agent_tools_tools to src_agent_tools_query_tools;
-    /* import edge */
-    dependency import_src_agent_tools_tools_to_src_agent_tools_relationship_tools from src_agent_tools_tools to src_agent_tools_relationship_tools;
-    /* import edge */
-    dependency import_src_agent_tools_tools_to_src_agent_tools_requirement_part_tool from src_agent_tools_tools to src_agent_tools_requirement_part_tool;
-    /* import edge */
-    dependency import_src_agent_tools_tools_to_src_agent_tools_requirements_tools from src_agent_tools_tools to src_agent_tools_requirements_tools;
-    /* import edge */
-    dependency import_src_agent_tools_tools_to_src_agent_tools_state_tools from src_agent_tools_tools to src_agent_tools_state_tools;
     /* import edge */
     dependency import_src_agent_tools_tools_to_src_agent_tools_types from src_agent_tools_tools to src_agent_tools_types;
     /* import edge */
     dependency import_src_agent_tools_tools_to_src_agent_tools_ui_tools from src_agent_tools_tools to src_agent_tools_ui_tools;
     /* import edge */
-    dependency import_src_agent_tools_tools_to_src_agent_tools_use_case_tool from src_agent_tools_tools to src_agent_tools_use_case_tool;
-    /* import edge */
-    dependency import_src_agent_tools_tools_to_src_agent_tools_variability_tool from src_agent_tools_tools to src_agent_tools_variability_tool;
-    /* import edge */
-    dependency import_src_agent_tools_tools_to_src_diagnostics_problems from src_agent_tools_tools to src_diagnostics_problems;
-    /* import edge */
     dependency import_src_agent_tools_tools_to_src_diagram_agent_diagram_tools from src_agent_tools_tools to src_diagram_agent_diagram_tools;
-    /* import edge */
-    dependency import_src_agent_tools_tools_to_src_diagram_lint from src_agent_tools_tools to src_diagram_lint;
-    /* import edge */
-    dependency import_src_agent_tools_tools_to_src_diagram_resolve from src_agent_tools_tools to src_diagram_resolve;
     /* import edge */
     dependency import_src_agent_tools_tools_to_src_dodaf_dodaf_tools from src_agent_tools_tools to src_dodaf_dodaf_tools;
     /* import edge */
-    dependency import_src_agent_tools_tools_to_src_dodaf_library from src_agent_tools_tools to src_dodaf_library;
-    /* import edge */
-    dependency import_src_agent_tools_tools_to_src_edit_expression from src_agent_tools_tools to src_edit_expression;
-    /* import edge */
-    dependency import_src_agent_tools_tools_to_src_model from src_agent_tools_tools to src_model;
-    /* import edge */
-    dependency import_src_agent_tools_tools_to_src_shared_model_inherited from src_agent_tools_tools to src_shared_model_inherited;
-    /* import edge */
-    dependency import_src_agent_tools_tools_to_src_shared_model_library_uri from src_agent_tools_tools to src_shared_model_library_uri;
-    /* import edge */
-    dependency import_src_agent_tools_tools_to_src_shared_model_names from src_agent_tools_tools to src_shared_model_names;
-    /* import edge */
-    dependency import_src_agent_tools_tools_to_src_shared_model_types from src_agent_tools_tools to src_shared_model_types;
-    /* import edge */
-    dependency import_src_agent_tools_tools_to_src_tree_tree_model from src_agent_tools_tools to src_tree_tree_model;
+    dependency import_src_agent_tools_tools_to_src_mcp_tool_contract from src_agent_tools_tools to src_mcp_tool_contract;
     /* import edge */
     dependency import_src_agent_tools_types_to_src_agent_tools_editor_surfaces from src_agent_tools_types to src_agent_tools_editor_surfaces;
     /* import edge */
@@ -9751,8 +8474,6 @@ package PhysicalModel {
     dependency import_src_agent_tools_types_to_src_diagram_crossing_store from src_agent_tools_types to src_diagram_crossing_store;
     /* import edge */
     dependency import_src_agent_tools_types_to_src_diagram_resolve from src_agent_tools_types to src_diagram_resolve;
-    /* import edge */
-    dependency import_src_agent_tools_types_to_src_model from src_agent_tools_types to src_model;
     /* import edge */
     dependency import_src_agent_tools_types_to_src_model_service_service from src_agent_tools_types to src_model_service_service;
     /* import edge */
@@ -9778,10 +8499,6 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_agent_tools_unresolved_to_src_shared_model_types from src_agent_tools_unresolved to src_shared_model_types;
     /* import edge */
-    dependency import_src_agent_tools_use_case_tool_to_src_agent_tools_edit_tools from src_agent_tools_use_case_tool to src_agent_tools_edit_tools;
-    /* import edge */
-    dependency import_src_agent_tools_use_case_tool_to_src_agent_tools_types from src_agent_tools_use_case_tool to src_agent_tools_types;
-    /* import edge */
     dependency import_src_agent_tools_validate_outputs_setup_to_src_agent_tools from src_agent_tools_validate_outputs_setup to src_agent_tools;
     /* import edge */
     dependency import_src_agent_tools_validate_outputs_setup_to_src_agent_tools_schema from src_agent_tools_validate_outputs_setup to src_agent_tools_schema;
@@ -9789,12 +8506,6 @@ package PhysicalModel {
     dependency import_src_agent_tools_validate_outputs_setup_to_src_agent_tools_tools from src_agent_tools_validate_outputs_setup to src_agent_tools_tools;
     /* import edge */
     dependency import_src_agent_tools_validate_outputs_setup_to_src_agent_tools_types from src_agent_tools_validate_outputs_setup to src_agent_tools_types;
-    /* import edge */
-    dependency import_src_agent_tools_variability_tool_to_src_agent_tools_edit_tools from src_agent_tools_variability_tool to src_agent_tools_edit_tools;
-    /* import edge */
-    dependency import_src_agent_tools_variability_tool_to_src_agent_tools_types from src_agent_tools_variability_tool to src_agent_tools_types;
-    /* import edge */
-    dependency import_src_agent_tools_variability_tool_to_src_shared_model_variability from src_agent_tools_variability_tool to src_shared_model_variability;
     /* import edge */
     dependency import_src_agent_ui_driver_to_src_agent_tools_ui_driver from src_agent_ui_driver to src_agent_tools_ui_driver;
     /* import edge */
@@ -9818,7 +8529,9 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_client_model_tree_to_src_client_model_requests from src_client_model_tree to src_client_model_requests;
     /* import edge */
-    dependency import_src_client_plan_requests_to_src_edit from src_client_plan_requests to src_edit;
+    dependency import_src_client_plan_requests_to_src_shared_edit_rename from src_client_plan_requests to src_shared_edit_rename;
+    /* import edge */
+    dependency import_src_client_plan_requests_to_src_shared_edit_types from src_client_plan_requests to src_shared_edit_types;
     /* import edge */
     dependency import_src_client_project_commands_to_src_client from src_client_project_commands to src_client;
     /* import edge */
@@ -9830,7 +8543,7 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_client_reverse_requests_to_src_agent_tools from src_client_reverse_requests to src_agent_tools;
     /* import edge */
-    dependency import_src_client_reverse_requests_to_src_edit from src_client_reverse_requests to src_edit;
+    dependency import_src_client_reverse_requests_to_src_shared_edit_types from src_client_reverse_requests to src_shared_edit_types;
     /* import edge */
     dependency import_src_client_server_index_to_src_client_model_requests from src_client_server_index to src_client_model_requests;
     /* import edge */
@@ -9871,30 +8584,6 @@ package PhysicalModel {
     dependency import_src_diagnostics_diagram_publisher_to_src_shared_diagram_format from src_diagnostics_diagram_publisher to src_shared_diagram_format;
     /* import edge */
     dependency import_src_diagnostics_diagram_publisher_to_src_shared_model_reader from src_diagnostics_diagram_publisher to src_shared_model_reader;
-    /* import edge */
-    dependency import_src_diagnostics_problems_to_src_agent_tools_unresolved from src_diagnostics_problems to src_agent_tools_unresolved;
-    /* import edge */
-    dependency import_src_diagnostics_problems_to_src_diagnostics_spec_rules from src_diagnostics_problems to src_diagnostics_spec_rules;
-    /* import edge */
-    dependency import_src_diagnostics_problems_to_src_model from src_diagnostics_problems to src_model;
-    /* import edge */
-    dependency import_src_diagnostics_publisher_to_src_diagnostics_problems from src_diagnostics_publisher to src_diagnostics_problems;
-    /* import edge */
-    dependency import_src_diagnostics_publisher_to_src_diagnostics_spec_cache from src_diagnostics_publisher to src_diagnostics_spec_cache;
-    /* import edge */
-    dependency import_src_diagnostics_publisher_to_src_model from src_diagnostics_publisher to src_model;
-    /* import edge */
-    dependency import_src_diagnostics_publisher_to_src_shared_model_library_uri from src_diagnostics_publisher to src_shared_model_library_uri;
-    /* import edge */
-    dependency import_src_diagnostics_spec_cache_to_src_diagnostics_problems from src_diagnostics_spec_cache to src_diagnostics_problems;
-    /* import edge */
-    dependency import_src_diagnostics_spec_rules_to_src_agent_tools_unresolved from src_diagnostics_spec_rules to src_agent_tools_unresolved;
-    /* import edge */
-    dependency import_src_diagnostics_spec_rules_to_src_model from src_diagnostics_spec_rules to src_model;
-    /* import edge */
-    dependency import_src_diagnostics_spec_rules_to_src_shared_model_inherited from src_diagnostics_spec_rules to src_shared_model_inherited;
-    /* import edge */
-    dependency import_src_diagnostics_spec_rules_to_src_shared_model_types from src_diagnostics_spec_rules to src_shared_model_types;
     /* import edge */
     dependency import_src_diagram_agent_diagram_tools_to_src_agent_tools_types from src_diagram_agent_diagram_tools to src_agent_tools_types;
     /* import edge */
@@ -10006,8 +8695,6 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_diagram_commands_to_src_util_exclude from src_diagram_commands to src_util_exclude;
     /* import edge */
-    dependency import_src_diagram_commands_to_src_workspace_workspace_model from src_diagram_commands to src_workspace_workspace_model;
-    /* import edge */
     dependency import_src_diagram_create_to_src_diagram_relations from src_diagram_create to src_diagram_relations;
     /* import edge */
     dependency import_src_diagram_create_to_src_diagram_resolve from src_diagram_create to src_diagram_resolve;
@@ -10090,8 +8777,6 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_diagram_diagram_editor_to_src_diagram_write_uri from src_diagram_diagram_editor to src_diagram_write_uri;
     /* import edge */
-    dependency import_src_diagram_diagram_editor_to_src_edit from src_diagram_diagram_editor to src_edit;
-    /* import edge */
     dependency import_src_diagram_diagram_editor_to_src_logger from src_diagram_diagram_editor to src_logger;
     /* import edge */
     dependency import_src_diagram_diagram_editor_to_src_model_service_diagram_changes from src_diagram_diagram_editor to src_model_service_diagram_changes;
@@ -10105,6 +8790,12 @@ package PhysicalModel {
     dependency import_src_diagram_diagram_editor_to_src_model_service_vscode_host from src_diagram_diagram_editor to src_model_service_vscode_host;
     /* import edge */
     dependency import_src_diagram_diagram_editor_to_src_shared_diagram_format from src_diagram_diagram_editor to src_shared_diagram_format;
+    /* import edge */
+    dependency import_src_diagram_diagram_editor_to_src_shared_edit_behavior from src_diagram_diagram_editor to src_shared_edit_behavior;
+    /* import edge */
+    dependency import_src_diagram_diagram_editor_to_src_shared_edit_relationship_kinds from src_diagram_diagram_editor to src_shared_edit_relationship_kinds;
+    /* import edge */
+    dependency import_src_diagram_diagram_editor_to_src_shared_edit_shorthand from src_diagram_diagram_editor to src_shared_edit_shorthand;
     /* import edge */
     dependency import_src_diagram_diagram_editor_to_src_shared_model_behavior from src_diagram_diagram_editor to src_shared_model_behavior;
     /* import edge */
@@ -10123,8 +8814,6 @@ package PhysicalModel {
     dependency import_src_diagram_diagram_editor_to_src_ui_gestures from src_diagram_diagram_editor to src_ui_gestures;
     /* import edge */
     dependency import_src_diagram_diagram_editor_to_src_ui_messages from src_diagram_diagram_editor to src_ui_messages;
-    /* import edge */
-    dependency import_src_diagram_diagram_editor_to_src_workspace_workspace_model from src_diagram_diagram_editor to src_workspace_workspace_model;
     /* import edge */
     dependency import_src_diagram_diagram_index_to_src_diagram_resolve from src_diagram_diagram_index to src_diagram_resolve;
     /* import edge */
@@ -10200,9 +8889,9 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_diagram_protocol_to_src_diagram_view_model from src_diagram_protocol to src_diagram_view_model;
     /* import edge */
-    dependency import_src_diagram_protocol_to_src_edit_relationship_kinds from src_diagram_protocol to src_edit_relationship_kinds;
-    /* import edge */
     dependency import_src_diagram_protocol_to_src_shared_diagram_format from src_diagram_protocol to src_shared_diagram_format;
+    /* import edge */
+    dependency import_src_diagram_protocol_to_src_shared_edit_relationship_kinds from src_diagram_protocol to src_shared_edit_relationship_kinds;
     /* import edge */
     dependency import_src_diagram_protocol_to_src_ui_gestures from src_diagram_protocol to src_ui_gestures;
     /* import edge */
@@ -10574,638 +9263,6 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_dodaf_workspace_files_to_src_agent_tools_ui_support from src_dodaf_workspace_files to src_agent_tools_ui_support;
     /* import edge */
-    dependency import_src_edit_behavior_to_src_diagram_resolve from src_edit_behavior to src_diagram_resolve;
-    /* import edge */
-    dependency import_src_edit_behavior_to_src_edit_body from src_edit_behavior to src_edit_body;
-    /* import edge */
-    dependency import_src_edit_behavior_to_src_edit_delete from src_edit_behavior to src_edit_delete;
-    /* import edge */
-    dependency import_src_edit_behavior_to_src_edit_guard from src_edit_behavior to src_edit_guard;
-    /* import edge */
-    dependency import_src_edit_behavior_to_src_edit_insert from src_edit_behavior to src_edit_insert;
-    /* import edge */
-    dependency import_src_edit_behavior_to_src_edit_refs from src_edit_behavior to src_edit_refs;
-    /* import edge */
-    dependency import_src_edit_behavior_to_src_edit_text from src_edit_behavior to src_edit_text;
-    /* import edge */
-    dependency import_src_edit_behavior_to_src_edit_types from src_edit_behavior to src_edit_types;
-    /* import edge */
-    dependency import_src_edit_behavior_to_src_edit_validate from src_edit_behavior to src_edit_validate;
-    /* import edge */
-    dependency import_src_edit_behavior_to_src_model from src_edit_behavior to src_model;
-    /* import edge */
-    dependency import_src_edit_behavior_to_src_shared_model_behavior from src_edit_behavior to src_shared_model_behavior;
-    /* import edge */
-    dependency import_src_edit_behavior_to_src_shared_model_inherited from src_edit_behavior to src_shared_model_inherited;
-    /* import edge */
-    dependency import_src_edit_behavior_to_src_shared_model_names from src_edit_behavior to src_shared_model_names;
-    /* import edge */
-    dependency import_src_edit_behavior_to_src_shared_model_reader from src_edit_behavior to src_shared_model_reader;
-    /* import edge */
-    dependency import_src_edit_behavior_to_src_shared_model_types from src_edit_behavior to src_shared_model_types;
-    /* import edge */
-    dependency import_src_edit_behavior_to_src_shared_reference_key from src_edit_behavior to src_shared_reference_key;
-    /* import edge */
-    dependency import_src_edit_body_to_src_edit_decl from src_edit_body to src_edit_decl;
-    /* import edge */
-    dependency import_src_edit_body_to_src_edit_guard from src_edit_body to src_edit_guard;
-    /* import edge */
-    dependency import_src_edit_body_to_src_edit_text from src_edit_body to src_edit_text;
-    /* import edge */
-    dependency import_src_edit_body_to_src_edit_types from src_edit_body to src_edit_types;
-    /* import edge */
-    dependency import_src_edit_body_to_src_model from src_edit_body to src_model;
-    /* import edge */
-    dependency import_src_edit_body_to_src_shared_model_types from src_edit_body to src_shared_model_types;
-    /* import edge */
-    dependency import_src_edit_comment_to_src_edit_decl from src_edit_comment to src_edit_decl;
-    /* import edge */
-    dependency import_src_edit_comment_to_src_edit_delete from src_edit_comment to src_edit_delete;
-    /* import edge */
-    dependency import_src_edit_comment_to_src_edit_guard from src_edit_comment to src_edit_guard;
-    /* import edge */
-    dependency import_src_edit_comment_to_src_edit_text from src_edit_comment to src_edit_text;
-    /* import edge */
-    dependency import_src_edit_comment_to_src_edit_types from src_edit_comment to src_edit_types;
-    /* import edge */
-    dependency import_src_edit_comment_to_src_edit_validate from src_edit_comment to src_edit_validate;
-    /* import edge */
-    dependency import_src_edit_comment_to_src_model from src_edit_comment to src_model;
-    /* import edge */
-    dependency import_src_edit_comment_to_src_shared_model_names from src_edit_comment to src_shared_model_names;
-    /* import edge */
-    dependency import_src_edit_comment_to_src_shared_model_types from src_edit_comment to src_shared_model_types;
-    /* import edge */
-    dependency import_src_edit_comment_to_src_shared_terminator from src_edit_comment to src_shared_terminator;
-    /* import edge */
-    dependency import_src_edit_connect_to_src_edit_comment from src_edit_connect to src_edit_comment;
-    /* import edge */
-    dependency import_src_edit_connect_to_src_edit_guard from src_edit_connect to src_edit_guard;
-    /* import edge */
-    dependency import_src_edit_connect_to_src_edit_insert from src_edit_connect to src_edit_insert;
-    /* import edge */
-    dependency import_src_edit_connect_to_src_edit_refs from src_edit_connect to src_edit_refs;
-    /* import edge */
-    dependency import_src_edit_connect_to_src_edit_text from src_edit_connect to src_edit_text;
-    /* import edge */
-    dependency import_src_edit_connect_to_src_edit_types from src_edit_connect to src_edit_types;
-    /* import edge */
-    dependency import_src_edit_connect_to_src_edit_validate from src_edit_connect to src_edit_validate;
-    /* import edge */
-    dependency import_src_edit_connect_to_src_model from src_edit_connect to src_model;
-    /* import edge */
-    dependency import_src_edit_connect_to_src_shared_model_names from src_edit_connect to src_shared_model_names;
-    /* import edge */
-    dependency import_src_edit_connect_to_src_shared_model_types from src_edit_connect to src_shared_model_types;
-    /* import edge */
-    dependency import_src_edit_connect_to_src_shared_terminator from src_edit_connect to src_shared_terminator;
-    /* import edge */
-    dependency import_src_edit_decl_to_src_edit_text from src_edit_decl to src_edit_text;
-    /* import edge */
-    dependency import_src_edit_decl_to_src_model from src_edit_decl to src_model;
-    /* import edge */
-    dependency import_src_edit_decl_to_src_shared_model_types from src_edit_decl to src_shared_model_types;
-    /* import edge */
-    dependency import_src_edit_delete_impact_to_src_edit_behavior from src_edit_delete_impact to src_edit_behavior;
-    /* import edge */
-    dependency import_src_edit_delete_impact_to_src_edit_delete from src_edit_delete_impact to src_edit_delete;
-    /* import edge */
-    dependency import_src_edit_delete_impact_to_src_edit_guard from src_edit_delete_impact to src_edit_guard;
-    /* import edge */
-    dependency import_src_edit_delete_impact_to_src_edit_rename from src_edit_delete_impact to src_edit_rename;
-    /* import edge */
-    dependency import_src_edit_delete_impact_to_src_edit_types from src_edit_delete_impact to src_edit_types;
-    /* import edge */
-    dependency import_src_edit_delete_impact_to_src_model from src_edit_delete_impact to src_model;
-    /* import edge */
-    dependency import_src_edit_delete_impact_to_src_shared_model_inherited from src_edit_delete_impact to src_shared_model_inherited;
-    /* import edge */
-    dependency import_src_edit_delete_impact_to_src_shared_model_names from src_edit_delete_impact to src_shared_model_names;
-    /* import edge */
-    dependency import_src_edit_delete_impact_to_src_shared_model_types from src_edit_delete_impact to src_shared_model_types;
-    /* import edge */
-    dependency import_src_edit_delete_to_src_edit_decl from src_edit_delete to src_edit_decl;
-    /* import edge */
-    dependency import_src_edit_delete_to_src_edit_guard from src_edit_delete to src_edit_guard;
-    /* import edge */
-    dependency import_src_edit_delete_to_src_edit_refscan from src_edit_delete to src_edit_refscan;
-    /* import edge */
-    dependency import_src_edit_delete_to_src_edit_text from src_edit_delete to src_edit_text;
-    /* import edge */
-    dependency import_src_edit_delete_to_src_edit_types from src_edit_delete to src_edit_types;
-    /* import edge */
-    dependency import_src_edit_delete_to_src_edit_validate from src_edit_delete to src_edit_validate;
-    /* import edge */
-    dependency import_src_edit_delete_to_src_model from src_edit_delete to src_model;
-    /* import edge */
-    dependency import_src_edit_delete_to_src_shared_model_types from src_edit_delete to src_shared_model_types;
-    /* import edge */
-    dependency import_src_edit_direction_to_src_edit_decl from src_edit_direction to src_edit_decl;
-    /* import edge */
-    dependency import_src_edit_direction_to_src_edit_guard from src_edit_direction to src_edit_guard;
-    /* import edge */
-    dependency import_src_edit_direction_to_src_edit_types from src_edit_direction to src_edit_types;
-    /* import edge */
-    dependency import_src_edit_direction_to_src_edit_validate from src_edit_direction to src_edit_validate;
-    /* import edge */
-    dependency import_src_edit_direction_to_src_model from src_edit_direction to src_model;
-    /* import edge */
-    dependency import_src_edit_direction_to_src_shared_model_types from src_edit_direction to src_shared_model_types;
-    /* import edge */
-    dependency import_src_edit_duplicate_to_src_edit_body from src_edit_duplicate to src_edit_body;
-    /* import edge */
-    dependency import_src_edit_duplicate_to_src_edit_decl from src_edit_duplicate to src_edit_decl;
-    /* import edge */
-    dependency import_src_edit_duplicate_to_src_edit_guard from src_edit_duplicate to src_edit_guard;
-    /* import edge */
-    dependency import_src_edit_duplicate_to_src_edit_insert from src_edit_duplicate to src_edit_insert;
-    /* import edge */
-    dependency import_src_edit_duplicate_to_src_edit_refscan from src_edit_duplicate to src_edit_refscan;
-    /* import edge */
-    dependency import_src_edit_duplicate_to_src_edit_text from src_edit_duplicate to src_edit_text;
-    /* import edge */
-    dependency import_src_edit_duplicate_to_src_edit_types from src_edit_duplicate to src_edit_types;
-    /* import edge */
-    dependency import_src_edit_duplicate_to_src_edit_validate from src_edit_duplicate to src_edit_validate;
-    /* import edge */
-    dependency import_src_edit_duplicate_to_src_model from src_edit_duplicate to src_model;
-    /* import edge */
-    dependency import_src_edit_duplicate_to_src_shared_model_names from src_edit_duplicate to src_shared_model_names;
-    /* import edge */
-    dependency import_src_edit_duplicate_to_src_shared_model_types from src_edit_duplicate to src_shared_model_types;
-    /* import edge */
-    dependency import_src_edit_duplicate_to_src_shared_nest_family from src_edit_duplicate to src_shared_nest_family;
-    /* import edge */
-    dependency import_src_edit_export_package_to_src_edit_body from src_edit_export_package to src_edit_body;
-    /* import edge */
-    dependency import_src_edit_export_package_to_src_edit_decl from src_edit_export_package to src_edit_decl;
-    /* import edge */
-    dependency import_src_edit_export_package_to_src_edit_guard from src_edit_export_package to src_edit_guard;
-    /* import edge */
-    dependency import_src_edit_export_package_to_src_edit_refscan from src_edit_export_package to src_edit_refscan;
-    /* import edge */
-    dependency import_src_edit_export_package_to_src_edit_rename from src_edit_export_package to src_edit_rename;
-    /* import edge */
-    dependency import_src_edit_export_package_to_src_edit_text from src_edit_export_package to src_edit_text;
-    /* import edge */
-    dependency import_src_edit_export_package_to_src_edit_types from src_edit_export_package to src_edit_types;
-    /* import edge */
-    dependency import_src_edit_export_package_to_src_edit_validate from src_edit_export_package to src_edit_validate;
-    /* import edge */
-    dependency import_src_edit_export_package_to_src_model from src_edit_export_package to src_model;
-    /* import edge */
-    dependency import_src_edit_export_package_to_src_shared_model_library_uri from src_edit_export_package to src_shared_model_library_uri;
-    /* import edge */
-    dependency import_src_edit_export_package_to_src_shared_model_names from src_edit_export_package to src_shared_model_names;
-    /* import edge */
-    dependency import_src_edit_export_package_to_src_shared_model_types from src_edit_export_package to src_shared_model_types;
-    /* import edge */
-    dependency import_src_edit_expression_to_src_edit_guard from src_edit_expression to src_edit_guard;
-    /* import edge */
-    dependency import_src_edit_expression_to_src_edit_text from src_edit_expression to src_edit_text;
-    /* import edge */
-    dependency import_src_edit_expression_to_src_edit_types from src_edit_expression to src_edit_types;
-    /* import edge */
-    dependency import_src_edit_expression_to_src_edit_validate from src_edit_expression to src_edit_validate;
-    /* import edge */
-    dependency import_src_edit_expression_to_src_model from src_edit_expression to src_model;
-    /* import edge */
-    dependency import_src_edit_expression_to_src_shared_model_reader from src_edit_expression to src_shared_model_reader;
-    /* import edge */
-    dependency import_src_edit_expression_to_src_shared_model_types from src_edit_expression to src_shared_model_types;
-    /* import edge */
-    dependency import_src_edit_find_replace_to_src_edit_guard from src_edit_find_replace to src_edit_guard;
-    /* import edge */
-    dependency import_src_edit_find_replace_to_src_edit_refscan from src_edit_find_replace to src_edit_refscan;
-    /* import edge */
-    dependency import_src_edit_find_replace_to_src_edit_rename from src_edit_find_replace to src_edit_rename;
-    /* import edge */
-    dependency import_src_edit_find_replace_to_src_edit_text from src_edit_find_replace to src_edit_text;
-    /* import edge */
-    dependency import_src_edit_find_replace_to_src_edit_types from src_edit_find_replace to src_edit_types;
-    /* import edge */
-    dependency import_src_edit_find_replace_to_src_edit_validate from src_edit_find_replace to src_edit_validate;
-    /* import edge */
-    dependency import_src_edit_find_replace_to_src_model from src_edit_find_replace to src_model;
-    /* import edge */
-    dependency import_src_edit_find_replace_to_src_shared_model_names from src_edit_find_replace to src_shared_model_names;
-    /* import edge */
-    dependency import_src_edit_find_replace_to_src_shared_model_types from src_edit_find_replace to src_shared_model_types;
-    /* import edge */
-    dependency import_src_edit_find_replace_to_src_shared_terminator from src_edit_find_replace to src_shared_terminator;
-    /* import edge */
-    dependency import_src_edit_guard_to_src_edit_types from src_edit_guard to src_edit_types;
-    /* import edge */
-    dependency import_src_edit_guard_to_src_model from src_edit_guard to src_model;
-    /* import edge */
-    dependency import_src_edit_guard_to_src_shared_model_types from src_edit_guard to src_shared_model_types;
-    /* import edge */
-    dependency import_src_edit_hash_to_src_edit_types from src_edit_hash to src_edit_types;
-    /* import edge */
-    dependency import_src_edit_insert_to_src_edit_body from src_edit_insert to src_edit_body;
-    /* import edge */
-    dependency import_src_edit_insert_to_src_edit_guard from src_edit_insert to src_edit_guard;
-    /* import edge */
-    dependency import_src_edit_insert_to_src_edit_refs from src_edit_insert to src_edit_refs;
-    /* import edge */
-    dependency import_src_edit_insert_to_src_edit_types from src_edit_insert to src_edit_types;
-    /* import edge */
-    dependency import_src_edit_insert_to_src_edit_validate from src_edit_insert to src_edit_validate;
-    /* import edge */
-    dependency import_src_edit_insert_to_src_model from src_edit_insert to src_model;
-    /* import edge */
-    dependency import_src_edit_insert_to_src_shared_model_inherited from src_edit_insert to src_shared_model_inherited;
-    /* import edge */
-    dependency import_src_edit_insert_to_src_shared_model_keywords from src_edit_insert to src_shared_model_keywords;
-    /* import edge */
-    dependency import_src_edit_insert_to_src_shared_model_names from src_edit_insert to src_shared_model_names;
-    /* import edge */
-    dependency import_src_edit_insert_to_src_shared_model_reader from src_edit_insert to src_shared_model_reader;
-    /* import edge */
-    dependency import_src_edit_insert_to_src_shared_model_types from src_edit_insert to src_shared_model_types;
-    /* import edge */
-    dependency import_src_edit_nest_to_src_edit_guard from src_edit_nest to src_edit_guard;
-    /* import edge */
-    dependency import_src_edit_nest_to_src_edit_refscan from src_edit_nest to src_edit_refscan;
-    /* import edge */
-    dependency import_src_edit_nest_to_src_edit_rename from src_edit_nest to src_edit_rename;
-    /* import edge */
-    dependency import_src_edit_nest_to_src_edit_requirements from src_edit_nest to src_edit_requirements;
-    /* import edge */
-    dependency import_src_edit_nest_to_src_edit_text from src_edit_nest to src_edit_text;
-    /* import edge */
-    dependency import_src_edit_nest_to_src_edit_types from src_edit_nest to src_edit_types;
-    /* import edge */
-    dependency import_src_edit_nest_to_src_edit_validate from src_edit_nest to src_edit_validate;
-    /* import edge */
-    dependency import_src_edit_nest_to_src_model from src_edit_nest to src_model;
-    /* import edge */
-    dependency import_src_edit_nest_to_src_shared_model_library_uri from src_edit_nest to src_shared_model_library_uri;
-    /* import edge */
-    dependency import_src_edit_nest_to_src_shared_model_names from src_edit_nest to src_shared_model_names;
-    /* import edge */
-    dependency import_src_edit_nest_to_src_shared_model_types from src_edit_nest to src_shared_model_types;
-    /* import edge */
-    dependency import_src_edit_nest_to_src_shared_nest_family from src_edit_nest to src_shared_nest_family;
-    /* import edge */
-    dependency import_src_edit_props_to_src_edit_comment from src_edit_props to src_edit_comment;
-    /* import edge */
-    dependency import_src_edit_props_to_src_edit_decl from src_edit_props to src_edit_decl;
-    /* import edge */
-    dependency import_src_edit_props_to_src_edit_delete from src_edit_props to src_edit_delete;
-    /* import edge */
-    dependency import_src_edit_props_to_src_edit_guard from src_edit_props to src_edit_guard;
-    /* import edge */
-    dependency import_src_edit_props_to_src_edit_insert from src_edit_props to src_edit_insert;
-    /* import edge */
-    dependency import_src_edit_props_to_src_edit_refs from src_edit_props to src_edit_refs;
-    /* import edge */
-    dependency import_src_edit_props_to_src_edit_text from src_edit_props to src_edit_text;
-    /* import edge */
-    dependency import_src_edit_props_to_src_edit_types from src_edit_props to src_edit_types;
-    /* import edge */
-    dependency import_src_edit_props_to_src_edit_validate from src_edit_props to src_edit_validate;
-    /* import edge */
-    dependency import_src_edit_props_to_src_model from src_edit_props to src_model;
-    /* import edge */
-    dependency import_src_edit_props_to_src_shared_model_names from src_edit_props to src_shared_model_names;
-    /* import edge */
-    dependency import_src_edit_props_to_src_shared_model_types from src_edit_props to src_shared_model_types;
-    /* import edge */
-    dependency import_src_edit_props_to_src_shared_terminator from src_edit_props to src_shared_terminator;
-    /* import edge */
-    dependency import_src_edit_redefine_to_src_edit_guard from src_edit_redefine to src_edit_guard;
-    /* import edge */
-    dependency import_src_edit_redefine_to_src_edit_insert from src_edit_redefine to src_edit_insert;
-    /* import edge */
-    dependency import_src_edit_redefine_to_src_edit_refs from src_edit_redefine to src_edit_refs;
-    /* import edge */
-    dependency import_src_edit_redefine_to_src_edit_types from src_edit_redefine to src_edit_types;
-    /* import edge */
-    dependency import_src_edit_redefine_to_src_edit_validate from src_edit_redefine to src_edit_validate;
-    /* import edge */
-    dependency import_src_edit_redefine_to_src_model from src_edit_redefine to src_model;
-    /* import edge */
-    dependency import_src_edit_redefine_to_src_shared_model_inherited from src_edit_redefine to src_shared_model_inherited;
-    /* import edge */
-    dependency import_src_edit_redefine_to_src_shared_model_library_uri from src_edit_redefine to src_shared_model_library_uri;
-    /* import edge */
-    dependency import_src_edit_redefine_to_src_shared_model_names from src_edit_redefine to src_shared_model_names;
-    /* import edge */
-    dependency import_src_edit_redefine_to_src_shared_model_reader from src_edit_redefine to src_shared_model_reader;
-    /* import edge */
-    dependency import_src_edit_redefine_to_src_shared_model_types from src_edit_redefine to src_shared_model_types;
-    /* import edge */
-    dependency import_src_edit_refs_to_src_edit_body from src_edit_refs to src_edit_body;
-    /* import edge */
-    dependency import_src_edit_refs_to_src_edit_types from src_edit_refs to src_edit_types;
-    /* import edge */
-    dependency import_src_edit_refs_to_src_edit_validate from src_edit_refs to src_edit_validate;
-    /* import edge */
-    dependency import_src_edit_refs_to_src_model from src_edit_refs to src_model;
-    /* import edge */
-    dependency import_src_edit_refs_to_src_shared_model_names from src_edit_refs to src_shared_model_names;
-    /* import edge */
-    dependency import_src_edit_refs_to_src_shared_model_types from src_edit_refs to src_shared_model_types;
-    /* import edge */
-    dependency import_src_edit_refscan_to_src_edit_decl from src_edit_refscan to src_edit_decl;
-    /* import edge */
-    dependency import_src_edit_refscan_to_src_edit_text from src_edit_refscan to src_edit_text;
-    /* import edge */
-    dependency import_src_edit_refscan_to_src_edit_types from src_edit_refscan to src_edit_types;
-    /* import edge */
-    dependency import_src_edit_refscan_to_src_model from src_edit_refscan to src_model;
-    /* import edge */
-    dependency import_src_edit_refscan_to_src_shared_model_names from src_edit_refscan to src_shared_model_names;
-    /* import edge */
-    dependency import_src_edit_refscan_to_src_shared_model_reader from src_edit_refscan to src_shared_model_reader;
-    /* import edge */
-    dependency import_src_edit_refscan_to_src_shared_model_types from src_edit_refscan to src_shared_model_types;
-    /* import edge */
-    dependency import_src_edit_related_to_src_edit_refscan from src_edit_related to src_edit_refscan;
-    /* import edge */
-    dependency import_src_edit_related_to_src_model from src_edit_related to src_model;
-    /* import edge */
-    dependency import_src_edit_related_to_src_shared_model_types from src_edit_related to src_shared_model_types;
-    /* import edge */
-    dependency import_src_edit_relationship_kinds_to_src_edit_connect from src_edit_relationship_kinds to src_edit_connect;
-    /* import edge */
-    dependency import_src_edit_relationship_kinds_to_src_edit_guard from src_edit_relationship_kinds to src_edit_guard;
-    /* import edge */
-    dependency import_src_edit_relationship_kinds_to_src_edit_requirements from src_edit_relationship_kinds to src_edit_requirements;
-    /* import edge */
-    dependency import_src_edit_relationship_kinds_to_src_edit_specialize from src_edit_relationship_kinds to src_edit_specialize;
-    /* import edge */
-    dependency import_src_edit_relationship_kinds_to_src_edit_types from src_edit_relationship_kinds to src_edit_types;
-    /* import edge */
-    dependency import_src_edit_relationship_kinds_to_src_edit_use_case from src_edit_relationship_kinds to src_edit_use_case;
-    /* import edge */
-    dependency import_src_edit_relationship_kinds_to_src_model from src_edit_relationship_kinds to src_model;
-    /* import edge */
-    dependency import_src_edit_relationship_kinds_to_src_shared_model_behavior from src_edit_relationship_kinds to src_shared_model_behavior;
-    /* import edge */
-    dependency import_src_edit_relationship_kinds_to_src_shared_model_reader from src_edit_relationship_kinds to src_shared_model_reader;
-    /* import edge */
-    dependency import_src_edit_relationship_kinds_to_src_shared_model_types from src_edit_relationship_kinds to src_shared_model_types;
-    /* import edge */
-    dependency import_src_edit_rename_to_src_edit_guard from src_edit_rename to src_edit_guard;
-    /* import edge */
-    dependency import_src_edit_rename_to_src_edit_hash from src_edit_rename to src_edit_hash;
-    /* import edge */
-    dependency import_src_edit_rename_to_src_edit_refscan from src_edit_rename to src_edit_refscan;
-    /* import edge */
-    dependency import_src_edit_rename_to_src_edit_types from src_edit_rename to src_edit_types;
-    /* import edge */
-    dependency import_src_edit_rename_to_src_edit_validate from src_edit_rename to src_edit_validate;
-    /* import edge */
-    dependency import_src_edit_rename_to_src_model from src_edit_rename to src_model;
-    /* import edge */
-    dependency import_src_edit_rename_to_src_shared_diagram_format from src_edit_rename to src_shared_diagram_format;
-    /* import edge */
-    dependency import_src_edit_rename_to_src_shared_model_names from src_edit_rename to src_shared_model_names;
-    /* import edge */
-    dependency import_src_edit_rename_to_src_shared_model_types from src_edit_rename to src_shared_model_types;
-    /* import edge */
-    dependency import_src_edit_repair_to_src_edit_decl from src_edit_repair to src_edit_decl;
-    /* import edge */
-    dependency import_src_edit_repair_to_src_edit_guard from src_edit_repair to src_edit_guard;
-    /* import edge */
-    dependency import_src_edit_repair_to_src_edit_refs from src_edit_repair to src_edit_refs;
-    /* import edge */
-    dependency import_src_edit_repair_to_src_edit_types from src_edit_repair to src_edit_types;
-    /* import edge */
-    dependency import_src_edit_repair_to_src_edit_validate from src_edit_repair to src_edit_validate;
-    /* import edge */
-    dependency import_src_edit_repair_to_src_model from src_edit_repair to src_model;
-    /* import edge */
-    dependency import_src_edit_repair_to_src_shared_model_names from src_edit_repair to src_shared_model_names;
-    /* import edge */
-    dependency import_src_edit_repair_to_src_shared_model_types from src_edit_repair to src_shared_model_types;
-    /* import edge */
-    dependency import_src_edit_requirement_parts_to_src_edit_guard from src_edit_requirement_parts to src_edit_guard;
-    /* import edge */
-    dependency import_src_edit_requirement_parts_to_src_edit_insert from src_edit_requirement_parts to src_edit_insert;
-    /* import edge */
-    dependency import_src_edit_requirement_parts_to_src_edit_refs from src_edit_requirement_parts to src_edit_refs;
-    /* import edge */
-    dependency import_src_edit_requirement_parts_to_src_edit_types from src_edit_requirement_parts to src_edit_types;
-    /* import edge */
-    dependency import_src_edit_requirement_parts_to_src_edit_validate from src_edit_requirement_parts to src_edit_validate;
-    /* import edge */
-    dependency import_src_edit_requirement_parts_to_src_model from src_edit_requirement_parts to src_model;
-    /* import edge */
-    dependency import_src_edit_requirement_parts_to_src_shared_model_types from src_edit_requirement_parts to src_shared_model_types;
-    /* import edge */
-    dependency import_src_edit_requirement_parts_to_src_shared_requirement_kind from src_edit_requirement_parts to src_shared_requirement_kind;
-    /* import edge */
-    dependency import_src_edit_requirements_to_src_edit_body from src_edit_requirements to src_edit_body;
-    /* import edge */
-    dependency import_src_edit_requirements_to_src_edit_comment from src_edit_requirements to src_edit_comment;
-    /* import edge */
-    dependency import_src_edit_requirements_to_src_edit_decl from src_edit_requirements to src_edit_decl;
-    /* import edge */
-    dependency import_src_edit_requirements_to_src_edit_delete from src_edit_requirements to src_edit_delete;
-    /* import edge */
-    dependency import_src_edit_requirements_to_src_edit_guard from src_edit_requirements to src_edit_guard;
-    /* import edge */
-    dependency import_src_edit_requirements_to_src_edit_insert from src_edit_requirements to src_edit_insert;
-    /* import edge */
-    dependency import_src_edit_requirements_to_src_edit_refs from src_edit_requirements to src_edit_refs;
-    /* import edge */
-    dependency import_src_edit_requirements_to_src_edit_text from src_edit_requirements to src_edit_text;
-    /* import edge */
-    dependency import_src_edit_requirements_to_src_edit_types from src_edit_requirements to src_edit_types;
-    /* import edge */
-    dependency import_src_edit_requirements_to_src_edit_validate from src_edit_requirements to src_edit_validate;
-    /* import edge */
-    dependency import_src_edit_requirements_to_src_model from src_edit_requirements to src_model;
-    /* import edge */
-    dependency import_src_edit_requirements_to_src_requirements_relations from src_edit_requirements to src_requirements_relations;
-    /* import edge */
-    dependency import_src_edit_requirements_to_src_shared_model_names from src_edit_requirements to src_shared_model_names;
-    /* import edge */
-    dependency import_src_edit_requirements_to_src_shared_model_types from src_edit_requirements to src_shared_model_types;
-    /* import edge */
-    dependency import_src_edit_requirements_to_src_shared_requirement_kind from src_edit_requirements to src_shared_requirement_kind;
-    /* import edge */
-    dependency import_src_edit_requirements_to_src_shared_terminator from src_edit_requirements to src_shared_terminator;
-    /* import edge */
-    dependency import_src_edit_shorthand_to_src_edit_decl from src_edit_shorthand to src_edit_decl;
-    /* import edge */
-    dependency import_src_edit_shorthand_to_src_edit_guard from src_edit_shorthand to src_edit_guard;
-    /* import edge */
-    dependency import_src_edit_shorthand_to_src_edit_text from src_edit_shorthand to src_edit_text;
-    /* import edge */
-    dependency import_src_edit_shorthand_to_src_edit_types from src_edit_shorthand to src_edit_types;
-    /* import edge */
-    dependency import_src_edit_shorthand_to_src_edit_validate from src_edit_shorthand to src_edit_validate;
-    /* import edge */
-    dependency import_src_edit_shorthand_to_src_model from src_edit_shorthand to src_model;
-    /* import edge */
-    dependency import_src_edit_shorthand_to_src_shared_model_types from src_edit_shorthand to src_shared_model_types;
-    /* import edge */
-    dependency import_src_edit_shorthand_to_src_shared_shorthand_parse from src_edit_shorthand to src_shared_shorthand_parse;
-    /* import edge */
-    dependency import_src_edit_specialize_to_src_edit_decl from src_edit_specialize to src_edit_decl;
-    /* import edge */
-    dependency import_src_edit_specialize_to_src_edit_guard from src_edit_specialize to src_edit_guard;
-    /* import edge */
-    dependency import_src_edit_specialize_to_src_edit_refs from src_edit_specialize to src_edit_refs;
-    /* import edge */
-    dependency import_src_edit_specialize_to_src_edit_shorthand from src_edit_specialize to src_edit_shorthand;
-    /* import edge */
-    dependency import_src_edit_specialize_to_src_edit_types from src_edit_specialize to src_edit_types;
-    /* import edge */
-    dependency import_src_edit_specialize_to_src_edit_validate from src_edit_specialize to src_edit_validate;
-    /* import edge */
-    dependency import_src_edit_specialize_to_src_model from src_edit_specialize to src_model;
-    /* import edge */
-    dependency import_src_edit_specialize_to_src_shared_model_inherited from src_edit_specialize to src_shared_model_inherited;
-    /* import edge */
-    dependency import_src_edit_specialize_to_src_shared_model_names from src_edit_specialize to src_shared_model_names;
-    /* import edge */
-    dependency import_src_edit_specialize_to_src_shared_model_reader from src_edit_specialize to src_shared_model_reader;
-    /* import edge */
-    dependency import_src_edit_specialize_to_src_shared_model_types from src_edit_specialize to src_shared_model_types;
-    /* import edge */
-    dependency import_src_edit_tagging_to_src_edit_decl from src_edit_tagging to src_edit_decl;
-    /* import edge */
-    dependency import_src_edit_tagging_to_src_edit_delete from src_edit_tagging to src_edit_delete;
-    /* import edge */
-    dependency import_src_edit_tagging_to_src_edit_guard from src_edit_tagging to src_edit_guard;
-    /* import edge */
-    dependency import_src_edit_tagging_to_src_edit_insert from src_edit_tagging to src_edit_insert;
-    /* import edge */
-    dependency import_src_edit_tagging_to_src_edit_refs from src_edit_tagging to src_edit_refs;
-    /* import edge */
-    dependency import_src_edit_tagging_to_src_edit_text from src_edit_tagging to src_edit_text;
-    /* import edge */
-    dependency import_src_edit_tagging_to_src_edit_types from src_edit_tagging to src_edit_types;
-    /* import edge */
-    dependency import_src_edit_tagging_to_src_edit_validate from src_edit_tagging to src_edit_validate;
-    /* import edge */
-    dependency import_src_edit_tagging_to_src_model from src_edit_tagging to src_model;
-    /* import edge */
-    dependency import_src_edit_tagging_to_src_shared_model_names from src_edit_tagging to src_shared_model_names;
-    /* import edge */
-    dependency import_src_edit_tagging_to_src_shared_model_types from src_edit_tagging to src_shared_model_types;
-    /* import edge */
-    dependency import_src_edit_text_to_src_edit_types from src_edit_text to src_edit_types;
-    /* import edge */
-    dependency import_src_edit_text_to_src_shared_model_tokenizer from src_edit_text to src_shared_model_tokenizer;
-    /* import edge */
-    dependency import_src_edit_to_src_edit_behavior from src_edit to src_edit_behavior;
-    /* import edge */
-    dependency import_src_edit_to_src_edit_body from src_edit to src_edit_body;
-    /* import edge */
-    dependency import_src_edit_to_src_edit_comment from src_edit to src_edit_comment;
-    /* import edge */
-    dependency import_src_edit_to_src_edit_connect from src_edit to src_edit_connect;
-    /* import edge */
-    dependency import_src_edit_to_src_edit_delete from src_edit to src_edit_delete;
-    /* import edge */
-    dependency import_src_edit_to_src_edit_delete_impact from src_edit to src_edit_delete_impact;
-    /* import edge */
-    dependency import_src_edit_to_src_edit_direction from src_edit to src_edit_direction;
-    /* import edge */
-    dependency import_src_edit_to_src_edit_duplicate from src_edit to src_edit_duplicate;
-    /* import edge */
-    dependency import_src_edit_to_src_edit_export_package from src_edit to src_edit_export_package;
-    /* import edge */
-    dependency import_src_edit_to_src_edit_expression from src_edit to src_edit_expression;
-    /* import edge */
-    dependency import_src_edit_to_src_edit_find_replace from src_edit to src_edit_find_replace;
-    /* import edge */
-    dependency import_src_edit_to_src_edit_guard from src_edit to src_edit_guard;
-    /* import edge */
-    dependency import_src_edit_to_src_edit_hash from src_edit to src_edit_hash;
-    /* import edge */
-    dependency import_src_edit_to_src_edit_insert from src_edit to src_edit_insert;
-    /* import edge */
-    dependency import_src_edit_to_src_edit_nest from src_edit to src_edit_nest;
-    /* import edge */
-    dependency import_src_edit_to_src_edit_props from src_edit to src_edit_props;
-    /* import edge */
-    dependency import_src_edit_to_src_edit_redefine from src_edit to src_edit_redefine;
-    /* import edge */
-    dependency import_src_edit_to_src_edit_refs from src_edit to src_edit_refs;
-    /* import edge */
-    dependency import_src_edit_to_src_edit_relationship_kinds from src_edit to src_edit_relationship_kinds;
-    /* import edge */
-    dependency import_src_edit_to_src_edit_rename from src_edit to src_edit_rename;
-    /* import edge */
-    dependency import_src_edit_to_src_edit_repair from src_edit to src_edit_repair;
-    /* import edge */
-    dependency import_src_edit_to_src_edit_requirement_parts from src_edit to src_edit_requirement_parts;
-    /* import edge */
-    dependency import_src_edit_to_src_edit_requirements from src_edit to src_edit_requirements;
-    /* import edge */
-    dependency import_src_edit_to_src_edit_shorthand from src_edit to src_edit_shorthand;
-    /* import edge */
-    dependency import_src_edit_to_src_edit_specialize from src_edit to src_edit_specialize;
-    /* import edge */
-    dependency import_src_edit_to_src_edit_tagging from src_edit to src_edit_tagging;
-    /* import edge */
-    dependency import_src_edit_to_src_edit_text from src_edit to src_edit_text;
-    /* import edge */
-    dependency import_src_edit_to_src_edit_types from src_edit to src_edit_types;
-    /* import edge */
-    dependency import_src_edit_to_src_edit_use_case from src_edit to src_edit_use_case;
-    /* import edge */
-    dependency import_src_edit_to_src_edit_validate from src_edit to src_edit_validate;
-    /* import edge */
-    dependency import_src_edit_to_src_edit_variability from src_edit to src_edit_variability;
-    /* import edge */
-    dependency import_src_edit_use_case_to_src_edit_guard from src_edit_use_case to src_edit_guard;
-    /* import edge */
-    dependency import_src_edit_use_case_to_src_edit_insert from src_edit_use_case to src_edit_insert;
-    /* import edge */
-    dependency import_src_edit_use_case_to_src_edit_types from src_edit_use_case to src_edit_types;
-    /* import edge */
-    dependency import_src_edit_use_case_to_src_edit_validate from src_edit_use_case to src_edit_validate;
-    /* import edge */
-    dependency import_src_edit_use_case_to_src_model from src_edit_use_case to src_model;
-    /* import edge */
-    dependency import_src_edit_use_case_to_src_shared_model_types from src_edit_use_case to src_shared_model_types;
-    /* import edge */
-    dependency import_src_edit_validate_to_src_edit_hash from src_edit_validate to src_edit_hash;
-    /* import edge */
-    dependency import_src_edit_validate_to_src_edit_refscan from src_edit_validate to src_edit_refscan;
-    /* import edge */
-    dependency import_src_edit_validate_to_src_edit_text from src_edit_validate to src_edit_text;
-    /* import edge */
-    dependency import_src_edit_validate_to_src_edit_types from src_edit_validate to src_edit_types;
-    /* import edge */
-    dependency import_src_edit_validate_to_src_model from src_edit_validate to src_model;
-    /* import edge */
-    dependency import_src_edit_validate_to_src_shared_model_types from src_edit_validate to src_shared_model_types;
-    /* import edge */
-    dependency import_src_edit_variability_to_src_edit_delete from src_edit_variability to src_edit_delete;
-    /* import edge */
-    dependency import_src_edit_variability_to_src_edit_guard from src_edit_variability to src_edit_guard;
-    /* import edge */
-    dependency import_src_edit_variability_to_src_edit_insert from src_edit_variability to src_edit_insert;
-    /* import edge */
-    dependency import_src_edit_variability_to_src_edit_redefine from src_edit_variability to src_edit_redefine;
-    /* import edge */
-    dependency import_src_edit_variability_to_src_edit_refs from src_edit_variability to src_edit_refs;
-    /* import edge */
-    dependency import_src_edit_variability_to_src_edit_text from src_edit_variability to src_edit_text;
-    /* import edge */
-    dependency import_src_edit_variability_to_src_edit_types from src_edit_variability to src_edit_types;
-    /* import edge */
-    dependency import_src_edit_variability_to_src_edit_validate from src_edit_variability to src_edit_validate;
-    /* import edge */
-    dependency import_src_edit_variability_to_src_model from src_edit_variability to src_model;
-    /* import edge */
-    dependency import_src_edit_variability_to_src_shared_model_names from src_edit_variability to src_shared_model_names;
-    /* import edge */
-    dependency import_src_edit_variability_to_src_shared_model_reader from src_edit_variability to src_shared_model_reader;
-    /* import edge */
-    dependency import_src_edit_variability_to_src_shared_model_types from src_edit_variability to src_shared_model_types;
-    /* import edge */
-    dependency import_src_edit_variability_to_src_shared_model_variability from src_edit_variability to src_shared_model_variability;
-    /* import edge */
     dependency import_src_extension_to_src_agent_integration from src_extension to src_agent_integration;
     /* import edge */
     dependency import_src_extension_to_src_agent_tools_editor_surfaces from src_extension to src_agent_tools_editor_surfaces;
@@ -11292,8 +9349,6 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_markdown_preview_to_src_shared_model_reader from src_markdown_preview to src_shared_model_reader;
     /* import edge */
-    dependency import_src_markdown_preview_to_src_workspace_workspace_model from src_markdown_preview to src_workspace_workspace_model;
-    /* import edge */
     dependency import_src_markdown_resolve_to_src_diagram_resolve from src_markdown_resolve to src_diagram_resolve;
     /* import edge */
     dependency import_src_markdown_resolve_to_src_diagram_session from src_markdown_resolve to src_diagram_session;
@@ -11322,44 +9377,6 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_mcp_server_to_src_skills_instructions from src_mcp_server to src_skills_instructions;
     /* import edge */
-    dependency import_src_model_antlr_builder_to_src_parser_parse_core from src_model_antlr_builder to src_parser_parse_core;
-    /* import edge */
-    dependency import_src_model_antlr_builder_to_src_shared_model_names from src_model_antlr_builder to src_shared_model_names;
-    /* import edge */
-    dependency import_src_model_antlr_builder_to_src_shared_model_types from src_model_antlr_builder to src_shared_model_types;
-    /* import edge */
-    dependency import_src_model_antlr_parser_to_src_model_antlr_builder from src_model_antlr_parser to src_model_antlr_builder;
-    /* import edge */
-    dependency import_src_model_antlr_parser_to_src_parser_parse from src_model_antlr_parser to src_parser_parse;
-    /* import edge */
-    dependency import_src_model_antlr_parser_to_src_shared_model_types from src_model_antlr_parser to src_shared_model_types;
-    /* import edge */
-    dependency import_src_model_kerml_outline_to_src_shared_model_names from src_model_kerml_outline to src_shared_model_names;
-    /* import edge */
-    dependency import_src_model_kerml_outline_to_src_shared_model_types from src_model_kerml_outline to src_shared_model_types;
-    /* import edge */
-    dependency import_src_model_library_cache_to_src_model from src_model_library_cache to src_model;
-    /* import edge */
-    dependency import_src_model_library_cache_to_src_model_library from src_model_library_cache to src_model_library;
-    /* import edge */
-    dependency import_src_model_library_cache_to_src_model_serialize from src_model_library_cache to src_model_serialize;
-    /* import edge */
-    dependency import_src_model_library_cache_to_src_shared_model_library_uri from src_model_library_cache to src_shared_model_library_uri;
-    /* import edge */
-    dependency import_src_model_library_to_src_model from src_model_library to src_model;
-    /* import edge */
-    dependency import_src_model_library_to_src_shared_model_library_uri from src_model_library to src_shared_model_library_uri;
-    /* import edge */
-    dependency import_src_model_resolve_to_src_shared_model_library_uri from src_model_resolve to src_shared_model_library_uri;
-    /* import edge */
-    dependency import_src_model_resolve_to_src_shared_model_names from src_model_resolve to src_shared_model_names;
-    /* import edge */
-    dependency import_src_model_resolve_to_src_shared_model_types from src_model_resolve to src_shared_model_types;
-    /* import edge */
-    dependency import_src_model_serialize_to_src_shared_model_types from src_model_serialize to src_shared_model_types;
-    /* import edge */
-    dependency import_src_model_service_browser_to_src_model from src_model_service_browser to src_model;
-    /* import edge */
     dependency import_src_model_service_browser_to_src_shared_model_library_uri from src_model_service_browser to src_shared_model_library_uri;
     /* import edge */
     dependency import_src_model_service_browser_to_src_shared_model_reader from src_model_service_browser to src_shared_model_reader;
@@ -11382,31 +9399,27 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_model_service_commands_to_src_uri_key from src_model_service_commands to src_uri_key;
     /* import edge */
-    dependency import_src_model_service_commands_to_src_workspace_workspace_model from src_model_service_commands to src_workspace_workspace_model;
-    /* import edge */
     dependency import_src_model_service_diagram_changes_to_src_diagram_create from src_model_service_diagram_changes to src_diagram_create;
     /* import edge */
     dependency import_src_model_service_diagram_changes_to_src_diagram_edits from src_model_service_diagram_changes to src_diagram_edits;
     /* import edge */
     dependency import_src_model_service_diagram_changes_to_src_diagram_resolve from src_model_service_diagram_changes to src_diagram_resolve;
     /* import edge */
-    dependency import_src_model_service_diagram_changes_to_src_model from src_model_service_diagram_changes to src_model;
-    /* import edge */
     dependency import_src_model_service_diagram_changes_to_src_shared_diagram_format from src_model_service_diagram_changes to src_shared_diagram_format;
     /* import edge */
     dependency import_src_model_service_diagram_changes_to_src_shared_model_names from src_model_service_diagram_changes to src_shared_model_names;
+    /* import edge */
+    dependency import_src_model_service_diagram_changes_to_src_shared_model_reader from src_model_service_diagram_changes to src_shared_model_reader;
     /* import edge */
     dependency import_src_model_service_diagram_changes_to_src_shared_model_types from src_model_service_diagram_changes to src_shared_model_types;
     /* import edge */
     dependency import_src_model_service_diagram_changes_to_src_shared_reference_key from src_model_service_diagram_changes to src_shared_reference_key;
     /* import edge */
+    dependency import_src_model_service_fake_host_to_src_client_server_index from src_model_service_fake_host to src_client_server_index;
+    /* import edge */
     dependency import_src_model_service_fake_host_to_src_diagram_planned_change from src_model_service_fake_host to src_diagram_planned_change;
     /* import edge */
     dependency import_src_model_service_fake_host_to_src_diagram_resolve from src_model_service_fake_host to src_diagram_resolve;
-    /* import edge */
-    dependency import_src_model_service_fake_host_to_src_edit from src_model_service_fake_host to src_edit;
-    /* import edge */
-    dependency import_src_model_service_fake_host_to_src_model from src_model_service_fake_host to src_model;
     /* import edge */
     dependency import_src_model_service_fake_host_to_src_model_service_diagram_changes from src_model_service_fake_host to src_model_service_diagram_changes;
     /* import edge */
@@ -11414,9 +9427,17 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_model_service_fake_host_to_src_shared_diagram_format from src_model_service_fake_host to src_shared_diagram_format;
     /* import edge */
-    dependency import_src_model_service_interactive_to_src_diagram_diagram_editor from src_model_service_interactive to src_diagram_diagram_editor;
+    dependency import_src_model_service_fake_host_to_src_shared_edit_hash from src_model_service_fake_host to src_shared_edit_hash;
     /* import edge */
-    dependency import_src_model_service_interactive_to_src_edit from src_model_service_interactive to src_edit;
+    dependency import_src_model_service_fake_host_to_src_shared_edit_rename from src_model_service_fake_host to src_shared_edit_rename;
+    /* import edge */
+    dependency import_src_model_service_fake_host_to_src_shared_edit_text from src_model_service_fake_host to src_shared_edit_text;
+    /* import edge */
+    dependency import_src_model_service_fake_host_to_src_shared_edit_types from src_model_service_fake_host to src_shared_edit_types;
+    /* import edge */
+    dependency import_src_model_service_fake_host_to_src_shared_model_reader from src_model_service_fake_host to src_shared_model_reader;
+    /* import edge */
+    dependency import_src_model_service_interactive_to_src_diagram_diagram_editor from src_model_service_interactive to src_diagram_diagram_editor;
     /* import edge */
     dependency import_src_model_service_interactive_to_src_model_service_browser from src_model_service_interactive to src_model_service_browser;
     /* import edge */
@@ -11427,6 +9448,18 @@ package PhysicalModel {
     dependency import_src_model_service_interactive_to_src_model_service_service from src_model_service_interactive to src_model_service_service;
     /* import edge */
     dependency import_src_model_service_interactive_to_src_model_service_support from src_model_service_interactive to src_model_service_support;
+    /* import edge */
+    dependency import_src_model_service_interactive_to_src_shared_edit_delete_impact from src_model_service_interactive to src_shared_edit_delete_impact;
+    /* import edge */
+    dependency import_src_model_service_interactive_to_src_shared_edit_duplicate from src_model_service_interactive to src_shared_edit_duplicate;
+    /* import edge */
+    dependency import_src_model_service_interactive_to_src_shared_edit_expression from src_model_service_interactive to src_shared_edit_expression;
+    /* import edge */
+    dependency import_src_model_service_interactive_to_src_shared_edit_find_replace from src_model_service_interactive to src_shared_edit_find_replace;
+    /* import edge */
+    dependency import_src_model_service_interactive_to_src_shared_edit_redefine from src_model_service_interactive to src_shared_edit_redefine;
+    /* import edge */
+    dependency import_src_model_service_interactive_to_src_shared_edit_repair from src_model_service_interactive to src_shared_edit_repair;
     /* import edge */
     dependency import_src_model_service_interactive_to_src_shared_model_inherited from src_model_service_interactive to src_shared_model_inherited;
     /* import edge */
@@ -11448,11 +9481,11 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_model_service_kinds_to_src_shared_model_types from src_model_service_kinds to src_shared_model_types;
     /* import edge */
-    dependency import_src_model_service_properties_to_src_edit_direction from src_model_service_properties to src_edit_direction;
+    dependency import_src_model_service_properties_to_src_shared_edit_direction from src_model_service_properties to src_shared_edit_direction;
     /* import edge */
-    dependency import_src_model_service_properties_to_src_edit_expression from src_model_service_properties to src_edit_expression;
+    dependency import_src_model_service_properties_to_src_shared_edit_expression from src_model_service_properties to src_shared_edit_expression;
     /* import edge */
-    dependency import_src_model_service_properties_to_src_edit_redefine from src_model_service_properties to src_edit_redefine;
+    dependency import_src_model_service_properties_to_src_shared_edit_redefine from src_model_service_properties to src_shared_edit_redefine;
     /* import edge */
     dependency import_src_model_service_properties_to_src_shared_model_inherited from src_model_service_properties to src_shared_model_inherited;
     /* import edge */
@@ -11476,11 +9509,7 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_model_service_service_to_src_diagram_resolve from src_model_service_service to src_diagram_resolve;
     /* import edge */
-    dependency import_src_model_service_service_to_src_edit from src_model_service_service to src_edit;
-    /* import edge */
     dependency import_src_model_service_service_to_src_logger from src_model_service_service to src_logger;
-    /* import edge */
-    dependency import_src_model_service_service_to_src_model from src_model_service_service to src_model;
     /* import edge */
     dependency import_src_model_service_service_to_src_model_service_diagram_changes from src_model_service_service to src_model_service_diagram_changes;
     /* import edge */
@@ -11489,6 +9518,38 @@ package PhysicalModel {
     dependency import_src_model_service_service_to_src_model_service_server_ops from src_model_service_service to src_model_service_server_ops;
     /* import edge */
     dependency import_src_model_service_service_to_src_model_service_undo from src_model_service_service to src_model_service_undo;
+    /* import edge */
+    dependency import_src_model_service_service_to_src_shared_edit_behavior from src_model_service_service to src_shared_edit_behavior;
+    /* import edge */
+    dependency import_src_model_service_service_to_src_shared_edit_connect from src_model_service_service to src_shared_edit_connect;
+    /* import edge */
+    dependency import_src_model_service_service_to_src_shared_edit_delete_impact from src_model_service_service to src_shared_edit_delete_impact;
+    /* import edge */
+    dependency import_src_model_service_service_to_src_shared_edit_duplicate from src_model_service_service to src_shared_edit_duplicate;
+    /* import edge */
+    dependency import_src_model_service_service_to_src_shared_edit_export_package from src_model_service_service to src_shared_edit_export_package;
+    /* import edge */
+    dependency import_src_model_service_service_to_src_shared_edit_find_replace from src_model_service_service to src_shared_edit_find_replace;
+    /* import edge */
+    dependency import_src_model_service_service_to_src_shared_edit_hash from src_model_service_service to src_shared_edit_hash;
+    /* import edge */
+    dependency import_src_model_service_service_to_src_shared_edit_redefine from src_model_service_service to src_shared_edit_redefine;
+    /* import edge */
+    dependency import_src_model_service_service_to_src_shared_edit_refs from src_model_service_service to src_shared_edit_refs;
+    /* import edge */
+    dependency import_src_model_service_service_to_src_shared_edit_relationship_kinds from src_model_service_service to src_shared_edit_relationship_kinds;
+    /* import edge */
+    dependency import_src_model_service_service_to_src_shared_edit_rename from src_model_service_service to src_shared_edit_rename;
+    /* import edge */
+    dependency import_src_model_service_service_to_src_shared_edit_requirements from src_model_service_service to src_shared_edit_requirements;
+    /* import edge */
+    dependency import_src_model_service_service_to_src_shared_edit_shorthand from src_model_service_service to src_shared_edit_shorthand;
+    /* import edge */
+    dependency import_src_model_service_service_to_src_shared_edit_tagging from src_model_service_service to src_shared_edit_tagging;
+    /* import edge */
+    dependency import_src_model_service_service_to_src_shared_edit_types from src_model_service_service to src_shared_edit_types;
+    /* import edge */
+    dependency import_src_model_service_service_to_src_shared_edit_variability from src_model_service_service to src_shared_edit_variability;
     /* import edge */
     dependency import_src_model_service_service_to_src_shared_model_behavior from src_model_service_service to src_shared_model_behavior;
     /* import edge */
@@ -11506,13 +9567,13 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_model_service_service_to_src_tree_filters from src_model_service_service to src_tree_filters;
     /* import edge */
-    dependency import_src_model_service_support_to_src_edit_delete_impact from src_model_service_support to src_edit_delete_impact;
-    /* import edge */
-    dependency import_src_model_service_support_to_src_edit_insert from src_model_service_support to src_edit_insert;
-    /* import edge */
-    dependency import_src_model_service_support_to_src_edit_types from src_model_service_support to src_edit_types;
-    /* import edge */
     dependency import_src_model_service_support_to_src_model_service_kinds from src_model_service_support to src_model_service_kinds;
+    /* import edge */
+    dependency import_src_model_service_support_to_src_shared_edit_delete_impact from src_model_service_support to src_shared_edit_delete_impact;
+    /* import edge */
+    dependency import_src_model_service_support_to_src_shared_edit_insert from src_model_service_support to src_shared_edit_insert;
+    /* import edge */
+    dependency import_src_model_service_support_to_src_shared_edit_types from src_model_service_support to src_shared_edit_types;
     /* import edge */
     dependency import_src_model_service_support_to_src_shared_model_library_uri from src_model_service_support to src_shared_model_library_uri;
     /* import edge */
@@ -11526,7 +9587,9 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_model_service_to_src_model_service_undo from src_model_service to src_model_service_undo;
     /* import edge */
-    dependency import_src_model_service_undo_to_src_edit from src_model_service_undo to src_edit;
+    dependency import_src_model_service_undo_to_src_shared_edit_text from src_model_service_undo to src_shared_edit_text;
+    /* import edge */
+    dependency import_src_model_service_undo_to_src_shared_edit_types from src_model_service_undo to src_shared_edit_types;
     /* import edge */
     dependency import_src_model_service_vscode_host_to_src_client_plan_requests from src_model_service_vscode_host to src_client_plan_requests;
     /* import edge */
@@ -11544,8 +9607,6 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_model_service_vscode_host_to_src_diagram_write_uri from src_model_service_vscode_host to src_diagram_write_uri;
     /* import edge */
-    dependency import_src_model_service_vscode_host_to_src_edit from src_model_service_vscode_host to src_edit;
-    /* import edge */
     dependency import_src_model_service_vscode_host_to_src_logger from src_model_service_vscode_host to src_logger;
     /* import edge */
     dependency import_src_model_service_vscode_host_to_src_model_service_diagram_changes from src_model_service_vscode_host to src_model_service_diagram_changes;
@@ -11553,6 +9614,14 @@ package PhysicalModel {
     dependency import_src_model_service_vscode_host_to_src_model_service_service from src_model_service_vscode_host to src_model_service_service;
     /* import edge */
     dependency import_src_model_service_vscode_host_to_src_shared_diagram_format from src_model_service_vscode_host to src_shared_diagram_format;
+    /* import edge */
+    dependency import_src_model_service_vscode_host_to_src_shared_edit_hash from src_model_service_vscode_host to src_shared_edit_hash;
+    /* import edge */
+    dependency import_src_model_service_vscode_host_to_src_shared_edit_rename from src_model_service_vscode_host to src_shared_edit_rename;
+    /* import edge */
+    dependency import_src_model_service_vscode_host_to_src_shared_edit_text from src_model_service_vscode_host to src_shared_edit_text;
+    /* import edge */
+    dependency import_src_model_service_vscode_host_to_src_shared_edit_types from src_model_service_vscode_host to src_shared_edit_types;
     /* import edge */
     dependency import_src_model_service_vscode_host_to_src_shared_model_reader from src_model_service_vscode_host to src_shared_model_reader;
     /* import edge */
@@ -11563,42 +9632,6 @@ package PhysicalModel {
     dependency import_src_model_service_vscode_host_to_src_uri_key from src_model_service_vscode_host to src_uri_key;
     /* import edge */
     dependency import_src_model_service_vscode_host_to_src_util_exclude from src_model_service_vscode_host to src_util_exclude;
-    /* import edge */
-    dependency import_src_model_service_vscode_host_to_src_workspace_workspace_model from src_model_service_vscode_host to src_workspace_workspace_model;
-    /* import edge */
-    dependency import_src_model_to_src_model_antlr_builder from src_model to src_model_antlr_builder;
-    /* import edge */
-    dependency import_src_model_to_src_model_antlr_parser from src_model to src_model_antlr_parser;
-    /* import edge */
-    dependency import_src_model_to_src_model_kerml_outline from src_model to src_model_kerml_outline;
-    /* import edge */
-    dependency import_src_model_to_src_model_library from src_model to src_model_library;
-    /* import edge */
-    dependency import_src_model_to_src_model_resolve from src_model to src_model_resolve;
-    /* import edge */
-    dependency import_src_model_to_src_model_serialize from src_model to src_model_serialize;
-    /* import edge */
-    dependency import_src_model_to_src_shared_model_library_uri from src_model to src_shared_model_library_uri;
-    /* import edge */
-    dependency import_src_model_to_src_shared_model_reader from src_model to src_shared_model_reader;
-    /* import edge */
-    dependency import_src_model_to_src_shared_model_types from src_model to src_shared_model_types;
-    /* import edge */
-    dependency import_src_parse_worker_to_src_model_antlr_builder from src_parse_worker to src_model_antlr_builder;
-    /* import edge */
-    dependency import_src_parse_worker_to_src_model_serialize from src_parse_worker to src_model_serialize;
-    /* import edge */
-    dependency import_src_parse_worker_to_src_parser_parse_core from src_parse_worker to src_parser_parse_core;
-    /* import edge */
-    dependency import_src_parse_worker_to_src_workspace_parse_worker_protocol from src_parse_worker to src_workspace_parse_worker_protocol;
-    /* import edge */
-    dependency import_src_parser_exact_reference_to_src_parser_parse from src_parser_exact_reference to src_parser_parse;
-    /* import edge */
-    dependency import_src_parser_exact_reference_to_src_parser_parse_core from src_parser_exact_reference to src_parser_parse_core;
-    /* import edge */
-    dependency import_src_parser_parse_to_src_parser_dfa_snapshot from src_parser_parse to src_parser_dfa_snapshot;
-    /* import edge */
-    dependency import_src_parser_parse_to_src_parser_parse_core from src_parser_parse to src_parser_parse_core;
     /* import edge */
     dependency import_src_requirements_commands_to_src_command_events from src_requirements_commands to src_command_events;
     /* import edge */
@@ -11618,11 +9651,9 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_requirements_commands_to_src_ui_messages from src_requirements_commands to src_ui_messages;
     /* import edge */
-    dependency import_src_requirements_commands_to_src_workspace_workspace_model from src_requirements_commands to src_workspace_workspace_model;
-    /* import edge */
-    dependency import_src_requirements_configurations_to_src_edit_variability from src_requirements_configurations to src_edit_variability;
-    /* import edge */
     dependency import_src_requirements_configurations_to_src_requirements_configurations_shape from src_requirements_configurations to src_requirements_configurations_shape;
+    /* import edge */
+    dependency import_src_requirements_configurations_to_src_shared_edit_variability from src_requirements_configurations to src_shared_edit_variability;
     /* import edge */
     dependency import_src_requirements_configurations_to_src_shared_model_inherited from src_requirements_configurations to src_shared_model_inherited;
     /* import edge */
@@ -11631,8 +9662,6 @@ package PhysicalModel {
     dependency import_src_requirements_configurations_to_src_shared_model_types from src_requirements_configurations to src_shared_model_types;
     /* import edge */
     dependency import_src_requirements_configurations_to_src_shared_model_variability from src_requirements_configurations to src_shared_model_variability;
-    /* import edge */
-    dependency import_src_requirements_controller_to_src_edit_requirement_parts from src_requirements_controller to src_edit_requirement_parts;
     /* import edge */
     dependency import_src_requirements_controller_to_src_model_service_kinds from src_requirements_controller to src_model_service_kinds;
     /* import edge */
@@ -11643,6 +9672,8 @@ package PhysicalModel {
     dependency import_src_requirements_controller_to_src_requirements_relations from src_requirements_controller to src_requirements_relations;
     /* import edge */
     dependency import_src_requirements_controller_to_src_requirements_view_model from src_requirements_controller to src_requirements_view_model;
+    /* import edge */
+    dependency import_src_requirements_controller_to_src_shared_edit_requirement_parts from src_requirements_controller to src_shared_edit_requirement_parts;
     /* import edge */
     dependency import_src_requirements_controller_to_src_shared_model_reader from src_requirements_controller to src_shared_model_reader;
     /* import edge */
@@ -11693,8 +9724,6 @@ package PhysicalModel {
     dependency import_src_requirements_editor_to_src_shared_requirement_kind from src_requirements_editor to src_shared_requirement_kind;
     /* import edge */
     dependency import_src_requirements_editor_to_src_tree_tree_model from src_requirements_editor to src_tree_tree_model;
-    /* import edge */
-    dependency import_src_requirements_editor_to_src_workspace_workspace_model from src_requirements_editor to src_workspace_workspace_model;
     /* import edge */
     dependency import_src_requirements_gaps_to_src_requirements_protocol from src_requirements_gaps to src_requirements_protocol;
     /* import edge */
@@ -11766,6 +9795,108 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_requirements_view_model_to_src_shared_requirement_kind from src_requirements_view_model to src_shared_requirement_kind;
     /* import edge */
+    dependency import_src_shared_edit_behavior_to_src_shared_model_behavior from src_shared_edit_behavior to src_shared_model_behavior;
+    /* import edge */
+    dependency import_src_shared_edit_behavior_to_src_shared_model_inherited from src_shared_edit_behavior to src_shared_model_inherited;
+    /* import edge */
+    dependency import_src_shared_edit_behavior_to_src_shared_model_reader from src_shared_edit_behavior to src_shared_model_reader;
+    /* import edge */
+    dependency import_src_shared_edit_behavior_to_src_shared_model_types from src_shared_edit_behavior to src_shared_model_types;
+    /* import edge */
+    dependency import_src_shared_edit_connect_to_src_shared_model_types from src_shared_edit_connect to src_shared_model_types;
+    /* import edge */
+    dependency import_src_shared_edit_delete_impact_to_src_shared_edit_types from src_shared_edit_delete_impact to src_shared_edit_types;
+    /* import edge */
+    dependency import_src_shared_edit_direction_to_src_shared_model_types from src_shared_edit_direction to src_shared_model_types;
+    /* import edge */
+    dependency import_src_shared_edit_duplicate_to_src_shared_edit_guard from src_shared_edit_duplicate to src_shared_edit_guard;
+    /* import edge */
+    dependency import_src_shared_edit_duplicate_to_src_shared_model_types from src_shared_edit_duplicate to src_shared_model_types;
+    /* import edge */
+    dependency import_src_shared_edit_duplicate_to_src_shared_nest_family from src_shared_edit_duplicate to src_shared_nest_family;
+    /* import edge */
+    dependency import_src_shared_edit_export_package_to_src_shared_edit_rename from src_shared_edit_export_package to src_shared_edit_rename;
+    /* import edge */
+    dependency import_src_shared_edit_expression_to_src_shared_edit_guard from src_shared_edit_expression to src_shared_edit_guard;
+    /* import edge */
+    dependency import_src_shared_edit_expression_to_src_shared_edit_text from src_shared_edit_expression to src_shared_edit_text;
+    /* import edge */
+    dependency import_src_shared_edit_expression_to_src_shared_model_reader from src_shared_edit_expression to src_shared_model_reader;
+    /* import edge */
+    dependency import_src_shared_edit_expression_to_src_shared_model_types from src_shared_edit_expression to src_shared_model_types;
+    /* import edge */
+    dependency import_src_shared_edit_guard_to_src_shared_model_types from src_shared_edit_guard to src_shared_model_types;
+    /* import edge */
+    dependency import_src_shared_edit_hash_to_src_shared_edit_types from src_shared_edit_hash to src_shared_edit_types;
+    /* import edge */
+    dependency import_src_shared_edit_insert_to_src_shared_edit_guard from src_shared_edit_insert to src_shared_edit_guard;
+    /* import edge */
+    dependency import_src_shared_edit_insert_to_src_shared_model_inherited from src_shared_edit_insert to src_shared_model_inherited;
+    /* import edge */
+    dependency import_src_shared_edit_insert_to_src_shared_model_names from src_shared_edit_insert to src_shared_model_names;
+    /* import edge */
+    dependency import_src_shared_edit_insert_to_src_shared_model_reader from src_shared_edit_insert to src_shared_model_reader;
+    /* import edge */
+    dependency import_src_shared_edit_insert_to_src_shared_model_types from src_shared_edit_insert to src_shared_model_types;
+    /* import edge */
+    dependency import_src_shared_edit_redefine_to_src_shared_edit_guard from src_shared_edit_redefine to src_shared_edit_guard;
+    /* import edge */
+    dependency import_src_shared_edit_redefine_to_src_shared_model_inherited from src_shared_edit_redefine to src_shared_model_inherited;
+    /* import edge */
+    dependency import_src_shared_edit_redefine_to_src_shared_model_library_uri from src_shared_edit_redefine to src_shared_model_library_uri;
+    /* import edge */
+    dependency import_src_shared_edit_redefine_to_src_shared_model_names from src_shared_edit_redefine to src_shared_model_names;
+    /* import edge */
+    dependency import_src_shared_edit_redefine_to_src_shared_model_reader from src_shared_edit_redefine to src_shared_model_reader;
+    /* import edge */
+    dependency import_src_shared_edit_redefine_to_src_shared_model_types from src_shared_edit_redefine to src_shared_model_types;
+    /* import edge */
+    dependency import_src_shared_edit_refs_to_src_shared_model_types from src_shared_edit_refs to src_shared_model_types;
+    /* import edge */
+    dependency import_src_shared_edit_relationship_kinds_to_src_shared_edit_guard from src_shared_edit_relationship_kinds to src_shared_edit_guard;
+    /* import edge */
+    dependency import_src_shared_edit_relationship_kinds_to_src_shared_edit_specialize from src_shared_edit_relationship_kinds to src_shared_edit_specialize;
+    /* import edge */
+    dependency import_src_shared_edit_relationship_kinds_to_src_shared_edit_use_case from src_shared_edit_relationship_kinds to src_shared_edit_use_case;
+    /* import edge */
+    dependency import_src_shared_edit_relationship_kinds_to_src_shared_model_behavior from src_shared_edit_relationship_kinds to src_shared_model_behavior;
+    /* import edge */
+    dependency import_src_shared_edit_relationship_kinds_to_src_shared_model_reader from src_shared_edit_relationship_kinds to src_shared_model_reader;
+    /* import edge */
+    dependency import_src_shared_edit_relationship_kinds_to_src_shared_model_types from src_shared_edit_relationship_kinds to src_shared_model_types;
+    /* import edge */
+    dependency import_src_shared_edit_rename_to_src_shared_diagram_format from src_shared_edit_rename to src_shared_diagram_format;
+    /* import edge */
+    dependency import_src_shared_edit_repair_to_src_shared_model_types from src_shared_edit_repair to src_shared_model_types;
+    /* import edge */
+    dependency import_src_shared_edit_requirement_parts_to_src_shared_model_types from src_shared_edit_requirement_parts to src_shared_model_types;
+    /* import edge */
+    dependency import_src_shared_edit_requirements_to_src_shared_model_types from src_shared_edit_requirements to src_shared_model_types;
+    /* import edge */
+    dependency import_src_shared_edit_shorthand_to_src_shared_shorthand_parse from src_shared_edit_shorthand to src_shared_shorthand_parse;
+    /* import edge */
+    dependency import_src_shared_edit_specialize_to_src_shared_edit_guard from src_shared_edit_specialize to src_shared_edit_guard;
+    /* import edge */
+    dependency import_src_shared_edit_specialize_to_src_shared_model_reader from src_shared_edit_specialize to src_shared_model_reader;
+    /* import edge */
+    dependency import_src_shared_edit_specialize_to_src_shared_model_types from src_shared_edit_specialize to src_shared_model_types;
+    /* import edge */
+    dependency import_src_shared_edit_text_to_src_shared_edit_types from src_shared_edit_text to src_shared_edit_types;
+    /* import edge */
+    dependency import_src_shared_edit_text_to_src_shared_model_tokenizer from src_shared_edit_text to src_shared_model_tokenizer;
+    /* import edge */
+    dependency import_src_shared_edit_use_case_to_src_shared_edit_guard from src_shared_edit_use_case to src_shared_edit_guard;
+    /* import edge */
+    dependency import_src_shared_edit_use_case_to_src_shared_model_types from src_shared_edit_use_case to src_shared_model_types;
+    /* import edge */
+    dependency import_src_shared_edit_variability_to_src_shared_model_names from src_shared_edit_variability to src_shared_model_names;
+    /* import edge */
+    dependency import_src_shared_edit_variability_to_src_shared_model_reader from src_shared_edit_variability to src_shared_model_reader;
+    /* import edge */
+    dependency import_src_shared_edit_variability_to_src_shared_model_types from src_shared_edit_variability to src_shared_model_types;
+    /* import edge */
+    dependency import_src_shared_edit_variability_to_src_shared_model_variability from src_shared_edit_variability to src_shared_model_variability;
+    /* import edge */
     dependency import_src_shared_model_behavior_to_src_shared_model_names from src_shared_model_behavior to src_shared_model_names;
     /* import edge */
     dependency import_src_shared_model_behavior_to_src_shared_model_reader from src_shared_model_behavior to src_shared_model_reader;
@@ -11796,11 +9927,9 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_shared_reference_key_to_src_shared_diagram_format from src_shared_reference_key to src_shared_diagram_format;
     /* import edge */
-    dependency import_src_tree_create_relationship_to_src_edit from src_tree_create_relationship to src_edit;
-    /* import edge */
-    dependency import_src_tree_create_relationship_to_src_model from src_tree_create_relationship to src_model;
-    /* import edge */
     dependency import_src_tree_create_relationship_to_src_model_service_service from src_tree_create_relationship to src_model_service_service;
+    /* import edge */
+    dependency import_src_tree_create_relationship_to_src_shared_edit_relationship_kinds from src_tree_create_relationship to src_shared_edit_relationship_kinds;
     /* import edge */
     dependency import_src_tree_create_relationship_to_src_shared_model_library_uri from src_tree_create_relationship to src_shared_model_library_uri;
     /* import edge */
@@ -11872,9 +10001,9 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_tree_symbols_to_src_tree_tree_model from src_tree_symbols to src_tree_tree_model;
     /* import edge */
-    dependency import_src_tree_tree_model_to_src_edit_expression from src_tree_tree_model to src_edit_expression;
+    dependency import_src_tree_tree_model_to_src_shared_edit_expression from src_tree_tree_model to src_shared_edit_expression;
     /* import edge */
-    dependency import_src_tree_tree_model_to_src_edit_redefine from src_tree_tree_model to src_edit_redefine;
+    dependency import_src_tree_tree_model_to_src_shared_edit_redefine from src_tree_tree_model to src_shared_edit_redefine;
     /* import edge */
     dependency import_src_tree_tree_model_to_src_shared_model_inherited from src_tree_tree_model to src_shared_model_inherited;
     /* import edge */
@@ -12190,39 +10319,11 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_webview_requirements_matrix_view_to_src_requirements_protocol from src_webview_requirements_matrix_view to src_requirements_protocol;
     /* import edge */
-    dependency import_src_workspace_parse_worker_client_to_src_model_serialize from src_workspace_parse_worker_client to src_model_serialize;
-    /* import edge */
-    dependency import_src_workspace_parse_worker_client_to_src_shared_model_types from src_workspace_parse_worker_client to src_shared_model_types;
-    /* import edge */
-    dependency import_src_workspace_parse_worker_client_to_src_workspace_parse_worker_protocol from src_workspace_parse_worker_client to src_workspace_parse_worker_protocol;
-    /* import edge */
-    dependency import_src_workspace_parse_worker_protocol_to_src_model_serialize from src_workspace_parse_worker_protocol to src_model_serialize;
-    /* import edge */
-    dependency import_src_workspace_parse_worker_protocol_to_src_shared_model_types from src_workspace_parse_worker_protocol to src_shared_model_types;
-    /* import edge */
-    dependency import_src_workspace_workspace_model_to_src_logger from src_workspace_workspace_model to src_logger;
-    /* import edge */
-    dependency import_src_workspace_workspace_model_to_src_model from src_workspace_workspace_model to src_model;
-    /* import edge */
-    dependency import_src_workspace_workspace_model_to_src_model_library_cache from src_workspace_workspace_model to src_model_library_cache;
-    /* import edge */
     dependency import_src_workspace_workspace_model_to_src_shared_folder_change from src_workspace_workspace_model to src_shared_folder_change;
-    /* import edge */
-    dependency import_src_workspace_workspace_model_to_src_shared_model_library_uri from src_workspace_workspace_model to src_shared_model_library_uri;
-    /* import edge */
-    dependency import_src_workspace_workspace_model_to_src_shared_model_reader from src_workspace_workspace_model to src_shared_model_reader;
     /* import edge */
     dependency import_src_workspace_workspace_model_to_src_uri_key from src_workspace_workspace_model to src_uri_key;
     /* import edge */
-    dependency import_src_workspace_workspace_model_to_src_util_chunked from src_workspace_workspace_model to src_util_chunked;
-    /* import edge */
     dependency import_src_workspace_workspace_model_to_src_util_exclude from src_workspace_workspace_model to src_util_exclude;
-    /* import edge */
-    dependency import_src_workspace_workspace_model_to_src_util_gone_file from src_workspace_workspace_model to src_util_gone_file;
-    /* import edge */
-    dependency import_src_workspace_workspace_model_to_src_workspace_parse_worker_client from src_workspace_workspace_model to src_workspace_parse_worker_client;
-    /* import edge */
-    dependency import_src_workspace_workspace_model_to_src_workspace_scan_tracker from src_workspace_workspace_model to src_workspace_scan_tracker;
     /* import edge */
     dependency import_tools_parser_reference_builder_to_src_shared_model_names from tools_parser_reference_builder to src_shared_model_names;
     /* import edge */
@@ -13980,12 +12081,6 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_physical__tools_call_to_crates__sysml_physical__run_extract_to_disk from crates__sysml_physical__tools::call to crates__sysml_physical__run::extract_to_disk;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_scripts_dfa_training_snippets_heldOutSnippets_to_scripts_dfa_training_snippets_decl from scripts_dfa_training_snippets::heldOutSnippets to scripts_dfa_training_snippets::decl;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_scripts_dfa_training_snippets_trainingSnippets_to_scripts_dfa_training_snippets_decl from scripts_dfa_training_snippets::trainingSnippets to scripts_dfa_training_snippets::decl;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_scripts_dfa_training_snippets_trainingSnippets_to_scripts_dfa_training_snippets_shapeSnippets from scripts_dfa_training_snippets::trainingSnippets to scripts_dfa_training_snippets::shapeSnippets;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_scripts_gallery_build_galleryBuild_to_scripts_gallery_lib_esc from scripts_gallery_build::galleryBuild to scripts_gallery_lib::esc;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_scripts_gallery_build_galleryBuild_to_scripts_gallery_lib_parseScores from scripts_gallery_build::galleryBuild to scripts_gallery_lib::parseScores;
@@ -14004,47 +12099,11 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_scripts_gallery_lib_renderMarkdown_to_scripts_gallery_lib_esc from scripts_gallery_lib::renderMarkdown to scripts_gallery_lib::esc;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_scripts_plan_corpus_behavior_behaviorCases_to_src_shared_model_behavior_analyze from scripts_plan_corpus_behavior::behaviorCases to src_shared_model_behavior::analyze;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_scripts_plan_corpus_behavior_behaviorCases_to_src_shared_model_behavior_interactionOf from scripts_plan_corpus_behavior::behaviorCases to src_shared_model_behavior::interactionOf;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_scripts_plan_corpus_behavior_behaviorCases_to_src_shared_model_behavior_isActionNode from scripts_plan_corpus_behavior::behaviorCases to src_shared_model_behavior::isActionNode;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_scripts_plan_corpus_behavior_behaviorCases_to_src_shared_model_behavior_isControlNode from scripts_plan_corpus_behavior::behaviorCases to src_shared_model_behavior::isControlNode;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_scripts_plan_corpus_behavior_behaviorCases_to_src_shared_model_behavior_isStateKind from scripts_plan_corpus_behavior::behaviorCases to src_shared_model_behavior::isStateKind;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_scripts_plan_corpus_behavior_behaviorCases_to_src_shared_model_behavior_isStateNode from scripts_plan_corpus_behavior::behaviorCases to src_shared_model_behavior::isStateNode;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_scripts_plan_corpus_behavior_behaviorCases_to_src_shared_model_behavior_virtualNode from scripts_plan_corpus_behavior::behaviorCases to src_shared_model_behavior::virtualNode;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_scripts_plan_corpus_diagrams_diagramCases_to_src_edit_hash_sourceOf from scripts_plan_corpus_diagrams::diagramCases to src_edit_hash::sourceOf;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_scripts_plan_corpus_diagrams_diagramCases_to_src_model_service_diagram_changes_nestChange from scripts_plan_corpus_diagrams::diagramCases to src_model_service_diagram_changes::nestChange;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_scripts_plan_corpus_diagrams_diagramCases_to_src_shared_diagram_format_serializeDiagram from scripts_plan_corpus_diagrams::diagramCases to src_shared_diagram_format::serializeDiagram;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_scripts_plan_corpus_requirements_requirementsCases_to_src_requirements_relations_isVerifyStatement from scripts_plan_corpus_requirements::requirementsCases to src_requirements_relations::isVerifyStatement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_scripts_plan_corpus_requirements_requirementsCases_to_src_requirements_relations_verifiedRequirement from scripts_plan_corpus_requirements::requirementsCases to src_requirements_relations::verifiedRequirement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_scripts_plan_corpus_structural_structuralCases_to_src_shared_model_variability_isVariant from scripts_plan_corpus_structural::structuralCases to src_shared_model_variability::isVariant;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_scripts_plan_corpus_structural_structuralCases_to_src_shared_model_variability_isVariation from scripts_plan_corpus_structural::structuralCases to src_shared_model_variability::isVariation;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_scripts_plan_corpus_structural_structuralCases_to_src_shared_model_variability_variantsOf from scripts_plan_corpus_structural::structuralCases to src_shared_model_variability::variantsOf;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_agent_channels_planChannels_to_src_agent_channels_parseChannels from src_agent_channels::planChannels to src_agent_channels::parseChannels;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_agent_paths_resolveToolPath_to_src_agent_paths_toolPathToFsPath from src_agent_paths::resolveToolPath to src_agent_paths::toolPathToFsPath;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_agent_tools_callTool_to_src_agent_tools_invokeTool from src_agent_tools::callTool to src_agent_tools::invokeTool;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_agent_tools_edit_tools_dottedPath_to_src_shared_model_names_unquoteName from src_agent_tools_edit_tools::dottedPath to src_shared_model_names::unquoteName;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_agent_tools_edit_tools_locate_to_src_shared_model_library_uri_isLibraryUri from src_agent_tools_edit_tools::locate to src_shared_model_library_uri::isLibraryUri;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_agent_tools_edit_tools_staleCheck_to_src_diagram_resolve_statementFingerprint from src_agent_tools_edit_tools::staleCheck to src_diagram_resolve::statementFingerprint;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_agent_tools_invokeTool_to_src_agent_tools_schema_validateSchema from src_agent_tools::invokeTool to src_agent_tools_schema::validateSchema;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
@@ -14111,20 +12170,6 @@ package PhysicalModel {
     dependency call_src_diagnostics_diagram_publisher_registerDiagramDiagnostics_to_src_diagram_resolve_makeSourceMapper from src_diagnostics_diagram_publisher::registerDiagramDiagnostics to src_diagram_resolve::makeSourceMapper;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_diagnostics_diagram_publisher_registerDiagramDiagnostics_to_src_shared_diagram_format_parseDiagram from src_diagnostics_diagram_publisher::registerDiagramDiagnostics to src_shared_diagram_format::parseDiagram;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_diagnostics_problems_computeFileProblems_to_src_agent_tools_unresolved_findUnresolvedNames from src_diagnostics_problems::computeFileProblems to src_agent_tools_unresolved::findUnresolvedNames;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_diagnostics_problems_computeFileProblems_to_src_diagnostics_problems_computeSpecProblems from src_diagnostics_problems::computeFileProblems to src_diagnostics_problems::computeSpecProblems;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_diagnostics_problems_computeSpecProblems_to_src_diagnostics_spec_rules_checkSpecRules from src_diagnostics_problems::computeSpecProblems to src_diagnostics_spec_rules::checkSpecRules;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_diagnostics_publisher_registerDiagnostics_to_src_diagnostics_problems_computeFileProblems from src_diagnostics_publisher::registerDiagnostics to src_diagnostics_problems::computeFileProblems;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_diagnostics_publisher_registerDiagnostics_to_src_diagnostics_problems_computeSpecProblems from src_diagnostics_publisher::registerDiagnostics to src_diagnostics_problems::computeSpecProblems;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_diagnostics_publisher_registerDiagnostics_to_src_shared_model_library_uri_isLibraryUri from src_diagnostics_publisher::registerDiagnostics to src_shared_model_library_uri::isLibraryUri;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_diagnostics_spec_rules_checkSpecRules_to_src_agent_tools_unresolved_declaredNames from src_diagnostics_spec_rules::checkSpecRules to src_agent_tools_unresolved::declaredNames;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_diagram_agent_guards_exportWithinLimit_to_src_diagram_agent_guards_pngWidth from src_diagram_agent_guards::exportWithinLimit to src_diagram_agent_guards::pngWidth;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
@@ -14834,1206 +12879,6 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_dodaf_workspace_files_workspaceFiles_to_src_agent_tools_ui_support_realPathOf from src_dodaf_workspace_files::workspaceFiles to src_agent_tools_ui_support::realPathOf;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_dependentsOf_to_src_shared_model_behavior_analyze from src_edit_behavior::dependentsOf to src_shared_model_behavior::analyze;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_describeDependents_to_src_edit_behavior_dependentsOf from src_edit_behavior::describeDependents to src_edit_behavior::dependentsOf;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_freeNodeName_to_src_shared_model_inherited_inheritedMembers from src_edit_behavior::freeNodeName to src_shared_model_inherited::inheritedMembers;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_hasPseudoNode_to_src_shared_model_behavior_analyze from src_edit_behavior::hasPseudoNode to src_shared_model_behavior::analyze;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_hasPseudoNode_to_src_shared_model_behavior_virtualNode from src_edit_behavior::hasPseudoNode to src_shared_model_behavior::virtualNode;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planAddConnectedNode_to_src_edit_behavior_transitionText from src_edit_behavior::planAddConnectedNode to src_edit_behavior::transitionText;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planAddConnectedNode_to_src_edit_body_insertDecls from src_edit_behavior::planAddConnectedNode to src_edit_body::insertDecls;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planAddConnectedNode_to_src_edit_guard_checkElement from src_edit_behavior::planAddConnectedNode to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planAddConnectedNode_to_src_edit_guard_describeElement from src_edit_behavior::planAddConnectedNode to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planAddConnectedNode_to_src_edit_types_fail from src_edit_behavior::planAddConnectedNode to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planAddConnectedNode_to_src_shared_model_behavior_analyze from src_edit_behavior::planAddConnectedNode to src_shared_model_behavior::analyze;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planAddConnectedNode_to_src_shared_model_behavior_isStateNode from src_edit_behavior::planAddConnectedNode to src_shared_model_behavior::isStateNode;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planAddConnectedNode_to_src_shared_model_behavior_isSynthetic from src_edit_behavior::planAddConnectedNode to src_shared_model_behavior::isSynthetic;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planAddConnectedNode_to_src_shared_model_names_quoteName from src_edit_behavior::planAddConnectedNode to src_shared_model_names::quoteName;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planAddMessage_to_src_edit_behavior_partProblem from src_edit_behavior::planAddMessage to src_edit_behavior::partProblem;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planAddMessage_to_src_edit_guard_checkElement from src_edit_behavior::planAddMessage to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planAddMessage_to_src_edit_guard_describeElement from src_edit_behavior::planAddMessage to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planAddMessage_to_src_edit_insert_insertWithImports from src_edit_behavior::planAddMessage to src_edit_insert::insertWithImports;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planAddMessage_to_src_edit_refs_referenceText from src_edit_behavior::planAddMessage to src_edit_refs::referenceText;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planAddMessage_to_src_edit_types_fail from src_edit_behavior::planAddMessage to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planAddMessage_to_src_shared_model_behavior_interactionOf from src_edit_behavior::planAddMessage to src_shared_model_behavior::interactionOf;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planAddMessage_to_src_shared_model_behavior_participantChain from src_edit_behavior::planAddMessage to src_shared_model_behavior::participantChain;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planAddMessage_to_src_shared_model_names_quoteName from src_edit_behavior::planAddMessage to src_shared_model_names::quoteName;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planAddPseudoNode_to_src_edit_body_insertDecls from src_edit_behavior::planAddPseudoNode to src_edit_body::insertDecls;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planAddPseudoNode_to_src_edit_guard_checkElement from src_edit_behavior::planAddPseudoNode to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planAddPseudoNode_to_src_edit_guard_describeElement from src_edit_behavior::planAddPseudoNode to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planAddPseudoNode_to_src_edit_types_fail from src_edit_behavior::planAddPseudoNode to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planAddPseudoNode_to_src_shared_model_behavior_analyze from src_edit_behavior::planAddPseudoNode to src_shared_model_behavior::analyze;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planAddPseudoNode_to_src_shared_model_behavior_isActionNode from src_edit_behavior::planAddPseudoNode to src_shared_model_behavior::isActionNode;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planAddPseudoNode_to_src_shared_model_behavior_isControlNode from src_edit_behavior::planAddPseudoNode to src_shared_model_behavior::isControlNode;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planAddPseudoNode_to_src_shared_model_behavior_isStateKind from src_edit_behavior::planAddPseudoNode to src_shared_model_behavior::isStateKind;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planAddStateAction_to_src_edit_body_insertDecls from src_edit_behavior::planAddStateAction to src_edit_body::insertDecls;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planAddStateAction_to_src_edit_guard_checkElement from src_edit_behavior::planAddStateAction to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planAddStateAction_to_src_edit_guard_describeElement from src_edit_behavior::planAddStateAction to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planAddStateAction_to_src_edit_types_fail from src_edit_behavior::planAddStateAction to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planAddStateAction_to_src_shared_model_behavior_analyze from src_edit_behavior::planAddStateAction to src_shared_model_behavior::analyze;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planAddStateAction_to_src_shared_model_behavior_stateActions from src_edit_behavior::planAddStateAction to src_shared_model_behavior::stateActions;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planAddSuccession_to_src_edit_behavior_partProblem from src_edit_behavior::planAddSuccession to src_edit_behavior::partProblem;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planAddSuccession_to_src_edit_guard_checkElement from src_edit_behavior::planAddSuccession to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planAddSuccession_to_src_edit_guard_describeElement from src_edit_behavior::planAddSuccession to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planAddSuccession_to_src_edit_types_fail from src_edit_behavior::planAddSuccession to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planAddSuccession_to_src_shared_model_behavior_analyze from src_edit_behavior::planAddSuccession to src_shared_model_behavior::analyze;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planAddSuccession_to_src_shared_model_behavior_isSynthetic from src_edit_behavior::planAddSuccession to src_shared_model_behavior::isSynthetic;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planAddSuccession_to_src_shared_model_names_quoteName from src_edit_behavior::planAddSuccession to src_shared_model_names::quoteName;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planAddTransition_to_src_edit_behavior_transitionText from src_edit_behavior::planAddTransition to src_edit_behavior::transitionText;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planAddTransition_to_src_edit_guard_checkElement from src_edit_behavior::planAddTransition to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planAddTransition_to_src_edit_guard_describeElement from src_edit_behavior::planAddTransition to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planAddTransition_to_src_edit_types_fail from src_edit_behavior::planAddTransition to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planAddTransition_to_src_shared_model_behavior_analyze from src_edit_behavior::planAddTransition to src_shared_model_behavior::analyze;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planAddTransition_to_src_shared_model_behavior_isStateNode from src_edit_behavior::planAddTransition to src_shared_model_behavior::isStateNode;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planAddTransition_to_src_shared_model_behavior_isSynthetic from src_edit_behavior::planAddTransition to src_shared_model_behavior::isSynthetic;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planDeleteBehavior_to_src_edit_behavior_dependentsOf from src_edit_behavior::planDeleteBehavior to src_edit_behavior::dependentsOf;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planDeleteBehavior_to_src_edit_delete_deleteEdit from src_edit_behavior::planDeleteBehavior to src_edit_delete::deleteEdit;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planDeleteBehavior_to_src_edit_delete_refsAndImports from src_edit_behavior::planDeleteBehavior to src_edit_delete::refsAndImports;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planDeleteBehavior_to_src_edit_guard_checkElement from src_edit_behavior::planDeleteBehavior to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planDeleteBehavior_to_src_edit_guard_describeElement from src_edit_behavior::planDeleteBehavior to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planDeleteBehavior_to_src_edit_types_fail from src_edit_behavior::planDeleteBehavior to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planDeleteBehavior_to_src_edit_validate_validatePlan from src_edit_behavior::planDeleteBehavior to src_edit_validate::validatePlan;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planDeleteBehavior_to_src_shared_model_behavior_analyze from src_edit_behavior::planDeleteBehavior to src_shared_model_behavior::analyze;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planDeleteBehavior_to_src_shared_model_behavior_isSynthetic from src_edit_behavior::planDeleteBehavior to src_shared_model_behavior::isSynthetic;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planReconnect_to_src_edit_guard_checkElement from src_edit_behavior::planReconnect to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planReconnect_to_src_edit_guard_describeElement from src_edit_behavior::planReconnect to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planReconnect_to_src_edit_types_fail from src_edit_behavior::planReconnect to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planReconnect_to_src_shared_model_behavior_analyze from src_edit_behavior::planReconnect to src_shared_model_behavior::analyze;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planReconnect_to_src_shared_model_behavior_isControlNode from src_edit_behavior::planReconnect to src_shared_model_behavior::isControlNode;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planReconnect_to_src_shared_model_behavior_isStateNode from src_edit_behavior::planReconnect to src_shared_model_behavior::isStateNode;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planReconnect_to_src_shared_model_behavior_isSynthetic from src_edit_behavior::planReconnect to src_shared_model_behavior::isSynthetic;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planReconnect_to_src_shared_model_names_quoteName from src_edit_behavior::planReconnect to src_shared_model_names::quoteName;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planRemoveStateAction_to_src_edit_delete_planDeleteElement from src_edit_behavior::planRemoveStateAction to src_edit_delete::planDeleteElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planRemoveStateAction_to_src_edit_guard_checkElement from src_edit_behavior::planRemoveStateAction to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planRemoveStateAction_to_src_edit_guard_describeElement from src_edit_behavior::planRemoveStateAction to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planRemoveStateAction_to_src_edit_types_fail from src_edit_behavior::planRemoveStateAction to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planRemoveStateAction_to_src_shared_model_behavior_analyze from src_edit_behavior::planRemoveStateAction to src_shared_model_behavior::analyze;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planRemoveStateAction_to_src_shared_model_behavior_stateActions from src_edit_behavior::planRemoveStateAction to src_shared_model_behavior::stateActions;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planSetStateAction_to_src_edit_guard_checkElement from src_edit_behavior::planSetStateAction to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planSetStateAction_to_src_edit_guard_describeElement from src_edit_behavior::planSetStateAction to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planSetStateAction_to_src_edit_types_fail from src_edit_behavior::planSetStateAction to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planSetStateAction_to_src_shared_model_behavior_stateActions from src_edit_behavior::planSetStateAction to src_shared_model_behavior::stateActions;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planSetTransition_to_src_edit_behavior_transitionText from src_edit_behavior::planSetTransition to src_edit_behavior::transitionText;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planSetTransition_to_src_edit_guard_checkElement from src_edit_behavior::planSetTransition to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planSetTransition_to_src_edit_guard_describeElement from src_edit_behavior::planSetTransition to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planSetTransition_to_src_edit_types_fail from src_edit_behavior::planSetTransition to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planSetTransition_to_src_shared_model_behavior_analyze from src_edit_behavior::planSetTransition to src_shared_model_behavior::analyze;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_planSetTransition_to_src_shared_model_behavior_parseTransition from src_edit_behavior::planSetTransition to src_shared_model_behavior::parseTransition;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_stateActionOf_to_src_shared_model_behavior_stateActions from src_edit_behavior::stateActionOf to src_shared_model_behavior::stateActions;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_transitionParts_to_src_shared_model_behavior_parseTransition from src_edit_behavior::transitionParts to src_shared_model_behavior::parseTransition;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_behavior_transitionText_to_src_shared_model_names_quoteName from src_edit_behavior::transitionText to src_shared_model_names::quoteName;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_body_insertDecls_to_src_edit_decl_attachedStart from src_edit_body::insertDecls to src_edit_decl::attachedStart;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_body_insertDecls_to_src_edit_decl_declStart from src_edit_body::insertDecls to src_edit_decl::declStart;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_body_insertDecls_to_src_edit_guard_checkElement from src_edit_body::insertDecls to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_body_insertDecls_to_src_edit_text_detectEol from src_edit_body::insertDecls to src_edit_text::detectEol;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_body_insertDecls_to_src_edit_text_detectIndentUnit from src_edit_body::insertDecls to src_edit_text::detectIndentUnit;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_body_insertDecls_to_src_edit_text_indentLines from src_edit_body::insertDecls to src_edit_text::indentLines;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_body_insertDecls_to_src_edit_text_lineBreakAt from src_edit_body::insertDecls to src_edit_text::lineBreakAt;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_body_insertDecls_to_src_edit_text_lineIndent from src_edit_body::insertDecls to src_edit_text::lineIndent;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_body_insertDecls_to_src_edit_text_lineStart from src_edit_body::insertDecls to src_edit_text::lineStart;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_body_insertDecls_to_src_edit_text_startsOwnLine from src_edit_body::insertDecls to src_edit_text::startsOwnLine;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_body_insertDecls_to_src_edit_types_fail from src_edit_body::insertDecls to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_comment_commentBodyText_to_src_shared_model_names_processDocComment from src_edit_comment::commentBodyText to src_shared_model_names::processDocComment;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_comment_commentBodyText_to_src_shared_terminator_unescapeTerminator from src_edit_comment::commentBodyText to src_shared_terminator::unescapeTerminator;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_comment_newCommentDecl_to_src_edit_comment_buildComment from src_edit_comment::newCommentDecl to src_edit_comment::buildComment;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_comment_planSetCommentBody_to_src_edit_comment_buildComment from src_edit_comment::planSetCommentBody to src_edit_comment::buildComment;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_comment_planSetCommentBody_to_src_edit_comment_commentStyle from src_edit_comment::planSetCommentBody to src_edit_comment::commentStyle;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_comment_planSetCommentBody_to_src_edit_comment_trimBlankLines from src_edit_comment::planSetCommentBody to src_edit_comment::trimBlankLines;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_comment_planSetCommentBody_to_src_edit_decl_declStart from src_edit_comment::planSetCommentBody to src_edit_decl::declStart;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_comment_planSetCommentBody_to_src_edit_delete_deleteEdit from src_edit_comment::planSetCommentBody to src_edit_delete::deleteEdit;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_comment_planSetCommentBody_to_src_edit_guard_checkElement from src_edit_comment::planSetCommentBody to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_comment_planSetCommentBody_to_src_edit_guard_describeElement from src_edit_comment::planSetCommentBody to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_comment_planSetCommentBody_to_src_edit_text_detectEol from src_edit_comment::planSetCommentBody to src_edit_text::detectEol;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_comment_planSetCommentBody_to_src_edit_text_lineIndent from src_edit_comment::planSetCommentBody to src_edit_text::lineIndent;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_comment_planSetCommentBody_to_src_edit_types_fail from src_edit_comment::planSetCommentBody to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_comment_planSetCommentBody_to_src_edit_validate_validatePlan from src_edit_comment::planSetCommentBody to src_edit_validate::validatePlan;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_comment_planSetCommentBody_to_src_shared_terminator_escapeTerminator from src_edit_comment::planSetCommentBody to src_shared_terminator::escapeTerminator;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_connect_planAllocate_to_src_edit_guard_checkElement from src_edit_connect::planAllocate to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_connect_planAllocate_to_src_edit_guard_describeElement from src_edit_connect::planAllocate to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_connect_planAllocate_to_src_edit_refs_enclosingPackage from src_edit_connect::planAllocate to src_edit_refs::enclosingPackage;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_connect_planAllocate_to_src_edit_types_fail from src_edit_connect::planAllocate to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_connect_planConnect_to_src_edit_guard_checkElement from src_edit_connect::planConnect to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_connect_planConnect_to_src_edit_guard_describeElement from src_edit_connect::planConnect to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_connect_planDependency_to_src_edit_guard_checkElement from src_edit_connect::planDependency to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_connect_planDependency_to_src_edit_guard_describeElement from src_edit_connect::planDependency to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_connect_planDependency_to_src_edit_refs_enclosingPackage from src_edit_connect::planDependency to src_edit_refs::enclosingPackage;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_connect_planDependency_to_src_edit_refs_referenceText from src_edit_connect::planDependency to src_edit_refs::referenceText;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_connect_planDependency_to_src_edit_types_fail from src_edit_connect::planDependency to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_connect_planFlow_to_src_edit_guard_checkElement from src_edit_connect::planFlow to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_connect_planFlow_to_src_edit_guard_describeElement from src_edit_connect::planFlow to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_connect_planFlow_to_src_edit_insert_insertWithImports from src_edit_connect::planFlow to src_edit_insert::insertWithImports;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_connect_planFlow_to_src_edit_insert_nameClash from src_edit_connect::planFlow to src_edit_insert::nameClash;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_connect_planFlow_to_src_edit_refs_referenceText from src_edit_connect::planFlow to src_edit_refs::referenceText;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_connect_planFlow_to_src_edit_types_fail from src_edit_connect::planFlow to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_connect_planFlow_to_src_edit_validate_validatePlan from src_edit_connect::planFlow to src_edit_validate::validatePlan;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_connect_planFlow_to_src_shared_model_names_quoteName from src_edit_connect::planFlow to src_shared_model_names::quoteName;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_connect_planSatisfy_to_src_edit_guard_checkElement from src_edit_connect::planSatisfy to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_connect_planSatisfy_to_src_edit_guard_describeElement from src_edit_connect::planSatisfy to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_connect_planSatisfy_to_src_edit_refs_enclosingPackage from src_edit_connect::planSatisfy to src_edit_refs::enclosingPackage;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_connect_planSatisfy_to_src_edit_refs_referenceText from src_edit_connect::planSatisfy to src_edit_refs::referenceText;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_connect_planSatisfy_to_src_edit_refs_widenToPackageImport from src_edit_connect::planSatisfy to src_edit_refs::widenToPackageImport;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_connect_planSatisfy_to_src_edit_types_fail from src_edit_connect::planSatisfy to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_decl_attachedStart_to_src_edit_decl_declStart from src_edit_decl::attachedStart to src_edit_decl::declStart;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_decl_attachedStart_to_src_edit_decl_siblingsOf from src_edit_decl::attachedStart to src_edit_decl::siblingsOf;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_decl_attachedStart_to_src_edit_text_lineStart from src_edit_decl::attachedStart to src_edit_text::lineStart;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_decl_attachedStart_to_src_edit_text_startsOwnLine from src_edit_decl::attachedStart to src_edit_text::startsOwnLine;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_decl_declarationTokens_to_src_edit_decl_declStart from src_edit_decl::declarationTokens to src_edit_decl::declStart;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_delete_deleteEdit_to_src_edit_decl_attachedStart from src_edit_delete::deleteEdit to src_edit_decl::attachedStart;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_delete_deleteEdit_to_src_edit_decl_declStart from src_edit_delete::deleteEdit to src_edit_decl::declStart;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_delete_deleteEdit_to_src_edit_guard_checkElement from src_edit_delete::deleteEdit to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_delete_deleteEdit_to_src_edit_text_lineBreakAt from src_edit_delete::deleteEdit to src_edit_text::lineBreakAt;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_delete_deleteEdit_to_src_edit_text_lineStart from src_edit_delete::deleteEdit to src_edit_text::lineStart;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_delete_deleteEdit_to_src_edit_text_startsOwnLine from src_edit_delete::deleteEdit to src_edit_text::startsOwnLine;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_delete_deleteEdit_to_src_edit_types_fail from src_edit_delete::deleteEdit to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_delete_impact_planDeleteImpact_to_src_edit_behavior_describeDependents from src_edit_delete_impact::planDeleteImpact to src_edit_behavior::describeDependents;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_delete_impact_planDeleteImpact_to_src_edit_delete_referencesAfterDelete from src_edit_delete_impact::planDeleteImpact to src_edit_delete::referencesAfterDelete;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_delete_impact_planDeleteImpact_to_src_edit_guard_describeElement from src_edit_delete_impact::planDeleteImpact to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_delete_impact_planDeleteImpact_to_src_shared_model_inherited_inheritedMembers from src_edit_delete_impact::planDeleteImpact to src_shared_model_inherited::inheritedMembers;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_delete_planDeleteElement_to_src_edit_delete_deleteEdit from src_edit_delete::planDeleteElement to src_edit_delete::deleteEdit;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_delete_planDeleteElement_to_src_edit_delete_refsAndImports from src_edit_delete::planDeleteElement to src_edit_delete::refsAndImports;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_delete_planDeleteElement_to_src_edit_guard_describeElement from src_edit_delete::planDeleteElement to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_delete_planDeleteElement_to_src_edit_types_fail from src_edit_delete::planDeleteElement to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_delete_planDeleteElement_to_src_edit_validate_validatePlan from src_edit_delete::planDeleteElement to src_edit_validate::validatePlan;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_delete_referencesAfterDelete_to_src_edit_delete_refsAndImports from src_edit_delete::referencesAfterDelete to src_edit_delete::refsAndImports;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_delete_refsAndImports_to_src_edit_refscan_scanReferences from src_edit_delete::refsAndImports to src_edit_refscan::scanReferences;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_delete_refsAndImports_to_src_edit_text_positionOf from src_edit_delete::refsAndImports to src_edit_text::positionOf;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_direction_planSetDirection_to_src_edit_decl_declStart from src_edit_direction::planSetDirection to src_edit_decl::declStart;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_direction_planSetDirection_to_src_edit_decl_declarationTokens from src_edit_direction::planSetDirection to src_edit_decl::declarationTokens;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_direction_planSetDirection_to_src_edit_direction_canHaveDirection from src_edit_direction::planSetDirection to src_edit_direction::canHaveDirection;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_direction_planSetDirection_to_src_edit_guard_checkElement from src_edit_direction::planSetDirection to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_direction_planSetDirection_to_src_edit_guard_describeElement from src_edit_direction::planSetDirection to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_direction_planSetDirection_to_src_edit_types_fail from src_edit_direction::planSetDirection to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_direction_planSetDirection_to_src_edit_validate_validatePlan from src_edit_direction::planSetDirection to src_edit_validate::validatePlan;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_duplicate_duplicateOwnerProblem_to_src_edit_guard_describeElement from src_edit_duplicate::duplicateOwnerProblem to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_duplicate_duplicateOwnerProblem_to_src_shared_nest_family_nestFamily from src_edit_duplicate::duplicateOwnerProblem to src_shared_nest_family::nestFamily;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_duplicate_planDuplicate_to_src_edit_body_insertDecls from src_edit_duplicate::planDuplicate to src_edit_body::insertDecls;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_duplicate_planDuplicate_to_src_edit_duplicate_duplicateOwnerProblem from src_edit_duplicate::planDuplicate to src_edit_duplicate::duplicateOwnerProblem;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_duplicate_planDuplicate_to_src_edit_guard_checkElement from src_edit_duplicate::planDuplicate to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_duplicate_planDuplicate_to_src_edit_guard_describeElement from src_edit_duplicate::planDuplicate to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_duplicate_planDuplicate_to_src_edit_insert_nameClash from src_edit_duplicate::planDuplicate to src_edit_insert::nameClash;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_duplicate_planDuplicate_to_src_edit_refscan_walkReferences from src_edit_duplicate::planDuplicate to src_edit_refscan::walkReferences;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_duplicate_planDuplicate_to_src_edit_types_fail from src_edit_duplicate::planDuplicate to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_duplicate_planDuplicate_to_src_edit_validate_validatePlan from src_edit_duplicate::planDuplicate to src_edit_validate::validatePlan;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_duplicate_planDuplicate_to_src_shared_model_names_quoteName from src_edit_duplicate::planDuplicate to src_shared_model_names::quoteName;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_export_package_planExportPackage_to_src_edit_decl_declStart from src_edit_export_package::planExportPackage to src_edit_decl::declStart;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_export_package_planExportPackage_to_src_edit_guard_checkElement from src_edit_export_package::planExportPackage to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_export_package_planExportPackage_to_src_edit_guard_describeElement from src_edit_export_package::planExportPackage to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_export_package_planExportPackage_to_src_edit_refscan_walkReferences from src_edit_export_package::planExportPackage to src_edit_refscan::walkReferences;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_export_package_planExportPackage_to_src_edit_rename_joinQn from src_edit_export_package::planExportPackage to src_edit_rename::joinQn;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_export_package_planExportPackage_to_src_edit_rename_updateDiagrams from src_edit_export_package::planExportPackage to src_edit_rename::updateDiagrams;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_export_package_planExportPackage_to_src_edit_text_applyEdits from src_edit_export_package::planExportPackage to src_edit_text::applyEdits;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_export_package_planExportPackage_to_src_edit_text_groupByUri from src_edit_export_package::planExportPackage to src_edit_text::groupByUri;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_export_package_planExportPackage_to_src_edit_text_lineIndent from src_edit_export_package::planExportPackage to src_edit_text::lineIndent;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_export_package_planExportPackage_to_src_edit_text_lineStart from src_edit_export_package::planExportPackage to src_edit_text::lineStart;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_export_package_planExportPackage_to_src_edit_types_fail from src_edit_export_package::planExportPackage to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_export_package_planExportPackage_to_src_edit_validate_validatePlan from src_edit_export_package::planExportPackage to src_edit_validate::validatePlan;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_export_package_planExportPackage_to_src_shared_model_library_uri_isLibraryUri from src_edit_export_package::planExportPackage to src_shared_model_library_uri::isLibraryUri;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_export_package_planExportPackage_to_src_shared_model_names_quoteName from src_edit_export_package::planExportPackage to src_shared_model_names::quoteName;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_export_package_planExportPackage_to_src_shared_model_names_splitQualified from src_edit_export_package::planExportPackage to src_shared_model_names::splitQualified;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_export_package_planImportPackage_to_src_edit_body_insertDecls from src_edit_export_package::planImportPackage to src_edit_body::insertDecls;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_export_package_planImportPackage_to_src_edit_guard_describeElement from src_edit_export_package::planImportPackage to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_export_package_planImportPackage_to_src_edit_types_fail from src_edit_export_package::planImportPackage to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_export_package_planImportPackage_to_src_edit_validate_validatePlan from src_edit_export_package::planImportPackage to src_edit_validate::validatePlan;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_export_package_planImportPackage_to_src_shared_model_library_uri_isLibraryUri from src_edit_export_package::planImportPackage to src_shared_model_library_uri::isLibraryUri;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_expression_expressionSpan_to_src_edit_guard_describeElement from src_edit_expression::expressionSpan to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_expression_expressionText_to_src_edit_expression_expressionSpan from src_edit_expression::expressionText to src_edit_expression::expressionSpan;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_expression_planSetExpression_to_src_edit_expression_expressionProblem from src_edit_expression::planSetExpression to src_edit_expression::expressionProblem;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_expression_planSetExpression_to_src_edit_expression_expressionSpan from src_edit_expression::planSetExpression to src_edit_expression::expressionSpan;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_expression_planSetExpression_to_src_edit_guard_checkElement from src_edit_expression::planSetExpression to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_expression_planSetExpression_to_src_edit_guard_describeElement from src_edit_expression::planSetExpression to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_expression_planSetExpression_to_src_edit_text_detectIndentUnit from src_edit_expression::planSetExpression to src_edit_text::detectIndentUnit;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_expression_planSetExpression_to_src_edit_text_lineIndent from src_edit_expression::planSetExpression to src_edit_text::lineIndent;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_expression_planSetExpression_to_src_edit_types_fail from src_edit_expression::planSetExpression to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_expression_planSetExpression_to_src_edit_validate_validatePlan from src_edit_expression::planSetExpression to src_edit_validate::validatePlan;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_find_replace_planFindReplace_to_src_edit_refscan_scanReferences from src_edit_find_replace::planFindReplace to src_edit_refscan::scanReferences;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_find_replace_planFindReplace_to_src_edit_rename_joinQn from src_edit_find_replace::planFindReplace to src_edit_rename::joinQn;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_find_replace_planFindReplace_to_src_edit_rename_namedOwnerQn from src_edit_find_replace::planFindReplace to src_edit_rename::namedOwnerQn;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_find_replace_planFindReplace_to_src_edit_rename_segKey from src_edit_find_replace::planFindReplace to src_edit_rename::segKey;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_find_replace_planFindReplace_to_src_edit_rename_updateDiagrams from src_edit_find_replace::planFindReplace to src_edit_rename::updateDiagrams;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_find_replace_planFindReplace_to_src_edit_types_fail from src_edit_find_replace::planFindReplace to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_find_replace_planFindReplace_to_src_edit_validate_checkResolutionPreserved from src_edit_find_replace::planFindReplace to src_edit_validate::checkResolutionPreserved;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_find_replace_planFindReplace_to_src_edit_validate_validatePlan from src_edit_find_replace::planFindReplace to src_edit_validate::validatePlan;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_find_replace_planFindReplace_to_src_shared_model_names_quoteName from src_edit_find_replace::planFindReplace to src_shared_model_names::quoteName;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_find_replace_planFindReplace_to_src_shared_model_names_splitQualified from src_edit_find_replace::planFindReplace to src_shared_model_names::splitQualified;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_find_replace_planFindReplace_to_src_shared_model_names_unquoteName from src_edit_find_replace::planFindReplace to src_shared_model_names::unquoteName;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_guard_checkDocument_to_src_edit_types_fail from src_edit_guard::checkDocument to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_guard_checkElement_to_src_edit_guard_checkDocument from src_edit_guard::checkElement to src_edit_guard::checkDocument;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_guard_checkElement_to_src_edit_types_fail from src_edit_guard::checkElement to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_hash_isPlanCurrent_to_src_edit_hash_staleSources from src_edit_hash::isPlanCurrent to src_edit_hash::staleSources;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_hash_sourceMatches_to_src_edit_hash_hashText from src_edit_hash::sourceMatches to src_edit_hash::hashText;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_hash_sourceOf_to_src_edit_hash_hashText from src_edit_hash::sourceOf to src_edit_hash::hashText;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_hash_staleSources_to_src_edit_hash_sourceMatches from src_edit_hash::staleSources to src_edit_hash::sourceMatches;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_insert_buildDeclaration_to_src_edit_insert_normalizeMultiplicity from src_edit_insert::buildDeclaration to src_edit_insert::normalizeMultiplicity;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_insert_buildDeclaration_to_src_edit_insert_shortNameText from src_edit_insert::buildDeclaration to src_edit_insert::shortNameText;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_insert_buildDeclaration_to_src_edit_refs_referenceText from src_edit_insert::buildDeclaration to src_edit_refs::referenceText;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_insert_buildDeclaration_to_src_edit_types_fail from src_edit_insert::buildDeclaration to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_insert_buildDeclaration_to_src_shared_model_names_quoteName from src_edit_insert::buildDeclaration to src_shared_model_names::quoteName;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_insert_insertWithImports_to_src_edit_body_insertDecls from src_edit_insert::insertWithImports to src_edit_body::insertDecls;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_insert_insertWithImports_to_src_edit_refs_importEdits from src_edit_insert::insertWithImports to src_edit_refs::importEdits;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_insert_insertWithImports_to_src_edit_types_fail from src_edit_insert::insertWithImports to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_insert_nameClash_to_src_edit_guard_describeElement from src_edit_insert::nameClash to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_insert_nameClash_to_src_shared_model_inherited_inheritedMembers from src_edit_insert::nameClash to src_shared_model_inherited::inheritedMembers;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_insert_nameClash_to_src_shared_model_names_quoteName from src_edit_insert::nameClash to src_shared_model_names::quoteName;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_insert_planInsertMember_to_src_edit_guard_checkElement from src_edit_insert::planInsertMember to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_insert_planInsertMember_to_src_edit_guard_describeElement from src_edit_insert::planInsertMember to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_insert_planInsertMember_to_src_edit_insert_buildDeclaration from src_edit_insert::planInsertMember to src_edit_insert::buildDeclaration;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_insert_planInsertMember_to_src_edit_insert_insertWithImports from src_edit_insert::planInsertMember to src_edit_insert::insertWithImports;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_insert_planInsertMember_to_src_edit_insert_nameClash from src_edit_insert::planInsertMember to src_edit_insert::nameClash;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_insert_planInsertMember_to_src_edit_types_fail from src_edit_insert::planInsertMember to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_insert_planInsertMember_to_src_edit_validate_validatePlan from src_edit_insert::planInsertMember to src_edit_validate::validatePlan;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_insert_shortNameText_to_src_shared_model_names_quoteName from src_edit_insert::shortNameText to src_shared_model_names::quoteName;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_nest_nestProblem_to_src_shared_nest_family_nestFamily from src_edit_nest::nestProblem to src_shared_nest_family::nestFamily;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_nest_planNest_to_src_edit_guard_describeElement from src_edit_nest::planNest to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_nest_planNest_to_src_edit_nest_nestProblem from src_edit_nest::planNest to src_edit_nest::nestProblem;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_nest_planNest_to_src_edit_refscan_declsOf from src_edit_nest::planNest to src_edit_refscan::declsOf;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_nest_planNest_to_src_edit_refscan_resolutionKey from src_edit_nest::planNest to src_edit_refscan::resolutionKey;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_nest_planNest_to_src_edit_refscan_scanReferences from src_edit_nest::planNest to src_edit_refscan::scanReferences;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_nest_planNest_to_src_edit_refscan_snapshotResolutions from src_edit_nest::planNest to src_edit_refscan::snapshotResolutions;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_nest_planNest_to_src_edit_refscan_walkReferences from src_edit_nest::planNest to src_edit_refscan::walkReferences;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_nest_planNest_to_src_edit_rename_namedOwnerQn from src_edit_nest::planNest to src_edit_rename::namedOwnerQn;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_nest_planNest_to_src_edit_requirements_planMoveMember from src_edit_nest::planNest to src_edit_requirements::planMoveMember;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_nest_planNest_to_src_edit_text_applyEdits from src_edit_nest::planNest to src_edit_text::applyEdits;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_nest_planNest_to_src_edit_text_groupByUri from src_edit_nest::planNest to src_edit_text::groupByUri;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_nest_planNest_to_src_edit_types_fail from src_edit_nest::planNest to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_nest_planNest_to_src_edit_validate_checkResolutionPreserved from src_edit_nest::planNest to src_edit_validate::checkResolutionPreserved;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_nest_planNest_to_src_edit_validate_mapOffset from src_edit_nest::planNest to src_edit_validate::mapOffset;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_nest_planNest_to_src_edit_validate_validatePlan from src_edit_nest::planNest to src_edit_validate::validatePlan;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_nest_planNest_to_src_shared_model_library_uri_isLibraryUri from src_edit_nest::planNest to src_shared_model_library_uri::isLibraryUri;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_nest_planNest_to_src_shared_model_names_quoteName from src_edit_nest::planNest to src_shared_model_names::quoteName;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_nest_planNest_to_src_shared_model_names_splitQualified from src_edit_nest::planNest to src_shared_model_names::splitQualified;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_props_planSetDocumentation_to_src_edit_comment_buildComment from src_edit_props::planSetDocumentation to src_edit_comment::buildComment;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_props_planSetDocumentation_to_src_edit_comment_commentStyle from src_edit_props::planSetDocumentation to src_edit_comment::commentStyle;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_props_planSetDocumentation_to_src_edit_comment_newCommentDecl from src_edit_props::planSetDocumentation to src_edit_comment::newCommentDecl;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_props_planSetDocumentation_to_src_edit_comment_trimBlankLines from src_edit_props::planSetDocumentation to src_edit_comment::trimBlankLines;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_props_planSetDocumentation_to_src_edit_decl_declStart from src_edit_props::planSetDocumentation to src_edit_decl::declStart;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_props_planSetDocumentation_to_src_edit_delete_deleteEdit from src_edit_props::planSetDocumentation to src_edit_delete::deleteEdit;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_props_planSetDocumentation_to_src_edit_guard_checkElement from src_edit_props::planSetDocumentation to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_props_planSetDocumentation_to_src_edit_guard_describeElement from src_edit_props::planSetDocumentation to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_props_planSetDocumentation_to_src_edit_insert_insertWithImports from src_edit_props::planSetDocumentation to src_edit_insert::insertWithImports;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_props_planSetDocumentation_to_src_edit_text_detectEol from src_edit_props::planSetDocumentation to src_edit_text::detectEol;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_props_planSetDocumentation_to_src_edit_text_lineIndent from src_edit_props::planSetDocumentation to src_edit_text::lineIndent;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_props_planSetDocumentation_to_src_edit_types_fail from src_edit_props::planSetDocumentation to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_props_planSetDocumentation_to_src_edit_validate_validatePlan from src_edit_props::planSetDocumentation to src_edit_validate::validatePlan;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_props_planSetDocumentation_to_src_shared_terminator_escapeTerminator from src_edit_props::planSetDocumentation to src_shared_terminator::escapeTerminator;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_props_planSetMultiplicity_to_src_edit_decl_declarationTokens from src_edit_props::planSetMultiplicity to src_edit_decl::declarationTokens;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_props_planSetMultiplicity_to_src_edit_guard_checkElement from src_edit_props::planSetMultiplicity to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_props_planSetMultiplicity_to_src_edit_guard_describeElement from src_edit_props::planSetMultiplicity to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_props_planSetMultiplicity_to_src_edit_insert_normalizeMultiplicity from src_edit_props::planSetMultiplicity to src_edit_insert::normalizeMultiplicity;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_props_planSetMultiplicity_to_src_edit_types_fail from src_edit_props::planSetMultiplicity to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_props_planSetMultiplicity_to_src_edit_validate_validatePlan from src_edit_props::planSetMultiplicity to src_edit_validate::validatePlan;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_props_planSetShortName_to_src_edit_guard_checkElement from src_edit_props::planSetShortName to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_props_planSetShortName_to_src_edit_guard_describeElement from src_edit_props::planSetShortName to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_props_planSetShortName_to_src_edit_insert_nameClash from src_edit_props::planSetShortName to src_edit_insert::nameClash;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_props_planSetShortName_to_src_edit_insert_shortNameText from src_edit_props::planSetShortName to src_edit_insert::shortNameText;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_props_planSetShortName_to_src_edit_types_fail from src_edit_props::planSetShortName to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_props_planSetShortName_to_src_edit_validate_validatePlan from src_edit_props::planSetShortName to src_edit_validate::validatePlan;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_props_planSetType_to_src_edit_decl_declarationTokens from src_edit_props::planSetType to src_edit_decl::declarationTokens;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_props_planSetType_to_src_edit_guard_checkElement from src_edit_props::planSetType to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_props_planSetType_to_src_edit_guard_describeElement from src_edit_props::planSetType to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_props_planSetType_to_src_edit_refs_importEdits from src_edit_props::planSetType to src_edit_refs::importEdits;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_props_planSetType_to_src_edit_refs_referenceText from src_edit_props::planSetType to src_edit_refs::referenceText;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_props_planSetType_to_src_edit_types_fail from src_edit_props::planSetType to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_props_planSetType_to_src_edit_validate_validatePlan from src_edit_props::planSetType to src_edit_validate::validatePlan;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_props_planSetVisibility_to_src_edit_decl_declStart from src_edit_props::planSetVisibility to src_edit_decl::declStart;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_props_planSetVisibility_to_src_edit_guard_checkElement from src_edit_props::planSetVisibility to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_props_planSetVisibility_to_src_edit_guard_describeElement from src_edit_props::planSetVisibility to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_props_planSetVisibility_to_src_edit_types_fail from src_edit_props::planSetVisibility to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_props_planSetVisibility_to_src_edit_validate_validatePlan from src_edit_props::planSetVisibility to src_edit_validate::validatePlan;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_redefine_planRedefinePath_to_src_edit_guard_checkElement from src_edit_redefine::planRedefinePath to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_redefine_planRedefinePath_to_src_edit_guard_describeElement from src_edit_redefine::planRedefinePath to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_redefine_planRedefinePath_to_src_edit_redefine_redefinePathProblem from src_edit_redefine::planRedefinePath to src_edit_redefine::redefinePathProblem;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_redefine_planRedefinePath_to_src_edit_redefine_resolveRedefinePath from src_edit_redefine::planRedefinePath to src_edit_redefine::resolveRedefinePath;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_redefine_planRedefinePath_to_src_edit_types_fail from src_edit_redefine::planRedefinePath to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_redefine_planRedefine_to_src_edit_guard_checkElement from src_edit_redefine::planRedefine to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_redefine_planRedefine_to_src_edit_redefine_redefineProblem from src_edit_redefine::planRedefine to src_edit_redefine::redefineProblem;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_redefine_planRedefine_to_src_edit_types_fail from src_edit_redefine::planRedefine to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_redefine_planRedefine_to_src_shared_model_names_quoteName from src_edit_redefine::planRedefine to src_shared_model_names::quoteName;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_redefine_redefinePathProblem_to_src_edit_guard_describeElement from src_edit_redefine::redefinePathProblem to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_redefine_redefinePathProblem_to_src_shared_model_library_uri_isLibraryUri from src_edit_redefine::redefinePathProblem to src_shared_model_library_uri::isLibraryUri;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_redefine_redefineProblem_to_src_edit_guard_describeElement from src_edit_redefine::redefineProblem to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_redefine_redefineProblem_to_src_shared_model_inherited_inheritedMembers from src_edit_redefine::redefineProblem to src_shared_model_inherited::inheritedMembers;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_redefine_redefineProblem_to_src_shared_model_library_uri_isLibraryUri from src_edit_redefine::redefineProblem to src_shared_model_library_uri::isLibraryUri;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_redefine_redefineProblem_to_src_shared_model_names_splitQualified from src_edit_redefine::redefineProblem to src_shared_model_names::splitQualified;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_redefine_resolveRedefinePath_to_src_edit_guard_describeElement from src_edit_redefine::resolveRedefinePath to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_redefine_resolveRedefinePath_to_src_shared_model_inherited_inheritedMembers from src_edit_redefine::resolveRedefinePath to src_shared_model_inherited::inheritedMembers;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_refs_importEdits_to_src_edit_body_insertDecls from src_edit_refs::importEdits to src_edit_body::insertDecls;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_refs_referenceText_to_src_edit_refs_enclosingPackage from src_edit_refs::referenceText to src_edit_refs::enclosingPackage;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_refs_referenceText_to_src_edit_refs_importEdits from src_edit_refs::referenceText to src_edit_refs::importEdits;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_refs_referenceText_to_src_edit_types_fail from src_edit_refs::referenceText to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_refs_referenceText_to_src_edit_validate_checkResolutionPreserved from src_edit_refs::referenceText to src_edit_validate::checkResolutionPreserved;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_refs_referenceText_to_src_shared_model_names_quoteName from src_edit_refs::referenceText to src_shared_model_names::quoteName;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_refs_widenToPackageImport_to_src_edit_refs_importEdits from src_edit_refs::widenToPackageImport to src_edit_refs::importEdits;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_refs_widenToPackageImport_to_src_edit_validate_checkResolutionPreserved from src_edit_refs::widenToPackageImport to src_edit_validate::checkResolutionPreserved;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_refs_writeReference_to_src_edit_refs_importEdits from src_edit_refs::writeReference to src_edit_refs::importEdits;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_refs_writeReference_to_src_edit_refs_referenceText from src_edit_refs::writeReference to src_edit_refs::referenceText;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_refscan_recordResolutions_to_src_edit_refscan_declsOf from src_edit_refscan::recordResolutions to src_edit_refscan::declsOf;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_refscan_recordResolutions_to_src_edit_refscan_resolutionKey from src_edit_refscan::recordResolutions to src_edit_refscan::resolutionKey;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_refscan_recordResolutions_to_src_edit_text_positionOf from src_edit_refscan::recordResolutions to src_edit_text::positionOf;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_refscan_resolvePrefixes_to_src_shared_model_names_quoteName from src_edit_refscan::resolvePrefixes to src_shared_model_names::quoteName;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_refscan_scanReferences_to_src_edit_refscan_recordResolutions from src_edit_refscan::scanReferences to src_edit_refscan::recordResolutions;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_refscan_scanReferences_to_src_edit_refscan_walkReferences from src_edit_refscan::scanReferences to src_edit_refscan::walkReferences;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_refscan_scanReferences_to_src_edit_text_positionOf from src_edit_refscan::scanReferences to src_edit_text::positionOf;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_refscan_scanReferences_to_src_shared_model_names_unquoteName from src_edit_refscan::scanReferences to src_shared_model_names::unquoteName;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_refscan_snapshotResolutions_to_src_edit_refscan_recordResolutions from src_edit_refscan::snapshotResolutions to src_edit_refscan::recordResolutions;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_refscan_snapshotResolutions_to_src_edit_refscan_walkReferences from src_edit_refscan::snapshotResolutions to src_edit_refscan::walkReferences;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_refscan_walkReferences_to_src_edit_decl_declarationTokens from src_edit_refscan::walkReferences to src_edit_decl::declarationTokens;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_refscan_walkReferences_to_src_edit_decl_findRuns from src_edit_refscan::walkReferences to src_edit_decl::findRuns;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_refscan_walkReferences_to_src_edit_decl_nameTokens from src_edit_refscan::walkReferences to src_edit_decl::nameTokens;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_refscan_walkReferences_to_src_edit_refscan_resolvePrefixes from src_edit_refscan::walkReferences to src_edit_refscan::resolvePrefixes;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_refscan_walkReferences_to_src_shared_model_names_splitQualified from src_edit_refscan::walkReferences to src_shared_model_names::splitQualified;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_related_relatedElements_to_src_edit_refscan_walkReferences from src_edit_related::relatedElements to src_edit_refscan::walkReferences;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_relationship_kinds_refusalText_to_src_edit_guard_describeElement from src_edit_relationship_kinds::refusalText to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_relationship_kinds_relationshipKinds_to_src_edit_connect_planAllocate from src_edit_relationship_kinds::relationshipKinds to src_edit_connect::planAllocate;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_relationship_kinds_relationshipKinds_to_src_edit_connect_planDependency from src_edit_relationship_kinds::relationshipKinds to src_edit_connect::planDependency;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_relationship_kinds_relationshipKinds_to_src_edit_connect_planSatisfy from src_edit_relationship_kinds::relationshipKinds to src_edit_connect::planSatisfy;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_relationship_kinds_relationshipKinds_to_src_edit_guard_describeElement from src_edit_relationship_kinds::relationshipKinds to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_relationship_kinds_relationshipKinds_to_src_edit_relationship_kinds_refusalText from src_edit_relationship_kinds::relationshipKinds to src_edit_relationship_kinds::refusalText;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_relationship_kinds_relationshipKinds_to_src_edit_requirements_planDerivation from src_edit_relationship_kinds::relationshipKinds to src_edit_requirements::planDerivation;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_relationship_kinds_relationshipKinds_to_src_edit_requirements_planVerify from src_edit_relationship_kinds::relationshipKinds to src_edit_requirements::planVerify;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_relationship_kinds_relationshipKinds_to_src_edit_specialize_planSpecialize from src_edit_relationship_kinds::relationshipKinds to src_edit_specialize::planSpecialize;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_relationship_kinds_relationshipKinds_to_src_edit_specialize_planSubset from src_edit_relationship_kinds::relationshipKinds to src_edit_specialize::planSubset;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_relationship_kinds_relationshipKinds_to_src_edit_specialize_specializationProblem from src_edit_relationship_kinds::relationshipKinds to src_edit_specialize::specializationProblem;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_relationship_kinds_relationshipKinds_to_src_edit_specialize_subsettingProblem from src_edit_relationship_kinds::relationshipKinds to src_edit_specialize::subsettingProblem;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_relationship_kinds_relationshipKinds_to_src_edit_use_case_includeProblem from src_edit_relationship_kinds::relationshipKinds to src_edit_use_case::includeProblem;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_relationship_kinds_relationshipKinds_to_src_edit_use_case_planInclude from src_edit_relationship_kinds::relationshipKinds to src_edit_use_case::planInclude;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_relationship_kinds_relationshipKinds_to_src_shared_model_behavior_isActionNode from src_edit_relationship_kinds::relationshipKinds to src_shared_model_behavior::isActionNode;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_relationship_kinds_relationshipKinds_to_src_shared_model_behavior_isControlNode from src_edit_relationship_kinds::relationshipKinds to src_shared_model_behavior::isControlNode;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_relationship_kinds_relationshipKinds_to_src_shared_model_behavior_isStateNode from src_edit_relationship_kinds::relationshipKinds to src_shared_model_behavior::isStateNode;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_rename_collides_to_src_shared_model_names_quoteName from src_edit_rename::collides to src_shared_model_names::quoteName;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_rename_planRename_to_src_edit_guard_checkElement from src_edit_rename::planRename to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_rename_planRename_to_src_edit_guard_describeElement from src_edit_rename::planRename to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_rename_planRename_to_src_edit_refscan_scanReferences from src_edit_rename::planRename to src_edit_refscan::scanReferences;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_rename_planRename_to_src_edit_rename_collides from src_edit_rename::planRename to src_edit_rename::collides;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_rename_planRename_to_src_edit_rename_namedOwnerQn from src_edit_rename::planRename to src_edit_rename::namedOwnerQn;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_rename_planRename_to_src_edit_rename_updateDiagrams from src_edit_rename::planRename to src_edit_rename::updateDiagrams;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_rename_planRename_to_src_edit_types_fail from src_edit_rename::planRename to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_rename_planRename_to_src_edit_validate_checkResolutionPreserved from src_edit_rename::planRename to src_edit_validate::checkResolutionPreserved;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_rename_planRename_to_src_edit_validate_validatePlan from src_edit_rename::planRename to src_edit_validate::validatePlan;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_rename_planRename_to_src_shared_model_names_quoteName from src_edit_rename::planRename to src_shared_model_names::quoteName;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_rename_planRename_to_src_shared_model_names_splitQualified from src_edit_rename::planRename to src_shared_model_names::splitQualified;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_rename_segKey_to_src_shared_model_names_splitQualified from src_edit_rename::segKey to src_shared_model_names::splitQualified;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_rename_updateDiagrams_to_src_edit_hash_sourceOf from src_edit_rename::updateDiagrams to src_edit_hash::sourceOf;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_rename_updateDiagrams_to_src_edit_rename_segKey from src_edit_rename::updateDiagrams to src_edit_rename::segKey;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_rename_updateDiagrams_to_src_edit_types_fail from src_edit_rename::updateDiagrams to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_rename_updateDiagrams_to_src_shared_diagram_format_parseDiagram from src_edit_rename::updateDiagrams to src_shared_diagram_format::parseDiagram;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_rename_updateDiagrams_to_src_shared_diagram_format_serializeDiagram from src_edit_rename::updateDiagrams to src_shared_diagram_format::serializeDiagram;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_repair_planConvert_to_src_edit_decl_declarationTokens from src_edit_repair::planConvert to src_edit_decl::declarationTokens;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_repair_planConvert_to_src_edit_guard_checkElement from src_edit_repair::planConvert to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_repair_planConvert_to_src_edit_guard_describeElement from src_edit_repair::planConvert to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_repair_planConvert_to_src_edit_repair_convertTargets from src_edit_repair::planConvert to src_edit_repair::convertTargets;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_repair_planConvert_to_src_edit_types_fail from src_edit_repair::planConvert to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_repair_planConvert_to_src_edit_validate_validatePlan from src_edit_repair::planConvert to src_edit_validate::validatePlan;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_repair_planReplaceReference_to_src_edit_decl_declarationTokens from src_edit_repair::planReplaceReference to src_edit_decl::declarationTokens;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_repair_planReplaceReference_to_src_edit_decl_findRuns from src_edit_repair::planReplaceReference to src_edit_decl::findRuns;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_repair_planReplaceReference_to_src_edit_guard_checkElement from src_edit_repair::planReplaceReference to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_repair_planReplaceReference_to_src_edit_guard_describeElement from src_edit_repair::planReplaceReference to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_repair_planReplaceReference_to_src_edit_refs_importEdits from src_edit_repair::planReplaceReference to src_edit_refs::importEdits;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_repair_planReplaceReference_to_src_edit_refs_referenceText from src_edit_repair::planReplaceReference to src_edit_refs::referenceText;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_repair_planReplaceReference_to_src_edit_types_fail from src_edit_repair::planReplaceReference to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_repair_planReplaceReference_to_src_edit_validate_validatePlan from src_edit_repair::planReplaceReference to src_edit_validate::validatePlan;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_repair_planReplaceReference_to_src_shared_model_names_quoteName from src_edit_repair::planReplaceReference to src_shared_model_names::quoteName;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_repair_planReverse_to_src_edit_decl_declarationTokens from src_edit_repair::planReverse to src_edit_decl::declarationTokens;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_repair_planReverse_to_src_edit_decl_findRuns from src_edit_repair::planReverse to src_edit_decl::findRuns;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_repair_planReverse_to_src_edit_guard_checkElement from src_edit_repair::planReverse to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_repair_planReverse_to_src_edit_guard_describeElement from src_edit_repair::planReverse to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_repair_planReverse_to_src_edit_types_fail from src_edit_repair::planReverse to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_repair_planReverse_to_src_edit_validate_validatePlan from src_edit_repair::planReverse to src_edit_validate::validatePlan;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirement_parts_planAddFramedConcern_to_src_edit_guard_describeElement from src_edit_requirement_parts::planAddFramedConcern to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirement_parts_planAddFramedConcern_to_src_edit_insert_nameClash from src_edit_requirement_parts::planAddFramedConcern to src_edit_insert::nameClash;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirement_parts_planAddFramedConcern_to_src_edit_types_fail from src_edit_requirement_parts::planAddFramedConcern to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirement_parts_planAddRequirementConstraint_to_src_edit_guard_describeElement from src_edit_requirement_parts::planAddRequirementConstraint to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirement_parts_planAddRequirementConstraint_to_src_edit_insert_nameClash from src_edit_requirement_parts::planAddRequirementConstraint to src_edit_insert::nameClash;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirement_parts_planAddRequirementConstraint_to_src_edit_requirement_parts_constraintExpressionProblem from src_edit_requirement_parts::planAddRequirementConstraint to src_edit_requirement_parts::constraintExpressionProblem;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirement_parts_planAddRequirementConstraint_to_src_edit_types_fail from src_edit_requirement_parts::planAddRequirementConstraint to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirement_parts_planAddStakeholder_to_src_edit_guard_checkElement from src_edit_requirement_parts::planAddStakeholder to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirement_parts_planAddStakeholder_to_src_edit_guard_describeElement from src_edit_requirement_parts::planAddStakeholder to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirement_parts_planAddStakeholder_to_src_edit_insert_buildDeclaration from src_edit_requirement_parts::planAddStakeholder to src_edit_insert::buildDeclaration;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirement_parts_planAddStakeholder_to_src_edit_insert_insertWithImports from src_edit_requirement_parts::planAddStakeholder to src_edit_insert::insertWithImports;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirement_parts_planAddStakeholder_to_src_edit_insert_nameClash from src_edit_requirement_parts::planAddStakeholder to src_edit_insert::nameClash;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirement_parts_planAddStakeholder_to_src_edit_refs_referenceText from src_edit_requirement_parts::planAddStakeholder to src_edit_refs::referenceText;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirement_parts_planAddStakeholder_to_src_edit_requirement_parts_stakeholderProblem from src_edit_requirement_parts::planAddStakeholder to src_edit_requirement_parts::stakeholderProblem;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirement_parts_planAddStakeholder_to_src_edit_types_fail from src_edit_requirement_parts::planAddStakeholder to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirement_parts_planAddStakeholder_to_src_edit_validate_validatePlan from src_edit_requirement_parts::planAddStakeholder to src_edit_validate::validatePlan;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirement_parts_planAddStakeholder_to_src_shared_requirement_kind_isRequirement from src_edit_requirement_parts::planAddStakeholder to src_shared_requirement_kind::isRequirement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirement_parts_stakeholderProblem_to_src_edit_guard_describeElement from src_edit_requirement_parts::stakeholderProblem to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planAddParagraph_to_src_edit_comment_newCommentDecl from src_edit_requirements::planAddParagraph to src_edit_comment::newCommentDecl;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planAddParagraph_to_src_edit_comment_trimBlankLines from src_edit_requirements::planAddParagraph to src_edit_comment::trimBlankLines;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planAddParagraph_to_src_edit_guard_checkElement from src_edit_requirements::planAddParagraph to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planAddParagraph_to_src_edit_guard_describeElement from src_edit_requirements::planAddParagraph to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planAddParagraph_to_src_edit_insert_insertWithImports from src_edit_requirements::planAddParagraph to src_edit_insert::insertWithImports;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planAddParagraph_to_src_edit_text_detectEol from src_edit_requirements::planAddParagraph to src_edit_text::detectEol;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planAddParagraph_to_src_edit_types_fail from src_edit_requirements::planAddParagraph to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planAddParagraph_to_src_edit_validate_validatePlan from src_edit_requirements::planAddParagraph to src_edit_validate::validatePlan;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planAddParagraph_to_src_shared_terminator_escapeTerminator from src_edit_requirements::planAddParagraph to src_shared_terminator::escapeTerminator;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planAddSection_to_src_edit_guard_checkElement from src_edit_requirements::planAddSection to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planAddSection_to_src_edit_guard_describeElement from src_edit_requirements::planAddSection to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planAddSection_to_src_edit_insert_insertWithImports from src_edit_requirements::planAddSection to src_edit_insert::insertWithImports;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planAddSection_to_src_edit_insert_nameClash from src_edit_requirements::planAddSection to src_edit_insert::nameClash;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planAddSection_to_src_edit_refs_enclosingPackage from src_edit_requirements::planAddSection to src_edit_refs::enclosingPackage;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planAddSection_to_src_edit_requirements_positionBefore from src_edit_requirements::planAddSection to src_edit_requirements::positionBefore;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planAddSection_to_src_edit_text_detectEol from src_edit_requirements::planAddSection to src_edit_text::detectEol;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planAddSection_to_src_edit_text_detectIndentUnit from src_edit_requirements::planAddSection to src_edit_text::detectIndentUnit;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planAddSection_to_src_edit_types_fail from src_edit_requirements::planAddSection to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planAddSection_to_src_shared_model_names_quoteName from src_edit_requirements::planAddSection to src_shared_model_names::quoteName;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planDerivation_to_src_edit_guard_checkElement from src_edit_requirements::planDerivation to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planDerivation_to_src_edit_guard_describeElement from src_edit_requirements::planDerivation to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planDerivation_to_src_edit_insert_insertWithImports from src_edit_requirements::planDerivation to src_edit_insert::insertWithImports;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planDerivation_to_src_edit_refs_enclosingPackage from src_edit_requirements::planDerivation to src_edit_refs::enclosingPackage;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planDerivation_to_src_edit_text_detectEol from src_edit_requirements::planDerivation to src_edit_text::detectEol;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planDerivation_to_src_edit_text_detectIndentUnit from src_edit_requirements::planDerivation to src_edit_text::detectIndentUnit;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planDerivation_to_src_edit_types_fail from src_edit_requirements::planDerivation to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planDerivation_to_src_requirements_relations_derivationForm from src_edit_requirements::planDerivation to src_requirements_relations::derivationForm;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planDerivation_to_src_requirements_relations_derivationOf from src_edit_requirements::planDerivation to src_requirements_relations::derivationOf;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planDerivation_to_src_shared_requirement_kind_isRequirement from src_edit_requirements::planDerivation to src_shared_requirement_kind::isRequirement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planMoveMember_to_src_edit_body_insertDecls from src_edit_requirements::planMoveMember to src_edit_body::insertDecls;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planMoveMember_to_src_edit_guard_checkElement from src_edit_requirements::planMoveMember to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planMoveMember_to_src_edit_guard_describeElement from src_edit_requirements::planMoveMember to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planMoveMember_to_src_edit_insert_nameClash from src_edit_requirements::planMoveMember to src_edit_insert::nameClash;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planMoveMember_to_src_edit_requirements_positionBefore from src_edit_requirements::planMoveMember to src_edit_requirements::positionBefore;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planMoveMember_to_src_edit_text_applyEdits from src_edit_requirements::planMoveMember to src_edit_text::applyEdits;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planMoveMember_to_src_edit_types_fail from src_edit_requirements::planMoveMember to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planMoveMember_to_src_edit_validate_checkResolutionPreserved from src_edit_requirements::planMoveMember to src_edit_validate::checkResolutionPreserved;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planMoveMember_to_src_edit_validate_validatePlan from src_edit_requirements::planMoveMember to src_edit_validate::validatePlan;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planRemoveDerivation_to_src_edit_guard_describeElement from src_edit_requirements::planRemoveDerivation to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planRemoveDerivation_to_src_edit_types_fail from src_edit_requirements::planRemoveDerivation to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planRemoveDerivation_to_src_requirements_relations_derivationOf from src_edit_requirements::planRemoveDerivation to src_requirements_relations::derivationOf;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planRemoveSatisfy_to_src_edit_guard_describeElement from src_edit_requirements::planRemoveSatisfy to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planRemoveSatisfy_to_src_edit_types_fail from src_edit_requirements::planRemoveSatisfy to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planRemoveVerify_to_src_edit_guard_describeElement from src_edit_requirements::planRemoveVerify to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planRemoveVerify_to_src_edit_types_fail from src_edit_requirements::planRemoveVerify to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planRemoveVerify_to_src_requirements_relations_isVerifyStatement from src_edit_requirements::planRemoveVerify to src_requirements_relations::isVerifyStatement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planVerify_to_src_edit_guard_checkElement from src_edit_requirements::planVerify to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planVerify_to_src_edit_guard_describeElement from src_edit_requirements::planVerify to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planVerify_to_src_edit_insert_insertWithImports from src_edit_requirements::planVerify to src_edit_insert::insertWithImports;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planVerify_to_src_edit_insert_nameClash from src_edit_requirements::planVerify to src_edit_insert::nameClash;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planVerify_to_src_edit_refs_enclosingPackage from src_edit_requirements::planVerify to src_edit_refs::enclosingPackage;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planVerify_to_src_edit_text_detectEol from src_edit_requirements::planVerify to src_edit_text::detectEol;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planVerify_to_src_edit_text_detectIndentUnit from src_edit_requirements::planVerify to src_edit_text::detectIndentUnit;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planVerify_to_src_edit_types_fail from src_edit_requirements::planVerify to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planVerify_to_src_requirements_relations_isVerificationCase from src_edit_requirements::planVerify to src_requirements_relations::isVerificationCase;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planVerify_to_src_requirements_relations_isVerifyStatement from src_edit_requirements::planVerify to src_requirements_relations::isVerifyStatement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planVerify_to_src_requirements_relations_verifiedRequirement from src_edit_requirements::planVerify to src_requirements_relations::verifiedRequirement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planVerify_to_src_shared_model_names_quoteName from src_edit_requirements::planVerify to src_shared_model_names::quoteName;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_planVerify_to_src_shared_requirement_kind_isRequirement from src_edit_requirements::planVerify to src_shared_requirement_kind::isRequirement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_requirements_positionBefore_to_src_edit_decl_attachedStart from src_edit_requirements::positionBefore to src_edit_decl::attachedStart;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_specialize_planSpecialize_to_src_edit_decl_declarationTokens from src_edit_specialize::planSpecialize to src_edit_decl::declarationTokens;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_specialize_planSpecialize_to_src_edit_decl_findRuns from src_edit_specialize::planSpecialize to src_edit_decl::findRuns;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_specialize_planSpecialize_to_src_edit_guard_checkElement from src_edit_specialize::planSpecialize to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_specialize_planSpecialize_to_src_edit_guard_describeElement from src_edit_specialize::planSpecialize to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_specialize_planSpecialize_to_src_edit_refs_importEdits from src_edit_specialize::planSpecialize to src_edit_refs::importEdits;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_specialize_planSpecialize_to_src_edit_refs_referenceText from src_edit_specialize::planSpecialize to src_edit_refs::referenceText;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_specialize_planSpecialize_to_src_edit_types_fail from src_edit_specialize::planSpecialize to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_specialize_planSpecialize_to_src_edit_validate_validatePlan from src_edit_specialize::planSpecialize to src_edit_validate::validatePlan;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_specialize_planSubset_to_src_edit_guard_checkElement from src_edit_specialize::planSubset to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_specialize_planSubset_to_src_edit_guard_describeElement from src_edit_specialize::planSubset to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_specialize_planSubset_to_src_edit_refs_importEdits from src_edit_specialize::planSubset to src_edit_refs::importEdits;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_specialize_planSubset_to_src_edit_refs_referenceText from src_edit_specialize::planSubset to src_edit_refs::referenceText;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_specialize_planSubset_to_src_edit_shorthand_planSetSubsetting from src_edit_specialize::planSubset to src_edit_shorthand::planSetSubsetting;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_specialize_planSubset_to_src_edit_specialize_subsettingProblem from src_edit_specialize::planSubset to src_edit_specialize::subsettingProblem;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_specialize_planSubset_to_src_edit_types_fail from src_edit_specialize::planSubset to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_specialize_planSubset_to_src_edit_validate_validatePlan from src_edit_specialize::planSubset to src_edit_validate::validatePlan;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_specialize_planSubset_to_src_shared_model_inherited_inheritedMembers from src_edit_specialize::planSubset to src_shared_model_inherited::inheritedMembers;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_specialize_planSubset_to_src_shared_model_names_quoteName from src_edit_specialize::planSubset to src_shared_model_names::quoteName;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_specialize_specializationProblem_to_src_edit_guard_describeElement from src_edit_specialize::specializationProblem to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_specialize_subsettingProblem_to_src_edit_guard_describeElement from src_edit_specialize::subsettingProblem to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_tagging_metadataParts_to_src_edit_refs_importEdits from src_edit_tagging::metadataParts to src_edit_refs::importEdits;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_tagging_metadataParts_to_src_edit_refs_referenceText from src_edit_tagging::metadataParts to src_edit_refs::referenceText;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_tagging_metadataParts_to_src_edit_tagging_valueText from src_edit_tagging::metadataParts to src_edit_tagging::valueText;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_tagging_metadataParts_to_src_edit_types_fail from src_edit_tagging::metadataParts to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_tagging_metadataParts_to_src_edit_validate_checkResolutionPreserved from src_edit_tagging::metadataParts to src_edit_validate::checkResolutionPreserved;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_tagging_planAddMetadata_to_src_edit_guard_checkElement from src_edit_tagging::planAddMetadata to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_tagging_planAddMetadata_to_src_edit_guard_describeElement from src_edit_tagging::planAddMetadata to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_tagging_planAddMetadata_to_src_edit_insert_insertWithImports from src_edit_tagging::planAddMetadata to src_edit_insert::insertWithImports;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_tagging_planAddMetadata_to_src_edit_refs_importEdits from src_edit_tagging::planAddMetadata to src_edit_refs::importEdits;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_tagging_planAddMetadata_to_src_edit_tagging_metadataParts from src_edit_tagging::planAddMetadata to src_edit_tagging::metadataParts;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_tagging_planAddMetadata_to_src_edit_types_fail from src_edit_tagging::planAddMetadata to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_tagging_planAddMetadata_to_src_edit_validate_validatePlan from src_edit_tagging::planAddMetadata to src_edit_validate::validatePlan;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_tagging_planRemoveMetadata_to_src_edit_delete_deleteEdit from src_edit_tagging::planRemoveMetadata to src_edit_delete::deleteEdit;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_tagging_planRemoveMetadata_to_src_edit_guard_checkElement from src_edit_tagging::planRemoveMetadata to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_tagging_planRemoveMetadata_to_src_edit_guard_describeElement from src_edit_tagging::planRemoveMetadata to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_tagging_planRemoveMetadata_to_src_edit_types_fail from src_edit_tagging::planRemoveMetadata to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_tagging_planRemoveMetadata_to_src_edit_validate_validatePlan from src_edit_tagging::planRemoveMetadata to src_edit_validate::validatePlan;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_tagging_planSetValue_to_src_edit_decl_declarationTokens from src_edit_tagging::planSetValue to src_edit_decl::declarationTokens;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_tagging_planSetValue_to_src_edit_guard_checkElement from src_edit_tagging::planSetValue to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_tagging_planSetValue_to_src_edit_guard_describeElement from src_edit_tagging::planSetValue to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_tagging_planSetValue_to_src_edit_tagging_valueText from src_edit_tagging::planSetValue to src_edit_tagging::valueText;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_tagging_planSetValue_to_src_edit_types_fail from src_edit_tagging::planSetValue to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_tagging_planSetValue_to_src_edit_validate_validatePlan from src_edit_tagging::planSetValue to src_edit_validate::validatePlan;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_tagging_planWithMetadata_to_src_edit_refs_importEdits from src_edit_tagging::planWithMetadata to src_edit_refs::importEdits;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_tagging_planWithMetadata_to_src_edit_tagging_metadataParts from src_edit_tagging::planWithMetadata to src_edit_tagging::metadataParts;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_tagging_planWithMetadata_to_src_edit_text_detectIndentUnit from src_edit_tagging::planWithMetadata to src_edit_text::detectIndentUnit;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_tagging_planWithMetadata_to_src_edit_types_fail from src_edit_tagging::planWithMetadata to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_tagging_planWithMetadata_to_src_edit_validate_validatePlan from src_edit_tagging::planWithMetadata to src_edit_validate::validatePlan;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_text_lineIndent_to_src_edit_text_lineStart from src_edit_text::lineIndent to src_edit_text::lineStart;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_text_startsOwnLine_to_src_edit_text_lineStart from src_edit_text::startsOwnLine to src_edit_text::lineStart;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_use_case_includeProblem_to_src_edit_guard_describeElement from src_edit_use_case::includeProblem to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_use_case_includeProblem_to_src_edit_use_case_isUseCase from src_edit_use_case::includeProblem to src_edit_use_case::isUseCase;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_use_case_planInclude_to_src_edit_guard_checkElement from src_edit_use_case::planInclude to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_use_case_planInclude_to_src_edit_guard_describeElement from src_edit_use_case::planInclude to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_use_case_planInclude_to_src_edit_insert_buildDeclaration from src_edit_use_case::planInclude to src_edit_insert::buildDeclaration;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_use_case_planInclude_to_src_edit_insert_insertWithImports from src_edit_use_case::planInclude to src_edit_insert::insertWithImports;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_use_case_planInclude_to_src_edit_insert_nameClash from src_edit_use_case::planInclude to src_edit_insert::nameClash;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_use_case_planInclude_to_src_edit_types_fail from src_edit_use_case::planInclude to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_use_case_planInclude_to_src_edit_use_case_includeProblem from src_edit_use_case::planInclude to src_edit_use_case::includeProblem;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_use_case_planInclude_to_src_edit_validate_validatePlan from src_edit_use_case::planInclude to src_edit_validate::validatePlan;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_validate_checkResolutionPreserved_to_src_edit_refscan_resolutionKey from src_edit_validate::checkResolutionPreserved to src_edit_refscan::resolutionKey;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_validate_checkResolutionPreserved_to_src_edit_refscan_snapshotResolutions from src_edit_validate::checkResolutionPreserved to src_edit_refscan::snapshotResolutions;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_validate_checkResolutionPreserved_to_src_edit_text_applyEdits from src_edit_validate::checkResolutionPreserved to src_edit_text::applyEdits;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_validate_checkResolutionPreserved_to_src_edit_text_groupByUri from src_edit_validate::checkResolutionPreserved to src_edit_text::groupByUri;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_validate_checkResolutionPreserved_to_src_edit_types_fail from src_edit_validate::checkResolutionPreserved to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_validate_checkResolutionPreserved_to_src_edit_validate_mapOffset from src_edit_validate::checkResolutionPreserved to src_edit_validate::mapOffset;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_validate_validatePlan_to_src_edit_hash_sourceOf from src_edit_validate::validatePlan to src_edit_hash::sourceOf;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_validate_validatePlan_to_src_edit_text_applyEdits from src_edit_validate::validatePlan to src_edit_text::applyEdits;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_validate_validatePlan_to_src_edit_text_groupByUri from src_edit_validate::validatePlan to src_edit_text::groupByUri;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_validate_validatePlan_to_src_edit_types_fail from src_edit_validate::validatePlan to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_validate_validatePlan_to_src_model_defaultDocumentParser from src_edit_validate::validatePlan to src_model::defaultDocumentParser;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_variability_choiceText_to_src_shared_model_names_quoteName from src_edit_variability::choiceText to src_shared_model_names::quoteName;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_variability_choiceText_to_src_shared_model_variability_variantName from src_edit_variability::choiceText to src_shared_model_variability::variantName;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_variability_chosenVariant_to_src_edit_variability_headOf from src_edit_variability::chosenVariant to src_edit_variability::headOf;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_variability_chosenVariant_to_src_edit_variability_valueSpan from src_edit_variability::chosenVariant to src_edit_variability::valueSpan;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_variability_chosenVariant_to_src_shared_model_names_splitQualified from src_edit_variability::chosenVariant to src_shared_model_names::splitQualified;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_variability_chosenVariant_to_src_shared_model_variability_variantName from src_edit_variability::chosenVariant to src_shared_model_variability::variantName;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_variability_chosenVariant_to_src_shared_model_variability_variantsOf from src_edit_variability::chosenVariant to src_shared_model_variability::variantsOf;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_variability_planAddVariant_to_src_edit_guard_checkElement from src_edit_variability::planAddVariant to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_variability_planAddVariant_to_src_edit_guard_describeElement from src_edit_variability::planAddVariant to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_variability_planAddVariant_to_src_edit_insert_insertWithImports from src_edit_variability::planAddVariant to src_edit_insert::insertWithImports;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_variability_planAddVariant_to_src_edit_insert_nameClash from src_edit_variability::planAddVariant to src_edit_insert::nameClash;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_variability_planAddVariant_to_src_edit_types_fail from src_edit_variability::planAddVariant to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_variability_planAddVariant_to_src_edit_validate_validatePlan from src_edit_variability::planAddVariant to src_edit_validate::validatePlan;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_variability_planAddVariant_to_src_shared_model_variability_isVariation from src_edit_variability::planAddVariant to src_shared_model_variability::isVariation;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_variability_planCreateVariation_to_src_edit_guard_checkElement from src_edit_variability::planCreateVariation to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_variability_planCreateVariation_to_src_edit_guard_describeElement from src_edit_variability::planCreateVariation to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_variability_planCreateVariation_to_src_edit_insert_buildDeclaration from src_edit_variability::planCreateVariation to src_edit_insert::buildDeclaration;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_variability_planCreateVariation_to_src_edit_insert_insertWithImports from src_edit_variability::planCreateVariation to src_edit_insert::insertWithImports;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_variability_planCreateVariation_to_src_edit_insert_nameClash from src_edit_variability::planCreateVariation to src_edit_insert::nameClash;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_variability_planCreateVariation_to_src_edit_text_detectIndentUnit from src_edit_variability::planCreateVariation to src_edit_text::detectIndentUnit;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_variability_planCreateVariation_to_src_edit_types_fail from src_edit_variability::planCreateVariation to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_variability_planCreateVariation_to_src_edit_validate_validatePlan from src_edit_variability::planCreateVariation to src_edit_validate::validatePlan;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_variability_planMarkVariant_to_src_edit_guard_checkElement from src_edit_variability::planMarkVariant to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_variability_planMarkVariant_to_src_edit_guard_describeElement from src_edit_variability::planMarkVariant to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_variability_planMarkVariant_to_src_edit_types_fail from src_edit_variability::planMarkVariant to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_variability_planMarkVariant_to_src_edit_validate_validatePlan from src_edit_variability::planMarkVariant to src_edit_validate::validatePlan;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_variability_planMarkVariant_to_src_shared_model_variability_isVariant from src_edit_variability::planMarkVariant to src_shared_model_variability::isVariant;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_variability_planMarkVariant_to_src_shared_model_variability_isVariation from src_edit_variability::planMarkVariant to src_shared_model_variability::isVariation;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_variability_planMarkVariant_to_src_shared_model_variability_leadingWords from src_edit_variability::planMarkVariant to src_shared_model_variability::leadingWords;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_variability_planSetVariant_to_src_edit_delete_planDeleteElement from src_edit_variability::planSetVariant to src_edit_delete::planDeleteElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_variability_planSetVariant_to_src_edit_guard_checkElement from src_edit_variability::planSetVariant to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_variability_planSetVariant_to_src_edit_guard_describeElement from src_edit_variability::planSetVariant to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_variability_planSetVariant_to_src_edit_redefine_planRedefine from src_edit_variability::planSetVariant to src_edit_redefine::planRedefine;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_variability_planSetVariant_to_src_edit_types_fail from src_edit_variability::planSetVariant to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_variability_planSetVariant_to_src_edit_validate_validatePlan from src_edit_variability::planSetVariant to src_edit_validate::validatePlan;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_variability_planSetVariant_to_src_edit_variability_choiceMember from src_edit_variability::planSetVariant to src_edit_variability::choiceMember;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_variability_planSetVariant_to_src_edit_variability_choiceText from src_edit_variability::planSetVariant to src_edit_variability::choiceText;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_variability_planSetVariant_to_src_edit_variability_headOf from src_edit_variability::planSetVariant to src_edit_variability::headOf;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_variability_planSetVariant_to_src_edit_variability_valueSpan from src_edit_variability::planSetVariant to src_edit_variability::valueSpan;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_variability_planSetVariant_to_src_shared_model_variability_variantName from src_edit_variability::planSetVariant to src_shared_model_variability::variantName;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_variability_planSetVariant_to_src_shared_model_variability_variantsOf from src_edit_variability::planSetVariant to src_shared_model_variability::variantsOf;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_variability_planSetVariation_to_src_edit_guard_checkElement from src_edit_variability::planSetVariation to src_edit_guard::checkElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_variability_planSetVariation_to_src_edit_guard_describeElement from src_edit_variability::planSetVariation to src_edit_guard::describeElement;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_variability_planSetVariation_to_src_edit_types_fail from src_edit_variability::planSetVariation to src_edit_types::fail;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_variability_planSetVariation_to_src_edit_validate_validatePlan from src_edit_variability::planSetVariation to src_edit_validate::validatePlan;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_variability_planSetVariation_to_src_shared_model_variability_isVariant from src_edit_variability::planSetVariation to src_shared_model_variability::isVariant;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_variability_planSetVariation_to_src_shared_model_variability_isVariation from src_edit_variability::planSetVariation to src_shared_model_variability::isVariation;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_edit_variability_planSetVariation_to_src_shared_model_variability_leadingWords from src_edit_variability::planSetVariation to src_shared_model_variability::leadingWords;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_extension_activate_to_src_agent_tools_editor_surfaces_textSelectionOf from src_extension::activate to src_agent_tools_editor_surfaces::textSelectionOf;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_extension_activate_to_src_client_project_commands_registerProjectCommands from src_extension::activate to src_client_project_commands::registerProjectCommands;
@@ -16056,6 +12901,8 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_extension_activate_to_src_diagram_resolve_makeSourceMapper from src_extension::activate to src_diagram_resolve::makeSourceMapper;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_extension_activate_to_src_diagram_selection_follow_ignoreRestoredSelection from src_extension::activate to src_diagram_selection_follow::ignoreRestoredSelection;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_extension_activate_to_src_diagram_selection_follow_selectionForOpenDiagrams from src_extension::activate to src_diagram_selection_follow::selectionForOpenDiagrams;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_extension_activate_to_src_diagram_selection_follow_shouldFollowInTree from src_extension::activate to src_diagram_selection_follow::shouldFollowInTree;
@@ -16071,8 +12918,6 @@ package PhysicalModel {
     dependency call_src_extension_activate_to_src_requirements_commands_registerRequirementsCommands from src_extension::activate to src_requirements_commands::registerRequirementsCommands;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_extension_activate_to_src_tree_library_commands_registerLibraryCommands from src_extension::activate to src_tree_library_commands::registerLibraryCommands;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_extension_activate_to_src_tree_new_entry_newEntryTarget from src_extension::activate to src_tree_new_entry::newEntryTarget;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_logger_logEvent_to_src_logger_formatEvent from src_logger::logEvent to src_logger::formatEvent;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
@@ -16123,36 +12968,6 @@ package PhysicalModel {
     dependency call_src_mcp_server_startMcpServer_to_src_mcp_server_tokenMatches from src_mcp_server::startMcpServer to src_mcp_server::tokenMatches;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_mcp_tool_contract_lmToolManifest_to_src_mcp_tool_contract_contractTools from src_mcp_tool_contract::lmToolManifest to src_mcp_tool_contract::contractTools;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_model_antlr_builder_documentFromParse_to_src_model_antlr_builder_buildDocumentModel from src_model_antlr_builder::documentFromParse to src_model_antlr_builder::buildDocumentModel;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_model_antlr_builder_documentFromParse_to_src_model_antlr_builder_mapSyntaxErrors from src_model_antlr_builder::documentFromParse to src_model_antlr_builder::mapSyntaxErrors;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_model_antlr_parser_antlrDocumentParser_to_src_model_antlr_builder_documentFromParse from src_model_antlr_parser::antlrDocumentParser to src_model_antlr_builder::documentFromParse;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_model_antlr_parser_antlrDocumentParser_to_src_model_antlr_builder_mapSyntaxErrors from src_model_antlr_parser::antlrDocumentParser to src_model_antlr_builder::mapSyntaxErrors;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_model_antlr_parser_antlrDocumentParser_to_src_parser_parse_parse from src_model_antlr_parser::antlrDocumentParser to src_parser_parse::parse;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_model_antlr_parser_antlrDocumentParser_to_src_parser_parse_tryFastParse from src_model_antlr_parser::antlrDocumentParser to src_parser_parse::tryFastParse;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_model_antlr_parser_antlrDocumentParser_to_src_shared_model_types_emptyModel from src_model_antlr_parser::antlrDocumentParser to src_shared_model_types::emptyModel;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_model_defaultDocumentParser_to_src_model_antlr_parser_antlrDocumentParser from src_model::defaultDocumentParser to src_model_antlr_parser::antlrDocumentParser;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_model_defaultDocumentParser_to_src_model_kerml_outline_kermlOutlineParser from src_model::defaultDocumentParser to src_model_kerml_outline::kermlOutlineParser;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_model_kerml_outline_kermlOutlineParser_to_src_model_kerml_outline_buildKermlOutline from src_model_kerml_outline::kermlOutlineParser to src_model_kerml_outline::buildKermlOutline;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_model_library_cache_loadLibraryCached_to_src_model_library_collect from src_model_library_cache::loadLibraryCached to src_model_library::collect;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_model_library_cache_loadLibraryCached_to_src_model_serialize_deserializeModel from src_model_library_cache::loadLibraryCached to src_model_serialize::deserializeModel;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_model_library_cache_loadLibraryCached_to_src_model_serialize_serializeModel from src_model_library_cache::loadLibraryCached to src_model_serialize::serializeModel;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_model_library_loadLibraryChunked_to_src_model_library_collect from src_model_library::loadLibraryChunked to src_model_library::collect;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_model_library_loadLibrary_to_src_model_library_collect from src_model_library::loadLibrary to src_model_library::collect;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_model_service_browser_browseModel_to_src_model_service_browser_browserLevel from src_model_service_browser::browseModel to src_model_service_browser::browserLevel;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
@@ -16210,13 +13025,13 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_model_service_kinds_kindProblem_to_src_model_service_kinds_hasSubject from src_model_service_kinds::kindProblem to src_model_service_kinds::hasSubject;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_model_service_properties_buildProperties_to_src_edit_direction_canHaveDirection from src_model_service_properties::buildProperties to src_edit_direction::canHaveDirection;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_model_service_properties_buildProperties_to_src_edit_expression_expressionSpan from src_model_service_properties::buildProperties to src_edit_expression::expressionSpan;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_model_service_properties_buildProperties_to_src_edit_redefine_redefineProblem from src_model_service_properties::buildProperties to src_edit_redefine::redefineProblem;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_model_service_properties_buildProperties_to_src_model_service_properties_fingerprint from src_model_service_properties::buildProperties to src_model_service_properties::fingerprint;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_model_service_properties_buildProperties_to_src_shared_edit_direction_canHaveDirection from src_model_service_properties::buildProperties to src_shared_edit_direction::canHaveDirection;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_model_service_properties_buildProperties_to_src_shared_edit_expression_expressionSpan from src_model_service_properties::buildProperties to src_shared_edit_expression::expressionSpan;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_model_service_properties_buildProperties_to_src_shared_edit_redefine_redefineProblem from src_model_service_properties::buildProperties to src_shared_edit_redefine::redefineProblem;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_model_service_properties_buildProperties_to_src_shared_model_inherited_inheritedMembers from src_model_service_properties::buildProperties to src_shared_model_inherited::inheritedMembers;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
@@ -16240,41 +13055,21 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_model_service_server_ops_redefineArgs_to_src_model_service_server_ops_endOf from src_model_service_server_ops::redefineArgs to src_model_service_server_ops::endOf;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_model_service_support_nameProblem_to_src_edit_insert_nameClash from src_model_service_support::nameProblem to src_edit_insert::nameClash;
+    dependency call_src_model_service_support_nameProblem_to_src_shared_edit_insert_nameClash from src_model_service_support::nameProblem to src_shared_edit_insert::nameClash;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_model_service_support_typeCandidates_to_src_model_service_support_definitionKindFor from src_model_service_support::typeCandidates to src_model_service_support::definitionKindFor;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_model_service_support_typeCandidates_to_src_shared_model_library_uri_isLibraryUri from src_model_service_support::typeCandidates to src_shared_model_library_uri::isLibraryUri;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_model_service_undo_inverseEdits_to_src_shared_edit_text_groupByUri from src_model_service_undo::inverseEdits to src_shared_edit_text::groupByUri;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_model_service_undo_makeRecord_to_src_shared_edit_text_applyEdits from src_model_service_undo::makeRecord to src_shared_edit_text::applyEdits;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_model_service_undo_makeRecord_to_src_shared_edit_text_groupByUri from src_model_service_undo::makeRecord to src_shared_edit_text::groupByUri;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_model_service_undo_planUndo_to_src_model_service_undo_inverseEdits from src_model_service_undo::planUndo to src_model_service_undo::inverseEdits;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_model_service_vscode_host_showFailure_to_src_ui_messages_reportMessage from src_model_service_vscode_host::showFailure to src_ui_messages::reportMessage;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_parser_dfa_snapshot_extractSnapshot_to_src_parser_dfa_snapshot_atnHash from src_parser_dfa_snapshot::extractSnapshot to src_parser_dfa_snapshot::atnHash;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_parser_dfa_snapshot_loadSnapshot_to_src_parser_dfa_snapshot_atnHash from src_parser_dfa_snapshot::loadSnapshot to src_parser_dfa_snapshot::atnHash;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_parser_exact_reference_compareWithExact_to_src_parser_exact_reference_exactParse from src_parser_exact_reference::compareWithExact to src_parser_exact_reference::exactParse;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_parser_exact_reference_compareWithExact_to_src_parser_exact_reference_firstDifference from src_parser_exact_reference::compareWithExact to src_parser_exact_reference::firstDifference;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_parser_exact_reference_compareWithExact_to_src_parser_parse_tryFastParse from src_parser_exact_reference::compareWithExact to src_parser_parse::tryFastParse;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_parser_exact_reference_mutants_to_src_parser_exact_reference_seededRandom from src_parser_exact_reference::mutants to src_parser_exact_reference::seededRandom;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_parser_exact_reference_negativeCorpus_to_src_parser_exact_reference_compareWithExact from src_parser_exact_reference::negativeCorpus to src_parser_exact_reference::compareWithExact;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_parser_exact_reference_negativeCorpus_to_src_parser_exact_reference_mutants from src_parser_exact_reference::negativeCorpus to src_parser_exact_reference::mutants;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_parser_parse_core_twoStage_to_src_parser_parse_core_fastParse from src_parser_parse_core::twoStage to src_parser_parse_core::fastParse;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_parser_parse_parse_to_src_parser_parse_core_newSim from src_parser_parse::parse to src_parser_parse_core::newSim;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_parser_parse_parse_to_src_parser_parse_core_twoStage from src_parser_parse::parse to src_parser_parse_core::twoStage;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_parser_parse_parse_to_src_parser_parse_tryFastParse from src_parser_parse::parse to src_parser_parse::tryFastParse;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_parser_parse_tryFastParse_to_src_parser_parse_core_fastParse from src_parser_parse::tryFastParse to src_parser_parse_core::fastParse;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_requirements_commands_registerRequirementsCommands_to_src_command_events_registerCommand from src_requirements_commands::registerRequirementsCommands to src_command_events::registerCommand;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
@@ -16292,13 +13087,13 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_requirements_commands_registerRequirementsCommands_to_src_ui_messages_showWarning from src_requirements_commands::registerRequirementsCommands to src_ui_messages::showWarning;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_requirements_configurations_buildConfigurations_to_src_edit_variability_choiceMember from src_requirements_configurations::buildConfigurations to src_edit_variability::choiceMember;
+    dependency call_src_requirements_configurations_buildConfigurations_to_src_shared_edit_variability_choiceMember from src_requirements_configurations::buildConfigurations to src_shared_edit_variability::choiceMember;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_requirements_configurations_buildConfigurations_to_src_edit_variability_chosenVariant from src_requirements_configurations::buildConfigurations to src_edit_variability::chosenVariant;
+    dependency call_src_requirements_configurations_buildConfigurations_to_src_shared_edit_variability_chosenVariant from src_requirements_configurations::buildConfigurations to src_shared_edit_variability::chosenVariant;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_requirements_configurations_buildConfigurations_to_src_edit_variability_headOf from src_requirements_configurations::buildConfigurations to src_edit_variability::headOf;
+    dependency call_src_requirements_configurations_buildConfigurations_to_src_shared_edit_variability_headOf from src_requirements_configurations::buildConfigurations to src_shared_edit_variability::headOf;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_requirements_configurations_buildConfigurations_to_src_edit_variability_valueSpan from src_requirements_configurations::buildConfigurations to src_edit_variability::valueSpan;
+    dependency call_src_requirements_configurations_buildConfigurations_to_src_shared_edit_variability_valueSpan from src_requirements_configurations::buildConfigurations to src_shared_edit_variability::valueSpan;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_requirements_configurations_buildConfigurations_to_src_shared_model_variability_findVariationPoint from src_requirements_configurations::buildConfigurations to src_shared_model_variability::findVariationPoint;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
@@ -16408,6 +13203,84 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_requirements_view_model_scopeRoot_to_src_shared_requirement_kind_isRequirement from src_requirements_view_model::scopeRoot to src_shared_requirement_kind::isRequirement;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_shared_edit_behavior_dependentsOf_to_src_shared_model_behavior_analyze from src_shared_edit_behavior::dependentsOf to src_shared_model_behavior::analyze;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_shared_edit_behavior_freeNodeName_to_src_shared_model_inherited_inheritedMembers from src_shared_edit_behavior::freeNodeName to src_shared_model_inherited::inheritedMembers;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_shared_edit_behavior_stateActionOf_to_src_shared_model_behavior_stateActions from src_shared_edit_behavior::stateActionOf to src_shared_model_behavior::stateActions;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_shared_edit_duplicate_duplicateOwnerProblem_to_src_shared_edit_guard_describeElement from src_shared_edit_duplicate::duplicateOwnerProblem to src_shared_edit_guard::describeElement;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_shared_edit_duplicate_duplicateOwnerProblem_to_src_shared_nest_family_nestFamily from src_shared_edit_duplicate::duplicateOwnerProblem to src_shared_nest_family::nestFamily;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_shared_edit_expression_expressionSpan_to_src_shared_edit_guard_describeElement from src_shared_edit_expression::expressionSpan to src_shared_edit_guard::describeElement;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_shared_edit_expression_expressionText_to_src_shared_edit_expression_expressionSpan from src_shared_edit_expression::expressionText to src_shared_edit_expression::expressionSpan;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_shared_edit_hash_sourceMatches_to_src_shared_edit_hash_hashText from src_shared_edit_hash::sourceMatches to src_shared_edit_hash::hashText;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_shared_edit_hash_sourceOf_to_src_shared_edit_hash_hashText from src_shared_edit_hash::sourceOf to src_shared_edit_hash::hashText;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_shared_edit_hash_staleSources_to_src_shared_edit_hash_sourceMatches from src_shared_edit_hash::staleSources to src_shared_edit_hash::sourceMatches;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_shared_edit_insert_nameClash_to_src_shared_edit_guard_describeElement from src_shared_edit_insert::nameClash to src_shared_edit_guard::describeElement;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_shared_edit_insert_nameClash_to_src_shared_model_inherited_inheritedMembers from src_shared_edit_insert::nameClash to src_shared_model_inherited::inheritedMembers;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_shared_edit_insert_nameClash_to_src_shared_model_names_quoteName from src_shared_edit_insert::nameClash to src_shared_model_names::quoteName;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_shared_edit_redefine_redefinePathProblem_to_src_shared_edit_guard_describeElement from src_shared_edit_redefine::redefinePathProblem to src_shared_edit_guard::describeElement;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_shared_edit_redefine_redefinePathProblem_to_src_shared_model_library_uri_isLibraryUri from src_shared_edit_redefine::redefinePathProblem to src_shared_model_library_uri::isLibraryUri;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_shared_edit_redefine_redefineProblem_to_src_shared_edit_guard_describeElement from src_shared_edit_redefine::redefineProblem to src_shared_edit_guard::describeElement;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_shared_edit_redefine_redefineProblem_to_src_shared_model_inherited_inheritedMembers from src_shared_edit_redefine::redefineProblem to src_shared_model_inherited::inheritedMembers;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_shared_edit_redefine_redefineProblem_to_src_shared_model_library_uri_isLibraryUri from src_shared_edit_redefine::redefineProblem to src_shared_model_library_uri::isLibraryUri;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_shared_edit_redefine_redefineProblem_to_src_shared_model_names_splitQualified from src_shared_edit_redefine::redefineProblem to src_shared_model_names::splitQualified;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_shared_edit_redefine_resolveRedefinePath_to_src_shared_edit_guard_describeElement from src_shared_edit_redefine::resolveRedefinePath to src_shared_edit_guard::describeElement;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_shared_edit_redefine_resolveRedefinePath_to_src_shared_model_inherited_inheritedMembers from src_shared_edit_redefine::resolveRedefinePath to src_shared_model_inherited::inheritedMembers;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_shared_edit_relationship_kinds_refusalText_to_src_shared_edit_guard_describeElement from src_shared_edit_relationship_kinds::refusalText to src_shared_edit_guard::describeElement;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_shared_edit_relationship_kinds_relationshipKinds_to_src_shared_edit_guard_describeElement from src_shared_edit_relationship_kinds::relationshipKinds to src_shared_edit_guard::describeElement;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_shared_edit_relationship_kinds_relationshipKinds_to_src_shared_edit_relationship_kinds_refusalText from src_shared_edit_relationship_kinds::relationshipKinds to src_shared_edit_relationship_kinds::refusalText;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_shared_edit_relationship_kinds_relationshipKinds_to_src_shared_edit_specialize_specializationProblem from src_shared_edit_relationship_kinds::relationshipKinds to src_shared_edit_specialize::specializationProblem;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_shared_edit_relationship_kinds_relationshipKinds_to_src_shared_edit_specialize_subsettingProblem from src_shared_edit_relationship_kinds::relationshipKinds to src_shared_edit_specialize::subsettingProblem;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_shared_edit_relationship_kinds_relationshipKinds_to_src_shared_edit_use_case_includeProblem from src_shared_edit_relationship_kinds::relationshipKinds to src_shared_edit_use_case::includeProblem;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_shared_edit_relationship_kinds_relationshipKinds_to_src_shared_model_behavior_isActionNode from src_shared_edit_relationship_kinds::relationshipKinds to src_shared_model_behavior::isActionNode;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_shared_edit_relationship_kinds_relationshipKinds_to_src_shared_model_behavior_isControlNode from src_shared_edit_relationship_kinds::relationshipKinds to src_shared_model_behavior::isControlNode;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_shared_edit_relationship_kinds_relationshipKinds_to_src_shared_model_behavior_isStateNode from src_shared_edit_relationship_kinds::relationshipKinds to src_shared_model_behavior::isStateNode;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_shared_edit_specialize_specializationProblem_to_src_shared_edit_guard_describeElement from src_shared_edit_specialize::specializationProblem to src_shared_edit_guard::describeElement;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_shared_edit_specialize_subsettingProblem_to_src_shared_edit_guard_describeElement from src_shared_edit_specialize::subsettingProblem to src_shared_edit_guard::describeElement;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_shared_edit_use_case_includeProblem_to_src_shared_edit_guard_describeElement from src_shared_edit_use_case::includeProblem to src_shared_edit_guard::describeElement;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_shared_edit_use_case_includeProblem_to_src_shared_edit_use_case_isUseCase from src_shared_edit_use_case::includeProblem to src_shared_edit_use_case::isUseCase;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_shared_edit_variability_chosenVariant_to_src_shared_edit_variability_headOf from src_shared_edit_variability::chosenVariant to src_shared_edit_variability::headOf;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_shared_edit_variability_chosenVariant_to_src_shared_edit_variability_valueSpan from src_shared_edit_variability::chosenVariant to src_shared_edit_variability::valueSpan;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_shared_edit_variability_chosenVariant_to_src_shared_model_names_splitQualified from src_shared_edit_variability::chosenVariant to src_shared_model_names::splitQualified;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_shared_edit_variability_chosenVariant_to_src_shared_model_variability_variantName from src_shared_edit_variability::chosenVariant to src_shared_model_variability::variantName;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_shared_edit_variability_chosenVariant_to_src_shared_model_variability_variantsOf from src_shared_edit_variability::chosenVariant to src_shared_model_variability::variantsOf;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_shared_model_behavior_analyze_to_src_shared_model_behavior_isActionNode from src_shared_model_behavior::analyze to src_shared_model_behavior::isActionNode;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_shared_model_behavior_analyze_to_src_shared_model_behavior_isStateNode from src_shared_model_behavior::analyze to src_shared_model_behavior::isStateNode;
@@ -16458,9 +13331,13 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_tree_create_relationship_chooseKind_to_src_tree_create_relationship_noKindMessage from src_tree_create_relationship::chooseKind to src_tree_create_relationship::noKindMessage;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_tree_create_relationship_createRelationshipFromTree_to_src_shared_edit_relationship_kinds_relationshipKinds from src_tree_create_relationship::createRelationshipFromTree to src_shared_edit_relationship_kinds::relationshipKinds;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_tree_create_relationship_createRelationshipFromTree_to_src_tree_create_relationship_chooseKind from src_tree_create_relationship::createRelationshipFromTree to src_tree_create_relationship::chooseKind;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_tree_create_relationship_createRelationshipFromTree_to_src_tree_create_relationship_relationCandidates from src_tree_create_relationship::createRelationshipFromTree to src_tree_create_relationship::relationCandidates;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_tree_create_relationship_relationCandidates_to_src_shared_edit_relationship_kinds_relationshipKinds from src_tree_create_relationship::relationCandidates to src_shared_edit_relationship_kinds::relationshipKinds;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_tree_create_relationship_relationCandidates_to_src_shared_model_library_uri_isLibraryUri from src_tree_create_relationship::relationCandidates to src_shared_model_library_uri::isLibraryUri;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
@@ -16600,7 +13477,7 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_tree_tree_model_diagramRoots_to_src_tree_tree_model_folderNode from src_tree_tree_model::diagramRoots to src_tree_tree_model::folderNode;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_tree_tree_model_elementContextValue_to_src_edit_redefine_redefineProblem from src_tree_tree_model::elementContextValue to src_edit_redefine::redefineProblem;
+    dependency call_src_tree_tree_model_elementContextValue_to_src_shared_edit_redefine_redefineProblem from src_tree_tree_model::elementContextValue to src_shared_edit_redefine::redefineProblem;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_tree_tree_model_elementContextValue_to_src_shared_model_inherited_inheritedMembers from src_tree_tree_model::elementContextValue to src_shared_model_inherited::inheritedMembers;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
@@ -16610,7 +13487,7 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_tree_tree_model_elementNames_to_src_tree_tree_model_resolveNode from src_tree_tree_model::elementNames to src_tree_tree_model::resolveNode;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_tree_tree_model_expressionLabel_to_src_edit_expression_expressionText from src_tree_tree_model::expressionLabel to src_edit_expression::expressionText;
+    dependency call_src_tree_tree_model_expressionLabel_to_src_shared_edit_expression_expressionText from src_tree_tree_model::expressionLabel to src_shared_edit_expression::expressionText;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_tree_tree_model_fileChildren_to_src_tree_tree_model_rootNodes from src_tree_tree_model::fileChildren to src_tree_tree_model::rootNodes;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */

@@ -88,30 +88,6 @@
       "h": 46
     },
     {
-      "id": "n23",
-      "ref": "PhysicalModel::scripts_dfa_training_measure",
-      "x": 20,
-      "y": 768,
-      "w": 191,
-      "h": 46
-    },
-    {
-      "id": "n24",
-      "ref": "PhysicalModel::scripts_dfa_training_snippets",
-      "x": 251,
-      "y": 768,
-      "w": 191,
-      "h": 46
-    },
-    {
-      "id": "n25",
-      "ref": "PhysicalModel::scripts_generate_dfa_snapshot",
-      "x": 482,
-      "y": 768,
-      "w": 201,
-      "h": 46
-    },
-    {
       "id": "n26",
       "ref": "PhysicalModel::scripts_generate_manifest",
       "x": 723,
@@ -125,14 +101,6 @@
       "x": 936,
       "y": 768,
       "w": 153,
-      "h": 46
-    },
-    {
-      "id": "n28",
-      "ref": "PhysicalModel::scripts_dfa_training_build_snippets",
-      "x": 1129,
-      "y": 768,
-      "w": 227,
       "h": 46
     }
   ],

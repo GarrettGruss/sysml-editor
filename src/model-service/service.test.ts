@@ -1,5 +1,7 @@
 import { describe, expect, test } from "vitest";
-import { ModelIndex } from "../model/index.js";
+import { modelOf } from "../../test/support/model.js";
+import { sourceOf } from "../shared/edit/hash.js";
+import { contractTools } from "../mcp/tool-contract.js";
 import { FakeHost } from "./fake-host.js";
 import { ModelService, type OpOk } from "./service.js";
 
@@ -18,9 +20,9 @@ const MODEL = `package Model {
 `;
 const DIAGRAM = (nodes: string) => JSON.stringify({ version: 1, kind: "general", root: "Model", sources: ["m.sysml"], nodes: JSON.parse(nodes), edges: [] });
 
-function setup(open = false) {
+async function setup(open = false) {
   const host = new FakeHost();
-  host.addDocument(URI, MODEL);
+  await host.addDocument(URI, MODEL);
   host.addDiagram("file:///w/d.sysmld", DIAGRAM(`[{"id":"n1","ref":"Model::Vehicle","x":10,"y":20},{"id":"n2","ref":"Model::Vehicle::engine","parent":"n1"}]`), open);
   const svc = new ModelService(host);
   const q = (qn: string) => host.index.findByQualifiedName(qn)[0]!;
@@ -33,7 +35,7 @@ const ok = (r: { ok: boolean }): OpOk => {
 
 describe("ModelService operations", () => {
   test("add inserts the declaration, saves the file at once and reports the new element", async () => {
-    const { host, svc, q } = setup();
+    const { host, svc, q } = await setup();
     const r = ok(await svc.addElement(q("Model::Vehicle"), { kind: "part", name: "wheel", type: "Engine" }));
     expect(host.buffers.get(URI)).toContain("    part wheel : Engine;\n");
     expect(host.disk.get(URI)).toBe(host.buffers.get(URI));
@@ -43,7 +45,7 @@ describe("ModelService operations", () => {
   });
 
   test("add with a placement writes the node onto the saved state of that diagram only, as one operation", async () => {
-    const { host, svc, q } = setup(true);
+    const { host, svc, q } = await setup(true);
     host.addDiagram("file:///w/other.sysmld", DIAGRAM("[]"));
     // pending layout in memory: a moved node
     const mem = host.diagramMemory.get("file:///w/d.sysmld")!;
@@ -61,7 +63,7 @@ describe("ModelService operations", () => {
   });
 
   test("the undo entry is recorded as soon as the text changed, before the diagram files are updated, and settles to the result", async () => {
-    const { host, svc, q } = setup(true);
+    const { host, svc, q } = await setup(true);
     const force = host.forceDiagramChange.bind(host);
     let entriesWhileForcing = -1;
     host.forceDiagramChange = async (change, mode) => {
@@ -75,7 +77,7 @@ describe("ModelService operations", () => {
   });
 
   test("undo and redo issued while the operation is still finishing wait for it, then revert and repeat text and diagram", async () => {
-    const { host, svc, q } = setup(true);
+    const { host, svc, q } = await setup(true);
     const force = host.forceDiagramChange.bind(host);
     let release!: () => void;
     const gate = new Promise<void>((r) => (release = r));
@@ -108,7 +110,7 @@ describe("ModelService operations", () => {
   });
 
   test("an operation that fails after the text was saved still leaves an entry whose undo reverts the text, with a warning", async () => {
-    const { host, svc, q } = setup(true);
+    const { host, svc, q } = await setup(true);
     host.forceDiagramChange = async () => {
       throw new Error("disk full");
     };
@@ -124,7 +126,7 @@ describe("ModelService operations", () => {
   });
 
   test("undo reverts text and diagram, redo repeats both; a changed text skips the text revert with a warning", async () => {
-    const { host, svc, q } = setup(true);
+    const { host, svc, q } = await setup(true);
     const r = ok(await svc.addElement(q("Model::Vehicle"), { kind: "part", name: "wheel" }, { placement: { diagram: "file:///w/d.sysmld", x: 1, y: 2 } }));
     const before = MODEL;
     const u = await svc.undo(r);
@@ -148,7 +150,7 @@ describe("ModelService operations", () => {
   });
 
   test("undo after the text was already reverted in the text editor still undoes the diagram part, without a warning", async () => {
-    const { host, svc, q } = setup(true);
+    const { host, svc, q } = await setup(true);
     const r = ok(await svc.addElement(q("Model::Vehicle"), { kind: "part", name: "wheel" }, { placement: { diagram: "file:///w/d.sysmld" } }));
     host.buffers.set(URI, MODEL); // Undo in the text editor
     const u = await svc.undo(r);
@@ -157,7 +159,7 @@ describe("ModelService operations", () => {
   });
 
   test("delete removes the declaration and the entries of every diagram, undo puts the entries back", async () => {
-    const { host, svc, q } = setup(true);
+    const { host, svc, q } = await setup(true);
     host.addDiagram("file:///w/closed.sysmld", DIAGRAM(`[{"id":"n1","ref":"Model::Vehicle::engine"},{"id":"n2","ref":"Model::Vehicle"}]`));
     const r = ok(await svc.deleteElement({ element: q("Model::Vehicle::engine") }));
     expect(host.buffers.get(URI)).not.toContain("engine");
@@ -171,7 +173,7 @@ describe("ModelService operations", () => {
   });
 
   test("rename updates references, reports counts and rewrites closed diagrams", async () => {
-    const { host, svc, q } = setup();
+    const { host, svc, q } = await setup();
     host.addDiagram("file:///w/closed.sysmld", DIAGRAM(`[{"id":"n1","ref":"Model::Engine"}]`));
     const r = ok(await svc.rename({ element: q("Model::Engine") }, "Motor"));
     expect(host.buffers.get(URI)).toContain("part def Motor;");
@@ -183,7 +185,7 @@ describe("ModelService operations", () => {
 
   test("set properties: documentation and addMetadata on a body-less declaration in one call, and attribute values", async () => {
     const host = new FakeHost();
-    host.addDocument(URI, "package Lib { metadata def Cap; part def E; attribute id; }\npackage Model;\n");
+    await host.addDocument(URI, "package Lib { metadata def Cap; part def E; attribute id; }\npackage Model;\n");
     const svc = new ModelService(host);
     const q = (qn: string) => host.index.findByQualifiedName(qn)[0]!;
     ok(await svc.setProperties({ element: q("Model") }, { documentation: "d", addMetadata: [{ name: "Lib::Cap" }] }));
@@ -200,7 +202,7 @@ describe("ModelService operations", () => {
   });
 
   test("set properties: type, multiplicity, short name and documentation in one edit", async () => {
-    const { host, svc, q } = setup();
+    const { host, svc, q } = await setup();
     ok(await svc.setProperties({ element: q("Model::vehicle1::battery") }, { type: "Engine", multiplicity: "2", shortName: "b1" }));
     expect(host.applied).toHaveLength(1);
     const t = host.buffers.get(URI)!;
@@ -211,7 +213,7 @@ describe("ModelService operations", () => {
 
   test("scenario Change type: engine becomes part engine : Engine", async () => {
     const host = new FakeHost();
-    host.addDocument(URI, "package P {\n  part def Engine;\n  part def V { part engine; }\n}\n");
+    await host.addDocument(URI, "package P {\n  part def Engine;\n  part def V { part engine; }\n}\n");
     const svc = new ModelService(host);
     ok(await svc.setProperties({ element: host.index.findByQualifiedName("P::V::engine")[0]! }, { type: "Engine" }));
     expect(host.buffers.get(URI)).toContain("part engine : Engine;");
@@ -219,7 +221,7 @@ describe("ModelService operations", () => {
 
   test("connect adds the declaration to the owner and places the edge", async () => {
     const host = new FakeHost();
-    host.addDocument(URI, "package P {\n  port def Pw;\n  part def A { port o : Pw; }\n  part def B { port i : Pw; }\n  part def S { part a : A; part b : B; }\n}\n");
+    await host.addDocument(URI, "package P {\n  port def Pw;\n  part def A { port o : Pw; }\n  part def B { port i : Pw; }\n  part def S { part a : A; part b : B; }\n}\n");
     host.addDiagram("file:///w/d.sysmld", JSON.stringify({ version: 1, kind: "interconnection", root: "P::S", sources: ["m.sysml"], nodes: [{ id: "n1", ref: "P::S" }, { id: "n2", ref: "P::S::a", parent: "n1" }, { id: "n3", ref: "P::S::b", parent: "n1" }], edges: [] }));
     const svc = new ModelService(host);
     const q = (s: string) => host.index.findByQualifiedName(s)[0]!;
@@ -232,7 +234,7 @@ describe("ModelService operations", () => {
 
 describe("inherited features", () => {
   test("Delete refused: nothing is deleted and the message names the definition", async () => {
-    const { host, svc, q } = setup();
+    const { host, svc, q } = await setup();
     const r = await svc.deleteElement({ element: q("Model::Vehicle::engine"), context: q("Model::vehicle1") });
     expect(r).toMatchObject({ ok: false });
     if (r.ok) return;
@@ -243,7 +245,7 @@ describe("inherited features", () => {
   });
 
   test("rename and retype of an inherited feature are refused too", async () => {
-    const { svc, q } = setup();
+    const { svc, q } = await setup();
     const t = { element: q("Model::Vehicle::engine"), context: q("Model::vehicle1") };
     expect((await svc.rename(t, "motor")).ok).toBe(false);
     expect((await svc.setProperties(t, { type: "Engine" })).ok).toBe(false);
@@ -251,7 +253,7 @@ describe("inherited features", () => {
   });
 
   test("Add goes to the usage: the new part is in vehicle1, Vehicle and vehicle2 are unchanged", async () => {
-    const { host, svc, q } = setup();
+    const { host, svc, q } = await setup();
     ok(await svc.addElement(q("Model::vehicle1"), { kind: "part", name: "battery2" }));
     const t = host.buffers.get(URI)!;
     expect(t).toContain("part battery2;");
@@ -261,7 +263,7 @@ describe("inherited features", () => {
   });
 
   test("Agent edit refused: locating the inherited path gives its usage as context", async () => {
-    const { svc, host } = setup();
+    const { svc, host } = await setup();
     const t = svc.find("Model::vehicle1::engine")!;
     expect(t.context?.qualifiedName).toBe("Model::vehicle1");
     const r = await svc.deleteElement(t);
@@ -274,7 +276,7 @@ describe("inherited features", () => {
 
 describe("staleness and failures", () => {
   test("a change between planning and applying re-plans once and succeeds", async () => {
-    const { host, svc, q } = setup();
+    const { host, svc, q } = await setup();
     host.beforeApply = () => host.buffers.set(URI, "// header\n" + host.buffers.get(URI)!);
     const r = ok(await svc.addElement(q("Model::Vehicle"), { kind: "part", name: "wheel" }));
     expect(host.buffers.get(URI)).toMatch(/^\/\/ header\n/);
@@ -283,7 +285,7 @@ describe("staleness and failures", () => {
   });
 
   test("a second change fails without touching the text", async () => {
-    const { host, svc, q } = setup();
+    const { host, svc, q } = await setup();
     let n = 0;
     const orig = host.applyAndSave.bind(host);
     host.applyAndSave = async (e, b) => {
@@ -297,7 +299,7 @@ describe("staleness and failures", () => {
 
   test("a file with a syntax error is refused with a Go to error location", async () => {
     const host = new FakeHost();
-    host.addDocument(URI, "package P { part def A { part }\n");
+    await host.addDocument(URI, "package P { part def A { part }\n");
     const svc = new ModelService(host);
     const r = await svc.addElement(host.index.findByQualifiedName("P")[0] ?? ({ uri: URI, kind: "package", members: [], range: { start: { offset: 0, line: 0, column: 0 }, end: { offset: 0, line: 0, column: 0 } } } as never), { kind: "part", name: "x" });
     expect(r.ok).toBe(false);
@@ -306,29 +308,28 @@ describe("staleness and failures", () => {
 
 describe("review fixes surfaced by the service", () => {
   test("Delete reports the references that remain", async () => {
-    const { svc } = setup();
+    const { svc } = await setup();
     const r = ok(await svc.deleteElement(svc.find("Model::Engine")!));
     expect(r.remainingReferences?.count).toBe(1);
   });
 
   test("Rename lists diagram files that could not be parsed", async () => {
-    const { host, svc } = setup();
+    const { host, svc } = await setup();
     host.addDiagram("file:///w/broken.sysmld", "{ not json");
     const r = ok(await svc.rename(svc.find("Model::Engine")!, "Motor"));
     expect(r.skippedDiagrams).toEqual(["file:///w/broken.sysmld"]);
   });
 
   test("the host refuses plan sources that do not match the buffer (one staleness mechanism)", async () => {
-    const { host, svc } = setup();
-    const plan = (await import("../edit/index.js")).planInsertMember(host.index, host.index.findByQualifiedName("Model::Vehicle")[0]!, "part w;");
-    if (!plan.ok) throw new Error(plan.reason);
+    const { host, svc } = await setup();
+    const plan = { edits: [{ uri: URI, range: { start: 0, end: 0 }, newText: "// y\n" }], sources: [sourceOf(URI, host.buffers.get(URI)!)] };
     host.buffers.set(URI, "// x\n" + host.buffers.get(URI)!);
-    expect(await host.applyAndSave(plan.edits, plan.sources!)).toEqual({ ok: false, stale: true });
+    expect(await host.applyAndSave(plan.edits, plan.sources)).toEqual({ ok: false, stale: true });
     void svc;
   });
 
   test("a rename updates a closed diagram whose names are quoted", async () => {
-    const { host, svc } = setup();
+    const { host, svc } = await setup();
     host.addDiagram("file:///w/q.sysmld", DIAGRAM(`[{"id":"n1","ref":"'Model'::'Engine'"}]`));
     ok(await svc.rename(svc.find("Model::Engine")!, "Motor"));
     expect(host.diagramOnDisk("file:///w/q.sysmld").nodes[0]!.ref).toBe("Model::Motor");
@@ -353,7 +354,7 @@ describe("inherited rule below inherited members (depths 1 to 3)", () => {
   for (const path of paths) {
     test(`${path}: delete, rename, set properties and add are refused and change nothing`, async () => {
       const host = new FakeHost();
-      host.addDocument(URI, DEEP);
+      await host.addDocument(URI, DEEP);
       const svc = new ModelService(host);
       const t = svc.find(path)!;
       expect(t.context, path).toBeDefined();
@@ -376,7 +377,7 @@ describe("inherited rule below inherited members (depths 1 to 3)", () => {
 
   test("the same elements reached through the definition are editable", async () => {
     const host = new FakeHost();
-    host.addDocument(URI, DEEP);
+    await host.addDocument(URI, DEEP);
     const svc = new ModelService(host);
     const t = svc.find("M::Vehicle::engine::cylinder::bolt")!;
     expect(t.context).toBeUndefined();
@@ -387,17 +388,17 @@ describe("inherited rule below inherited members (depths 1 to 3)", () => {
 const URI2 = "file:///w/n.sysml";
 
 describe("a save that fails after the edit was applied", () => {
-  function two() {
+  async function two() {
     const host = new FakeHost();
-    host.addDocument(URI, MODEL);
-    host.addDocument(URI2, "package Other {\n  part def Wheel;\n}\n");
+    await host.addDocument(URI, MODEL);
+    await host.addDocument(URI2, "package Other {\n  part def Wheel;\n}\n");
     host.addDiagram("file:///w/d.sysmld", DIAGRAM(`[{"id":"n1","ref":"Model::Vehicle"},{"id":"n2","ref":"Model::Vehicle::engine","parent":"n1"}]`), true);
     host.addDiagram("file:///w/closed.sysmld", DIAGRAM(`[{"id":"n1","ref":"Model::Vehicle::engine"}]`));
     return { host, svc: new ModelService(host), q: (qn: string) => host.index.findByQualifiedName(qn)[0]! };
   }
 
   test("is a success with saveError per document; diagrams, closed diagrams and the undo entry are still handled", async () => {
-    const { host, svc, q } = two();
+    const { host, svc, q } = await two();
     host.failSave = new Set([URI]);
     const r = ok(await svc.deleteElement({ element: q("Model::Vehicle::engine") }, { diagram: "file:///w/d.sysmld" }));
     expect(r.saveError?.unsaved).toEqual([URI]);
@@ -413,8 +414,8 @@ describe("a save that fails after the edit was applied", () => {
 
   test("one of two documents fails: the result names exactly the unsaved one and the saved one is on disk", async () => {
     const host = new FakeHost();
-    host.addDocument(URI, "package Model {\n  part def Engine;\n}\n");
-    host.addDocument(URI2, "package Other {\n  part e : Model::Engine;\n}\n");
+    await host.addDocument(URI, "package Model {\n  part def Engine;\n}\n");
+    await host.addDocument(URI2, "package Other {\n  part e : Model::Engine;\n}\n");
     const svc = new ModelService(host);
     host.failSave = new Set([URI2]);
     const r = ok(await svc.rename({ element: host.index.findByQualifiedName("Model::Engine")[0]! }, "Motor"));
@@ -430,7 +431,7 @@ describe("a save that fails after the edit was applied", () => {
 
 describe("kinds", () => {
   test("a kind outside allowedChildKinds(owner) is refused, whatever its form", async () => {
-    const { host, svc, q } = setup();
+    const { host, svc, q } = await setup();
     for (const kind of ["package", "part def", "connect", "part; part x", "", "   ", "x".repeat(100)]) {
       const r = await svc.addElement(q("Model::Vehicle"), { kind, name: "z" });
       expect(r.ok, kind).toBe(false);
@@ -447,7 +448,7 @@ describe("kinds", () => {
     const { paletteFor } = await import("../diagram/palette.js");
     const { CREATABLE_KINDS } = await import("./kinds.js");
     expect(ADD_KINDS.map((k) => k.kind)).toEqual([...CREATABLE_KINDS]);
-    const { RELATIONSHIP_KINDS: relationships } = await import("../agent-tools/edit-tools.js");
+    const relationships = ((contractTools().find((t) => t.name === "sysml_create_relationship")!.inputSchema as unknown as { properties: { kind: { enum: string[] } } }).properties.kind.enum);
     for (const dk of ["general", "interconnection", "requirements", "actionFlow", "stateTransition", "sequence"] as const)
       for (const p of paletteFor(dk).filter((x) => x.kind !== "flow" && !/^(in|out|inout) port$/.test(x.kind))) expect(relationships.includes(p.kind) ? relationships : CREATABLE_KINDS, p.kind).toContain(p.kind);
   });
@@ -456,9 +457,9 @@ describe("kinds", () => {
 describe("read-only guard in the service", () => {
   test("library, non-file and host-blocked documents are refused for every operation", async () => {
     const host = new FakeHost();
-    host.addDocument("sysml-library:///Lib.sysml", "package Lib { part def Thing { part x; } }");
-    host.addDocument("untitled:Untitled-1", "package U { part def A { part y; } }");
-    host.addDocument(URI, MODEL);
+    await host.addDocument("sysml-library:///Lib.sysml", "package Lib { part def Thing { part x; } }");
+    await host.addDocument("untitled:Untitled-1", "package U { part def A { part y; } }");
+    await host.addDocument(URI, MODEL);
     host.blocked.set(URI, "m.sysml is excluded by sysml.exclude, so it is not edited.");
     const svc = new ModelService(host);
     const q = (qn: string) => host.index.findByQualifiedName(qn)[0]!;
@@ -477,8 +478,8 @@ describe("read-only guard in the service", () => {
 
   test("a plan that would edit a blocked document is refused", async () => {
     const host = new FakeHost();
-    host.addDocument(URI, MODEL);
-    host.addDocument(URI2, "package Other { part def Wheel; }");
+    await host.addDocument(URI, MODEL);
+    await host.addDocument(URI2, "package Other { part def Wheel; }");
     host.blocked.set(URI2, "n.sysml lies outside every workspace folder, so it is not edited.");
     const svc = new ModelService(host);
     const q = (qn: string) => host.index.findByQualifiedName(qn)[0]!;
@@ -493,7 +494,7 @@ describe("read-only guard in the service", () => {
 describe("diagram follow-up problems", () => {
   test("failed and skipped diagrams are reported in the result and warned about", async () => {
     const host = new FakeHost();
-    host.addDocument(URI, MODEL);
+    await host.addDocument(URI, MODEL);
     host.addDiagram("file:///w/ok.sysmld", DIAGRAM(`[{"id":"n1","ref":"Model::Vehicle::engine"}]`));
     host.addDiagram("file:///w/bad.sysmld", "{ not json");
     host.addDiagram("file:///w/throws.sysmld", DIAGRAM(`[{"id":"n1","ref":"Model::Vehicle::engine"}]`));
@@ -511,7 +512,7 @@ describe("diagram follow-up problems", () => {
 describe("closed diagrams are read inside the plan and checked before writing", () => {
   test("a closed diagram that changed after planning is not overwritten; the user is warned", async () => {
     const host = new FakeHost();
-    host.addDocument(URI, MODEL);
+    await host.addDocument(URI, MODEL);
     const diag = DIAGRAM(`[{"id":"n1","ref":"Model::Vehicle::engine"}]`);
     host.addDiagram("file:///w/c.sysmld", diag);
     const svc = new ModelService(host);
@@ -533,7 +534,7 @@ describe("closed diagrams are read inside the plan and checked before writing", 
 
   test("a re-plan reads the closed diagrams again", async () => {
     const host = new FakeHost();
-    host.addDocument(URI, MODEL);
+    await host.addDocument(URI, MODEL);
     host.addDiagram("file:///w/c.sysmld", DIAGRAM(`[{"id":"n1","ref":"Model::Vehicle::engine"}]`));
     const svc = new ModelService(host);
     let reads = 0;
@@ -550,7 +551,7 @@ describe("closed diagrams are read inside the plan and checked before writing", 
 
   test("deleteImpact counts nodes in open diagrams from memory too", async () => {
     const host = new FakeHost();
-    host.addDocument(URI, MODEL);
+    await host.addDocument(URI, MODEL);
     host.addDiagram("file:///w/c.sysmld", DIAGRAM(`[{"id":"n1","ref":"Model::Vehicle::engine"}]`), true);
     const svc = new ModelService(host);
     const r = await svc.deleteImpact(host.index.findByQualifiedName("Model::Vehicle::engine")[0]!);
@@ -560,10 +561,9 @@ describe("closed diagrams are read inside the plan and checked before writing", 
 
 describe("inherited features of a target from another model of the same text (the server's model, #536)", () => {
   test("a diagram target built on another index is refused as inherited, as with the service's own index", async () => {
-    const { host, svc } = setup();
+    const { host, svc } = await setup();
     // Another index over the same text: its elements are different objects, as ServerIndex's are.
-    const other = new ModelIndex();
-    other.setDocument(URI, MODEL);
+    const other = await modelOf({ [URI]: MODEL }, { library: false });
     const m = (qn: string) => other.findByQualifiedName(qn)[0]!;
     const target = { element: m("Model::Vehicle::engine"), context: m("Model::vehicle1") };
     expect(target.element).not.toBe(host.index.findByQualifiedName("Model::Vehicle::engine")[0]);

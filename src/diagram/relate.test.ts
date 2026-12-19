@@ -1,16 +1,16 @@
 import { describe, expect, test } from "vitest";
 import { FakeHost } from "../model-service/fake-host.js";
 import { ModelService } from "../model-service/service.js";
-import { relationshipKinds } from "../edit/index.js";
+import { relationshipKinds } from "../shared/edit/relationship-kinds.js";
 import { chooseKind, type Pick } from "../tree/create-relationship.js";
 import { badConnectIntent } from "./intent-check.js";
 import type { ModelIntent } from "./protocol.js";
 
 const URI = "file:///w/m.sysml";
 const MODEL = "package P {\n    requirement r1;\n    part sys;\n    part def Ship;\n}\n";
-function setup() {
+async function setup() {
   const host = new FakeHost();
-  host.addDocument(URI, MODEL);
+  await host.addDocument(URI, MODEL);
   const q = (qn: string) => host.index.findByQualifiedName(qn)[0]!;
   return { host, service: new ModelService(host), q };
 }
@@ -28,7 +28,7 @@ describe("relate intent", () => {
 
 describe("relate on the host", () => {
   test("only valid kinds are offered; the chosen one is written, saved at once, one undo entry", async () => {
-    const { host, service, q } = setup();
+    const { host, service, q } = await setup();
     let offered: string[] = [];
     const pick: Pick = async (items) => {
       offered = items.map((i) => (i as { description?: string }).description ?? "");
@@ -47,14 +47,14 @@ describe("relate on the host", () => {
     expect(host.applied).toHaveLength(1);
   });
   test("an invalid pair says why and leaves the text alone", async () => {
-    const { host, q } = setup();
+    const { host, q } = await setup();
     const a = q("P::Ship"), b = q("P::sys");
     const chosen = await chooseKind(async () => undefined, a, b, relationshipKinds(host.index, a, b), "satisfy");
     expect(chosen && "problem" in chosen && chosen.problem).toMatch(/A satisfy cannot go from P::Ship to P::sys/);
     expect(host.buffers.get(URI)).toBe(MODEL);
   });
   test("undo restores the text", async () => {
-    const { host, service, q } = setup();
+    const { host, service, q } = await setup();
     const r = await service.relate(q("P::r1"), q("P::sys"), "satisfy");
     expect(r.ok).toBe(true);
     const undone = await service.undo(r as never);

@@ -25,11 +25,11 @@ infrastructure = [
   "crates/sysml-cli/src/skills_test.rs",
   "**/test-support.ts", "**/*.setup.ts", "src/model-service/fake-host.ts",
   "src/logger.ts", "src/util.ts", "src/ui-messages.ts",
-  "src/util/chunked.ts", "src/util/exclude.ts", "src/uri-key.ts",
+  "src/util/exclude.ts", "src/uri-key.ts",
   "src/diagram/file-gone.ts",
   "src/skills/**",
   "scripts/scrape-cameo-docs.mjs",
-  "tools/parser-reference/{builder,mutants,parse}.ts",
+  "tools/parser-reference/{builder,mutants,parse,reference}.ts",
 ]
 # A physical module or entry point that traces to no logical element fails CI instead of warning:
 # new code must be allocated or marked infrastructure.

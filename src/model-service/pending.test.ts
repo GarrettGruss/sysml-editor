@@ -5,7 +5,7 @@ import { ModelService } from "./service.js";
 describe("ModelService.pendingOperations", () => {
   test("names the queued and running operations by their method, and is empty once they finish", async () => {
     const host = new FakeHost();
-    host.addDocument("file:///w/m.sysml", "package P { part def A; }");
+    await host.addDocument("file:///w/m.sysml", "package P { part def A; }");
     const svc = new ModelService(host);
     expect(svc.pendingOperations()).toEqual([]);
     const a = host.index.findByQualifiedName("P::A")[0]!;

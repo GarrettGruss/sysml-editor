@@ -51,24 +51,6 @@
       "parent": "n1"
     },
     {
-      "id": "n7",
-      "ref": "SysMLEditorComponents::ModelHost::parseWorker",
-      "x": 97,
-      "y": 984,
-      "w": 323,
-      "h": 46,
-      "parent": "n1"
-    },
-    {
-      "id": "n8",
-      "ref": "SysMLEditorComponents::ModelHost::problemsPublisher",
-      "x": 30,
-      "y": 106,
-      "w": 395,
-      "h": 46,
-      "parent": "n1"
-    },
-    {
       "id": "n9",
       "ref": "SysMLEditorComponents::ModelHost::diagramLintPublisher",
       "x": 445,
@@ -96,22 +78,6 @@
       ]
     },
     {
-      "id": "e37",
-      "ref": "SysMLEditorComponents::ModelHost::editApplierToWorkspaceModel",
-      "source": "n4",
-      "target": "n6",
-      "points": [
-        {
-          "x": 216,
-          "y": 644
-        },
-        {
-          "x": 216,
-          "y": 801
-        }
-      ]
-    },
-    {
       "id": "e38",
       "ref": "SysMLEditorComponents::ModelHost::modelInteractionToModelService",
       "source": "n5",
@@ -124,54 +90,6 @@
         {
           "x": 216,
           "y": 395
-        }
-      ]
-    },
-    {
-      "id": "e39",
-      "ref": "SysMLEditorComponents::ModelHost::modelInteractionToWorkspaceModel",
-      "source": "n5",
-      "target": "n6",
-      "points": [
-        {
-          "x": 339,
-          "y": 238
-        },
-        {
-          "x": 339,
-          "y": 248
-        },
-        {
-          "x": 392,
-          "y": 248
-        },
-        {
-          "x": 392,
-          "y": 741
-        },
-        {
-          "x": 340,
-          "y": 741
-        },
-        {
-          "x": 340,
-          "y": 801
-        }
-      ]
-    },
-    {
-      "id": "e40",
-      "ref": "SysMLEditorComponents::ModelHost::workspaceModelToParseWorker",
-      "source": "n6",
-      "target": "n7",
-      "points": [
-        {
-          "x": 278,
-          "y": 847
-        },
-        {
-          "x": 278,
-          "y": 1004
         }
       ]
     }

@@ -40,14 +40,6 @@
       "h": 208
     },
     {
-      "id": "n23",
-      "ref": "StructureExtensionHost::ProblemsPublisher",
-      "x": 665,
-      "y": 39,
-      "w": 258,
-      "h": 224
-    },
-    {
       "id": "n24",
       "ref": "PhysicalModel::src_tree_filters",
       "x": 1240,
@@ -149,38 +141,6 @@
       "x": 461,
       "y": 101,
       "w": 184,
-      "h": 46
-    },
-    {
-      "id": "n37",
-      "ref": "PhysicalModel::src_diagnostics_publisher",
-      "x": 1121,
-      "y": 106,
-      "w": 173,
-      "h": 46
-    },
-    {
-      "id": "n38",
-      "ref": "PhysicalModel::src_diagnostics_problems",
-      "x": 1121,
-      "y": 192,
-      "w": 173,
-      "h": 46
-    },
-    {
-      "id": "n39",
-      "ref": "PhysicalModel::src_diagnostics_spec_rules",
-      "x": 1121,
-      "y": 278,
-      "w": 181,
-      "h": 46
-    },
-    {
-      "id": "n40",
-      "ref": "PhysicalModel::src_diagnostics_spec_cache",
-      "x": 1121,
-      "y": 20,
-      "w": 187,
       "h": 46
     }
   ],

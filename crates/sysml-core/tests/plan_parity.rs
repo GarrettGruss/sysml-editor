@@ -1,5 +1,6 @@
-//! Parity of the Rust edit planner with the TypeScript one. `tests/golden/plan/corpus.json` was
-//! produced by `npx tsx scripts/dump-plan-edits.ts` (the TypeScript planner over operations on
+//! Parity of the Rust edit planner with the recorded plans of the former TypeScript one. `tests/golden/plan/corpus.json`
+//! was produced by the TypeScript planner (`scripts/dump-plan-edits.ts`, removed in v0.13.0; the goldens are frozen and
+//! maintained by hand) (over operations on
 //! release examples and test workspaces). Each case is replayed here: a refusal must be a
 //! refusal, a plan must have the same edits (byte offsets) and the same reference counts.
 //! Workspaces whose sources are missing (fixtures submodules not checked out) are skipped.
