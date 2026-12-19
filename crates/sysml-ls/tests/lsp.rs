@@ -967,3 +967,19 @@ fn quick_folder_delete_and_recreate_keeps_the_files() {
     );
     c.stop();
 }
+
+/// `git checkout -- file` on a closed file unlinks it and writes a new one at the same path (#754): the model follows,
+/// from the server's own watcher alone (no client notice).
+#[test]
+fn closed_file_unlinked_and_rewritten_is_reloaded() {
+    let dir = tmp("wf-unlink");
+    let f = dir.join("m.sysml");
+    std::fs::write(&f, GOOD).unwrap();
+    let u = furi(&f);
+    let c = Client::start(&dir);
+    std::thread::sleep(Duration::from_millis(300));
+    std::fs::remove_file(&f).unwrap();
+    std::fs::write(&f, BAD).unwrap();
+    assert_eq!(codes(&c.diags(&u)), ["unresolved-name"]);
+    c.stop();
+}

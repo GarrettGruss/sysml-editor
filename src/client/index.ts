@@ -78,13 +78,16 @@ async function renameAndSave(
   // VS Code applies the returned edit after this function returns: save once the edited documents turn dirty.
   const sub = vscode.workspace.onDidChangeTextDocument((e) => {
     if (!clean.includes(e.document.uri.toString())) return;
+    // Only the rename's own change (it inserts the new name): a user edit after a cancelled preview is not saved.
+    if (!e.contentChanges.some((c) => c.text.includes(newName))) return;
     clearTimeout(timer);
     timer = setTimeout(() => {
       sub.dispose();
       void saveRenamed(clean, host);
     }, 150);
   });
-  let timer: ReturnType<typeof setTimeout> = setTimeout(() => sub.dispose(), 10000);
+  // The refactor preview may stay open a while; stop waiting after a minute (cancelled or applied with no change).
+  let timer: ReturnType<typeof setTimeout> = setTimeout(() => sub.dispose(), 60000);
   return edit;
 }
 
