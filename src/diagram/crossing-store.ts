@@ -2,11 +2,13 @@
  * The line crossings the diagram webview last measured for each diagram (D148). The host routes nothing: the webview counts
  * crossings from its routed paths and posts them, and the lint and the agent tools read them here. No `vscode` import.
  */
-import type { CrossingPair } from "./protocol.js";
+import type { CrossingPair, IntentFailureReport } from "./protocol.js";
 
 export interface CrossingMeasure {
   count: number;
   pairs: CrossingPair[];
+  /** The routing intents the auto-routed lines fail (#682). */
+  intents?: IntentFailureReport[];
 }
 
 const MAX_PAIRS = 200;
@@ -15,11 +17,11 @@ class CrossingStore {
   private readonly byUri = new Map<string, CrossingMeasure>();
   private readonly listeners = new Set<(uri: string) => void>();
 
-  set(uri: string, count: number, pairs: readonly CrossingPair[]): void {
-    const next = { count: Math.max(0, Math.floor(count)), pairs: pairs.slice(0, MAX_PAIRS) };
+  set(uri: string, count: number, pairs: readonly CrossingPair[], intents: readonly IntentFailureReport[] = []): void {
+    const next = { count: Math.max(0, Math.floor(count)), pairs: pairs.slice(0, MAX_PAIRS), intents: intents.slice(0, MAX_PAIRS) };
     const was = this.byUri.get(uri);
     this.byUri.set(uri, next);
-    if (!was || was.count !== next.count || was.pairs.some((p, i) => p.aId !== next.pairs[i]?.aId || p.bId !== next.pairs[i]?.bId)) for (const l of this.listeners) l(uri);
+    if (!was || was.count !== next.count || was.pairs.some((p, i) => p.aId !== next.pairs[i]?.aId || p.bId !== next.pairs[i]?.bId) || (was.intents?.length ?? 0) !== next.intents.length || (was.intents ?? []).some((f, i) => f.edge !== next.intents[i]?.edge || f.failed.length !== next.intents[i]?.failed.length)) for (const l of this.listeners) l(uri);
   }
 
   get(uri: string): CrossingMeasure | undefined {

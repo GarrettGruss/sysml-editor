@@ -12,7 +12,8 @@ import { HANDLES, handleBoxes } from "./interaction.js";
 import { laidOutLabel, labelHandleBoxes, LABEL_LINE, type LabelLayout } from "./labels.js";
 import { drawnCrossings, hopsEnabled, hopsOf, hoppedPath, type Crossing } from "./crossings.js";
 import { endOnSnap, hasFixedSnaps, middleSnap, planSnapSides, putEnd } from "./snap.js";
-import { contains, edgeRoute, generalizationTree, separateHeads, lengthenStubs, moveOffDividers, overlapsWith, runsOnTop, crowdsLabels, placeLabel, placeLabelNear, rectsOverlap, LABEL_REACH, labelPad, boxRouteDist, routeFits, routeThroughBox, separateChannels, spreadEnds, uncrossLegs, fanColumns } from "./routing.js";
+import { contains, edgeRoute, generalizationTree, separateHeads, lengthenStubs, moveOffDividers, overlapsWith, runsOnTop, crowdsLabels, placeLabel, placeLabelNear, rectsOverlap, LABEL_REACH, labelPad, boxRouteDist, routeFits, routeThroughBox, separateChannels, spreadEnds, uncrossLegs, fanColumns, routeIntentFailures } from "./routing.js";
+import { SETBACK, type IntentFailure } from "./routing-intents.js";
 import { sequenceFrames } from "./sequence-layout.js";
 import { labelSize, loopSidesFor, planSelfLoops, type SelfLoop } from "./loops.js";
 import { repairRoute, routeHandles } from "./route-edit.js";
@@ -57,6 +58,8 @@ export interface SvgResult {
    * the trunk it shares with the others (issue 258).
    */
   hitRoutes: Map<string, Pt[]>;
+  /** The routing intents each automatically routed line fails (issue 682); none for a line that meets them all and for a line the user routed. */
+  intentFailures: { edge: string; failed: IntentFailure[] }[];
 }
 
 export interface BuildExtras {
@@ -146,9 +149,9 @@ function drawNodeBody(n: VmNode, b: Box, o: SvgOptions, measure: Measure, select
   const c = describeBox(n, measure);
   const warn = n.shape === "unresolved";
   const inh = n.inherited !== undefined;
-  const stroke: Role = warn ? "warn" : inh ? "subtext" : "line";
+  const stroke: Role = warn ? "warn" : "line";
   const fill: Role = inh ? "inherited" : "node";
-  const dash = warn || inh || n.dashed ? ' stroke-dasharray="5 3"' : "";
+  const dash = warn || n.dashed ? ' stroke-dasharray="5 3"' : "";
   const sw = n.shape === "requirement" ? ' stroke-width="1.5"' : "";
   let g = `<g data-node="${esc(n.id)}" data-shape="${n.shape}" role="img" aria-label="${esc(nodeName(n) + (inh ? " (inherited from " + n.inherited!.from + ")" : ""))}"${inh ? ' data-inherited="true"' : ""}${selected ? ' data-selected="true" aria-current="true"' : ""} transform="translate(${f(b.x)} ${f(b.y)})">`;
   if (n.shape === "port") {
@@ -209,7 +212,7 @@ function drawSpecial(n: VmNode, b: Box, c: Content, o: SvgOptions, fill: Role, s
 function drawPortLabel(n: VmNode, b: Box, owner: Box, o: SvgOptions): string {
   const left = b.x + b.w / 2 < owner.x + owner.w / 2;
   const x = left ? b.x + b.w + 4 : b.x - 4;
-  return text(o, x, b.y + b.h / 2 + 3, n.label, "small", "text", left ? "start" : "end");
+  return text(o, x, b.y + b.h / 2 + 3, n.inherited ? "^" + n.label : n.label, "small", "text", left ? "start" : "end");
 }
 
 /** Offsets a route by `n` fan steps: every segment moves sideways by the same amount; ends stay on their boxes and every segment stays orthogonal. */
@@ -404,6 +407,8 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   };
   // Route every edge first, in document order: a later edge keeps off the lines of the earlier ones.
   const drawn: { e: VmEdge; pts: Pt[]; ends: Box[] }[] = [];
+  /** The lines routed by the router or by auto layout (not the user's), with what they were routed among. */
+  const autoRouted = new Map<string, { obstacles: Box[]; frames: Box[] }>();
   const twinBase = new Map<string, { src: string; pts: Pt[]; id: string; stored: boolean }>();
   /** First lines of a pair with a twin whose stored route has bends: the twin, fanned 16 px off, must not make the ends spread pull that route straight (a route the user bent stays as it is). A stored straight route is left to the spreading, so it draws as it did before it was stored. */
   const keptBases = new Set<string>();
@@ -479,6 +484,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     // A computed route keeps within its end containers (the outermost ones) and a margin, when any route there exists (issue 292).
     const bound = userRoute || outermostId(e.source) === e.source || outermostId(e.target) === e.target ? undefined : grownBox(unionBox(outermost(e.source), outermost(e.target)), ROUTE_BOUND);
     let pts = edgeRoute(endOf(e.source, `${e.id}:s`), endOf(e.target, `${e.id}:t`), kept ?? stored, obstacles, drawn.map((d) => d.pts), frames, bound);
+    if (!userRoute && !e.points?.length) autoRouted.set(e.id, { obstacles, frames });
     // Edges between the same two ends are fanned: the n-th is offset 16 px sideways from the first one's route (D74, #215).
     const pair = [e.source, e.target].sort().join("\u0000");
     const twin = drawn.filter((d) => !d.e.fixed && d.e.source !== d.e.target && ((d.e.source === e.source && d.e.target === e.target) || (d.e.source === e.target && d.e.target === e.source))).length;
@@ -518,7 +524,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   // Two lines whose middle legs cross in one gap trade those legs (issue 299).
   uncrossLegs(movable.map((d) => ({ pts: d.pts, ok: okFor(d) })));
   // A bend right next to an end leaves no room for its diamond or head, and a line hugging the node it ends at (issue 248).
-  const stub = (style: string, start: boolean) => (style === "composition" && start ? 24 : style === "specialization" && !start ? 22 : 10);
+  const stub = (style: string, start: boolean) => (style === "composition" && start ? 24 : style === "specialization" && !start ? 22 : SETBACK);
   lengthenStubs(movable.map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, minStart: stub(d.e.style, true), minEnd: stub(d.e.style, false), ok: okFor(d) })));
   // An end on a compartment divider seems to attach to the compartment: it moves off it, into the header where it can (issue 253).
   const dividerEnd = (id: string) => {
@@ -730,6 +736,15 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     const legend = drawLegend(vm, shapes.length ? b.x + b.w + 32 : 0, shapes.length ? b.y : 0, o, measure);
     if (legend) { out += legend.svg; shapes.push(legend.box); }
   }
+  // The intents each auto-routed line still fails after the later passes (#682); a line the user routed is exempt.
+  const intentFailures: { edge: string; failed: IntentFailure[] }[] = [];
+  // Not measured on a drag preview: it is O(lines²) and the host reads it only after a full render.
+  if (!extras.preview) for (const [id, among] of autoRouted) {
+    const pts = routes.get(id), e = edgeById.get(id), sb = e && abs.get(e.source), tb = e && abs.get(e.target);
+    if (!pts || !e || !sb || !tb || e.source === e.target || byId.get(e.source)?.attachedTo !== undefined || byId.get(e.target)?.attachedTo !== undefined) continue;
+    const failed = routeIntentFailures(pts, sb, tb, among.obstacles, [...routes].filter(([k]) => k !== id).map(([, p]) => p), among.frames);
+    if (failed.length) intentFailures.push({ edge: id, failed });
+  }
   const hitRoutes = new Map([...routes].map(([id, p]) => [id, branches.get(id) ?? p] as const));
   if ((vm.frame || vm.banner) && shapes.length) {
     // The frame round the drawing and the banner above and below it are part of the content, so exports carry them (D112).
@@ -738,14 +753,29 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     out = framed.before + out + framed.after;
     shapes.push(...framed.boxes);
   }
-  return { content: out, bounds: boundsOf(shapes, 0), routes, labels, labelLines, laidOut, hitRoutes };
+  return { content: out, bounds: boundsOf(shapes, 0), routes, labels, labelLines, laidOut, hitRoutes, intentFailures };
 }
 
 const FRAME_PAD = 16;
 const FRAME_HEAD = 22;
 const BANNER_H = 20;
 
-/** The frame (a rectangle with a `kind title` tab) and the banner text above and below, round `inner`. */
+/** Lines of `s` no wider than `max`: it breaks at newlines and between words (a longer word stays whole). */
+export function wrapLegend(s: string, max: number, measure: Measure): string[] {
+  const out: string[] = [];
+  for (const para of s.split(/\r?\n/)) {
+    let line = "";
+    for (const word of para.split(/\s+/).filter(Boolean)) {
+      const t = line ? `${line} ${word}` : word;
+      if (line && measure(t, "normal") > max) { out.push(line); line = word; } else line = t;
+    }
+    out.push(line);
+  }
+  return out;
+}
+const LEGEND_LINE = 14;
+
+/** The frame (a rectangle with a `kind title` tab, and the legend once inside it) and the banner text above and below, round `inner`. The tab, the legend and the banner are parts the user can select (issue 790). */
 function drawFrameAndBanner(vm: ViewModel, inner: Box, o: SvgOptions, measure: Measure): { before: string; after: string; boxes: Box[] } {
   const boxes: Box[] = [];
   let before = "";
@@ -754,19 +784,31 @@ function drawFrameAndBanner(vm: ViewModel, inner: Box, o: SvgOptions, measure: M
   if (vm.frame) {
     const label = [vm.frame.kind, vm.frame.title].filter(Boolean).join(" ");
     const x = inner.x - FRAME_PAD, y = inner.y - FRAME_PAD - FRAME_HEAD;
-    const w = Math.max(inner.w + 2 * FRAME_PAD, Math.ceil(measure(label, "bold")) + 2 * FRAME_PAD), h = inner.h + 2 * FRAME_PAD + FRAME_HEAD;
-    const tab = Math.min(w, Math.ceil(measure(label, "bold")) + 2 * TAB_PAD + 8);
-    before += `<g data-frame="true" pointer-events="none"><rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}"${paint(o, "none", "line")}/>`
-      + `<path d="M${f(x)} ${f(y)}h${f(tab)}v${f(FRAME_HEAD - 8)}l-8 8H${f(x)}z"${paint(o, "node", "line")}/>${text(o, x + TAB_PAD, y + 15, label, "bold", "text")}</g>`;
-    area = { x, y, w, h };
+    const w = Math.max(inner.w + 2 * FRAME_PAD, Math.ceil(measure(label, "bold")) + 2 * FRAME_PAD);
+    const lines = vm.frame.legend ? wrapLegend(vm.frame.legend, Math.max(w - 2 * FRAME_PAD, 240), measure) : [];
+    const lw = lines.length ? Math.max(...lines.map((l) => Math.ceil(measure(l, "normal")))) + 2 * FRAME_PAD : 0;
+    const fw = Math.max(w, lw);
+    const legendH = lines.length ? lines.length * LEGEND_LINE + 8 : 0;
+    const h = inner.h + 2 * FRAME_PAD + FRAME_HEAD + legendH;
+    const tab = Math.min(fw, Math.ceil(measure(label, "bold")) + 2 * TAB_PAD + 8);
+    before += `<g data-frame="true"><rect x="${f(x)}" y="${f(y)}" width="${f(fw)}" height="${f(h)}" pointer-events="none"${paint(o, "none", "line")}/>`
+      + `<g data-frame-part="frame"><path d="M${f(x)} ${f(y)}h${f(tab)}v${f(FRAME_HEAD - 8)}l-8 8H${f(x)}z"${paint(o, "node", "line")}/>${text(o, x + TAB_PAD, y + 15, label, "bold", "text")}</g>`;
+    if (lines.length) {
+      const ly = inner.y + inner.h + FRAME_PAD;
+      before += `<g data-frame-part="legend" data-legend-box="${f(x + FRAME_PAD)},${f(ly - 4)},${f(fw - 2 * FRAME_PAD)},${f(legendH)}">`
+        + `<rect x="${f(x + FRAME_PAD - 4)}" y="${f(ly - 4)}" width="${f(fw - 2 * FRAME_PAD + 8)}" height="${f(legendH)}" fill="transparent"/>`
+        + lines.map((l, i) => text(o, x + FRAME_PAD, ly + 8 + i * LEGEND_LINE, l, "normal", "text")).join("") + "</g>";
+    }
+    before += "</g>";
+    area = { x, y, w: fw, h };
     boxes.push(area);
   }
   if (vm.banner) {
     const bw = Math.ceil(measure(vm.banner, "bold"));
     const w = Math.max(area.w, bw);
     const cx = area.x + area.w / 2;
-    before += `<g data-banner="top" pointer-events="none">${text(o, cx, area.y - 6, vm.banner, "bold", "text", "middle")}</g>`;
-    after += `<g data-banner="bottom" pointer-events="none">${text(o, cx, area.y + area.h + BANNER_H - 6, vm.banner, "bold", "text", "middle")}</g>`;
+    before += `<g data-banner="top" data-frame-part="banner">${text(o, cx, area.y - 6, vm.banner, "bold", "text", "middle")}</g>`;
+    after += `<g data-banner="bottom" data-frame-part="banner">${text(o, cx, area.y + area.h + BANNER_H - 6, vm.banner, "bold", "text", "middle")}</g>`;
     boxes.push({ x: cx - w / 2, y: area.y - BANNER_H, w, h: area.h + 2 * BANNER_H });
   }
   return { before, after, boxes };

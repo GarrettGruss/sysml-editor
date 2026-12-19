@@ -1826,6 +1826,8 @@ struct Report {
     image: Option<String>,
     note: Option<String>,
     reason: Option<String>,
+    /// Set on the SV-1 structure diagrams: part of the SV-1 view, not a view of their own (#709).
+    part_of: Option<&'static str>,
 }
 
 impl Report {
@@ -1848,6 +1850,9 @@ impl Report {
         }
         if let Some(x) = &self.reason {
             m.insert("reason".into(), json!(x));
+        }
+        if let Some(x) = self.part_of {
+            m.insert("partOf".into(), json!(x));
         }
         Value::Object(m)
     }
@@ -2201,6 +2206,7 @@ impl Run<'_, '_> {
             let target = format!("images/{stem}.{}", if self.req.png { "png" } else { "svg" });
             let mut entry = Report {
                 id: "SV-1-Structure",
+                part_of: Some("SV-1"),
                 form: "diagram",
                 status: "written",
                 diagram: Some(path.clone()),
@@ -2845,6 +2851,7 @@ pub(super) fn generate(d: &Dx, req: &Request) -> Result<(Value, Option<Plan>), S
         "document": doc_path,
         "planOnly": req.plan,
         "views": views.iter().map(Report::json).collect::<Vec<_>>(),
+        "viewCount": views.iter().filter(|v| v.part_of.is_none()).count(),
         "gaps": gaps,
         "missing": miss,
     });
