@@ -4,7 +4,7 @@
  * with the interaction logic in `interaction.ts` and the drawing in `svg.ts`.
  */
 import type { VisibilityCommand } from "../../ui-gestures.js";
-import { ELEMENT_MIME, type ConnectRelation, type DiagramEdit, type EdgePatch, type DiagramMetrics, type AlignCommand, type ModelIntent, type NodeCommand, type PngTheme, type TestGesture } from "../../diagram/protocol.js";
+import { ELEMENT_MIME, type ConnectRelation, type DiagramEdit, type EdgePatch, type DiagramMetrics, type IntentFailureReport, type AlignCommand, type ModelIntent, type NodeCommand, type PngTheme, type TestGesture } from "../../diagram/protocol.js";
 import type { ViewModel, VmNode } from "../../diagram/view-model.js";
 import { CULL_MIN_NODES, culledIds } from "./cull.js";
 import { absoluteBoxes, boundsOf, countOutsideParent, countOverCompartments, countOverlaps, describeBox, type Box, type Measure, type Pt } from "./geometry.js";
@@ -23,14 +23,14 @@ import { snapPointsOf } from "./snap.js";
 import type { EdgeSnaps } from "../../shared/diagram-format.js";
 import { compartmentLabel, relatePair, showMenu, type MenuItem } from "./menu.js";
 import { labelHit, layoutAt, moveBox, resizeBox, toggleWrap, type LabelLayout } from "./labels.js";
-import { addBend, adjustRoute, moveEndToSnap, dragBend, dragSegment, isHorizontal, routeHandleAt, keepSnapPoints, segmentAt, snapRouteEnds } from "./route-edit.js";
+import { addBend, adjustRoute, staleRoute, moveEndToSnap, dragBend, dragSegment, isHorizontal, routeHandleAt, keepSnapPoints, segmentAt, snapRouteEnds } from "./route-edit.js";
 import { clean, pickEdge, routeFits, type Side } from "./routing.js";
 import { defaultNodeSize, handleOwner, endProblem, ghostRoute, ghostSvg, handleBoxesOf, handleKey, handleKeyActs, handleRelation, handleSides, hasHandles, inHandleZone, nearestLifeline, pickerKey, sideAt, successorPlacement } from "./connect.js";
 import { handlePickerItems, quickBarItems, type PaletteItem } from "../../diagram/palette.js";
 import { buildScene } from "./scene.js";
 import { looksLikeShorthand, parseShorthand } from "../../shared/shorthand-parse.js";
 import { arrowPan, wheelFactor } from "./view-input.js";
-import { Tools, type Suggestion, type Tool } from "./tools.js";
+import { Tools, type FramePart, type Suggestion, type Tool } from "./tools.js";
 import { DARK_PALETTE, LIGHT_PALETTE, applyNodeStyles, buildSvg, edgeHandlesSvg, esc, overlaySvg, wrapStandalone } from "./svg.js";
 
 export type Metrics = DiagramMetrics;
@@ -71,7 +71,7 @@ export class SvgRenderer implements DiagramRenderer {
   private scene: Scene;
   private preview?: Map<string, Box>;
   private band?: Box;
-  private drawn = { routes: new Map<string, Pt[]>(), labels: new Map<string, Box>(), labelLines: new Map<string, string[]>(), laidOut: new Set<string>(), hitRoutes: new Map<string, Pt[]>() };
+  private drawn = { routes: new Map<string, Pt[]>(), labels: new Map<string, Box>(), labelLines: new Map<string, string[]>(), laidOut: new Set<string>(), hitRoutes: new Map<string, Pt[]>(), intentFailures: [] as { edge: string; failed: { intent: string; shortfall: number }[] }[] };
   /** A route or label gesture in progress, and what it draws instead of the stored layout. */
   private rg?: LineGesture;
   /** Alt is held: a dragged line end is not snapped to a snap point of a rectangle (D146). */
@@ -105,6 +105,7 @@ export class SvgRenderer implements DiagramRenderer {
   private lastPoint: Pt = { x: 0, y: 0 };
   /** An edge (succession, transition, message) selected by a click on it; edges are not part of the node selection. */
   private selectedEdge?: string;
+  private lastFramePress?: { part: FramePart; t: number };
   /** Lines selected by a lasso, besides `selectedEdge` (a click selects one line; a loop can select several). */
   private lassoEdges = new Set<string>();
   /** The Lasso toolbar toggle: a drag on empty canvas draws a loop (Alt-drag does it with the toggle off). */
@@ -145,7 +146,7 @@ export class SvgRenderer implements DiagramRenderer {
     this.tip.setAttribute("role", "tooltip");
     host.append(this.tip);
     const ihost: InteractionHost = {
-      onSelection: (ids) => { this.selectedEdge = undefined; this.lassoEdges.clear(); this.repaint(); this.tools.setSelection(this.vm, ids); cb.onSelection(ids); },
+      onSelection: (ids) => { this.selectedEdge = undefined; this.selectedFrame = undefined; this.lassoEdges.clear(); this.repaint(); this.tools.setSelection(this.vm, ids); cb.onSelection(ids); },
       onPreview: (boxes, band) => { this.preview = boxes; this.band = band; this.repaint(); },
       onEdit: (edit) => cb.onEdit(this.withRoutes(edit)),
       onPan: (dx, dy) => {
@@ -166,7 +167,7 @@ export class SvgRenderer implements DiagramRenderer {
     };
     this.ia = new Interaction(ihost);
     this.scene = this.ia.scene;
-    this.tools = new Tools(host, { onModel: (i) => cb.onModel(i), suggest: (id, q) => cb.suggest(id, q), chooseTool: (t) => this.setTool(t), toggleDescriptions: (show) => cb.onEdit({ kind: "style", descriptions: show }), toggleLegend: (show) => cb.onEdit({ kind: "style", legend: show }), toggleContainment: (show) => cb.onEdit({ kind: "style", containment: show }) });
+    this.tools = new Tools(host, { onModel: (i) => cb.onModel(i), suggest: (id, q) => cb.suggest(id, q), chooseTool: (t) => this.setTool(t), toggleDescriptions: (show) => cb.onEdit({ kind: "style", descriptions: show }), toggleLegend: (show) => cb.onEdit({ kind: "style", legend: show }), toggleContainment: (show) => cb.onEdit({ kind: "style", containment: show }), onFrameText: (part, text) => cb.onEdit({ kind: "frameText", part, text }) });
     this.wire();
   }
 
@@ -197,8 +198,10 @@ export class SvgRenderer implements DiagramRenderer {
     const edge = this.selectedEdge !== undefined ? viewModel.edges.find((e) => e.id === this.selectedEdge) : undefined;
     if (!edge) this.selectedEdge = undefined;
     for (const id of [...this.lassoEdges]) if (!viewModel.edges.some((e) => e.id === id)) this.lassoEdges.delete(id);
+    if (this.selectedFrame !== undefined && !this.framePartExists(viewModel, this.selectedFrame)) { this.selectedFrame = undefined; this.closeFrameEditor(); }
     this.repaint();
-    if (edge) this.tools.setEdgeSelection(edge);
+    if (this.selectedFrame !== undefined) this.tools.setFrameSelection(viewModel, this.selectedFrame);
+    else if (edge) this.tools.setEdgeSelection(edge);
     else this.tools.setSelection(viewModel, this.ia.selection);
     this.routeFromHandle(known);
     this.followNewNode(knownNodes);
@@ -248,17 +251,99 @@ export class SvgRenderer implements DiagramRenderer {
     if (!this.vm) return;
     const rel = this.currentRel();
     const r = buildSvg(this.vm, rel, this.measure, {}, { routes: this.layoutRoutes, selected: this.selectedSet(), overrides: this.overrides, ...(this.preview ? { preview: true } : {}) });
-    this.drawn = { routes: r.routes, labels: r.labels, labelLines: r.labelLines, laidOut: r.laidOut, hitRoutes: r.hitRoutes };
+    this.drawn = { routes: r.routes, labels: r.labels, labelLines: r.labelLines, laidOut: r.laidOut, hitRoutes: r.hitRoutes, intentFailures: r.intentFailures };
     for (const [id, pts] of this.pendingRoutes) {
       const now = r.routes.get(id);
       if (!now || now.length !== pts.length || now.some((q, i) => Math.abs(q.x - pts[i]!.x) > 0.5 || Math.abs(q.y - pts[i]!.y) > 0.5)) this.staleDraws++;
     }
     this.world.innerHTML = r.content;
+    this.markFramePart();
     applyNodeStyles(this.world, document.body.className.includes("vscode-high-contrast"));
     this.nodeEls = undefined;
     this.hiddenNodes = new Set();
     this.applyView();
     this.repaintOverlay();
+  }
+
+  // ---- the frame title, legend and banner (#790) ----------------------------------------------
+
+  private selectedFrame?: FramePart;
+  private frameEditor?: InlineInput;
+
+  private framePartExists(vm: ViewModel, part: FramePart): boolean {
+    return part === "banner" ? vm.banner !== undefined : part === "legend" ? vm.frame?.legend !== undefined : vm.frame !== undefined;
+  }
+
+  /** Outline the selected part of the frame or banner. */
+  private markFramePart(): void {
+    const part = this.selectedFrame;
+    if (part === undefined) return;
+    for (const g of this.world.querySelectorAll(`[data-frame-part="${part}"]`)) {
+      g.setAttribute("data-selected", "true");
+      const b = (g as SVGGraphicsElement).getBBox?.();
+      if (!b) continue;
+      const r = document.createElementNS(SVG_NS, "rect");
+      r.setAttribute("class", "sel-line");
+      r.setAttribute("data-frame-sel", "true");
+      r.setAttribute("pointer-events", "none");
+      r.setAttribute("stroke-dasharray", "4 2");
+      for (const [k, v] of [["x", b.x - 2], ["y", b.y - 2], ["width", b.width + 4], ["height", b.height + 4]] as const) r.setAttribute(k, String(v));
+      g.append(r);
+    }
+  }
+
+  selectFramePart(part: FramePart): void {
+    if (!this.vm || !this.framePartExists(this.vm, part)) return;
+    this.closeEditor();
+    this.ia.setSelection([], false);
+    this.lassoEdges.clear();
+    this.selectedEdge = undefined;
+    this.selectedFrame = part;
+    this.repaint();
+    this.tools.setFrameSelection(this.vm, part);
+    this.cb.onSelection([]);
+  }
+
+  private framePartOf(t: EventTarget | null): FramePart | undefined {
+    const g = t instanceof Element ? t.closest("[data-frame-part]") : null;
+    const v = g?.getAttribute("data-frame-part");
+    return v === "frame" || v === "legend" || v === "banner" ? v : undefined;
+  }
+
+  private frameText(part: FramePart): string {
+    return part === "banner" ? this.vm?.banner ?? "" : part === "legend" ? this.vm?.frame?.legend ?? "" : this.vm?.frame?.title ?? "";
+  }
+
+  closeFrameEditor(): void {
+    this.frameEditor?.cancel();
+    this.frameEditor = undefined;
+  }
+
+  /** Edit the text of the part in place (double-click, F2 or the menu); empty text removes it. */
+  openFrameEditor(part: FramePart): void {
+    const g = this.world.querySelector(`[data-frame-part="${part}"]`);
+    if (!this.vm || !g || !this.framePartExists(this.vm, part)) return;
+    this.closeEditor();
+    const r = g.getBoundingClientRect();
+    const original = this.frameText(part);
+    const multiline = part === "legend";
+    this.frameEditor = new InlineInput({
+      left: r.left, top: r.top, width: Math.max(multiline ? 280 : 200, r.width), height: multiline ? Math.max(80, r.height + 16) : undefined,
+      value: original, multiline, purpose: "frame", label: part === "banner" ? "Banner text" : part === "legend" ? "Frame legend" : "Frame title",
+      onCommit: (v) => { this.frameEditor = undefined; this.svg.focus({ preventScroll: true }); if (v !== original) this.cb.onEdit({ kind: "frameText", part: part === "frame" ? "title" : part, text: v }); },
+      onCancel: () => { this.frameEditor = undefined; this.svg.focus({ preventScroll: true }); },
+    });
+  }
+
+  private removeFramePart(part: FramePart): void {
+    this.selectedFrame = undefined;
+    this.cb.onEdit({ kind: "frameText", part, text: "" });
+  }
+
+  private openFrameMenu(part: FramePart, cx: number, cy: number): void {
+    this.selectFramePart(part);
+    const what = part === "banner" ? "Banner" : part === "legend" ? "Legend" : "Frame";
+    showMenu<"edit" | "remove">(document.body, cx, cy, [{ label: `Edit ${what}`, action: "edit" }, { label: `Remove ${what}`, action: "remove" }], (a) => { if (a === "edit") this.openFrameEditor(part); else this.removeFramePart(part === "frame" ? "frame" : part); }, () => this.svg.focus({ preventScroll: true }));
   }
 
   private selectedSet(): Set<string> {
@@ -280,6 +365,7 @@ export class SvgRenderer implements DiagramRenderer {
   }
 
   selectEdge(id: string): void {
+    this.selectedFrame = undefined;
     this.ia.setSelection([], false);
     this.lassoEdges.clear();
     this.selectedEdge = id;
@@ -344,7 +430,8 @@ export class SvgRenderer implements DiagramRenderer {
       const r = adjustRoute(e.points, os, ot, ns, nt);
       const sh = (id: string) => vm.nodes.find((n) => n.id === id)?.shape ?? "";
       const kept = r ? keepSnapPoints(e.points, r, { shape: sh(e.source), box: ns, was: os }, { shape: sh(e.target), box: nt, was: ot }) : undefined;
-      if (!kept) drop.push(e.id);
+      // A route that no longer stays in the frame of its ends or runs through another node is stale: it is dropped and routed afresh (#770).
+      if (!kept || staleRoute(vm, e, kept, now)) drop.push(e.id);
       else routes.push({ id: e.id, points: kept.map((q) => ({ x: Math.round(q.x * 100) / 100, y: Math.round(q.y * 100) / 100 })) });
     }
     return routes.length || drop.length ? { ...edit, ...(routes.length ? { routes } : {}), ...(drop.length ? { drop } : {}) } : edit;
@@ -915,6 +1002,16 @@ export class SvgRenderer implements DiagramRenderer {
         this.toolClick(this.toInput(e));
         return;
       }
+      const fpart = e.button === 0 ? this.framePartOf(e.target) : undefined;
+      if (fpart !== undefined) {
+        const t = performance.now(), again = this.lastFramePress && this.lastFramePress.part === fpart && t - this.lastFramePress.t < 500;
+        this.lastFramePress = again ? undefined : { part: fpart, t };
+        e.preventDefault();
+        this.selectFramePart(fpart);
+        this.svg.focus({ preventScroll: true });
+        if (again) this.openFrameEditor(fpart);
+        return;
+      }
       this.trackDoubleClick(this.toInput(e));
       const mod = e.shiftKey || e.ctrlKey || e.metaKey;
       if (e.button === 0 && mod && this.modifierPress(this.toInput(e))) {
@@ -971,6 +1068,8 @@ export class SvgRenderer implements DiagramRenderer {
     svg.addEventListener("contextmenu", (e) => {
       e.preventDefault();
       if (this.cg || this.quick) { this.cancelConnect(); return; }
+      const fpart = this.framePartOf(e.target);
+      if (fpart !== undefined) { this.openFrameMenu(fpart, e.clientX, e.clientY); return; }
       const p = this.toInput(e, 2);
       const lab = this.labelAtPoint(p);
       if (lab !== undefined) {
@@ -1048,6 +1147,8 @@ export class SvgRenderer implements DiagramRenderer {
         e.preventDefault();
         return;
       }
+      if (e.key === "F2" && this.selectedFrame !== undefined && !this.editor) { this.openFrameEditor(this.selectedFrame); e.preventDefault(); return; }
+      if (this.selectedFrame !== undefined && !this.frameEditor && (e.key === "Delete" || e.key === "Backspace")) { this.removeFramePart(this.selectedFrame); e.preventDefault(); return; }
       if (e.key === "F2" && this.ia.selection.length === 1) { this.openEditor(this.ia.selection[0]!); e.preventDefault(); return; }
       // Alt+Arrow creates the default successor on that side, Alt+Shift+Arrow opens the picker there (D152). A side the node has no handle on does nothing.
       const hk = handleKey({ key: e.key, alt: e.altKey, shift: e.shiftKey, ctrl: e.ctrlKey, meta: e.metaKey });
@@ -2193,6 +2294,11 @@ export class SvgRenderer implements DiagramRenderer {
   redraw(): void { this.repaint(); }
 
   /** The line crossings of the current drawing, for the lint (D148). */
+  /** The routing intents the auto-routed lines fail, named by their labels (issue 682). */
+  intentFailures(): IntentFailureReport[] {
+    const byId = new Map((this.vm?.edges ?? []).map((e) => [e.id, e] as const));
+    return this.drawn.intentFailures.map((f) => { const e = byId.get(f.edge); return { edge: f.edge, name: e?.label?.replace(/\s+/g, " ") ?? (e ? `\u00ab${e.style}\u00bb` : f.edge), failed: f.failed }; });
+  }
   crossingPairs(): ReturnType<typeof crossingPairs> { return this.vm ? crossingPairs(this.vm, this.drawn.routes) : []; }
 
   getMetrics(): Metrics {

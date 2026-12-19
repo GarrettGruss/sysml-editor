@@ -273,6 +273,7 @@ fn cases() -> Vec<(&'static str, Value)> {
             json!({"path": "nope.sysmld", "elements": ["P::Vehicle"]}),
         ),
         ("sysml_shown_in", json!({"element": "P::Vehicle"})),
+        ("sysml_diagram_check", json!({})),
         ("sysml_dodaf_generate", json!({})),
         // Error parity: unknown element, bad input.
         ("sysml_get_element", json!({"qualifiedName": "P::Nope"})),

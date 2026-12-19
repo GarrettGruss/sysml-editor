@@ -253,12 +253,6 @@ pub enum Command {
         /// Serve on stdin and stdout
         #[arg(long)]
         stdio: bool,
-        /// Serve on a local socket
-        #[arg(long, value_name = "PATH")]
-        socket: Option<PathBuf>,
-        /// Log level
-        #[arg(long, value_name = "LEVEL")]
-        log_level: Option<String>,
         #[command(subcommand)]
         sub: Option<ServerSub>,
     },
@@ -472,6 +466,13 @@ pub enum DiagramAction {
     Migrate {
         #[arg(required = true)]
         files: Vec<PathBuf>,
+    },
+    /// Check .sysmld files (files or folders, recursively; default the workspace)
+    Check {
+        paths: Vec<PathBuf>,
+        /// Fail (exit 1) on warnings too
+        #[arg(long)]
+        strict: bool,
     },
 }
 

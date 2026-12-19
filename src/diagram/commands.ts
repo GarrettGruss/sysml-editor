@@ -301,6 +301,7 @@ const NODE_COMMANDS: readonly (readonly [string, NodeCommand])[] = [
   ["displayRelated", "displayRelated"],
   ["styleNodes", "nodeStyle"],
   ["setFrame", "frame"],
+  ["setLegend", "legend"],
   ["setBanner", "banner"],
   ["hideNodes", "hide"],
   ["fadeNodes", "fade"],

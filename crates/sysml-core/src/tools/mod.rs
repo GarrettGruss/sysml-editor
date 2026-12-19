@@ -33,6 +33,7 @@ use crate::edit::{Plan, Project};
 use serde_json::{json, Value};
 use std::sync::OnceLock;
 
+pub use diagram_tools::check::{check_diagrams, diagnostic_json};
 pub use schema::validate_schema;
 
 /// What a tool handler can use: the project and the trust state of the workspace.
@@ -158,6 +159,7 @@ pub const CORE_TOOLS: &[&str] = &[
     "sysml_create_diagram",
     "sysml_add_to_diagram",
     "sysml_shown_in",
+    "sysml_diagram_check",
     "sysml_dodaf_generate",
 ];
 
@@ -259,6 +261,7 @@ pub fn call(ctx: &ToolContext, name: &str, input: &Value) -> ToolOutcome {
         | "sysml_create_diagram"
         | "sysml_add_to_diagram"
         | "sysml_shown_in"
+        | "sysml_diagram_check"
         | "sysml_dodaf_generate" => diagram_tools::call(ctx, name, args),
         _ => {
             return err(format!(

@@ -157,7 +157,7 @@ export interface ViewModel {
   expose?: { package: string; recursive: boolean };
   hiddenCount?: number;
   /** The frame and the banner of the diagram (D112). */
-  frame?: { title?: string; kind?: string };
+  frame?: { title?: string; kind?: string; legend?: string };
   banner?: string;
 }
 

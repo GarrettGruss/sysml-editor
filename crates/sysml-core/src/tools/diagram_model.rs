@@ -253,6 +253,41 @@ pub(super) fn relation_of(ctx: &ToolContext, n: N) -> Option<Relation> {
     None
 }
 
+/// Satisfy and verify statements anywhere in the workspace, wherever they are owned.
+fn workspace_requirement_statements(ctx: &ToolContext) -> Vec<N> {
+    let ws = &ctx.project.ws;
+    let mut out = Vec::new();
+    for (slot, _) in ws.workspace_docs() {
+        for (i, x) in ws.tree(slot).elements.iter().enumerate() {
+            if x.kind.contains("satisfy") || x.kind.contains("verify") {
+                out.push(N::El(ws.eid(slot, i as _)));
+            }
+        }
+    }
+    out
+}
+
+/// Adds the satisfy and verify lines among the shown elements of a requirements diagram.
+fn add_requirement_lines(
+    ctx: &ToolContext,
+    r: &Resolver,
+    uri: &str,
+    doc: Value,
+) -> Result<Value, String> {
+    if doc["kind"] != "requirements" {
+        return Ok(doc);
+    }
+    // Lines do not change which element a node shows: resolve the nodes once.
+    let res = resolve_doc(ctx, uri, &doc);
+    let mut cur = doc;
+    for cand in workspace_requirement_statements(ctx) {
+        if relation_of(ctx, cand).is_some() {
+            cur = add_element(ctx, r, uri, &cur, cand, None, Some(&res))?.doc;
+        }
+    }
+    Ok(cur)
+}
+
 /// `endElement`: the element an end names (the deepest shown one along a dotted name), or without
 /// a name the nearest owner of the scope for which `has` holds.
 pub(super) fn end_element(
@@ -275,17 +310,13 @@ pub(super) fn end_element(
         }
         return None;
     };
-    let flat: String = text
-        .chars()
-        .filter(|c| !c.is_whitespace())
-        .collect::<String>()
-        .replace("::", ".");
-    let mut segs = flat.split('.');
+    let segs_v = crate::model::names::split_qualified(text);
+    let mut segs = segs_v.iter().map(String::as_str);
     let first = segs.next().unwrap_or("");
     let mut el = if first.is_empty() {
         None
     } else {
-        r.resolve(first, end.scope)
+        r.resolve(&crate::model::names::quote_name(first), end.scope)
     };
     let mut hit = el.filter(|&e| has(N::El(e))).map(N::El);
     for seg in segs {
@@ -298,7 +329,13 @@ pub(super) fn end_element(
     hit
 }
 
-fn member_of(ctx: &ToolContext, r: &Resolver, el: Eid, name: &str, depth: u32) -> Option<Eid> {
+pub(super) fn member_of(
+    ctx: &ToolContext,
+    r: &Resolver,
+    el: Eid,
+    name: &str,
+    depth: u32,
+) -> Option<Eid> {
     let p = ctx.project;
     let own =
         p.ws.members(el)
@@ -448,6 +485,19 @@ pub(super) fn add_element(
         let (Some(from), Some(to)) = (from, to) else {
             return Ok(same(None));
         };
+        // A requirements view shows requirement relationships, not interconnections.
+        if doc["kind"] == "requirements"
+            && matches!(rel.kind, "other")
+            && ["connection", "interface", "binding", "connect", "bind"]
+                .iter()
+                .any(|w| bm::kind(ctx.project, n).split(' ').any(|k| k == *w))
+        {
+            return Ok(same(None));
+        }
+        // Ends naming different nested parts that are not drawn fall on one node: no self-loop.
+        if from == to && rel.source.text != rel.target.text {
+            return Ok(same(None));
+        }
         let id = next_id(doc, 'e');
         let mut e = Map::new();
         e.insert("id".into(), json!(id));
@@ -559,9 +609,16 @@ pub(super) fn add_elements(
             .as_deref()
             .and_then(|pid| res0.get(pid).copied().flatten());
         let mut owners: Vec<N> = Vec::new();
+        let mut up = el_owner.and_then(|o| p.ws.owner(o));
+        let mut chain: Vec<N> = Vec::new();
+        while let Some(u) = up {
+            chain.push(N::El(u));
+            up = p.ws.owner(u);
+        }
         for o in [Some(el), el_owner.map(N::El), parent_el, root_el]
             .into_iter()
             .flatten()
+            .chain(chain)
         {
             if !owners.contains(&o) {
                 owners.push(o);
@@ -580,6 +637,14 @@ pub(super) fn add_elements(
                 }
             }
         }
+    }
+    // Once for all the elements: the workspace scan is the costly part on a large model.
+    if out.doc["kind"] == "requirements" {
+        let before = items(&out.doc, "edges").len();
+        out.doc = add_requirement_lines(ctx, r, uri, out.doc)?;
+        let all = items(&out.doc, "edges");
+        out.added
+            .extend(all[before..].iter().map(|e| id_of(e).to_string()));
     }
     Ok(out)
 }
@@ -1681,6 +1746,13 @@ pub(super) fn create_diagram(
     if kind == "requirements" && allow.is_none() {
         members = requirements_members(ctx, &r, members);
     }
+    // Given elements that are not direct members of the root (nested, or in another package).
+    let extra: Vec<Eid> = elements
+        .iter()
+        .flat_map(|e| e.iter())
+        .filter_map(|q| p.ws.with_qualified_name(q).first().copied())
+        .filter(|&e| e != root && !members.contains(&e) && !p.ws.is_library(e))
+        .collect();
     let src = source_file(ctx, N::El(root));
     let doc = json!({"version": 1, "kind": kind, "root": root_qn, "sources": [src], "nodes": [], "edges": []});
     let mut doc = add_element(ctx, &r, uri, &doc, N::El(root), None, None)?.doc;
@@ -1715,6 +1787,15 @@ pub(super) fn create_diagram(
         )?
         .doc;
     }
+    let extra_nodes: Vec<N> = extra
+        .iter()
+        .filter(|&&e| !is_rel(e))
+        .map(|&e| N::El(e))
+        .collect();
+    if !extra_nodes.is_empty() {
+        doc = add_elements(ctx, &r, uri, &doc, &extra_nodes)?.doc;
+    }
+    members.extend(extra.iter().copied().filter(|&e| is_rel(e)));
     if kind == "requirements" {
         for &m in members.iter().filter(|&&m| is_rel(m)) {
             let Some(rel) = relation_of(ctx, N::El(m)) else {
@@ -1737,7 +1818,27 @@ pub(super) fn create_diagram(
     for &m in members.iter().filter(|&&m| is_rel(m)) {
         doc = add_element(ctx, &r, uri, &doc, N::El(m), None, Some(&res))?.doc;
     }
-    Ok(doc)
+    if allow.is_some() {
+        // The lines between the listed elements, wherever their statements are owned.
+        let res = resolve_doc(ctx, uri, &doc);
+        let mut owners: Vec<Eid> = vec![root];
+        for n in res.values().flatten() {
+            let Some(e) = n.el() else { continue };
+            for o in [Some(e), p.ws.owner(e)].into_iter().flatten() {
+                if !owners.contains(&o) {
+                    owners.push(o);
+                }
+            }
+        }
+        for o in owners {
+            for (cand, _) in owned(ctx, o) {
+                if relation_of(ctx, cand).is_some() {
+                    doc = add_element(ctx, &r, uri, &doc, cand, None, Some(&res))?.doc;
+                }
+            }
+        }
+    }
+    add_requirement_lines(ctx, &r, uri, doc)
 }
 
 /// `createBehavior`: the root and what it owns, nested, then the successions, flows or transitions.

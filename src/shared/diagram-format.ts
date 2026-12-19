@@ -91,7 +91,7 @@ export interface DiagramDocument {
   derivedEdges?: Record<string, DerivedEdgeLayout>;
   style?: Record<string, unknown>;
   /** The frame drawn round the diagram (D112): a title and the kind of diagram it shows. */
-  frame?: { title?: string; kind?: string };
+  frame?: { title?: string; kind?: string; /** Text drawn once inside the frame (#771). */ legend?: string };
   /** A banner line drawn above and below the diagram (D112), such as a classification marking. */
   banner?: string;
   [extra: string]: unknown;
@@ -134,7 +134,7 @@ export function parseDiagram(text: string): ParseResult {
   if (raw.style !== undefined && !isObj(raw.style)) bad("$.style", "Must be an object");
   if (raw.frame !== undefined) {
     if (!isObj(raw.frame)) bad("$.frame", "Must be an object");
-    else for (const k of ["title", "kind"]) if (raw.frame[k] !== undefined && typeof raw.frame[k] !== "string") bad(`$.frame.${k}`, "Must be a string");
+    else for (const k of ["title", "kind", "legend"]) if (raw.frame[k] !== undefined && typeof raw.frame[k] !== "string") bad(`$.frame.${k}`, "Must be a string");
   }
   if (raw.derivedEdges !== undefined && !isObj(raw.derivedEdges)) bad("$.derivedEdges", "Must be an object");
   if (raw.banner !== undefined && typeof raw.banner !== "string") bad("$.banner", "Must be a string");

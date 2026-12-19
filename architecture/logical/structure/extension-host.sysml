@@ -311,6 +311,7 @@ package StructureExtensionHost {
         perform action diagramDisplayRelated : SysMLEditorVsCode::'sysml.diagram.displayRelated';
         perform action diagramStyleNodes : SysMLEditorVsCode::'sysml.diagram.styleNodes';
         perform action diagramSetFrame : SysMLEditorVsCode::'sysml.diagram.setFrame';
+        perform action diagramSetLegend : SysMLEditorVsCode::'sysml.diagram.setLegend';
         perform action diagramSetBanner : SysMLEditorVsCode::'sysml.diagram.setBanner';
         perform action diagramHideNodes : SysMLEditorVsCode::'sysml.diagram.hideNodes';
         perform action diagramFadeNodes : SysMLEditorVsCode::'sysml.diagram.fadeNodes';

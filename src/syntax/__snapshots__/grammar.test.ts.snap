@@ -1,0 +1,992 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`SysML TextMate grammar > snapshot of test/fixtures/plan-corpus/variability.sysml 1`] = `
+[
+  [
+    "package",
+    "keyword.other.sysml",
+  ],
+  [
+    " Variability {
+    ",
+    "",
+  ],
+  [
+    "private",
+    "keyword.other.sysml",
+  ],
+  [
+    "import",
+    "keyword.other.sysml",
+  ],
+  [
+    " ScalarValues",
+    "",
+  ],
+  [
+    "::",
+    "keyword.operator.namespace.sysml",
+  ],
+  [
+    "*",
+    "keyword.operator.arithmetic.sysml",
+  ],
+  [
+    ";",
+    "punctuation.separator.sysml",
+  ],
+  [
+    "part",
+    "keyword.other.sysml",
+  ],
+  [
+    "def",
+    "storage.type.sysml",
+  ],
+  [
+    " Engine",
+    "",
+  ],
+  [
+    ";",
+    "punctuation.separator.sysml",
+  ],
+  [
+    "part",
+    "keyword.other.sysml",
+  ],
+  [
+    "def",
+    "storage.type.sysml",
+  ],
+  [
+    " Cyl4 ",
+    "",
+  ],
+  [
+    ":>",
+    "keyword.operator.specialization.sysml",
+  ],
+  [
+    " Engine",
+    "",
+  ],
+  [
+    ";",
+    "punctuation.separator.sysml",
+  ],
+  [
+    "part",
+    "keyword.other.sysml",
+  ],
+  [
+    "def",
+    "storage.type.sysml",
+  ],
+  [
+    " Cyl6 ",
+    "",
+  ],
+  [
+    ":>",
+    "keyword.operator.specialization.sysml",
+  ],
+  [
+    " Engine",
+    "",
+  ],
+  [
+    ";",
+    "punctuation.separator.sysml",
+  ],
+  [
+    "part",
+    "keyword.other.sysml",
+  ],
+  [
+    "def",
+    "storage.type.sysml",
+  ],
+  [
+    " Vehicle {
+        ",
+    "",
+  ],
+  [
+    "variation",
+    "keyword.other.sysml",
+  ],
+  [
+    "part",
+    "keyword.other.sysml",
+  ],
+  [
+    " engine ",
+    "",
+  ],
+  [
+    ":",
+    "punctuation.separator.sysml",
+  ],
+  [
+    " Engine {
+            ",
+    "",
+  ],
+  [
+    "variant",
+    "keyword.other.sysml",
+  ],
+  [
+    "part",
+    "keyword.other.sysml",
+  ],
+  [
+    " e4 ",
+    "",
+  ],
+  [
+    ":",
+    "punctuation.separator.sysml",
+  ],
+  [
+    " Cyl4",
+    "",
+  ],
+  [
+    ";",
+    "punctuation.separator.sysml",
+  ],
+  [
+    "variant",
+    "keyword.other.sysml",
+  ],
+  [
+    "part",
+    "keyword.other.sysml",
+  ],
+  [
+    " e6 ",
+    "",
+  ],
+  [
+    ":",
+    "punctuation.separator.sysml",
+  ],
+  [
+    " Cyl6",
+    "",
+  ],
+  [
+    ";",
+    "punctuation.separator.sysml",
+  ],
+  [
+    "
+        }
+        ",
+    "",
+  ],
+  [
+    "attribute",
+    "keyword.other.sysml",
+  ],
+  [
+    " mass ",
+    "",
+  ],
+  [
+    ":",
+    "punctuation.separator.sysml",
+  ],
+  [
+    " Real",
+    "",
+  ],
+  [
+    ";",
+    "punctuation.separator.sysml",
+  ],
+  [
+    "
+    }
+    ",
+    "",
+  ],
+  [
+    "part",
+    "keyword.other.sysml",
+  ],
+  [
+    "def",
+    "storage.type.sysml",
+  ],
+  [
+    " Options {
+        ",
+    "",
+  ],
+  [
+    "part",
+    "keyword.other.sysml",
+  ],
+  [
+    " a ",
+    "",
+  ],
+  [
+    ":",
+    "punctuation.separator.sysml",
+  ],
+  [
+    " Cyl4",
+    "",
+  ],
+  [
+    ";",
+    "punctuation.separator.sysml",
+  ],
+  [
+    "part",
+    "keyword.other.sysml",
+  ],
+  [
+    " b ",
+    "",
+  ],
+  [
+    ":",
+    "punctuation.separator.sysml",
+  ],
+  [
+    " Cyl6",
+    "",
+  ],
+  [
+    ";",
+    "punctuation.separator.sysml",
+  ],
+  [
+    "
+    }
+    ",
+    "",
+  ],
+  [
+    "variation",
+    "keyword.other.sysml",
+  ],
+  [
+    "part",
+    "keyword.other.sysml",
+  ],
+  [
+    "def",
+    "storage.type.sysml",
+  ],
+  [
+    " Choice {
+        ",
+    "",
+  ],
+  [
+    "variant",
+    "keyword.other.sysml",
+  ],
+  [
+    "part",
+    "keyword.other.sysml",
+  ],
+  [
+    " left ",
+    "",
+  ],
+  [
+    ":",
+    "punctuation.separator.sysml",
+  ],
+  [
+    " Cyl4",
+    "",
+  ],
+  [
+    ";",
+    "punctuation.separator.sysml",
+  ],
+  [
+    "variant",
+    "keyword.other.sysml",
+  ],
+  [
+    "part",
+    "keyword.other.sysml",
+  ],
+  [
+    " right ",
+    "",
+  ],
+  [
+    ":",
+    "punctuation.separator.sysml",
+  ],
+  [
+    " Cyl6",
+    "",
+  ],
+  [
+    ";",
+    "punctuation.separator.sysml",
+  ],
+  [
+    "
+    }
+    ",
+    "",
+  ],
+  [
+    "variation",
+    "keyword.other.sysml",
+  ],
+  [
+    "part",
+    "keyword.other.sysml",
+  ],
+  [
+    "def",
+    "storage.type.sysml",
+  ],
+  [
+    " Bare",
+    "",
+  ],
+  [
+    ";",
+    "punctuation.separator.sysml",
+  ],
+  [
+    "variation",
+    "keyword.other.sysml",
+  ],
+  [
+    "part",
+    "keyword.other.sysml",
+  ],
+  [
+    "def",
+    "storage.type.sysml",
+  ],
+  [
+    " Mixed {
+        ",
+    "",
+  ],
+  [
+    "variant",
+    "keyword.other.sysml",
+  ],
+  [
+    "part",
+    "keyword.other.sysml",
+  ],
+  [
+    " v1 ",
+    "",
+  ],
+  [
+    ":",
+    "punctuation.separator.sysml",
+  ],
+  [
+    " Cyl4",
+    "",
+  ],
+  [
+    ";",
+    "punctuation.separator.sysml",
+  ],
+  [
+    "part",
+    "keyword.other.sysml",
+  ],
+  [
+    " v2 ",
+    "",
+  ],
+  [
+    ":",
+    "punctuation.separator.sysml",
+  ],
+  [
+    " Cyl6",
+    "",
+  ],
+  [
+    ";",
+    "punctuation.separator.sysml",
+  ],
+  [
+    "attribute",
+    "keyword.other.sysml",
+  ],
+  [
+    " x ",
+    "",
+  ],
+  [
+    ":",
+    "punctuation.separator.sysml",
+  ],
+  [
+    " Real",
+    "",
+  ],
+  [
+    ";",
+    "punctuation.separator.sysml",
+  ],
+  [
+    "
+    }
+    ",
+    "",
+  ],
+  [
+    "part",
+    "keyword.other.sysml",
+  ],
+  [
+    "def",
+    "storage.type.sysml",
+  ],
+  [
+    " Plain",
+    "",
+  ],
+  [
+    ";",
+    "punctuation.separator.sysml",
+  ],
+  [
+    "abstract",
+    "keyword.other.sysml",
+  ],
+  [
+    "part",
+    "keyword.other.sysml",
+  ],
+  [
+    "def",
+    "storage.type.sysml",
+  ],
+  [
+    " Base",
+    "",
+  ],
+  [
+    ";",
+    "punctuation.separator.sysml",
+  ],
+  [
+    "part",
+    "keyword.other.sysml",
+  ],
+  [
+    " myCar ",
+    "",
+  ],
+  [
+    ":",
+    "punctuation.separator.sysml",
+  ],
+  [
+    " Vehicle",
+    "",
+  ],
+  [
+    ";",
+    "punctuation.separator.sysml",
+  ],
+  [
+    "part",
+    "keyword.other.sysml",
+  ],
+  [
+    " chosen ",
+    "",
+  ],
+  [
+    ":",
+    "punctuation.separator.sysml",
+  ],
+  [
+    " Vehicle {
+        ",
+    "",
+  ],
+  [
+    "part",
+    "keyword.other.sysml",
+  ],
+  [
+    ":>>",
+    "keyword.operator.specialization.sysml",
+  ],
+  [
+    " engine ",
+    "",
+  ],
+  [
+    "=",
+    "keyword.operator.arithmetic.sysml",
+  ],
+  [
+    " engine",
+    "",
+  ],
+  [
+    "::",
+    "keyword.operator.namespace.sysml",
+  ],
+  [
+    "e6",
+    "",
+  ],
+  [
+    ";",
+    "punctuation.separator.sysml",
+  ],
+  [
+    "
+    }
+    ",
+    "",
+  ],
+  [
+    "part",
+    "keyword.other.sysml",
+  ],
+  [
+    " chosen2 ",
+    "",
+  ],
+  [
+    ":",
+    "punctuation.separator.sysml",
+  ],
+  [
+    " Vehicle {
+        ",
+    "",
+  ],
+  [
+    "part",
+    "keyword.other.sysml",
+  ],
+  [
+    ":>>",
+    "keyword.operator.specialization.sysml",
+  ],
+  [
+    " engine ",
+    "",
+  ],
+  [
+    "=",
+    "keyword.operator.arithmetic.sysml",
+  ],
+  [
+    " engine",
+    "",
+  ],
+  [
+    "::",
+    "keyword.operator.namespace.sysml",
+  ],
+  [
+    "e4 { ",
+    "",
+  ],
+  [
+    "doc",
+    "keyword.other.sysml",
+  ],
+  [
+    "/* four */",
+    "comment.block.sysml",
+  ],
+  [
+    " }
+    }
+    ",
+    "",
+  ],
+  [
+    "part",
+    "keyword.other.sysml",
+  ],
+  [
+    " other ",
+    "",
+  ],
+  [
+    ":",
+    "punctuation.separator.sysml",
+  ],
+  [
+    " Plain",
+    "",
+  ],
+  [
+    ";",
+    "punctuation.separator.sysml",
+  ],
+  [
+    "
+}
+",
+    "",
+  ],
+]
+`;
+
+exports[`SysML TextMate grammar > snapshot of test/fixtures/plan-packages/plant.sysml 1`] = `
+[
+  [
+    "package",
+    "keyword.other.sysml",
+  ],
+  [
+    " Plant {
+    ",
+    "",
+  ],
+  [
+    "private",
+    "keyword.other.sysml",
+  ],
+  [
+    "import",
+    "keyword.other.sysml",
+  ],
+  [
+    " Fleet",
+    "",
+  ],
+  [
+    "::",
+    "keyword.operator.namespace.sysml",
+  ],
+  [
+    "*",
+    "keyword.operator.arithmetic.sysml",
+  ],
+  [
+    ";",
+    "punctuation.separator.sysml",
+  ],
+  [
+    "doc",
+    "keyword.other.sysml",
+  ],
+  [
+    "/* The depot keeps one Vehicle and its Wheel. */",
+    "comment.block.sysml",
+  ],
+  [
+    "part",
+    "keyword.other.sysml",
+  ],
+  [
+    "def",
+    "storage.type.sysml",
+  ],
+  [
+    " Depot {
+        ",
+    "",
+  ],
+  [
+    "part",
+    "keyword.other.sysml",
+  ],
+  [
+    " v ",
+    "",
+  ],
+  [
+    ":",
+    "punctuation.separator.sysml",
+  ],
+  [
+    " Vehicle",
+    "",
+  ],
+  [
+    ";",
+    "punctuation.separator.sysml",
+  ],
+  [
+    "part",
+    "keyword.other.sysml",
+  ],
+  [
+    " w ",
+    "",
+  ],
+  [
+    ":",
+    "punctuation.separator.sysml",
+  ],
+  [
+    " Assemblies",
+    "",
+  ],
+  [
+    "::",
+    "keyword.operator.namespace.sysml",
+  ],
+  [
+    "Wheel",
+    "",
+  ],
+  [
+    ";",
+    "punctuation.separator.sysml",
+  ],
+  [
+    "part",
+    "keyword.other.sysml",
+  ],
+  [
+    " s ",
+    "",
+  ],
+  [
+    ":",
+    "punctuation.separator.sysml",
+  ],
+  [
+    " Config",
+    "",
+  ],
+  [
+    "::",
+    "keyword.operator.namespace.sysml",
+  ],
+  [
+    "Setup",
+    "",
+  ],
+  [
+    ";",
+    "punctuation.separator.sysml",
+  ],
+  [
+    "part",
+    "keyword.other.sysml",
+  ],
+  [
+    " h ",
+    "",
+  ],
+  [
+    ":",
+    "punctuation.separator.sysml",
+  ],
+  [
+    " Fleet",
+    "",
+  ],
+  [
+    "::",
+    "keyword.operator.namespace.sysml",
+  ],
+  [
+    "Tools",
+    "",
+  ],
+  [
+    "::",
+    "keyword.operator.namespace.sysml",
+  ],
+  [
+    "Hammer",
+    "",
+  ],
+  [
+    ";",
+    "punctuation.separator.sysml",
+  ],
+  [
+    "part",
+    "keyword.other.sysml",
+  ],
+  [
+    " k ",
+    "",
+  ],
+  [
+    ":",
+    "punctuation.separator.sysml",
+  ],
+  [
+    " Tools",
+    "",
+  ],
+  [
+    "::",
+    "keyword.operator.namespace.sysml",
+  ],
+  [
+    "Saw",
+    "",
+  ],
+  [
+    ";",
+    "punctuation.separator.sysml",
+  ],
+  [
+    "
+    }
+    ",
+    "",
+  ],
+  [
+    "part",
+    "keyword.other.sysml",
+  ],
+  [
+    " d ",
+    "",
+  ],
+  [
+    ":",
+    "punctuation.separator.sysml",
+  ],
+  [
+    " Depot",
+    "",
+  ],
+  [
+    ";",
+    "punctuation.separator.sysml",
+  ],
+  [
+    "package",
+    "keyword.other.sysml",
+  ],
+  [
+    " Annex {
+        ",
+    "",
+  ],
+  [
+    "part",
+    "keyword.other.sysml",
+  ],
+  [
+    "def",
+    "storage.type.sysml",
+  ],
+  [
+    " Shed",
+    "",
+  ],
+  [
+    ";",
+    "punctuation.separator.sysml",
+  ],
+  [
+    "
+    }
+}
+
+",
+    "",
+  ],
+  [
+    "package",
+    "keyword.other.sysml",
+  ],
+  [
+    " Standalone {
+    ",
+    "",
+  ],
+  [
+    "part",
+    "keyword.other.sysml",
+  ],
+  [
+    "def",
+    "storage.type.sysml",
+  ],
+  [
+    " Other",
+    "",
+  ],
+  [
+    ";",
+    "punctuation.separator.sysml",
+  ],
+  [
+    "
+}
+",
+    "",
+  ],
+]
+`;
+
+exports[`SysML TextMate grammar > snapshot of test/parser-negative/missing-semicolon.sysml 1`] = `
+[
+  [
+    "package",
+    "keyword.other.sysml",
+  ],
+  [
+    " P {
+  ",
+    "",
+  ],
+  [
+    "part",
+    "keyword.other.sysml",
+  ],
+  [
+    "def",
+    "storage.type.sysml",
+  ],
+  [
+    " A
+  ",
+    "",
+  ],
+  [
+    "part",
+    "keyword.other.sysml",
+  ],
+  [
+    " b ",
+    "",
+  ],
+  [
+    ":",
+    "punctuation.separator.sysml",
+  ],
+  [
+    " A",
+    "",
+  ],
+  [
+    ";",
+    "punctuation.separator.sysml",
+  ],
+  [
+    "
+}
+",
+    "",
+  ],
+]
+`;

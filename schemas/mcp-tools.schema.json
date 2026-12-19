@@ -458,6 +458,67 @@
         ]
       }
     },
+    "sysml_diagram_check": {
+      "description": "Check diagram files (.sysmld) against the model, as `sysml diagram check` does. Errors: diagram-unreadable (not valid JSON or an unsupported version), unknown-element (a node or edge refers to an element that no longer exists), edge-missing-end. Warnings: stale-route (a saved route no longer joins its end boxes), edge-crossings and node-overlap (measured from the saved positions and routes, so they can differ slightly from the editor's drawing), unresolved-pin, unresolved-derived-edge. `paths` are workspace-relative .sysmld files (default: every diagram). Returns JSON: files, summary { errors, warnings }, ok (false on errors, or on warnings with `strict`) and diagnostics [{ file, range, severity, code, message }]. Read-only.",
+      "readOnly": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Workspace-relative path of the .sysmld file, as listed by sysml_list_diagrams."
+            },
+            "description": "Workspace-relative .sysmld files to check, as listed by sysml_list_diagrams. Default: every diagram."
+          },
+          "strict": {
+            "type": "boolean",
+            "description": "Set ok to false on warnings too (as `--strict`)."
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "files": {
+            "type": "integer"
+          },
+          "summary": {
+            "type": "object",
+            "properties": {
+              "errors": {
+                "type": "integer"
+              },
+              "warnings": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "errors",
+              "warnings"
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "diagnostics": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "required": [
+          "files",
+          "summary",
+          "ok",
+          "diagnostics"
+        ]
+      }
+    },
     "sysml_create_diagram": {
       "description": "Create a new diagram file for a model element and return its path and description. `root` is the qualified name of the element shown as the diagram's root (for example Vehicle::Car); the diagram is pre-populated with the root and its direct members (for a requirements view, the requirements and what the relationships tie them to). `kind` is general (definitions and usages with specialization, composition and typing; use cases with their actors and includes), interconnection (parts nested in a part, with ports and connections), requirements, actionFlow (root: an action or action def; its actions, start/done, fork/join/decide/merge nodes, successions with guards and flows), stateTransition (root: a state or state def; its states, entry/do/exit actions and transitions with trigger, guard and effect) or sequence (root: an occurrence, part or interaction that owns `message` usages; lifelines and the messages between them in time order). A root that does not fit the kind is refused with the reason. `elements` optionally restricts the members shown to those qualified names. `path` is workspace-relative and must end in .sysmld; by default the file is created beside the root's source file under the element's name, and an existing file is never overwritten (a numbered name is used, or an explicit existing path is rejected). The new diagram has no stored positions; the editor lays it out when it is opened. Changes the diagram file only, never the model. Not available in an untrusted workspace.",
       "readOnly": false,
@@ -1305,18 +1366,23 @@
             "properties": {
               "title": {
                 "type": "string",
-                "maxLength": 200
+                "maxLength": 2000
               },
               "kind": {
                 "type": "string",
                 "maxLength": 50
+              },
+              "legend": {
+                "type": "string",
+                "maxLength": 20000,
+                "description": "Text drawn once inside the frame, below the diagram; no 200-character limit."
               }
             },
             "additionalProperties": false
           },
           "banner": {
             "type": "string",
-            "maxLength": 200,
+            "maxLength": 2000,
             "description": "Text drawn above and below the diagram, such as a classification marking; an empty string removes it."
           },
           "style": {
