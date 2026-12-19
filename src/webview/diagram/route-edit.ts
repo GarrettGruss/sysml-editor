@@ -1,6 +1,7 @@
 /** Editing an orthogonal route by hand (draw.io conventions): segment and bend drags, new bends. No DOM, so it is unit tested. */
 import type { Box, Pt } from "./geometry.js";
-import { clean, onBorder, routeFits } from "./routing.js";
+import { clean, onBorder, routeFits, routeThroughBox } from "./routing.js";
+import type { ViewModel, VmEdge } from "../../diagram/view-model.js";
 import { hasFixedSnaps, nearestSnap, putEnd, snapPointAt, type SnapRef } from "./snap.js";
 
 /** Longest stub left at a node when an end segment is dragged past the node's edge. */
@@ -307,4 +308,21 @@ export function keepSnapPoints(old: readonly Pt[], adjusted: readonly Pt[], src:
     if (routeFits(next, src.box, tgt.box)) out = next;
   }
   return out;
+}
+
+/** Whether a moved line's adjusted route leaves the frame (the nearest container of both ends) or runs through a node it does not end at. */
+export function staleRoute(vm: Pick<ViewModel, "nodes">, e: Pick<VmEdge, "source" | "target">, route: readonly Pt[], boxes: ReadonlyMap<string, Box>): boolean {
+  const up = (id: string) => { const out: string[] = []; for (let cur: string | undefined = vm.nodes.find((n) => n.id === id)?.parent, i = 0; cur !== undefined && i < 100; i++) { out.push(cur); cur = vm.nodes.find((n) => n.id === cur)?.parent; } return out; };
+  const sa = up(e.source), ta = new Set(up(e.target));
+  const common = sa.find((id) => ta.has(id));
+  const frame = common !== undefined ? boxes.get(common) : undefined;
+  if (frame && route.some((p) => p.x < frame.x - 1 || p.x > frame.x + frame.w + 1 || p.y < frame.y - 1 || p.y > frame.y + frame.h + 1)) return true;
+  const related = new Set<string>([e.source, e.target, ...sa, ...ta]);
+  for (const n of vm.nodes) {
+    const parent = n.attachedTo ?? n.parent;
+    if (related.has(n.id) || n.shape === "port" || (parent !== undefined && (related.has(parent) && (parent === e.source || parent === e.target)))) continue;
+    const b = boxes.get(n.id);
+    if (b && routeThroughBox(route as Pt[], b)) return true;
+  }
+  return false;
 }
