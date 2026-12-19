@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { defaultDocumentParser, ModelIndex } from "../model/index.js";
-import { parseDiagram } from "../diagram/format.js";
+import { parseDiagram } from "../shared/diagram-format.js";
 import { applyEdits, groupByUri, planFindReplace, previewFindReplace, type PlanResult } from "./index.js";
 
 const A = "file:///ws/a.sysml";

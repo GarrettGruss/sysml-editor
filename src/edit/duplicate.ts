@@ -8,7 +8,7 @@ import { declStart } from "./decl.js";
 import { checkElement, describeElement } from "./guard.js";
 import { insertDecls } from "./body.js";
 import { nameClash } from "./insert.js";
-import { nestFamily } from "./nest.js";
+import { nestFamily } from "../shared/nest-family.js";
 import { walkReferences } from "./refscan.js";
 import { lineIndent } from "./text.js";
 import { fail, type PlanOk, type PlanResult, type TextEdit } from "./types.js";

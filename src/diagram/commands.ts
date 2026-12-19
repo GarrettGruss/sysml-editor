@@ -12,7 +12,7 @@ import { VIEW_TYPE } from "./diagram-editor.js";
 import { DiagramFileIndex } from "./diagram-index.js";
 import type { AlignCommand, NodeCommand } from "./protocol.js";
 import { readSettled } from "./read-settled.js";
-import { serializeDiagram, type DiagramDocument, type DiagramKind } from "./format.js";
+import { serializeDiagram, type DiagramDocument, type DiagramKind } from "../shared/diagram-format.js";
 import { KIND_LABELS, defaultDiagramFileName, fileRoots, listElements, uniqueFileName } from "./new-diagram.js";
 import { uriKey } from "../workspace/uri-key.js";
 import { makeSourceMapper } from "./resolve.js";
