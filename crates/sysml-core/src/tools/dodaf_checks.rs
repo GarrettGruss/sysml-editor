@@ -271,6 +271,100 @@ pub(super) fn weak_flow_gap(d: &Dx, root: Eid) -> Option<Gap> {
     )))
 }
 
+/// Flows under `root` that carry a named item: (flow, item name, resolved item, end elements).
+fn item_flows(d: &Dx, root: Eid) -> Vec<(Eid, String, Eid, Vec<Option<Eid>>)> {
+    let mut out = Vec::new();
+    for m in d.descendants(root) {
+        let x = d.el(m);
+        if x.kind != "flow" || x.ends.len() < 2 {
+            continue;
+        }
+        let Some(name) = flow_item(d.text(m)) else {
+            continue;
+        };
+        let Some(it) = d.resolve(&name, m) else {
+            continue;
+        };
+        let ends = x.ends[..2]
+            .iter()
+            .map(|e| d.resolve(e.split('.').next().unwrap_or(""), m))
+            .collect();
+        out.push((m, name, it, ends));
+    }
+    out
+}
+
+fn related(d: &Dx, a: Eid, b: Eid) -> bool {
+    let kin = |e: Eid| -> Vec<Eid> {
+        let mut v = vec![e];
+        v.extend(d.el(e).specializes.iter().filter_map(|s| d.resolve(s, e)));
+        v
+    };
+    kin(a).contains(&b) || kin(b).contains(&a)
+}
+
+/// Exchanges (item flows between tagged performers or systems) that no `#OperationalActivity` or
+/// `#SystemFunction` takes in or puts out, and OV-2 exchanges with no SV-2 counterpart.
+pub(super) fn exchange_gaps(d: &Dx, root: Eid, sv2: bool) -> Vec<Gap> {
+    let perf = d.annotated(root, "OperationalPerformer");
+    let sys = d.annotated(root, "System");
+    let mut acts = d.annotated(root, "OperationalActivity");
+    acts.extend(d.annotated(root, "SystemFunction"));
+    let flows = item_flows(d, root);
+    let ties = |e: Option<Eid>, set: &[Eid]| e.is_some_and(|e| set.contains(&e));
+    let ov: Vec<_> = flows
+        .iter()
+        .filter(|f| ties(f.3[0], &perf) || ties(f.3[1], &perf))
+        .collect();
+    let sv: Vec<_> = flows
+        .iter()
+        .filter(|f| ties(f.3[0], &sys) && ties(f.3[1], &sys))
+        .collect();
+    let mut gaps = Vec::new();
+    if !acts.is_empty() {
+        let mut seen: Vec<Eid> = Vec::new();
+        for f in ov.iter().chain(sv.iter()) {
+            if seen.contains(&f.2) {
+                continue;
+            }
+            seen.push(f.2);
+            let used = acts.iter().any(|&a| {
+                d.descendants(a)
+                    .into_iter()
+                    .any(|m| d.types(m).iter().any(|&t| related(d, t, f.2)))
+            });
+            if !used {
+                gaps.push(Gap::new(
+                    if sv.iter().any(|g| g.2 == f.2) { "SV-2" } else { "OV-2" },
+                    Some(d.label(f.0)),
+                    format!(
+                        "exchange of {} is produced or consumed by no OV-5 activity or SV-4 function: give an activity or function an `out item` or `in item` of type {}",
+                        f.1, f.1
+                    ),
+                ));
+            }
+        }
+    }
+    if sv2 && !sys.is_empty() {
+        let mut seen: Vec<Eid> = Vec::new();
+        for f in &ov {
+            if seen.contains(&f.2) || sv.iter().any(|g| related(d, g.2, f.2)) {
+                continue;
+            }
+            seen.push(f.2);
+            gaps.push(Gap::new(
+                "SV-2",
+                Some(d.label(f.0)),
+                format!(
+                    "OV-2 exchange of {} has no SV-2 exchange between systems (an external performer such as the caller is missing from SV-2): add a #System for that performer and a flow of {} to or from it",
+                    f.1, f.1
+                ),
+            ));
+        }
+    }
+    gaps
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

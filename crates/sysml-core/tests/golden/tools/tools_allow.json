@@ -400,6 +400,16 @@
   "side": "ts"
  },
  {
+  "case": "test/fixtures/run12+DoDAF sysml_dodaf_generate {\"plan\":true,\"root\":\"Model\"}",
+  "reason": "#673: the plan adds exchange completeness gaps (unproduced exchange, OV-2 exchange missing from SV-2); the TypeScript golden predates them",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/run12+DoDAF sysml_dodaf_generate {\"root\":\"Model\"}",
+  "reason": "#673: the plan adds exchange completeness gaps (unproduced exchange, OV-2 exchange missing from SV-2); the TypeScript golden predates them",
+  "side": "rust"
+ },
+ {
   "case": "test/fixtures/run12+DoDAF sysml_dodaf_generate {}",
   "reason": "#709: without `root` the workspace's single top-level package (the copied DoDAF library excluded) is the root; the TypeScript golden predates this and always refused",
   "side": "rust"
@@ -423,6 +433,16 @@
   "case": "test/fixtures/run13 sysml_find_replace {\"apply\":true,\"find\":\"Responder\",\"replace\":\"ResponderX\"}",
   "reason": "both sides refuse the replace with the same locations; the planner's check of untouched references words the cause differently (Rust: 'would no longer resolve', TypeScript: names the element the reference would resolve to)",
   "side": "ts"
+ },
+ {
+  "case": "test/fixtures/run13+DoDAF sysml_dodaf_generate {\"plan\":true,\"root\":\"Model\"}",
+  "reason": "#673: the plan adds exchange completeness gaps (unproduced exchange, OV-2 exchange missing from SV-2); the TypeScript golden predates them",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/run13+DoDAF sysml_dodaf_generate {\"root\":\"Model\"}",
+  "reason": "#673: the plan adds exchange completeness gaps (unproduced exchange, OV-2 exchange missing from SV-2); the TypeScript golden predates them",
+  "side": "rust"
  },
  {
   "case": "test/fixtures/run13+DoDAF sysml_dodaf_generate {}",

@@ -548,6 +548,50 @@ part def S {{ #SystemFunction action f : F; #SystemFunction action g : G; #Syste
 }
 
 #[test]
+fn dodaf_plan_flags_unproduced_and_missing_exchanges() {
+    let base = |extra: &str, sv: &str| {
+        format!(
+            "item def Msg; item def Rpt;
+#OperationalActivity action def Act {{ out item m : Msg; {extra} }}
+#OperationalPerformer part def P {{ doc /* p */ }}
+#OperationalPerformer part def Q {{ doc /* q */ }}
+#System part def S1 {{ doc /* s */ }}
+#System part def S2 {{ doc /* s */ }}
+part def Net {{ #OperationalPerformer part p : P; #OperationalPerformer part q : Q;
+  #OperationalExchange flow of Msg from p to q;
+  #OperationalExchange flow of Rpt from q to p; }}
+part def Sys {{ #System part a : S1; #System part b : S2; {sv} }}"
+        )
+    };
+    let v = dodaf_plan(&base("", "flow of Msg from a to b;"));
+    assert!(
+        gap_with(&v, "OV-2", "exchange of Rpt is produced or consumed by no").is_some(),
+        "{v}"
+    );
+    assert!(
+        gap_with(&v, "OV-2", "exchange of Msg is produced").is_none(),
+        "{v}"
+    );
+    assert!(
+        gap_with(&v, "SV-2", "OV-2 exchange of Rpt has no SV-2").is_some(),
+        "{v}"
+    );
+    assert!(
+        gap_with(&v, "SV-2", "OV-2 exchange of Msg has no SV-2").is_none(),
+        "{v}"
+    );
+    let v = dodaf_plan(&base(
+        "in item r : Rpt;",
+        "flow of Msg from a to b; flow of Rpt from b to a;",
+    ));
+    assert!(
+        gap_with(&v, "OV-2", "produced or consumed by no").is_none(),
+        "{v}"
+    );
+    assert!(gap_with(&v, "SV-2", "has no SV-2").is_none(), "{v}");
+}
+
+#[test]
 fn dodaf_plan_reports_the_reason_of_an_intentionally_empty_view() {
     let v = dodaf_plan(
         "#System part def A;\npart def Marker { comment /* StdV-1, OV-4 intentionally left empty: No standards apply to this study. */ }",
