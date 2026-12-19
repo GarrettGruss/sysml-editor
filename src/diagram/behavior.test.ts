@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import ELK from "elkjs/lib/elk.bundled.js";
 import { describe, expect, it } from "vitest";
-import { ModelIndex } from "../model/index.js";
+import { modelOf } from "../../test/support/model.js";
+import type { ServerIndex } from "../client/server-index.js";
 import { createDiagram, diagramKindsFor, rootProblem } from "./create.js";
 import { DIAGRAM_KINDS, parseDiagram, serializeDiagram, type DiagramDocument, type DiagramKind } from "../shared/diagram-format.js";
 import { resolveDiagram, resolveReference } from "./resolve.js";
@@ -18,15 +19,14 @@ const elk = new ELK() as unknown as ElkLike;
 const REL = "fixtures/sysml-v2-release/sysml/src/";
 const WS = "test/fixtures/workspace-basic/";
 
-function load(path: string) {
-  const index = new ModelIndex();
-  index.setDocument("file:///w/m.sysml", readFileSync(path, "utf8"));
+async function load(path: string) {
+  const index = await modelOf({ ["file:///w/m.sysml"]: readFileSync(path, "utf8") });
   expect(index.getDocument("file:///w/m.sysml")!.errors).toEqual([]);
   return index;
 }
 
 /** Build, resolve, draw and measure one diagram; the checks every behaviour view must pass. */
-async function build(index: ModelIndex, root: string, kind: DiagramKind) {
+async function build(index: ServerIndex, root: string, kind: DiagramKind) {
   const doc = createDiagram(index, root, kind);
   const parsed = parseDiagram(serializeDiagram(doc));
   expect(parsed.ok).toBe(true);
@@ -60,7 +60,7 @@ const CASES: { name: string; file: string; root: string; kind: DiagramKind; node
 describe("diagrams of real release fixtures and the workspace fixtures", () => {
   for (const c of CASES) {
     it(`${c.name}: every node and edge resolves, the layout has no overlaps and the edges are orthogonal`, async () => {
-      const index = load(c.file);
+      const index = await load(c.file);
       const r = await build(index, c.root, c.kind);
       if (process.env.DUMP) console.log(c.name, r.vm.nodes.length, r.vm.edges.length, JSON.stringify(r.edges), r.overlaps, r.outside);
       expect(r.vm.nodes.length, "nodes").toBe(c.nodes);
@@ -104,15 +104,15 @@ describe("diagram kinds", () => {
     for (const f of ["ports-general.sysmld", "ports-general-auto.sysmld", "drivetrain-interconnection.sysmld", "requirements.sysmld"]) expect(parseDiagram(readFileSync(WS + f, "utf8")).ok, f).toBe(true);
     expect(parseDiagram(JSON.stringify({ version: 1, kind: "nonsense", root: "A", sources: [], nodes: [], edges: [] })).ok).toBe(false);
   });
-  it("a root that does not fit the kind is a clear error", () => {
-    const index = load(WS + "states.sysml");
+  it("a root that does not fit the kind is a clear error", async () => {
+    const index = await load(WS + "states.sysml");
     expect(() => createDiagram(index, "Lamp::lamp", "actionFlow")).toThrow(/needs an action or an action definition/);
     expect(() => createDiagram(index, "Lamp::logEvent", "stateTransition")).toThrow(/needs a state or a state definition/);
     expect(() => createDiagram(index, "Lamp::lamp", "sequence")).toThrow(/owns no `message`/);
     expect(rootProblem("stateTransition", index.findByQualifiedName("Lamp::lamp")[0]!)).toBeUndefined();
   });
-  it("New Diagram offers a behaviour kind only for an element that fits it", () => {
-    const states = load(WS + "states.sysml");
+  it("New Diagram offers a behaviour kind only for an element that fits it", async () => {
+    const states = await load(WS + "states.sysml");
     const k = (qn: string, idx = states) => diagramKindsFor(idx.findByQualifiedName(qn)[0]!);
     expect(k("Lamp::lamp")).toContain("stateTransition");
     expect(k("Lamp::lamp")).not.toContain("actionFlow");
@@ -120,15 +120,14 @@ describe("diagram kinds", () => {
     expect(k("Lamp::LampStates")).toContain("stateTransition");
     expect(k("Lamp::logEvent")).toContain("actionFlow");
     expect(k("Lamp")).toEqual(["general", "requirements"]);
-    const inter = load(WS + "interaction.sysml");
+    const inter = await load(WS + "interaction.sysml");
     expect(k("Ordering::OrderInteraction", inter)).toContain("sequence");
     expect(k("Ordering::OrderInteraction", inter)).not.toContain("stateTransition");
   });
 });
 
-describe("root rules per kind (D27)", () => {
-  const ix = new ModelIndex();
-  ix.setDocument("file:///w/r.sysml", "package P { part def Car { part wheel : Wheel; port p; } part def Wheel; item def Fuel; interface def Link; connection def Conn; part car : Car; attribute def A; action def Go; }");
+describe("root rules per kind (D27)", async () => {
+  const ix = await modelOf({ ["file:///w/r.sysml"]: "package P { part def Car { part wheel : Wheel; port p; } part def Wheel; item def Fuel; interface def Link; connection def Conn; part car : Car; attribute def A; action def Go; }" });
   const el = (qn: string) => ix.findByQualifiedName(qn)[0]!;
   it("offers Interconnection only for part, item, interface and connection definitions and usages", () => {
     for (const qn of ["P::Car", "P::car", "P::Fuel", "P::Link", "P::Conn", "P::Car::wheel"]) expect(diagramKindsFor(el(qn)), qn).toContain("interconnection");
@@ -147,14 +146,13 @@ describe("structural locators of successions, transitions and messages (design D
   const text = (p: string) => readFileSync(p, "utf8");
   /** Add an unrelated statement (and a twin-free reordering) to the owner, then resolve every stored reference again. */
   async function survives(path: string, root: string, kind: DiagramKind, ownerQn: string, insert: string) {
-    const before = load(path);
+    const before = await load(path);
     const doc = createDiagram(before, root, kind);
     const locators = [...doc.nodes, ...doc.edges].filter((i) => i.locator);
     expect(locators.length).toBeGreaterThan(0);
     const src = text(path);
     const at = src.indexOf("{", src.indexOf(ownerQn.split("::").pop()!.replace(/'/g, ""))) + 1;
-    const after = new ModelIndex();
-    after.setDocument("file:///w/m.sysml", src.slice(0, at) + "\n" + insert + "\n" + src.slice(at));
+    const after = await modelOf({ ["file:///w/m.sysml"]: src.slice(0, at) + "\n" + insert + "\n" + src.slice(at) });
     expect(after.getDocument("file:///w/m.sysml")!.errors).toEqual([]);
     for (const i of locators) expect(resolveReference(i, doc, after), JSON.stringify(i.locator)).toBeDefined();
     expect(locators.length).toBe(locators.filter((i) => resolveReference(i, doc, after)).length);
@@ -170,9 +168,8 @@ describe("structural locators of successions, transitions and messages (design D
     const path = "test/fixtures/unnamed-messages.sysml";
     expect(await survives(path, "P::Pt", "sequence", "Pt", "    attribute extra;")).toBe(3);
   });
-  it("twin statements are told apart by index", () => {
-    const index = new ModelIndex();
-    index.setDocument("file:///w/m.sysml", "package P { part def Pt { part a; part b; message from a to b; message from a to b; } }");
+  it("twin statements are told apart by index", async () => {
+    const index = await modelOf({ ["file:///w/m.sysml"]: "package P { item def T; part def Pt { part a; part b; message of T from a to b; message of T from a to b; } }" });
     const doc = createDiagram(index, "P::Pt", "sequence");
     const idx = doc.edges.map((e) => e.locator?.index);
     expect(idx).toEqual([0, 1]);
@@ -183,7 +180,7 @@ describe("structural locators of successions, transitions and messages (design D
 
 describe("sequence views", () => {
   it("message rows are computed from the order and are strictly increasing; lifelines are evenly spaced", async () => {
-    const r = await build(load(WS + "interaction.sysml"), "Ordering::OrderInteraction", "sequence");
+    const r = await build(await load(WS + "interaction.sysml"), "Ordering::OrderInteraction", "sequence");
     const ys = r.vm.edges.sort((a, b) => a.order! - b.order!).map((e) => r.svg.routes.get(e.id)![0]!.y);
     expect(ys).toEqual([ys[0]!, ys[0]! + SEQ_ROW, ys[0]! + 2 * SEQ_ROW]);
     expect(ys[0]).toBeGreaterThan(SEQ_FIRST);
@@ -198,7 +195,7 @@ describe("sequence views", () => {
     }
   });
   it("stored columns keep their order and width; positions never overlap and no vertical position is stored", async () => {
-    const index = load(WS + "interaction.sysml");
+    const index = await load(WS + "interaction.sysml");
     const doc = createDiagram(index, "Ordering::OrderInteraction", "sequence");
     const stored: DiagramDocument = { ...doc, nodes: doc.nodes.map((n, i) => (n.ref?.endsWith("shop") ? { ...n, x: 10, w: 200 } : n.ref?.endsWith("customer") ? { ...n, x: 40 + i } : n)) };
     const vm = buildViewModel(stored, resolveDiagram(stored, index), index);
@@ -210,7 +207,7 @@ describe("sequence views", () => {
     expect(boxes.every((x) => x.b.y === 0)).toBe(true);
   });
   it("messages the model leaves unordered keep source order and are marked", async () => {
-    const r = await build(load(REL + "examples/Interaction Sequencing Examples/ServerSequenceModel.sysml"), "ServerSequenceModel::PubSubSequence", "sequence");
+    const r = await build(await load(REL + "examples/Interaction Sequencing Examples/ServerSequenceModel.sysml"), "ServerSequenceModel::PubSubSequence", "sequence");
     expect(r.vm.edges.map((e) => e.order)).toEqual([0, 1, 2]);
     expect(r.vm.edges.every((e) => e.unordered)).toBe(true);
     expect(r.svg.content).toContain('data-unordered="true"');
@@ -219,21 +216,21 @@ describe("sequence views", () => {
 
 describe("notation", () => {
   it("action flow: guards in brackets, control nodes, start and done, a dashed flow", async () => {
-    const r = await build(load(WS + "actions.sysml"), "Delivery::deliverOrder", "actionFlow");
+    const r = await build(await load(WS + "actions.sysml"), "Delivery::deliverOrder", "actionFlow");
     expect(r.vm.edges.filter((e) => e.style === "succession").map((e) => e.label ?? "")).toEqual(expect.arrayContaining(["[pack.weight >= 100]", "[else]"]));
     expect(r.vm.nodes.map((n) => n.shape).sort()).toEqual(["action", "action", "action", "action", "decision", "done", "port", "port", "start"]);
     expect(r.svg.content).toContain('data-style="flow"');
     expect(r.vm.nodes.find((n) => n.shape === "action" && n.label === "pack : Pack")?.keyword).toBe("«action»");
   });
   it("state transition: compartments, nested states and transition labels", async () => {
-    const r = await build(load(WS + "states.sysml"), "Lamp::lamp", "stateTransition");
+    const r = await build(await load(WS + "states.sysml"), "Lamp::lamp", "stateTransition");
     const op = r.vm.nodes.find((n) => n.label === "operating")!;
     expect(op.compartments?.[0]?.lines).toEqual(["entry / coolDown", "do / glow", "exit / dim"]);
     expect(r.vm.nodes.find((n) => n.label === "low")!.parent).toBe(op.id);
     expect(r.vm.edges.map((e) => e.label).filter(Boolean)).toEqual(expect.arrayContaining(["off_to_on: TurnOn [powerAvailable] / action logEvent", "on_to_off: TurnOff", "low_to_high: Overheat"]));
   });
   it("use cases: ovals, actor and subject connected to the use case, include edges", async () => {
-    const index = load(WS + "usecases.sysml");
+    const index = await load(WS + "usecases.sysml");
     // The package: both use case definitions, and the include from one to the other.
     const pkg = createDiagram(index, "Mobility", "general");
     const vm = buildViewModel(pkg, resolveDiagram(pkg, index), index);
@@ -253,9 +250,8 @@ describe("notation", () => {
 });
 
 describe("items compartment of an action", () => {
-  it("lists the item usages with their direction and type, and is hidden with the other compartments", () => {
-    const index = new ModelIndex();
-    index.setDocument("file:///w/m.sysml", "package P { item def Parcel; action def A { in item parcel : Parcel; out item box; action a; } }");
+  it("lists the item usages with their direction and type, and is hidden with the other compartments", async () => {
+    const index = await modelOf({ ["file:///w/m.sysml"]: "package P { item def Parcel; action def A { in item parcel : Parcel; out item box; action a; } }" });
     const doc = createDiagram(index, "P::A", "actionFlow");
     const res = resolveDiagram(doc, index);
     const vm = buildViewModel(doc, res, index);
@@ -267,9 +263,8 @@ describe("items compartment of an action", () => {
   });
 });
 
-describe("transitions compartment and state actions of a state node", () => {
-  const index = new ModelIndex();
-  index.setDocument("file:///w/m.sysml", "package P { state def S { entry action init; state a; state b; transition t1 first a accept Go if ok then b; } }");
+describe("transitions compartment and state actions of a state node", async () => {
+  const index = await modelOf({ ["file:///w/m.sysml"]: "package P { state def S { entry action init; state a; state b; transition t1 first a accept Go if ok then b; } }" });
   const doc = createDiagram(index, "P::S", "stateTransition");
   const res = resolveDiagram(doc, index);
   it("lists the transitions of the state with their trigger and guard, and records which actions it has", () => {

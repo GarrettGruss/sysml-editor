@@ -1,6 +1,7 @@
 import ELK from "elkjs/lib/elk.bundled.js";
 import { describe, expect, it } from "vitest";
-import { ModelIndex } from "../model/index.js";
+import { modelOf } from "../../test/support/model.js";
+import type { ServerIndex } from "../client/server-index.js";
 import { createDiagram } from "./create.js";
 import type { DiagramKind } from "../shared/diagram-format.js";
 import { resolveDiagram } from "./resolve.js";
@@ -14,8 +15,7 @@ const measure: Measure = (t, s) => t.length * (s === "small" ? 5.5 : 6.5);
 const elk = new ELK() as unknown as ElkLike;
 
 async function build(src: string, root: string, kind: DiagramKind) {
-  const index = new ModelIndex();
-  index.setDocument("file:///w/m.sysml", src);
+  const index = await modelOf({ ["file:///w/m.sysml"]: src });
   const doc = createDiagram(index, root, kind);
   const vm = buildViewModel(doc, resolveDiagram(doc, index), index);
   const layout = await layoutDiagram(vm, elk, measure);
