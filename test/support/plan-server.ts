@@ -1,0 +1,130 @@
+import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
+import { existsSync, mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import * as path from "node:path";
+import { ServerPlanner } from "../../src/client/plan-requests.js";
+
+/**
+ * The Rust language server (`sysml server`, stdio) for unit tests of the edit path: the documents a test holds are sent as
+ * `didOpen`/`didChange`, and `model/plan` and `model/preview` are answered by the real planner (the same code the extension
+ * uses). One child per test worker; each host that binds to it replaces the documents of the previous one.
+ */
+const repo = path.resolve(import.meta.dirname, "../..");
+const exe = process.platform === "win32" ? "sysml.exe" : "sysml";
+const binary =
+  process.env["SYSML_BIN"] ??
+  [path.join(repo, "target", "debug", exe), path.join(repo, "target", "release", exe)].find((p) => existsSync(p)) ??
+  path.join(repo, "target", "debug", exe);
+
+interface Pending {
+  resolve(v: unknown): void;
+  reject(e: Error): void;
+}
+
+class Session {
+  private proc: ChildProcessWithoutNullStreams;
+  private buffer = Buffer.alloc(0);
+  private next = 1;
+  private readonly pending = new Map<number, Pending>();
+  private ready: Promise<unknown>;
+  /** Documents open on the server: text and version. */
+  readonly docs = new Map<string, { text: string; version: number }>();
+  private version = 0;
+  owner: unknown;
+
+  constructor() {
+    this.proc = spawn(binary, ["server", "--stdio", "--no-project"], { stdio: ["pipe", "pipe", "pipe"], cwd: mkdtempSync(path.join(tmpdir(), "sysml-plan-")) });
+    this.proc.stdout.on("data", (c: Buffer) => this.onData(c));
+    this.proc.stderr.on("data", () => {});
+    this.proc.on("exit", () => {
+      for (const p of this.pending.values()) p.reject(new Error("sysml server exited"));
+      this.pending.clear();
+    });
+    this.proc.unref();
+    for (const s of [this.proc.stdout, this.proc.stderr, this.proc.stdin] as unknown as { unref?(): void }[]) s.unref?.();
+    process.once("exit", () => this.proc.kill());
+    this.ready = this.request("initialize", { processId: null, rootUri: "file:///w", capabilities: {}, workspaceFolders: [{ uri: "file:///w", name: "w" }] }).then(() => this.notify("initialized", {}));
+  }
+
+  private onData(chunk: Buffer): void {
+    this.buffer = Buffer.concat([this.buffer, chunk]);
+    for (;;) {
+      const end = this.buffer.indexOf("\r\n\r\n");
+      if (end < 0) return;
+      const m = /Content-Length: (\d+)/i.exec(this.buffer.subarray(0, end).toString("ascii"));
+      const len = Number(m?.[1] ?? 0);
+      if (this.buffer.length < end + 4 + len) return;
+      const body = this.buffer.subarray(end + 4, end + 4 + len).toString("utf8");
+      this.buffer = this.buffer.subarray(end + 4 + len);
+      const msg = JSON.parse(body) as { id?: number | string; method?: string; result?: unknown; error?: { message: string } };
+      if (msg.method !== undefined && msg.id !== undefined) this.send({ jsonrpc: "2.0", id: msg.id, result: null }); // server-to-client requests
+      else if (typeof msg.id === "number" && this.pending.has(msg.id)) {
+        const p = this.pending.get(msg.id)!;
+        this.pending.delete(msg.id);
+        if (msg.error) p.reject(new Error(msg.error.message));
+        else p.resolve(msg.result);
+      }
+    }
+  }
+
+  private send(msg: object): void {
+    const body = Buffer.from(JSON.stringify(msg), "utf8");
+    this.proc.stdin.write(Buffer.concat([Buffer.from(`Content-Length: ${body.length}\r\n\r\n`, "ascii"), body]));
+  }
+
+  request<T>(method: string, params: unknown): Promise<T> {
+    const id = this.next++;
+    return new Promise<T>((resolve, reject) => {
+      this.pending.set(id, { resolve: resolve as (v: unknown) => void, reject });
+      this.send({ jsonrpc: "2.0", id, method, params });
+    });
+  }
+
+  notify(method: string, params: unknown): void {
+    this.send({ jsonrpc: "2.0", method, params });
+  }
+
+  /** Makes the server's open documents equal `texts`. */
+  async sync(texts: ReadonlyMap<string, string>): Promise<void> {
+    await this.ready;
+    for (const uri of [...this.docs.keys()]) {
+      if (texts.has(uri)) continue;
+      this.notify("textDocument/didClose", { textDocument: { uri } });
+      this.docs.delete(uri);
+    }
+    for (const [uri, text] of texts) {
+      const have = this.docs.get(uri);
+      if (!have) {
+        this.docs.set(uri, { text, version: ++this.version });
+        this.notify("textDocument/didOpen", { textDocument: { uri, languageId: uri.endsWith(".kerml") ? "kerml" : "sysml", version: this.version, text } });
+      } else if (have.text !== text) {
+        have.text = text;
+        have.version = ++this.version;
+        this.notify("textDocument/didChange", { textDocument: { uri, version: have.version }, contentChanges: [{ text }] });
+      }
+    }
+  }
+}
+
+let session: Session | undefined;
+
+/** A planner for a test host: `texts` returns the documents the host holds now. */
+export function testPlanner(owner: unknown, texts: () => ReadonlyMap<string, string>): { planner: ServerPlanner; sync(): Promise<void>; textOf(uri: string): string | undefined } {
+  if (!session) session = new Session();
+  const s = session;
+  const sync = async (): Promise<void> => {
+    if (s.owner !== owner) {
+      s.owner = owner;
+      await s.sync(new Map());
+    }
+    await s.sync(texts());
+  };
+  const planner = new ServerPlanner(
+    async (method, params) => {
+      await sync();
+      return s.request(method, params);
+    },
+    () => Object.fromEntries([...s.docs].map(([u, d]) => [u, d.version])),
+  );
+  return { planner, sync, textOf: (uri) => s.docs.get(uri)?.text };
+}
