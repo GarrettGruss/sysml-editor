@@ -201,13 +201,45 @@ export function planMove(scene: Scene, ids: Iterable<string>, dx: number, dy: nu
     let y = sn(it.rel.y + dy);
     const parent = it.parent !== undefined ? scene.get(it.parent) : undefined;
     if (parent) {
-      // A child stays inside its parent's top and left; at the right and bottom the parent frame grows to hold it (issue 728).
-      x = Math.max(x, PAD);
-      y = Math.max(y, parent.headerH + PAD);
+      // The parent frame grows to hold the child on every side (issue 728); left and top growth is applied below.
       grow(parent, x + it.rel.w + PAD, y + it.rel.h + PAD);
     }
     plan.set(id, { x, y });
   }
+  // A child dragged past its parent's left or top edge: the frame extends that way and its other contents keep their place on the canvas.
+  const extend = new Map<string, { dx: number; dy: number }>();
+  for (const id of set) {
+    const it = scene.get(id), at = plan.get(id);
+    const parent = it?.parent !== undefined ? scene.get(it.parent) : undefined;
+    if (!it || !at || !parent || it.owner !== undefined || scene.hasAncestorIn(id, set)) continue;
+    const need = extend.get(parent.id) ?? { dx: 0, dy: 0 };
+    need.dx = Math.max(need.dx, PAD - at.x);
+    need.dy = Math.max(need.dy, parent.headerH + PAD - at.y);
+    extend.set(parent.id, need);
+  }
+  const shiftBy = (id: string, dx: number, dy: number): void => {
+    const it = scene.get(id);
+    if (!it) return;
+    const have = plan.get(id) ?? { x: it.rel.x, y: it.rel.y };
+    plan.set(id, { ...have, x: have.x + dx, y: have.y + dy });
+  };
+  const extendFrame = (id: string, dx: number, dy: number, depth = 0): void => {
+    const frame = scene.get(id);
+    if (!frame || depth > 16 || (dx <= 0 && dy <= 0)) return;
+    dx = Math.max(dx, 0); dy = Math.max(dy, 0);
+    const have = plan.get(id);
+    const x = (have?.x ?? frame.rel.x) - dx, y = (have?.y ?? frame.rel.y) - dy;
+    const w = (have?.w ?? frame.rel.w) + dx, h = (have?.h ?? frame.rel.h) + dy;
+    plan.set(id, { x, y, w, h });
+    for (const k of scene.children(id)) shiftBy(k.id, dx, dy);
+    for (const port of scene.ports(id)) {
+      const left = port.rel.x + port.rel.w / 2 < frame.rel.w / 2;
+      plan.set(port.id, { x: left ? -port.rel.w / 2 : w - port.rel.w / 2, y: port.rel.y + dy });
+    }
+    const up = frame.parent !== undefined ? scene.get(frame.parent) : undefined;
+    if (up) extendFrame(up.id, PAD - x, up.headerH + PAD - y, depth + 1);
+  };
+  for (const [id, n] of extend) extendFrame(id, n.dx, n.dy);
   return plan;
 }
 
@@ -220,8 +252,13 @@ export function describeMove(scene: Scene, ids: Iterable<string>, id: string, dx
   if (!mover) return undefined;
   const requested = { dx, dy };
   if (Math.hypot(dx, dy) < DRAG_THRESHOLD) return { requested, applied: { dx: 0, dy: 0 }, snapped: false, clamped: false };
-  const p = planMove(scene, list, dx, dy, snapToGrid).get(mover.id);
-  if (!p) return undefined;
+  const plan = planMove(scene, list, dx, dy, snapToGrid);
+  const p0 = plan.get(mover.id);
+  if (!p0) return undefined;
+  // A frame that grew left or up moved on the canvas: the mover's own change is measured against that.
+  const frame = mover.parent !== undefined ? plan.get(mover.parent) : undefined;
+  const frameAt = mover.parent !== undefined ? scene.get(mover.parent) : undefined;
+  const p = { x: p0.x + (frame && frameAt ? frame.x - frameAt.rel.x : 0), y: p0.y + (frame && frameAt ? frame.y - frameAt.rel.y : 0) };
   const sn = (v: number) => (snapToGrid ? snap(v) : v);
   const port = mover.owner !== undefined;
   const wantX = mover.rel.x + dx, wantY = mover.rel.y + dy;

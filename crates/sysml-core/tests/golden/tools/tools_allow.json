@@ -440,6 +440,21 @@
   "side": "rust"
  },
  {
+  "case": "test/fixtures/workspace-basic sysml_add_to_diagram {\"elements\":[\"Ports::Drivetrain::motor\",\"Lamp::TurnOff\",\"Ordering::OrderInteraction::warehouse\"],\"path\":\"test/fixtures/workspace-basic/requirements.sysmld\"}",
+  "reason": "#728: lines of connections, binding, satisfy and verify statements are pointed at the nested parts added later (the TypeScript golden left them on the owning part)",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_add_to_diagram {\"elements\":[\"Vehicle::Engine\",\"Ordering::Order\",\"Nope::X\"],\"full\":true,\"path\":\"test/fixtures/workspace-basic/requirements.sysmld\"}",
+  "reason": "#728: lines of connections, binding, satisfy and verify statements are pointed at the nested parts added later (the TypeScript golden left them on the owning part)",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_diagram_view {\"expose\":\"Ports\",\"path\":\"test/fixtures/workspace-basic/requirements.sysmld\"}",
+  "reason": "#728: lines of connections, binding, satisfy and verify statements are pointed at the nested parts added later (the TypeScript golden left them on the owning part)",
+  "side": "rust"
+ },
+ {
   "case": "test/fixtures/workspace-basic sysml_dodaf_generate {}",
   "reason": "#709: without `root` the workspace's single top-level package (the copied DoDAF library excluded) is the root; the TypeScript golden predates this and always refused",
   "side": "rust"

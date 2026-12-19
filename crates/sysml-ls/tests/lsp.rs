@@ -914,6 +914,23 @@ fn bundled_project_text_comes_from_the_extension_folder() {
     c.stop();
 }
 
+/// #728: a folder opened above a project (no manifest of its own) still loads that project's dependencies.
+#[test]
+fn nested_project_dependencies_load_when_a_parent_folder_is_opened() {
+    let dir = tmp("mf-nested-dep");
+    manifest(&dir.join("sub/app"), "[dependencies]\ndodaf = \"2\"\n");
+    put(&dir.join("sub/app/a.sysml"));
+    put(&dir.join("res/dodaf/D.sysml"));
+    let mut c = Client::start_with(
+        &dir,
+        json!({"bundledLibraries": {"dodaf": dir.join("res/dodaf").to_string_lossy()}}),
+    );
+    assert!(has(&c.tree(), &furi(&dir.join("res/dodaf/D.sysml"))));
+    let r = c.request("sysml/projects", json!({}));
+    assert_eq!(r["projects"][0]["dependencies"][0]["name"], "dodaf", "{r}");
+    c.stop();
+}
+
 #[test]
 fn kerml_files_stay_in_the_default_scope() {
     let dir = tmp("mf-kerml");
