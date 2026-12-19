@@ -58,12 +58,16 @@ export interface ViewReport {
   note?: string;
   /** The author's reason when the view is marked intentionally empty (a comment saying so). */
   reason?: string;
+  /** Set on the SV-1 structure diagrams: they belong to the SV-1 view and are not counted as a view of their own (#709). */
+  partOf?: "SV-1";
 }
 
 export interface GenerateReport {
   document: string;
   planOnly: boolean;
   views: ViewReport[];
+  /** The number of views (the 17 core views at most): SV-1 and its structure diagrams count once (#709). */
+  viewCount: number;
   gaps: Gap[];
   /** Metadata definitions no element uses, per view (D79). */
   missing: Record<string, string[]>;
@@ -336,7 +340,7 @@ async function addStructure(req: GenerateRequest, p: ViewPlan, baseName: string,
       made.push(path);
       const stem = sd.fileName.replace(/\.sysmld$/, "").replace(`${baseName}-`, "");
       const target = `images/${stem}.${req.imageFormat}`;
-      const entry: ViewReport = { id: "SV-1-Structure", form: "diagram", status: "written", diagram: path, diagramCreated: !req.plan && !had, ...(rs.reloaded.has(path) ? { reloaded: true } : {}), ...(rs.kept.has(path) ? { kept: true } : {}), note: `SV-1 structure: ${stem.replace(/^SV-1-Structure-?/, "") || baseName}` };
+      const entry: ViewReport = { id: "SV-1-Structure", partOf: "SV-1", form: "diagram", status: "written", diagram: path, diagramCreated: !req.plan && !had, ...(rs.reloaded.has(path) ? { reloaded: true } : {}), ...(rs.kept.has(path) ? { kept: true } : {}), note: `SV-1 structure: ${stem.replace(/^SV-1-Structure-?/, "") || baseName}` };
       extra.push(entry);
       if (req.plan) { entry.status = "planned"; entry.image = join(req.folder, target); continue; }
       const img = await svc.renderImage(path, req.imageFormat);
@@ -565,7 +569,7 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
   const targets = req.plan ? views.flatMap((v) => (v.image ? [v.image] : [])) : pending.map((i) => i.path);
   for (const t of targets) if (!ours && (await req.files.exists(t))) refused.push(t);
   if (refused.length && !req.overwrite) {
-    if (req.plan) return { document: docPath, planOnly: true, views, gaps, missing, overwriteRefused: refused, ...(notes.length ? { notes } : {}) };
+    if (req.plan) return { document: docPath, planOnly: true, views, viewCount: views.filter((v) => v.partOf === undefined).length, gaps, missing, overwriteRefused: refused, ...(notes.length ? { notes } : {}) };
     throw new ToolError(`Not generated: ${refused.slice(0, 5).join(", ")} already exist and were not written by sysml_dodaf_generate. Choose another folder, or pass overwrite: true to replace them.`);
   }
 
@@ -601,5 +605,5 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
     await req.files.writeText(docPath, GENERATED_MARKER + "\n" + checked.text);
   }
   const noImages = !req.plan && pending.length === 0 && gaps.some((g) => g.message.includes("image not exported"));
-  return { document: docPath, planOnly: req.plan, views, gaps, missing, ...(notes.length ? { notes } : {}), ...(noImages ? { notice: "Some diagram images could not be drawn, so the document links none of them. Only the diagram view in VS Code draws images: generate through MCP in VS Code (sysml_dodaf_generate) to get them." } : {}) };
+  return { document: docPath, planOnly: req.plan, views, viewCount: views.filter((v) => v.partOf === undefined).length, gaps, missing, ...(notes.length ? { notes } : {}), ...(noImages ? { notice: "Some diagram images could not be drawn, so the document links none of them. Only the diagram view in VS Code draws images: generate through MCP in VS Code (sysml_dodaf_generate) to get them." } : {}) };
 }

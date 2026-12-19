@@ -12,7 +12,8 @@ import { HANDLES, handleBoxes } from "./interaction.js";
 import { laidOutLabel, labelHandleBoxes, LABEL_LINE, type LabelLayout } from "./labels.js";
 import { drawnCrossings, hopsEnabled, hopsOf, hoppedPath, type Crossing } from "./crossings.js";
 import { endOnSnap, hasFixedSnaps, middleSnap, planSnapSides, putEnd } from "./snap.js";
-import { contains, edgeRoute, generalizationTree, separateHeads, lengthenStubs, moveOffDividers, overlapsWith, runsOnTop, crowdsLabels, placeLabel, placeLabelNear, rectsOverlap, LABEL_REACH, labelPad, boxRouteDist, routeFits, routeThroughBox, separateChannels, spreadEnds, uncrossLegs } from "./routing.js";
+import { contains, edgeRoute, generalizationTree, separateHeads, lengthenStubs, moveOffDividers, overlapsWith, runsOnTop, crowdsLabels, placeLabel, placeLabelNear, rectsOverlap, LABEL_REACH, labelPad, boxRouteDist, routeFits, routeThroughBox, separateChannels, spreadEnds, uncrossLegs, fanColumns, routeIntentFailures } from "./routing.js";
+import { SETBACK, type IntentFailure } from "./routing-intents.js";
 import { sequenceFrames } from "./sequence-layout.js";
 import { labelSize, loopSidesFor, planSelfLoops, type SelfLoop } from "./loops.js";
 import { repairRoute, routeHandles } from "./route-edit.js";
@@ -57,6 +58,8 @@ export interface SvgResult {
    * the trunk it shares with the others (issue 258).
    */
   hitRoutes: Map<string, Pt[]>;
+  /** The routing intents each automatically routed line fails (issue 682); none for a line that meets them all and for a line the user routed. */
+  intentFailures: { edge: string; failed: IntentFailure[] }[];
 }
 
 export interface BuildExtras {
@@ -404,6 +407,8 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   };
   // Route every edge first, in document order: a later edge keeps off the lines of the earlier ones.
   const drawn: { e: VmEdge; pts: Pt[]; ends: Box[] }[] = [];
+  /** The lines routed by the router or by auto layout (not the user's), with what they were routed among. */
+  const autoRouted = new Map<string, { obstacles: Box[]; frames: Box[] }>();
   const twinBase = new Map<string, { src: string; pts: Pt[]; id: string; stored: boolean }>();
   /** First lines of a pair with a twin whose stored route has bends: the twin, fanned 16 px off, must not make the ends spread pull that route straight (a route the user bent stays as it is). A stored straight route is left to the spreading, so it draws as it did before it was stored. */
   const keptBases = new Set<string>();
@@ -479,6 +484,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     // A computed route keeps within its end containers (the outermost ones) and a margin, when any route there exists (issue 292).
     const bound = userRoute || outermostId(e.source) === e.source || outermostId(e.target) === e.target ? undefined : grownBox(unionBox(outermost(e.source), outermost(e.target)), ROUTE_BOUND);
     let pts = edgeRoute(endOf(e.source, `${e.id}:s`), endOf(e.target, `${e.id}:t`), kept ?? stored, obstacles, drawn.map((d) => d.pts), frames, bound);
+    if (!userRoute && !e.points?.length) autoRouted.set(e.id, { obstacles, frames });
     // Edges between the same two ends are fanned: the n-th is offset 16 px sideways from the first one's route (D74, #215).
     const pair = [e.source, e.target].sort().join("\u0000");
     const twin = drawn.filter((d) => !d.e.fixed && d.e.source !== d.e.target && ((d.e.source === e.source && d.e.target === e.target) || (d.e.source === e.target && d.e.target === e.source))).length;
@@ -511,12 +517,14 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   };
   const movable = drawn.filter((d) => !d.e.fixed && d.e.source !== d.e.target && !extras.overrides?.get(d.e.id)?.points);
   spreadEnds(movable.map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, locked: !!byId.get(d.e.source)?.attachedTo || !!byId.get(d.e.target)?.attachedTo || keptBases.has(d.e.id), ok: okFor(d) })));
+  // Lines fanning out of one node toward a column (or into it) are ordered by where they go so they do not cross (#764).
+  fanColumns(movable.map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, locked: !!byId.get(d.e.source)?.attachedTo || !!byId.get(d.e.target)?.attachedTo || keptBases.has(d.e.id), ok: okFor(d) })));
   // Different pairs that still run on one channel are pulled apart (#227).
   separateChannels(movable.map((d) => ({ pts: d.pts, pair: pairKey(d.e), ok: okFor(d) })));
   // Two lines whose middle legs cross in one gap trade those legs (issue 299).
   uncrossLegs(movable.map((d) => ({ pts: d.pts, ok: okFor(d) })));
   // A bend right next to an end leaves no room for its diamond or head, and a line hugging the node it ends at (issue 248).
-  const stub = (style: string, start: boolean) => (style === "composition" && start ? 24 : style === "specialization" && !start ? 22 : 10);
+  const stub = (style: string, start: boolean) => (style === "composition" && start ? 24 : style === "specialization" && !start ? 22 : SETBACK);
   lengthenStubs(movable.map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, minStart: stub(d.e.style, true), minEnd: stub(d.e.style, false), ok: okFor(d) })));
   // An end on a compartment divider seems to attach to the compartment: it moves off it, into the header where it can (issue 253).
   const dividerEnd = (id: string) => {
@@ -753,6 +761,15 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     const legend = drawLegend(vm, shapes.length ? b.x + b.w + 32 : 0, shapes.length ? b.y : 0, o, measure);
     if (legend) { out += legend.svg; shapes.push(legend.box); }
   }
+  // The intents each auto-routed line still fails after the later passes (#682); a line the user routed is exempt.
+  const intentFailures: { edge: string; failed: IntentFailure[] }[] = [];
+  // Not measured on a drag preview: it is O(lines²) and the host reads it only after a full render.
+  if (!extras.preview) for (const [id, among] of autoRouted) {
+    const pts = routes.get(id), e = edgeById.get(id), sb = e && abs.get(e.source), tb = e && abs.get(e.target);
+    if (!pts || !e || !sb || !tb || e.source === e.target || byId.get(e.source)?.attachedTo !== undefined || byId.get(e.target)?.attachedTo !== undefined) continue;
+    const failed = routeIntentFailures(pts, sb, tb, among.obstacles, [...routes].filter(([k]) => k !== id).map(([, p]) => p), among.frames);
+    if (failed.length) intentFailures.push({ edge: id, failed });
+  }
   const hitRoutes = new Map([...routes].map(([id, p]) => [id, branches.get(id) ?? p] as const));
   if ((vm.frame || vm.banner) && shapes.length) {
     // The frame round the drawing and the banner above and below it are part of the content, so exports carry them (D112).
@@ -761,7 +778,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     out = framed.before + out + framed.after;
     shapes.push(...framed.boxes);
   }
-  return { content: out, bounds: boundsOf(shapes, 0), routes, labels, labelLines, laidOut, hitRoutes };
+  return { content: out, bounds: boundsOf(shapes, 0), routes, labels, labelLines, laidOut, hitRoutes, intentFailures };
 }
 
 const FRAME_PAD = 16;

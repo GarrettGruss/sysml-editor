@@ -22,6 +22,49 @@
     "onWebviewPanel:sysml.requirements"
   ],
   "contributes": {
+    "languages": [
+      {
+        "id": "sysml",
+        "aliases": [
+          "SysML v2",
+          "SysML"
+        ],
+        "extensions": [
+          ".sysml"
+        ],
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "kerml",
+        "aliases": [
+          "KerML"
+        ],
+        "extensions": [
+          ".kerml"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "configurationDefaults": {
+      "[sysml]": {
+        "editor.semanticHighlighting.enabled": true
+      },
+      "[kerml]": {
+        "editor.semanticHighlighting.enabled": true
+      }
+    },
+    "grammars": [
+      {
+        "language": "sysml",
+        "scopeName": "source.sysml",
+        "path": "./syntaxes/sysml.tmLanguage.json"
+      },
+      {
+        "language": "kerml",
+        "scopeName": "source.kerml",
+        "path": "./syntaxes/kerml.tmLanguage.json"
+      }
+    ],
     "markdown.markdownItPlugins": true,
     "markdown.previewScripts": [
       "./dist/webview/markdown-preview.js"
@@ -129,6 +172,12 @@
       {
         "command": "sysml.diagram.setFrame",
         "title": "Set Diagram Frame…",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
+        "command": "sysml.diagram.setLegend",
+        "title": "Set Diagram Legend…",
         "category": "SysML",
         "enablement": "sysml.diagramActive"
       },
@@ -772,6 +821,10 @@
         },
         {
           "command": "sysml.diagram.setFrame",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.setLegend",
           "when": "sysml.diagramActive"
         },
         {
@@ -1438,6 +1491,37 @@
           "required": [
             "path"
           ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "sysml_diagram_check",
+        "displayName": "SysML: Diagram Check",
+        "modelDescription": "Check diagram files (.sysmld) against the model, as `sysml diagram check` does. Errors: diagram-unreadable (not valid JSON or an unsupported version), unknown-element (a node or edge refers to an element that no longer exists), edge-missing-end. Warnings: stale-route (a saved route no longer joins its end boxes), edge-crossings and node-overlap (measured from the saved positions and routes, so they can differ slightly from the editor's drawing), unresolved-pin, unresolved-derived-edge. `paths` are workspace-relative .sysmld files (default: every diagram). Returns JSON: files, summary { errors, warnings }, ok (false on errors, or on warnings with `strict`) and diagnostics [{ file, range, severity, code, message }]. Read-only.",
+        "toolReferenceName": "sysmlDiagramCheck",
+        "canBeReferencedInPrompt": true,
+        "when": "config.sysml.agent.channels != 'mcp'",
+        "tags": [
+          "sysml",
+          "read-only"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "paths": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Workspace-relative path of the .sysmld file, as listed by sysml_list_diagrams."
+              },
+              "description": "Workspace-relative .sysmld files to check, as listed by sysml_list_diagrams. Default: every diagram."
+            },
+            "strict": {
+              "type": "boolean",
+              "description": "Set ok to false on warnings too (as `--strict`)."
+            }
+          },
           "additionalProperties": false
         }
       },
@@ -3320,7 +3404,7 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 4096,
-              "description": "Qualified name of the architecture root, e.g. Mission."
+              "description": "Qualified name of the architecture root, e.g. Mission. Default: the workspace's only top-level package."
             },
             "folder": {
               "type": "string",
@@ -3449,7 +3533,7 @@
       {
         "name": "sysml_physical_allocate",
         "displayName": "SysML: Physical Allocate",
-        "modelDescription": "Allocate a logical function or component to physical elements, or remove the allocation (same as `sysml physical allocate`). Writes the D176 format into the project's allocation file (default allocations.sysml), sorted and idempotent: an allocation that already exists is reported in `unchanged`. `logical` is a qualified name or e_ ID. Each `physical` entry is `path[::symbol]` (a module, or an entry point of it, as in @CodeRef), a qualified name of the generated model, an e_ ID, or a glob over paths such as `src/dodaf/**` that allocates to every module and entry point under it (one entry instead of one per module; a glob that matches nothing is a physical-allocation-glob-empty warning in check). Run `sysml index` and `sysml physical extract` first so the elements have IDs in .sysml/ids.json. Returns JSON: file, changed, added, removed, unchanged, total, written. Not available in an untrusted workspace.",
+        "modelDescription": "Allocate a logical function or component to physical elements, or remove the allocation (same as `sysml physical allocate`). Writes the D176 format into the project's allocation file (default allocations.sysml), sorted and idempotent: an allocation that already exists is reported in `unchanged`. `logical` is a qualified name or e_ ID. Each `physical` entry is `path[::symbol]` (a module, or an entry point of it, as in @CodeRef), a qualified name of the generated model, an e_ ID, or a glob over paths such as `src/dodaf/**` that allocates to every module and entry point under it (one entry instead of one per module; a glob that matches nothing is a physical-allocation-glob-empty warning in check). A short symbol (`src/parser/parse.ts::parse`) works when it is unambiguous; a glob may use `{a,b}` lists, `!GLOB` entries exclude paths from the globs of the same call, `globs` or a `glob:` prefix force a glob even without wildcards, and `batch` allocates many logical elements in one call (one read and write of the file). Run `sysml index` and `sysml physical extract` first so the elements have IDs in .sysml/ids.json. Returns JSON: file, changed, added, removed, unchanged, total, written. Not available in an untrusted workspace.",
         "toolReferenceName": "sysmlPhysicalAllocate",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",
@@ -3474,13 +3558,55 @@
             },
             "physical": {
               "type": "array",
-              "minItems": 1,
               "items": {
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 1000
               },
               "description": "Physical elements: path[::symbol], qualified name, e_ ID or a glob such as src/dodaf/**."
+            },
+            "globs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "description": "Globs that are always globs, even without wildcards (for example esbuild.mjs)."
+            },
+            "batch": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "logical": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000
+                  },
+                  "physical": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1000
+                    }
+                  },
+                  "globs": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1000
+                    }
+                  }
+                },
+                "required": [
+                  "logical"
+                ],
+                "additionalProperties": false
+              },
+              "description": "More requests, each { logical, physical, globs }, applied together with the ones above."
             },
             "remove": {
               "type": "boolean",
@@ -3493,10 +3619,6 @@
               "description": "Allocation file relative to the project folder. Default allocations.sysml."
             }
           },
-          "required": [
-            "logical",
-            "physical"
-          ],
           "additionalProperties": false
         }
       },

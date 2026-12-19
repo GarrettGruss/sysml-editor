@@ -572,4 +572,26 @@ const getEditorContext: ToolDefinition = {
   },
 };
 
-export const diagramToolDefinitions: readonly ToolDefinition[] = [listDiagrams, readDiagram, createDiagramTool, addToDiagram, removeFromDiagram, layoutDiagram, applyDiagramAspect, showHideMembers, diagramView, getEditorContext];
+// ------------------------------------------------------------------ sysml_diagram_check
+
+const diagramCheck: ToolDefinition = {
+  name: "sysml_diagram_check",
+  description:
+    "Check diagram files (.sysmld) against the model, as `sysml diagram check` does. Errors: diagram-unreadable (not valid JSON or an unsupported version), unknown-element (a node or edge refers to an element that no longer exists), edge-missing-end. " +
+    "Warnings: stale-route (a saved route no longer joins its end boxes), edge-crossings and node-overlap (measured from the saved positions and routes, so they can differ slightly from the editor's drawing), unresolved-pin, unresolved-derived-edge. " +
+    "`paths` are workspace-relative .sysmld files (default: every diagram). Returns JSON: files, summary { errors, warnings }, ok (false on errors, or on warnings with `strict`) and diagnostics [{ file, range, severity, code, message }]. Read-only.",
+  inputSchema: {
+    type: "object",
+    properties: {
+      paths: { type: "array", items: pathProp, description: "Workspace-relative .sysmld files to check, as listed by sysml_list_diagrams. Default: every diagram." },
+      strict: { type: "boolean", description: "Set ok to false on warnings too (as `--strict`)." },
+    },
+    additionalProperties: false,
+  },
+  readOnly: true,
+  handler: () => {
+    throw new ToolError("sysml_diagram_check runs in the SysML server (Rust core). It is not available with sysml.core = typescript.");
+  },
+};
+
+export const diagramToolDefinitions: readonly ToolDefinition[] = [listDiagrams, readDiagram, diagramCheck, createDiagramTool, addToDiagram, removeFromDiagram, layoutDiagram, applyDiagramAspect, showHideMembers, diagramView, getEditorContext];

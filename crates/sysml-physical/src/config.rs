@@ -13,6 +13,10 @@ const KEYS: &[&str] = &[
     "roots",
     "include",
     "exclude",
+    "extend-exclude",
+    "gitignore",
+    "files",
+    "single-owner",
     "infrastructure",
     "depth",
     "call-edge-limit",
@@ -40,6 +44,16 @@ pub struct PhysicalConfig {
     pub roots: Vec<String>,
     pub include: Vec<String>,
     pub exclude: Vec<String>,
+    /// Patterns added to `exclude` (the defaults or the configured list).
+    pub extend_exclude: Vec<String>,
+    /// Skip files that git ignores (`.gitignore`, `.git/info/exclude`) when the source folder is in
+    /// a git work tree. Default true.
+    pub gitignore: bool,
+    /// Files that become file-level parts (`@CodeRef { language = "file"; }`, no symbols) so they
+    /// can be allocated, for example shell scripts and workflow files.
+    pub files: Vec<String>,
+    /// Warn when a module is allocated to two or more structural leaf components.
+    pub single_owner: bool,
     pub infrastructure: Vec<String>,
     pub depth: Depth,
     /// Maximum call edges emitted per element (TBR).
@@ -48,6 +62,17 @@ pub struct PhysicalConfig {
     pub untraced_error: bool,
     /// Run the optional architecture-violation rule (D178 rule 4). Off by default.
     pub architecture_check: bool,
+}
+
+impl PhysicalConfig {
+    /// `exclude` plus `extend-exclude`.
+    pub fn excludes(&self) -> Vec<String> {
+        self.exclude
+            .iter()
+            .chain(&self.extend_exclude)
+            .cloned()
+            .collect()
+    }
 }
 
 impl Default for PhysicalConfig {
@@ -73,6 +98,10 @@ impl Default for PhysicalConfig {
             ]
             .map(String::from)
             .to_vec(),
+            extend_exclude: Vec::new(),
+            gitignore: true,
+            files: Vec::new(),
+            single_owner: false,
             infrastructure: Vec::new(),
             depth: Depth::Public,
             call_edge_limit: 20,
@@ -267,6 +296,29 @@ pub fn parse_physical(text: &str) -> PhysicalParse {
     }
     if let Some(v) = list("exclude", &mut errs) {
         cfg.exclude = v;
+    }
+    if let Some(v) = list("extend-exclude", &mut errs) {
+        cfg.extend_exclude = v;
+    }
+    if let Some(v) = list("files", &mut errs) {
+        cfg.files = v;
+    }
+    for (key, slot) in [
+        ("gitignore", &mut cfg.gitignore),
+        ("single-owner", &mut cfg.single_owner),
+    ] {
+        if let Some(item) = t.get(key) {
+            match item.as_bool() {
+                Some(b) => *slot = b,
+                None => errs.push(diag(
+                    text,
+                    item.span(),
+                    Severity::Error,
+                    CODE_PHYSICAL_VALUE,
+                    format!("`{key}` in [physical] must be true or false"),
+                )),
+            }
+        }
     }
     if let Some(v) = list("infrastructure", &mut errs) {
         cfg.infrastructure = v;

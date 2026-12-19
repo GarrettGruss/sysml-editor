@@ -417,3 +417,69 @@ fn rust_path_qualified_crate_edges() {
     );
     assert_eq!(dup.len(), 1, "{dup:?}");
 }
+
+#[test]
+fn javascript_files_and_file_level_elements() {
+    let d = tempfile::tempdir().unwrap();
+    write(
+        d.path(),
+        "esbuild.mjs",
+        "import { x } from \"./src/lib.js\";\nexport function build() { return x(); }\n",
+    );
+    write(
+        d.path(),
+        "src/lib.ts",
+        "export function x() { return 1; }\n",
+    );
+    write(d.path(), "src/old.cjs", "function legacy() { return 2; }\n");
+    write(
+        d.path(),
+        "scripts/install.sh",
+        "#!/bin/sh\necho installing the binary now\n",
+    );
+    write(
+        d.path(),
+        "scripts/deep/other.sh",
+        "#!/bin/sh\necho nested script text\n",
+    );
+    write(
+        d.path(),
+        ".github/workflows/deploy.yml",
+        "name: guard\non: push\n",
+    );
+    let cfg = PhysicalConfig {
+        roots: vec![".".into()],
+        files: vec![
+            "scripts/*.sh".into(),
+            ".github/workflows/*.yml".into(),
+            "esbuild.mjs".into(),
+        ],
+        ..PhysicalConfig::default()
+    };
+    let m = extract(d.path(), &cfg, &["typescript".into()], "Phys").unwrap();
+    let t = m.render();
+    clean(&t);
+    // .mjs and .cjs are read with the TypeScript grammar; the language is javascript.
+    assert!(
+        t.contains("path = \"esbuild.mjs\"; symbol = \"esbuild\"; 'language' = \"javascript\""),
+        "{t}"
+    );
+    assert!(t.contains("symbol = \"esbuild#build\""), "{t}");
+    assert!(t.contains("path = \"src/old.cjs\""), "{t}");
+    // A .ts file and a .mjs file share one import namespace.
+    assert!(t.contains("dependency import_esbuild_to_src_lib"), "{t}");
+    // File-level parts have no symbols; a pattern without `/` and `*` matches one folder only.
+    assert!(
+        t.contains(
+            "path = \"scripts/install.sh\"; symbol = \"scripts/install.sh\"; 'language' = \"file\""
+        ),
+        "{t}"
+    );
+    assert!(t.contains("path = \".github/workflows/deploy.yml\""), "{t}");
+    assert!(!t.contains("scripts/deep"), "{t}");
+    assert_eq!(
+        t.matches("path = \"esbuild.mjs\"").count(),
+        2,
+        "module and entry point only: {t}"
+    );
+}

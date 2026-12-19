@@ -102,7 +102,7 @@ package FlowOpenWorkspaceBrowseTree {
         message msgSearchText of UserGesture from person to search.stepSearch;
         message msgSearchQuery of SysMLEditorWebview::SearchQuery from search.stepSearch to tree.stepFilter;
         message msgOpenSource of UserGesture from person to tree.stepOpenSource;
-        message msgShowProperties of SysMLEditorWebview::PropertiesState from tree.stepOpenSource to properties.stepShowProperties;
+        message msgShowProperties of SysMLEditorWebview::PropertiesStateMessage from tree.stepOpenSource to properties.stepShowProperties;
 
         first msgOpenFolder then msgActivationEvent;
         first msgActivationEvent then msgCoreSetting;

@@ -172,6 +172,37 @@ fn inherited_shadow(p: &Project, r: &Resolver, owner: Eid, m: Eid) -> Option<Eid
     None
 }
 
+/// A `#Tag` prefix or `@Tag` annotation whose definition is not visible (a DoDAF tag without
+/// `import DoDAF::*`) is as unresolved as a type name (#709).
+fn walk_tags(p: &Project, r: &Resolver, d: &Doc, el: Eid, out: &mut Vec<Problem>) {
+    let e = p.el(el);
+    if let Some(text) = d.text.get(e.span.start..e.span.end) {
+        let scope = p.ws.owner(el).unwrap_or(el);
+        for tag in tools::tag_names(text, &e.kind) {
+            if r.resolve(&tag, scope).is_some() {
+                continue;
+            }
+            let (line, col) = (e.span.start_pos.line, e.span.start_pos.column);
+            out.push(Problem {
+                file: d.file.clone(),
+                line,
+                column: col,
+                end_line: line,
+                end_column: col + tag.chars().count() as u32 + 1,
+                severity: Severity::Warning,
+                code: UNRESOLVED_CODE.into(),
+                message: format!(
+                    "Unresolved metadata tag '{tag}': no definition with that name is visible here"
+                ),
+                hint: "import the package that defines the tag (DoDAF tags: `private import DoDAF::*;`, library via `sysml tool sysml_dodaf_generate --args '{\"addLibrary\":true}'`)".into(),
+            });
+        }
+    }
+    for m in p.ws.members(el) {
+        walk_tags(p, r, d, m, out);
+    }
+}
+
 fn walk_inherited(p: &Project, r: &Resolver, d: &Doc, el: Eid, out: &mut Vec<Problem>) {
     let owner = p.el(el);
     if owner.is_usage && owner.kind != "unknown" {
@@ -202,6 +233,42 @@ fn walk_inherited(p: &Project, r: &Resolver, d: &Doc, el: Eid, out: &mut Vec<Pro
     }
     for m in p.ws.members(el) {
         walk_inherited(p, r, d, m, out);
+    }
+}
+
+/// Two definitions (or packages) of one package with the same name: later references resolve to
+/// one of them silently (SysML v2 requires owned member names to be distinguishable).
+fn walk_duplicates(p: &Project, d: &Doc, el: Eid, out: &mut Vec<Problem>) {
+    let mut first: std::collections::HashMap<String, Eid> = std::collections::HashMap::new();
+    let owner_is_package = p.el(el).kind.ends_with("package");
+    for m in p.ws.members(el) {
+        let me = p.el(m);
+        if owner_is_package && (me.is_definition || me.kind.ends_with("package")) {
+            if let Some(n) = &me.name {
+                if let Some(&f) = first.get(n) {
+                    let fe = p.el(f);
+                    let s = me.name_span.unwrap_or(me.span);
+                    out.push(Problem {
+                        file: d.file.clone(),
+                        line: s.start_pos.line,
+                        column: s.start_pos.column,
+                        end_line: s.end_pos.line,
+                        end_column: s.end_pos.column,
+                        severity: Severity::Warning,
+                        code: "duplicate-name".into(),
+                        message: format!(
+                            "'{n}' is already defined in '{}' at line {}; references to the name resolve to only one of them",
+                            p.el(el).qualified_name.clone().unwrap_or_default(),
+                            fe.span.start_pos.line + 1
+                        ),
+                        hint: "rename or remove one of the definitions".into(),
+                    });
+                } else {
+                    first.insert(n.clone(), m);
+                }
+            }
+        }
+        walk_duplicates(p, d, m, out);
     }
 }
 
@@ -237,8 +304,11 @@ pub fn check_project(p: &Project, only: Option<&[String]>, dodaf: bool) -> Vec<P
         }
         for root in p.ws.doc_roots(d.slot) {
             walk_inherited(p, &r, d, root, &mut out);
+            walk_tags(p, &r, d, root, &mut out);
+            walk_duplicates(p, d, root, &mut out);
         }
     }
+    split_duplicates(p, only, &mut out);
     shadow_problems(p, only, &mut out);
     if dodaf {
         dodaf_problems(p, only, &mut out);
@@ -247,6 +317,71 @@ pub fn check_project(p: &Project, only: Option<&[String]>, dodaf: bool) -> Vec<P
         (&a.file, a.line, a.column, &a.code).cmp(&(&b.file, b.line, b.column, &b.code))
     });
     out
+}
+
+/// A definition with the name of a definition of the same package in another file (packages are
+/// often split across files; within one file `walk_duplicates` reports it).
+fn split_duplicates(p: &Project, only: Option<&[String]>, out: &mut Vec<Problem>) {
+    let mut docs: Vec<&Doc> = p.docs.iter().collect();
+    docs.sort_by(|a, b| a.file.cmp(&b.file));
+    // (package, name) -> (file, line) of the first definition.
+    let mut first: std::collections::HashMap<(String, String), (String, u32)> =
+        std::collections::HashMap::new();
+    fn walk(
+        p: &Project,
+        d: &Doc,
+        el: Eid,
+        report: bool,
+        first: &mut std::collections::HashMap<(String, String), (String, u32)>,
+        seen_here: &mut std::collections::HashSet<(String, String)>,
+        out: &mut Vec<Problem>,
+    ) {
+        let owner = p.el(el);
+        let pkg = owner
+            .kind
+            .ends_with("package")
+            .then(|| owner.qualified_name.clone())
+            .flatten();
+        for m in p.ws.members(el) {
+            let me = p.el(m);
+            if let (Some(pkg), true, Some(n)) = (&pkg, me.is_definition, &me.name) {
+                let key = (pkg.clone(), n.clone());
+                if seen_here.insert(key.clone()) {
+                    match first.get(&key) {
+                        Some((f, line)) if report && *f != d.file => {
+                            let s = me.name_span.unwrap_or(me.span);
+                            out.push(Problem {
+                                file: d.file.clone(),
+                                line: s.start_pos.line,
+                                column: s.start_pos.column,
+                                end_line: s.end_pos.line,
+                                end_column: s.end_pos.column,
+                                severity: Severity::Warning,
+                                code: "duplicate-name".into(),
+                                message: format!(
+                                    "'{n}' is already defined in '{pkg}' in {f} at line {}; references to the name resolve to only one of them",
+                                    line + 1
+                                ),
+                                hint: "rename or remove one of the definitions".into(),
+                            });
+                        }
+                        Some(_) => {}
+                        None => {
+                            first.insert(key, (d.file.clone(), me.span.start_pos.line));
+                        }
+                    }
+                }
+            }
+            walk(p, d, m, report, first, seen_here, out);
+        }
+    }
+    for d in docs {
+        let report = only.is_none_or(|o| o.contains(&d.file));
+        let mut seen_here = std::collections::HashSet::new();
+        for root in p.ws.doc_roots(d.slot) {
+            walk(p, d, root, report, &mut first, &mut seen_here, out);
+        }
+    }
 }
 
 /// A workspace package with the name of a dependency package makes the names of both ambiguous.
