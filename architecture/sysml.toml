@@ -25,7 +25,7 @@ infrastructure = [
   "crates/sysml-cli/src/skills_test.rs",
   "**/test-support.ts", "**/*.setup.ts", "src/model-service/fake-host.ts",
   "src/logger.ts", "src/util.ts", "src/ui-messages.ts",
-  "src/util/chunked.ts", "src/util/exclude.ts", "src/uri-key.ts",
+  "src/util/exclude.ts", "src/uri-key.ts",
   "src/diagram/file-gone.ts",
   "src/skills/**",
   "scripts/scrape-cameo-docs.mjs",

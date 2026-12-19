@@ -12,8 +12,7 @@ export interface ModelChangeEvent {
 /**
  * The read side of a model that the Model view, the Properties view, the diagram and requirements view models, DoDAF
  * and the element-detail consumers (inherited members, related groups, expression labels) use. The client's mirror of
- * the language server's model (`ServerIndex`, src/client/server-index.ts) implements it; so does the legacy TypeScript
- * `ModelIndex` until it is removed.
+ * the language server's model (`ServerIndex`, src/client/server-index.ts) implements it.
  */
 export interface ModelReader {
   /** Bumped by every change of any document; derived caches (inherited members) are valid for one revision. */

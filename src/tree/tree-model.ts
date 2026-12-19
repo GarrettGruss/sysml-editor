@@ -1,5 +1,5 @@
 /**
- * Pure mapping from the ModelIndex to tree nodes. No `vscode` import: the VS Code adapter in
+ * Pure mapping from the model (`ModelReader`) to tree nodes. No `vscode` import: the VS Code adapter in
  * tree-provider.ts only renders what this module computes.
  */
 import { inheritedMembers } from "../shared/model/inherited.js";
