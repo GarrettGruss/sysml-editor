@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ModelIndex } from "../model/index.js";
+import { modelOf } from "../../test/support/model.js";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { dropDanglingImages } from "./document.js";
@@ -14,9 +14,7 @@ type Disk = Map<string, string | Uint8Array>;
 
 /** Runs the generator over an in-memory workspace: `disk` holds the files, `diagrams` the (possibly stale) diagram index. */
 async function go(opts: { refresh?: boolean; diagrams?: FakeDiagrams; disk?: Disk; failWrite?: (p: string) => boolean; views?: string[]; model?: string } = {}) {
-  const index = new ModelIndex();
-  index.setDocument("file:///w/DoDAF.sysml", lib);
-  index.setDocument("file:///w/Model.sysml", opts.model ?? model);
+  const index = await modelOf({ ["file:///w/DoDAF.sysml"]: lib, ["file:///w/Model.sysml"]: opts.model ?? model });
   const diagrams = opts.diagrams ?? new FakeDiagrams();
   const out = opts.disk ?? new Map();
   const report = await generateDocument({
@@ -101,9 +99,7 @@ describe("DoDAF export robustness (#214)", () => {
     const stale = new FakeDiagrams();
     stale.files.set("Model-OV-1.sysmld", doc);
     // The index lists the diagram but the file system no longer has it.
-    const index = new ModelIndex();
-    index.setDocument("file:///w/DoDAF.sysml", lib);
-    index.setDocument("file:///w/Model.sysml", model);
+    const index = await modelOf({ ["file:///w/DoDAF.sysml"]: lib, ["file:///w/Model.sysml"]: model });
     const out: Disk = new Map();
     const report = await generateDocument({
       index, root: index.findByQualifiedName("Model")[0]!, folder: "docs/dodaf", imageFormat: "svg", plan: false,
