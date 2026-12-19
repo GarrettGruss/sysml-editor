@@ -420,7 +420,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   const markdown = new MarkdownPreview({ index: serverIndex, ready: () => serverIndex.whenReady() });
   context.subscriptions.push(markdown);
   // With the server's model the tests read it where they read the TypeScript index (`model.index`, `model.ready`).
-  const testModel = new Proxy(model, { get: (t, p) => (p === "index" ? serverIndex : p === "ready" ? serverIndex.ready : Reflect.get(t, p, t) as unknown) });
+  const testModel = new Proxy(model, { get: (t, p) => (p === "index" ? serverIndex : p === "ready" ? serverIndex.ready : p === "indexBuilt" ? false : Reflect.get(t, p, t) as unknown) });
   return { rustClient, rustTree, serverIndex, planCount: () => modelHost.planner?.count ?? 0, typescriptIndexBuilt: () => false, extendMarkdownIt: (md) => markdown.extendMarkdownIt(md), markdownPreview: markdown, model: testModel, provider: testProvider, view, agent, diagram: diagrams.testApi, dnd, edit, requirements: requirements.testApi, search: { post: (m) => search.handle(m), query: () => provider.query }, properties: { post: (m) => propertiesView.handle(m), state: () => propertiesView.lastState, select: (n) => properties.model.select(n, "tree") }, newEntry: newEntry.testApi, ui: uiDriver, surfaces: { noteTree: (nodes) => noteTreeSelection(nodes, false), noteText: noteTextSelection } };
 }
 

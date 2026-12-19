@@ -90,9 +90,13 @@ function ask(dir: string, library: boolean): Promise<string> {
 
 async function runBinary(files: Record<string, string>, library: boolean): Promise<string> {
   if (!existsSync(binary)) throw new Error(`${binary} is missing: run "cargo build -p sysml-cli --profile test-bin" (npm test does this first)`);
-  const uris = Object.keys(files);
+  const all = Object.keys(files);
+  // Documents that are not files (a library or an unsaved buffer) are read as files of their own and named by their URI again.
+  const uris = all.filter((u) => u.startsWith("file:"));
+  const others = all.filter((u) => !u.startsWith("file:"));
   const base = commonDir(uris);
   const dir = realpathSync(mkdtempSync(path.join(tmpdir(), "sysml-model-")));
+  const aliases = new Map<string, string>();
   try {
     for (const uri of uris) {
       if (!uri.startsWith(base + "/")) throw new Error(`modelOf: ${uri} is not under ${base}`);
@@ -100,6 +104,12 @@ async function runBinary(files: Record<string, string>, library: boolean): Promi
       mkdirSync(path.dirname(file), { recursive: true });
       writeFileSync(file, files[uri]!);
     }
+    others.forEach((uri, i) => {
+      const file = path.join(dir, `__other${i}__`, (decodeURIComponent(uri).split(/[/:]/).pop() || "doc") + (/\.(sysml|kerml)$/.test(uri) ? "" : ".sysml"));
+      mkdirSync(path.dirname(file), { recursive: true });
+      writeFileSync(file, files[uri]!);
+      aliases.set(new URL("file://" + file.split(path.sep).join("/")).href, uri);
+    });
     let data: string;
     try {
       data = await ask(dir, library);
@@ -118,13 +128,16 @@ async function runBinary(files: Record<string, string>, library: boolean): Promi
     }
     // The temporary folder stands for `base` in every URI.
     const prefix = new URL("file://" + dir.split(path.sep).join("/")).href.replace(/\/$/, "");
-    return data.split(prefix).join(base);
+    let out = data.split(prefix).join(base);
+    for (const [aliasUri, original] of aliases) out = out.split(aliasUri.replace(prefix, base)).join(original);
+    return out;
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 }
 
-async function documentsOf(files: Record<string, string>, library: boolean): Promise<DocumentsResult> {
+/** The Rust core's `model/documents` answer for `files` (cached on disk by content). */
+export async function documentsOf(files: Record<string, string>, library: boolean): Promise<DocumentsResult> {
   if (!existsSync(binary)) throw new Error(`${binary} is missing: run "cargo build -p sysml-cli --profile test-bin" (npm test does this first)`);
   const st = statSync(binary);
   const hash = createHash("sha256");

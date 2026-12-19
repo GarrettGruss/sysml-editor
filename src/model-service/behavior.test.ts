@@ -130,10 +130,10 @@ describe("behaviour operations", () => {
   });
   test("rule: syntax errors, library and read-only files are refused", async () => {
     const { host, svc, q } = await setup(fx("states"));
-    const lamp = q("Lamp::lamp");
+    const lamp = q("Lamp::lamp"), off = q("Lamp::lamp::off"), operating = q("Lamp::lamp::operating");
     host.buffers.set(U, host.buffers.get(U)! + "\npackage Broken { part x : ; }");
     await host.reload();
-    const r = await svc.addTransition(lamp, q("Lamp::lamp::off"), q("Lamp::lamp::operating"));
+    const r = await svc.addTransition(lamp, off, operating);
     expect(r.ok).toBe(false);
     expect((r as { reason: string }).reason).toMatch(/syntax error/);
   });

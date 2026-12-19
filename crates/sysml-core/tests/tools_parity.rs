@@ -1,5 +1,6 @@
-//! Parity of the Rust tool handlers with the TypeScript tools. `tests/golden/tools/corpus.json`
-//! was produced by `npx tsx scripts/dump-tool-results.ts` (every tool call and result over the
+//! Parity of the Rust tool handlers with the recorded results of the former TypeScript tools. `tests/golden/tools/corpus.json`
+//! was produced by the TypeScript core (`scripts/dump-tool-results.ts`, removed in v0.13.0; the goldens are frozen and
+//! maintained by hand) (every tool call and result over the
 //! fixtures workspaces; write tools also record the resulting texts). Each call is replayed with
 //! `tools::call`: a refusal must be the same sentence, a result the same JSON, and the plan of a
 //! write tool must produce the same file texts. Workspaces whose sources are missing (fixtures

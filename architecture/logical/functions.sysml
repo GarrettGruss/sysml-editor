@@ -456,12 +456,8 @@ package SysMLEditorFunctions {
         doc /* Generate the parser, skills and manifest and bundle the extension, webviews, MCP bridge and binaries. Performed by ExtensionBundler; code: esbuild.mjs. Allocated by a glob to a file the physical extraction does not read yet (not TypeScript or Rust); tracked in #729, planned for v0.13.0. */
         action generate : GenerateSources;
     }
-    #SystemFunction action def GateParser {
-        doc /* Compare the parser with the vendored grammar and the official example models. Performed by TsParserGate; code: scripts/{parser-gate,check-dfa-snapshot,reference-dump,parser-bench}.ts. */
-    }
     #SystemFunction action def RunCiChecks {
         doc /* Run the pull request checks, including the architecture model check and the drift check. Performed by CiWorkflow; code: .github/workflows/ci.yml, which runs the scripts it is allocated to. */
-        action parserGate : GateParser;
         action rustParserGate : GateRustParser;
         action vsix : CheckVsix;
     }
@@ -490,11 +486,6 @@ package SysMLEditorFunctions {
         doc /* Answer definition, references, prepare-rename, rename edits and symbol queries at an offset (nav.rs), and list what an element references and what references it (tools/read.rs related over edit/refscan.rs). */
         in request : LspMessage;
         out response : LspMessage;
-    }
-    #SystemFunction action def IndexModelTypeScript {
-        doc /* Build the element graph with the TypeScript model index (src/model). */
-        in tree : SyntaxTree;
-        out model : ModelSnapshot;
     }
     #SystemFunction action def PersistElementIds {
         doc /* Read and write the .sysml/ids.json sidecar in its fixed layout with tombstones (ids/sidecar.rs). */
@@ -557,11 +548,6 @@ package SysMLEditorFunctions {
     }
     #SystemFunction action def SyncDiagramsWithEdit {
         doc /* Add to a plan the diagram file changes that keep diagrams valid after a model edit (edit/diagrams.rs). */
-        in intent : EditIntent;
-        out plan : EditPlan;
-    }
-    #SystemFunction action def PlanEditTypeScript {
-        doc /* Plan an edit with the TypeScript planner when sysml.core is typescript or compare (src/edit). */
         in intent : EditIntent;
         out plan : EditPlan;
     }
@@ -958,10 +944,6 @@ package SysMLEditorFunctions {
     }
     #SystemFunction action def GateRustParser {
         doc /* Compare the Rust parser with the TypeScript parser over the example models, with recorded gaps (scripts/parser-gate-rust.ts). */
-        out report : TestReport;
-    }
-    #SystemFunction action def ReportCoreDifferences {
-        doc /* Record the frozen goldens (the dump scripts in scripts/) that the Rust parity tests compare with. */
         out report : TestReport;
     }
     #SystemFunction action def GuardDeployBranch {

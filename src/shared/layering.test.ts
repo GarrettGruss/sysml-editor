@@ -3,7 +3,7 @@ import { join, relative, resolve, dirname } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const SRC = resolve(__dirname, "..");
-const CORE = ["parser", "model", "edit", "workspace", "agent-tools"];
+const CORE = ["workspace", "agent-tools"];
 const CORE_AND_HOST_OK = new Set(["shared", "util", ...CORE]);
 
 function files(dir: string, out: string[] = []): string[] {
@@ -33,7 +33,6 @@ function target(file: string, spec: string): string | undefined {
 
 describe("layering", () => {
   it("webview code does not import the TypeScript core", () => {
-    // Tests build models with the TS index until they move to the test factory (PR 4c of the removal plan), so only product code is checked.
     const bad = files(join(SRC, "webview")).filter((f) => !f.endsWith(".test.ts")).flatMap((f) => specifiers(f).filter((s) => { const t = target(f, s); return t !== undefined && CORE.includes(t); }).map((s) => `${relative(SRC, f)} -> ${s}`));
     expect(bad).toEqual([]);
   });
@@ -48,13 +47,10 @@ describe("layering", () => {
   });
 
   // The core must not depend on the extension host. The remaining edges are listed here and shrink to nothing as the core is removed (#747, #514).
-  const ALLOWED = new Set([
-    "edit/behavior.ts -> diagram",
-    "edit/requirements.ts -> requirements",
-  ]);
+  const ALLOWED = new Set<string>([]);
   it("the core does not import the extension host beyond the allow-list", () => {
     const seen = new Set<string>();
-    for (const c of ["edit", "workspace", "model", "parser"]) {
+    for (const c of ["workspace"]) {
       for (const f of files(join(SRC, c))) {
         if (f.endsWith(".test.ts")) continue;
         for (const s of specifiers(f)) {

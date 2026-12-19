@@ -65,22 +65,6 @@ package SysMLEditorLinks {
         doc /* toolchain uses typeScriptCore through in-process model access. Code: 41 import and call edges from toolchain to typeScriptCore (bundler -> tsParser, tsToolHandlers; ci -> tsModelIndex, tsParser; parserGate -> tsEditPlanner, tsModelIndex, tsParser, tsToolHandlers). For example scripts/compare-cores.ts -> src/model/index.ts; scripts/compare-diagnostics.ts -> src/model/index.ts. */
     }
 
-    interface def TsEditPlannerToTsModelIndex :> ModelLink {
-        doc /* tsEditPlanner uses tsModelIndex through in-process model access. Code: 37 import and call edges from tsEditPlanner to tsModelIndex (tsEditPlanner -> tsModelIndex). 1 edges back from tsModelIndex to tsEditPlanner (tsModelIndex -> tsEditPlanner). For example src/edit/behavior.ts -> src/model/index.ts; src/edit/body.ts -> src/model/index.ts. */
-    }
-
-    interface def TsModelIndexToTsParser :> ModelLink {
-        doc /* tsModelIndex uses tsParser through in-process model access. Code: 4 import and call edges from tsModelIndex to tsParser (tsModelIndex -> tsParser). For example src/model/antlr-builder.ts -> src/parser/parse-core.ts; src/model/antlr-parser.ts -> src/parser/parse.ts. */
-    }
-
-    interface def TsToolHandlersToTsEditPlanner :> ModelLink {
-        doc /* tsToolHandlers uses tsEditPlanner through in-process model access. Code: 9 import and call edges from tsToolHandlers to tsEditPlanner (tsToolHandlers -> tsEditPlanner). For example src/agent-tools/edit-tools.ts -> src/edit/index.ts; src/agent-tools/edit-tools.ts -> src/edit/text.ts. */
-    }
-
-    interface def TsToolHandlersToTsModelIndex :> ModelLink {
-        doc /* tsToolHandlers uses tsModelIndex through in-process model access. Code: 10 import and call edges from tsToolHandlers to tsModelIndex (tsToolHandlers -> tsModelIndex). For example src/agent-tools/diagram-tools.ts -> src/model/index.ts; src/agent-tools/dodaf-tools.ts -> src/model/index.ts. */
-    }
-
     interface def ExtensionHostToDiagramWebview :> PostMessageLink {
         doc /* The diagram custom editor of the host posts view models and style to the webview and receives gestures and model intents. Code: 2 import and call edges from extensionHost to diagramWebview (diagramHost -> layout). 30 edges back from diagramWebview to extensionHost (interaction -> diagramHost, uiDriver, webviewHighlighter; layout -> diagramHost; renderer -> webviewHighlighter, diagramHost, uiDriver). For example src/diagram/edits.ts -> src/webview/diagram/geometry.ts; src/diagram/edits.ts -> src/webview/diagram/route-edit.ts. */
         @Physical::Protocol;
@@ -174,19 +158,11 @@ package SysMLEditorLinks {
         doc /* requirementsWebview uses extensionHost through in-process model access. Code: 14 import and call edges from requirementsWebview to extensionHost (requirementsHost -> diagramHost, modelHost, modelTree, uiDriver; requirementsView -> webviewHighlighter). 4 edges back from extensionHost to requirementsWebview (host -> requirementsHost; uiDriver -> requirementsHost). For example src/requirements/commands.ts -> src/command-events.ts; src/requirements/commands.ts -> src/diagram/write-file.ts. */
     }
 
-    interface def ToolchainToExtensionHost :> CallLink {
-        doc /* toolchain uses extensionHost through in-process calls. Code: 14 import and call edges from toolchain to extensionHost (parserGate -> diagramHost, host, modelHost). For example scripts/compare-cores.ts -> src/client/compare.ts; scripts/compare-cores.ts -> src/diagnostics/problems.ts. */
-    }
-
     interface def LanguageServerToPhysicalModeler :> PhysicalLink {
         doc /* The workspace hub serves the physical agent tools of sysml/tool by calling the physical runner. Code: crates/sysml-ls/src/hub.rs calls sysml_physical::tools::is_physical_tool and sysml_physical::tools::call (workspaceHub -> runner) by path, without a `use`, so the extractor records no import edge and the architecture check reports this interface as unrealised (a code gap, not a model gap: a `use sysml_physical::tools;` in hub.rs would make the edge visible). */
         item sysml_physical_extract : ToolCall;
         item sysml_physical_allocate : ToolCall;
         item sysml_physical_check : ToolCall;
-    }
-
-    interface def ToolchainToRequirementsWebview :> CallLink {
-        doc /* toolchain uses requirementsWebview through in-process calls. Code: 1 import and call edges from toolchain to requirementsWebview (parserGate -> requirementsHost). For example scripts/plan-corpus/requirements.ts -> src/requirements/relations.ts. */
     }
 
     interface def EditCommandsToBackend :> CallLink {
@@ -1224,10 +1200,6 @@ package SysMLEditorLinks {
 
     interface def GalleryAdderToGalleryBuilder :> CallLink {
         doc /* galleryAdder uses galleryBuilder through in-process calls. Code: 1 import and call edges from galleryAdder to galleryBuilder (galleryAdder -> galleryBuilder). For example scripts/gallery-add.ts -> scripts/gallery-lib.ts. */
-    }
-
-    interface def RustParserGateToTsParserGate :> CallLink {
-        doc /* rustParserGate uses tsParserGate through in-process calls. Code: 1 import and call edges from rustParserGate to tsParserGate (rustParserGate -> tsParserGate). For example scripts/parser-gate-rust.ts -> scripts/reference-dump.ts. */
     }
 
     /* ---- Context: the system, its actors and external systems ---- */

@@ -3,8 +3,7 @@ import { applyEdits, groupByUri } from "../shared/edit/text.js";
 import { sourceMatches } from "../shared/edit/hash.js";
 import { type DiagramUpdate, type PlanSource, type TextEdit } from "../shared/edit/types.js";
 import { type LoadedDiagram } from "../shared/edit/rename.js";
-import { modelOf } from "../../test/support/model.js";
-import { switchable } from "../../test/support/switchable.js";
+import { documentsOf } from "../../test/support/model.js";
 import { ServerIndex } from "../client/server-index.js";
 import type { ModelReader } from "../shared/model/reader.js";
 import { testPlanner } from "../../test/support/plan-server.js";
@@ -14,13 +13,17 @@ import { makeSourceMapper } from "../diagram/resolve.js";
 import type { DiagramChange } from "./diagram-changes.js";
 import type { ApplyOutcome, ForceOutcome, ModelHost, OpOk } from "./service.js";
 
-/** The model before any document is added. */
-const emptyModel = new ServerIndex({ request: <T>() => Promise.resolve({ documents: [], missing: [] } as unknown as T), onChanged: () => () => {} }, { key: (u) => u, include: () => true, retries: 1 });
-
 export class FakeHost implements ModelHost {
-  /** The model of `buffers`, read by the Rust core; it is replaced (and announced) by `reload()`, which every change of the buffers awaits. */
-  readonly index: ModelReader;
-  private readonly model: ReturnType<typeof switchable<ModelReader>>;
+  /** The model of `buffers`, read by the Rust core; `reload()` (which every change of the buffers awaits) fetches it again, as the server's change notification does. */
+  readonly index: ServerIndex = new ServerIndex(
+    { request: async <T>() => (await documentsOf(this.files(), false)) as unknown as T, onChanged: () => () => {} },
+    { key: (u) => u, include: () => true, retries: 1 },
+  );
+  private loaded = "";
+
+  private files(): Record<string, string> {
+    return Object.fromEntries([...this.buffers].filter(([u]) => /\.(sysml|kerml)$/.test(u) || !u.startsWith("file:")));
+  }
   /** The Rust server plans every edit: its planner is fed the documents of `buffers` (see `test/support/plan-server.ts`). */
   private readonly server = testPlanner(this, () => new Map([...this.buffers].filter(([u]) => /\.(sysml|kerml)$/.test(u))));
   serverPlan: ModelHost["serverPlan"] = (intent, diagrams) => this.server.planner.plan(intent, diagrams);
@@ -29,15 +32,14 @@ export class FakeHost implements ModelHost {
     return this.server.textOf(uri);
   }
 
-  constructor() {
-    this.model = switchable<ModelReader>(emptyModel);
-    this.index = this.model.reader;
-  }
-
   /** Read the model of the open buffers again (the server's answer for exactly these texts, no standard library). */
   async reload(): Promise<void> {
-    const files = Object.fromEntries([...this.buffers].filter(([u]) => /\.(sysml|kerml)$/.test(u)));
-    this.model.set(await modelOf(files, { library: false }), Object.keys(files));
+    // Same texts: the same model, so the elements a test holds stay the model's own objects.
+    const key = JSON.stringify(this.files());
+    if (key === this.loaded) return;
+    this.loaded = key;
+    await this.index.ready;
+    await this.index.reload();
   }
 
   /** Open buffer text per document. */

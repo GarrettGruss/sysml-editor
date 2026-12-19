@@ -16,14 +16,6 @@
       "h": 224
     },
     {
-      "id": "n21",
-      "ref": "StructureToolchain::TsParserGate",
-      "x": 322,
-      "y": 20,
-      "w": 247,
-      "h": 224
-    },
-    {
       "id": "n22",
       "ref": "PhysicalModel::tools_parser_reference_gate",
       "x": 58,

@@ -68,7 +68,6 @@ const INPUTS: Record<string, unknown> = {
   sysml_show_hide_diagram_members: { path: "ports-general.sysmld", node: "n4", show: ["motor"] },
   sysml_get_editor_context: {},
   sysml_dodaf_generate: { root: "P", plan: true },
-  sysml_diagram_check: {},
   sysml_ui_command: { command: "undo" },
   sysml_ui_answer: { cancel: true },
   sysml_ui_state: {},
@@ -126,7 +125,7 @@ describe("MCP server over HTTP", () => {
     }
   });
   it("covers every tool the extension serves itself (the others are answered by the language server)", () => {
-    expect(Object.keys(INPUTS).sort()).toEqual([...LOCAL_TOOL_NAMES].sort());
+    expect(Object.keys(INPUTS).sort()).toEqual([...LOCAL_TOOL_NAMES].filter((n) => n !== "sysml_diagram_check").sort()); // sysml_diagram_check is answered by the server only
   });
   it("lists every definition with its schema", async () => {
     const client = await connect(server.token);
@@ -154,7 +153,7 @@ describe("MCP server over HTTP", () => {
       expect((r.content as unknown[])[0]).toEqual({ type: "text", text: expected.text });
       expect((r.content as unknown[]).length).toBe(expected.image ? 2 : 1);
       expect(r.structuredContent).toEqual(expected.structured);
-      expect(validateSchema(r.structuredContent, toolDefinitions.find((t) => t.name === name)!.outputSchema)).toEqual([]);
+      expect(validateSchema(r.structuredContent, toolDefinitions.find((t) => t.name === name)!.outputSchema), name).toEqual([]);
       expect(r.isError).toBeUndefined();
     }
     await client.close();
