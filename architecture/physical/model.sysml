@@ -3436,7 +3436,7 @@ package PhysicalModel {
         }
     }
     part src_diagram_commands {
-        // hash: bdd6076171a362bd
+        // hash: f77b4559cfdddfda
         @CodeRef { path = "src/diagram/commands.ts"; symbol = "src/diagram/commands"; 'language' = "typescript"; }
         action addToActiveDiagram {
             // hash: 69a8f21c396e784e
@@ -5218,7 +5218,7 @@ package PhysicalModel {
         }
     }
     part src_extension {
-        // hash: cf8acb8419084cce
+        // hash: cb53831802b6f15b
         @CodeRef { path = "src/extension.ts"; symbol = "src/extension"; 'language' = "typescript"; }
         action activate {
             // hash: 93130a0bab24966a
@@ -5398,7 +5398,7 @@ package PhysicalModel {
         }
     }
     part src_model_service_commands {
-        // hash: a36abbd0741d4e19
+        // hash: adc478282661b22a
         @CodeRef { path = "src/model-service/commands.ts"; symbol = "src/model-service/commands"; 'language' = "typescript"; }
         action registerModelCommands {
             // hash: 42cca3b0cc9b4895
@@ -5607,7 +5607,7 @@ package PhysicalModel {
         }
     }
     part src_model_service_vscode_host {
-        // hash: c94ac304a4d8ad66
+        // hash: 4784a0b338eaf82d
         @CodeRef { path = "src/model-service/vscode-host.ts"; symbol = "src/model-service/vscode-host"; 'language' = "typescript"; }
         action showFailure {
             // hash: 74a8de4e46ef02ba
@@ -6481,7 +6481,7 @@ package PhysicalModel {
         }
     }
     part src_tree_library_commands {
-        // hash: fb36ea353dfc99c4
+        // hash: f45502b8fc4fb343
         @CodeRef { path = "src/tree/library-commands.ts"; symbol = "src/tree/library-commands"; 'language' = "typescript"; }
         action registerLibraryCommands {
             // hash: 19da72d56e8416da
@@ -6541,7 +6541,7 @@ package PhysicalModel {
         }
     }
     part src_tree_properties_view {
-        // hash: d94a6a7a236cbc1f
+        // hash: ed7f7598c06bd640
         @CodeRef { path = "src/tree/properties-view.ts"; symbol = "src/tree/properties-view"; 'language' = "typescript"; }
         action wirePropertiesView {
             // hash: a16703d5cdaa5ebf
@@ -6861,7 +6861,7 @@ package PhysicalModel {
         }
     }
     part src_tree_tree_provider {
-        // hash: 7dcc3865c1ccfe43
+        // hash: fe5721e50727364e
         @CodeRef { path = "src/tree/tree-provider.ts"; symbol = "src/tree/tree-provider"; 'language' = "typescript"; }
         action goToDefinition {
             // hash: 7ea24da661298b0b
@@ -6911,6 +6911,16 @@ package PhysicalModel {
         action showWarning {
             // hash: 3e9bffb281f68aaf
             @CodeRef { path = "src/ui-messages.ts"; symbol = "src/ui-messages#showWarning"; 'language' = "typescript"; }
+            @Infrastructure;
+        }
+    }
+    part src_uri_key {
+        // hash: 770e9430e0f9b559
+        @CodeRef { path = "src/uri-key.ts"; symbol = "src/uri-key"; 'language' = "typescript"; }
+        @Infrastructure;
+        action uriKey {
+            // hash: a373733a91744ccc
+            @CodeRef { path = "src/uri-key.ts"; symbol = "src/uri-key#uriKey"; 'language' = "typescript"; }
             @Infrastructure;
         }
     }
@@ -6974,16 +6984,6 @@ package PhysicalModel {
         action stillPresent {
             // hash: 19706a678e9c9828
             @CodeRef { path = "src/util/gone-file.ts"; symbol = "src/util/gone-file#stillPresent"; 'language' = "typescript"; }
-        }
-    }
-    part src_util_uri_key {
-        // hash: 770e9430e0f9b559
-        @CodeRef { path = "src/util/uri-key.ts"; symbol = "src/util/uri-key"; 'language' = "typescript"; }
-        @Infrastructure;
-        action uriKey {
-            // hash: a373733a91744ccc
-            @CodeRef { path = "src/util/uri-key.ts"; symbol = "src/util/uri-key#uriKey"; 'language' = "typescript"; }
-            @Infrastructure;
         }
     }
     part src_webview_diagram_align {
@@ -7911,7 +7911,7 @@ package PhysicalModel {
         @CodeRef { path = "src/workspace/scan-tracker.ts"; symbol = "src/workspace/scan-tracker"; 'language' = "typescript"; }
     }
     part src_workspace_workspace_model {
-        // hash: 88a421c34b222f46
+        // hash: 4024d44b7ddfde81
         @CodeRef { path = "src/workspace/workspace-model.ts"; symbol = "src/workspace/workspace-model"; 'language' = "typescript"; }
         action isSysmlUri {
             // hash: e746cf717533df2a
@@ -9751,9 +9751,9 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_diagram_commands_to_src_ui_messages from src_diagram_commands to src_ui_messages;
     /* import edge */
-    dependency import_src_diagram_commands_to_src_util_exclude from src_diagram_commands to src_util_exclude;
+    dependency import_src_diagram_commands_to_src_uri_key from src_diagram_commands to src_uri_key;
     /* import edge */
-    dependency import_src_diagram_commands_to_src_util_uri_key from src_diagram_commands to src_util_uri_key;
+    dependency import_src_diagram_commands_to_src_util_exclude from src_diagram_commands to src_util_exclude;
     /* import edge */
     dependency import_src_diagram_commands_to_src_workspace_workspace_model from src_diagram_commands to src_workspace_workspace_model;
     /* import edge */
@@ -11013,7 +11013,7 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_extension_to_src_ui_messages from src_extension to src_ui_messages;
     /* import edge */
-    dependency import_src_extension_to_src_util_uri_key from src_extension to src_util_uri_key;
+    dependency import_src_extension_to_src_uri_key from src_extension to src_uri_key;
     /* import edge */
     dependency import_src_extension_to_src_workspace_workspace_model from src_extension to src_workspace_workspace_model;
     /* import edge */
@@ -11111,7 +11111,7 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_model_service_commands_to_src_ui_messages from src_model_service_commands to src_ui_messages;
     /* import edge */
-    dependency import_src_model_service_commands_to_src_util_uri_key from src_model_service_commands to src_util_uri_key;
+    dependency import_src_model_service_commands_to_src_uri_key from src_model_service_commands to src_uri_key;
     /* import edge */
     dependency import_src_model_service_commands_to_src_workspace_workspace_model from src_model_service_commands to src_workspace_workspace_model;
     /* import edge */
@@ -11307,9 +11307,9 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_model_service_vscode_host_to_src_ui_messages from src_model_service_vscode_host to src_ui_messages;
     /* import edge */
-    dependency import_src_model_service_vscode_host_to_src_util_exclude from src_model_service_vscode_host to src_util_exclude;
+    dependency import_src_model_service_vscode_host_to_src_uri_key from src_model_service_vscode_host to src_uri_key;
     /* import edge */
-    dependency import_src_model_service_vscode_host_to_src_util_uri_key from src_model_service_vscode_host to src_util_uri_key;
+    dependency import_src_model_service_vscode_host_to_src_util_exclude from src_model_service_vscode_host to src_util_exclude;
     /* import edge */
     dependency import_src_model_service_vscode_host_to_src_workspace_workspace_model from src_model_service_vscode_host to src_workspace_workspace_model;
     /* import edge */
@@ -11579,7 +11579,7 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_tree_library_commands_to_src_ui_messages from src_tree_library_commands to src_ui_messages;
     /* import edge */
-    dependency import_src_tree_library_commands_to_src_util_uri_key from src_tree_library_commands to src_util_uri_key;
+    dependency import_src_tree_library_commands_to_src_uri_key from src_tree_library_commands to src_uri_key;
     /* import edge */
     dependency import_src_tree_new_entry_flow_to_src_tree_new_entry from src_tree_new_entry_flow to src_tree_new_entry;
     /* import edge */
@@ -11603,7 +11603,7 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_tree_properties_view_to_src_tree_tree_model from src_tree_properties_view to src_tree_tree_model;
     /* import edge */
-    dependency import_src_tree_properties_view_to_src_util_uri_key from src_tree_properties_view to src_util_uri_key;
+    dependency import_src_tree_properties_view_to_src_uri_key from src_tree_properties_view to src_uri_key;
     /* import edge */
     dependency import_src_tree_related_to_src_shared_model_inherited from src_tree_related to src_shared_model_inherited;
     /* import edge */
@@ -11657,9 +11657,9 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_tree_tree_provider_to_src_tree_tree_model from src_tree_tree_provider to src_tree_tree_model;
     /* import edge */
-    dependency import_src_tree_tree_provider_to_src_util_exclude from src_tree_tree_provider to src_util_exclude;
+    dependency import_src_tree_tree_provider_to_src_uri_key from src_tree_tree_provider to src_uri_key;
     /* import edge */
-    dependency import_src_tree_tree_provider_to_src_util_uri_key from src_tree_tree_provider to src_util_uri_key;
+    dependency import_src_tree_tree_provider_to_src_util_exclude from src_tree_tree_provider to src_util_exclude;
     /* import edge */
     dependency import_src_ui_messages_to_src_agent_tools_ui_driver from src_ui_messages to src_agent_tools_ui_driver;
     /* import edge */
@@ -11937,13 +11937,13 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_workspace_workspace_model_to_src_shared_model_reader from src_workspace_workspace_model to src_shared_model_reader;
     /* import edge */
+    dependency import_src_workspace_workspace_model_to_src_uri_key from src_workspace_workspace_model to src_uri_key;
+    /* import edge */
     dependency import_src_workspace_workspace_model_to_src_util_chunked from src_workspace_workspace_model to src_util_chunked;
     /* import edge */
     dependency import_src_workspace_workspace_model_to_src_util_exclude from src_workspace_workspace_model to src_util_exclude;
     /* import edge */
     dependency import_src_workspace_workspace_model_to_src_util_gone_file from src_workspace_workspace_model to src_util_gone_file;
-    /* import edge */
-    dependency import_src_workspace_workspace_model_to_src_util_uri_key from src_workspace_workspace_model to src_util_uri_key;
     /* import edge */
     dependency import_src_workspace_workspace_model_to_src_workspace_parse_worker_client from src_workspace_workspace_model to src_workspace_parse_worker_client;
     /* import edge */
@@ -13817,7 +13817,7 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_diagram_commands_newDiagram_to_src_ui_messages_showWarning from src_diagram_commands::newDiagram to src_ui_messages::showWarning;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_diagram_commands_newDiagram_to_src_util_uri_key_uriKey from src_diagram_commands::newDiagram to src_util_uri_key::uriKey;
+    dependency call_src_diagram_commands_newDiagram_to_src_uri_key_uriKey from src_diagram_commands::newDiagram to src_uri_key::uriKey;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_diagram_commands_registerDiagramCommands_to_src_command_events_registerCommand from src_diagram_commands::registerDiagramCommands to src_command_events::registerCommand;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
@@ -15775,7 +15775,7 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_model_service_commands_registerModelCommands_to_src_ui_messages_showWarning from src_model_service_commands::registerModelCommands to src_ui_messages::showWarning;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_model_service_commands_registerModelCommands_to_src_util_uri_key_uriKey from src_model_service_commands::registerModelCommands to src_util_uri_key::uriKey;
+    dependency call_src_model_service_commands_registerModelCommands_to_src_uri_key_uriKey from src_model_service_commands::registerModelCommands to src_uri_key::uriKey;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_model_service_delete_file_referencesToFile_to_src_edit_refscan_walkReferences from src_model_service_delete_file::referencesToFile to src_edit_refscan::walkReferences;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
@@ -16117,7 +16117,7 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_tree_library_commands_registerLibraryCommands_to_src_ui_messages_showWarning from src_tree_library_commands::registerLibraryCommands to src_ui_messages::showWarning;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_tree_library_commands_registerLibraryCommands_to_src_util_uri_key_uriKey from src_tree_library_commands::registerLibraryCommands to src_util_uri_key::uriKey;
+    dependency call_src_tree_library_commands_registerLibraryCommands_to_src_uri_key_uriKey from src_tree_library_commands::registerLibraryCommands to src_uri_key::uriKey;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_tree_new_entry_effectiveName_to_src_tree_new_entry_defaultName from src_tree_new_entry::effectiveName to src_tree_new_entry::defaultName;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
@@ -16133,7 +16133,7 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_tree_properties_view_wirePropertiesView_to_src_tree_tree_model_resolveNode from src_tree_properties_view::wirePropertiesView to src_tree_tree_model::resolveNode;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_tree_properties_view_wirePropertiesView_to_src_util_uri_key_uriKey from src_tree_properties_view::wirePropertiesView to src_util_uri_key::uriKey;
+    dependency call_src_tree_properties_view_wirePropertiesView_to_src_uri_key_uriKey from src_tree_properties_view::wirePropertiesView to src_uri_key::uriKey;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_tree_related_relatedGroups_to_src_shared_model_inherited_inheritedMembers from src_tree_related::relatedGroups to src_shared_model_inherited::inheritedMembers;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
@@ -16341,13 +16341,13 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_tree_tree_provider_registerCursorSync_to_src_tree_tree_model_nodeAtOffset from src_tree_tree_provider::registerCursorSync to src_tree_tree_model::nodeAtOffset;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_tree_tree_provider_registerCursorSync_to_src_util_uri_key_uriKey from src_tree_tree_provider::registerCursorSync to src_util_uri_key::uriKey;
+    dependency call_src_tree_tree_provider_registerCursorSync_to_src_uri_key_uriKey from src_tree_tree_provider::registerCursorSync to src_uri_key::uriKey;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_tree_tree_provider_workspaceFolderEnv_to_src_uri_key_uriKey from src_tree_tree_provider::workspaceFolderEnv to src_uri_key::uriKey;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_tree_tree_provider_workspaceFolderEnv_to_src_util_exclude_makeExcludeFilter from src_tree_tree_provider::workspaceFolderEnv to src_util_exclude::makeExcludeFilter;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_tree_tree_provider_workspaceFolderEnv_to_src_util_exclude_patternsFromObject from src_tree_tree_provider::workspaceFolderEnv to src_util_exclude::patternsFromObject;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_tree_tree_provider_workspaceFolderEnv_to_src_util_uri_key_uriKey from src_tree_tree_provider::workspaceFolderEnv to src_util_uri_key::uriKey;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_util_exclude_makeExcludeFilter_to_src_util_exclude_normalizeRelPath from src_util_exclude::makeExcludeFilter to src_util_exclude::normalizeRelPath;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
