@@ -7377,14 +7377,14 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_layout {
-        // hash: bae95001f5b2eea5
+        // hash: d913f30f117dd522
         @CodeRef { path = "src/webview/diagram/layout.ts"; symbol = "src/webview/diagram/layout"; 'language' = "typescript"; }
         action aspectOf {
             // hash: 91fedbd785c9455d
             @CodeRef { path = "src/webview/diagram/layout.ts"; symbol = "src/webview/diagram/layout#aspectOf"; 'language' = "typescript"; }
         }
         action layoutDiagram {
-            // hash: 0faa94a407f76b49
+            // hash: 0ed833d777276415
             @CodeRef { path = "src/webview/diagram/layout.ts"; symbol = "src/webview/diagram/layout#layoutDiagram"; 'language' = "typescript"; }
         }
     }
@@ -15926,6 +15926,10 @@ package PhysicalModel {
     dependency call_src_webview_diagram_lasso_polygonIntersectsRect_to_src_webview_diagram_lasso_pointInPolygon from src_webview_diagram_lasso::polygonIntersectsRect to src_webview_diagram_lasso::pointInPolygon;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_lasso_polygonIntersectsRect_to_src_webview_diagram_lasso_segmentsIntersect from src_webview_diagram_lasso::polygonIntersectsRect to src_webview_diagram_lasso::segmentsIntersect;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_diagram_layout_layoutDiagram_to_src_webview_diagram_geometry_absoluteBoxes from src_webview_diagram_layout::layoutDiagram to src_webview_diagram_geometry::absoluteBoxes;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_diagram_layout_layoutDiagram_to_src_webview_diagram_layout_score_routedCrossings from src_webview_diagram_layout::layoutDiagram to src_webview_diagram_layout_score::routedCrossings;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_layout_layoutDiagram_to_src_webview_diagram_sequence_layout_layoutSequence from src_webview_diagram_layout::layoutDiagram to src_webview_diagram_sequence_layout::layoutSequence;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */

@@ -126,12 +126,53 @@ const MAX_CONTAINER_ASPECT = 2;
 /** A level of at most this many nodes plus lines tries every candidate layout; up to SEARCH_MAX it tries SEARCH_FEW; above, none. */
 const SEARCH_FULL = 45, SEARCH_MAX = 90, SEARCH_FEW = 3;
 
-export async function layoutDiagram(vm: ViewModel, elk: ElkLike, measure: Measure): Promise<LayoutResult> {
+/**
+ * Which candidate layout a run makes (issues 760, 773). `pick` -1 is the default layout; 0 and up take that candidate at every
+ * dense level (a level with fewer candidates keeps ELK's first layout) and put a one-column package into columns.
+ * `tries` reports the most candidates any level has.
+ */
+interface Pick { pick: number; tries: number }
+
+export async function layoutDiagram(vm: ViewModel, elk0: ElkLike, measure: Measure): Promise<LayoutResult> {
   if (vm.kind === "sequence") return layoutSequence(vm, measure);
-  const first = await layoutOnce(vm, elk, measure, false);
+  // The candidates share most levels: ELK lays each distinct graph out once.
+  const memo = new Map<string, Promise<ElkGraph>>();
+  const elk: ElkLike = {
+    layout: (g) => {
+      const key = JSON.stringify(g);
+      let p = memo.get(key);
+      if (!p) { p = elk0.layout(JSON.parse(key) as ElkGraph); memo.set(key, p); }
+      return p.then((r) => JSON.parse(JSON.stringify(r)) as ElkGraph);
+    },
+  };
+  // The default layout and each candidate are laid out in full and their drawn crossings counted; a candidate is kept only
+  // with fewer crossings than the default, so no diagram gets more than the default layout gives. The candidates depend
+  // only on the diagram (never on time), so the same diagram always gets the same layout.
+  const ctx: Pick = { pick: -1, tries: 0 };
+  const score = (r: LayoutResult): number => routedCrossings(absoluteBoxes(vm, r.boxes), vm.edges, r.routes);
+  // A candidate whose page is further from the page's shape than the default's (and beyond MAX_ASPECT) is not taken.
+  const aspect = (r: LayoutResult): number => {
+    const bs = vm.nodes.filter((k) => k.parent === undefined && r.boxes.has(k.id)).map((k) => r.boxes.get(k.id)!);
+    if (!bs.length) return 1;
+    const w = Math.max(...bs.map((b) => b.x + b.w)) - Math.min(...bs.map((b) => b.x)), h = Math.max(...bs.map((b) => b.y + b.h)) - Math.min(...bs.map((b) => b.y));
+    return w > 0 && h > 0 ? w / h : 1;
+  };
+  let best = await layoutFull(vm, elk, measure, ctx), bestN = score(best);
+  const wide = Math.max(aspect(best), MAX_ASPECT);
+  const n = ctx.tries;
+  for (let i = 0; i <= n && bestN > 0; i++) {
+    const alt = await layoutFull(vm, elk, measure, { pick: i, tries: 0 });
+    const altN = score(alt);
+    if (altN < bestN && aspect(alt) <= wide) { best = alt; bestN = altN; }
+  }
+  return best;
+}
+
+async function layoutFull(vm: ViewModel, elk: ElkLike, measure: Measure, ctx: Pick): Promise<LayoutResult> {
+  const first = await layoutOnce(vm, elk, measure, false, ctx);
   // A chain of three containers that would stack in a column is laid out beside each other, contents running down (issue 263).
   if (first.wantZig) {
-    const zig = await layoutOnce(vm, elk, measure, true);
+    const zig = await layoutOnce(vm, elk, measure, true, ctx);
     if (zig.zigged) return zig.result;
   }
   // Containers wrapped into a grid that is still wide: their nested levels run top to bottom, which narrows them (issue 244).
@@ -142,11 +183,11 @@ export async function layoutDiagram(vm: ViewModel, elk: ElkLike, measure: Measur
     return w > 0 && h > 0 ? Math.max(w / h, h / w) : 1;
   };
   if (extent(first.result) <= MAX_CONTAINER_ASPECT) return first.result;
-  const second = await layoutOnce(vm, elk, measure, true);
+  const second = await layoutOnce(vm, elk, measure, true, ctx);
   return extent(second.result) < extent(first.result) ? second.result : first.result;
 }
 
-async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDown: boolean): Promise<{ result: LayoutResult; gridded: boolean; wantZig: boolean; zigged: boolean }> {
+async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDown: boolean, ctx: Pick = { pick: -1, tries: 0 }): Promise<{ result: LayoutResult; gridded: boolean; wantZig: boolean; zigged: boolean }> {
   let gridded = false, wantZig = false, zigged = false;
   const byId = new Map(vm.nodes.map((n) => [n.id, n] as const));
   const children = new Map<string | undefined, VmNode[]>();
@@ -410,28 +451,19 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
     return { ...res, children: kids.map((c) => ({ ...c, ...best!.pos.get(c.id)! })), edges: (res.edges ?? []).map((e) => ({ ...e, sections: [] })) };
   };
 
-  /**
-   * Of ELK's first layout and a few reruns of the same graph (other cycle breaking, feedback edges routed round, other
-   * crossing minimisation, a hub centred among its neighbours), the one whose drawn lines cross least. ELK's route is used
-   * where it gave one, else a straight line between the node centres, which is how the renderer starts a line.
-   */
   /** The most lines any one node has (self-loops not counted: they are not ELK edges). */
   const hubDegree = (edges: NonNullable<ElkGraph["edges"]>): number => {
     const d = new Map<string, number>();
     for (const e of edges) for (const id of [e.sources[0]!, e.targets[0]!]) d.set(id, (d.get(id) ?? 0) + 1);
     return Math.max(0, ...d.values());
   };
-  const fewestCrossings = async (first: ElkGraph, graph: ElkGraph, edges: NonNullable<ElkGraph["edges"]>, loose: VmNode[], sizes: Map<string, { w: number; h: number }>, states: boolean): Promise<ElkGraph> => {
-    const crossingsIn = (r: ElkGraph): number => {
-      const boxes = new Map((r.children ?? []).map((c) => [c.id, { x: c.x ?? 0, y: c.y ?? 0, w: c.width, h: c.height }] as const));
-      const stored = new Map<string, Pt[]>();
-      for (const e of r.edges ?? []) { const sec = e.sections?.[0]; if (sec) stored.set(e.id, [sec.startPoint, ...(sec.bendPoints ?? []), sec.endPoint]); }
-      return routedCrossings(boxes, vm.edges.filter((e) => boxes.has(e.source) && boxes.has(e.target)), stored);
-    };
+  /** The candidate `ctx.pick` of a dense level (ELK's first layout when it has fewer); with pick -1 it counts the candidates. */
+  const candidate = async (first: ElkGraph, graph: ElkGraph, edges: NonNullable<ElkGraph["edges"]>, loose: VmNode[], states: boolean): Promise<ElkGraph> => {
     // The hub: the node with the most lines, if it has at least 6; it goes in the middle of the order with its neighbours either side.
     const degree = new Map<string, number>();
     for (const e of edges) for (const id of [e.sources[0]!, e.targets[0]!]) degree.set(id, (degree.get(id) ?? 0) + 1);
-    const hub = [...degree].sort((a, b) => b[1] - a[1])[0];
+    const hub = [...degree].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0];
+    const size = loose.length + edges.length;
     const variants: Record<string, string>[] = [
       { "elk.layered.crossingMinimization.strategy": "LAYER_SWEEP" },
       { "elk.layered.cycleBreaking.strategy": "DEPTH_FIRST" },
@@ -448,28 +480,22 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
       const half = Math.ceil(ring.length / 2);
       orders.push([...ring.slice(0, half), hub[0], ...ring.slice(half)]);
     }
-    // A layout wider than the page's shape loses to any other; among the rest the fewest crossings wins.
-    const cost = (r: ElkGraph): number => crossingsIn(r) + (!states && aspectOf(r, sizes) > MAX_ASPECT ? 1000 : 0);
-    let best = first, bestN = cost(first);
-    // The hub order with the first setting is tried first, then the other settings, then the rest. How many are tried depends
-    // only on the size of the level (never on time), so the same diagram always gets the same layout; a large level keeps
-    // ELK's first layout, so that Auto Layout stays interactive.
+    // The hub order with the first setting first, then the other settings, then the rest. How many depends only on the size
+    // of the level; a large level has none, so that Auto Layout stays interactive.
     const tries = [...orders].reverse().flatMap((order) => variants.map((v) => ({ order, v })));
     tries.sort((p, q) => (p.order && p.v === variants[0] ? -1 : 0) - (q.order && q.v === variants[0] ? -1 : 0) || (p.order ? 1 : 0) - (q.order ? 1 : 0));
-    const size = loose.length + edges.length;
     const limit = size <= SEARCH_FULL ? tries.length : size <= SEARCH_MAX ? SEARCH_FEW : 0;
-    for (const { order, v } of tries.slice(0, limit)) {
-      if (bestN === 0) return best;
-      const g = JSON.parse(JSON.stringify(graph)) as ElkGraph;
-      g.layoutOptions = { ...g.layoutOptions, ...v, ...(order ? { "elk.layered.considerModelOrder.strategy": "NODES_AND_EDGES", "elk.layered.crossingMinimization.forceNodeModelOrder": "true" } : {}) };
-      if (order) g.children = order.map((id) => g.children!.find((c) => c.id === id)!);
-      try {
-        const alt = await elk.layout(g);
-        const n = cost(alt);
-        if (n < bestN) { best = alt; bestN = n; }
-      } catch { /* an option this ELK does not take: keep what there is */ }
+    ctx.tries = Math.max(ctx.tries, limit);
+    const t = ctx.pick >= 0 && ctx.pick < limit ? tries[ctx.pick]! : undefined;
+    if (!t) return first;
+    const g = JSON.parse(JSON.stringify(graph)) as ElkGraph;
+    g.layoutOptions = { ...g.layoutOptions, ...t.v, ...(t.order ? { "elk.layered.considerModelOrder.strategy": "NODES_AND_EDGES", "elk.layered.crossingMinimization.forceNodeModelOrder": "true" } : {}) };
+    if (t.order) g.children = t.order.map((id) => g.children!.find((c) => c.id === id)!);
+    try {
+      return await elk.layout(g);
+    } catch {
+      return first; // an option this ELK does not take
     }
-    return best;
   };
 
   const place = async (pid: string | undefined, loose: VmNode[], sizes: Map<string, { w: number; h: number }>): Promise<{ pos: Map<string, { x: number; y: number }>; routes: { id: string; pts: Pt[] }[] }> => {
@@ -575,7 +601,7 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
       let searched = false;
       // A dense flat level (a state machine, a hub with many interfaces) is laid out with a few other ELK settings and node
       // orders; the result with the fewest crossings is kept (issues 760, 773).
-      if (!tree && !hidden.length && edges.length >= 6 && loose.length >= 5 && !loose.some((k) => children.has(k.id)) && (vm.kind === "stateTransition" || hubDegree(edges) >= 6)) { searched = true; res = await fewestCrossings(res, graph, edges, loose, sizes, flowsDown(vm) && vm.kind === "stateTransition"); }
+      if (!tree && !hidden.length && edges.length >= 6 && loose.length >= 5 && !loose.some((k) => children.has(k.id)) && (vm.kind === "stateTransition" || hubDegree(edges) >= 6)) { const alt = await candidate(res, graph, edges, loose, flowsDown(vm) && vm.kind === "stateTransition"); if (alt !== res) { searched = true; res = alt; } }
       const firstRes = res;
       // A long chain makes a strip or a column far from the page's shape: wrap it into rows or columns (#215).
       let wrapped = false;
@@ -651,7 +677,7 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
       }
       // The nodes of a package stacked in one column (a chain, a deep tree) make a page far taller than wide with its lines
       // crossing in the margin: they are put in several columns in the order they stood (issue 728).
-      if (!wrapped && pid !== undefined && byId.get(pid)?.shape === "package" && loose.length >= 6 && res.children?.length === loose.length && new Set(res.children.map((c) => Math.round(c.x ?? 0))).size === 1) {
+      if (ctx.pick >= 0 && !wrapped && pid !== undefined && byId.get(pid)?.shape === "package" && loose.length >= 6 && res.children?.length === loose.length && new Set(res.children.map((c) => Math.round(c.x ?? 0))).size === 1) {
         const order = [...res.children].sort((p, q) => (p.y ?? 0) - (q.y ?? 0));
         const cols = Math.ceil(Math.sqrt(order.length)), perCol = Math.ceil(order.length / cols);
         const colW = Array.from({ length: cols }, (_, c) => Math.max(...order.slice(c * perCol, (c + 1) * perCol).map((k) => k.width)));
