@@ -2,7 +2,10 @@
  * Pure mapping from the ModelIndex to tree nodes. No `vscode` import: the VS Code adapter in
  * tree-provider.ts only renders what this module computes.
  */
-import { inheritedMembers, isLibraryUri, type Element, type ModelReader } from "../model/index.js";
+import { inheritedMembers } from "../shared/model/inherited.js";
+import { isLibraryUri } from "../shared/model/library-uri.js";
+import { type Element } from "../shared/model/types.js";
+import { type ModelReader } from "../shared/model/reader.js";
 import { redefineProblem } from "../edit/redefine.js";
 import { expressionText } from "../edit/expression.js";
 import { relatedGroups } from "./related.js";
@@ -15,15 +18,6 @@ export interface ModelNode {
   uri: string;
   /** Absent for element nodes (everything below a file in the Elements view). */
   kind?: "folder" | "file" | "diagram" | "message" | "placeholder" | "relations" | "libraries" | "group" | "link";
-}
-
-/** A path created or deleted in the workspace: `parent` is the folder URI key above `path`. */
-export interface FolderChange {
-  parent: string;
-  path: string;
-  deleted: boolean;
-  /** The URI the file system event carried (a `vscode.Uri`, opaque here), so it need not be rebuilt from `path`. */
-  uri?: unknown;
 }
 
 export interface NodeInfo {

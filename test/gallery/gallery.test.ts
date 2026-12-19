@@ -23,6 +23,15 @@ describe("gallery-add", () => {
     const out = await galleryAdd("0.9.0", "one-liner", run, report, await tmp());
     for (const f of ["report.md", "model/model.sysml", "model/diagrams/ov1.sysmld", "document/dodaf.md", "document/images/ov1.svg"]) expect(existsSync(join(out, f)), f).toBe(true);
   });
+  it("copies the linked .sysmld files and points the document at the copies (#686)", async () => {
+    const d = await tmp();
+    await cp(run, d, { recursive: true });
+    await writeFile(join(d, "docs/dodaf/dodaf.md"), "# D\n\n![OV-1](../../diagrams/ov1.sysmld)\n\n[static image](images/ov1.svg)\n");
+    const out = await galleryAdd("0.9.0", "c", d, report, await tmp());
+    expect(existsSync(join(out, "document/diagrams/ov1.sysmld"))).toBe(true);
+    const md = await readFile(join(out, "document/dodaf.md"), "utf8");
+    expect(md).toContain("![OV-1](diagrams/ov1.sysmld)");
+  });
   it("refuses a document without SVG images", async () => {
     const d = await tmp();
     await mkdir(join(d, "docs/dodaf"), { recursive: true });

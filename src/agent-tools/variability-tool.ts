@@ -1,5 +1,5 @@
 /** The variability tools (D116). Transport-free; they call the same `ModelService` methods as the diagram and the configurations table. */
-import { findVariationPoint, variantName, variantsOf } from "../model/index.js";
+import { findVariationPoint, variantName, variantsOf } from "../shared/model/variability.js";
 import { ok, editing, locate, summary } from "./edit-tools.js";
 import { ToolError, type JsonSchema, type ToolDefinition } from "./types.js";
 

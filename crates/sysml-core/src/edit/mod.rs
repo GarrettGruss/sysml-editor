@@ -66,7 +66,7 @@ use crate::workspace::{Eid, Workspace};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
-pub use delete_impact::{format_delete_impact, DeleteImpactReport, DiagramRefs};
+pub use delete_impact::{format_delete_impact, DeleteImpactReport, DiagramRefs, Location};
 pub use diagrams::{
     hash_text, join_qn, serialize_v1, source_of, DiagramItems, DiagramUpdate, EndsRewrite,
     LoadedDiagram, PlanSource,
@@ -112,6 +112,9 @@ pub enum SidecarChange {
 pub struct Remaining {
     pub count: usize,
     pub unjudged: usize,
+    /// Where the first 50 remaining references are (0-based line, UTF-16 column), for the warning after a delete.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub locations: Vec<delete_impact::Location>,
 }
 
 /// A successful plan. Never applied by the core.
@@ -588,6 +591,10 @@ pub enum Op {
         /// `to` names a part to create in the same edit.
         #[serde(rename = "newPart", default)]
         new_part: bool,
+        /// Write the message after the message with this index in time order (default: after the last
+        /// one); `-1` writes it before the first message.
+        #[serde(default)]
+        after: Option<i64>,
     },
     /// Delete a node or message with the statements that connect it.
     DeleteBehavior {
@@ -1251,17 +1258,25 @@ impl Project {
                 name,
                 item_type,
                 new_part,
-            } => behavior::plan_add_message(
-                self,
-                by_id(owner)?,
-                from,
-                to,
-                &behavior::MessageSpec {
-                    name: name.clone(),
-                    item_type: item_type.as_ref().map(|e| end_arg(self, e)).transpose()?,
-                    new_part: *new_part,
-                },
-            ),
+                after,
+            } => {
+                if after.is_some_and(|k| k < -1) {
+                    return refuse("The message position must be -1 (before the first message) or the index of a message.");
+                }
+                behavior::plan_add_message(
+                    self,
+                    by_id(owner)?,
+                    from,
+                    to,
+                    &behavior::MessageSpec {
+                        name: name.clone(),
+                        item_type: item_type.as_ref().map(|e| end_arg(self, e)).transpose()?,
+                        new_part: *new_part,
+                        after: after.filter(|k| *k >= 0).map(|k| k as usize),
+                        before_first: *after == Some(-1),
+                    },
+                )
+            }
             Op::DeleteBehavior { id } => behavior::plan_delete_behavior(self, by_id(id)?),
             Op::AddPseudoNode {
                 owner,

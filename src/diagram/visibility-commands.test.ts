@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { ModelIndex } from "../model/index.js";
-import type { DiagramDocument } from "./format.js";
+import { modelOf } from "../../test/support/model.js";
+import type { ServerIndex } from "../client/server-index.js";
+import type { DiagramDocument } from "../shared/diagram-format.js";
 import { resolveDiagram } from "./resolve.js";
 import { buildViewModel } from "./view-model.js";
 import { visibilityCommand, type VisibilityHost } from "./visibility-commands.js";
 
-const ix = new ModelIndex();
-ix.setDocument("file:///w/m.sysml", "package M { package A { part def X; part def Y; } package B { part def Z; } }");
+const ix = await modelOf({ ["file:///w/m.sysml"]: "package M { package A { part def X; part def Y; } package B { part def Z; } }" });
 // X and Y are owned by package A but drawn flat; Z is owned by B.
 const doc: DiagramDocument = { version: 1, kind: "general", root: "M", sources: ["m.sysml"], nodes: [{ id: "n1", ref: "M::A::X" }, { id: "n2", ref: "M::A::Y" }, { id: "n3", ref: "M::B::Z" }], edges: [] };
 

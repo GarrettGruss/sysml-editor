@@ -6,7 +6,7 @@ import { ModelIndex, defaultDocumentParser } from "../model/index.js";
 import { FakeHost } from "../model-service/fake-host.js";
 import { ModelService } from "../model-service/service.js";
 import { ToolError, invokeTool, toolDefinitions, type ToolContext } from "./index.js";
-import { lmToolManifest } from "./manifest.js";
+import { lmToolManifest } from "../mcp/tool-contract.js";
 
 const ROOT = "file:///w/";
 const URI = ROOT + "spec.sysml";

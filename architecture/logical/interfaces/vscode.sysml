@@ -393,6 +393,14 @@ package SysMLEditorVsCode {
         action implementedBy : StyleDiagram;
     }
 
+    action def 'sysml.diagram.setLegend' {
+        doc /* Set Diagram Legend: set the text drawn once inside the frame, below the diagram; empty removes it, Escape changes nothing. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `nodeCommand` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
+        @VsCodeCommand { commandId = "sysml.diagram.setLegend"; title = "Set Diagram Legend…"; }
+        in text : String;
+        out document : DiagramDocument;
+        action implementedBy : StyleDiagram;
+    }
+
     action def 'sysml.diagram.setBanner' {
         doc /* Set Diagram Banner: set the text drawn above and below the diagram, such as a classification marking; empty removes it. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `nodeCommand` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.setBanner"; title = "Set Diagram Banner…"; }
@@ -730,7 +738,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.initProject' {
-        doc /* Initialise Project: ask for a folder, project name and scope (every file, or inferred globs), run the bundled sysml init and open the new sysml.toml. Needs sysml.core set to rust or compare. The handler is a closure in `registerProjectCommands` (src/client/project-commands.ts); it asks for the folder, name and scope and runs `sysml init` through the language server client. */
+        doc /* Initialise Project: ask for a folder, project name and scope (every file, or inferred globs), run the bundled sysml init and open the new sysml.toml. The handler is a closure in `registerProjectCommands` (src/client/project-commands.ts); it asks for the folder, name and scope and runs `sysml init` through the language server client. */
         @VsCodeCommand { commandId = "sysml.initProject"; title = "Initialise Project…"; }
         in folder : String;
         in name : String;
@@ -752,11 +760,11 @@ package SysMLEditorVsCode {
     part def SysMLSettings {
         doc /* The 24 settings of the SysML configuration section, read by the extension host (core selection, server path, exclusions, diagram, tree and agent settings). */
         attribute 'sysml.core' : String = "rust" {
-            doc /* Which implementation answers language features. The default rust starts the Rust language server; typescript is the opt-in rollback. Changing it asks to reload the window. Allowed values: typescript, rust, compare. */
+            doc /* Deprecated and ignored: the Rust language server is the only core. Removed in v0.14.0. Allowed value: rust. */
             @Setting { key = "sysml.core"; valueType = "enum"; defaultValue = "rust"; }
         }
         attribute 'sysml.server.path' : String = "" {
-            doc /* Path to the sysml binary used when sysml.core is rust or compare. Empty uses the binary bundled with the platform build of this extension (bin/), or in a development host the cargo target folder. */
+            doc /* Path to the sysml binary used by the extension. Empty uses the binary bundled with the platform build of this extension (bin/), or in a development host the cargo target folder. */
             @Setting { key = "sysml.server.path"; valueType = "string"; defaultValue = ""; }
         }
         attribute 'sysml.exclude' : String = "[\"**/node_modules/**\"]" {
@@ -935,7 +943,7 @@ package SysMLEditorVsCode {
         doc /* What the command palette offers. Commands that need a tree element or a diagram are hidden or limited with when clauses; every other command is always listed under the SysML category. */
         @Contribution { kind = ContributionKind::menuGroup; id = "commandPalette"; }
         attribute hiddenCommands : String = "sysml.tree.openRelated, sysml.goToDefinition, sysml.showInDiagram, sysml.shownIn, sysml.searchUnder, sysml.addToActiveDiagram, sysml.tree.addChild, sysml.tree.rename, sysml.tree.convert, sysml.tree.redefine, sysml.tree.replaceReference, sysml.tree.setType, sysml.tree.reverse, sysml.tree.createRelationship, sysml.tree.duplicate, sysml.tree.delete, sysml.tree.deleteFile, sysml.tree.editExpression";
-        attribute onlyWithActiveDiagram : String = "sysml.diagram.autoLayout, sysml.diagram.showHideParts, sysml.diagram.displayRelated, sysml.diagram.styleNodes, sysml.diagram.setFrame, sysml.diagram.setBanner, sysml.diagram.hideNodes, sysml.diagram.fadeNodes, sysml.diagram.unfadeNodes, sysml.diagram.pinNodes, sysml.diagram.unpinNodes, sysml.diagram.showHiddenNodes, sysml.diagram.hideContent, sysml.diagram.showValuedContent, sysml.diagram.resetContent, sysml.diagram.filterNodes, sysml.diagram.exposePackage, sysml.diagram.displayPaths, sysml.diagram.toggleIcons, sysml.diagram.toggleInherited, sysml.diagram.selectSameKind, sysml.diagram.selectSameOwner, sysml.diagram.copyNodes, sysml.diagram.pasteNodes, sysml.diagram.duplicate, sysml.diagram.deleteImpact, sysml.diagram.deleteFromModel, sysml.diagram.alignLeft, sysml.diagram.alignRight, sysml.diagram.alignTop, sysml.diagram.alignBottom, sysml.diagram.alignCenter, sysml.diagram.alignMiddle, sysml.diagram.distributeHorizontally, sysml.diagram.distributeVertically, sysml.diagram.arrangeRow, sysml.diagram.arrangeColumn, sysml.diagram.arrangeGrid, sysml.diagram.sameWidth, sysml.diagram.sameHeight, sysml.diagram.sameSize, sysml.diagram.toggleSnap, sysml.diagram.toggleHelperLines, sysml.diagram.toggleLegend, sysml.diagram.saveImage, sysml.diagram.back, sysml.diagram.forward, sysml.diagram.copyImage, sysml.diagram.saveAspect, sysml.diagram.applyAspect, sysml.diagram.clearAspect, sysml.diagram.deleteAspect";
+        attribute onlyWithActiveDiagram : String = "sysml.diagram.autoLayout, sysml.diagram.showHideParts, sysml.diagram.displayRelated, sysml.diagram.styleNodes, sysml.diagram.setFrame, sysml.diagram.setLegend, sysml.diagram.setBanner, sysml.diagram.hideNodes, sysml.diagram.fadeNodes, sysml.diagram.unfadeNodes, sysml.diagram.pinNodes, sysml.diagram.unpinNodes, sysml.diagram.showHiddenNodes, sysml.diagram.hideContent, sysml.diagram.showValuedContent, sysml.diagram.resetContent, sysml.diagram.filterNodes, sysml.diagram.exposePackage, sysml.diagram.displayPaths, sysml.diagram.toggleIcons, sysml.diagram.toggleInherited, sysml.diagram.selectSameKind, sysml.diagram.selectSameOwner, sysml.diagram.copyNodes, sysml.diagram.pasteNodes, sysml.diagram.duplicate, sysml.diagram.deleteImpact, sysml.diagram.deleteFromModel, sysml.diagram.alignLeft, sysml.diagram.alignRight, sysml.diagram.alignTop, sysml.diagram.alignBottom, sysml.diagram.alignCenter, sysml.diagram.alignMiddle, sysml.diagram.distributeHorizontally, sysml.diagram.distributeVertically, sysml.diagram.arrangeRow, sysml.diagram.arrangeColumn, sysml.diagram.arrangeGrid, sysml.diagram.sameWidth, sysml.diagram.sameHeight, sysml.diagram.sameSize, sysml.diagram.toggleSnap, sysml.diagram.toggleHelperLines, sysml.diagram.toggleLegend, sysml.diagram.saveImage, sysml.diagram.back, sysml.diagram.forward, sysml.diagram.copyImage, sysml.diagram.saveAspect, sysml.diagram.applyAspect, sysml.diagram.clearAspect, sysml.diagram.deleteAspect";
         attribute only_addFolder : String = "sysml.libraries.addFolder when workspaceFolderCount > 0";
         attribute only_newFile : String = "sysml.tree.newFile when sysml.treeFilter != diagrams";
         attribute only_newFolder : String = "sysml.tree.newFolder when sysml.treeFilter != diagrams";

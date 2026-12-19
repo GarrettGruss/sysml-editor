@@ -1,7 +1,8 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { ModelIndex } from "../model/index.js";
-import { parseDiagram, serializeDiagram, type DiagramDocument } from "./format.js";
+import { modelOf } from "../../test/support/model.js";
+import type { ServerIndex } from "../client/server-index.js";
+import { parseDiagram, serializeDiagram, type DiagramDocument } from "../shared/diagram-format.js";
 import { reconcile } from "./reconcile.js";
 import { resolveDiagram } from "./resolve.js";
 import { DiagramState, applyLayout, decideSave, followRename, hashViewModel, noteExternalChange, refresh, validBox } from "./session.js";
@@ -10,12 +11,11 @@ import { idResolverFromSidecar } from "./allocation-lines.js";
 
 const dir = new URL("../../test/fixtures/workspace-basic/", import.meta.url);
 const read = (n: string) => readFileSync(new URL(n, dir), "utf8");
-function fixtureIndex(): ModelIndex {
-  const ix = new ModelIndex();
-  ix.setDocument("file:///ws/ports.sysml", read("ports.sysml"));
-  return ix;
+async function fixtureIndex(): Promise<ServerIndex> {
+  return modelOf({ "file:///ws/ports.sysml": read("ports.sysml") });
 }
-function vmOf(file: string, ix = fixtureIndex()) {
+async function vmOf(file: string, ix?: ServerIndex) {
+  ix ??= await fixtureIndex();
   const r = parseDiagram(read(file));
   if (!r.ok) throw new Error(JSON.stringify(r.problems));
   return buildViewModel(r.doc, resolveDiagram(r.doc, ix), ix);
@@ -34,8 +34,8 @@ describe("fixture diagrams", () => {
   });
 });
 
-describe("view model: general view", () => {
-  const vm = vmOf("ports-general.sysmld");
+describe("view model: general view", async () => {
+  const vm = await vmOf("ports-general.sysmld");
   const node = (id: string) => vm.nodes.find((n) => n.id === id)!;
 
   it("shapes, keywords and labels", () => {
@@ -45,7 +45,7 @@ describe("view model: general view", () => {
   });
   it("compartments list members that are not shown as nodes", () => {
     expect(node("n4").compartments).toEqual([
-      { title: "parts", lines: ["motor : Motor"] },
+      { title: "parts", lines: ["motor : Motor"], rows: { 0: expect.objectContaining({ qualifiedName: expect.stringContaining("motor") }) } },
       { title: "ports", lines: ["supply : Power"] },
     ]);
     expect(node("n2").compartments).toEqual([{ title: "ports", lines: ["output : Power"] }]);
@@ -58,9 +58,8 @@ describe("view model: general view", () => {
 });
 
 describe("view model: specialization and unresolved", () => {
-  it("derives specialization between shown definitions and marks unresolved items", () => {
-    const ix = new ModelIndex();
-    ix.setDocument("file:///ws/m.sysml", "package P { part def A; part def B :> A; }");
+  it("derives specialization between shown definitions and marks unresolved items", async () => {
+    const ix = await modelOf({ ["file:///ws/m.sysml"]: "package P { part def A; part def B :> A; }" });
     const doc: DiagramDocument = {
       version: 1, kind: "general", root: "P", sources: ["m.sysml"],
       nodes: [{ id: "n1", ref: "P::A" }, { id: "n2", ref: "P::B" }, { id: "n3", ref: "P::Gone" }],
@@ -70,9 +69,8 @@ describe("view model: specialization and unresolved", () => {
     expect(vm.edges.map((e) => `${e.style} ${e.source}->${e.target}`)).toEqual(["specialization n2->n1"]);
     expect(vm.nodes[2]).toMatchObject({ shape: "unresolved", resolved: false, unresolvedRef: "P::Gone", label: "Gone" });
   });
-  it("requirements show <short> name and documentation", () => {
-    const ix = new ModelIndex();
-    ix.setDocument("file:///ws/m.sysml", "package P { requirement def <R1> MaxMass { doc /* Mass shall be low */ } }");
+  it("requirements show <short> name and documentation", async () => {
+    const ix = await modelOf({ ["file:///ws/m.sysml"]: "package P { requirement def <R1> MaxMass { doc /* Mass shall be low */ } }" });
     const doc: DiagramDocument = { version: 1, kind: "requirements", root: "P", sources: ["m.sysml"], nodes: [{ id: "n1", ref: "P::MaxMass" }], edges: [] };
     const n = buildViewModel(doc, resolveDiagram(doc, ix), ix).nodes[0]!;
     expect(n).toMatchObject({ shape: "requirement", label: "<R1> MaxMass", keyword: "«requirement def»" });
@@ -82,29 +80,28 @@ describe("view model: specialization and unresolved", () => {
 
 describe("view model: descriptions (D35)", () => {
   const text = "package P { part def Engine { doc /* Burns *\\/ fuel */ } part engine : Engine; }";
-  const build = (style?: Record<string, unknown>) => {
-    const ix = new ModelIndex();
-    ix.setDocument("file:///ws/m.sysml", text);
+  const build = async (style?: Record<string, unknown>) => {
+    const ix = await modelOf({ ["file:///ws/m.sysml"]: text });
     const doc: DiagramDocument = { version: 1, kind: "general", root: "P", sources: ["m.sysml"], nodes: [{ id: "n1", ref: "P::Engine" }, { id: "n2", ref: "P::engine" }], edges: [], ...(style ? { style } : {}) };
     return buildViewModel(doc, resolveDiagram(doc, ix), ix);
   };
-  it("shows the first doc of any node, with the star-slash convention undone", () => {
-    const vm = build();
+  it("shows the first doc of any node, with the star-slash convention undone", async () => {
+    const vm = await build();
     expect(vm.descriptions).toBe(true);
     expect(vm.nodes[0]!.doc).toBe("Burns */ fuel");
     expect(vm.nodes[0]!.props?.documentation).toBe("Burns */ fuel");
     expect(vm.nodes[1]!.doc).toBeUndefined();
   });
-  it("hides them when the diagram style says so, the element keeps its documentation", () => {
-    const vm = build({ descriptions: false });
+  it("hides them when the diagram style says so, the element keeps its documentation", async () => {
+    const vm = await build({ descriptions: false });
     expect(vm.descriptions).toBe(false);
     expect(vm.nodes[0]!.doc).toBeUndefined();
     expect(vm.nodes[0]!.props?.documentation).toBe("Burns */ fuel");
   });
 });
 
-describe("view model: interconnection view", () => {
-  const vm = vmOf("drivetrain-interconnection.sysmld");
+describe("view model: interconnection view", async () => {
+  const vm = await vmOf("drivetrain-interconnection.sysmld");
   it("ports attach to their owner and the connection ends on the port nodes", () => {
     const port = vm.nodes.find((n) => n.id === "n3")!;
     expect(port).toMatchObject({ shape: "port", attachedTo: "n1" });
@@ -112,22 +109,22 @@ describe("view model: interconnection view", () => {
     expect(vm.nodes.find((n) => n.id === "n1")).toMatchObject({ shape: "usage", parent: "n0" });
     expect(vm.edges).toEqual([expect.objectContaining({ id: "e1", style: "connection", source: "n3", target: "n4", derived: false })]);
   });
-  it("a connection end falls back to the part node when its port is not shown", () => {
+  it("a connection end falls back to the part node when its port is not shown", async () => {
     const r = parseDiagram(read("drivetrain-interconnection.sysmld"));
     if (!r.ok) throw new Error();
     const doc = { ...r.doc, nodes: r.doc.nodes.filter((n) => n.id !== "n3" && n.id !== "n4"), edges: r.doc.edges.map((e) => ({ ...e, source: "n1", target: "n2" })) };
-    const ix = fixtureIndex();
+    const ix = await fixtureIndex();
     const e = buildViewModel(doc, resolveDiagram(doc, ix), ix).edges[0]!;
     expect([e.source, e.target]).toEqual(["n1", "n2"]);
   });
 });
 
 describe("ports without an owner on the diagram", () => {
-  it("are labelled boxes, not bare port rectangles", () => {
+  it("are labelled boxes, not bare port rectangles", async () => {
     const r = parseDiagram(read("drivetrain-interconnection.sysmld"));
     if (!r.ok) throw new Error("fixture");
     const doc = { ...r.doc, nodes: r.doc.nodes.filter((n) => n.id !== "n1") };
-    const ix = fixtureIndex();
+    const ix = await fixtureIndex();
     const vm = buildViewModel(doc, resolveDiagram(doc, ix), ix);
     const n3 = vm.nodes.find((n) => n.id === "n3")!;
     expect(n3.shape).not.toBe("port");
@@ -164,24 +161,18 @@ describe("session", () => {
     const placed = applyLayout(auto.doc!, [{ id: "n1", x: 5, y: 6, w: 7, h: 8 }])!;
     expect(placed.nodes.find((n) => n.id === "n1")).toMatchObject({ x: 5, y: 6, w: 7, h: 8 });
   });
-  it("a rename typed in the text editor becomes one proposed edit, using the kept snapshot", () => {
-    const ix = new ModelIndex();
-    ix.setDocument("file:///ws/ports.sysml", read("ports.sysml"));
+  it("a rename typed in the text editor becomes one proposed edit, using the kept snapshot", async () => {
+    let ix = await modelOf({ "file:///ws/ports.sysml": read("ports.sysml") });
     const s = new DiagramState(read("ports-general.sysmld"));
     expect(refresh(s, ix)!.renamed).toBeUndefined();
-    ix.setDocument("file:///ws/ports.sysml", read("ports.sysml").replace("part def Battery", "part def Accumulator"));
+    ix = await renamed();
     const r = refresh(s, ix)!;
     expect(r.renamed?.nodes.find((n) => n.id === "n2")?.ref).toBe("Ports::Accumulator");
     expect(r.viewModel.nodes.find((n) => n.id === "n2")?.label).toBe("Accumulator");
     expect(reconcile(r.renamed!, ix).unresolved).toEqual([]);
   });
 
-  const renamedIndex = () => {
-    const ix = new ModelIndex();
-    ix.setDocument("file:///ws/ports.sysml", read("ports.sysml"));
-    return ix;
-  };
-  const rename = (ix: ModelIndex) => ix.setDocument("file:///ws/ports.sysml", read("ports.sysml").replace("part def Battery", "part def Accumulator"));
+  const renamed = () => modelOf({ "file:///ws/ports.sysml": read("ports.sysml").replace("part def Battery", "part def Accumulator") });
 
   it("undo and redo do nothing after a reload, and the dirty state stays correct", () => {
     const s = new DiagramState(read("ports-general-auto.sysmld"));
@@ -202,12 +193,12 @@ describe("session", () => {
     expect(s.doc!.nodes.find((n) => n.id === "n1")).toMatchObject({ x: 5, y: 6 });
     expect(s.disk).toBe(read("ports-general-auto.sysmld"));
   });
-  it("rename follow writes only the reference change to disk; memory keeps pending layout; dirty is unchanged", () => {
-    const ix = renamedIndex();
+  it("rename follow writes only the reference change to disk; memory keeps pending layout; dirty is unchanged", async () => {
+    let ix = await fixtureIndex();
     const s = new DiagramState(read("ports-general-auto.sysmld"));
     refresh(s, ix);
     s.mergeLayout([{ id: "n1", x: 5, y: 6, w: 7, h: 8 }]);
-    rename(ix);
+    ix = await renamed();
     const r = refresh(s, ix)!;
     const f = followRename(s, r.updates!, s.disk);
     expect(f.kind).toBe("write");
@@ -222,11 +213,11 @@ describe("session", () => {
     expect(s.disk).toBe(f.text);
     expect(noteExternalChange(s, f.text)).toBe("ignore");
   });
-  it("rename follow applies to the file as it is on disk after an external change", () => {
-    const ix = renamedIndex();
+  it("rename follow applies to the file as it is on disk after an external change", async () => {
+    let ix = await fixtureIndex();
     const s = new DiagramState(read("ports-general.sysmld"));
     refresh(s, ix);
-    rename(ix);
+    ix = await renamed();
     const r = refresh(s, ix)!;
     const external = read("ports-general-auto.sysmld");
     // clean document: reload and detect again
@@ -236,9 +227,9 @@ describe("session", () => {
     const d = new DiagramState(read("ports-general.sysmld"));
     refresh(d, ix);
     d.apply({ ...d.doc!, nodes: d.doc!.nodes.map((n) => (n.id === "n1" ? { ...n, x: 9 } : n)) });
-    const ix2 = renamedIndex();
+    let ix2 = await fixtureIndex();
     refresh(d, ix2);
-    rename(ix2);
+    ix2 = await renamed();
     const r2 = refresh(d, ix2)!;
     const f = followRename(d, r2.updates!, external);
     expect(f.kind).toBe("none");
@@ -246,12 +237,12 @@ describe("session", () => {
     expect(d.doc!.nodes.find((n) => n.id === "n2")?.ref).toBe("Ports::Accumulator");
     expect(d.disk).toBe(read("ports-general.sysmld"));
   });
-  it("rename follow leaves the file of an unsaved diagram untouched and keeps the new references in memory", () => {
-    const ix = renamedIndex();
+  it("rename follow leaves the file of an unsaved diagram untouched and keeps the new references in memory", async () => {
+    let ix = await fixtureIndex();
     const s = new DiagramState(read("ports-general-auto.sysmld"));
     refresh(s, ix);
     s.apply({ ...s.doc!, nodes: s.doc!.nodes.map((n) => (n.id === "n1" ? { ...n, x: 9 } : n)) });
-    rename(ix);
+    ix = await renamed();
     const r = refresh(s, ix)!;
     const f = followRename(s, r.updates!, s.disk);
     expect(f.kind).toBe("none");
@@ -291,9 +282,9 @@ describe("session", () => {
     expect(s.mergeLayout([{ id: "zzz", x: 1, y: 2, w: 3, h: 4 }, { ...ok, w: 0 }, { ...ok, x: NaN }])).toBe(false);
     expect(s.doc!.nodes.find((n) => n.id === "n1")!.x).toBeUndefined();
   });
-  it("hashes view models stably", () => {
-    expect(hashViewModel(vmOf("ports-general.sysmld"))).toBe(hashViewModel(vmOf("ports-general.sysmld")));
-    expect(hashViewModel(vmOf("ports-general.sysmld"))).not.toBe(hashViewModel(vmOf("ports-general-auto.sysmld")));
+  it("hashes view models stably", async () => {
+    expect(hashViewModel(await vmOf("ports-general.sysmld"))).toBe(hashViewModel(await vmOf("ports-general.sysmld")));
+    expect(hashViewModel(await vmOf("ports-general.sysmld"))).not.toBe(hashViewModel(await vmOf("ports-general-auto.sysmld")));
   });
 });
 
@@ -301,36 +292,36 @@ describe("view model: diagram style (D49)", () => {
   const r = parseDiagram(read("ports-general.sysmld"));
   if (!r.ok) throw new Error("fixture");
   const doc = r.doc;
-  const build = (d: DiagramDocument) => { const ix = fixtureIndex(); return buildViewModel(d, resolveDiagram(d, ix), ix); };
+  const build = async (d: DiagramDocument) => { const ix = await fixtureIndex(); return buildViewModel(d, resolveDiagram(d, ix), ix); };
   const withStyle = (id: string, hidden: string[]) => ({ ...doc, nodes: doc.nodes.map((n) => (n.id === id ? { ...n, style: { hiddenCompartments: hidden } } : n)) });
-  it("offers each compartment of a node and drops the hidden ones, without changing the model", () => {
-    const base = build(doc).nodes.find((n) => n.compartments?.length)!;
+  it("offers each compartment of a node and drops the hidden ones, without changing the model", async () => {
+    const base = (await build(doc)).nodes.find((n) => n.compartments?.length)!;
     expect(base.compartmentTitles).toEqual(base.compartments!.map((c) => c.title));
     const title = base.compartmentTitles![0]!;
-    const hidden = build(withStyle(base.id, [title])).nodes.find((n) => n.id === base.id)!;
+    const hidden = (await build(withStyle(base.id, [title]))).nodes.find((n) => n.id === base.id)!;
     expect(hidden.compartments?.some((c) => c.title === title) ?? false).toBe(false);
     expect(hidden.hiddenCompartments).toEqual([title]);
     expect(hidden.compartmentTitles).toEqual(base.compartmentTitles);
   });
-  it("reports the legend only when the style asks for it", () => {
-    expect(build(doc).legend).toBeUndefined();
-    expect(build({ ...doc, style: { legend: true } }).legend).toBe(true);
+  it("reports the legend only when the style asks for it", async () => {
+    expect((await build(doc)).legend).toBeUndefined();
+    expect((await build({ ...doc, style: { legend: true } })).legend).toBe(true);
   });
-  it("an applied aspect leaves out the other nodes and the lines that lose an end", () => {
-    const all = build(doc);
+  it("an applied aspect leaves out the other nodes and the lines that lose an end", async () => {
+    const all = await build(doc);
     const keep = all.nodes.slice(0, 2).map((n) => n.id);
-    const vm = build({ ...doc, style: { aspects: { Few: keep }, activeAspect: "Few" } });
+    const vm = await build({ ...doc, style: { aspects: { Few: keep }, activeAspect: "Few" } });
     expect(vm.nodes.map((n) => n.id)).toEqual(keep);
     for (const e of vm.edges) expect(keep.includes(e.source) && keep.includes(e.target)).toBe(true);
-    expect(build({ ...doc, style: { aspects: { Few: keep } } }).nodes).toHaveLength(all.nodes.length);
+    expect((await build({ ...doc, style: { aspects: { Few: keep } } })).nodes).toHaveLength(all.nodes.length);
   });
 });
 
 describe("view model: derived edges (D72, D73)", () => {
-  const ixOf = (t: string) => { const ix = new ModelIndex(); ix.setDocument("file:///ws/m.sysml", t); return ix; };
-  const vmFor = (ix: ModelIndex, d: DiagramDocument) => buildViewModel(d, resolveDiagram(d, ix), ix);
-  it("D72: two use cases share one actor definition node when the usage is not shown", () => {
-    const ix = ixOf("package P { part def Operator; use case def StartJob { actor operator : Operator; } use case def StopJob { actor operator : Operator; } }");
+  const ixOf = async (t: string) => { const ix = await modelOf({ "file:///ws/m.sysml": t }); return ix; };
+  const vmFor = (ix: ServerIndex, d: DiagramDocument) => buildViewModel(d, resolveDiagram(d, ix), ix);
+  it("D72: two use cases share one actor definition node when the usage is not shown", async () => {
+    const ix = await ixOf("package P { part def Operator; use case def StartJob { actor operator : Operator; } use case def StopJob { actor operator : Operator; } }");
     const d: DiagramDocument = { version: 1, kind: "general", root: "P", sources: ["m.sysml"], nodes: [{ id: "n1", ref: "P::StartJob" }, { id: "n2", ref: "P::StopJob" }, { id: "n3", ref: "P::Operator" }], edges: [] };
     const vm = vmFor(ix, d);
     expect(vm.nodes.filter((n) => n.label === "Operator")).toHaveLength(1);
@@ -342,8 +333,8 @@ describe("view model: derived edges (D72, D73)", () => {
     nodes: [{ id: "n1", ref: "P::top" }, { id: "n2", ref: "P::top::x" }, { id: "n3", ref: "P::top::y" }].map((n, i) => (nested && i > 0 ? { ...n, parent: "n1" } : n)),
     edges: [], ...(style ? { style } : {}),
   });
-  it("#675: a derived edge carries its stored route; a stale entry is ignored", () => {
-    const ix = ixOf(text);
+  it("#675: a derived edge carries its stored route; a stale entry is ignored", async () => {
+    const ix = await ixOf(text);
     const route = [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 5 }];
     const plain = vmFor(ix, reqDoc({ containment: true }));
     const id = plain.edges.find((e) => e.derived)!.id;
@@ -352,8 +343,8 @@ describe("view model: derived edges (D72, D73)", () => {
     expect(vm.edges.find((e) => e.id === id)!.points).toEqual(route);
     expect(vm.edges.some((e) => e.id === "d:stale:n1:n9")).toBe(false);
   });
-  it("D73: containment edges only with style.containment and separate nodes", () => {
-    const ix = ixOf(text);
+  it("D73: containment edges only with style.containment and separate nodes", async () => {
+    const ix = await ixOf(text);
     const comp = (d: DiagramDocument) => vmFor(ix, d).edges.filter((e) => e.style === "composition");
     expect(comp(reqDoc({ containment: true }))).toHaveLength(2);
     expect(comp(reqDoc())).toHaveLength(0);
@@ -363,9 +354,8 @@ describe("view model: derived edges (D72, D73)", () => {
 
 describe("view model: requirement parts (D117)", () => {
   const text = "package P { part def U; part u : U; requirement def R { require constraint c1 { true } assume constraint a1 { } stakeholder s1 ::> u; frame concern fc; } }";
-  it("a requirement lists its parts in compartments", () => {
-    const ix = new ModelIndex();
-    ix.setDocument("file:///ws/m.sysml", text);
+  it("a requirement lists its parts in compartments", async () => {
+    const ix = await modelOf({ ["file:///ws/m.sysml"]: text });
     const doc: DiagramDocument = { version: 1, kind: "requirements", root: "P", sources: ["m.sysml"], nodes: [{ id: "n1", ref: "P::R" }], edges: [] };
     const n = buildViewModel(doc, resolveDiagram(doc, ix), ix).nodes[0]!;
     expect(n.compartments!.map((c) => [c.title, c.lines])).toEqual([["require", ["c1"]], ["assume", ["a1"]], ["stakeholders", ["s1 ::> u"]], ["frames", ["fc"]]]);
@@ -374,29 +364,27 @@ describe("view model: requirement parts (D117)", () => {
 
 describe("view model: occurrences and variability (D113, D116)", () => {
   const text = "package P { part def Car { timeslice t1; snapshot s1 : Car; } variation part def Choices { variant part a; } part plain; }";
-  const vm = () => {
-    const ix = new ModelIndex();
-    ix.setDocument("file:///ws/m.sysml", text);
+  const vm = async () => {
+    const ix = await modelOf({ ["file:///ws/m.sysml"]: text });
     const doc: DiagramDocument = { version: 1, kind: "general", root: "P", sources: ["m.sysml"], nodes: ["P::Car", "P::Car::t1", "P::Car::s1", "P::Choices", "P::Choices::a", "P::plain"].map((ref, i) => ({ id: `n${i + 1}`, ref })), edges: [] };
     return buildViewModel(doc, resolveDiagram(doc, ix), ix);
   };
-  it("draws a timeslice and a snapshot dashed with their keyword, and nothing else dashed", () => {
-    const nodes = vm().nodes;
+  it("draws a timeslice and a snapshot dashed with their keyword, and nothing else dashed", async () => {
+    const nodes = (await vm()).nodes;
     expect(nodes.filter((n) => n.dashed).map((n) => n.keyword)).toEqual(["«timeslice»", "«snapshot»"]);
   });
-  it("shows variation and variant in the keyword", () => {
-    const nodes = vm().nodes;
+  it("shows variation and variant in the keyword", async () => {
+    const nodes = (await vm()).nodes;
     expect(nodes.find((n) => n.label === "Choices")!.keyword).toBe("«variation part def»");
     expect(nodes.find((n) => n.label.startsWith("a"))!.keyword).toBe("«variant part»");
     expect(nodes.find((n) => n.label.startsWith("plain"))!.keyword).toBe("«part»");
   });
 });
 
-describe("connector edge styles (D113)", () => {
-  const ix = new ModelIndex();
-  ix.setDocument("file:///m.sysml", `package P {
+describe("connector edge styles (D113)", async () => {
+  const ix = await modelOf({ ["file:///m.sysml"]: `package P {
   part def Hub { port a; port b; attribute x; attribute y; part base; part kid :> base; part mod :>> base; bind x = y; interface a to b; allocate base to kid; }
-}`);
+}` });
   it("draws an interface usage, a binding, an allocation, a subsetting and a redefinition each with its own style", () => {
     const doc: DiagramDocument = { version: 1, kind: "general", root: "P", sources: ["m.sysml"], nodes: [
       { id: "n1", ref: "P::Hub" }, { id: "n2", ref: "P::Hub::a", parent: "n1" }, { id: "n3", ref: "P::Hub::b", parent: "n1" }, { id: "n4", ref: "P::Hub::x", parent: "n1" }, { id: "n5", ref: "P::Hub::y", parent: "n1" },
@@ -417,12 +405,11 @@ describe("connector edge styles (D113)", () => {
   });
 });
 
-describe("derived allocation and subsetting edges (#449)", () => {
-  const ix = new ModelIndex();
-  ix.setDocument("file:///a.sysml", `package P {
+describe("derived allocation and subsetting edges (#449)", async () => {
+  const ix = await modelOf({ ["file:///a.sysml"]: `package P {
   action def Fn; part def Sys; part def Hub { part base; part kid :> base; }
   allocate Fn to Sys;
-}`);
+}` });
   it("draws an allocate statement as an allocation line on a general diagram", () => {
     const doc: DiagramDocument = { version: 1, kind: "general", root: "P", sources: ["a.sysml"], nodes: [{ id: "n1", ref: "P::Fn" }, { id: "n2", ref: "P::Sys" }], edges: [] };
     const vm = buildViewModel(doc, resolveDiagram(doc, ix), ix);
@@ -433,16 +420,14 @@ describe("derived allocation and subsetting edges (#449)", () => {
     const vm = buildViewModel(doc, resolveDiagram(doc, ix), ix);
     expect(vm.edges.filter((e) => e.style === "subsetting").map((e) => `${e.source}->${e.target}`)).toEqual(["n3->n2"]);
   });
-  it("draws an allocate statement that sits in a separate allocations package", () => {
-    const ix2 = new ModelIndex();
-    ix2.setDocument("file:///b.sysml", "package Fns { action def Fn; } package Sys { part def S; } package Allocs { allocate Fns::Fn to Sys::S; }");
+  it("draws an allocate statement that sits in a separate allocations package", async () => {
+    const ix2 = await modelOf({ ["file:///b.sysml"]: "package Fns { action def Fn; } package Sys { part def S; } package Allocs { allocate Fns::Fn to Sys::S; }" });
     const doc: DiagramDocument = { version: 1, kind: "general", root: "Fns", sources: ["b.sysml"], nodes: [{ id: "n1", ref: "Fns::Fn" }, { id: "n2", ref: "Sys::S" }], edges: [] };
     const vm = buildViewModel(doc, resolveDiagram(doc, ix2), ix2);
     expect(vm.edges.filter((e) => e.style === "allocation").map((e) => `${e.source}->${e.target}`)).toEqual(["n1->n2"]);
   });
-  it("draws a line from a top-level function to a nested part", () => {
-    const ix2 = new ModelIndex();
-    ix2.setDocument("file:///c.sysml", "package P { action def Fn; part def Sys { part ctrl; } allocate Fn to Sys::ctrl; }");
+  it("draws a line from a top-level function to a nested part", async () => {
+    const ix2 = await modelOf({ ["file:///c.sysml"]: "package P { action def Fn; part def Sys { part ctrl; } allocate Fn to Sys::ctrl; }" });
     const doc: DiagramDocument = { version: 1, kind: "general", root: "P", sources: ["c.sysml"], nodes: [{ id: "n1", ref: "P::Fn" }, { id: "n2", ref: "P::Sys" }, { id: "n3", ref: "P::Sys::ctrl", parent: "n2" }], edges: [] };
     const vm = buildViewModel(doc, resolveDiagram(doc, ix2), ix2);
     expect(vm.edges.filter((e) => e.style === "allocation").map((e) => `${e.source}->${e.target}`)).toEqual(["n1->n3"]);
@@ -455,39 +440,37 @@ describe("derived allocation lines from @Allocation records (#731)", () => {
     e_fn: { path: ["e_l", "Fn"] }, e_l: { path: ["L"] }, e_ph: { path: ["Ph"] },
     e_m1: { path: ["e_ph", "m1"] }, e_m2: { path: ["e_ph", "m2"] }, e_m3: { path: ["e_ph", "m3"] },
   } });
-  const model = (alloc: string): ModelIndex => {
-    const ix = new ModelIndex();
-    ix.setDocument("file:///m.sysml", `package L { part def Fn; }
+  const model = async (alloc: string): Promise<ServerIndex> => {
+    const ix = await modelOf({ ["file:///m.sysml"]: `package L { part def Fn; }
 package Ph { part m1 { @CodeRef { path = "src/a/x.rs"; } } part m2 { @CodeRef { path = "src/a/y.rs"; } } part m3 { @CodeRef { path = "lib/z.rs"; } } }
-package A { ${alloc} }`);
+package A { ${alloc} }` });
     return ix;
   };
-  const lines = (alloc: string, refs: string[]): string[] => {
-    const ix = model(alloc);
+  const lines = async (alloc: string, refs: string[]): Promise<string[]> => {
+    const ix = await model(alloc);
     const doc: DiagramDocument = { version: 1, kind: "general", root: "L", sources: ["m.sysml"], nodes: refs.map((ref, i) => ({ id: `n${i}`, ref })), edges: [] };
     const vm = buildViewModel(doc, resolveDiagram(doc, ix), ix, undefined, idResolverFromSidecar(sidecar, ix));
     return vm.edges.filter((e) => e.style === "allocation").map((e) => `${e.source}->${e.target}${e.derived ? "" : " stored"} ${e.label}`);
   };
   const rec = (tail: string, n = "a1") => `allocation ${n} { @Allocation { source = "e_fn"; ${tail} } }`;
-  it("single target", () => {
-    expect(lines(rec('target = "e_m1";'), ["L::Fn", "Ph::m1"])).toEqual(["n0->n1 «allocate»"]);
+  it("single target", async () => {
+    expect(await lines(rec('target = "e_m1";'), ["L::Fn", "Ph::m1"])).toEqual(["n0->n1 «allocate»"]);
   });
-  it("several targets", () => {
-    expect(lines(rec('target = "e_m1";') + rec('target = "e_m2";', "a2"), ["L::Fn", "Ph::m1", "Ph::m2"])).toEqual(["n0->n1 «allocate»", "n0->n2 «allocate»"]);
+  it("several targets", async () => {
+    expect(await lines(rec('target = "e_m1";') + rec('target = "e_m2";', "a2"), ["L::Fn", "Ph::m1", "Ph::m2"])).toEqual(["n0->n1 «allocate»", "n0->n2 «allocate»"]);
   });
-  it("glob: each drawn part whose CodeRef path matches", () => {
-    expect(lines(rec('targetGlob = "src/**";'), ["L::Fn", "Ph::m1", "Ph::m2", "Ph::m3"])).toEqual(["n0->n1 «allocate»", "n0->n2 «allocate»"]);
+  it("glob: each drawn part whose CodeRef path matches", async () => {
+    expect(await lines(rec('targetGlob = "src/**";'), ["L::Fn", "Ph::m1", "Ph::m2", "Ph::m3"])).toEqual(["n0->n1 «allocate»", "n0->n2 «allocate»"]);
   });
-  it("only one end drawn gives no line", () => {
-    expect(lines(rec('target = "e_m1";'), ["L::Fn"])).toEqual([]);
-    expect(lines(rec('targetGlob = "src/**";'), ["L::Fn", "Ph::m3"])).toEqual([]);
+  it("only one end drawn gives no line", async () => {
+    expect(await lines(rec('target = "e_m1";'), ["L::Fn"])).toEqual([]);
+    expect(await lines(rec('targetGlob = "src/**";'), ["L::Fn", "Ph::m3"])).toEqual([]);
   });
 });
 
 describe("idResolverFromSidecar (#731)", () => {
-  it("follows the whole owner chain", () => {
-    const ix = new ModelIndex();
-    ix.setDocument("file:///n.sysml", "package A { package B { part def C; } }");
+  it("follows the whole owner chain", async () => {
+    const ix = await modelOf({ ["file:///n.sysml"]: "package A { package B { part def C; } }" });
     const sc = JSON.stringify({ elements: { e_a: { path: ["A"] }, e_b: { path: ["e_a", "B"] }, e_c: { path: ["e_b", "C"] } } });
     expect(idResolverFromSidecar(sc, ix)("e_c")?.name).toBe("C");
     expect(idResolverFromSidecar(sc, ix)("e_x")).toBeUndefined();

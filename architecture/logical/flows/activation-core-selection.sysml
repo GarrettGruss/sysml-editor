@@ -8,8 +8,8 @@ package FlowActivationCoreSelection {
     private import DoDAF::*;
 
     doc /* Use case and action flow for: the extension starts, chooses its core, finds and checks the language server binary, starts the language server and the hosted MCP server and publishes the endpoints that the command line and the MCP bridge discover later.
-        Traced through package.json activationEvents (workspaceContains for any .sysml or .kerml file, onCustomEditor sysml.diagram, onWebviewPanel sysml.requirements), src/extension.ts activate, src/client/core-setting.ts (parseCore, serverCandidates), src/client/index.ts (startRustClient: version check, Supervisor), src/client/supervisor.ts, src/agent-integration.ts (applyNow) and agent-channels.ts (planChannels), src/mcp/server-controller.ts, server.ts and discovery.ts, crates/sysml-ls/src/lib.rs (run_with, OnListen) and socket.rs, and crates/sysml-cli/src/discovery.rs.
-        Core selection: the setting sysml.core is rust (default), typescript or compare. With rust or compare, startRustClient looks for the binary in this order: the setting sysml.server.path, bin/sysml in the extension (the per-platform VSIX), and, in a development host only, target/release and target/debug of the repository; it runs sysml --version and requires the extension version, otherwise the server state becomes failed and an error offers the log. If no binary is found, activate falls back to the TypeScript core and logs a warning (a platform-neutral VSIX works this way). A change of sysml.core asks for a window reload.
+        Traced through package.json activationEvents (workspaceContains for any .sysml or .kerml file, onCustomEditor sysml.diagram, onWebviewPanel sysml.requirements), src/extension.ts activate, src/client/core-setting.ts (coreSettingWarning, serverCandidates), src/client/index.ts (startRustClient: version check, Supervisor), src/client/supervisor.ts, src/agent-integration.ts (applyNow) and agent-channels.ts (planChannels), src/mcp/server-controller.ts, server.ts and discovery.ts, crates/sysml-ls/src/lib.rs (run_with, OnListen) and socket.rs, and crates/sysml-cli/src/discovery.rs.
+        Binary selection: the setting sysml.core is deprecated and ignored (a value other than rust logs a warning); the Rust core is the only core. startRustClient looks for the binary in this order: the setting sysml.server.path, bin/sysml in the extension (the per-platform VSIX), and, in a development host only, target/release and target/debug of the repository; it runs sysml --version and requires the extension version, otherwise the server state becomes failed and an error offers the log. If no binary is found, an error with the install link is shown and activation stops: there is no TypeScript fallback and no platform-neutral VSIX.
         Agent channels: extension.ts creates AgentIntegration and calls apply, which reads sysml.agent.channels (planChannels), registers the language model tools, and, when the setting is both or mcp, makes the McpServerController start the hosted MCP server; startMcpServer listens on 127.0.0.1 with a random port and a bearer token and writes the discovery file in the same step. The server is not a separate later step.
         Discovery for outside clients, two mechanisms: the language server's on_listen callback, which the CLI passes in (sysml server, discovery.rs write_record), writes a record .sysml/server.json (pid, extension, version, socket) that sysml server status, sysml apply and sysml mcp read to reach a live server over its local socket; the MCP server hosted in the extension host writes ~/.sysml-editor/servers/HASH.json (port, bearer token, pid, workspace) that the stdio bridge reads. Both readers run later, when an agent or the command line starts, and are shown in flows FlowAgentSessionMcp and FlowHeadlessCheckCi, not here. */
 
@@ -18,7 +18,7 @@ package FlowActivationCoreSelection {
         subject editor : SysMLEditor;
         actor modeler : Modeler;
         actor agent : AiAgent;
-        objective { doc /* A running language server of the matching version, or the TypeScript fallback, with endpoints that the command line and agents find. */ }
+        objective { doc /* A running language server of the matching version with endpoints that the command line and agents find. */ }
     }
 
     part def StartEditorFlow {
@@ -28,7 +28,7 @@ package FlowActivationCoreSelection {
         part vscode : VsCode;
         part files : WorkspaceFiles;
         part host : ExtensionHost {
-            doc /* activate in src/extension.ts and the client in src/client. stepSelectCore reads sysml.core and finds the binary (core-setting.ts serverCandidates); stepCheckVersion runs sysml --version and compares it with the extension version (startRustClient, restart-policy.ts versionMatches), failing the server state on a mismatch; stepSupervise starts the server under the supervisor. */
+            doc /* activate in src/extension.ts and the client in src/client. stepSelectCore logs the deprecated sysml.core value and finds the binary (core-setting.ts serverCandidates); stepCheckVersion runs sysml --version and compares it with the extension version (startRustClient, restart-policy.ts versionMatches), failing the server state on a mismatch; stepSupervise starts the server under the supervisor. */
             perform action stepActivate : ActivateExtension;
             perform action stepSelectCore : SelectCore;
             perform action stepCheckVersion : SuperviseServer;

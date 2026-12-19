@@ -4,10 +4,12 @@
  * requirements -> items; other elements -> a compact model-elements listing; `@DocumentRoot` gives title and version;
  * packages annotated `@Appendix` render after all sections. Numbers and the table of contents are computed here.
  */
-import type { Element, ModelReader } from "../model/index.js";
-import { unescapeTerminator } from "../edit/comment.js";
+import type { Element } from "../shared/model/types.js";
+import type { ModelReader } from "../shared/model/reader.js";
+import { unescapeTerminator } from "../shared/terminator.js";
 import { buildRelations, describeRequirement, type Relations, type RequirementInfo } from "./queries.js";
-import { derivationOf, isRequirement } from "./relations.js";
+import { derivationOf } from "./relations.js";
+import { isRequirement } from "../shared/requirement-kind.js";
 
 const isPackage = (e: Element) => e.kind === "package" || e.kind === "library package";
 

@@ -1,15 +1,14 @@
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { expect, test } from "vitest";
-import { ModelIndex, loadLibrary } from "../model/index.js";
+import { modelOf } from "../../test/support/model.js";
 import { buildDocumentModel } from "./document-model.js";
 import { listRequirements } from "./queries.js";
 
 const text = readFileSync(resolve(__dirname, "../../test/fixtures/requirements/vehicle-spec.sysml"), "utf8");
+const ix = await modelOf({ "file:///w/vehicle-spec.sysml": text });
 
 test("the requirements fixture parses, renders as a document and lists its requirements with relationships", () => {
-  const ix = new ModelIndex();
-  ix.setDocument("file:///w/vehicle-spec.sysml", text);
   expect(ix.getDocument("file:///w/vehicle-spec.sysml")!.errors).toEqual([]);
   const root = ix.findByQualifiedName("VehicleSpec")[0]!;
   const d = buildDocumentModel(ix, root);
@@ -25,13 +24,8 @@ test("the requirements fixture parses, renders as a document and lists its requi
 });
 
 test("the DocumentAnnotations library parses, is read-only, and @DocumentRoot / @Appendix resolve from the fixture package", () => {
-  const ix = new ModelIndex();
-  const libUri = "sysml-library:///DocumentAnnotations.sysml";
-  const lib = readFileSync(resolve(__dirname, "DocumentAnnotations.sysml"), "utf8");
-  const std = resolve(__dirname, "../../fixtures/sysml-v2-release/sysml.library");
-  if (existsSync(std)) loadLibrary(ix, std);
-  ix.setDocument(libUri, lib);
-  ix.setDocument("file:///w/vehicle-spec.sysml", text);
+  const libUri = ix.uris().find((u) => u.endsWith("DocumentAnnotations.sysml"))!;
+  expect(libUri).toBeDefined();
   expect(ix.getDocument(libUri)!.errors).toEqual([]);
   expect(ix.isReadOnly(libUri)).toBe(true);
   const root = ix.findByQualifiedName("VehicleSpec")[0]!;

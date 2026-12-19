@@ -13,12 +13,15 @@
 //!    An allocation may name `targetGlob` instead of one target: every module and entry point whose
 //!    path matches is traced (rule 2); rule 3 does not apply, but a glob that matches nothing is
 //!    `physical-allocation-glob-empty` (warning).
+//!    With `single-owner = true`, a module or entry point that structural leaf components (logical
+//!    part definitions or usages without nested parts) allocate to two or more times is
+//!    `physical-allocation-multiple-owners` (warning); functions do not count as owners.
 //! 4. Optional (`architecture-check = true`): `physical-interface-unrealized` and
 //!    `physical-architecture-violation` (warnings).
 
 use crate::alloc::{has_allocations, parse_allocations, Allocation};
 use crate::config::PhysicalConfig;
-use crate::glob::{any_match, glob_match};
+use crate::glob::{any_match, spec_match};
 use std::collections::{BTreeMap, BTreeSet};
 use sysml_core::ids::{reconcile, FileInput, Sidecar};
 use sysml_core::model::names::split_qualified;
@@ -33,6 +36,7 @@ pub const CODE_UNTRACED: &str = "physical-untraced-element";
 pub const CODE_REMOVED: &str = "physical-allocation-removed";
 pub const CODE_SOURCE_MISSING: &str = "physical-allocation-source-missing";
 pub const CODE_GLOB_EMPTY: &str = "physical-allocation-glob-empty";
+pub const CODE_MULTIPLE_OWNERS: &str = "physical-allocation-multiple-owners";
 pub const CODE_INTERFACE: &str = "physical-interface-unrealized";
 pub const CODE_VIOLATION: &str = "physical-architecture-violation";
 
@@ -90,6 +94,12 @@ struct Phys {
     file: usize,
     span: Span,
     name: String,
+}
+
+struct Component {
+    id: String,
+    qn: String,
+    leaf: bool,
 }
 
 struct Logical {
@@ -189,6 +199,7 @@ pub fn check(files: &[(String, String)], sidecar: &Sidecar, cfg: &PhysicalConfig
     // Physical and logical elements.
     let mut phys: Vec<Phys> = Vec::new();
     let mut logical: Vec<Logical> = Vec::new();
+    let mut components: Vec<Component> = Vec::new();
     let mut all_ids: BTreeMap<String, (usize, usize)> = BTreeMap::new();
     for (fi, tree) in trees.iter().enumerate() {
         for (ei, e) in tree.elements.iter().enumerate() {
@@ -227,6 +238,18 @@ pub fn check(files: &[(String, String)], sidecar: &Sidecar, cfg: &PhysicalConfig
                     span: e.name_span.unwrap_or(e.span),
                     name: e.name.clone().unwrap_or_default(),
                 });
+            } else if !alloc_file[fi] && (e.kind == "part def" || e.kind == "part") {
+                if let Some(qn) = &e.qualified_name {
+                    let leaf = !e.children.iter().any(|c| {
+                        let k = &tree.get(*c).kind;
+                        k == "part def" || k == "part"
+                    });
+                    components.push(Component {
+                        id: ids[fi][ei].clone(),
+                        qn: qn.clone(),
+                        leaf,
+                    });
+                }
             } else if !alloc_file[fi] && is_action(&e.kind) {
                 let nested = e.owner.is_some_and(|o| is_action(&tree.get(o).kind));
                 if let (false, Some(qn)) = (nested, &e.qualified_name) {
@@ -246,7 +269,7 @@ pub fn check(files: &[(String, String)], sidecar: &Sidecar, cfg: &PhysicalConfig
         .iter()
         .filter_map(|(_, a)| a.target_glob.as_deref())
         .collect();
-    let in_glob = |path: &str| globs.iter().any(|g| glob_match(g, path));
+    let in_glob = |path: &str| globs.iter().any(|g| spec_match(g, path));
 
     // Rule 1.
     for l in &logical {
@@ -308,7 +331,7 @@ pub fn check(files: &[(String, String)], sidecar: &Sidecar, cfg: &PhysicalConfig
             message: msg,
         };
         if let Some(g) = &a.target_glob {
-            if !phys.iter().any(|p| glob_match(g, &p.path)) {
+            if !phys.iter().any(|p| spec_match(g, &p.path)) {
                 out.push(Finding {
                     severity: Severity::Warning,
                     ..at(
@@ -337,8 +360,8 @@ pub fn check(files: &[(String, String)], sidecar: &Sidecar, cfg: &PhysicalConfig
                 .unwrap_or_else(|| "(unknown)".into());
             out.push(at(
                 format!(
-                    "Allocation targets removed symbol `{symbol}` in `{path}` ({}); remove or retarget the allocation.",
-                    a.target
+                    "Allocation targets removed symbol `{symbol}` in `{path}` ({}); remove or retarget the allocation (`sysml physical allocate --remove {} {}` removes it).",
+                    a.target, a.source, a.target
                 ),
                 CODE_REMOVED,
             ));
@@ -353,6 +376,46 @@ pub fn check(files: &[(String, String)], sidecar: &Sidecar, cfg: &PhysicalConfig
             ));
         }
     }
+    // Optional: one structural owner per module.
+    if cfg.single_owner {
+        let leaf: BTreeMap<&str, &str> = components
+            .iter()
+            .filter(|c| c.leaf)
+            .map(|c| (c.id.as_str(), c.qn.as_str()))
+            .collect();
+        for p in phys.iter().filter(|p| !p.infra) {
+            let mut owners: BTreeSet<&str> = BTreeSet::new();
+            let mut at: Option<(usize, u32, u32)> = None;
+            for (fi, a) in &allocs {
+                let hit = match &a.target_glob {
+                    Some(g) => spec_match(g, &p.path),
+                    None => a.target == p.id || p.owner_part.as_deref() == Some(a.target.as_str()),
+                };
+                if let (true, Some(name)) = (hit, leaf.get(a.source.as_str())) {
+                    if owners.insert(name) {
+                        at.get_or_insert((*fi, a.line, a.column));
+                    }
+                }
+            }
+            if let (true, Some((fi, line, column))) = (owners.len() > 1, at) {
+                out.push(Finding {
+                    file: files[fi].0.clone(),
+                    line,
+                    column,
+                    severity: Severity::Warning,
+                    code: CODE_MULTIPLE_OWNERS.to_string(),
+                    message: format!(
+                        "Physical {} `{}` in `{}` is allocated to {} components ({}); give it one owner.",
+                        if p.is_part { "module" } else { "entry point" },
+                        p.symbol,
+                        p.path,
+                        owners.len(),
+                        owners.iter().copied().collect::<Vec<_>>().join(", ")
+                    ),
+                });
+            }
+        }
+    }
     // Rule 4. A glob counts as an allocation to every module it matches.
     if cfg.architecture_check {
         let expanded: Vec<(usize, Allocation)> = allocs
@@ -361,7 +424,7 @@ pub fn check(files: &[(String, String)], sidecar: &Sidecar, cfg: &PhysicalConfig
                 None => vec![(*fi, a.clone())],
                 Some(g) => phys
                     .iter()
-                    .filter(|p| p.is_part && glob_match(g, &p.path))
+                    .filter(|p| p.is_part && spec_match(g, &p.path))
                     .map(|p| (*fi, Allocation::new(&a.source, &p.id)))
                     .collect(),
             })

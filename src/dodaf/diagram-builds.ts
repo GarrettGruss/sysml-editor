@@ -1,10 +1,12 @@
 /** Which element and content each DoDAF diagram view is drawn from when the architecture root is a package (#137, #138). No `vscode` import. */
 import { createDiagram, addElement, addElements, isStructure, rootProblem } from "../diagram/create.js";
-import type { DiagramDocument, DiagramEdge, DiagramKind } from "../diagram/format.js";
+import type { DiagramDocument, DiagramEdge, DiagramKind } from "../shared/diagram-format.js";
 import { nodesWithMessages } from "../diagram/lint.js";
 import { relationOf } from "../diagram/relations.js";
 import { ownedCandidates, referenceFor, resolveDiagram, type SourceMapper } from "../diagram/resolve.js";
-import { isActionLike, ownsMessages, type Element, type ModelReader } from "../model/index.js";
+import { isActionLike, ownsMessages } from "../shared/model/behavior.js";
+import { type Element } from "../shared/model/types.js";
+import { type ModelReader } from "../shared/model/reader.js";
 import { functionHomes } from "./allocation.js";
 import { isRefUsage, selectByMetadata } from "./library.js";
 import { dodafNames } from "./tables/common.js";

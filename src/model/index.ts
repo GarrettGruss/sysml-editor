@@ -1,6 +1,7 @@
 import { antlrDocumentParser } from "./antlr-parser.js";
 import { kermlOutlineParser } from "./kerml-outline.js";
-import { isLibraryUri } from "./library-uri.js";
+import { isLibraryUri } from "../shared/model/library-uri.js";
+import type { Disposable, ModelChangeEvent, ModelReader } from "../shared/model/reader.js";
 import { Resolver } from "./resolve.js";
 import {
   emptyModel,
@@ -12,7 +13,7 @@ import {
   type Element,
   type ModelSyntaxError,
   type ParsedDocument,
-} from "./types.js";
+} from "../shared/model/types.js";
 
 /** Picks the parser by file extension: `.kerml` uses the outline indexer, anything else ANTLR. */
 export const defaultDocumentParser: DocumentParser = (uri, text, opts) => {
@@ -31,22 +32,6 @@ export interface ModelIndexOptions {
   details?: DetailsProvider;
   /** Test hook: called with the each resolver scope lookup, with the number of candidates it returned (resolution work). */
   onLookup?: (candidates: number) => void;
-}
-
-export interface ModelChangeEvent {
-  /** URIs whose model or error state changed (removed documents included). */
-  uris: string[];
-}
-
-/**
- * The read side of a model that the Model view, the Properties view and the element-detail consumers (inherited
- * members, related groups, expression labels) use. `ModelIndex` is one; with `sysml.core: rust` the client's mirror of
- * the server's model (`ServerIndex`, src/client/server-index.ts) is the other, so those consumers never build the TS index.
- */
-export type ModelReader = Pick<ModelIndex, "uris" | "getDocument" | "onDidChange" | "resolve" | "resolveAll" | "findByQualifiedName" | "isReadOnly" | "settled" | "pendingDetails"> & { readonly revision: number };
-
-export interface Disposable {
-  dispose(): void;
 }
 
 interface Entry {
@@ -74,7 +59,7 @@ export const SHADOWABLE_LIBRARY_PACKAGES: ReadonlySet<string> = new Set(["Docume
  * index and name resolution. Synchronous and free of debouncing; callers (the VS Code adapter)
  * decide when to call `setDocument`.
  */
-export class ModelIndex {
+export class ModelIndex implements ModelReader {
   private readonly docs = new Map<string, Entry>();
   private readonly byQn = new Map<string, Element[]>();
   private readonly roots = new Map<string, Element[]>();
@@ -387,15 +372,9 @@ export class ModelIndex {
   }
 }
 
-export * from "./types.js";
 export { kermlOutlineParser, buildKermlOutline } from "./kerml-outline.js";
-export { LIBRARY_URI_SCHEME, isLibraryUri } from "./library-uri.js";
 export { loadLibrary } from "./library.js";
 export { loadLibraryChunked } from "./library.js";
-export * from "./behavior.js";
 export { buildDocumentModel, documentFromParse, mapSyntaxErrors } from "./antlr-builder.js";
 export { antlrDocumentParser, DETAILS_PENDING_MESSAGE } from "./antlr-parser.js";
 export { serializeModel, deserializeModel, type SerializedModel } from "./serialize.js";
-export { quoteName, unquoteName, splitQualified, processDocComment } from "./names.js";
-export { inheritedMembers, inheritedFrom, inheritedVia, isInheritedIn, supertypesOf, locate, type InheritedMember, type Located } from "./inherited.js";
-export { isVariation, isVariant, variantsOf, leadingWords, findVariationPoint, variantName } from "./variability.js";

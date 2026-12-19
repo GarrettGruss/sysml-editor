@@ -3,7 +3,10 @@
  * of this extension. SysML v2 comments cannot contain `*` followed by `/` and define no escape, so such text is
  * stored as `*\/` and shown as `*` `/`. Reading strips the comment delimiters and ` * ` margins (`processDocComment`).
  */
-import { processDocComment, type Element, type ModelIndex } from "../model/index.js";
+import { escapeTerminator, unescapeTerminator } from "../shared/terminator.js";
+import { type ModelIndex } from "../model/index.js";
+import { processDocComment } from "../shared/model/names.js";
+import { type Element } from "../shared/model/types.js";
 import { checkElement, describeElement } from "./guard.js";
 import { declStart } from "./decl.js";
 import { deleteEdit } from "./delete.js";
@@ -11,13 +14,6 @@ import { detectEol, isBlockComment, lineIndent, tokenize } from "./text.js";
 import { fail, type PlanResult } from "./types.js";
 import { validatePlan } from "./validate.js";
 
-/**
- * Text as it is stored in a comment. A bijection on runs of backslashes between `*` and `/`: each such run gets one more
- * backslash (`*` `/` becomes `*\/`, `*\/` becomes `*\\/`), so that reading (which removes one) restores the original.
- */
-export const escapeTerminator = (s: string): string => s.replace(/\*(\\*)\//g, "*\\$1/");
-/** Text as it is shown: one backslash is removed from each run of backslashes between `*` and `/`. */
-export const unescapeTerminator = (s: string): string => s.replace(/\*\\(\\*)\//g, "*$1/");
 
 /** The shown text of a raw comment token (`/* ... *\/`): margins stripped, `*\/` unescaped. */
 export function commentBodyText(raw: string): string {

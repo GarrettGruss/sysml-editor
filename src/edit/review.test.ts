@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { parseDiagram, type DiagramDocument } from "../diagram/format.js";
-import { ModelIndex, defaultDocumentParser, type Element } from "../model/index.js";
+import { parseDiagram, type DiagramDocument } from "../shared/diagram-format.js";
+import { ModelIndex, defaultDocumentParser } from "../model/index.js";
+import { type Element } from "../shared/model/types.js";
 import {
   applyEdits, checkResolutionPreserved, groupByUri, isPlanCurrent, planDeleteElement, planInsertMember, planRename, planSetShortName, planSetType,
   validatePlan, writeReference, type PlanResult,

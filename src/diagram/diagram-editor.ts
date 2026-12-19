@@ -11,7 +11,11 @@ import { readFileSync, statSync } from "node:fs";
 import { sidecarResolverCache } from "./allocation-lines.js";
 import { describeWebviewMessage, logEvent, newId, noopLogger, relPath, startTimer, type Logger } from "../logger.js";
 import * as vscode from "vscode";
-import { interactionOf, isInheritedIn, isLibraryUri, type ModelReader, isStateKind, isStateNode, isSynthetic, participantName, virtualNode, type Element } from "../model/index.js";
+import { interactionOf, isStateKind, isStateNode, isSynthetic, participantName, virtualNode } from "../shared/model/behavior.js";
+import { isInheritedIn } from "../shared/model/inherited.js";
+import { isLibraryUri } from "../shared/model/library-uri.js";
+import { type ModelReader } from "../shared/model/reader.js";
+import { type Element } from "../shared/model/types.js";
 import type { ModelActions } from "../model-service/interactive.js";
 import { showFailure } from "../model-service/vscode-host.js";
 import type { OpFailure, OpResult } from "../model-service/service.js";
@@ -28,7 +32,7 @@ import { applyAutoLayout, applyBoxPatches, applyDiagramStyle, applyEdgeLayout, m
 import { STYLE_COMMANDS, styleCommand } from "./style-commands.js";
 import { setNodeFlag } from "./visibility.js";
 import { VISIBILITY_COMMANDS, visibilityCommand } from "./visibility-commands.js";
-import { activeAspect, applyAspect, applyCompartments, aspectsOf, deleteAspect, saveAspect } from "./style.js";
+import { activeAspect, applyAspect, applyCompartments, applyFramePart, aspectsOf, deleteAspect, saveAspect } from "./style.js";
 import { defaultNameFor } from "./naming.js";
 import { directedKind } from "./authoring.js";
 import { listElements, relinkCandidates } from "./new-diagram.js";
@@ -37,11 +41,13 @@ import type { DiagramCommand, DiagramEdit, HostToWebview, ModelIntent, NodeComma
 import type { DragReport } from "../ui-gestures.js";
 import { applyUpdates, relink, type ReferenceUpdate } from "./reconcile.js";
 import { OpenPhases } from "./open-phases.js";
-import { makeSourceMapper, referenceKey, resolveReference } from "./resolve.js";
+import { makeSourceMapper, resolveReference } from "./resolve.js";
+import { referenceKey } from "../shared/reference-key.js";
 import { DiagramState, decideSave, followRename, forceChange, hashViewModel, noteExternalChange, refresh, unforceChange } from "./session.js";
 import { dropEntriesChange, type DiagramChange } from "../model-service/diagram-changes.js";
-import type { DiagramDocument as FileDoc, DiagramDocument as DiagramFile, DiagramProblem, ElementReference } from "./format.js";
-import { parseDiagram } from "./format.js";
+import type { DiagramDocument as FileDoc, DiagramDocument as DiagramFile, DiagramProblem, ElementReference } from "../shared/diagram-format.js";
+import { parseDiagram, serializeDiagram } from "../shared/diagram-format.js";
+import { plannedFollow, structuralChange } from "./planned-change.js";
 import { showError, showInfo, showWarning } from "../ui-messages.js";
 import { runGestureReportingDrops } from "./gesture-drop.js";
 
@@ -67,7 +73,7 @@ export interface DiagramUi {
   /** A plain message (nothing to do, a result worth telling). */
   notify(message: string): void;
   /** A message with action buttons; resolves to the chosen action, or undefined when dismissed. */
-  choose(message: string, actions: readonly string[]): Promise<string | undefined>;
+  choose(message: string, actions: readonly string[], detail?: string): Promise<string | undefined>;
   /** Ask where to save a new diagram whose intended path is taken. */
   saveAs(suggested: vscode.Uri): Promise<vscode.Uri | undefined>;
   /** Ask where to save the diagram image; the extension (`.png` or `.svg`) picks the format. */
@@ -87,7 +93,7 @@ export const defaultUi: DiagramUi = {
   },
   notify: (message) => void showInfo(message),
   fail: (f) => showFailure(f),
-  choose: (message, actions) => Promise.resolve(vscode.window.showWarningMessage(message, ...actions)),
+  choose: (message, actions, detail) => Promise.resolve(detail ? vscode.window.showWarningMessage(message, { modal: true, detail }, ...actions) : vscode.window.showWarningMessage(message, ...actions)),
   confirm: async (message, detail, action) => (await vscode.window.showWarningMessage(message, { modal: true, detail }, action)) === action,
   saveAs: async (suggested) => Promise.resolve(vscode.window.showSaveDialog({ defaultUri: suggested, filters: { "SysML diagram": ["sysmld"] }, title: "Save Diagram" })),
   saveImage: async (suggested) => Promise.resolve(vscode.window.showSaveDialog({ defaultUri: suggested, filters: { PNG: ["png"], SVG: ["svg"] }, title: "Save Diagram as Image" })),
@@ -408,7 +414,8 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     if (decision === "conflict") {
       const overwrite = "Overwrite";
       const revert = "Revert to file on disk";
-      const pick = await vscode.window.showWarningMessage(`${name} was changed on disk since it was opened or last saved.`, { modal: true, detail: "Overwrite replaces the file with this diagram. Revert discards the unsaved changes and shows the file on disk." }, overwrite, revert);
+      // Through the UI seam so an agent driving the editor sees it in `prompts` (#740).
+      const pick = await this.ui.choose(`${name} was changed on disk since it was opened or last saved.`, [overwrite, revert], "Overwrite replaces the file with this diagram. Revert discards the unsaved changes and shows the file on disk.");
       if (pick === revert) {
         await this.revertCustomDocument(doc);
         return;
@@ -437,7 +444,13 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       this.rerender(doc);
       return;
     }
-    doc.state.load(decoder.decode(await vscode.workspace.fs.readFile(doc.uri)));
+    let text: string;
+    try {
+      text = decoder.decode(await vscode.workspace.fs.readFile(doc.uri));
+    } catch {
+      return; // the file was deleted meanwhile (#776): keep what is shown, nothing to revert to
+    }
+    doc.state.load(text);
     this.rerender(doc);
   }
 
@@ -565,7 +578,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         break;
       case "crossings":
         // Measured by the webview from its routed paths; kept for the lint and the agent tools. Not an edit: nothing is saved.
-        if (typeof m.edgeCrossings === "number" && Array.isArray(m.pairs)) crossingStore.set(doc.uri.toString(), m.edgeCrossings, m.pairs);
+        if (typeof m.edgeCrossings === "number" && Array.isArray(m.pairs)) crossingStore.set(doc.uri.toString(), m.edgeCrossings, m.pairs, Array.isArray(m.intents) ? m.intents : []);
         break;
       case "layoutChanged":
         // Held in memory until the next save: automatic layout is not an edit.
@@ -789,7 +802,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         break;
       case "style":
         next = applyDiagramStyle(cur, edit);
-        label = edit.layoutDirection !== undefined ? "Layout Direction" : edit.containment !== undefined ? (edit.containment ? "Show Containment" : "Hide Containment") : edit.legend !== undefined ? (edit.legend ? "Show Legend" : "Hide Legend") : edit.descriptions ? "Show Descriptions" : "Hide Descriptions";
+        label = edit.quickHandles !== undefined ? (edit.quickHandles ? "Show Quick Handles" : "Hide Quick Handles") : edit.sequenceContext !== undefined ? (edit.sequenceContext ? "Show Context" : "Hide Context") : edit.layoutDirection !== undefined ? "Layout Direction" : edit.containment !== undefined ? (edit.containment ? "Show Containment" : "Hide Containment") : edit.legend !== undefined ? (edit.legend ? "Show Legend" : "Hide Legend") : edit.descriptions ? "Show Descriptions" : "Hide Descriptions";
         break;
       case "compartments":
         next = typeof edit.id === "string" ? applyCompartments(cur, edit.id, edit.hidden) : undefined;
@@ -798,6 +811,10 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       case "edgeLayout":
         next = Array.isArray(edit.edges) ? applyEdgeLayout(cur, edit.edges, doc.state.viewModel) : undefined;
         label = edit.label === "Label" ? "Edit Label" : edit.label === "Reset" ? "Reset Position" : "Edit Route";
+        break;
+      case "frameText":
+        next = typeof edit.text === "string" && ["frame", "title", "kind", "legend", "banner"].includes(edit.part) ? applyFramePart(cur, edit.part, edit.text) : undefined;
+        label = edit.part === "banner" ? (edit.text.trim() ? "Set Banner" : "Remove Banner") : edit.text.trim() ? "Set Frame" : "Remove Frame";
         break;
       case "remove": {
         const ids = Array.isArray(edit.ids) ? edit.ids.filter((i) => typeof i === "string") : [];
@@ -827,6 +844,14 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       if (!pin || !element) return undefined;
       const action = pin.attachedTo !== undefined ? this.targetOf(doc, pin.attachedTo)?.element : undefined;
       return action && isInheritedIn(index, element, action) ? { element, context: action } : { element };
+    }
+    if (d && !node && id.startsWith("row:")) {
+      // A row of a parts compartment (#681): `row:<node id>:<qualified name of the part usage>`; its node's element is the context when the part is inherited.
+      const rest = id.slice(4), cut = rest.indexOf(":");
+      const element = cut > 0 ? index.findByQualifiedName(rest.slice(cut + 1))[0] : undefined;
+      if (!element) return undefined;
+      const owner = this.targetOf(doc, rest.slice(0, cut))?.element;
+      return owner && isInheritedIn(index, element, owner) ? { element, context: owner } : { element };
     }
     if (!d || !node) return undefined;
     const element = resolveReference(node, d, index, this.opts(doc));
@@ -926,7 +951,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         const a = this.targetOf(doc, intent.sourceId);
         const b = this.targetOf(doc, intent.targetId);
         if (!a || !b) return this.notice(doc, "Both ends of a connection must be resolved elements.");
-        if (intent.relation === "succession" || intent.relation === "transition" || intent.relation === "message") return this.drawBehaviorEdge(doc, actions, intent.relation, a, b, origin);
+        if (intent.relation === "succession" || intent.relation === "transition" || intent.relation === "message") return this.drawBehaviorEdge(doc, actions, intent.relation, a, b, origin, intent.after);
         if (intent.relation === "specialization" || intent.relation === "dependency") {
           // Both are model edits saved at once (D51): `:>` on the source definition, or a `dependency` statement placed on this diagram.
           const refusal = actions.service.refuseIfInherited(a, intent.relation === "specialization" ? "specialized" : "made a dependency client");
@@ -1055,7 +1080,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         // An existing part is shown first: that is a layout change only, and it stays harmlessly if the message is refused.
         const to = makeNew ? defaultNameFor(this.readIndex, owner, "part") : pick.label;
         if (!makeNew) this.addElementsTo(doc, [pick.element!], { x: intent.x, y: intent.y });
-        const r = await actions.service.addMessage(owner, from, to, makeNew ? { newPart: true } : {}, { ...origin, placement: { diagram: origin.diagram } });
+        const r = await actions.service.addMessage(owner, from, to, { ...(makeNew ? { newPart: true } : {}), ...(intent.after !== undefined ? { after: intent.after } : {}) }, { ...origin, placement: { diagram: origin.diagram } });
         const done = await actions.report(r, "Added message");
         if (!done.ok) return this.notice(doc, done.reason);
         if (makeNew) {
@@ -1259,7 +1284,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
    * A succession, transition or message drawn between two nodes. The statement goes into the element that owns both
    * (the root for a message); the same `ModelService` operations serve the agent tools.
    */
-  private async drawBehaviorEdge(doc: SysmlDiagramDocument, actions: ModelActions, relation: "succession" | "transition" | "message", a: Target, b: Target, origin: { diagram: string }): Promise<void> {
+  private async drawBehaviorEdge(doc: SysmlDiagramDocument, actions: ModelActions, relation: "succession" | "transition" | "message", a: Target, b: Target, origin: { diagram: string }, after?: number): Promise<void> {
     const d = doc.state.doc;
     if (!d) return;
     const index = this.readIndex;
@@ -1279,7 +1304,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       if (!owner || !from || !to) return this.notice(doc, "A message goes between two named lifelines of a resolved interaction.");
       const typed = await this.ui.input({ title: "New message", prompt: `Name of the message from ${from} to ${to} (optional; leave empty for none)`, validateInput: (v) => (v.trim() === "" ? undefined : nameProblem(v, owner, undefined, index)) });
       if (typed === undefined) return;
-      r = await actions.service.addMessage(owner, from, to, typed.trim() === "" ? {} : { name: typed.trim() }, { ...origin, placement: { diagram: origin.diagram } });
+      r = await actions.service.addMessage(owner, from, to, { ...(typed.trim() === "" ? {} : { name: typed.trim() }), ...(after !== undefined ? { after } : {}) }, { ...origin, placement: { diagram: origin.diagram } });
     } else {
       const owner = isSynthetic(a.element) ? a.element.owner : isSynthetic(b.element) ? b.element.owner : a.element.owner === b.element.owner ? a.element.owner : commonOwner(a.element, b.element);
       const root = resolveReference({ ref: d.root }, d, index, this.opts(doc));
@@ -1826,26 +1851,20 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   /**
    * A planned version 1 update (`text`) of a diagram that is open: its reference changes are applied to the in-memory
    * document through the rename-follow path (written at once when the document is clean, kept in memory with the
-   * unsaved layout otherwise). Nothing else of the planned text is taken. False when the diagram is not open.
+   * unsaved layout otherwise), the nodes and lines it adds (an element the plan placed) and drops (a deleted element's) through
+   * the forced-change path of a model edit (`forceOpen`: no dirty flag, no undo entry). Layout and style are not taken. False when the diagram is not open.
    */
-  async followPlannedUpdate(uri: vscode.Uri, text: string): Promise<boolean> {
+  async followPlannedUpdate(uri: vscode.Uri, text: string): Promise<false | { change?: DiagramChange }> {
     const doc = this.openDocument(uri);
     if (!doc) return false;
     const cur = doc.state.doc;
     const next = parseDiagram(text);
-    if (!cur || !next.ok) return true;
-    const refOf = (i: { ref?: string; locator?: unknown }): ElementReference => (i.ref !== undefined ? { ref: i.ref } : { locator: i.locator }) as ElementReference;
-    const updates: ReferenceUpdate[] = [];
-    const planned = new Map([...next.doc.nodes, ...next.doc.edges].map((i) => [i.id, i] as const));
-    for (const item of [...cur.nodes, ...cur.edges]) {
-      const p = planned.get(item.id);
-      if (!p) continue;
-      const from = refOf(item), to = refOf(p);
-      if (JSON.stringify(from) !== JSON.stringify(to)) updates.push({ itemId: item.id, from, to });
-    }
-    if (next.doc.root !== cur.root) updates.push({ itemId: "$root", from: cur.root, to: next.doc.root });
+    if (!cur || !next.ok) return {};
+    const { updates, structure, change } = plannedFollow(cur, next.doc, uri.toString());
     if (updates.length) await this.followRename(doc, updates);
-    return true;
+    if (structure) await this.forceOpen(doc, structure, "apply");
+    // What the open diagram took, for the edit's undo (reverts the references and the nodes and lines together).
+    return change ? { change } : {};
   }
 
   /**
@@ -1866,6 +1885,23 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     const open = [...this.docs.keys()].filter((k) => k !== doc?.key);
     if (!doc) return { open };
     return { active: { uri: doc.key, focused, ...(p?.hover !== undefined ? { hover: p.hover } : {}), selection: [...(p?.selection ?? doc.selection)] }, open };
+  }
+
+  /** A server plan's nodes and lines to drop from an open diagram (what a delete removes), through the forced-change path. False when it is not open. */
+  async followPlannedItems(uri: vscode.Uri, items: { nodes: readonly string[]; edges: readonly string[] }): Promise<false | { change?: DiagramChange }> {
+    const doc = this.openDocument(uri);
+    if (!doc) return false;
+    const cur = doc.state.doc;
+    if (!cur) return {};
+    const gone = new Set([...items.nodes, ...items.edges]);
+    const change = structuralChange(cur, { ...cur, nodes: cur.nodes.filter((n) => !gone.has(n.id)), edges: cur.edges.filter((e) => !gone.has(e.id)) }, uri.toString());
+    if (change) await this.forceOpen(doc, change, "apply");
+    return change ? { change } : {};
+  }
+
+  /** Open version 1 diagrams with the content they hold now (unsaved layout included), for the server to plan against. */
+  openContents(): { uri: string; text: string }[] {
+    return [...this.docs.entries()].flatMap(([uri, d]) => (d.state.doc ? [{ uri, text: serializeDiagram(d.state.doc) }] : []));
   }
 
   /** URIs of the diagrams open in editors. */

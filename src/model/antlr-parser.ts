@@ -1,6 +1,6 @@
 import { parse, tryFastParse } from "../parser/parse.js";
 import { documentFromParse, mapSyntaxErrors } from "./antlr-builder.js";
-import { emptyModel, type DocumentParser, type ParsedDocument } from "./types.js";
+import { emptyModel, type DocumentParser, type ParsedDocument } from "../shared/model/types.js";
 
 export const DETAILS_PENDING_MESSAGE = "Syntax error (details pending)";
 

@@ -1,12 +1,12 @@
 /** Pure edits of a diagram document made by the user's layout actions. No `vscode` import. */
-import type { DerivedEdgeLayout, DiagramDocument, EdgeSnaps, LabelLayout, Point } from "./format.js";
+import type { DerivedEdgeLayout, DiagramDocument, EdgeSnaps, LabelLayout, Point } from "../shared/diagram-format.js";
 import type { BoxPatch, EdgePatch, EdgePoints, NodeBox } from "./protocol.js";
 import type { ViewModel } from "./view-model.js";
 import { adjustRoute } from "../webview/diagram/route-edit.js";
 import type { Box } from "../webview/diagram/geometry.js";
 import { MAX_COORD, validBox } from "./session.js";
 import { addElement } from "./create.js";
-import type { ModelReader } from "../model/index.js";
+import type { ModelReader } from "../shared/model/reader.js";
 import type { SourceMapper } from "./resolve.js";
 
 const MAX_POINTS = 1000;
@@ -267,7 +267,7 @@ export function materializePins(doc: DiagramDocument, patches: readonly BoxPatch
  * showing removes the key); `legend` turns the legend on (`style.legend: true`). An empty `style` is removed. Layout only.
  * Undefined when nothing changes.
  */
-export function applyDiagramStyle(doc: DiagramDocument, patch: { descriptions?: boolean; legend?: boolean; containment?: boolean; layoutDirection?: "down" | "right" }): DiagramDocument | undefined {
+export function applyDiagramStyle(doc: DiagramDocument, patch: { descriptions?: boolean; legend?: boolean; containment?: boolean; layoutDirection?: "down" | "right" | "left" | "up"; quickHandles?: boolean; sequenceContext?: boolean }): DiagramDocument | undefined {
   const d = typeof patch?.descriptions === "boolean" ? patch.descriptions : undefined;
   const l = typeof patch?.legend === "boolean" ? patch.legend : undefined;
   const c = typeof patch?.containment === "boolean" ? patch.containment : undefined;
@@ -285,7 +285,15 @@ export function applyDiagramStyle(doc: DiagramDocument, patch: { descriptions?: 
     if (c) style.containment = true;
     else delete style.containment;
   }
-  if (patch?.layoutDirection === "down" || patch?.layoutDirection === "right") style.layoutDirection = patch.layoutDirection;
+  // Both default to on; only the off state is stored, so old files and new files without the key read the same.
+  for (const k of ["quickHandles", "sequenceContext"] as const) {
+    const v = patch?.[k];
+    if (typeof v === "boolean" && v !== (doc.style?.[k] !== false)) {
+      if (v) delete style[k];
+      else style[k] = false;
+    }
+  }
+  if (patch?.layoutDirection === "down" || patch?.layoutDirection === "right" || patch?.layoutDirection === "left" || patch?.layoutDirection === "up") style.layoutDirection = patch.layoutDirection;
   if (JSON.stringify(style) === JSON.stringify(old ?? {})) return undefined;
   return Object.keys(style).length ? { ...rest, style } : (rest as DiagramDocument);
 }

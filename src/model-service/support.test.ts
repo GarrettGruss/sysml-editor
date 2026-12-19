@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { ModelIndex } from "../model/index.js";
+import { modelOf } from "../../test/support/model.js";
 import { paletteFor } from "../diagram/palette.js";
 import { allowedChildKinds } from "./service.js";
-import { confirmationText, deleteImpact, impactFromReport, needsConfirmation, nameProblem, typeCandidates } from "./support.js";
+import { confirmationText, impactFromReport, needsConfirmation, nameProblem, typeCandidates } from "./support.js";
 
-const index = new ModelIndex();
-index.setDocument("file:///w/m.sysml", `package P {
+const MODEL_P = `package P {
   part def Engine;
   port def Pw;
   part def Vehicle {
@@ -14,7 +14,15 @@ index.setDocument("file:///w/m.sysml", `package P {
   }
   part car : Vehicle;
   part other { part e2 : Engine; }
-}`);
+}`;
+const index = await modelOf({ "file:///w/m.sysml": MODEL_P });
+const inherit = await modelOf({
+  "file:///w/i.sysml": `package I {
+  part def Base { part wheel; }
+  part def Car :> Base { part own; }
+  part c : Car;
+}`,
+});
 const q = (qn: string) => index.findByQualifiedName(qn)[0]!;
 
 describe("palette", () => {
@@ -43,19 +51,15 @@ describe("tree and dialog helpers", () => {
     expect(nameProblem("Engine", q("P"), q("P::Engine"))).toBeUndefined();
     expect(nameProblem("fuel pump", q("P"))).toBeUndefined();
   });
-  it("counts owned members and references elsewhere for the confirmation", () => {
-    const impact = deleteImpact(index, q("P::Engine"));
-    expect(impact.ownedMembers).toBe(0);
-    expect(impact.references).toBe(2);
-    expect(impact.locations.length).toBe(2);
+  it("words the confirmation from a summary of the impact", () => {
+    const impact = { ownedMembers: 0, references: 2, unjudged: 0, locations: [{ uri: "file:///w/m.sysml", line: 3, column: 0 }, { uri: "file:///w/m.sysml", line: 5, column: 0 }] };
     expect(confirmationText(q("P::Engine"), impact).detail).toMatch(/referenced in 2 places elsewhere \(m\.sysml:\d+, m\.sysml:\d+\)/);
     expect(needsConfirmation(impact)).toBe(true);
-    const sub = deleteImpact(index, q("P::Vehicle::sub"));
-    expect(sub).toMatchObject({ ownedMembers: 1, references: 0 });
+    const sub = { ownedMembers: 1, references: 0, unjudged: 0, locations: [] };
     const { message, detail } = confirmationText(q("P::Vehicle::sub"), sub);
     expect(message).toContain("'sub'");
     expect(detail).toContain("owns 1 element");
-    expect(needsConfirmation(deleteImpact(index, q("P::Vehicle::engine")))).toBe(false);
+    expect(needsConfirmation({ ownedMembers: 0, references: 0, unjudged: 0, locations: [] })).toBe(false);
   });
   it("completes types from definitions of the matching kind", () => {
     expect(typeCandidates(index, q("P::Vehicle::engine"), "").map((c) => c.qualifiedName)).toEqual(["P::Engine", "P::Vehicle"]);
@@ -65,12 +69,7 @@ describe("tree and dialog helpers", () => {
 });
 
 describe("input validation with inherited names", () => {
-  const ix = new ModelIndex();
-  ix.setDocument("file:///w/i.sysml", `package I {
-  part def Base { part wheel; }
-  part def Car :> Base { part own; }
-  part c : Car;
-}`);
+  const ix = inherit;
   const k = (qn: string) => ix.findByQualifiedName(qn)[0]!;
   it("reports a name the owner inherits while typing, with the declaring definition", () => {
     expect(nameProblem("wheel", k("I::Car"), undefined, ix)).toMatch(/already inherited by .*Car.* from .*Base/);
@@ -93,9 +92,7 @@ describe("delete confirmation", () => {
 }`);
   it("states the resolved references (count, first locations) and, separately, how many mentions could not be judged", () => {
     const el = dx.findByQualifiedName("D::Engine")[0]!;
-    const impact = deleteImpact(dx, el);
-    expect(impact.references).toBeGreaterThan(0);
-    expect(impact.unjudged).toBeGreaterThan(0);
+    const impact = { ownedMembers: 0, references: 2, unjudged: 1, locations: [{ uri: "file:///w/d.sysml", line: 2, column: 0 }] };
     const { detail } = confirmationText(el, impact);
     expect(detail).toMatch(/referenced in \d+ places? elsewhere \(d\.sysml:\d+/);
     expect(detail).toMatch(/\d+ other mentions? of .*could not be checked/);

@@ -3,7 +3,10 @@
  * Pure: no `vscode`. For an element it lists the specializations and usages of a definition, the type chain and
  * inherited features of a usage, and the elements that reference it or that it references.
  */
-import { inheritedMembers, isLibraryUri, supertypesOf, type Element, type ModelReader } from "../model/index.js";
+import { inheritedMembers, supertypesOf } from "../shared/model/inherited.js";
+import { isLibraryUri } from "../shared/model/library-uri.js";
+import { type Element } from "../shared/model/types.js";
+import { type ModelReader } from "../shared/model/reader.js";
 
 export type RelatedGroupKey = "specializations" | "usages" | "typeChain" | "inherited" | "related";
 

@@ -2,8 +2,9 @@
  * Parts of a requirement (D117): `require constraint` and `assume constraint`, `stakeholder` and `frame concern` members.
  * Removal is a plain delete of the member. No `vscode`.
  */
-import type { Element, ModelIndex } from "../model/index.js";
-import { isRequirement } from "../requirements/relations.js";
+import type { ModelIndex } from "../model/index.js";
+import type { Element } from "../shared/model/types.js";
+import { isRequirement } from "../shared/requirement-kind.js";
 import { checkElement, describeElement } from "./guard.js";
 import { buildDeclaration, insertWithImports, nameClash } from "./insert.js";
 import { referenceText } from "./refs.js";

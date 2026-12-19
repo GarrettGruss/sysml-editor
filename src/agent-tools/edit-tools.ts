@@ -3,8 +3,12 @@
  * satisfy relationships. Transport-free. They call the same `ModelService` operations as the tree
  * and the diagram editor, so an agent and a person making the same edit produce the same text.
  */
-import { SYSML_KEYWORDS } from "../model/keywords.js";
-import { inheritedMembers, isLibraryUri, unquoteName, virtualNode, type Element } from "../model/index.js";
+import { SYSML_KEYWORDS } from "../shared/model/keywords.js";
+import { inheritedMembers } from "../shared/model/inherited.js";
+import { isLibraryUri } from "../shared/model/library-uri.js";
+import { unquoteName } from "../shared/model/names.js";
+import { virtualNode } from "../shared/model/behavior.js";
+import { type Element } from "../shared/model/types.js";
 import { isCode, tokenize } from "../edit/text.js";
 import { selectByMetadata } from "../dodaf/library.js";
 import { resolveReference, statementFingerprint } from "../diagram/resolve.js";
@@ -256,7 +260,7 @@ const deleteElement: ToolDefinition = {
       ...(r.remainingReferences && r.remainingReferences.count > 0
         ? {
             remainingReferences: r.remainingReferences.count,
-            remainingReferenceLocations: r.remainingReferences.locations.map((l) => `${pathOf(ctx, l.uri)}:${l.line + 1}:${l.column + 1}`),
+            remainingReferenceLocations: (r.remainingReferences.locations ?? []).map((l) => `${pathOf(ctx, l.uri)}:${l.line + 1}:${l.column + 1}`),
             warning: "References to the deleted element (or to elements it owned) remain and no longer resolve; fix or remove them (see sysml_validate).",
           }
         : {}),

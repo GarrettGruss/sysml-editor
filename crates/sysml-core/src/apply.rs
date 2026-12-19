@@ -126,6 +126,8 @@ fn is_diagram(uri: &str) -> bool {
 struct State {
     root_uri: String,
     sources: Vec<SourceFile>,
+    /// Files of dependency projects: indexed, never edited.
+    dependencies: Vec<SourceFile>,
     diagrams: Vec<(String, String)>,
 }
 
@@ -171,6 +173,12 @@ impl State {
         uris.sort();
         uris.dedup();
         for uri in uris {
+            if self.dependencies.iter().any(|f| f.uri == uri) {
+                return Err(format!(
+                    "{} belongs to a dependency project and cannot be edited.",
+                    uri.strip_prefix(&self.root_uri).unwrap_or(uri)
+                ));
+            }
             let old = self
                 .text(uri)
                 .ok_or_else(|| format!("The plan edits {uri}, which is not in the workspace."))?
@@ -204,12 +212,14 @@ impl State {
                 text: f.text.clone(),
             })
             .collect();
-        Project::new(&files, sidecar).with_diagrams(
-            self.diagrams
-                .iter()
-                .map(|d| LoadedDiagram::new(d.0.clone(), d.1.clone()))
-                .collect(),
-        )
+        Project::new(&files, sidecar)
+            .with_dependencies(self.dependencies.clone())
+            .with_diagrams(
+                self.diagrams
+                    .iter()
+                    .map(|d| LoadedDiagram::new(d.0.clone(), d.1.clone()))
+                    .collect(),
+            )
     }
 }
 
@@ -219,6 +229,7 @@ impl State {
 pub fn run_ops(
     root_uri: &str,
     sources: Vec<SourceFile>,
+    dependencies: Vec<SourceFile>,
     diagrams: Vec<(String, String)>,
     sidecar: &Sidecar,
     ops: &[Op],
@@ -232,6 +243,7 @@ pub fn run_ops(
     let mut st = State {
         root_uri: root_uri.to_string(),
         sources,
+        dependencies,
         diagrams,
     };
     let mut sc = sidecar.clone();

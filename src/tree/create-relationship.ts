@@ -1,5 +1,8 @@
 /** D97: Create Relationship from a tree element: pick the other end (only elements with a valid kind), then the kind. No `vscode`. */
-import { isLibraryUri, type Element, type ModelIndex, type ModelReader } from "../model/index.js";
+import { type ModelIndex } from "../model/index.js";
+import { isLibraryUri } from "../shared/model/library-uri.js";
+import { type Element } from "../shared/model/types.js";
+import { type ModelReader } from "../shared/model/reader.js";
 import { relationshipKinds, type RelationshipKind, type RelationshipKindEntry } from "../edit/index.js";
 import type { ModelService, OpResult } from "../model-service/service.js";
 

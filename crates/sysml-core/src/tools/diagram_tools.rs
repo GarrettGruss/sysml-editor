@@ -10,6 +10,8 @@
 //! Left out: the image of `sysml_read_diagram` (it needs the diagram editor).
 
 use super::{json_out, Handled, Out, ToolContext};
+
+pub mod check;
 use crate::edit::behavior_model::{self as bm, N};
 use crate::edit::{serialize_v1, source_of, DiagramUpdate, NewFile, Plan};
 use crate::workspace::Eid;
@@ -41,6 +43,7 @@ pub(super) fn call(ctx: &ToolContext, name: &str, a: &Value) -> Handled {
         "sysml_create_diagram" => create(ctx, a),
         "sysml_add_to_diagram" => add(ctx, a),
         "sysml_shown_in" => shown_in(ctx, a),
+        "sysml_diagram_check" => check::tool(ctx, a),
         "sysml_dodaf_generate" => super::dodaf::call(ctx, a),
         _ => Err(format!("Unknown tool \"{name}\".")),
     }
@@ -1116,8 +1119,8 @@ fn frame_of(doc: &Value) -> Option<Value> {
             .filter(|s| !s.is_empty())
             .map(str::to_string)
     };
-    let (title, kind) = (clean("title"), clean("kind"));
-    if title.is_none() && kind.is_none() {
+    let (title, kind, legend) = (clean("title"), clean("kind"), clean("legend"));
+    if title.is_none() && kind.is_none() && legend.is_none() {
         return None;
     }
     let mut m = Map::new();
@@ -1126,6 +1129,9 @@ fn frame_of(doc: &Value) -> Option<Value> {
     }
     if let Some(k) = kind {
         m.insert("kind".into(), json!(k));
+    }
+    if let Some(l) = legend {
+        m.insert("legend".into(), json!(l));
     }
     Some(Value::Object(m))
 }
@@ -1276,14 +1282,19 @@ fn edit(
     Ok((Out::Json(Value::Object(out)), plan))
 }
 
+fn check_direction(dir: Option<&Value>) -> Result<(), String> {
+    match dir {
+        Some(d) if !matches!(d.as_str(), Some("down" | "right" | "left" | "up")) => {
+            Err("direction must be \"down\", \"right\", \"left\" or \"up\".".into())
+        }
+        _ => Ok(()),
+    }
+}
+
 fn layout(ctx: &ToolContext, a: &Value) -> Handled {
     writable(ctx)?;
     let dir = a.get("direction");
-    if let Some(d) = dir {
-        if d != "down" && d != "right" {
-            return Err("direction must be \"down\" or \"right\".".into());
-        }
-    }
+    check_direction(dir)?;
     let path = checked_path(a)?;
     edit(
         ctx,
@@ -1552,6 +1563,13 @@ fn view(ctx: &ToolContext, a: &Value) -> Handled {
                     {
                         m.insert("kind".into(), json!(k));
                     }
+                    if let Some(l) = f
+                        .get("legend")
+                        .and_then(Value::as_str)
+                        .filter(|l| !l.trim().is_empty())
+                    {
+                        m.insert("legend".into(), json!(l));
+                    }
                     Value::Object(m)
                 });
                 cur = apply_frame(&cur, fr).unwrap_or(cur);
@@ -1804,7 +1822,9 @@ fn create(ctx: &ToolContext, a: &Value) -> Handled {
     let root_qn = a["root"].as_str().unwrap_or_default();
     let root = workspace_element(ctx, root_qn)?;
     let kind = a["kind"].as_str().unwrap_or_default();
-    let elements: Option<Vec<String>> = a.get("elements").map(strs);
+    let elements: Option<Vec<String>> = a
+        .get("elements")
+        .map(|v| strs(v).iter().map(|q| canonical_qn(ctx, q)).collect());
     if elements.as_ref().is_some_and(|e| e.len() > ELEMENT_CAP) {
         return Err(format!("At most {ELEMENT_CAP} elements can be given; use fewer, or add more later with sysml_add_to_diagram."));
     }
@@ -1874,10 +1894,49 @@ fn create(ctx: &ToolContext, a: &Value) -> Handled {
     Ok((Out::Json(Value::Object(out)), Some(plan)))
 }
 
+/// The qualified name as the index holds it: a name written with an unquoted keyword segment
+/// (`A::interaction::b`) resolves to the quoted form (`A::'interaction'::b`).
+fn canonical_qn(ctx: &ToolContext, q: &str) -> String {
+    let ws = &ctx.project.ws;
+    if !ws.with_qualified_name(q).is_empty() {
+        return q.to_string();
+    }
+    // Each segment unquoted and quoted again only when it needs quotes: `'name'` is `name`.
+    let segs = crate::model::names::split_qualified(q);
+    let quoted = segs
+        .iter()
+        .map(|s| crate::model::names::quote_name(s))
+        .collect::<Vec<_>>()
+        .join("::");
+    if !ws.with_qualified_name(&quoted).is_empty() {
+        return quoted;
+    }
+    // A path through a usage's type (`A::frontEnd::dispatcher`) names the feature declared there.
+    let first = segs.first().and_then(|s| {
+        ws.with_qualified_name(&crate::model::names::quote_name(s))
+            .first()
+            .copied()
+    });
+    if let Some(first) = first {
+        let r = crate::resolve::Resolver::new(ws);
+        let mut el = Some(first);
+        for s in &segs[1..] {
+            el = el.and_then(|e| super::diagram_model::member_of(ctx, &r, e, s, 0));
+        }
+        if let Some(qn) = el.and_then(|e| ws.el(e).qualified_name.clone()) {
+            return qn;
+        }
+    }
+    q.to_string()
+}
+
 fn add(ctx: &ToolContext, a: &Value) -> Handled {
     writable(ctx)?;
     let path = checked_path(a)?;
-    let names = strs(&a["elements"]);
+    let names: Vec<String> = strs(&a["elements"])
+        .iter()
+        .map(|q| canonical_qn(ctx, q))
+        .collect();
     if names.len() > ELEMENT_CAP {
         return Err(format!(
             "At most {ELEMENT_CAP} elements per call; split the request."
@@ -1929,4 +1988,50 @@ fn add(ctx: &ToolContext, a: &Value) -> Handled {
         },
         a["full"] == true,
     )
+}
+
+#[cfg(test)]
+mod frame_tests {
+    use super::*;
+
+    #[test]
+    fn frame_keeps_a_long_legend_and_old_frames_still_load() {
+        let long = "x".repeat(900);
+        let doc = json!({"version": 1, "kind": "general", "root": "P", "sources": [], "nodes": [], "edges": []});
+        let with = apply_frame(&doc, Some(json!({"title": "T", "legend": long}))).unwrap();
+        assert_eq!(
+            frame_of(&with).unwrap()["legend"].as_str().unwrap().len(),
+            900
+        );
+        let text = serialize_v1(&with);
+        assert!(text.contains("\"legend\""));
+        // A frame written before the legend existed has no legend and is read as before.
+        let old = json!({"frame": {"title": "Old", "kind": "bdd"}});
+        assert_eq!(
+            frame_of(&old).unwrap(),
+            json!({"title": "Old", "kind": "bdd"})
+        );
+        // The banner is not limited to 200 characters.
+        assert_eq!(
+            banner_of(&json!({"banner": "b".repeat(500)}))
+                .unwrap()
+                .len(),
+            500
+        );
+    }
+}
+
+#[cfg(test)]
+mod layout_direction_tests {
+    use super::*;
+
+    #[test]
+    fn layout_direction_accepts_four_values_and_rejects_others() {
+        for d in ["down", "right", "left", "up"] {
+            assert!(check_direction(Some(&json!(d))).is_ok(), "{d}");
+        }
+        assert!(check_direction(None).is_ok());
+        let err = check_direction(Some(&json!("sideways"))).unwrap_err();
+        assert!(err.contains("\"left\" or \"up\""), "{err}");
+    }
 }

@@ -1,11 +1,12 @@
-import type { Element, ModelIndex } from "../model/index.js";
+import type { ModelIndex } from "../model/index.js";
+import type { Element } from "../shared/model/types.js";
 import { declarationTokens } from "./decl.js";
 import { checkElement, describeElement } from "./guard.js";
 import { isName, type Tok } from "./text.js";
 import { fail, type PlanResult, type TextEdit } from "./types.js";
 import { validatePlan } from "./validate.js";
 
-export { parseShorthand, looksLikeShorthand, type Shorthand, type ShorthandResult } from "./shorthand-parse.js";
+export { parseShorthand, looksLikeShorthand, type Shorthand, type ShorthandResult } from "../shared/shorthand-parse.js";
 
 const STOP = new Set(["=", ":=", "default", "{", ";"]);
 

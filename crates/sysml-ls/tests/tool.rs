@@ -216,3 +216,68 @@ fn bundled_dependency_resolves_for_tools_but_is_not_editable() {
     );
     c.stop();
 }
+
+/// A version 1 diagram of `P` showing `P::Car` and `P::Wheel`.
+fn open_diagram(car_x: i32) -> String {
+    serde_json::to_string(
+        &json!({"version": 1, "kind": "general", "root": "P", "sources": [],
+        "nodes": [
+            {"id": "n1", "ref": "P::Car", "x": car_x, "y": 5},
+            {"id": "n2", "ref": "P::Wheel", "x": 40, "y": 5}
+        ], "edges": []}),
+    )
+    .unwrap()
+}
+
+#[test]
+fn write_tool_plans_against_the_open_diagram_content() {
+    let dir = tmp("topen");
+    std::fs::write(
+        dir.join("a.sysml"),
+        "package P { part def Car; part def Wheel; }",
+    )
+    .unwrap();
+    let d = dir.join("d.sysmld");
+    let on_disk = open_diagram(10);
+    std::fs::write(&d, &on_disk).unwrap();
+    let uri = format!("file://{}", d.display());
+    let mut c = Client::start(&dir);
+    // The editor holds the diagram with the Car node moved to x = 777 (unsaved layout).
+    let open = json!([{"uri": uri, "text": open_diagram(777)}]);
+    let r = c.request(
+        "sysml/tool",
+        json!({"name": "sysml_rename_element", "arguments": {"element": "P::Car", "newName": "Auto"},
+               "trusted": true, "apply": false, "diagrams": open}),
+    );
+    assert_eq!(r["isError"], false, "{}", r["text"]);
+    let ups = r["plan"]["diagramUpdates"]
+        .as_array()
+        .expect("diagram update");
+    assert_eq!(ups.len(), 1, "{r}");
+    let text = ups[0]["text"].as_str().unwrap();
+    assert!(
+        text.contains("P::Auto") && !text.contains("P::Car"),
+        "{text}"
+    );
+    assert!(
+        text.contains("777"),
+        "planned from the open content: {text}"
+    );
+    // Delete: the plan names the node of the deleted element in the open diagram (the editor drops it in memory).
+    let on_open_only = serde_json::to_string(
+        &json!({"version": 1, "kind": "general", "root": "P", "sources": [],
+        "nodes": [{"id": "only-open", "ref": "P::Wheel"}], "edges": []}),
+    )
+    .unwrap();
+    let r = c.request(
+        "sysml/tool",
+        json!({"name": "sysml_delete_element", "arguments": {"element": "P::Wheel"},
+               "trusted": true, "apply": false, "diagrams": [{"uri": uri, "text": on_open_only}]}),
+    );
+    assert_eq!(r["isError"], false, "{}", r["text"]);
+    let items = r["plan"]["diagramItems"].as_array().expect("diagram items");
+    assert_eq!(items[0]["nodes"], json!(["only-open"]), "{r}");
+    // The file on disk is untouched.
+    assert_eq!(std::fs::read_to_string(&d).unwrap(), on_disk);
+    c.stop();
+}

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { ModelIndex } from "../model/index.js";
-import { parseDiagram, serializeDiagram, type DiagramDocument } from "./format.js";
+import { modelOf } from "../../test/support/model.js";
+import type { ServerIndex } from "../client/server-index.js";
+import { parseDiagram, serializeDiagram, type DiagramDocument } from "../shared/diagram-format.js";
 import { resolveDiagram } from "./resolve.js";
 import { buildViewModel } from "./view-model.js";
 import { withoutLayout, applyContent, applyFilterAction, applyViewOptions, clearExpose, displayPaths, exposePackage, kindsDrawn, matchNodes, setNodeFlag, showAllHidden } from "./visibility.js";
@@ -14,8 +15,7 @@ const MODEL = `package M {
   connection def Link;
   connect v1 to v1;
 }`;
-const ix = new ModelIndex();
-ix.setDocument("file:///w/m.sysml", MODEL);
+const ix = await modelOf({ ["file:///w/m.sysml"]: MODEL });
 const doc: DiagramDocument = {
   version: 1, kind: "general", root: "M", sources: ["m.sysml"],
   nodes: [{ id: "n1", ref: "M::Vehicle", x: 0, y: 0 }, { id: "n2", ref: "M::Wheel", x: 200, y: 0 }, { id: "n3", ref: "M::v1" }],

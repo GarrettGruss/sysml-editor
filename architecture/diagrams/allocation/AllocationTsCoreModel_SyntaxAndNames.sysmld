@@ -33,7 +33,7 @@
     },
     {
       "id": "n13",
-      "ref": "PhysicalModel::src_model_keywords",
+      "ref": "PhysicalModel::src_shared_model_keywords",
       "x": 622,
       "y": 465,
       "w": 143,
@@ -41,7 +41,7 @@
     },
     {
       "id": "n14",
-      "ref": "PhysicalModel::src_model_names",
+      "ref": "PhysicalModel::src_shared_model_names",
       "x": 805,
       "y": 465,
       "w": 125,
@@ -57,7 +57,7 @@
     },
     {
       "id": "n16",
-      "ref": "PhysicalModel::src_model_types",
+      "ref": "PhysicalModel::src_shared_model_types",
       "x": 1145,
       "y": 465,
       "w": 119,

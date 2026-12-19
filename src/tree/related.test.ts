@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { ModelIndex } from "../model/index.js";
+import { modelOf } from "../../test/support/model.js";
+import { type ModelReader } from "../shared/model/reader.js";
 import { DEFAULT_TREE_OPTIONS } from "./options.js";
 import { childNodes, linkTarget, nodeInfo, resolveNode, rootNodes, type ModelNode } from "./tree-model.js";
 
@@ -14,9 +15,12 @@ const SRC = `package P {
   requirement R;
 }
 `;
+const ix = await modelOf({ [A]: SRC });
+const noTruck = await modelOf({ [A]: SRC.replace("part def Truck :> Vehicle;", "") });
+const noCar = await modelOf({ [A]: SRC.replace("  part def Car :> Vehicle;\n", "") });
 const opts = { ...DEFAULT_TREE_OPTIONS, structure: true };
 
-function nodeAt(ix: ModelIndex, ...path: string[]): ModelNode {
+function nodeAt(ix: ModelReader, ...path: string[]): ModelNode {
   let n = rootNodes(ix, opts)[0]!;
   for (const name of path) {
     const next = childNodes(ix, n, opts).find((k) => nodeInfo(ix, k, opts)?.label === name);
@@ -25,12 +29,9 @@ function nodeAt(ix: ModelIndex, ...path: string[]): ModelNode {
   }
   return n;
 }
-const labels = (ix: ModelIndex, n: ModelNode) => childNodes(ix, n, opts).map((k) => nodeInfo(ix, k, opts)!.label);
+const labels = (ix: ModelReader, n: ModelNode) => childNodes(ix, n, opts).map((k) => nodeInfo(ix, k, opts)!.label);
 
 describe("structure branches", () => {
-  const ix = new ModelIndex();
-  ix.setDocument(A, SRC);
-
   it("lists the specializations and usages of a definition", () => {
     const vehicle = nodeAt(ix, "Vehicle");
     expect(labels(ix, vehicle)).toEqual(expect.arrayContaining(["Specializations", "Usages", "Related elements"]));
@@ -63,24 +64,16 @@ describe("structure branches", () => {
   it("adds nothing unless the option is on, and refreshes when the model changes", () => {
     const vehicle = nodeAt(ix, "Vehicle");
     expect(childNodes(ix, vehicle).map((k) => k.kind)).not.toContain("group");
-    const ix2 = new ModelIndex();
-    ix2.setDocument(A, SRC);
-    const v = nodeAt(ix2, "Vehicle");
-    const specs = () => childNodes(ix2, v, opts).find((k) => nodeInfo(ix2, k, opts)!.label === "Specializations")!;
-    expect(labels(ix2, specs()).length).toBe(2);
-    ix2.setDocument(A, SRC.replace("part def Truck :> Vehicle;", ""));
-    expect(labels(ix2, specs())).toEqual(["Car"]);
+    const specsIn = (m: ModelReader) => childNodes(m, nodeAt(m, "Vehicle"), opts).find((k) => nodeInfo(m, k, opts)!.label === "Specializations")!;
+    expect(labels(ix, specsIn(ix)).length).toBe(2);
+    expect(labels(noTruck, specsIn(noTruck))).toEqual(["Car"]);
   });
 
   it("a link node finds its target by name, not by list position", () => {
-    const ix3 = new ModelIndex();
-    ix3.setDocument(A, SRC);
-    const v = nodeAt(ix3, "Vehicle");
-    const specs = childNodes(ix3, v, opts).find((k) => nodeInfo(ix3, k, opts)!.label === "Specializations")!;
-    const truck = childNodes(ix3, specs, opts).find((k) => nodeInfo(ix3, k, opts)!.label === "Truck")!;
-    ix3.setDocument(A, SRC.replace("  part def Car :> Vehicle;\n", ""));
-    expect(linkTarget(ix3, truck)!.element.name).toBe("Truck");
-    ix3.setDocument(A, SRC.replace("  part def Truck :> Vehicle;\n", ""));
-    expect(linkTarget(ix3, truck)).toBeUndefined();
+    const v = nodeAt(ix, "Vehicle");
+    const specs = childNodes(ix, v, opts).find((k) => nodeInfo(ix, k, opts)!.label === "Specializations")!;
+    const truck = childNodes(ix, specs, opts).find((k) => nodeInfo(ix, k, opts)!.label === "Truck")!;
+    expect(linkTarget(noCar, truck)!.element.name).toBe("Truck");
+    expect(linkTarget(noTruck, truck)).toBeUndefined();
   });
 });

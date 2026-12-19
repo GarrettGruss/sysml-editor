@@ -21,6 +21,7 @@ describe("project options", () => {
   it("restarts only for the settings the server reads at initialization", () => {
     expect(affectsServerOptions((k) => k === "sysml.libraryPaths")).toBe(true);
     expect(affectsServerOptions((k) => k === "sysml.core")).toBe(false);
+    expect(affectsServerOptions((k) => k === "sysml.inlayHints")).toBe(true);
   });
   it("lists dependency folders once", () => {
     expect(dependencyFolders({ projects: [{ root: "/a", dependencies: [{ name: "x", version: "1", source: "path", root: "/l" }, { name: "d", version: "2", source: "bundled", root: null }] }, { root: "/b", dependencies: [{ name: "x", version: "1", source: "path", root: "/l" }] }] })).toEqual(["/l"]);
@@ -69,5 +70,22 @@ describe("dependency documents in the extension index (#704)", () => {
     expect(workspaceUris(ix)).toEqual([ws]);
     expect(rootCandidates(ix)).toEqual(["M"]);
     await ix.settled(200, true);
+  });
+});
+
+import { defaultProjectName } from "./project-options.js";
+describe("defaultProjectName", () => {
+  it("makes a valid name from a folder name", () => {
+    expect(defaultProjectName("My Model (v2)")).toBe("my-model-v2");
+    expect(defaultProjectName("___")).toBe("project");
+    expect(defaultProjectName("app")).toBe("app");
+  });
+});
+
+describe("inlay hint options", () => {
+  it("are passed to the server when given", () => {
+    const hints = { inheritedTypes: true, implicitSpecializations: false, defaultMultiplicities: true, resolvedReferences: true };
+    const o = initializationOptions({ exclude: [], libraryPaths: [], ignoreManifest: false, inlayHints: hints }, { reverseRequests: true, trusted: true }, "/ext", undefined, () => false);
+    expect(o.inlayHints).toEqual(hints);
   });
 });

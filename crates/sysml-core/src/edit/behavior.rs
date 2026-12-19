@@ -904,6 +904,10 @@ pub(super) struct MessageSpec {
     pub item_type: Option<EndArg>,
     /// `to` names a part that does not exist yet: `part <to>;` is written in the same edit, after the message.
     pub new_part: bool,
+    /// Insert after the message with this index in time order (None: after the last one).
+    pub after: Option<usize>,
+    /// Insert before the first message in time order (#680).
+    pub before_first: bool,
 }
 
 fn src_msgs(p: &Project, o: Eid) -> Vec<Eid> {
@@ -984,7 +988,38 @@ pub(super) fn plan_add_message(
         }
         ty = Some(t);
     }
-    let last = inter.messages.last();
+    let first = if spec.before_first {
+        let Some(f) = inter.messages.first() else {
+            return refuse(format!(
+                "{} has no message to go before.",
+                p.describe(owner)
+            ));
+        };
+        let fs = p.el(f.statement).span.start;
+        if src_msgs(p, owner).first() != Some(&f.statement)
+            || !doc.text[fs..].starts_with("message")
+        {
+            return refuse("The first message is not the first statement of its kind, so a message cannot be put before it; add it by hand.");
+        }
+        Some(fs)
+    } else {
+        None
+    };
+    let last = match spec.after.filter(|_| first.is_none()) {
+        Some(k) => match inter.messages.get(k) {
+            Some(m) => Some(m),
+            None => {
+                return refuse(format!(
+                    "{} has no message at position {}.",
+                    p.describe(owner),
+                    k + 1
+                ))
+            }
+        },
+        None if first.is_some() => None,
+        None => inter.messages.last(),
+    };
+    let mid = spec.after.is_some_and(|k| k + 1 < inter.messages.len());
     let mut words: Vec<String> = Vec::new();
     if last.is_some() {
         words.push("then".into());
@@ -1010,7 +1045,8 @@ pub(super) fn plan_add_message(
         if let Some(nx) = next {
             let gap = &doc.text[ls.end..p.el(nx).span.start];
             let t = gap.trim_end();
-            if t.ends_with("then")
+            if !mid
+                && t.ends_with("then")
                 && !t[..t.len() - 4]
                     .chars()
                     .next_back()
@@ -1031,7 +1067,44 @@ pub(super) fn plan_add_message(
     if spec.new_part {
         decls.push(format!("part {};", quote_name(to)));
     }
-    let edits = insert_with_imports(p, owner, &decls, &needs, &position, after_el)?;
+    let edits = match first {
+        // Before the first message: `message <new>; then ` goes in front of it, so the old first follows the new one.
+        Some(fs) => {
+            let ind = super::text::line_indent(&doc.text, fs);
+            let mut text = String::new();
+            if spec.new_part {
+                text.push_str(&format!("part {};\n{ind}", quote_name(to)));
+            }
+            text.push_str(&format!("{}\n{ind}then ", decls[0]));
+            let mut e = super::refs::import_edits(p, &needs)?;
+            if e.iter().any(|x| x.start <= fs && fs <= x.end) {
+                return refuse(
+                    "The import the item type needs would overlap the new message; add it by hand.",
+                );
+            }
+            e.push(TextEdit {
+                uri: doc.uri.clone(),
+                start: fs,
+                end: fs,
+                new_text: text,
+            });
+            e
+        }
+        // Between two messages a new part goes at the end of the owner: written right after the message, the
+        // `then` of the next message would follow the part instead of the new message.
+        None if mid && spec.new_part => {
+            let mut e = insert_with_imports(p, owner, &decls[..1], &needs, &position, after_el)?;
+            e.extend(insert_decls(
+                doc,
+                owner.el as usize,
+                &decls[1..],
+                &Position::End,
+                None,
+            )?);
+            e
+        }
+        None => insert_with_imports(p, owner, &decls, &needs, &position, after_el)?,
+    };
     checked(p, owner, &edits)?;
     let bad = || refuse("The new message would not be read back as written; nothing was changed.");
     let Some((sp, so)) = after(p, owner, &edits) else {
@@ -1076,9 +1149,12 @@ pub(super) fn plan_add_message(
                     m.item_type.as_deref() == Some(&t.split_whitespace().collect::<String>())
                 }
             }
+            && (first.is_none() || (m.order == 0 && unchanged()))
             && (last.is_none()
                 || prev_now.is_some_and(|pn| {
-                    m.order > pn.order && m.order == i2.messages.len() - 1 && unchanged()
+                    m.order > pn.order
+                        && m.order == spec.after.map_or(i2.messages.len() - 1, |k| k + 1)
+                        && unchanged()
                 }))
     });
     if !ok {
@@ -1446,9 +1522,28 @@ pub(super) fn plan_delete_behavior(p: &Project, el: Eid) -> PlanResult {
             .count();
         let count = ri.count.saturating_sub(ri.locations.len() - kept);
         if count > 0 || ri.unjudged > 0 {
+            let locations = ri
+                .locations
+                .iter()
+                .filter(|(u, off)| {
+                    !gone
+                        .iter()
+                        .any(|(gu, s, e)| u == gu && *off >= *s && *off <= *e)
+                })
+                .filter_map(|(u, off)| {
+                    let d = p.docs.iter().find(|d| &d.uri == u)?;
+                    let (line, column) = super::delete_impact::position(&d.text, *off);
+                    Some(super::delete_impact::Location {
+                        uri: u.clone(),
+                        line,
+                        column,
+                    })
+                })
+                .collect();
             remaining = Some(Remaining {
                 count,
                 unjudged: ri.unjudged,
+                locations,
             });
         }
     }

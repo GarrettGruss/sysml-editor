@@ -1,5 +1,6 @@
 import * as vscode from "vscode";
-import { isLibraryUri, type ModelIndex } from "../model/index.js";
+import { type ModelIndex } from "../model/index.js";
+import { isLibraryUri } from "../shared/model/library-uri.js";
 import { computeFileProblems, computeSpecProblems } from "./problems.js";
 import { SpecCache } from "./spec-cache.js";
 

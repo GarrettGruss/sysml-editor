@@ -3,9 +3,11 @@
  * one parse per changed file and one resolution check for ALL matches, not one per match); documentation changes only
  * the text inside `doc` comments. The scope defaults to names.
  */
-import { quoteName, splitQualified, unquoteName, type Element, type ModelIndex } from "../model/index.js";
+import { type ModelIndex } from "../model/index.js";
+import { quoteName, splitQualified, unquoteName } from "../shared/model/names.js";
+import { type Element } from "../shared/model/types.js";
 import { checkDocument, describeElement } from "./guard.js";
-import { escapeTerminator, unescapeTerminator } from "./comment.js";
+import { escapeTerminator, unescapeTerminator } from "../shared/terminator.js";
 import { scanReferences, type Snapshot } from "./refscan.js";
 import { collides, joinQn, namedOwnerQn, segKey, updateDiagrams, type LoadedDiagram } from "./rename.js";
 import { isBlockComment, tokenize } from "./text.js";

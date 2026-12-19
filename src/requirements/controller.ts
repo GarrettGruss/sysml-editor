@@ -3,13 +3,16 @@
  * Questions to the user and navigation are interfaces (`RequirementsUi`, `Navigation`), so this is testable without
  * VS Code. No `vscode`, no DOM.
  */
-import { findVariationPoint, variantName, variantsOf, type Element, type ModelReader } from "../model/index.js";
+import { findVariationPoint, variantName, variantsOf } from "../shared/model/variability.js";
+import { type Element } from "../shared/model/types.js";
+import { type ModelReader } from "../shared/model/reader.js";
 import type { ModelService, OpResult } from "../model-service/service.js";
 import { allowedChildKinds, kindProblem } from "../model-service/kinds.js";
 import type { Intent } from "./protocol.js";
-import { isRequirement, isVerificationCase } from "./relations.js";
+import { isVerificationCase } from "./relations.js";
+import { isRequirement } from "../shared/requirement-kind.js";
 import { requirementPartKind } from "../edit/requirement-parts.js";
-import { unescapeTerminator } from "../edit/comment.js";
+import { unescapeTerminator } from "../shared/terminator.js";
 import { cellFieldKey } from "./protocol.js";
 import { statementKey } from "./view-model.js";
 
@@ -373,6 +376,8 @@ export class RequirementsController {
       }
       case "exportMatrix":
         return { ok: false, message: "Exporting the matrix is handled by the editor." };
+      case "exportDocument":
+        return { ok: false, message: "Exporting the document is handled by the editor." };
       case "deleteSection": {
         const p = this.pkg(intent.qn);
         if (!p) return gone("The section");

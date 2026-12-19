@@ -17,7 +17,7 @@
     },
     {
       "id": "n11",
-      "ref": "PhysicalModel::src_model_behavior",
+      "ref": "PhysicalModel::src_shared_model_behavior",
       "x": 20,
       "y": 475,
       "w": 137,
@@ -25,7 +25,7 @@
     },
     {
       "id": "n12",
-      "ref": "PhysicalModel::src_model_inherited",
+      "ref": "PhysicalModel::src_shared_model_inherited",
       "x": 197,
       "y": 475,
       "w": 138,
@@ -41,7 +41,7 @@
     },
     {
       "id": "n14",
-      "ref": "PhysicalModel::src_model_variability",
+      "ref": "PhysicalModel::src_shared_model_variability",
       "x": 544,
       "y": 475,
       "w": 143,
@@ -65,7 +65,7 @@
     },
     {
       "id": "n17",
-      "ref": "PhysicalModel::src_model_library_uri",
+      "ref": "PhysicalModel::src_shared_model_library_uri",
       "x": 1096,
       "y": 475,
       "w": 146,

@@ -1,7 +1,10 @@
+import { normalizeEnd, endsKey } from "../shared/reference-key.js";
 import { createHash } from "node:crypto";
 /** Resolving diagram references to model elements and back (design D3). No `vscode` import. */
-import { cachedSynthetic, syntheticMembers, type Element, type ModelReader } from "../model/index.js";
-import type { DiagramDocument, ElementLocator, ElementReference } from "./format.js";
+import { cachedSynthetic, syntheticMembers } from "../shared/model/behavior.js";
+import { type Element } from "../shared/model/types.js";
+import { type ModelReader } from "../shared/model/reader.js";
+import type { DiagramDocument, ElementLocator, ElementReference } from "../shared/diagram-format.js";
 
 /** Maps a model URI to the path stored in `sources`. May carry the URI of the diagram it serves (see `makeSourceMapper`). */
 export type SourceMapper = ((uri: string) => string) & { diagramUri?: string };
@@ -30,14 +33,6 @@ export interface ResolveOptions {
 
 /** Item id (node or edge) to its element, or undefined when unresolved. */
 export type Resolution = Map<string, Element | undefined>;
-
-export function normalizeEnd(s: string): string {
-  return s.replace(/\s+/g, "");
-}
-
-function endsKey(ends: readonly string[]): string {
-  return ends.map(normalizeEnd).join("\u0000");
-}
 
 /** Statement kinds an agent may write by their keyword; the model calls an `allocate` statement `allocation`. */
 const KIND_ALIASES: Readonly<Record<string, string>> = { allocate: "allocation" };
@@ -148,13 +143,6 @@ export function referenceFor(element: Element, index?: ModelReader): ElementRefe
   const locator: ElementLocator = { owner: owner.qualifiedName, kind: element.kind, ends: [...element.ends] };
   if (twins.length > 1) locator.index = twins.indexOf(element);
   return { locator };
-}
-
-/** Stable text key for a reference, for equality checks. */
-export function referenceKey(r: ElementReference): string {
-  if (r.ref !== undefined) return "ref:" + r.ref;
-  const l = r.locator!;
-  return `loc:${l.owner}\u0000${l.kind}\u0000${endsKey(l.ends)}\u0000${l.index ?? 0}`;
 }
 
 /**

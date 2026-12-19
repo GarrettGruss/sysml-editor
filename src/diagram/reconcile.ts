@@ -2,8 +2,9 @@
  * Keeping a diagram in step with the model: unresolved entries, rename detection (design D3),
  * re-linking and removal. No `vscode` import. Documents are treated as immutable values.
  */
-import type { Element, ModelReader } from "../model/index.js";
-import type { DiagramDocument, DiagramEdge, DiagramNode, ElementReference } from "./format.js";
+import type { Element } from "../shared/model/types.js";
+import type { ModelReader } from "../shared/model/reader.js";
+import type { DiagramDocument, DiagramEdge, DiagramNode, ElementReference } from "../shared/diagram-format.js";
 import {
   makeSourceMapper, ownedCandidates, referenceFor, resolveDiagram, resolveReference,
   type Resolution, type ResolveOptions,

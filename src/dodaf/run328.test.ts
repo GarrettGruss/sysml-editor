@@ -1,19 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { ModelIndex } from "../model/index.js";
+import { modelOf } from "../../test/support/model.js";
 import { generateDocument } from "./generate.js";
 import { FakeDiagrams } from "../agent-tools/test-support.js";
 
 describe("#328 reader-facing text for sparse system views", () => {
   it("a one-system model explains each sparse view in plain words", async () => {
-    const index = new ModelIndex();
-    index.setDocument("file:///w/DoDAF.sysml", readFileSync(join(__dirname, "../../resources/dodaf/DoDAF.sysml"), "utf8"));
-    index.setDocument("file:///w/Model.sysml", `package Model { private import DoDAF::*;
+    const index = await modelOf({ ["file:///w/DoDAF.sysml"]: readFileSync(join(__dirname, "../../resources/dodaf/DoDAF.sysml"), "utf8"), ["file:///w/Model.sysml"]: `package Model { private import DoDAF::*;
       #System part def A { doc /* a */ }
       item def Pkt { doc /* i */ }
-      part sos { part a : A; } }`);
-    const out = new Map<string, string>();
+      part sos { part a : A; } }` });
+const out = new Map<string, string>();
     const report = await generateDocument({
       index, root: index.findByQualifiedName("Model")[0]!, folder: "docs/dodaf", imageFormat: "svg", plan: false,
       uriToPath: (u) => (u.startsWith("file:///w/") ? u.slice(10) : undefined),
@@ -32,13 +30,11 @@ describe("#328 reader-facing text for sparse system views", () => {
     expect(report.gaps.some((g) => g.view === "SV-10c" && g.message.includes("add messages"))).toBe(true);
   });
   it("capabilities and a lone action are explained without instructions", async () => {
-    const index = new ModelIndex();
-    index.setDocument("file:///w/DoDAF.sysml", readFileSync(join(__dirname, "../../resources/dodaf/DoDAF.sysml"), "utf8"));
-    index.setDocument("file:///w/Model.sysml", `package Model { private import DoDAF::*;
+    const index = await modelOf({ ["file:///w/DoDAF.sysml"]: readFileSync(join(__dirname, "../../resources/dodaf/DoDAF.sysml"), "utf8"), ["file:///w/Model.sysml"]: `package Model { private import DoDAF::*;
       #Capability part def C1 { doc /* a */ } #Capability part def C2 { doc /* b */ } #Capability part def C3 { doc /* c */ }
       #OperationalActivity action def Lone { doc /* l */ }
-      #System part def A { doc /* a */ } }`);
-    const out = new Map<string, string>();
+      #System part def A { doc /* a */ } }` });
+const out = new Map<string, string>();
     await generateDocument({
       index, root: index.findByQualifiedName("Model")[0]!, folder: "docs/dodaf", imageFormat: "svg", plan: false,
       uriToPath: (u) => (u.startsWith("file:///w/") ? u.slice(10) : undefined),
@@ -51,9 +47,7 @@ describe("#328 reader-facing text for sparse system views", () => {
   });
   it("#341 the structure caption comes from the model, not stored edges", async () => {
     const run = async (body: string) => {
-      const index = new ModelIndex();
-      index.setDocument("file:///w/DoDAF.sysml", readFileSync(join(__dirname, "../../resources/dodaf/DoDAF.sysml"), "utf8"));
-      index.setDocument("file:///w/Model.sysml", `package Model { private import DoDAF::*; ${body} }`);
+      const index = await modelOf({ ["file:///w/DoDAF.sysml"]: readFileSync(join(__dirname, "../../resources/dodaf/DoDAF.sysml"), "utf8"), ["file:///w/Model.sysml"]: `package Model { private import DoDAF::*; ${body} }` });
       const out = new Map<string, string>();
       await generateDocument({
         index, root: index.findByQualifiedName("Model")[0]!, folder: "docs/dodaf", imageFormat: "svg", plan: false,

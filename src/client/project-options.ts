@@ -5,6 +5,8 @@ export interface ProjectSettings {
   exclude: string[];
   libraryPaths: string[];
   ignoreManifest: boolean;
+  /** `sysml.inlayHints.*`: which hint kinds the server computes (all on when absent). */
+  inlayHints?: { inheritedTypes: boolean; implicitSpecializations: boolean; defaultMultiplicities: boolean; resolvedReferences: boolean };
 }
 
 /** Bundled projects the extension ships: name (as in the core's built-in table, D170) to folder, relative to the extension. */
@@ -36,6 +38,7 @@ export function resolveLibraryPaths(entries: readonly string[], firstRoot: strin
 export function initializationOptions(s: ProjectSettings, base: { reverseRequests: boolean; trusted: boolean }, extensionPath: string, firstRoot: string | undefined, exists: (p: string) => boolean): Record<string, unknown> {
   return {
     ...base,
+    ...(s.inlayHints ? { inlayHints: s.inlayHints } : {}),
     exclude: s.exclude,
     libraryPaths: resolveLibraryPaths(s.libraryPaths, firstRoot),
     bundledLibraries: bundledLibraries(extensionPath, exists),
@@ -45,7 +48,7 @@ export function initializationOptions(s: ProjectSettings, base: { reverseRequest
 
 /** Whether a settings change needs the server restarted (these are read once, at initialization). */
 export function affectsServerOptions(affects: (key: string) => boolean): boolean {
-  return ["sysml.exclude", "sysml.libraryPaths", "sysml.project.ignoreManifest"].some(affects);
+  return ["sysml.exclude", "sysml.libraryPaths", "sysml.project.ignoreManifest", "sysml.inlayHints"].some(affects);
 }
 
 /** Folders the dependencies of the open projects live in, as `sysml/projects` reports them. */
@@ -72,4 +75,10 @@ export function initArgs(dir: string, name: string, fromFolder: boolean): string
 export function isDependencyUri(uri: string, inWorkspace: boolean): boolean {
   if (uri.startsWith("sysml-dependency:")) return true;
   return uri.startsWith("file:") && !inWorkspace && /\.(sysml|kerml)$/i.test(uri);
+}
+
+/** A valid `[project].name` (`[a-z0-9][a-z0-9._-]*`) from a folder name: lower case, other characters become `-` (#702). */
+export function defaultProjectName(folder: string): string {
+  const n = folder.toLowerCase().replace(/[^a-z0-9._-]+/g, "-").replace(/^[^a-z0-9]+/, "").replace(/-+$/, "");
+  return n || "project";
 }

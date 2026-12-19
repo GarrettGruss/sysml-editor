@@ -3,10 +3,11 @@
  * ownership, with satisfied by, verification method, verified by and status. Pass/fail results are not part of it.
  * No `vscode`, no DOM.
  */
-import type { Element, ModelReader } from "../model/index.js";
+import type { Element } from "../shared/model/types.js";
+import type { ModelReader } from "../shared/model/reader.js";
 import { numbered } from "./document-model.js";
 import { buildRelations, type Relations } from "./queries.js";
-import { isRequirement } from "./relations.js";
+import { isRequirement } from "../shared/requirement-kind.js";
 import { attributeValue, declaredAttributes, requirementDefinitionChain } from "./matrix-attributes.js";
 import { usagesText, VERIFICATION_METHODS, type MatrixLink, type MatrixRow, type MatrixSummary, type MatrixVM, type MatrixStatus, type VerificationMethod } from "./matrix-shape.js";
 

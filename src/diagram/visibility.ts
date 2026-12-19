@@ -2,9 +2,10 @@
  * Visibility controls kept in the `.sysmld` file (D111): hide, fade and pin per node, the icon and inherited-member toggles, and the
  * exposed package. Pure edits of a document; layout only, so the model is never touched. No `vscode` import.
  */
-import type { Element, ModelReader } from "../model/index.js";
+import type { Element } from "../shared/model/types.js";
+import type { ModelReader } from "../shared/model/reader.js";
 import { addElements } from "./create.js";
-import type { DiagramDocument, DiagramNode } from "./format.js";
+import type { DiagramDocument, DiagramNode } from "../shared/diagram-format.js";
 import { endElement, relationOf } from "./relations.js";
 import { ownedCandidates, resolveDiagram, resolveReference, type ResolveOptions } from "./resolve.js";
 import { applyCompartments, exposedPackage, hidesInherited, isFlagged, showsIcons } from "./style.js";

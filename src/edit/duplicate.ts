@@ -3,12 +3,14 @@
  * unique name, with or without owned contents and the copy's own outgoing references. Several elements make one plan.
  * Connections to elements outside the copy are not duplicated. Nothing here imports `vscode`.
  */
-import { quoteName, type Element, type ModelIndex } from "../model/index.js";
+import { type ModelIndex } from "../model/index.js";
+import { quoteName } from "../shared/model/names.js";
+import { type Element } from "../shared/model/types.js";
 import { declStart } from "./decl.js";
 import { checkElement, describeElement } from "./guard.js";
 import { insertDecls } from "./body.js";
 import { nameClash } from "./insert.js";
-import { nestFamily } from "./nest.js";
+import { nestFamily } from "../shared/nest-family.js";
 import { walkReferences } from "./refscan.js";
 import { lineIndent } from "./text.js";
 import { fail, type PlanOk, type PlanResult, type TextEdit } from "./types.js";

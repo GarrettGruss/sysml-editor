@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { sourceOf } from "../edit/hash.js";
 import type { PlanOk } from "../edit/index.js";
 import { FakeHost } from "./fake-host.js";
-import { ModelService } from "./service.js";
+import { insertedElement, ModelService } from "./service.js";
 
 const U = "file:///w/m.sysml";
 const D1 = "file:///w/closed.sysmld";
@@ -23,6 +23,34 @@ describe("applyExternalPlan (sysml/applyPlan shares the model edit path)", () =>
     const r = await new ModelService(host).applyExternalPlan(rename());
     expect(r.ok).toBe(true);
     expect(host.disk.get(U)).toContain("part def B;");
+  });
+
+  test("a delete plan's diagram items are dropped from the open diagram, not from a closed one", async () => {
+    const host = new FakeHost();
+    host.addDocument(U, TEXT);
+    host.diagramMemory.set(D2, JSON.parse(diagram("P::A")));
+    const at = TEXT.indexOf("  part def A;\n");
+    const plan: PlanOk = { ok: true, description: "Delete P::A", edits: [{ uri: U, range: { start: at, end: at + 14 }, newText: "" }], sources: [sourceOf(U, TEXT)], diagramItems: [{ uri: D2, nodes: ["n1"], edges: [] }, { uri: D1, nodes: ["n1"], edges: [] }] };
+    expect((await new ModelService(host).applyExternalPlan(plan)).ok).toBe(true);
+    expect(host.followedItems).toEqual([{ uri: D2, nodes: ["n1"], edges: [] }]);
+  });
+
+  test("an open diagram is checked against its memory when the plan was made from it, else against its file", async () => {
+    const memory = JSON.parse(diagram("P::A"));
+    memory.nodes[0].x = 333; // unsaved layout: memory and file differ
+    const setup = () => {
+      const host = new FakeHost();
+      host.addDocument(U, TEXT);
+      host.diagramDisk.set(D2, diagram("P::A"));
+      host.diagramMemory.set(D2, structuredClone(memory));
+      return host;
+    };
+    const planFrom = (text: string) => rename(TEXT, { sources: [sourceOf(U, TEXT), sourceOf(D2, text)], diagramUpdates: [{ uri: D2, text: diagram("P::B") }] });
+    const fromMemory = setup();
+    const mem = fromMemory.openDiagramText(D2)!;
+    expect((await new ModelService(fromMemory).applyExternalPlan(planFrom(mem), { memoryDiagrams: true })).ok).toBe(true);
+    expect((await new ModelService(setup()).applyExternalPlan(planFrom(diagram("P::A")))).ok).toBe(true);
+    expect((await new ModelService(setup()).applyExternalPlan(planFrom(mem))).ok).toBe(false);
   });
 
   test("a stale plan changes nothing and is not re-planned", async () => {
@@ -92,5 +120,75 @@ describe("applyExternalPlan (sysml/applyPlan shares the model edit path)", () =>
     expect(host.diagramDisk.get(D1)).toContain("P::B");
     expect(host.diagramDisk.get(D2)).toContain("P::A");
     expect(host.followed.map((f) => f.uri)).toEqual([D2]);
+  });
+
+  test("create-and-place on an open diagram: the node is placed in the same edit, with one undo entry on the diagram", async () => {
+    const host = new FakeHost();
+    host.addDocument(U, TEXT);
+    host.addDiagram(D2, diagram("P::A"), true);
+    const at = TEXT.indexOf("}\n");
+    const plan: PlanOk = { ok: true, description: "Add part x", edits: [{ uri: U, range: { start: at, end: at }, newText: "  part x;\n" }], sources: [sourceOf(U, TEXT)] };
+    const r = await new ModelService(host).applyExternalPlan(plan, { place: { diagram: D2, created: "P::x" } });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.diagramChange).toBeDefined();
+    expect(host.diagramMemory.get(D2)!.nodes.map((n) => n.ref)).toContain("P::x");
+    expect(host.entries.map((e) => e.origin)).toEqual([D2]);
+  });
+
+  test("a server plan that changes only diagram files (placing on a closed diagram) is applied", async () => {
+    const host = new FakeHost();
+    host.addDocument(U, TEXT);
+    host.addDiagram(D1, diagram("P::A"));
+    const plan: PlanOk = { ok: true, description: "Add to Diagram", edits: [], diagramUpdates: [{ uri: D1, text: diagram("P::B") }], sources: [sourceOf(D1, diagram("P::A"))] };
+    expect((await new ModelService(host).applyExternalPlan(plan)).ok).toBe(true);
+    expect(host.diagramDisk.get(D1)).toContain("P::B");
+  });
+});
+
+describe("undo of a server plan reverts what open diagrams took", () => {
+  test("delete with the diagram open, undo: the node is back", async () => {
+    const host = new FakeHost();
+    host.addDocument(U, TEXT);
+    host.addDiagram(D2, diagram("P::A"), true);
+    const svc = new ModelService(host);
+    const at = TEXT.indexOf("  part def A;\n");
+    const plan: PlanOk = { ok: true, description: "Delete P::A", edits: [{ uri: U, range: { start: at, end: at + 14 }, newText: "" }], sources: [sourceOf(U, TEXT)], diagramItems: [{ uri: D2, nodes: ["n1"], edges: [] }] };
+    const r = await svc.applyExternalPlan(plan);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(host.diagramMemory.get(D2)!.nodes).toEqual([]);
+    expect(host.entries.map((e) => e.origin)).toEqual([D2]);
+    expect((await svc.undo(await host.entries[0]!.result)).textReverted).toBe(true);
+    expect(host.disk.get(U)).toBe(TEXT);
+    expect(host.diagramMemory.get(D2)!.nodes.map((n) => n.ref)).toEqual(["P::A"]);
+  });
+
+  test("rename with the diagram open, undo: the reference is back", async () => {
+    const host = new FakeHost();
+    host.addDocument(U, TEXT);
+    host.addDiagram(D2, diagram("P::A"), true);
+    const svc = new ModelService(host);
+    const r = await svc.applyExternalPlan(rename(TEXT, { diagramUpdates: [{ uri: D2, text: diagram("P::B") }], sources: [sourceOf(U, TEXT), sourceOf(D2, diagram("P::A"))] }));
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(host.diagramMemory.get(D2)!.nodes[0]!.ref).toBe("P::B");
+    expect(host.diagramDisk.get(D2)).toContain("P::A");
+    await svc.undo(r);
+    expect(host.disk.get(U)).toBe(TEXT);
+    expect(host.diagramMemory.get(D2)!.nodes[0]!.ref).toBe("P::A");
+  });
+});
+
+describe("insertedElement", () => {
+  test("finds an unnamed relationship by the text the plan inserted", async () => {
+    const host = new FakeHost();
+    const text = "package P {\n  part a;\n  part b;\n  connect a to b;\n}\n";
+    host.addDocument(U, text);
+    const at = text.indexOf("  connect");
+    const el = insertedElement(host.index, [{ uri: U, range: { start: at, end: at }, newText: "  connect a to b;\n" }]);
+    expect(el?.kind).toBe("connect");
+    expect(el?.qualifiedName).toBeUndefined();
+    expect(insertedElement(host.index, [], "P::b")?.name).toBe("b");
   });
 });

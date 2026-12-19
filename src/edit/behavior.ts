@@ -8,12 +8,18 @@
  *   message     `message [name] [of T] from a to b;`, written as `then message ...;` directly after the last
  *               message in time order when there is one, which orders it after that message
  */
-import { analyze, virtualNode, stateActions, isStateKind, inheritedMembers, interactionOf, participantChain, isActionNode, isControlNode, isStateNode, isSynthetic, parseTransition, quoteName, type Element, type ModelIndex, type ModelReader } from "../model/index.js";
+import { type ModelIndex } from "../model/index.js";
+import { analyze, virtualNode, stateActions, isStateKind, interactionOf, participantChain, isActionNode, isControlNode, isStateNode, isSynthetic, parseTransition } from "../shared/model/behavior.js";
+import { inheritedMembers } from "../shared/model/inherited.js";
+import { quoteName } from "../shared/model/names.js";
+import { type Element } from "../shared/model/types.js";
+import { type ModelReader } from "../shared/model/reader.js";
 import { insertDecls } from "./body.js";
 import { deleteEdit, planDeleteElement, refsAndImports } from "./delete.js";
 import { checkElement, describeElement } from "./guard.js";
 import { referenceText, type ImportNeed } from "./refs.js";
-import { referenceFor, referenceKey } from "../diagram/resolve.js";
+import { referenceFor } from "../diagram/resolve.js";
+import { referenceKey } from "../shared/reference-key.js";
 import { insertWithImports } from "./insert.js";
 import { applyEdits, tokenize, isCode } from "./text.js";
 import { fail, type PlanFailure, type PlanOk, type PlanResult, type TextEdit } from "./types.js";

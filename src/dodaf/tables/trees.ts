@@ -1,5 +1,6 @@
 /** OV-4 and OV-5a as indented trees (D78). No `vscode` import. */
-import type { Element, ModelReader } from "../../model/index.js";
+import type { Element } from "../../shared/model/types.js";
+import type { ModelReader } from "../../shared/model/reader.js";
 import type { Gap, Table } from "../render.js";
 import { annotated, descendants, doc, docOrDefinition, dodafNames, isElementLike, label } from "./common.js";
 

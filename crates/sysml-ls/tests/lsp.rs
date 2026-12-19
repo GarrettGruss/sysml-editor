@@ -925,3 +925,154 @@ fn kerml_files_stay_in_the_default_scope() {
     assert!(has(&t, &furi(&dir.join("k.kerml"))), "{t:?}");
     c.stop();
 }
+
+/// `git checkout -- file` writes a temporary file and renames it over the closed file (#754): the model follows.
+#[test]
+fn closed_file_replaced_by_rename_is_reloaded() {
+    let dir = tmp("wf-checkout");
+    let f = dir.join("m.sysml");
+    std::fs::write(&f, GOOD).unwrap();
+    let u = furi(&f);
+    let c = Client::start(&dir);
+    std::thread::sleep(Duration::from_millis(300));
+    let tmpf = dir.join("m.sysml.tmp-checkout");
+    std::fs::write(&tmpf, BAD).unwrap();
+    std::fs::rename(&tmpf, &f).unwrap();
+    assert_eq!(codes(&c.diags(&u)), ["unresolved-name"]);
+    c.stop();
+}
+
+/// A folder deleted and re-created with the same files at once, then the client's late delete notices of the folder and
+/// of its file (#635): the re-created file stays in the model.
+#[test]
+fn quick_folder_delete_and_recreate_keeps_the_files() {
+    let dir = tmp("wf-quick");
+    std::fs::create_dir_all(dir.join("sub")).unwrap();
+    let f = dir.join("sub/n.sysml");
+    std::fs::write(&f, GOOD).unwrap();
+    let u = furi(&f);
+    let mut c = Client::start(&dir);
+    assert!(has(&c.tree(), &u));
+    std::thread::sleep(Duration::from_millis(300));
+    std::fs::remove_dir_all(dir.join("sub")).unwrap();
+    std::fs::create_dir_all(dir.join("sub")).unwrap();
+    std::fs::write(&f, GOOD).unwrap();
+    std::thread::sleep(Duration::from_millis(1000));
+    watched(&c, &furi(&dir.join("sub")), 3);
+    watched(&c, &u, 3);
+    std::thread::sleep(Duration::from_millis(500));
+    assert!(
+        has(&c.tree(), &u),
+        "the late delete notices dropped the re-created file"
+    );
+    c.stop();
+}
+
+/// `git checkout -- file` on a closed file unlinks it and writes a new one at the same path (#754): the model follows,
+/// from the server's own watcher alone (no client notice).
+#[test]
+fn closed_file_unlinked_and_rewritten_is_reloaded() {
+    let dir = tmp("wf-unlink");
+    let f = dir.join("m.sysml");
+    std::fs::write(&f, GOOD).unwrap();
+    let u = furi(&f);
+    let c = Client::start(&dir);
+    std::thread::sleep(Duration::from_millis(300));
+    std::fs::remove_file(&f).unwrap();
+    std::fs::write(&f, BAD).unwrap();
+    assert_eq!(codes(&c.diags(&u)), ["unresolved-name"]);
+    c.stop();
+}
+
+#[test]
+fn inlay_hints_for_a_range_and_settings() {
+    let a = "package P {\n  part def Engine;\n  part def Car { part engine : Engine; }\n  part car : Car {\n    part :>> engine;\n  }\n}\n";
+    let (mut c, ua, _) = nav_setup("inlay", a, B);
+    let all = c.request(
+        "textDocument/inlayHint",
+        json!({"textDocument": {"uri": ua}, "range": {"start": {"line": 0, "character": 0}, "end": {"line": 7, "character": 0}}}),
+    );
+    let labels: Vec<String> = all
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|h| h["label"].as_str().unwrap().to_string())
+        .collect();
+    assert!(labels.contains(&": Engine".to_string()), "{labels:?}");
+    assert!(labels.contains(&":> Parts::Part".to_string()), "{labels:?}");
+    // Only the last body line.
+    let part = c.request(
+        "textDocument/inlayHint",
+        json!({"textDocument": {"uri": ua}, "range": {"start": {"line": 4, "character": 0}, "end": {"line": 5, "character": 0}}}),
+    );
+    let arr = part.as_array().unwrap();
+    assert_eq!(arr.len(), 1, "{part}");
+    assert_eq!(arr[0]["position"]["line"], 4);
+}
+
+#[test]
+fn inlay_hint_kinds_can_be_switched_off() {
+    let a = "package P {\n  part def Engine;\n}\n";
+    let dir = tmp("inlay-off");
+    std::fs::write(dir.join("a.sysml"), a).unwrap();
+    let mut c = Client::start_with(
+        &dir,
+        json!({"inlayHints": {"implicitSpecializations": false}}),
+    );
+    let h = c.request(
+        "textDocument/inlayHint",
+        json!({"textDocument": {"uri": furi(&dir.join("a.sysml"))}, "range": {"start": {"line": 0, "character": 0}, "end": {"line": 3, "character": 0}}}),
+    );
+    assert!(h.as_array().unwrap().is_empty(), "{h}");
+}
+
+#[test]
+fn semantic_tokens_full_and_range() {
+    let a = "package P {\n  part def Engine;\n  part e : Engine;\n}\n";
+    let (mut c, ua, _) = nav_setup("sem", a, B);
+    let init = c.request(
+        "textDocument/semanticTokens/full",
+        json!({"textDocument": {"uri": ua}}),
+    );
+    let d: Vec<u64> = init["data"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|v| v.as_u64().unwrap())
+        .collect();
+    // package P (namespace, declaration), Engine (type, declaration+definition),
+    // e (property, declaration), Engine (type, none).
+    assert_eq!(
+        d,
+        vec![
+            0, 8, 1, 0, 1, //
+            1, 11, 6, 1, 3, //
+            1, 7, 1, 4, 1, //
+            0, 4, 6, 1, 0,
+        ]
+    );
+    let r = c.request(
+        "textDocument/semanticTokens/range",
+        json!({"textDocument": {"uri": ua}, "range": {"start": {"line": 2, "character": 0}, "end": {"line": 3, "character": 0}}}),
+    );
+    assert_eq!(r["data"].as_array().unwrap().len(), 10);
+}
+
+#[test]
+fn unresolved_metadata_tag_is_a_warning_like_in_check() {
+    let dir = tmp("tag");
+    let file = dir.join("a.sysml");
+    let src = "package P {\n  metadata def Known;\n  #Known part def A;\n  #Nope part def B;\n  part def C { @Missing; }\n}\n";
+    std::fs::write(&file, src).unwrap();
+    let uri = furi(&file);
+    let c = Client::start(&dir);
+    c.open(&uri, src);
+    let d = c.diags(&uri);
+    assert_eq!(codes(&d), ["unresolved-name", "unresolved-name"]);
+    assert!(d.iter().all(|x| x["severity"] == 2), "{d:?}");
+    let msgs: Vec<&str> = d.iter().map(|x| x["message"].as_str().unwrap()).collect();
+    assert!(
+        msgs[0].contains("'Nope'") && msgs[1].contains("'Missing'"),
+        "{msgs:?}"
+    );
+}

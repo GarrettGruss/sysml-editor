@@ -914,6 +914,11 @@ function documentView(s: RequirementsState): HTMLElement {
   gapMap = new Map(gapsOf(d).map((g) => [g.key, g]));
   itemCtx = new Map();
   const wrap = h("div", { class: "document", "data-testid": "document" });
+  if (s.canExportDocument) {
+    const exportBtn = h("button", { type: "button", "data-testid": "export-document" }, "Export Document (Markdown)");
+    exportBtn.addEventListener("click", () => intent({ type: "exportDocument", format: "markdown" }));
+    wrap.append(h("div", { class: "doc-export" }, exportBtn));
+  }
   const heading = d.annotated || !d.editable
     ? h("h1", { "data-testid": "doc-title" }, d.title)
     : h("h1", { "data-testid": "doc-title" }, field(d.rootQn + "|heading", d.title, { label: "Document heading", editable: d.editable, className: "heading doc-heading" }, (v, expected) => intent({ type: "setHeading", qn: d.rootQn, value: v, expected })));

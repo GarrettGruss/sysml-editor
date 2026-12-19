@@ -1,8 +1,11 @@
-import { quoteName, type Element, type ModelIndex } from "../model/index.js";
+import { type ModelIndex } from "../model/index.js";
+import { quoteName } from "../shared/model/names.js";
+import { type Element } from "../shared/model/types.js";
 import { checkElement, describeElement } from "./guard.js";
 import { insertWithImports, nameClash } from "./insert.js";
 import { detectIndentUnit } from "./text.js";
-import { escapeTerminator, newCommentDecl, trimBlankLines } from "./comment.js";
+import { newCommentDecl, trimBlankLines } from "./comment.js";
+import { escapeTerminator } from "../shared/terminator.js";
 import { enclosingPackage, referenceText, widenToPackageImport, type ImportNeed } from "./refs.js";
 import { fail, type PlanFailure, type PlanResult } from "./types.js";
 import { validatePlan } from "./validate.js";

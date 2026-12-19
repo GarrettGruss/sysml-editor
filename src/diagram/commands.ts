@@ -1,8 +1,9 @@
 /** The VS Code side of the diagram commands: tree actions, "New Diagram…", pickers and the diagram file watcher. */
 import * as vscode from "vscode";
 import { registerCommand } from "../command-events.js";
-import type { Element, ModelReader } from "../model/index.js";
-import { isLibraryUri } from "../model/index.js";
+import type { Element } from "../shared/model/types.js";
+import type { ModelReader } from "../shared/model/reader.js";
+import { isLibraryUri } from "../shared/model/library-uri.js";
 import type { ModelNode } from "../tree/tree-model.js";
 import { resolveNode } from "../tree/tree-model.js";
 import type { WorkspaceModel } from "../workspace/workspace-model.js";
@@ -12,11 +13,11 @@ import { VIEW_TYPE } from "./diagram-editor.js";
 import { DiagramFileIndex } from "./diagram-index.js";
 import type { AlignCommand, NodeCommand } from "./protocol.js";
 import { readSettled } from "./read-settled.js";
-import { serializeDiagram, type DiagramDocument, type DiagramKind } from "./format.js";
+import { serializeDiagram, type DiagramDocument, type DiagramKind } from "../shared/diagram-format.js";
 import { KIND_LABELS, defaultDiagramFileName, fileRoots, listElements, uniqueFileName } from "./new-diagram.js";
-import { uriKey } from "../workspace/uri-key.js";
+import { uriKey } from "../uri-key.js";
 import { makeSourceMapper } from "./resolve.js";
-import { HIDDEN_FOLDERS_GLOB, makeIndexFilter } from "../workspace/exclude.js";
+import { HIDDEN_FOLDERS_GLOB, makeIndexFilter } from "../util/exclude.js";
 import { showError, showInfo, showWarning } from "../ui-messages.js";
 import { shownIn } from "./shown-in.js";
 
@@ -172,7 +173,9 @@ export async function newDiagram(deps: DiagramCommandDeps, arg?: ModelNode | vsc
   }
   const name = uniqueFileName(defaultDiagramFileName(element.name ?? "diagram"), (n) => taken.has(n));
   const uri = vscode.Uri.joinPath(dir, name);
-  const doc: DiagramDocument = createDiagram(readIndex(deps), element.qualifiedName, kind, { sourceOf: makeSourceMapper(folder?.uri.toString()) });
+  const created: DiagramDocument = createDiagram(readIndex(deps), element.qualifiedName, kind, { sourceOf: makeSourceMapper(folder?.uri.toString()) });
+  // `sysml.diagram.quickHandles` (default on) sets the quick-handle toggle of a new diagram (#680).
+  const doc: DiagramDocument = vscode.workspace.getConfiguration("sysml").get<boolean>("diagram.quickHandles", true) === false ? { ...created, style: { ...created.style, quickHandles: false } } : created;
   await deps.diagrams.openNew(uri, serializeDiagram(doc));
   return uri;
 }
@@ -300,6 +303,7 @@ const NODE_COMMANDS: readonly (readonly [string, NodeCommand])[] = [
   ["displayRelated", "displayRelated"],
   ["styleNodes", "nodeStyle"],
   ["setFrame", "frame"],
+  ["setLegend", "legend"],
   ["setBanner", "banner"],
   ["hideNodes", "hide"],
   ["fadeNodes", "fade"],

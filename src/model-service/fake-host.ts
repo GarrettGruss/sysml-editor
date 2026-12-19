@@ -1,15 +1,22 @@
 /** An in-memory `ModelHost` for tests (not part of the extension bundle). */
 import { applyEdits, groupByUri, sourceMatches, type DiagramUpdate, type LoadedDiagram, type PlanSource, type TextEdit } from "../edit/index.js";
 import { ModelIndex } from "../model/index.js";
-import { parseDiagram, serializeDiagram, type DiagramDocument } from "../diagram/format.js";
+import { testPlanner } from "../../test/support/plan-server.js";
+import { plannedFollow, structuralChange } from "../diagram/planned-change.js";
+import { parseDiagram, serializeDiagram, type DiagramDocument } from "../shared/diagram-format.js";
 import { makeSourceMapper } from "../diagram/resolve.js";
 import type { DiagramChange } from "./diagram-changes.js";
 import type { ApplyOutcome, ForceOutcome, ModelHost, OpOk } from "./service.js";
 
 export class FakeHost implements ModelHost {
   readonly index: ModelIndex;
-  serverPlan?: ModelHost["serverPlan"];
-  serverPreview?: ModelHost["serverPreview"];
+  /** The Rust server plans every edit: its planner is fed the documents of `buffers` (see `test/support/plan-server.ts`). */
+  private readonly server = testPlanner(this, () => new Map([...this.buffers].filter(([u]) => /\.(sysml|kerml)$/.test(u))));
+  serverPlan: ModelHost["serverPlan"] = (intent, diagrams) => this.server.planner.plan(intent, diagrams);
+  serverPreview: ModelHost["serverPreview"] = (params) => this.server.planner.preview(params);
+  planText(uri: string): string | undefined {
+    return this.server.textOf(uri);
+  }
 
   constructor(index: ModelIndex = new ModelIndex()) {
     this.index = index;
@@ -58,6 +65,11 @@ export class FakeHost implements ModelHost {
 
   async sync(): Promise<void> {
     for (const [uri, text] of this.buffers) this.index.setDocument(uri, text);
+  }
+
+  openDiagramText(uri: string): string | undefined {
+    const d = this.diagramMemory.get(uri);
+    return d ? serializeDiagram(d) : undefined;
   }
 
   async currentText(uri: string): Promise<string | undefined> {
@@ -145,10 +157,28 @@ export class FakeHost implements ModelHost {
   /** Planned updates an open diagram followed in memory. */
   readonly followed: { uri: string; text: string }[] = [];
 
-  async followOpenDiagram(uri: string, text: string): Promise<boolean> {
-    if (!this.diagramMemory.has(uri)) return false;
+  async followOpenDiagram(uri: string, text: string): Promise<false | { change?: DiagramChange }> {
+    const cur = this.diagramMemory.get(uri);
+    if (!cur) return false;
     this.followed.push({ uri, text });
-    return true;
+    const next = parseDiagram(text);
+    if (!next.ok) return {};
+    // As the diagram editor: the open diagram takes the references and the nodes and lines, in memory.
+    const { change } = plannedFollow(cur, next.doc, uri);
+    if (change) this.diagramMemory.set(uri, change.apply(cur, { uri, sourceOf: makeSourceMapper("file:///w") }));
+    return change ? { change } : {};
+  }
+
+  readonly followedItems: { uri: string; nodes: readonly string[]; edges: readonly string[] }[] = [];
+
+  async followOpenDiagramItems(uri: string, items: { nodes: readonly string[]; edges: readonly string[] }): Promise<false | { change?: DiagramChange }> {
+    const cur = this.diagramMemory.get(uri);
+    if (!cur) return false;
+    this.followedItems.push({ uri, ...items });
+    const gone = new Set([...items.nodes, ...items.edges]);
+    const change = structuralChange(cur, { ...cur, nodes: cur.nodes.filter((n) => !gone.has(n.id)), edges: cur.edges.filter((e) => !gone.has(e.id)) }, uri);
+    if (change) this.diagramMemory.set(uri, change.apply(cur, { uri, sourceOf: makeSourceMapper("file:///w") }));
+    return change ? { change } : {};
   }
 
   async writeDiagramFiles(updates: readonly DiagramUpdate[]): Promise<void> {

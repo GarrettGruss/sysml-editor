@@ -5,7 +5,7 @@
  * lists and annotations are skipped; it never reports syntax errors and never throws.
  * No `vscode` and no ANTLR in this file.
  */
-import { processDocComment, quoteName, unquoteName } from "./names.js";
+import { processDocComment, quoteName, unquoteName } from "../shared/model/names.js";
 import type {
   DocumentModel,
   DocumentParser,
@@ -15,7 +15,7 @@ import type {
   SourcePosition,
   SourceRange,
   Visibility,
-} from "./types.js";
+} from "../shared/model/types.js";
 
 // ---------------------------------------------------------------- tokenizer
 

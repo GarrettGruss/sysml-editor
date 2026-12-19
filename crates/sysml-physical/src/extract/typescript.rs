@@ -4,7 +4,7 @@ use tree_sitter::Node;
 pub struct TypeScriptExtractor;
 
 fn module_symbol(path: &str) -> String {
-    let p = ["tsx", "mts", "cts", "ts"]
+    let p = ["tsx", "mts", "cts", "ts", "mjs", "cjs", "js"]
         .iter()
         .find_map(|e| path.strip_suffix(&format!(".{e}")))
         .unwrap_or(path);
@@ -30,7 +30,7 @@ impl Extractor for TypeScriptExtractor {
         "typescript"
     }
     fn extensions(&self) -> &'static [&'static str] {
-        &["ts", "tsx", "mts", "cts"]
+        &["ts", "tsx", "mts", "cts", "js", "mjs", "cjs"]
     }
 
     fn extract(&self, path: &str, source: &str) -> Result<FileFacts, String> {
@@ -44,7 +44,11 @@ impl Extractor for TypeScriptExtractor {
         let dir = path.rsplit_once('/').map(|x| x.0).unwrap_or("");
         let mut f = FileFacts {
             path: path.to_string(),
-            language: "typescript",
+            language: if matches!(path.rsplit('.').next(), Some("js" | "mjs" | "cjs")) {
+                "javascript"
+            } else {
+                "typescript"
+            },
             module: module.clone(),
             key: module.clone(),
             imports: Vec::new(),
@@ -114,7 +118,7 @@ fn add_import(s: Node, src: &str, dir: &str, f: &mut FileFacts) {
         return;
     }
     let p = join_rel(dir, raw);
-    let p = ["tsx", "mts", "cts", "ts", "js"]
+    let p = ["tsx", "mts", "cts", "ts", "mjs", "cjs", "js"]
         .iter()
         .find_map(|e| p.strip_suffix(&format!(".{e}")).map(String::from))
         .unwrap_or(p);

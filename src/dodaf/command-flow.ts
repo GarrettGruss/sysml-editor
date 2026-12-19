@@ -1,5 +1,6 @@
 /** The picker flow of `SysML: Generate DoDAF Document`, without `vscode`, so it runs under test. */
-import { isLibraryUri, type ModelReader } from "../model/index.js";
+import { isLibraryUri } from "../shared/model/library-uri.js";
+import { type ModelReader } from "../shared/model/reader.js";
 import type { ToolResult } from "../agent-tools/types.js";
 import { DEFAULT_FOLDER, MISSING_LIBRARY_MESSAGE } from "./generate.js";
 
@@ -20,7 +21,7 @@ export function rootCandidates(index: ModelReader): string[] {
   const out: string[] = [];
   for (const uri of index.uris()) {
     if (isLibraryUri(uri) || index.isReadOnly(uri)) continue;
-    for (const e of index.getDocument(uri)?.model.roots ?? []) if (e.kind === "package" && e.qualifiedName) out.push(e.qualifiedName);
+    for (const e of index.getDocument(uri)?.model.roots ?? []) if (e.kind === "package" && e.qualifiedName && e.qualifiedName !== "DoDAF") out.push(e.qualifiedName);
   }
   return out.sort();
 }

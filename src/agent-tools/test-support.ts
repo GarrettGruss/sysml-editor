@@ -1,7 +1,7 @@
 /** Test support: a diagram service over memory (not part of the extension bundle). */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { parseDiagram, type DiagramDocument } from "../diagram/format.js";
+import { parseDiagram, type DiagramDocument } from "../shared/diagram-format.js";
 import { makeSourceMapper } from "../diagram/resolve.js";
 import { ToolError, type DiagramFileInfo, type DiagramImage, type DiagramService, type EditorState, type DiagramWriteResult } from "./types.js";
 
@@ -66,8 +66,8 @@ export class FakeDiagrams implements DiagramService {
     if (this.open.has(path)) this.unsaved.add(path);
     return { applied: this.open.has(path) ? "editor" : "file", doc: next, sourceOf, path };
   }
-  layoutDirections: Array<"down" | "right" | undefined> = [];
-  async layout(path: string, direction?: "down" | "right"): Promise<DiagramWriteResult> {
+  layoutDirections: Array<"down" | "right" | "left" | "up" | undefined> = [];
+  async layout(path: string, direction?: "down" | "right" | "left" | "up"): Promise<DiagramWriteResult> {
     this.layoutDirections.push(direction);
     const cur = this.get(path);
     this.laidOut.push(path);

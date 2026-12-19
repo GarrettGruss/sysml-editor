@@ -1,5 +1,7 @@
-import type { Element, ModelIndex, ModelReader } from "../model/index.js";
-import type { DiagramDocument, DiagramProblem } from "../diagram/format.js";
+import type { ModelIndex } from "../model/index.js";
+import type { Element } from "../shared/model/types.js";
+import type { ModelReader } from "../shared/model/reader.js";
+import type { DiagramDocument, DiagramProblem } from "../shared/diagram-format.js";
 import type { CrossingMeasure } from "../diagram/crossing-store.js";
 import type { SourceMapper } from "../diagram/resolve.js";
 import type { ModelService } from "../model-service/service.js";
@@ -117,7 +119,7 @@ export interface DiagramService {
   /** The selections made in the Model tree, the requirements editor and a text editor, and the surface used last (#403). */
   surfaces?(): SurfaceSnapshot;
   /** Open diagram: the Auto-layout command (undoable, unsaved). Closed: stored positions are cleared in the file. */
-  layout(path: string, direction?: "down" | "right"): Promise<DiagramWriteResult>;
+  layout(path: string, direction?: "down" | "right" | "left" | "up"): Promise<DiagramWriteResult>;
   /** Open diagram without unsaved changes: reloads its editor from the file on disk (used after the file was recreated). False when not open, dirty or not reloaded. */
   reload?(path: string): Promise<boolean>;
 }

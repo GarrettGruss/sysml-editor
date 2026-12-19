@@ -1,15 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { ModelIndex } from "../model/index.js";
+import { modelOf } from "../../test/support/model.js";
 import { deleteFileConfirmation, referencesToFile } from "./delete-file.js";
 
+const index = await modelOf({
+  "file:///w/vehicle.sysml": "package V { part def Engine; part def Own { part e : Engine; } }",
+  "file:///w/system.sysml": "package S { private import V::*; part def Car { part engine : Engine; } }",
+  "file:///w/other.sysml": "package O { part def Z; }",
+});
 describe("referencesToFile", () => {
-  const make = () => {
-    const index = new ModelIndex();
-    index.setDocument("file:///w/vehicle.sysml", "package V { part def Engine; part def Own { part e : Engine; } }");
-    index.setDocument("file:///w/system.sysml", "package S { private import V::*; part def Car { part engine : Engine; } }");
-    index.setDocument("file:///w/other.sysml", "package O { part def Z; }");
-    return index;
-  };
+  const make = () => index;
   it("counts references from other files, not from the file itself", () => {
     const r = referencesToFile(make(), "file:///w/vehicle.sysml");
     expect(r.files.map((f) => f.uri)).toEqual(["file:///w/system.sysml"]);

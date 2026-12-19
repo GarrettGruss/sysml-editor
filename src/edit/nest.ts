@@ -2,7 +2,11 @@
  * Nesting by drop (design D33): move the declaration of a state, action or part into another owner, and rewrite
  * the references that would stop resolving to it, or refuse with a reason. Nothing here imports `vscode`.
  */
-import { isLibraryUri, quoteName, splitQualified, type Element, type ModelIndex } from "../model/index.js";
+import { nestFamily } from "../shared/nest-family.js";
+import { type ModelIndex } from "../model/index.js";
+import { isLibraryUri } from "../shared/model/library-uri.js";
+import { quoteName, splitQualified } from "../shared/model/names.js";
+import { type Element } from "../shared/model/types.js";
 import { describeElement } from "./guard.js";
 import { namedOwnerQn } from "./rename.js";
 import { declsOf, resolutionKey, scanReferences, snapshotResolutions, walkReferences } from "./refscan.js";
@@ -10,16 +14,6 @@ import { planMoveMember } from "./requirements.js";
 import { applyEdits, groupByUri } from "./text.js";
 import { fail, type PlanOk, type PlanResult, type TextEdit } from "./types.js";
 import { checkResolutionPreserved, mapOffset, validatePlan } from "./validate.js";
-
-type Family = "state" | "action" | "part";
-
-/** The family of declarations that nest into each other, or undefined for kinds that do not nest by dropping. */
-export function nestFamily(kind: string): Family | undefined {
-  if (kind === "state" || kind === "state def" || kind.endsWith(" state")) return "state";
-  if (kind === "action" || kind === "action def" || kind.endsWith(" action")) return "action";
-  if (kind === "part" || kind === "part def") return "part";
-  return undefined;
-}
 
 const isPackage = (e: Element) => e.kind === "package" || e.kind.endsWith(" package");
 

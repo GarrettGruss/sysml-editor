@@ -2,15 +2,15 @@
 import * as vscode from "vscode";
 import { entryExists, fsPathToToolPath, resolveToolPath, type FolderInfo } from "../agent-paths.js";
 import { SurfaceTracker, type SurfaceSnapshot } from "../agent-tools/editor-surfaces.js";
-import { validateDiagramPath } from "../agent-tools/diagram-tools.js";
+import { validateDiagramPath } from "./agent/diagram-tools.js";
 import { ToolError, type DiagramContent, type EditorState, type DiagramFileInfo, type DiagramImage, type DiagramService, type DiagramWriteResult } from "../agent-tools/types.js";
 import { crossingStore } from "./crossing-store.js";
 import { diagramTargetFolder, type DiagramFiles } from "./commands.js";
 import type { DiagramEditorProvider } from "./diagram-editor.js";
 import { applyDiagramStyle } from "./edits.js";
-import { parseDiagram, serializeDiagram, type DiagramDocument } from "./format.js";
+import { parseDiagram, serializeDiagram, type DiagramDocument } from "../shared/diagram-format.js";
 import { defaultDiagramFileName, uniqueFileName } from "./new-diagram.js";
-import { makeIndexFilter } from "../workspace/exclude.js";
+import { makeIndexFilter } from "../util/exclude.js";
 import { writeIfUnchanged } from "./agent-guards.js";
 import { createDiagramFile, writeDiagramFile } from "./write-uri.js";
 import { makeSourceMapper, type SourceMapper } from "./resolve.js";
@@ -212,7 +212,7 @@ export class VsCodeDiagramService implements DiagramService {
     return true;
   }
 
-  layout(path: string, direction?: "down" | "right"): Promise<DiagramWriteResult> {
+  layout(path: string, direction?: "down" | "right" | "left" | "up"): Promise<DiagramWriteResult> {
     return this.serial(async () => {
       const uri = await this.toUri(path);
       const sourceOf = sourceMapperFor(uri);
