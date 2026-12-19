@@ -23,6 +23,19 @@ use clap::error::ErrorKind;
 use clap::Parser;
 
 fn main() {
+    // clap builds the whole command tree on the stack; Windows gives the main thread only 1 MiB, which a debug
+    // build of this CLI overflows (STATUS_STACK_OVERFLOW). Run on a thread with a larger stack everywhere.
+    let worker = std::thread::Builder::new()
+        .name("sysml-main".into())
+        .stack_size(16 * 1024 * 1024)
+        .spawn(run)
+        .expect("start the main thread");
+    if worker.join().is_err() {
+        std::process::exit(101);
+    }
+}
+
+fn run() {
     let cli = match args::Cli::try_parse() {
         Ok(cli) => cli,
         Err(err) => {

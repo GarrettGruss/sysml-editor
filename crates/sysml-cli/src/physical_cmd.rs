@@ -41,17 +41,45 @@ pub fn run(ws: &Path, base: &Path, action: &PhysicalAction) -> Outcome {
         PhysicalAction::Allocate {
             logical,
             physical,
+            glob,
+            batch,
             remove,
             file,
-        } => allocate(
-            ws,
-            AllocateOptions {
-                logical: logical.clone(),
-                physical: physical.clone(),
-                remove: *remove,
-                file: Some(file.clone()),
-            },
-        ),
+        } => {
+            let batch = match batch {
+                None => Vec::new(),
+                Some(f) => {
+                    let text = if f == "-" {
+                        let mut t = String::new();
+                        if let Err(e) = std::io::Read::read_to_string(&mut std::io::stdin(), &mut t)
+                        {
+                            return io_error(format!("stdin: {e}"));
+                        }
+                        t
+                    } else {
+                        match std::fs::read_to_string(base.join(f)) {
+                            Ok(t) => t,
+                            Err(e) => return io_error(format!("{f}: {e}")),
+                        }
+                    };
+                    match sysml_physical::allocate::parse_batch(&text) {
+                        Ok(b) => b,
+                        Err(e) => return usage(e),
+                    }
+                }
+            };
+            allocate(
+                ws,
+                AllocateOptions {
+                    logical: logical.clone().unwrap_or_default(),
+                    physical: physical.clone(),
+                    globs: glob.clone(),
+                    batch,
+                    remove: *remove,
+                    file: Some(file.clone()),
+                },
+            )
+        }
         PhysicalAction::Check { strict } => check(ws, *strict),
     }
 }
