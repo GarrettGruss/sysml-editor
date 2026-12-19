@@ -1282,14 +1282,19 @@ fn edit(
     Ok((Out::Json(Value::Object(out)), plan))
 }
 
+fn check_direction(dir: Option<&Value>) -> Result<(), String> {
+    match dir {
+        Some(d) if !matches!(d.as_str(), Some("down" | "right" | "left" | "up")) => {
+            Err("direction must be \"down\", \"right\", \"left\" or \"up\".".into())
+        }
+        _ => Ok(()),
+    }
+}
+
 fn layout(ctx: &ToolContext, a: &Value) -> Handled {
     writable(ctx)?;
     let dir = a.get("direction");
-    if let Some(d) = dir {
-        if d != "down" && d != "right" {
-            return Err("direction must be \"down\" or \"right\".".into());
-        }
-    }
+    check_direction(dir)?;
     let path = checked_path(a)?;
     edit(
         ctx,
@@ -2013,5 +2018,20 @@ mod frame_tests {
                 .len(),
             500
         );
+    }
+}
+
+#[cfg(test)]
+mod layout_direction_tests {
+    use super::*;
+
+    #[test]
+    fn layout_direction_accepts_four_values_and_rejects_others() {
+        for d in ["down", "right", "left", "up"] {
+            assert!(check_direction(Some(&json!(d))).is_ok(), "{d}");
+        }
+        assert!(check_direction(None).is_ok());
+        let err = check_direction(Some(&json!("sideways"))).unwrap_err();
+        assert!(err.contains("\"left\" or \"up\""), "{err}");
     }
 }

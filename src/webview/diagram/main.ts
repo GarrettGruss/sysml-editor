@@ -188,10 +188,10 @@ function toolbar(): void {
   renderer.onLassoModeChange = (on) => { lasso.setAttribute("aria-pressed", String(on)); lasso.classList.toggle("active", on); };
   bar.append(lasso);
   add("Auto-layout", "Auto-layout: arrange the selected elements again (all of them when none is selected)", () => void autoLayout().catch(fail));
-  add("Direction", "Toggle the layout direction between down and right; use Auto-layout to apply it", () => {
+  add("Direction", "Cycle the layout direction (down, right, up, left); use Auto-layout to apply it", () => {
     const k = current?.kind;
     const cur = current?.layoutDirection ?? (k === "actionFlow" || k === "stateTransition" ? "down" : "right");
-    post({ type: "edit", edit: { kind: "style", layoutDirection: cur === "down" ? "right" : "down" } });
+    post({ type: "edit", edit: { kind: "style", layoutDirection: cur === "down" ? "right" : cur === "right" ? "up" : cur === "up" ? "left" : "down" } });
   });
   add("View", "View options: icons, inherited members, filter, expose a package, show hidden nodes", () => viewMenu(bar));
   const toggle = (label: string, title: string, key: "snap" | "helpers", on: boolean, set: (on: boolean) => void) => {

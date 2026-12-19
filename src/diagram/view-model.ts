@@ -152,7 +152,7 @@ export interface ViewModel {
   /** Whether the Requirements View draws containment edges for owned requirements (D73). */
   containment?: boolean;
   /** Layout direction from the diagram style (D71); absent means the kind's default. */
-  layoutDirection?: "down" | "right";
+  layoutDirection?: "down" | "right" | "left" | "up";
   /** Sequence views: alternatives over message rows (D75). */
   fragments?: SeqFragment[];
   /** View options kept in the diagram file (D111): SysML icons on the nodes, the exposed package, how many nodes are hidden. */
