@@ -6,7 +6,8 @@ import { derivationOf, allDerivations } from "../requirements/relations.js";
 import { applyEdits, groupByUri } from "./text.js";
 import { planAddParagraph, planAddSection, planDerivation, planMoveMember, planRemoveDerivation, planRemoveSatisfy, planRemoveVerify, planVerify } from "./requirements.js";
 import { planSetDocumentation } from "./props.js";
-import { commentBodyText, escapeTerminator, planSetCommentBody, unescapeTerminator } from "./comment.js";
+import { commentBodyText, planSetCommentBody } from "./comment.js";
+import { escapeTerminator, unescapeTerminator } from "../shared/terminator.js";
 import type { PlanResult } from "./types.js";
 
 const URI = "file:///w/m.sysml";

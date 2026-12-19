@@ -3,8 +3,9 @@
  * verify and derivation relationships. No `vscode`, no DOM.
  */
 import type { Element, ModelReader } from "../model/index.js";
-import { unescapeTerminator } from "../edit/comment.js";
-import { allDerivations, isNegatedSatisfy, isRequirement, isVerifyStatement, satisfyParts, verificationCaseOf, verifiedRequirement } from "./relations.js";
+import { unescapeTerminator } from "../shared/terminator.js";
+import { allDerivations, isNegatedSatisfy, isVerifyStatement, satisfyParts, verificationCaseOf, verifiedRequirement } from "./relations.js";
+import { isRequirement } from "../shared/requirement-kind.js";
 
 export interface SatisfyRel {
   statement: Element;

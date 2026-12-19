@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type { DiagramDocument } from "./format.js";
+import type { DiagramDocument } from "../shared/diagram-format.js";
 import { DiagramState } from "./session.js";
-import { serializeDiagram } from "./format.js";
+import { serializeDiagram } from "../shared/diagram-format.js";
 import { activeAspect, applyAspect, applyCompartments, aspectsOf, deleteAspect, keepNewNodesVisible, saveAspect, visibleDocument } from "./style.js";
 
 const doc: DiagramDocument = {

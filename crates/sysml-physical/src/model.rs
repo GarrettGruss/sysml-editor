@@ -328,11 +328,12 @@ pub fn extract_files(
     if langs.is_empty() {
         return Err("no language given: pass --lang or set `languages` in [physical]".into());
     }
+    let excludes = cfg.excludes();
     let mut exts = Vec::new();
     for l in &langs {
         let e = if l == "rust" {
             let crates =
-                crate::extract::discover_crates(root, &cfg.roots, &|p| any_match(&cfg.exclude, p));
+                crate::extract::discover_crates(root, &cfg.roots, &|p| any_match(&excludes, p));
             Box::new(crate::extract::RustExtractor { crates }) as Box<dyn crate::extract::Extractor>
         } else {
             extractor_for(l).ok_or_else(|| format!("unsupported language `{l}`"))?
@@ -347,6 +348,12 @@ pub fn extract_files(
             .collect::<Vec<_>>()
             .join("/")
     };
+    let tracked = if cfg.gitignore {
+        git_visible(root)
+    } else {
+        None
+    };
+    let visible = |path: &str| tracked.as_ref().is_none_or(|t| t.contains(path));
     let mut seen = BTreeSet::new();
     let mut out = Vec::new();
     let canon_root = root
@@ -371,7 +378,7 @@ pub fn extract_files(
                 if e.depth() == 0 || !e.file_type().is_dir() {
                     return true;
                 }
-                !any_match(&cfg.exclude, &format!("{}/_", rel(e.path())))
+                !any_match(&excludes, &format!("{}/_", rel(e.path())))
             });
         for ent in walker {
             let ent = ent.map_err(|e| e.to_string())?;
@@ -387,7 +394,7 @@ pub fn extract_files(
             let Some(x) = exts.iter().find(|x| x.extensions().contains(&ext)) else {
                 continue;
             };
-            if !any_match(&cfg.include, &path) || any_match(&cfg.exclude, &path) {
+            if !any_match(&cfg.include, &path) || any_match(&excludes, &path) || !visible(&path) {
                 continue;
             }
             if !seen.insert(path.clone()) {
@@ -397,7 +404,106 @@ pub fn extract_files(
             out.push(x.extract(&path, &src).map_err(|e| format!("{path}: {e}"))?);
         }
     }
+    // File-level elements (`files`): any file type, no symbols. A file an extractor read keeps its
+    // module element.
+    for pat in &cfg.files {
+        for path in files_matching(root, pat)? {
+            if any_match(&excludes, &path) || !visible(&path) || !seen.insert(path.clone()) {
+                continue;
+            }
+            let src =
+                std::fs::read_to_string(root.join(&path)).map_err(|e| format!("{path}: {e}"))?;
+            out.push(FileFacts {
+                path: path.clone(),
+                language: "file",
+                module: path.clone(),
+                key: path.clone(),
+                imports: Vec::new(),
+                symbols: Vec::new(),
+                hash: crate::extract::file_hash(&src, true),
+            });
+        }
+    }
     Ok(out)
+}
+
+/// Files below `root` that match `pattern`. The walk starts at the literal folder prefix of the
+/// pattern and goes only as deep as the pattern, so `esbuild.mjs` never walks the repository.
+fn files_matching(root: &Path, pattern: &str) -> Result<Vec<String>, String> {
+    let pat = pattern.trim_start_matches("./");
+    let segs: Vec<&str> = pat.split('/').collect();
+    let is_glob = |s: &str| s.contains(['*', '?', '{']);
+    let lit = segs
+        .iter()
+        .take(segs.len() - 1)
+        .take_while(|s| !is_glob(s))
+        .count();
+    let dir = segs[..lit].join("/");
+    let depth = if pat.contains("**") {
+        usize::MAX
+    } else {
+        segs.len() - lit
+    };
+    let base = root.join(&dir);
+    if !base.is_dir() || crate::config::root_escapes(&dir) {
+        return Ok(Vec::new());
+    }
+    // A pattern without `/` names a file of the source folder, not a file at any depth.
+    let anchored = if segs.len() == 1 {
+        format!("**/{pat}")
+    } else {
+        pat.to_string()
+    };
+    let mut out = Vec::new();
+    for ent in walkdir::WalkDir::new(&base)
+        .max_depth(depth)
+        .sort_by_file_name()
+    {
+        let ent = ent.map_err(|e| e.to_string())?;
+        if !ent.file_type().is_file() {
+            continue;
+        }
+        let path = ent
+            .path()
+            .strip_prefix(root)
+            .unwrap_or(ent.path())
+            .components()
+            .map(|c| c.as_os_str().to_string_lossy().into_owned())
+            .collect::<Vec<_>>()
+            .join("/");
+        if crate::glob::glob_match(&anchored, &path) {
+            out.push(path);
+        }
+    }
+    Ok(out)
+}
+
+/// Paths (relative to `root`, `/` separated) that git tracks or that are untracked but not
+/// ignored. `None` when `root` is not in a git work tree or git is unavailable.
+fn git_visible(root: &Path) -> Option<BTreeSet<String>> {
+    let o = std::process::Command::new("git")
+        .arg("-C")
+        .arg(root)
+        .args([
+            "ls-files",
+            "-z",
+            "--cached",
+            "--others",
+            "--exclude-standard",
+        ])
+        .stderr(std::process::Stdio::null())
+        .output()
+        .ok()?;
+    if !o.status.success() {
+        return None;
+    }
+    Some(
+        String::from_utf8_lossy(&o.stdout)
+            .split('\0')
+            .filter(|p| !p.is_empty())
+            .map(String::from)
+            .collect(),
+    )
 }
 
 /// Extract the physical model of the source tree under `root`.

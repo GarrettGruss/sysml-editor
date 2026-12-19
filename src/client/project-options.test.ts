@@ -73,6 +73,15 @@ describe("dependency documents in the extension index (#704)", () => {
   });
 });
 
+import { defaultProjectName } from "./project-options.js";
+describe("defaultProjectName", () => {
+  it("makes a valid name from a folder name", () => {
+    expect(defaultProjectName("My Model (v2)")).toBe("my-model-v2");
+    expect(defaultProjectName("___")).toBe("project");
+    expect(defaultProjectName("app")).toBe("app");
+  });
+});
+
 describe("inlay hint options", () => {
   it("are passed to the server when given", () => {
     const hints = { inheritedTypes: true, implicitSpecializations: false, defaultMultiplicities: true, resolvedReferences: true };

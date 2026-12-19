@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createDiagram, addElement } from "../diagram/create.js";
-import { parseDiagram, serializeDiagram, type DiagramDocument } from "../diagram/format.js";
+import { parseDiagram, serializeDiagram, type DiagramDocument } from "../shared/diagram-format.js";
 import { ModelIndex, type DetailsProvider, type Element } from "../model/index.js";
 import { defaultDocumentParser } from "../model/index.js";
 import {

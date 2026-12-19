@@ -5,12 +5,12 @@
 import { analyze, inheritedFrom, inheritedMembers, interactionOf, isLibraryUri, isSynthetic, isVariant, isVariation, stateActions, isStateKind, type Element, type ModelReader } from "../model/index.js";
 import { dodafTag, isRefUsage } from "../dodaf/library.js";
 import { dodafNames } from "../dodaf/tables/common.js";
-import type { DiagramDocument, DiagramKind, DiagramNode, EdgeSnaps, ElementReference, LabelLayout, Point } from "./format.js";
+import type { DiagramDocument, DiagramKind, DiagramNode, EdgeSnaps, ElementReference, LabelLayout, Point } from "../shared/diagram-format.js";
 import type { Resolution } from "./resolve.js";
 import { endElement, relationOf } from "./relations.js";
 import { allocationLines, type IdResolver } from "./allocation-lines.js";
-import { nestFamily } from "../edit/nest.js";
-import { unescapeTerminator } from "../edit/comment.js";
+import { nestFamily } from "../shared/nest-family.js";
+import { unescapeTerminator } from "../shared/terminator.js";
 import { DOC_SHAPES } from "./authoring.js";
 import { bannerOf, frameOf, nodeStyleOf, exposedPackage, hidesInherited, isFlagged, showsIcons, hiddenCompartments, layoutDirectionOf, showsContainment, showsLegend, visibleDocument } from "./style.js";
 

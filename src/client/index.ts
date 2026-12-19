@@ -1,12 +1,13 @@
 import { execFile, spawn } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, statSync, readdirSync } from "node:fs";
 import * as path from "node:path";
 import * as vscode from "vscode";
 import { CloseAction, ErrorAction, LanguageClient, State, type LanguageClientOptions, type ServerOptions } from "vscode-languageclient/node";
-import { parseCore, serverCandidates, serverEnv, type Core } from "./core-setting.js";
+import { parseCore, serverCandidates, serverEnv, staleBinaryWarning, type Core } from "./core-setting.js";
 import { ModelRequests, type ModelChanged } from "./model-requests.js";
 import type { ApplyPlanResult, ServerPlan, UiToolReply } from "./reverse-requests.js";
 import { affectsServerOptions, dependencyFolders, initializationOptions, type ProjectsReply } from "./project-options.js";
+import { cleanBefore, saveRenamed } from "./rename-save.js";
 import { versionMatches } from "./restart-policy.js";
 import { Supervisor, type ServerHandle, type SupState } from "./supervisor.js";
 
@@ -51,6 +52,45 @@ function quietMiddleware(): LanguageClientOptions["middleware"] {
   }) as LanguageClientOptions["middleware"];
 }
 
+/**
+ * Text rename (F2): the server returns the edit and VS Code applies it; save the changed files at once like every other
+ * model edit (#746). Files with unsaved user edits from before the rename stay unsaved.
+ */
+async function renameAndSave(
+  document: vscode.TextDocument,
+  position: vscode.Position,
+  newName: string,
+  token: vscode.CancellationToken,
+  next: (d: vscode.TextDocument, p: vscode.Position, n: string, t: vscode.CancellationToken) => vscode.ProviderResult<vscode.WorkspaceEdit>,
+): Promise<vscode.WorkspaceEdit | null | undefined> {
+  const edit = await next(document, position, newName, token);
+  if (!edit) return edit;
+  const uris = edit.entries().map(([u]) => u.toString());
+  const dirtyNow = (u: string) => vscode.workspace.textDocuments.some((d) => d.uri.toString() === u && d.isDirty);
+  const clean = cleanBefore(uris, { isDirty: dirtyNow });
+  const host = {
+    isDirty: dirtyNow,
+    save: async (u: string) => {
+      const d = vscode.workspace.textDocuments.find((x) => x.uri.toString() === u);
+      await d?.save();
+    },
+  };
+  // VS Code applies the returned edit after this function returns: save once the edited documents turn dirty.
+  const sub = vscode.workspace.onDidChangeTextDocument((e) => {
+    if (!clean.includes(e.document.uri.toString())) return;
+    // Only the rename's own change (it inserts the new name): a user edit after a cancelled preview is not saved.
+    if (!e.contentChanges.some((c) => c.text.includes(newName))) return;
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      sub.dispose();
+      void saveRenamed(clean, host);
+    }, 150);
+  });
+  // The refactor preview may stay open a while; stop waiting after a minute (cancelled or applied with no change).
+  let timer: ReturnType<typeof setTimeout> = setTimeout(() => sub.dispose(), 60000);
+  return edit;
+}
+
 /** Asks for a reload when `sysml.core` changes, because the registered providers depend on it. */
 export function promptReloadOnCoreChange(active: Core): vscode.Disposable {
   return vscode.workspace.onDidChangeConfiguration((e) => {
@@ -88,6 +128,18 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
     channel.appendLine(m);
     log(m);
   };
+  say(`server binary: ${command}`);
+  if (context.extensionMode !== vscode.ExtensionMode.Production && command.startsWith(context.extensionPath)) {
+    try {
+      const warn = staleBinaryWarning(command, statSync(command).mtimeMs, newestSource(path.join(context.extensionPath, "crates")));
+      if (warn) {
+        say(`WARNING: ${warn}`);
+        void vscode.window.showWarningMessage(warn);
+      }
+    } catch {
+      // the check is advisory only
+    }
+  }
   const icons = { starting: "$(sync~spin)", running: "$(check)", restarting: "$(sync~spin)", failed: "$(error)", stopped: "$(circle-slash)" };
   const changedListeners = new Set<(e: ModelChanged) => void>();
   let depFolders: string[] = [];
@@ -162,7 +214,7 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
       outputChannel: channel,
       // Compare mode (D131): the server only answers requests; the TypeScript core stays authoritative, so the server's
       // diagnostics and every language feature it registers are swallowed here.
-      ...(compare ? { middleware: quietMiddleware() } : {}),
+      middleware: compare ? quietMiddleware() : { provideRenameEdits: renameAndSave },
       errorHandler: {
         error: () => ({ action: ErrorAction.Continue }),
         closed: () => {
@@ -252,4 +304,21 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
     sup.start();
   });
   return api;
+}
+
+/** The newest Rust source file under `dir` (development host check only). */
+function newestSource(dir: string): { path: string; mtimeMs: number } | undefined {
+  let best: { path: string; mtimeMs: number } | undefined;
+  const walk = (d: string): void => {
+    for (const e of readdirSync(d, { withFileTypes: true })) {
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (e.name.endsWith(".rs") || e.name === "Cargo.toml") {
+        const m = statSync(p).mtimeMs;
+        if (!best || m > best.mtimeMs) best = { path: p, mtimeMs: m };
+      }
+    }
+  };
+  walk(dir);
+  return best;
 }

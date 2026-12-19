@@ -70,7 +70,7 @@ export interface UiState {
 
 export type CommandOutcome =
   /** `completed` is false when the command was still running after it opened a prompt or after the wait limit. */
-  | { ok: true; completed: boolean; result?: unknown; prompts: UiPrompt[] }
+  | { ok: true; completed: boolean; result?: unknown; prompts: UiPrompt[]; note?: string }
   | { ok: false; reason: string; prompts: UiPrompt[] };
 
 /** What a diagram shows after a gesture settled: the metrics the integration tests read, bounded for an agent. */

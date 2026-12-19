@@ -1,7 +1,7 @@
 /** A basic diagram linter: warnings about diagrams that are too big or have idle lifelines (#175). No `vscode` import. */
 import type { ModelReader } from "../model/index.js";
 import type { CrossingMeasure } from "./crossing-store.js";
-import type { DiagramDocument } from "./format.js";
+import type { DiagramDocument } from "../shared/diagram-format.js";
 import { resolveDiagram, type SourceMapper } from "./resolve.js";
 
 /** Default of the `sysml.diagram.maxElements` setting: more elements than this make a diagram hard to read. */

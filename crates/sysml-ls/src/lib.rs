@@ -1359,12 +1359,21 @@ impl Server {
         trusted: bool,
     ) -> Result<sysml_core::apply::Applied, sysml_core::apply::OpFailure> {
         let (files, diagrams) = self.snapshot();
+        let (files, deps) = self.split_dependencies(files);
         let root_uri = self
             .roots
             .first()
             .and_then(|r| url::Url::from_directory_path(r).ok())
             .map_or_else(|| "file:///".to_string(), |u| u.to_string());
-        sysml_core::apply::run_ops(&root_uri, files, diagrams, self.ids.sidecar(), ops, trusted)
+        sysml_core::apply::run_ops(
+            &root_uri,
+            files,
+            deps,
+            diagrams,
+            self.ids.sidecar(),
+            ops,
+            trusted,
+        )
     }
 
     /// The workspace files (open buffers included) and the version 1 diagram files on disk.

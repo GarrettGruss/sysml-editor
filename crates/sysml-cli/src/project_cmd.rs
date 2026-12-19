@@ -20,9 +20,9 @@ use toml_edit::{DocumentMut, InlineTable, Item, Table, Value as TomlValue};
 
 /// The folder commands work in (D159): the nearest ancestor of `given` with a `sysml.toml`, else
 /// `given` unchanged, so folders without a manifest behave as before. `no_project` skips the
-/// search.
-pub fn project_root(given: &Path, no_project: bool) -> PathBuf {
-    if no_project {
+/// search. An explicit `--project DIR` (`explicit`) is used as given and is not searched upward (#702).
+pub fn project_root(given: &Path, no_project: bool, explicit: bool) -> PathBuf {
+    if no_project || explicit {
         return given.to_path_buf();
     }
     std::fs::canonicalize(given)
@@ -375,9 +375,9 @@ pub fn add(
         ));
     }
     if let Some(v) = version {
-        if semver::VersionReq::parse(v).is_err() {
+        if sysml_core::manifest::parse_range(v).is_err() {
             return usage(format!(
-                "`{v}` is not a version range in Cargo syntax, for example `^2.2.0`."
+                "`{v}` is not a version range in npm syntax, for example `^2.2.0` or `>=2.2 <3`."
             ));
         }
     }
