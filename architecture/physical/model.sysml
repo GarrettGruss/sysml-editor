@@ -7403,14 +7403,14 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_interaction {
-        // hash: ba056aafef409576
+        // hash: 9d3bca53f3a27a8f
         @CodeRef { path = "src/webview/diagram/interaction.ts"; symbol = "src/webview/diagram/interaction"; 'language' = "typescript"; }
         action applyPlan {
             // hash: 647b259014c898cc
             @CodeRef { path = "src/webview/diagram/interaction.ts"; symbol = "src/webview/diagram/interaction#applyPlan"; 'language' = "typescript"; }
         }
         action describeMove {
-            // hash: 3e911901c968cc27
+            // hash: 0c17f51bc8006cfd
             @CodeRef { path = "src/webview/diagram/interaction.ts"; symbol = "src/webview/diagram/interaction#describeMove"; 'language' = "typescript"; }
         }
         action dropFeedbackAt {
@@ -7438,7 +7438,7 @@ package PhysicalModel {
             @CodeRef { path = "src/webview/diagram/interaction.ts"; symbol = "src/webview/diagram/interaction#normalizeRect"; 'language' = "typescript"; }
         }
         action planMove {
-            // hash: 8aa1932b1c53e2cd
+            // hash: 204e05f029d8882e
             @CodeRef { path = "src/webview/diagram/interaction.ts"; symbol = "src/webview/diagram/interaction#planMove"; 'language' = "typescript"; }
         }
         action planResize {

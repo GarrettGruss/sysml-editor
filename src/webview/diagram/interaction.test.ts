@@ -45,11 +45,11 @@ describe("describeMove", () => {
     const r = describeMove(scene(), ["box"], "box", 12, 12)!;
     expect(r).toMatchObject({ applied: { dx: 12, dy: 12 }, snapped: false, clamped: false });
   });
-  it("reports a move past the parent's left edge as applied in full, the frame grows (#728)", () => {
+  it("reports a move limited by the parent as clamped", () => {
     const r = describeMove(scene(), ["kid"], "kid", -500, 0)!;
-    expect(r.clamped).toBe(false);
+    expect(r.clamped).toBe(true);
     expect(r.requested).toEqual({ dx: -500, dy: 0 });
-    expect(Math.abs(r.applied.dx + 500)).toBeLessThanOrEqual(GRID);
+    expect(r.applied.dx).toBeGreaterThan(-500);
   });
   it("reports a port sliding along the border, clamped at its end", () => {
     const r = describeMove(scene(), ["port"], "port", 0, 5000)!;
@@ -74,28 +74,10 @@ describe("planMove", () => {
     expect([...p.keys()]).toEqual(["box"]);
     expect(p.get("box")).toEqual({ x: 112, y: 112 });
   });
-  it("grows the container to the left and top when a child is dragged past them (#728)", () => {
-    const s = scene(), kid0 = s.get("kid")!, box0 = s.get("box")!;
-    const p = planMove(s, ["kid"], -500, -500);
-    const kid = p.get("kid")!, box = p.get("box")!;
-    expect(kid.x).toBe(10);
-    expect(kid.y).toBe(40); // header 30 + padding 10
-    // The frame moved up and left by what the child went beyond, and kept its right and bottom edges.
-    expect(box.x).toBeLessThan(box0.rel.x);
-    expect(box.y).toBeLessThan(box0.rel.y);
-    expect(box.x + box.w!).toBe(box0.rel.x + box0.rel.w);
-    expect(box.y + box.h!).toBe(box0.rel.y + box0.rel.h);
-    // On the canvas the child is where the pointer put it.
-    expect(Math.abs(box.x + kid.x - (box0.rel.x + kid0.rel.x - 500))).toBeLessThanOrEqual(GRID / 2);
-    expect(Math.abs(box.y + kid.y - (box0.rel.y + kid0.rel.y - 500))).toBeLessThanOrEqual(GRID / 2);
-  });
-  it("keeps the other children of a growing container where they are on the canvas", () => {
-    const s = scene();
-    const p = planMove(s, ["kid"], -500, -500);
-    for (const other of s.items.filter((i) => i.parent === "box" && i.owner === undefined && i.id !== "kid")) {
-      const shifted = p.get(other.id);
-      expect((p.get("box")!.x) + (shifted?.x ?? other.rel.x)).toBe(s.get("box")!.rel.x + other.rel.x);
-    }
+  it("keeps a child inside its container", () => {
+    const left = planMove(scene(), ["kid"], -500, -500).get("kid")!;
+    expect(left.x).toBe(10);
+    expect(left.y).toBe(40); // header 30 + padding 10
     const right = planMove(scene(), ["kid"], 900, 900).get("kid")!;
     // At the right and bottom the container grows to hold the child (issue 728).
     const grown = planMove(scene(), ["kid"], 900, 900).get("box")!;
@@ -502,55 +484,9 @@ describe("parent frame growth (issue 728)", () => {
     expect(e.kind).toBe("layout"); // a layout edit: kept in memory until the diagram is saved, no model change
     expect(e.boxes.map((b) => b.id).sort()).toEqual(["box", "kid"]);
   });
-  it("grows the frame to the left and top too, without snapping (#728)", () => {
+  it("still stops a child at the left and top of its parent", () => {
     const plan = planMove(scene(), ["kid"], -500, -500, false);
-    expect(plan.get("kid")!.x).toBe(10);
-    const box = plan.get("box")!;
-    expect(box.x + plan.get("kid")!.x).toBe(100 + 40 - 500);
-    expect(box.w).toBe(400 + (100 - box.x));
-  });
-});
-
-describe("left and top frame growth, nested (issue 728)", () => {
-  const item = (id: string, rel: Box, abs: Box, extra: Partial<SceneItem> = {}): SceneItem => ({ id, rel, abs, min: { w: 20, h: 20 }, headerH: 30, ...extra });
-  // outer (0,0) > mid (40,40) > inner (40,40) > leaf (20,40); a port on the outer frame's left border.
-  const nested = () => new Scene([
-    item("outer", { x: 0, y: 0, w: 600, h: 500 }, { x: 0, y: 0, w: 600, h: 500 }),
-    item("mid", { x: 40, y: 40, w: 400, h: 300 }, { x: 40, y: 40, w: 400, h: 300 }, { parent: "outer" }),
-    item("inner", { x: 40, y: 40, w: 200, h: 150 }, { x: 80, y: 80, w: 200, h: 150 }, { parent: "mid" }),
-    item("leaf", { x: 20, y: 40, w: 60, h: 40 }, { x: 100, y: 120, w: 60, h: 40 }, { parent: "inner" }),
-    item("other", { x: 100, y: 40, w: 60, h: 40 }, { x: 180, y: 120, w: 60, h: 40 }, { parent: "inner" }),
-    item("p", { x: -7, y: 100, w: 14, h: 14 }, { x: -7, y: 100, w: 14, h: 14 }, { owner: "outer", min: { w: 14, h: 14 } }),
-  ]);
-  const abs = (s: Scene, p: ReturnType<typeof planMove>, id: string): { x: number; y: number } => {
-    const it = s.get(id)!, at = p.get(id) ?? it.rel;
-    const up = it.parent !== undefined ? abs(s, p, it.parent) : { x: 0, y: 0 };
-    return { x: up.x + at.x, y: up.y + at.y };
-  };
-  it("grows every frame up the chain, keeps the leaf under the pointer and the others in place", () => {
-    const s = nested();
-    const p = planMove(s, ["leaf"], -200, -200, false);
-    expect(abs(s, p, "leaf")).toEqual({ x: 100 - 200, y: 120 - 200 });
-    expect(abs(s, p, "other")).toEqual({ x: 180, y: 120 });
-    for (const f of ["inner", "mid", "outer"]) {
-      const it = s.get(f)!, at = p.get(f)!;
-      // Right and bottom edges stay where they were on the canvas.
-      expect(abs(s, p, f).x + at.w!).toBe(it.abs.x + it.rel.w);
-      expect(abs(s, p, f).y + at.h!).toBe(it.abs.y + it.rel.h);
-    }
-    // The port stays on the outer frame's left border at the same canvas height.
-    expect(p.get("p")!.x).toBe(-7);
-    expect(abs(s, p, "outer").y + p.get("p")!.y).toBe(100);
-  });
-  it("does not grow when the move stays inside the frame", () => {
-    const p = planMove(nested(), ["leaf"], 8, 8, false);
-    expect([...p.keys()]).toEqual(["leaf"]);
-  });
-  it("grows a frame once when a child and a nested child both go past its left edge", () => {
-    const s = nested();
-    const p = planMove(s, ["leaf", "mid"], -100, 0, false);
-    // mid moved by -100 inside outer: outer grows by what mid went beyond, not twice.
-    expect(abs(s, p, "outer").x).toBe(-100 + 40 - 10);
-    expect(abs(s, p, "mid").x).toBe(-60);
+    expect(plan.get("kid")!.x).toBeGreaterThanOrEqual(0);
+    expect(plan.has("box")).toBe(false);
   });
 });
