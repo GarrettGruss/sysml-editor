@@ -109,7 +109,7 @@ function link(l: MatrixLink, c: MatrixContext, remove?: () => void): HTMLElement
 
 /** Indent by depth through the CSSOM (a style attribute would be blocked by the page's content security policy). */
 function indent(cell: HTMLElement, depth: number): void {
-  cell.style.paddingLeft = `${6 + depth * 18}px`;
+  cell.style.paddingLeft = `${6 + depth * 12}px`;
 }
 
 function sectionRow(r: MatrixRow, c: MatrixContext): HTMLElement {
@@ -121,7 +121,7 @@ function sectionRow(r: MatrixRow, c: MatrixContext): HTMLElement {
 
 function requirementRow(r: MatrixRow, c: MatrixContext): HTMLElement {
   const { h } = c;
-  const tr = h("tr", { "data-testid": "mx-row", "data-qn": r.qn, "data-kind": "requirement", "data-status": r.status, class: r.qn === c.selected ? "selected" : "", "aria-selected": r.qn === c.selected ? "true" : "false" });
+  const tr = h("tr", { "data-testid": "mx-row", "data-qn": r.qn, "data-kind": "requirement", "data-status": r.status, class: r.qn === c.selected ? "selected" : "", "aria-selected": r.qn === c.selected ? "true" : "false", tabindex: "0" });
   const name = h("a", { href: "#", class: "mx-link", title: `Go to ${r.qn}` }, [r.id, r.name].filter(Boolean).join(" ") || r.qn);
   name.addEventListener("click", (ev) => {
     ev.preventDefault();
@@ -129,17 +129,14 @@ function requirementRow(r: MatrixRow, c: MatrixContext): HTMLElement {
   });
   const first = h("td", { "data-cell": "requirement", "data-depth": String(r.depth) }, h("span", { class: "num" }, r.number + " "), name);
   indent(first, r.depth);
-  const addSub = c.button("Add sub-requirement", "row-add-sub", () => c.ask(addSub, `Name of the requirement inside ${r.name}`, "ask-sub", (t) => c.intent({ type: "addRequirement", kind: "requirement", id: "", name: t, ownerQn: r.qn })), { title: `Add a requirement owned by ${r.name}`, disabled: !r.editable, className: "icon" });
-  first.append(h("span", { class: "row-actions" }, addSub, c.button("Remove from table", "row-remove-from-table", () => c.removeFromTable(r.qn), { title: `Hide ${r.name} from the table; it stays in the model`, className: "icon" })));
   tr.append(first);
-  const list = (links: MatrixLink[], testid: string, remove: (l: MatrixLink) => Intent, add: Intent, addLabel: string, note?: string) =>
+  const list = (links: MatrixLink[], testid: string, remove: (l: MatrixLink) => Intent, note?: string) =>
     h("td", { "data-cell": testid }, h("div", { class: "mx-box" },
-      h("ul", { class: "mx-list", "data-testid": testid }, ...links.map((l) => link(l, c, l.statementKey && r.editable ? () => c.intent(remove(l)) : undefined)), note ? h("li", { class: "usages", "data-testid": "mx-usages" }, note) : undefined),
-      c.button("+", testid + "-add", () => c.intent(add), { title: addLabel, disabled: !r.editable, className: "icon" })));
+      h("ul", { class: "mx-list", "data-testid": testid }, ...links.map((l) => link(l, c, l.statementKey && r.editable ? () => c.intent(remove(l)) : undefined)), note ? h("li", { class: "usages", "data-testid": "mx-usages" }, note) : undefined)));
   tr.append(
-    list(r.satisfiedBy, "mx-satisfy", (l) => ({ type: "removeSatisfy", key: l.statementKey! }), { type: "addSatisfy", qn: r.qn }, `Add an element that satisfies ${r.name}`, r.usages ? usagesText(r.usages, r.satisfiedBy) : undefined),
+    list(r.satisfiedBy, "mx-satisfy", (l) => ({ type: "removeSatisfy", key: l.statementKey! }), r.usages ? usagesText(r.usages, r.satisfiedBy) : undefined),
     h("td", { "data-cell": "mx-method" }, r.methods.join(", ")),
-    list(r.verifiedBy, "mx-verify", (l) => ({ type: "removeVerify", key: l.statementKey! }), { type: "addVerify", qn: r.qn }, `Add a verification case for ${r.name}`),
+    list(r.verifiedBy, "mx-verify", (l) => ({ type: "removeVerify", key: l.statementKey! })),
     h("td", { "data-cell": "mx-status" }, h("span", { class: "status status-" + (r.status ?? "").replace(/ /g, "-") }, r.status ?? "")),
   );
   for (const a of c.attributes) tr.append(h("td", { "data-cell": "mx-attr", "data-attr": a }, r.attributes?.[a] ?? ""));

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { LEGEND, gutterCells, menuItems, statusClass } from "./doc-menu.js";
+import { LEGEND, gutterCells, matrixMenuItems, menuItems, statusClass } from "./doc-menu.js";
 
 const ctx = { editable: true, hasChildren: true, childrenHidden: false, canMoveUp: true, canMoveDown: true, hasSubject: false };
 
@@ -52,5 +52,16 @@ describe("status tint (D172)", () => {
   });
   test("the legend names the four states", () => {
     expect(LEGEND.map((l) => l.cls)).toEqual(["st-red", "st-amber", "st-blue", ""]);
+  });
+});
+
+describe("matrix row palette (#795)", () => {
+  test("lists the matrix actions in order", () => {
+    expect(matrixMenuItems({ editable: true }).map((m) => m.action)).toEqual(["add-sub", "satisfied-by", "verified-by", "derive-from", "remove-from-table", "reveal", "delete"]);
+  });
+  test("read-only rows disable the edits but keep Remove from table and Reveal", () => {
+    const off = matrixMenuItems({ editable: false }).filter((m) => m.disabled).map((m) => m.action);
+    expect(off).toEqual(["add-sub", "satisfied-by", "verified-by", "derive-from", "delete"]);
+    expect(matrixMenuItems({ editable: true }).some((m) => m.disabled)).toBe(false);
   });
 });
