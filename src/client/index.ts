@@ -85,16 +85,6 @@ async function renameAndSave(
   return edit;
 }
 
-/** Asks for a reload when `sysml.core` changes, because the registered providers depend on it. */
-export function promptReloadOnCoreChange(active: Core): vscode.Disposable {
-  return vscode.workspace.onDidChangeConfiguration((e) => {
-    if (!e.affectsConfiguration("sysml.core") || configuredCore() === active) return;
-    void vscode.window.showInformationMessage("Changing sysml.core needs a window reload.", "Reload Window").then((a) => {
-      if (a === "Reload Window") void vscode.commands.executeCommand("workbench.action.reloadWindow");
-    });
-  });
-}
-
 /**
  * Starts `sysml server --stdio` under supervision (D127): a crash restarts it with backoff (the new client re-sends the open
  * buffers), and the fourth crash within 60 s stops restarting, shows "Open log" and "Restart", and leaves plain text editing.
