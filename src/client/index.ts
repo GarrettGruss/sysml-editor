@@ -199,6 +199,12 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
           exclude: cfg.get<string[]>("exclude", ["**/node_modules/**"]),
           libraryPaths: cfg.get<string[]>("libraryPaths", []),
           ignoreManifest: cfg.get<boolean>("project.ignoreManifest", false),
+          inlayHints: {
+            inheritedTypes: cfg.get<boolean>("inlayHints.inheritedTypes", true),
+            implicitSpecializations: cfg.get<boolean>("inlayHints.implicitSpecializations", true),
+            defaultMultiplicities: cfg.get<boolean>("inlayHints.defaultMultiplicities", true),
+            resolvedReferences: cfg.get<boolean>("inlayHints.resolvedReferences", true),
+          },
         },
         { reverseRequests: true, trusted: vscode.workspace.isTrusted },
         context.extensionPath,
