@@ -129,6 +129,10 @@ describe("sequence handles (D154)", () => {
     expect(bad({ kind: "connectNewLifeline", sourceId: "l1", x: 1, y: 2 })).toBeUndefined();
     expect(bad({ kind: "connectNewLifeline", sourceId: "", x: 1, y: 2 })).toBeDefined();
     expect(bad({ kind: "connectNewLifeline", sourceId: "l1", x: NaN, y: 2 })).toBeDefined();
+    // #680: -1 puts the message before the first one; other negatives and fractions are malformed.
+    expect(bad({ kind: "connectNewLifeline", sourceId: "l1", x: 1, y: 2, after: -1 })).toBeUndefined();
+    expect(bad({ kind: "connectNewLifeline", sourceId: "l1", x: 1, y: 2, after: -2 })).toBeDefined();
+    expect(bad({ kind: "connectNewLifeline", sourceId: "l1", x: 1, y: 2, after: 0.5 })).toBeDefined();
   });
 });
 

@@ -104,3 +104,33 @@ allocate fa to A; allocate fb to B;`);
     expect(r.gaps.find((g) => g.view === "SV-2")?.message).toContain("SV-2 flows with no matching SV-4 function flow: A to B");
   });
 });
+
+describe("exchange completeness (#673)", () => {
+  const base = (extra: string, sv: string) => `item def Msg; item def Rpt;
+#OperationalActivity action def Act { out item m : Msg; ${extra} }
+#OperationalPerformer part def P { doc /* p */ }
+#OperationalPerformer part def Q { doc /* q */ }
+#System part def S1 { doc /* s */ }
+#System part def S2 { doc /* s */ }
+part def Net { #OperationalPerformer part p : P; #OperationalPerformer part q : Q;
+  #OperationalExchange flow of Msg from p to q;
+  #OperationalExchange flow of Rpt from q to p; }
+part def Sys { #System part a : S1; #System part b : S2; ${sv} }`;
+  const has = (r: { gaps: { view: string; message: string }[] }, view: string, text: string) => r.gaps.some((g) => g.view === view && g.message.includes(text));
+  it("flags an unproduced exchange and an OV-2 exchange missing from SV-2", async () => {
+    const r = await plan(base("", "flow of Msg from a to b;"));
+    expect(has(r, "OV-2", "exchange of Rpt is produced or consumed by no")).toBe(true);
+    expect(has(r, "OV-2", "exchange of Msg is produced")).toBe(false);
+    expect(has(r, "SV-2", "OV-2 exchange of Rpt has no SV-2")).toBe(true);
+    expect(has(r, "SV-2", "OV-2 exchange of Msg has no SV-2")).toBe(false);
+  });
+  it("is quiet when every exchange is used and mirrored", async () => {
+    const r = await plan(base("in item r : Rpt;", "flow of Msg from a to b; flow of Rpt from b to a;"));
+    expect(has(r, "OV-2", "produced or consumed by no")).toBe(false);
+    expect(has(r, "SV-2", "has no SV-2")).toBe(false);
+  });
+  it("counts a flow of the item between an activity's own actions", async () => {
+    const r = await plan(base("action x; action y; flow of Rpt from x to y;", "flow of Msg from a to b;"));
+    expect(has(r, "OV-2", "exchange of Rpt is produced")).toBe(false);
+  });
+});

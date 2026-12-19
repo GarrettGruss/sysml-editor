@@ -14,7 +14,7 @@ import { RequirementsController, type ControllerResult, type Navigation, type Pi
 import type { Gesture, HostToWebview, Intent, RequirementsMetrics, RequirementsScope, ViewMode, WebviewToHost } from "./protocol.js";
 import { parseIntent } from "./intent-guard.js";
 import { isRequirement } from "../shared/requirement-kind.js";
-import { buildState, scopeRoot } from "./view-model.js";
+import { buildState, canExportDocument, scopeRoot } from "./view-model.js";
 import { matrixToCsv, matrixToMarkdown } from "./matrix.js";
 
 export const REQUIREMENTS_VIEW_TYPE = "sysml.requirements";
@@ -217,6 +217,7 @@ export class RequirementsEditor implements vscode.Disposable {
     if (!p.ready) return;
     await this.readReady.catch(() => undefined);
     const state = buildState(this.read, p.scope, (uri) => this.service.blockedReason(uri) === undefined);
+    state.canExportDocument = canExportDocument(p.scope, this.exportDocumentText !== undefined);
     const hash = JSON.stringify(state);
     if (!force && hash === p.lastHash) return;
     p.lastHash = hash;

@@ -179,6 +179,9 @@ impl Validator<'_> {
         for root in self.ws.doc_roots(doc) {
             self.walk_expression_refs(root, &mut refs);
         }
+        for root in self.ws.doc_roots(doc) {
+            self.walk_tags(root, out);
+        }
         for (name, off) in refs {
             let p = self.lines.pos(off);
             out.push(Diagnostic {
@@ -194,6 +197,37 @@ impl Validator<'_> {
                 },
                 element: None,
             });
+        }
+    }
+
+    /// A `#Tag` prefix or `@Tag` annotation whose definition is not visible (a DoDAF tag without
+    /// `import DoDAF::*`) is as unresolved as a type name (#709, #817).
+    fn walk_tags(&self, id: Eid, out: &mut Vec<Diagnostic>) {
+        let e = self.el(id);
+        if let Some(src) = self.text.get(e.span.start..e.span.end) {
+            let scope = self.ws.owner(id).unwrap_or(id);
+            for tag in crate::tools::tag_names(src, &e.kind) {
+                if self.r.resolve(&tag, scope).is_some() {
+                    continue;
+                }
+                let p = self.lines.pos(e.span.start);
+                out.push(Diagnostic {
+                    code: UNRESOLVED_CODE.to_string(),
+                    severity: Severity::Warning,
+                    message: format!(
+                        "Unresolved metadata tag '{tag}': no definition with that name is visible here"
+                    ),
+                    start: p,
+                    end: Position {
+                        line: p.line,
+                        column: p.column + utf16_len(&tag) + 1,
+                    },
+                    element: None,
+                });
+            }
+        }
+        for m in self.ws.members(id) {
+            self.walk_tags(m, out);
         }
     }
 

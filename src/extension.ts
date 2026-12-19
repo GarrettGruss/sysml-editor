@@ -22,7 +22,7 @@ import { AgentIntegration } from "./agent-integration.js";
 import { VsCodeUiDriver } from "./agent-ui-driver.js";
 import { DiagramEditorProvider, VIEW_TYPE as DIAGRAM_VIEW_TYPE, type DiagramTestApi } from "./diagram/diagram-editor.js";
 import { WorkspaceModel } from "./workspace/workspace-model.js";
-import { ModelService } from "./model-service/service.js";
+import { ModelService, STALE_PLAN } from "./model-service/service.js";
 import { VsCodeModelHost } from "./model-service/vscode-host.js";
 import { ModelActions } from "./model-service/interactive.js";
 import { registerModelCommands } from "./model-service/commands.js";
@@ -49,7 +49,7 @@ export interface TestApi {
   /** The client's mirror of the server's model: what the Model and Properties views read. */
   serverIndex: ServerIndex | undefined;
   model: WorkspaceModel;
-  provider: Pick<ModelTreeProvider, "getParent" | "filter" | "setFilter" | "getTreeItem" | "isHanded" | "viewKnows" | "onDidChangeTreeData" | "ioCalls" | "pendingFolderRescans" | "diagramUris" | "diagramLog" | "query" | "setExpanded"> & { getChildren: ModelTreeProvider["getChildren"]; viewGetChildren: ModelTreeProvider["getChildren"] };
+  provider: Pick<ModelTreeProvider, "getParent" | "filter" | "setFilter" | "getTreeItem" | "isHanded" | "viewKnows" | "onDidChangeTreeData" | "ioCalls" | "pendingFolderRescans" | "diagramUris" | "diagramLog" | "query" | "setExpanded"> & { getChildren: ModelTreeProvider["getChildren"]; viewGetChildren: ModelTreeProvider["getChildren"]; /** The product reveal (an explicit one, held through refreshes). */ reveal(n: ModelNode): Promise<void> };
   view: vscode.TreeView<ModelNode>;
   agent: AgentIntegration;
   diagram: DiagramTestApi;
@@ -150,6 +150,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   const diagramService = new VsCodeDiagramService(diagrams, files, folders, surfaces);
   diagrams.onUserSelection = () => surfaces.noteDiagram();
   requirements.onSelection = (qn) => surfaces.setRequirements(qn);
+  provider.selectionsOutsideTree = () => surfaces.outsideTreeSelections;
   const noteTreeSelection = (nodes: readonly ModelNode[], programmatic: boolean) => {
     // A structure-branch entry stands for the element it links to.
     const qns = nodes.flatMap((n) => (isLinkNode(n) ? linkTarget(treeIndex, n)?.element : resolveNode(treeIndex, n))?.qualifiedName ?? []);
@@ -187,11 +188,12 @@ export function activate(context: vscode.ExtensionContext): TestApi {
       request: (p) => rustClient.requests.raw<ServerToolReply>("sysml/tool", p),
       applyPlan: async (plan, opts) => {
         const place = opts?.place ? { diagram: await diagramService.uriForPath(opts.place), ...(opts.created ? { created: opts.created } : {}) } : undefined;
-        const r = await edit.applyExternalPlan({ ...plan, ok: true }, place ? { place } : {});
-        return r.ok ? { ok: true, ...(place ? { placed: r.diagramChange !== undefined } : {}), ...(r.saveError?.unsaved.length ? { unsaved: r.saveError.unsaved } : {}) } : { ok: false, reason: r.reason };
+        const r = await edit.applyExternalPlan({ ...plan, ok: true }, { memoryDiagrams: true, ...(place ? { place } : {}) });
+        return r.ok ? { ok: true, ...(place ? { placed: r.diagramChange !== undefined } : {}), ...(r.saveError?.unsaved.length ? { unsaved: r.saveError.unsaved } : {}) } : { ok: false, reason: r.reason, ...(r.reason === STALE_PLAN ? { stale: true } : {}) };
       },
       trusted: () => vscode.workspace.isTrusted,
-      ...(serverIndex ? { settled: () => serverIndex.settled() } : {}),
+      // Edits queued before (and the open diagrams they change) finish first; then the server must hold the editors' text.
+      settled: async () => { await edit.idle(); await serverIndex.settled(); },
       openDiagrams: () => { const s = diagramService.editorState(); return s.active ? [...s.open, s.active.path] : s.open; },
       openContents: () => diagrams.openContents(),
     });
@@ -391,6 +393,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   const testProvider = {
     getChildren: (n?: ModelNode) => provider.children(n, false),
     viewGetChildren: (n?: ModelNode) => provider.getChildren(n),
+    reveal: (n: ModelNode) => provider.revealNode(view, n, (m) => log.warn(m)),
     getParent: (n: ModelNode) => provider.getParent(n),
     get filter() {
       return provider.filter;
