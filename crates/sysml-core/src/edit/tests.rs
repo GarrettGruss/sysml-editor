@@ -565,6 +565,30 @@ fn guard_is_added_and_removed() {
 }
 
 #[test]
+fn invalid_expression_refusal_names_the_parser_message_and_position() {
+    let src = "package T {\n\taction def A {\n\t\taction a;\n\t\taction b;\n\t\tfirst a then b;\n\t}\n}\n";
+    let p = project(&[("a.sysml", src)]);
+    let s = p.docs[0]
+        .tree
+        .elements
+        .iter()
+        .position(|e| e.kind == "succession")
+        .unwrap();
+    let sid = p.docs[0].ids[s].clone();
+    let err = p
+        .plan(&Op::SetExpression {
+            id: sid,
+            expression: "x +* )".into(),
+        })
+        .unwrap_err();
+    assert!(
+        err.refused.contains("syntax error") && err.refused.contains("at line 5, column"),
+        "{}",
+        err.refused
+    );
+}
+
+#[test]
 fn connectors_are_inserted_with_chains() {
     let src = "package T {\n\tpart def P { port p; }\n\tpart def S {\n\t\tpart a : P;\n\t\tpart b : P;\n\t}\n}\n";
     let run = |form: &str| {

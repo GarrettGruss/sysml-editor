@@ -131,3 +131,15 @@ fn root_candidates(p: &crate::edit::Project) -> Vec<String> {
     out.dedup();
     out
 }
+
+/// `true` when `root` or anything it owns carries a DoDAF tag: the architectures the tags select (#856).
+pub fn dodaf_tagged(p: &crate::edit::Project, root: crate::workspace::Eid) -> bool {
+    let ctx = ToolContext {
+        project: p,
+        trusted: true,
+    };
+    let d = super::dodaf_tables::Dx::new(&ctx);
+    d.descendants(root)
+        .into_iter()
+        .any(|e| !d.dodaf_names(e).is_empty())
+}
