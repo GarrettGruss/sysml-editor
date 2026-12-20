@@ -271,11 +271,13 @@ export function addElements(doc: DiagramDocument, index: ModelReader, elements: 
     if (out.doc.kind === "interconnection" && element.owner) {
       parent = out.doc.nodes.find((n) => res0.get(n.id) === element.owner)?.id;
       // A port or part of a definition sits on the shown usage that is typed by that definition (#857).
+      // A part goes inside only when exactly one shown usage is typed by its definition; with several it is not guessed.
       if (parent === undefined && (element.kind === "port" || element.kind.startsWith("part"))) {
-        parent = out.doc.nodes.find((n) => {
+        const typed = out.doc.nodes.filter((n) => {
           const el = res0.get(n.id);
           return !!el && el.typeNames.some((t) => index.resolve(t, el) === element.owner);
-        })?.id;
+        });
+        parent = element.kind === "port" || typed.length === 1 ? typed[0]?.id : undefined;
       }
     }
     const r = addElement(out.doc, index, element, parent, opts);

@@ -458,4 +458,10 @@ describe("variation definitions (#857)", () => {
     const desc = Object.fromEntries(kids(ix, p).map((n) => [info(ix, n).label, info(ix, n).description]));
     expect(desc).toMatchObject({ Kind: "variation part def", X: "part def" });
   });
+  it("marks other variation kinds and variation usages the same way", async () => {
+    const ix = await modelOf({ "file:///w/v.sysml": "package V { variation action def Mode { variant action a; } part def X; variation part sel : X { variant part b : X; } }" }, { library: false });
+    const p = rootNodes(ix)[0]!;
+    const desc = Object.fromEntries(kids(ix, p).map((n) => [info(ix, n).label, info(ix, n).description]));
+    expect(desc).toMatchObject({ Mode: "variation action def", X: "part def", sel: "variation part : X" });
+  });
 });

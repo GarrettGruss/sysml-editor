@@ -79,3 +79,15 @@ describe("#857 item 4: interface ends and container", () => {
     expect([e.source, e.target]).toEqual([id("P::Console::radio").id, id("P::Unit::radio").id]);
   });
 });
+
+describe("#857 item 4: several usages typed by the definition", () => {
+  it("does not guess which one the part goes in", async () => {
+    const index = await modelOf({ "file:///w/m.sysml": "package P { part def Console; part def Centre { part console : Console; } part def Sys { part a : Centre; part b : Centre; } }\n" });
+    const diagrams = new FakeDiagrams();
+    const ctx: ToolContext = { index: index as unknown as ToolContext["index"], uriToPath: (u) => (u.startsWith("file:///w/") ? u.slice(10) : undefined), pathToUri: () => undefined, diagrams };
+    await call(ctx, "sysml_create_diagram", { root: "P::Sys", kind: "interconnection", path: "d.sysmld" });
+    await call(ctx, "sysml_add_to_diagram", { path: "d.sysmld", elements: ["P::Centre::console"] });
+    const d = await read(ctx, "d.sysmld");
+    expect(d.nodes.find((n: { element?: { qualifiedName?: string } }) => n.element?.qualifiedName === "P::Centre::console").parent).toBeUndefined();
+  });
+});

@@ -1879,14 +1879,14 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__tools__diagram_model {
-        // hash: d19c91820b7f08f8
+        // hash: afd9b456a9ae6f3b
         @CodeRef { path = "crates/sysml-core/src/tools/diagram_model.rs"; symbol = "crates::sysml-core::tools::diagram_model"; 'language' = "rust"; }
         action add_element {
             // hash: 37cefde5899bf4d1
             @CodeRef { path = "crates/sysml-core/src/tools/diagram_model.rs"; symbol = "crates::sysml-core::tools::diagram_model::add_element"; 'language' = "rust"; }
         }
         action add_elements {
-            // hash: 58a27016ebd2cfa4
+            // hash: 418861decc43480b
             @CodeRef { path = "crates/sysml-core/src/tools/diagram_model.rs"; symbol = "crates::sysml-core::tools::diagram_model::add_elements"; 'language' = "rust"; }
         }
         action create_diagram {
@@ -3288,14 +3288,14 @@ package PhysicalModel {
         }
     }
     part src_diagram_create {
-        // hash: 3d7b842fa5a3cb50
+        // hash: ca02fd6b705eefb8
         @CodeRef { path = "src/diagram/create.ts"; symbol = "src/diagram/create"; 'language' = "typescript"; }
         action addElement {
             // hash: 2ee9eb402bb880a7
             @CodeRef { path = "src/diagram/create.ts"; symbol = "src/diagram/create#addElement"; 'language' = "typescript"; }
         }
         action addElements {
-            // hash: 9138946b71f1cc50
+            // hash: 0ab82fb622da38b8
             @CodeRef { path = "src/diagram/create.ts"; symbol = "src/diagram/create#addElements"; 'language' = "typescript"; }
         }
         action createDiagram {
@@ -5773,7 +5773,7 @@ package PhysicalModel {
         }
     }
     part src_tree_tree_model {
-        // hash: 3efb6a62f4fbe7b9
+        // hash: 465331110810b8a3
         @CodeRef { path = "src/tree/tree-model.ts"; symbol = "src/tree/tree-model"; 'language' = "typescript"; }
         action affectedDiagramNodes {
             // hash: a9651b797b42dc64
@@ -5808,7 +5808,7 @@ package PhysicalModel {
             @CodeRef { path = "src/tree/tree-model.ts"; symbol = "src/tree/tree-model#childNodes"; 'language' = "typescript"; }
         }
         action descriptionOf {
-            // hash: 6759339b7f3621f2
+            // hash: 955f5093bf0f7455
             @CodeRef { path = "src/tree/tree-model.ts"; symbol = "src/tree/tree-model#descriptionOf"; 'language' = "typescript"; }
         }
         action diagramChildren {
@@ -5992,7 +5992,7 @@ package PhysicalModel {
             @CodeRef { path = "src/tree/tree-model.ts"; symbol = "src/tree/tree-model#nodeForElement"; 'language' = "typescript"; }
         }
         action nodeInfo {
-            // hash: 9e994f38b0d74607
+            // hash: 5946b3cfb5b58ba1
             @CodeRef { path = "src/tree/tree-model.ts"; symbol = "src/tree/tree-model#nodeInfo"; 'language' = "typescript"; }
         }
         action nodeOf {

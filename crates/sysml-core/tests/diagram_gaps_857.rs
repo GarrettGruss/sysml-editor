@@ -111,3 +111,25 @@ fn sources_follow_the_file_the_elements_are_in() {
     let r = a.results[0].output.to_string();
     assert!(r.contains("new.sysml") && !r.contains("old.sysml"), "{r}");
 }
+
+#[test]
+fn a_part_is_not_guessed_into_one_of_several_usages_typed_by_its_definition() {
+    let m = "package P { part def Console; part def Centre { part console : Console; } part def Sys { part a : Centre; part b : Centre; } }\n";
+    let v = diagram(
+        model(m),
+        &[
+            op(
+                "sysml_create_diagram",
+                json!({"root": "P::Sys", "kind": "interconnection", "path": "d.sysmld"}),
+            ),
+            op(
+                "sysml_add_to_diagram",
+                json!({"path": "d.sysmld", "elements": ["P::Centre::console"]}),
+            ),
+        ],
+    );
+    assert!(
+        node(&v, "P::Centre::console").get("parent").is_none(),
+        "{v}"
+    );
+}
