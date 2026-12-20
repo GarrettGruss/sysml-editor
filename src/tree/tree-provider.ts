@@ -14,7 +14,7 @@ import { ELEMENT_MIME } from "../diagram/protocol.js";
 import { PLACEHOLDER_ID, effectiveName, placeholderNode, withPlaceholder, type NewEntryKind } from "./new-entry.js";
 import { RescanScheduler } from "./rescan-scheduler.js";
 import { HIDDEN_FOLDERS_GLOB, makeExcludeFilter, patternsFromObject } from "../util/exclude.js";
-import { folderNode, NO_MATCHES_NODE, allChildren, allFolderInfo, buildAllFilter, MAX_AUTO_EXPAND, messageText, tooManyMatchesNode, buildDiagramFilter, buildElementFilter, isMessageNode, keepElementNodes, keepFolderNodes, isExcludedPath, revealTarget, affectedDiagramNodes, affectedFolderNodes, childNodes, diagramChildren, diagramFolderInfo, diagramKindLabel, elementNames, fileChildren, fileName, firstErrorPosition, firstErrorText, diagramRoots, folderChildren, folderInfo, folderParent, folderRoots, isDiagramNode, isErrorNode, isFileNode, isFolderNode, isGroupNode, isLinkNode, isRelationsNode, linkTarget, nodeAtOffset, nodeInfo, resolveNode, elementContextValue, visibleDiagrams, workspaceUris, setMembershipsVisible, type DiagramFilter, type ElementFilter, type FolderEnv, type ModelNode } from "./tree-model.js";
+import { folderNode, NO_MATCHES_NODE, allChildren, allFolderInfo, buildAllFilter, MAX_AUTO_EXPAND, messageText, tooManyMatchesNode, buildDiagramFilter, buildElementFilter, isMessageNode, keepElementNodes, keepFolderNodes, isExcludedPath, keepIdentity, revealTarget, affectedDiagramNodes, affectedFolderNodes, childNodes, diagramChildren, diagramFolderInfo, diagramKindLabel, elementNames, fileChildren, fileName, firstErrorPosition, firstErrorText, diagramRoots, folderChildren, folderInfo, folderParent, folderRoots, isDiagramNode, isErrorNode, isFileNode, isFolderNode, isGroupNode, isLinkNode, isRelationsNode, linkTarget, nodeAtOffset, nodeInfo, resolveNode, elementContextValue, visibleDiagrams, workspaceUris, setMembershipsVisible, type DiagramFilter, type ElementFilter, type FolderEnv, type ModelNode } from "./tree-model.js";
 import { type FolderChange } from "../shared/folder-change.js";
 
 export type TreeFilter = "elements" | "diagrams" | "all";
@@ -518,7 +518,7 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
     if (recordAsked) this.fetchSeq.set(key, seq);
     const record = () => recordAsked && this.fetchSeq.get(key) === seq;
     const track = (kids: ModelNode[]) => {
-      if (record()) for (const k of kids) this.handed.set(k.id, k);
+      if (record()) kids = keepIdentity(this.handed, kids);
       return kids;
     };
     if (node?.kind === "placeholder") return [];
@@ -559,7 +559,7 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
     const hide = (kids: ModelNode[]) => hideLibraryNodes(kids, this.libFolders);
     const track = (kids: ModelNode[]) => {
       kids = hide(kids);
-      if (record()) for (const k of kids) this.handed.set(k.id, k);
+      if (record()) kids = keepIdentity(this.handed, kids);
       return kids;
     };
     if (this.filterValue === "diagrams") {
