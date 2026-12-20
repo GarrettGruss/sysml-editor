@@ -854,3 +854,21 @@ export function elementContextValue(index: ModelReader, el: Element, readOnly: b
 export function revealTarget<T extends { id: string }>(handed: ReadonlyMap<string, T>, node: T): T {
   return handed.get(node.id) ?? node;
 }
+
+/**
+ * Records `kids` as handed to the view, keeping the object it already holds for each id (its fields updated in place). VS Code
+ * finds a revealed element by object identity, and a reveal into a branch makes it fetch that branch's children again: fresh
+ * objects from that fetch replaced the one being revealed, which then failed with "Data tree node not found".
+ */
+export function keepIdentity<T extends { id: string }>(handed: Map<string, T>, kids: readonly T[]): T[] {
+  return kids.map((k) => {
+    const old = handed.get(k.id);
+    if (!old || old === k) {
+      handed.set(k.id, k);
+      return k;
+    }
+    for (const key of Object.keys(old)) if (!(key in k)) delete (old as Record<string, unknown>)[key];
+    Object.assign(old, k);
+    return old;
+  });
+}
