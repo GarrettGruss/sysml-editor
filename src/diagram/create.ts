@@ -121,6 +121,11 @@ export function createDiagram(index: ModelReader, rootQualifiedName: string, kin
   // A use case is an oval: its subject, actors and included use cases stand beside it, connected by lines, not inside it.
   const beside = kind === "general" && (root.kind === "use case" || root.kind === "use case def") ? undefined : rootId;
   for (const m of members.filter((m) => !isRelationship(m))) doc = addElement(doc, index, m, beside, { sourceOf }).doc;
+  if (allow) {
+    // Named elements deeper than the root's direct members (or typed members of a part) stand in the node of their owner (#857).
+    const deeper = [...allow].map((q) => index.findByQualifiedName(q)[0]).filter((e): e is Element => !!e && e !== root && !members.includes(e) && !isRelationship(e) && !isLibraryUri(e.uri));
+    if (deeper.length) doc = addElements(doc, index, deeper, { sourceOf }).doc;
+  }
   if (kind === "requirements") {
     // Requirements the root's relationships refer to, wherever they are declared.
     for (const m of members.filter(isRelationship)) {
@@ -215,6 +220,29 @@ export function addElement(doc: DiagramDocument, index: ModelReader, element: El
   return { doc: { ...doc, sources, nodes: [...doc.nodes, node] }, id: node.id, added: true };
 }
 
+/**
+ * Points the stored lines of connections, interfaces, bindings, satisfy and verify statements at the nodes their ends name now:
+ * a line added before the nested part or port it joins was drawn sits on the owning node until then (#728, #857).
+ */
+export function refreshEdges(doc: DiagramDocument, index: ModelReader, opts: ResolveOptions = {}): DiagramDocument {
+  const res = resolveDiagram(doc, index, opts);
+  let changed = false;
+  const edges = doc.edges.map((e) => {
+    const el = res.get(e.id);
+    const rel = el && relationOf(el, index);
+    if (!rel || !(rel.kind === "other" || rel.kind === "satisfy" || rel.kind === "verify")) return e;
+    const from = endNode(doc, index, rel.source, { ...opts, resolution: res });
+    const to = endNode(doc, index, rel.target, { ...opts, resolution: res });
+    if (!from || !to || (from === to && rel.source.text !== rel.target.text)) return e;
+    if (e.source === from && e.target === to) return e;
+    changed = true;
+    // The stored route, label place and snap points were drawn for the old ends: the line is routed again.
+    const { points: _p, label: _l, snap: _s, ...rest } = e as DiagramEdge & { snap?: unknown };
+    return { ...rest, source: from, target: to } as DiagramEdge;
+  });
+  return changed ? { ...doc, edges } : doc;
+}
+
 export interface AddedElements {
   doc: DiagramDocument;
   /** Node id for each element that is now on the diagram (added or already there). */
@@ -242,8 +270,8 @@ export function addElements(doc: DiagramDocument, index: ModelReader, elements: 
     const res0 = resolveDiagram(out.doc, index, opts);
     if (out.doc.kind === "interconnection" && element.owner) {
       parent = out.doc.nodes.find((n) => res0.get(n.id) === element.owner)?.id;
-      // A port of a definition sits on the shown usage that is typed by that definition.
-      if (parent === undefined && element.kind === "port") {
+      // A port or part of a definition sits on the shown usage that is typed by that definition (#857).
+      if (parent === undefined && (element.kind === "port" || element.kind.startsWith("part"))) {
         parent = out.doc.nodes.find((n) => {
           const el = res0.get(n.id);
           return !!el && el.typeNames.some((t) => index.resolve(t, el) === element.owner);
@@ -273,5 +301,6 @@ export function addElements(doc: DiagramDocument, index: ModelReader, elements: 
       }
     }
   }
+  out.doc = refreshEdges(out.doc, index, opts);
   return out;
 }

@@ -686,7 +686,9 @@ pub(super) fn add_elements(
         if out.doc["kind"] == "interconnection" {
             if let Some(o) = el_owner {
                 parent = node_of(&|x| x == N::El(o));
-                if parent.is_none() && bm::kind(p, el) == "port" {
+                if parent.is_none()
+                    && (bm::kind(p, el) == "port" || bm::kind(p, el).starts_with("part"))
+                {
                     parent = node_of(&|x| {
                         x.el().is_some_and(|xe| {
                             p.ws.el(xe)

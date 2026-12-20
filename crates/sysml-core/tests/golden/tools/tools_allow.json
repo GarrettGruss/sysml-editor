@@ -463,5 +463,370 @@
   "case": "test/fixtures/workspace-basic sysml_dodaf_generate {}",
   "reason": "#709: without `root` the workspace's single top-level package (the copied DoDAF library excluded) is the root; the TypeScript golden predates this and always refused",
   "side": "rust"
+ },
+ {
+  "case": "test/fixtures/run12 sysml_add_to_diagram {\"elements\":[\"Model::CallTaker\",\"Model::dispatchSystems::callData\",\"Nope::X\"],\"full\":true,\"path\":\"test/fixtures/run12/Model-OV-5b.sysmld\"}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/run12 sysml_add_to_diagram {\"elements\":[\"Model::Caller\",\"Model::dispatchSystems::radioSystem\",\"Nope::X\"],\"full\":true,\"path\":\"test/fixtures/run12/Model-OV-2.sysmld\"}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/run12 sysml_add_to_diagram {\"elements\":[\"Model::Responder\",\"Model::dispatchSystems::radioSystem\",\"Nope::X\"],\"full\":true,\"path\":\"test/fixtures/run12/Model-SV-4.sysmld\"}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/run12 sysml_diagram_view {\"expose\":\"Model\",\"full\":true,\"path\":\"test/fixtures/run12/Model-OV-2.sysmld\",\"recursive\":true}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/run12 sysml_diagram_view {\"expose\":\"Model\",\"full\":true,\"path\":\"test/fixtures/run12/Model-SV-4.sysmld\",\"recursive\":true}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/run12 sysml_diagram_view {\"full\":true,\"path\":\"test/fixtures/run12/Model-OV-2.sysmld\",\"style\":{\"bold\":true,\"fill\":\"#ff0000\",\"fontColor\":\"white\",\"nodes\":[\"n1\",\"n2\"]}}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/run12 sysml_diagram_view {\"full\":true,\"path\":\"test/fixtures/run12/Model-OV-5b.sysmld\",\"style\":{\"bold\":true,\"fill\":\"#ff0000\",\"fontColor\":\"white\",\"nodes\":[\"n1\",\"n2\"]}}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/run12 sysml_diagram_view {\"full\":true,\"path\":\"test/fixtures/run12/Model-SV-4.sysmld\",\"style\":{\"bold\":true,\"fill\":\"#ff0000\",\"fontColor\":\"white\",\"nodes\":[\"n1\",\"n10\"]}}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/run12 sysml_read_diagram {\"path\":\"test/fixtures/run12/Model-OV-2.sysmld\"}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/run12 sysml_read_diagram {\"path\":\"test/fixtures/run12/Model-OV-5b.sysmld\"}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/run12 sysml_read_diagram {\"path\":\"test/fixtures/run12/Model-SV-4.sysmld\"}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/run12 sysml_show_hide_diagram_members {\"full\":true,\"hide\":[\"caller\"],\"node\":\"n1\",\"path\":\"test/fixtures/run12/Model-OV-2.sysmld\"}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/run13 sysml_add_to_diagram {\"elements\":[\"Model::CallTaker\",\"Model::HandleEmergency::track\",\"Nope::X\"],\"full\":true,\"path\":\"test/fixtures/run13/Model-OV-2.sysmld\"}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/run13 sysml_add_to_diagram {\"elements\":[\"Model::Dispatcher\",\"Model::CallSystem::callStandard\",\"Nope::X\"],\"full\":true,\"path\":\"test/fixtures/run13/Model-OV-5b.sysmld\"}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/run13 sysml_add_to_diagram {\"elements\":[\"Model::Psap\",\"Model::HandleEmergency::dispatch\",\"Nope::X\"],\"full\":true,\"path\":\"test/fixtures/run13/Model-CV-2.sysmld\"}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/run13 sysml_add_to_diagram {\"elements\":[\"Model::Psap\",\"Model::HandleEmergency::dispatch\",\"Nope::X\"],\"full\":true,\"path\":\"test/fixtures/run13/Model-SV-2.sysmld\"}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/run13 sysml_add_to_diagram {\"elements\":[\"Model::Psap\",\"Model::HandleEmergency::select\",\"Nope::X\"],\"full\":true,\"path\":\"test/fixtures/run13/Model-SV-1-Structure.sysmld\"}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/run13 sysml_add_to_diagram {\"elements\":[\"Model::Psap::dispatcher\",\"Model::HandleEmergency::select\",\"Nope::X\"],\"full\":true,\"path\":\"test/fixtures/run13/Model-SV-4.sysmld\"}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/run13 sysml_diagram_view {\"expose\":\"Model\",\"full\":true,\"path\":\"test/fixtures/run13/Model-CV-2.sysmld\",\"recursive\":true}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/run13 sysml_diagram_view {\"expose\":\"Model\",\"full\":true,\"path\":\"test/fixtures/run13/Model-OV-5b.sysmld\",\"recursive\":true}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/run13 sysml_diagram_view {\"expose\":\"Model\",\"full\":true,\"path\":\"test/fixtures/run13/Model-SV-2.sysmld\",\"recursive\":true}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/run13 sysml_diagram_view {\"full\":true,\"path\":\"test/fixtures/run13/Model-CV-2.sysmld\",\"style\":{\"bold\":true,\"fill\":\"#ff0000\",\"fontColor\":\"white\",\"nodes\":[\"n1\",\"n2\"]}}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/run13 sysml_diagram_view {\"full\":true,\"path\":\"test/fixtures/run13/Model-OV-2.sysmld\",\"style\":{\"bold\":true,\"fill\":\"#ff0000\",\"fontColor\":\"white\",\"nodes\":[\"n1\",\"n2\"]}}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/run13 sysml_diagram_view {\"full\":true,\"path\":\"test/fixtures/run13/Model-OV-5b.sysmld\",\"style\":{\"bold\":true,\"fill\":\"#ff0000\",\"fontColor\":\"white\",\"nodes\":[\"n1\",\"n2\"]}}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/run13 sysml_diagram_view {\"full\":true,\"path\":\"test/fixtures/run13/Model-SV-1-Structure.sysmld\",\"style\":{\"bold\":true,\"fill\":\"#ff0000\",\"fontColor\":\"white\",\"nodes\":[\"n1\",\"n2\"]}}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/run13 sysml_diagram_view {\"full\":true,\"path\":\"test/fixtures/run13/Model-SV-2.sysmld\",\"style\":{\"bold\":true,\"fill\":\"#ff0000\",\"fontColor\":\"white\",\"nodes\":[\"n1\",\"n2\"]}}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/run13 sysml_diagram_view {\"full\":true,\"path\":\"test/fixtures/run13/Model-SV-4.sysmld\",\"style\":{\"bold\":true,\"fill\":\"#ff0000\",\"fontColor\":\"white\",\"nodes\":[\"n1\",\"n2\"]}}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/run13 sysml_read_diagram {\"path\":\"test/fixtures/run13/Model-CV-2.sysmld\"}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/run13 sysml_read_diagram {\"path\":\"test/fixtures/run13/Model-OV-2.sysmld\"}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/run13 sysml_read_diagram {\"path\":\"test/fixtures/run13/Model-OV-5b.sysmld\"}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/run13 sysml_read_diagram {\"path\":\"test/fixtures/run13/Model-SV-1-Structure.sysmld\"}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/run13 sysml_read_diagram {\"path\":\"test/fixtures/run13/Model-SV-2.sysmld\"}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/run13 sysml_read_diagram {\"path\":\"test/fixtures/run13/Model-SV-4.sysmld\"}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/run13 sysml_show_hide_diagram_members {\"full\":true,\"hide\":[\"callSystem\"],\"node\":\"n1\",\"path\":\"test/fixtures/run13/Model-SV-2.sysmld\"}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/run13 sysml_show_hide_diagram_members {\"full\":true,\"hide\":[\"caller\"],\"node\":\"n1\",\"path\":\"test/fixtures/run13/Model-OV-2.sysmld\"}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_add_to_diagram {\"elements\":[\"Ports::Drivetrain\",\"Ordering::Receipt\",\"Nope::X\"],\"full\":true,\"path\":\"test/fixtures/workspace-basic/lamp-state-transition.sysmld\"}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_add_to_diagram {\"elements\":[\"Ports::Drivetrain::battery\",\"Lamp::lamp::operating::low_to_high\",\"Nope::X\"],\"full\":true,\"path\":\"test/fixtures/workspace-basic/mobility-use-case.sysmld\"}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_add_to_diagram {\"elements\":[\"Ports::Drivetrain::motor\",\"Lamp::lamp::on_to_off\",\"Nope::X\"],\"full\":true,\"path\":\"test/fixtures/workspace-basic/ordering-sequence.sysmld\"}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_add_to_diagram {\"elements\":[\"Ports::Motor\",\"Lamp::lamp::on_to_off\",\"Nope::X\"],\"full\":true,\"path\":\"test/fixtures/workspace-basic/delivery-action-flow.sysmld\"}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_add_to_diagram {\"elements\":[\"Vehicle::Car::wheels\",\"Ordering::Shop\",\"Nope::X\"],\"full\":true,\"path\":\"test/fixtures/workspace-basic/ports-general-auto.sysmld\"}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_add_to_diagram {\"elements\":[\"Vehicle::Engine\",\"Ordering::Order\",\"Nope::X\"],\"full\":true,\"path\":\"test/fixtures/workspace-basic/drivetrain-interconnection.sysmld\"}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_add_to_diagram {\"elements\":[\"Vehicle::Wheel\",\"Ordering::Warehouse\",\"Nope::X\"],\"full\":true,\"path\":\"test/fixtures/workspace-basic/ports-general.sysmld\"}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_diagram_view {\"expose\":\"Ports\",\"full\":true,\"path\":\"test/fixtures/workspace-basic/delivery-action-flow.sysmld\",\"recursive\":true}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_diagram_view {\"expose\":\"Ports\",\"full\":true,\"path\":\"test/fixtures/workspace-basic/lamp-state-transition.sysmld\",\"recursive\":true}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_diagram_view {\"expose\":\"Ports\",\"full\":true,\"path\":\"test/fixtures/workspace-basic/ordering-sequence.sysmld\",\"recursive\":true}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_diagram_view {\"expose\":\"Ports\",\"full\":true,\"path\":\"test/fixtures/workspace-basic/ports-general.sysmld\",\"recursive\":true}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_diagram_view {\"full\":true,\"path\":\"test/fixtures/workspace-basic/delivery-action-flow.sysmld\",\"style\":{\"bold\":true,\"fill\":\"#ff0000\",\"fontColor\":\"white\",\"nodes\":[\"n1\",\"n2\"]}}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_diagram_view {\"full\":true,\"path\":\"test/fixtures/workspace-basic/drivetrain-interconnection.sysmld\",\"style\":{\"bold\":true,\"fill\":\"#ff0000\",\"fontColor\":\"white\",\"nodes\":[\"n0\",\"n1\"]}}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_diagram_view {\"full\":true,\"path\":\"test/fixtures/workspace-basic/lamp-state-transition.sysmld\",\"style\":{\"bold\":true,\"fill\":\"#ff0000\",\"fontColor\":\"white\",\"nodes\":[\"n1\",\"n2\"]}}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_diagram_view {\"full\":true,\"path\":\"test/fixtures/workspace-basic/mobility-use-case.sysmld\",\"style\":{\"bold\":true,\"fill\":\"#ff0000\",\"fontColor\":\"white\",\"nodes\":[\"n1\",\"n2\"]}}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_diagram_view {\"full\":true,\"path\":\"test/fixtures/workspace-basic/ordering-sequence.sysmld\",\"style\":{\"bold\":true,\"fill\":\"#ff0000\",\"fontColor\":\"white\",\"nodes\":[\"n1\",\"n2\"]}}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_diagram_view {\"full\":true,\"path\":\"test/fixtures/workspace-basic/ports-general-auto.sysmld\",\"style\":{\"bold\":true,\"fill\":\"#ff0000\",\"fontColor\":\"white\",\"nodes\":[\"n1\",\"n2\"]}}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_diagram_view {\"full\":true,\"path\":\"test/fixtures/workspace-basic/ports-general.sysmld\",\"style\":{\"bold\":true,\"fill\":\"#ff0000\",\"fontColor\":\"white\",\"nodes\":[\"n1\",\"n2\"]}}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_diagram_view {\"full\":true,\"path\":\"test/fixtures/workspace-basic/requirements.sysmld\",\"style\":{\"bold\":true,\"fill\":\"#ff0000\",\"fontColor\":\"white\",\"nodes\":[\"n1\",\"n2\"]}}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_read_diagram {\"path\":\"test/fixtures/workspace-basic/delivery-action-flow.sysmld\"}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_read_diagram {\"path\":\"test/fixtures/workspace-basic/drivetrain-interconnection.sysmld\"}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_read_diagram {\"path\":\"test/fixtures/workspace-basic/lamp-state-transition.sysmld\"}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_read_diagram {\"path\":\"test/fixtures/workspace-basic/mobility-use-case.sysmld\"}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_read_diagram {\"path\":\"test/fixtures/workspace-basic/ordering-sequence.sysmld\"}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_read_diagram {\"path\":\"test/fixtures/workspace-basic/ports-general-auto.sysmld\"}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_read_diagram {\"path\":\"test/fixtures/workspace-basic/ports-general.sysmld\"}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_read_diagram {\"path\":\"test/fixtures/workspace-basic/requirements.sysmld\"}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_remove_from_diagram {\"full\":true,\"ids\":[\"n1\"],\"path\":\"test/fixtures/workspace-basic/mobility-use-case.sysmld\"}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_remove_from_diagram {\"full\":true,\"ids\":[\"n1\"],\"path\":\"test/fixtures/workspace-basic/ordering-sequence.sysmld\"}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_remove_from_diagram {\"full\":true,\"ids\":[\"n1\"],\"path\":\"test/fixtures/workspace-basic/ports-general-auto.sysmld\"}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_remove_from_diagram {\"full\":true,\"ids\":[\"n1\"],\"path\":\"test/fixtures/workspace-basic/ports-general.sysmld\"}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_show_hide_diagram_members {\"full\":true,\"hide\":[\"battery\"],\"node\":\"n0\",\"path\":\"test/fixtures/workspace-basic/drivetrain-interconnection.sysmld\"}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_show_hide_diagram_members {\"full\":true,\"hide\":[\"battery\"],\"node\":\"n4\",\"path\":\"test/fixtures/workspace-basic/ports-general-auto.sysmld\"}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_show_hide_diagram_members {\"full\":true,\"hide\":[\"battery\"],\"node\":\"n4\",\"path\":\"test/fixtures/workspace-basic/ports-general.sysmld\"}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_show_hide_diagram_members {\"full\":true,\"hide\":[\"engine\"],\"node\":\"n2\",\"path\":\"test/fixtures/workspace-basic/requirements.sysmld\"}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_show_hide_diagram_members {\"full\":true,\"hide\":[\"input\"],\"node\":\"n2\",\"path\":\"test/fixtures/workspace-basic/drivetrain-interconnection.sysmld\"}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_show_hide_diagram_members {\"full\":true,\"hide\":[\"output\"],\"node\":\"n1\",\"path\":\"test/fixtures/workspace-basic/drivetrain-interconnection.sysmld\"}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_show_hide_diagram_members {\"full\":true,\"hide\":[\"vehicle\"],\"node\":\"n1\",\"path\":\"test/fixtures/workspace-basic/requirements.sysmld\"}",
+  "reason": "#857: the diagram description lists the files the shown elements are in now, not the stored (possibly stale) sources; the TypeScript golden keeps the stored list",
+  "side": "rust"
  }
 ]

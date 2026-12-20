@@ -9,6 +9,7 @@ import { type ModelReader } from "../shared/model/reader.js";
 import { redefineProblem } from "../shared/edit/redefine.js";
 import { expressionText } from "../shared/edit/expression.js";
 import { relatedGroups } from "./related.js";
+import { isVariation } from "../shared/model/variability.js";
 import { DEFAULT_TREE_OPTIONS, labelWith, relationLines, sortSiblings, type TreeOptions } from "./options.js";
 
 /** A lightweight handle: the element is looked up again from the index, so nodes survive re-parses. */
@@ -271,8 +272,9 @@ export function labelOf(e: Element): string {
   return e.name ?? e.shortName ?? "<unnamed>";
 }
 
-export function descriptionOf(e: Element): string | undefined {
-  if (e.isDefinition) return e.kind;
+export function descriptionOf(e: Element, index?: ModelReader): string | undefined {
+  // The model drops the `variation` modifier, so it is read from the source (#857).
+  if (e.isDefinition) return index && isVariation(index, e) ? `variation ${e.kind}` : e.kind;
   if (e.types.length > 0) {
     return `: ${e.types.join(", ")}` + (e.multiplicity ? ` ${e.multiplicity}` : "");
   }
@@ -314,7 +316,7 @@ export function nodeInfo(index: ModelReader, node: ModelNode, options: TreeOptio
   }
   if (isLinkNode(node)) {
     const t = linkTarget(index, node);
-    return t ? { label: labelWith(t.element, options), description: t.note ? `${t.note} (${descriptionOf(t.element) ?? t.element.kind})` : descriptionOf(t.element), icon: iconKeyOf(t.element), isRoot: false, hasChildren: false } : undefined;
+    return t ? { label: labelWith(t.element, options), description: t.note ? `${t.note} (${descriptionOf(t.element, index) ?? t.element.kind})` : descriptionOf(t.element), icon: iconKeyOf(t.element), isRoot: false, hasChildren: false } : undefined;
   }
   if (isRelationsNode(node)) return relationsOwner(index, node) ? { label: "Relations", icon: "element", isRoot: false, hasChildren: true } : undefined;
   if (isErrorNode(node)) {
@@ -324,7 +326,7 @@ export function nodeInfo(index: ModelReader, node: ModelNode, options: TreeOptio
   const e = resolveNode(index, node);
   if (!e) return undefined;
   const isRoot = !node.id.slice(node.uri.length).includes("/");
-  let description = descriptionOf(e);
+  let description = descriptionOf(e, index);
   if (isRoot) {
     const errors = index.getDocument(node.uri)?.errors.length ?? 0;
     description = fileName(node.uri) + (errors ? ` (${errors} syntax error${errors === 1 ? "" : "s"})` : "");
