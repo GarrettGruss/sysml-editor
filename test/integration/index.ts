@@ -776,7 +776,7 @@ export async function run(): Promise<void> {
 
   const failures: string[] = [];
   const only = (process.env.SYSML_TEST_GREP ?? process.env.SYSML_TEST_FILTER) ? new RegExp((process.env.SYSML_TEST_GREP ?? process.env.SYSML_TEST_FILTER)!) : undefined;
-  // DEBUG (selection flakes): run the tests matching SYSML_TEST_REPEAT_GREP SYSML_TEST_REPEAT times each.
+  // To measure a flaky test: run the tests matching SYSML_TEST_REPEAT_GREP SYSML_TEST_REPEAT times each (off by default).
   const repeatRe = process.env.SYSML_TEST_REPEAT_GREP ? new RegExp(process.env.SYSML_TEST_REPEAT_GREP) : undefined;
   const repeatN = Number(process.env.SYSML_TEST_REPEAT ?? "1") || 1;
   const runs: typeof tests = [];
