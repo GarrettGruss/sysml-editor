@@ -673,15 +673,26 @@ export function editingTests(c: Ctx): Test[] {
       await waitFor(() => api.provider.viewKnows(fileNode.id), 10000, "the tree view has the new file");
       // A reveal made while the view is still settling can be dropped and VS Code does not report it (#776): repeat it
       // until the diagram reports the selection (a reveal of an already selected node is a no-op), instead of waiting once.
+      // The product reveal: it reveals the node object the view holds (a refresh replaces it; a stale one is never found).
       let lastReveal = -Infinity;
-      await waitFor(async () => {
-        if ((await metrics(diagram)).selected.includes("n2")) return true;
-        if (performance.now() - lastReveal > 2000) {
-          lastReveal = performance.now();
-          await api.view.reveal(vehicle, { select: true, focus: false });
-        }
-        return false;
-      }, 20000, "the diagram selects the Vehicle node");
+      let reveals = 0;
+      const tStart = performance.now();
+      try {
+        await waitFor(async () => {
+          if ((await metrics(diagram)).selected.includes("n2")) return true;
+          if (performance.now() - lastReveal > 2000) {
+            lastReveal = performance.now();
+            reveals++;
+            await api.provider.reveal(vehicle);
+          }
+          return false;
+        }, 20000, "the diagram selects the Vehicle node");
+      } catch (e) {
+        const m = await metrics(diagram);
+        const chain: string[] = [];
+        for (let n: ModelNode | undefined = vehicle, i = 0; n && i < 10; n = api.provider.getParent(n), i++) chain.push(`${n.kind}:${api.provider.viewKnows(n.id) ? "known" : "unknown"}:${api.provider.isHanded(n) ? "handed" : "not handed"}`);
+        assert.fail(`${e instanceof Error ? e.message : String(e)}; after ${Math.round(performance.now() - tStart)} ms and ${reveals} reveals: tree selection ${JSON.stringify(api.view.selection.map((x) => x.id))} visible=${api.view.visible}; chain ${chain.join(" < ")}; webview selection ${JSON.stringify(m.selected)}`);
+      }
       assert.strictEqual(dirty(diagram), false, "following the tree selection does not dirty the diagram");
       assert.strictEqual(onDisk(diagram), diskBefore, "nor save it");
       // library folder: the command records it in the workspace setting; edits are refused
