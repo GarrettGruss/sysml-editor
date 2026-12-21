@@ -5657,10 +5657,10 @@ package PhysicalModel {
         }
     }
     part src_tree_hold_selection {
-        // hash: 5164c2a21d611ab4
+        // hash: 502334c3a0a21519
         @CodeRef { path = "src/tree/hold-selection.ts"; symbol = "src/tree/hold-selection"; 'language' = "typescript"; }
         action holdSelection {
-            // hash: 01435f9aa3793efc
+            // hash: 27687b6b8c9dbbe2
             @CodeRef { path = "src/tree/hold-selection.ts"; symbol = "src/tree/hold-selection#holdSelection"; 'language' = "typescript"; }
         }
     }
@@ -6053,7 +6053,7 @@ package PhysicalModel {
         }
     }
     part src_tree_tree_provider {
-        // hash: f3eaaa8f1c213bf3
+        // hash: 90f7a61a54b1d4ae
         @CodeRef { path = "src/tree/tree-provider.ts"; symbol = "src/tree/tree-provider"; 'language' = "typescript"; }
         action goToDefinition {
             // hash: 7ea24da661298b0b

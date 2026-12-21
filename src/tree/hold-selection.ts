@@ -16,6 +16,12 @@ export interface HoldSelectionDeps {
   /** Time of the last tree refresh. */
   changedAt(): number;
   reveal(): Promise<void>;
+  /**
+   * Called once, after `recoverAfter` reveals that resolved without the node getting selected: VS Code answered from children it
+   * fetched before the node existed (a dropped targeted refresh) and a reveal into them is a silent no-op for ever. Refresh the tree.
+   */
+  recover?(): void;
+  recoverAfter?: number;
   now(): number;
   sleep(ms: number): Promise<void>;
   quietMs?: number;
@@ -29,6 +35,8 @@ export async function holdSelection(d: HoldSelectionDeps): Promise<boolean> {
   const pollMs = d.pollMs ?? 100;
   const end = d.now() + (d.maxMs ?? 10000);
   let revealedAt = -Infinity;
+  let reveals = 0;
+  let recovered = false;
   while (d.now() < end) {
     if (d.cancelled()) return false;
     if (d.isSelected()) {
@@ -39,6 +47,11 @@ export async function holdSelection(d: HoldSelectionDeps): Promise<boolean> {
     } else if (d.now() - d.changedAt() >= quietMs && d.now() - revealedAt >= quietMs) {
       revealedAt = d.now();
       await d.reveal();
+      reveals++;
+      if (!recovered && d.recover && reveals >= (d.recoverAfter ?? 3) && !d.isSelected()) {
+        recovered = true;
+        d.recover();
+      }
     }
     await d.sleep(pollMs);
   }
