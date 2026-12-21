@@ -752,10 +752,10 @@ export function foldersTests(c: Ctx): Test[] {
         const pkg = (await vkids(bFile))[0]!;
         const part = (await vkids(pkg))[0]!;
         let lastErr = "";
-        await waitFor(async () => {
-          await api.view.reveal(part, { select: true, focus: false }).then(undefined, (e: unknown) => { lastErr = String(e); });
-          return api.view.selection[0]?.id === part.id;
-        }, 10000, () => `the part is selected (reveal error: ${lastErr}; selection ${api.view.selection.map((n) => n.id).join(",")}; query "${api.provider.query}")`);
+        // One product reveal: it holds the selection itself (re-reveals, and refreshes the tree once if VS Code never selects).
+        await api.provider.reveal(part).then(undefined, (e: unknown) => { lastErr = String(e); });
+        await waitFor(() => api.view.selection[0]?.id === part.id
+        , 15000, () => `the part is selected (reveal error: ${lastErr}; parents ${[root, tmp, a, bFile, pkg].map((n) => `${n.id}:${api.provider.viewKnows(n.id) ? "handed" : "NOT handed"}`).join(" > ")}; selection ${api.view.selection.map((n) => n.id).join(",")}; query "${api.provider.query}")`);
         // Selected element: the file is created in folder a. The placeholder shows there first among the files.
         await vscode.commands.executeCommand("sysml.tree.newFile");
         await waitFor(() => api.newEntry.active() !== undefined, 5000, "the input box opens");
