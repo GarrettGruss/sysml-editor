@@ -2863,7 +2863,7 @@ package PhysicalModel {
         @CodeRef { path = "src/agent-tools/types.ts"; symbol = "src/agent-tools/types"; 'language' = "typescript"; }
     }
     part src_agent_tools_ui_driver {
-        // hash: 73ab29200b5efb2e
+        // hash: fd9e68cca6b572ac
         @CodeRef { path = "src/agent-tools/ui-driver.ts"; symbol = "src/agent-tools/ui-driver"; 'language' = "typescript"; }
     }
     part src_agent_tools_ui_support {
@@ -2931,7 +2931,7 @@ package PhysicalModel {
         }
     }
     part src_agent_tools_ui_tools {
-        // hash: 6258de69280af6b0
+        // hash: 46fa24169c4bb8e9
         @CodeRef { path = "src/agent-tools/ui-tools.ts"; symbol = "src/agent-tools/ui-tools"; 'language' = "typescript"; }
         action gateReason {
             // hash: 9120242b41f46385
@@ -2948,7 +2948,7 @@ package PhysicalModel {
         @Infrastructure;
     }
     part src_agent_ui_driver {
-        // hash: 1226fe4cdc864d60
+        // hash: 6da55a43d2511305
         @CodeRef { path = "src/agent-ui-driver.ts"; symbol = "src/agent-ui-driver"; 'language' = "typescript"; }
     }
     part src_client_core_setting {
@@ -3670,7 +3670,7 @@ package PhysicalModel {
         }
     }
     part src_diagram_selection_follow {
-        // hash: cfcd6f9e0b0ee764
+        // hash: 264b07d2df5c1cae
         @CodeRef { path = "src/diagram/selection-follow.ts"; symbol = "src/diagram/selection-follow"; 'language' = "typescript"; }
         action ignoreRestoredSelection {
             // hash: 387ce7519a1d695a
@@ -4326,10 +4326,10 @@ package PhysicalModel {
         }
     }
     part src_extension {
-        // hash: 7e055e9c6671233a
+        // hash: fdc931ee96d4e3f6
         @CodeRef { path = "src/extension.ts"; symbol = "src/extension"; 'language' = "typescript"; }
         action activate {
-            // hash: 9365eacdf4e2dc64
+            // hash: 2fc325d817f1a3ea
             @CodeRef { path = "src/extension.ts"; symbol = "src/extension#activate"; 'language' = "typescript"; }
         }
         action deactivate {
@@ -4947,7 +4947,7 @@ package PhysicalModel {
         }
     }
     part src_requirements_protocol {
-        // hash: 03a04d1d9dc1f737
+        // hash: cbc2d3856cee8312
         @CodeRef { path = "src/requirements/protocol.ts"; symbol = "src/requirements/protocol"; 'language' = "typescript"; }
         action cellFieldKey {
             // hash: 2b75329aa5f08e1d
@@ -5559,7 +5559,7 @@ package PhysicalModel {
         }
     }
     part src_skills_bundle_generated {
-        // hash: b78099662ae257d7
+        // hash: 36801342b97be40e
         @CodeRef { path = "src/skills/bundle.generated.ts"; symbol = "src/skills/bundle.generated"; 'language' = "typescript"; }
         @Infrastructure;
     }
@@ -5781,7 +5781,7 @@ package PhysicalModel {
         }
     }
     part src_tree_tree_model {
-        // hash: 465331110810b8a3
+        // hash: 4b6d8e1406de8ee2
         @CodeRef { path = "src/tree/tree-model.ts"; symbol = "src/tree/tree-model"; 'language' = "typescript"; }
         action affectedDiagramNodes {
             // hash: a9651b797b42dc64
@@ -5971,6 +5971,10 @@ package PhysicalModel {
             // hash: ccc9f2f6dea94a60
             @CodeRef { path = "src/tree/tree-model.ts"; symbol = "src/tree/tree-model#keepFolderNodes"; 'language' = "typescript"; }
         }
+        action keepIdentity {
+            // hash: 9f11875f0fd5bd50
+            @CodeRef { path = "src/tree/tree-model.ts"; symbol = "src/tree/tree-model#keepIdentity"; 'language' = "typescript"; }
+        }
         action labelOf {
             // hash: 5a5e5a2e6557c71b
             @CodeRef { path = "src/tree/tree-model.ts"; symbol = "src/tree/tree-model#labelOf"; 'language' = "typescript"; }
@@ -6019,6 +6023,10 @@ package PhysicalModel {
             // hash: f18cc07a0093871f
             @CodeRef { path = "src/tree/tree-model.ts"; symbol = "src/tree/tree-model#resolveNode"; 'language' = "typescript"; }
         }
+        action revealTarget {
+            // hash: 4d88020dc2debb43
+            @CodeRef { path = "src/tree/tree-model.ts"; symbol = "src/tree/tree-model#revealTarget"; 'language' = "typescript"; }
+        }
         action rootNodes {
             // hash: d6ec7cceb2f9d8cf
             @CodeRef { path = "src/tree/tree-model.ts"; symbol = "src/tree/tree-model#rootNodes"; 'language' = "typescript"; }
@@ -6045,15 +6053,11 @@ package PhysicalModel {
         }
     }
     part src_tree_tree_provider {
-        // hash: 3fe2524694371b9e
+        // hash: b5b8db5e23aba078
         @CodeRef { path = "src/tree/tree-provider.ts"; symbol = "src/tree/tree-provider"; 'language' = "typescript"; }
         action goToDefinition {
             // hash: 7ea24da661298b0b
             @CodeRef { path = "src/tree/tree-provider.ts"; symbol = "src/tree/tree-provider#goToDefinition"; 'language' = "typescript"; }
-        }
-        action goToTarget {
-            // hash: 05df408653914296
-            @CodeRef { path = "src/tree/tree-provider.ts"; symbol = "src/tree/tree-provider#goToTarget"; 'language' = "typescript"; }
         }
         action keepSelectionAcrossRefresh {
             // hash: 97a9237eca93ae44
@@ -7092,7 +7096,7 @@ package PhysicalModel {
         }
     }
     part src_webview_requirements_main {
-        // hash: 286e8fd034b024ba
+        // hash: 0bf9a15db869655d
         @CodeRef { path = "src/webview/requirements/main.ts"; symbol = "src/webview/requirements/main"; 'language' = "typescript"; }
     }
     part src_webview_requirements_matrix_view {
@@ -13626,8 +13630,6 @@ package PhysicalModel {
     dependency call_src_tree_tree_provider_goToDefinition_to_src_tree_tree_model_linkTarget from src_tree_tree_provider::goToDefinition to src_tree_tree_model::linkTarget;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_tree_tree_provider_goToDefinition_to_src_tree_tree_model_resolveNode from src_tree_tree_provider::goToDefinition to src_tree_tree_model::resolveNode;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_tree_tree_provider_goToTarget_to_src_tree_tree_model_nodeForElement from src_tree_tree_provider::goToTarget to src_tree_tree_model::nodeForElement;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_tree_tree_provider_keepSelectionAcrossRefresh_to_src_tree_tree_model_isDiagramNode from src_tree_tree_provider::keepSelectionAcrossRefresh to src_tree_tree_model::isDiagramNode;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
