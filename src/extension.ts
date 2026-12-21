@@ -153,7 +153,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   };
   /** A text selection the user made (mouse or keyboard); moves made by commands and by the extension are not theirs. */
   const noteTextSelection = async (e: { textEditor: vscode.TextEditor; selections: readonly vscode.Selection[]; kind?: vscode.TextEditorSelectionChangeKind | undefined }): Promise<void> => {
-    // A selection a command placed (Go to Definition, reveal) counts too (#854); only the extension's own cursor moves have no kind.
+    // A selection a command placed (Go to Definition) counts too (#854); a move with no kind (an edit, undo) does not.
     if (e.kind !== vscode.TextEditorSelectionChangeKind.Mouse && e.kind !== vscode.TextEditorSelectionChangeKind.Keyboard && e.kind !== vscode.TextEditorSelectionChangeKind.Command) return;
     const d = e.textEditor.document;
     if (d.uri.scheme !== "file" || !d.uri.path.toLowerCase().endsWith(".sysml")) return;

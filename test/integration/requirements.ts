@@ -894,8 +894,8 @@ export function requirementsTests(c: Ctx): Test[] {
       await waitFor(async () => { const x = await ctxOf(); return x.text?.cursor?.qualifiedName === qn("Safety::brakeDistance") && x.lastSurface === "text" && x.text.file === file; }, 10000, "the context reports the element at the cursor as the last surface");
       // A cursor move with no kind (an edit, undo) is not the user's: it must not change the reported text.
       const other = doc.getText().indexOf("Safety") + 2;
-      ed.selection = new vscode.Selection(doc.positionAt(other), doc.positionAt(other));
-      await api.surfaces.noteText({ textEditor: ed, selections: ed.selections, kind: undefined });
+      // Only the event is made up: setting `ed.selection` would itself be reported as a Command-kind selection.
+      await api.surfaces.noteText({ textEditor: ed, selections: [new vscode.Selection(doc.positionAt(other), doc.positionAt(other))], kind: undefined });
       await sleep(200);
       assert.strictEqual((await ctxOf()).text?.cursor?.qualifiedName, qn("Safety::brakeDistance"), "a cursor move with no kind is not reported");
       const decl = doc.getText().indexOf("brakeDistance");
