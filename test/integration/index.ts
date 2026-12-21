@@ -776,7 +776,20 @@ export async function run(): Promise<void> {
 
   const failures: string[] = [];
   const only = (process.env.SYSML_TEST_GREP ?? process.env.SYSML_TEST_FILTER) ? new RegExp((process.env.SYSML_TEST_GREP ?? process.env.SYSML_TEST_FILTER)!) : undefined;
-  for (const [name, fn] of tests) {
+  // DEBUG (selection flakes): run the tests matching SYSML_TEST_REPEAT_GREP SYSML_TEST_REPEAT times each.
+  const repeatRe = process.env.SYSML_TEST_REPEAT_GREP ? new RegExp(process.env.SYSML_TEST_REPEAT_GREP) : undefined;
+  const repeatN = Number(process.env.SYSML_TEST_REPEAT ?? "1") || 1;
+  const runs: typeof tests = [];
+  // Each repeat runs the test before it too: the flakes follow a specific predecessor.
+  tests.forEach((t, k) => {
+    runs.push(t);
+    if (!repeatRe?.test(t[0])) return;
+    for (let i = 1; i < repeatN; i++) {
+      if (k > 0) runs.push([`${tests[k - 1]![0]} [pre-repeat ${i}]`, tests[k - 1]![1]]);
+      runs.push([`${t[0]} [repeat ${i}]`, t[1]]);
+    }
+  });
+  for (const [name, fn] of runs) {
     if (only && !only.test(name)) continue;
     try {
       await fn();
