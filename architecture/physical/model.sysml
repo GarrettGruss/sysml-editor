@@ -2759,7 +2759,7 @@ package PhysicalModel {
         @CodeRef { path = "scripts/generate-skills.ts"; symbol = "scripts/generate-skills"; 'language' = "typescript"; }
     }
     part scripts_install_sh {
-        // hash: d4925bb22ddab94d
+        // hash: 9d831f13dabbb6d4
         @CodeRef { path = "scripts/install.sh"; symbol = "scripts/install.sh"; 'language' = "file"; }
     }
     part scripts_package_targets {
