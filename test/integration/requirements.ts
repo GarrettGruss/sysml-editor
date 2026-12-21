@@ -890,12 +890,14 @@ export function requirementsTests(c: Ctx): Test[] {
       const doc = await vscode.workspace.openTextDocument(uriOf(file));
       const at = doc.getText().indexOf("brakeDistance") + 3;
       const ed = await vscode.window.showTextDocument(doc, { selection: new vscode.Range(doc.positionAt(at), doc.positionAt(at)) });
-      // A cursor move with no kind (an edit, undo) is not the user's: it must not count. A command's selection counts (#854).
+      // showTextDocument with a selection is a Command-kind selection, which counts (#854).
+      await waitFor(async () => { const x = await ctxOf(); return x.text?.cursor?.qualifiedName === qn("Safety::brakeDistance") && x.lastSurface === "text" && x.text.file === file; }, 10000, "the context reports the element at the cursor as the last surface");
+      // A cursor move with no kind (an edit, undo) is not the user's: it must not change the reported text.
+      const other = doc.getText().indexOf("Safety") + 2;
+      ed.selection = new vscode.Selection(doc.positionAt(other), doc.positionAt(other));
       await api.surfaces.noteText({ textEditor: ed, selections: ed.selections, kind: undefined });
       await sleep(200);
-      assert.strictEqual((await ctxOf()).text, null, "a cursor move with no kind is not reported");
-      await api.surfaces.noteText({ textEditor: ed, selections: ed.selections, kind: vscode.TextEditorSelectionChangeKind.Mouse });
-      await waitFor(async () => { const x = await ctxOf(); return x.text?.cursor?.qualifiedName === qn("Safety::brakeDistance") && x.lastSurface === "text" && x.text.file === file; }, 10000, "the context reports the element at the cursor as the last surface");
+      assert.strictEqual((await ctxOf()).text?.cursor?.qualifiedName, qn("Safety::brakeDistance"), "a cursor move with no kind is not reported");
       const decl = doc.getText().indexOf("brakeDistance");
       ed.selection = new vscode.Selection(doc.positionAt(decl), doc.positionAt(decl + "brakeDistance".length));
       await api.surfaces.noteText({ textEditor: ed, selections: ed.selections, kind: vscode.TextEditorSelectionChangeKind.Keyboard });
