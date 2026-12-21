@@ -175,7 +175,13 @@ fn parity_with_typescript_tools() {
         } else {
             let mine: Value = serde_json::from_str(&out.result.text)
                 .unwrap_or_else(|_| json!({ "text": out.result.text }));
-            let mut found = diff(&mine, &c["result"], "result");
+            // #857: a diagram description reports the files its shown elements are in now, while the
+            // frozen TypeScript goldens keep the stored (possibly stale) `sources`. Only that field of a
+            // diagram description is exempt; every other field of the case is still compared.
+            let (mut mine, mut want) = (mine, c["result"].clone());
+            strip_diagram_sources(&mut mine);
+            strip_diagram_sources(&mut want);
+            let mut found = diff(&mine, &want, "result");
             if found.is_none() {
                 if let Some(want) = c.get("texts") {
                     let mut got = serde_json::Map::new();
@@ -285,5 +291,19 @@ fn parity_with_typescript_tools() {
             "stale tools_allow.json entries: {stale:#?}"
         );
         println!("parity allowlist: {} entries", allow.len());
+    }
+}
+
+/// Removes `sources` from every diagram description (an object with `kind`, `root` and `nodes`) in `v`.
+fn strip_diagram_sources(v: &mut Value) {
+    match v {
+        Value::Object(m) => {
+            if m.contains_key("kind") && m.contains_key("root") && m.contains_key("nodes") {
+                m.remove("sources");
+            }
+            m.values_mut().for_each(strip_diagram_sources);
+        }
+        Value::Array(a) => a.iter_mut().for_each(strip_diagram_sources),
+        _ => {}
     }
 }

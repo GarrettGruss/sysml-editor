@@ -4,7 +4,7 @@ import { type Element } from "../shared/model/types.js";
 import { type ModelReader } from "../shared/model/reader.js";
 import type { DiagramDocument, ElementLocator, LabelLayout, Point } from "../shared/diagram-format.js";
 import { routeFits, type Box } from "./route-fit.js";
-import { referenceFor, resolveDiagram, statementFingerprint, type Resolution, type ResolveOptions } from "./resolve.js";
+import { makeSourceMapper, referenceFor, resolveDiagram, statementFingerprint, type Resolution, type ResolveOptions } from "./resolve.js";
 
 export const MAX_DESCRIBED_NODES = 500;
 export const MAX_DESCRIBED_EDGES = 1000;
@@ -139,7 +139,10 @@ export function describeDiagram(doc: DiagramDocument, index: ModelReader, opts: 
     ...(i.ref !== undefined ? { ref: i.ref } : {}),
     ...(i.locator !== undefined ? { locator: i.locator } : {}),
   }));
-  const out: DiagramDescription = { kind: doc.kind, root: doc.root, sources: doc.sources, nodes, edges, unresolved };
+  // The stored `sources` go stale when an element's package moves to another file: report where the shown elements are now.
+  const sourceOf = opts.sourceOf ?? makeSourceMapper();
+  const live = [...new Set([...res.values()].filter((e): e is Element => !!e && !isSynthetic(e) && !!e.uri).map((e) => sourceOf(e.uri)))].sort();
+  const out: DiagramDescription = { kind: doc.kind, root: doc.root, sources: live.length ? live : doc.sources, nodes, edges, unresolved };
   if (doc.kind === "sequence") {
     const rootEl = res.get(doc.nodes.find((n) => n.ref === doc.root)?.id ?? "") ?? index.findByQualifiedName(doc.root)[0];
     if (rootEl) {
