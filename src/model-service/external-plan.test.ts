@@ -136,6 +136,25 @@ describe("applyExternalPlan (sysml/applyPlan shares the model edit path)", () =>
     expect(host.entries.map((e) => e.origin)).toEqual([D2]);
   });
 
+  test("an agent's delete (the server's plan, as the tool route applies it) drops the node from a closed diagram file and an open diagram's memory (#853)", async () => {
+    const host = new FakeHost();
+    await host.addDocument(U, TEXT);
+    host.addDiagram(D1, diagram("P::A"));
+    host.addDiagram(D2, diagram("P::A"), true);
+    const memory = host.openDiagramText(D2)!;
+    // The server plans against the closed diagram files on disk and the open diagrams' content sent with the call.
+    const plan = await host.serverPlan({ op: "delete", id: "P::A" }, [{ uri: D1, text: diagram("P::A") }, { uri: D2, text: memory }]);
+    expect(plan.ok).toBe(true);
+    if (!plan.ok) return;
+    const r = await new ModelService(host).applyExternalPlan(plan, { memoryDiagrams: true });
+    expect(r.ok).toBe(true);
+    expect(host.disk.get(U)).not.toContain("part def A");
+    expect(JSON.parse(host.diagramDisk.get(D1)!).nodes).toEqual([]);
+    // The open diagram drops the node in memory; its file (and any unsaved layout) is not written.
+    expect(host.diagramMemory.get(D2)!.nodes).toEqual([]);
+    expect(host.diagramDisk.get(D2)).toBe(diagram("P::A"));
+  });
+
   test("a server plan that changes only diagram files (placing on a closed diagram) is applied", async () => {
     const host = new FakeHost();
     await host.addDocument(U, TEXT);

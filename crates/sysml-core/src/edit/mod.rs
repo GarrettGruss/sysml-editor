@@ -904,6 +904,13 @@ impl Project {
                 _ => (plan.affected_ids.iter().cloned().collect(), None),
             };
             plan.diagram_items = diagrams::items_for(self, &ids, qn.as_deref());
+            if matches!(op, Op::Delete { .. } | Op::DeleteBehavior { .. }) {
+                // A delete also rewrites the loaded diagram files: a closed diagram is written, an open one follows.
+                let (updates, srcs) = diagrams::without_items(self, &plan.diagram_items);
+                plan.diagram_updates = updates;
+                plan.sources.extend(srcs);
+                plan.skipped_diagrams = diagrams::skipped(&self.diagrams);
+            }
         }
     }
 

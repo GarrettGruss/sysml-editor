@@ -689,8 +689,94 @@ fn under_name(base: Option<&String>, r: &str) -> bool {
     })
 }
 
-/// For every version 2 diagram, the nodes and edges whose element is one of `ids`; for version 1
-/// diagrams, those whose reference is `by_name` or below it.
+/// The keys of the nodes and edges of one diagram that a delete removes: those showing one of `ids`
+/// (version 2) or the name `base` or below it (version 1), the nodes nested in them, and the lines
+/// attached to any removed node. The same rule serves the plan, the updated file and the impact.
+fn removal(
+    d: &LoadedDiagram,
+    ids: &HashSet<String>,
+    base: Option<&String>,
+) -> (Vec<String>, Vec<String>) {
+    // (key, parent, matched) of nodes and (key, source, target, matched) of edges.
+    let mut nodes: Vec<(String, Option<String>, bool)> = Vec::new();
+    let mut edges: Vec<(String, String, String, bool)> = Vec::new();
+    match &d.parsed {
+        Parsed::V2(g) => {
+            let hit = |e: &diagram::ElementRef| e.id.as_ref().is_some_and(|i| ids.contains(i));
+            for n in &g.nodes {
+                nodes.push((n.key.clone(), n.parent.clone(), hit(&n.element)));
+            }
+            for e in &g.edges {
+                edges.push((
+                    e.key.clone(),
+                    e.source.clone(),
+                    e.target.clone(),
+                    hit(&e.element),
+                ));
+            }
+        }
+        Parsed::V1(v) => {
+            let text = |n: &Value, k: &str| n.get(k).and_then(Value::as_str).map(String::from);
+            let hit = |n: &Value| {
+                n.get("ref")
+                    .and_then(Value::as_str)
+                    .is_some_and(|r| under_name(base, r))
+            };
+            for n in v
+                .get("nodes")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+            {
+                if let Some(id) = text(n, "id") {
+                    nodes.push((id, text(n, "parent"), hit(n)));
+                }
+            }
+            for e in v
+                .get("edges")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+            {
+                if let Some(id) = text(e, "id") {
+                    edges.push((
+                        id,
+                        text(e, "source").unwrap_or_default(),
+                        text(e, "target").unwrap_or_default(),
+                        hit(e),
+                    ));
+                }
+            }
+        }
+        Parsed::Unreadable => return (Vec::new(), Vec::new()),
+    }
+    let mut gone: HashSet<String> = nodes.iter().filter(|n| n.2).map(|n| n.0.clone()).collect();
+    loop {
+        let before = gone.len();
+        for n in &nodes {
+            if n.1.as_ref().is_some_and(|p| gone.contains(p)) {
+                gone.insert(n.0.clone());
+            }
+        }
+        if gone.len() == before {
+            break;
+        }
+    }
+    let node_keys: Vec<String> = nodes
+        .iter()
+        .filter(|n| gone.contains(&n.0))
+        .map(|n| n.0.clone())
+        .collect();
+    let edge_keys: Vec<String> = edges
+        .iter()
+        .filter(|e| e.3 || gone.contains(&e.1) || gone.contains(&e.2))
+        .map(|e| e.0.clone())
+        .collect();
+    (node_keys, edge_keys)
+}
+
+/// For every diagram, the nodes and edges a delete of `ids` (version 2) or of the name `by_name`
+/// and below (version 1) removes.
 pub(super) fn items_for(
     p: &Project,
     ids: &HashSet<String>,
@@ -699,74 +785,63 @@ pub(super) fn items_for(
     let base = by_name.map(seg_key);
     let mut out = Vec::new();
     for d in &p.diagrams {
-        let mut it = DiagramItems {
-            uri: d.uri.clone(),
-            ..DiagramItems::default()
-        };
-        match &d.parsed {
-            Parsed::V2(g) => {
-                let hit = |e: &diagram::ElementRef| e.id.as_ref().is_some_and(|i| ids.contains(i));
-                it.nodes = g
-                    .nodes
-                    .iter()
-                    .filter(|n| hit(&n.element))
-                    .map(|n| n.key.clone())
-                    .collect();
-                it.edges = g
-                    .edges
-                    .iter()
-                    .filter(|e| hit(&e.element))
-                    .map(|e| e.key.clone())
-                    .collect();
-            }
-            Parsed::V1(v) => {
-                let keyed = |k: &str| -> Vec<String> {
-                    v.get(k)
-                        .and_then(Value::as_array)
-                        .into_iter()
-                        .flatten()
-                        .filter(|n| {
-                            n.get("ref")
-                                .and_then(Value::as_str)
-                                .is_some_and(|r| under_name(base.as_ref(), r))
-                        })
-                        .filter_map(|n| n.get("id").and_then(Value::as_str).map(String::from))
-                        .collect()
-                };
-                it.nodes = keyed("nodes");
-                it.edges = keyed("edges");
-            }
-            Parsed::Unreadable => {}
-        }
-        if !it.nodes.is_empty() || !it.edges.is_empty() {
-            out.push(it);
+        let (nodes, edges) = removal(d, ids, base.as_ref());
+        if !nodes.is_empty() || !edges.is_empty() {
+            out.push(DiagramItems {
+                uri: d.uri.clone(),
+                nodes,
+                edges,
+            });
         }
     }
     out
 }
 
-/// How many nodes of a diagram show the element or something below it (delete impact).
-pub(super) fn count_nodes(d: &LoadedDiagram, ids: &HashSet<String>, qn: Option<&str>) -> usize {
-    let base = qn.map(seg_key);
-    match &d.parsed {
-        Parsed::V1(v) => v
-            .get("nodes")
-            .and_then(Value::as_array)
-            .into_iter()
-            .flatten()
-            .filter(|n| {
-                n.get("ref")
-                    .and_then(Value::as_str)
-                    .is_some_and(|r| under_name(base.as_ref(), r))
-            })
-            .count(),
-        Parsed::V2(g) => g
-            .nodes
-            .iter()
-            .filter(|n| n.element.id.as_ref().is_some_and(|i| ids.contains(i)))
-            .count(),
-        Parsed::Unreadable => 0,
+/// The new text of every loaded diagram without the listed nodes and edges, with the old texts as sources.
+pub(super) fn without_items(
+    p: &Project,
+    items: &[DiagramItems],
+) -> (Vec<DiagramUpdate>, Vec<PlanSource>) {
+    let mut updates = Vec::new();
+    let mut sources = Vec::new();
+    for it in items {
+        let Some(d) = p.diagrams.iter().find(|d| d.uri == it.uri) else {
+            continue;
+        };
+        let text = match &d.parsed {
+            Parsed::V2(g) => {
+                let mut g = (**g).clone();
+                g.nodes.retain(|n| !it.nodes.contains(&n.key));
+                g.edges.retain(|e| !it.edges.contains(&e.key));
+                diagram::write(&g)
+            }
+            Parsed::V1(v) => {
+                let mut v = v.clone();
+                for (k, drop) in [("nodes", &it.nodes), ("edges", &it.edges)] {
+                    if let Some(a) = v.get_mut(k).and_then(Value::as_array_mut) {
+                        a.retain(|x| {
+                            !x.get("id")
+                                .and_then(Value::as_str)
+                                .is_some_and(|i| drop.iter().any(|d| d == i))
+                        });
+                    }
+                }
+                serialize_v1(&v)
+            }
+            Parsed::Unreadable => continue,
+        };
+        updates.push(DiagramUpdate {
+            uri: d.uri.clone(),
+            text,
+        });
+        sources.push(source_of(&d.uri, &d.text));
     }
+    (updates, sources)
+}
+
+/// How many nodes of a diagram a delete removes (delete impact; the nodes `items_for` lists).
+pub(super) fn count_nodes(d: &LoadedDiagram, ids: &HashSet<String>, qn: Option<&str>) -> usize {
+    removal(d, ids, qn.map(seg_key).as_ref()).0.len()
 }
 
 /// A move into another owner: the references and locators below `old_qn` follow it to `new_qn`,
