@@ -110,7 +110,8 @@ export interface RequirementsObservation {
   view: RequirementsView;
   scopeName: string;
   outline: { number: string; heading: string; level: number; items: number }[];
-  items: { id: string; name: string; text: string; number: string }[];
+  /** The requirements of the view shown: the Document view's items, or the Matrix view's requirement rows (name and text empty there). */
+  items: { qn?: string; id: string; name: string; text: string; number: string; selected?: boolean }[];
   matrixRows: { qn: string; kind: string; number: string; id: string; satisfiedBy: string[]; verifiedBy: string[]; status: string }[];
   pendingEdits: string[];
   notice?: { level: string; message: string };

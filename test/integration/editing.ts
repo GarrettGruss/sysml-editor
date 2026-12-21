@@ -1600,6 +1600,18 @@ export function editingTests(c: Ctx): Test[] {
         await cfg.update("tree.structure", undefined, vscode.ConfigurationTarget.Workspace);
       }
     })],
+    ["Go to Definition by qualified name selects the element in the text editor and sets lastSurface text (#854)", scenario("EdGoTo", { "tmp-edgoto.sysmld": gen("EdGoTo") }, async ({ model }) => {
+      await waitFor(async () => (await elementRoots(api)).length > 0, 10000, "the tree has the package");
+      await vscode.commands.executeCommand("sysml.goToDefinition", "EdGoTo::Vehicle");
+      await waitFor(() => vscode.window.activeTextEditor?.document.uri.fsPath === uriOf(model).fsPath, 10000, "the file opens");
+      await waitFor(async () => {
+        const c = JSON.parse((await viaMcp(api, "sysml_get_editor_context", {})).text) as { lastSurface?: string; text?: { cursor?: { qualifiedName?: string } | null } };
+        return c.lastSurface === "text" && c.text?.cursor?.qualifiedName === "EdGoTo::Vehicle";
+      }, 10000, "the context reports the command's selection as the text selection");
+      let failed = "";
+      try { await vscode.commands.executeCommand("sysml.goToDefinition", "No::Such"); } catch (e) { failed = String(e); }
+      assert.ok(/no element has the qualified name/.test(failed), failed);
+    })],
 
   ];
 }
