@@ -191,9 +191,6 @@ jobs:
     env:
       # Hosted runners draw ~5-10% slower than a dev machine; the 500 ms open budget (#395) stays the default elsewhere.
       SYSML_OPEN_BUDGET_MS: "750"
-      # DEBUG (new file reveal): repeat the two flaky tests.
-      SYSML_TEST_REPEAT_GREP: "^New File and New Folder: title bar commands exist"
-      SYSML_TEST_REPEAT: "20"
     steps:
       - uses: actions/checkout@v4
         with:
