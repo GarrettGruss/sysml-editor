@@ -36,6 +36,8 @@ export interface UiDriverDeps {
   requirements: RequirementsEditor;
   newEntry(): NewEntryTestApi | undefined;
   tree: { provider: ModelTreeProvider; view: vscode.TreeView<ModelNode> };
+  /** A tree selection the agent made as a user would (select, command on a node): it counts as the last surface used. */
+  noteTreeSelection?(nodes: readonly ModelNode[]): void;
   log(message: string): void;
   /** Command ids from this extension's `contributes.commands`. */
   ownCommands: string[];
@@ -392,7 +394,9 @@ export class VsCodeUiDriver implements UiDriver, vscode.Disposable {
       view: m.view,
       scopeName: m.scopeName,
       outline: (m.document?.outline ?? []).slice(0, 200).map((o) => ({ number: o.number, heading: o.heading, level: o.level, items: o.items })),
-      items: (m.document?.items ?? []).slice(0, 200).map((i) => ({ id: i.id, name: i.name, text: i.text.length > 300 ? `${i.text.slice(0, 300)}...` : i.text, number: i.number })),
+      items: m.view === "matrix"
+        ? (m.matrix?.rows ?? []).filter((r) => r.kind === "requirement").slice(0, 200).map((r) => ({ qn: r.qn, id: r.id, name: r.qn.split("::").pop() ?? r.qn, text: "", number: r.number, selected: r.selected }))
+        : (m.document?.items ?? []).slice(0, 200).map((i) => ({ ...(i.qn ? { qn: i.qn } : {}), ...(i.selected ? { selected: true } : {}), id: i.id, name: i.name, text: i.text.length > 300 ? `${i.text.slice(0, 300)}...` : i.text, number: i.number })),
       matrixRows: (m.matrix?.rows ?? []).slice(0, 200).map((r) => ({ qn: r.qn, kind: r.kind, number: r.number, id: r.id, satisfiedBy: r.satisfiedBy, verifiedBy: r.verifiedBy, status: r.status })),
       pendingEdits: m.pendingEdits ?? [],
       ...(m.notice ? { notice: m.notice } : {}),
@@ -481,7 +485,10 @@ export class VsCodeUiDriver implements UiDriver, vscode.Disposable {
       for (const n of nodes) await this.deps.tree.provider.revealNode(view, n, say);
       for (let i = 0; i < 50 && view.selection[0]?.id !== want; i++) await new Promise((r) => setTimeout(r, 40));
       await quiet(300, 3000);
-      if (view.selection[0]?.id === want && (this.treeChangedAt === before || Date.now() - this.treeChangedAt >= 300)) return { ok: true };
+      if (view.selection[0]?.id === want && (this.treeChangedAt === before || Date.now() - this.treeChangedAt >= 300)) {
+        this.deps.noteTreeSelection?.(nodes);
+        return { ok: true };
+      }
     }
     return { ok: false, reason: `The tree did not keep the node selected; it was refreshing (view visible: ${view.visible}, selection: [${view.selection.map((s) => s.id).join(", ")}]${errors.length ? `, ${errors.join("; ")}` : ""}).` };
   }

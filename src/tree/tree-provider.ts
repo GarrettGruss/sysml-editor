@@ -14,7 +14,7 @@ import { ELEMENT_MIME } from "../diagram/protocol.js";
 import { PLACEHOLDER_ID, effectiveName, placeholderNode, withPlaceholder, type NewEntryKind } from "./new-entry.js";
 import { RescanScheduler } from "./rescan-scheduler.js";
 import { HIDDEN_FOLDERS_GLOB, makeExcludeFilter, patternsFromObject } from "../util/exclude.js";
-import { folderNode, NO_MATCHES_NODE, allChildren, allFolderInfo, buildAllFilter, MAX_AUTO_EXPAND, messageText, tooManyMatchesNode, buildDiagramFilter, buildElementFilter, isMessageNode, keepElementNodes, keepFolderNodes, isExcludedPath, keepIdentity, revealTarget, affectedDiagramNodes, affectedFolderNodes, childNodes, diagramChildren, diagramFolderInfo, diagramKindLabel, elementNames, fileChildren, fileName, firstErrorPosition, firstErrorText, diagramRoots, folderChildren, folderInfo, folderParent, folderRoots, isDiagramNode, isErrorNode, isFileNode, isFolderNode, isGroupNode, isLinkNode, isRelationsNode, linkTarget, nodeAtOffset, nodeInfo, resolveNode, elementContextValue, visibleDiagrams, workspaceUris, setMembershipsVisible, type DiagramFilter, type ElementFilter, type FolderEnv, type ModelNode } from "./tree-model.js";
+import { folderNode, NO_MATCHES_NODE, allChildren, allFolderInfo, buildAllFilter, MAX_AUTO_EXPAND, messageText, tooManyMatchesNode, buildDiagramFilter, buildElementFilter, isMessageNode, keepElementNodes, keepFolderNodes, isExcludedPath, keepIdentity, revealTarget, affectedDiagramNodes, affectedFolderNodes, childNodes, diagramChildren, diagramFolderInfo, diagramKindLabel, elementNames, fileChildren, fileName, firstErrorPosition, firstErrorText, diagramRoots, folderChildren, folderInfo, folderParent, folderRoots, isDiagramNode, isErrorNode, isFileNode, isFolderNode, isGroupNode, isLinkNode, isRelationsNode, linkTarget, nodeAtOffset, nodeForElement, nodeInfo, resolveNode, elementContextValue, visibleDiagrams, workspaceUris, setMembershipsVisible, type DiagramFilter, type ElementFilter, type FolderEnv, type ModelNode } from "./tree-model.js";
 import { type FolderChange } from "../shared/folder-change.js";
 
 export type TreeFilter = "elements" | "diagrams" | "all";
@@ -1042,6 +1042,19 @@ export class ModelTreeDragAndDrop implements vscode.TreeDragAndDropController<Mo
     data.set(ELEMENT_MIME, new vscode.DataTransferItem(JSON.stringify(names)));
     data.set("text/plain", new vscode.DataTransferItem(names.join("\n")));
   }
+}
+
+/** The tree node a `sysml.goToDefinition` argument names: a node, or the qualified name of an element. Throws a clear message for anything else. */
+export function goToTarget(index: ModelReader, arg: unknown): ModelNode | undefined {
+  if (arg === undefined || arg === null) return undefined;
+  if (typeof arg === "string") {
+    const el = index.findByQualifiedName(arg)[0];
+    const node = el ? nodeForElement(index, el) : undefined;
+    if (!node) throw new Error(`sysml.goToDefinition: no element has the qualified name "${arg}".`);
+    return node;
+  }
+  if (typeof arg === "object" && typeof (arg as ModelNode).id === "string" && typeof (arg as ModelNode).uri === "string") return arg as ModelNode;
+  throw new Error("sysml.goToDefinition takes a tree node or the qualified name of an element (a string).");
 }
 
 /** Open the element's file with its name (or whole declaration) selected. */

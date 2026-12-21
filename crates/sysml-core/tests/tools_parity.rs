@@ -181,7 +181,20 @@ fn parity_with_typescript_tools() {
             let (mut mine, mut want) = (mine, c["result"].clone());
             strip_diagram_sources(&mut mine);
             strip_diagram_sources(&mut want);
-            let mut found = diff(&mine, &want, "result");
+            // `sysml_guide` returns the bundled skill text, which changes with every skill edit while the golden is
+            // frozen (#721): compare only the first line (the heading, or the topic list's first entry).
+            let mut found = if tool == "sysml_guide" {
+                let first = |v: &Value| {
+                    v["text"]
+                        .as_str()
+                        .and_then(|t| t.lines().next())
+                        .map(str::to_string)
+                };
+                let (a, b) = (first(&mine), first(&want));
+                (a.is_none() || a != b).then(|| format!("guide heading differs: {a:?} vs {b:?}"))
+            } else {
+                diff(&mine, &want, "result")
+            };
             if found.is_none() {
                 if let Some(want) = c.get("texts") {
                     let mut got = serde_json::Map::new();

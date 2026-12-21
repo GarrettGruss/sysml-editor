@@ -205,7 +205,7 @@ export interface RequirementsMetrics {
     toc: { number: string; heading: string; level: number; kind: string; qn: string }[];
     appendixLetters: string[];
     paragraphs: { section: string; text: string; lists: number; links: number }[];
-    items: { section: string; id: string; name: string; text: string; number: string; owner: string; collapsed: boolean; visible: boolean; trace: string; status: string; parts: string[] }[];
+    items: { qn?: string; selected?: boolean; section: string; id: string; name: string; text: string; number: string; owner: string; collapsed: boolean; visible: boolean; trace: string; status: string; parts: string[] }[];
     rootBlocks: number;
     /** Heading of the document (the owner) and whether it is editable. */
     heading: string;
