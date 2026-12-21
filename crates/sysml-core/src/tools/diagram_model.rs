@@ -686,15 +686,28 @@ pub(super) fn add_elements(
         if out.doc["kind"] == "interconnection" {
             if let Some(o) = el_owner {
                 parent = node_of(&|x| x == N::El(o));
-                if parent.is_none() && bm::kind(p, el) == "port" {
-                    parent = node_of(&|x| {
-                        x.el().is_some_and(|xe| {
-                            p.ws.el(xe)
-                                .type_names
-                                .iter()
-                                .any(|t| r.resolve(t, xe) == Some(o))
+                if parent.is_none()
+                    && (bm::kind(p, el) == "port" || bm::kind(p, el).starts_with("part"))
+                {
+                    // A part goes inside only when exactly one shown usage is typed by its
+                    // definition; with several it is not guessed.
+                    let typed: Vec<String> = items(&out.doc, "nodes")
+                        .iter()
+                        .filter(|n| {
+                            res0.get(id_of(n)).copied().flatten().is_some_and(|x| {
+                                x.el().is_some_and(|xe| {
+                                    p.ws.el(xe)
+                                        .type_names
+                                        .iter()
+                                        .any(|t| r.resolve(t, xe) == Some(o))
+                                })
+                            })
                         })
-                    });
+                        .map(|n| id_of(n).to_string())
+                        .collect();
+                    if bm::kind(p, el) == "port" || typed.len() == 1 {
+                        parent = typed.into_iter().next();
+                    }
                 }
             }
         }
