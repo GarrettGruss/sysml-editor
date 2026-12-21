@@ -1221,7 +1221,7 @@ export function editingTests(c: Ctx): Test[] {
       const tabs = () => vscode.window.tabGroups.all.map((g) => ({ active: g.activeTab?.label, tabs: g.tabs.map((t) => t.label) }));
       const before = tabs();
       writeFileSync(file, withLine(onDisk(model), "  part def OutsideRead;"));
-      const read = await viaMcp(api, "sysml_get_element_tree", { root: "EdStale", depth: 1 });
+      const read = await viaMcp(api, "sysml_get_element_tree", { root: "EdStale", depth: 2 });
       assert.match(read.text, /OutsideRead/);
       assert.deepStrictEqual(tabs(), before, "the tabs and the active editor are as before");
       // by replace: a temp file renamed over it, as `sed -i` does
