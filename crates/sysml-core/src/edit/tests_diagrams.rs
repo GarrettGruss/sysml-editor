@@ -191,3 +191,50 @@ fn a_plan_goes_stale_when_a_source_changes() {
     assert!(!plan.is_current(|_| None));
     assert!(!Plan::default().is_current(|u| p.current_text(u)));
 }
+
+#[test]
+fn delete_rewrites_loaded_diagrams_and_the_impact_counts_the_same_nodes() {
+    // Hammer and the nodes nested in it go, and the line attached to a removed node (version 1: by name).
+    let p = with(project(&[("m.sysml", MODEL)]), &[("d.sysmld", V1)]);
+    let id = id_of(&p, "Fleet::Tools::Hammer");
+    let plan = p.plan(&Op::Delete { id: id.clone() }).unwrap();
+    assert_eq!(plan.diagram_items[0].nodes, vec!["n2"]);
+    assert_eq!(plan.diagram_items[0].edges, vec!["e1"]);
+    assert_eq!(plan.diagram_updates.len(), 1);
+    let text = &plan.diagram_updates[0].text;
+    assert!(
+        !text.contains("Hammer") && !text.contains("\"e1\""),
+        "{text}"
+    );
+    assert!(text.contains("Fleet::Car"), "{text}");
+    assert!(plan.sources.iter().any(|s| s.uri == "file:///d.sysmld"));
+    let impact = p.delete_impact(&id, &[]).unwrap();
+    assert_eq!(impact.indirect.diagram_nodes[0].count, 1);
+    // A definition's delete leaves the usage that is typed by it (and its node) alone.
+    let usage = id_of(&p, "Fleet::Tools::kit");
+    let plan = p.plan(&Op::Delete { id: usage }).unwrap();
+    assert!(plan.diagram_items.is_empty() && plan.diagram_updates.is_empty());
+}
+
+#[test]
+fn delete_rewrites_a_version_2_diagram() {
+    let p = project(&[("m.sysml", MODEL)]);
+    let v2 = v2_text(&p);
+    let p = with(p, &[("g.sysmld", &v2)]);
+    let id = id_of(&p, "Fleet::Tools");
+    let plan = p.plan(&Op::Delete { id: id.clone() }).unwrap();
+    let text = &plan.diagram_updates[0].text;
+    let g = match crate::diagram::read(text).unwrap() {
+        crate::diagram::Versioned::V2(g) => g,
+        _ => panic!("version 2"),
+    };
+    for k in ["n2", "n3"] {
+        assert!(g.nodes.iter().all(|n| n.key != k), "{text}");
+    }
+    assert!(g.edges.iter().all(|e| e.key != "e1"), "{text}");
+    let impact = p.delete_impact(&id, &[]).unwrap();
+    assert_eq!(
+        impact.indirect.diagram_nodes[0].count,
+        plan.diagram_items[0].nodes.len()
+    );
+}

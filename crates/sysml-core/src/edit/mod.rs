@@ -904,6 +904,13 @@ impl Project {
                 _ => (plan.affected_ids.iter().cloned().collect(), None),
             };
             plan.diagram_items = diagrams::items_for(self, &ids, qn.as_deref());
+            if matches!(op, Op::Delete { .. } | Op::DeleteBehavior { .. }) {
+                // A delete also rewrites the loaded diagram files: a closed diagram is written, an open one follows.
+                let (updates, srcs) = diagrams::without_items(self, &plan.diagram_items);
+                plan.diagram_updates = updates;
+                plan.sources.extend(srcs);
+                plan.skipped_diagrams = diagrams::skipped(&self.diagrams);
+            }
         }
     }
 
@@ -1491,8 +1498,13 @@ impl Project {
             let p = parse_with(&new, dialect_of(uri));
             let errors = p.errors.len() + p.error_node_count();
             if errors > doc.errors {
+                let detail = p
+                    .errors
+                    .first()
+                    .map(|e| format!(" ({})", describe_parse_error(e, &new)))
+                    .unwrap_or_default();
                 return refuse(format!(
-                    "The edit would leave a syntax error in {}; nothing was changed.",
+                    "The edit would leave a syntax error in {}{detail}; nothing was changed.",
                     file_name(uri)
                 ));
             }
@@ -1553,4 +1565,18 @@ pub fn plan_json(project: &Project, ops: &str) -> Result<String, String> {
         );
     }
     serde_json::to_string(&out).map_err(|e| e.to_string())
+}
+
+/// The parser's first error as `message at line L, column C of the new text` (#858).
+fn describe_parse_error(e: &crate::parser::ParseError, text: &str) -> String {
+    let off = e.offset.min(text.len());
+    let before = &text.as_bytes()[..off];
+    let line = before.iter().filter(|&&b| b == b'\n').count() + 1;
+    let col = off
+        - before
+            .iter()
+            .rposition(|&b| b == b'\n')
+            .map_or(0, |i| i + 1)
+        + 1;
+    format!("{} at line {line}, column {col} of the new text", e.message)
 }

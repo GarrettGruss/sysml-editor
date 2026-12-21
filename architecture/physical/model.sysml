@@ -395,7 +395,7 @@ package PhysicalModel {
         @CodeRef { path = "crates/sysml-core/src/cache.rs"; symbol = "crates::sysml-core::cache"; 'language' = "rust"; }
     }
     part crates__sysml_core__check {
-        // hash: 4308bc6f7fb2a551
+        // hash: 988fefb844952330
         @CodeRef { path = "crates/sysml-core/src/check.rs"; symbol = "crates::sysml-core::check"; 'language' = "rust"; }
         action check_project {
             // hash: 1cf8e30f3b411cb2
@@ -815,7 +815,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__edit__diagrams {
-        // hash: 58d1eecf4297d519
+        // hash: 92d0b44a56f33d0e
         @CodeRef { path = "crates/sysml-core/src/edit/diagrams.rs"; symbol = "crates::sysml-core::edit::diagrams"; 'language' = "rust"; }
         action attach {
             // hash: b2dbe7980b7eb3eb
@@ -826,7 +826,7 @@ package PhysicalModel {
             @CodeRef { path = "crates/sysml-core/src/edit/diagrams.rs"; symbol = "crates::sysml-core::edit::diagrams::attach_nest"; 'language' = "rust"; }
         }
         action count_nodes {
-            // hash: ff00ac9e8510e173
+            // hash: e4ea59c58a766239
             @CodeRef { path = "crates/sysml-core/src/edit/diagrams.rs"; symbol = "crates::sysml-core::edit::diagrams::count_nodes"; 'language' = "rust"; }
         }
         action ends_rewrites {
@@ -838,7 +838,7 @@ package PhysicalModel {
             @CodeRef { path = "crates/sysml-core/src/edit/diagrams.rs"; symbol = "crates::sysml-core::edit::diagrams::hash_text"; 'language' = "rust"; }
         }
         action items_for {
-            // hash: 05b743c5ddacdb69
+            // hash: 1f2f973fb55b0f85
             @CodeRef { path = "crates/sysml-core/src/edit/diagrams.rs"; symbol = "crates::sysml-core::edit::diagrams::items_for"; 'language' = "rust"; }
         }
         action join_qn {
@@ -881,6 +881,10 @@ package PhysicalModel {
             // hash: d8d16ae254249181
             @CodeRef { path = "crates/sysml-core/src/edit/diagrams.rs"; symbol = "crates::sysml-core::edit::diagrams::update_diagrams"; 'language' = "rust"; }
         }
+        action without_items {
+            // hash: cd757bae60ff4662
+            @CodeRef { path = "crates/sysml-core/src/edit/diagrams.rs"; symbol = "crates::sysml-core::edit::diagrams::without_items"; 'language' = "rust"; }
+        }
     }
     part crates__sysml_core__edit__direction {
         // hash: 559acb95020f33ea
@@ -903,10 +907,10 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__edit__export_package {
-        // hash: c17589e53144161e
+        // hash: 0ade052c8d8bda1e
         @CodeRef { path = "crates/sysml-core/src/edit/export_package.rs"; symbol = "crates::sysml-core::edit::export_package"; 'language' = "rust"; }
         action plan_export_package {
-            // hash: 374b47f831de4551
+            // hash: d18427a18b519f31
             @CodeRef { path = "crates/sysml-core/src/edit/export_package.rs"; symbol = "crates::sysml-core::edit::export_package::plan_export_package"; 'language' = "rust"; }
         }
         action plan_import_package {
@@ -971,7 +975,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__edit {
-        // hash: ce917c3de8b9f196
+        // hash: 1c9b4e82ca548e49
         @CodeRef { path = "crates/sysml-core/src/edit/mod.rs"; symbol = "crates::sysml-core::edit"; 'language' = "rust"; }
         action file_name {
             // hash: 789be00c2bebbd5d
@@ -2079,11 +2083,15 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__tools__dodaf {
-        // hash: 2bfdd3210d35d73f
+        // hash: c9e496d28134cd8e
         @CodeRef { path = "crates/sysml-core/src/tools/dodaf.rs"; symbol = "crates::sysml-core::tools::dodaf"; 'language' = "rust"; }
         action call {
             // hash: 188acaba69a1bbd4
             @CodeRef { path = "crates/sysml-core/src/tools/dodaf.rs"; symbol = "crates::sysml-core::tools::dodaf::call"; 'language' = "rust"; }
+        }
+        action dodaf_tagged {
+            // hash: 1342393fb9f549dd
+            @CodeRef { path = "crates/sysml-core/src/tools/dodaf.rs"; symbol = "crates::sysml-core::tools::dodaf::dodaf_tagged"; 'language' = "rust"; }
         }
     }
     part crates__sysml_core__tools__dodaf_checks {
@@ -2215,7 +2223,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__tools {
-        // hash: b60b93f79e246384
+        // hash: d1e66d1af5fbefc8
         @CodeRef { path = "crates/sysml-core/src/tools/mod.rs"; symbol = "crates::sysml-core::tools"; 'language' = "rust"; }
         action call {
             // hash: 2c35536cf5491ed6
@@ -4655,7 +4663,7 @@ package PhysicalModel {
         }
     }
     part src_model_service_service {
-        // hash: f38923cca1834081
+        // hash: 574e307336a3852e
         @CodeRef { path = "src/model-service/service.ts"; symbol = "src/model-service/service"; 'language' = "typescript"; }
         action commonOwner {
             // hash: 244c347eeff912b6
@@ -10980,6 +10988,12 @@ package PhysicalModel {
     dependency call_crates__sysml_core__edit__diagrams_update_diagrams_to_crates__sysml_core__edit__diagrams_serialize_v1 from crates__sysml_core__edit__diagrams::update_diagrams to crates__sysml_core__edit__diagrams::serialize_v1;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__edit__diagrams_update_diagrams_to_crates__sysml_core__edit__diagrams_source_of from crates__sysml_core__edit__diagrams::update_diagrams to crates__sysml_core__edit__diagrams::source_of;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_core__edit__diagrams_without_items_to_crates__sysml_core__diagram_write from crates__sysml_core__edit__diagrams::without_items to crates__sysml_core__diagram::write;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_core__edit__diagrams_without_items_to_crates__sysml_core__edit__diagrams_serialize_v1 from crates__sysml_core__edit__diagrams::without_items to crates__sysml_core__edit__diagrams::serialize_v1;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_core__edit__diagrams_without_items_to_crates__sysml_core__edit__diagrams_source_of from crates__sysml_core__edit__diagrams::without_items to crates__sysml_core__edit__diagrams::source_of;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__edit__direction_plan_set_direction_to_crates__sysml_core__edit__decl_decl_start from crates__sysml_core__edit__direction::plan_set_direction to crates__sysml_core__edit__decl::decl_start;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */

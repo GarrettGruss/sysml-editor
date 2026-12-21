@@ -433,6 +433,23 @@ export function editingTests(c: Ctx): Test[] {
       { openAll: false },
     )],
 
+    ["Delete from an agent (MCP) with a diagram open: the node goes from the open diagram's memory and from a closed diagram file (#853)", scenario(
+      "EdDelAg",
+      { "tmp-eddelag.sysmld": gen("EdDelAg"), "tmp-eddelag2.sysmld": gen("EdDelAg") },
+      async ({ model, diagram }) => {
+        const closed = "tmp-eddelag2.sysmld";
+        await api.diagram.open(uriOf(diagram));
+        await c.eventually(async () => assert.ok((await metrics(diagram)).nodes.length > 0), "rendered");
+        assert.ok(diskDiagram(closed).nodes.some((n) => n.ref === "EdDelAg::Vehicle::engine"), "the closed diagram shows engine");
+        const del = await viaMcp(api, "sysml_delete_element", { element: "EdDelAg::Vehicle::engine" });
+        assert.strictEqual(del.isError, false, del.text);
+        await settled(model, { absent: ["part engine : Engine;"] }, 15000, "the declaration is removed from the file");
+        await waitFor(() => !mem(diagram).nodes.some((n) => n.ref === "EdDelAg::Vehicle::engine"), 15000, "gone from the open diagram");
+        await waitFor(() => !diskDiagram(closed).nodes.some((n) => n.ref === "EdDelAg::Vehicle::engine"), 15000, "gone from the closed diagram file");
+      },
+      { openAll: false },
+    )],
+
     ["Change type from the properties panel, and the panel's fields", scenario("EdTyp", { "tmp-edtyp.sysmld": gen("EdTyp") }, async ({ model, diagram }) => {
       await gesture(diagram, { kind: "select", id: "n4" });
       await c.eventually(async () => {

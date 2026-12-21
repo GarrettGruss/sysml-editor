@@ -183,3 +183,23 @@ fn find_replace_preview_lists_items_and_clashes() {
         other => panic!("{other:?}"),
     }
 }
+
+#[test]
+fn export_clash_refusal_says_it_becomes_top_level_and_suggests_a_rename() {
+    let src = "package Fleet {\n    package UseCases { part def A; }\n}\npackage UseCases;\n";
+    let p = project(&[("fleet.sysml", src)]);
+    let err = p
+        .plan(&Op::ExportPackage {
+            id: id_of(&p, "Fleet::UseCases"),
+            target_uri: "file:///UseCases2.sysml".into(),
+            mode: None,
+        })
+        .unwrap_err();
+    assert!(
+        err.refused.contains("top-level package")
+            && err.refused.contains("clash with UseCases")
+            && err.refused.contains("Rename"),
+        "{}",
+        err.refused
+    );
+}
