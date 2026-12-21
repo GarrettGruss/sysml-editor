@@ -4326,10 +4326,10 @@ package PhysicalModel {
         }
     }
     part src_extension {
-        // hash: 7e055e9c6671233a
+        // hash: b7c6a32545cb1ddd
         @CodeRef { path = "src/extension.ts"; symbol = "src/extension"; 'language' = "typescript"; }
         action activate {
-            // hash: 9365eacdf4e2dc64
+            // hash: 83413708c1ebcfcb
             @CodeRef { path = "src/extension.ts"; symbol = "src/extension#activate"; 'language' = "typescript"; }
         }
         action deactivate {
