@@ -1217,6 +1217,13 @@ export function editingTests(c: Ctx): Test[] {
       await waitFor(() => textDoc(model)?.isDirty === false, 15000, "the document is clean after the first edit");
       assert.ok(/OutsideOne/.test(onDisk(model)) && /toolOne/.test(onDisk(model)), "the outside edit and the tool's edit are both on disk");
       assert.strictEqual(textDoc(model)?.getText().replace(/\r\n/g, "\n"), onDisk(model).replace(/\r\n/g, "\n"), "the document holds the file");
+      // a read sees the file too, and the reload neither moves the focus nor opens a tab
+      const tabs = () => vscode.window.tabGroups.all.map((g) => ({ active: g.activeTab?.label, tabs: g.tabs.map((t) => t.label) }));
+      const before = tabs();
+      writeFileSync(file, withLine(onDisk(model), "  part def OutsideRead;"));
+      const read = await viaMcp(api, "sysml_get_element_tree", { root: "EdStale", depth: 1 });
+      assert.match(read.text, /OutsideRead/);
+      assert.deepStrictEqual(tabs(), before, "the tabs and the active editor are as before");
       // by replace: a temp file renamed over it, as `sed -i` does
       const tmp = `${file}.tmp`;
       writeFileSync(tmp, withLine(onDisk(model), "  part def OutsideTwo;"));
@@ -1224,24 +1231,28 @@ export function editingTests(c: Ctx): Test[] {
       const b = await viaMcp(api, "sysml_create_element", { owner: "EdStale::Vehicle", kind: "part", name: "toolTwo" });
       assert.strictEqual(b.isError, false, b.text);
       await waitFor(() => textDoc(model)?.isDirty === false, 15000, "the document is clean after the second edit");
-      for (const name of ["OutsideOne", "OutsideTwo", "toolOne", "toolTwo"]) assert.ok(onDisk(model).includes(name), `${name} is on disk`);
+      for (const name of ["OutsideOne", "OutsideRead", "OutsideTwo", "toolOne", "toolTwo"]) assert.ok(onDisk(model).includes(name), `${name} is on disk`);
       // dirty buffer and a changed file: a conflict
       const doc = textDoc(model)!;
-      const we = new vscode.WorkspaceEdit();
-      we.insert(doc.uri, new vscode.Position(0, 0), "// unsaved\n");
-      await vscode.workspace.applyEdit(we);
-      assert.strictEqual(doc.isDirty, true);
-      const changed = withLine(onDisk(model), "  part def OutsideThree;");
-      writeFileSync(file, changed);
-      const r = await viaMcp(api, "sysml_create_element", { owner: "EdStale::Vehicle", kind: "part", name: "toolThree" });
-      assert.strictEqual(r.isError, true, r.text);
-      assert.match(r.text, /tmp-edstale\.sysml/);
-      assert.match(r.text, /unsaved/);
-      assert.strictEqual(onDisk(model), changed, "nothing was changed on disk");
-      assert.strictEqual(doc.isDirty, true, "the editor's text is untouched");
-      assert.ok(doc.getText().startsWith("// unsaved"));
-      await vscode.window.showTextDocument(doc);
-      await vscode.commands.executeCommand("workbench.action.files.revert");
+      try {
+        const we = new vscode.WorkspaceEdit();
+        we.insert(doc.uri, new vscode.Position(0, 0), "// unsaved\n");
+        await vscode.workspace.applyEdit(we);
+        assert.strictEqual(doc.isDirty, true);
+        const changed = withLine(onDisk(model), "  part def OutsideThree;");
+        writeFileSync(file, changed);
+        const r = await viaMcp(api, "sysml_create_element", { owner: "EdStale::Vehicle", kind: "part", name: "toolThree" });
+        assert.strictEqual(r.isError, true, r.text);
+        assert.match(r.text, /tmp-edstale\.sysml/);
+        assert.match(r.text, /unsaved/);
+        assert.strictEqual(onDisk(model), changed, "nothing was changed on disk");
+        assert.strictEqual(doc.isDirty, true, "the editor's text is untouched");
+        assert.ok(doc.getText().startsWith("// unsaved"));
+      } finally {
+        await vscode.window.showTextDocument(doc);
+        await vscode.commands.executeCommand("workbench.action.files.revert");
+      }
+      await waitFor(() => !doc.isDirty, 15000, "the document is reverted");
     })],
 
     ["Inherited rule at depth 2 through the agent tools: delete, rename, set properties and create are refused; nothing changes; both channels agree", scenario(

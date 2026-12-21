@@ -1,5 +1,5 @@
-import { OpenDocumentSync } from "./client/sync-open-documents.js";
-import { stat as statFile, readFile as readFileText } from "node:fs/promises";
+import { OpenDocumentSync, type OpenText } from "./client/sync-open-documents.js";
+import { stat as statFile, readFile as readFileBytes } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { registerProjectCommands } from "./client/project-commands.js";
@@ -182,24 +182,22 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   // The in-process read tools (DoDAF generation) read the server's model.
   agent.useReader({ get ready() { return serverIndex.ready; }, index: serverIndex });
   // Files an agent writes from outside are picked up before each tool call (#874).
+  const isSysmlFile = (d: vscode.TextDocument): boolean => d.uri.scheme === "file" && /\.(sysml|kerml)$/i.test(d.uri.fsPath);
+  const openText = (d: vscode.TextDocument): OpenText => ({ uri: d.uri.toString(), path: d.uri.fsPath, get isDirty() { return d.isDirty; }, text: () => d.getText() });
   const docSync = new OpenDocumentSync({
-    documents: () => vscode.workspace.textDocuments.filter((d) => !d.isUntitled && !d.isClosed && d.uri.scheme === "file" && /\.(sysml|kerml)$/i.test(d.uri.fsPath)).map((d) => ({ uri: d.uri.toString(), path: d.uri.fsPath, isDirty: d.isDirty, text: () => d.getText() })),
-    stat: async (p) => { try { const s = await statFile(p); return { mtimeMs: s.mtimeMs, size: s.size }; } catch { return undefined; } },
-    readFile: async (p) => { try { return await readFileText(p, "utf8"); } catch { return undefined; } },
-    // `files.revert` acts on the active editor, so the document is shown (without taking focus) and reverted there.
-    reload: async (uri) => {
-      const doc = vscode.workspace.textDocuments.find((d) => d.uri.toString() === uri);
-      if (!doc || doc.isDirty) return;
-      const previous = vscode.window.activeTextEditor;
-      await vscode.window.showTextDocument(doc, { preview: true, preserveFocus: false });
-      await vscode.commands.executeCommand("workbench.action.files.revert");
-      if (previous && previous.document !== doc) await vscode.window.showTextDocument(previous.document, { viewColumn: previous.viewColumn, preserveFocus: false });
-    },
-    settle: async () => { await edit.idle(); await serverIndex.settled(); },
+    documents: () => vscode.workspace.textDocuments.filter((d) => !d.isClosed && isSysmlFile(d)).map(openText),
+    stat: async (p) => { try { const s = await statFile(p); return { mtimeMs: s.mtimeMs, ctimeMs: s.ctimeMs, size: s.size }; } catch { return undefined; } },
+    readFile: async (p) => { try { return new TextDecoder("utf-8", { fatal: true }).decode(await readFileBytes(p)); } catch { return undefined; } },
+    idle: () => edit.idle(),
+    settle: () => serverIndex.settled(),
   });
-  const noteDoc = (d: vscode.TextDocument): void => { if (d.uri.scheme === "file" && /\.(sysml|kerml)$/i.test(d.uri.fsPath)) void docSync.noteSaved(d.uri.toString(), d.uri.fsPath); };
-  context.subscriptions.push(vscode.workspace.onDidSaveTextDocument(noteDoc), vscode.workspace.onDidOpenTextDocument(noteDoc));
-  vscode.workspace.textDocuments.forEach(noteDoc);
+  context.subscriptions.push(
+    vscode.workspace.onDidOpenTextDocument((d) => { if (isSysmlFile(d)) void docSync.noteOpened(openText(d)); }),
+    vscode.workspace.onDidSaveTextDocument((d) => { if (isSysmlFile(d)) void docSync.noteSaved(openText(d)); }),
+    vscode.workspace.onDidChangeTextDocument((e) => { if (!e.document.isDirty && isSysmlFile(e.document)) void docSync.noteChanged(openText(e.document)); }),
+    vscode.workspace.onDidCloseTextDocument((d) => docSync.noteClosed(d.uri.toString())),
+  );
+  vscode.workspace.textDocuments.filter(isSysmlFile).forEach((d) => void docSync.noteOpened(openText(d)));
   // The agent channels (Language Model Tools and the MCP server, so the bridge too) send model tools to the server.
   agent.useServer({
       request: (p) => rustClient.requests.raw<ServerToolReply>("sysml/tool", p),

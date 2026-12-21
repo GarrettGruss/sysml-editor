@@ -145,8 +145,12 @@ jobs:
           cp binaries/sysml-* release-assets/
           cp scripts/install.sh release-assets/
           cd release-assets
-          sha256sum ./*.vsix ./sysml-* | sed 's# \./# #' > SHA256SUMS
+          # sysml-* matches the binaries and the sysml-editor-*.vsix files; list each once.
+          sha256sum ./sysml-* | sed 's# \./# #' > SHA256SUMS
           cat SHA256SUMS
+          dups=$(awk '{print $2}' SHA256SUMS | sort | uniq -d)
+          [ -z "$dups" ] || { echo "duplicate names in SHA256SUMS: $dups"; exit 1; }
+          ls ./*.vsix | sed 's#^\./##' | while read -r f; do grep -q " $f\$" SHA256SUMS || { echo "$f missing from SHA256SUMS"; exit 1; }; done
       - name: Upload dry-run artifacts
         if: github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
