@@ -3670,7 +3670,7 @@ package PhysicalModel {
         }
     }
     part src_diagram_selection_follow {
-        // hash: cfcd6f9e0b0ee764
+        // hash: 264b07d2df5c1cae
         @CodeRef { path = "src/diagram/selection-follow.ts"; symbol = "src/diagram/selection-follow"; 'language' = "typescript"; }
         action ignoreRestoredSelection {
             // hash: 387ce7519a1d695a
@@ -5781,7 +5781,7 @@ package PhysicalModel {
         }
     }
     part src_tree_tree_model {
-        // hash: 465331110810b8a3
+        // hash: 4b6d8e1406de8ee2
         @CodeRef { path = "src/tree/tree-model.ts"; symbol = "src/tree/tree-model"; 'language' = "typescript"; }
         action affectedDiagramNodes {
             // hash: a9651b797b42dc64
@@ -5971,6 +5971,10 @@ package PhysicalModel {
             // hash: ccc9f2f6dea94a60
             @CodeRef { path = "src/tree/tree-model.ts"; symbol = "src/tree/tree-model#keepFolderNodes"; 'language' = "typescript"; }
         }
+        action keepIdentity {
+            // hash: 9f11875f0fd5bd50
+            @CodeRef { path = "src/tree/tree-model.ts"; symbol = "src/tree/tree-model#keepIdentity"; 'language' = "typescript"; }
+        }
         action labelOf {
             // hash: 5a5e5a2e6557c71b
             @CodeRef { path = "src/tree/tree-model.ts"; symbol = "src/tree/tree-model#labelOf"; 'language' = "typescript"; }
@@ -6019,6 +6023,10 @@ package PhysicalModel {
             // hash: f18cc07a0093871f
             @CodeRef { path = "src/tree/tree-model.ts"; symbol = "src/tree/tree-model#resolveNode"; 'language' = "typescript"; }
         }
+        action revealTarget {
+            // hash: 4d88020dc2debb43
+            @CodeRef { path = "src/tree/tree-model.ts"; symbol = "src/tree/tree-model#revealTarget"; 'language' = "typescript"; }
+        }
         action rootNodes {
             // hash: d6ec7cceb2f9d8cf
             @CodeRef { path = "src/tree/tree-model.ts"; symbol = "src/tree/tree-model#rootNodes"; 'language' = "typescript"; }
@@ -6045,7 +6053,7 @@ package PhysicalModel {
         }
     }
     part src_tree_tree_provider {
-        // hash: 6b058244500ea93d
+        // hash: b5b8db5e23aba078
         @CodeRef { path = "src/tree/tree-provider.ts"; symbol = "src/tree/tree-provider"; 'language' = "typescript"; }
         action goToDefinition {
             // hash: 7ea24da661298b0b
