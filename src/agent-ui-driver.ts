@@ -28,6 +28,11 @@ export const NEW_ENTRY_PROMPT_ID = 999_999;
 /** VS Code gives extensions no access to its own modal dialogs (for example "file changed on disk"), so they cannot be listed in `prompts` (#740). */
 const NATIVE_DIALOG_NOTE = "The command has not finished and no editor prompt is open. A VS Code modal dialog (for example 'file changed on disk') may be waiting; it is not visible to this tool. Take a screenshot with sysml_ui_screenshot, and close the editor with workbench.action.closeActiveEditor or workbench.action.closeAllEditors to avoid it.";
 
+/** The names of the open SysML documents with unsaved changes. */
+function dirtyFiles(): string[] {
+  return vscode.workspace.textDocuments.filter((d) => d.isDirty && !d.isUntitled && /\.(sysml|kerml|sysmld)$/i.test(d.uri.fsPath)).map((d) => vscode.workspace.asRelativePath(d.uri, false));
+}
+
 /** A command still running after this long is reported as not completed. */
 const COMMAND_WAIT_MS = 15_000;
 
@@ -253,7 +258,15 @@ export class VsCodeUiDriver implements UiDriver, vscode.Disposable {
       const r = await runUntilPromptOrDone(run, this.broker, COMMAND_WAIT_MS);
       if (!r.settled) {
         const prompts = this.prompts();
-        return { ok: true, completed: false, prompts, ...(prompts.length === 0 ? { note: NATIVE_DIALOG_NOTE } : {}) };
+        // The modal itself cannot be read, but a save or close that hangs with unsaved files open names the likely one.
+        const dirty = dirtyFiles();
+        const likely = dirty.length && /save|close/i.test(id) ? ` Likely cause: ${dirty.join(", ")} ${dirty.length === 1 ? "has" : "have"} unsaved changes and the save or close is waiting on a VS Code dialog ("file changed on disk" or "save changes?"), which sysml_ui_answer cannot reach.` : "";
+        return { ok: true, completed: false, prompts, ...(prompts.length === 0 ? { note: NATIVE_DIALOG_NOTE + likely } : {}) };
+      }
+      if (/^workbench\.action\.files\.save(All)?$/.test(id)) {
+        // `save` reports success even when VS Code refused to write (the file is newer on disk): say which files stayed dirty.
+        const dirty = dirtyFiles();
+        if (dirty.length) return { ok: true, completed: false, prompts: this.prompts(), note: `Not saved: ${dirty.join(", ")} still ${dirty.length === 1 ? "has" : "have"} unsaved changes (VS Code refuses to save over a file that is newer on disk, or the file is read-only). Revert the file or resolve the conflict, then save again.` };
       }
       const result = r.value === undefined || r.value === null ? undefined : toJsonResult(r.value);
       return { ok: true, completed: true, ...(result !== undefined ? { result } : {}), prompts: this.prompts() };

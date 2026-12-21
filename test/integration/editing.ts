@@ -1,5 +1,5 @@
 import * as assert from "node:assert";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import * as path from "node:path";
 import * as vscode from "vscode";
 import { bounded, pickItem, waitSettled, waitSettledText, saveDoc, type SettledWant } from "./settled.js";
@@ -1204,6 +1204,43 @@ export function editingTests(c: Ctx): Test[] {
       assert.ok(mem(diagram).nodes.some((n) => n.ref === "EdTyping::Vehicle::wheel"), "the node is still there after the fix");
       assert.ok(diskDiagram(diagram).nodes.some((n) => n.ref === "EdTyping::Vehicle::wheel"), "and on disk");
       assert.ok(!(await metrics(diagram)).nodes.some((n) => n.shape === "unresolved"), "no placeholder");
+      await vscode.commands.executeCommand("workbench.action.files.revert");
+    })],
+
+    ["A file written from outside while open and clean is picked up before the next tool call (in place and by replace); a dirty buffer with a changed file is refused and nothing changes (#874)", scenario("EdStale", { "tmp-edstale.sysmld": gen("EdStale") }, async ({ model }) => {
+      const file = uriOf(model).fsPath;
+      const withLine = (text: string, line: string) => text.replace(/\}\s*$/, `${line}\n}\n`);
+      // in place, as an agent's file write or `sed -i` without a rename does
+      writeFileSync(file, withLine(onDisk(model), "  part def OutsideOne;"));
+      const a = await viaMcp(api, "sysml_create_element", { owner: "EdStale::Vehicle", kind: "part", name: "toolOne" });
+      assert.strictEqual(a.isError, false, a.text);
+      await waitFor(() => textDoc(model)?.isDirty === false, 15000, "the document is clean after the first edit");
+      assert.ok(/OutsideOne/.test(onDisk(model)) && /toolOne/.test(onDisk(model)), "the outside edit and the tool's edit are both on disk");
+      assert.strictEqual(textDoc(model)?.getText().replace(/\r\n/g, "\n"), onDisk(model).replace(/\r\n/g, "\n"), "the document holds the file");
+      // by replace: a temp file renamed over it, as `sed -i` does
+      const tmp = `${file}.tmp`;
+      writeFileSync(tmp, withLine(onDisk(model), "  part def OutsideTwo;"));
+      renameSync(tmp, file);
+      const b = await viaMcp(api, "sysml_create_element", { owner: "EdStale::Vehicle", kind: "part", name: "toolTwo" });
+      assert.strictEqual(b.isError, false, b.text);
+      await waitFor(() => textDoc(model)?.isDirty === false, 15000, "the document is clean after the second edit");
+      for (const name of ["OutsideOne", "OutsideTwo", "toolOne", "toolTwo"]) assert.ok(onDisk(model).includes(name), `${name} is on disk`);
+      // dirty buffer and a changed file: a conflict
+      const doc = textDoc(model)!;
+      const we = new vscode.WorkspaceEdit();
+      we.insert(doc.uri, new vscode.Position(0, 0), "// unsaved\n");
+      await vscode.workspace.applyEdit(we);
+      assert.strictEqual(doc.isDirty, true);
+      const changed = withLine(onDisk(model), "  part def OutsideThree;");
+      writeFileSync(file, changed);
+      const r = await viaMcp(api, "sysml_create_element", { owner: "EdStale::Vehicle", kind: "part", name: "toolThree" });
+      assert.strictEqual(r.isError, true, r.text);
+      assert.match(r.text, /tmp-edstale\.sysml/);
+      assert.match(r.text, /unsaved/);
+      assert.strictEqual(onDisk(model), changed, "nothing was changed on disk");
+      assert.strictEqual(doc.isDirty, true, "the editor's text is untouched");
+      assert.ok(doc.getText().startsWith("// unsaved"));
+      await vscode.window.showTextDocument(doc);
       await vscode.commands.executeCommand("workbench.action.files.revert");
     })],
 

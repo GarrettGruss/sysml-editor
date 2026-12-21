@@ -125,4 +125,6 @@ Write tools: `sysml_create_element`, `sysml_delete_element`, `sysml_rename_eleme
 
 ## Verify
 
+Files written from outside the editor (`sed -i`, a file write) are picked up before each tool call; a file that is open with unsaved editor text and was also changed on disk is a conflict, and the tool refuses it and changes nothing.
+
 After writing text: `sysml check`. After changing diagrams: `sysml diagram check [PATHS...]` (or the tool `sysml_diagram_check`) lists stale references, stale routes, crossings and overlaps. After a tool edit: `sysml check` (or `sysml_validate`), then `sysml_get_element` (or `sysml_read_diagram`) on the changed element and check name, type, multiplicity and the `filesChanged` list. Report what you read, not what you assumed.
