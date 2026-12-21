@@ -123,6 +123,8 @@ interface Doc {
   resolvedSig: string;
   /** Elements by server index (the current text's; the shown model may be an older, stale one). */
   elements: Element[];
+  /** `elements` by qualified name, built when a resolution made against an older load has to find its target again. */
+  byQn?: Map<string, Element[]>;
 }
 
 const range = (r: RangeDto): SourceRange => ({ start: { ...r.start }, end: { ...r.end } });
@@ -134,7 +136,7 @@ export class ServerIndex implements ModelReader {
   private readonly excluded = new Map<string, string>();
   private readonly listeners = new Set<(e: ModelChangeEvent) => void>();
   /** Per element: name text to `[key, element index]` as the server resolved it. */
-  private readonly resolved = new WeakMap<Element, Record<string, [string, number, number]>>();
+  private readonly resolved = new WeakMap<Element, Record<string, [string, number, number, string | null]>>();
   /** Number of the current load; a document built by it carries it as `gen`. */
   private gen = 0;
   private byQn: Map<string, Element[]> | undefined;
@@ -317,14 +319,43 @@ export class ServerIndex implements ModelReader {
     return [...per].map(([u, count]) => ({ uri: u, count }));
   }
 
-  /** `undefined` when the table has the name but its target changed since (never a wrong element); `null` when it lacks it. */
+  /**
+   * `undefined` when the table has the name but its target is gone (never a wrong element); `null` when it lacks it.
+   * The index points into the target document as the server held it when this table was made. When that document was
+   * rebuilt since and the server did not list the referring document as affected, the table is still the server's
+   * answer: the target is found again by the qualified name it had (a reference across files survives a reload of the
+   * target's file); a target that no longer exists, or whose name is now ambiguous, gives nothing.
+   */
   private lookup(e: Element, nameText: string): Element | undefined | null {
     const hit = this.resolved.get(e)?.[nameText];
     if (!hit) return null;
     const doc = this.docs.get(hit[0]);
-    // The index points into the target document as the server held it when this table was made.
-    if (!doc || doc.gen > hit[2]) return undefined;
-    return doc.elements[hit[1]];
+    if (!doc) return undefined;
+    if (doc.gen <= hit[2]) return doc.elements[hit[1]];
+    const qn = hit[3];
+    if (!qn) return undefined;
+    if (!doc.byQn) {
+      doc.byQn = new Map();
+      for (const t of doc.elements) {
+        if (!t.qualifiedName) continue;
+        const l = doc.byQn.get(t.qualifiedName);
+        if (l) l.push(t);
+        else doc.byQn.set(t.qualifiedName, [t]);
+      }
+    }
+    const found = doc.byQn.get(qn);
+    if (!found) return undefined;
+    return found.length === 1 ? found[0] : found.find((t) => t === doc.elements[hit[1]]);
+  }
+
+  /** Stamp a table as made by this load, with the qualified name of each target (to find it again after a rebuild). */
+  private table(x: ServerElementDto, fresh: Map<string, Doc>): Record<string, [string, number, number, string | null]> {
+    const r: Record<string, [string, number, number, string | null]> = {};
+    for (const [name, [u, idx]] of Object.entries(x.resolved)) {
+      const k = isLibraryUri(u) ? u : this.opts.key(u);
+      r[name] = [k, idx, this.gen, (fresh.get(k) ?? this.docs.get(k))?.elements[idx]?.qualifiedName ?? null];
+    }
+    return r;
   }
 
   resolveAll(nameText: string, from: Element): Element[] {
@@ -397,6 +428,7 @@ export class ServerIndex implements ModelReader {
       sigs.set(b.key, sig);
       b.next.resolvedSig = sig;
     }
+    for (const { d, next } of built) d.elements.forEach((x, i) => this.resolved.set(next.elements[i]!, this.table(x, fresh)));
     for (const { key, d, prev, next } of built) {
       // Same text, errors and resolutions (a document refetched because another changed): the views are not told, so a
       // refresh does not drop their selection for nothing.
@@ -409,9 +441,8 @@ export class ServerIndex implements ModelReader {
         // Their resolutions (the same indices) are stamped with this load, as the targets may have been rebuilt by it.
         quiet = true;
         prev.elements.forEach((e, i) => {
-          const r: Record<string, [string, number, number]> = {};
-          for (const [name, [u, idx]] of Object.entries(d.elements[i]?.resolved ?? {})) r[name] = [isLibraryUri(u) ? u : this.opts.key(u), idx, this.gen];
-          this.resolved.set(e, r);
+          if (d.elements[i]) this.resolved.set(e, this.table(d.elements[i]!, fresh));
+          else this.resolved.set(e, {});
         });
       }
     }
@@ -469,9 +500,6 @@ export class ServerIndex implements ModelReader {
       const e = els[i]!;
       if (x.owner !== null) e.owner = els[x.owner];
       e.members = x.members.map((m) => els[m]!);
-      const r: Record<string, [string, number, number]> = {};
-      for (const [name, [u, idx]] of Object.entries(x.resolved)) r[name] = [isLibraryUri(u) ? u : this.opts.key(u), idx, this.gen];
-      this.resolved.set(e as unknown as Element, r);
     });
     const roots = d.roots.map((i) => els[i] as unknown as Element);
     const clean = d.errors.length === 0;

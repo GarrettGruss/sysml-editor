@@ -3104,7 +3104,7 @@ package PhysicalModel {
         }
     }
     part src_client_server_index {
-        // hash: 4be5e4ba43735ec1
+        // hash: e26843f285601522
         @CodeRef { path = "src/client/server-index.ts"; symbol = "src/client/server-index"; 'language' = "typescript"; }
     }
     part src_client_supervisor {

@@ -71,6 +71,36 @@ export function useCaseTests(c: Ctx): Test[] {
   const undo = () => vscode.commands.executeCommand("undo");
 
   return [
+    ["Cross-file references survive a reload of the target's file: the diagram read gives the same edges after the other file changes (#886)", async () => {
+      const a = "tmp-xa.sysml", b = "tmp-xb.sysml", diagram = "tmp-xb.sysmld";
+      writeFileSync(uriOf(a).fsPath, "package XA {\n  part def Driver;\n  use case def Drive;\n}\n");
+      writeFileSync(uriOf(b).fsPath, "package XB {\n  part driver : XA::Driver;\n  use case drive : XA::Drive;\n}\n");
+      writeFileSync(uriOf(diagram).fsPath, JSON.stringify({ version: 1, kind: "general", root: "XB", sources: [a, b], nodes: [{ id: "n1", ref: "XB" }, { id: "n2", ref: "XB::driver", parent: "n1" }, { id: "n3", ref: "XB::drive", parent: "n1" }, { id: "n4", ref: "XA::Driver" }, { id: "n5", ref: "XA::Drive" }], edges: [] }, null, 2) + "\n");
+      try {
+        await vscode.workspace.openTextDocument(uriOf(a));
+        await vscode.workspace.openTextDocument(uriOf(b));
+        await waitFor(() => api.model.index.findByQualifiedName("XB::driver").length > 0 && api.model.index.findByQualifiedName("XA::Driver").length > 0, 300000, "XA and XB are in the model");
+        const read = async () => {
+          const d = JSON.parse((await viaMcp(api, "sysml_read_diagram", { path: diagram })).text) as { edges: unknown[]; nodes: { id: string; element?: { types: string[] } }[] };
+          return JSON.stringify({ edges: d.edges, types: d.nodes.map((n) => [n.id, n.element?.types]) });
+        };
+        const before = await read();
+        // A harmless edit of the other file, then one that moves the targets.
+        for (const text of ["package XA {\n  part def Driver;\n  use case def Drive;\n  // note\n}\n", "package XA {\n  part def Extra;\n  part def Driver;\n  use case def Drive;\n}\n"]) {
+          const doc = await vscode.workspace.openTextDocument(uriOf(a));
+          const edit = new vscode.WorkspaceEdit();
+          edit.replace(uriOf(a), new vscode.Range(0, 0, doc.lineCount, 0), text);
+          await vscode.workspace.applyEdit(edit);
+          await doc.save();
+          await c.eventually(async () => assert.strictEqual(await read(), before), "the diagram read is unchanged after the other file changed");
+        }
+      } finally {
+        await vscode.commands.executeCommand("workbench.action.closeAllEditors");
+        for (const f of [a, b, diagram]) rmSync(uriOf(f).fsPath, { force: true });
+        await sleep(150);
+      }
+    }],
+
     ["Use cases: the palette adds an actor to a use case node and the Include tool writes include use case, each saved at once with one undo", scenario("UcPal", async ({ model, diagram }) => {
       const original = onDisk(model);
       await api.diagram.open(uriOf(diagram));
