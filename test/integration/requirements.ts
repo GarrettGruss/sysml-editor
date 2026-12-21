@@ -327,7 +327,8 @@ export function requirementsTests(c: Ctx): Test[] {
       await gesture(scope, { kind: "click", selector: "[data-testid=nav-tree]" });
       await gesture(scope, { kind: "click", selector: "[data-testid=nav-text]" });
       await gesture(scope, { kind: "click", selector: "[data-testid=nav-diagram]" });
-      assert.deepStrictEqual(api.requirements.navigation().slice(-3), [`tree ${target}`, `text ${target}`, `diagram ${target}`]);
+      // The clicks reach the extension as messages, handled after the gesture returns.
+      await eventually(async () => assert.deepStrictEqual(api.requirements.navigation().slice(-3), [`tree ${target}`, `text ${target}`, `diagram ${target}`]), "the three navigations are asked for");
       await eventually(async () => {
         const ed = vscode.window.activeTextEditor;
         assert.strictEqual(ed?.document.uri.fsPath, uriOf(file).fsPath, "the text editor is shown");
