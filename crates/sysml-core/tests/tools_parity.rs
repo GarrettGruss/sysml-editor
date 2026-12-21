@@ -175,6 +175,12 @@ fn parity_with_typescript_tools() {
         } else {
             let mine: Value = serde_json::from_str(&out.result.text)
                 .unwrap_or_else(|_| json!({ "text": out.result.text }));
+            // #857: a diagram description reports the files its shown elements are in now, while the
+            // frozen TypeScript goldens keep the stored (possibly stale) `sources`. Only that field of a
+            // diagram description is exempt; every other field of the case is still compared.
+            let (mut mine, mut want) = (mine, c["result"].clone());
+            strip_diagram_sources(&mut mine);
+            strip_diagram_sources(&mut want);
             // `sysml_guide` returns the bundled skill text, which changes with every skill edit while the golden is
             // frozen (#721): compare only the first line (the heading, or the topic list's first entry).
             let mut found = if tool == "sysml_guide" {
@@ -184,10 +190,10 @@ fn parity_with_typescript_tools() {
                         .and_then(|t| t.lines().next())
                         .map(str::to_string)
                 };
-                let (a, b) = (first(&mine), first(&c["result"]));
+                let (a, b) = (first(&mine), first(&want));
                 (a.is_none() || a != b).then(|| format!("guide heading differs: {a:?} vs {b:?}"))
             } else {
-                diff(&mine, &c["result"], "result")
+                diff(&mine, &want, "result")
             };
             if found.is_none() {
                 if let Some(want) = c.get("texts") {
@@ -298,5 +304,19 @@ fn parity_with_typescript_tools() {
             "stale tools_allow.json entries: {stale:#?}"
         );
         println!("parity allowlist: {} entries", allow.len());
+    }
+}
+
+/// Removes `sources` from every diagram description (an object with `kind`, `root` and `nodes`) in `v`.
+fn strip_diagram_sources(v: &mut Value) {
+    match v {
+        Value::Object(m) => {
+            if m.contains_key("kind") && m.contains_key("root") && m.contains_key("nodes") {
+                m.remove("sources");
+            }
+            m.values_mut().for_each(strip_diagram_sources);
+        }
+        Value::Array(a) => a.iter_mut().for_each(strip_diagram_sources),
+        _ => {}
     }
 }

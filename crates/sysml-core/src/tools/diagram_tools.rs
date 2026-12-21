@@ -718,7 +718,24 @@ fn describe(ctx: &ToolContext, f: &File, doc: &Value) -> Map<String, Value> {
     let mut out = Map::new();
     out.insert("kind".into(), doc["kind"].clone());
     out.insert("root".into(), doc["root"].clone());
-    out.insert("sources".into(), doc["sources"].clone());
+    // The stored `sources` go stale when an element's package moves to another file.
+    let mut live: Vec<String> = res
+        .values()
+        .copied()
+        .flatten()
+        .filter(|n| n.el().is_some())
+        .map(|n| super::diagram_model::source_file(ctx, n))
+        .collect();
+    live.sort();
+    live.dedup();
+    out.insert(
+        "sources".into(),
+        if live.is_empty() {
+            doc["sources"].clone()
+        } else {
+            json!(live)
+        },
+    );
     let mut cut = Vec::new();
     if nodes_all.len() > nodes.len() {
         cut.push(format!(

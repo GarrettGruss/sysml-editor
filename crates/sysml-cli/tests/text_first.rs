@@ -550,3 +550,31 @@ fn dodaf_generate_document_links_the_live_sysmld_diagrams() {
     assert!(doc.contains("](../../Model-OV-2.sysmld)"), "{doc}");
     assert!(!doc.contains("](images/"), "{doc}");
 }
+
+#[test]
+fn delete_removes_the_nodes_from_a_closed_diagram() {
+    let ws = Ws::new("delete-diagram");
+    ws.json(&["check"]);
+    let d = json!({"version": 1, "kind": "general", "root": "P", "sources": ["m.sysml"],
+        "nodes": [{"id": "n1", "ref": "P::Vehicle"}, {"id": "n2", "ref": "P::Vehicle::engine", "parent": "n1"}, {"id": "n3", "ref": "P::Engine"}],
+        "edges": [{"id": "e1", "ref": "P::Vehicle::engine", "source": "n1", "target": "n3"}]});
+    ws.write("d.sysmld", &d.to_string());
+    let (c, v) = ws.json(&[
+        "tool",
+        "sysml_delete_impact",
+        "--args",
+        r#"{"element":"P::Vehicle"}"#,
+    ]);
+    assert_eq!(c, 0, "{v}");
+    assert_eq!(v["data"]["indirect"]["diagramNodes"][0]["count"], 2, "{v}");
+    let (c, v) = ws.json(&["delete", "--qualified-name", "P::Vehicle", "--force"]);
+    assert_eq!(c, 0, "{v}");
+    let text = ws.read("d.sysmld");
+    assert!(
+        !text.contains("Vehicle") && !text.contains("\"e1\""),
+        "{text}"
+    );
+    assert!(text.contains("P::Engine"), "{text}");
+    let (c, v) = ws.json(&["diagram", "check"]);
+    assert_eq!(c, 0, "{v}");
+}

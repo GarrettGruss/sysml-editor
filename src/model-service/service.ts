@@ -484,11 +484,14 @@ export class ModelService {
         }
         return f !== false && f !== undefined;
       };
-      if (this.externalPlan) for (const it of p.diagramItems ?? []) took(it.uri, await this.host.followOpenDiagramItems?.(it.uri, it));
+      const followedItems = new Set<string>();
+      if (this.externalPlan) for (const it of p.diagramItems ?? []) if (took(it.uri, await this.host.followOpenDiagramItems?.(it.uri, it))) followedItems.add(it.uri);
       if (p.diagramUpdates?.length) {
         // A closed diagram is only written when its file still has the text the update was computed from.
         const fresh: DiagramUpdate[] = [];
         for (const u of p.diagramUpdates) {
+          // An open diagram that already dropped the deleted items from its memory does not take the file text too.
+          if (followedItems.has(u.uri)) continue;
           if (took(u.uri, await this.host.followOpenDiagram?.(u.uri, u.text))) continue;
           const src = sources.find((x) => x.uri === u.uri);
           if (src && sourceMatches(src, await this.host.currentText(u.uri))) fresh.push(u);
