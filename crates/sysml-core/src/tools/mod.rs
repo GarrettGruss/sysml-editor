@@ -15,6 +15,7 @@ mod behavior_tools;
 mod diagram_model;
 mod diagram_tools;
 mod dodaf;
+pub use dodaf::dodaf_tagged;
 mod dodaf_checks;
 mod dodaf_gen;
 mod dodaf_tables;

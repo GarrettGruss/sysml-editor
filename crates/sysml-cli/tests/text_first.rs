@@ -256,6 +256,26 @@ fn check_dodaf_gaps_are_warnings_and_do_not_fail() {
 }
 
 #[test]
+fn check_dodaf_skips_untagged_packages_when_an_architecture_is_tagged() {
+    let ws = Ws::new("dodaf-scope");
+    let (c, v) = ws.apply(&json!([
+        {"tool": "sysml_dodaf_generate", "args": {"addLibrary": true}},
+    ]));
+    assert_eq!(c, 0, "{v}");
+    ws.write(
+        "arch.sysml",
+        "package Arch {\n  private import DoDAF::*;\n  #Capability part def Sys;\n}\n",
+    );
+    ws.write("rules.sysml", "package RuleCheck {\n  part def R;\n}\n");
+    ws.write("uc.sysml", "package UseCases {\n  part def U;\n}\n");
+    let (_, v) = ws.json(&["check", "--dodaf"]);
+    for d in v["diagnostics"].as_array().unwrap() {
+        let f = d["file"].as_str().unwrap_or("");
+        assert!(f != "rules.sysml" && f != "uc.sysml", "{d}");
+    }
+}
+
+#[test]
 fn check_errors_still_fail_with_dodaf() {
     let ws = Ws::new("dodaf-err");
     ws.write(

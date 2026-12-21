@@ -137,7 +137,7 @@ pub(super) fn plan_export_package(p: &Project, pkg: Eid, opts: &ExportOptions) -
         } else {
             ""
         };
-        return refuse(format!("A top-level package named {name} already exists{lib}, so the exported package would clash with it; export it under another name (rename it first)."));
+        return refuse(format!("A top-level package named {name} already exists{lib}, so exporting {name} (which makes it a top-level package) would clash with {new_qn}. Rename {name} first, then export it."));
     }
     let text = &doc.text;
     let ds = decl_start(doc, el);
