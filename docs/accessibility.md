@@ -258,7 +258,7 @@ Until a row is filled in, every statement above about what NVDA or Orca says is 
 - axe-core (a development dependency, MPL-2.0, never bundled; see `THIRD-PARTY-NOTICES.md`) is run in the real webviews during the integration suite
   (`test/integration/accessibility.ts`), over the DevTools connection that the pointer tests use, so the content security policy and the shipped code do not change.
   It runs in the diagram editor (plain, with the shortcut list, and with the menu of a selected node), the requirements editor (Document and Matrix, each plain and with the menu of a requirement),
-  the Properties view and the Markdown preview, each in the four theme kinds (Default Dark Modern, Default Light Modern, Default High Contrast, Default High Contrast Light). The rules are
+  the Properties view and the diagrams in the Markdown preview (the page around them is VS Code's own), each in the four theme kinds (Default Dark Modern, Default Light Modern, Default High Contrast, Default High Contrast Light). The rules are
   WCAG 2.0 to 2.2 level A and AA and axe's best practices. The Properties view is transparent, so the test puts the colour of the side bar behind it; axe would judge against white.
 - Every finding is printed in the log. A finding whose rule is not in the table below, for that surface, fails the test and is named with its element. An unlisted finding is a defect to fix.
   `test/axe-accepted.test.ts` checks that no WCAG rule is accepted and that each row has a known surface and a reason.

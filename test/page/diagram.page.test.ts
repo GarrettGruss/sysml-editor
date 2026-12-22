@@ -21,7 +21,9 @@ async function open(o: Parameters<typeof openWebview>[1] & { vm?: unknown; user?
   if (o.inside) await w.send(o.inside);
   await w.page.waitForTimeout(80);
   await w.page.locator("svg.diagram").focus();
-  await w.sent(); await w.leaked();
+  // An error of the page goes to the host as a message.
+  expect((await w.sent("error")).map((m) => m.message)).toEqual([]);
+  await w.leaked();
   return w;
 }
 const metrics = async (w: Webview): Promise<Message> => { await w.send({ type: "getMetrics", requestId: 1 }); await w.page.waitForFunction(() => (window as any).__sent.some((m: any) => m.type === "metricsResult")); return w.page.evaluate(() => { const s = (window as any).__sent; return s.splice(s.findIndex((m: any) => m.type === "metricsResult"), 1)[0]; }); };
@@ -218,7 +220,7 @@ describe("panels (1.4.4, D199)", () => {
     expect(await next.page.locator(".palette").isVisible()).toBe(false); expect((await box(next, ".props")).w).toBe(266);
     await next.send({ type: "panels", view: { propsW: 300 } }); await next.page.waitForTimeout(50);
     expect(await next.page.locator(".palette").isVisible()).toBe(true); expect((await box(next, ".props")).w).toBe(300);
-    expect(await next.sent("panels")).toEqual([]);
+    expect(await next.sent("panels", "error")).toEqual([]);
   });
   it.each([[640, 380], [320, 256]])("a window of %i by %i px opens with room for the canvas and the toggle buttons in it; a zoom back shows the panels", async (width, height) => {
     const w = await open({ width, height, inside: { ...(dispatch.inside as Message), unsaved: true } });
@@ -233,6 +235,7 @@ describe("panels (1.4.4, D199)", () => {
     if (!(await hidden(".palette")) && !(await hidden(".props"))) expect((await box(w, ".palette")).right).toBeLessThanOrEqual((await box(w, ".props")).left);
     await w.page.setViewportSize({ width: 1280, height: 760 }); await w.page.waitForTimeout(50);
     expect([await hidden(".palette"), await hidden(".props")]).toEqual([false, false]);
+    expect(await w.sent("error")).toEqual([]);
   });
   it("nothing is animated with reduced motion", async () => {
     const w = await open({ reducedMotion: true });

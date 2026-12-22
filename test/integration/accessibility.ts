@@ -185,7 +185,7 @@ export function accessibilityTests(c: Ctx): Test[] {
           // The preview is drawn again with a theme: wait for the summary, and open it.
           await c.eventually(async () => assert.ok(await page!.eval<boolean>("!!document.querySelector('.sysml-diagram-summary')")), "the summary is there");
           await page!.eval("document.querySelector('.sysml-diagram-summary').open = true");
-          return [["diagram", await page!.axe(src, TAGS)]];
+          return [["diagram", await page!.axe(src, TAGS, ".sysml-diagram")]]; // the page around it is VS Code's own
         });
         assert.deepStrictEqual(bad, [], `axe findings that are not accepted:\n${bad.join("\n")}`);
         const text = await page!.eval<string>("document.querySelector('.sysml-diagram-summary').textContent");
@@ -219,7 +219,7 @@ export function accessibilityTests(c: Ctx): Test[] {
         await c.eventually(async () => assert.strictEqual((await m()).menu.length, 0), "Escape closed the menu");
         assert.strictEqual(await page.eval<boolean>("document.activeElement === document.querySelector('svg.diagram')"), true, "the canvas has the focus again");
         await page.key("?", ["shift"]);
-        await c.eventually(async () => assert.ok(await page.eval<boolean>("!!document.querySelector('[role=dialog]') && document.activeElement.className === 'shortcuts-close'")), "? showed the list with the focus inside");
+        await c.eventually(async () => assert.ok(await page.eval<boolean>("!!document.querySelector('[role=dialog]') && document.activeElement.className === 'shortcuts-scroll'")), "? showed the list with the focus inside");
         await page.key("Escape");
         await c.eventually(async () => assert.ok(await page.eval<boolean>("!document.querySelector('[role=dialog]') && document.activeElement === document.querySelector('svg.diagram')")), "Escape closed the list and the canvas has the focus");
         await page.key("F2");
@@ -288,10 +288,13 @@ export function accessibilityTests(c: Ctx): Test[] {
         // A node, then a line.
         await tabToNode("map");
         await p.key("Tab");
+        const agent = vscode.workspace.getConfiguration("sysml.agent");
+        await agent.update("uiControl", true, vscode.ConfigurationTarget.Global); // else the tool says only that it is off
         await c.eventually(async () => {
           const said = (JSON.parse((await viaLm("sysml_ui_state", {})).text) as { announcements: { name: string; text: string }[] }).announcements.find((x) => x.name.endsWith("tmp-axe-kb.sysmld"))?.text;
           assert.match(said ?? "", /^connection feed from map to calls/);
         }, "the line of map is next, and sysml_ui_state reports what was said");
+        await agent.update("uiControl", undefined, vscode.ConfigurationTarget.Global);
         // Place a part.
         await tool("part");
         await p.key("Home");

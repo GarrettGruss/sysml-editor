@@ -149,7 +149,7 @@ textarea { resize: vertical; min-height: 2.4em; max-height: 22em; }
 #app[data-layout=card] .item-head { flex-wrap: wrap; }
 .children { margin-left: 22px; padding-left: 10px; border-left: 1px solid var(--border); }
 .children[hidden], .sec-body[hidden] { display: none; }
-button.collapse { border: none; background: transparent; color: var(--muted); padding: 0 6px; }
+button.collapse { border: none; background: transparent; color: var(--muted); padding: 0 6px; min-width: 24px; min-height: 24px; }
 .badges { display: contents; }
 .item.nest-target > .req-block { outline: 2px solid var(--accent); background: var(--row-sel); }
 .gap { height: 0; position: relative; overflow: visible; }
@@ -207,7 +207,7 @@ table.matrix td[data-cell=requirement] .num { margin-right: 2px; }
 .status { display: inline-block; white-space: nowrap; font-size: 11px; border: 1px solid var(--border); border-radius: 8px; padding: 0 7px; }
 .status-not-satisfied { color: color-mix(in srgb, var(--danger) 50%, var(--fg)); border-color: var(--danger); }
 .status-no-verification { color: color-mix(in srgb, var(--warn) 50%, var(--fg)); border-color: var(--warn); }
-.status-covered { color: color-mix(in srgb, var(--vscode-testing-iconPassed, #388a34) 50%, var(--fg)); border-color: var(--vscode-testing-iconPassed, #388a34); }
+.status-covered { color: color-mix(in srgb, var(--vscode-testing-iconPassed, #388a34) 35%, var(--fg)); border-color: var(--vscode-testing-iconPassed, #388a34); }
 .trace { margin: 4px 0 0 0; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
 #app[data-layout=card] .matrix-view .table-scroll { overflow-x: auto; }
 .status-partly-satisfied { color: color-mix(in srgb, var(--warn) 50%, var(--fg)); border-color: var(--warn); }

@@ -101,7 +101,8 @@ export class Panels {
   private readonly seps: Record<PanelSide, HTMLElement>;
   private readonly width: Record<PanelSide, number>;
   private bar?: HTMLElement;
-  private readonly sizes = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(() => this.place());
+  /** In the next frame: placing changes the height of a panel, which inside the callback is an error of the page ("ResizeObserver loop"). */
+  private readonly sizes = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(() => requestAnimationFrame(() => this.place()));
 
   constructor(private readonly els: Record<PanelSide, HTMLElement>, root: HTMLElement, private readonly cb: PanelsHost) {
     const h = initialHidden(cb.get(), window.innerWidth);

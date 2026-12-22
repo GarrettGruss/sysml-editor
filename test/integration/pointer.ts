@@ -206,11 +206,11 @@ export class Page {
     return r.result.value;
   }
 
-  /** Run axe-core (its source text) in this page and return the violations. */
-  async axe(source: string, tags: string[]): Promise<AxeViolation[]> {
+  /** Run axe-core (its source text) in this page, or in the elements that match `within`, and return the violations. */
+  async axe(source: string, tags: string[], within = "html"): Promise<AxeViolation[]> {
     if (await this.eval<boolean>("typeof axe === 'undefined'")) await this.eval(source, false, 20000);
     return this.eval<AxeViolation[]>(
-      `axe.run(document, { runOnly: { type: 'tag', values: ${JSON.stringify(tags)} } }).then((r) => r.violations.map((v) => ({ id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.length, first: v.nodes[0].html.slice(0, 160) })))`,
+      `axe.run(${JSON.stringify(within)}, { runOnly: { type: 'tag', values: ${JSON.stringify(tags)} } }).then((r) => r.violations.map((v) => ({ id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.length, first: v.nodes[0].html.slice(0, 160) })))`,
       true, 60000);
   }
 
