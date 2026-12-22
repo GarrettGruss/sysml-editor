@@ -1653,14 +1653,56 @@ fn layout(ctx: &ToolContext, a: &Value) -> Handled {
     writable(ctx)?;
     let dir = a.get("direction");
     check_direction(dir)?;
+    check_strategy(a.get("strategy"))?;
+    check_groups(a.get("groups"))?;
     if a.get("swimlanes").is_some_and(|v| !v.is_boolean()) {
         return Err("swimlanes must be true or false.".into());
     }
     let path = checked_path(a)?;
-    load(ctx, &path)?;
+    let f = load(ctx, &path)?;
+    let named = a.get("strategy").is_some_and(|s| s != "auto");
+    let stored = f.doc.as_ref().ok().and_then(|d| d.get("groups"));
+    let groups = a.get("groups").or(stored).and_then(Value::as_array);
+    if named && groups.is_some_and(|g| !g.is_empty()) {
+        return Err(crate::diagram::groups::GROUPS_WIN.into());
+    }
     Err(format!(
         "sysml_layout_diagram needs {path} open in the diagram editor: the automatic layout is computed by the editor's diagram view. Nothing was changed. Open the diagram (for example with sysml_ui_diagram and gesture {{\"kind\":\"flush\"}}), then call the tool again."
     ))
+}
+
+/// `strategy` of `sysml_layout_diagram`: `auto`, a strategy of the automatic layout or an algorithm
+/// of a group (D216, D217). The TypeScript side has the same words.
+fn check_strategy(s: Option<&Value>) -> Result<(), String> {
+    let Some(v) = s else { return Ok(()) };
+    let name = v.as_str().unwrap_or_default();
+    if name == "auto" || crate::diagram::groups::is_strategy(name) {
+        return Ok(());
+    }
+    Err(crate::diagram::groups::unknown_strategy(name))
+}
+
+/// `groups` of `sysml_layout_diagram`: a list of groups with an `id` and `members`.
+fn check_groups(g: Option<&Value>) -> Result<(), String> {
+    let Some(v) = g else { return Ok(()) };
+    let Some(list) = v.as_array() else {
+        return Err("`groups` must be a list of { id, members, title?, layout?, hull? }; [] removes the groups.".into());
+    };
+    let mut seen = std::collections::HashSet::new();
+    for x in list {
+        let id = x
+            .get("id")
+            .and_then(Value::as_str)
+            .filter(|i| !i.is_empty());
+        let members = x.get("members").and_then(Value::as_array);
+        let (Some(id), Some(_)) = (id, members) else {
+            return Err("Every group needs an `id` (text) and `members` (a list of node ids and group ids).".into());
+        };
+        if !seen.insert(id) {
+            return Err(format!("Group id \"{id}\" is used twice."));
+        }
+    }
+    Ok(())
 }
 
 fn aspect(ctx: &ToolContext, a: &Value) -> Handled {
@@ -2391,6 +2433,10 @@ fn add(ctx: &ToolContext, a: &Value) -> Handled {
     let lines = super::diagram_model::Lines::Added {
         extra: strs(&a["lines"]),
     };
+    let join_to = a
+        .get("group")
+        .and_then(Value::as_str)
+        .filter(|g| !g.is_empty());
     edit(
         ctx,
         &path,
@@ -2401,7 +2447,27 @@ fn add(ctx: &ToolContext, a: &Value) -> Handled {
             *drawn.borrow_mut() = res.drawn;
             *left_out.borrow_mut() = res.left_out;
             lanes_decided.set(res.doc["style"]["swimlanes"] != doc["style"]["swimlanes"]);
-            Ok((!res.added.is_empty()).then_some(res.doc))
+            if res.added.is_empty() {
+                return Ok(None);
+            }
+            // A new node joins the group named in `group`, else the group that holds all its line
+            // partners (D211).
+            let mut out = res.doc;
+            let fresh: Vec<String> = out
+                .get("nodes")
+                .and_then(Value::as_array)
+                .map(|ns| {
+                    ns.iter()
+                        .filter_map(|n| {
+                            n.get("id").or_else(|| n.get("key")).and_then(Value::as_str)
+                        })
+                        .filter(|id| res.added.iter().any(|a| a == id))
+                        .map(str::to_string)
+                        .collect()
+                })
+                .unwrap_or_default();
+            crate::diagram::groups::join_group(&mut out, &fresh, join_to)?;
+            Ok(Some(out))
         },
         |d| {
             let mut v = vec![("added", json!(added.get()))];
