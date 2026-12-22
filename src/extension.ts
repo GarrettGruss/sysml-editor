@@ -329,8 +329,8 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     const done = (): void => diagramDriven.settled(id, undefined, selectedIs(id));
     return Promise.resolve(reveal).then(done, done);
   };
-  // A tree selection that found nothing to select yet (the diagrams' model has not caught up with the tree's, as with
-  // sysml.core rust just after a file is written): it follows when that model changes, and a restore of it after a refresh
+  // A tree selection that found nothing to select yet (the diagrams' model has not caught up with the tree's, as
+  // just after a file is written): it follows when that model changes, and a restore of it after a refresh
   // is not ignored, as it was never followed. Only briefly and a few times (PendingFollow), and a selection made in a
   // diagram ends it.
   const unfollowed = new PendingFollow();

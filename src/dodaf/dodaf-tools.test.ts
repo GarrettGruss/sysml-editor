@@ -57,7 +57,7 @@ describe("sysml_dodaf_generate", () => {
     expect(lmToolManifest().some((e) => e.name === "sysml_dodaf_generate" && !e.tags.includes("read-only"))).toBe(true);
   });
 
-  it("reads the server's reader, never the TypeScript index (sysml.core rust)", async () => {
+  it("reads the server's reader", async () => {
     const { ctx: base, index: ts } = await setup();
     // As `ServerIndex` offers it: only the `ModelReader` members. The context's `index` must not be read at all.
     const allowed = new Set(["uris", "getDocument", "onDidChange", "resolve", "resolveAll", "findByQualifiedName", "isReadOnly", "settled", "pendingDetails", "revision", "readerFor", "readerForProject", "explainMissing"]);

@@ -15,7 +15,7 @@ export function registerModelCommands(deps: { reader: { ready: Promise<void>; in
   const elementOf = async (node?: ModelNode) => {
     const n = node ?? deps.selection()[0];
     if (!n) return undefined;
-    // The node is the Model view's: resolve it in the model the view shows (the server's with sysml.core rust); the edit
+    // The node is the Model view's: resolve it in the model the view shows (the server's); the edit
     // service looks the element up again in its own index.
     const v = view();
     await v.ready;

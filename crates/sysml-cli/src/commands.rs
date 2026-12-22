@@ -559,35 +559,26 @@ fn validate(
     use sysml_core::model::ElementTree;
     use sysml_core::validate::{validate_document, Severity as Sev};
     use sysml_core::workspace::Workspace;
-    // With a live server the unsaved text of its documents is validated instead of the disk.
-    let live = match crate::verbs::live_documents(ws, sel) {
-        Ok(l) => l.unwrap_or_default(),
+    // With a live server its unsaved text is validated instead of the file on disk.
+    let unsaved = match crate::verbs::unsaved(ws, sel) {
+        Ok(u) => u.unwrap_or_default(),
         Err(o) => return o,
     };
     let mut list = match expand(ws, paths) {
         Ok(l) => l,
         Err(e) => return io_error(e.to_string()),
     };
-    if paths.is_empty() {
-        let root = std::fs::canonicalize(ws).unwrap_or_else(|_| ws.to_path_buf());
-        for (p, _) in &live {
-            let ext = p.extension().and_then(|e| e.to_str()).unwrap_or("");
-            if matches!(ext, "sysml" | "kerml")
-                && (p.starts_with(ws) || p.starts_with(&root))
-                && !list.contains(p)
-            {
-                list.push(p.clone());
-            }
-        }
-    }
+    let dirs = match files_of(ws, paths) {
+        Ok(_) if paths.is_empty() => vec![ws.to_path_buf()],
+        Ok(l) => l.into_iter().filter(|p| p.is_dir()).collect(),
+        Err(e) => return io_error(e.to_string()),
+    };
+    let held = crate::headless::overlay(&mut list, &dirs, &unsaved.texts);
     let mut world = Workspace::with_embedded_library();
     let mut docs = Vec::new();
     for f in &list {
-        let held = live
-            .iter()
-            .find(|(p, _)| p == f || std::fs::canonicalize(f).is_ok_and(|c| *p == c));
-        let text = match held {
-            Some((_, t)) => t.clone(),
+        let text = match held.get(f) {
+            Some(t) => t.clone(),
             None => match std::fs::read_to_string(f) {
                 Ok(t) => t,
                 Err(e) => return io_error(format!("{}: {e}", f.display())),
@@ -696,6 +687,7 @@ fn validate(
     if truncated {
         data["truncated"] = json!(true);
     }
+    crate::verbs::note_unsaved(&mut data, held.keys().map(|p| rel(ws, p)).collect());
     Outcome {
         exit: if fail { EXIT_FINDINGS } else { EXIT_OK },
         data,

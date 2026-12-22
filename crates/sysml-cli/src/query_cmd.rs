@@ -43,17 +43,17 @@ pub fn run(
     limit: usize,
     sel: &crate::args::ServerSel,
 ) -> Outcome {
-    // With a live server the unsaved text counts and nothing is written to disk.
-    let live = match crate::verbs::live_documents(ws, sel) {
-        Ok(l) => l,
+    // With a live server its unsaved text counts, and the server writes the IDs.
+    let unsaved = match crate::verbs::unsaved(ws, sel) {
+        Ok(u) => u,
         Err(o) => return o,
     };
-    let loaded = match &live {
-        Some(texts) => headless::load_texts(ws, false, false, None, texts),
-        None => headless::load(ws, false, true),
+    let loaded = match &unsaved {
+        Some(u) => headless::load_unsaved(ws, u),
+        None => headless::load(ws, false, true).map(|h| (h, Vec::new())),
     };
-    let h = match loaded {
-        Ok(h) => h,
+    let (h, used) = match loaded {
+        Ok(x) => x,
         Err(e) => {
             return Outcome {
                 exit: EXIT_IO,
@@ -169,9 +169,11 @@ pub fn run(
         matches.len(),
         if truncated { " (truncated)" } else { "" }
     ));
+    let mut data = json!({"matches": matches, "truncated": truncated});
+    crate::verbs::note_unsaved(&mut data, used);
     Outcome {
         exit: EXIT_OK,
-        data: json!({"matches": matches, "truncated": truncated}),
+        data,
         diagnostics: vec![],
         error: None,
         text: lines.join("\n"),

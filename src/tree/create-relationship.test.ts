@@ -83,7 +83,7 @@ describe("ModelService.relate and chooseKind", () => {
   });
 });
 
-describe("serverKinds (sysml.core rust)", () => {
+describe("serverKinds", () => {
   test("candidates and kinds come from the server's preview", async () => {
     const { service, index, q } = await setup();
     const calls: Record<string, unknown>[] = [];

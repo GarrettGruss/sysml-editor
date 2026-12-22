@@ -46,6 +46,13 @@ impl Ws {
     }
 }
 
+impl Ws {
+    /// A folder that another `Ws` deletes.
+    fn leak(self) -> std::mem::ManuallyDrop<Ws> {
+        std::mem::ManuallyDrop::new(self)
+    }
+}
+
 impl Drop for Ws {
     fn drop(&mut self) {
         let _ = std::fs::remove_dir_all(&self.0);
@@ -832,8 +839,130 @@ fn query_and_validate_see_the_unsaved_buffer_of_a_real_server() {
     let (c, v) = cli_read(&ws, &["validate"]);
     assert_eq!(c, 1, "{v}");
     assert!(v["diagnostics"].to_string().contains("syntax-error"), "{v}");
+    assert_eq!(v["data"]["unsaved"], json!(["a.sysml"]), "{v}");
     assert_eq!(std::fs::read_to_string(ws.0.join("a.sysml")).unwrap(), SRC);
     let (c, v) = cli_read(&ws, &["query", "--name", "A", "--pid", "999999999"]);
     assert_eq!(c, 4, "{v}");
     drop(ed);
+}
+
+impl Editor {
+    fn open(&mut self, p: &Path, text: &str) {
+        self.notify(
+            "textDocument/didOpen",
+            json!({ "textDocument": { "uri": file_uri(p), "languageId": "sysml",
+                                      "version": 1, "text": text } }),
+        );
+        self.sync();
+    }
+    fn change(&mut self, p: &Path, text: &str) {
+        self.notify(
+            "textDocument/didChange",
+            json!({ "textDocument": { "uri": file_uri(p), "version": 2 },
+                    "contentChanges": [{ "text": text }] }),
+        );
+        self.sync();
+    }
+    /// The server has handled everything sent before.
+    fn sync(&mut self) {
+        self.request("sysml/projects", json!({}));
+    }
+}
+
+fn found(ws: &Ws, name: &str) -> Vec<(String, String)> {
+    let (c, v) = cli_read(ws, &["query", "--name", name]);
+    assert_eq!(c, 0, "{v}");
+    let s = |m: &Value, k: &str| m[k].as_str().unwrap().to_string();
+    v["data"]["matches"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|m| (s(m, "id"), s(m, "file")))
+        .collect()
+}
+
+#[test]
+fn reads_with_an_editor_take_only_its_unsaved_text() {
+    let ws = Ws::new("readmix");
+    std::fs::write(ws.0.join("z.sysml"), "package Z { part def Q; }\n").unwrap();
+    cli_read(&ws, &["query", "--name", "A"]); // writes the IDs
+    let all = [
+        vec!["query", "--name", "*"],
+        vec!["validate"],
+        vec!["validate", "z.sysml", "a.sysml"],
+    ];
+    let before: Vec<_> = all.iter().map(|a| cli_read(&ws, a)).collect();
+    let mut ed = Editor::start(&ws, true, Some(SRC));
+    wait_record(&ws.0, ed.pid());
+    ed.sync();
+    let with: Vec<_> = all.iter().map(|a| cli_read(&ws, a)).collect();
+    assert_eq!(before, with);
+
+    // Written on disk just now: the text on disk counts, for a closed file and for an open one
+    // the editor has not read again yet.
+    std::fs::write(ws.0.join("z.sysml"), "package Z { part def Fresh; }\n").unwrap();
+    std::fs::write(ws.0.join("a.sysml"), "package P { part def Fresh; }\n").unwrap();
+    assert_eq!(found(&ws, "Fresh").len(), 2);
+
+    // The editor reads it again (a change without a save), then it is written once more.
+    ed.change(&ws.0.join("a.sysml"), "package P { part def Fresh; }\n");
+    std::fs::write(ws.0.join("a.sysml"), "package P { part def Newer; }\n").unwrap();
+    assert_eq!(found(&ws, "Newer").len(), 1);
+
+    // A document that is only in the editor, in the place its file will have; its ID stays.
+    let new = ws.0.join("m.sysml");
+    let text = "package M { part def OnlyHere; }\n";
+    ed.open(&new, text);
+    let one = found(&ws, "OnlyHere");
+    assert_eq!(one[0].1, "m.sysml");
+    assert_eq!(found(&ws, "OnlyHere"), one);
+    let (c, v) = cli_read(&ws, &["validate", "m.sysml"]);
+    assert_eq!((c, &v["data"]["unsaved"]), (0, &json!(["m.sysml"])), "{v}");
+    std::fs::write(&new, text).unwrap();
+    ed.notify(
+        "textDocument/didSave",
+        json!({ "textDocument": { "uri": file_uri(&new) } }),
+    );
+    ed.sync();
+    assert_eq!(found(&ws, "OnlyHere"), one);
+
+    // Unsaved edits of a file that is deleted on disk are still the editor's.
+    ed.change(&new, "package M { part def Kept; }\n");
+    std::fs::remove_file(&new).unwrap();
+    assert_eq!(found(&ws, "Kept").len(), 1);
+    ed.stop();
+    assert_eq!(found(&ws, "Kept").len(), 0);
+}
+
+#[test]
+fn reads_in_a_window_with_several_projects() {
+    let (ws, mut ed, _) = two_projects("readprojects");
+    let b = ws.0.join("b/m.sysml");
+    let text = "package Same { part def X; }\npackage Pb { part def Unsaved; }\n";
+    ed.open(&b, &std::fs::read_to_string(&b).unwrap());
+    ed.change(&b, text);
+    // From the folder above both, which is no project, and from each project.
+    assert_eq!(found(&ws, "Unsaved")[0].1, "b/m.sysml");
+    for (dir, n) in [("a", 0), ("b", 1)] {
+        let (c, v) = cli_read(&Ws(ws.0.join(dir)).leak(), &["query", "--name", "Unsaved"]);
+        assert_eq!(c, 0, "{v}");
+        assert_eq!(v["data"]["matches"].as_array().unwrap().len(), n, "{v}");
+        assert_eq!(v["data"].get("unsaved").is_some(), n == 1, "{v}");
+    }
+    ed.stop();
+}
+
+#[test]
+fn a_folder_below_the_workspace_has_the_ids_of_the_workspace() {
+    let ws = Ws::new("readbelow");
+    let sub = ws.0.join("sub");
+    std::fs::create_dir_all(&sub).unwrap();
+    std::fs::write(sub.join("s.sysml"), "package S { part def Low; }\n").unwrap();
+    let ed = Editor::start(&ws, true, None);
+    wait_record(&ws.0, ed.pid());
+    let whole = found(&ws, "Low");
+    let part = found(&Ws(sub.clone()).leak(), "Low");
+    assert_eq!(whole[0].0, part[0].0);
+    assert!(!sub.join(".sysml").exists());
+    ed.stop();
 }

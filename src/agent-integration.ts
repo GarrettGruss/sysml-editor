@@ -128,7 +128,7 @@ export class AgentIntegration implements vscode.Disposable {
   }
 
   /**
-   * Run a tool as the agent channels do (used by commands that share a tool). With `sysml.core` rust, model tools go to the
+   * Run a tool as the agent channels do (used by commands that share a tool). Model tools go to the
    * server's `sysml/tool` and never touch the TypeScript index; UI and live-session tools run in-process.
    */
   call(name: string, input: object): Promise<ToolResult> {
@@ -153,12 +153,12 @@ export class AgentIntegration implements vscode.Disposable {
   private router: ToolRouter | undefined;
   private reader: { readonly ready: Promise<void>; readonly index: ModelReader } | undefined;
 
-  /** Set with `sysml.core` rust: the model the in-process read tools (DoDAF generation) read instead of the TypeScript index. */
+  /** The model the in-process read tools (DoDAF generation) read. */
   useReader(r: { readonly ready: Promise<void>; readonly index: ModelReader }): void {
     this.reader = r;
   }
 
-  /** Set with `sysml.core` rust: where model tools go. */
+  /** Where model tools go. */
   useServer(r: Omit<ToolRouter, "local">): void {
     this.router = { ...r, local: (n, i) => this.callLocal(n, i) };
   }
