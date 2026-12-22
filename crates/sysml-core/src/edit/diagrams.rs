@@ -32,7 +32,7 @@ pub struct LoadedDiagram {
 pub(super) enum Parsed {
     V1(Value),
     V2(Box<Diagram>),
-    /// `diagrams.toml`: the project's list of diagrams (names in it follow renames and deletes).
+    /// `diagrams.toml`: a project's list of diagrams (names in it follow renames and deletes).
     List,
     /// Not valid; reported as skipped.
     Unreadable,
@@ -109,8 +109,8 @@ const KINDS: [&str; 6] = [
 
 fn parse(uri: &str, text: &str) -> Parsed {
     let t = text.strip_prefix('\u{feff}').unwrap_or(text);
-    if uri.ends_with(crate::diagram_list::FILE_NAME) {
-        return if t.parse::<toml_edit::DocumentMut>().is_ok() {
+    if crate::diagram_list::is_list(uri) {
+        return if toml_edit::ImDocument::parse(t).is_ok() {
             Parsed::List
         } else {
             Parsed::Unreadable
@@ -452,38 +452,72 @@ pub(super) fn update_diagrams(
     (updates, sources)
 }
 
-/// `diagrams.toml` after a rename or move (`renamed`: the old and new qualified name of the element).
-pub(super) fn attach_list(
-    plan: &mut Plan,
-    p: &Project,
-    map: &dyn Fn(&str) -> Option<String>,
-    renamed: Option<(&str, &str)>,
-) {
-    for d in p.diagrams.iter().filter(|d| d.parsed == Parsed::List) {
-        let mut notes = Vec::new();
-        if let Some(text) = super::list_names::after_map(&d.text, map, renamed, &mut notes) {
-            plan.diagram_updates.push(DiagramUpdate {
-                uri: d.uri.clone(),
-                text,
-            });
-            plan.sources.push(source_of(&d.uri, &d.text));
+/// The `diagrams.toml` files after a rename or move.
+pub(super) fn attach_list(plan: &mut Plan, p: &Project, map: &dyn Fn(&str) -> Option<String>) {
+    attach_lists(plan, p, || {
+        let moved: Vec<_> = named(p)
+            .filter_map(|(_, q)| Some((split_qualified(q), split_qualified(&map(q)?))))
+            .collect();
+        move |text: &str, notes: &mut Vec<String>| {
+            super::list_names::after_map(text, map, &moved, notes)
         }
-        plan.diagram_list_notes.extend(notes);
-    }
+    });
 }
 
-/// `diagrams.toml` after the delete of `qn`.
-pub(super) fn attach_list_delete(plan: &mut Plan, p: &Project, qn: &str) {
-    for d in p.diagrams.iter().filter(|d| d.parsed == Parsed::List) {
-        let mut notes = Vec::new();
-        if let Some(text) = super::list_names::after_delete(&d.text, qn, &mut notes) {
+/// The `diagrams.toml` files after the delete of `qn`, whose elements are `ids`.
+pub(super) fn attach_list_delete(plan: &mut Plan, p: &Project, ids: &HashSet<String>, qn: &str) {
+    attach_lists(plan, p, || {
+        let (mut gone, mut left) = (HashSet::new(), HashSet::new());
+        for (e, q) in named(p) {
+            let of = if p.id_of(e).is_some_and(|i| ids.contains(i)) {
+                &mut gone
+            } else {
+                &mut left
+            };
+            of.insert(split_qualified(q));
+        }
+        move |text: &str, notes: &mut Vec<String>| {
+            super::list_names::after_delete(text, qn, &gone, &left, notes)
+        }
+    });
+}
+
+/// The named elements of the workspace's files that a list can name.
+fn named(p: &Project) -> impl Iterator<Item = (crate::workspace::Eid, &str)> {
+    p.ws.workspace_docs().flat_map(move |(slot, _)| {
+        p.ws.tree(slot)
+            .elements
+            .iter()
+            .enumerate()
+            .filter(|(_, e)| crate::model_api::visible(e))
+            .filter_map(move |(i, e)| Some((p.ws.eid(slot, i as _), e.qualified_name.as_deref()?)))
+    })
+}
+
+/// Put the new text of each list and what it could not follow into the plan; `rewriter` (which
+/// looks at the whole model) is only asked for when there is a list.
+fn attach_lists<F: Fn(&str, &mut Vec<String>) -> Option<String>>(
+    plan: &mut Plan,
+    p: &Project,
+    rewriter: impl FnOnce() -> F,
+) {
+    let mut lists = p
+        .diagrams
+        .iter()
+        .filter(|d| d.parsed == Parsed::List)
+        .peekable();
+    if lists.peek().is_none() {
+        return;
+    }
+    let rewrite = rewriter();
+    for d in lists {
+        if let Some(text) = rewrite(&d.text, &mut plan.diagram_list_notes) {
             plan.diagram_updates.push(DiagramUpdate {
                 uri: d.uri.clone(),
                 text,
             });
             plan.sources.push(source_of(&d.uri, &d.text));
         }
-        plan.diagram_list_notes.extend(notes);
     }
 }
 

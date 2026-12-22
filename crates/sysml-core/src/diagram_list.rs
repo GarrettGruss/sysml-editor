@@ -22,6 +22,11 @@ pub const FILE_NAME: &str = "diagrams.toml";
 pub const DEFAULT_MAX_ELEMENTS: usize = 20;
 pub const DEFAULT_MAX_CROSSINGS: usize = 10;
 
+/// Whether a path or URI names a diagram list.
+pub fn is_list(path: &str) -> bool {
+    path.rsplit(['/', '\\']).next() == Some(FILE_NAME)
+}
+
 /// The diagram kinds of `sysml_create_diagram`.
 pub const KINDS: [&str; 6] = [
     "general",
@@ -310,9 +315,13 @@ fn seg_match(p: &[char], s: &[char]) -> bool {
 /// `A::*Tools` matches `A::CoreTools` and not `A::B::CoreTools`; a pattern without a wildcard
 /// matches the name itself (quoted or not).
 pub fn matches_pattern(pattern: &str, qn: &str) -> bool {
-    let (p, q) = (split_qualified(pattern), split_qualified(qn));
+    segments_match(&split_qualified(pattern), &split_qualified(qn))
+}
+
+/// [`matches_pattern`] on names that are split already.
+pub fn segments_match(p: &[String], q: &[String]) -> bool {
     p.len() == q.len()
-        && p.iter().zip(&q).all(|(a, b)| {
+        && p.iter().zip(q).all(|(a, b)| {
             seg_match(
                 &a.chars().collect::<Vec<_>>(),
                 &b.chars().collect::<Vec<_>>(),
@@ -352,7 +361,8 @@ pub fn closest(name: &str, names: &[String]) -> Vec<String> {
     scored.into_iter().take(3).map(|x| x.2.clone()).collect()
 }
 
-fn quote(s: &str) -> String {
+/// A string of the list, in double quotes.
+pub(crate) fn quote(s: &str) -> String {
     serde_json::to_string(s).unwrap_or_else(|_| format!("\"{s}\""))
 }
 

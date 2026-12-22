@@ -669,7 +669,15 @@ fn make_diagram(d: &Dx, b: &Build, uri: &str, keep_frame: bool) -> Result<Value,
     let mut doc = create_diagram(ctx, uri, qn, &b.kind, b.only.as_deref())?;
     if !b.extra.is_empty() {
         let els: Vec<N> = b.extra.iter().map(|&e| N::El(e)).collect();
-        doc = add_elements(ctx, &d.r, uri, &doc, &els)?.doc;
+        doc = add_elements(
+            ctx,
+            &d.r,
+            uri,
+            &doc,
+            &els,
+            &super::diagram_model::Lines::All,
+        )?
+        .doc;
     }
     if b.deep.is_some() {
         set_edges(&mut doc, Vec::new());
@@ -913,7 +921,7 @@ fn add_nested(d: &Dx, mut doc: Value, b: &Build, uri: &str) -> Result<Value, Str
     }
     let resolution = resolve_doc(ctx, uri, &doc);
     for &owner in b.scan.iter().flatten() {
-        for (cand, _) in owned(ctx, owner) {
+        for &(cand, _) in owned(ctx, owner).iter() {
             if relation_of(ctx, cand).is_some() {
                 doc = add_element(ctx, &d.r, uri, &doc, cand, None, Some(&resolution))?.doc;
             }
@@ -2064,7 +2072,14 @@ impl Run<'_, '_> {
             // An intentionally empty view (#583): one node, the author's comment.
             let ctx = d.ctx;
             let base = json!({"version": 1, "kind": "general", "root": p.root, "sources": [source_file(ctx, N::El(c))], "nodes": [], "edges": []});
-            return match add_elements(ctx, &d.r, &uri, &base, &[N::El(c)]) {
+            return match add_elements(
+                ctx,
+                &d.r,
+                &uri,
+                &base,
+                &[N::El(c)],
+                &super::diagram_model::Lines::All,
+            ) {
                 Ok(a) if !items(&a.doc, "nodes").is_empty() => {
                     let mut doc = a.doc;
                     doc["dodaf"] = json!(true);

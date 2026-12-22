@@ -554,3 +554,34 @@ fn rename_and_delete_keep_diagrams_toml_in_step() {
             .replace(", \"P::Engine\"", "")
     );
 }
+
+/// The list of a project below the opened folder follows too, a list is no diagram, and what a
+/// pattern lost is in the answer.
+#[test]
+fn a_list_in_a_subfolder_follows_and_is_not_listed_as_a_diagram() {
+    let ws = Ws::new("sublist");
+    let sub = ws.0.join("sub");
+    std::fs::create_dir_all(&sub).unwrap();
+    std::fs::write(sub.join("sysml.toml"), "[project]\nname = \"sub\"\n").unwrap();
+    let list = "[[diagram]]\r\npath = \"d.sysmld\"\r\nkind = \"general\"\r\nroot = \"P\"\r\nelements = [\"P::Vehicle\", \"P::En*\"]";
+    std::fs::write(sub.join("diagrams.toml"), list).unwrap();
+    let toml = || std::fs::read_to_string(sub.join("diagrams.toml")).unwrap();
+    let (c, _) = ws.json(&["rename", "--qualified-name", "P::Vehicle", "Car"]);
+    assert_eq!(c, 0);
+    assert_eq!(toml(), list.replace("P::Vehicle", "P::Car"));
+    let (c, v, out) = ws.run(&[
+        "rename",
+        "--qualified-name",
+        "P::Engine",
+        "Motor",
+        "--format",
+        "json",
+    ]);
+    assert_eq!(c, 0);
+    assert!(
+        v.to_string().contains("no longer matches P::Motor"),
+        "{out}"
+    );
+    let (_, _, out) = ws.run(&["tool", "sysml_list_diagrams"]);
+    assert!(!out.contains("diagrams.toml"), "{out}");
+}

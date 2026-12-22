@@ -305,7 +305,7 @@ pub(super) fn plan_export_package(p: &Project, pkg: Eid, opts: &ExportOptions) -
     if !copy && nested {
         let map = |q: &str| diagrams::map_prefix(&old_segs, &new_segs, q);
         diagrams::attach(&mut plan, p, Some((&map, &[])));
-        diagrams::attach_list(&mut plan, p, &map, None);
+        diagrams::attach_list(&mut plan, p, &map);
     }
     Ok(plan)
 }

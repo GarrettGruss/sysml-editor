@@ -1,6 +1,7 @@
 /** Entry point of the requirements editor webview (`dist/webview/requirements.js`): the Table and the Document view. */
 import type { BlockVM, Gesture, HostToWebview, Intent, ItemVM, RelationVM, RequirementPartVM, RequirementRowVM, RequirementsMetrics, RequirementsScope, RequirementsState, SectionVM, ViewMode, WebviewToHost } from "../../requirements/protocol.js";
 import { Highlighter, bindHighlighter, domEnv } from "../shared/highlight.js";
+import { announcer } from "../shared/announce.js";
 import { layoutFor, parseTestWidth } from "../../requirements/layout.js";
 import { allowedForMove, allowedForNew, gapsOf, subtreeOf, type Gap, type GhostMode } from "../../requirements/gaps.js";
 import { configurationsView } from "./configurations-view.js";
@@ -31,7 +32,10 @@ declare function acquireVsCodeApi(): VsCodeApi;
 
 const vscode = acquireVsCodeApi();
 const post = (m: WebviewToHost) => vscode.postMessage(m);
-const highlighter = new Highlighter(domEnv((t) => (t.selector !== undefined ? document.querySelector(t.selector) : null)));
+// The one live region of the page (D195); the notice is spoken through it, so the notice element is not a second region.
+const live = announcer();
+live.onSaid((text) => post({ type: "announced", text }));
+const highlighter = new Highlighter(domEnv((t) => (t.selector !== undefined ? document.querySelector(t.selector) : null)), (text) => live.say(text, true));
 bindHighlighter(highlighter, document.body);
 const errors: string[] = [];
 const fail = (e: unknown) => {
@@ -752,7 +756,7 @@ function doItemAction(ctx: ItemCtx, action: MenuAction): void {
   const i = ctx.item;
   const nameFor = (what: GhostMode, gapKey: string) => {
     if (gapMap.has(gapKey)) setAuth({ mode: "naming", what, gap: gapKey, id: "", name: "" });
-    else notice = { level: "error", message: "A requirement cannot be added there." };
+    else { notice = { level: "error", message: "A requirement cannot be added there." }; live.say(notice.message); }
   };
   switch (action) {
     case "add-child":
@@ -996,7 +1000,7 @@ function draw(): void {
     tabs.append(t);
   }
   root.append(h("div", { class: "bar" }, h("span", { class: "scope", "data-testid": "scope" }, s?.scopeName ?? ""), tabs));
-  root.append(h("div", { id: "notice", class: "notice " + (notice?.level ?? ""), role: "status", "data-testid": "notice", hidden: !notice?.message }, notice?.message));
+  root.append(h("div", { id: "notice", class: "notice " + (notice?.level ?? ""), "data-testid": "notice", hidden: !notice?.message }, notice?.message));
   if (!s) root.append(h("p", { class: "empty" }, "Loading..."));
   else if (s.problem) root.append(h("p", { class: "empty error" }, s.problem));
   else if (s.configurations) root.append(configurationsView(s.configurations, { h, intent }));
@@ -1014,6 +1018,7 @@ function draw(): void {
         conflicts.delete(k);
       }
       notice = { level: "error", message: "An edit was discarded because its paragraph or requirement no longer exists." };
+      live.say(notice.message);
       document.getElementById("notice")?.removeAttribute("hidden");
       const n = document.getElementById("notice");
       if (n) n.textContent = notice.message;
@@ -1109,6 +1114,7 @@ function metrics(): RequirementsMetrics {
     generation,
     scopeName: state?.scopeName ?? "",
     ...(highlighter.shownText !== undefined ? { highlight: highlighter.shownText } : {}),
+    ...(live.last ? { announcement: live.last } : {}),
     table: {
       rows,
       ...(selected ? { selected } : {}),
@@ -1264,8 +1270,10 @@ window.addEventListener("message", (ev: MessageEvent<HostToWebview>) => {
         persist();
         draw();
         break;
+      case "editDone": live.say(m.text); break;
       case "notice":
         notice = { level: m.level, message: m.message };
+        live.say(m.message);
         draw();
         break;
       case "getMetrics": post({ type: "metricsResult", requestId: m.requestId, metrics: metrics() }); break;

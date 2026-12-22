@@ -280,7 +280,7 @@ fn diagrams_toml_follows_rename_nest_and_delete() {
     assert!(!list.text.contains("Hammer"), "{}", list.text);
     assert!(list.text.contains("\"Fleet::Car\""));
     let src = "package P {\n    part def A {\n        part x;\n    }\n    part def B;\n}\n";
-    let list = "[[diagram]]\npath = \"d.sysmld\"\nkind = \"general\"\nroot = \"P\"\nelements = [\"P::A::x\", \"P::A::*\"]\n";
+    let list = "[[diagram]]\npath = \"d.sysmld\"\nkind = \"general\"\nroot = \"P\"\nelements = [\"P::A::x\"]\nexclude = [\"P::A::*\"]\n";
     let p = with(project(&[("m.sysml", src)]), &[("diagrams.toml", list)]);
     let plan = p
         .plan(&Op::Nest {

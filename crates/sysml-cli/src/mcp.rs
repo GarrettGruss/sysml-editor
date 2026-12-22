@@ -459,7 +459,7 @@ fn load_files(ws: &Path) -> Vec<SourceFile> {
         .collect()
 }
 
-/// Every `.sysmld` file of the workspace, for plans that keep version 1 references in step.
+/// Every `.sysmld` file and `diagrams.toml` of the workspace, for plans that keep version 1 references in step.
 fn load_diagrams(ws: &Path) -> Vec<sysml_core::edit::LoadedDiagram> {
     fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
         let Ok(rd) = std::fs::read_dir(dir) else {
@@ -472,14 +472,15 @@ fn load_diagrams(ws: &Path) -> Vec<sysml_core::edit::LoadedDiagram> {
                 if !name.starts_with('.') && name != "node_modules" && name != "target" {
                     walk(&p, out);
                 }
-            } else if p.extension().and_then(|x| x.to_str()) == Some("sysmld") {
+            } else if p.extension().and_then(|x| x.to_str()) == Some("sysmld")
+                || sysml_core::diagram_list::is_list(&name)
+            {
                 out.push(p);
             }
         }
     }
     let mut paths = Vec::new();
     walk(ws, &mut paths);
-    paths.push(ws.join(sysml_core::diagram_list::FILE_NAME));
     paths
         .iter()
         .filter_map(|p| {

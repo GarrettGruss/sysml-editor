@@ -23,7 +23,7 @@ use crate::edit::{serialize_v1, source_of, DiagramUpdate, NewFile, Plan};
 use crate::resolve::Resolver;
 use crate::tools::diagram_model::{
     add_element, add_elements, create_diagram, reference_key, remove_items, resolve_doc,
-    root_problem, view_model, visible_document, VmEdge,
+    root_problem, view_model, visible_document, Lines, VmEdge,
 };
 use crate::tools::ToolContext;
 use serde_json::{json, Value};
@@ -328,7 +328,7 @@ fn target_doc(
             .collect();
         if !missing.is_empty() {
             let res = Resolver::new(&ctx.project.ws);
-            doc = add_elements(ctx, &res, uri, &doc, &missing)?.doc;
+            doc = add_elements(ctx, &res, uri, &doc, &missing, &Lines::All)?.doc;
         }
     }
     Ok(filter_lines(ctx, uri, doc, e.lines.as_deref()).0)
@@ -463,7 +463,7 @@ fn sync(
     };
     let nodes = missing(&doc, "nodes");
     if !nodes.is_empty() {
-        if let Ok(a) = add_elements(ctx, &r, uri, &doc, &nodes) {
+        if let Ok(a) = add_elements(ctx, &r, uri, &doc, &nodes, &Lines::All) {
             doc = a.doc;
         }
         // Adding a node also draws the lines around it; only those the entry asks for stay.
@@ -690,7 +690,7 @@ pub fn list_check(
     list: &DiagramList,
     patterns: &[String],
 ) -> Result<Vec<DiagramReport>, String> {
-    let _run = super::RunGuard::start();
+    let _run = super::RunGuard::start(ctx.project);
     let entries = selected(list, patterns)?;
     readable(ctx)?;
     let all = files(ctx);
@@ -784,7 +784,7 @@ pub fn list_build(
     patterns: &[String],
     opts: &BuildOptions,
 ) -> Result<ListRun, String> {
-    let _run = super::RunGuard::start();
+    let _run = super::RunGuard::start(ctx.project);
     writable(ctx)?;
     let entries = selected(list, patterns)?;
     readable(ctx)?;

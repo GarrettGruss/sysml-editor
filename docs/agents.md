@@ -18,7 +18,7 @@ VS Code is open on that workspace.
 | `sysml_read_diagram` | One diagram as JSON (kind, root, nodes and edges with resolved names, kinds and types, containment, positions, unresolved references). `includeImage: true` adds a PNG. |
 | `sysml_create_diagram` | Create a diagram of a given kind for a root element (optionally only some members) and return its path and description. |
 | `sysml_dodaf_generate` | Generate a DoDAF 2.02 document (`root`, `folder` default `docs/dodaf`, `views`, `format` svg or png, `plan`): table views as Markdown, diagram views created beside the root (never overwriting a `.sysmld`) and exported as images; `plan: true` writes nothing. Reports gaps and missing annotations. Refused in untrusted workspaces. |
-| `sysml_add_to_diagram` | Add elements (qualified names) to a diagram. |
+| `sysml_add_to_diagram` | Add elements (qualified names) to a diagram, with the lines between each new node and the nodes shown, of the kinds the diagram shows or draws as its main lines; `lines` names more kinds. The answer lists the lines drawn and how many were left out. |
 | `sysml_remove_from_diagram` | Remove nodes or edges (ids from `sysml_read_diagram`) from a diagram. |
 | `sysml_layout_diagram` | Arrange a diagram again (automatic layout). |
 | `sysml_diagram_view` | Hide, show, fade or pin nodes, turn node icons and inherited members on or off, set a diagram frame, a banner and node style (fill, line, font colour, bold), and expose a package (optionally recursive); stored in the diagram, never the model. |
@@ -138,6 +138,8 @@ person making the same edit produce byte-identical text (a parity test runs each
   If the diagram is open, the model edit and the node are one undo step from that diagram.
 - **A save that fails after the edit was applied is not a failure.** The edit stays applied (as unsaved changes in VS Code), diagram updates and the undo step still happen, and the result lists `filesChanged`, `filesSaved` and `filesNotSaved` exactly; the user gets a warning with a "Save All" action. Do not repeat the edit. "No files were changed" only appears on refusals, where it is true.
 - **Diagram problems are reported**: `diagramFilesNotUpdated` lists diagram files that could not be updated (unreadable, with parse errors, or changed on disk meanwhile).
+- **`diagrams.toml` follows the model**: a rename, a move and a delete also change the names in the diagram list of each project in the workspace (`root`, `elements`, `exclude`), in the same undo step. Patterns are changed only in their
+  leading names without a wildcard. `diagramListNotes` says what could not be followed (a pattern that no longer matches an element, a deleted root) and what to change in the list.
 - **Results** are JSON with `filesChanged` (workspace-relative paths), the resulting `qualifiedName`, and for renames `referencesUpdated` and
   `couldNotJudge` (mentions of the old name the tool could not decide about, with a few locations). A delete reports `remainingReferences` (with locations) and, separately, `remainingMentionsNotChecked`.
 - The six tools are marked not read-only (`readOnlyHint: false` over MCP, the `edits-model` tag in the manifest).

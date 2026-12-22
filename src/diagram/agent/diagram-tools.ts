@@ -1,7 +1,7 @@
 /** The diagram tools: list, read (JSON and PNG), create, add, remove and lay out. Transport-free; the editor is reached through `ctx.diagrams`. */
 import { isLibraryUri } from "../../shared/model/library-uri.js";
 import { type Element } from "../../shared/model/types.js";
-import { addElements, createDiagram } from "../create.js";
+import { addElements, createDiagram, leftOutAnswer } from "../create.js";
 import { describeDiagram } from "../describe.js";
 import { removeItems } from "../edits.js";
 import { DIAGRAM_KINDS, type DiagramDocument, type DiagramKind } from "../../shared/diagram-format.js";
@@ -336,7 +336,7 @@ const addToDiagram: ToolDefinition = {
   name: "sysml_add_to_diagram",
   description:
     "Add model elements to an existing diagram as nodes (relationship statements such as satisfy or connect become edges when both ends are on the diagram). " +
-    "`elements` are qualified names. Elements already on the diagram are left alone. Changes the diagram only, never the model, as one edit: if the diagram is open in an editor the change is applied " +
+    "`elements` are qualified names. Elements already on the diagram are left alone. Adding a node draws the lines between that node and the nodes shown, of a kind the diagram shows already or draws as its main lines (Action Flow View: succession and flow; State Transition View: transition; Sequence View: message; Requirements View: satisfy, verify, derivation; Interconnection View: connection, interface, binding, flow; General View: allocation, connection, interface, binding, flow, succession, transition, message, satisfy, verify, derivation), and never a line between two nodes that were both on the diagram before; `lines` names more kinds (for example dependency) to draw among all shown nodes, also when the elements are on the diagram already. The answer lists the lines drawn in `linesDrawn` and, in `linesLeftOut`, how many it did not draw by kind and how to add them. Changes the diagram only, never the model, as one edit: if the diagram is open in an editor the change is applied " +
     "to the open document as an undoable, unsaved edit (the tab shows it as modified); if it is not open the file is written. Returns JSON with `applied` (editor, file or none), what was added and the diagram as it is now. " +
     "Not available in an untrusted workspace.",
   inputSchema: {
@@ -345,6 +345,7 @@ const addToDiagram: ToolDefinition = {
       full: fullProp,
       path: pathProp,
       elements: { type: "array", minItems: 1, items: { type: "string", minLength: 1 }, description: `Qualified names of the elements to add (at most ${DIAGRAM_ELEMENT_CAP}).` },
+      lines: { type: "array", items: { type: "string", minLength: 1 }, description: "Kinds of line to draw as well, among all the nodes shown (default: only the lines around the added nodes, of the kinds the diagram shows or draws as its main lines)." },
     },
     required: ["path", "elements"],
     additionalProperties: false,
@@ -359,12 +360,17 @@ const addToDiagram: ToolDefinition = {
     const els = names.flatMap((q) => (elementNamed(ctx, q) ? [workspaceElement(ctx, q)] : []));
     if (!els.length) throw new ToolError(missingElements(ctx, names));
     let added = 0;
+    let drawn: string[] = [];
+    let leftOut: Record<string, number> = {};
+    const extra = Array.isArray(input.lines) ? (input.lines as unknown[]).filter((x): x is string => typeof x === "string") : [];
     const r = await svc.edit(path, "Add to Diagram", (doc, sourceOf) => {
-      const res = addElements(doc, ctx.index, els, { sourceOf, nest: true });
+      const res = addElements(doc, ctx.index, els, { sourceOf, nest: true, lines: { extra } });
       added = res.added.length;
+      drawn = res.drawn ?? [];
+      leftOut = res.leftOut ?? {};
       return res.added.length ? res.doc : undefined;
     });
-    return wrote(ctx, r, { added, ...(added === 0 ? { alreadyShownOrNotPlaceable: true } : {}), ...(notFound.length ? { notFound } : {}) }, input.full === true);
+    return wrote(ctx, r, { added, ...(drawn.length ? { linesDrawn: drawn } : {}), ...(Object.keys(leftOut).length ? { linesLeftOut: leftOutAnswer(leftOut) } : {}), ...(added === 0 ? { alreadyShownOrNotPlaceable: true } : {}), ...(notFound.length ? { notFound } : {}) }, input.full === true);
   },
 };
 

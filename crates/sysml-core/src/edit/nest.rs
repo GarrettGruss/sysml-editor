@@ -353,7 +353,7 @@ pub(super) fn plan_nest(p: &Project, element: Eid, owner: Eid) -> PlanResult {
         diagrams::attach_nest(&mut plan, p, &old_qn, &new_qn, &owner_qn, &ends_changes);
         let (o, n) = (split_qualified(&old_qn), split_qualified(&new_qn));
         let map = |s: &str| diagrams::map_prefix(&o, &n, s);
-        diagrams::attach_list(&mut plan, p, &map, Some((&old_qn, &new_qn)));
+        diagrams::attach_list(&mut plan, p, &map);
     }
     plan.nest = Some(NestInfo {
         old_qn,
