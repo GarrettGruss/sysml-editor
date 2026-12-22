@@ -7864,10 +7864,10 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_label_on_line {
-        // hash: 789741583d683e78
+        // hash: 4b1f01817e8661a4
         @CodeRef { path = "src/webview/diagram/label-on-line.ts"; symbol = "src/webview/diagram/label-on-line"; 'language' = "typescript"; }
         action labelOnOwnLine {
-            // hash: 6a33ccb5cfa18876
+            // hash: 3e537ebcd76d23ac
             @CodeRef { path = "src/webview/diagram/label-on-line.ts"; symbol = "src/webview/diagram/label-on-line#labelOnOwnLine"; 'language' = "typescript"; }
         }
     }
@@ -8404,7 +8404,7 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_routing {
-        // hash: 24413810736a08de
+        // hash: b324c5d5a640ef69
         @CodeRef { path = "src/webview/diagram/routing.ts"; symbol = "src/webview/diagram/routing"; 'language' = "typescript"; }
         action alongBorder {
             // hash: 9002b8c55ffd82d4
@@ -8415,7 +8415,7 @@ package PhysicalModel {
             @CodeRef { path = "src/webview/diagram/routing.ts"; symbol = "src/webview/diagram/routing#attachToHeader"; 'language' = "typescript"; }
         }
         action boxRouteDist {
-            // hash: 9bef7aa4c35df6af
+            // hash: 255fc9e6d252a7fc
             @CodeRef { path = "src/webview/diagram/routing.ts"; symbol = "src/webview/diagram/routing#boxRouteDist"; 'language' = "typescript"; }
         }
         action clean {
@@ -8668,14 +8668,14 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_svg {
-        // hash: 1095d563430e94e4
+        // hash: 005c53741496fab6
         @CodeRef { path = "src/webview/diagram/svg.ts"; symbol = "src/webview/diagram/svg"; 'language' = "typescript"; }
         action applyNodeStyles {
             // hash: dce45c925aa9fbef
             @CodeRef { path = "src/webview/diagram/svg.ts"; symbol = "src/webview/diagram/svg#applyNodeStyles"; 'language' = "typescript"; }
         }
         action buildSvg {
-            // hash: 0cdd9c3c55f8bf41
+            // hash: be3f16c4133bb872
             @CodeRef { path = "src/webview/diagram/svg.ts"; symbol = "src/webview/diagram/svg#buildSvg"; 'language' = "typescript"; }
         }
         action contextHighlightSvg {
