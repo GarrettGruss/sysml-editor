@@ -10,7 +10,7 @@ import { logEvent, noopLogger, startTimer, type Logger } from "../logger.js";
 import { type RedefineSpec, resolveRedefinePath } from "../shared/edit/redefine.js";
 import { type ConnectorForm, type FlowSpec } from "../shared/edit/connect.js";
 import { type MetadataValue, type MetadataSpec } from "../shared/edit/tagging.js";
-import { sourceMatches, sourceOf, staleSources } from "../shared/edit/hash.js";
+import { sourceOf, staleSources } from "../shared/edit/hash.js";
 import { enclosingPackage } from "../shared/edit/refs.js";
 import { type MoveTarget } from "../shared/edit/requirements.js";
 import { freeNodeName, type StateActionKind, type MessageSpec, type TransitionParts } from "../shared/edit/behavior.js";
@@ -20,7 +20,7 @@ import { parseShorthand } from "../shared/edit/shorthand.js";
 import { type DeleteImpactReport } from "../shared/edit/delete-impact.js";
 import { type DuplicateOptions } from "../shared/edit/duplicate.js";
 import { type FindReplaceOptions, type FindReplaceResult } from "../shared/edit/find-replace.js";
-import { type DiagramUpdate, type PlanOk, type PlanResult, type PlanSource, type RemainingReferences, type TextEdit, type UnjudgedReferences } from "../shared/edit/types.js";
+import { type PlanOk, type PlanResult, type PlanSource, type RemainingReferences, type TextEdit, type UnjudgedReferences } from "../shared/edit/types.js";
 import { type LoadedDiagram } from "../shared/edit/rename.js";
 import { libraryRefusal } from "../tree/filters.js";
 import type { ModelReader } from "../shared/model/reader.js";
@@ -92,7 +92,21 @@ export interface OpOk {
   diagramProblems?: { failed: string[]; skipped: string[] };
   /** Closed diagram files that changed on disk after the plan was made and so were not updated. */
   diagramsChangedMeanwhile?: string[];
+  /** Closed diagram files the plan rewrote, with the text before and after: undo and redo restore them (#862). */
+  closedWrites?: ClosedText[];
+  /** The same for closed files `diagramChange` was forced on: only an undo in the text editor needs them. */
+  forcedWrites?: ClosedText[];
 }
+
+/** A closed diagram file an edit rewrote. */
+export interface ClosedText {
+  uri: string;
+  before: string;
+  after: string;
+}
+
+/** `open`: an editor holds the diagram, so its file was not touched; `changed`: the file has other text; `gone`: there is no file. */
+export type ClosedWrite = "written" | "open" | "changed" | "gone";
 
 export type OpResult = OpOk | OpFailure;
 
@@ -117,15 +131,21 @@ export interface ModelHost {
   closedDiagrams(): Promise<LoadedDiagram[]>;
   /** In-memory state (unsaved changes included) of the diagrams open in editors; used by read-only reports. */
   openDiagrams?(): Promise<LoadedDiagram[]>;
-  writeDiagramFiles(updates: readonly DiagramUpdate[]): Promise<void>;
+  /**
+   * Rewrites the file of a closed diagram that still holds `expect` (one that already holds `text` counts as written). Whether an
+   * editor holds the diagram is decided here, right before the write: the file of an open diagram is never written behind it.
+   */
+  writeClosedDiagram(uri: string, expect: string, text: string): Promise<ClosedWrite>;
+  /** The text of a file on disk, whatever an editor holds. */
+  savedText(uri: string): Promise<string | undefined>;
   /** A server plan's nodes and lines to drop from the diagram open in an editor (in memory); false when it is not open. */
-  followOpenDiagramItems?(uri: string, items: { nodes: readonly string[]; edges: readonly string[] }): Promise<false | { change?: DiagramChange }>;
+  followOpenDiagramItems?(uri: string, items: { nodes: readonly string[]; edges: readonly string[] }, base?: string): Promise<false | { change?: DiagramChange }>;
   /** Create new `.sysml` files with this text (saved at once) and add them to the model; rejects when one exists. */
   createFiles?(files: readonly { uri: string; text: string; createOnly?: boolean }[]): Promise<void>;
   /** Delete files made by `createFiles` and drop them from the model. */
   removeFiles?(uris: readonly string[]): Promise<void>;
   /** Apply or revert a forced change on the matching diagram files. */
-  forceDiagramChange(change: DiagramChange, mode: "apply" | "revert"): Promise<ForceOutcome>;
+  forceDiagramChange(change: DiagramChange, mode: "apply" | "revert", closedOnly?: boolean): Promise<ForceOutcome>;
   /** Why a document must not be edited (outside every workspace folder, excluded by `sysml.exclude`, ...), or undefined. */
   editBlocker?(uri: string): string | undefined;
   /** URIs of the user library folders (setting `sysml.libraries.folders`, D118); files below them are read-only. */
@@ -140,9 +160,10 @@ export interface ModelHost {
   /**
    * A diagram open in the diagram editor takes the reference changes of a planned update into its in-memory document (its
    * unsaved layout is kept) instead of having its file rewritten. False when the diagram is not open; else what the open
-   * diagram took (`change`, reverted by the edit's undo).
+   * diagram took (`change`, reverted by the edit's undo). `base` is the text the update was computed from: only the differences
+   * between the two are taken, so unsaved nodes the planner did not see stay.
    */
-  followOpenDiagram?(uri: string, text: string): Promise<false | { change?: DiagramChange }>;
+  followOpenDiagram?(uri: string, text: string, base?: string): Promise<false | { change?: DiagramChange }>;
   /**
    * Why a file must not be written, checked only when an edit is applied (it may resolve symlinks on disk, so it is not
    * part of `editBlocker`, which views ask on every render).
@@ -168,6 +189,8 @@ export interface ForceOutcome {
   failed: string[];
   /** URIs the change could not be applied to (the diagram has parse errors). */
   skipped: string[];
+  /** The closed files written, with their text before and after. */
+  closed?: ClosedText[];
 }
 
 export interface Origin {
@@ -241,6 +264,9 @@ const nameOfUri = (uri: string) => decodeURIComponent(uri.split(/[?#]/, 1)[0]!.s
 const unsavedMessage = (unsaved: readonly string[]): string =>
   `The edit was applied, but ${unsaved.map(nameOfUri).join(", ")} could not be saved. ${unsaved.length === 1 ? "It keeps" : "They keep"} the change as unsaved edits in the editor; save ${unsaved.length === 1 ? "it" : "them"} to keep the change on disk.`;
 
+const keptMessage = (kept: readonly string[]): string =>
+  `${kept.map(nameOfUri).join(", ")} changed on disk after the edit (or could not be written) and ${kept.length === 1 ? "was kept as it is; it" : "were kept as they are; they"} may refer to names the model no longer has.`;
+
 const fail = (reason: string, extra: Partial<OpFailure> = {}): OpFailure => ({ ok: false, reason, ...extra });
 const info = (e: Element): ElementInfo => ({ uri: e.uri, kind: e.kind, ...(e.name !== undefined ? { name: e.name } : {}), ...(e.qualifiedName !== undefined ? { qualifiedName: e.qualifiedName } : {}) });
 
@@ -260,6 +286,9 @@ function gone(what: string, el?: Element | Target | string): string {
   const name = typeof e === "string" ? e : e?.qualifiedName ?? e?.name;
   return `${what}${name ? ` (${name})` : ""} is no longer in the model: it was renamed, moved or deleted since it was read. Refresh and try again.`;
 }
+
+/** How many edits an undo in the text editor can still be matched with. */
+const HISTORY = 50;
 
 export class ModelService {
   /** Operations are serialised: two edits never plan against the same text at once. */
@@ -447,7 +476,8 @@ export class ModelService {
       const done = new Promise<OpOk>((r) => (settle = r));
       if (origin?.diagram && p.edits.length > 0) this.host.recordUndoEntry?.(origin.diagram, p.description, done);
       try {
-        const result = await this.finish(p, record, base, sources, outcome, hooks);
+        const result = await this.finish(p, record, base, present, outcome, hooks);
+        this.remember(result);
         settle(result);
         return result;
       } catch (e) {
@@ -465,7 +495,7 @@ export class ModelService {
     p: PlanOk,
     record: EditRecord,
     base: ReadonlyMap<string, string>,
-    sources: readonly PlanSource[],
+    present: ReadonlyMap<string, string | undefined>,
     outcome: { unsaved?: string[] },
     hooks: { element?: () => Element | undefined; change?: () => DiagramChange | undefined; extra?: Partial<OpOk> },
   ): Promise<OpOk> {
@@ -474,6 +504,7 @@ export class ModelService {
       await this.host.sync();
       const diagramFiles: string[] = [];
       const changedMeanwhile: string[] = [];
+      const closedWrites: ClosedText[] = [];
       // A plan the server made against the open diagrams names what a delete drops from them.
       // What open diagrams take from a server plan is part of the edit: its undo reverts it with the text.
       const followed: DiagramChange[] = [];
@@ -485,27 +516,28 @@ export class ModelService {
         return f !== false && f !== undefined;
       };
       const followedItems = new Set<string>();
-      if (this.externalPlan) for (const it of p.diagramItems ?? []) if (took(it.uri, await this.host.followOpenDiagramItems?.(it.uri, it))) followedItems.add(it.uri);
+      if (this.externalPlan) for (const it of p.diagramItems ?? []) if (took(it.uri, await this.host.followOpenDiagramItems?.(it.uri, it, present.get(it.uri)))) followedItems.add(it.uri);
       if (p.diagramUpdates?.length) {
-        // A closed diagram is only written when its file still has the text the update was computed from.
-        const fresh: DiagramUpdate[] = [];
+        // A closed diagram is only written when its file still has the text the update was computed from (`present`, checked against the plan's sources).
         for (const u of p.diagramUpdates) {
           // An open diagram that already dropped the deleted items from its memory does not take the file text too.
           if (followedItems.has(u.uri)) continue;
-          if (took(u.uri, await this.host.followOpenDiagram?.(u.uri, u.text))) continue;
-          const src = sources.find((x) => x.uri === u.uri);
-          if (src && sourceMatches(src, await this.host.currentText(u.uri))) fresh.push(u);
-          else changedMeanwhile.push(u.uri);
+          const before = present.get(u.uri);
+          const w = await this.writeOrFollow(u.uri, before, u.text, (f) => took(u.uri, f));
+          if (w === "written") {
+            diagramFiles.push(u.uri);
+            closedWrites.push({ uri: u.uri, before: before!, after: u.text });
+          } else if (w !== "open") changedMeanwhile.push(u.uri);
         }
-        if (fresh.length) await this.host.writeDiagramFiles(fresh);
-        diagramFiles.push(...fresh.map((u) => u.uri));
       }
       const el = hooks.element?.();
       const forced = hooks.change?.();
       let diagramProblems: { failed: string[]; skipped: string[] } | undefined;
+      let forcedWrites: ClosedText[] = [];
       if (forced) {
         const f = await this.host.forceDiagramChange(forced, "apply");
         diagramFiles.push(...f.written);
+        forcedWrites = f.closed ?? [];
         if (f.failed.length || f.skipped.length) diagramProblems = { failed: f.failed, skipped: f.skipped };
       }
       const change = perDiagramChange([...followed, ...(forced ? [forced] : [])], p.description);
@@ -522,6 +554,8 @@ export class ModelService {
         record,
         ...(change ? { diagramChange: change } : {}),
         diagramFiles,
+        ...(closedWrites.length ? { closedWrites } : {}),
+        ...(forcedWrites.length ? { forcedWrites } : {}),
         ...(unsaved.length ? { saveError: { unsaved, message: unsavedMessage(unsaved) } } : {}),
         ...(diagramProblems ? { diagramProblems } : {}),
         ...(changedMeanwhile.length ? { diagramsChangedMeanwhile: changedMeanwhile } : {}),
@@ -537,6 +571,18 @@ export class ModelService {
       }
       return result;
     }
+  }
+
+  /** The file of a closed diagram is rewritten; a diagram an editor holds takes the difference in memory instead. */
+  private async writeOrFollow(uri: string, before: string | undefined, after: string, took: (f: false | { change?: DiagramChange } | undefined) => boolean): Promise<ClosedWrite> {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      if (took(await this.host.followOpenDiagram?.(uri, after, before))) return "open";
+      if (before === undefined) return "changed";
+      // "open": an editor opened it since it was asked above, so ask again.
+      const w = await this.host.writeClosedDiagram(uri, before, after);
+      if (w !== "open") return w;
+    }
+    return "changed";
   }
 
   /** The user is told which files could not be saved, with a "Save All" action. */
@@ -1720,8 +1766,90 @@ export class ModelService {
       }
       await this.host.sync();
       for (const f of created) if ((await this.host.currentText(f.uri)) === f.text) await this.host.removeFiles?.([f.uri]);
+      this.markUndone(result, true);
       if (result.diagramChange) await this.host.forceDiagramChange(result.diagramChange, "revert");
+      const kept = await this.swapClosed(result.closedWrites ?? [], "revert");
+      if (kept.length) {
+        const w = keptMessage(kept);
+        this.warn(`Undo: ${w}`);
+        return { textReverted: true, warning: w };
+      }
       return { textReverted: true };
+    });
+  }
+
+  /** Puts the diagram files an edit wrote while they were closed back (revert) or forward (apply); returns those with other text now, which are kept. */
+  private async swapClosed(writes: readonly ClosedText[], mode: "apply" | "revert"): Promise<string[]> {
+    const kept: string[] = [];
+    // A file written twice by one edit goes back in reverse order.
+    for (const w of mode === "revert" ? [...writes].reverse() : writes) {
+      const [from, to] = mode === "revert" ? [w.after, w.before] : [w.before, w.after];
+      try {
+        if ((await this.writeOrFollow(w.uri, from, to, (f) => f !== false && f !== undefined)) === "changed") kept.push(w.uri);
+      } catch {
+        kept.push(w.uri);
+      }
+    }
+    return [...new Set(kept)];
+  }
+
+  /** The latest edits, oldest first, with whether their text is undone now: Undo in the text editor reverses the text only. */
+  private readonly history: { result: OpOk; undone: boolean }[] = [];
+
+  private remember(result: OpOk): void {
+    if (result.record.after.size === 0) return;
+    this.history.push({ result, undone: false });
+    if (this.history.length > HISTORY) this.history.shift();
+  }
+
+  private markUndone(result: OpOk, undone: boolean): void {
+    const h = this.history.find((x) => x.result.record === result.record);
+    if (h) h.undone = undone;
+  }
+
+  /**
+   * A SysML file was saved. When the files on disk hold the text from before an edit again (Undo in the text editor, which is all
+   * there is with no diagram open), the diagram files that edit wrote while they were closed are put back; when they hold its text
+   * again (Redo), they are written again. Open diagrams follow the text themselves. Several edits undone before one save are
+   * reversed newest first. A diagram file with other text is kept and named (#862).
+   */
+  followSavedText(uri: string): Promise<void> {
+    if (!this.history.some((h) => h.result.record.after.has(uri))) return Promise.resolve();
+    return this.serial(async () => {
+      const h = this.history;
+      const now = new Map<string, string | undefined>([[uri, await this.host.savedText(uri)]]);
+      const latest = [...h].reverse().find((x) => !x.undone && x.result.record.after.has(uri));
+      if (latest && latest.result.record.after.get(uri) === now.get(uri)) return; // the edit's own save
+      for (const x of h) for (const u of x.result.record.after.keys()) if (!now.has(u)) now.set(u, await this.host.savedText(u));
+      const holds = (x: OpOk, side: "before" | "after", others: readonly { result: OpOk; undone: boolean }[], undone: boolean): boolean => {
+        const uris = [...x.record.after.keys()];
+        const other = side === "before" ? "after" : "before";
+        return (
+          uris.every((u) => x.record[side].get(u) === now.get(u) || others.some((y) => y.undone === undone && y.result.record[side].has(u) && y.result.record[side].get(u) === now.get(u))) &&
+          !uris.every((u) => x.record[other].get(u) === now.get(u))
+        );
+      };
+      const flip = async (x: { result: OpOk; undone: boolean }, mode: "apply" | "revert"): Promise<void> => {
+        x.undone = mode === "revert";
+        const r = x.result;
+        let kept = await this.swapClosed([...(r.closedWrites ?? []), ...(r.forcedWrites ?? [])], mode);
+        if (r.diagramChange) {
+          // By item, not by text: also reaches a file whose layout changed since, and a diagram that was open for the edit and is closed now.
+          const f = await this.host.forceDiagramChange(r.diagramChange, mode, true);
+          const missed = new Set([...(r.closedWrites ?? []).map((w) => w.uri), ...f.failed, ...f.skipped]);
+          kept = kept.filter((u) => missed.has(u));
+        }
+        if (kept.length) this.warn(`${mode === "revert" ? "Undo" : "Redo"} of "${r.description}": ${keptMessage(kept)}`);
+      };
+      const reverted = new Set<object>();
+      for (let i = h.length - 1; i >= 0; i--) {
+        if (h[i]!.undone || !holds(h[i]!.result, "before", h.slice(0, i), false)) continue;
+        reverted.add(h[i]!);
+        await flip(h[i]!, "revert");
+      }
+      for (let i = 0; i < h.length; i++) {
+        if (h[i]!.undone && !reverted.has(h[i]!) && holds(h[i]!.result, "after", h.slice(i + 1), true)) await flip(h[i]!, "apply");
+      }
     });
   }
 
@@ -1760,7 +1888,14 @@ export class ModelService {
         return { textApplied: false, warning };
       }
       await this.host.sync();
+      this.markUndone(result, false);
       if (result.diagramChange) await this.host.forceDiagramChange(result.diagramChange, "apply");
+      const kept = await this.swapClosed(result.closedWrites ?? [], "apply");
+      if (kept.length) {
+        const w = keptMessage(kept);
+        this.warn(`Redo: ${w}`);
+        return { textApplied: true, warning: w };
+      }
       return { textApplied: true };
     });
   }

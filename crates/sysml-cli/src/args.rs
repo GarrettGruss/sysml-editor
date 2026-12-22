@@ -238,6 +238,11 @@ pub enum Command {
         #[command(subcommand)]
         action: DiagramAction,
     },
+    /// Keep a list of the project's diagrams (diagrams.toml): init, check, build
+    Diagrams {
+        #[command(subcommand)]
+        action: DiagramsAction,
+    },
     /// Run a model tool by name
     Tool {
         name: String,
@@ -420,7 +425,7 @@ pub enum PhysicalAction {
         /// Name of the generated package
         #[arg(long, value_name = "NAME", default_value = "PhysicalModel")]
         package: String,
-        /// Write nothing; exit 1 when the files would change
+        /// Write nothing; exit 1 when the model differs structurally (elements, renames, moves, @CodeRef, call edges); symbol-hash-only differences pass
         #[arg(long)]
         check: bool,
     },
@@ -484,6 +489,33 @@ pub enum DiagramAction {
     },
 }
 
+#[derive(Subcommand, Debug)]
+pub enum DiagramsAction {
+    /// Write diagrams.toml from the existing .sysmld files (all, or those below FOLDER)
+    Init {
+        folder: Option<String>,
+        /// Replace an existing diagrams.toml
+        #[arg(long)]
+        force: bool,
+    },
+    /// Check the listed diagrams against the list and the bar, without the editor
+    Check {
+        /// Only the diagrams whose path matches (`*` and `**`)
+        patterns: Vec<String>,
+    },
+    /// Create or update the listed diagrams; the layout needs the editor
+    Build {
+        /// Only the diagrams whose path matches (`*` and `**`)
+        patterns: Vec<String>,
+        /// Lay out every diagram again, not only those that miss the bar
+        #[arg(long)]
+        force: bool,
+        /// Remove the nodes and lines that the list does not name; without this they are kept and reported
+        #[arg(long)]
+        remove_surplus: bool,
+    },
+}
+
 impl Command {
     /// The `command` value of the envelope.
     pub fn name(&self) -> &'static str {
@@ -501,6 +533,7 @@ impl Command {
             Command::Set { .. } => "set",
             Command::Relate { .. } => "relate",
             Command::Diagram { .. } => "diagram",
+            Command::Diagrams { .. } => "diagrams",
             Command::Tool { .. } => "tool",
             Command::Server { .. } => "server",
             Command::Mcp { .. } => "mcp",

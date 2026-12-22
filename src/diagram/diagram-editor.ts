@@ -48,7 +48,7 @@ import { DiagramState, decideSave, followRename, forceChange, hashViewModel, not
 import { dropEntriesChange, type DiagramChange } from "../model-service/diagram-changes.js";
 import type { DiagramDocument as FileDoc, DiagramDocument as DiagramFile, DiagramProblem, ElementReference } from "../shared/diagram-format.js";
 import { parseDiagram, serializeDiagram } from "../shared/diagram-format.js";
-import { plannedFollow, structuralChange } from "./planned-change.js";
+import { baseOf, plannedFollow, structuralChange } from "./planned-change.js";
 import { showError, showInfo, showWarning } from "../ui-messages.js";
 import { runGestureReportingDrops } from "./gesture-drop.js";
 
@@ -353,6 +353,8 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       // A document closed a moment ago must not unregister the one opened in its place.
       dispose: () => { if (this.docs.get(uri.toString()) === doc) this.docs.delete(uri.toString()); },
     });
+    // The file may have been written (by a model edit, as a closed file) after it was read above and before the watcher existed.
+    void onDisk();
     return doc;
   }
 
@@ -861,13 +863,24 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     if (!d || !node) return undefined;
     const element = resolveReference(node, d, index, this.opts(doc));
     if (!element) return undefined;
-    if (edge) return { element };
+    if (edge) {
+      // A line that a node around its source only inherits belongs to the definition that declares it.
+      for (const anc of this.ancestry(doc, edge.source)) {
+        const ancNode = d.nodes.find((n) => n.id === anc);
+        const ancEl = ancNode ? resolveReference(ancNode, d, index, this.opts(doc)) : undefined;
+        if (ancEl && isInheritedIn(index, element, ancEl)) return { element, context: ancEl };
+      }
+      return { element };
+    }
     // Any container up the node ancestry that inherits the feature (or a feature it lies beneath) is its context.
     for (const anc of this.ancestry(doc, id).slice(1)) {
       const ancNode = d.nodes.find((n) => n.id === anc);
       const ancEl = ancNode ? resolveReference(ancNode, d, index, this.opts(doc)) : undefined;
       if (ancEl && isInheritedIn(index, element, ancEl)) return { element, context: ancEl };
     }
+    // What a use case inherits stands beside its oval, without a node around it.
+    const root = d.kind === "general" ? resolveReference({ ref: d.root }, d, index, this.opts(doc)) : undefined;
+    if (root?.kind === "use case" && isInheritedIn(index, element, root)) return { element, context: root };
     return { element };
   }
 
@@ -1863,14 +1876,15 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
    * document through the rename-follow path (written at once when the document is clean, kept in memory with the
    * unsaved layout otherwise), the nodes and lines it adds (an element the plan placed) and drops (a deleted element's) through
    * the forced-change path of a model edit (`forceOpen`: no dirty flag, no undo entry). Layout and style are not taken. False when the diagram is not open.
+   * `baseText` is the diagram text the plan was computed from; only what the plan changed in it is taken.
    */
-  async followPlannedUpdate(uri: vscode.Uri, text: string): Promise<false | { change?: DiagramChange }> {
+  async followPlannedUpdate(uri: vscode.Uri, text: string, baseText?: string): Promise<false | { change?: DiagramChange }> {
     const doc = this.openDocument(uri);
     if (!doc) return false;
     const cur = doc.state.doc;
     const next = parseDiagram(text);
     if (!cur || !next.ok) return {};
-    const { updates, structure, change } = plannedFollow(cur, next.doc, uri.toString());
+    const { updates, structure, change } = plannedFollow(cur, next.doc, uri.toString(), baseOf(cur, baseText));
     if (updates.length) await this.followRename(doc, updates);
     if (structure) await this.forceOpen(doc, structure, "apply");
     // What the open diagram took, for the edit's undo (reverts the references and the nodes and lines together).
@@ -1898,13 +1912,13 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   }
 
   /** A server plan's nodes and lines to drop from an open diagram (what a delete removes), through the forced-change path. False when it is not open. */
-  async followPlannedItems(uri: vscode.Uri, items: { nodes: readonly string[]; edges: readonly string[] }): Promise<false | { change?: DiagramChange }> {
+  async followPlannedItems(uri: vscode.Uri, items: { nodes: readonly string[]; edges: readonly string[] }, baseText?: string): Promise<false | { change?: DiagramChange }> {
     const doc = this.openDocument(uri);
     if (!doc) return false;
     const cur = doc.state.doc;
     if (!cur) return {};
     const gone = new Set([...items.nodes, ...items.edges]);
-    const change = structuralChange(cur, { ...cur, nodes: cur.nodes.filter((n) => !gone.has(n.id)), edges: cur.edges.filter((e) => !gone.has(e.id)) }, uri.toString());
+    const change = structuralChange(cur, { ...cur, nodes: cur.nodes.filter((n) => !gone.has(n.id)), edges: cur.edges.filter((e) => !gone.has(e.id)) }, uri.toString(), baseOf(cur, baseText));
     if (change) await this.forceOpen(doc, change, "apply");
     return change ? { change } : {};
   }

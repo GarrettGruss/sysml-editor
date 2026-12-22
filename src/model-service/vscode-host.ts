@@ -4,7 +4,7 @@ import * as vscode from "vscode";
 import { logEvent, noopLogger, type Logger } from "../logger.js";
 import { groupByUri } from "../shared/edit/text.js";
 import { sourceMatches } from "../shared/edit/hash.js";
-import { type DiagramUpdate, type PlanSource, type TextEdit } from "../shared/edit/types.js";
+import { type PlanSource, type TextEdit } from "../shared/edit/types.js";
 import { type LoadedDiagram } from "../shared/edit/rename.js";
 import type { DiagramEditorProvider } from "../diagram/diagram-editor.js";
 import type { DiagramFiles } from "../diagram/commands.js";
@@ -17,12 +17,14 @@ import type { ModelReader } from "../shared/model/reader.js";
 import type { DiagramChange } from "./diagram-changes.js";
 import { libraryFolderUris } from "../tree/filters.js";
 import { makeExcludeFilter } from "../util/exclude.js";
-import type { ApplyOutcome, ForceOutcome, ModelHost, ModelService, OpFailure, OpOk } from "./service.js";
+import type { ApplyOutcome, ClosedWrite, ForceOutcome, ModelHost, ModelService, OpFailure, OpOk } from "./service.js";
 import { reportMessage } from "../ui-messages.js";
 import { isInside } from "../client/reverse-requests.js";
 import type { ServerPlanner } from "../client/plan-requests.js";
 
 const decoder = new TextDecoder();
+/** Keeps a byte order mark, so a diagram file is compared and restored exactly (the server reads it the same way). */
+const exactDecoder = new TextDecoder("utf-8", { ignoreBOM: true });
 const encoder = new TextEncoder();
 const nameOf = (uri: string) => decodeURIComponent(uri.split(/[?#]/, 1)[0]!.split("/").pop() ?? uri);
 
@@ -78,9 +80,14 @@ export class VsCodeModelHost implements ModelHost {
   async currentText(uri: string): Promise<string | undefined> {
     const u = vscode.Uri.parse(uri);
     const open = vscode.workspace.textDocuments.find((d) => uriKey(d.uri) === uri && !d.isClosed);
-    if (open) return open.getText();
+    // A diagram file open as text can lag behind the disk (the watcher reloads it): its file counts unless it has unsaved text.
+    if (open && (open.isDirty || !u.path.endsWith(".sysmld"))) return open.getText();
+    return this.savedText(uri);
+  }
+
+  async savedText(uri: string): Promise<string | undefined> {
     try {
-      return decoder.decode(await vscode.workspace.fs.readFile(u));
+      return (uri.endsWith(".sysmld") ? exactDecoder : decoder).decode(await vscode.workspace.fs.readFile(vscode.Uri.parse(uri)));
     } catch {
       return undefined;
     }
@@ -181,8 +188,8 @@ export class VsCodeModelHost implements ModelHost {
     for (const uri of this.files.index.allUris()) {
       if (this.diagrams.openDocument(vscode.Uri.parse(uri))) continue;
       try {
-        const text = decoder.decode(await vscode.workspace.fs.readFile(vscode.Uri.parse(uri)));
-        const r = parseDiagram(text);
+        const text = exactDecoder.decode(await vscode.workspace.fs.readFile(vscode.Uri.parse(uri)));
+        const r = parseDiagram(text.replace(/^\uFEFF/, ""));
         out.push(r.ok ? { uri, doc: r.doc, text } : { uri, text });
       } catch {
         /* gone */
@@ -195,19 +202,26 @@ export class VsCodeModelHost implements ModelHost {
     return this.diagrams.openUris().map((uri) => ({ uri, doc: this.diagrams.openDocument(vscode.Uri.parse(uri))?.state.doc }));
   }
 
-  async followOpenDiagram(uri: string, text: string): Promise<false | { change?: DiagramChange }> {
-    return this.diagrams.followPlannedUpdate(vscode.Uri.parse(uri), text);
+  async followOpenDiagram(uri: string, text: string, base?: string): Promise<false | { change?: DiagramChange }> {
+    return this.diagrams.followPlannedUpdate(vscode.Uri.parse(uri), text, base);
   }
 
-  async followOpenDiagramItems(uri: string, items: { nodes: readonly string[]; edges: readonly string[] }): Promise<false | { change?: DiagramChange }> {
-    return this.diagrams.followPlannedItems(vscode.Uri.parse(uri), items);
+  async followOpenDiagramItems(uri: string, items: { nodes: readonly string[]; edges: readonly string[] }, base?: string): Promise<false | { change?: DiagramChange }> {
+    return this.diagrams.followPlannedItems(vscode.Uri.parse(uri), items, base);
   }
 
-  async writeDiagramFiles(updates: readonly DiagramUpdate[]): Promise<void> {
-    for (const u of updates) {
-      await writeDiagramFile(vscode.Uri.parse(u.uri), encoder.encode(u.text));
-      this.files.index.set(u.uri, u.text);
+  async writeClosedDiagram(uri: string, expect: string, text: string): Promise<ClosedWrite> {
+    const u = vscode.Uri.parse(uri);
+    const now = await this.currentText(uri);
+    // Asked last, with nothing awaited before the write: an editor may have opened the file while it was read.
+    if (this.diagrams.openDocument(u)) return "open";
+    if (now === undefined) return "gone";
+    if (now !== text) {
+      if (now !== expect) return "changed";
+      await writeDiagramFile(u, encoder.encode(text));
     }
+    this.files.index.set(uri, text);
+    return "written";
   }
 
   async createFiles(files: readonly { uri: string; text: string; createOnly?: boolean }[]): Promise<void> {
@@ -240,22 +254,26 @@ export class VsCodeModelHost implements ModelHost {
     }
   }
 
-  async forceDiagramChange(change: DiagramChange, mode: "apply" | "revert"): Promise<ForceOutcome> {
+  async forceDiagramChange(change: DiagramChange, mode: "apply" | "revert", closedOnly = false): Promise<ForceOutcome> {
     await this.files.ready;
     const uris = change.target === "all" ? new Set([...this.files.index.allUris(), ...this.diagrams.openUris()]) : new Set([change.target.uri]);
     const written: string[] = [];
     const failed: string[] = [];
     const skipped: string[] = [];
+    const closed: ForceOutcome["closed"] = [];
     for (const key of uris) {
       const uri = vscode.Uri.parse(key);
       try {
+        // Read first: whether the diagram is open is decided after the last wait before the write.
+        const bytes = this.diagrams.openDocument(uri) ? undefined : await vscode.workspace.fs.readFile(uri);
         const open = this.diagrams.openDocument(uri);
         if (open) {
+          if (closedOnly) continue;
           if (!open.state.doc) skipped.push(key);
           else if (await this.diagrams.forceOpen(open, change, mode)) written.push(key);
           continue;
         }
-        const text = decoder.decode(await vscode.workspace.fs.readFile(uri));
+        const text = decoder.decode(bytes ?? (await vscode.workspace.fs.readFile(uri)));
         if (!parseDiagram(text).ok) {
           skipped.push(key);
           continue;
@@ -266,6 +284,7 @@ export class VsCodeModelHost implements ModelHost {
           await writeDiagramFile(uri, encoder.encode(next));
           this.files.index.set(key, next);
           written.push(key);
+          closed.push({ uri: key, before: text, after: next });
         }
       } catch (e) {
         if (isFileGone(e)) {
@@ -277,7 +296,7 @@ export class VsCodeModelHost implements ModelHost {
         this.log(`forcing a diagram change on ${key} failed: ${e instanceof Error ? e.message : String(e)}`);
       }
     }
-    return { written, failed, skipped };
+    return { written, failed, skipped, closed };
   }
 
   recordUndoEntry(origin: string, description: string, result: Promise<OpOk>): void {
