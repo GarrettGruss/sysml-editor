@@ -824,6 +824,9 @@ impl Server {
         }
         // Parallel cold index; unchanged files come from the parse cache.
         for (mi, files) in &loaded {
+            if s.divided && files.is_empty() {
+                continue; // the revision of one project stays what it is without the option (D250)
+            }
             s.models[*mi]
                 .engine
                 .add_loaded(load_files(files, s.cache.as_ref()));
@@ -995,7 +998,13 @@ impl Server {
 
     /// The path stored in the sidecar for `key`: relative to the root of its model, `/` separated.
     fn rel_of(&self, key: &str) -> String {
-        match (self.paths.get(key), &self.models[self.owner(key)].root) {
+        self.rel_in(self.owner(key), key)
+    }
+
+    /// The path tools working in model `mi` show for `key`: relative to that model's root. A file of
+    /// another project keeps its whole key, so it is never taken for an own file of the same name.
+    fn rel_in(&self, mi: usize, key: &str) -> String {
+        match (self.paths.get(key), &self.models[mi].root) {
             (Some(p), Some(r)) => p.strip_prefix(r).map_or_else(
                 |_| key.to_string(),
                 |q| q.to_string_lossy().replace('\\', "/"),
@@ -1168,15 +1177,7 @@ impl Server {
                     .into_iter()
                     .filter(|&mi| self.models[mi].engine.text(key) != Some(f.text.as_str()))
                     .collect();
-                let mut affected = Vec::new();
-                let Some((&last, rest)) = need.split_last() else {
-                    return affected;
-                };
-                for &mi in rest {
-                    affected.extend(self.models[mi].engine.set_text(key, f.text.clone()));
-                }
-                affected.extend(self.models[last].engine.set_parsed(key, f.text, f.parsed));
-                affected
+                self.set_parsed_in(&need, key, f.text, f.parsed)
             }
             None => {
                 self.disk_stat.remove(&path);
@@ -1265,7 +1266,7 @@ impl Server {
             }
             None => {
                 for r in &self.roots {
-                    if !self.projects.iter().any(|p| same_path(&p.root, r)) {
+                    if !self.has_own_model(r) {
                         let mut all = Vec::new();
                         collect(r, &mut all);
                         found.extend(all.into_iter().filter(|f| self.owner_of_path(f) == mi));
@@ -1473,6 +1474,12 @@ impl Server {
             return;
         }
         self.projects = load_projects(&self.roots, &self.library_paths);
+        if self.divided {
+            self.resync_models(conn, changed, affected);
+            self.sync_virtual_docs(affected);
+            self.publish_manifests(conn);
+            return;
+        }
         let wanted = self.scope_files();
         let want: HashSet<String> = wanted.iter().map(|p| path_cmp_key(p)).collect();
         let gone: Vec<String> = self
@@ -1505,6 +1512,53 @@ impl Server {
         }
         self.sync_virtual_docs(affected);
         self.publish_manifests(conn);
+    }
+
+    /// Bring each model of a divided workspace to the files it should hold now: a dependency added
+    /// or removed in one manifest changes that project's model also when the file stays in another.
+    fn resync_models(
+        &mut self,
+        conn: &Connection,
+        changed: &mut Vec<String>,
+        affected: &mut Vec<String>,
+    ) {
+        let mut dropped: Vec<String> = Vec::new();
+        for mi in 0..self.models.len() {
+            let wanted: Vec<(String, PathBuf)> = self
+                .scope_files_of(mi)
+                .into_iter()
+                .filter_map(|f| {
+                    let url = url::Url::from_file_path(&f).ok()?;
+                    Some((key_of_uri(url.as_str())?, f))
+                })
+                .collect();
+            let want: HashSet<&String> = wanted.iter().map(|w| &w.0).collect();
+            for key in self.model_keys(mi) {
+                // An open document stays in its own project and in those that depend on it.
+                if want.contains(&key) || (self.open.contains(&key) && self.belongs_in(mi, &key)) {
+                    continue;
+                }
+                affected.extend(self.models[mi].engine.remove(&key));
+                changed.push(key.clone());
+                dropped.push(key);
+            }
+            for (key, f) in wanted {
+                if self.models[mi].engine.text(&key).is_some() {
+                    continue;
+                }
+                // Held by another model: its text is the current one (an open buffer's included).
+                match self.text_of(&key).cloned() {
+                    Some(text) => {
+                        affected.extend(self.models[mi].engine.set_text(&key, text));
+                        changed.push(key);
+                    }
+                    None => self.add_file(f, changed, affected),
+                }
+            }
+        }
+        for key in dropped {
+            self.forget_if_gone(conn, &key);
+        }
     }
 
     /// Whether `p` lies under a root that has no manifest (its files are not scope-filtered).
@@ -1836,9 +1890,9 @@ impl Server {
     ) -> Result<sysml_core::apply::Applied, sysml_core::apply::OpFailure> {
         let (files, diagrams) = self.snapshot(mi);
         let (files, deps) = self.split_dependencies(mi, files);
-        let root_uri = self
-            .roots
-            .first()
+        let root_uri = self.models[mi]
+            .root
+            .as_ref()
             .and_then(|r| url::Url::from_directory_path(r).ok())
             .map_or_else(|| "file:///".to_string(), |u| u.to_string());
         sysml_core::apply::run_ops(
@@ -1865,7 +1919,7 @@ impl Server {
                     uri: self
                         .lsp_uri(&d.uri)
                         .map_or_else(|| d.uri.clone(), |u| u.as_str().to_string()),
-                    file: self.rel_of(&d.uri),
+                    file: self.rel_in(mi, &d.uri),
                     text,
                 })
             })
@@ -1971,7 +2025,9 @@ impl Server {
     }
 
     fn request(&self, method: &str, params: Value) -> Result<Value, (ErrorCode, String)> {
-        let mi = self.model_for(&params);
+        let mi = self
+            .model_for(method, &params)
+            .map_err(|m| (ErrorCode::InvalidParams, m))?;
         let engine = &self.models[mi].engine;
         let get = |u: &str| engine.text_string(u).map(String::as_str);
         let skip = engine.error_keys().cloned().collect();
@@ -2515,18 +2571,14 @@ impl Server {
     ) {
         // The problems of a file come from the model of its own project only: a client keeps one
         // list per file (D246).
+        let mut own: Vec<Vec<String>> = vec![Vec::new(); self.models.len()];
+        for k in keys {
+            own[self.publisher(k)].push(k.clone());
+        }
         let mut results: Vec<(String, Vec<sysml_core::validate::Diagnostic>)> = Vec::new();
-        for mi in 0..self.models.len() {
-            let own: Vec<String> = if self.models.len() == 1 {
-                keys.to_vec()
-            } else {
-                keys.iter()
-                    .filter(|k| self.publisher(k) == mi)
-                    .cloned()
-                    .collect()
-            };
+        for (m, own) in self.models.iter().zip(&own) {
             if !own.is_empty() {
-                results.extend(self.models[mi].engine.diagnostics(&own));
+                results.extend(m.engine.diagnostics(own));
             }
         }
         for (uri, diags) in results {

@@ -356,7 +356,7 @@ impl Server {
                 .map_or_else(|| k.clone(), |u| u.as_str().to_string());
             files.push(SourceFile {
                 uri,
-                file: self.rel_of(&k),
+                file: self.rel_in(mi, &k),
                 text: text.clone(),
             });
         }
