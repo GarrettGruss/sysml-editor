@@ -1,7 +1,7 @@
 //! Planner parity (D230): text the planner composes for a new element is already in the
 //! formatter's layout, whether the owner has a body or ends in `;`.
 
-use super::tests::{id_of, project, text_after};
+use super::tests::{id_of, text_after};
 use super::*;
 use crate::format::{format_text, FormatOptions};
 use crate::parser::Dialect;

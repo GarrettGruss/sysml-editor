@@ -975,7 +975,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__edit {
-        // hash: 1c9b4e82ca548e49
+        // hash: 67ccdbdc9e2b99a6
         @CodeRef { path = "crates/sysml-core/src/edit/mod.rs"; symbol = "crates::sysml-core::edit"; 'language' = "rust"; }
         action file_name {
             // hash: 789be00c2bebbd5d
@@ -1139,7 +1139,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__edit__requirement_parts {
-        // hash: 63e33317cb415ebd
+        // hash: ef8f3b74ee514939
         @CodeRef { path = "crates/sysml-core/src/edit/requirement_parts.rs"; symbol = "crates::sysml-core::edit::requirement_parts"; 'language' = "rust"; }
         action constraint_expression_problem {
             // hash: 692e2a1e16eacba7
@@ -1291,7 +1291,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__edit__text {
-        // hash: cfb0ac458bf77981
+        // hash: affbf3aa032255cd
         @CodeRef { path = "crates/sysml-core/src/edit/text.rs"; symbol = "crates::sysml-core::edit::text"; 'language' = "rust"; }
         action apply_edits {
             // hash: c8ebd9dac682bda4
@@ -1302,7 +1302,7 @@ package PhysicalModel {
             @CodeRef { path = "crates/sysml-core/src/edit/text.rs"; symbol = "crates::sysml-core::edit::text::detect_eol"; 'language' = "rust"; }
         }
         action detect_indent_unit {
-            // hash: 9ed28b05db08be2f
+            // hash: 30efc975e0272bcc
             @CodeRef { path = "crates/sysml-core/src/edit/text.rs"; symbol = "crates::sysml-core::edit::text::detect_indent_unit"; 'language' = "rust"; }
         }
         action flatten {
@@ -1434,6 +1434,42 @@ package PhysicalModel {
         // hash: 691dde8f4c513e7d
         @CodeRef { path = "crates/sysml-core/src/engine.rs"; symbol = "crates::sysml-core::engine"; 'language' = "rust"; }
     }
+    part crates__sysml_core__format {
+        // hash: 8e87945dd22d47cd
+        @CodeRef { path = "crates/sysml-core/src/format/mod.rs"; symbol = "crates::sysml-core::format"; 'language' = "rust"; }
+        action format_text {
+            // hash: d547ba0c30bcf372
+            @CodeRef { path = "crates/sysml-core/src/format/mod.rs"; symbol = "crates::sysml-core::format::format_text"; 'language' = "rust"; }
+        }
+    }
+    part crates__sysml_core__format__rules {
+        // hash: ec8b1a15199777ac
+        @CodeRef { path = "crates/sysml-core/src/format/rules.rs"; symbol = "crates::sysml-core::format::rules"; 'language' = "rust"; }
+        action analyze {
+            // hash: 7cdf8d8c4f34034c
+            @CodeRef { path = "crates/sysml-core/src/format/rules.rs"; symbol = "crates::sysml-core::format::rules::analyze"; 'language' = "rust"; }
+        }
+        action is_expr_kind {
+            // hash: 28b6ab7e4b0dca31
+            @CodeRef { path = "crates/sysml-core/src/format/rules.rs"; symbol = "crates::sysml-core::format::rules::is_expr_kind"; 'language' = "rust"; }
+        }
+        action is_keyword {
+            // hash: cdca75c33c32a6fc
+            @CodeRef { path = "crates/sysml-core/src/format/rules.rs"; symbol = "crates::sysml-core::format::rules::is_keyword"; 'language' = "rust"; }
+        }
+        action safe_join {
+            // hash: bcaac596ef0e4bdc
+            @CodeRef { path = "crates/sysml-core/src/format/rules.rs"; symbol = "crates::sysml-core::format::rules::safe_join"; 'language' = "rust"; }
+        }
+        action spacing {
+            // hash: ba3e0ab5116eca7d
+            @CodeRef { path = "crates/sysml-core/src/format/rules.rs"; symbol = "crates::sysml-core::format::rules::spacing"; 'language' = "rust"; }
+        }
+    }
+    part crates__sysml_core__format__trivia {
+        // hash: b23a1cf5f6159ea8
+        @CodeRef { path = "crates/sysml-core/src/format/trivia.rs"; symbol = "crates::sysml-core::format::trivia"; 'language' = "rust"; }
+    }
     part crates__sysml_core__glob {
         // hash: 875d2d72a7411d2a
         @CodeRef { path = "crates/sysml-core/src/glob.rs"; symbol = "crates::sysml-core::glob"; 'language' = "rust"; }
@@ -1547,7 +1583,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core {
-        // hash: c065fd023db150d6
+        // hash: fdfe83ab181c3b83
         @CodeRef { path = "crates/sysml-core/src/lib.rs"; symbol = "crates::sysml-core"; 'language' = "rust"; }
         action format_stub {
             // hash: e81bc3a3be69581c
@@ -1595,7 +1631,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__manifest {
-        // hash: a81c33959d572289
+        // hash: a53b53b63a9250de
         @CodeRef { path = "crates/sysml-core/src/manifest.rs"; symbol = "crates::sysml-core::manifest"; 'language' = "rust"; }
         action bundled_libraries {
             // hash: 4af5cd380247da76
@@ -1618,7 +1654,7 @@ package PhysicalModel {
             @CodeRef { path = "crates/sysml-core/src/manifest.rs"; symbol = "crates::sysml-core::manifest::is_valid_project_name"; 'language' = "rust"; }
         }
         action parse_manifest {
-            // hash: b68642cb1bf568ca
+            // hash: e56a34299a9d76e2
             @CodeRef { path = "crates/sysml-core/src/manifest.rs"; symbol = "crates::sysml-core::manifest::parse_manifest"; 'language' = "rust"; }
         }
         action parse_range {
@@ -7981,6 +8017,26 @@ package PhysicalModel {
     /* import edge */
     dependency import_crates__sysml_core__engine_to_crates__sysml_core__workspace from crates__sysml_core__engine to crates__sysml_core__workspace;
     /* import edge */
+    dependency import_crates__sysml_core__format__rules_to_crates__sysml_core__cst from crates__sysml_core__format__rules to crates__sysml_core__cst;
+    /* import edge */
+    dependency import_crates__sysml_core__format__rules_to_crates__sysml_core__lexer from crates__sysml_core__format__rules to crates__sysml_core__lexer;
+    /* import edge */
+    dependency import_crates__sysml_core__format__rules_to_crates__sysml_core__syntax_kind from crates__sysml_core__format__rules to crates__sysml_core__syntax_kind;
+    /* import edge */
+    dependency import_crates__sysml_core__format__trivia_to_crates__sysml_core__format__rules from crates__sysml_core__format__trivia to crates__sysml_core__format__rules;
+    /* import edge */
+    dependency import_crates__sysml_core__format__trivia_to_crates__sysml_core__lexer from crates__sysml_core__format__trivia to crates__sysml_core__lexer;
+    /* import edge */
+    dependency import_crates__sysml_core__format__trivia_to_crates__sysml_core__syntax_kind from crates__sysml_core__format__trivia to crates__sysml_core__syntax_kind;
+    /* import edge */
+    dependency import_crates__sysml_core__format_to_crates__sysml_core__cst from crates__sysml_core__format to crates__sysml_core__cst;
+    /* import edge */
+    dependency import_crates__sysml_core__format_to_crates__sysml_core__edit__text from crates__sysml_core__format to crates__sysml_core__edit__text;
+    /* import edge */
+    dependency import_crates__sysml_core__format_to_crates__sysml_core__parser from crates__sysml_core__format to crates__sysml_core__parser;
+    /* import edge */
+    dependency import_crates__sysml_core__format_to_crates__sysml_core__syntax_kind from crates__sysml_core__format to crates__sysml_core__syntax_kind;
+    /* import edge */
     dependency import_crates__sysml_core__ids__live_to_crates__sysml_core__ids__reconcile from crates__sysml_core__ids__live to crates__sysml_core__ids__reconcile;
     /* import edge */
     dependency import_crates__sysml_core__ids__live_to_crates__sysml_core__ids__sidecar from crates__sysml_core__ids__live to crates__sysml_core__ids__sidecar;
@@ -11588,6 +11644,18 @@ package PhysicalModel {
     dependency call_crates__sysml_core__edit__variability_variants_of_to_crates__sysml_core__edit__variability_is_variant from crates__sysml_core__edit__variability::variants_of to crates__sysml_core__edit__variability::is_variant;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__edit__variability_variants_of_to_crates__sysml_core__edit__variability_is_variation from crates__sysml_core__edit__variability::variants_of to crates__sysml_core__edit__variability::is_variation;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_core__format__rules_analyze_to_crates__sysml_core__format__rules_is_expr_kind from crates__sysml_core__format__rules::analyze to crates__sysml_core__format__rules::is_expr_kind;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_core__format__rules_safe_join_to_crates__sysml_core__lexer_lex from crates__sysml_core__format__rules::safe_join to crates__sysml_core__lexer::lex;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_core__format__rules_spacing_to_crates__sysml_core__format__rules_is_keyword from crates__sysml_core__format__rules::spacing to crates__sysml_core__format__rules::is_keyword;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_core__format_format_text_to_crates__sysml_core__edit__text_detect_eol from crates__sysml_core__format::format_text to crates__sysml_core__edit__text::detect_eol;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_core__format_format_text_to_crates__sysml_core__edit__text_detect_indent_unit from crates__sysml_core__format::format_text to crates__sysml_core__edit__text::detect_indent_unit;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_core__format_format_text_to_crates__sysml_core__parser_parse_with from crates__sysml_core__format::format_text to crates__sysml_core__parser::parse_with;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__glob_any_match_to_crates__sysml_core__glob_glob_match from crates__sysml_core__glob::any_match to crates__sysml_core__glob::glob_match;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
