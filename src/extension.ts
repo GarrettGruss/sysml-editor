@@ -1,3 +1,5 @@
+import { OpenDocumentSync, type OpenText } from "./client/sync-open-documents.js";
+import { stat as statFile, readFile as readFileBytes } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { registerProjectCommands } from "./client/project-commands.js";
@@ -179,6 +181,23 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   void agent.apply();
   // The in-process read tools (DoDAF generation) read the server's model.
   agent.useReader({ get ready() { return serverIndex.ready; }, index: serverIndex });
+  // Files an agent writes from outside are picked up before each tool call (#874).
+  const isSysmlFile = (d: vscode.TextDocument): boolean => d.uri.scheme === "file" && /\.(sysml|kerml)$/i.test(d.uri.fsPath);
+  const openText = (d: vscode.TextDocument): OpenText => ({ uri: d.uri.toString(), path: d.uri.fsPath, get isDirty() { return d.isDirty; }, text: () => d.getText() });
+  const docSync = new OpenDocumentSync({
+    documents: () => vscode.workspace.textDocuments.filter((d) => !d.isClosed && isSysmlFile(d)).map(openText),
+    stat: async (p) => { try { const s = await statFile(p); return { mtimeMs: s.mtimeMs, ctimeMs: s.ctimeMs, size: s.size }; } catch { return undefined; } },
+    readFile: async (p) => { try { return new TextDecoder("utf-8", { fatal: true }).decode(await readFileBytes(p)); } catch { return undefined; } },
+    idle: () => edit.idle(),
+    settle: () => serverIndex.settled(),
+  });
+  context.subscriptions.push(
+    vscode.workspace.onDidOpenTextDocument((d) => { if (isSysmlFile(d)) void docSync.noteOpened(openText(d)); }),
+    vscode.workspace.onDidSaveTextDocument((d) => { if (isSysmlFile(d)) void docSync.noteSaved(openText(d)); }),
+    vscode.workspace.onDidChangeTextDocument((e) => { if (!e.document.isDirty && isSysmlFile(e.document)) void docSync.noteChanged(openText(e.document)); }),
+    vscode.workspace.onDidCloseTextDocument((d) => docSync.noteClosed(d.uri.toString())),
+  );
+  vscode.workspace.textDocuments.filter(isSysmlFile).forEach((d) => void docSync.noteOpened(openText(d)));
   // The agent channels (Language Model Tools and the MCP server, so the bridge too) send model tools to the server.
   agent.useServer({
       request: (p) => rustClient.requests.raw<ServerToolReply>("sysml/tool", p),
@@ -190,6 +209,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
       trusted: () => vscode.workspace.isTrusted,
       // Edits queued before (and the open diagrams they change) finish first; then the server must hold the editors' text.
       settled: async () => { await edit.idle(); await serverIndex.settled(); },
+      syncDocuments: async () => { const r = await docSync.sync(); return r.ok ? undefined : r.reason; },
       openDiagrams: () => { const s = diagramService.editorState(); return s.active ? [...s.open, s.active.path] : s.open; },
       openContents: () => diagrams.openContents(),
     });
