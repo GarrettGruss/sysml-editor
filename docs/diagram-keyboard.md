@@ -30,6 +30,7 @@ Hide Palette, Hide Properties and Diagram Outline have no default key: they are 
 | Enter | One node selected: Open Inside. Palette tool active: place the element in the selected container or the diagram. Connection tool active: choose the source, then the target |
 | Shift+Enter | Go Up |
 | Shift+F10, Menu key | Context menu of the selected node or line; with several selected, of the first one |
+| Ctrl/Cmd+G, Ctrl/Cmd+Shift+G | Group the selected nodes for layout in a row in the order selected, dissolve their group; Properties changes the title, arrangement and order. The canvas keeps these keys: VS Code's Go to Line (Ctrl+G) works in text editors and wherever the canvas has no focus |
 | Ctrl/Cmd+C, V, D | Copy, paste, duplicate |
 | Ctrl/Cmd+F | Find; from anywhere in the page except a text field |
 | Alt+Arrow, Alt+Shift+Arrow | Create the successor, open the picker |
