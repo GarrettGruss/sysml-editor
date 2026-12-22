@@ -465,15 +465,16 @@ pub(super) fn attach_list(plan: &mut Plan, p: &Project, map: &dyn Fn(&str) -> Op
 }
 
 /// The `diagrams.toml` files after the delete of `qn`, whose elements are `ids`.
-pub(super) fn attach_list_delete(plan: &mut Plan, p: &Project, ids: &HashSet<String>, qn: &str) {
+pub(super) fn attach_list_delete(
+    plan: &mut Plan,
+    p: &Project,
+    is_gone: &dyn Fn(crate::workspace::Eid) -> bool,
+    qn: &str,
+) {
     attach_lists(plan, p, || {
         let (mut gone, mut left) = (HashSet::new(), HashSet::new());
         for (e, q) in named(p) {
-            let of = if p.id_of(e).is_some_and(|i| ids.contains(i)) {
-                &mut gone
-            } else {
-                &mut left
-            };
+            let of = if is_gone(e) { &mut gone } else { &mut left };
             of.insert(split_qualified(q));
         }
         move |text: &str, notes: &mut Vec<String>| {

@@ -102,6 +102,8 @@ const MAX_LOCATIONS: usize = 50;
 pub(super) struct Part {
     edits: Vec<TextEdit>,
     diagram_updates: Vec<DiagramUpdate>,
+    /// What the lists in the dependent could not follow.
+    diagram_list_notes: Vec<String>,
     report: FollowReport,
 }
 
@@ -109,6 +111,7 @@ struct State {
     input: DependentInput,
     original: Vec<(String, String)>,
     original_diagrams: Vec<(String, String)>,
+    notes: Vec<String>,
     report: FollowReport,
 }
 
@@ -141,6 +144,8 @@ pub struct Followed {
     /// Final text of every changed file (uri, text).
     pub files: Vec<(String, String)>,
     pub reports: Vec<FollowReport>,
+    /// What the `diagrams.toml` lists of the dependents could not follow, each naming its project.
+    pub diagram_list_notes: Vec<String>,
 }
 
 impl Followed {
@@ -150,6 +155,8 @@ impl Followed {
         plan.diagram_updates
             .extend(self.diagram_updates.iter().cloned());
         plan.sources.extend(self.sources.iter().cloned());
+        plan.diagram_list_notes
+            .extend(self.diagram_list_notes.iter().cloned());
         for r in &self.reports {
             if r.references > 0 {
                 plan.description = format!(
@@ -185,6 +192,7 @@ impl Dependents {
                         .map(|f| (f.uri.clone(), f.text.clone()))
                         .collect(),
                     original_diagrams: input.diagrams.clone(),
+                    notes: Vec::new(),
                     report: FollowReport {
                         name: input.name.clone(),
                         root: input.root.clone(),
@@ -243,6 +251,11 @@ impl Dependents {
                     }
                 }
                 st.report.add(part.report);
+                st.notes.extend(
+                    part.diagram_list_notes
+                        .into_iter()
+                        .map(|n| format!("In project {}: {n}", st.input.name)),
+                );
                 done.extend(part.edits.iter().cloned());
                 moved.extend(part.edits);
             }
@@ -296,6 +309,7 @@ impl Dependents {
                 out.sources.push(source_of(&d.0, old));
                 out.files.push((d.0.clone(), d.1.clone()));
             }
+            out.diagram_list_notes.extend(st.notes);
             if !st.report.is_empty() {
                 out.reports.push(st.report);
             }
@@ -536,6 +550,7 @@ impl Project {
             },
             edits,
             diagram_updates: plan.diagram_updates,
+            diagram_list_notes: plan.diagram_list_notes,
         }))
     }
 
@@ -646,6 +661,15 @@ impl Project {
             .and_then(|&t| self.el(t).qualified_name.as_deref())
             .map(|qn| diagrams::showing(self, qn))
             .unwrap_or_default();
+        // The names of the deleted element in the lists: handled as inside one project.
+        let mut plan = Plan::default();
+        if let Some(qn) = targets
+            .first()
+            .and_then(|&t| self.el(t).qualified_name.clone())
+        {
+            diagrams::attach_list_delete(&mut plan, self, &inside, &qn);
+        }
+        let (diagram_updates, diagram_list_notes) = (plan.diagram_updates, plan.diagram_list_notes);
         Ok(Some(Part {
             report: FollowReport {
                 uses,
@@ -657,7 +681,8 @@ impl Project {
                 ..FollowReport::default()
             },
             edits,
-            diagram_updates: Vec::new(),
+            diagram_updates,
+            diagram_list_notes,
         }))
     }
 

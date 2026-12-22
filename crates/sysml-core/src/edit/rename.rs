@@ -402,7 +402,7 @@ pub(super) fn plan_rename(p: &Project, element: Eid, new_name: &str) -> PlanResu
     Ok(plan)
 }
 
-/// The version 1 diagram files (and, in a dependent, the version 2 hints) that follow a rename.
+/// The version 1 diagram files, the `diagrams.toml` lists (and, in a dependent, the version 2 hints) that follow a rename.
 pub(super) fn attach_rename_diagrams(
     plan: &mut Plan,
     p: &Project,
