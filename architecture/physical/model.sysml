@@ -322,10 +322,10 @@ package PhysicalModel {
         }
     }
     part crates__sysml_cli__server_cmd {
-        // hash: fb563d6e20b13903
+        // hash: fa6a1c7672cf7b17
         @CodeRef { path = "crates/sysml-cli/src/server_cmd.rs"; symbol = "crates::sysml-cli::server_cmd"; 'language' = "rust"; }
         action serve_stdio {
-            // hash: 07bc8d06633f565e
+            // hash: a2dcea830082abd2
             @CodeRef { path = "crates/sysml-cli/src/server_cmd.rs"; symbol = "crates::sysml-cli::server_cmd::serve_stdio"; 'language' = "rust"; }
         }
         action status {
@@ -1611,7 +1611,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__ids__live {
-        // hash: 6a273e582f25df16
+        // hash: b80bfb0d69ee5b3a
         @CodeRef { path = "crates/sysml-core/src/ids/live.rs"; symbol = "crates::sysml-core::ids::live"; 'language' = "rust"; }
         action now_secs {
             // hash: c73ea324e5072c8f
@@ -2643,11 +2643,11 @@ package PhysicalModel {
         }
     }
     part crates__sysml_ls__hub {
-        // hash: f1e34b0adf4ec992
+        // hash: 8c55a635a374f30b
         @CodeRef { path = "crates/sysml-ls/src/hub.rs"; symbol = "crates::sysml-ls::hub"; 'language' = "rust"; }
     }
     part crates__sysml_ls {
-        // hash: 19fb30e284ab027f
+        // hash: 770b7c79d79ec650
         @CodeRef { path = "crates/sysml-ls/src/lib.rs"; symbol = "crates::sysml-ls"; 'language' = "rust"; }
         action contained {
             // hash: 21d977eb6999a037
@@ -2674,7 +2674,7 @@ package PhysicalModel {
             @CodeRef { path = "crates/sysml-ls/src/lib.rs"; symbol = "crates::sysml-ls::run_stdio_with"; 'language' = "rust"; }
         }
         action run_with {
-            // hash: 7c588cf597ece338
+            // hash: c96087bfecfb21e4
             @CodeRef { path = "crates/sysml-ls/src/lib.rs"; symbol = "crates::sysml-ls::run_with"; 'language' = "rust"; }
         }
     }
@@ -2687,7 +2687,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_ls__projects {
-        // hash: f1e43d07a351709c
+        // hash: 02b16fd8c61d77d2
         @CodeRef { path = "crates/sysml-ls/src/projects.rs"; symbol = "crates::sysml-ls::projects"; 'language' = "rust"; }
     }
     part crates__sysml_ls__socket {

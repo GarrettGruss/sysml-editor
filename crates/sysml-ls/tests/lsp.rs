@@ -2884,6 +2884,7 @@ fn ids_that_cannot_be_written_survive_a_folder_change() {
     assert_eq!(tree_ids(&mut c, Some(&b))[0].0, "Pb");
     assert_eq!(tree_ids(&mut c, Some(&a)), before);
     c.stop();
+}
 
 #[test]
 fn a_divided_id_file_stores_paths_as_they_are_on_disk() {
