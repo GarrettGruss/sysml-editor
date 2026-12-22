@@ -1108,11 +1108,16 @@ export function editingTests(c: Ctx): Test[] {
       assert.match(rb.text, /inherited from Vehicle/);
       assert.strictEqual(onDisk(model), original, "no file changes");
       const call: [string, object] = ["sysml_rename_element", { element: "EdAg2::Engine", newName: "Motor" }];
+      // The answer names the diagram files whose references the rename changes. The open diagram follows the text (the rename, then the
+      // restored file) a moment later, so each call waits until it refers to Engine again.
+      const refersToEngine = () => mem(diagram).nodes.some((n) => n.ref === "EdAg2::Engine");
+      await waitFor(refersToEngine, 15000, "the diagram refers to Engine");
       const l = await viaLm(...call);
       const afterLm = onDisk(model);
       writeFileSync(uriOf(model).fsPath, original);
       await waitFor(() => api.model.index.findByQualifiedName("EdAg2::Engine").length === 1, 15000, "restored");
       await sleep(300);
+      await waitFor(refersToEngine, 15000, "the open diagram followed the restored text");
       const mcp = await viaMcp(api, ...call);
       assert.strictEqual(mcp.isError, false, mcp.text);
       assert.strictEqual(l.text, mcp.text, "identical result text");
@@ -1660,6 +1665,49 @@ export function editingTests(c: Ctx): Test[] {
       try { await vscode.commands.executeCommand("sysml.goToDefinition", "No::Such"); } catch (e) { failed = String(e); }
       assert.ok(/no element has the qualified name/.test(failed), failed);
     })],
+
+    ["Agent rename: one undo from the open diagram restores the text, the open diagram and the closed diagram file together, and redo repeats them; a closed file changed on disk meanwhile is kept (#862)", scenario("EdUndoC", { "tmp-edundoc.sysmld": gen("EdUndoC"), "tmp-edundoc-closed.sysmld": gen("EdUndoC") }, async ({ model, diagram }) => {
+      const original = MODEL("EdUndoC");
+      const closed = "tmp-edundoc-closed.sysmld";
+      const closedBefore = onDisk(closed);
+      await viaLm("sysml_rename_element", { element: "EdUndoC::Engine", newName: "Motor" });
+      assert.ok(onDisk(model).includes("part def Motor"), "text renamed");
+      await waitFor(() => onDisk(closed).includes("EdUndoC::Motor"), 15000, "the closed diagram file is renamed");
+      await waitFor(() => mem(diagram).nodes.some((n) => n.ref === "EdUndoC::Motor"), 15000, "the open diagram follows");
+      await vscode.commands.executeCommand("workbench.action.focusActiveEditorGroup");
+      await vscode.commands.executeCommand("undo");
+      await settled(model, { equals: original }, 15000, "undo restores the text");
+      await waitFor(() => onDisk(closed) === closedBefore, 15000, "undo restores the closed diagram file");
+      await waitFor(() => mem(diagram).nodes.some((n) => n.ref === "EdUndoC::Engine"), 15000, "undo restores the open diagram");
+      await vscode.commands.executeCommand("redo");
+      await waitFor(() => onDisk(closed).includes("EdUndoC::Motor"), 15000, "redo renames the closed file again");
+      await waitFor(() => onDisk(model).includes("part def Motor"), 15000, "redo renames the text again");
+      // A closed file changed on disk after the edit is kept by the next undo.
+      writeFileSync(uriOf(closed).fsPath, onDisk(closed) + " ");
+      const changed = onDisk(closed);
+      await vscode.commands.executeCommand("undo");
+      await settled(model, { equals: original }, 15000, "the second undo restores the text");
+      assert.strictEqual(onDisk(closed), changed, "a file changed on disk after the edit is kept");
+    }, { openAll: false })],
+
+    ["Agent rename with no diagram open: Undo in the text editor and a save restore the closed diagram file; Redo and a save rename it again (#862)", scenario("EdUndoT", { "tmp-edundot.sysmld": gen("EdUndoT") }, async ({ model, diagram }) => {
+      const original = MODEL("EdUndoT");
+      await vscode.commands.executeCommand("workbench.action.closeAllEditors");
+      await waitFor(() => api.diagram.activeUri() === undefined, 5000, "no diagram is open");
+      const before = onDisk(diagram);
+      await viaLm("sysml_rename_element", { element: "EdUndoT::Engine", newName: "Motor" });
+      await waitFor(() => onDisk(diagram).includes("EdUndoT::Motor"), 15000, "the closed diagram file is renamed");
+      const doc = await vscode.workspace.openTextDocument(uriOf(model));
+      await vscode.window.showTextDocument(doc);
+      await vscode.commands.executeCommand("undo");
+      await waitFor(() => doc.getText() === original, 5000, "undo restores the text");
+      await doc.save();
+      await waitFor(() => onDisk(diagram) === before, 15000, "the closed diagram file is restored");
+      await vscode.commands.executeCommand("redo");
+      await waitFor(() => doc.getText().includes("part def Motor"), 5000, "redo renames the text");
+      await doc.save();
+      await waitFor(() => onDisk(diagram).includes("EdUndoT::Motor"), 15000, "and the closed diagram file");
+    }, { openAll: false })],
 
   ];
 }

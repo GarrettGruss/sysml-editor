@@ -2497,6 +2497,9 @@ export class SvgRenderer implements DiagramRenderer {
   /** Draws the scene again (a view option such as line hops changed). */
   redraw(): void { this.repaint(); }
 
+  /** The route of a line as it is on the screen, after every drawing pass (issue 873). */
+  drawnRoute(id: string): readonly Pt[] | undefined { return this.drawn.routes.get(id); }
+
   /** The line crossings of the current drawing, for the lint (D148). */
   /** The routing intents the auto-routed lines fail, named by their labels (issue 682). */
   intentFailures(): IntentFailureReport[] {

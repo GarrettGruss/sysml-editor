@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, realpathSync, symlinkSync, writeF
 import { tmpdir } from "node:os";
 import * as path from "node:path";
 import { describe, expect, it } from "vitest";
-import { TREE_NODE_COMMANDS, TREE_TITLE_COMMANDS, resolveInWorkspace, unknownCommandMessage, saveAnswerAllowed, treeCommandOffered, validateCommandArgs } from "./ui-support.js";
+import { TREE_NODE_COMMANDS, TREE_TITLE_COMMANDS, resolveInWorkspace, unknownCommandMessage, saveAnswerAllowed, modalRefusal, nativeDialogNote, treeCommandOffered, validateCommandArgs } from "./ui-support.js";
 
 describe("resolveInWorkspace and symlinks", () => {
   const base = realpathSync(mkdtempSync(path.join(tmpdir(), "sysml-ui-")));
@@ -114,5 +114,22 @@ describe("drill-down state for agents (D189)", () => {
     expect(d).toEqual({ path: "a.sysmld", breadcrumb: [{ label: "Fleet", button: true, current: false }, { label: "Ship", button: true, current: false }, { label: "engine", button: false, current: true }], canGoUp: true, unsaved: true });
     for (const k of ["openInside", "goUp", "breadcrumb", "marker"]) expect(DRILL_GESTURES.has(k)).toBe(true);
     expect(DRILL_GESTURES.has("drag")).toBe(false);
+  });
+});
+
+describe("VS Code modal dialogs (#892)", () => {
+  it("refuses a close that would ask to save, and lets a clean one run", () => {
+    expect(modalRefusal("workbench.action.closeAllEditors", ["a.sysml"], undefined)).toContain("a.sysml");
+    expect(modalRefusal("workbench.action.closeActiveEditor", ["a.sysml"], "a.sysml")).toContain("Save first");
+    expect(modalRefusal("workbench.action.closeActiveEditor", ["a.sysml"], undefined)).toBeUndefined();
+    expect(modalRefusal("workbench.action.closeAllEditors", [], undefined)).toBeUndefined();
+    expect(modalRefusal("sysml.newFile", ["a.sysml"], "a.sysml")).toBeUndefined();
+  });
+  it("names the dialog and what the user must do", () => {
+    const n = nativeDialogNote("workbench.action.files.save", ["a.sysml"]);
+    expect(n).toContain("cannot answer it");
+    expect(n).toContain("Do you want to save the changes?");
+    expect(n).toContain("a.sysml has unsaved changes");
+    expect(n).toContain("Ask the user");
   });
 });

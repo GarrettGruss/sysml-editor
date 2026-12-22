@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Action Flow swimlanes</title><link rel="stylesheet" href="styles.css"></head>
+<body>
+<div class="mock-note"><b>Diagram editor: Action Flow view with swimlanes</b> (change <code>add-action-swimlanes</code>, #791). One flow with three performers (<code>host</code>, <code>frontEnd</code>, <code>manifest</code>), with swimlanes off and on. From the standard: a dashed lane per performer, headed <code>«performer»</code> and the performer's name; lanes side by side with a common top and bottom; start and done outside the lanes. Ours: the lane order, the rows, and the type in the header.</div>
+<div class="editor" style="padding:10px 16px">
+  <div class="toolbar"><span class="chip">Action Flow View</span><span class="desc">root: ManageProjectFlow</span><span class="sp"></span><button class="btn">Auto-layout</button><button class="btn">Direction</button><button class="btn">Swimlanes: off</button></div>
+  <h3 style="margin:12px 0 4px">Before: swimlanes off</h3>
+  <div class="canvas" style="height:480px;position:relative">
+    <svg viewBox="0 0 640 450" preserveAspectRatio="xMinYMin meet">
+      <defs><marker id="arr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10" fill="none" stroke="var(--edge)"/></marker></defs>
+      <rect class="n-def" x="210" y="20" width="130" height="48" rx="14"/><text class="kw" x="275.0" y="37" text-anchor="middle">«action»</text><text class="nm" x="275.0" y="56" text-anchor="middle">Run init command</text>
+<text class="lbl" x="275.0" y="81" text-anchor="middle">performed by host</text>
+<rect class="n-def" x="320" y="104" width="130" height="48" rx="14"/><text class="kw" x="385.0" y="121" text-anchor="middle">«action»</text><text class="nm" x="385.0" y="140" text-anchor="middle">Parse arguments</text>
+<text class="lbl" x="385.0" y="165" text-anchor="middle">performed by frontEnd</text>
+<rect class="n-def" x="210" y="188" width="130" height="48" rx="14"/><text class="kw" x="275.0" y="205" text-anchor="middle">«action»</text><text class="nm" x="275.0" y="224" text-anchor="middle">Create manifest</text>
+<text class="lbl" x="275.0" y="249" text-anchor="middle">performed by manifest</text>
+<rect class="n-def" x="320" y="272" width="130" height="48" rx="14"/><text class="kw" x="385.0" y="289" text-anchor="middle">«action»</text><text class="nm" x="385.0" y="308" text-anchor="middle">Write result</text>
+<text class="lbl" x="385.0" y="333" text-anchor="middle">performed by frontEnd</text>
+<rect class="n-def" x="210" y="356" width="130" height="48" rx="14"/><text class="kw" x="275.0" y="373" text-anchor="middle">«action»</text><text class="nm" x="275.0" y="392" text-anchor="middle">Show result</text>
+<text class="lbl" x="275.0" y="417" text-anchor="middle">performed by host</text>
+<polyline class="e" fill="none" stroke-dasharray="5 4" marker-end="url(#arr)" points="275.0,68 275.0,95.0 385.0,95.0 385.0,104"/>
+<polyline class="e" fill="none" stroke-dasharray="5 4" marker-end="url(#arr)" points="385.0,152 385.0,179.0 275.0,179.0 275.0,188"/>
+<polyline class="e" fill="none" stroke-dasharray="5 4" marker-end="url(#arr)" points="275.0,236 275.0,263.0 385.0,263.0 385.0,272"/>
+<polyline class="e" fill="none" stroke-dasharray="5 4" marker-end="url(#arr)" points="385.0,320 385.0,347.0 275.0,347.0 275.0,356"/>
+    </svg>
+  </div>
+  <p class="desc">The performer of each action is only in a caption, or in a colour the author chose.</p>
+  <div class="toolbar" style="margin-top:14px"><span class="chip">Action Flow View</span><span class="desc">root: ManageProjectFlow</span><span class="sp"></span><button class="btn">Auto-layout</button><button class="btn">Direction</button><button class="btn" style="border-color:var(--accent)">Swimlanes: on</button></div>
+  <h3 style="margin:12px 0 4px">After: swimlanes on</h3>
+  <div class="canvas" style="height:330px;position:relative">
+    <svg viewBox="0 0 740 320" preserveAspectRatio="xMinYMin meet">
+      <defs><marker id="arr2" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10" fill="none" stroke="var(--edge)"/></marker></defs>
+      <rect x="110" y="36" width="200" height="260" fill="none" stroke="var(--edge)" stroke-dasharray="5 4"/><line x1="110" y1="80" x2="310" y2="80" stroke="var(--edge)" stroke-dasharray="5 4"/><text class="kw" x="210.0" y="53" text-anchor="middle">«performer»</text><text class="nm" x="210.0" y="71" text-anchor="middle">host : ExtensionHost</text>
+<rect x="310" y="36" width="200" height="260" fill="none" stroke="var(--edge)" stroke-dasharray="5 4"/><line x1="310" y1="80" x2="510" y2="80" stroke="var(--edge)" stroke-dasharray="5 4"/><text class="kw" x="410.0" y="53" text-anchor="middle">«performer»</text><text class="nm" x="410.0" y="71" text-anchor="middle">frontEnd : CliFrontEnd</text>
+<rect x="510" y="36" width="200" height="260" fill="none" stroke="var(--edge)" stroke-dasharray="5 4"/><line x1="510" y1="80" x2="710" y2="80" stroke="var(--edge)" stroke-dasharray="5 4"/><text class="kw" x="610.0" y="53" text-anchor="middle">«performer»</text><text class="nm" x="610.0" y="71" text-anchor="middle">manifest : ManifestLoader</text>
+<rect class="n-def" x="145" y="116" width="130" height="48" rx="14"/><text class="kw" x="210" y="133" text-anchor="middle">«action»</text><text class="nm" x="210" y="152" text-anchor="middle">Run init command</text>
+<rect class="n-def" x="345" y="116" width="130" height="48" rx="14"/><text class="kw" x="410" y="133" text-anchor="middle">«action»</text><text class="nm" x="410" y="152" text-anchor="middle">Parse arguments</text>
+<rect class="n-def" x="545" y="116" width="130" height="48" rx="14"/><text class="kw" x="610" y="133" text-anchor="middle">«action»</text><text class="nm" x="610" y="152" text-anchor="middle">Create manifest</text>
+<rect class="n-def" x="345" y="216" width="130" height="48" rx="14"/><text class="kw" x="410" y="233" text-anchor="middle">«action»</text><text class="nm" x="410" y="252" text-anchor="middle">Write result</text>
+<rect class="n-def" x="145" y="216" width="130" height="48" rx="14"/><text class="kw" x="210" y="233" text-anchor="middle">«action»</text><text class="nm" x="210" y="252" text-anchor="middle">Show result</text>
+<circle cx="60" cy="140" r="9" fill="var(--edge)"/><circle cx="60" cy="240" r="11" fill="none" stroke="var(--edge)"/><circle cx="60" cy="240" r="7" fill="var(--edge)"/>
+<polyline class="e" fill="none" stroke-dasharray="5 4" marker-end="url(#arr2)" points="69,140 145,140"/>
+<polyline class="e" fill="none" stroke-dasharray="5 4" marker-end="url(#arr2)" points="275,140 345,140"/>
+<polyline class="e" fill="none" stroke-dasharray="5 4" marker-end="url(#arr2)" points="475,140 545,140"/>
+<polyline class="e" fill="none" stroke-dasharray="5 4" marker-end="url(#arr2)" points="610,164 610,190 410,190 410,216"/>
+<polyline class="e" fill="none" stroke-dasharray="5 4" marker-end="url(#arr2)" points="345,240 275,240"/>
+<polyline class="e" fill="none" stroke-dasharray="5 4" marker-end="url(#arr2)" points="145,240 71,240"/>
+    </svg>
+  </div>
+  <p class="desc">Lanes come from the model: the part that owns each <code>perform action</code>. Renaming a part changes its header, and dragging an action to another lane puts it back. Consecutive actions of different performers share a row, so a flow gets no longer than it must.</p>
+</div>
+</body></html>

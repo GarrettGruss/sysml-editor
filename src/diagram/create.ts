@@ -191,7 +191,7 @@ export function createDiagram(index: ModelReader, rootOrName: string | Element, 
   if (allow) {
     // Named elements deeper than the root's direct members (or typed members of a part) stand in the node of their owner (#857).
     const deeper = [...allow].map((q) => index.findByQualifiedName(q)[0]).filter((e): e is Element => !!e && e !== root && !members.includes(e) && !isRelationship(e) && !isLibraryUri(e.uri));
-    if (deeper.length) doc = addElements(doc, index, deeper, { sourceOf }).doc;
+    if (deeper.length) doc = addElements(doc, index, deeper, { sourceOf, nest: true }).doc;
   }
   if (kind === "requirements") {
     // Requirements the root's relationships refer to, wherever they are declared.
@@ -315,6 +315,46 @@ export function refreshEdges(doc: DiagramDocument, index: ModelReader, opts: Res
   return changed ? { ...doc, edges } : doc;
 }
 
+const ancestors = (e: Element): Element[] => {
+  const out: Element[] = [];
+  for (let o = e.owner; o; o = o.owner) out.push(o);
+  return out;
+};
+/** The views whose nodes nest by ownership; a behaviour view lays out steps, states or lifelines. */
+const isStructureView = (doc: DiagramDocument): boolean => doc.kind === "general" || doc.kind === "interconnection" || doc.kind === "requirements";
+const isPackage = (e: Element): boolean => e.kind === "package" || e.kind.endsWith(" package");
+
+/**
+ * The node an element without a more specific place goes inside: that of its nearest owner on the diagram, the root's frame
+ * included. Nothing goes inside a use case root (an oval); in a requirements view only packages hold nodes (a nested
+ * requirement is drawn beside its owner, with a line). The twin of `nearest_owner_node` in the Rust core.
+ */
+function nearestOwnerNode(doc: DiagramDocument, res: Resolution, element: Element): string | undefined {
+  if (!isStructureView(doc)) return undefined;
+  for (const o of ancestors(element)) {
+    if ((o.kind === "use case" || o.kind === "use case def") && o.qualifiedName === doc.root) continue;
+    const pkg = isPackage(o);
+    if (doc.kind === "requirements" && !pkg) continue;
+    // A package declared in several files is one node.
+    const node = doc.nodes.find((n) => { const el = res.get(n.id); return !!el && (el === o || (pkg && o.qualifiedName !== undefined && el.qualifiedName === o.qualifiedName)); });
+    if (node) return node.id;
+  }
+  return undefined;
+}
+
+/** The node a port sits on: its owner's, added inside its own nearest shown owner when it is not shown. None for a package or library owner. */
+function portOwnerNode(out: AddedElements, index: ModelReader, owner: Element | undefined, opts: ResolveOptions): string | undefined {
+  if (!owner || isLibraryUri(owner.uri) || isPackage(owner) || relationOf(owner, index)) return undefined;
+  const res = resolveDiagram(out.doc, index, opts);
+  const shown = out.doc.nodes.find((n) => res.get(n.id) === owner)?.id;
+  if (shown !== undefined) return shown;
+  const parent = (owner.kind === "port" ? portOwnerNode(out, index, owner.owner, opts) : undefined) ?? nearestOwnerNode(out.doc, res, owner);
+  const r = addElement(out.doc, index, owner, parent, opts);
+  out.doc = r.doc;
+  if (r.added && r.id) out.added.push(r.id);
+  return r.id;
+}
+
 export interface AddedElements {
   doc: DiagramDocument;
   /** Node id for each element that is now on the diagram (added or already there). */
@@ -327,10 +367,15 @@ export interface AddedElements {
  * Add elements the way the user does (drop, "Add to Diagram"): a node inside
  * the node of its owner when that is on an Interconnection View, otherwise at top level, plus the
  * relationship statements around it whose ends are both on the diagram. Touches only the diagram.
+ * With `nest` (the agent tools and `createDiagram`, as in the Rust core) a node goes inside its nearest shown owner on
+ * the free views too, and a port on its owner, which is added when it is not shown (#826, #889).
  */
-export function addElements(doc: DiagramDocument, index: ModelReader, elements: readonly Element[], opts: ResolveOptions & { at?: { x: number; y: number } } = {}): AddedElements {
+export function addElements(doc: DiagramDocument, index: ModelReader, elements: readonly Element[], opts: ResolveOptions & { at?: { x: number; y: number }; nest?: boolean } = {}): AddedElements {
   const out: AddedElements = { doc, ids: [], added: [] };
-  for (const element of elements) {
+  // Owners before what they own, so a nested element lands inside its owner's node whatever the order given; lines last (#826).
+  const rank = (e: Element): number => (relationOf(e, index) ? Infinity : ancestors(e).length);
+  const ordered = opts.nest ? elements.map((e) => [rank(e), e] as const).sort(([a], [b]) => (a === b ? 0 : a - b)).map(([, e]) => e) : elements;
+  for (const element of ordered) {
     if (relationOf(element, index)) {
       const r = addElement(out.doc, index, element, undefined, opts);
       out.doc = r.doc;
@@ -352,6 +397,10 @@ export function addElements(doc: DiagramDocument, index: ModelReader, elements: 
         parent = element.kind === "port" || typed.length === 1 ? typed[0]?.id : undefined;
       }
     }
+    if (opts.nest) {
+      if (element.kind === "port" && isStructureView(out.doc)) parent ??= portOwnerNode(out, index, element.owner, opts);
+      parent ??= nearestOwnerNode(out.doc, res0, element);
+    }
     const r = addElement(out.doc, index, element, parent, opts);
     out.doc = r.doc;
     if (!r.id) continue;
@@ -365,7 +414,7 @@ export function addElements(doc: DiagramDocument, index: ModelReader, elements: 
     }
     const rootEl = resolveReference({ ref: out.doc.root }, out.doc, index, opts);
     const parentEl = parent !== undefined ? res0.get(parent) : undefined;
-    const owners = [...new Set([element, element.owner, parentEl, rootEl].filter((o): o is Element => !!o))];
+    const owners = [...new Set([element, element.owner, parentEl, rootEl, ...(opts.nest ? ancestors(element) : [])].filter((o): o is Element => !!o))];
     for (const owner of owners) {
       for (const cand of ownedCandidates(owner, index)) {
         if (!relationOf(cand, index)) continue;

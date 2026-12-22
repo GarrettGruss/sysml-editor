@@ -64,7 +64,7 @@ const ANSWER_FIELDS = ["pick", "picks", "text", "confirm", "path", "cancel"] as 
 const sysmlUiAnswer: ToolDefinition = {
   name: "sysml_ui_answer",
   description:
-    "Answer an open prompt (a quick pick, multi-pick, input box, confirmation, choice dialog or save dialog), as listed by sysml_ui_command or sysml_ui_state. Give exactly one of: `pick` (an item label), `picks` (item labels, for a multi-pick), `text` (for an input box; a validation message comes back and the box stays open), `confirm: true`, `path` (for a save dialog; must be inside the workspace), or `cancel: true`. " +
+    "Answer an open prompt of the editor (VS Code's own modal dialogs, such as \"Save changes?\", cannot be reached by any extension: the user answers those; sysml_ui_command refuses the commands that would raise one) (a quick pick, multi-pick, input box, confirmation, choice dialog or save dialog), as listed by sysml_ui_command or sysml_ui_state. Give exactly one of: `pick` (an item label), `picks` (item labels, for a multi-pick), `text` (for an input box; a validation message comes back and the box stays open), `confirm: true`, `path` (for a save dialog; must be inside the workspace), or `cancel: true`. " +
     "`prompt` is the prompt id; omitted it is the oldest open prompt. A prompt left open times out as cancelled. Needs sysml.agent.uiControl on, in a trusted workspace; every call is logged.",
   inputSchema: {
     type: "object",
