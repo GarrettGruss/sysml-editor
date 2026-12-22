@@ -1,0 +1,236 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "SysMLEditorComponents::ModelIndex",
+  "sources": [
+    "logical/structure/system.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorComponents::ModelIndex",
+      "x": 20,
+      "y": 20,
+      "w": 857,
+      "h": 771
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorComponents::ModelIndex::elementGraph",
+      "x": 358,
+      "y": 715,
+      "w": 283,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorComponents::ModelIndex::nameResolver",
+      "x": 385,
+      "y": 512,
+      "w": 285,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorComponents::ModelIndex::ruleValidator",
+      "x": 200,
+      "y": 309,
+      "w": 269,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorComponents::ModelIndex::modelNavigator",
+      "x": 509,
+      "y": 309,
+      "w": 301,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorComponents::ModelIndex::modelQueryApi",
+      "x": 136,
+      "y": 106,
+      "w": 298,
+      "h": 46,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e25",
+      "ref": "SysMLEditorComponents::ModelIndex::modelNavigatorToElementGraph",
+      "source": "n5",
+      "target": "n2",
+      "points": [
+        {
+          "x": 730,
+          "y": 375
+        },
+        {
+          "x": 730,
+          "y": 675
+        },
+        {
+          "x": 604,
+          "y": 675
+        },
+        {
+          "x": 604,
+          "y": 735
+        }
+      ]
+    },
+    {
+      "id": "e26",
+      "ref": "SysMLEditorComponents::ModelIndex::modelQueryApiToElementGraph",
+      "source": "n6",
+      "target": "n2",
+      "points": [
+        {
+          "x": 256,
+          "y": 172
+        },
+        {
+          "x": 256,
+          "y": 182
+        },
+        {
+          "x": 208,
+          "y": 182
+        },
+        {
+          "x": 208,
+          "y": 685
+        },
+        {
+          "x": 434,
+          "y": 685
+        },
+        {
+          "x": 434,
+          "y": 735
+        }
+      ]
+    },
+    {
+      "id": "e27",
+      "ref": "SysMLEditorComponents::ModelIndex::nameResolverToElementGraph",
+      "source": "n3",
+      "target": "n2",
+      "points": [
+        {
+          "x": 548,
+          "y": 578
+        },
+        {
+          "x": 548,
+          "y": 735
+        }
+      ]
+    },
+    {
+      "id": "e28",
+      "ref": "SysMLEditorComponents::ModelIndex::ruleValidatorToElementGraph",
+      "source": "n4",
+      "target": "n2",
+      "points": [
+        {
+          "x": 310,
+          "y": 375
+        },
+        {
+          "x": 310,
+          "y": 385
+        },
+        {
+          "x": 219,
+          "y": 385
+        },
+        {
+          "x": 219,
+          "y": 675
+        },
+        {
+          "x": 491,
+          "y": 675
+        },
+        {
+          "x": 491,
+          "y": 735
+        }
+      ]
+    },
+    {
+      "id": "e29",
+      "ref": "SysMLEditorComponents::ModelIndex::modelNavigatorToNameResolver",
+      "source": "n5",
+      "target": "n3",
+      "points": [
+        {
+          "x": 630,
+          "y": 375
+        },
+        {
+          "x": 630,
+          "y": 385
+        },
+        {
+          "x": 595,
+          "y": 385
+        },
+        {
+          "x": 595,
+          "y": 532
+        }
+      ]
+    },
+    {
+      "id": "e30",
+      "ref": "SysMLEditorComponents::ModelIndex::modelQueryApiToRuleValidator",
+      "source": "n6",
+      "target": "n4",
+      "points": [
+        {
+          "x": 355,
+          "y": 172
+        },
+        {
+          "x": 355,
+          "y": 329
+        }
+      ]
+    },
+    {
+      "id": "e31",
+      "ref": "SysMLEditorComponents::ModelIndex::ruleValidatorToNameResolver",
+      "source": "n4",
+      "target": "n3",
+      "points": [
+        {
+          "x": 400,
+          "y": 375
+        },
+        {
+          "x": 400,
+          "y": 472
+        },
+        {
+          "x": 500,
+          "y": 472
+        },
+        {
+          "x": 500,
+          "y": 532
+        }
+      ]
+    }
+  ],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

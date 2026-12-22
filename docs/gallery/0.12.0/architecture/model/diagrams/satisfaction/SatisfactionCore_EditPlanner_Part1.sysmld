@@ -1,0 +1,841 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "SysMLEditorRequirements",
+  "sources": [
+    "logical/requirements/agent-integration.sysml",
+    "logical/requirements/diagram-editor.sysml",
+    "logical/requirements/diagram-files.sysml",
+    "logical/requirements/model-editing.sysml",
+    "logical/requirements/model-synchronization.sysml",
+    "logical/requirements/model-tree-view.sysml",
+    "logical/requirements/requirements-editor.sysml",
+    "logical/structure/system.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::relationshipKindsQuery",
+      "x": 661,
+      "y": 20,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n10",
+      "ref": "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::referenceMaintenanceOnRenameAndMove",
+      "x": 661,
+      "y": 1700,
+      "w": 325,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "SysMLEditorRequirements::ModelEditing::modelEditingCapability::validRelationshipKindsOnly",
+      "x": 661,
+      "y": 580,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n12",
+      "ref": "SysMLEditorRequirements::ModelEditing::modelEditingCapability::relationshipIsSavedAtOnceAndUndoable",
+      "x": 661,
+      "y": 720,
+      "w": 316,
+      "h": 100
+    },
+    {
+      "id": "n13",
+      "ref": "SysMLEditorRequirements::ModelEditing::modelEditingCapability::redefineAnInheritedFeature",
+      "x": 661,
+      "y": 1980,
+      "w": 243,
+      "h": 100
+    },
+    {
+      "id": "n14",
+      "ref": "SysMLEditorRequirements::ModelEditing::modelEditingCapability::nestedRedefinition",
+      "x": 661,
+      "y": 2120,
+      "w": 240,
+      "h": 100
+    },
+    {
+      "id": "n15",
+      "ref": "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::satisfyRelationships",
+      "x": 661,
+      "y": 300,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n16",
+      "ref": "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::documentEditsProduceValidSysMLV2",
+      "x": 661,
+      "y": 2540,
+      "w": 296,
+      "h": 100
+    },
+    {
+      "id": "n17",
+      "ref": "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::renameRefactoring",
+      "x": 661,
+      "y": 2400,
+      "w": 233,
+      "h": 100
+    },
+    {
+      "id": "n18",
+      "ref": "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::referencesInGeneratedText",
+      "x": 661,
+      "y": 2680,
+      "w": 243,
+      "h": 100
+    },
+    {
+      "id": "n19",
+      "ref": "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::namesAreQuotedWhenNeeded",
+      "x": 661,
+      "y": 1420,
+      "w": 265,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::redefineTool",
+      "x": 661,
+      "y": 1000,
+      "w": 237,
+      "h": 100
+    },
+    {
+      "id": "n20",
+      "ref": "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::redefineActionOnInheritedFeatures",
+      "x": 661,
+      "y": 2260,
+      "w": 289,
+      "h": 100
+    },
+    {
+      "id": "n21",
+      "ref": "SysMLEditorComponents::EditPlanner::refactorEditor",
+      "x": 56,
+      "y": 1047,
+      "w": 283,
+      "h": 46
+    },
+    {
+      "id": "n22",
+      "ref": "SysMLEditorComponents::EditPlanner::connectionEditor",
+      "x": 20,
+      "y": 65,
+      "w": 319,
+      "h": 46
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::useCaseTools",
+      "x": 661,
+      "y": 160,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::inlineAndPropertyEditing",
+      "x": 661,
+      "y": 1280,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::inheritedFeaturesAreReadOnly",
+      "x": 661,
+      "y": 1840,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::inlineRename",
+      "x": 661,
+      "y": 1560,
+      "w": 254,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::specializationAndDependencyTools",
+      "x": 661,
+      "y": 1140,
+      "w": 286,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::createRelationshipFromASelection",
+      "x": 661,
+      "y": 440,
+      "w": 281,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::connectorKinds",
+      "x": 661,
+      "y": 860,
+      "w": 259,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "SysMLEditorRequirements::AgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "agentIntegrationCapability::redefineTool",
+          "SysMLEditor::core::editPlanner::refactorEditor"
+        ]
+      },
+      "source": "n21",
+      "target": "n2",
+      "points": [
+        {
+          "x": 339,
+          "y": 1050
+        },
+        {
+          "x": 661,
+          "y": 1050
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ModelSynchronization",
+        "kind": "satisfy",
+        "ends": [
+          "modelSynchronizationCapability::referencesInGeneratedText",
+          "SysMLEditor::core::editPlanner::refactorEditor"
+        ]
+      },
+      "source": "n21",
+      "target": "n18",
+      "points": [
+        {
+          "x": 339,
+          "y": 1089
+        },
+        {
+          "x": 349,
+          "y": 1089
+        },
+        {
+          "x": 349,
+          "y": 2730
+        },
+        {
+          "x": 661,
+          "y": 2730
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ModelSynchronization",
+        "kind": "satisfy",
+        "ends": [
+          "modelSynchronizationCapability::namesAreQuotedWhenNeeded",
+          "SysMLEditor::core::editPlanner::refactorEditor"
+        ]
+      },
+      "source": "n21",
+      "target": "n19",
+      "points": [
+        {
+          "x": 339,
+          "y": 1060
+        },
+        {
+          "x": 439,
+          "y": 1060
+        },
+        {
+          "x": 439,
+          "y": 1470
+        },
+        {
+          "x": 661,
+          "y": 1470
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "modelTreeViewCapability::redefineActionOnInheritedFeatures",
+          "SysMLEditor::core::editPlanner::refactorEditor"
+        ]
+      },
+      "source": "n21",
+      "target": "n20",
+      "points": [
+        {
+          "x": 339,
+          "y": 1080
+        },
+        {
+          "x": 379,
+          "y": 1080
+        },
+        {
+          "x": 379,
+          "y": 2310
+        },
+        {
+          "x": 661,
+          "y": 2310
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "SysMLEditorRequirements::RequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "requirementsEditorCapability::documentEditsProduceValidSysMLV2",
+          "SysMLEditor::core::editPlanner::refactorEditor"
+        ]
+      },
+      "source": "n21",
+      "target": "n16",
+      "points": [
+        {
+          "x": 339,
+          "y": 1086
+        },
+        {
+          "x": 359,
+          "y": 1086
+        },
+        {
+          "x": 359,
+          "y": 2590
+        },
+        {
+          "x": 661,
+          "y": 2590
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "SysMLEditorRequirements::AgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "agentIntegrationCapability::relationshipKindsQuery",
+          "SysMLEditor::core::editPlanner::connectionEditor"
+        ]
+      },
+      "source": "n22",
+      "target": "n1",
+      "points": [
+        {
+          "x": 339,
+          "y": 70
+        },
+        {
+          "x": 661,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "SysMLEditorRequirements::AgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "agentIntegrationCapability::useCaseTools",
+          "SysMLEditor::core::editPlanner::connectionEditor"
+        ]
+      },
+      "source": "n22",
+      "target": "n3",
+      "points": [
+        {
+          "x": 339,
+          "y": 75
+        },
+        {
+          "x": 529,
+          "y": 75
+        },
+        {
+          "x": 529,
+          "y": 210
+        },
+        {
+          "x": 661,
+          "y": 210
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::specializationAndDependencyTools",
+          "SysMLEditor::core::editPlanner::connectionEditor"
+        ]
+      },
+      "source": "n22",
+      "target": "n7",
+      "points": [
+        {
+          "x": 339,
+          "y": 106
+        },
+        {
+          "x": 469,
+          "y": 106
+        },
+        {
+          "x": 469,
+          "y": 1173
+        },
+        {
+          "x": 661,
+          "y": 1173
+        }
+      ]
+    },
+    {
+      "id": "e17",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::createRelationshipFromASelection",
+          "SysMLEditor::core::editPlanner::connectionEditor"
+        ]
+      },
+      "source": "n22",
+      "target": "n8",
+      "points": [
+        {
+          "x": 339,
+          "y": 85
+        },
+        {
+          "x": 509,
+          "y": 85
+        },
+        {
+          "x": 509,
+          "y": 490
+        },
+        {
+          "x": 661,
+          "y": 490
+        }
+      ]
+    },
+    {
+      "id": "e18",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::connectorKinds",
+          "SysMLEditor::core::editPlanner::connectionEditor"
+        ]
+      },
+      "source": "n22",
+      "target": "n9",
+      "points": [
+        {
+          "x": 339,
+          "y": 101
+        },
+        {
+          "x": 479,
+          "y": 101
+        },
+        {
+          "x": 479,
+          "y": 910
+        },
+        {
+          "x": 661,
+          "y": 910
+        }
+      ]
+    },
+    {
+      "id": "e19",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ModelEditing",
+        "kind": "satisfy",
+        "ends": [
+          "modelEditingCapability::validRelationshipKindsOnly",
+          "SysMLEditor::core::editPlanner::connectionEditor"
+        ]
+      },
+      "source": "n22",
+      "target": "n11",
+      "points": [
+        {
+          "x": 339,
+          "y": 90
+        },
+        {
+          "x": 499,
+          "y": 90
+        },
+        {
+          "x": 499,
+          "y": 630
+        },
+        {
+          "x": 661,
+          "y": 630
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::inlineAndPropertyEditing",
+          "SysMLEditor::core::editPlanner::refactorEditor"
+        ]
+      },
+      "source": "n21",
+      "target": "n4",
+      "points": [
+        {
+          "x": 339,
+          "y": 1057
+        },
+        {
+          "x": 449,
+          "y": 1057
+        },
+        {
+          "x": 449,
+          "y": 1330
+        },
+        {
+          "x": 661,
+          "y": 1330
+        }
+      ]
+    },
+    {
+      "id": "e20",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ModelEditing",
+        "kind": "satisfy",
+        "ends": [
+          "modelEditingCapability::relationshipIsSavedAtOnceAndUndoable",
+          "SysMLEditor::core::editPlanner::connectionEditor"
+        ]
+      },
+      "source": "n22",
+      "target": "n12",
+      "points": [
+        {
+          "x": 339,
+          "y": 96
+        },
+        {
+          "x": 489,
+          "y": 96
+        },
+        {
+          "x": 489,
+          "y": 770
+        },
+        {
+          "x": 661,
+          "y": 770
+        }
+      ]
+    },
+    {
+      "id": "e21",
+      "locator": {
+        "owner": "SysMLEditorRequirements::RequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "requirementsEditorCapability::satisfyRelationships",
+          "SysMLEditor::core::editPlanner::connectionEditor"
+        ]
+      },
+      "source": "n22",
+      "target": "n15",
+      "points": [
+        {
+          "x": 339,
+          "y": 80
+        },
+        {
+          "x": 519,
+          "y": 80
+        },
+        {
+          "x": 519,
+          "y": 350
+        },
+        {
+          "x": 661,
+          "y": 350
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::inheritedFeaturesAreReadOnly",
+          "SysMLEditor::core::editPlanner::refactorEditor"
+        ]
+      },
+      "source": "n21",
+      "target": "n5",
+      "points": [
+        {
+          "x": 339,
+          "y": 1070
+        },
+        {
+          "x": 409,
+          "y": 1070
+        },
+        {
+          "x": 409,
+          "y": 1890
+        },
+        {
+          "x": 661,
+          "y": 1890
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::inlineRename",
+          "SysMLEditor::core::editPlanner::refactorEditor"
+        ]
+      },
+      "source": "n21",
+      "target": "n6",
+      "points": [
+        {
+          "x": 339,
+          "y": 1063
+        },
+        {
+          "x": 429,
+          "y": 1063
+        },
+        {
+          "x": 429,
+          "y": 1610
+        },
+        {
+          "x": 661,
+          "y": 1610
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::specializationAndDependencyTools",
+          "SysMLEditor::core::editPlanner::refactorEditor"
+        ]
+      },
+      "source": "n21",
+      "target": "n7",
+      "points": [
+        {
+          "x": 339,
+          "y": 1053
+        },
+        {
+          "x": 459,
+          "y": 1053
+        },
+        {
+          "x": 459,
+          "y": 1204
+        },
+        {
+          "x": 601,
+          "y": 1204
+        },
+        {
+          "x": 601,
+          "y": 1207
+        },
+        {
+          "x": 661,
+          "y": 1207
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramFiles",
+        "kind": "satisfy",
+        "ends": [
+          "diagramFilesCapability::referenceMaintenanceOnRenameAndMove",
+          "SysMLEditor::core::editPlanner::refactorEditor"
+        ]
+      },
+      "source": "n21",
+      "target": "n10",
+      "points": [
+        {
+          "x": 339,
+          "y": 1066
+        },
+        {
+          "x": 419,
+          "y": 1066
+        },
+        {
+          "x": 419,
+          "y": 1750
+        },
+        {
+          "x": 661,
+          "y": 1750
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ModelEditing",
+        "kind": "satisfy",
+        "ends": [
+          "modelEditingCapability::redefineAnInheritedFeature",
+          "SysMLEditor::core::editPlanner::refactorEditor"
+        ]
+      },
+      "source": "n21",
+      "target": "n13",
+      "points": [
+        {
+          "x": 339,
+          "y": 1073
+        },
+        {
+          "x": 399,
+          "y": 1073
+        },
+        {
+          "x": 399,
+          "y": 2030
+        },
+        {
+          "x": 661,
+          "y": 2030
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ModelEditing",
+        "kind": "satisfy",
+        "ends": [
+          "modelEditingCapability::nestedRedefinition",
+          "SysMLEditor::core::editPlanner::refactorEditor"
+        ]
+      },
+      "source": "n21",
+      "target": "n14",
+      "points": [
+        {
+          "x": 339,
+          "y": 1076
+        },
+        {
+          "x": 389,
+          "y": 1076
+        },
+        {
+          "x": 389,
+          "y": 2170
+        },
+        {
+          "x": 661,
+          "y": 2170
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ModelSynchronization",
+        "kind": "satisfy",
+        "ends": [
+          "modelSynchronizationCapability::renameRefactoring",
+          "SysMLEditor::core::editPlanner::refactorEditor"
+        ]
+      },
+      "source": "n21",
+      "target": "n17",
+      "points": [
+        {
+          "x": 339,
+          "y": 1083
+        },
+        {
+          "x": 369,
+          "y": 1083
+        },
+        {
+          "x": 369,
+          "y": 2450
+        },
+        {
+          "x": 661,
+          "y": 2450
+        }
+      ]
+    }
+  ],
+  "style": {
+    "layoutDirection": "right"
+  }
+}

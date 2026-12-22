@@ -1,0 +1,261 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "SysMLEditorComponents::SysmlCore",
+  "sources": [
+    "logical/structure/system.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorComponents::SysmlCore",
+      "x": 20,
+      "y": 20,
+      "w": 829,
+      "h": 771
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorComponents::SysmlCore::parser",
+      "x": 166,
+      "y": 106,
+      "w": 105,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorComponents::SysmlCore::modelIndex",
+      "x": 332,
+      "y": 309,
+      "w": 164,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorComponents::SysmlCore::elementIds",
+      "x": 307,
+      "y": 512,
+      "w": 158,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorComponents::SysmlCore::workspaceEngine",
+      "x": 505,
+      "y": 512,
+      "w": 237,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorComponents::SysmlCore::manifestLoader",
+      "x": 83,
+      "y": 309,
+      "w": 209,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "SysMLEditorComponents::SysmlCore::projectArchive",
+      "x": 524,
+      "y": 715,
+      "w": 200,
+      "h": 46,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "SysMLEditorComponents::SysmlCore::elementIdsToModelIndex",
+      "source": "n4",
+      "target": "n3",
+      "points": [
+        {
+          "x": 406,
+          "y": 532
+        },
+        {
+          "x": 406,
+          "y": 375
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "SysMLEditorComponents::SysmlCore::parserToManifestLoader",
+      "source": "n2",
+      "target": "n6",
+      "points": [
+        {
+          "x": 207,
+          "y": 172
+        },
+        {
+          "x": 207,
+          "y": 329
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "SysMLEditorComponents::SysmlCore::projectArchiveToManifestLoader",
+      "source": "n7",
+      "target": "n6",
+      "points": [
+        {
+          "x": 594,
+          "y": 735
+        },
+        {
+          "x": 594,
+          "y": 675
+        },
+        {
+          "x": 207,
+          "y": 675
+        },
+        {
+          "x": 207,
+          "y": 375
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "ref": "SysMLEditorComponents::SysmlCore::modelIndexToParser",
+      "source": "n3",
+      "target": "n2",
+      "points": [
+        {
+          "x": 434,
+          "y": 329
+        },
+        {
+          "x": 434,
+          "y": 202
+        },
+        {
+          "x": 228,
+          "y": 202
+        },
+        {
+          "x": 228,
+          "y": 172
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "ref": "SysMLEditorComponents::SysmlCore::workspaceEngineToModelIndex",
+      "source": "n5",
+      "target": "n3",
+      "points": [
+        {
+          "x": 604,
+          "y": 532
+        },
+        {
+          "x": 604,
+          "y": 385
+        },
+        {
+          "x": 461,
+          "y": 385
+        },
+        {
+          "x": 461,
+          "y": 375
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "ref": "SysMLEditorComponents::SysmlCore::parserToProjectArchive",
+      "source": "n2",
+      "target": "n7",
+      "points": [
+        {
+          "x": 270,
+          "y": 172
+        },
+        {
+          "x": 270,
+          "y": 182
+        },
+        {
+          "x": 819,
+          "y": 182
+        },
+        {
+          "x": 819,
+          "y": 675
+        },
+        {
+          "x": 694,
+          "y": 675
+        },
+        {
+          "x": 694,
+          "y": 735
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "ref": "SysMLEditorComponents::SysmlCore::parserToWorkspaceEngine",
+      "source": "n2",
+      "target": "n5",
+      "points": [
+        {
+          "x": 249,
+          "y": 172
+        },
+        {
+          "x": 249,
+          "y": 192
+        },
+        {
+          "x": 690,
+          "y": 192
+        },
+        {
+          "x": 690,
+          "y": 472
+        },
+        {
+          "x": 683,
+          "y": 472
+        },
+        {
+          "x": 683,
+          "y": 532
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "ref": "SysMLEditorComponents::SysmlCore::projectArchiveToWorkspaceEngine",
+      "source": "n7",
+      "target": "n5",
+      "points": [
+        {
+          "x": 644,
+          "y": 735
+        },
+        {
+          "x": 644,
+          "y": 578
+        }
+      ]
+    }
+  ],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

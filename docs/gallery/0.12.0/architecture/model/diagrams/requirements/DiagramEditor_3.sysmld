@@ -1,0 +1,229 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability",
+  "sources": [
+    "logical/requirements/diagram-editor.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability",
+      "x": 20,
+      "y": 20,
+      "w": 1545,
+      "h": 776
+    },
+    {
+      "id": "n10",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::highlightOverlayAndDismissal",
+      "x": 30,
+      "y": 106,
+      "w": 255,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::walkthroughs",
+      "x": 325,
+      "y": 106,
+      "w": 254,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::decisionsSitBetweenTheirNeighbours",
+      "x": 619,
+      "y": 106,
+      "w": 297,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::layoutDirection",
+      "x": 956,
+      "y": 106,
+      "w": 253,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n14",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::actorDefinitionAssociation",
+      "x": 1249,
+      "y": 106,
+      "w": 259,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n15",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::requirementContainmentEdges",
+      "x": 30,
+      "y": 246,
+      "w": 260,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n16",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::interfaceEdges",
+      "x": 330,
+      "y": 246,
+      "w": 259,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n17",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::alternativesInTheSequenceView",
+      "x": 629,
+      "y": 246,
+      "w": 264,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n18",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::createRelationshipFromASelection",
+      "x": 933,
+      "y": 246,
+      "w": 281,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n19",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::propertiesPanelForAnyElement",
+      "x": 1254,
+      "y": 246,
+      "w": 261,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::displayRelatedElements",
+      "x": 30,
+      "y": 386,
+      "w": 259,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n20",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::canvasTools",
+      "x": 329,
+      "y": 386,
+      "w": 254,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n21",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::visibilityControls",
+      "x": 623,
+      "y": 386,
+      "w": 255,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n22",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::findInDiagram",
+      "x": 918,
+      "y": 386,
+      "w": 257,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n23",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::displayPathsAndSelectionModes",
+      "x": 1215,
+      "y": 386,
+      "w": 270,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n24",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::frameBannerAndStyle",
+      "x": 30,
+      "y": 526,
+      "w": 258,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::copyAndPasteNodes",
+      "x": 328,
+      "y": 526,
+      "w": 255,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::alignAndDistribute",
+      "x": 623,
+      "y": 526,
+      "w": 250,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::compartmentVisibility",
+      "x": 913,
+      "y": 526,
+      "w": 253,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::legend",
+      "x": 1206,
+      "y": 526,
+      "w": 256,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::aspects",
+      "x": 30,
+      "y": 666,
+      "w": 257,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::specializationAndDependencyTools",
+      "x": 327,
+      "y": 666,
+      "w": 286,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::diagramNavigationHistory",
+      "x": 653,
+      "y": 666,
+      "w": 254,
+      "h": 100,
+      "parent": "n1"
+    }
+  ],
+  "edges": [],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

@@ -1,0 +1,223 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "PhysicalModel",
+  "sources": [
+    "logical/structure/extension-host.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n21",
+      "ref": "StructureExtensionHost::ModelService",
+      "x": 1329,
+      "y": 410,
+      "w": 269,
+      "h": 304
+    },
+    {
+      "id": "n22",
+      "ref": "StructureExtensionHost::ModelInteraction",
+      "x": 20,
+      "y": 932,
+      "w": 465,
+      "h": 608
+    },
+    {
+      "id": "n23",
+      "ref": "StructureExtensionHost::EditApplier",
+      "x": 650,
+      "y": 264,
+      "w": 252,
+      "h": 304
+    },
+    {
+      "id": "n24",
+      "ref": "StructureExtensionHost::PlanClient",
+      "x": 20,
+      "y": 20,
+      "w": 256,
+      "h": 192
+    },
+    {
+      "id": "n25",
+      "ref": "StructureExtensionHost::ServerModelClient",
+      "x": 20,
+      "y": 264,
+      "w": 237,
+      "h": 240
+    },
+    {
+      "id": "n26",
+      "ref": "StructureExtensionHost::ToolRouter",
+      "x": 659,
+      "y": 20,
+      "w": 257,
+      "h": 208
+    },
+    {
+      "id": "n27",
+      "ref": "StructureExtensionHost::ReverseRequestHandler",
+      "x": 1287,
+      "y": 20,
+      "w": 259,
+      "h": 224
+    },
+    {
+      "id": "n28",
+      "ref": "PhysicalModel::src_model_service_server_ops",
+      "x": 1796,
+      "y": 780,
+      "w": 199,
+      "h": 46
+    },
+    {
+      "id": "n29",
+      "ref": "PhysicalModel::src_model_service_support",
+      "x": 1796,
+      "y": 866,
+      "w": 180,
+      "h": 46
+    },
+    {
+      "id": "n30",
+      "ref": "PhysicalModel::src_model_service",
+      "x": 1796,
+      "y": 264,
+      "w": 129,
+      "h": 46
+    },
+    {
+      "id": "n31",
+      "ref": "PhysicalModel::src_model_service_browser",
+      "x": 1796,
+      "y": 436,
+      "w": 182,
+      "h": 46
+    },
+    {
+      "id": "n32",
+      "ref": "PhysicalModel::src_model_service_delete_file",
+      "x": 1796,
+      "y": 608,
+      "w": 194,
+      "h": 46
+    },
+    {
+      "id": "n33",
+      "ref": "PhysicalModel::src_model_service_kinds",
+      "x": 1796,
+      "y": 522,
+      "w": 167,
+      "h": 46
+    },
+    {
+      "id": "n34",
+      "ref": "PhysicalModel::src_model_service_service",
+      "x": 1796,
+      "y": 350,
+      "w": 177,
+      "h": 46
+    },
+    {
+      "id": "n35",
+      "ref": "PhysicalModel::src_model_service_properties",
+      "x": 683,
+      "y": 1213,
+      "w": 194,
+      "h": 46
+    },
+    {
+      "id": "n36",
+      "ref": "PhysicalModel::src_model_service_interactive",
+      "x": 683,
+      "y": 1365,
+      "w": 195,
+      "h": 46
+    },
+    {
+      "id": "n37",
+      "ref": "PhysicalModel::src_model_service_commands",
+      "x": 683,
+      "y": 1061,
+      "w": 199,
+      "h": 46
+    },
+    {
+      "id": "n38",
+      "ref": "PhysicalModel::src_model_service_undo",
+      "x": 1100,
+      "y": 342,
+      "w": 165,
+      "h": 46
+    },
+    {
+      "id": "n39",
+      "ref": "PhysicalModel::src_model_service_vscode_host",
+      "x": 1100,
+      "y": 444,
+      "w": 209,
+      "h": 46
+    },
+    {
+      "id": "n40",
+      "ref": "PhysicalModel::src_model_service_diagram_changes",
+      "x": 1796,
+      "y": 694,
+      "w": 237,
+      "h": 46
+    },
+    {
+      "id": "n41",
+      "ref": "PhysicalModel::src_client_plan_requests",
+      "x": 474,
+      "y": 93,
+      "w": 165,
+      "h": 46
+    },
+    {
+      "id": "n42",
+      "ref": "PhysicalModel::src_client_model_requests",
+      "x": 455,
+      "y": 275,
+      "w": 175,
+      "h": 46
+    },
+    {
+      "id": "n43",
+      "ref": "PhysicalModel::src_client_model_tree",
+      "x": 455,
+      "y": 361,
+      "w": 147,
+      "h": 46
+    },
+    {
+      "id": "n44",
+      "ref": "PhysicalModel::src_client_server_index",
+      "x": 455,
+      "y": 447,
+      "w": 157,
+      "h": 46
+    },
+    {
+      "id": "n45",
+      "ref": "PhysicalModel::src_client_tool_routing",
+      "x": 1114,
+      "y": 101,
+      "w": 153,
+      "h": 46
+    },
+    {
+      "id": "n46",
+      "ref": "PhysicalModel::src_client_reverse_requests",
+      "x": 1744,
+      "y": 109,
+      "w": 183,
+      "h": 46
+    }
+  ],
+  "edges": [],
+  "style": {
+    "layoutDirection": "right"
+  }
+}

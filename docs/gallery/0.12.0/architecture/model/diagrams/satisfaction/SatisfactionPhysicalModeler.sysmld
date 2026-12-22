@@ -1,0 +1,445 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "SysMLEditorRequirements",
+  "sources": [
+    "logical/requirements/physical-model.sysml",
+    "logical/structure/system.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorRequirements::PhysicalModel::physicalModelCapability::generatedPhysicalModel",
+      "x": 602,
+      "y": 696,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n10",
+      "ref": "SysMLEditorComponents::PhysicalExtractor::physicalIdAssigner",
+      "x": 20,
+      "y": 47,
+      "w": 362,
+      "h": 46
+    },
+    {
+      "id": "n11",
+      "ref": "SysMLEditorComponents::PhysicalRunner::physicalVerbRunner",
+      "x": 20,
+      "y": 236,
+      "w": 374,
+      "h": 46
+    },
+    {
+      "id": "n12",
+      "ref": "SysMLEditorComponents::PhysicalRunner::physicalToolHandlers",
+      "x": 20,
+      "y": 475,
+      "w": 389,
+      "h": 46
+    },
+    {
+      "id": "n13",
+      "ref": "SysMLEditorComponents::AllocationManager::allocationFileCodec",
+      "x": 20,
+      "y": 399,
+      "w": 370,
+      "h": 46
+    },
+    {
+      "id": "n14",
+      "ref": "SysMLEditorComponents::AllocationManager::allocationEditor",
+      "x": 65,
+      "y": 313,
+      "w": 325,
+      "h": 46
+    },
+    {
+      "id": "n15",
+      "ref": "SysMLEditorComponents::PhysicalModeler::driftChecker",
+      "x": 220,
+      "y": 150,
+      "w": 174,
+      "h": 46
+    },
+    {
+      "id": "n16",
+      "ref": "SysMLEditorComponents::SysMLEditor::physicalModeler",
+      "x": 189,
+      "y": 561,
+      "w": 220,
+      "h": 46
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorRequirements::PhysicalModel::physicalModelCapability::stableIDsAcrossMovesAndRenames",
+      "x": 574,
+      "y": 20,
+      "w": 296,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorRequirements::PhysicalModel::physicalModelCapability::allocationLink",
+      "x": 582,
+      "y": 302,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorRequirements::PhysicalModel::physicalModelCapability::driftChecks",
+      "x": 586,
+      "y": 140,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorRequirements::PhysicalModel::physicalModelCapability::rustImplementationOnly",
+      "x": 601,
+      "y": 465,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorComponents::PhysicalExtractor::extractorFramework",
+      "x": 37,
+      "y": 713,
+      "w": 373,
+      "h": 46
+    },
+    {
+      "id": "n7",
+      "ref": "SysMLEditorComponents::PhysicalExtractor::rustExtractor",
+      "x": 114,
+      "y": 799,
+      "w": 296,
+      "h": 46
+    },
+    {
+      "id": "n8",
+      "ref": "SysMLEditorComponents::PhysicalExtractor::typeScriptExtractor",
+      "x": 44,
+      "y": 885,
+      "w": 366,
+      "h": 46
+    },
+    {
+      "id": "n9",
+      "ref": "SysMLEditorComponents::PhysicalExtractor::physicalModelBuilder",
+      "x": 20,
+      "y": 627,
+      "w": 390,
+      "h": 46
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "SysMLEditorRequirements::PhysicalModel",
+        "kind": "satisfy",
+        "ends": [
+          "physicalModelCapability::generatedPhysicalModel",
+          "SysMLEditor::physicalModeler::extractor::extractorFramework"
+        ]
+      },
+      "source": "n6",
+      "target": "n1",
+      "points": [
+        {
+          "x": 410,
+          "y": 736
+        },
+        {
+          "x": 602,
+          "y": 736
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "SysMLEditorRequirements::PhysicalModel",
+        "kind": "satisfy",
+        "ends": [
+          "physicalModelCapability::driftChecks",
+          "SysMLEditor::physicalModeler::driftChecker"
+        ]
+      },
+      "source": "n15",
+      "target": "n4",
+      "points": [
+        {
+          "x": 394,
+          "y": 173
+        },
+        {
+          "x": 586,
+          "y": 173
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "SysMLEditorRequirements::PhysicalModel",
+        "kind": "satisfy",
+        "ends": [
+          "physicalModelCapability::rustImplementationOnly",
+          "SysMLEditor::physicalModeler"
+        ]
+      },
+      "source": "n16",
+      "target": "n5",
+      "points": [
+        {
+          "x": 409,
+          "y": 584
+        },
+        {
+          "x": 541,
+          "y": 584
+        },
+        {
+          "x": 541,
+          "y": 531
+        },
+        {
+          "x": 601,
+          "y": 531
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "SysMLEditorRequirements::PhysicalModel",
+        "kind": "satisfy",
+        "ends": [
+          "physicalModelCapability::generatedPhysicalModel",
+          "SysMLEditor::physicalModeler::extractor::rustExtractor"
+        ]
+      },
+      "source": "n7",
+      "target": "n1",
+      "points": [
+        {
+          "x": 410,
+          "y": 822
+        },
+        {
+          "x": 542,
+          "y": 822
+        },
+        {
+          "x": 542,
+          "y": 756
+        },
+        {
+          "x": 602,
+          "y": 756
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "SysMLEditorRequirements::PhysicalModel",
+        "kind": "satisfy",
+        "ends": [
+          "physicalModelCapability::generatedPhysicalModel",
+          "SysMLEditor::physicalModeler::extractor::typeScriptExtractor"
+        ]
+      },
+      "source": "n8",
+      "target": "n1",
+      "points": [
+        {
+          "x": 410,
+          "y": 908
+        },
+        {
+          "x": 552,
+          "y": 908
+        },
+        {
+          "x": 552,
+          "y": 776
+        },
+        {
+          "x": 602,
+          "y": 776
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "SysMLEditorRequirements::PhysicalModel",
+        "kind": "satisfy",
+        "ends": [
+          "physicalModelCapability::generatedPhysicalModel",
+          "SysMLEditor::physicalModeler::extractor::physicalModelBuilder"
+        ]
+      },
+      "source": "n9",
+      "target": "n1",
+      "points": [
+        {
+          "x": 410,
+          "y": 650
+        },
+        {
+          "x": 542,
+          "y": 650
+        },
+        {
+          "x": 542,
+          "y": 716
+        },
+        {
+          "x": 602,
+          "y": 716
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "SysMLEditorRequirements::PhysicalModel",
+        "kind": "satisfy",
+        "ends": [
+          "physicalModelCapability::stableIDsAcrossMovesAndRenames",
+          "SysMLEditor::physicalModeler::extractor::physicalIdAssigner"
+        ]
+      },
+      "source": "n10",
+      "target": "n2",
+      "points": [
+        {
+          "x": 382,
+          "y": 70
+        },
+        {
+          "x": 574,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "SysMLEditorRequirements::PhysicalModel",
+        "kind": "satisfy",
+        "ends": [
+          "physicalModelCapability::driftChecks",
+          "SysMLEditor::physicalModeler::runner::physicalVerbRunner"
+        ]
+      },
+      "source": "n11",
+      "target": "n4",
+      "points": [
+        {
+          "x": 394,
+          "y": 259
+        },
+        {
+          "x": 526,
+          "y": 259
+        },
+        {
+          "x": 526,
+          "y": 207
+        },
+        {
+          "x": 586,
+          "y": 207
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "SysMLEditorRequirements::PhysicalModel",
+        "kind": "satisfy",
+        "ends": [
+          "physicalModelCapability::rustImplementationOnly",
+          "SysMLEditor::physicalModeler::runner::physicalToolHandlers"
+        ]
+      },
+      "source": "n12",
+      "target": "n5",
+      "points": [
+        {
+          "x": 409,
+          "y": 498
+        },
+        {
+          "x": 601,
+          "y": 498
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "SysMLEditorRequirements::PhysicalModel",
+        "kind": "satisfy",
+        "ends": [
+          "physicalModelCapability::allocationLink",
+          "SysMLEditor::physicalModeler::allocations::allocationFileCodec"
+        ]
+      },
+      "source": "n13",
+      "target": "n3",
+      "points": [
+        {
+          "x": 390,
+          "y": 422
+        },
+        {
+          "x": 522,
+          "y": 422
+        },
+        {
+          "x": 522,
+          "y": 369
+        },
+        {
+          "x": 582,
+          "y": 369
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "SysMLEditorRequirements::PhysicalModel",
+        "kind": "satisfy",
+        "ends": [
+          "physicalModelCapability::allocationLink",
+          "SysMLEditor::physicalModeler::allocations::allocationEditor"
+        ]
+      },
+      "source": "n14",
+      "target": "n3",
+      "points": [
+        {
+          "x": 390,
+          "y": 336
+        },
+        {
+          "x": 582,
+          "y": 336
+        }
+      ]
+    }
+  ],
+  "style": {
+    "layoutDirection": "right"
+  }
+}

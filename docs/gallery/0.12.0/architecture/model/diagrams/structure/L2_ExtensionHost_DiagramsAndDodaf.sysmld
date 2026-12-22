@@ -1,0 +1,270 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "SysMLEditorComponents::VsCodeExtension",
+  "sources": [
+    "logical/structure/system.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorComponents::VsCodeExtension",
+      "x": 20,
+      "y": 20,
+      "w": 965,
+      "h": 771
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorComponents::VsCodeExtension::host",
+      "x": 518,
+      "y": 309,
+      "w": 141,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorComponents::VsCodeExtension::modelHost",
+      "x": 699,
+      "y": 309,
+      "w": 154,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorComponents::VsCodeExtension::diagramHost",
+      "x": 499,
+      "y": 512,
+      "w": 179,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorComponents::VsCodeExtension::uiDriver",
+      "x": 674,
+      "y": 715,
+      "w": 123,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorComponents::VsCodeExtension::modelTree",
+      "x": 483,
+      "y": 715,
+      "w": 151,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "SysMLEditorComponents::VsCodeExtension::webviewHighlighter",
+      "x": 30,
+      "y": 106,
+      "w": 258,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "SysMLEditorComponents::VsCodeExtension::dodafGenerator",
+      "x": 418,
+      "y": 106,
+      "w": 213,
+      "h": 46,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "SysMLEditorComponents::VsCodeExtension::dodafGeneratorToDiagramHost",
+      "source": "n8",
+      "target": "n4",
+      "points": [
+        {
+          "x": 481,
+          "y": 172
+        },
+        {
+          "x": 481,
+          "y": 472
+        },
+        {
+          "x": 563,
+          "y": 472
+        },
+        {
+          "x": 563,
+          "y": 532
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "SysMLEditorComponents::VsCodeExtension::hostToDiagramHost",
+      "source": "n2",
+      "target": "n4",
+      "points": [
+        {
+          "x": 608,
+          "y": 375
+        },
+        {
+          "x": 608,
+          "y": 532
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "SysMLEditorComponents::VsCodeExtension::modelHostToDiagramHost",
+      "source": "n3",
+      "target": "n4",
+      "points": [
+        {
+          "x": 796,
+          "y": 375
+        },
+        {
+          "x": 796,
+          "y": 472
+        },
+        {
+          "x": 653,
+          "y": 472
+        },
+        {
+          "x": 653,
+          "y": 532
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "ref": "SysMLEditorComponents::VsCodeExtension::diagramHostToModelTree",
+      "source": "n4",
+      "target": "n6",
+      "points": [
+        {
+          "x": 578,
+          "y": 578
+        },
+        {
+          "x": 578,
+          "y": 735
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "ref": "SysMLEditorComponents::VsCodeExtension::diagramHostToUiDriver",
+      "source": "n4",
+      "target": "n5",
+      "points": [
+        {
+          "x": 638,
+          "y": 578
+        },
+        {
+          "x": 638,
+          "y": 588
+        },
+        {
+          "x": 735,
+          "y": 588
+        },
+        {
+          "x": 735,
+          "y": 735
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "ref": "SysMLEditorComponents::VsCodeExtension::dodafGeneratorToHost",
+      "source": "n8",
+      "target": "n2",
+      "points": [
+        {
+          "x": 524,
+          "y": 172
+        },
+        {
+          "x": 524,
+          "y": 202
+        },
+        {
+          "x": 608,
+          "y": 202
+        },
+        {
+          "x": 608,
+          "y": 329
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "ref": "SysMLEditorComponents::VsCodeExtension::dodafGeneratorToModelHost",
+      "source": "n8",
+      "target": "n3",
+      "points": [
+        {
+          "x": 566,
+          "y": 172
+        },
+        {
+          "x": 566,
+          "y": 192
+        },
+        {
+          "x": 796,
+          "y": 192
+        },
+        {
+          "x": 796,
+          "y": 329
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "ref": "SysMLEditorComponents::VsCodeExtension::dodafGeneratorToUiDriver",
+      "source": "n8",
+      "target": "n5",
+      "points": [
+        {
+          "x": 609,
+          "y": 172
+        },
+        {
+          "x": 609,
+          "y": 182
+        },
+        {
+          "x": 938,
+          "y": 182
+        },
+        {
+          "x": 938,
+          "y": 675
+        },
+        {
+          "x": 776,
+          "y": 675
+        },
+        {
+          "x": 776,
+          "y": 735
+        }
+      ]
+    }
+  ],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

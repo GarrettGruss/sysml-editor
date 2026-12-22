@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "SysMLEditorRequirements::AgentAcceptance::agentAcceptanceCapability",
+  "sources": [
+    "logical/requirements/agent-acceptance.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorRequirements::AgentAcceptance::agentAcceptanceCapability",
+      "x": 20,
+      "y": 20,
+      "w": 600,
+      "h": 636
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorRequirements::AgentAcceptance::agentAcceptanceCapability::acceptanceCaseIssue",
+      "x": 30,
+      "y": 106,
+      "w": 257,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorRequirements::AgentAcceptance::agentAcceptanceCapability::isolatedSerialisedRuns",
+      "x": 30,
+      "y": 246,
+      "w": 259,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorRequirements::AgentAcceptance::agentAcceptanceCapability::threeLayerScoring",
+      "x": 329,
+      "y": 246,
+      "w": 241,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorRequirements::AgentAcceptance::agentAcceptanceCapability::summaryStatistics",
+      "x": 30,
+      "y": 386,
+      "w": 244,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorRequirements::AgentAcceptance::agentAcceptanceCapability::publicationAndHumanReview",
+      "x": 314,
+      "y": 386,
+      "w": 251,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "SysMLEditorRequirements::AgentAcceptance::agentAcceptanceCapability::runsRequireVSCode",
+      "x": 30,
+      "y": 526,
+      "w": 243,
+      "h": 100,
+      "parent": "n1"
+    }
+  ],
+  "edges": [],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

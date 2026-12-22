@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "SysMLEditorComponents::ReleaseWorkflow",
+  "sources": [
+    "logical/structure/system.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorComponents::ReleaseWorkflow",
+      "x": 20,
+      "y": 20,
+      "w": 554,
+      "h": 334
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorComponents::ReleaseWorkflow::releaseBuild",
+      "x": 129,
+      "y": 106,
+      "w": 295,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorComponents::ReleaseWorkflow::vsixChecker",
+      "x": 129,
+      "y": 192,
+      "w": 291,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorComponents::ReleaseWorkflow::installer",
+      "x": 129,
+      "y": 278,
+      "w": 240,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorComponents::ReleaseWorkflow::github",
+      "x": -7,
+      "y": 168,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorComponents::ReleaseWorkflow::toBundler",
+      "x": -7,
+      "y": 248,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "SysMLEditorComponents::ReleaseWorkflow",
+        "kind": "bind",
+        "ends": [
+          "github",
+          "releaseBuild.github"
+        ]
+      },
+      "source": "n5",
+      "target": "n2"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "SysMLEditorComponents::ReleaseWorkflow",
+        "kind": "bind",
+        "ends": [
+          "toBundler",
+          "releaseBuild.toBundler"
+        ]
+      },
+      "source": "n6",
+      "target": "n2"
+    }
+  ],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

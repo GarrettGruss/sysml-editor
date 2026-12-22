@@ -1,0 +1,265 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow",
+  "sources": [
+    "logical/flows/open-workspace-browse-tree.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow"
+    },
+    {
+      "id": "n10",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::ids",
+      "x": 1996,
+      "w": 177
+    },
+    {
+      "id": "n11",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::transport",
+      "x": 2243,
+      "w": 177
+    },
+    {
+      "id": "n12",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::backend",
+      "x": 2490,
+      "w": 177
+    },
+    {
+      "id": "n13",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::router",
+      "x": 2737,
+      "w": 177
+    },
+    {
+      "id": "n14",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::tree",
+      "x": 2984,
+      "w": 177
+    },
+    {
+      "id": "n15",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::search",
+      "x": 3231,
+      "w": 177
+    },
+    {
+      "id": "n16",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::properties",
+      "x": 3478,
+      "w": 177
+    },
+    {
+      "id": "n2",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::person",
+      "x": 20,
+      "w": 177
+    },
+    {
+      "id": "n3",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::vscode",
+      "x": 267,
+      "w": 177
+    },
+    {
+      "id": "n4",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::files",
+      "x": 1008,
+      "w": 177
+    },
+    {
+      "id": "n5",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::host",
+      "x": 514,
+      "w": 177
+    },
+    {
+      "id": "n6",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::manifest",
+      "x": 761,
+      "w": 177
+    },
+    {
+      "id": "n7",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::engine",
+      "x": 1255,
+      "w": 177
+    },
+    {
+      "id": "n8",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::syntax",
+      "x": 1502,
+      "w": 177
+    },
+    {
+      "id": "n9",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::resolver",
+      "x": 1749,
+      "w": 177
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::msgOpenFolder",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e10",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::msgSyntaxTree",
+      "source": "n8",
+      "target": "n9"
+    },
+    {
+      "id": "e11",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::msgIndexedModel",
+      "source": "n9",
+      "target": "n10"
+    },
+    {
+      "id": "e12",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::msgIdsFile",
+      "source": "n10",
+      "target": "n4"
+    },
+    {
+      "id": "e13",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::msgWorkspaceLoaded",
+      "source": "n10",
+      "target": "n11"
+    },
+    {
+      "id": "e14",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::msgListening",
+      "source": "n11",
+      "target": "n12"
+    },
+    {
+      "id": "e15",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::msgServerRecord",
+      "source": "n12",
+      "target": "n4"
+    },
+    {
+      "id": "e16",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::msgValidateModel",
+      "source": "n11",
+      "target": "n9"
+    },
+    {
+      "id": "e17",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::msgDiagnostics",
+      "source": "n9",
+      "target": "n13"
+    },
+    {
+      "id": "e18",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::msgModelDocuments",
+      "source": "n5",
+      "target": "n13"
+    },
+    {
+      "id": "e19",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::msgModelDocumentsResult",
+      "source": "n13",
+      "target": "n5"
+    },
+    {
+      "id": "e2",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::msgActivationEvent",
+      "source": "n3",
+      "target": "n5"
+    },
+    {
+      "id": "e20",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::msgModelTree",
+      "source": "n5",
+      "target": "n14"
+    },
+    {
+      "id": "e21",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::msgSelectNode",
+      "source": "n2",
+      "target": "n14"
+    },
+    {
+      "id": "e22",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::msgChangeView",
+      "source": "n2",
+      "target": "n14"
+    },
+    {
+      "id": "e23",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::msgSearchText",
+      "source": "n2",
+      "target": "n15"
+    },
+    {
+      "id": "e24",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::msgSearchQuery",
+      "source": "n15",
+      "target": "n14"
+    },
+    {
+      "id": "e25",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::msgOpenSource",
+      "source": "n2",
+      "target": "n14"
+    },
+    {
+      "id": "e26",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::msgShowProperties",
+      "source": "n14",
+      "target": "n16"
+    },
+    {
+      "id": "e3",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::msgCoreSetting",
+      "source": "n5",
+      "target": "n5"
+    },
+    {
+      "id": "e4",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::msgServerBinary",
+      "source": "n5",
+      "target": "n5"
+    },
+    {
+      "id": "e5",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::msgInitialize",
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e6",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::msgReadManifest",
+      "source": "n4",
+      "target": "n6"
+    },
+    {
+      "id": "e7",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::msgProjectScope",
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e8",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::msgReadSources",
+      "source": "n4",
+      "target": "n7"
+    },
+    {
+      "id": "e9",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::msgParseText",
+      "source": "n7",
+      "target": "n8"
+    }
+  ],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

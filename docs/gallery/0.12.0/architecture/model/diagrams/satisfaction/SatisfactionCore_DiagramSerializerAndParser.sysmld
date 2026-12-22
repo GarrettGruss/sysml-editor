@@ -1,0 +1,479 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "SysMLEditorRequirements",
+  "sources": [
+    "logical/requirements/diagram-files.sysml",
+    "logical/requirements/language-server.sysml",
+    "logical/requirements/model-synchronization.sysml",
+    "logical/requirements/project-manifest.sysml",
+    "logical/structure/system.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::separateDiagramFile",
+      "x": 541,
+      "y": 840,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n10",
+      "ref": "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::fullLanguageCoverage",
+      "x": 1215,
+      "y": 160,
+      "w": 243,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "SysMLEditorComponents::DiagramSerializer::diagramFileCodec",
+      "x": 20,
+      "y": 376,
+      "w": 329,
+      "h": 46
+    },
+    {
+      "id": "n12",
+      "ref": "SysMLEditorComponents::DiagramSerializer::diagramMigrator",
+      "x": 38,
+      "y": 290,
+      "w": 311,
+      "h": 46
+    },
+    {
+      "id": "n13",
+      "ref": "SysMLEditorComponents::Parser::syntaxTreeParser",
+      "x": 702,
+      "y": 55,
+      "w": 321,
+      "h": 46
+    },
+    {
+      "id": "n14",
+      "ref": "SysMLEditorComponents::Parser::lexer",
+      "x": 843,
+      "y": 204,
+      "w": 180,
+      "h": 46
+    },
+    {
+      "id": "n15",
+      "ref": "SysMLEditorComponents::SysmlCore::projectArchive",
+      "x": 20,
+      "y": 55,
+      "w": 200,
+      "h": 46
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::humanReadableDiffFriendlyFormat",
+      "x": 541,
+      "y": 980,
+      "w": 281,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::linkingToModelElements",
+      "x": 541,
+      "y": 280,
+      "w": 251,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::agentAuthorableDiagramFiles",
+      "x": 541,
+      "y": 420,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::styleDataForLegendCompartmentsAndAspects",
+      "x": 541,
+      "y": 560,
+      "w": 351,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::storedViewState",
+      "x": 541,
+      "y": 700,
+      "w": 247,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "SysMLEditorRequirements::LanguageServer::languageServerCapability::parserConformance",
+      "x": 1215,
+      "y": 20,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::kerMLProjectInterchangeExport",
+      "x": 412,
+      "y": 20,
+      "w": 270,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::kerMLProjectInterchangeImport",
+      "x": 412,
+      "y": 160,
+      "w": 269,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramFiles",
+        "kind": "satisfy",
+        "ends": [
+          "diagramFilesCapability::separateDiagramFile",
+          "SysMLEditor::core::diagramSerializer::diagramFileCodec"
+        ]
+      },
+      "source": "n11",
+      "target": "n1",
+      "points": [
+        {
+          "x": 349,
+          "y": 409
+        },
+        {
+          "x": 369,
+          "y": 409
+        },
+        {
+          "x": 369,
+          "y": 890
+        },
+        {
+          "x": 541,
+          "y": 890
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ModelSynchronization",
+        "kind": "satisfy",
+        "ends": [
+          "modelSynchronizationCapability::fullLanguageCoverage",
+          "SysMLEditor::core::parser::lexer"
+        ]
+      },
+      "source": "n14",
+      "target": "n10",
+      "points": [
+        {
+          "x": 1023,
+          "y": 227
+        },
+        {
+          "x": 1215,
+          "y": 227
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "projectManifestCapability::kerMLProjectInterchangeExport",
+          "SysMLEditor::core::projectArchive"
+        ]
+      },
+      "source": "n15",
+      "target": "n8",
+      "points": [
+        {
+          "x": 220,
+          "y": 70
+        },
+        {
+          "x": 412,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "projectManifestCapability::kerMLProjectInterchangeImport",
+          "SysMLEditor::core::projectArchive"
+        ]
+      },
+      "source": "n15",
+      "target": "n9",
+      "points": [
+        {
+          "x": 220,
+          "y": 85
+        },
+        {
+          "x": 230,
+          "y": 85
+        },
+        {
+          "x": 230,
+          "y": 210
+        },
+        {
+          "x": 412,
+          "y": 210
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramFiles",
+        "kind": "satisfy",
+        "ends": [
+          "diagramFilesCapability::humanReadableDiffFriendlyFormat",
+          "SysMLEditor::core::diagramSerializer::diagramFileCodec"
+        ]
+      },
+      "source": "n11",
+      "target": "n2",
+      "points": [
+        {
+          "x": 349,
+          "y": 416
+        },
+        {
+          "x": 359,
+          "y": 416
+        },
+        {
+          "x": 359,
+          "y": 1030
+        },
+        {
+          "x": 541,
+          "y": 1030
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramFiles",
+        "kind": "satisfy",
+        "ends": [
+          "diagramFilesCapability::linkingToModelElements",
+          "SysMLEditor::core::diagramSerializer::diagramFileCodec"
+        ]
+      },
+      "source": "n11",
+      "target": "n3",
+      "points": [
+        {
+          "x": 349,
+          "y": 383
+        },
+        {
+          "x": 481,
+          "y": 383
+        },
+        {
+          "x": 481,
+          "y": 347
+        },
+        {
+          "x": 541,
+          "y": 347
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramFiles",
+        "kind": "satisfy",
+        "ends": [
+          "diagramFilesCapability::agentAuthorableDiagramFiles",
+          "SysMLEditor::core::diagramSerializer::diagramFileCodec"
+        ]
+      },
+      "source": "n11",
+      "target": "n4",
+      "points": [
+        {
+          "x": 349,
+          "y": 389
+        },
+        {
+          "x": 399,
+          "y": 389
+        },
+        {
+          "x": 399,
+          "y": 470
+        },
+        {
+          "x": 541,
+          "y": 470
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramFiles",
+        "kind": "satisfy",
+        "ends": [
+          "diagramFilesCapability::styleDataForLegendCompartmentsAndAspects",
+          "SysMLEditor::core::diagramSerializer::diagramFileCodec"
+        ]
+      },
+      "source": "n11",
+      "target": "n5",
+      "points": [
+        {
+          "x": 349,
+          "y": 396
+        },
+        {
+          "x": 389,
+          "y": 396
+        },
+        {
+          "x": 389,
+          "y": 610
+        },
+        {
+          "x": 541,
+          "y": 610
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramFiles",
+        "kind": "satisfy",
+        "ends": [
+          "diagramFilesCapability::storedViewState",
+          "SysMLEditor::core::diagramSerializer::diagramFileCodec"
+        ]
+      },
+      "source": "n11",
+      "target": "n6",
+      "points": [
+        {
+          "x": 349,
+          "y": 403
+        },
+        {
+          "x": 379,
+          "y": 403
+        },
+        {
+          "x": 379,
+          "y": 750
+        },
+        {
+          "x": 541,
+          "y": 750
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramFiles",
+        "kind": "satisfy",
+        "ends": [
+          "diagramFilesCapability::linkingToModelElements",
+          "SysMLEditor::core::diagramSerializer::diagramMigrator"
+        ]
+      },
+      "source": "n12",
+      "target": "n3",
+      "points": [
+        {
+          "x": 349,
+          "y": 313
+        },
+        {
+          "x": 541,
+          "y": 313
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "SysMLEditorRequirements::LanguageServer",
+        "kind": "satisfy",
+        "ends": [
+          "languageServerCapability::parserConformance",
+          "SysMLEditor::core::parser::syntaxTreeParser"
+        ]
+      },
+      "source": "n13",
+      "target": "n7",
+      "points": [
+        {
+          "x": 1023,
+          "y": 70
+        },
+        {
+          "x": 1215,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ModelSynchronization",
+        "kind": "satisfy",
+        "ends": [
+          "modelSynchronizationCapability::fullLanguageCoverage",
+          "SysMLEditor::core::parser::syntaxTreeParser"
+        ]
+      },
+      "source": "n13",
+      "target": "n10",
+      "points": [
+        {
+          "x": 1023,
+          "y": 85
+        },
+        {
+          "x": 1033,
+          "y": 85
+        },
+        {
+          "x": 1033,
+          "y": 193
+        },
+        {
+          "x": 1215,
+          "y": 193
+        }
+      ]
+    }
+  ],
+  "style": {
+    "layoutDirection": "right"
+  }
+}

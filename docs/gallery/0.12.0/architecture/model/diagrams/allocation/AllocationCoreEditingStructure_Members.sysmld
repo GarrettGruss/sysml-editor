@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "PhysicalModel",
+  "sources": [
+    "logical/structure/core.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "PhysicalModel::crates__sysml_core__edit__nest",
+      "x": 20,
+      "y": 529,
+      "w": 208,
+      "h": 46
+    },
+    {
+      "id": "n11",
+      "ref": "PhysicalModel::crates__sysml_core__edit__add_member",
+      "x": 268,
+      "y": 529,
+      "w": 258,
+      "h": 46
+    },
+    {
+      "id": "n12",
+      "ref": "PhysicalModel::crates__sysml_core__edit__delete",
+      "x": 566,
+      "y": 529,
+      "w": 218,
+      "h": 46
+    },
+    {
+      "id": "n13",
+      "ref": "PhysicalModel::crates__sysml_core__edit__add_element",
+      "x": 824,
+      "y": 529,
+      "w": 257,
+      "h": 46
+    },
+    {
+      "id": "n14",
+      "ref": "PhysicalModel::crates__sysml_core__edit__insert",
+      "x": 1121,
+      "y": 529,
+      "w": 216,
+      "h": 46
+    },
+    {
+      "id": "n15",
+      "ref": "PhysicalModel::crates__sysml_core__edit__move_member",
+      "x": 1377,
+      "y": 529,
+      "w": 268,
+      "h": 46
+    },
+    {
+      "id": "n16",
+      "ref": "PhysicalModel::crates__sysml_core__edit__duplicate",
+      "x": 1685,
+      "y": 529,
+      "w": 236,
+      "h": 46
+    },
+    {
+      "id": "n9",
+      "ref": "StructureCore::MemberEditor",
+      "x": 93,
+      "y": 20,
+      "w": 251,
+      "h": 352
+    }
+  ],
+  "edges": [],
+  "style": {
+    "layoutDirection": "down"
+  }
+}
