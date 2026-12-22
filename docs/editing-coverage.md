@@ -1,6 +1,6 @@
 # Editing coverage
 
-The diagram editor is a visual editor for the SysML text ([decision D21](../openspec/changes/add-model-editing/design.md#d21-the-diagram-editor-is-a-visual-editor-for-the-sysml-text)).
+The diagram editor is a visual editor for the SysML text ([decision D21](../openspec/changes/archive/2026-12-04-add-model-editing/design.md#d21-the-diagram-editor-is-a-visual-editor-for-the-sysml-text)).
 This table lists, construct by construct, how each one can be edited today. Constructs marked **text only** are edited in the text editor.
 
 Cell values: **create**, **rename**, **delete** and **properties** (the diagram's properties panel) are supported. **read only** means shown but not editable. **—** means not shown. **text only** means only the text editor can change it.

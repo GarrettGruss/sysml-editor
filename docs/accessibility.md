@@ -1,7 +1,7 @@
 # Accessibility
 
 The conformance record of the SysML Editor, and the sheet a person uses to test it with a screen reader. The change is
-`openspec/changes/add-accessibility-requirements/` (decisions D192 to D205). Statements about what a screen reader says are
+`openspec/changes/archive/2026-12-22-add-accessibility-requirements/` (decisions D192 to D205). Statements about what a screen reader says are
 inferred from markup and are marked **TBR** (to be reviewed) until the sheet below has been run with a real screen reader
 (D205). Nothing here is a claim of conformance.
 

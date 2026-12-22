@@ -179,7 +179,7 @@ package SysMLEditorRequirements {
             requirement <'REQ-17'> inlineAdd : SpecRequirement {
                 doc /* Each section SHALL end with an inline "+ requirement" control. The Add Requirement bar SHALL be removed. Requirements SHALL have no inline add handles; adding to a requirement uses its action palette. */
                 :>> status = SpecStatus::implemented;
-                @OpenSpecSource { spec = "openspec/changes/refine-requirements-document-view/specs/requirements-editor/spec.md"; title = "Inline add"; change = "refine-requirements-document-view"; delta = "MODIFIED"; }
+                @OpenSpecSource { spec = "openspec/changes/archive/2026-12-22-refine-requirements-document-view/specs/requirements-editor/spec.md"; title = "Inline add"; change = "refine-requirements-document-view"; delta = "MODIFIED"; }
                 /* Status implemented (refine-requirements-document-view: all 7 tasks done) */
                 requirement <'REQ-17.1'> addAtTheEnd : AcceptanceCriterion {
                     doc /* WHEN the user clicks "+ requirement" in a section THEN inline inputs for id and name open and the requirement is written on confirm */
@@ -189,7 +189,7 @@ package SysMLEditorRequirements {
             requirement <'REQ-18'> requirementHierarchy : SpecRequirement {
                 doc /* A requirement that owns requirements SHALL be a heading with its requirements as sub-headings at any depth. Numbers SHALL be computed from nesting and order and never stored. Hide children and Show children SHALL collapse and expand a requirement's subtree, and the TOC SHALL include requirement headings. */
                 :>> status = SpecStatus::implemented;
-                @OpenSpecSource { spec = "openspec/changes/refine-requirements-document-view/specs/requirements-editor/spec.md"; title = "Requirement hierarchy"; change = "refine-requirements-document-view"; delta = "MODIFIED"; }
+                @OpenSpecSource { spec = "openspec/changes/archive/2026-12-22-refine-requirements-document-view/specs/requirements-editor/spec.md"; title = "Requirement hierarchy"; change = "refine-requirements-document-view"; delta = "MODIFIED"; }
                 /* Status implemented (refine-requirements-document-view: all 7 tasks done) */
                 requirement <'REQ-18.1'> nestedNumbering : AcceptanceCriterion {
                     doc /* WHEN `MFRQ01` owns two requirements THEN they are numbered 1.1 and 1.2 and no number appears in the text */
@@ -300,7 +300,7 @@ package SysMLEditorRequirements {
             requirement <'REQ-28'> requirementConstraintsStakeholdersAndConcerns : SpecRequirement {
                 doc /* The requirements editor SHALL create and remove `require constraint`, `assume constraint`, `stakeholder` (picking an existing part usage) and `frame concern` members, shown in compartments. The document view SHALL add require and assume constraints from the action palette; stakeholders and framed concerns are added from the diagram palette and the agent tool. */
                 :>> status = SpecStatus::implemented;
-                @OpenSpecSource { spec = "openspec/changes/refine-requirements-document-view/specs/requirements-editor/spec.md"; title = "Requirement constraints, stakeholders and concerns"; change = "refine-requirements-document-view"; delta = "MODIFIED"; }
+                @OpenSpecSource { spec = "openspec/changes/archive/2026-12-22-refine-requirements-document-view/specs/requirements-editor/spec.md"; title = "Requirement constraints, stakeholders and concerns"; change = "refine-requirements-document-view"; delta = "MODIFIED"; }
                 /* Status implemented (refine-requirements-document-view: all 7 tasks done) */
                 requirement <'REQ-28.1'> addStakeholder : AcceptanceCriterion {
                     doc /* WHEN the user picks part usage `owner` for a requirement THEN a `stakeholder` member referencing it is saved */
@@ -332,7 +332,7 @@ package SysMLEditorRequirements {
             requirement <'REQ-31'> requirementActionPalette : SpecRequirement {
                 doc /* Right-clicking a requirement in the document view, or pressing the context-menu key or Shift+F10 on it, SHALL open a palette of its actions: Add (child, sibling, assume, require, subject, attribute), Trace (satisfied by, verified by, derive from), Hide and Show children, Move up and down, Rename, Reveal in Model view and Delete. The document view SHALL have no inline add handles and no per-requirement action buttons. Items that do not apply SHALL be disabled. */
                 :>> status = SpecStatus::implemented;
-                @OpenSpecSource { spec = "openspec/changes/refine-requirements-document-view/specs/requirements-editor/spec.md"; title = "Requirement action palette"; change = "refine-requirements-document-view"; delta = "ADDED"; }
+                @OpenSpecSource { spec = "openspec/changes/archive/2026-12-22-refine-requirements-document-view/specs/requirements-editor/spec.md"; title = "Requirement action palette"; change = "refine-requirements-document-view"; delta = "ADDED"; }
                 /* Status implemented (refine-requirements-document-view: all 7 tasks done) */
                 requirement <'REQ-31.1'> addAChildFromThePalette : AcceptanceCriterion {
                     doc /* WHEN the user right-clicks requirement `MFRQ01` and chooses Add, Child requirement THEN inline inputs for id and name open and the requirement is written inside `MFRQ01` on confirm */
@@ -350,7 +350,7 @@ package SysMLEditorRequirements {
             requirement <'REQ-32'> hideAndShowChildren : SpecRequirement {
                 doc /* Hide children and Show children SHALL hide and reveal the nested requirements of a requirement in the view only; nothing SHALL be written to the model or a file. */
                 :>> status = SpecStatus::implemented;
-                @OpenSpecSource { spec = "openspec/changes/refine-requirements-document-view/specs/requirements-editor/spec.md"; title = "Hide and show children"; change = "refine-requirements-document-view"; delta = "ADDED"; }
+                @OpenSpecSource { spec = "openspec/changes/archive/2026-12-22-refine-requirements-document-view/specs/requirements-editor/spec.md"; title = "Hide and show children"; change = "refine-requirements-document-view"; delta = "ADDED"; }
                 /* Status implemented (refine-requirements-document-view: all 7 tasks done) */
                 requirement <'REQ-32.1'> hideChildren : AcceptanceCriterion {
                     doc /* WHEN the user chooses Hide children on a requirement that owns two requirements THEN the two are not shown and the `.sysml` text is unchanged */
@@ -360,7 +360,7 @@ package SysMLEditorRequirements {
             requirement <'REQ-33'> treeLinesAndSpacing : SpecRequirement {
                 doc /* Nesting in the document view SHALL be shown with tree lines (branch, elbow and continuing vertical lines), 16 px per level, with no expand markers. The number, ID and title SHALL be 6 px apart and the description SHALL be aligned under the ID. */
                 :>> status = SpecStatus::implemented;
-                @OpenSpecSource { spec = "openspec/changes/refine-requirements-document-view/specs/requirements-editor/spec.md"; title = "Tree lines and spacing"; change = "refine-requirements-document-view"; delta = "ADDED"; }
+                @OpenSpecSource { spec = "openspec/changes/archive/2026-12-22-refine-requirements-document-view/specs/requirements-editor/spec.md"; title = "Tree lines and spacing"; change = "refine-requirements-document-view"; delta = "ADDED"; }
                 /* Status implemented (refine-requirements-document-view: all 7 tasks done) */
                 requirement <'REQ-33.1'> nestedRequirements : AcceptanceCriterion {
                     doc /* WHEN `MFRQ01` owns two requirements THEN they are drawn one level in, with a branch line to the first and an elbow line to the last */
@@ -370,7 +370,7 @@ package SysMLEditorRequirements {
             requirement <'REQ-34'> statusTintAndLegend : SpecRequirement {
                 doc /* The trace status of a requirement SHALL be shown as a light tint over its whole block (title row and text) with a 3 px left border flush to the list's left edge: red when not satisfied, amber when partly satisfied, blue when satisfied without verification, and none when covered. There SHALL be no separate "not satisfied" label. A legend panel SHALL explain the colours and be collapsible. */
                 :>> status = SpecStatus::implemented;
-                @OpenSpecSource { spec = "openspec/changes/refine-requirements-document-view/specs/requirements-editor/spec.md"; title = "Status tint and legend"; change = "refine-requirements-document-view"; delta = "ADDED"; }
+                @OpenSpecSource { spec = "openspec/changes/archive/2026-12-22-refine-requirements-document-view/specs/requirements-editor/spec.md"; title = "Status tint and legend"; change = "refine-requirements-document-view"; delta = "ADDED"; }
                 /* Status implemented (refine-requirements-document-view: all 7 tasks done) */
                 requirement <'REQ-34.1'> notSatisfied : AcceptanceCriterion {
                     doc /* WHEN a requirement has no satisfy relationship THEN its title row and text have the red tint and left border */
