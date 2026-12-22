@@ -12,7 +12,7 @@ import { HANDLES, handleBoxes } from "./interaction.js";
 import { laidOutLabel, labelHandleBoxes, LABEL_LINE, type LabelLayout } from "./labels.js";
 import { drawnCrossings, hopsEnabled, hopsOf, hoppedPath, type Crossing } from "./crossings.js";
 import { endOnSnap, hasFixedSnaps, middleSnap, planSnapSides, putEnd } from "./snap.js";
-import { contains, edgeRoute, generalizationTree, separateHeads, lengthenStubs, moveOffDividers, overlapsWith, runsOnTop, crowdsLabels, placeLabel, placeLabelNear, rectsOverlap, LABEL_REACH, labelPad, boxRouteDist, routeFits, routeThroughBox, separateChannels, spreadEnds, uncrossLegs, fanColumns, routeIntentFailures } from "./routing.js";
+import { contains, edgeRoute, generalizationTree, separateHeads, lengthenStubs, moveOffDividers, overlapsWith, runsOnTop, crowdsLabels, placeLabel, placeLabelNear, rectsOverlap, labelOnRoute, LABEL_REACH, labelPad, boxRouteDist, routeFits, routeThroughBox, separateChannels, spreadEnds, uncrossLegs, fanColumns, routeIntentFailures } from "./routing.js";
 import { SETBACK, type IntentFailure } from "./routing-intents.js";
 import { SEQ_CTX_HEAD, sequenceContext, sequenceFrames } from "./sequence-layout.js";
 import { labelSize, loopSidesFor, planSelfLoops, type SelfLoop } from "./loops.js";
@@ -209,10 +209,30 @@ function drawSpecial(n: VmNode, b: Box, c: Content, o: SvgOptions, fill: Role, s
   }
 }
 
-function drawPortLabel(n: VmNode, b: Box, owner: Box, o: SvgOptions): string {
-  const left = b.x + b.w / 2 < owner.x + owner.w / 2;
-  const x = left ? b.x + b.w + 4 : b.x - 4;
-  return text(o, x, b.y + b.h / 2 + 3, n.inherited ? "^" + n.label : n.label, "small", "text", left ? "start" : "end");
+const PORT_LABEL_H = 12;
+/**
+ * Where a port's or pin's label goes (issue 873): beside the port, inside its owner or outside it. A pin's label goes outside first, as
+ * the owner's own text (items, rows) lies inside; any other port's goes inside first. A side whose label would lie on a line or on
+ * another node is passed over; when both are blocked the first stays.
+ */
+export function portLabelPlace(isPin: boolean, b: Box, owner: Box, width: number, routes: readonly (readonly Pt[])[] = [], nodes: readonly Box[] = []): { x: number; anchor: "start" | "end"; box: Box } {
+  const inLeft = b.x + b.w / 2 < owner.x + owner.w / 2;
+  const at = (toRight: boolean) => {
+    const x = toRight ? b.x + b.w + 4 : b.x - 4;
+    const y = b.y + b.h / 2 + 3;
+    return { x, anchor: (toRight ? "start" : "end") as "start" | "end", box: { x: toRight ? x : x - width, y: y - 10, w: width, h: PORT_LABEL_H } };
+  };
+  const order = isPin ? [!inLeft, inLeft] : [inLeft, !inLeft];
+  const cands = order.map(at);
+  const free = (c: { box: Box }) => !routes.some((r) => labelOnRoute(c.box, r)) && !nodes.some((nb) => rectsOverlap(c.box, nb));
+  return cands.find(free) ?? cands[0]!;
+}
+
+function drawPortLabel(n: VmNode, b: Box, owner: Box, o: SvgOptions, measure: Measure, routes: readonly (readonly Pt[])[], nodes: readonly Box[]): string {
+  const label = n.inherited ? "^" + n.label : n.label;
+  const w = measure(label, "small");
+  const place = portLabelPlace(n.pin !== undefined, b, owner, w, routes, nodes);
+  return text(o, place.x, b.y + b.h / 2 + 3, label, "small", "text", place.anchor);
 }
 
 /** Offsets a route by `n` fan steps: every segment moves sideways by the same amount; ends stay on their boxes and every segment stays orthogonal. */
@@ -753,12 +773,17 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   const hops = hopsEnabled() && !extras.preview ? hopsOf(drawnCrossings(routes, drawn.map((d) => d.e.id)), routes, [...labels.values()]) : new Map<string, Crossing[]>();
   for (const d of drawn) out += drawEdge(d.e, d.pts, o, labels.get(d.e.id), labelLines.get(d.e.id) ?? [], selected.has(d.e.id), mergedInto.has(d.e.id), treeTails.has(d.e.id), branches.get(d.e.id), hops.get(d.e.id));
   for (const h of treeHeads) out += `<polygon data-tree-head="${esc(h.parent)}" pointer-events="none" points="${headPoints(h.end, h.join, 14, 7).map((p) => `${f(p.x)},${f(p.y)}`).join(" ")}"${paint(o, "bg", "edge")}/>`;
+  // A node that holds `of` (its parent chain): a port label may lie inside it.
+  const isAncestor = (id: string, of: string): boolean => { for (let c = byId.get(of)?.parent, i = 0; c !== undefined && i < 100; c = byId.get(c)?.parent, i++) if (c === id) return true; return false; };
   for (const n of order) {
     if (n.shape !== "port") continue;
     const b = abs.get(n.id)!;
     out += drawNode(n, b, o, measure, selected.has(n.id));
     const owner = n.attachedTo !== undefined && byId.has(n.attachedTo) ? abs.get(n.attachedTo) : undefined;
-    if (owner) out += drawPortLabel(n, b, owner, o);
+    if (owner) {
+      const others = order.filter((x) => x.shape !== "port" && x.id !== n.attachedTo && !isAncestor(x.id, n.attachedTo!)).map((x) => abs.get(x.id)!);
+      out += drawPortLabel(n, b, owner, o, measure, [...routes.values()], others);
+    }
   }
   for (const d of drawn) out += drawEdgeLabel(d.e, o, labels.get(d.e.id), labelLines.get(d.e.id) ?? [], d.pts);
   const shapes = [...abs.values(), ...labels.values(), ...(seqCtx ? [{ x: seqCtx.x, y: seqCtx.y, w: seqCtx.w, h: seqCtx.h }] : [])];

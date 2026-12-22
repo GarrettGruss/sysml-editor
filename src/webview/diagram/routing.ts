@@ -946,8 +946,16 @@ export function separateHeads(items: TreeItem[], parent: Box, keepOff: readonly 
 export interface SpreadItem { pts: Pt[]; src: Box; tgt: Box; /** An end at a port keeps its place. */ locked?: boolean; /** The changed route must pass this check, else it is put back. */ ok?: (pts: Pt[]) => boolean }
 
 /** Which side of `b` the point lies on, if any. */
-function sideOf(p: Pt, b: Box): Side | undefined {
+function sideOf(p: Pt, b: Box, next?: Pt): Side | undefined {
   if (!onBorder(p, b, 1.5)) return undefined;
+  // At a corner the side is the one the line meets: a vertical last segment ends on the top or bottom, a horizontal one on a left or right side (issue 873).
+  if (next && Math.abs(p.x - next.x) < 0.01 && Math.abs(p.y - next.y) >= 0.01) {
+    if (Math.abs(p.y - b.y) < 1.5) return "U";
+    if (Math.abs(p.y - b.y - b.h) < 1.5) return "D";
+  } else if (next && Math.abs(p.y - next.y) < 0.01 && Math.abs(p.x - next.x) >= 0.01) {
+    if (Math.abs(p.x - b.x) < 1.5) return "L";
+    if (Math.abs(p.x - b.x - b.w) < 1.5) return "R";
+  }
   if (Math.abs(p.x - b.x) < 1.5) return "L";
   if (Math.abs(p.x - b.x - b.w) < 1.5) return "R";
   if (Math.abs(p.y - b.y) < 1.5) return "U";
@@ -967,7 +975,7 @@ export function spreadEnds(items: SpreadItem[], margin = CORNER_CLEAR): void {
     if (it.locked || it.pts.length < 2) continue;
     for (const atStart of [true, false]) {
       const box = atStart ? it.src : it.tgt, at = it.pts[atStart ? 0 : it.pts.length - 1]!;
-      const side = sideOf(at, box);
+      const side = sideOf(at, box, it.pts[atStart ? 1 : it.pts.length - 2]);
       if (side) ends.push({ it, atStart, box, side, at: { ...at } });
     }
   }
@@ -1059,7 +1067,7 @@ export function spreadEnds(items: SpreadItem[], margin = CORNER_CLEAR): void {
       const pts = g.it.pts;
       if (pts.length < 3) continue;
       const end = pts[g.atStart ? 0 : pts.length - 1]!, other = pts[g.atStart ? pts.length - 1 : 0]!, ob = g.atStart ? g.it.tgt : g.it.src;
-      const os = sideOf(other, ob);
+      const os = sideOf(other, ob, pts[g.atStart ? pts.length - 2 : 1]);
       if (!os || horiz(os) !== h || (h ? (other.x - end.x) * (e.side === "R" ? 1 : -1) <= 0 : (other.y - end.y) * (e.side === "D" ? 1 : -1) <= 0)) continue;
       const v = h ? end.y : end.x;
       const cc = cornerClear(h ? ob.h : ob.w);
@@ -1091,7 +1099,7 @@ function uncross(items: SpreadItem[]): void {
   for (const it of items) {
     if (it.locked || !it.ok || it.pts.length < 2) continue;
     for (const atStart of [true, false]) {
-      const box = atStart ? it.src : it.tgt, side = sideOf(it.pts[atStart ? 0 : it.pts.length - 1]!, box);
+      const box = atStart ? it.src : it.tgt, side = sideOf(it.pts[atStart ? 0 : it.pts.length - 1]!, box, it.pts[atStart ? 1 : it.pts.length - 2]);
       if (side) list.push({ it, atStart, box, side });
     }
   }
@@ -1194,7 +1202,7 @@ export function lengthenStubs(items: StubItem[]): void {
     for (const start of [true, false]) {
       const [e, b, box, min] = start ? [it.pts[0]!, it.pts[1]!, it.src, it.minStart] : [it.pts[n - 1]!, it.pts[n - 2]!, it.tgt, it.minEnd];
       if (!eq(e.x, b.x) && !eq(e.y, b.y)) continue;
-      const side = sideOf(e, box);
+      const side = sideOf(e, box, b);
       if (!side) continue;
       const k = `${keyOf(box)}:${side}`;
       groups.set(k, [...(groups.get(k) ?? []), { it, start, len: Math.abs(e.x - b.x) + Math.abs(e.y - b.y), min }]);

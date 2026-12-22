@@ -711,11 +711,12 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
         // `include use case x : X;`, `include x;`: the included use case is the typed definition, or the usage named.
         // D72: an `actor` usage that is not a node stands for its definition, shared by every use case that has the actor.
         for (const m of el.members) {
-          if (m.kind !== "actor" || !m.isUsage || nodeOfElement.has(m)) continue;
+          if ((m.kind !== "actor" && m.kind !== "subject") || !m.isUsage || nodeOfElement.has(m)) continue;
           for (const ty of m.typeNames) {
             const t = index.resolve(ty, m);
             const tid = t ? nodeOfElement.get(t) : undefined;
-            if (tid !== undefined) add("association", id, tid);
+            // The subject is joined to its use case with the «subject» label (issue 888), as a drawn subject usage is.
+            if (tid !== undefined) add("association", id, tid, m.kind === "subject" ? "«subject»" : undefined);
           }
         }
         for (const inc of el.members.filter((m) => m.kind === "include use case" || m.kind === "include")) {

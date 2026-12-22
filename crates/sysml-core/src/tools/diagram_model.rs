@@ -1272,7 +1272,10 @@ pub(super) fn view_model(ctx: &ToolContext, r: &Resolver, full: &Value, res: &Re
                 if USE_CASE_KINDS.contains(&k.as_str()) {
                     for m in p.ws.members(e) {
                         let mx = p.ws.el(m);
-                        if mx.kind != "actor" || !mx.is_usage || node_of.contains_key(&N::El(m)) {
+                        if (mx.kind != "actor" && mx.kind != "subject")
+                            || !mx.is_usage
+                            || node_of.contains_key(&N::El(m))
+                        {
                             continue;
                         }
                         for ty in &mx.type_names {

@@ -133,3 +133,25 @@ fn a_part_is_not_guessed_into_one_of_several_usages_typed_by_its_definition() {
         "{v}"
     );
 }
+
+#[test]
+fn a_use_case_subject_that_is_not_a_node_joins_the_use_case_to_its_type() {
+    let files = vec![SourceFile {
+        uri: "file:///w/m.sysml".into(),
+        file: "m.sysml".into(),
+        text: "package P { part def Sys; use case def Report { subject s : Sys; } }\n".into(),
+    }];
+    let d = "{\"version\":1,\"kind\":\"general\",\"root\":\"P::Report\",\"sources\":[\"m.sysml\"],\"nodes\":[{\"id\":\"n1\",\"ref\":\"P::Report\"},{\"id\":\"n2\",\"ref\":\"P::Sys\"}],\"edges\":[]}";
+    let a = run_ops(
+        "file:///w/",
+        files,
+        vec![],
+        vec![("file:///w/d.sysmld".to_string(), d.to_string())],
+        &Sidecar::default(),
+        &[op("sysml_read_diagram", json!({"path": "d.sysmld"}))],
+        true,
+    )
+    .unwrap_or_else(|f| panic!("op {}: {}", f.index, f.error));
+    let r = a.results[0].output.to_string();
+    assert!(r.contains("association"), "{r}");
+}

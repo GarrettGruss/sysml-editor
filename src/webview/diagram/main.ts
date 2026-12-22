@@ -6,6 +6,7 @@ import type { DiagramEdit, HostToWebview, NodeBox, PngTheme, WebviewToHost } fro
 import type { ViewModel } from "../../diagram/view-model.js";
 import { FONT_FAMILY, FONT_SIZE, SMALL_SIZE, type Measure, type TextStyle } from "./geometry.js";
 import { layoutDiagram, type ElkLike } from "./layout.js";
+import { drawnRoutes } from "./drawn-routes.js";
 import { layoutSelection } from "./selection-layout.js";
 import { showMenu } from "./menu.js";
 import type { VisibilityCommand } from "../../ui-gestures.js";
@@ -126,7 +127,9 @@ async function render(vm: ViewModel, gen: number): Promise<void> {
     const nodes: NodeBox[] = [...layout.placed].map((id) => ({ id, ...layout.boxes.get(id)! }));
     // A flow drawn on its succession's line stores no route of its own, so it stays merged (issue 248).
     const merged = mergeCandidates(vm);
-    const edges = [...layout.routes].filter(([id]) => !merged.has(id) && vm.edges.some((e) => e.id === id)).map(([id, points]) => ({ id, points }));
+    // The routes as drawn, not the layout's own: the file and `sysml_read_diagram` must hold the line on the screen (issue 873).
+    const drawn = drawnRoutes(withKnownPositions(vm), layout, measure);
+    const edges = [...layout.routes].filter(([id]) => !merged.has(id) && vm.edges.some((e) => e.id === id)).map(([id, points]) => ({ id, points: drawn.get(id) ?? points }));
     post({ type: "layoutChanged", nodes, edges });
   }
 }
@@ -155,7 +158,8 @@ async function autoLayout(whole = false): Promise<void> {
     return kept ? [{ id: n.id, ...kept }] : layout.boxes.has(n.id) ? [{ id: n.id, ...layout.boxes.get(n.id)! }] : [];
   });
   const merged = mergeCandidates(stripped);
-  const edges = vm.edges.filter((e) => !merged.has(e.id) && layout.routes.has(e.id) && !pinned.has(e.source) && !pinned.has(e.target)).map((e) => ({ id: e.id, points: layout.routes.get(e.id)! }));
+  const drawn = drawnRoutes(stripped, layout, measure);
+  const edges = vm.edges.filter((e) => !merged.has(e.id) && layout.routes.has(e.id) && !pinned.has(e.source) && !pinned.has(e.target)).map((e) => ({ id: e.id, points: drawn.get(e.id) ?? layout.routes.get(e.id)! }));
   post({ type: "edit", edit: { kind: "autoLayout", boxes, edges }, ...(gen !== undefined ? { generation: gen } : {}) });
 }
 

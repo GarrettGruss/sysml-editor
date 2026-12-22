@@ -113,6 +113,8 @@ const NORMAL: Record<SnapSide, Pt> = { U: { x: 0, y: -1 }, D: { x: 0, y: 1 }, L:
 const SHARE = 3;
 /** Cost of two branches of a diamond not on opposite vertices. */
 const NOT_OPPOSITE = 2.5;
+/** Extra cost of a side that faces away from the other end: its line would run round the node (and out of its frame) to get there, so a shared point on a facing side comes first (issue 873). */
+const AWAY = 2;
 
 /**
  * The snap side of each end at a node (D145, D146): the one facing the other end, with distinct sides before any is shared. A
@@ -136,7 +138,7 @@ export function pickSides(shape: string, box: Box, ends: readonly SnapEnd[]): Ma
   const cost = (assign: SnapSide[]): number => {
     let c = 0;
     const used = new Map(taken);
-    assign.forEach((s, i) => { c += 1 - score(free[i]!, s); used.set(s, (used.get(s) ?? 0) + 1); });
+    assign.forEach((s, i) => { const sc = score(free[i]!, s); c += 1 - sc + (sc < -0.5 ? AWAY : 0); used.set(s, (used.get(s) ?? 0) + 1); });
     for (const k of used.values()) c += SHARE * (k - 1);
     if (pairIds) {
       const sides = free.map((e, i) => (pairIds.has(e.id) ? assign[i]! : undefined)).filter((s): s is SnapSide => s !== undefined);
@@ -158,7 +160,7 @@ export function pickSides(shape: string, box: Box, ends: readonly SnapEnd[]): Ma
   } else {
     // Many ends: each takes the best side, the less used first.
     for (const e of free) {
-      const s = [...SIDES].sort((p, q) => (1 - score(e, p) + SHARE * (taken.get(p) ?? 0)) - (1 - score(e, q) + SHARE * (taken.get(q) ?? 0)))[0]!;
+      const s = [...SIDES].sort((p, q) => (1 - score(e, p) + (score(e, p) < -0.5 ? AWAY : 0) + SHARE * (taken.get(p) ?? 0)) - (1 - score(e, q) + (score(e, q) < -0.5 ? AWAY : 0) + SHARE * (taken.get(q) ?? 0)))[0]!;
       taken.set(s, (taken.get(s) ?? 0) + 1);
       out.set(e.id, s);
     }
