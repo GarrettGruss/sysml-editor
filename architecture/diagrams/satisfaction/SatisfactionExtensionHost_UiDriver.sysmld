@@ -11,152 +11,152 @@
     {
       "id": "n1",
       "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::readWhatTheUserIsLookingAt",
-      "x": 1548,
-      "y": 20,
-      "w": 255,
+      "x": 1267,
+      "y": 1420,
+      "w": 260,
       "h": 100
     },
     {
       "id": "n10",
       "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::tutorGate",
-      "x": 1548,
-      "y": 440,
+      "x": 1267,
+      "y": 160,
       "w": 255,
       "h": 100
     },
     {
       "id": "n11",
       "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::highlightATarget",
-      "x": 1548,
-      "y": 160,
+      "x": 1267,
+      "y": 860,
       "w": 257,
       "h": 100
     },
     {
       "id": "n12",
       "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::vsCodeChromeTargets",
-      "x": 1548,
-      "y": 720,
+      "x": 1267,
+      "y": 1560,
       "w": 257,
       "h": 100
     },
     {
       "id": "n13",
       "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::waitForTheUser",
-      "x": 1548,
-      "y": 1560,
-      "w": 260,
+      "x": 1267,
+      "y": 20,
+      "w": 255,
       "h": 100
     },
     {
       "id": "n14",
       "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::editorContextReportsEverySelection",
-      "x": 1548,
-      "y": 1420,
-      "w": 289,
+      "x": 1267,
+      "y": 580,
+      "w": 293,
       "h": 100
     },
     {
       "id": "n15",
       "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::driverGesturesSendTheRealSequence",
-      "x": 579,
-      "y": 160,
-      "w": 298,
+      "x": 436,
+      "y": 300,
+      "w": 307,
       "h": 100
     },
     {
       "id": "n16",
       "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::realPointerGestures",
-      "x": 579,
-      "y": 20,
+      "x": 436,
+      "y": 160,
       "w": 246,
       "h": 100
     },
     {
       "id": "n17",
       "ref": "SysMLEditorComponents::UiDriver::uiCommandRunner",
-      "x": 905,
-      "y": 66,
-      "w": 401,
-      "h": 46
+      "x": 767,
+      "y": 116,
+      "w": 258,
+      "h": 112
     },
     {
       "id": "n18",
       "ref": "SysMLEditorComponents::UiDriver::gestureReplayer",
       "x": 20,
       "y": 61,
-      "w": 367,
+      "w": 224,
       "h": 46
     },
     {
       "id": "n19",
       "ref": "SysMLEditorComponents::UiDriver::userActionRecorder",
-      "x": 897,
-      "y": 1604,
-      "w": 409,
+      "x": 763,
+      "y": 30,
+      "w": 262,
       "h": 46
     },
     {
       "id": "n2",
       "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::uiControlGate",
-      "x": 1548,
-      "y": 1280,
+      "x": 1267,
+      "y": 1140,
       "w": 259,
       "h": 100
     },
     {
       "id": "n3",
       "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::allowlistedEditorCommands",
-      "x": 1548,
-      "y": 1000,
-      "w": 257,
+      "x": 1267,
+      "y": 1280,
+      "w": 258,
       "h": 100
     },
     {
       "id": "n4",
       "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::diagramWebviewActions",
-      "x": 579,
-      "y": 300,
-      "w": 259,
+      "x": 436,
+      "y": 20,
+      "w": 254,
       "h": 100
     },
     {
       "id": "n5",
       "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::requirementsEditorActions",
-      "x": 579,
+      "x": 436,
       "y": 440,
-      "w": 251,
+      "w": 245,
       "h": 100
     },
     {
       "id": "n6",
       "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::treeActions",
-      "x": 1548,
-      "y": 580,
-      "w": 259,
+      "x": 1267,
+      "y": 1000,
+      "w": 254,
       "h": 100
     },
     {
       "id": "n7",
       "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::answeringPrompts",
-      "x": 1548,
-      "y": 1140,
-      "w": 259,
+      "x": 1267,
+      "y": 300,
+      "w": 254,
       "h": 100
     },
     {
       "id": "n8",
       "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::uiStateObservation",
-      "x": 1548,
-      "y": 300,
+      "x": 1267,
+      "y": 720,
       "w": 259,
       "h": 100
     },
     {
       "id": "n9",
       "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::webviewScreenshots",
-      "x": 1548,
-      "y": 860,
+      "x": 1267,
+      "y": 440,
       "w": 256,
       "h": 100
     }
@@ -176,12 +176,20 @@
       "target": "n1",
       "points": [
         {
-          "x": 1306,
-          "y": 70
+          "x": 1025,
+          "y": 216.18
         },
         {
-          "x": 1548,
-          "y": 70
+          "x": 1051,
+          "y": 216.18
+        },
+        {
+          "x": 1051,
+          "y": 1470
+        },
+        {
+          "x": 1267,
+          "y": 1470
         }
       ]
     },
@@ -199,20 +207,20 @@
       "target": "n12",
       "points": [
         {
-          "x": 1306,
-          "y": 88
+          "x": 1025,
+          "y": 226
         },
         {
-          "x": 1376,
-          "y": 88
+          "x": 1041,
+          "y": 226
         },
         {
-          "x": 1376,
-          "y": 770
+          "x": 1041,
+          "y": 1610
         },
         {
-          "x": 1548,
-          "y": 770
+          "x": 1267,
+          "y": 1610
         }
       ]
     },
@@ -230,20 +238,20 @@
       "target": "n13",
       "points": [
         {
-          "x": 1306,
-          "y": 109
+          "x": 1025,
+          "y": 118
         },
         {
-          "x": 1316,
-          "y": 109
+          "x": 1213,
+          "y": 118
         },
         {
-          "x": 1316,
-          "y": 1593
+          "x": 1213,
+          "y": 87
         },
         {
-          "x": 1548,
-          "y": 1593
+          "x": 1267,
+          "y": 87
         }
       ]
     },
@@ -261,20 +269,20 @@
       "target": "n14",
       "points": [
         {
-          "x": 1306,
-          "y": 105
+          "x": 1025,
+          "y": 157.27
         },
         {
-          "x": 1326,
-          "y": 105
+          "x": 1111,
+          "y": 157.27
         },
         {
-          "x": 1326,
-          "y": 1470
+          "x": 1111,
+          "y": 630
         },
         {
-          "x": 1548,
-          "y": 1470
+          "x": 1267,
+          "y": 630
         }
       ]
     },
@@ -292,20 +300,12 @@
       "target": "n4",
       "points": [
         {
-          "x": 387,
-          "y": 88
+          "x": 244,
+          "y": 69
         },
         {
-          "x": 407,
-          "y": 88
-        },
-        {
-          "x": 407,
-          "y": 350
-        },
-        {
-          "x": 579,
-          "y": 350
+          "x": 436,
+          "y": 69
         }
       ]
     },
@@ -323,19 +323,19 @@
       "target": "n5",
       "points": [
         {
-          "x": 387,
-          "y": 98
+          "x": 244,
+          "y": 105
         },
         {
-          "x": 397,
-          "y": 98
+          "x": 260,
+          "y": 105
         },
         {
-          "x": 397,
+          "x": 260,
           "y": 490
         },
         {
-          "x": 579,
+          "x": 436,
           "y": 490
         }
       ]
@@ -354,20 +354,20 @@
       "target": "n15",
       "points": [
         {
-          "x": 387,
-          "y": 79
+          "x": 244,
+          "y": 91
         },
         {
-          "x": 417,
-          "y": 79
+          "x": 270,
+          "y": 91
         },
         {
-          "x": 417,
-          "y": 210
+          "x": 270,
+          "y": 350
         },
         {
-          "x": 579,
-          "y": 210
+          "x": 436,
+          "y": 350
         }
       ]
     },
@@ -385,12 +385,20 @@
       "target": "n16",
       "points": [
         {
-          "x": 387,
-          "y": 70
+          "x": 244,
+          "y": 77
         },
         {
-          "x": 579,
-          "y": 70
+          "x": 280,
+          "y": 77
+        },
+        {
+          "x": 280,
+          "y": 210
+        },
+        {
+          "x": 436,
+          "y": 210
         }
       ]
     },
@@ -408,12 +416,12 @@
       "target": "n13",
       "points": [
         {
-          "x": 1306,
-          "y": 1627
+          "x": 1025,
+          "y": 53
         },
         {
-          "x": 1548,
-          "y": 1627
+          "x": 1267,
+          "y": 53
         }
       ]
     },
@@ -431,20 +439,20 @@
       "target": "n2",
       "points": [
         {
-          "x": 1306,
-          "y": 102
+          "x": 1025,
+          "y": 196.55
         },
         {
-          "x": 1336,
-          "y": 102
+          "x": 1071,
+          "y": 196.55
         },
         {
-          "x": 1336,
-          "y": 1330
+          "x": 1071,
+          "y": 1190
         },
         {
-          "x": 1548,
-          "y": 1330
+          "x": 1267,
+          "y": 1190
         }
       ]
     },
@@ -462,20 +470,20 @@
       "target": "n3",
       "points": [
         {
-          "x": 1306,
-          "y": 95
+          "x": 1025,
+          "y": 206.36
         },
         {
-          "x": 1356,
-          "y": 95
+          "x": 1061,
+          "y": 206.36
         },
         {
-          "x": 1356,
-          "y": 1050
+          "x": 1061,
+          "y": 1330
         },
         {
-          "x": 1548,
-          "y": 1050
+          "x": 1267,
+          "y": 1330
         }
       ]
     },
@@ -493,20 +501,20 @@
       "target": "n6",
       "points": [
         {
-          "x": 1306,
-          "y": 84
+          "x": 1025,
+          "y": 186.73
         },
         {
-          "x": 1386,
-          "y": 84
+          "x": 1081,
+          "y": 186.73
         },
         {
-          "x": 1386,
-          "y": 630
+          "x": 1081,
+          "y": 1050
         },
         {
-          "x": 1548,
-          "y": 630
+          "x": 1267,
+          "y": 1050
         }
       ]
     },
@@ -524,20 +532,20 @@
       "target": "n7",
       "points": [
         {
-          "x": 1306,
-          "y": 98
+          "x": 1025,
+          "y": 137.64
         },
         {
-          "x": 1346,
-          "y": 98
+          "x": 1131,
+          "y": 137.64
         },
         {
-          "x": 1346,
-          "y": 1190
+          "x": 1131,
+          "y": 350
         },
         {
-          "x": 1548,
-          "y": 1190
+          "x": 1267,
+          "y": 350
         }
       ]
     },
@@ -555,20 +563,20 @@
       "target": "n8",
       "points": [
         {
-          "x": 1306,
-          "y": 77
+          "x": 1025,
+          "y": 167.09
         },
         {
-          "x": 1406,
-          "y": 77
+          "x": 1101,
+          "y": 167.09
         },
         {
-          "x": 1406,
-          "y": 350
+          "x": 1101,
+          "y": 770
         },
         {
-          "x": 1548,
-          "y": 350
+          "x": 1267,
+          "y": 770
         }
       ]
     },
@@ -586,20 +594,20 @@
       "target": "n9",
       "points": [
         {
-          "x": 1306,
-          "y": 91
+          "x": 1025,
+          "y": 147.45
         },
         {
-          "x": 1366,
-          "y": 91
+          "x": 1121,
+          "y": 147.45
         },
         {
-          "x": 1366,
-          "y": 910
+          "x": 1121,
+          "y": 490
         },
         {
-          "x": 1548,
-          "y": 910
+          "x": 1267,
+          "y": 490
         }
       ]
     },
@@ -617,20 +625,20 @@
       "target": "n10",
       "points": [
         {
-          "x": 1306,
-          "y": 81
+          "x": 1025,
+          "y": 127.82
         },
         {
-          "x": 1396,
-          "y": 81
+          "x": 1141,
+          "y": 127.82
         },
         {
-          "x": 1396,
-          "y": 490
+          "x": 1141,
+          "y": 210
         },
         {
-          "x": 1548,
-          "y": 490
+          "x": 1267,
+          "y": 210
         }
       ]
     },
@@ -648,20 +656,20 @@
       "target": "n11",
       "points": [
         {
-          "x": 1306,
-          "y": 74
+          "x": 1025,
+          "y": 176.91
         },
         {
-          "x": 1416,
-          "y": 74
+          "x": 1091,
+          "y": 176.91
         },
         {
-          "x": 1416,
-          "y": 210
+          "x": 1091,
+          "y": 910
         },
         {
-          "x": 1548,
-          "y": 210
+          "x": 1267,
+          "y": 910
         }
       ]
     }

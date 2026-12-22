@@ -12,177 +12,177 @@
     {
       "id": "n1",
       "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::readDiagramAsStructureAndImage",
-      "x": 702,
+      "x": 582,
       "y": 2524,
-      "w": 280,
+      "w": 286,
       "h": 100
     },
     {
       "id": "n10",
       "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::canvasTools",
-      "x": 702,
-      "y": 1264,
-      "w": 254,
+      "x": 582,
+      "y": 20,
+      "w": 256,
       "h": 100
     },
     {
       "id": "n11",
       "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::frameBannerAndStyle",
-      "x": 702,
-      "y": 144,
-      "w": 258,
+      "x": 582,
+      "y": 1684,
+      "w": 259,
       "h": 100
     },
     {
       "id": "n12",
       "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::connectorKinds",
-      "x": 702,
-      "y": 424,
+      "x": 582,
+      "y": 1964,
       "w": 259,
       "h": 100
     },
     {
       "id": "n13",
       "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::realPointerGestures",
-      "x": 702,
-      "y": 984,
+      "x": 582,
+      "y": 2244,
       "w": 246,
       "h": 100
     },
     {
       "id": "n14",
       "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::multiSelectWithModifiers",
-      "x": 702,
-      "y": 284,
-      "w": 259,
+      "x": 582,
+      "y": 2104,
+      "w": 254,
       "h": 100
     },
     {
       "id": "n15",
       "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::outsideClickConfirmsARoute",
-      "x": 702,
-      "y": 1404,
+      "x": 582,
+      "y": 1124,
       "w": 259,
       "h": 100
     },
     {
       "id": "n16",
       "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::ctrlDragPinsANode",
-      "x": 702,
-      "y": 1824,
+      "x": 582,
+      "y": 704,
       "w": 259,
       "h": 100
     },
     {
       "id": "n17",
       "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::lineHops",
-      "x": 702,
-      "y": 1544,
+      "x": 582,
+      "y": 1264,
       "w": 259,
       "h": 100
     },
     {
       "id": "n18",
       "ref": "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::unresolvedReferences",
-      "x": 702,
-      "y": 564,
-      "w": 240,
+      "x": 582,
+      "y": 160,
+      "w": 235,
       "h": 100
     },
     {
       "id": "n19",
       "ref": "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::saveAndCopyDiagramAsImage",
-      "x": 702,
+      "x": 582,
       "y": 2664,
-      "w": 259,
+      "w": 266,
       "h": 100
     },
     {
       "id": "n2",
       "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::showDocumentationOnNodes",
-      "x": 702,
+      "x": 582,
       "y": 844,
-      "w": 255,
+      "w": 259,
       "h": 100
     },
     {
       "id": "n20",
       "ref": "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::hopsAndViewOptionsAreNotStored",
-      "x": 702,
-      "y": 20,
-      "w": 283,
+      "x": 582,
+      "y": 440,
+      "w": 288,
       "h": 84
     },
     {
       "id": "n21",
       "ref": "SysMLEditorComponents::DiagramRenderer::svgNotation",
-      "x": 48,
-      "y": 60,
-      "w": 332,
-      "h": 46
+      "x": 20,
+      "y": 61,
+      "w": 240,
+      "h": 176
     },
     {
       "id": "n22",
       "ref": "SysMLEditorComponents::DiagramRenderer::imageExporter",
-      "x": 20,
+      "x": 59,
       "y": 2439,
-      "w": 360,
+      "w": 201,
       "h": 46
     },
     {
       "id": "n3",
       "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::editDocumentationInline",
-      "x": 702,
-      "y": 1684,
+      "x": 582,
+      "y": 984,
       "w": 255,
       "h": 100
     },
     {
       "id": "n4",
       "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::parameterPins",
-      "x": 702,
-      "y": 1964,
+      "x": 582,
+      "y": 300,
       "w": 259,
       "h": 100
     },
     {
       "id": "n5",
       "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::compartmentVisibility",
-      "x": 702,
-      "y": 2244,
+      "x": 582,
+      "y": 1404,
       "w": 253,
       "h": 100
     },
     {
       "id": "n6",
       "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::legend",
-      "x": 702,
+      "x": 582,
       "y": 2384,
-      "w": 256,
+      "w": 257,
       "h": 100
     },
     {
       "id": "n7",
       "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::requirementContainmentEdges",
-      "x": 702,
-      "y": 2104,
-      "w": 260,
+      "x": 582,
+      "y": 1824,
+      "w": 265,
       "h": 100
     },
     {
       "id": "n8",
       "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::interfaceEdges",
-      "x": 702,
-      "y": 1124,
+      "x": 582,
+      "y": 1544,
       "w": 259,
       "h": 100
     },
     {
       "id": "n9",
       "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::alternativesInTheSequenceView",
-      "x": 702,
-      "y": 704,
-      "w": 264,
+      "x": 582,
+      "y": 564,
+      "w": 272,
       "h": 100
     }
   ],
@@ -201,19 +201,19 @@
       "target": "n2",
       "points": [
         {
-          "x": 380,
-          "y": 76
+          "x": 260,
+          "y": 120.33
         },
         {
-          "x": 520,
-          "y": 76
+          "x": 400,
+          "y": 120.33
         },
         {
-          "x": 520,
+          "x": 400,
           "y": 894
         },
         {
-          "x": 702,
+          "x": 582,
           "y": 894
         }
       ]
@@ -232,20 +232,20 @@
       "target": "n11",
       "points": [
         {
-          "x": 380,
-          "y": 64
+          "x": 260,
+          "y": 177.67
         },
         {
-          "x": 570,
-          "y": 64
+          "x": 340,
+          "y": 177.67
         },
         {
-          "x": 570,
-          "y": 194
+          "x": 340,
+          "y": 1734
         },
         {
-          "x": 702,
-          "y": 194
+          "x": 582,
+          "y": 1734
         }
       ]
     },
@@ -263,20 +263,20 @@
       "target": "n12",
       "points": [
         {
-          "x": 380,
-          "y": 69
+          "x": 260,
+          "y": 196.78
         },
         {
-          "x": 550,
-          "y": 69
+          "x": 320,
+          "y": 196.78
         },
         {
-          "x": 550,
-          "y": 474
+          "x": 320,
+          "y": 2014
         },
         {
-          "x": 702,
-          "y": 474
+          "x": 582,
+          "y": 2014
         }
       ]
     },
@@ -294,20 +294,20 @@
       "target": "n13",
       "points": [
         {
-          "x": 380,
-          "y": 78
+          "x": 260,
+          "y": 215.89
         },
         {
-          "x": 510,
-          "y": 78
+          "x": 300,
+          "y": 215.89
         },
         {
-          "x": 510,
-          "y": 1034
+          "x": 300,
+          "y": 2294
         },
         {
-          "x": 702,
-          "y": 1034
+          "x": 582,
+          "y": 2294
         }
       ]
     },
@@ -325,20 +325,20 @@
       "target": "n14",
       "points": [
         {
-          "x": 380,
-          "y": 67
+          "x": 260,
+          "y": 206.33
         },
         {
-          "x": 560,
-          "y": 67
+          "x": 310,
+          "y": 206.33
         },
         {
-          "x": 560,
-          "y": 334
+          "x": 310,
+          "y": 2154
         },
         {
-          "x": 702,
-          "y": 334
+          "x": 582,
+          "y": 2154
         }
       ]
     },
@@ -356,20 +356,20 @@
       "target": "n15",
       "points": [
         {
+          "x": 260,
+          "y": 139.44
+        },
+        {
           "x": 380,
-          "y": 85
+          "y": 139.44
         },
         {
-          "x": 480,
-          "y": 85
+          "x": 380,
+          "y": 1174
         },
         {
-          "x": 480,
-          "y": 1454
-        },
-        {
-          "x": 702,
-          "y": 1454
+          "x": 582,
+          "y": 1174
         }
       ]
     },
@@ -387,20 +387,20 @@
       "target": "n16",
       "points": [
         {
-          "x": 380,
-          "y": 92
+          "x": 260,
+          "y": 110.78
         },
         {
-          "x": 450,
-          "y": 92
+          "x": 410,
+          "y": 110.78
         },
         {
-          "x": 450,
-          "y": 1874
+          "x": 410,
+          "y": 754
         },
         {
-          "x": 702,
-          "y": 1874
+          "x": 582,
+          "y": 754
         }
       ]
     },
@@ -418,20 +418,20 @@
       "target": "n17",
       "points": [
         {
-          "x": 380,
-          "y": 87
+          "x": 260,
+          "y": 149
         },
         {
-          "x": 470,
-          "y": 87
+          "x": 370,
+          "y": 149
         },
         {
-          "x": 470,
-          "y": 1594
+          "x": 370,
+          "y": 1314
         },
         {
-          "x": 702,
-          "y": 1594
+          "x": 582,
+          "y": 1314
         }
       ]
     },
@@ -449,20 +449,20 @@
       "target": "n18",
       "points": [
         {
-          "x": 380,
-          "y": 71
+          "x": 260,
+          "y": 72.56
         },
         {
-          "x": 540,
-          "y": 71
+          "x": 450,
+          "y": 72.56
         },
         {
-          "x": 540,
-          "y": 614
+          "x": 450,
+          "y": 210
         },
         {
-          "x": 702,
-          "y": 614
+          "x": 582,
+          "y": 210
         }
       ]
     },
@@ -480,19 +480,19 @@
       "target": "n19",
       "points": [
         {
-          "x": 380,
-          "y": 103
+          "x": 260,
+          "y": 235
         },
         {
-          "x": 400,
-          "y": 103
+          "x": 280,
+          "y": 235
         },
         {
-          "x": 400,
+          "x": 280,
           "y": 2697
         },
         {
-          "x": 702,
+          "x": 582,
           "y": 2697
         }
       ]
@@ -511,12 +511,20 @@
       "target": "n20",
       "points": [
         {
-          "x": 380,
-          "y": 62
+          "x": 260,
+          "y": 91.67
         },
         {
-          "x": 702,
-          "y": 62
+          "x": 430,
+          "y": 91.67
+        },
+        {
+          "x": 430,
+          "y": 461
+        },
+        {
+          "x": 582,
+          "y": 461
         }
       ]
     },
@@ -534,20 +542,20 @@
       "target": "n3",
       "points": [
         {
-          "x": 380,
-          "y": 90
+          "x": 260,
+          "y": 129.89
         },
         {
-          "x": 460,
-          "y": 90
+          "x": 390,
+          "y": 129.89
         },
         {
-          "x": 460,
-          "y": 1734
+          "x": 390,
+          "y": 1034
         },
         {
-          "x": 702,
-          "y": 1734
+          "x": 582,
+          "y": 1034
         }
       ]
     },
@@ -565,19 +573,19 @@
       "target": "n1",
       "points": [
         {
-          "x": 380,
-          "y": 2462
+          "x": 260,
+          "y": 2467
         },
         {
-          "x": 410,
-          "y": 2462
+          "x": 312,
+          "y": 2467
         },
         {
-          "x": 410,
+          "x": 312,
           "y": 2574
         },
         {
-          "x": 702,
+          "x": 582,
           "y": 2574
         }
       ]
@@ -596,11 +604,11 @@
       "target": "n6",
       "points": [
         {
-          "x": 380,
+          "x": 260,
           "y": 2451
         },
         {
-          "x": 702,
+          "x": 582,
           "y": 2451
         }
       ]
@@ -619,27 +627,27 @@
       "target": "n19",
       "points": [
         {
-          "x": 380,
-          "y": 2474
+          "x": 260,
+          "y": 2483
         },
         {
-          "x": 390,
-          "y": 2474
+          "x": 272,
+          "y": 2483
         },
         {
-          "x": 390,
+          "x": 272,
           "y": 2728
         },
         {
-          "x": 642,
+          "x": 522,
           "y": 2728
         },
         {
-          "x": 642,
+          "x": 522,
           "y": 2731
         },
         {
-          "x": 702,
+          "x": 582,
           "y": 2731
         }
       ]
@@ -658,20 +666,20 @@
       "target": "n4",
       "points": [
         {
-          "x": 380,
-          "y": 94
+          "x": 260,
+          "y": 82.11
         },
         {
           "x": 440,
-          "y": 94
+          "y": 82.11
         },
         {
           "x": 440,
-          "y": 2014
+          "y": 350
         },
         {
-          "x": 702,
-          "y": 2014
+          "x": 582,
+          "y": 350
         }
       ]
     },
@@ -689,20 +697,20 @@
       "target": "n5",
       "points": [
         {
-          "x": 380,
-          "y": 99
+          "x": 260,
+          "y": 158.56
         },
         {
-          "x": 420,
-          "y": 99
+          "x": 360,
+          "y": 158.56
         },
         {
-          "x": 420,
-          "y": 2294
+          "x": 360,
+          "y": 1454
         },
         {
-          "x": 702,
-          "y": 2294
+          "x": 582,
+          "y": 1454
         }
       ]
     },
@@ -720,19 +728,19 @@
       "target": "n6",
       "points": [
         {
-          "x": 380,
-          "y": 101
+          "x": 260,
+          "y": 225.44
         },
         {
-          "x": 410,
-          "y": 101
+          "x": 290,
+          "y": 225.44
         },
         {
-          "x": 410,
+          "x": 290,
           "y": 2417
         },
         {
-          "x": 702,
+          "x": 582,
           "y": 2417
         }
       ]
@@ -751,20 +759,20 @@
       "target": "n7",
       "points": [
         {
-          "x": 380,
-          "y": 97
+          "x": 260,
+          "y": 187.22
         },
         {
-          "x": 430,
-          "y": 97
+          "x": 330,
+          "y": 187.22
         },
         {
-          "x": 430,
-          "y": 2154
+          "x": 330,
+          "y": 1874
         },
         {
-          "x": 702,
-          "y": 2154
+          "x": 582,
+          "y": 1874
         }
       ]
     },
@@ -782,20 +790,20 @@
       "target": "n8",
       "points": [
         {
-          "x": 380,
-          "y": 80
+          "x": 260,
+          "y": 168.11
         },
         {
-          "x": 500,
-          "y": 80
+          "x": 350,
+          "y": 168.11
         },
         {
-          "x": 500,
-          "y": 1174
+          "x": 350,
+          "y": 1594
         },
         {
-          "x": 702,
-          "y": 1174
+          "x": 582,
+          "y": 1594
         }
       ]
     },
@@ -813,20 +821,20 @@
       "target": "n9",
       "points": [
         {
-          "x": 380,
-          "y": 74
+          "x": 260,
+          "y": 101.22
         },
         {
-          "x": 530,
-          "y": 74
+          "x": 420,
+          "y": 101.22
         },
         {
-          "x": 530,
-          "y": 754
+          "x": 420,
+          "y": 614
         },
         {
-          "x": 702,
-          "y": 754
+          "x": 582,
+          "y": 614
         }
       ]
     },
@@ -844,20 +852,12 @@
       "target": "n10",
       "points": [
         {
-          "x": 380,
-          "y": 83
+          "x": 260,
+          "y": 63
         },
         {
-          "x": 490,
-          "y": 83
-        },
-        {
-          "x": 490,
-          "y": 1314
-        },
-        {
-          "x": 702,
-          "y": 1314
+          "x": 582,
+          "y": 63
         }
       ]
     }

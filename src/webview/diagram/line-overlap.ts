@@ -12,8 +12,15 @@ export const SAME_TRACK = 1;
 export const TOUCH = 2;
 /** Two lines that start or end at one point (a vertex of a decision, a port) may run together this far from it (px): it may have more lines than places for them. */
 export const SHARED_END = 24;
+/** Stretches less than this far apart (px) over more than `NEAR_LENGTH` px look like one line. */
+export const NEAR = 4;
+export const NEAR_LENGTH = 24;
+/** Stretches nearer than `KEEP_APART` over this length or less are left as they are (px). */
+export const SHORT = 12;
 /** The least distance wanted between parallel lines that run side by side (px); a stretch is moved this far first. */
 export const KEEP_APART = 8;
+/** The farthest a stretch is moved (px). */
+const FARTHEST = 96;
 /** An end moved along its node's side keeps this far from the corners (px). */
 const END_CORNER = 8;
 /** A neighbouring stretch must keep at least this much of its length when a stretch is moved (px). */
@@ -27,8 +34,8 @@ function fromSharedEnd(a: readonly Pt[], m: number, b: readonly Pt[], n: number)
   return ends(a, m).some((p) => ends(b, n).some((q) => Math.abs(p.x - q.x) <= SAME_TRACK && Math.abs(p.y - q.y) <= SAME_TRACK));
 }
 
-/** The length by which stretches of `a` and `b` that are at most `track` px apart overlap, the longest such stretch; 0 for a touch, or for `SHARED_END` px from an end they share. `only`: just that stretch of `a`. */
-export function overlapBetween(a: readonly Pt[], b: readonly Pt[], track = SAME_TRACK, only?: number): number {
+/** The length by which stretches of `a` and `b` that are at most `track` px apart overlap, the longest such stretch; 0 for `touch` px or less, or for `SHARED_END` px from an end they share. `only`: just that stretch of `a`. */
+export function overlapBetween(a: readonly Pt[], b: readonly Pt[], track = SAME_TRACK, only?: number, touch = TOUCH): number {
   let best = 0;
   for (let m = only ?? 1; m < (only === undefined ? a.length : only + 1); m++) for (let n = 1; n < b.length; n++) {
     const p = a[m - 1]!, q = a[m]!, r = b[n - 1]!, t = b[n]!, h = flat(p, q);
@@ -36,20 +43,29 @@ export function overlapBetween(a: readonly Pt[], b: readonly Pt[], track = SAME_
     const [u, v] = h ? [p.y, r.y] : [p.x, r.x];
     if (Math.abs(u - v) > track) continue;
     const len = h ? Math.min(Math.max(p.x, q.x), Math.max(r.x, t.x)) - Math.max(Math.min(p.x, q.x), Math.min(r.x, t.x)) : Math.min(Math.max(p.y, q.y), Math.max(r.y, t.y)) - Math.max(Math.min(p.y, q.y), Math.min(r.y, t.y));
-    if (len > TOUCH && len > best && !(len <= SHARED_END && fromSharedEnd(a, m, b, n))) best = len;
+    if (len > touch && len > best && !(len <= SHARED_END && fromSharedEnd(a, m, b, n))) best = len;
   }
   return Math.round(best);
 }
 
-/** The pairs of routes (by index) that have a stretch on one track, with the length of the longest common stretch. */
+/** The length over which `a` and `b` are read as one line: on one track, or less than `NEAR` px apart over more than `NEAR_LENGTH` px; 0 when they are told apart. */
+export const readAsOne = (a: readonly Pt[], b: readonly Pt[], only?: number): number => overlapBetween(a, b, SAME_TRACK, only) || overlapBetween(a, b, NEAR - 0.01, only, NEAR_LENGTH);
+/** The length over which `a` and `b` run side by side nearer than `KEEP_APART`. */
+const crowded = (a: readonly Pt[], b: readonly Pt[], only?: number): number => overlapBetween(a, b, KEEP_APART - 0.01, only, SHORT);
+
+interface Bounds { x0: number; x1: number; y0: number; y1: number }
+const boundsOf = (r: readonly Pt[]): Bounds => ({ x0: Math.min(...r.map((p) => p.x)), x1: Math.max(...r.map((p) => p.x)), y0: Math.min(...r.map((p) => p.y)), y1: Math.max(...r.map((p) => p.y)) });
+/** Whether two bounds are more than `by` px from each other. */
+const apart = (p: Bounds, q: Bounds, by: number): boolean => p.x0 > q.x1 + by || q.x0 > p.x1 + by || p.y0 > q.y1 + by || q.y0 > p.y1 + by;
+
+/** The pairs of routes (by index) that are read as one line over some length (`readAsOne`), with that length. */
 export function overlapsOf(routes: readonly (readonly Pt[])[], pairs?: (i: number, j: number) => boolean): { a: number; b: number; len: number }[] {
   const out: { a: number; b: number; len: number }[] = [];
-  const bounds = routes.map((r) => ({ x0: Math.min(...r.map((p) => p.x)), x1: Math.max(...r.map((p) => p.x)), y0: Math.min(...r.map((p) => p.y)), y1: Math.max(...r.map((p) => p.y)) }));
+  const bounds = routes.map(boundsOf);
   for (let i = 0; i < routes.length; i++) for (let j = i + 1; j < routes.length; j++) {
-    const p = bounds[i]!, q = bounds[j]!;
-    if (p.x0 > q.x1 + SAME_TRACK || q.x0 > p.x1 + SAME_TRACK || p.y0 > q.y1 + SAME_TRACK || q.y0 > p.y1 + SAME_TRACK) continue;
+    if (apart(bounds[i]!, bounds[j]!, NEAR)) continue;
     if (pairs && !pairs(i, j)) continue;
-    const len = overlapBetween(routes[i]!, routes[j]!);
+    const len = readAsOne(routes[i]!, routes[j]!);
     if (len > 0) out.push({ a: i, b: j, len });
   }
   return out;
@@ -65,6 +81,8 @@ export interface OverlapItem {
   lockStart?: boolean; lockEnd?: boolean;
   /** The route in the file, when a pass of the drawing changed it: the first place to go back to. */
   stored?: readonly Pt[] | undefined;
+  /** The other nodes: a changed route does not run along their borders more than before. */
+  borders?: readonly Box[];
   /** Whether a changed route is still a good line (fits its ends, runs through no node). */
   ok: (pts: Pt[]) => boolean;
 }
@@ -104,41 +122,73 @@ function jogged(it: OverlapItem, d: number, start: boolean): Pt[] | undefined {
   return it.ok(out) ? out : undefined;
 }
 
+/** The length over which `r` runs along a border of `boxes`, nearer than KEEP_APART. */
+function hugging(r: readonly Pt[], boxes: readonly Box[]): number {
+  let n = 0;
+  for (let i = 1; i < r.length; i++) {
+    const p = r[i - 1]!, q = r[i]!, h = flat(p, q), v = h ? p.y : p.x, lo = h ? Math.min(p.x, q.x) : Math.min(p.y, q.y), hi = h ? Math.max(p.x, q.x) : Math.max(p.y, q.y);
+    for (const b of boxes) {
+      const [a0, a1, s0, s1] = h ? [b.y, b.y + b.h, b.x, b.x + b.w] : [b.x, b.x + b.w, b.y, b.y + b.h];
+      if (Math.abs(v - a0) < KEEP_APART || Math.abs(v - a1) < KEEP_APART) n += Math.max(0, Math.min(hi, s1) - Math.max(lo, s0));
+    }
+  }
+  return n;
+}
+
 const lexLess = (a: readonly number[], b: readonly number[]): boolean => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i]! < b[i]!; return false; };
 const crossings = (r: readonly Pt[], others: readonly (readonly Pt[])[]) => others.reduce((n, o) => n + Number(routesCross(r, o)), 0);
 
 /**
- * Moves stretches of automatic lines off the tracks of other lines: each stretch that lies on another line's track goes to the nearest
- * track (KEEP_APART first, then farther) where it overlaps nothing and crosses nothing more than before. Whatever cannot move stays.
+ * Moves stretches of automatic lines away from other lines: each stretch on another line's track, or nearer than KEEP_APART beside it, goes
+ * to the nearest place where it is told apart. A crossing more is taken only for a pair that is no longer on one track. Whatever cannot move stays.
  * The routes of `items` are changed in place.
  */
 export function separateOverlaps(items: OverlapItem[], skip?: (i: number, j: number) => boolean): void {
-  for (let round = 0; round < 6; round++) {
+  const bounds = items.map((x) => boundsOf(x.pts));
+  // Small moves first: of two lines the one that has room on its own side moves, and only then one passes over the other.
+  for (const most of [KEEP_APART - 0.01, FARTHEST]) for (let round = 0; round < 6; round++) {
     let moved = false;
     for (let a = 0; a < items.length; a++) {
       const it = items[a]!;
       if (!it.movable || it.pts.length < 2) continue;
-      const others = items.filter((_, k) => k !== a && !(skip && skip(a, k))).map((x) => x.pts);
-      const hits = (r: readonly Pt[], track: number) => others.reduce((n, o) => n + overlapBetween(r, o, track), 0);
-      if (!hits(it.pts, SAME_TRACK)) continue;
+      const reach = boundsOf(it.stored ? [...it.pts, ...it.stored] : it.pts);
+      // Only lines a changed route can come near to: a stretch moves at most FARTHEST px.
+      const others = items.filter((x, k) => k !== a && !apart(reach, bounds[k]!, FARTHEST + KEEP_APART) && !(skip && skip(a, k))).map((x) => x.pts);
+      if (!others.some((o) => overlapBetween(it.pts, o) > 0 || crowded(it.pts, o) > 0)) continue;
+      const sum = (f: (o: readonly Pt[]) => number) => others.reduce((n, o) => n + f(o), 0);
+      // How bad a route is, worst first: on another line's track, read as one with it, nearer than wanted.
+      const levelOf = (r: readonly Pt[]) => [sum((o) => overlapBetween(r, o)), sum((o) => readAsOne(r, o)), sum((o) => crowded(r, o))];
+      const on = (r: readonly Pt[]) => others.filter((o) => overlapBetween(r, o) > 0).length;
+      const now = levelOf(it.pts);
       const base = crossings(it.pts, others);
-      const now = hits(it.pts, SAME_TRACK), pairsNow = others.filter((o) => overlapBetween(it.pts, o) > 0).length;
+      const along = hugging(it.pts, it.borders ?? []);
+      // Two lines that end at different points of a side do not get one point.
+      const meets = (r: readonly Pt[]) => [r[0]!, r[r.length - 1]!].reduce((n, p) => n + others.filter((o) => [o[0]!, o[o.length - 1]!].some((q) => Math.abs(p.x - q.x) <= SAME_TRACK && Math.abs(p.y - q.y) <= SAME_TRACK)).length, 0);
+      const shared = meets(it.pts);
       let best = undefined as { r: Pt[]; key: number[] } | undefined;
       const consider = (r: Pt[] | undefined, far: number) => {
-        if (!r) return;
-        const over = hits(r, SAME_TRACK);
-        if (over >= now) return;
-        // An overlap is worse than a crossing: a crossing more is accepted for each pair of lines that no longer overlap.
+        if (!r || far > most) return;
+        const level = levelOf(r);
+        if (!lexLess(level, now) || meets(r) > shared || hugging(r, it.borders ?? []) > along) return;
+        // An overlap is worse than a crossing: a crossing more is accepted for each pair of lines no longer on one track, not for a distance.
         const cross = crossings(r, others) - base;
-        if (cross > pairsNow - others.filter((o) => overlapBetween(r, o) > 0).length) return;
-        const key = [over, cross, Math.max(0, r.length - it.pts.length), hits(r, KEEP_APART - 1), far];
+        if (cross > on(it.pts) - on(r)) return;
+        const key = [...level.slice(0, 2), cross, Math.max(0, r.length - it.pts.length), level[2]!, far];
         if (!best || lexLess(key, best.key)) best = { r, key };
       };
       if (it.stored) consider(it.stored.map((p) => ({ x: p.x, y: p.y })), 0);
       const last = it.pts.length - 1;
-      const onTrack = (i: number) => i >= 1 && i <= last && others.some((o) => overlapBetween(it.pts, o, SAME_TRACK, i) > 0);
+      const onTrack = (i: number) => i >= 1 && i <= last && others.some((o) => overlapBetween(it.pts, o, SAME_TRACK, i) > 0 || crowded(it.pts, o, i) > 0);
       for (let i = 1; i <= last; i++) {
-        const steps = onTrack(i) ? [KEEP_APART, -KEEP_APART, 16, -16, 24, -24, 32, -32, 48, -48, 64, -64, 96, -96] : [];
+        const steps = onTrack(i) ? [KEEP_APART, -KEEP_APART, 16, -16, 24, -24, 32, -32, 48, -48, 64, -64, FARTHEST, -FARTHEST] : [];
+        // Exactly as far as wanted from each line it runs too near to.
+        if (steps.length) {
+          const p = it.pts[i - 1]!, q = it.pts[i]!, level = flat(p, q), at = level ? p.y : p.x;
+          for (const o of others) for (let n = 1; n < o.length; n++) if (flat(o[n - 1]!, o[n]!) === level) {
+            const v = level ? o[n]!.y : o[n]!.x;
+            if (Math.abs(v - at) < 2 * KEEP_APART) for (const d of [v - KEEP_APART - at, v + KEEP_APART - at]) if (d !== 0 && !steps.includes(d)) steps.push(d);
+          }
+        }
         // The first stretch lies on that of another line from the same end: the line turns off nearer to the end.
         const h = flat(it.pts[i - 1]!, it.pts[i]!), at = (p: Pt) => (h ? p.y : p.x);
         for (const [end, leg] of [[0, 1], [last, last]] as const) if (i === (end ? last - 1 : 2) && i !== leg && onTrack(leg)) {
@@ -151,7 +201,7 @@ export function separateOverlaps(items: OverlapItem[], skip?: (i: number, j: num
           if (i === last) consider(jogged(it, d, false), Math.abs(d));
         }
       }
-      if (best) { it.pts.splice(0, it.pts.length, ...best.r); moved = true; }
+      if (best) { it.pts.splice(0, it.pts.length, ...best.r); bounds[a] = boundsOf(it.pts); moved = true; }
     }
     if (!moved) break;
   }
