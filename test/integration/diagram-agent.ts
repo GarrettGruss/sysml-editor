@@ -6,6 +6,7 @@ import type { DiagramDoc, Metrics, PickItem, TestApi } from "./index.js";
 import type { Ctx } from "./diagram-interaction.js";
 import { elementRoots } from "./tree-util.js";
 import { layoutClosedTests } from "./layout-closed.js";
+import { buildDiagramsTests } from "./build-diagrams.js";
 
 type Test = [name: string, fn: () => Promise<void>];
 
@@ -399,6 +400,7 @@ export function agentTests(c: Ctx): Test[] {
       }
     }],
     ...layoutClosedTests(c),
+    ...buildDiagramsTests(c),
   ];
 }
 

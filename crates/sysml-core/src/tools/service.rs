@@ -475,6 +475,9 @@ pub fn summary(ctx: &ToolContext, plan: &Plan, extra: Vec<(&str, Value)>) -> Val
     if !skipped.is_empty() {
         m.insert("diagramFilesNotUpdated".into(), json!(skipped));
     }
+    if !plan.diagram_list_notes.is_empty() {
+        m.insert("diagramListNotes".into(), json!(plan.diagram_list_notes));
+    }
     for (k, v) in extra {
         m.insert(k.to_string(), v);
     }

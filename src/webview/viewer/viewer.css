@@ -36,7 +36,7 @@ body { display: flex; flex-direction: column; font-family: var(--vscode-font-fam
 #status a { margin-left: 8px; }
 .stage .diagram g[data-node], .stage .diagram g[data-edge] { cursor: pointer; }
 .stage .diagram g[data-node]:focus-visible, .stage .diagram g[data-edge]:focus-visible { outline: 2px dashed var(--vscode-focusBorder); outline-offset: 2px; }
-.stage .diagram :is(g[data-selected] :is(rect, path, polygon, ellipse, polyline), g[data-context][data-selected] > line) { stroke: var(--vscode-focusBorder); stroke-width: 3; }
+.stage .diagram g[data-selected] :is(rect, path, polygon, ellipse, polyline) { stroke: var(--vscode-focusBorder); stroke-width: 3; }
 .drill-strip { position: static; }
 .drill-strip[hidden] { display: none; }
 .drill-strip .drill-btn, .drill-strip .drill-level { min-height: 44px; min-width: 44px; }

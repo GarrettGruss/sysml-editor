@@ -47,6 +47,8 @@ jobs:
             exit 1
           fi
           target/debug/sysml physical check --project architecture
+          # The listed diagrams of architecture/ match the model and meet the layout bar (add-layout-groups D218).
+          target/debug/sysml diagrams check --project architecture
 
   # D128/#546: `sysml server` listens on a named pipe on Windows; the end-to-end tests run there.
   rust-windows:

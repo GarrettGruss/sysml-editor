@@ -67,6 +67,12 @@ export class DiagramFiles implements vscode.Disposable {
     return this.filter(vscode.workspace.asRelativePath(uri, false));
   }
 
+  /** The `diagrams.toml` files of the workspace's projects, with the excludes of the diagram files. */
+  async lists(): Promise<vscode.Uri[]> {
+    const found = await Promise.resolve(vscode.workspace.findFiles("**/diagrams.toml", HIDDEN_FOLDERS_GLOB));
+    return found.filter((u) => !this.excluded(u));
+  }
+
   private drop(uri: vscode.Uri): void {
     this.latest.set(uri.toString(), ++this.counter);
     this.index.delete(uri.toString());
