@@ -432,7 +432,7 @@ export function registerDiagramCommands(deps: DiagramCommandDeps): vscode.Dispos
       registerCommand(`sysml.diagram.${name}`, (row?: unknown, rows?: unknown) => {
         // From the row menu of the Diagram Outline: the row (or the selected rows it is one of), in the diagram the outline shows.
         const target = outlineTarget(row, rows);
-        const doc = target ? deps.diagrams.openDocument(target.key) : active();
+        const doc = target ? deps.diagrams.documentOf(target.key) : active();
         if (!doc) { void showInfo("Open a diagram first."); return; }
         return deps.diagrams.userNodeCommand(doc, command, target?.ids);
       })),

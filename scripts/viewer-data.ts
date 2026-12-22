@@ -8,8 +8,11 @@ import { idResolverFromSidecar } from "../src/diagram/allocation-lines.js";
 import { KIND_LABELS } from "../src/diagram/new-diagram.js";
 import { indexFromDocuments } from "../src/client/documents-index.js";
 import type { DocumentsResult } from "../src/client/server-index.js";
+import { DiagramFileIndex } from "../src/diagram/diagram-index.js";
+import { drillContext, insideCandidates, originOf, parentOf, pathOf, type PathLevel } from "../src/diagram/inside.js";
+import { makeSourceMapper } from "../src/diagram/resolve.js";
 import { resolveLinkedDiagram, type LinkContext } from "../src/markdown/resolve.js";
-import { FORMAT_VERSION, detailsOf, type Manifest } from "../src/webview/viewer/data.js";
+import { FORMAT_VERSION, detailsOf, type Levels, type Manifest, type PathData } from "../src/webview/viewer/data.js";
 
 // Usage: npx tsx scripts/viewer-data.ts <runDir> <caseDir>
 // Writes <caseDir>/viewer/{manifest.json,diagrams/<id>.json,details/<id>.json} (D253) for the .sysmld files of a run:
@@ -99,6 +102,33 @@ async function build(root: string, caseDir: string, sidecar: string | undefined)
     if (size > MAX_DIAGRAM_BYTES) throw new Error(`${rel}: view model and details are ${size} bytes, over ${MAX_DIAGRAM_BYTES}`);
     total += size;
     manifest.diagrams.push({ id, title: vm.frame?.title ?? path.basename(id), kind: vm.kind, kindLabel: KIND_LABELS[vm.kind].label, root: vm.root });
+  }
+  // What is inside which node, the owners of each root and the parent diagram (D255): the editor's own functions, run once here.
+  const rootUri = pathToFileURL(root).href;
+  const uriOf = (id: string): string => pathToFileURL(path.join(root, `${id}.sysmld`)).href;
+  const fileIndex = new DiagramFileIndex();
+  for (const d of manifest.diagrams) fileIndex.set(uriOf(d.id), readFileSync(path.join(root, `${d.id}.sysmld`), "utf8"));
+  const idOf = new Map(manifest.diagrams.map((d) => [uriOf(d.id), d.id] as const));
+  const ids = (uris: readonly string[]): string[] => uris.flatMap((u) => { const i = idOf.get(u); return i === undefined ? [] : [i]; });
+  const drill = drillContext(fileIndex, index, (u) => makeSourceMapper(rootUri, u));
+  for (const d of manifest.diagrams) {
+    const uri = uriOf(d.id), got = drill.diagram(uri);
+    const levels: Levels = { inside: {}, path: [], parent: [] };
+    const levelsOf = (path: PathLevel[]): PathData[] => path.map((l) => ({ label: l.label, ...(l.qualifiedName !== undefined ? { qualifiedName: l.qualifiedName } : {}), ...(l.uri || l.choose ? { to: ids(l.choose ? l.choose.map((c) => c.uri) : [l.uri!]) } : {}) }));
+    const own = pathOf(drill, got?.root);
+    for (const n of got?.doc.nodes ?? []) {
+      const el = got?.elementOf(n.id);
+      const cand = el ? insideCandidates(index, el, drill.rootedAt).filter((c) => c.uri !== uri) : [];
+      if (!cand.length) continue;
+      // The editor's path with this node as the origin, without the part before it: that one depends on how the reader got to this diagram.
+      const way = pathOf(drill, drill.diagram(cand[0]!.uri)?.root, originOf(drill, uri, n.id)).slice(Math.max(1, own.length));
+      levels.inside[n.id] = { to: ids(cand.map((c) => c.uri)), ...(cand[0]!.viaDefinition ? { viaDefinition: true } : {}), path: levelsOf(way) };
+    }
+    levels.path = levelsOf(own);
+    const up = parentOf(drill, got?.root);
+    const list = !up ? [] : "choose" in up ? up.choose : [up];
+    levels.parent = list.flatMap((p) => { const i = idOf.get(p.uri); return i === undefined ? [] : [{ diagram: i, ...(p.nodeId !== undefined ? { node: p.nodeId } : {}) }]; });
+    d.levels = levels;
   }
   total += await write("manifest.json", manifest);
   if (total > MAX_CASE_BYTES) throw new Error(`the viewer data is ${total} bytes, over ${MAX_CASE_BYTES}`);

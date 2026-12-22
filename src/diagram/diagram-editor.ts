@@ -1127,7 +1127,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   }
 
   /** The open diagram with this key. */
-  openDocument(key: string): SysmlDiagramDocument | undefined { return this.docs.get(key); }
+  documentOf(key: string): SysmlDiagramDocument | undefined { return this.docs.get(key); }
 
   /** Run a command of the user on the nodes `ids` and say what it did, from the label of the edit it made. */
   private async sayCommand(doc: SysmlDiagramDocument, p: Panel | undefined, ids: readonly string[], run: () => unknown): Promise<void> {
