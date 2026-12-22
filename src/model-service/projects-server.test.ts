@@ -69,6 +69,24 @@ describe("edits with several projects", () => {
     otherIsUntouched();
   });
 
+  test("open diagrams follow a rename and its undo; that of a copy does not", async () => {
+    const { svc, el, otherIsUntouched } = await open();
+    for (const p of ["lib", "app", "other"]) host.addDiagram(host.uri(`${p}/d.sysmld`), host.diagramDisk.get(host.uri(`${p}/d.sysmld`))!, true);
+    const shows = (p: string, qn: string) => host.diagramMemory.get(host.uri(`${p}/d.sysmld`))!.nodes.some((n) => n.ref === qn);
+    const r = await svc.rename({ element: el("lib", "Vehicle::Engine") }, "Motor");
+    if (!r.ok) throw new Error(r.reason);
+    expect([shows("lib", "Vehicle::Motor"), shows("app", "Vehicle::Motor"), shows("other", "Vehicle::Motor")]).toEqual([true, true, false]);
+    await svc.undo(r);
+    expect([shows("lib", "Vehicle::Engine"), shows("app", "Vehicle::Engine"), shows("other", "Vehicle::Engine")]).toEqual([true, true, true]);
+    // No dependent: the diagram of the copy follows an edit of the copy all the same.
+    const r2 = await svc.rename({ element: el("other", "Vehicle::Engine") }, "Motor");
+    if (!r2.ok) throw new Error(r2.reason);
+    expect([shows("lib", "Vehicle::Motor"), shows("other", "Vehicle::Motor")]).toEqual([false, true]);
+    await svc.undo(r2);
+    expect(shows("other", "Vehicle::Engine")).toBe(true);
+    otherIsUntouched();
+  });
+
   test("a rename from the dependent, of its copy of the element, is made in the element's own project", async () => {
     const { svc, el, otherIsUntouched } = await open();
     const r = await svc.rename({ element: el("app", "Vehicle::Engine") }, "Motor");

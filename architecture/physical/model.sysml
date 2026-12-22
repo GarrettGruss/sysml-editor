@@ -4982,10 +4982,10 @@ package PhysicalModel {
         }
     }
     part src_extension {
-        // hash: d2d27838e692a10e
+        // hash: b6678180444c9447
         @CodeRef { path = "src/extension.ts"; symbol = "src/extension"; 'language' = "typescript"; }
         action activate {
-            // hash: 23795b4727d509d4
+            // hash: 0492b2b543d2fec5
             @CodeRef { path = "src/extension.ts"; symbol = "src/extension#activate"; 'language' = "typescript"; }
         }
         action deactivate {
@@ -5331,7 +5331,7 @@ package PhysicalModel {
         }
     }
     part src_model_service_service {
-        // hash: 25330e3807e8fac3
+        // hash: 00b043fb3833aad3
         @CodeRef { path = "src/model-service/service.ts"; symbol = "src/model-service/service"; 'language' = "typescript"; }
         action commonOwner {
             // hash: 244c347eeff912b6
@@ -5403,7 +5403,7 @@ package PhysicalModel {
         }
     }
     part src_model_service_vscode_host {
-        // hash: 2947d49072d209a8
+        // hash: 9a2d31c29659fbfb
         @CodeRef { path = "src/model-service/vscode-host.ts"; symbol = "src/model-service/vscode-host"; 'language' = "typescript"; }
         action showFailure {
             // hash: 74a8de4e46ef02ba
