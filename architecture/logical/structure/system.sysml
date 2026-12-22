@@ -17,12 +17,12 @@ package SystemStructure {
     doc /* The structure of the SysML Editor: its subsystems and the interfaces between them. The interfaces with people and outside systems are in Context. */
 
     #System part def SysMLEditor {
-        doc /* The SysML Editor lets people and AI agents write, check and draw SysML v2 models (the modelling language of systems engineering) as text, diagrams and requirements tables, inside VS Code or from a command line, and keeps the text and the graphical editors in agreement. It is made of eleven subsystems: a Rust engine (core library, language server, command line, physical tool), the VS Code extension host with three pages it opens, a server for agents, a viewer for published results, and the tooling that builds and releases it. */
+        doc /* The SysML Editor lets people and AI agents write, check and draw SysML v2 models (the modelling language of systems engineering) as text, diagrams and requirements tables, inside VS Code or from a command line. One principle governs every change to a model: the server plans it as text edits, the editor applies them (without an editor, the server, the command line or the bridge write the files themselves) and the text is saved at once, so the text and the graphical editors never disagree; only the layout and style of a diagram stay in memory until the diagram is saved. It is made of eleven subsystems that run in a few programs. Five parts are one program, the binary sysml: the core library, the language server, the command line, the physical tool and the Rust bridge of the agent server. VS Code's extension starts it as the language server, once for each VS Code window; a person, script, pipeline or agent starts it for one command, or an agent starts it as the bridge (sysml mcp). The extension host and most of the agent server are one Node.js program in each VS Code window. The pages run in sandboxed windows: the host opens four (the diagram and requirements pages, which are subsystems, and the Properties and Search views, which belong to the host), VS Code itself opens the Markdown preview and loads the plugin and script that the extension adds, and the gallery viewer is a page in a browser. The Node bridge (dist/mcp-bridge.js) is a small separate program that an agent starts. Building and releasing run on GitHub and on a developer's computer. */
         part rustCore : RustCore {
             doc /* The core: the Rust library that reads SysML text, holds the model, checks it, plans edits and runs the agent tools. It has no user interface. */
         }
         part languageServer : LanguageServer {
-            doc /* The language server: one program for each workspace, which the extension host starts and which answers the editor about the files that are open, including text not yet saved. */
+            doc /* The language server: one program for each VS Code window (several can serve one folder), which the extension host starts and which answers the editor about the files that are open, including text not yet saved. It is the binary sysml run as sysml server. */
         }
         part cli : Cli {
             doc /* The command line: the same model operations as the editor, as the program sysml, for people, scripts, pipelines and agents. */
@@ -92,7 +92,7 @@ package SystemStructure {
         bind fileAccessMcpServer = mcpServer.fileAccessMcpServer;
         port fileReadingMarkdownPreview : WorkspaceFileReadingPort;
         bind fileReadingMarkdownPreview = markdownPreview.fileReadingMarkdownPreview;
-        port workflowHosting : WorkflowHostingPort;
+        port workflowHosting : ~WorkflowHostingPort;
         bind workflowHosting = buildRelease.workflowHosting;
         port releaseDownload : ReleaseDownloadPort;
         bind releaseDownload = buildRelease.releaseDownload;
@@ -105,7 +105,7 @@ package SystemStructure {
         interface commandLineInvocation : CommandLineInvocation connect extensionHost.commandLineInvocation to cli.commandLineInvocation;
         interface buildCommandLineInvocation : CommandLineInvocation connect buildRelease.commandLineInvocation to cli.commandLineInvocation;
         interface viewerCommandLineInvocation : CommandLineInvocation connect webViewer.commandLineInvocation to cli.commandLineInvocation;
-        interface bridgeCommandHosting : BridgeCommandHosting connect mcpServer.bridgeCommandHosting to cli.bridgeCommandHosting;
+        interface bridgeCommandHosting : BridgeCommandHosting connect cli.bridgeCommandHosting to mcpServer.bridgeCommandHosting;
         interface serverCoreCalls : ServerCoreCalls connect languageServer.serverCoreCalls to rustCore.serverCoreCalls;
         interface serverPhysicalCalls : ServerPhysicalCalls connect languageServer.serverPhysicalCalls to sysmlPhysical.serverPhysicalCalls;
         interface physicalCoreCalls : PhysicalCoreCalls connect sysmlPhysical.physicalCoreCalls to rustCore.physicalCoreCalls;

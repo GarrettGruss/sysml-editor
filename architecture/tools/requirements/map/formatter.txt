@@ -1,0 +1,31 @@
+L FMT-01 | Formatter | crates/sysml-core/src/format/rules.rs | is_body_brace | indentation and brace rules
+L FMT-02 | Formatter | crates/sysml-core/src/format/rules.rs | spacing | spacing in declarations
+L FMT-03 | Formatter | crates/sysml-core/src/format/rules.rs | is_expr_kind | expressions keep their operators
+L FMT-04 | Formatter | crates/sysml-core/src/format/rules.rs | body_layout | one member per line, short bodies kept
+L FMT-05 | Formatter | crates/sysml-core/src/format/trivia.rs | Emitter | blank lines, trailing whitespace, line endings, file end
+L FMT-06 | Formatter | crates/sysml-core/src/format/rules.rs | safe_join | line breaks inside a declaration kept
+L FMT-07 | PlanCore | crates/sysml-core/src/edit/decl.rs | decl_start | declaration text composed in the formatter's layout
+L FMT-08 | Formatter | crates/sysml-core/src/format/trivia.rs | trim_comment | comments and bodies kept
+L FMT-09 | Formatter | crates/sysml-core/src/format/mod.rs | format_text | format_text safety check of tokens and tree
+L FMT-10 | CheckAndFormat | crates/sysml-cli/src/fmt_cmd.rs | Changed | element IDs kept when a name changed in text
+L FMT-10 | FormatService | crates/sysml-ls/src/format.rs | own_format_config | formatting through the server keeps the IDs
+L FMT-11 | Formatter | crates/sysml-core/src/format/mod.rs | format_text | format_text is idempotent
+L FMT-12 | Formatter | crates/sysml-core/src/format/mod.rs | FormatError | FormatError for a syntax error in the input
+L FMT-12 | CheckAndFormat | crates/sysml-cli/src/fmt_cmd.rs | own_files | skipped files with their first error
+L FMT-13 | CheckAndFormat | crates/sysml-cli/src/fmt_cmd.rs | own_files | sysml fmt over the project's own files
+L FMT-14 | CheckAndFormat | crates/sysml-cli/src/fmt_cmd.rs | run | --check
+L FMT-15 | CheckAndFormat | crates/sysml-cli/src/fmt_cmd.rs | run_stdin | --stdin
+L FMT-16 | Dispatch | crates/sysml-cli/src/args.rs | Format | alias format of fmt
+L FMT-17 | FormatService | crates/sysml-ls/src/format.rs | own_format_config | whole file and range formatting of the project's own files
+L FMT-17 | Activation | package.json | "sysml.format | no format-on-save default contributed
+L FMT-18 | EditRequests | src/client/format-commands.ts | FormatTextEdit | Format Project as one edit with counts
+L FMT-19 | EditRequests | src/client/format-commands.ts | FormatTextEdit | List files to format
+L FMT-20 | FormatService | crates/sysml-ls/src/format.rs | own_format_config | indent from [format] indent, else the editor's tab size
+L FMT-20 | CheckAndFormat | crates/sysml-cli/src/fmt_cmd.rs | own_files | indent from the file's own unit
+L FMT-21 | CheckReport | crates/sysml-core/src/check.rs | FORMAT_DRIFT_CODE | format-drift hint in the problem list
+L FMT-22 | Manifest | crates/sysml-core/src/manifest.rs | FormatCheck | [format] check level
+L FMT-22 | CheckReport | crates/sysml-core/src/check.rs | FORMAT_DRIFT_CODE | drift reported at the configured level
+L FMT-22 | CheckAndFormat | crates/sysml-cli/src/check_cmd.rs | drift | drift level applied in the command
+L FMT-18 | FormatService | crates/sysml-ls/src/format.rs | format_project | the project format request
+L FMT-19 | FormatService | crates/sysml-ls/src/format.rs | format_project | the list of files that would change
+L FMT-21 | CheckAndFormat | crates/sysml-cli/src/check_cmd.rs | drift | the hint in the command

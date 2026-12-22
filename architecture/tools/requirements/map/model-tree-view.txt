@@ -1,0 +1,45 @@
+L MTV-01 | ModelTreeView | src/tree/tree-provider.ts | DIAGRAM_VIEW_TYPE_ID | native TreeDataProvider with the Elements, Diagrams and All views
+L MTV-01 | ModelTreeView | src/tree/filters.ts | TreeFilters | view filter kept per workspace
+L MTV-02 | ModelTreeView | src/tree/tree-model.ts | FolderEnv | folders without files shown dimmed with their description
+L MTV-03 | ModelTreeView | src/tree/tree-model.ts | DIAGRAM_KIND_LABELS | tree node label, kind icon and type description
+L MTV-04 | ModelTreeView | src/tree/tree-provider.ts | revealNode | selecting a node reveals the declaration in the text editor
+L MTV-05 | ModelTreeView | src/tree/tree-provider.ts | fireTargeted | the change emitter fires for the affected nodes only
+L MTV-05 | ModelMirror | src/client/server-index.ts | changedOnDisk | model/changed tells the views which documents changed
+L MTV-06 | ModelTreeView | src/tree/tree-provider.ts | TreeFilter | sysml.tree.followCursor reveal and select
+L MTV-07 | ModelTreeView | src/tree/rescan-scheduler.ts | commonFolder | file-system events and a bounded re-read of a new folder
+L MTV-08 | SidebarViews | src/tree/search-view.ts | SEARCH_VIEW_ID | search box above the tree
+L MTV-08 | ModelTreeView | src/tree/tree-model.ts | path | name filter with the path to each match
+L MTV-09 | ModelService | src/model-service/delete-file.ts | FileReferences | Delete File with the references that will no longer resolve
+L MTV-10 | DiagramEditorPanel | src/diagram/commands.ts | showInDiagram | Show in Diagram, Add to Diagram, New Diagram from an element
+L MTV-10 | DiagramEditorPanel | src/diagram/diagram-editor.ts | followSelection | the tree follows a node selected in a diagram
+L MTV-11 | ModelEditHost | src/model-service/commands.ts | deleteFile | add child, rename and delete from the tree
+L MTV-11 | ModelService | src/model-service/service.ts | STALE_PLAN | the operations go through the server plan
+L MTV-12 | ModelTreeView | src/tree/tree-provider.ts | ModelTreeDragAndDrop | drag controller for tree elements
+L MTV-12 | Renderer | src/webview/diagram/renderer.ts | nodeElement | drop of elements at the pointer position
+L MTV-13 | DiagramEditorPanel | src/diagram/new-diagram.ts | defaultDiagramFileName | New Diagram on a file: root choice, fitting kinds, messages
+L MTV-14 | Activation | package.json | "view/title" | title bar menu entries and their order
+L MTV-14 | TreeActions | src/tree/new-entry-flow.ts | NewEntryTestApi | New File, New Folder
+L MTV-15 | TreeActions | src/tree/new-entry-flow.ts | NewEntryTestApi | target folder of New File and New Folder
+L MTV-16 | TreeActions | src/tree/new-entry-flow.ts | name | placeholder row with live name
+L MTV-17 | TreeActions | src/tree/new-entry.ts | validateName | name validation and .sysml suffix
+L MTV-18 | TreeActions | src/tree/create-relationship.ts | createRelationshipFromTree | Create Relationship from the tree
+L MTV-19 | ModelEditHost | src/model-service/interactive.ts | ModelActions | Redefine Inherited Feature action with the feature picker
+L MTV-20 | ModelEditHost | src/model-service/commands.ts | registerModelCommands | sysml.findReplace with preview
+L MTV-20 | RenameMove | crates/sysml-core/src/edit/find_replace.rs | DocEdit | the planned edits listed before applying
+L MTV-21 | Activation | src/extension.ts | noteTreeSelection | selectInDiagrams: tree selection selects the node in open diagrams
+L MTV-22 | ModelTreeView | src/tree/filters.ts | TreeFilters | sysml.tree.* filters and the Libraries category
+L MTV-23 | ModelTreeView | src/tree/drop.ts | DropMove | move by drop, invalid targets refused
+L MTV-24 | ModelTreeView | src/tree/related.ts | RelatedGroupKey | structure and Related elements branches
+L MTV-25 | ModelTreeView | src/tree/options.ts | TreeSort | sort order, qualified names, relations branch
+L MTV-26 | ModelTreeView | src/tree/tree-model.ts | expressionText | expression text on attributes, constraints, successions and transitions
+L MTV-27 | ModelTreeView | src/tree/tree-model.ts | parseSearchQuery | under: scope in the search
+L MTV-27 | DiagramState | src/diagram/shown-in.ts | DiagramEntry | the list of diagrams and tables showing an element
+L MTV-18 | RelationEdits | crates/sysml-core/src/edit/connect.rs | plan_connect | the relationship text written by the planner
+L MTV-18 | ModelService | src/model-service/service.ts | relate | the same operation as the diagram action
+L MTV-23 | RenameMove | crates/sysml-core/src/edit/move_member.rs | plan_move_member | the planner that moves the declaration
+L MTV-09 | ModelEditHost | src/model-service/commands.ts | registerModelCommands | the Delete File command
+L MTV-13 | DiagramState | src/diagram/create.ts | rootProblem | kinds that fit the root, message otherwise
+L MTV-19 | RelationEdits | crates/sysml-core/src/edit/redefine.rs | plan_redefine | the redefinition written
+S MTV-12 | implemented |
+C MTV-12 | Proved by the integration test test/integration/projects-views.ts (drag from the tree onto a diagram); that test is outside the model.
+L MTV-23 | ModelService | src/model-service/service.ts | moveMember | the move goes through the model service

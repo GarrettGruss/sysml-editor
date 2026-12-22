@@ -18,21 +18,40 @@ package FlowProjectManifest {
         perform action steps : SetUpProjectFlow;
     }
     #UserFlow action def SetUpProjectFlow {
-        doc /* The command SysML: Initialise Project runs sysml init, and sysml add then writes the dependency into the manifest and the lock file, or refuses without changing the manifest when a dependency cannot be found. */
+        doc /* The command SysML: Initialise Project runs sysml init. Later the modeler types sysml add in a terminal (VS Code has no command for it): the dependency is put into the manifest text in memory, resolved, and only when it resolves are sysml.toml and sysml.lock written; otherwise nothing is changed. */
         attribute dependenciesResolve : Boolean;
         part extensionHost : ExtensionHost {
-            perform action initialiseProject : FnExtensionHost::Server::InitialiseProjectCommand;
+            perform action initialiseProject : FnExtensionHost::Server::InitialiseProjectCommand {
+                doc /* The command asks for the folder and the project name and starts sysml init of the bundled program. */
+            }
         }
         part cli : Cli {
-            perform action createManifest : FnCli::Manifests::InitProjectCommand;
-            perform action addDependency : FnCli::Manifests::ChangeDependencyCommand;
-            perform action printResult : FnCli::Commands::WrapInEnvelope;
-            perform action refuseDependency : FnCli::Commands::WrapInEnvelope;
+            perform action createManifest : FnCli::Manifests::InitProjectCommand {
+                doc /* sysml init writes sysml.toml and a starter model into the folder, and refuses when a manifest is already there. */
+            }
+            perform action addDependency : FnCli::Manifests::ChangeDependencyCommand {
+                doc /* sysml add checks the name and the version range and puts the dependency into the text of sysml.toml in memory, keeping the comments around the key. */
+            }
+            perform action writeManifest : FnCli::Manifests::ChangeDependencyCommand {
+                doc /* Only when the dependency resolves is the changed manifest written to disk. */
+            }
+            perform action printResult : FnCli::Commands::WrapInEnvelope {
+                doc /* The command prints what it added and that sysml.lock was updated, as text or JSON, with exit code 0. */
+            }
+            perform action refuseDependency : FnCli::Commands::WrapInEnvelope {
+                doc /* The command prints the problems, each placed on its key, says that sysml.toml is not changed, and exits with 1. */
+            }
         }
         part rustCore : RustCore {
-            perform action readManifest : FnRustCore::Manifests::ParseManifest;
-            perform action findDependency : FnRustCore::Scoping::ResolveDependencies;
-            perform action writeLock : FnRustCore::Manifests::WriteLockFile;
+            perform action readManifest : FnRustCore::Manifests::ParseManifest {
+                doc /* The core reads the changed manifest text and places each problem on the key it belongs to. */
+            }
+            perform action findDependency : FnRustCore::Scoping::ResolveDependencies {
+                doc /* The core looks each dependency up by path, library folder or bundled project, one version per name. */
+            }
+            perform action writeLock : FnRustCore::Manifests::WriteLockFile {
+                doc /* The core writes sysml.lock with the version, source and content hash of each package, and leaves the file as it is when nothing changed. */
+            }
         }
         first start then extensionHost.initialiseProject;
         flow runInit of CommandArguments from extensionHost.initialiseProject to cli.createManifest {
@@ -45,9 +64,16 @@ package FlowProjectManifest {
         first rustCore.readManifest then rustCore.findDependency;
         decide canResolve;
         first rustCore.findDependency then canResolve;
-        first canResolve if dependenciesResolve then rustCore.writeLock;
+        first canResolve if dependenciesResolve then cli.writeManifest;
         first canResolve if not dependenciesResolve then cli.refuseDependency;
+        first cli.writeManifest then rustCore.writeLock;
+        flow lockRequest of CoreRequest from cli.writeManifest to rustCore.writeLock {
+            @Via { interfaceName = "cliCoreCalls"; }
+        }
         flow lockWritten of CoreResult from rustCore.writeLock to cli.printResult {
+            @Via { interfaceName = "cliCoreCalls"; }
+        }
+        flow problemsFound of CoreResult from rustCore.findDependency to cli.refuseDependency {
             @Via { interfaceName = "cliCoreCalls"; }
         }
         first cli.printResult then done;
@@ -62,29 +88,55 @@ package FlowProjectManifest {
         perform action steps : LockDependenciesFlow;
     }
     #UserFlow action def LockDependenciesFlow {
-        doc /* The command resolves the dependencies and compares them with the lock file; sysml lock and sysml sync write it, while the verifying forms stop with exit code 1 when the lock file is out of date. */
+        doc /* The command reads the manifest and the existing lock and resolves the dependencies; dependencies that do not resolve end it with exit code 1 before any lock is written. sysml lock and sysml sync then write the lock file, while --locked and --frozen only compare and stop with exit code 1 when it is out of date (--frozen also refuses at once when the lock lacks a dependency). */
+        attribute dependenciesResolve : Boolean;
         attribute onlyVerify : Boolean;
         attribute lockIsCurrent : Boolean;
         part cli : Cli {
-            perform action lockDependencies : FnCli::Manifests::LockDependenciesCommand;
-            perform action printLockResult : FnCli::Commands::WrapInEnvelope;
-            perform action reportStaleLock : FnCli::Commands::WrapInEnvelope;
+            perform action lockDependencies : FnCli::Manifests::LockDependenciesCommand {
+                doc /* The command starts sysml lock, sysml sync, or either of them with --locked or --frozen. */
+            }
+            perform action printLockResult : FnCli::Commands::WrapInEnvelope {
+                doc /* The command says that sysml.lock was written or is up to date, with exit code 0. */
+            }
+            perform action reportProblems : FnCli::Commands::WrapInEnvelope {
+                doc /* The command prints the dependencies that do not resolve, each on its manifest key, and exits with 1; no lock file is written. */
+            }
+            perform action reportStaleLock : FnCli::Commands::WrapInEnvelope {
+                doc /* The command says that sysml.lock is out of date and exits with 1, without writing it. */
+            }
         }
         part rustCore : RustCore {
-            perform action readManifest : FnRustCore::Manifests::ParseManifest;
-            perform action resolveDependencies : FnRustCore::Scoping::ResolveDependencies;
-            perform action readLock : FnRustCore::Manifests::ReadLockFile;
-            perform action compareLock : FnRustCore::Manifests::CheckLockFresh;
-            perform action writeLock : FnRustCore::Manifests::WriteLockFile;
+            perform action readManifest : FnRustCore::Manifests::ParseManifest {
+                doc /* The core reads and checks the manifest. */
+            }
+            perform action readLock : FnRustCore::Manifests::ReadLockFile {
+                doc /* The core reads the existing lock file, or reports that it is missing or not valid. */
+            }
+            perform action resolveDependencies : FnRustCore::Scoping::ResolveDependencies {
+                doc /* The core resolves every dependency and places each failure on the manifest key that leads to it. */
+            }
+            perform action writeLock : FnRustCore::Manifests::WriteLockFile {
+                doc /* The core writes the lock file for what was resolved. */
+            }
+            perform action compareLock : FnRustCore::Manifests::CheckLockFresh {
+                doc /* The core compares the lock file with the manifest, the content of each package and the standard library of this build. */
+            }
         }
         first start then cli.lockDependencies;
         flow askManifest of CoreRequest from cli.lockDependencies to rustCore.readManifest {
             @Via { interfaceName = "cliCoreCalls"; }
         }
-        first rustCore.readManifest then rustCore.resolveDependencies;
-        first rustCore.resolveDependencies then rustCore.readLock;
+        first rustCore.readManifest then rustCore.readLock;
+        first rustCore.readLock then rustCore.resolveDependencies;
+        decide canResolve;
+        first rustCore.resolveDependencies then canResolve;
+        first canResolve if not dependenciesResolve then cli.reportProblems;
+        flow problemsFound of CoreResult from rustCore.resolveDependencies to cli.reportProblems {
+            @Via { interfaceName = "cliCoreCalls"; }
+        }
         decide verifyOnly;
-        first rustCore.readLock then verifyOnly;
+        first canResolve if dependenciesResolve then verifyOnly;
         first verifyOnly if not onlyVerify then rustCore.writeLock;
         first verifyOnly if onlyVerify then rustCore.compareLock;
         decide lockCheck;
@@ -101,6 +153,7 @@ package FlowProjectManifest {
             @Via { interfaceName = "cliCoreCalls"; }
         }
         first cli.printLockResult then done;
+        first cli.reportProblems then done;
         first cli.reportStaleLock then done;
     }
 
@@ -114,17 +167,35 @@ package FlowProjectManifest {
         doc /* sysml export --kpar collects the model files of the project into an archive with checksums; sysml import checks every entry and checksum and writes the project into an empty folder, all or nothing. */
         attribute archiveIsValid : Boolean;
         part cli : Cli {
-            perform action packArchive : FnCli::Manifests::ExportKparCommand;
-            perform action saveArchive : FnCli::Manifests::ExportKparCommand;
-            perform action unpackArchive : FnCli::Manifests::ImportKparCommand;
-            perform action printImported : FnCli::Commands::WrapInEnvelope;
-            perform action refuseArchive : FnCli::Commands::WrapInEnvelope;
+            perform action packArchive : FnCli::Manifests::ExportKparCommand {
+                doc /* sysml export --kpar reads the manifest and asks the core for the archive. */
+            }
+            perform action saveArchive : FnCli::Manifests::ExportKparCommand {
+                doc /* The command writes the archive file next to the project, named after the project and its version. */
+            }
+            perform action unpackArchive : FnCli::Manifests::ImportKparCommand {
+                doc /* sysml import reads the archive file and asks the core to check it. */
+            }
+            perform action printImported : FnCli::Commands::WrapInEnvelope {
+                doc /* The command writes the project into a new or empty folder through a staging folder, so that a failure leaves nothing behind, and prints what it imported. */
+            }
+            perform action refuseArchive : FnCli::Commands::WrapInEnvelope {
+                doc /* The command prints each problem of the archive, says that nothing was written, and exits with 1. */
+            }
         }
         part rustCore : RustCore {
-            perform action readManifest : FnRustCore::Manifests::ParseManifest;
-            perform action selectFiles : FnRustCore::Scoping::SelectProjectFiles;
-            perform action writeArchive : FnRustCore::Archive::ExportKparArchive;
-            perform action readArchive : FnRustCore::Archive::ImportKparArchive;
+            perform action readManifest : FnRustCore::Manifests::ParseManifest {
+                doc /* The core reads and checks the manifest of the project. */
+            }
+            perform action selectFiles : FnRustCore::Scoping::SelectProjectFiles {
+                doc /* The core lists the model files that the scope of the project selects. */
+            }
+            perform action writeArchive : FnRustCore::Archive::ExportKparArchive {
+                doc /* The core packs the files with a project record and the checksum of each file, the same bytes for the same input. */
+            }
+            perform action readArchive : FnRustCore::Archive::ImportKparArchive {
+                doc /* The core checks every entry, path and checksum of the archive and returns the files to write. */
+            }
         }
         first start then cli.packArchive;
         flow askManifest of CoreRequest from cli.packArchive to rustCore.readManifest {
@@ -162,19 +233,37 @@ package FlowProjectManifest {
     #UserFlow action def OpenSeveralProjectsFlow {
         doc /* The extension asks the server for one model per project, the server finds each project root and its dependencies, and the extension keeps one index for each project and draws one tree. */
         part extensionHost : ExtensionHost {
-            perform action askForSeparateModels : FnExtensionHost::Server::PassServerOptions;
-            perform action readProjects : FnExtensionHost::Server::ReadServerProjects;
-            perform action keepIndexPerProject : FnExtensionHost::Mirror::DivideModelByProject;
-            perform action drawTree : FnExtensionHost::Tree::BuildModelTree;
+            perform action askForSeparateModels : FnExtensionHost::Server::PassServerOptions {
+                doc /* The extension tells the server at its start to keep one model for each project, unless the setting sysml.project.separateModels is off. */
+            }
+            perform action readProjects : FnExtensionHost::Server::ReadServerProjects {
+                doc /* The extension asks which projects the workspace holds and keeps the folders of their dependencies as read-only library content. */
+            }
+            perform action keepIndexPerProject : FnExtensionHost::Mirror::DivideModelByProject {
+                doc /* With several projects the extension keeps one index for each project over one set of library documents. */
+            }
+            perform action drawTree : FnExtensionHost::Tree::BuildModelTree {
+                doc /* The Model view shows one root for each project. */
+            }
         }
         part languageServer : LanguageServer {
-            perform action startOneModelPerProject : FnLanguageServer::Serving::RunLanguageServer;
-            perform action listProjects : FnLanguageServer::Serving::ListProjects;
+            perform action startOneModelPerProject : FnLanguageServer::Serving::RunLanguageServer {
+                doc /* The server takes the options, turns each folder into the project that holds it and builds one model for each. */
+            }
+            perform action listProjects : FnLanguageServer::Serving::ListProjects {
+                doc /* The server answers the list of projects and the folders of their dependencies. */
+            }
         }
         part rustCore : RustCore {
-            perform action findProjectRoot : FnRustCore::Scoping::FindProjectRoot;
-            perform action resolveDependencies : FnRustCore::Scoping::ResolveDependencies;
-            perform action indexProject : FnRustCore::Indexing::IndexWorkspace;
+            perform action findProjectRoot : FnRustCore::Scoping::FindProjectRoot {
+                doc /* The core finds the nearest folder with a sysml.toml above each workspace folder. */
+            }
+            perform action resolveDependencies : FnRustCore::Scoping::ResolveDependencies {
+                doc /* The core resolves the dependencies of each project, so that its model sees the files of the projects it depends on. */
+            }
+            perform action indexProject : FnRustCore::Indexing::IndexWorkspace {
+                doc /* The core loads and indexes the files of each project. */
+            }
         }
         first start then extensionHost.askForSeparateModels;
         flow sendOptions of LspMessage from extensionHost.askForSeparateModels to languageServer.startOneModelPerProject {
@@ -213,24 +302,46 @@ package FlowProjectManifest {
         perform action steps : RenameAcrossProjectsFlow;
     }
     #UserFlow action def RenameAcrossProjectsFlow {
-        doc /* The rename is planned in the project that declares the element and then followed into each open project that depends on it; if one of them cannot follow, nothing changes and the answer names that project. */
+        doc /* The rename is planned in the project that declares the element and then followed into each open project that depends on it; if one of them cannot follow, nothing changes and the error names that project, which VS Code shows to the modeler. */
         attribute dependentsCanFollow : Boolean;
         part extensionHost : ExtensionHost {
-            perform action sendRename : FnExtensionHost::Server::StartLanguageClient;
-            perform action saveChangedFiles : FnExtensionHost::Requests::SaveRenamedFiles;
-            perform action showRefusal : FnExtensionHost::Applying::ReportEditOutcome;
+            perform action sendRename : FnExtensionHost::Server::StartLanguageClient {
+                doc /* The language client sends the rename request that VS Code made for the name under the cursor. */
+            }
+            perform action saveChangedFiles : FnExtensionHost::Requests::SaveRenamedFiles {
+                doc /* VS Code applies the one workspace edit to all files of all projects, and the extension saves the files that were clean before, so that the rename is saved like every other model edit. */
+            }
+            perform action showRefusal : FnExtensionHost::Server::StartLanguageClient {
+                doc /* The language client hands the error to VS Code, which shows the message to the modeler; no file is changed. */
+            }
         }
         part languageServer : LanguageServer {
-            perform action renameSymbol : FnLanguageServer::Serving::RenameSymbol;
-            perform action chooseDeclaringProject : FnLanguageServer::Projects::RouteFileToProject;
-            perform action followIntoDependents : FnLanguageServer::Following::FollowIntoDependents;
-            perform action answerWithOneEdit : FnLanguageServer::Serving::RenameSymbol;
-            perform action refuseRename : FnLanguageServer::Serving::RenameSymbol;
-            perform action publishNewProblems : FnLanguageServer::Serving::PublishDiagnostics;
+            perform action renameSymbol : FnLanguageServer::Serving::RenameSymbol {
+                doc /* The server receives the rename and asks where the name is declared. */
+            }
+            perform action chooseDeclaringProject : FnLanguageServer::Projects::RouteFileToProject {
+                doc /* The server decides which project declares the element, also when the cursor is on a reference in a dependent project. */
+            }
+            perform action followIntoDependents : FnLanguageServer::Following::FollowIntoDependents {
+                doc /* The server finds the open projects that depend on the declaring one and hands in their texts, open buffers included. */
+            }
+            perform action answerWithOneEdit : FnLanguageServer::Serving::RenameSymbol {
+                doc /* The server answers one workspace edit for the files of all the projects. */
+            }
+            perform action refuseRename : FnLanguageServer::Serving::RenameSymbol {
+                doc /* The server answers an error that names the project that cannot follow. */
+            }
+            perform action publishNewProblems : FnLanguageServer::Serving::PublishDiagnostics {
+                doc /* After the edit is applied the server checks the changed files and sends their problems. */
+            }
         }
         part rustCore : RustCore {
-            perform action planRename : FnRustCoreEdit::Refactoring::PlanRename;
-            perform action planInDependents : FnRustCoreEdit::Refactoring::PlanFollowDependents;
+            perform action planRename : FnRustCoreEdit::Refactoring::PlanRename {
+                doc /* The core plans the rename in the declaring project and refuses when a name would then resolve to something else. */
+            }
+            perform action planInDependents : FnRustCoreEdit::Refactoring::PlanFollowDependents {
+                doc /* The core plans the same rename in each dependent project, in order of dependency, and refuses the whole change naming the project that cannot follow. */
+            }
         }
         first start then extensionHost.sendRename;
         flow askRename of LspMessage from extensionHost.sendRename to languageServer.renameSymbol {

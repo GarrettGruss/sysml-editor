@@ -1,0 +1,13 @@
+L TFA-01 | SkillsInstall | crates/sysml-cli/src/skills_cmd.rs | SKILLS | sysml skills installs the bundled skills that say it (their text, src/skills, is infrastructure)
+L TFA-01 | ToolDispatch | crates/sysml-core/src/tools/guide_tool.rs | SKILLS | sysml_guide returns the skill text to the agent
+L TFA-02 | BatchApply | crates/sysml-core/src/apply.rs | run_ops | all-or-nothing transaction over one snapshot
+L TFA-02 | ModelVerbs | crates/sysml-cli/src/apply_cmd.rs | run | sysml apply --ops
+L TFA-03 | CheckReport | crates/sysml-core/src/check.rs | rename_problems | probable renames in text, hint to use sysml rename
+L TFA-04 | EditRequests | src/client/sync-open-documents.ts | OpenDocumentSync | OpenDocumentSync reloads a file changed on disk
+L TFA-04 | EditRequests | src/client/disk-change-notice.ts | DiskChangeNotice | DiskChangeNotice (Compare, Keep Mine, Use the File on Disk)
+L TFA-05 | EditRequests | src/client/disk-change-notice.ts | DiskChangeNotice | DiskChangeNotice (one notice per change, none when equal or own change)
+L TFA-05 | AgentTools | src/agent-tools/ui-tools.ts | sysmlUiState | sysml_ui_state lists the notices
+L TFA-03 | ElementIds | crates/sysml-core/src/ids/reconcile.rs | reconcile | IDs follow only when the match is unambiguous
+L TFA-04 | Activation | src/extension.ts | DiskChangeNotice | the picker with Compare, Keep Mine, Use the File on Disk
+L TFA-01 | AgentGuides | src/skills/instructions.ts | SERVER_INSTRUCTIONS | the instructions that tell agents to write text first
+L TFA-01 | AgentGuides | src/skills/sysml-modeling/SKILL.md | sysml check | the skill that teaches text first

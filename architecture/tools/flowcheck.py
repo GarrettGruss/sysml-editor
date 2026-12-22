@@ -58,6 +58,7 @@ for k,e in flows.items():
     for lane,st in steps:
         lt=m.type_of(lane); ft=m.type_of(st)
         if lt is None or lt.kind!='part def': bad.append(f"{st.qn}: the lane {lane.name} is not typed by a component"); continue
+        if ft is None and lt.qn.startswith('Context::'): continue   # an act of a person (actor lane): no function, no code
         if ft is None or ft.kind!='action def': bad.append(f"{st.qn}: the step is not typed by a function"); continue
         p=pf(ft.key)
         if p is None: continue

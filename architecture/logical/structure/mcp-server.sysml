@@ -15,7 +15,7 @@ package McpServerStructure {
         part agentTools : AgentTools;
         part agentGuides : AgentGuides;
         part integration : Integration;
-        port bridgeCommandHosting : BridgeCommandHostingPort;
+        port bridgeCommandHosting : ~BridgeCommandHostingPort;
         port bridgeCoreCalls : BridgeCoreCallsPort;
         port bridgePhysicalCalls : BridgePhysicalCallsPort;
         port localSocketProtocol : LocalSocketProtocolPort;
@@ -35,6 +35,7 @@ package McpServerStructure {
         bind bridgePhysicalCalls = sysmlMcpCommand.bridgePhysicalCalls;
         bind localSocketProtocol = sysmlMcpCommand.localSocketProtocol;
         bind agentToolHosting = integration.agentToolHosting;
+        bind agentToolHosting = agentTools.agentToolHosting;
         bind uiGestureContract = agentTools.uiGestureContract;
         bind requirementsGestureContract = integration.requirementsGestureContract;
         bind toolContractReading = httpServer.toolContractReading;
@@ -46,7 +47,7 @@ package McpServerStructure {
         interface mcpServerHosting : McpServerHosting connect integration.mcpServerHosting to httpServer.mcpServerHosting;
         interface mcpToolCalls : McpToolCalls connect httpServer.mcpToolCalls to agentTools.mcpToolCalls;
         interface mcpToolRouting : McpToolRouting connect integration.mcpToolRouting to agentTools.mcpToolRouting;
-        interface mcpUiDriving : McpUiDriving connect integration.mcpUiDriving to agentTools.mcpUiDriving;
+        interface mcpUiDriving : McpUiDriving connect agentTools.mcpUiDriving to integration.mcpUiDriving;
         interface mcpGuideReading : McpGuideReading connect httpServer.mcpGuideReading to agentGuides.mcpGuideReading;
     }
 
@@ -79,7 +80,7 @@ package McpServerStructure {
     #Leaf part def SysmlMcpCommand {
         doc /* The sysml mcp command, written in Rust: it answers an agent on standard input as an MCP server, sends tool calls to the live language server over its socket or runs them on the files, writes the entry for itself into the agent configuration and shows whether a server is live. The command line verbs use its socket calls to reach a running server. */
         @Owns { glob = "crates/sysml-cli/src/mcp.rs"; }
-        port bridgeCommandHosting : BridgeCommandHostingPort;
+        port bridgeCommandHosting : ~BridgeCommandHostingPort;
         port bridgeCoreCalls : BridgeCoreCallsPort;
         port bridgePhysicalCalls : BridgePhysicalCallsPort;
         port localSocketProtocol : LocalSocketProtocolPort;
@@ -97,9 +98,10 @@ package McpServerStructure {
         @Owns { glob = "src/agent-tools/**"; }
         @Owns { glob = "schemas/mcp-tools.schema.json"; }
         port uiGestureContract : UiGestureContractPort;
+        port agentToolHosting : AgentToolHostingPort;
         port mcpToolCalls : ~McpToolCallsPort;
         port mcpToolRouting : ~McpToolRoutingPort;
-        port mcpUiDriving : ~McpUiDrivingPort;
+        port mcpUiDriving : McpUiDrivingPort;
         perform action checkToolInput : UiTools::CheckToolInput;
         perform action gateUiControl : UiTools::GateUiControl;
         perform action runEditorCommand : UiTools::RunEditorCommand;
@@ -129,25 +131,31 @@ package McpServerStructure {
         port agentToolRegistration : AgentToolRegistrationPort;
         port mcpServerHosting : McpServerHostingPort;
         port mcpToolRouting : McpToolRoutingPort;
-        port mcpUiDriving : McpUiDrivingPort;
+        port mcpUiDriving : ~McpUiDrivingPort;
+        bind agentToolHosting = agentChannelHost.agentToolHosting;
         bind agentToolHosting = toolCallRouter.agentToolHosting;
+        bind agentToolHosting = editorUiDriver.agentToolHosting;
         bind requirementsGestureContract = editorUiDriver.requirementsGestureContract;
         bind agentToolRegistration = agentChannelHost.agentToolRegistration;
         bind mcpServerHosting = agentChannelHost.mcpServerHosting;
-        bind mcpToolRouting = toolCallRouter.mcpToolRouting;
+        bind mcpToolRouting = agentChannelHost.mcpToolRouting;
         bind mcpUiDriving = editorUiDriver.mcpUiDriving;
+        bind mcpToolRouting = toolCallRouter.mcpToolRouting;
         interface channelRouting : McpChannelRouting connect agentChannelHost.channelRouting to toolCallRouter.channelRouting;
     }
 
     #Leaf part def AgentChannelHost {
-        doc /* Registers the language model tools and the hosted MCP server with VS Code, and switches them on or off by the sysml.agent.channels setting. */
+        doc /* Registers the language model tools and the hosted MCP server with VS Code, and switches them on or off by the sysml.agent.channels setting. It also builds the tool context from the workspace and the editor services and runs the tools that the extension answers itself (the diagram tools, DoDAF generation and the UI tools). */
         @Owns { glob = "src/{agent-integration,agent-channels}.ts"; }
         port agentToolRegistration : AgentToolRegistrationPort;
+        port agentToolHosting : AgentToolHostingPort;
         port mcpServerHosting : McpServerHostingPort;
+        port mcpToolRouting : McpToolRoutingPort;
         port channelRouting : McpChannelRoutingPort;
         perform action registerAgentChannels : AgentHosting::RegisterAgentChannels;
         perform action registerHostedMcpServer : AgentHosting::RegisterHostedMcpServer;
         perform action serveLanguageModelTools : AgentHosting::ServeLanguageModelTools;
+        perform action runLocalToolHandler : AgentHosting::RunLocalToolHandler;
     }
 
     #Leaf part def ToolCallRouter {
@@ -155,17 +163,19 @@ package McpServerStructure {
         @Owns { glob = "src/client/tool-routing.ts"; }
         @Owns { glob = "src/agent-paths.ts"; }
         port agentToolHosting : AgentToolHostingPort;
-        port mcpToolRouting : McpToolRoutingPort;
         port channelRouting : ~McpChannelRoutingPort;
+        port mcpToolRouting : McpToolRoutingPort;
         perform action routeToolCall : AgentHosting::RouteToolCall;
+        perform action refuseConflictingPlan : AgentHosting::RefuseConflictingPlan;
         perform action mapAgentPaths : AgentHosting::MapAgentPaths;
     }
 
     #Leaf part def EditorUiDriver {
-        doc /* Runs the commands and gestures of the UI tools in the editor behind the gate, writes the audit line and records the commands the user runs. */
+        doc /* Runs the commands and gestures of the UI tools in the editor behind the gate and writes the audit line. It also owns command-events.ts, through which the commands of eight leaves of the extension are registered so that wait-for-user can see what the user did; a command registered with VS Code directly would be invisible to the tutor. */
         @Owns { glob = "src/{agent-ui-driver,command-events}.ts"; }
         port requirementsGestureContract : RequirementsGestureContractPort;
-        port mcpUiDriving : McpUiDrivingPort;
+        port agentToolHosting : AgentToolHostingPort;
+        port mcpUiDriving : ~McpUiDrivingPort;
         perform action driveEditorUi : AgentHosting::DriveEditorUi;
         perform action recordUserCommands : AgentHosting::RecordUserCommands;
     }

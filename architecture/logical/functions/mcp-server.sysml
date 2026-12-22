@@ -35,7 +35,7 @@ package FnMcpServer {
         }
     }
     package Bridging {
-        doc /* Functions of StdioBridge about bridging. */
+        doc /* Functions of NodeBridge and SysmlMcpCommand about bridging. */
         #SystemFunction action def BridgeMcpOverStdio {
             doc /* Forward each message from an agent on standard input to the hosted server of the workspace over HTTP and bring back the answer, keeping running when the server goes away. */
             @Code { glob = "src/{mcp-bridge,mcp/bridge-core,mcp/bridge-main}.ts"; }
@@ -49,33 +49,38 @@ package FnMcpServer {
         }
         #SystemFunction action def ServeMcpOnStdio {
             doc /* Answer an agent on standard input and output as an MCP server (sysml mcp): list the tools of the contract, send each call to the live language server of the workspace, and run it on the files when none is live. */
-            @Code { glob = "crates/sysml-cli/src/mcp.rs"; }
+            @Code { glob = "crates/sysml-cli/src/mcp.rs"; symbol = "serve"; }
+            @Code { glob = "crates/sysml-cli/src/mcp.rs"; place = "fn handle("; }
             in item toolCall : ToolCall;
             out item toolResult : ToolResult;
         }
         #SystemFunction action def CallLiveServerOnce {
             doc /* Send one tool call, one list of operations or one question about unsaved text to the live language server over its socket, and bring back the answer or say that the server cannot be reached; the command line verbs use it. */
-            @Code { glob = "crates/sysml-cli/src/mcp.rs"; }
+            @Code { glob = "crates/sysml-cli/src/mcp.rs"; symbol = "call_once"; }
+            @Code { glob = "crates/sysml-cli/src/mcp.rs"; symbol = "apply_ops_once"; }
+            @Code { glob = "crates/sysml-cli/src/mcp.rs"; symbol = "unsaved_once"; }
             in item toolCall : ToolCall;
             out item toolResult : ToolResult;
         }
         #SystemFunction action def RunToolHeadless {
             doc /* Run a tool on the files of the workspace when no server is live, apply its plan to the files, and refuse the tools that need the editor. */
-            @Code { glob = "crates/sysml-cli/src/mcp.rs"; }
+            @Code { glob = "crates/sysml-cli/src/mcp.rs"; place = "fn headless_call"; }
+            @Code { glob = "crates/sysml-cli/src/mcp.rs"; place = "fn apply_plan"; }
             in item toolCall : ToolCall;
             out item toolResult : ToolResult;
         }
         #SystemFunction action def RegisterMcpWithAgent {
             doc /* Write the entry for the sysml MCP server into the agent configuration of the project (sysml mcp install). */
-            @Code { glob = "crates/sysml-cli/src/mcp.rs"; }
+            @Code { glob = "crates/sysml-cli/src/mcp.rs"; place = "fn install("; }
+            @Code { glob = "crates/sysml-cli/src/mcp.rs"; place = "McpSub::Install"; }
         }
         #SystemFunction action def ShowMcpStatus {
             doc /* Show whether a server is live for the workspace, with its process and version (sysml mcp status). */
-            @Code { glob = "crates/sysml-cli/src/mcp.rs"; }
+            @Code { glob = "crates/sysml-cli/src/mcp.rs"; place = "McpSub::Status"; }
         }
     }
     package UiTools {
-        doc /* Functions of AgentTools about ui tools. */
+        doc /* Functions of AgentTools about tool input and ui tools. */
         #SystemFunction action def CheckToolInput {
             doc /* Check the input of every tool call against the schema of the contract before a handler sees it, and answer wrong input with a message that names the field. */
             @Code { glob = "src/agent-tools/{index,schema}.ts"; }
@@ -84,37 +89,44 @@ package FnMcpServer {
         }
         #SystemFunction action def GateUiControl {
             doc /* Refuse the UI tools unless the user has switched UI control on and the workspace is trusted, and say which setting to change. */
-            @Code { glob = "src/agent-tools/{ui-tools,ui-support}.ts"; }
+            @Code { glob = "src/agent-tools/ui-tools.ts"; symbol = "gateReason"; }
+            @Code { glob = "src/agent-tools/ui-support.ts"; symbol = "gateFor"; }
             in item toolCall : ToolCall;
             out item toolResult : ToolResult;
         }
         #SystemFunction action def RunEditorCommand {
             doc /* Run an allowlisted editor command for an agent, with arguments checked as paths inside the workspace, and report the prompts it opened (sysml_ui_command). */
-            @Code { glob = "src/agent-tools/{ui-tools,ui-support}.ts"; }
+            @Code { glob = "src/agent-tools/ui-tools.ts"; place = "const sysmlUiCommand"; }
+            @Code { glob = "src/agent-tools/ui-support.ts"; symbol = "isAllowedCommand"; }
+            @Code { glob = "src/agent-tools/ui-support.ts"; symbol = "validateCommandArgs"; }
             in item toolCall : ToolCall;
             out item toolResult : ToolResult;
         }
         #SystemFunction action def AnswerEditorPrompt {
             doc /* Answer an open prompt of the editor: an input box, a pick list, a confirmation or a save dialog (sysml_ui_answer). */
-            @Code { glob = "src/agent-tools/{ui-tools,ui-support}.ts"; }
+            @Code { glob = "src/agent-tools/ui-tools.ts"; place = "const sysmlUiAnswer"; }
+            @Code { glob = "src/agent-tools/ui-support.ts"; symbol = "saveAnswerAllowed"; }
             in item toolCall : ToolCall;
             out item toolResult : ToolResult;
         }
         #SystemFunction action def ReadUiState {
-            doc /* Report the editor state, a diagram, the requirements editor or the tree (sysml_ui_state, sysml_ui_diagram, sysml_ui_requirements, sysml_ui_tree). */
-            @Code { glob = "src/agent-tools/ui-tools.ts"; }
+            doc /* Report the editor state (sysml_ui_state), and act in a diagram, the requirements editor or the tree and report what is seen (sysml_ui_diagram, sysml_ui_requirements, sysml_ui_tree). */
+            @Code { glob = "src/agent-tools/ui-tools.ts"; place = "const sysmlUiState"; }
+            @Code { glob = "src/agent-tools/ui-tools.ts"; place = "const sysmlUiRequirements"; }
+            @Code { glob = "src/agent-tools/ui-tools.ts"; place = "const sysmlUiTree"; }
             in item toolCall : ToolCall;
             out item toolResult : ToolResult;
         }
         #SystemFunction action def TakeScreenshot {
             doc /* Take a picture of the editor window (sysml_ui_screenshot). */
-            @Code { glob = "src/agent-tools/ui-tools.ts"; }
+            @Code { glob = "src/agent-tools/ui-tools.ts"; place = "const sysmlUiScreenshot"; }
             in item toolCall : ToolCall;
             out item toolResult : ToolResult;
         }
         #SystemFunction action def GuideUser {
             doc /* Highlight an element and wait for the user to act on it (sysml_ui_highlight, sysml_ui_wait_for_user). */
-            @Code { glob = "src/agent-tools/ui-tools.ts"; }
+            @Code { glob = "src/agent-tools/ui-tools.ts"; place = "const sysmlUiHighlight"; }
+            @Code { glob = "src/agent-tools/ui-tools.ts"; place = "const sysmlUiWaitForUser"; }
             in item toolCall : ToolCall;
             out item toolResult : ToolResult;
         }
@@ -137,9 +149,15 @@ package FnMcpServer {
         }
     }
     package AgentHosting {
-        doc /* Functions of AgentIntegration about agent hosting. */
+        doc /* Functions of AgentChannelHost, ToolCallRouter and EditorUiDriver about agent hosting. */
         #SystemFunction action def RouteToolCall {
-            doc /* Send a model tool to the Rust server and keep UI and live-session tools in the extension, apply a write plan through the apply path of the editor, and send a tool the server cannot serve back to the extension. */
+            doc /* Send a model tool to the Rust server and keep in the extension the UI tools, the editor context, a read of a diagram with its image or of an open diagram, every tool that writes a diagram, and DoDAF generation, because those change diagram files that an open diagram holds unsaved layout of; apply a write plan through the apply path of the editor, and send a tool the server cannot serve back to the extension. */
+            @Code { glob = "src/client/tool-routing.ts"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
+        }
+        #SystemFunction action def RefuseConflictingPlan {
+            doc /* Before a plan that came over the server's socket is applied, bring the open documents up to date with the disk and refuse the plan when it edits a file that has unsaved text in the editor and also changed on disk, so that the user's text is never overwritten; the reason goes back to the agent. */
             @Code { glob = "src/client/tool-routing.ts"; }
             in item toolCall : ToolCall;
             out item toolResult : ToolResult;
@@ -160,19 +178,28 @@ package FnMcpServer {
             in item toolCall : ToolCall;
             out item toolResult : ToolResult;
         }
+        #SystemFunction action def RunLocalToolHandler {
+            doc /* Build the tool context from the workspace and the editor services and run a tool that the extension answers itself: the diagram tools, DoDAF generation and the UI tools. */
+            @Code { glob = "src/agent-integration.ts"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
+        }
         #SystemFunction action def MapAgentPaths {
             doc /* Give agents workspace-relative paths, with the folder name in front for other folders, and map them back to files. */
             @Code { glob = "src/agent-paths.ts"; }
         }
         #SystemFunction action def DriveEditorUi {
             doc /* Run commands and gestures for the UI tools behind the gate and write the audit line; record the questions the editor asks while an agent drives it. */
-            @Code { glob = "src/agent-ui-driver.ts"; }
+            @Code { glob = "src/agent-ui-driver.ts"; place = "runCommand(id: string"; }
+            @Code { glob = "src/agent-ui-driver.ts"; place = "diagramGesture(path"; }
+            @Code { glob = "src/agent-ui-driver.ts"; place = "audit(line: string)"; }
             in item mcpUiAction : McpUiAction;
             out item mcpUiObservation : McpUiObservation;
         }
         #SystemFunction action def RecordUserCommands {
-            doc /* Note the commands the user ran so that wait-for-user can see them. */
-            @Code { glob = "src/command-events.ts"; }
+            doc /* Note what the user does, kinds and ids only and never text: each command of the extension (all commands pass through one registration file), each selection in the tree, a change of the open editor and each gesture in a diagram or the requirements editor. The agent's own actions are left out, so that wait-for-user and the tutor see only what the user did. */
+            @Code { glob = "src/command-events.ts"; symbol = "registerCommand"; }
+            @Code { glob = "src/agent-ui-driver.ts"; place = "const user = (e: UserEvent)"; }
         }
     }
 }

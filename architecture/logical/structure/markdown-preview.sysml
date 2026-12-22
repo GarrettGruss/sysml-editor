@@ -23,6 +23,7 @@ package MarkdownPreviewStructure {
         bind previewDrawing = previewScript.previewDrawing;
         bind previewPageBundle = previewScript.previewPageBundle;
         bind markdownPreviewApi = extensionSide.markdownPreviewApi;
+        bind previewDiagramResolution = previewScript.previewDiagramResolution;
         interface diagramPlaceholders : DiagramPlaceholders connect extensionSide.diagramPlaceholders to previewScript.diagramPlaceholders;
     }
 
@@ -40,6 +41,7 @@ package MarkdownPreviewStructure {
         bind viewerPreviewResolution = previewResolve.viewerPreviewResolution;
         bind markdownPreviewApi = previewPlugin.markdownPreviewApi;
         bind diagramPlaceholders = previewPlugin.diagramPlaceholders;
+        bind previewDiagramResolution = previewPlugin.previewDiagramResolution;
         interface diagramLinkResolution : DiagramLinkResolution connect previewPlugin.diagramLinkResolution to previewResolve.diagramLinkResolution;
     }
 
@@ -50,6 +52,7 @@ package MarkdownPreviewStructure {
         port diagramPlaceholders : DiagramPlaceholdersPort;
         port diagramLinkResolution : DiagramLinkResolutionPort;
         port fileReadingMarkdownPreview : WorkspaceFileReadingPort;
+        port previewDiagramResolution : PreviewDiagramResolutionPort;
         perform action markLinkedDiagrams : Plugin::MarkLinkedDiagrams;
         perform action refreshDiagramPreview : Plugin::RefreshDiagramPreview;
     }
@@ -70,6 +73,7 @@ package MarkdownPreviewStructure {
         port previewDrawing : PreviewDrawingPort;
         port previewPageBundle : ~PreviewPageBundlePort;
         port diagramPlaceholders : ~DiagramPlaceholdersPort;
+        port previewDiagramResolution : PreviewDiagramResolutionPort;
         perform action drawPreviewDiagrams : Script::DrawPreviewDiagrams;
         perform action listPreviewDiagramAsText : Script::ListPreviewDiagramAsText;
         perform action drawOnePassAtATime : Script::DrawOnePassAtATime;

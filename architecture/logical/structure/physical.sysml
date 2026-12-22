@@ -22,6 +22,9 @@ package SysmlPhysicalStructure {
         bind serverPhysicalCalls = operations.serverPhysicalCalls;
         bind physicalCoreCalls = mapping.physicalCoreCalls;
         bind bridgePhysicalCalls = operations.bridgePhysicalCalls;
+        bind cliPhysicalCalls = mapping.cliPhysicalCalls;
+        bind physicalCoreCalls = extraction.physicalCoreCalls;
+        bind physicalCoreCalls = operations.physicalCoreCalls;
         interface physicalExtractionCalls : PhysicalExtractionCalls connect operations.physicalExtractionCalls to extraction.physicalExtractionCalls;
         interface physicalMappingCalls : PhysicalMappingCalls connect operations.physicalMappingCalls to mapping.physicalMappingCalls;
     }
@@ -31,7 +34,11 @@ package SysmlPhysicalStructure {
         part sourceExtraction : SourceExtraction;
         part physicalIds : PhysicalIds;
         port physicalExtractionCalls : ~PhysicalExtractionCallsPort;
+        port physicalCoreCalls : PhysicalCoreCallsPort;
         bind physicalExtractionCalls = sourceExtraction.physicalExtractionCalls;
+        bind physicalCoreCalls = sourceExtraction.physicalCoreCalls;
+        bind physicalExtractionCalls = physicalIds.physicalExtractionCalls;
+        bind physicalCoreCalls = physicalIds.physicalCoreCalls;
         interface physicalIdSource : PhysicalIdSource connect physicalIds.physicalIdSource to sourceExtraction.physicalIdSource;
     }
 
@@ -41,6 +48,7 @@ package SysmlPhysicalStructure {
         @Owns { glob = "crates/sysml-physical/src/model.rs"; }
         port physicalExtractionCalls : ~PhysicalExtractionCallsPort;
         port physicalIdSource : ~PhysicalIdSourcePort;
+        port physicalCoreCalls : PhysicalCoreCallsPort;
         perform action extractSourceFacts : Extracting::ExtractSourceFacts;
         perform action renderPhysicalModel : Extracting::RenderPhysicalModel;
     }
@@ -49,6 +57,8 @@ package SysmlPhysicalStructure {
         doc /* Gives generated elements stable IDs across moves and renames by matching the code reference, then the symbol hash. */
         @Owns { glob = "crates/sysml-physical/src/ids.rs"; }
         port physicalIdSource : PhysicalIdSourcePort;
+        port physicalExtractionCalls : ~PhysicalExtractionCallsPort;
+        port physicalCoreCalls : PhysicalCoreCallsPort;
         perform action matchPhysicalIds : Identity::MatchPhysicalIds;
     }
 
@@ -58,8 +68,13 @@ package SysmlPhysicalStructure {
         part driftCheck : DriftCheck;
         port physicalCoreCalls : PhysicalCoreCallsPort;
         port physicalMappingCalls : ~PhysicalMappingCallsPort;
+        port cliPhysicalCalls : ~CliPhysicalCallsPort;
         bind physicalCoreCalls = driftCheck.physicalCoreCalls;
         bind physicalMappingCalls = driftCheck.physicalMappingCalls;
+        bind cliPhysicalCalls = driftCheck.cliPhysicalCalls;
+        bind cliPhysicalCalls = allocationRecords.cliPhysicalCalls;
+        bind physicalMappingCalls = allocationRecords.physicalMappingCalls;
+        bind physicalCoreCalls = allocationRecords.physicalCoreCalls;
         interface physicalDriftReads : PhysicalDriftReads connect allocationRecords.physicalDriftReads to driftCheck.physicalDriftReads;
     }
 
@@ -67,8 +82,12 @@ package SysmlPhysicalStructure {
         doc /* The allocation file: add and remove allocations of logical elements to modules, entry points or globs, by ID. */
         @Owns { glob = "crates/sysml-physical/src/{alloc,allocate}.rs"; }
         port physicalDriftReads : PhysicalDriftReadsPort;
+        port cliPhysicalCalls : ~CliPhysicalCallsPort;
+        port physicalMappingCalls : ~PhysicalMappingCallsPort;
+        port physicalCoreCalls : PhysicalCoreCallsPort;
         perform action allocateLogicalElement : Allocation::AllocateLogicalElement;
         perform action readAllocations : Allocation::ReadAllocations;
+        perform action writeAllocations : Allocation::WriteAllocations;
     }
 
     #Leaf part def DriftCheck {
@@ -77,6 +96,7 @@ package SysmlPhysicalStructure {
         port physicalCoreCalls : PhysicalCoreCallsPort;
         port physicalMappingCalls : ~PhysicalMappingCallsPort;
         port physicalDriftReads : ~PhysicalDriftReadsPort;
+        port cliPhysicalCalls : ~CliPhysicalCallsPort;
         perform action checkPhysicalDrift : Drift::CheckPhysicalDrift;
         perform action checkArchitectureInterfaces : Drift::CheckArchitectureInterfaces;
     }
@@ -91,12 +111,18 @@ package SysmlPhysicalStructure {
         port physicalExtractionCalls : PhysicalExtractionCallsPort;
         port physicalMappingCalls : PhysicalMappingCallsPort;
         port fileAccessSysmlPhysical : WorkspaceFileAccessPort;
+        port physicalCoreCalls : PhysicalCoreCallsPort;
         bind fileAccessSysmlPhysical = physicalRun.fileAccessSysmlPhysical;
         bind cliPhysicalCalls = physicalRun.cliPhysicalCalls;
         bind serverPhysicalCalls = physicalRun.serverPhysicalCalls;
         bind bridgePhysicalCalls = physicalRun.bridgePhysicalCalls;
         bind physicalExtractionCalls = physicalRun.physicalExtractionCalls;
         bind physicalMappingCalls = physicalRun.physicalMappingCalls;
+        bind cliPhysicalCalls = physicalConfig.cliPhysicalCalls;
+        bind physicalExtractionCalls = physicalConfig.physicalExtractionCalls;
+        bind physicalMappingCalls = physicalConfig.physicalMappingCalls;
+        bind physicalCoreCalls = physicalConfig.physicalCoreCalls;
+        bind physicalCoreCalls = physicalRun.physicalCoreCalls;
         interface physicalSettingsReads : PhysicalSettingsReads connect physicalRun.physicalSettingsReads to physicalConfig.physicalSettingsReads;
     }
 
@@ -105,6 +131,10 @@ package SysmlPhysicalStructure {
         @Owns { glob = "crates/sysml-physical/src/{config,library,lib}.rs"; }
         @Owns { glob = "crates/sysml-physical/Cargo.toml"; }
         port physicalSettingsReads : ~PhysicalSettingsReadsPort;
+        port cliPhysicalCalls : ~CliPhysicalCallsPort;
+        port physicalExtractionCalls : PhysicalExtractionCallsPort;
+        port physicalMappingCalls : PhysicalMappingCallsPort;
+        port physicalCoreCalls : PhysicalCoreCallsPort;
         perform action readPhysicalSettings : Settings::ReadPhysicalSettings;
         perform action providePhysicalLibrary : Settings::ProvidePhysicalLibrary;
     }
@@ -119,6 +149,7 @@ package SysmlPhysicalStructure {
         port physicalMappingCalls : PhysicalMappingCallsPort;
         port physicalSettingsReads : PhysicalSettingsReadsPort;
         port fileAccessSysmlPhysical : WorkspaceFileAccessPort;
+        port physicalCoreCalls : PhysicalCoreCallsPort;
         perform action extractPhysicalModelToDisk : Running::ExtractPhysicalModelToDisk;
         perform action checkPhysicalProject : Running::CheckPhysicalProject;
         perform action answerPhysicalTool : Running::AnswerPhysicalTool;

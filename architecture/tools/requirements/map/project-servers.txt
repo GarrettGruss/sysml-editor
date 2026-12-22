@@ -1,0 +1,36 @@
+L PSV-01 | ProjectState | crates/sysml-ls/src/projects.rs | ProjectModel | one model (engine, IDs) per project
+L PSV-02 | ProjectState | crates/sysml-ls/src/projects.rs | folder_model | one shared model for the folders without a manifest
+L PSV-03 | ProjectState | crates/sysml-ls/src/projects.rs | ProjectModel | mapping of files to projects
+L PSV-03 | Scope | crates/sysml-core/src/project.rs | find_project_root | the nearest project root above a file
+L PSV-04 | ProjectState | crates/sysml-ls/src/projects.rs | ProjectModel | documents outside every project go to the shared model
+L PSV-05 | ProjectState | crates/sysml-ls/src/projects.rs | ProjectModel | diagrams resolve in the project of their file
+L PSV-05 | DiagramFile | crates/sysml-core/src/diagram/mod.rs | Diagram | diagram file resolution against its project model
+L PSV-06 | ProjectState | crates/sysml-ls/src/projects.rs | ProjectModel | project of a call, refusal project-ambiguous
+L PSV-06 | ServerLink | src/client/project-gate.ts | ambiguous | client side project-ambiguous refusal text
+L PSV-07 | ProjectState | crates/sysml-ls/src/projects.rs | ProjectModel | listing tool run in every project, each result tagged
+L PSV-08 | HeadlessAccess | crates/sysml-cli/src/headless.rs | check_project | the CLI acts on the project of its folder (load, ws root)
+L PSV-09 | ElementIds | crates/sysml-core/src/ids/sidecar.rs | path_for | the ID file per project root with relative paths
+L PSV-09 | ProjectState | crates/sysml-ls/src/projects.rs | ProjectModel | ID file kept per project
+L PSV-10 | ElementIds | crates/sysml-core/src/ids/migrate.rs | file_of | division of a shared ID file after a backup
+L PSV-10 | ProjectState | crates/sysml-ls/src/projects.rs | name_other_projects | takes over entries of other projects when loading
+L PSV-11 | ElementIds | crates/sysml-core/src/ids/migrate.rs | file_of | entries removed from the old file only after the new write
+L PSV-12 | ProjectState | crates/sysml-ls/src/projects.rs | depends_on_path | path dependencies that are open, with unsaved text
+L PSV-13 | PlanService | crates/sysml-ls/src/plan.rs | dependency_ref | refuses to edit a dependency here: edit it in its own project
+L PSV-14 | FollowService | crates/sysml-ls/src/follow.rs | rename_following | rename followed into open dependents
+L PSV-14 | RenameMove | crates/sysml-core/src/edit/follow.rs | FollowReport | follow plan across projects
+L PSV-15 | FollowService | crates/sysml-ls/src/follow.rs | dependents_ordered | delete lists uses in open dependents
+L PSV-15 | RenameMove | crates/sysml-core/src/edit/follow.rs | follow_delete | delete follow: the uses that stay behind in each dependent
+L PSV-16 | FollowService | crates/sysml-ls/src/follow.rs | unloaded_dependents | notUpdated lists unloaded dependents
+L PSV-17 | ProjectState | crates/sysml-ls/src/projects.rs | ProjectModel | One call changes one project; content is not moved or copied between projects
+L PSV-17 | ModelTreeView | src/tree/drop.ts | DropMove | drop across projects refused with both project names
+L PSV-18 | ModelService | src/model-service/undo.ts | EditRecord | undo restores the files of its record
+L PSV-19 | ServerLink | src/client/index.ts | reloadIfChanged | folders change reloads the projects without restart
+L PSV-19 | ProjectState | crates/sysml-ls/src/projects.rs | ProjectModel | add and remove a project model
+L PSV-20 | ProjectState | crates/sysml-ls/src/projects.rs | adopt_other_projects_ids | files move to the project they now belong to, IDs kept
+L PSV-20 | ServerLink | src/client/project-gate.ts | projectNamed | manifest watcher asks the server for the projects again
+L PSV-21 | ModelTreeView | src/tree/project-roots.ts | projectNames | one top-level node per project
+L PSV-22 | ProjectState | crates/sysml-ls/src/projects.rs | ProjectModel | without the projects option one model for the workspace
+L PSV-15 | ModelEditHost | src/model-service/interactive.ts | confirmationText | the user confirms with the uses listed
+L PSV-18 | ModelEditHost | src/model-service/vscode-host.ts | VsCodeModelHost | applies the undo
+S PSV-19 | implemented with deviation | Without a restart among several projects; going from one project to several, or back, makes the editor ask for a reload of the window (src/client/index.ts reloadIfChanged), and a created sysml.toml does not start that check.
+S PSV-20 | implemented with deviation | Files move to the project they now belong to with IDs and buffers kept; when the number of projects changes between one and several, the editor asks to reload the window (src/client/index.ts reloadIfChanged).

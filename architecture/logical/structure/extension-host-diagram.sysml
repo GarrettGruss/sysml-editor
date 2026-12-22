@@ -78,6 +78,13 @@ package ExtensionHostDiagramStructure {
         port fileAccessExtensionHost : WorkspaceFileAccessPort;
         bind fileAccessExtensionHost = diagramEditorPanel.fileAccessExtensionHost;
         bind fileAccessExtensionHost = diagramFileIo.fileAccessExtensionHost;
+        bind diagramPageMessages = diagramState.diagramPageMessages;
+        bind diagramPageMessages = diagramViewModel.diagramPageMessages;
+        bind diagramPageMessages = diagramAgentService.diagramPageMessages;
+        bind userQuestionsRequirementsEditor = diagramFileIo.userQuestionsRequirementsEditor;
+        bind agentToolHosting = diagramCommands.agentToolHosting;
+        bind viewerModelReading = diagramCommands.viewerModelReading;
+        bind viewerModelReading = diagramViewModel.viewerModelReading;
         interface panelStateCalls : PanelStateCalls connect diagramEditorPanel.panelStateCalls to diagramState.panelStateCalls;
         interface panelViewModelCalls : PanelViewModelCalls connect diagramEditorPanel.panelViewModelCalls to diagramViewModel.panelViewModelCalls;
         interface agentPanelCalls : AgentPanelCalls connect diagramAgentService.agentPanelCalls to diagramEditorPanel.agentPanelCalls;
@@ -161,6 +168,7 @@ package ExtensionHostDiagramStructure {
         port panelFileIoCalls : ~PanelFileIoCallsPort;
         port agentFileIoCalls : ~AgentFileIoCallsPort;
         port commandsFileIoCalls : ~CommandsFileIoCallsPort;
+        port userQuestionsRequirementsEditor : ~UserQuestionsPort;
         perform action writeDiagramFile : DiagramEditing::WriteDiagramFile;
         perform action readSettledDiagramFile : DiagramEditing::ReadSettledDiagramFile;
     }
@@ -206,6 +214,8 @@ package ExtensionHostDiagramStructure {
         port commandsViewModelCalls : CommandsViewModelCallsPort;
         port commandsNavigationCalls : CommandsNavigationCallsPort;
         port commandsFileIoCalls : CommandsFileIoCallsPort;
+        port agentToolHosting : ~AgentToolHostingPort;
+        port viewerModelReading : ~ViewerModelReadingPort;
         perform action createNewDiagram : DiagramEditing::CreateNewDiagram;
         perform action buildDiagramsCommand : DiagramEditing::BuildDiagramsCommand;
         perform action runDiagramMenuCommand : DiagramEditing::RunDiagramMenuCommand;
@@ -235,6 +245,7 @@ package ExtensionHostDiagramStructure {
         port lintStateCalls : ~LintStateCallsPort;
         port layoutCommandStateCalls : ~LayoutCommandStateCallsPort;
         port navigationStateCalls : ~NavigationStateCallsPort;
+        port diagramPageMessages : DiagramPageMessagesPort;
         perform action reconcileDiagramWithModel : State::ReconcileDiagramWithModel;
         perform action resolveDiagramEntries : State::ResolveDiagramEntries;
         perform action editDiagramLayout : State::EditDiagramLayout;
@@ -266,6 +277,8 @@ package ExtensionHostDiagramStructure {
         port agentViewModelCalls : ~AgentViewModelCallsPort;
         port lintViewModelCalls : ~LintViewModelCallsPort;
         port layoutCommandViewModelCalls : ~LayoutCommandViewModelCallsPort;
+        port diagramPageMessages : DiagramPageMessagesPort;
+        port viewerModelReading : ~ViewerModelReadingPort;
         perform action buildViewModel : ViewModel::BuildViewModel;
         perform action planSwimlanes : ViewModel::PlanSwimlanes;
         perform action buildDiagramOutline : ViewModel::BuildDiagramOutline;
@@ -286,6 +299,7 @@ package ExtensionHostDiagramStructure {
         port agentStateCalls : AgentStateCallsPort;
         port agentViewModelCalls : AgentViewModelCallsPort;
         port agentFileIoCalls : AgentFileIoCallsPort;
+        port diagramPageMessages : DiagramPageMessagesPort;
         perform action serveAgentDiagramCall : Agent::ServeAgentDiagramCall;
         perform action listDiagramsForAgent : Agent::ListDiagramsForAgent;
         perform action readDiagramForAgent : Agent::ReadDiagramForAgent;

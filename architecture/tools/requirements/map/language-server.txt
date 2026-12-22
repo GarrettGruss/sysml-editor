@@ -1,0 +1,23 @@
+L LSP-01 | ServerLink | src/client/supervisor.ts | SupervisorHooks | Supervisor over stdio with RestartPolicy
+L LSP-01 | ServerLink | src/client/restart-policy.ts | RestartPolicy | RestartPolicy (3 restarts in 60 s, then give up)
+L LSP-02 | ServerLoop | crates/sysml-ls/src/lib.rs | serve_loop | protocol handlers and server capabilities
+L LSP-02 | Assist | crates/sysml-core/src/assist.rs | HoverInfo | hover and completion
+L LSP-02 | Navigation | crates/sysml-core/src/nav.rs | semantic_tokens | definition, references, rename, symbols, semantic_tokens
+L LSP-03 | ServerLoop | crates/sysml-ls/src/lib.rs | model_keys | model/* and sysml/* request routing, model/changed
+L LSP-03 | PlanService | crates/sysml-ls/src/plan.rs | ts_plan | model/plan, model/diagram, model/preview
+L LSP-04 | PlanService | crates/sysml-ls/src/plan.rs | ts_plan | model/plan answers a plan or a refusal
+L LSP-04 | PlanCore | crates/sysml-core/src/edit/mod.rs | validate | Plan, validation of the edited text
+L LSP-05 | ElementIds | crates/sysml-core/src/ids/mod.rs | mint_id | stable IDs and the ids file
+L LSP-05 | ProjectState | crates/sysml-ls/src/projects.rs | adopt_other_projects_ids | IDs kept per project
+L LSP-06 | Parser | crates/sysml-core/src/parser/mod.rs | parse | Rust parser of the full grammar
+L LSP-06 | ParserGate | tools/parser-reference/gate.ts | rustParseMs | gate:parser:rust comparison with the ANTLR reference
+L LSP-07 | WorkspaceIndex | crates/sysml-core/src/workspace.rs | update_document | incremental refresh of only what changed
+L LSP-07 | LibrarySnapshot | crates/sysml-core/src/snapshot.rs | LIBRARY_URI_SCHEME | library parsed at build time and parse cache
+L LSP-08 | Bundling | scripts/package-targets.ts | TARGETS | the six platform targets
+L LSP-08 | ServerLink | src/client/restart-policy.ts | versionMatches | versionMatches refuses a server of another version
+L LSP-09 | HeadlessAccess | crates/sysml-cli/src/discovery.rs | write_record | write_record, live_records (dead records ignored and deleted), mode 0600
+L LSP-09 | ServerCommands | crates/sysml-cli/src/server_cmd.rs | serve_stdio | the server process writes its record
+L LSP-01 | ServerCommands | crates/sysml-cli/src/server_cmd.rs | serve_stdio | the stdio server process
+L LSP-03 | ModelApi | crates/sysml-core/src/model_api.rs | tree | model/tree, model/element and model/documents answered from the core
+L LSP-03 | ModelApi | crates/sysml-core/src/model_api.rs | element | model/element
+L LSP-02 | FormatService | crates/sysml-ls/src/format.rs | format_edits | formatting from the unsaved text

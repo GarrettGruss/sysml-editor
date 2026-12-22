@@ -1,0 +1,68 @@
+L RQE-01 | RequirementsHost | src/requirements/editor.ts | REQUIREMENTS_VIEW_TYPE | the editor panel with Table and Document views
+L RQE-01 | RequirementsPage | src/webview/requirements/main.ts | view | tabs between the two views
+L RQE-02 | RequirementsHost | src/requirements/controller.ts | RequirementsController | RequirementsController: id, name and doc edits through the model service
+L RQE-02 | RequirementsPage | src/webview/requirements/main.ts | names | in-place editing of id, name and text
+L RQE-03 | RequirementsHost | src/requirements/controller.ts | RequirementsUi | add and delete a requirement
+L RQE-04 | RequirementsModel | src/requirements/relations.ts | satisfyParts | satisfyParts reads the satisfy statements
+L RQE-04 | RelationEdits | crates/sysml-core/src/edit/connect.rs | plan_satisfy | plan_satisfy adds a satisfy statement
+L RQE-05 | RequirementEdits | crates/sysml-core/src/edit/requirements.rs | plan_remove_verify | plan_verify and plan_remove_verify in a verification case objective
+L RQE-05 | RequirementsModel | src/requirements/relations.ts | isVerificationCase | verifiedRequirement, verificationCaseOf
+L RQE-06 | RequirementEdits | crates/sysml-core/src/edit/requirements.rs | plan_remove_derivation | plan_derivation, plan_remove_derivation, DERIVATION_IMPORT
+L RQE-06 | RequirementsModel | src/requirements/relations.ts | DerivationForm | derivationOf, allDerivations
+L RQE-07 | RequirementsHost | src/requirements/controller.ts | Navigation | Navigation: reveal in tree, text and diagrams
+L RQE-07 | ModelMirror | src/client/server-index.ts | changedOnDisk | edits elsewhere reach the open editor through model/changed
+L RQE-08 | RequirementsModel | src/requirements/document-model.ts | DocumentModel | the package as a document, a projection of the model
+L RQE-09 | RequirementsModel | src/requirements/document-model.ts | isPackage | nested packages as sections, doc and comment as paragraphs
+L RQE-10 | RequirementsHost | src/requirements/DocumentAnnotations.sysml | DocumentRoot | DocumentRoot and Appendix metadata library
+L RQE-10 | RequirementsModel | src/requirements/document-model.ts | DocumentRoot | title from DocumentRoot or the package name
+L RQE-11 | RequirementsModel | src/requirements/document-model.ts | isAppendix | computed numbering and appendix letters
+L RQE-11 | RequirementsPage | src/webview/requirements/main.ts | tableView | table of contents scrolls to the section
+L RQE-12 | RequirementsHost | src/requirements/controller.ts | RequirementsController | document edits become text edits through the model service
+L RQE-12 | RequirementEdits | crates/sysml-core/src/edit/requirement_parts.rs | plan_add_requirement_constraint | plan_add_requirement_constraint and the other part declarations
+L RQE-13 | SharedFormat | src/shared/terminator.ts | escapeTerminator | */ stored as *\/ and shown as */
+L RQE-14 | RequirementsHost | src/requirements/controller.ts | beforeSection | reorder and confirmed delete of a section
+L RQE-15 | RequirementsPage | src/requirements/markdown.ts | parseMarkdown | limited Markdown subset for paragraphs
+L RQE-16 | RequirementsPage | src/webview/requirements/main.ts | head | document layout with sub-headings, tint and trace line
+L RQE-16 | RequirementsHost | src/requirements/editor.ts | open | opens the document opened for a package or requirement definition
+L RQE-17 | RequirementsPage | src/webview/requirements/main.ts | renderInline | inline + requirement control per section
+L RQE-18 | RequirementsModel | src/requirements/document-model.ts | RequirementItem | requirement hierarchy with computed numbers
+L RQE-18 | RequirementsPage | src/requirements/layout.ts | RequirementsLayout | requirement headings in the table of contents
+L RQE-19 | RequirementsPage | src/webview/requirements/doc-menu.ts | menuItems | palette with Requirement, Child Requirement and Package
+L RQE-19 | RequirementsPage | src/requirements/gaps.ts | gapsOf | allowed positions and live gaps
+L RQE-20 | RequirementsPage | src/webview/requirements/main.ts | names | click confirms the place; inputs for id and name; Escape cancels
+L RQE-20 | RequirementsHost | src/requirements/controller.ts | RequirementsUi | writes the requirement once confirmed
+L RQE-21 | RequirementsPage | src/webview/requirements/main.ts | moveGhost | drag with ghost, drop to move, nest or un-nest
+L RQE-22 | RequirementsModel | src/requirements/matrix.ts | MATRIX_COLUMNS | verification matrix rows and columns from the model
+L RQE-22 | MatrixTables | src/webview/requirements/matrix-view.ts | MatrixContext | the matrix page
+L RQE-23 | RequirementsModel | src/requirements/matrix.ts | verificationMethodsOf | method from VerificationMethod metadata, cells with links
+L RQE-23 | MatrixTables | src/webview/requirements/matrix-view.ts | removed | read-only cells with removal and the row action palette
+L RQE-24 | RequirementsModel | src/requirements/matrix.ts | buildMatrix | status, inheritance of satisfy and verify, coverage summary
+L RQE-24 | MatrixTables | src/webview/requirements/matrix-view.ts | FILTERS | coverage summary and gap filters
+L RQE-25 | RequirementsHost | src/requirements/editor.ts | exportMatrix | matrixToCsv and matrixToMarkdown export
+L RQE-25 | RequirementsModel | src/requirements/matrix.ts | matrixToCsv | matrixToCsv, matrixToMarkdown
+L RQE-26 | RequirementsModel | src/requirements/matrix.ts | traceLine | traceLine of satisfying elements and verification cases
+L RQE-27 | RequirementEdits | crates/sysml-core/src/edit/requirement_parts.rs | plan_add_framed_concern | require, assume, stakeholder and frame concern members
+L RQE-27 | RequirementsPage | src/webview/requirements/doc-menu.ts | MenuAction | the four additions in the Add menu
+L RQE-28 | MatrixTables | src/webview/requirements/matrix-view.ts | matrixView | Remove from table, Sub-requirement and the hierarchy toggle as view state
+L RQE-29 | MatrixTables | src/webview/requirements/configurations-view.ts | ConfigurationsContext | configurations table
+L RQE-29 | RequirementsHost | src/requirements/configurations.ts | isVariantMember | writes the variant choice to the model
+L RQE-30 | RequirementsPage | src/webview/requirements/doc-menu.ts | MenuAction | requirement action palette with disabled items
+L RQE-30 | RequirementsPage | src/webview/requirements/main.ts | key | context-menu key and Shift+F10 handler
+L RQE-31 | RequirementsPage | src/webview/requirements/doc-menu.ts | MenuItem | Add and Trace menus with Remove derivation items
+L RQE-32 | RequirementsPage | src/webview/requirements/doc-menu.ts | menuItems | hide-children and show-children, view only
+L RQE-33 | RequirementsPage | src/webview/requirements/requirements.css | .req-block > .g | tree lines, 16 px per level
+L RQE-34 | RequirementsPage | src/webview/requirements/requirements.css | .status-not-satisfied | status tint, 3 px border and legend
+L RQE-34 | RequirementsModel | src/requirements/matrix.ts | buildMatrix | trace status of a requirement
+L RQE-13 | PlanCore | crates/sysml-core/src/edit/comment.rs | escape_terminator | escape_terminator and unescape_terminator
+L RQE-28 | RequirementsPage | src/webview/requirements/main.ts | hiddenRows | removed rows and the hierarchy toggle kept as view state
+L RQE-29 | RequirementsHost | src/requirements/controller.ts | setVariant | the variant choice is sent as an edit
+L RQE-29 | BehaviourEdits | crates/sysml-core/src/edit/variability.rs | plan_set_variant | writes the redefinition for the chosen variant
+L RQE-03 | RequirementsHost | src/requirements/controller.ts | RequirementsController | adds the requirement through the model service
+L RQE-03 | ModelService | src/model-service/service.ts | createRequirement | creates the requirement through a plan
+L RQE-03 | PlanCore | crates/sysml-core/src/edit/add_element.rs | plan_add_element | the planner writes the declaration
+L RQE-17 | RequirementsHost | src/requirements/controller.ts | RequirementsController | adds the requirement
+L RQE-26 | RequirementsPage | src/webview/requirements/main.ts | trace | draws the trace line
+L RQE-30 | RequirementsHost | src/requirements/controller.ts | RequirementsController | runs the chosen action
+L RQE-31 | RequirementEdits | crates/sysml-core/src/edit/requirements.rs | plan_derivation | the Trace menu items write through the planner
+L RQE-14 | RenameMove | crates/sysml-core/src/edit/move_member.rs | plan_move_member | moves the package declaration
+L RQE-21 | RenameMove | crates/sysml-core/src/edit/move_member.rs | plan_move_member | move and nest refused when a name would resolve differently

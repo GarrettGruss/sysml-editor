@@ -1,0 +1,8 @@
+L DLB-01 | DodafGenerate | resources/dodaf/DoDAF.sysml | ArchitectureDescription | the shipped metadata library
+L DLB-01 | DodafTools | crates/sysml-core/src/tools/dodaf.rs | LIBRARY | addLibrary: copy without overwriting
+L DLB-02 | DodafPlan | src/dodaf/mapping.ts | ViewMapping | selection by metadata, fallback to structure per mapping table
+L DLB-02 | DodafTools | crates/sysml-core/src/tools/dodaf_gen.rs | candidate_builds | metadata selection and function homes
+L DLB-03 | DodafGenerate | src/dodaf/tables/dictionary.ts | listedDefs | AV-2 and DIV-2 list untagged elements
+L DLB-03 | DodafTools | crates/sysml-core/src/tools/dodaf_tables.rs | build_div2 | build AV-2 and DIV-2
+L DLB-04 | DodafPlan | src/dodaf/mapping.ts | ViewMapping | the mapping table returned with plan true
+L DLB-04 | DodafTools | crates/sysml-core/src/tools/dodaf_gen.rs | ViewPlan | plan answer with the mapping

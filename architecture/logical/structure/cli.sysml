@@ -18,7 +18,7 @@ package CliStructure {
         port cliServerCalls : CliServerCallsPort;
         port cliPhysicalCalls : CliPhysicalCallsPort;
         port commandLineInvocation : ~CommandLineInvocationPort;
-        port bridgeCommandHosting : ~BridgeCommandHostingPort;
+        port bridgeCommandHosting : BridgeCommandHostingPort;
         port binaryBuild : ~BinaryBuildPort;
         port agentCommandLine : ~CommandLineInterfacePort;
         port ciCommandLine : ~CommandLineInterfacePort;
@@ -36,6 +36,17 @@ package CliStructure {
         bind agentCommandLine = 'frame'.agentCommandLine;
         bind ciCommandLine = 'frame'.ciCommandLine;
         bind fileAccessCli = 'frame'.fileAccessCli;
+        bind cliServerCalls = 'frame'.cliServerCalls;
+        bind bridgeCommandHosting = 'frame'.bridgeCommandHosting;
+        bind cliPhysicalCalls = 'frame'.cliPhysicalCalls;
+        bind cliCoreCalls = 'frame'.cliCoreCalls;
+        bind bridgeCommandHosting = modelCommands.bridgeCommandHosting;
+        bind cliPhysicalCalls = modelCommands.cliPhysicalCalls;
+        bind cliCoreCalls = modelCommands.cliCoreCalls;
+        bind cliCoreCalls = manifestCommands.cliCoreCalls;
+        bind bridgeCommandHosting = diagramListCommands.bridgeCommandHosting;
+        bind cliCoreCalls = diagramListCommands.cliCoreCalls;
+        bind cliCoreCalls = toolingCommands.cliCoreCalls;
         interface modelCommandRuns : CliCommandRuns connect 'frame'.modelCommandRuns to modelCommands.commandRuns;
         interface projectCommandRuns : CliCommandRuns connect 'frame'.projectCommandRuns to manifestCommands.commandRuns;
         interface diagramCommandRuns : CliCommandRuns connect 'frame'.diagramCommandRuns to diagramListCommands.commandRuns;
@@ -51,7 +62,7 @@ package CliStructure {
         part headlessAccess : HeadlessAccess;
         port cliCoreCalls : CliCoreCallsPort;
         port commandLineInvocation : ~CommandLineInvocationPort;
-        port bridgeCommandHosting : ~BridgeCommandHostingPort;
+        port bridgeCommandHosting : BridgeCommandHostingPort;
         port binaryBuild : ~BinaryBuildPort;
         port agentCommandLine : ~CommandLineInterfacePort;
         port ciCommandLine : ~CommandLineInterfacePort;
@@ -62,6 +73,8 @@ package CliStructure {
         port projectCommandRuns : CliCommandRunsPort;
         port diagramCommandRuns : CliCommandRunsPort;
         port toolingCommandRuns : CliCommandRunsPort;
+        port cliServerCalls : CliServerCallsPort;
+        port cliPhysicalCalls : CliPhysicalCallsPort;
         bind cliCoreCalls = headlessAccess.cliCoreCalls;
         bind commandLineInvocation = dispatch.commandLineInvocation;
         bind bridgeCommandHosting = dispatch.bridgeCommandHosting;
@@ -73,6 +86,13 @@ package CliStructure {
         bind projectCommandRuns = dispatch.projectCommandRuns;
         bind diagramCommandRuns = dispatch.diagramCommandRuns;
         bind toolingCommandRuns = dispatch.toolingCommandRuns;
+        bind cliServerCalls = dispatch.cliServerCalls;
+        bind cliPhysicalCalls = dispatch.cliPhysicalCalls;
+        bind cliCoreCalls = dispatch.cliCoreCalls;
+        bind modelCommandRuns = headlessAccess.modelCommandRuns;
+        bind toolingCommandRuns = headlessAccess.toolingCommandRuns;
+        bind cliServerCalls = headlessAccess.cliServerCalls;
+        bind bridgeCommandHosting = headlessAccess.bridgeCommandHosting;
         interface headlessServices : CliHeadlessServices connect dispatch.headlessServices to headlessAccess.headlessServices;
     }
 
@@ -82,7 +102,7 @@ package CliStructure {
         @Owns { glob = "crates/sysml-cli/Cargo.toml"; }
         @Owns { glob = "schemas/cli.schema.json"; }
         port commandLineInvocation : ~CommandLineInvocationPort;
-        port bridgeCommandHosting : ~BridgeCommandHostingPort;
+        port bridgeCommandHosting : BridgeCommandHostingPort;
         port binaryBuild : ~BinaryBuildPort;
         port agentCommandLine : ~CommandLineInterfacePort;
         port ciCommandLine : ~CommandLineInterfacePort;
@@ -92,6 +112,9 @@ package CliStructure {
         port diagramCommandRuns : CliCommandRunsPort;
         port toolingCommandRuns : CliCommandRunsPort;
         port headlessServices : CliHeadlessServicesPort;
+        port cliServerCalls : CliServerCallsPort;
+        port cliPhysicalCalls : CliPhysicalCallsPort;
+        port cliCoreCalls : CliCoreCallsPort;
         perform action parseCommandLine : Commands::ParseCommandLine;
         perform action printHelpWithExamples : Commands::PrintHelpWithExamples;
         perform action wrapInEnvelope : Commands::WrapInEnvelope;
@@ -108,6 +131,10 @@ package CliStructure {
         port cliCoreCalls : CliCoreCallsPort;
         port fileAccessCli : WorkspaceFileAccessPort;
         port headlessServices : ~CliHeadlessServicesPort;
+        port modelCommandRuns : CliCommandRunsPort;
+        port toolingCommandRuns : CliCommandRunsPort;
+        port cliServerCalls : CliServerCallsPort;
+        port bridgeCommandHosting : BridgeCommandHostingPort;
         perform action loadWorkspaceFromDisk : Access::LoadWorkspaceFromDisk;
         perform action applyPlanToFiles : Access::ApplyPlanToFiles;
         perform action routeToLiveServer : Access::RouteToLiveServer;
@@ -122,10 +149,19 @@ package CliStructure {
         port projectErrorOutcomes : ~CliErrorOutcomesPort;
         port diagramErrorOutcomes : ~CliErrorOutcomesPort;
         port toolingErrorOutcomes : ~CliErrorOutcomesPort;
+        port bridgeCommandHosting : BridgeCommandHostingPort;
+        port cliPhysicalCalls : CliPhysicalCallsPort;
+        port cliCoreCalls : CliCoreCallsPort;
         bind commandRuns = modelVerbs.commandRuns;
         bind projectErrorOutcomes = checkAndFormat.projectErrorOutcomes;
         bind diagramErrorOutcomes = checkAndFormat.diagramErrorOutcomes;
         bind toolingErrorOutcomes = checkAndFormat.toolingErrorOutcomes;
+        bind commandRuns = checkAndFormat.commandRuns;
+        bind diagramErrorOutcomes = modelVerbs.diagramErrorOutcomes;
+        bind bridgeCommandHosting = modelVerbs.bridgeCommandHosting;
+        bind cliPhysicalCalls = modelVerbs.cliPhysicalCalls;
+        bind cliCoreCalls = modelVerbs.cliCoreCalls;
+        bind cliCoreCalls = checkAndFormat.cliCoreCalls;
         interface checkReuse : CliCheckReuse connect modelVerbs.checkReuse to checkAndFormat.checkReuse;
     }
 
@@ -134,6 +170,10 @@ package CliStructure {
         @Owns { glob = "crates/sysml-cli/src/{verbs,query_cmd,index_cmd,apply_cmd}.rs"; }
         port commandRuns : ~CliCommandRunsPort;
         port checkReuse : CliCheckReusePort;
+        port diagramErrorOutcomes : ~CliErrorOutcomesPort;
+        port bridgeCommandHosting : BridgeCommandHostingPort;
+        port cliPhysicalCalls : CliPhysicalCallsPort;
+        port cliCoreCalls : CliCoreCallsPort;
         perform action runEditVerb : Verbs::RunEditVerb;
         perform action runToolCommand : Verbs::RunToolCommand;
         perform action queryElements : Verbs::QueryElements;
@@ -149,6 +189,8 @@ package CliStructure {
         port projectErrorOutcomes : ~CliErrorOutcomesPort;
         port diagramErrorOutcomes : ~CliErrorOutcomesPort;
         port toolingErrorOutcomes : ~CliErrorOutcomesPort;
+        port commandRuns : ~CliCommandRunsPort;
+        port cliCoreCalls : CliCoreCallsPort;
         perform action runCheckCommand : Checking::RunCheckCommand;
         perform action runFormatCommand : Checking::RunFormatCommand;
     }
@@ -158,6 +200,7 @@ package CliStructure {
         @Owns { glob = "crates/sysml-cli/src/project_cmd.rs"; }
         port commandRuns : ~CliCommandRunsPort;
         port errorOutcomes : CliErrorOutcomesPort;
+        port cliCoreCalls : CliCoreCallsPort;
         perform action initProjectCommand : Manifests::InitProjectCommand;
         perform action changeDependencyCommand : Manifests::ChangeDependencyCommand;
         perform action lockDependenciesCommand : Manifests::LockDependenciesCommand;
@@ -173,6 +216,8 @@ package CliStructure {
         @Owns { glob = "crates/sysml-cli/src/{diagram_check_cmd,diagrams_cmd}.rs"; }
         port commandRuns : ~CliCommandRunsPort;
         port errorOutcomes : CliErrorOutcomesPort;
+        port bridgeCommandHosting : BridgeCommandHostingPort;
+        port cliCoreCalls : CliCoreCallsPort;
         perform action checkDiagramFilesCommand : Diagrams::CheckDiagramFilesCommand;
         perform action runDiagramsCommand : Diagrams::RunDiagramsCommand;
         perform action initDiagramListCommand : Diagrams::InitDiagramListCommand;
@@ -190,11 +235,15 @@ package CliStructure {
         port cliServerCalls : CliServerCallsPort;
         port cliPhysicalCalls : CliPhysicalCallsPort;
         port agentGuideEmbedding : AgentGuideEmbeddingPort;
+        port cliCoreCalls : CliCoreCallsPort;
         bind agentGuideEmbedding = skillsInstall.agentGuideEmbedding;
         bind commandRuns = physicalCommands.commandRuns;
         bind errorOutcomes = physicalCommands.errorOutcomes;
         bind cliServerCalls = serverCommands.cliServerCalls;
         bind cliPhysicalCalls = physicalCommands.cliPhysicalCalls;
+        bind commandRuns = serverCommands.commandRuns;
+        bind commandRuns = skillsInstall.commandRuns;
+        bind cliCoreCalls = physicalCommands.cliCoreCalls;
     }
 
     #Leaf part def PhysicalCommands {
@@ -203,6 +252,7 @@ package CliStructure {
         port commandRuns : ~CliCommandRunsPort;
         port errorOutcomes : CliErrorOutcomesPort;
         port cliPhysicalCalls : CliPhysicalCallsPort;
+        port cliCoreCalls : CliCoreCallsPort;
         perform action runPhysicalCommand : Physical::RunPhysicalCommand;
         perform action extractPhysicalCommand : Physical::ExtractPhysicalCommand;
         perform action allocatePhysicalCommand : Physical::AllocatePhysicalCommand;
@@ -213,6 +263,7 @@ package CliStructure {
         doc /* server --stdio, which runs the language server in this process, and server status, which lists the running ones. */
         @Owns { glob = "crates/sysml-cli/src/server_cmd.rs"; }
         port cliServerCalls : CliServerCallsPort;
+        port commandRuns : ~CliCommandRunsPort;
         perform action runServerCommand : Servers::RunServerCommand;
         perform action listLiveServers : Servers::ListLiveServers;
     }
@@ -221,6 +272,7 @@ package CliStructure {
         doc /* Installs the agent skills embedded in the binary. */
         @Owns { glob = "crates/sysml-cli/src/skills_cmd.rs"; }
         port agentGuideEmbedding : AgentGuideEmbeddingPort;
+        port commandRuns : ~CliCommandRunsPort;
         perform action installSkillsCommand : Skills::InstallSkillsCommand;
     }
 }

@@ -3,33 +3,64 @@
   leaf component   -> its @Owns globs (those that match code)
   function         -> the code of its performer (the leaf, or the subtree of a component), narrowed by @Code globs
   flow (an action def that holds part usages with perform steps) -> the code of the functions of its steps
-Usage: alloc.py [--project DIR] [--apply]     Without --apply it only prints the batch and the problems.
+Usage: alloc.py [--project DIR] [--apply] [--require-place]    Without --apply it only prints the batch and the problems.
+@Code { glob = "..."; symbol = "name"; place = "words"; }: `symbol` is an entry point (public function) of the physical model in a file of the glob;
+  the function is then allocated to path::symbol and not to the whole glob; a symbol that the physical model does not hold is a PROBLEM.
+  `place` is text that must occur in a file of the glob (a method, a handler, a message name) and names the place for a reader; the allocation stays the file.
+  Several doors: several @Code lines. --require-place makes a function in a file of over 400 lines without symbol or place a PROBLEM.
 --apply deletes allocations.sysml, runs `sysml check` (IDs), `sysml physical extract` when needed, then `sysml physical allocate --batch`."""
 import sys,os,re,collections,argparse,subprocess,tempfile
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from archlib import *
 from physdata import load
-ap=argparse.ArgumentParser(); ap.add_argument('--project',default=W+'/architecture'); ap.add_argument('--apply',action='store_true'); ap.add_argument('--out')
+ap=argparse.ArgumentParser(); ap.add_argument('--project',default=W+'/architecture'); ap.add_argument('--apply',action='store_true'); ap.add_argument('--out'); ap.add_argument('--require-place',action='store_true'); ap.add_argument('--list',action='store_true')
 a=ap.parse_args()
 P=os.path.abspath(a.project)
 if a.apply:
     subprocess.run(['sysml','check','--project',P],capture_output=True)
     if not os.path.exists(P+'/physical/model.sysml'): subprocess.run(['sysml','physical','extract','--project',P],check=True)
 m=Model(P)
+SRC=read_config(P)[1]
 parts,_=load(P+'/physical/model.sysml')
 phys=sorted(set(parts.values()))
-def usable(g): return any(spec_match(g,p) for p in phys)
+_t=open(P+'/physical/model.sysml',encoding='utf8').read()
+_mods={}   # path -> module symbol
+_acts=collections.defaultdict(dict)   # path -> action name -> full symbol
+for _p,_s in re.findall(r'@CodeRef \{ path = "([^"]+)"; symbol = "([^"]+)"',_t):
+    if _p not in _mods or len(_s)<len(_mods[_p]): _mods[_p]=_s
+for _p,_s in re.findall(r'@CodeRef \{ path = "([^"]+)"; symbol = "([^"]+)"',_t):
+    _m=_mods[_p]
+    if _s!=_m and _s.startswith(_m) and _s[len(_m):len(_m)+1] in '#:':
+        _acts[_p][_s[len(_m):].lstrip('#:')]=_s
+def pathof(g): return g.split('::',1)[0]
+def usable(g):
+    g=pathof(g)
+    return any(spec_match(g,p) for p in phys)
 def globs_of(e):
     gl=[]
     for mem in m.members(e):
         if mem.kind=='metadata' and re.match(r'@\s*Owns\b',mem.text):
             g=re.search(r'glob\s*=\s*"([^"]*)"',mem.text); gl.append(g.group(1)) if g else None
     return gl
-def code_globs(e):
-    gl=[]
+def code_entries(e):
+    out=[]
     for mem in m.members(e):
         if mem.kind=='metadata' and re.match(r'@\s*Code\b',mem.text):
-            g=re.search(r'glob\s*=\s*"([^"]*)"',mem.text); gl.append(g.group(1)) if g else None
+            d={k:(re.search(k+r'\s*=\s*"([^"]*)"',mem.text) or [None,None])[1] for k in('glob','symbol','place')}
+            if d['glob']: out.append(d)
+    return out
+problems=[]
+def code_globs(e,name=None):
+    """targets of the @Code lines: the glob, or path::symbol where a symbol names an entry point of the physical model"""
+    gl=[]
+    for d in code_entries(e):
+        if d['symbol']:
+            found=[]
+            for p_ in phys:
+                if spec_match(d['glob'],p_) and d['symbol'] in _acts.get(p_,{}): found.append(p_+'::'+_acts[p_][d['symbol']])
+            if not found: problems.append(f"{e.qn}: symbol {d['symbol']} is no entry point of the physical model in {d['glob']}"); continue
+            gl+=found
+        else: gl.append(d['glob'])
     return gl
 partdefs={e.key:e for e in m.els if e.kind=='part def'}
 def children(e):  # part definitions of the part usages a definition owns
@@ -84,7 +115,7 @@ def function_code(e,seen=()):
     if steps: return [g for t in steps for g in function_code(t,seen+(e.key,))]
     n=[x for x in code_globs(e) if usable(x)]
     return n or [x for p_ in performers.get(e.key,()) for x in subtree_globs(partdefs[p_])]
-batch=[];problems=[]
+batch=[]
 for k,e in partdefs.items():
     g=[x for x in globs_of(e) if usable(x)]
     if g: batch.append((e.qn,g))
@@ -98,16 +129,40 @@ for k,e in actions.items():
         if not flow_steps(e): problems.append(f"{e.qn}: performed by no component and not a flow"); continue
         base=function_code(e)
     if narrow:
-        allowed=[p for p in phys if any(spec_match(x,p) for x in base)]
+        allowed=[p for p in phys if any(spec_match(pathof(x),p) for x in base)]
         for x in narrow:
-            out=[p for p in phys if spec_match(x,p) and p not in allowed]
+            out=[p for p in phys if spec_match(pathof(x),p) and p not in allowed]
             if out: problems.append(f"{e.qn}: @Code {x} reaches code of other components, e.g. {out[0]}")
     if not narrow and step_functions(e): base=function_code(e)   # a composite function points to the code of its steps
     g=narrow or base
     g=[x for x in dict.fromkeys(g) if usable(x)]
     if not g: problems.append(f"{e.qn}: its performer owns no code that the physical model sees"); continue
     batch.append((e.qn,g))
-for p in problems: print('PROBLEM',p)
+def entry_files(e,g_):
+    return [p_ for p_ in phys if any(spec_match(x.split('::',1)[0],p_) for x in g_)]
+def nl(p_):
+    try: return sum(1 for _ in open(os.path.join(SRC,p_),errors='ignore'))
+    except Exception: return 0
+unplaced=[]
+for k,e in actions.items():
+    ents=code_entries(e)
+    for d in ents:
+        if d['place']:
+            fs=[p_ for p_ in phys if spec_match(d['glob'],p_)]
+            if not any(d['place'] in open(os.path.join(SRC,p_),errors='ignore').read() for p_ in fs):
+                problems.append(f"{e.qn}: place \"{d['place']}\" does not occur in {d['glob']}")
+    if step_functions(e): continue
+    if any(d['symbol'] or d['place'] for d in ents): continue
+    if not performers.get(k): continue
+    if ents and not any(usable(x) for x in code_globs(e)): continue   # its files are not code that the physical model sees (manifest, grammar, media)
+    g_=function_code(e)
+    if any(nl(p_)>400 for p_ in entry_files(e,g_)): unplaced.append(e.qn)
+if a.require_place:
+    for q in unplaced: problems.append(f"{q}: in a file of over 400 lines, no symbol and no place")
+if a.list:
+    for q in unplaced: print('UNPLACED',q)
+print(f"{len(unplaced)} functions in files of over 400 lines without symbol or place")
+for p in dict.fromkeys(problems): print('PROBLEM',p)
 text=''.join(f"{q} {' '.join(g)}\n" for q,g in sorted(batch))
 if a.out: open(a.out,'w').write(text)
 print(f"{len(batch)} allocations ({sum(1 for q,_ in batch if q in {e.qn for e in partdefs.values()})} components, rest functions and flows)")

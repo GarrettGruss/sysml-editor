@@ -1,0 +1,206 @@
+L DED-01 | DiagramEditorPanel | src/diagram/diagram-editor.ts | resolveCustomEditor | the custom editor for .sysmld files with VS Code's dirty and undo
+L DED-01 | DiagramViewModel | src/diagram/view-model.ts | ViewModel | the view model drawn from live model data
+L DED-02 | DiagramViewModel | src/diagram/view-model.ts | ViewModel | the diagram kinds and their view models
+L DED-02 | DiagramEditorPanel | src/diagram/new-diagram.ts | KIND_LABELS | kinds offered for a new diagram
+L DED-03 | Gestures | src/webview/diagram/interaction.ts | planMove | select, move and resize gestures
+L DED-03 | AutoLayout | src/webview/diagram/auto-layout.ts | WholeLayout | auto layout
+L DED-03 | DiagramState | src/diagram/edits.ts | changed | layout edits change only the diagram document
+L DED-04 | DiagramEditorPanel | src/diagram/commands.ts | showInDiagram | Add to Diagram command
+L DED-04 | Renderer | src/webview/diagram/renderer.ts | ELEMENT_MIME | drop of elements from the tree onto the canvas
+L DED-05 | DiagramState | src/diagram/edits.ts | removeItems | removing an element from the diagram document only
+L DED-05 | Keyboard | src/webview/diagram/keymap.ts | KEYMAP | Delete removes from the diagram
+L DED-06 | PageEntry | src/webview/diagram/diagram.css | --vscode- | VS Code theme variables
+L DED-06 | Keyboard | src/webview/diagram/keymap.ts | keyAction | keyboard selection and removal
+L DED-07 | AutoLayout | src/webview/diagram/selection-layout.ts | SelectionLayout | layout of the selection only
+L DED-08 | EdgeRouting | src/webview/diagram/route-edit.ts | RouteHandle | orthogonal route editing of stored routes
+L DED-09 | EdgeRouting | src/webview/diagram/labels.ts | LABEL_LINE | label position, size and wrapping
+L DED-10 | PaletteAndProperties | src/webview/diagram/tools.ts | Relation | the palette of element and relationship kinds
+L DED-10 | DiagramViewModel | src/diagram/palette.ts | paletteFor | kinds valid for the diagram kind
+L DED-10 | ModelService | src/model-service/service.ts | addElement | creates the element in the model
+L DED-11 | DiagramEditorPanel | src/diagram/diagram-editor.ts | deleteSelectionFromModel | Delete from Model with confirmation
+L DED-11 | ModelEditHost | src/model-service/diagram-changes.ts | removeEntriesChange | the diagram entries removed with the deleted element
+L DED-12 | Keyboard | src/webview/diagram/inline-input.ts | InlineInputOptions | inline rename input
+L DED-13 | DiagramViewModel | src/diagram/view-model.ts | inheritedBy | features drawn as inherited
+L DED-13 | ModelService | src/model-service/service.ts | refuseIfInherited | refusals on inherited features, with the declaring element
+L DED-14 | DiagramViewModel | src/diagram/palette.ts | REQUIREMENTS | satisfy, verify and derivation in the Requirements View palette
+L DED-14 | RequirementEdits | crates/sysml-core/src/edit/requirements.rs | plan_derivation | the same text as the requirements editor
+L DED-15 | DiagramViewModel | src/diagram/view-model.ts | flowPinEnd | Action Flow View: actions, successions, control nodes, flows
+L DED-15 | Renderer | src/webview/diagram/svg.ts | nodeStyle | the shapes of action flow nodes
+L DED-16 | DiagramViewModel | src/diagram/view-model.ts | TransitionProps | State Transition View
+L DED-16 | Renderer | src/webview/diagram/svg.ts | shapeG | state shapes and transition labels
+L DED-17 | DiagramViewModel | src/diagram/view-model.ts | ViewModel | Sequence View lifelines and messages
+L DED-17 | AutoLayout | src/webview/diagram/sequence-layout.ts | messageRows | time order of messages
+L DED-18 | DiagramViewModel | src/diagram/view-model.ts | USE_CASE_KINDS | use cases, subjects, actors and include
+L DED-19 | BehaviourEdits | crates/sysml-core/src/edit/behavior.rs | state_action_text | actions, control nodes and successions written to the text
+L DED-19 | PaletteAndProperties | src/webview/diagram/tools.ts | Tools | the Action Flow palette
+L DED-20 | BehaviourEdits | crates/sysml-core/src/edit/behavior.rs | transition_text | states, transitions, trigger, guard and effect
+L DED-20 | PaletteAndProperties | src/webview/diagram/tools.ts | TransitionField | the State Transition palette
+L DED-21 | BehaviourEdits | crates/sysml-core/src/edit/behavior.rs | MessageSpec | messages written in time order
+L DED-21 | AutoLayout | src/webview/diagram/sequence-layout.ts | model | vertical order follows the model
+L DED-22 | DiagramState | src/diagram/edits.ts | removeItems | arrange, add and remove touch the diagram only
+L DED-23 | EdgeRouting | src/webview/diagram/route-edit.ts | dragSegment | segment drag around nodes
+L DED-24 | EdgeRouting | src/webview/diagram/route-edit.ts | dragBend | bend drag flips the corner
+L DED-25 | Gestures | src/webview/diagram/interaction.ts | commit | a released drag stays drawn until the host answers
+L DED-25 | Renderer | src/webview/diagram/renderer.ts | drawnRoute | routes released and drawn until confirmed
+L DED-26 | Renderer | src/webview/diagram/renderer.ts | markSelectedLines | labels drawn above nodes; a label click selects its line
+L DED-26 | EdgeRouting | src/webview/diagram/labels.ts | labelHandleBoxes | label boxes
+L DED-27 | Renderer | src/webview/diagram/svg.ts | lineC | wide translucent highlight behind a selected line
+L DED-28 | AutoLayout | src/webview/diagram/layout-lines.ts | loops | labels wrapped and given space, self-loops
+L DED-28 | EdgeRouting | src/webview/diagram/loops.ts | SelfLoop | each self-transition gets its own loop
+L DED-29 | BehaviourEdits | crates/sysml-core/src/edit/behavior.rs | flow_owner | dotted path, nearest common ancestor as owner
+L DED-30 | ElementModel | crates/sysml-core/src/model/mod.rs | direction | Element.direction records in, out and inout
+L DED-31 | DiagramEditorPanel | src/diagram/new-diagram.ts | KIND_LABELS | only the kinds that fit the root
+L DED-31 | DiagramState | src/diagram/create.ts | rootProblem | rootProblem for an invalid root
+L DED-32 | Renderer | src/webview/diagram/renderer.ts | fitOnOpen | fit on first open, stored zoom and pan kept
+L DED-33 | PageEntry | src/webview/diagram/diagram.css | .diagram:focus-visible | focus-visible inset line, no border on mouse focus
+L DED-33 | RequirementsPage | src/webview/requirements/requirements.css | :focus | the same rule for the requirements editor
+L DED-34 | Gestures | src/webview/diagram/view-input.ts | wheelFactor | wheelFactor
+L DED-35 | Gestures | src/webview/diagram/view-input.ts | arrowPan | arrowPan
+L DED-35 | Keyboard | src/webview/diagram/keymap.ts | keyAction | arrow keys pan or nudge, Escape clears
+L DED-36 | Gestures | src/webview/diagram/connect.ts | ghostRoute | ghost line, valid target highlight and snapping
+L DED-37 | Renderer | src/webview/diagram/renderer.ts | edgeHandles | quick-connect handles with grace period
+L DED-37 | Gestures | src/webview/diagram/connect.ts | handleRelation | drag from a handle starts a connection
+L DED-37 | DiagramViewModel | src/diagram/palette.ts | handlePickerItems | handlePickerItems for the picker of valid node kinds
+L DED-38 | DiagramViewModel | src/diagram/palette.ts | quickBarItems | quickBarItems at the end of a line over empty canvas
+L DED-38 | Renderer | src/webview/diagram/renderer.ts | openQuickBar | the quick bar and the ghost line
+L DED-39 | Gestures | src/webview/diagram/connect.ts | endProblem | reconnect handle at each line end
+L DED-39 | RelationEdits | crates/sysml-core/src/edit/connect.rs | EndArg | rewrites one end and keeps the statement
+L DED-40 | PaletteAndProperties | src/webview/diagram/tools.ts | Tool | tool ghost with a default name, click places
+L DED-40 | Keyboard | src/webview/diagram/inline-input.ts | InlineInputOptions | inline name input after placing
+L DED-41 | Keyboard | src/webview/diagram/inline-input.ts | cancel | double-click rename, Enter saves, Escape cancels
+L DED-41 | RenameMove | crates/sysml-core/src/edit/rename.rs | plan_rename | the rename with references
+L DED-42 | Renderer | src/webview/diagram/svg.ts | nodeTooltip | description area with ellipsis and tooltip
+L DED-43 | Keyboard | src/webview/diagram/inline-input.ts | InlineInputOptions | multi-line description input
+L DED-43 | PlanCore | crates/sysml-core/src/edit/comment.rs | escape_terminator | rewrite or add the doc comment, escape_terminator
+L DED-44 | Gestures | src/webview/diagram/interaction.ts | canOwn | drop onto a node that can own it
+L DED-44 | RenameMove | crates/sysml-core/src/edit/nest.rs | nest_family | nest by drop, move out one level
+L DED-45 | DiagramViewModel | src/diagram/view-model.ts | flowPinEnd | parameter pins of an action
+L DED-45 | Renderer | src/webview/diagram/svg.ts | nodeTooltip | pins on the border with labels and tooltips
+L DED-46 | DiagramState | src/diagram/visibility.ts | applyContent | show and hide direct parts and ports
+L DED-46 | Keyboard | src/webview/diagram/menu.ts | drillItems | the node command
+L DED-47 | DiagramState | src/diagram/related.ts | RelatedKind | related elements by kind of relation
+L DED-48 | DiagramEditorPanel | src/diagram/clipboard.ts | ClipNode | copyNodes and pasteNodes on a clipboard shared by open diagrams
+L DED-49 | Gestures | src/webview/diagram/align.ts | ALIGN_MODES | align and distribute
+L DED-50 | DiagramState | src/diagram/style.ts | NodeStyle | compartment visibility as diagram style held in memory
+L DED-51 | Renderer | src/webview/diagram/legend.ts | LegendNode | the legend of drawn kinds, in exports too
+L DED-51 | DiagramEditorPanel | src/diagram/commands.ts | toggleLegend | sysml.diagram.toggleLegend
+L DED-52 | DiagramState | src/diagram/style.ts | applyAspect | applyAspect, named aspects
+L DED-52 | DiagramEditorPanel | src/diagram/commands.ts | ASPECT_COMMANDS | aspect commands
+L DED-53 | PaletteAndProperties | src/webview/diagram/tools.ts | Tool | specialization and dependency tools
+L DED-53 | RelationEdits | crates/sysml-core/src/edit/specialize.rs | plan_specialize | :> on the source and dependency text
+L DED-54 | DiagramEditorPanel | src/diagram/nav-history.ts | NavHistory | back and forward history per editor group
+L DED-55 | WebviewSupport | src/webview/shared/highlight.ts | HighlightSpec | highlights drawn only on request, Esc and close clear them
+L DED-56 | Activation | package.json | "walkthroughs" | the two walkthroughs
+L DED-56 | Activation | media/walkthroughs/palette.md | Place an element | the Diagram Basics steps
+L DED-57 | AutoLayout | src/webview/diagram/layout.ts | decide | decide nodes between their neighbours
+L DED-58 | AutoLayout | src/webview/diagram/layout.ts | layoutDiagram | layoutDirection per diagram kind
+L DED-58 | DiagramState | src/diagram/style.ts | layoutDirectionOf | the stored layout direction
+L DED-59 | DiagramViewModel | src/diagram/view-model.ts | USE_CASE_KINDS | association edge from a use case to the actor's definition
+L DED-60 | DiagramViewModel | src/diagram/view-model.ts | EdgeStyle | derived composition edges for containment
+L DED-60 | DiagramState | src/diagram/style.ts | showsContainment | showsContainment
+L DED-61 | AutoLayout | src/webview/diagram/layout-lines.ts | routedTogether | edges between the same ends routed apart
+L DED-61 | DiagramViewModel | src/diagram/view-model.ts | isReferenceUsage | interface usage drawn as a connection
+L DED-62 | DiagramViewModel | src/diagram/view-model.ts | SeqFragment | fragments of alternative messages
+L DED-62 | AutoLayout | src/webview/diagram/sequence-layout.ts | SEQ_GUARD | frames with guards and dashed separators
+L DED-63 | DiagramEditorPanel | src/diagram/commands.ts | elementsOf | Create Relationship from two selected elements
+L DED-63 | RelationEdits | crates/sysml-core/src/edit/kinds.rs | KindEntry | valid kinds only
+L DED-64 | SidebarViews | src/tree/properties-view.ts | PROPERTIES_VIEW_ID | the Properties view in the sidebar
+L DED-64 | PropertiesState | src/model-service/properties.ts | ElementRef | what the selected element shows
+L DED-65 | PaletteAndProperties | src/webview/diagram/tools.ts | search | palette search
+L DED-65 | Gestures | src/webview/diagram/guides.ts | applyGuides | helper lines and snap to grid
+L DED-65 | Gestures | src/webview/diagram/arrange.ts | ArrangeMode | row, column and grid arrange
+L DED-66 | DiagramState | src/diagram/visibility.ts | FilterAction | hide, fade, pin, filter and expose
+L DED-66 | DiagramEditorPanel | src/diagram/visibility-commands.ts | VISIBILITY_COMMANDS | the commands
+L DED-67 | Keyboard | src/webview/diagram/find.ts | FindNode | find box with next and previous
+L DED-68 | DiagramEditorPanel | src/diagram/visibility-commands.ts | visibilityCommand | displayPaths as one undoable edit
+L DED-68 | DiagramState | src/diagram/visibility.ts | displayPaths | relationship paths between selected nodes
+L DED-69 | DiagramState | src/diagram/style.ts | NodeStyle | frame, banner and node style
+L DED-69 | DiagramEditorPanel | src/diagram/style-commands.ts | STYLE_COMMANDS | the style commands
+L DED-70 | DiagramEditorPanel | src/diagram/diagram-editor.ts | DiagramEditorProvider | duplicate as one saved edit and one undo step
+L DED-70 | RenameMove | crates/sysml-core/src/edit/duplicate.rs | plan_duplicate | the duplicate plan
+L DED-71 | PaletteAndProperties | src/webview/diagram/tools.ts | Tool | start and done nodes and the items compartment
+L DED-71 | BehaviourEdits | crates/sysml-core/src/edit/behavior.rs | node_arg | start and done nodes in the text
+L DED-72 | BehaviourEdits | crates/sysml-core/src/edit/behavior.rs | state_action_member | start and done states, entry, do and exit actions, exhibit state
+L DED-72 | PaletteAndProperties | src/webview/diagram/tools.ts | TransitionField | State Transition palette
+L DED-73 | RelationEdits | crates/sysml-core/src/edit/connect.rs | plan_allocate | ports, interfaces, bindings, allocate and subsetting
+L DED-73 | PaletteAndProperties | src/webview/diagram/tools.ts | isConnect | connector tools
+L DED-74 | BehaviourEdits | crates/sysml-core/src/edit/variability.rs | choice_member | timeslice and snapshot members
+L DED-74 | PaletteAndProperties | src/webview/diagram/tools.ts | items | Timeslice and Snapshot palette items
+L DED-75 | BehaviourEdits | crates/sysml-core/src/edit/use_case.rs | is_use_case | use cases, actors and include
+L DED-75 | PaletteAndProperties | src/webview/diagram/tools.ts | items | use case palette items
+L DED-76 | Gestures | src/webview/diagram/lasso.ts | LassoNode | freehand lasso
+L DED-77 | Renderer | src/webview/diagram/renderer.ts | trackDoubleClick | real pointer handlers: double-click, modifier clicks, hover, drag
+L DED-78 | Gestures | src/webview/diagram/interaction.ts | Interaction | add or remove with Ctrl, Cmd or Shift click
+L DED-79 | Renderer | src/webview/diagram/renderer.ts | edgeHandles | handles stay visible while moving to a handle
+L DED-80 | Renderer | src/webview/diagram/renderer.ts | Routes released by the user | a click on empty canvas confirms the route
+L DED-80 | EdgeRouting | src/webview/diagram/route-edit.ts | RouteHandle | route confirmation
+L DED-81 | Keyboard | src/webview/diagram/menu.ts | placeMenu | context menu kept inside the view
+L DED-82 | Gestures | src/webview/diagram/interaction.ts | commit | Ctrl or Cmd drag sets pinned
+L DED-82 | DiagramState | src/diagram/visibility.ts | setNodeFlag | pin and Unpin
+L DED-83 | EdgeRouting | src/webview/diagram/snap.ts | SnapShape | snap points of each shape
+L DED-84 | EdgeRouting | src/webview/diagram/snap.ts | SnapPoint | choice of snap points and dragging a line end
+L DED-84 | EdgeRouting | src/webview/diagram/routing.ts | collinearOverlap | routes spread over free points
+L DED-85 | Renderer | src/webview/diagram/renderer.ts | openItemMenu | Reset Position and Size menu item
+L DED-85 | DiagramState | src/diagram/edits.ts | adjustRoute | the edit that drops route, label and snaps
+L DED-86 | EdgeRouting | src/webview/diagram/crossings.ts | Crossing | crossings at an angle
+L DED-86 | Renderer | src/webview/diagram/svg.ts | hoppedPath | hops drawn by z-order
+L DED-87 | AutoLayout | src/webview/diagram/layout.ts | lines | composition lines start at their compartment row
+L DED-88 | DiagramEditorPanel | src/diagram/open-phases.ts | OpenPhases | open time and the phases in the debug log
+L DED-89 | DiagramState | src/diagram/inside.ts | RootedAt | Open Inside: the diagram rooted at the element, else at its definition
+L DED-90 | DiagramState | src/diagram/inside.ts | Inside | the choice list of several diagrams
+L DED-90 | DiagramEditorPanel | src/diagram/diagram-editor.ts | openInsideTab | the pick with kinds and New diagram
+L DED-91 | DiagramState | src/diagram/inside.ts | newDiagramKind | a new unsaved diagram when none exists, kind by element
+L DED-92 | DiagramState | src/diagram/inside.ts | RootedAt | the opened element is the root
+L DED-93 | DiagramState | src/diagram/create.ts | inheritedHere | inherited members shown as inherited
+L DED-94 | PaletteAndProperties | src/webview/diagram/path-strip.ts | UNSAVED_TEXT | unsaved notice with Save
+L DED-95 | DiagramState | src/diagram/inside.ts | InsideCandidate | Open Inside and Go Up write no file
+L DED-96 | DiagramState | src/diagram/inside.ts | InsideCandidate | nothing inside: element selected and a message
+L DED-97 | Keyboard | src/webview/diagram/menu.ts | MenuItem | first item of the node menu
+L DED-97 | PaletteAndProperties | src/webview/diagram/path-strip.ts | actionButton | the button above the canvas
+L DED-97 | Renderer | src/webview/diagram/marker.ts | MARKER_SIZE | the node's marker
+L DED-98 | Keyboard | src/webview/diagram/menu.ts | MenuItem | Shown In item
+L DED-98 | DiagramState | src/diagram/shown-in.ts | shownIn | the same list as the tree
+L DED-99 | DiagramState | src/diagram/inside.ts | ParentDiagram | Go Up: parent diagram with the origin selected
+L DED-99 | DiagramEditorPanel | src/diagram/origins.ts | originAfterGoUp | the remembered diagram the user came from
+L DED-100 | Renderer | src/webview/diagram/renderer.ts | drillKey | Shift+Enter and the drillKey rules
+L DED-100 | PaletteAndProperties | src/webview/diagram/path-strip.ts | actionButton | Go Up button, disabled without a parent
+L DED-101 | Renderer | src/webview/diagram/renderer.ts | setFocusSelected | the canvas takes focus after moving between levels
+L DED-102 | Renderer | src/webview/diagram/renderer.ts | drillKey | drillKey is off while an editor, find box, palette search, menu or bar has focus
+L DED-103 | Renderer | src/webview/diagram/marker.ts | MARKER_SIZE | the marker of a node whose element is a diagram root
+L DED-104 | Renderer | src/webview/diagram/marker.ts | MARKER_SIZE | marker shape and accessible name
+L DED-105 | DiagramEditorPanel | src/diagram/open-phases.ts | OpenPhases | markers measured in the open phases
+L DED-105 | DiagramViewModel | src/diagram/view-model.ts | ViewModel | markers computed with the view model
+L DED-106 | Renderer | src/webview/diagram/svg.ts | exportBackground | export leaves out marker, path, buttons and notice
+L DED-107 | PaletteAndProperties | src/webview/diagram/path-strip.ts | NAV_LABEL | the breadcrumb in a navigation landmark
+L DED-108 | DiagramEditorPanel | src/diagram/origins.ts | Origins | the path from where the user came, remembered
+L DED-109 | PaletteAndProperties | src/webview/diagram/relations.ts | renderRelations | Connected to and Flows groups
+L DED-109 | DiagramState | src/diagram/connections.ts | connectionsOf | the connections of an element
+L DED-110 | DiagramState | src/diagram/connections.ts | connectionsOf | outside connections of the diagram's element
+L DED-111 | DiagramState | src/diagram/connections.ts | connectionsOf | follow a connection
+L DED-111 | DiagramEditorPanel | src/diagram/diagram-editor.ts | openInsideTab | opens a diagram that shows the other end
+L DED-112 | DiagramState | src/diagram/inside.ts | Inside | what Open Inside would open
+L DED-113 | AgentTools | src/agent-tools/ui-tools.ts | sysmlUiDiagram | sysml_ui_diagram open inside, go up, level and marker
+L DED-113 | AgentIntegration | src/agent-ui-driver.ts | UiDriverDeps | the driver names the diagram open afterwards
+L DED-114 | AgentIntegration | src/agent-ui-driver.ts | diagramGesture | path, can go up and unsaved per open diagram
+L DED-114 | AgentTools | src/agent-tools/ui-support.ts | breadcrumbOf | the per-diagram state shape
+L DED-115 | PreviewScript | src/webview/markdown/preview.ts | drawOne | no marker, no path, no drill keys in the preview
+L DED-116 | Renderer | src/webview/diagram/renderer.ts | arrowMode | handle click, Alt+Arrow and Alt+Shift+Arrow, picker keys
+L DED-116 | DiagramViewModel | src/diagram/palette.ts | handlePickerItems | handlePickerItems order
+L DED-117 | Renderer | src/webview/diagram/renderer.ts | edgeHandles | lifeline handles
+L DED-117 | AutoLayout | src/webview/diagram/sequence-layout.ts | layoutSequence | time order after the drop
+L DED-117 | BehaviourEdits | crates/sysml-core/src/edit/behavior.rs | MessageSpec | message written after the previous message
+L DED-61 | Renderer | src/webview/diagram/svg.ts | twin | edges between the same two ends fanned 16 px apart
+L DED-18 | Renderer | src/webview/diagram/svg.ts | usecase | use case ellipse notation
+L DED-27 | PageEntry | src/webview/diagram/diagram.css | .vscode-high-contrast | selection stroke in high contrast themes
+L DED-42 | DiagramViewModel | src/diagram/view-model.ts | documentation | the first doc travels in the view model
+L DED-55 | AgentIntegration | src/agent-ui-driver.ts | highlight | the host asks for a highlight
+L DED-59 | DiagramTools | crates/sysml-core/src/tools/diagram_model.rs | association | the association edge in the Rust diagram model
+L DED-89 | DiagramEditorPanel | src/diagram/diagram-editor.ts | openInsideTab | opens the diagram
+L DED-112 | PaletteAndProperties | src/webview/diagram/relations.ts | renderRelations | what is inside, in Properties
+L DED-12 | PaletteAndProperties | src/webview/diagram/tools.ts | FIELDS | the editable fields of the Properties panel
+L DED-12 | PropertyEdits | crates/sysml-core/src/edit/props.rs | plan_set_short_name | name, short name, multiplicity and type edits
+S DED-30 | implemented |
+C DED-30 | The compartment named "parameters" is made in compartmentsOf (view-model.ts, title = kind + "s"); the pin on the border is another requirement (DED-45).
+L DED-30 | DiagramViewModel | src/diagram/view-model.ts | compartmentsOf | in, out and inout features as the compartment "parameters" with the direction
+L DED-50 | DiagramEditorPanel | src/diagram/diagram-editor.ts | userEdit | the compartments edit is applied here
+L DED-47 | Renderer | src/webview/diagram/renderer.ts | openMenu | the Display Related Elements menu item

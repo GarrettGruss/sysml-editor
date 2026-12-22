@@ -65,12 +65,12 @@ package InnerMcpServer {
     }
 
     port def McpToolRoutingPort {
-        doc /* The calling end of McpToolRouting: the router runs tools of the tool layer and receives their result. */
+        doc /* The calling end of McpToolRouting: the channel host runs tools of the tool layer and receives their result. */
         out item toolCall : ToolCall;
         in item toolResult : ToolResult;
     }
     interface def McpToolRouting {
-        doc /* The extension side calls the tool layer for the tools it keeps and brings back the result. */
+        doc /* The extension side, which holds the tool context, calls the tool layer to list tools and to run the tools the extension answers itself, and brings back the result. */
         end caller : McpToolRoutingPort;
         end provider : ~McpToolRoutingPort;
         flow of ToolCall from caller.toolCall to provider.toolCall;
@@ -78,16 +78,16 @@ package InnerMcpServer {
     }
 
     port def McpUiDrivingPort {
-        doc /* The calling end of McpUiDriving: the driver receives the action a UI tool asks for and reports what the editor shows. */
-        in item mcpUiAction : McpUiAction;
-        out item mcpUiObservation : McpUiObservation;
+        doc /* The calling end of McpUiDriving: the tool layer asks for an action and receives what the editor shows. */
+        out item mcpUiAction : McpUiAction;
+        in item mcpUiObservation : McpUiObservation;
     }
     interface def McpUiDriving {
-        doc /* The tool layer asks the UI driver of the extension to act on the editor and to report what it shows. */
+        doc /* A UI tool asks the UI driver of the extension to act on the editor, and the driver answers with what the editor shows. */
         end caller : McpUiDrivingPort;
         end provider : ~McpUiDrivingPort;
-        flow of McpUiAction from provider.mcpUiAction to caller.mcpUiAction;
-        flow of McpUiObservation from caller.mcpUiObservation to provider.mcpUiObservation;
+        flow of McpUiAction from caller.mcpUiAction to provider.mcpUiAction;
+        flow of McpUiObservation from provider.mcpUiObservation to caller.mcpUiObservation;
     }
 
     port def McpGuideReadingPort {

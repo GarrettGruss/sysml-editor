@@ -10,7 +10,8 @@ package FnCli {
         doc /* Functions of Dispatch about commands. */
         #SystemFunction action def ParseCommandLine {
             doc /* Match the arguments to a command and its options, and refuse a wrong use with a usage message and exit code 2 (a JSON envelope when --format json was given). */
-            @Code { glob = "crates/sysml-cli/src/{main,args}.rs"; }
+            @Code { glob = "crates/sysml-cli/src/args.rs"; place = "pub struct Cli"; }
+            @Code { glob = "crates/sysml-cli/src/main.rs"; }
             in item commandArguments : CommandArguments;
             out item cliCommandOutcome : CliCommandOutcome;
         }
@@ -22,37 +23,38 @@ package FnCli {
         }
         #SystemFunction action def WrapInEnvelope {
             doc /* Print the outcome of a command as text, as Markdown for requirements documents, or as the JSON envelope with command, exit code, data, diagnostics and error, and set the exit code (0 ok, 1 findings, 2 usage, 3 files, 4 server). */
-            @Code { glob = "crates/sysml-cli/src/{envelope,commands}.rs"; }
+            @Code { glob = "crates/sysml-cli/src/commands.rs"; place = "envelope::build("; }
+            @Code { glob = "crates/sysml-cli/src/envelope.rs"; symbol = "build"; }
             in item cliCommandOutcome : CliCommandOutcome;
             out item envelope : Envelope;
         }
         #SystemFunction action def RunParseCommand {
             doc /* Parse files and report counts and diagnostics, optionally with the syntax tree (sysml parse). */
-            @Code { glob = "crates/sysml-cli/src/commands.rs"; }
+            @Code { glob = "crates/sysml-cli/src/commands.rs"; place = "fn parse("; }
             in item commandArguments : CommandArguments;
             out item cliCommandOutcome : CliCommandOutcome;
         }
         #SystemFunction action def RunValidateCommand {
             doc /* Validate files against the standard library and the physical drift rules, read from the editor text when a server runs, and fail on the chosen severity (sysml validate). */
-            @Code { glob = "crates/sysml-cli/src/commands.rs"; }
+            @Code { glob = "crates/sysml-cli/src/commands.rs"; place = "fn validate("; }
             in item commandArguments : CommandArguments;
             out item cliCommandOutcome : CliCommandOutcome;
         }
         #SystemFunction action def MigrateDiagramFilesCommand {
             doc /* Migrate diagram files between version 1 and version 2 and keep the original as a backup (sysml diagram migrate). */
-            @Code { glob = "crates/sysml-cli/src/commands.rs"; }
+            @Code { glob = "crates/sysml-cli/src/commands.rs"; place = "fn diagram_migrate"; }
             in item commandArguments : CommandArguments;
             out item cliCommandOutcome : CliCommandOutcome;
         }
         #SystemFunction action def PrintModelDocuments {
             doc /* Print the element model of the project documents, with the library documents they use when asked, as the language server states it (sysml model documents). */
-            @Code { glob = "crates/sysml-cli/src/commands.rs"; }
+            @Code { glob = "crates/sysml-cli/src/commands.rs"; place = "fn model_documents"; }
             in item commandArguments : CommandArguments;
             out item modelDocuments : ModelDocuments;
         }
         #SystemFunction action def ServeModelDocuments {
             doc /* Answer one model documents request for each line read on standard input, and keep the library documents between requests (sysml model documents --serve). */
-            @Code { glob = "crates/sysml-cli/src/commands.rs"; }
+            @Code { glob = "crates/sysml-cli/src/commands.rs"; place = "fn serve_model_documents"; }
             in item commandArguments : CommandArguments;
             out item modelDocuments : ModelDocuments;
         }
@@ -61,12 +63,14 @@ package FnCli {
         doc /* Functions of HeadlessAccess about access. */
         #SystemFunction action def LoadWorkspaceFromDisk {
             doc /* Read the files of the project and its dependencies into a model without a server, together with the ID file. */
-            @Code { glob = "crates/sysml-cli/src/headless.rs"; }
+            @Code { glob = "crates/sysml-cli/src/headless.rs"; symbol = "load"; }
+            @Code { glob = "crates/sysml-cli/src/headless.rs"; symbol = "load_with"; }
             out item cliLoadedWorkspace : CliLoadedWorkspace;
         }
         #SystemFunction action def ApplyPlanToFiles {
-            doc /* Write a plan to the files, all or none, and bring .sysml/ids.json in step. */
-            @Code { glob = "crates/sysml-cli/src/headless.rs"; }
+            doc /* Write a plan to the files, all or none; the caller then reloads the workspace, which saves the reconciled .sysml/ids.json. */
+            @Code { glob = "crates/sysml-cli/src/headless.rs"; symbol = "apply"; }
+            @Code { glob = "crates/sysml-cli/src/headless.rs"; symbol = "write_all"; }
             in item fileWrite : FileWrite;
         }
         #SystemFunction action def RouteToLiveServer {
@@ -82,13 +86,14 @@ package FnCli {
         doc /* Functions of ModelVerbs about verbs. */
         #SystemFunction action def RunEditVerb {
             doc /* Run create, rename, delete, set or relate as one agent tool call, send it to the live server or plan it on disk, apply its plan, and print the changes (also as a dry run). */
-            @Code { glob = "crates/sysml-cli/src/verbs.rs"; }
+            @Code { glob = "crates/sysml-cli/src/verbs.rs"; place = "fn execute("; }
+            @Code { glob = "crates/sysml-cli/src/verbs.rs"; place = "Command::Create {"; }
             in item commandArguments : CommandArguments;
             out item cliCommandOutcome : CliCommandOutcome;
         }
         #SystemFunction action def RunToolCommand {
             doc /* Run any model tool by name with JSON arguments (sysml tool), on the live server or on disk. */
-            @Code { glob = "crates/sysml-cli/src/verbs.rs"; }
+            @Code { glob = "crates/sysml-cli/src/verbs.rs"; place = "fn tool("; }
             in item commandArguments : CommandArguments;
             out item cliCommandOutcome : CliCommandOutcome;
         }
@@ -112,7 +117,8 @@ package FnCli {
         }
         #SystemFunction action def ReadUnsavedEditorText {
             doc /* Ask the live server for the text that the editor holds unsaved, so that query and validate read it, and say which files were read from the editor. */
-            @Code { glob = "crates/sysml-cli/src/verbs.rs"; }
+            @Code { glob = "crates/sysml-cli/src/verbs.rs"; symbol = "unsaved"; }
+            @Code { glob = "crates/sysml-cli/src/verbs.rs"; symbol = "note_unsaved"; }
             out item cliLoadedWorkspace : CliLoadedWorkspace;
         }
     }
@@ -126,7 +132,7 @@ package FnCli {
         }
         #SystemFunction action def RunFormatCommand {
             doc /* Format the files of the project in place, only check them, or filter standard input (sysml fmt). */
-            @Code { glob = "crates/sysml-cli/src/fmt_cmd.rs"; }
+            @Code { glob = "crates/sysml-cli/src/fmt_cmd.rs"; symbol = "run"; }
             in item commandArguments : CommandArguments;
             out item cliCommandOutcome : CliCommandOutcome;
         }
@@ -135,41 +141,50 @@ package FnCli {
         doc /* Functions of ManifestCommands about manifests. */
         #SystemFunction action def InitProjectCommand {
             doc /* Create sysml.toml and a starter model, or a manifest for an existing folder (sysml init). */
+            @Code { glob = "crates/sysml-cli/src/project_cmd.rs"; symbol = "init"; }
             in item commandArguments : CommandArguments;
             out item cliCommandOutcome : CliCommandOutcome;
         }
         #SystemFunction action def ChangeDependencyCommand {
             doc /* Add or remove a dependency in sysml.toml and update sysml.lock (sysml add, sysml remove). */
+            @Code { glob = "crates/sysml-cli/src/project_cmd.rs"; symbol = "add"; }
+            @Code { glob = "crates/sysml-cli/src/project_cmd.rs"; symbol = "remove"; }
             in item commandArguments : CommandArguments;
             out item cliCommandOutcome : CliCommandOutcome;
         }
         #SystemFunction action def LockDependenciesCommand {
             doc /* Resolve the dependencies and write sysml.lock (sysml lock, sysml sync), or only verify it with --locked or --frozen in CI. */
+            @Code { glob = "crates/sysml-cli/src/project_cmd.rs"; symbol = "lock"; }
             in item commandArguments : CommandArguments;
             out item cliCommandOutcome : CliCommandOutcome;
         }
         #SystemFunction action def PrintDependencyTree {
             doc /* Print the resolved dependency tree (sysml tree). */
+            @Code { glob = "crates/sysml-cli/src/project_cmd.rs"; symbol = "tree"; }
             in item commandArguments : CommandArguments;
             out item cliCommandOutcome : CliCommandOutcome;
         }
         #SystemFunction action def CheckProjectCommand {
             doc /* Validate the manifest, the dependencies and the lock file (sysml project check). */
+            @Code { glob = "crates/sysml-cli/src/project_cmd.rs"; symbol = "check"; }
             in item commandArguments : CommandArguments;
             out item cliCommandOutcome : CliCommandOutcome;
         }
         #SystemFunction action def ExportKparCommand {
             doc /* Write the project as a .kpar archive, with checksums and optionally the diagrams and the ID file (sysml export --kpar). */
+            @Code { glob = "crates/sysml-cli/src/project_cmd.rs"; symbol = "export"; }
             in item commandArguments : CommandArguments;
             out item cliCommandOutcome : CliCommandOutcome;
         }
         #SystemFunction action def ImportKparCommand {
             doc /* Unpack a project archive into a new folder, all or nothing (sysml import). */
+            @Code { glob = "crates/sysml-cli/src/project_cmd.rs"; symbol = "import"; }
             in item commandArguments : CommandArguments;
             out item cliCommandOutcome : CliCommandOutcome;
         }
         #SystemFunction action def ExportRequirementsCommand {
             doc /* Write the requirements specification of a package, or its verification matrix, as Markdown to a file or to the output (sysml export requirements). */
+            @Code { glob = "crates/sysml-cli/src/project_cmd.rs"; symbol = "export_requirements"; }
             in item commandArguments : CommandArguments;
             out item cliCommandOutcome : CliCommandOutcome;
         }

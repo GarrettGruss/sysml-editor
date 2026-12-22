@@ -115,7 +115,7 @@ package SurfaceWebview {
             :>> payload = "none";
         }
         item 'diagram typeSuggestionsResult' : WebviewMessage {
-            doc /* The typeSuggestionsResult message of the diagram page (host to page). */
+            doc /* The typeSuggestionsResult message of the diagram page (host to page). It fills the choice list of the type field in the Properties panel. */
             :>> page = "diagram";
             :>> direction = "hostToPage";
             :>> payload = "requestId, items (requestId = pairs an answer with its request)";
@@ -158,12 +158,14 @@ package SurfaceWebview {
         dependency from 'diagram testGesture' to FnDiagramWebview::Page::RunTestGesture;
         dependency from 'diagram highlight' to FnDiagramWebview::Support::HighlightForTutor;
         dependency from 'diagram clearHighlights' to FnDiagramWebview::Support::HighlightForTutor;
-        dependency from 'diagram typeSuggestionsResult' to FnDiagramWebview::Keys::EditLabelInline;
+        dependency from 'diagram typeSuggestionsResult' to FnDiagramWebview::PanelContent::ShowNodeProperties;
         dependency from 'diagram nameCheckResult' to FnDiagramWebview::Keys::EditLabelInline;
         dependency from 'diagram notice' to FnDiagramWebview::Support::AnnounceToScreenReader;
         dependency from 'diagram editDone' to FnDiagramWebview::Support::AnnounceToScreenReader;
         dependency from 'diagram editRejected' to FnDiagramWebview::Support::AnnounceToScreenReader;
+        dependency from 'diagram editRejected' to FnDiagramWebview::Drawing::DrawDiagram;
         dependency from 'diagram editApplied' to FnDiagramWebview::Support::AnnounceToScreenReader;
+        dependency from 'diagram editApplied' to FnDiagramWebview::Drawing::DrawDiagram;
     }
     item def DiagramPageToHostReportMessages {
         doc /* Messages the diagram page sends to the extension to open, navigate, save and report what it drew and what the user selected. */
@@ -309,7 +311,7 @@ package SurfaceWebview {
             :>> payload = "intent, generation? (generation = the number of the render the page worked on; a stale one is dropped)";
         }
         item 'diagram nameCheck' : WebviewMessage {
-            doc /* The nameCheck message of the diagram page (page to host). */
+            doc /* The nameCheck message of the diagram page (page to host). The host answers whether a name is free and suggests one. */
             :>> page = "diagram";
             :>> direction = "pageToHost";
             :>> payload = "requestId, name, kind?, ownerId?, siblingOf?, rename? (requestId = pairs an answer with its request)";
@@ -640,9 +642,11 @@ package SurfaceWebview {
         dependency from 'requirements render' to FnRequirementsWebview::Page::DrawRequirementsDocument;
         dependency from 'requirements render' to FnRequirementsWebview::Tables::DrawVerificationMatrix;
         dependency from 'requirements render' to FnRequirementsWebview::Tables::DrawConfigurationsTable;
+        dependency from 'requirements render' to FnRequirementsWebview::Page::DrawRequirementsTable;
         dependency from 'requirements notice' to FnRequirementsWebview::Page::AnnounceRequirementsChanges;
         dependency from 'requirements editDone' to FnRequirementsWebview::Page::AnnounceRequirementsChanges;
-        dependency from 'requirements reveal' to FnRequirementsWebview::Page::KeepFocusAcrossRedraws;
+        dependency from 'requirements reveal' to FnRequirementsWebview::Page::ReportRequirementSelection;
+        dependency from 'requirements reveal' to FnRequirementsWebview::Page::KeepRequirementsPageState;
         dependency from 'requirements getMetrics' to FnRequirementsWebview::Page::ReportRequirementsPageMetrics;
         dependency from 'requirements exportPng' to FnRequirementsWebview::Page::ExportRequirementsPagePng;
         dependency from 'requirements testGesture' to FnRequirementsWebview::Page::PerformRequirementsPageGesture;
@@ -662,7 +666,7 @@ package SurfaceWebview {
             :>> payload = "none";
         }
         item 'requirements announced' : WebviewMessage {
-            doc /* The announced message of the requirements page (page to host). */
+            doc /* The announced message of the requirements page (page to host). The host only keeps the last announcement, which sysml_ui_state reports. */
             :>> page = "requirements";
             :>> direction = "pageToHost";
             :>> payload = "text";
@@ -680,13 +684,13 @@ package SurfaceWebview {
             :>> payload = "intent";
         }
         item 'requirements viewChanged' : WebviewMessage {
-            doc /* The viewChanged message of the requirements page (page to host). */
+            doc /* The viewChanged message of the requirements page (page to host). The host only keeps the view, which the agent UI driver reads. */
             :>> page = "requirements";
             :>> direction = "pageToHost";
             :>> payload = "view";
         }
         item 'requirements error' : WebviewMessage {
-            doc /* The error message of the requirements page (page to host). */
+            doc /* The error message of the requirements page (page to host). The host only keeps the error, to explain a timeout of an agent request. */
             :>> page = "requirements";
             :>> direction = "pageToHost";
             :>> payload = "message";
@@ -710,15 +714,21 @@ package SurfaceWebview {
             :>> payload = "requestId, error? (requestId = pairs an answer with its request)";
         }
         dependency from 'requirements ready' to FnExtensionHost::Editor::PublishRequirementsState;
-        dependency from 'requirements announced' to FnExtensionHost::Editor::OpenRequirementsEditor;
-        dependency from 'requirements selected' to FnExtensionHost::Editor::OpenRequirementsEditor;
+        dependency from 'requirements announced' to FnRequirementsWebview::Page::AnnounceRequirementsChanges;
+        dependency from 'requirements announced' to FnMcpServer::UiTools::ReadUiState;
+        dependency from 'requirements selected' to FnRequirementsWebview::Page::ReportRequirementSelection;
+        dependency from 'requirements selected' to FnExtensionHost::Lifecycle::FollowSelectionAcrossViews;
+        dependency from 'requirements selected' to FnExtensionHost::Lifecycle::TrackEditorSelection;
         dependency from 'requirements intent' to FnExtensionHost::Editor::GuardRequirementsMessage;
         dependency from 'requirements intent' to FnExtensionHost::Editor::ApplyRequirementIntent;
-        dependency from 'requirements viewChanged' to FnExtensionHost::Editor::PublishRequirementsState;
-        dependency from 'requirements error' to FnExtensionHost::Editor::OpenRequirementsEditor;
-        dependency from 'requirements metricsResult' to FnExtensionHost::Editor::OpenRequirementsEditor;
-        dependency from 'requirements pngResult' to FnExtensionHost::Editor::OpenRequirementsEditor;
-        dependency from 'requirements gestureResult' to FnExtensionHost::Editor::OpenRequirementsEditor;
+        dependency from 'requirements viewChanged' to FnRequirementsWebview::Page::KeepRequirementsPageState;
+        dependency from 'requirements error' to FnMcpServer::AgentHosting::DriveEditorUi;
+        dependency from 'requirements metricsResult' to FnRequirementsWebview::Page::ReportRequirementsPageMetrics;
+        dependency from 'requirements metricsResult' to FnMcpServer::UiTools::ReadUiState;
+        dependency from 'requirements pngResult' to FnRequirementsWebview::Page::ExportRequirementsPagePng;
+        dependency from 'requirements pngResult' to FnMcpServer::UiTools::TakeScreenshot;
+        dependency from 'requirements gestureResult' to FnRequirementsWebview::Page::PerformRequirementsPageGesture;
+        dependency from 'requirements gestureResult' to FnMcpServer::AgentHosting::DriveEditorUi;
     }
     item def RequirementsDocumentIntentKinds {
         doc /* The kinds of intent a requirements page sends to edit the sections and paragraphs of the document view. */
@@ -889,7 +899,8 @@ package SurfaceWebview {
         dependency from 'requirements intent.removeSatisfy' to FnExtensionHost::Editor::ApplyRequirementIntent;
         dependency from 'requirements intent.removeVerify' to FnExtensionHost::Editor::ApplyRequirementIntent;
         dependency from 'requirements intent.removeDerivation' to FnExtensionHost::Editor::ApplyRequirementIntent;
-        dependency from 'requirements intent.navigate' to FnExtensionHost::Editor::ApplyRequirementIntent;
+        dependency from 'requirements intent.navigate' to FnExtensionHost::ViewCommands::OpenElementSource;
+        dependency from 'requirements intent.navigate' to FnExtensionHostDiagram::DiagramEditing::ShowInDiagram;
         dependency from 'requirements intent.addRequirementPart' to FnExtensionHost::Editor::ApplyRequirementIntent;
         dependency from 'requirements intent.addRequirementMember' to FnExtensionHost::Editor::ApplyRequirementIntent;
         dependency from 'requirements intent.removeRequirementPart' to FnExtensionHost::Editor::ApplyRequirementIntent;
@@ -956,8 +967,8 @@ package SurfaceWebview {
         dependency from 'properties state' to FnExtensionHost::Properties::BuildPropertiesState;
         dependency from 'properties ready' to FnExtensionHost::Sidebar::ShowPropertiesPanel;
         dependency from 'properties setProperties' to FnExtensionHost::Properties::ApplyPropertiesEdit;
-        dependency from 'properties navigate' to FnExtensionHost::Properties::ApplyPropertiesEdit;
-        dependency from 'properties openShown' to FnExtensionHost::Properties::ApplyPropertiesEdit;
+        dependency from 'properties navigate' to FnExtensionHost::ViewCommands::OpenElementSource;
+        dependency from 'properties openShown' to FnExtensionHostDiagram::DiagramEditing::ShowInDiagram;
         dependency from 'properties redefine' to FnExtensionHost::Properties::ApplyPropertiesEdit;
         dependency from 'search set' to FnExtensionHost::Sidebar::SearchTree;
         dependency from 'search query' to FnExtensionHost::Sidebar::SearchTree;

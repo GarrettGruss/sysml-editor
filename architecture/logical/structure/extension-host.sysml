@@ -52,6 +52,11 @@ package ExtensionHostStructure {
         bind fileAccessExtensionHost = runtime.fileAccessExtensionHost;
         bind fileAccessExtensionHost = modelEditing.fileAccessExtensionHost;
         bind fileAccessExtensionHost = diagramEditor.fileAccessExtensionHost;
+        bind diagramPageMessages = sharedModel.diagramPageMessages;
+        bind diagramPageMessages = modelTree.diagramPageMessages;
+        bind previewDiagramResolution = runtime.previewDiagramResolution;
+        bind previewDiagramResolution = sharedModel.previewDiagramResolution;
+        bind agentToolHosting = sharedModel.agentToolHosting;
         interface componentSetupModelEditing : ComponentSetup connect runtime.componentSetupModelEditing to modelEditing.componentSetup;
         interface componentSetupModelTree : ComponentSetup connect runtime.componentSetupModelTree to modelTree.componentSetup;
         interface componentSetupRequirementsEditor : ComponentSetup connect runtime.componentSetupRequirementsEditor to requirementsEditor.componentSetup;
@@ -102,6 +107,7 @@ package ExtensionHostStructure {
         port modelerWorkbench : ~ModelerWorkbenchPort;
         port vsCodeExtensionApi : VsCodeExtensionApiPort;
         port fileAccessExtensionHost : WorkspaceFileAccessPort;
+        port previewDiagramResolution : ~PreviewDiagramResolutionPort;
         bind commandLineInvocation = serverLink.commandLineInvocation;
         bind languageServerProtocol = serverLink.languageServerProtocol;
         bind viewerModelReading = modelMirror.viewerModelReading;
@@ -126,6 +132,9 @@ package ExtensionHostStructure {
         bind sharedModelUse = modelMirror.sharedModelUse;
         bind sharedModelUse = editRequests.sharedModelUse;
         bind sharedModelUse = serverLink.sharedModelUse;
+        bind previewDiagramResolution = activation.previewDiagramResolution;
+        bind agentToolHosting = activation.agentToolHosting;
+        bind agentToolHosting = editRequests.agentToolHosting;
         interface componentSetupServerLink : ComponentSetup connect activation.componentSetupServerLink to serverLink.componentSetup;
         interface componentSetupModelMirror : ComponentSetup connect activation.componentSetupModelMirror to modelMirror.componentSetup;
         interface componentSetupEditRequests : ComponentSetup connect activation.componentSetupEditRequests to editRequests.componentSetup;
@@ -152,6 +161,8 @@ package ExtensionHostStructure {
         port extensionBundle : ~ExtensionBundlePort;
         port modelerWorkbench : ~ModelerWorkbenchPort;
         port vsCodeExtensionApi : VsCodeExtensionApiPort;
+        port previewDiagramResolution : ~PreviewDiagramResolutionPort;
+        port agentToolHosting : ~AgentToolHostingPort;
         perform action activateExtension : Lifecycle::ActivateExtension;
         perform action disposeExtension : Lifecycle::DisposeExtension;
         perform action declareContributions : Lifecycle::DeclareContributions;
@@ -217,6 +228,7 @@ package ExtensionHostStructure {
         port serverRequestChannel : ServerRequestChannelPort;
         port modelerWorkbench : ~ModelerWorkbenchPort;
         port fileAccessExtensionHost : WorkspaceFileAccessPort;
+        port agentToolHosting : ~AgentToolHostingPort;
         perform action requestEditPlan : Requests::RequestEditPlan;
         perform action saveRenamedFiles : Requests::SaveRenamedFiles;
         perform action formatProjectCommand : Requests::FormatProjectCommand;
@@ -267,6 +279,8 @@ package ExtensionHostStructure {
         bind diagramChangeForcing = modelService.diagramChangeForcing;
         bind diagramChangeForcing = propertiesState.diagramChangeForcing;
         bind userQuestions = modelEditHost.userQuestions;
+        bind componentSetup = propertiesState.componentSetup;
+        bind agentToolHosting = modelEditHost.agentToolHosting;
         interface modelHostCalls : ModelHostCalls connect modelEditHost.modelHostCalls to modelService.modelHostCalls;
     }
 
@@ -319,6 +333,7 @@ package ExtensionHostStructure {
         port modelHostCalls : ModelHostCallsPort;
         port modelerWorkbench : ~ModelerWorkbenchPort;
         port fileAccessExtensionHost : WorkspaceFileAccessPort;
+        port agentToolHosting : ~AgentToolHostingPort;
         perform action applyPlanToWorkspace : Applying::ApplyPlanToWorkspace;
         perform action updateDiagramsForEdit : Applying::UpdateDiagramsForEdit;
         perform action askEditQuestion : Applying::AskEditQuestion;
@@ -352,6 +367,7 @@ package ExtensionHostStructure {
         port treeNodeResolution : TreeNodeResolutionPort;
         port diagramChangeForcing : DiagramChangeForcingPort;
         port modelerWorkbench : ~ModelerWorkbenchPort;
+        port componentSetup : ~ComponentSetupPort;
         perform action buildPropertiesState : Properties::BuildPropertiesState;
         perform action applyPropertiesEdit : Properties::ApplyPropertiesEdit;
     }
@@ -371,6 +387,7 @@ package ExtensionHostStructure {
         port treeDiagramExchange : TreeDiagramExchangePort;
         port agentToolHosting : ~AgentToolHostingPort;
         port modelerWorkbench : ~ModelerWorkbenchPort;
+        port diagramPageMessages : DiagramPageMessagesPort;
         bind agentToolHosting = modelTreeView.agentToolHosting;
         bind modelerWorkbench = modelTreeView.modelerWorkbench;
         bind modelerWorkbench = treeActions.modelerWorkbench;
@@ -393,6 +410,8 @@ package ExtensionHostStructure {
         bind treeNodeResolutionDiagramEditor = treeActions.treeNodeResolutionDiagramEditor;
         bind treeDiagramExchange = modelTreeView.treeDiagramExchange;
         bind treeDiagramExchange = sidebarViews.treeDiagramExchange;
+        bind diagramPageMessages = sidebarViews.diagramPageMessages;
+        bind agentToolHosting = treeActions.agentToolHosting;
         interface treeNodeResolutionSidebarViews : TreeNodeResolution connect sidebarViews.treeNodeResolution to modelTreeView.treeNodeResolutionSidebarViews;
         interface treeNodeResolutionTreeActions : TreeNodeResolution connect treeActions.treeNodeResolution to modelTreeView.treeNodeResolutionTreeActions;
     }
@@ -431,6 +450,7 @@ package ExtensionHostStructure {
         port treeNodeResolutionDiagramEditor : ~TreeNodeResolutionPort;
         port treeNodeResolution : TreeNodeResolutionPort;
         port modelerWorkbench : ~ModelerWorkbenchPort;
+        port agentToolHosting : ~AgentToolHostingPort;
         perform action createFileOrFolder : Actions::CreateFileOrFolder;
         perform action offerFileTemplates : Actions::OfferFileTemplates;
         perform action createRelationshipFromTree : Actions::CreateRelationshipFromTree;
@@ -450,6 +470,7 @@ package ExtensionHostStructure {
         port treeDiagramExchange : TreeDiagramExchangePort;
         port treeNodeResolution : TreeNodeResolutionPort;
         port modelerWorkbench : ~ModelerWorkbenchPort;
+        port diagramPageMessages : DiagramPageMessagesPort;
         perform action showDiagramOutline : Sidebar::ShowDiagramOutline;
         perform action showPropertiesPanel : Sidebar::ShowPropertiesPanel;
         perform action searchTree : Sidebar::SearchTree;
@@ -477,6 +498,7 @@ package ExtensionHostStructure {
         bind modelEditCalls = requirementsModel.modelEditCalls;
         bind treeNodeResolution = requirementsHost.treeNodeResolution;
         bind userQuestions = requirementsHost.userQuestions;
+        bind requirementsPageMessages = requirementsModel.requirementsPageMessages;
         interface requirementsDerivation : RequirementsDerivation connect requirementsHost.requirementsDerivation to requirementsModel.requirementsDerivation;
     }
 
@@ -509,6 +531,7 @@ package ExtensionHostStructure {
         port sharedModelUse : SharedModelUsePort;
         port modelEditCalls : ModelEditCallsPort;
         port requirementsDerivation : ~RequirementsDerivationPort;
+        port requirementsPageMessages : RequirementsPageMessagesPort;
         perform action buildRequirementsDocument : Derivation::BuildRequirementsDocument;
         perform action buildVerificationMatrix : Derivation::BuildVerificationMatrix;
         perform action buildConfigurationsTable : Derivation::BuildConfigurationsTable;
@@ -587,6 +610,9 @@ package ExtensionHostStructure {
         port sharedModelUseRequirementsEditor : ~SharedModelUsePort;
         port sharedModelUseDodafGenerator : ~SharedModelUsePort;
         port sharedModelUseDiagramEditor : ~SharedModelUsePort;
+        port diagramPageMessages : DiagramPageMessagesPort;
+        port previewDiagramResolution : ~PreviewDiagramResolutionPort;
+        port agentToolHosting : ~AgentToolHostingPort;
         bind sharedModelUseRuntime = modelReader.sharedModelUseRuntime;
         bind sharedModelUseRuntime = editSupport.sharedModelUseRuntime;
         bind sharedModelUseRuntime = sharedFormat.sharedModelUseRuntime;
@@ -604,6 +630,11 @@ package ExtensionHostStructure {
         bind sharedModelUseDiagramEditor = modelReader.sharedModelUseDiagramEditor;
         bind sharedModelUseDiagramEditor = editSupport.sharedModelUseDiagramEditor;
         bind sharedModelUseDiagramEditor = sharedFormat.sharedModelUseDiagramEditor;
+        bind diagramPageMessages = sharedFormat.diagramPageMessages;
+        bind diagramPageMessages = modelReader.diagramPageMessages;
+        bind previewDiagramResolution = sharedFormat.previewDiagramResolution;
+        bind agentToolHosting = sharedFormat.agentToolHosting;
+        bind previewDiagramResolution = modelReader.previewDiagramResolution;
         interface sharedModelUseModelReader : SharedModelUse connect editSupport.sharedModelUseModelReader to modelReader.sharedModelUse;
         interface sharedModelUseSharedFormat : SharedModelUse connect editSupport.sharedModelUseSharedFormat to sharedFormat.sharedModelUse;
     }
@@ -620,6 +651,9 @@ package ExtensionHostStructure {
         port sharedModelUseDodafGenerator : ~SharedModelUsePort;
         port sharedModelUseDiagramEditor : ~SharedModelUsePort;
         port sharedModelUse : ~SharedModelUsePort;
+        port diagramPageMessages : DiagramPageMessagesPort;
+        port previewDiagramResolution : ~PreviewDiagramResolutionPort;
+        port agentToolHosting : ~AgentToolHostingPort;
         perform action parseDiagramDocument : Format::ParseDiagramDocument;
         perform action serialiseDiagramDocument : Format::SerialiseDiagramDocument;
         perform action resolveLayoutGroups : Format::ResolveLayoutGroups;
@@ -638,6 +672,8 @@ package ExtensionHostStructure {
         port sharedModelUseDodafGenerator : ~SharedModelUsePort;
         port sharedModelUseDiagramEditor : ~SharedModelUsePort;
         port sharedModelUse : ~SharedModelUsePort;
+        port diagramPageMessages : DiagramPageMessagesPort;
+        port previewDiagramResolution : ~PreviewDiagramResolutionPort;
         perform action readElementModel : Reader::ReadElementModel;
         perform action listInheritedFeatures : Reader::ListInheritedFeatures;
         perform action analyseBehaviour : Reader::AnalyseBehaviour;

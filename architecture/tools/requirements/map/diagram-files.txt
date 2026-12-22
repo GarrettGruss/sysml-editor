@@ -1,0 +1,28 @@
+L DFI-01 | SharedFormat | src/shared/diagram-format.ts | DiagramDocument | DiagramDocument types hold presentation state and references only
+L DFI-01 | DiagramFile | crates/sysml-core/src/diagram/mod.rs | Diagram | the .sysmld document in the Rust core
+L DFI-02 | SharedFormat | src/shared/diagram-format.ts | serializeDiagram | canonical writer with fixed key and element order
+L DFI-02 | DiagramFile | crates/sysml-core/src/diagram/mod.rs | write | deterministic writing
+L DFI-03 | SharedFormat | src/shared/diagram-format.ts | ElementLocator | root, sources, qualified names and structural locators
+L DFI-03 | DiagramState | src/diagram/resolve.ts | resolveReference | resolves a node or edge reference to its element
+L DFI-04 | SharedFormat | src/shared/diagram-format.ts | VERSION_2_MESSAGE | reads version 1 only; version 2 refused with a message
+L DFI-04 | DiagramFile | crates/sysml-core/src/diagram/migrate.rs | migrate_file | sysml diagram migrate between versions
+L DFI-05 | DiagramState | src/diagram/reconcile.ts | removeItem | unresolved entries kept, offered for removal or re-link
+L DFI-05 | DiagramViewModel | src/diagram/view-model.ts | ShapeKind | unresolved node shape
+L DFI-06 | SharedFormat | schemas/sysmld.schema.json | properties | published JSON Schema with optional positions
+L DFI-06 | AutoLayout | src/webview/diagram/auto-layout.ts | wholeLayout | nodes without a position are placed, positioned nodes stay
+L DFI-07 | DiagramState | src/diagram/create.ts | diagramKindsFor | new diagram pre-populated with the element and its owned members
+L DFI-07 | DiagramEditorPanel | src/diagram/new-diagram.ts | DIAGRAM_EXTENSION | New Diagram from a selected element, choosing a kind
+L DFI-08 | DiagramSync | crates/sysml-core/src/edit/diagrams.rs | LoadedDiagram | diagram files follow a rename or move
+L DFI-08 | RenameMove | crates/sysml-core/src/edit/rename.rs | plan_rename | rename plan carries the diagram file edits
+L DFI-09 | DiagramEditorPanel | src/diagram/new-diagram.ts | DIAGRAM_EXTENSION | new diagram opens unsaved with the intended path
+L DFI-09 | DiagramEditorPanel | src/diagram/write-file.ts | writeTemp | save writes at the intended path or asks
+L DFI-10 | DiagramTools | crates/sysml-core/src/tools/diagram_tools.rs | create | sysml_create_diagram writes the file at once
+L DFI-11 | SharedFormat | src/shared/diagram-format.ts | sortedKeys | legend, hidden compartments and aspects as optional style keys; unknown keys kept
+L DFI-11 | DiagramFile | crates/sysml-core/src/diagram/mod.rs | write | style keys kept on write
+L DFI-12 | DiagramEditorPanel | src/diagram/commands.ts | copyImage | save as PNG or SVG, sysml.diagram.copyImage
+L DFI-12 | Renderer | src/webview/diagram/svg.ts | exportBackground | the whole diagram drawn for export, independent of zoom
+L DFI-13 | DiagramState | src/diagram/visibility.ts | applyViewOptions | hide, fade, pin and expose kept as unsaved view state
+L DFI-13 | SharedFormat | src/shared/diagram-format.ts | DiagramNode | hide, fade, pin, expose, frame, banner, node style
+L DFI-14 | EdgeRouting | src/webview/diagram/snap.ts | SnapSide | snap point side and index of a moved line end
+L DFI-14 | SharedFormat | src/shared/diagram-format.ts | EdgeSnapRef | stored snap on a route
+L DFI-15 | Renderer | src/webview/diagram/svg.ts | hopsEnabled | hops are drawn from the detected crossings, never stored

@@ -1,0 +1,85 @@
+L ACC-01 | SUB:DiagramWebview | src/webview/diagram/renderer.ts | DiagramRenderer | the diagram page: roles, names, keys, contrast
+L ACC-01 | SUB:RequirementsWebview | src/webview/requirements/main.ts | renderMarkdown | the requirements page
+L ACC-01 | SUB:MarkdownPreview | src/webview/markdown/preview.ts | summaryOf | the preview page
+L ACC-01 | SidebarViews | src/webview/properties/render.ts | renderProperties | the Properties view page
+C ACC-01 | A conformance target that covers four surfaces in three subsystems; each leaf alone would claim only a part of it.
+L ACC-02 | DiagramViewModel | src/diagram/outline.ts | OutlineItem | the text outline of every drawn fact
+L ACC-02 | PaletteAndProperties | src/webview/diagram/relations.ts | rowText | the relationships as text in the Properties panel
+L ACC-03 | Keyboard | src/webview/diagram/key-modes.ts | placeSpot | keyboard modes in place of dragging
+L ACC-03 | Keyboard | src/webview/diagram/keymap.ts | KeyAction | the key map of the canvas
+L ACC-04 | Keyboard | src/webview/diagram/keymap.ts | keyAction | keys act only while the canvas has focus
+L ACC-04 | Renderer | src/webview/diagram/renderer.ts | canvasKey | key handler on the canvas stops the default of Alt+Arrow
+L ACC-05 | Renderer | src/webview/diagram/renderer.ts | leaveContext | Tab and Shift+Tab leave the canvas after the last item
+L ACC-06 | Keyboard | src/webview/diagram/keymap.ts | KEYMAP | + - 0 and 1 as zoomIn, zoomOut, fit and actual size
+L ACC-07 | Renderer | src/webview/diagram/renderer.ts | stepTab | Tab order with lines after their source; Home and End
+L ACC-09 | Keyboard | src/webview/diagram/menu.ts | showMenu | context menu from Shift+F10 and the Menu key
+L ACC-10 | Keyboard | src/webview/diagram/keymap.ts | KEYMAP | Shift+Space starts a selection built by keyboard
+L ACC-10 | Keyboard | src/webview/diagram/key-modes.ts | pickStep | selection mode with Tab and Shift+Space
+L ACC-11 | PageEntry | src/webview/diagram/diagram.css | .diagram:focus-visible | focus ring different from the selected mark
+L ACC-12 | Renderer | src/webview/diagram/renderer.ts | toolEnter | toolEnter: Enter places the active tool's element in the selected container
+L ACC-13 | Renderer | src/webview/diagram/renderer.ts | toolEnter | toolEnter chooses source then target for a connection tool
+L ACC-13 | Gestures | src/webview/diagram/connect.ts | ghostRoute | the connection being built
+L ACC-14 | Keyboard | src/webview/diagram/key-modes.ts | arrowStep | every drag has a keyboard mode
+L ACC-15 | Renderer | src/webview/diagram/renderer.ts | startReconnect | startReconnect: reconnect mode chosen from the line menu
+L ACC-15 | Keyboard | src/webview/diagram/keymap.ts | KEYMAP | Tab and Enter choose the new end (Nest Into and Reconnect)
+L ACC-16 | Keyboard | src/webview/diagram/key-modes.ts | movedSegment | Resize, Bend, Move Label and Resize Label modes
+L ACC-16 | EdgeRouting | src/webview/diagram/route-edit.ts | RouteHandle | route edited by grid steps
+L ACC-17 | Keyboard | src/webview/diagram/names.ts | selectionAnnouncement | announcements of the selection
+L ACC-17 | WebviewSupport | src/webview/shared/announce.ts | Announcer | live region without moving focus
+L ACC-18 | WebviewSupport | src/webview/shared/announce.ts | Announcer | results, refusals and notices announced
+L ACC-18 | DiagramViewModel | src/diagram/spoken.ts | EditWords | spoken text of edits
+L ACC-19 | Renderer | src/webview/diagram/renderer.ts | canvasKey | aria-description of the canvas
+L ACC-19 | Keyboard | src/webview/diagram/shortcuts.ts | showShortcuts | the full list of keys
+L ACC-20 | WebviewSupport | src/webview/shared/highlight.ts | calloutPosition | tutor callout with accessible name and announced text
+L ACC-21 | AgentIntegration | src/agent-ui-driver.ts | state | announcements in the UI state
+L ACC-21 | AgentTools | src/agent-tools/ui-tools.ts | sysmlUiState | sysml_ui_state reports them
+L ACC-22 | Renderer | src/webview/diagram/reveal.ts | freeArea | brings the item into the free part of the canvas
+L ACC-23 | SidebarViews | src/tree/outline-view.ts | OUTLINE_VIEW_ID | the Diagram Outline view
+L ACC-23 | DiagramViewModel | src/diagram/outline.ts | OutlineItem | nested nodes with their lines
+L ACC-24 | SidebarViews | src/tree/outline-view.ts | ACTIVATE | activating a row selects and reveals the item
+L ACC-25 | PaletteAndProperties | src/webview/diagram/relations.ts | renderRelations | Connected to, Flows, Typed by, Satisfies and Shown in groups
+L ACC-26 | Renderer | src/webview/diagram/marker.ts | MARKER_SIZE | markers and shapes, not colour alone
+L ACC-26 | RequirementsPage | src/webview/requirements/requirements.css | .trace | the trace line beside the status tint
+L ACC-27 | PageEntry | src/webview/diagram/diagram.css | .vscode-high-contrast | theme colours with the contrast kinds
+L ACC-27 | RequirementsPage | src/webview/requirements/requirements.css | .status-covered | theme colours of the requirements page
+L ACC-28 | PageEntry | src/webview/diagram/diagram.css | .props-link | target sizes of controls
+L ACC-28 | PaletteAndProperties | src/webview/diagram/panels.ts | PanelSide | the panels' controls
+L ACC-29 | RequirementsPage | src/webview/requirements/doc-menu.ts | NestContext | Nest and Un-nest in the menu with Alt+Shift+Right
+L ACC-30 | RequirementsPage | src/webview/requirements/main.ts | openItemMenu | drag handle in the Tab order, Enter and Space open the menu
+L ACC-31 | PaletteAndProperties | src/webview/diagram/panels.ts | palette | toggle buttons of the palette and Properties
+L ACC-31 | DiagramEditorPanel | src/diagram/commands.ts | togglePalette | commands that hide and show the panels
+L ACC-32 | PaletteAndProperties | src/webview/diagram/panels.ts | dragWidth | resize by dragging and by arrow keys on the edge
+L ACC-33 | PaletteAndProperties | src/webview/diagram/panels.ts | PanelSide | panel width and visibility as view state
+L ACC-33 | DiagramEditorPanel | src/diagram/diagram-editor.ts | DiagramUi | the user's panel choices kept outside the diagram file
+L ACC-34 | PaletteAndProperties | src/webview/diagram/panels.ts | MIN_CANVAS | panel widths leave the canvas free at 200% zoom
+L ACC-35 | PageEntry | src/webview/diagram/diagram.css | prefers-reduced-motion | prefers-reduced-motion
+L ACC-36 | PageEntry | src/webview/diagram/main.ts | LOADING_MS | Laying out message
+L ACC-37 | PageEntry | src/webview/diagram/main.ts | emptyNote | empty-diagram note
+L ACC-38 | Keyboard | src/webview/diagram/shortcuts.ts | SHORTCUTS_TITLE | Diagram: Keyboard Shortcuts list opened by ?
+L ACC-38 | Activation | media/walkthroughs/palette.md | Keyboard Shortcuts | the walkthrough names the keys
+L ACC-39 | Renderer | src/webview/diagram/summary.ts | titleOf | title and description of an exported SVG
+L ACC-40 | Renderer | src/webview/diagram/summary.ts | diagramName | accessible name and text summary of a drawn diagram
+L ACC-40 | PreviewScript | src/webview/markdown/preview.ts | summaryOf | the preview uses the summary
+L ACC-41 | MatrixTables | src/webview/requirements/matrix-view.ts | aria-current | current row with a state valid for a table row
+L ACC-42 | MatrixTables | src/webview/requirements/matrix-view.ts | filterAnnouncement | filterAnnouncement
+S ACC-43 | out of scope | Test requirement: the accessibility checker runs in the integration suite, which is outside this model.
+S ACC-44 | out of scope | Test requirement: names and announcements have their own tests; tests are outside this model.
+S ACC-45 | out of scope | Test requirement: a keyboard-only scenario in the integration suite; tests are outside this model.
+S ACC-46 | out of scope | Process requirement: docs/accessibility.md records screen reader sessions; it is a document, not shipped code.
+L ACC-05 | Gestures | src/webview/diagram/interaction.ts | stepTab | Tab moves along the order and leaves after the last item
+L ACC-07 | Gestures | src/webview/diagram/interaction.ts | tabOrder | the order: nodes in reading order, each node's lines after it
+L ACC-09 | Gestures | src/webview/diagram/interaction.ts | ContextMenu | Shift+F10 and the Menu key reach the item menu
+L ACC-10 | Renderer | src/webview/diagram/renderer.ts | selectionItems | Add to Selection and Remove from Selection menu items
+L ACC-42 | RequirementsPage | src/webview/requirements/main.ts | live | the announcer that says how many requirements are shown
+L ACC-08 | DiagramViewModel | src/diagram/spoken.ts | edgeName | the accessible name of a line
+L ACC-08 | Renderer | src/webview/diagram/renderer.ts | edgeName(e, nodes) | puts the name on the drawn line
+L ACC-03 | Renderer | src/webview/diagram/renderer.ts | applyMode | the keyboard mode that replaces a drag is applied here
+L ACC-06 | Renderer | src/webview/diagram/renderer.ts | zoomBy | the zoom itself
+L ACC-11 | Gestures | src/webview/diagram/interaction.ts | stepTab | Tab moves the current item without selecting
+L ACC-12 | PaletteAndProperties | src/webview/diagram/tools.ts | setTool | which palette tool is active
+L ACC-14 | Renderer | src/webview/diagram/renderer.ts | applyMode | drag alternatives
+L ACC-22 | DiagramNavigation | src/diagram/selection-follow.ts | selectionForOpenDiagrams | selection coming from the tree
+L ACC-24 | DiagramEditorPanel | src/diagram/diagram-editor.ts | outlineState | the outline reads the open diagram and selects in it
+L ACC-25 | DiagramState | src/diagram/connections.ts | relationshipGroups | the groups of relationships of the selected element
+L ACC-29 | RenameMove | crates/sysml-core/src/edit/move_member.rs | plan_move_member | nesting moves the declaration
+L ACC-28 | RequirementsPage | src/webview/requirements/requirements.css | button.collapse | minimum size of the requirements editor's controls

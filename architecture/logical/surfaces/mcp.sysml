@@ -386,7 +386,7 @@ package SurfaceMcp {
             :>> inputs = "root; folder; views; format; overwrite; refresh; addLibrary; title; diagramLinks; plan; project";
             :>> outputs = "library; path; document; planOnly; viewCount; views; gaps; missing; overwriteRefused; gapsTruncated";
             :>> readOnly = "false";
-            :>> runsWhen = "plan and addLibrary run in the core (PlanDodafViewsTool, AddDodafLibraryTool); generating draws images in the editor, so with an editor attached ServeDodafGenerateTool runs, and GenerateDodafTool when none is";
+            :>> runsWhen = "called through VS Code (hosted server, bridge, language model tools) every call stays in the extension, plan and addLibrary too: ServeDodafGenerateTool does them; called over the local socket (sysml tool) the core answers plan and addLibrary (PlanDodafViewsTool, AddDodafLibraryTool), and generating, which draws images in the editor, is handed to ServeDodafGenerateTool when an editor is attached and done by GenerateDodafTool when none is";
         }
         item 'sysml_physical_extract' : McpTool {
             doc /* Generate the physical SysML model from source code (Python, TypeScript, Rust): a `part` per module and an `action` per public entry point, each with @CodeRef { path; symbol; language; }, plus import and best-effort call dependencies. */

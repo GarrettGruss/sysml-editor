@@ -263,19 +263,19 @@ package ContextInterfaces {
     }
 
     port def WorkflowHostingPort {
-        doc /* The workflows' end: they receive the run that GitHub starts and send the release and the gallery site they build. */
-        out item publishedRelease : PublishedRelease;
-        out item gallerySite : GallerySite;
-        in item workflowRun : WorkflowRun;
+        doc /* GitHub's end: it starts each run, and receives the release and the gallery site that the workflow builds. */
+        out item workflowRun : WorkflowRun;
+        in item publishedRelease : PublishedRelease;
+        in item gallerySite : GallerySite;
     }
     interface def WorkflowHosting {
         doc /* GitHub starts this repository's workflows when a pull request, a push or a tag arrives and runs them; the workflows publish the release files and the gallery site back to GitHub. */
         @Protocol;
         end caller : WorkflowHostingPort;
         end provider : ~WorkflowHostingPort;
-        flow of PublishedRelease from caller.publishedRelease to provider.publishedRelease;
-        flow of GallerySite from caller.gallerySite to provider.gallerySite;
-        flow of WorkflowRun from provider.workflowRun to caller.workflowRun;
+        flow of WorkflowRun from caller.workflowRun to provider.workflowRun;
+        flow of PublishedRelease from provider.publishedRelease to caller.publishedRelease;
+        flow of GallerySite from provider.gallerySite to caller.gallerySite;
     }
 
     port def PagesHostingPort {
@@ -371,24 +371,24 @@ package Context {
     }
 
     #System part def WorkspaceFiles {
-        doc /* The file system and git workspace of the user, which hold the model files, diagram files, project manifests, lock file, ID files and server discovery records. Seven subsystems touch them, and each has its own port that says what it does with them. */
+        doc /* The file system and git workspace of the user, which hold the model files, diagram files, project manifests, lock file, ID files and server discovery records. Seven subsystems touch them and each has its own port that says what it does; the Markdown preview only reads. In an open editor the extension host applies text edits through VS Code, so that undo works; every other subsystem writes to disk directly. The build and release tooling writes only files of this project's own repository (dist, docs/gallery), not the user's workspace. */
         port fileAccessExtensionHost : ~WorkspaceFileAccessPort {
-            doc /* The extension host applies text edits and writes diagram files, and reads files for its views. */
+            doc /* The extension host applies text edits to open documents through VS Code's workspace edits; writes files that are not open (changes that a plan makes to other model files, new files, diagram files with an atomic write, exports of requirements as Markdown or CSV, diagram images, the DoDAF library and generated documents); creates folders; and deletes files and folders (to the trash). It reads files for its views. */
         }
         port fileAccessLanguageServer : ~WorkspaceFileAccessPort {
-            doc /* The language server reads and watches the files of every open project, and writes the ID file and its discovery record. */
+            doc /* The language server reads and watches the files of every open project. When no editor is attached to it (an agent tool over its local socket), it applies a plan to disk itself: it changes model files, creates new model files and diagram files, and deletes files; it then reloads them, which updates the ID file. It removes the discovery records of servers that are gone. */
         }
         port fileAccessCli : ~WorkspaceFileAccessPort {
-            doc /* The command line reads files, rewrites them in place for edits and formatting, and writes the ID file and the project files that init, add and lock create. */
+            doc /* The command line reads files. It rewrites model and diagram files in place for edits, formatting and migration (also creating and deleting files), writes the diagram list, the files that init, add, remove, lock, sync, export and import create (sysml.toml, starter files, the .kpar package, the requirements document), the discovery record of a running server with its .gitignore, and installs the agent skills into the skills folder of the user or the project. */
         }
         port fileAccessRustCore : ~WorkspaceFileAccessPort {
-            doc /* The core library reads source files and reads and writes the lock file sysml.lock. */
+            doc /* The core library reads source files. It writes the lock file sysml.lock, the ID file .sysml/ids.json (atomically), .sysml/.gitignore for the backups, and migrated diagram files with their backups; it keeps a parse cache in the per-user cache folder, outside the workspace. */
         }
         port fileAccessSysmlPhysical : ~WorkspaceFileAccessPort {
-            doc /* The physical tool reads the source code, and writes the physical model, the allocation records and the ID file. */
+            doc /* The physical tool reads the source code and writes the physical model, the allocation records and the ID file. */
         }
         port fileAccessMcpServer : ~WorkspaceFileAccessPort {
-            doc /* The command sysml mcp, when no server is live, changes model files itself, and it writes the agent's MCP configuration (.mcp.json) when it registers the server. */
+            doc /* The command sysml mcp, when no server is live, applies the plan of a tool to the model and diagram files itself and updates the ID file, and it writes the agent's MCP configuration (.mcp.json) when it registers the server. The MCP server hosted by the extension writes its discovery record in the user's home folder (~/.sysml-editor/servers), not in the workspace. */
         }
         port fileReadingMarkdownPreview : ~WorkspaceFileReadingPort {
             doc /* The Markdown preview reads diagram files and never writes. */
@@ -397,7 +397,7 @@ package Context {
 
     #System part def GitHub {
         doc /* GitHub as this project uses it: Actions run the repository's workflows, Releases hold the published versions, Pages serves the gallery, and pull requests and tags are where the maintainer decides. */
-        port workflowHosting : ~WorkflowHostingPort;
+        port workflowHosting : WorkflowHostingPort;
         port releaseDownload : ~ReleaseDownloadPort;
         port pagesHosting : ~PagesHostingPort;
         port releaseTrigger : ~ReleaseTriggerPort;
@@ -437,7 +437,7 @@ package Context {
         interface fileAccessSysmlPhysical : WorkspaceFileAccess connect editor.fileAccessSysmlPhysical to workspaceFiles.fileAccessSysmlPhysical;
         interface fileAccessMcpServer : WorkspaceFileAccess connect editor.fileAccessMcpServer to workspaceFiles.fileAccessMcpServer;
         interface fileReadingMarkdownPreview : WorkspaceFileReading connect editor.fileReadingMarkdownPreview to workspaceFiles.fileReadingMarkdownPreview;
-        interface workflowHosting : WorkflowHosting connect editor.workflowHosting to gitHub.workflowHosting;
+        interface workflowHosting : WorkflowHosting connect gitHub.workflowHosting to editor.workflowHosting;
         interface releaseDownload : ReleaseDownload connect editor.releaseDownload to gitHub.releaseDownload;
         interface pagesHosting : PagesHosting connect editor.pagesHosting to gitHub.pagesHosting;
     }

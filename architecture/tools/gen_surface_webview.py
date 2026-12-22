@@ -23,12 +23,14 @@ def pay(fl,extra):
 def present(path,t,kind):
     """The receiving code has a case for the message."""
     txt=rd(path); return re.search(r'case "%s"|(?:type|kind) === "%s"|(?:type|kind) !== "%s"'%(t,t,t),txt) is not None
+NOTES={'requirements viewChanged':' The host only keeps the view, which the agent UI driver reads.','requirements announced':' The host only keeps the last announcement, which sysml_ui_state reports.','requirements error':' The host only keeps the error, to explain a timeout of an agent request.',
+ 'diagram typeSuggestionsResult':' It fills the choice list of the type field in the Properties panel.','diagram nameCheck':' The host answers whether a name is free and suggests one.'}
 def mk(page,dr,items,over,default,prefix='',recv=None):
     es=[]
     for t,fl,ex in items:
         fns,files,*note=over.get(t,default)
         nm=prefix+t
-        doc=f"The {nm} message of the {page} page ({'host to page' if dr=='hostToPage' else 'page to host'})."
+        doc=f"The {nm} message of the {page} page ({'host to page' if dr=='hostToPage' else 'page to host'})."+NOTES.get(f"{page} {nm}",'')
         if recv and not present(recv,t,None): PR.append(('NOCASE',f"{page} {nm}",recv,t))
         es.append(Entry(f"{page} {nm}",'WebviewMessage',doc,dict(page=page,direction=dr,payload=pay(fl,ex)),pick(f"{page} {nm}",fns,files,PR)))
     return es
@@ -46,9 +48,9 @@ dpage={'viewSettings':(['KeepViewChoices'],[DM]),'panels':(['ResizeAndHidePanels
  'command':(['HandleHostMessages'],[DM]),'layoutGroups':(['PlaceLayoutGroups'],[P+'layout-groups.ts']),'resetHover':(['HandleHostMessages'],[DM]),'select':(['SelectAndMoveNodes'],[P+'interaction.ts']),
  'inside':(['ShowDrillDownPath'],[P+'path-strip.ts']),'relations':(['ShowNodeProperties'],[P+'relations.ts']),'testGesture':(['RunTestGesture'],[DM]),
  'highlight':(['HighlightForTutor'],['src/webview/shared/highlight.ts']),'clearHighlights':(['HighlightForTutor'],['src/webview/shared/highlight.ts']),
- 'typeSuggestionsResult':(['EditLabelInline'],[P+'inline-input.ts']),'nameCheckResult':(['EditLabelInline'],[P+'inline-input.ts']),
+ 'typeSuggestionsResult':(['ShowNodeProperties'],[P+'tools.ts']),'nameCheckResult':(['EditLabelInline'],[P+'inline-input.ts']),
  'notice':(['AnnounceToScreenReader'],['src/webview/shared/announce.ts']),'editDone':(['AnnounceToScreenReader'],['src/webview/shared/announce.ts']),
- 'editApplied':(['AnnounceToScreenReader'],['src/webview/shared/announce.ts']),'editRejected':(['AnnounceToScreenReader'],['src/webview/shared/announce.ts'])}
+ 'editApplied':(['AnnounceToScreenReader','DrawDiagram'],['src/webview/shared/announce.ts',P+'renderer.ts']),'editRejected':(['AnnounceToScreenReader','DrawDiagram'],['src/webview/shared/announce.ts',P+'renderer.ts'])}
 # --- messages the host handles (src/diagram/diagram-editor.ts)
 dhost={'ready':(['OpenDiagramEditor'],[DE]),'panels':(['RememberPanelChoices'],[DE]),'openInside':(['NavigateDrillDown'],[DC]),'goUp':(['NavigateDrillDown'],[DC]),'openLevel':(['NavigateDrillDown'],[DC]),
  'saveDiagram':(['SaveDiagram'],[DE]),'openRelation':(['ShowInDiagram'],[DC]),'openShown':(['ShowInDiagram'],[DC]),'rendered':(['TimeDiagramOpen'],['src/diagram/open-phases.ts']),
@@ -76,24 +78,34 @@ add('DiagramModelIntentKinds','The kinds of model edit a diagram page asks for i
 # --- requirements page
 r_h2p=union(rd(RP),'HostToWebview','type'); r_p2h=union(rd(RP),'WebviewToHost','type'); r_int=union(rd(RP),'Intent','type')
 ra=lambda *n: first(*n)
-rpage={'render':(['DrawRequirementsDocument','DrawVerificationMatrix','DrawConfigurationsTable'],[RM,'src/webview/requirements/matrix-view.ts','src/webview/requirements/configurations-view.ts']),
- 'notice':(['AnnounceRequirementsChanges'],[RM]),'editDone':(['AnnounceRequirementsChanges'],[RM]),'reveal':(['KeepFocusAcrossRedraws'],['src/webview/requirements/focus.ts',RM]),
+RS='src/webview/requirements/selection.ts'
+rpage={'render':(['DrawRequirementsDocument','DrawVerificationMatrix','DrawConfigurationsTable','DrawRequirementsTable'],[RM,'src/webview/requirements/matrix-view.ts','src/webview/requirements/configurations-view.ts']),
+ 'notice':(['AnnounceRequirementsChanges'],[RM]),'editDone':(['AnnounceRequirementsChanges'],[RM]),
+ 'reveal':(['ReportRequirementSelection','KeepRequirementsPageState'],[RS,RM]),
  'getMetrics':(['ReportRequirementsPageMetrics'],[RM]),'exportPng':(['ExportRequirementsPagePng'],[RM]),'testGesture':(['PerformRequirementsPageGesture'],[RM]),
  'highlight':(['SpotlightRequirementsElement'],[RM]),'clearHighlights':(['SpotlightRequirementsElement'],[RM]),'setView':(['KeepRequirementsPageState'],[RM]),
  'testWidth':(['PerformRequirementsPageGesture'],[RM]),'conflict':(['EditRequirementFields'],[RM])}
-rhost={'ready':(['PublishRequirementsState'],[RE]),'viewChanged':(['PublishRequirementsState'],[RE]),'announced':(['OpenRequirementsEditor'],[RE]),'selected':(['OpenRequirementsEditor'],[RE]),'error':(['OpenRequirementsEditor'],[RE]),
- 'intent':(['GuardRequirementsMessage','ApplyRequirementIntent'],['src/requirements/intent-guard.ts',RC]),'metricsResult':(['OpenRequirementsEditor'],[RE]),'pngResult':(['OpenRequirementsEditor'],[RE]),'gestureResult':(['OpenRequirementsEditor'],[RE])}
+# page to host: what each one does in editor.ts (onMessage): ready renders; selected is followed into the tree and remembered for the agent; the others are kept for the agent tools
+rhost={'ready':(['PublishRequirementsState'],[RE]),
+ 'viewChanged':(['KeepRequirementsPageState'],[RM]),   # the host only stores the view (read by the agent UI driver)
+ 'announced':(['AnnounceRequirementsChanges','ReadUiState'],[RM,'src/agent-tools/ui-tools.ts']),   # the host keeps the last announcement for sysml_ui_state
+ 'selected':(['ReportRequirementSelection','FollowSelectionAcrossViews','TrackEditorSelection'],[RS,'src/extension.ts']),
+ 'error':(['DriveEditorUi'],['src/agent-ui-driver.ts']),   # the host keeps the page errors to explain a timeout of an agent request
+ 'intent':(['GuardRequirementsMessage','ApplyRequirementIntent'],['src/requirements/intent-guard.ts',RC]),
+ 'metricsResult':(['ReportRequirementsPageMetrics','ReadUiState'],[RM,'src/agent-tools/ui-tools.ts']),
+ 'pngResult':(['ExportRequirementsPagePng','TakeScreenshot'],[RM,'src/agent-tools/ui-tools.ts']),
+ 'gestureResult':(['PerformRequirementsPageGesture','DriveEditorUi'],[RM,'src/agent-ui-driver.ts'])}
 add('RequirementsHostToPageMessages','Messages the extension sends to the requirements page.',mk('requirements','hostToPage',r_h2p,rpage,(['DrawRequirementsDocument'],[RM]),recv=RM))
 add('RequirementsPageToHostMessages','Messages the requirements page sends to the extension.',mk('requirements','pageToHost',r_p2h,rhost,(['OpenRequirementsEditor'],[RE]),recv=RE))
 R_DOC=['setHeading','setParagraph','addSection','addParagraph','moveSection','deleteSection','exportDocument']
-rint={'exportMatrix':(['ExportVerificationMatrix'],[RE]),'exportDocument':(['ExportRequirementsMarkdown'],[RE])}
+rint={'exportMatrix':(['ExportVerificationMatrix'],[RE]),'exportDocument':(['ExportRequirementsMarkdown'],[RE]),'navigate':(['OpenElementSource','ShowInDiagram'],['src/extension.ts','src/diagram/commands.ts'])}
 RI=(['ApplyRequirementIntent'],[RC])
 add('RequirementsDocumentIntentKinds','The kinds of intent a requirements page sends to edit the sections and paragraphs of the document view.',mk('requirements','pageToHost',part(r_int,R_DOC),rint,RI,prefix='intent.',recv=RC))
 add('RequirementsTableIntentKinds','The kinds of intent a requirements page sends to edit requirements, their relations and parts, and to export the matrix; the host checks each one and changes the model through the model service.',mk('requirements','pageToHost',part(r_int,R_DOC,False),rint,RI,prefix='intent.',recv=RC))
 # --- properties and search
 PH='src/tree/properties-view.ts'; PM='src/webview/properties/main.ts'
 p_h2p=union(rd(PP),'PropertiesToWeb','type'); p_p2h=union(rd(PP),'PropertiesToHost','type')
-pover={'ready':(['ShowPropertiesPanel'],[PH])}
+pover={'ready':(['ShowPropertiesPanel'],[PH]),'navigate':(['OpenElementSource'],['src/extension.ts']),'openShown':(['ShowInDiagram'],['src/diagram/commands.ts'])}
 pes=mk('properties','hostToPage',p_h2p,{},(['BuildPropertiesState'],[PP]))+mk('properties','pageToHost',p_p2h,pover,(['ApplyPropertiesEdit'],[PP]))
 s_p2h=sorted(set(re.findall(r'postMessage\(\{\s*type:\s*"(\w+)"',rd('src/webview/search/main.ts'))))
 s_h2p=sorted(set(re.findall(r'webview\.postMessage\(\{\s*type:\s*"(\w+)"',rd('src/tree/search-view.ts'))))

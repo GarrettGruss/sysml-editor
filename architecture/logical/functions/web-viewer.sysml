@@ -9,7 +9,9 @@ package FnWebViewer {
         doc /* Functions of ViewerPage: what the reader sees and does on the page. */
         #SystemFunction action def ViewDiagramReadOnly {
             doc /* Draw a diagram with the editor's layout and drawing code and let the reader pan, zoom and select. */
-            @Code { glob = "src/webview/viewer/main.ts"; }
+            @Code { glob = "src/webview/viewer/main.ts"; place = "async function open(): Promise<void>"; }
+            @Code { glob = "src/webview/viewer/main.ts"; place = "async function draw(vm: ViewModel"; }
+            @Code { glob = "src/webview/viewer/main.ts"; place = "function wire(): void"; }
             out item diagramViewModel : DiagramToDraw;
             in item drawnDiagram : DrawnDiagram;
         }
@@ -32,21 +34,26 @@ package FnWebViewer {
         }
         #SystemFunction action def FindInViewer {
             doc /* Find nodes by their label, step to the next or previous match and say how many there are. */
-            @Code { glob = "src/webview/viewer/main.ts"; }
+            @Code { glob = "src/webview/viewer/main.ts"; place = "function findNext(dir"; }
+            @Code { glob = "src/webview/viewer/main.ts"; place = "function wireFind("; }
         }
         #SystemFunction action def ListCaseDiagrams {
             doc /* List the diagrams of the open case with their kind and mark the open one. */
-            @Code { glob = "src/webview/viewer/main.ts"; }
+            @Code { glob = "src/webview/viewer/main.ts"; place = "function renderList(m: Manifest"; }
             in item viewerData : ViewerCaseFiles;
         }
         #SystemFunction action def OpenViewerLevel {
             doc /* Open the diagram inside a node, with a chooser when there are several, go up to the diagram above, or open a level of the path strip. */
-            @Code { glob = "src/webview/viewer/main.ts"; }
+            @Code { glob = "src/webview/viewer/main.ts"; place = "function openInside(node"; }
+            @Code { glob = "src/webview/viewer/main.ts"; place = "function goUp(): void"; }
+            @Code { glob = "src/webview/viewer/main.ts"; place = "function openLevel(level"; }
             in item diagramLevels : DiagramLevels;
         }
         #SystemFunction action def ChangeViewerOptions {
             doc /* Switch between the light and dark theme and remember it, show less detail when zoomed out, dim everything but the selected element, and show or hide the outline. */
-            @Code { glob = "src/webview/viewer/main.ts"; }
+            @Code { glob = "src/webview/viewer/main.ts"; place = "function toggleOption(id"; }
+            @Code { glob = "src/webview/viewer/main.ts"; place = "writeTheme(() => localStorage, next)"; }
+            @Code { glob = "src/webview/viewer/main.ts"; place = "outline.hidden = !outline.hidden"; }
         }
     }
 

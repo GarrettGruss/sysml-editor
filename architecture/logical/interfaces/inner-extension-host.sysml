@@ -1,6 +1,7 @@
 package InnerExtensionHost {
     private import Arch::*;
     private import InterfacesL1::*;
+    private import ContextInterfaces::*;
     doc /* The interfaces below ExtensionHost, between its components and between the leaf components inside them, and the items that cross them. One interface joins each pair of parts that interact; each carries the items of the interaction. */
     item def ServiceSetup {
         doc /* The services, settings and callbacks that the activation gives a component when it creates it. */
@@ -250,13 +251,15 @@ package InnerExtensionHost {
     port def UserQuestionsPort {
         doc /* The calling end of UserQuestions: what the caller sends and what it receives. */
         out item userQuestion : UserQuestion;
+        out item fileWrite : FileWrite;
         in item userAnswer : UserAnswer;
     }
     interface def UserQuestions {
-        doc /* A view reuses the question dialogs of the diagram editor: it asks for a name, a choice or a confirmation and gets the answer. */
+        doc /* A view reuses the question dialogs of the diagram editor: it asks for a name, a choice or a confirmation and gets the answer. The requirements export also writes its Markdown file through the diagram editor's exclusive file write, which refuses to overwrite a file. */
         end caller : UserQuestionsPort;
         end provider : ~UserQuestionsPort;
         flow of UserQuestion from caller.userQuestion to provider.userQuestion;
+        flow of FileWrite from caller.fileWrite to provider.fileWrite;
         flow of UserAnswer from provider.userAnswer to caller.userAnswer;
     }
 }

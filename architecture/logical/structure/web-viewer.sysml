@@ -29,6 +29,8 @@ package WebViewerStructure {
         bind galleryPublishing = galleryBuild.galleryPublishing;
         bind galleryBrowsing = viewerUi.galleryBrowsing;
         bind pagesHosting = viewerUi.pagesHosting;
+        bind viewerPageBundle = galleryBuild.viewerPageBundle;
+        bind viewerModelReading = viewerUi.viewerModelReading;
         interface viewerDataFiles : ViewerDataFiles connect galleryBuild.viewerDataFiles to viewerUi.viewerDataFiles;
     }
 
@@ -41,11 +43,13 @@ package WebViewerStructure {
         port galleryBrowsing : ~GalleryBrowsingPort;
         port pagesHosting : PagesHostingPort;
         port viewerDataFiles : ~ViewerDataFilesPort;
+        port viewerModelReading : ViewerModelReadingPort;
         bind viewerDrawing = viewerPage.viewerDrawing;
         bind viewerPageBundle = viewerPage.viewerPageBundle;
         bind galleryBrowsing = viewerPage.galleryBrowsing;
         bind pagesHosting = viewerData.pagesHosting;
         bind viewerDataFiles = viewerData.viewerDataFiles;
+        bind viewerModelReading = viewerPage.viewerModelReading;
         interface viewerDataAccess : ViewerDataAccess connect viewerPage.viewerDataAccess to viewerData.viewerDataAccess;
     }
 
@@ -57,6 +61,7 @@ package WebViewerStructure {
         port viewerPageBundle : ~ViewerPageBundlePort;
         port galleryBrowsing : ~GalleryBrowsingPort;
         port viewerDataAccess : ViewerDataAccessPort;
+        port viewerModelReading : ViewerModelReadingPort;
         perform action viewDiagramReadOnly : Viewer::ViewDiagramReadOnly;
         perform action panAndZoomViewer : Viewer::PanAndZoomViewer;
         perform action selectViewerItem : Viewer::SelectViewerItem;
@@ -89,6 +94,7 @@ package WebViewerStructure {
         port viewerDataFiles : ViewerDataFilesPort;
         port commandLineInvocation : CommandLineInvocationPort;
         port galleryAdding : ~GalleryAddingPort;
+        port viewerPageBundle : ~ViewerPageBundlePort;
         perform action exportViewerData : Build::ExportViewerData;
         perform action buildGallery : Build::BuildGallery;
         perform action addCaseToGallery : Build::AddCaseToGallery;

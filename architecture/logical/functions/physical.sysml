@@ -14,7 +14,7 @@ package FnSysmlPhysical {
         }
         #SystemFunction action def RenderPhysicalModel {
             doc /* Write the generated model as SysML text in a stable order: files, symbols and edges sorted, each with its code reference and symbol hash. */
-            @Code { glob = "crates/sysml-physical/src/model.rs"; }
+            @Code { glob = "crates/sysml-physical/src/model.rs"; place = "pub fn render(&self)"; }
             in item physicalElementList : PhysicalElementList;
             out item physicalModelText : PhysicalModelText;
         }
@@ -23,6 +23,7 @@ package FnSysmlPhysical {
         doc /* Functions of PhysicalIds about identity. */
         #SystemFunction action def MatchPhysicalIds {
             doc /* Reuse an element's ID when its symbol only moved or was renamed, by matching the code reference first, the symbol hash second and, when only one candidate fits, the structure (marked as such because the committed hash may be stale), and report what was reused, added and removed. */
+            @Code { glob = "crates/sysml-physical/src/ids.rs"; symbol = "assign_ids"; }
             in item physicalElementList : PhysicalElementList;
         }
     }
@@ -30,27 +31,33 @@ package FnSysmlPhysical {
         doc /* Functions of AllocationRecords about allocation. */
         #SystemFunction action def AllocateLogicalElement {
             doc /* Allocate or unallocate a logical element to modules, entry points or code globs, one at a time or from a batch, by qualified name, path and symbol or ID; repeating it changes nothing. */
-            @Code { glob = "crates/sysml-physical/src/allocate.rs"; }
+            @Code { glob = "crates/sysml-physical/src/allocate.rs"; symbol = "allocate"; }
+            @Code { glob = "crates/sysml-physical/src/allocate.rs"; symbol = "parse_batch"; }
             in item physicalRequest : PhysicalRequest;
             out item physicalReport : PhysicalReport;
         }
         #SystemFunction action def ReadAllocations {
-            doc /* Read the allocation file and write it back in a stable order, one allocation for each element, with IDs from the ID file so that renames and moves do not break them. */
+            doc /* Read the allocation file: one allocation for each element, with IDs from the ID file so that renames and moves do not break them. */
             @Code { glob = "crates/sysml-physical/src/alloc.rs"; }
             out item physicalAllocationList : PhysicalAllocationList;
+        }
+        #SystemFunction action def WriteAllocations {
+            doc /* Write the allocations back to the allocation file in a stable order, one record for each element, dropping duplicates, so that the file changes only when an allocation does. */
+            @Code { glob = "crates/sysml-physical/src/alloc.rs"; }
+            in item physicalAllocationList : PhysicalAllocationList;
         }
     }
     package Drift {
         doc /* Functions of DriftCheck about drift. */
         #SystemFunction action def CheckPhysicalDrift {
             doc /* Report logical functions without allocation, code that traces to no logical element, allocations to removed symbols and globs that match nothing, and parts with more than one owner when asked. */
-            @Code { glob = "crates/sysml-physical/src/check.rs"; }
+            @Code { glob = "crates/sysml-physical/src/check.rs"; symbol = "check"; }
             in item physicalFileTexts : PhysicalFileTexts;
             out item physicalFindingList : PhysicalFindingList;
         }
         #SystemFunction action def CheckArchitectureInterfaces {
             doc /* Compare the code dependencies between components with the interfaces between them, and report dependencies that no interface covers and interfaces that no dependency realises. */
-            @Code { glob = "crates/sysml-physical/src/check.rs"; }
+            @Code { glob = "crates/sysml-physical/src/check.rs"; place = "fn architecture("; }
             in item physicalFileTexts : PhysicalFileTexts;
             out item physicalFindingList : PhysicalFindingList;
         }
@@ -59,7 +66,7 @@ package FnSysmlPhysical {
         doc /* Functions of PhysicalConfig about settings. */
         #SystemFunction action def ReadPhysicalSettings {
             doc /* Read and validate the physical table of the manifest: unknown keys warn and wrong values are errors. */
-            @Code { glob = "crates/sysml-physical/src/config.rs"; }
+            @Code { glob = "crates/sysml-physical/src/config.rs"; symbol = "parse_physical"; }
             out item physicalSettings : PhysicalSettings;
         }
         #SystemFunction action def ProvidePhysicalLibrary {
@@ -72,13 +79,13 @@ package FnSysmlPhysical {
         doc /* Functions of PhysicalRun about running. */
         #SystemFunction action def ExtractPhysicalModelToDisk {
             doc /* Extract the source code of the project, give the elements their IDs and write the generated model, the library and the ID file, or with the check option only report structural differences. */
-            @Code { glob = "crates/sysml-physical/src/run.rs"; }
+            @Code { glob = "crates/sysml-physical/src/run.rs"; symbol = "extract_to_disk"; }
             in item physicalExtractOptions : PhysicalExtractOptions;
             out item physicalReport : PhysicalReport;
         }
         #SystemFunction action def CheckPhysicalProject {
             doc /* Read the files of a project folder and report the drift of the logical model, the allocations and the physical model as a list of findings. */
-            @Code { glob = "crates/sysml-physical/src/run.rs"; }
+            @Code { glob = "crates/sysml-physical/src/run.rs"; symbol = "check_dir"; }
             in item physicalRequest : PhysicalRequest;
             out item physicalReport : PhysicalReport;
         }

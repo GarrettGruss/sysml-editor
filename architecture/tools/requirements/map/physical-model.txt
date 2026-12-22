@@ -1,0 +1,11 @@
+L PHM-01 | SourceExtraction | crates/sysml-physical/src/extract/mod.rs | text | modules and entry points as SysML text with @CodeRef
+L PHM-02 | PhysicalIds | crates/sysml-physical/src/ids.rs | assign_ids | IDs kept by code reference, then symbol hash
+L PHM-03 | PhysicalRun | crates/sysml-physical/src/run.rs | structural_diff | extract --check with structural differences
+L PHM-03 | PhysicalCommands | crates/sysml-cli/src/physical_cmd.rs | extract | sysml physical extract --check and its exit code
+L PHM-04 | AllocationRecords | crates/sysml-physical/src/allocate.rs | DEFAULT_FILE | allocations by ID in a separate file
+L PHM-05 | DriftCheck | crates/sysml-physical/src/check.rs | CODE_UNALLOCATED | unallocated functions, untraced code, removed symbols
+L PHM-06 | PhysicalRun | crates/sysml-physical/src/tools.rs | is_physical_tool | agent tools of the physical crate
+L PHM-06 | PhysicalCommands | crates/sysml-cli/src/physical_cmd.rs | run | exposed through the sysml CLI
+L PHM-05 | Dispatch | crates/sysml-cli/src/commands.rs | validate | sysml validate reports the same drift
+L PHM-01 | PhysicalRun | crates/sysml-physical/src/run.rs | extract_to_disk | writes the generated file
+L PHM-05 | PhysicalConfig | crates/sysml-physical/src/config.rs | infrastructure | the infrastructure list that exempts code

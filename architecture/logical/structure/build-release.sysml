@@ -24,7 +24,7 @@ package BuildReleaseStructure {
         port releaseInstallation : ~ReleaseInstallationPort;
         port extensionInstallation : ExtensionInstallationPort;
         port releaseDownload : ReleaseDownloadPort;
-        port workflowHosting : WorkflowHostingPort;
+        port workflowHosting : ~WorkflowHostingPort;
         bind toolContractReading = bundling.toolContractReading;
         bind extensionBundle = bundling.extensionBundle;
         bind diagramPageBundle = bundling.diagramPageBundle;
@@ -79,7 +79,7 @@ package BuildReleaseStructure {
         port releaseInstallation : ~ReleaseInstallationPort;
         port extensionInstallation : ExtensionInstallationPort;
         port releaseDownload : ReleaseDownloadPort;
-        port workflowHosting : WorkflowHostingPort;
+        port workflowHosting : ~WorkflowHostingPort;
         port pipelineBuildSteps : PipelineBuildStepsPort;
         port pipelineParityRuns : PipelineParityRunsPort;
         bind binaryBuild = workflows.binaryBuild;
@@ -111,7 +111,7 @@ package BuildReleaseStructure {
         port binaryBuild : BinaryBuildPort;
         port galleryPublishing : GalleryPublishingPort;
         port commandLineInvocation : CommandLineInvocationPort;
-        port workflowHosting : WorkflowHostingPort;
+        port workflowHosting : ~WorkflowHostingPort;
         port pipelineBuildSteps : PipelineBuildStepsPort;
         port pipelineParityRuns : PipelineParityRunsPort;
         port pipelineInstallerChecks : PipelineInstallerChecksPort;

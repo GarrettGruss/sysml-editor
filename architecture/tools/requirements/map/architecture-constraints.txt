@@ -1,0 +1,51 @@
+L ARC:NodeToolchain | Bundling | tsconfig.json | ES2023 | the TypeScript build targets a current Node
+L ARC:NodeToolchain | Bundling | rust-toolchain.toml | channel | the pinned Rust channel
+L ARC:NoBun | Bundling | esbuild.mjs | build | the build is plain Node and esbuild
+C ARC:NoBun | The rule covers extension, tests and scripts alike; the build files and scripts are where the toolchain is chosen.
+L ARC:PackageManager | Activation | package.json | "scripts" | the npm scripts of the project (the manifest is owned by Activation)
+C ARC:PackageManager | package.json is the contribution manifest of the extension and also holds the npm scripts, so the leaf that owns the file is the satisfier.
+L ARC:BuildWithEsbuild | Bundling | esbuild.mjs | external | extension host bundle as CJS with vscode external, bridge and webview bundles
+L ARC:BuildWithEsbuild | Bundling | scripts/dev.sh | cargo build --release | builds the server with cargo for development
+L ARC:TestCommands | Workflows | .github/workflows/ci.yml | cargo test --workspace | the CI jobs run cargo test and the parser gate
+L ARC:TestCommands | ParserGate | tools/parser-reference/gate.ts | gate | the parser parity gate behind gate:parser:rust
+L ARC:TypeCheck | Workflows | .github/workflows/ci.yml | npm run typecheck | the typecheck job
+L ARC:NodeBuiltIns | SUB:ExtensionHost | src/extension.ts | activate | the extension host code uses Node built-ins and global fetch
+C ARC:NodeBuiltIns | A coding rule for all TypeScript code of the extension host; no single leaf owns it.
+L ARC:RustCoreServerAndCLI | SUB:RustCore | crates/sysml-core/src/lib.rs | Diagnostic | the core crate
+L ARC:RustCoreServerAndCLI | SUB:LanguageServer | crates/sysml-ls/src/lib.rs | run | the language server crate
+L ARC:RustCoreServerAndCLI | SUB:Cli | crates/sysml-cli/src/main.rs | main | the CLI crate
+C ARC:RustCoreServerAndCLI | Each of the three Rust programs is one subsystem; the sentence names all three.
+L ARC:ExtensionIsTheOnlyInterface | SUB:ExtensionHost | src/extension.ts | activate | the extension is the one place that registers commands, views and editors
+L ARC:ExtensionIsTheOnlyInterface | SUB:Cli | crates/sysml-cli/src/main.rs | run | the CLI prints text and JSON only
+L ARC:ExtensionIsTheOnlyInterface | SUB:LanguageServer | crates/sysml-ls/src/lib.rs | run | the server speaks the protocol only
+C ARC:ExtensionIsTheOnlyInterface | The sentence relates three subsystems: the extension is the interface, the other two add none.
+L ARC:CoreIndependentOfVSCode | SUB:RustCore | crates/sysml-core/src/lib.rs | Diagnostic | the core depends on no LSP or VS Code types
+L ARC:CoreIndependentOfVSCode | AgentTools | src/agent-tools/tools.ts | diagramToolDefinitions | agent tool handlers in TypeScript import no vscode
+L ARC:CoreIndependentOfVSCode | EditSupport | src/shared/edit/rename.ts | LoadedDiagram | TypeScript copy of the planners, free of vscode
+L ARC:CoreIndependentOfVSCode | ModelReader | src/shared/model/reader.ts | ModelReader | TypeScript model reader, free of vscode
+L ARC:CoreIndependentOfVSCode | SharedFormat | src/shared/diagram-format.ts | DiagramDocument | TypeScript diagram serialization, free of vscode
+L ARC:MCPServerForAgents | SUB:McpServer | src/mcp/server.ts | SERVER_INSTRUCTIONS | the hosted MCP server for agents
+L ARC:MCPServerForAgents | StdioBridge | crates/sysml-cli/src/mcp.rs | install | the bridge an agent starts and registers
+L ARC:DiagramsDrawnOnlyInTheWebview | AutoLayout | src/webview/diagram/layout.ts | layout | layout in the page
+L ARC:DiagramsDrawnOnlyInTheWebview | Renderer | src/webview/diagram/svg.ts | planLanes | drawing in the page
+C ARC:DiagramsDrawnOnlyInTheWebview | The extension host has no renderer: layout and drawing are done by the leaves of the diagram page only.
+L ARC:WebviewsTalkByPostMessage | PageEntry | src/webview/diagram/main.ts | post | the page posts its intents to the host
+L ARC:WebviewsTalkByPostMessage | DiagramViewModel | src/diagram/protocol.ts | HostToWebview | the messages between the host and the diagram page
+L ARC:WebviewsTalkByPostMessage | RequirementsProtocol | src/requirements/protocol.ts | WebviewToHost | the messages of the requirements page
+L ARC:WebviewsTalkByPostMessage | EditRequests | src/client/plan-requests.ts | ServerIntent | the host forwards edit intents to the language server
+S ARC:FixturesAreReadOnly | out of scope | Test data rule: fixtures/ is read-only test data and ships nowhere.
+S ARC:PlanningInOpenspec | out of scope | Process rule: where planning documents live; no shipped code.
+L ARC:FullGrammar | Parser | crates/sysml-core/src/parser/mod.rs | parse | the full-grammar parser
+L ARC:FullGrammar | ParserGate | tools/parser-reference/gate.ts | gate | the gate against the vendored ANTLR reference
+L ARC:EditsAreSavedAtOnce | PlanService | crates/sysml-ls/src/plan.rs | plan | the server plans every edit
+L ARC:EditsAreSavedAtOnce | ModelEditHost | src/model-service/vscode-host.ts | VsCodeModelHost | the client applies the plan and saves at once
+L ARC:TextFirstForAgents | AgentGuides | src/skills/instructions.ts | SERVER_INSTRUCTIONS | the instructions that tell agents to write text and run sysml check
+L ARC:TextFirstForAgents | CheckAndFormat | crates/sysml-cli/src/check_cmd.rs | run | sysml check after writing
+L ARC:LayoutStaysInMemory | DiagramState | src/diagram/session.ts | DiagramState | layout and style held in the open document until saved
+L ARC:LayoutStaysInMemory | DiagramEditorPanel | src/diagram/write-file.ts | writeFileAtomic | the file is written only by a diagram save
+L ARC:InheritedFeaturesAreNotChanged | ModelService | src/model-service/service.ts | inheritedPath | refusals on inherited features
+L ARC:InheritedFeaturesAreNotChanged | RelationEdits | crates/sysml-core/src/edit/redefine.rs | plan_redefine | redefine instead of change
+L ARC:MergeOnlyThroughDeployBranches | Workflows | .github/workflows/deploy-branch-only.yml | deploy/* | only deploy/* branches may target main
+S ARC:CheapestAgents | out of scope | Process rule: how agents and models are chosen; no shipped code.
+S ARC:BuildWithEsbuild | implemented with deviation | npm run build (package.json line 4868) runs generate:skills and esbuild.mjs and does not call cargo build --release; scripts/dev.sh and the release workflow build the server.
+S ARC:OrderOfChanges | out of scope | Process rule: the order in which planned changes are started; no shipped code.

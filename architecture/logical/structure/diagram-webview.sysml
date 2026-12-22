@@ -27,6 +27,17 @@ package DiagramWebviewStructure {
         bind uiGestureContract = shell.uiGestureContract;
         port diagramPageBundle : ~DiagramPageBundlePort;
         bind diagramPageBundle = shell.diagramPageBundle;
+        bind diagramPageMessages = autoLayout.diagramPageMessages;
+        bind previewDrawing = autoLayout.previewDrawing;
+        bind viewerDrawing = autoLayout.viewerDrawing;
+        bind diagramPageMessages = edgeRouting.diagramPageMessages;
+        bind previewDrawing = edgeRouting.previewDrawing;
+        bind viewerDrawing = edgeRouting.viewerDrawing;
+        bind diagramPageMessages = renderer.diagramPageMessages;
+        bind diagramPageMessages = interaction.diagramPageMessages;
+        bind viewerDrawing = interaction.viewerDrawing;
+        bind diagramPageMessages = paletteAndProperties.diagramPageMessages;
+        bind viewerDrawing = paletteAndProperties.viewerDrawing;
         interface layoutCalls : LayoutCalls connect shell.layoutCalls to autoLayout.layoutCalls;
         interface layoutRenderCalls : LayoutRenderCalls connect renderer.layoutRenderCalls to autoLayout.layoutRenderCalls;
         interface layoutRoutingCalls : LayoutRoutingCalls connect autoLayout.layoutRoutingCalls to edgeRouting.layoutRoutingCalls;
@@ -51,6 +62,9 @@ package DiagramWebviewStructure {
         port layoutCalls : ~LayoutCallsPort;
         port layoutRenderCalls : ~LayoutRenderCallsPort;
         port layoutRoutingCalls : LayoutRoutingCallsPort;
+        port diagramPageMessages : ~DiagramPageMessagesPort;
+        port previewDrawing : ~PreviewDrawingPort;
+        port viewerDrawing : ~ViewerDrawingPort;
         perform action layoutDiagramNodes : Placement::LayoutDiagramNodes;
         perform action layoutSelection : Placement::LayoutSelection;
         perform action placeLayoutGroups : Placement::PlaceLayoutGroups;
@@ -70,6 +84,9 @@ package DiagramWebviewStructure {
         port gestureRoutingCalls : ~GestureRoutingCallsPort;
         port keyboardGeometryCalls : ~KeyboardGeometryCallsPort;
         port pageMeasureCalls : ~PageMeasureCallsPort;
+        port diagramPageMessages : ~DiagramPageMessagesPort;
+        port previewDrawing : ~PreviewDrawingPort;
+        port viewerDrawing : ~ViewerDrawingPort;
         perform action routeLines : LineRouting::RouteLines;
         perform action routeLinesTogether : LineRouting::RouteLinesTogether;
         perform action editRouteByHand : LineRouting::EditRouteByHand;
@@ -95,6 +112,7 @@ package DiagramWebviewStructure {
         port rendererPanelCalls : RendererPanelCallsPort;
         port rendererAnnouncementCalls : RendererAnnouncementCallsPort;
         port pageRenderCalls : ~PageRenderCallsPort;
+        port diagramPageMessages : ~DiagramPageMessagesPort;
         perform action drawDiagram : Drawing::DrawDiagram;
         perform action drawSwimlanes : Drawing::DrawSwimlanes;
         perform action drawGroupOutlines : Drawing::DrawGroupOutlines;
@@ -123,7 +141,11 @@ package DiagramWebviewStructure {
         port gestureSupportCalls : GestureSupportCallsPort;
         bind gestureSupportCalls = gestures.gestureSupportCalls;
         port pageMenuCalls : ~PageMenuCallsPort;
+        port diagramPageMessages : ~DiagramPageMessagesPort;
+        port viewerDrawing : ~ViewerDrawingPort;
         bind pageMenuCalls = keyboard.pageMenuCalls;
+        bind diagramPageMessages = keyboard.diagramPageMessages;
+        bind viewerDrawing = keyboard.viewerDrawing;
     }
 
     #Leaf part def Gestures {
@@ -145,6 +167,8 @@ package DiagramWebviewStructure {
         port keyboardGeometryCalls : KeyboardGeometryCallsPort;
         port rendererKeyboardCalls : ~RendererKeyboardCallsPort;
         port pageMenuCalls : ~PageMenuCallsPort;
+        port diagramPageMessages : ~DiagramPageMessagesPort;
+        port viewerDrawing : ~ViewerDrawingPort;
         perform action resolveKeyAction : Keys::ResolveKeyAction;
         perform action editByKeyboardMode : Keys::EditByKeyboardMode;
         perform action findInDiagram : Keys::FindInDiagram;
@@ -160,6 +184,8 @@ package DiagramWebviewStructure {
         port rendererPanelCalls : ~RendererPanelCallsPort;
         port panelAnnouncementCalls : PanelAnnouncementCallsPort;
         port pagePanelCalls : ~PagePanelCallsPort;
+        port diagramPageMessages : ~DiagramPageMessagesPort;
+        port viewerDrawing : ~ViewerDrawingPort;
         perform action chooseFromPalette : PanelContent::ChooseFromPalette;
         perform action showNodeProperties : PanelContent::ShowNodeProperties;
         perform action showDrillDownPath : PanelContent::ShowDrillDownPath;
@@ -194,6 +220,7 @@ package DiagramWebviewStructure {
         bind panelAnnouncementCalls = webviewSupport.panelAnnouncementCalls;
         port pagePanelCalls : PagePanelCallsPort;
         bind pagePanelCalls = pageEntry.pagePanelCalls;
+        bind diagramPageMessages = webviewSupport.diagramPageMessages;
         interface pageSupportCalls : PageSupportCalls connect pageEntry.pageSupportCalls to webviewSupport.pageSupportCalls;
     }
 
@@ -229,6 +256,7 @@ package DiagramWebviewStructure {
         port gestureSupportCalls : ~GestureSupportCallsPort;
         port panelAnnouncementCalls : ~PanelAnnouncementCallsPort;
         port pageSupportCalls : ~PageSupportCallsPort;
+        port diagramPageMessages : ~DiagramPageMessagesPort;
         perform action announceToScreenReader : Support::AnnounceToScreenReader;
         perform action highlightForTutor : Support::HighlightForTutor;
     }

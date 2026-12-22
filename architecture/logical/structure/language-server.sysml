@@ -23,6 +23,10 @@ package LanguageServerStructure {
         bind localSocketProtocol = clients.localSocketProtocol;
         bind languageServerProtocol = requestServer.languageServerProtocol;
         bind fileAccessLanguageServer = requestServer.fileAccessLanguageServer;
+        bind cliServerCalls = clients.cliServerCalls;
+        bind localSocketProtocol = requestServer.localSocketProtocol;
+        bind serverPhysicalCalls = clients.serverPhysicalCalls;
+        bind serverCoreCalls = clients.serverCoreCalls;
         interface serverSocketHandling : ServerSocketHandling connect requestServer.serverSocketHandling to clients.serverSocketHandling;
     }
 
@@ -39,12 +43,18 @@ package LanguageServerStructure {
         port languageServerProtocol : ~LanguageServerProtocolPort;
         port fileAccessLanguageServer : WorkspaceFileAccessPort;
         port serverSocketHandling : ServerSocketHandlingPort;
+        port localSocketProtocol : ~LocalSocketProtocolPort;
         bind cliServerCalls = serverLoop.cliServerCalls;
         bind serverCoreCalls = serverLoop.serverCoreCalls;
         bind serverPhysicalCalls = projectState.serverPhysicalCalls;
         bind languageServerProtocol = serverLoop.languageServerProtocol;
         bind fileAccessLanguageServer = serverLoop.fileAccessLanguageServer;
         bind serverSocketHandling = serverLoop.serverSocketHandling;
+        bind localSocketProtocol = serverLoop.localSocketProtocol;
+        bind serverCoreCalls = projectState.serverCoreCalls;
+        bind serverCoreCalls = planService.serverCoreCalls;
+        bind serverCoreCalls = formatService.serverCoreCalls;
+        bind serverCoreCalls = followService.serverCoreCalls;
         interface serverProjectLookup : ServerProjectLookup connect serverLoop.serverProjectLookup to projectState.serverProjectLookup;
         interface serverPlanRouting : ServerPlanRouting connect serverLoop.serverPlanRouting to planService.serverPlanRouting;
         interface serverFormatRouting : ServerFormatRouting connect serverLoop.serverFormatRouting to formatService.serverFormatRouting;
@@ -64,6 +74,7 @@ package LanguageServerStructure {
         port serverPlanRouting : ServerPlanRoutingPort;
         port serverFormatRouting : ServerFormatRoutingPort;
         port serverFollowRouting : ServerFollowRoutingPort;
+        port localSocketProtocol : ~LocalSocketProtocolPort;
         perform action runLanguageServer : Serving::RunLanguageServer;
         perform action applyEditorTextChanges : Serving::ApplyEditorTextChanges;
         perform action watchWorkspaceFiles : Serving::WatchWorkspaceFiles;
@@ -93,6 +104,7 @@ package LanguageServerStructure {
         @Owns { glob = "crates/sysml-ls/src/projects.rs"; }
         port serverPhysicalCalls : ServerPhysicalCallsPort;
         port serverProjectLookup : ~ServerProjectLookupPort;
+        port serverCoreCalls : ServerCoreCallsPort;
         perform action routeFileToProject : Projects::RouteFileToProject;
         perform action keepProjectIds : Projects::KeepProjectIds;
         perform action runToolInAllProjects : Projects::RunToolInAllProjects;
@@ -103,6 +115,7 @@ package LanguageServerStructure {
         doc /* Answers model/plan, model/preview and model/diagram: edit intents become plans that the client applies, and diagram requests are answered from the model. */
         @Owns { glob = "crates/sysml-ls/src/plan.rs"; }
         port serverPlanRouting : ~ServerPlanRoutingPort;
+        port serverCoreCalls : ServerCoreCallsPort;
         perform action planEditIntent : Planning::PlanEditIntent;
         perform action previewEditIntent : Planning::PreviewEditIntent;
         perform action serveDiagramModel : Planning::ServeDiagramModel;
@@ -112,6 +125,7 @@ package LanguageServerStructure {
         doc /* Answers the formatting requests: whole file, range and project. */
         @Owns { glob = "crates/sysml-ls/src/format.rs"; }
         port serverFormatRouting : ~ServerFormatRoutingPort;
+        port serverCoreCalls : ServerCoreCallsPort;
         perform action answerFormatRequest : Formatting::AnswerFormatRequest;
         perform action answerProjectFormat : Formatting::AnswerProjectFormat;
     }
@@ -120,6 +134,7 @@ package LanguageServerStructure {
         doc /* Carries a rename or delete into the open projects that depend on the edited one. */
         @Owns { glob = "crates/sysml-ls/src/follow.rs"; }
         port serverFollowRouting : ~ServerFollowRoutingPort;
+        port serverCoreCalls : ServerCoreCallsPort;
         perform action followIntoDependents : Following::FollowIntoDependents;
     }
 
@@ -129,8 +144,14 @@ package LanguageServerStructure {
         part documentsSnapshot : DocumentsSnapshot;
         port localSocketProtocol : ~LocalSocketProtocolPort;
         port serverSocketHandling : ~ServerSocketHandlingPort;
+        port cliServerCalls : ~CliServerCallsPort;
+        port serverPhysicalCalls : ServerPhysicalCallsPort;
+        port serverCoreCalls : ServerCoreCallsPort;
         bind localSocketProtocol = socketHub.localSocketProtocol;
         bind serverSocketHandling = socketHub.serverSocketHandling;
+        bind cliServerCalls = socketHub.cliServerCalls;
+        bind serverPhysicalCalls = socketHub.serverPhysicalCalls;
+        bind serverCoreCalls = socketHub.serverCoreCalls;
     }
 
     #Leaf part def SocketHub {
@@ -138,6 +159,9 @@ package LanguageServerStructure {
         @Owns { glob = "crates/sysml-ls/src/{hub,socket,winpipe}.rs"; }
         port localSocketProtocol : ~LocalSocketProtocolPort;
         port serverSocketHandling : ~ServerSocketHandlingPort;
+        port cliServerCalls : ~CliServerCallsPort;
+        port serverPhysicalCalls : ServerPhysicalCallsPort;
+        port serverCoreCalls : ServerCoreCallsPort;
         perform action listenOnLocalSocket : Sockets::ListenOnLocalSocket;
         perform action serveSocketClient : Sockets::ServeSocketClient;
         perform action relayReverseRequest : Sockets::RelayReverseRequest;

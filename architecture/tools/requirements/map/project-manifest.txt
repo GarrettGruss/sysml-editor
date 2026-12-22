@@ -1,0 +1,25 @@
+L PMF-01 | Scope | crates/sysml-core/src/project.rs | find_project_root | nearest project root, files selected by scope
+L PMF-01 | Manifest | crates/sysml-core/src/manifest.rs | CODE_MANIFEST_PARSE | parse_manifest: [project] name and version
+L PMF-02 | Scope | crates/sysml-core/src/project.rs | skipped_dir | scope globs, extra exclude, hidden folders skipped
+L PMF-02 | Manifest | crates/sysml-core/src/manifest.rs | Scope | [scope] include and exclude with defaults
+L PMF-03 | Scope | crates/sysml-core/src/resolver.rs | resolve_dependencies | dependency resolution: path, library folders, bundled projects
+L PMF-03 | Manifest | crates/sysml-core/src/manifest.rs | CODE_DEPENDENCY_NAME_MISMATCH | name = range and name = { path, version }
+L PMF-04 | Manifest | crates/sysml-core/src/manifest.rs | parse_range | manifest and dependency diagnostics with key ranges
+L PMF-04 | ManifestCommands | crates/sysml-cli/src/project_cmd.rs | project_root | project check exits non-zero on errors
+L PMF-05 | ManifestCommands | crates/sysml-cli/src/project_cmd.rs | model_files | init (starter model, --from-folder, --lib)
+L PMF-06 | ManifestCommands | crates/sysml-cli/src/project_cmd.rs | add | add and remove edit the manifest in place with toml_edit
+L PMF-07 | Manifest | crates/sysml-core/src/lock.rs | LOCK_FILE | lock file with SHA-256 hashes and bundled versions
+L PMF-07 | ManifestCommands | crates/sysml-cli/src/project_cmd.rs | lock | lock and sync
+L PMF-08 | ManifestCommands | crates/sysml-cli/src/project_cmd.rs | lock | lock with --locked and --frozen
+L PMF-08 | Manifest | crates/sysml-core/src/lock.rs | CODE_LOCK_STALE | lock-stale diagnostic
+L PMF-09 | ManifestCommands | crates/sysml-cli/src/project_cmd.rs | project_root | tree and project check
+L PMF-10 | Dispatch | crates/sysml-cli/src/args.rs | ProjectAction | --project, --workspace alias, --no-project
+L PMF-10 | ManifestCommands | crates/sysml-cli/src/project_cmd.rs | project_root | nearest manifest upward from the current directory
+L PMF-11 | ServerLink | src/client/project-commands.ts | registerProjectCommands | SysML: Initialise Project runs sysml init
+L PMF-11 | Activation | src/extension.ts | manifests | manifest watcher reloads the projects without reloading the window
+L PMF-12 | ElementIds | crates/sysml-core/src/ids/sidecar.rs | path_for | ID file at the project root with relative paths
+L PMF-12 | ProjectState | crates/sysml-ls/src/projects.rs | named_files | ID file of the project's own files only
+L PMF-13 | Kpar | crates/sysml-core/src/kpar.rs | PROJECT_JSON | export: .project.json, .meta.json, checksum, with_diagrams
+L PMF-14 | Kpar | crates/sysml-core/src/kpar.rs | PROJECT_JSON | import: files and sysml.toml from .project.json, unsupported entries reported
+L PMF-13 | ManifestCommands | crates/sysml-cli/src/project_cmd.rs | export | sysml export --kpar
+L PMF-14 | ManifestCommands | crates/sysml-cli/src/project_cmd.rs | import | sysml import

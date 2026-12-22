@@ -32,7 +32,9 @@ CATS=[('McpReadTools','Tools that read the model: files, elements, trees, relati
 ('McpDodafAndPhysicalTools','Tools that generate DoDAF documents and extract, allocate and check the physical model.',['sysml_dodaf_generate','sysml_physical_extract','sysml_physical_allocate','sysml_physical_check']),
 ('McpEditorTools','Tools that drive and read the open editor: state, screenshots, commands, prompts and highlights.',['sysml_get_editor_context','sysml_ui_state','sysml_ui_diagram','sysml_ui_requirements','sysml_ui_tree','sysml_ui_screenshot','sysml_ui_command','sysml_ui_answer','sysml_ui_highlight','sysml_ui_wait_for_user'])]
 cat={t:c[0] for c in CATS for t in c[2]}
-assert set(cat)==set(tools),(set(tools)-set(cat),set(cat)-set(tools))
+if set(cat)!=set(tools):
+    new=sorted(set(tools)-set(cat)); gone=sorted(set(cat)-set(tools))
+    raise SystemExit(('New tool(s) not in a category: %s. ' % ', '.join(new) if new else '')+('Tool(s) no longer in the contract: %s. ' % ', '.join(gone) if gone else '')+'Edit the list CATS at the top of gen_surface_mcp.py: put each new tool name into one category (a container holds at most 20 tools) and delete the removed ones.')
 def props(s):
     p=s.get('properties',{}); r=set(s.get('required',[]))
     return '; '.join(k+('*' if k in r else '') for k in p) or 'none'
@@ -50,7 +52,7 @@ def runs_when(t):
     if t=='sysml_read_diagram': return 'the core function answers for a diagram that is not open and without an image; the editor function answers when the diagram is open in an editor, or an image is asked'
     if t=='sysml_layout_diagram': return 'the editor function lays the diagram out (VS Code, the bridge, language model tools); the core function only checks the request and refuses, because only an open editor computes a layout'
     if t=='sysml_build_diagrams': return 'with an editor attached (VS Code, or the command line while VS Code is open) the editor function builds, lays out and saves; without one the core function writes the files and names the diagrams that still need a layout'
-    if t=='sysml_dodaf_generate': return 'plan and addLibrary run in the core (PlanDodafViewsTool, AddDodafLibraryTool); generating draws images in the editor, so with an editor attached ServeDodafGenerateTool runs, and GenerateDodafTool when none is'
+    if t=='sysml_dodaf_generate': return 'called through VS Code (hosted server, bridge, language model tools) every call stays in the extension, plan and addLibrary too: ServeDodafGenerateTool does them; called over the local socket (sysml tool) the core answers plan and addLibrary (PlanDodafViewsTool, AddDodafLibraryTool), and generating, which draws images in the editor, is handed to ServeDodafGenerateTool when an editor is attached and done by GenerateDodafTool when none is'
     if t in DIAG_WRITE: return 'called through VS Code (hosted MCP server, bridge, language model tools) the editor function runs, on an open or a closed diagram; called through the command line (sysml tool, sysml apply) the core function runs on the files'
     if t=='sysml_list_diagrams': return 'always the core function; the extension marks which diagrams are open in the answer (RouteToolCall)'
     return ''

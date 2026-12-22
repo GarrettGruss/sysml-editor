@@ -163,20 +163,20 @@ package InterfacesL1 {
     }
 
     port def BridgeCommandHostingPort {
-        doc /* The bridge's end: it takes the arguments of sysml mcp from the command line's code and returns the envelope, and it receives the tool calls that the command line forwards to a live server and returns their results. */
+        doc /* The command line's end: it starts a bridge subcommand or forwards a tool call, and receives the envelope or the tool result. */
         out item commandArguments : CommandArguments;
         in item envelope : Envelope;
-        in item toolCall : ToolCall;
-        out item toolResult : ToolResult;
+        out item toolCall : ToolCall;
+        in item toolResult : ToolResult;
     }
     interface def BridgeCommandHosting {
-        doc /* The bridge's Rust file is a subcommand of the sysml program (sysml mcp) and uses the command line's argument parsing, envelope and server discovery. The traffic goes both ways: the command line starts the bridge, and query, validate, apply and the diagram commands send their calls to the live language server through the bridge's code, so the command line reaches a running server through the McpServer subsystem. */
+        doc /* The command line starts the bridge's subcommands (sysml mcp, sysml mcp install, sysml mcp status) and sends the tool calls of query, validate, check, apply and the diagram commands to the live language server through the bridge's code, so the command line reaches a running server through the McpServer subsystem. In the other direction the bridge's file uses the command line's argument parsing, envelope and server discovery code. */
         end caller : BridgeCommandHostingPort;
         end provider : ~BridgeCommandHostingPort;
         flow of CommandArguments from caller.commandArguments to provider.commandArguments;
         flow of Envelope from provider.envelope to caller.envelope;
-        flow of ToolCall from provider.toolCall to caller.toolCall;
-        flow of ToolResult from caller.toolResult to provider.toolResult;
+        flow of ToolCall from caller.toolCall to provider.toolCall;
+        flow of ToolResult from provider.toolResult to caller.toolResult;
     }
 
     port def ServerCoreCallsPort {
