@@ -279,9 +279,10 @@ fn add_requirement_lines(
     }
     // Lines do not change which element a node shows: resolve the nodes once.
     let res = resolve_doc(ctx, uri, &doc);
+    let shown = shown_nodes(&doc, &res);
     let mut cur = doc;
     for cand in workspace_requirement_statements(ctx) {
-        if relation_of(ctx, cand).is_some() {
+        if relation_of(ctx, cand).is_some_and(|rel| ends_shown(ctx, r, &rel, &shown)) {
             cur = add_element(ctx, r, uri, &cur, cand, None, Some(&res))?.doc;
         }
     }
@@ -640,6 +641,35 @@ fn push(doc: &mut Value, key: &str, v: Value) {
     }
 }
 
+/// A relationship statement and the elements each of its two ends can fall on.
+type Stated = (N, [Vec<N>; 2]);
+
+/// The elements an end can fall on, whichever nodes are shown: what `end_element` tests `has` on.
+fn end_candidates(ctx: &ToolContext, r: &Resolver, end: &End) -> Vec<N> {
+    let seen = std::cell::RefCell::new(Vec::new());
+    end_element(ctx, r, end, &|x| {
+        seen.borrow_mut().push(x);
+        false
+    });
+    seen.into_inner()
+}
+
+/// Whether both ends of a relationship are among the shown elements: a quick test before
+/// `add_element`, which looks at the whole document.
+fn ends_shown(ctx: &ToolContext, r: &Resolver, rel: &Relation, shown: &HashSet<N>) -> bool {
+    [&rel.source, &rel.target]
+        .into_iter()
+        .all(|end| end_element(ctx, r, end, &|x| shown.contains(&x)).is_some())
+}
+
+/// The elements the nodes of `doc` show.
+fn shown_nodes(doc: &Value, res: &Resolution) -> HashSet<N> {
+    items(doc, "nodes")
+        .iter()
+        .filter_map(|n| res.get(id_of(n)).copied().flatten())
+        .collect()
+}
+
 /// The outcome of `addElements`.
 pub(super) struct AddedAll {
     pub doc: Value,
@@ -747,6 +777,8 @@ pub(super) fn add_elements(
         ids: Vec::new(),
         added: Vec::new(),
     };
+    // The relationship statements of an owner are the same for every element added.
+    let mut relations: HashMap<Eid, Vec<Stated>> = HashMap::new();
     // Owners before what they own, so a nested element lands inside its owner's node whatever the
     // order given (#826); lines last, when their ends are drawn.
     let mut elements = elements.to_vec();
@@ -837,15 +869,26 @@ pub(super) fn add_elements(
                 owners.push(o);
             }
         }
-        // Lines do not change which nodes exist: resolve once for all of them.
-        let res1 = resolve_doc(ctx, uri, &out.doc);
+        // Lines do not change which element a node shows: resolve the nodes once.
+        let res = resolve_doc(ctx, uri, &out.doc);
+        let shown = shown_nodes(&out.doc, &res);
         for o in owners {
             let Some(oe) = o.el() else { continue };
-            for (cand, _) in owned(ctx, oe) {
-                if relation_of(ctx, cand).is_none() {
+            let stated = relations.entry(oe).or_insert_with(|| {
+                owned(ctx, oe)
+                    .into_iter()
+                    .filter_map(|(c, _)| {
+                        let rel = relation_of(ctx, c)?;
+                        let ends = [&rel.source, &rel.target];
+                        Some((c, ends.map(|e| end_candidates(ctx, r, e))))
+                    })
+                    .collect()
+            });
+            for (cand, ends) in stated.iter() {
+                if !ends.iter().all(|e| e.iter().any(|x| shown.contains(x))) {
                     continue;
                 }
-                let e = add_element(ctx, r, uri, &out.doc, cand, None, Some(&res1))?;
+                let e = add_element(ctx, r, uri, &out.doc, *cand, None, Some(&res))?;
                 out.doc = e.doc;
                 if let (true, Some(id)) = (e.added, e.id) {
                     out.added.push(id);
@@ -904,7 +947,7 @@ fn edge_style_of(kind: &str) -> &'static str {
 }
 
 /// `visibleDocument`: the nodes of the applied aspect that are not hidden, and the lines among them.
-fn visible_document(doc: &Value) -> Value {
+pub(super) fn visible_document(doc: &Value) -> Value {
     let name = active_aspect(doc);
     let nodes = items(doc, "nodes");
     if name.is_none() && !nodes.iter().any(|n| flagged(n, "hidden")) {
@@ -2193,6 +2236,7 @@ pub(super) fn create_diagram(
     if allow.is_some() {
         // The lines between the listed elements, wherever their statements are owned.
         let res = resolve_doc(ctx, uri, &doc);
+        let shown = shown_nodes(&doc, &res);
         let mut owners: Vec<Eid> = vec![root];
         for n in res.values().flatten() {
             let Some(e) = n.el() else { continue };
@@ -2204,7 +2248,7 @@ pub(super) fn create_diagram(
         }
         for o in owners {
             for (cand, _) in owned(ctx, o) {
-                if relation_of(ctx, cand).is_some() {
+                if relation_of(ctx, cand).is_some_and(|rel| ends_shown(ctx, &r, &rel, &shown)) {
                     doc = add_element(ctx, &r, uri, &doc, cand, None, Some(&res))?.doc;
                 }
             }

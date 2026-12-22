@@ -158,6 +158,223 @@ pub fn crossings_problem(pairs: &[(String, String)]) -> Option<DiagramProblem> {
     })
 }
 
+// ---------------------------------------------------------------- the bar of a saved file
+
+/// Codes of the bar of a saved diagram (`add-layout-groups` D217): what can be seen from the saved
+/// boxes and routes, without the two label rules (`label-over-node`, `outside`), which need the
+/// drawing.
+pub const BAR_CROSSINGS: &str = "crossings";
+pub const BAR_LINE_THROUGH_NODE: &str = "line-through-node";
+pub const BAR_NODE_OVERLAP: &str = "node-overlap";
+pub const BAR_UNRESOLVED: &str = "unresolved";
+/// A node has no saved position: the diagram has not been laid out.
+pub const BAR_NO_LAYOUT: &str = "no-layout";
+
+/// A saved node: its place relative to `parent` (the canvas without one).
+#[derive(Debug, Clone, Default)]
+pub struct BarNode {
+    pub id: String,
+    pub parent: Option<String>,
+    pub x: Option<f64>,
+    pub y: Option<f64>,
+    pub w: Option<f64>,
+    pub h: Option<f64>,
+}
+
+/// A saved line with its route (absolute points; empty when it has none).
+#[derive(Debug, Clone, Default)]
+pub struct BarEdge {
+    pub id: String,
+    pub source: String,
+    pub target: String,
+    pub points: Vec<Pt>,
+}
+
+/// One problem of the bar: the code, the node or line ids it concerns (at most 10) and a message.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BarProblem {
+    pub code: &'static str,
+    pub items: Vec<String>,
+    pub message: String,
+}
+
+/// The bar: more than `max_crossings` drawn crossings, a line through a node that is not one of
+/// its ends or their containers, overlapping nodes that are not nested, a node or line that does
+/// not resolve (`unresolved` lists their ids), and nodes without a saved place.
+pub fn bar_problems(
+    nodes: &[BarNode],
+    edges: &[BarEdge],
+    unresolved: &[String],
+    max_crossings: usize,
+) -> Vec<BarProblem> {
+    let mut out = Vec::new();
+    let cap = |v: Vec<String>| v.into_iter().take(10).collect::<Vec<_>>();
+    if !unresolved.is_empty() {
+        out.push(BarProblem {
+            code: BAR_UNRESOLVED,
+            items: cap(unresolved.to_vec()),
+            message: format!(
+                "{} item{} no longer resolve{} to a model element.",
+                unresolved.len(),
+                if unresolved.len() == 1 { "" } else { "s" },
+                if unresolved.len() == 1 { "s" } else { "" }
+            ),
+        });
+    }
+    let by_id: std::collections::HashMap<&str, &BarNode> =
+        nodes.iter().map(|n| (n.id.as_str(), n)).collect();
+    let unplaced: Vec<String> = nodes
+        .iter()
+        .filter(|n| n.x.is_none() || n.y.is_none() || n.w.is_none() || n.h.is_none())
+        .map(|n| n.id.clone())
+        .collect();
+    if !unplaced.is_empty() {
+        out.push(BarProblem {
+            code: BAR_NO_LAYOUT,
+            message: format!("{} nodes have no saved position.", unplaced.len()),
+            items: cap(unplaced),
+        });
+    }
+    fn abs(by_id: &std::collections::HashMap<&str, &BarNode>, id: &str) -> Option<Rect> {
+        let (mut x, mut y, mut w, mut h) = (0.0, 0.0, 0.0, 0.0);
+        let mut cur = id;
+        for depth in 0..100 {
+            let n = by_id.get(cur)?;
+            let (nx, ny) = (n.x?, n.y?);
+            if depth == 0 {
+                w = n.w?;
+                h = n.h?;
+            }
+            x += nx;
+            y += ny;
+            match n.parent.as_deref() {
+                Some(p) => cur = p,
+                None => return Some((x, y, w, h)),
+            }
+        }
+        None
+    }
+    let ancestors = |start: &str| -> std::collections::HashSet<&str> {
+        let mut v = std::collections::HashSet::new();
+        let mut k = start;
+        while let Some(p) = by_id.get(k).and_then(|n| n.parent.as_deref()) {
+            if !v.insert(p) {
+                break;
+            }
+            k = p;
+        }
+        v
+    };
+    let rects: Vec<(&str, Rect)> = nodes
+        .iter()
+        .filter_map(|n| Some((n.id.as_str(), abs(&by_id, &n.id)?)))
+        .collect();
+    let routes: Vec<(String, Vec<Pt>)> = edges
+        .iter()
+        .filter(|e| e.points.len() >= 2)
+        .map(|e| (e.id.clone(), e.points.clone()))
+        .collect();
+    let pairs = crossing_pairs(&routes);
+    if pairs.len() > max_crossings {
+        let mut ids: Vec<String> = Vec::new();
+        for (a, b) in &pairs {
+            for i in [a, b] {
+                if !ids.contains(i) {
+                    ids.push(i.clone());
+                }
+            }
+        }
+        out.push(BarProblem {
+            code: BAR_CROSSINGS,
+            message: format!(
+                "{} line crossings, more than the {max_crossings} the bar allows.",
+                pairs.len()
+            ),
+            items: cap(ids),
+        });
+    }
+    let mut through = Vec::new();
+    for e in edges.iter().filter(|e| e.points.len() >= 2) {
+        let skip: std::collections::HashSet<&str> = [e.source.as_str(), e.target.as_str()]
+            .into_iter()
+            .chain(ancestors(&e.source))
+            .chain(ancestors(&e.target))
+            .collect();
+        for (id, r) in &rects {
+            let inside_end = ancestors(id).contains(e.source.as_str())
+                || ancestors(id).contains(e.target.as_str());
+            if skip.contains(id) || inside_end {
+                continue;
+            }
+            let shrunk = (r.0 + 1.0, r.1 + 1.0, r.2 - 2.0, r.3 - 2.0);
+            if shrunk.2 > 0.0
+                && shrunk.3 > 0.0
+                && e.points
+                    .windows(2)
+                    .any(|w| segment_hits_rect(w[0], w[1], shrunk))
+            {
+                through.push(format!("{} x {id}", e.id));
+            }
+        }
+    }
+    if !through.is_empty() {
+        out.push(BarProblem {
+            code: BAR_LINE_THROUGH_NODE,
+            message: format!("{} lines run through a node.", through.len()),
+            items: cap(through),
+        });
+    }
+    let mut overlapping = Vec::new();
+    for i in 0..rects.len() {
+        for &(b, rb) in &rects[i + 1..] {
+            let (a, ra) = rects[i];
+            if ancestors(a).contains(b) || ancestors(b).contains(a) {
+                continue;
+            }
+            if overlaps(ra, rb) {
+                overlapping.push(format!("{a} x {b}"));
+            }
+        }
+    }
+    if !overlapping.is_empty() {
+        out.push(BarProblem {
+            code: BAR_NODE_OVERLAP,
+            message: format!("{} pairs of nodes overlap.", overlapping.len()),
+            items: cap(overlapping),
+        });
+    }
+    out
+}
+
+/// Whether the segment `p`-`q` passes through the interior of `r` (Liang-Barsky).
+fn segment_hits_rect(p: Pt, q: Pt, r: Rect) -> bool {
+    let (dx, dy) = (q.0 - p.0, q.1 - p.1);
+    let (mut t0, mut t1) = (0.0f64, 1.0f64);
+    for (pk, qk) in [
+        (-dx, p.0 - r.0),
+        (dx, r.0 + r.2 - p.0),
+        (-dy, p.1 - r.1),
+        (dy, r.1 + r.3 - p.1),
+    ] {
+        if pk == 0.0 {
+            if qk <= 0.0 {
+                return false;
+            }
+        } else {
+            let t = qk / pk;
+            if pk < 0.0 {
+                t0 = t0.max(t);
+            } else {
+                t1 = t1.min(t);
+            }
+            if t0 >= t1 {
+                return false;
+            }
+        }
+    }
+    t0 < t1
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -203,5 +420,76 @@ mod tests {
     fn touching_boxes_do_not_overlap() {
         assert!(!overlaps((0.0, 0.0, 10.0, 10.0), (10.0, 0.0, 10.0, 10.0)));
         assert!(overlaps((0.0, 0.0, 10.0, 10.0), (9.0, 9.0, 10.0, 10.0)));
+    }
+
+    fn bn(id: &str, x: f64, y: f64, w: f64, h: f64) -> BarNode {
+        BarNode {
+            id: id.into(),
+            x: Some(x),
+            y: Some(y),
+            w: Some(w),
+            h: Some(h),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn bar_clean_diagram_has_no_problem() {
+        let n = [
+            bn("a", 0.0, 0.0, 50.0, 30.0),
+            bn("b", 200.0, 0.0, 50.0, 30.0),
+        ];
+        let e = [BarEdge {
+            id: "e1".into(),
+            source: "a".into(),
+            target: "b".into(),
+            points: vec![(50.0, 15.0), (200.0, 15.0)],
+        }];
+        assert!(bar_problems(&n, &e, &[], 10).is_empty());
+    }
+
+    #[test]
+    fn bar_names_each_problem_code() {
+        let mut n = vec![
+            bn("a", 0.0, 0.0, 50.0, 30.0),
+            bn("b", 400.0, 0.0, 50.0, 30.0),
+            bn("c", 200.0, 0.0, 50.0, 30.0),
+            bn("d", 210.0, 10.0, 50.0, 30.0),
+        ];
+        let e = [BarEdge {
+            id: "e1".into(),
+            source: "a".into(),
+            target: "b".into(),
+            points: vec![(50.0, 15.0), (400.0, 15.0)],
+        }];
+        let codes: Vec<&str> = bar_problems(&n, &e, &["n9".to_string()], 10)
+            .iter()
+            .map(|p| p.code)
+            .collect();
+        assert!(codes.contains(&BAR_LINE_THROUGH_NODE));
+        assert!(codes.contains(&BAR_NODE_OVERLAP));
+        assert!(codes.contains(&BAR_UNRESOLVED));
+        n[0].x = None;
+        let codes: Vec<&str> = bar_problems(&n, &[], &[], 10)
+            .iter()
+            .map(|p| p.code)
+            .collect();
+        assert!(codes.contains(&BAR_NO_LAYOUT));
+    }
+
+    #[test]
+    fn bar_counts_crossings_against_the_limit() {
+        let e = |id: &str, p: [Pt; 2]| BarEdge {
+            id: id.into(),
+            points: p.to_vec(),
+            ..Default::default()
+        };
+        let edges = [
+            e("h", [(0.0, 50.0), (100.0, 50.0)]),
+            e("v", [(50.0, 0.0), (50.0, 100.0)]),
+        ];
+        assert!(bar_problems(&[], &edges, &[], 1).is_empty());
+        let p = bar_problems(&[], &edges, &[], 0);
+        assert_eq!(p[0].code, BAR_CROSSINGS);
     }
 }
