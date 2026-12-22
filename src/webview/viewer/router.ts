@@ -26,6 +26,9 @@ export function formatHash(t: Target): string {
   return h;
 }
 
+/** The browser tab's title: the diagram first, because tabs show only the start. */
+export const documentTitle = (c?: string, diagram?: string): string => [diagram, c, "SysML diagram viewer"].filter(Boolean).join(" - ");
+
 /** What an address asks for, checked against the case's manifest. Never falls back to another diagram. */
 export type Resolution =
   | { kind: "choose" }

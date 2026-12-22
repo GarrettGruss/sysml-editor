@@ -2,15 +2,16 @@
 import type { ViewModel } from "../../diagram/view-model.js";
 import { boundsOf, type Box, type Pt } from "../diagram/geometry.js";
 
-/** Tab order: nodes in diagram order, then lines. */
-export const itemOrder = (vm: ViewModel): string[] => [...vm.nodes.map((n) => n.id), ...vm.edges.map((e) => e.id)];
+/** What a screen reader says for a line: its kind, label and two ends. */
+export function edgeName(vm: ViewModel, e: ViewModel["edges"][number]): string {
+  const label = (id: string): string => vm.nodes.find((n) => n.id === id)?.label ?? id;
+  return `${e.elementKind ?? e.style}${e.label ? ` ${e.label}` : ""}, from ${label(e.source)} to ${label(e.target)}`;
+}
 
-/** The item after a step, wrapping; none selected goes to the first (or last) one. */
-export function stepItem(order: readonly string[], current: string | undefined, dir: 1 | -1): string | undefined {
-  if (order.length === 0) return undefined;
-  const i = current === undefined ? -1 : order.indexOf(current);
-  if (i < 0) return dir === 1 ? order[0] : order[order.length - 1];
-  return order[(i + dir + order.length) % order.length];
+/** True when the centre of the box is in the visible part of the drawing. */
+export function isInView(box: Box, v: { x: number; y: number; k: number }, canvas: { w: number; h: number }): boolean {
+  const x = (box.x + box.w / 2) * v.k + v.x, y = (box.y + box.h / 2) * v.k + v.y;
+  return x >= 0 && y >= 0 && x <= canvas.w && y <= canvas.h;
 }
 
 /** A press and release that moved less than `slop` pixels is a click; more is a pan. */

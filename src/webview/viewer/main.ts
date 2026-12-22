@@ -12,8 +12,8 @@ import { applyNodeStyles, buildSvg, esc } from "../diagram/svg.js";
 import type { Details, Manifest } from "./data.js";
 import { renderDetails } from "./details.js";
 import { loadDetails, loadDiagram, loadManifest, NotFoundError } from "./load.js";
-import { formatHash, MISMATCH, parseHash, readTheme, resolveTarget, selectItem, unknownItemMessage, writeTheme } from "./router.js";
-import { isClick, itemBox, itemKeyAction, itemOrder, stepItem } from "./select.js";
+import { documentTitle, formatHash, MISMATCH, parseHash, readTheme, resolveTarget, selectItem, unknownItemMessage, writeTheme } from "./router.js";
+import { edgeName, isClick, isInView, itemBox, itemKeyAction } from "./select.js";
 import { applyAction, keyAction, pinchView, viewBoxOf, wheelView, ZOOM_STEP, type View, type ViewAction } from "./view.js";
 
 const ctx = document.createElement("canvas").getContext("2d");
@@ -37,7 +37,6 @@ interface Drawing {
   abs: Map<string, Box>;
   routes: ReadonlyMap<string, readonly { x: number; y: number }[]>;
   details: Record<string, Details>;
-  order: string[];
 }
 
 let view: View = { x: 0, y: 0, k: 1 };
@@ -72,10 +71,26 @@ function message(text: string, link?: { href: string; text: string }): void {
     const a = document.createElement("a");
     a.href = link.href;
     a.textContent = link.text;
-    el.append(a);
+    el.append(" ", a);
   }
-  el.hidden = text === "";
 }
+
+const GALLERY = { href: "../../index.html", text: "Back to the gallery" };
+
+function setTitle(m?: Manifest, title?: string): void {
+  $("title").textContent = m ? (title === undefined ? m.case : `${m.case}: ${title}`) : "SysML diagram viewer";
+  document.title = documentTitle(m?.case, title);
+}
+
+/** Replacing or hiding the focused element drops the focus to the page's start: puts it on `to` instead. */
+function keepFocus(change: () => void, to: () => Element | null): void {
+  const had = document.activeElement;
+  change();
+  if (!had || had === document.body) return;
+  if (had.isConnected && had.checkVisibility()) return;
+  (to() as HTMLElement | null)?.focus();
+}
+const narrow = matchMedia("(max-width: 50rem)");
 
 const itemElement = (key: string): Element | null => (drawing ? [...drawing.svg.querySelectorAll("[data-node],[data-edge]")].find((e) => (e.getAttribute("data-node") ?? e.getAttribute("data-edge")) === key) ?? null : null);
 const keyOf = (t: EventTarget | null): string | undefined => {
@@ -86,7 +101,8 @@ const keyOf = (t: EventTarget | null): string | undefined => {
 function bringIntoView(key: string): void {
   if (!drawing) return;
   const box = itemBox(drawing.vm, drawing.abs, drawing.routes, key);
-  if (!box) return;
+  // An item that can be seen already stays where it is, so a link to one does not push the rest of the drawing out.
+  if (!box || isInView(box, view, canvasSize())) return;
   view = centreOn(box, canvasSize(), view.k);
   show();
 }
@@ -117,26 +133,33 @@ function select(key: string | undefined, o: { record?: boolean; scroll?: boolean
   }
 }
 
-function renderList(m: Manifest, active: string | undefined): void {
-  const nav = $("diagrams");
-  nav.replaceChildren();
-  const h = document.createElement("h2");
-  h.textContent = "Diagrams";
-  const ul = document.createElement("ul");
-  for (const d of m.diagrams) {
-    const li = document.createElement("li");
-    const a = document.createElement("a");
-    a.href = formatHash({ case: m.case, diagram: d.id });
-    const t = document.createElement("span");
-    t.textContent = d.title;
-    const k = document.createElement("small");
-    k.textContent = d.kind;
-    a.append(t, k);
-    if (d.id === active) a.setAttribute("aria-current", "page");
-    li.append(a);
-    ul.append(li);
+/** Marks the open diagram in the list. The links are made once per case, so a focused link keeps its focus. */
+function renderList(m: Manifest | undefined, active?: string): void {
+  const nav = $("diagrams"), ul = $("diagram-links");
+  nav.hidden = m === undefined;
+  if (!m || ul.dataset["case"] !== m.case) ul.replaceChildren();
+  if (!m) { delete ul.dataset["case"]; return; }
+  if (ul.childElementCount === 0) {
+    ul.dataset["case"] = m.case;
+    ($("case-page") as HTMLAnchorElement).href = `../${encodeURIComponent(m.case)}/index.html`;
+    for (const d of m.diagrams) {
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.href = formatHash({ case: m.case, diagram: d.id });
+      a.dataset["id"] = d.id;
+      const t = document.createElement("span");
+      t.textContent = d.title;
+      const k = document.createElement("small");
+      k.textContent = d.kindLabel;
+      a.append(t, " ", k);
+      li.append(a);
+      ul.append(li);
+    }
   }
-  nav.append(h, ul);
+  for (const a of ul.querySelectorAll("a")) {
+    if (a.dataset["id"] !== active) a.removeAttribute("aria-current");
+    else if (!a.hasAttribute("aria-current")) { a.setAttribute("aria-current", "page"); a.scrollIntoView({ block: "nearest" }); }
+  }
 }
 
 async function draw(vm: ViewModel, id: string, details: Record<string, Details>, current: () => boolean): Promise<void> {
@@ -144,14 +167,24 @@ async function draw(vm: ViewModel, id: string, details: Record<string, Details>,
   if (!current()) return;
   const r = buildSvg(vm, layout.boxes, measure, {}, { routes: layout.routes, selected: new Set<string>() });
   const stage = $("stage");
+  const inStage = stage.contains(document.activeElement);
   stage.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="diagram" tabindex="0" role="group" aria-label="Diagram ${esc(vm.root)}" font-family="${FONT_FAMILY.replace(/'/g, "&apos;")}" preserveAspectRatio="xMidYMid meet"><g stroke-width="1" fill="none">${r.content}</g></svg>`;
   const svg = stage.querySelector("svg")!;
   if (!forced()) applyNodeStyles(svg);
-  svg.querySelectorAll("[data-node],[data-edge]").forEach((g) => g.setAttribute("tabindex", "0"));
+  // A line merged into another draws nothing: it must not be an invisible tab stop.
+  const edges = new Map(vm.edges.map((e) => [e.id, e]));
+  svg.querySelectorAll("[data-node],[data-edge]").forEach((g) => {
+    if (g.childElementCount === 0) return;
+    g.setAttribute("tabindex", "0");
+    g.setAttribute("role", "button");
+    const e = edges.get(g.getAttribute("data-edge") ?? "");
+    if (e) g.setAttribute("aria-label", edgeName(vm, e));
+  });
+  if (inStage) svg.focus();
   selected = undefined;
   matches = [];
   matchIndex = -1;
-  drawing = { svg, bounds: r.bounds, id, vm, abs: absoluteBoxes(vm, layout.boxes), routes: layout.routes, details, order: itemOrder(vm) };
+  drawing = { svg, bounds: r.bounds, id, vm, abs: absoluteBoxes(vm, layout.boxes), routes: layout.routes, details };
   run({ type: "fit" });
   select(undefined);
   document.body.dataset.state = "drawn";
@@ -217,7 +250,25 @@ function wire(): void {
   $("zoom-in").addEventListener("click", () => run({ type: "zoom", factor: ZOOM_STEP }));
   $("zoom-out").addEventListener("click", () => run({ type: "zoom", factor: 1 / ZOOM_STEP }));
   $("fit").addEventListener("click", () => run({ type: "fit" }));
-  window.addEventListener("resize", show);
+  // The stage also changes size when a panel does, not only with the window.
+  new ResizeObserver(show).observe(stage);
+  // Tab reaches items outside the visible part of the drawing: bring them into view, so the focus can be seen.
+  stage.addEventListener("focusin", (e) => {
+    const key = keyOf(e.target);
+    if (key !== undefined && (e.target as Element).matches(":focus-visible")) bringIntoView(key);
+  });
+  const toDrawing = (): Element | null => stage.querySelector("svg");
+  $("skip").addEventListener("click", () => (stage.querySelector("svg") ?? $("status")).focus());
+  // On a narrow page the list is closed until asked for, and closes again on a choice.
+  const list = $("list") as HTMLDetailsElement;
+  const fold = (): void => keepFocus(() => { list.open = !narrow.matches; }, () => list.querySelector("summary"));
+  fold();
+  narrow.addEventListener("change", fold);
+  $("diagram-links").addEventListener("click", (e) => {
+    if (!narrow.matches || e.ctrlKey || e.metaKey || e.shiftKey || !(e.target as Element).closest("a")) return;
+    // After the browser has followed the link: a hidden link is not followed everywhere.
+    setTimeout(() => keepFocus(() => { list.open = false; }, () => toDrawing() ?? list.querySelector("summary")));
+  });
   $("theme").addEventListener("click", () => {
     const root = document.documentElement;
     const dark = root.dataset["theme"] ? root.dataset["theme"] === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
@@ -260,11 +311,16 @@ function fail(text: string, link?: { href: string; text: string }): void {
   // The drawing of the address before this one must not stay under the message.
   drawing = undefined;
   selected = undefined;
-  $("stage").replaceChildren();
-  $("details").replaceChildren();
-  $("title").textContent = "SysML diagram viewer";
   document.body.dataset.state = "error";
+  document.body.dataset.selected = "";
   message(text, link);
+  setTitle(manifest);
+  keepFocus(() => {
+    renderList(manifest);
+    if (manifest && narrow.matches) ($("list") as HTMLDetailsElement).open = true;
+    $("stage").replaceChildren();
+    $("details").replaceChildren();
+  }, () => $("status"));
 }
 
 let opened = 0;
@@ -273,10 +329,12 @@ async function open(): Promise<void> {
   const turn = ++opened;
   const current = (): boolean => turn === opened;
   const target = parseHash(location.hash);
-  if (!target.case) { manifest = undefined; $("diagrams").replaceChildren(); fail("Open a case with #/<case>/<diagram> after the address."); return; }
+  if (!target.case) { manifest = undefined; fail(location.hash.length > 2 ? MISMATCH : "Choose a case in the gallery.", GALLERY); return; }
   try {
     if (manifest?.case !== target.case) {
       document.body.dataset.state = "loading";
+      // Another case can have a diagram with the same id.
+      drawing = undefined;
       manifest = undefined;
       const m = await loadManifest(fetch.bind(globalThis), target.case);
       if (!current()) return;
@@ -285,7 +343,6 @@ async function open(): Promise<void> {
     const m = manifest;
     const res = resolveTarget(m, target);
     if (res.kind !== "diagram") {
-      renderList(m, undefined);
       $("find-status").textContent = "";
       fail(res.kind === "choose" ? "Choose a diagram from the list." : res.reason);
       if (res.kind === "choose") document.body.dataset.state = "list";
@@ -299,7 +356,9 @@ async function open(): Promise<void> {
       return;
     }
     document.body.dataset.state = "loading";
-    $("title").textContent = `${m.case}: ${res.entry.title}`;
+    // Until the new drawing is there, the old one takes no selection: it would be written to the new address.
+    drawing = undefined;
+    setTitle(m, res.entry.title);
     message("");
     const f = fetch.bind(globalThis);
     const [vm, details] = await Promise.all([loadDiagram(f, m.case, res.entry.id), loadDetails(f, m.case, res.entry.id).catch((): Record<string, Details> => ({}))]);
@@ -307,14 +366,15 @@ async function open(): Promise<void> {
     await draw(vm, res.entry.id, details, current);
     if (!current()) return;
     if (res.item !== undefined && !Object.hasOwn(details, res.item)) message(unknownItemMessage(res.item));
-    select(res.item, { scroll: true });
+    select(res.item);
+    // Again, now that the details panel has its size: on a narrow page it takes height from the drawing.
+    run({ type: "fit" });
+    if (selected !== undefined) bringIntoView(selected);
     if (Object.keys(details).length === 0 && vm.nodes.length > 0) message("The details of this diagram could not be loaded.");
   } catch (e) {
     if (!current()) return;
     manifest = undefined;
-    $("diagrams").replaceChildren();
-    if (e instanceof NotFoundError) fail(MISMATCH, { href: "../../index.html", text: "Back to the gallery" });
-    else fail(e instanceof Error ? e.message : String(e));
+    fail(e instanceof NotFoundError ? MISMATCH : e instanceof Error ? e.message : String(e), GALLERY);
   }
 }
 

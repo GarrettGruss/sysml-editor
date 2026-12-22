@@ -1,10 +1,15 @@
 import { describe, expect, it } from "vitest";
 import type { Manifest } from "./data.js";
-import { formatHash, MISMATCH, parseHash, readTheme, resolveTarget, selectItem, THEME_KEY, unknownItemMessage, writeTheme } from "./router.js";
+import { documentTitle, formatHash, MISMATCH, parseHash, readTheme, resolveTarget, selectItem, THEME_KEY, unknownItemMessage, writeTheme } from "./router.js";
 
-const m: Manifest = { formatVersion: 1, case: "c", diagrams: [{ id: "a/b", title: "B", kind: "bdd", root: "P::B" }, { id: "x", title: "X", kind: "ibd", root: "P::X" }] };
+const m: Manifest = { formatVersion: 1, case: "c", diagrams: [{ id: "a/b", title: "B", kind: "general", kindLabel: "General View", root: "P::B" }, { id: "x", title: "X", kind: "interconnection", kindLabel: "Interconnection View", root: "P::X" }] };
 
 describe("addresses", () => {
+  it("names the open diagram in the page title", () => {
+    expect(documentTitle("c", "OV-1")).toBe("OV-1 - c - SysML diagram viewer");
+    expect(documentTitle("c")).toBe("c - SysML diagram viewer");
+    expect(documentTitle()).toBe("SysML diagram viewer");
+  });
   it("formats and parses each part as one encoded segment", () => {
     const t = { case: "c", diagram: "a/b c", item: "n/1" };
     expect(formatHash(t)).toBe("#/c/a%2Fb%20c/n%2F1");

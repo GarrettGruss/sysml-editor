@@ -107,7 +107,11 @@ describe("viewer in the gallery (D258)", () => {
     const root = await tmp();
     const dest = await galleryAdd(version, "one-liner", run, report, root);
     await mkdir(join(dest, "viewer"), { recursive: true });
-    await writeFile(join(dest, "viewer", "manifest.json"), JSON.stringify({ formatVersion: 1, case: "one-liner", diagrams: [{ id: "diagrams/<b>ov1", title: "<b>OV-1</b>", kind: "bdd", root: "P" }] }));
+    await writeFile(join(dest, "viewer", "manifest.json"), JSON.stringify({ formatVersion: 1, case: "one-liner", diagrams: [{ id: "diagrams/<b>ov1", title: "<b>OV-1</b>", kind: "actionFlow", kindLabel: "Action Flow View", root: "P" }] }));
+    for (const part of ["diagrams", "details"]) {
+      await mkdir(join(dest, "viewer", part, "diagrams"), { recursive: true });
+      await writeFile(join(dest, "viewer", part, "diagrams", "<b>ov1.json"), "{}");
+    }
     if (viewer) {
       await mkdir(join(root, version, "viewer"), { recursive: true });
       await writeFile(join(root, version, "viewer", "index.html"), "<!DOCTYPE html>viewer");
@@ -125,10 +129,22 @@ describe("viewer in the gallery (D258)", () => {
     expect(page).toContain('href="../viewer/index.html#/one-liner/diagrams%2F%3Cb%3Eov1"');
     expect(page).toContain("&lt;b&gt;OV-1&lt;/b&gt;");
     expect(page).not.toContain("<b>OV-1");
+    expect(page).toContain("(Action Flow View)");
   });
   it("stops when a case has viewer data and its version has no viewer", async () => {
     const root = await withData("0.14.0", false);
     await expect(galleryBuild(join(await tmp(), "site"), root)).rejects.toThrow(/has no viewer/);
+  });
+  it("stops when a file of the manifest was not committed, or the data is for another case", async () => {
+    const root = await withData("0.14.0", true);
+    const viewer = join(root, "0.14.0/one-liner/viewer");
+    await rm(join(viewer, "details"), { recursive: true });
+    await expect(galleryBuild(join(await tmp(), "site"), root)).rejects.toThrow(/no viewer\/details\/diagrams\/<b>ov1.json/);
+    await writeFile(join(viewer, "manifest.json"), JSON.stringify({ formatVersion: 1, case: "other", diagrams: [] }));
+    await expect(galleryBuild(join(await tmp(), "site"), root)).rejects.toThrow(/made for the case other/);
+  });
+  it("refuses a case called viewer, the folder of the viewer itself", async () => {
+    await expect(galleryAdd("0.14.0", "viewer", run, report, await tmp())).rejects.toThrow(/cannot be called viewer/);
   });
   it("builds the same bytes twice", async () => {
     const root = await withData("0.14.0", true);

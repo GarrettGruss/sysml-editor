@@ -2727,7 +2727,7 @@ package PhysicalModel {
         @CodeRef { path = "scripts/gallery-add.ts"; symbol = "scripts/gallery-add"; 'language' = "typescript"; }
     }
     part scripts_gallery_build {
-        // hash: 1e5b632f53e65059
+        // hash: 8ce54e64fb3c8c72
         @CodeRef { path = "scripts/gallery-build.ts"; symbol = "scripts/gallery-build"; 'language' = "typescript"; }
         action galleryBuild {
             // hash: 3228e4a5d4111ffb
@@ -2735,14 +2735,14 @@ package PhysicalModel {
         }
     }
     part scripts_gallery_lib {
-        // hash: 4d6555c1fb987c99
+        // hash: c2e1d12b165f68c7
         @CodeRef { path = "scripts/gallery-lib.ts"; symbol = "scripts/gallery-lib"; 'language' = "typescript"; }
         action esc {
             // hash: a5318adddf74f117
             @CodeRef { path = "scripts/gallery-lib.ts"; symbol = "scripts/gallery-lib#esc"; 'language' = "typescript"; }
         }
         action galleryAdd {
-            // hash: 3dbc3fdb0af6ecf4
+            // hash: d4fec006837e505a
             @CodeRef { path = "scripts/gallery-lib.ts"; symbol = "scripts/gallery-lib#galleryAdd"; 'language' = "typescript"; }
         }
         action imageLinks {
@@ -2800,7 +2800,7 @@ package PhysicalModel {
         @Infrastructure;
     }
     part scripts_viewer_data {
-        // hash: c565d53bded56d6e
+        // hash: c605fe5c1b757a62
         @CodeRef { path = "scripts/viewer-data.ts"; symbol = "scripts/viewer-data"; 'language' = "typescript"; }
         action stableJson {
             // hash: 8fc84daeea23a6ff
@@ -7304,7 +7304,7 @@ package PhysicalModel {
         }
     }
     part src_webview_viewer_data {
-        // hash: 2fbc661bee91e4ed
+        // hash: ae5f76884f820d78
         @CodeRef { path = "src/webview/viewer/data.ts"; symbol = "src/webview/viewer/data"; 'language' = "typescript"; }
         action detailsOf {
             // hash: 467d7fc941fee1eb
@@ -7360,12 +7360,16 @@ package PhysicalModel {
         }
     }
     part src_webview_viewer_main {
-        // hash: e327764e111c53b7
+        // hash: 2e12f487085361c9
         @CodeRef { path = "src/webview/viewer/main.ts"; symbol = "src/webview/viewer/main"; 'language' = "typescript"; }
     }
     part src_webview_viewer_router {
-        // hash: 6bc3e1dfcbbd6557
+        // hash: 273b6321d861606e
         @CodeRef { path = "src/webview/viewer/router.ts"; symbol = "src/webview/viewer/router"; 'language' = "typescript"; }
+        action documentTitle {
+            // hash: a7033bc034238299
+            @CodeRef { path = "src/webview/viewer/router.ts"; symbol = "src/webview/viewer/router#documentTitle"; 'language' = "typescript"; }
+        }
         action formatHash {
             // hash: 8b8adce92d7dabfa
             @CodeRef { path = "src/webview/viewer/router.ts"; symbol = "src/webview/viewer/router#formatHash"; 'language' = "typescript"; }
@@ -7396,11 +7400,19 @@ package PhysicalModel {
         }
     }
     part src_webview_viewer_select {
-        // hash: 837fc7a04b1b7fc0
+        // hash: b47ec2d195d4d3f2
         @CodeRef { path = "src/webview/viewer/select.ts"; symbol = "src/webview/viewer/select"; 'language' = "typescript"; }
+        action edgeName {
+            // hash: ad4fbf101f7b303b
+            @CodeRef { path = "src/webview/viewer/select.ts"; symbol = "src/webview/viewer/select#edgeName"; 'language' = "typescript"; }
+        }
         action isClick {
             // hash: e4eebe827625f33a
             @CodeRef { path = "src/webview/viewer/select.ts"; symbol = "src/webview/viewer/select#isClick"; 'language' = "typescript"; }
+        }
+        action isInView {
+            // hash: ac8d71866db6f5f3
+            @CodeRef { path = "src/webview/viewer/select.ts"; symbol = "src/webview/viewer/select#isInView"; 'language' = "typescript"; }
         }
         action itemBox {
             // hash: 49487df47037fefd
@@ -7409,14 +7421,6 @@ package PhysicalModel {
         action itemKeyAction {
             // hash: 51393ed606ade1ce
             @CodeRef { path = "src/webview/viewer/select.ts"; symbol = "src/webview/viewer/select#itemKeyAction"; 'language' = "typescript"; }
-        }
-        action itemOrder {
-            // hash: 3faa2f70817282df
-            @CodeRef { path = "src/webview/viewer/select.ts"; symbol = "src/webview/viewer/select#itemOrder"; 'language' = "typescript"; }
-        }
-        action stepItem {
-            // hash: e6b54a9c59647dc1
-            @CodeRef { path = "src/webview/viewer/select.ts"; symbol = "src/webview/viewer/select#stepItem"; 'language' = "typescript"; }
         }
     }
     part src_webview_viewer_view {
@@ -8754,6 +8758,8 @@ package PhysicalModel {
     dependency import_scripts_viewer_data_to_src_client_server_index from scripts_viewer_data to src_client_server_index;
     /* import edge */
     dependency import_scripts_viewer_data_to_src_diagram_allocation_lines from scripts_viewer_data to src_diagram_allocation_lines;
+    /* import edge */
+    dependency import_scripts_viewer_data_to_src_diagram_new_diagram from scripts_viewer_data to src_diagram_new_diagram;
     /* import edge */
     dependency import_scripts_viewer_data_to_src_markdown_resolve from scripts_viewer_data to src_markdown_resolve;
     /* import edge */

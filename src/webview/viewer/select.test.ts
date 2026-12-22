@@ -1,19 +1,20 @@
 import { describe, expect, it } from "vitest";
 import type { ViewModel } from "../../diagram/view-model.js";
-import { isClick, itemBox, itemKeyAction, itemOrder, stepItem } from "./select.js";
+import { isClick, itemBox, itemKeyAction, edgeName, isInView } from "./select.js";
 
 const vm = { nodes: [{ id: "n1" }, { id: "n2" }], edges: [{ id: "e1", source: "n1", target: "n2" }, { id: "e2", source: "n1", target: "n2", points: [{ x: 5, y: 6 }, { x: 15, y: 26 }] }] } as unknown as ViewModel;
 const abs = new Map([["n1", { x: 0, y: 0, w: 10, h: 10 }], ["n2", { x: 100, y: 0, w: 10, h: 10 }]]);
 
 describe("selection", () => {
-  it("orders nodes before lines and steps with wrap", () => {
-    const o = itemOrder(vm);
-    expect(o).toEqual(["n1", "n2", "e1", "e2"]);
-    expect(stepItem(o, undefined, 1)).toBe("n1");
-    expect(stepItem(o, undefined, -1)).toBe("e2");
-    expect(stepItem(o, "e2", 1)).toBe("n1");
-    expect(stepItem(o, "n1", -1)).toBe("e2");
-    expect(stepItem([], "x", 1)).toBeUndefined();
+  it("names a line by its kind, label and ends", () => {
+    const named = { nodes: [{ id: "n1", label: "a" }, { id: "n2", label: "b" }], edges: [{ id: "e1", source: "n1", target: "n2", style: "flow", label: "data" }, { id: "e2", source: "n1", target: "zz", style: "flow" }] } as unknown as ViewModel;
+    expect(named.edges.map((e) => edgeName(named, e))).toEqual(["flow data, from a to b", "flow, from a to zz"]);
+  });
+  it("tells an item in view from one outside", () => {
+    const box = { x: 100, y: 0, w: 10, h: 10 };
+    expect(isInView(box, { x: 0, y: 0, k: 1 }, { w: 200, h: 100 })).toBe(true);
+    expect(isInView(box, { x: 0, y: 0, k: 2 }, { w: 200, h: 100 })).toBe(false);
+    expect(isInView(box, { x: -150, y: 0, k: 1 }, { w: 200, h: 100 })).toBe(false);
   });
   it("tells a click from a pan", () => {
     expect(isClick({ x: 0, y: 0 }, { x: 2, y: 2 })).toBe(true);

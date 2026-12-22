@@ -14,8 +14,8 @@ const cmpVer = (a: string, b: string) => {
   for (let i = 0; i < 3; i++) if (x[i]! !== y[i]!) return x[i]! - y[i]!;
   return 0;
 };
-/** The viewer's own file names and the case's data, which the viewer page loads over HTTP (D258). */
-interface ViewerManifest { diagrams?: { id: string; title: string; kind: string }[] }
+/** What a case page needs of the manifest that viewer-data.ts writes (D253). */
+interface ViewerManifest { case: string; diagrams?: { id: string; title: string; kindLabel: string }[] }
 
 /** The "Diagrams" section of a case page that has viewer data: a link per diagram. Cases without viewer data get nothing, so their pages stay as they were. */
 async function viewerSection(src: string, version: string, c: string, root: string): Promise<string> {
@@ -23,8 +23,12 @@ async function viewerSection(src: string, version: string, c: string, root: stri
   if (!existsSync(manifestFile)) return "";
   if (!existsSync(join(root, version, "viewer", "index.html"))) throw new Error(`gallery: ${version}/${c} has viewer data but ${version} has no viewer; run scripts/gallery-viewer.ts ${version}`);
   const m = JSON.parse(await readFile(manifestFile, "utf8")) as ViewerManifest;
+  if (m.case !== c) throw new Error(`gallery: the viewer data of ${version}/${c} was made for the case ${m.case}; run scripts/viewer-data.ts again`);
+  for (const d of m.diagrams ?? []) for (const part of ["diagrams", "details"]) {
+    if (!existsSync(join(src, "viewer", part, `${d.id}.json`))) throw new Error(`gallery: ${version}/${c} has no viewer/${part}/${d.id}.json; run scripts/viewer-data.ts again and commit all of viewer/`);
+  }
   const link = (id?: string) => `../viewer/index.html#/${encodeURIComponent(c)}${id === undefined ? "" : `/${encodeURIComponent(id)}`}`;
-  const items = (m.diagrams ?? []).map((d) => `<li><a href="${esc(link(d.id))}">${esc(d.title)}</a> (${esc(d.kind)})</li>`).join("");
+  const items = (m.diagrams ?? []).map((d) => `<li><a href="${esc(link(d.id))}">${esc(d.title)}</a> (${esc(d.kindLabel)})</li>`).join("");
   return `<h2>Diagrams</h2><p><a href="${esc(link())}">Open the diagram viewer</a></p><ul>${items}</ul>`;
 }
 

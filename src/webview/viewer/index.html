@@ -9,6 +9,7 @@
 </head>
 <body data-state="loading">
 <header class="bar">
+<button type="button" id="skip">Skip to the drawing</button>
 <h1 id="title">SysML diagram viewer</h1>
 <form class="find" id="find-form" role="search" aria-label="Find in diagram">
 <input type="search" id="find" aria-label="Find a node by its label" placeholder="Find (/)" autocomplete="off">
@@ -16,7 +17,7 @@
 <button type="button" id="find-next" aria-label="Next match" title="Next match (Enter)">&darr;</button>
 <span id="find-status" role="status" aria-live="polite"></span>
 </form>
-<div class="controls" role="toolbar" aria-label="View">
+<div class="controls" role="group" aria-label="View">
 <button type="button" id="zoom-in" aria-label="Zoom in" title="Zoom in (+)">+</button>
 <button type="button" id="zoom-out" aria-label="Zoom out" title="Zoom out (-)">&minus;</button>
 <button type="button" id="fit" aria-label="Fit to window" title="Fit (0)">Fit</button>
@@ -24,9 +25,15 @@
 </div>
 </header>
 <p id="needs-http">This page needs a web server: open it from the published gallery, or serve the folder over HTTP. Browsers block the files of a page opened from disk.</p>
-<p id="status" role="status" hidden></p>
+<p id="status" role="status" tabindex="-1"></p>
 <div class="panes">
-<nav id="diagrams" aria-label="Diagrams of this case"></nav>
+<nav id="diagrams" aria-label="Diagrams of this case" hidden>
+<a id="case-page" href="../../index.html">Case page</a>
+<details id="list" open>
+<summary><h2>Diagrams</h2></summary>
+<ul id="diagram-links"></ul>
+</details>
+</nav>
 <main id="stage" class="stage"></main>
 <aside id="details" aria-label="Details"></aside>
 </div>
