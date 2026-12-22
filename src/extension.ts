@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { registerFormatCommands } from "./client/format-host.js";
 import { registerProjectCommands } from "./client/project-commands.js";
 import { registerDodafCommands } from "./dodaf/commands.js";
+import { registerBuildCommand } from "./diagram/build-command.js";
 import * as vscode from "vscode";
 import { logEvent, relPath, type Logger, type LogLevel } from "./logger.js";
 import { registerCommand } from "./command-events.js";
@@ -385,6 +386,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
       supportsMultipleEditorsPerDocument: true,
     }),
     registerDodafCommands(context.extensionUri, agent, () => treeIndex, treeReady),
+    registerBuildCommand(agent, (p) => diagramService.uriForPath(p), () => { const f = vscode.workspace.workspaceFolders?.[0]; return f ? { command: rustClient.command, folder: f.uri.fsPath } : undefined; }),
     registerProjectCommands(rustClient),
     registerFormatCommands(rustClient, async () => { const r = await syncDocuments(); return r.refused ? { refused: r.refused } : {}; }),
     registerCommand("sysml.tree.openRelated", (node?: ModelNode) => goToDefinition(treeIndex, node, logger, "sysml.tree.openRelated command")),

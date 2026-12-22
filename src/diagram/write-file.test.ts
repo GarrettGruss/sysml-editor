@@ -39,6 +39,14 @@ describe("writeFileAtomic", () => {
     expect(readdirSync(dir)).toEqual(["a.sysmld"]);
   });
 
+  it.skipIf(process.platform === "win32" || process.getuid?.() === 0)("refuses a read-only file and leaves it as it is", async () => {
+    const f = path.join(dir, "ro.sysmld");
+    writeFileSync(f, "old", { mode: 0o444 });
+    await expect(writeFileAtomic(f, enc("new"))).rejects.toThrow("ro.sysmld is read-only");
+    expect(readFileSync(f, "utf8")).toBe("old");
+    expect(readdirSync(dir)).toEqual(["ro.sysmld"]);
+  });
+
   it("cleans up the temp file when the rename fails", async () => {
     await expect(writeFileAtomic(path.join(dir, "missing", "a.sysmld"), enc("x"))).rejects.toThrow();
     expect(readdirSync(dir)).toEqual([]);

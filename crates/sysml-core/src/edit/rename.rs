@@ -400,6 +400,7 @@ pub(super) fn plan_rename(p: &Project, element: Eid, new_name: &str) -> PlanResu
                 });
                 let map = |s: &str| diagrams::map_prefix(&old_segs, &new_segs, s);
                 diagrams::attach(&mut plan, p, Some((&map, &ends)));
+                diagrams::attach_list(&mut plan, p, &map);
             }
             None => diagrams::attach(&mut plan, p, None),
         }

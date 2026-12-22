@@ -148,6 +148,18 @@ impl Editor {
                             );
                             json!({ "ok": true })
                         }
+                        "sysml/uiTool" if m["params"]["name"] == "sysml_build_diagrams" => json!({
+                            "text": "built",
+                            "isError": false,
+                            "structured": {
+                                "ok": false,
+                                "summary": "2 diagrams: 1 ok (1 laid out), 1 FAIL",
+                                "lines": [
+                                    "FAIL d2.sysmld nodes=3 crossings=14 laid out - crossings: 14 line crossings",
+                                    "2 diagrams: 1 ok (1 laid out), 1 FAIL"
+                                ],
+                            },
+                        }),
                         "sysml/uiTool" => json!({
                             "text": format!("ui from editor: {}", m["params"]["name"].as_str().unwrap()),
                             "isError": false,
@@ -572,4 +584,59 @@ fn apply_with_two_servers_and_no_choice_exits_4() {
     assert_eq!(c, 4);
     a.stop();
     b.stop();
+}
+
+fn cli_build(ws: &Ws, extra: &[&str]) -> (i32, Value) {
+    let out = Command::new(env!("CARGO_BIN_EXE_sysml"))
+        .args(["diagrams", "build", "--format", "json"])
+        .args(extra)
+        .args(["--workspace", ws.path()])
+        .env_remove("SYSML_SERVER_PID")
+        .env_remove("SYSML_WORKSPACE_TRUSTED")
+        .output()
+        .unwrap();
+    (
+        out.status.code().unwrap(),
+        serde_json::from_slice(&out.stdout).unwrap_or(Value::Null),
+    )
+}
+
+const LIST: &str = "[[diagram]]\npath = \"d.sysmld\"\nkind = \"general\"\nroot = \"P\"\n";
+
+#[test]
+fn diagrams_build_goes_to_the_editor_that_is_open_on_the_project() {
+    let ws = Ws::new("build-attached");
+    std::fs::write(ws.0.join("diagrams.toml"), LIST).unwrap();
+    let ed = Editor::start(&ws, true, None);
+    wait_record(&ws.0, ed.pid());
+    let (c, v) = cli_build(&ws, &["--force", "d*", "--replace-placed"]);
+    // The editor's answer is printed as it is, and the exit code says the bar was missed.
+    assert_eq!(c, 1, "{v}");
+    assert_eq!(v["data"]["lines"].as_array().unwrap().len(), 2, "{v}");
+    let seen = ed.reverse_seen.lock().unwrap().clone();
+    let call = seen
+        .iter()
+        .find(|s| s["method"] == "sysml/uiTool")
+        .unwrap_or_else(|| panic!("{seen:?}"));
+    assert_eq!(call["params"]["name"], "sysml_build_diagrams");
+    assert_eq!(call["params"]["arguments"]["force"], true);
+    assert_eq!(call["params"]["arguments"]["replacePlaced"], true);
+    assert_eq!(call["params"]["arguments"]["paths"], json!(["d*"]));
+    // Nothing was written by the CLI itself: the editor owns the files.
+    assert!(!ws.0.join("d.sysmld").exists());
+    ed.stop();
+}
+
+#[test]
+fn diagrams_build_through_a_server_without_an_editor_writes_the_files_and_exits_3() {
+    let ws = Ws::new("build-detached");
+    std::fs::write(ws.0.join("diagrams.toml"), LIST).unwrap();
+    let ed = Editor::start(&ws, false, None);
+    wait_record(&ws.0, ed.pid());
+    let (c, v) = cli_build(&ws, &[]);
+    assert_eq!(c, 3, "{v}");
+    assert_eq!(v["data"]["needsLayout"], json!(["d.sysmld"]), "{v}");
+    assert!(ws.0.join("d.sysmld").exists());
+    assert!(ed.reverse_seen.lock().unwrap().is_empty());
+    ed.stop();
 }

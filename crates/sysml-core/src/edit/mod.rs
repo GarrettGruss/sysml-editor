@@ -28,6 +28,7 @@ pub(crate) use variability::{is_portion, is_variant, is_variation, variant_name,
 mod find_replace;
 mod insert;
 mod kinds;
+mod list_names;
 mod move_member;
 mod nest;
 mod props;
@@ -164,6 +165,9 @@ pub struct Plan {
     /// Diagram files that could not be read and were therefore not updated.
     #[serde(rename = "skippedDiagrams", skip_serializing_if = "Vec::is_empty")]
     pub skipped_diagrams: Vec<String>,
+    /// `diagrams.toml`: what the plan could not follow (a pattern that stops matching, a deleted root) and what to do.
+    #[serde(rename = "diagramListNotes", skip_serializing_if = "Vec::is_empty")]
+    pub diagram_list_notes: Vec<String>,
     /// Nodes and edges of the loaded diagrams that show an element the plan removes (a delete), or
     /// that follow an element it changes (version 2 diagrams: no text changes, they reference by ID).
     #[serde(rename = "diagramItems", skip_serializing_if = "Vec::is_empty")]
@@ -912,6 +916,9 @@ impl Project {
                 plan.diagram_updates = updates;
                 plan.sources.extend(srcs);
                 plan.skipped_diagrams = diagrams::skipped(&self.diagrams);
+                if let Some(qn) = qn.as_deref() {
+                    diagrams::attach_list_delete(plan, self, &ids, qn);
+                }
             }
         }
     }
