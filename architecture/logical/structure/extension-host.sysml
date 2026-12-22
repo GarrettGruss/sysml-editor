@@ -188,6 +188,7 @@ package ExtensionHostStructure {
         perform action readServerProjects : Server::ReadServerProjects;
         perform action initialiseProjectCommand : Server::InitialiseProjectCommand;
         perform action answerServerRequest : Server::AnswerServerRequest;
+        perform action sendToolCallToServer : Server::SendToolCallToServer;
         perform action chooseProjectForCall : Server::ChooseProjectForCall;
     }
 

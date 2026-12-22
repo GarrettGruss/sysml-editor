@@ -118,6 +118,12 @@ package FnExtensionHost {
             in item toolCall : ToolCall;
             out item toolResult : ToolResult;
         }
+        #SystemFunction action def SendToolCallToServer {
+            doc /* Send an agent tool call to the server as a sysml/tool request over the language client, with the trust of the workspace and the text of unsaved diagrams, and bring back its result and plan. */
+            @Code { glob = "src/client/index.ts"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
+        }
         #SystemFunction action def ChooseProjectForCall {
             doc /* Decide which project a tool call that runs in the editor acts on when the workspace holds several, and refuse a call that does not say. */
             @Code { glob = "src/client/project-gate.ts"; }
@@ -218,7 +224,7 @@ package FnExtensionHost {
             out item editOutcome : EditOutcome;
         }
         #SystemFunction action def ChangeElementProperties {
-            doc /* Change the name, type, multiplicity, direction, visibility, value or documentation of an element, or apply a shorthand label. */
+            doc /* Change the name, type, multiplicity, direction, visibility, value or documentation of an element, add or remove its tags and annotations, or apply a shorthand label. */
             @Code { glob = "src/model-service/service.ts"; }
             in item modelEditRequest : ModelEditRequest;
             out item editOutcome : EditOutcome;

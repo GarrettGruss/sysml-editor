@@ -56,7 +56,7 @@ package SurfaceFormats {
         item '*.sysmld version 2' : FileFormat {
             doc /* A diagram file of the newer format, with elements named by stable ID. Only the command line and the language server handle it; the editor, the Markdown preview and the viewer refuse it with a message. */
             :>> syntax = "JSON, sorted keys, two-space indent; schemas/sysmld-v2.schema.json";
-            :>> writtenBy = "sysml diagram migrate --allow-version-2 (MigrateDiagramVersion, with the core WriteDiagramFile); nothing else writes it";
+            :>> writtenBy = "sysml diagram migrate --allow-version-2 (MigrateDiagramVersion, with the core SerializeDiagramFile); nothing else writes it";
             :>> readBy = "ReadDiagramFile (the core, the language server, the command line); sysml diagram check";
         }
         item '*.sysmld.v1.bak and *.sysmld.v2.bak' : FileFormat {
@@ -81,12 +81,15 @@ package SurfaceFormats {
         dependency from '*.sysmld version 1' to FnExtensionHost::Format::ParseDiagramDocument;
         dependency from '*.sysmld version 1' to FnExtensionHostDiagram::DiagramEditing::WriteDiagramFile;
         dependency from '*.sysmld version 1' to FnRustCore::Files::ReadDiagramFile;
+        dependency from '*.sysmld version 2' to FnRustCore::Files::SerializeDiagramFile;
         dependency from '*.sysmld version 2' to FnRustCore::Files::MigrateDiagramVersion;
         dependency from '*.sysmld version 2' to FnRustCore::Files::ReadDiagramFile;
         dependency from '*.sysmld.v1.bak and *.sysmld.v2.bak' to FnRustCore::Files::MigrateDiagramVersion;
         dependency from 'layout groups' to FnRustCore::Files::ValidateLayoutGroups;
         dependency from 'layout groups' to FnExtensionHost::Format::ResolveLayoutGroups;
         dependency from 'layout groups' to FnRustCore::Files::JoinLayoutGroup;
+        dependency from 'diagrams.toml' to FnRustCore::Listing::BuildDiagramListText;
+        dependency from 'diagrams.toml' to FnCli::Diagrams::InitDiagramListCommand;
         dependency from 'diagrams.toml' to FnRustCore::Listing::ReadDiagramList;
     }
     item def FormatProjectFiles {

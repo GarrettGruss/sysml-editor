@@ -102,7 +102,7 @@ package FlowTextEditing {
         }
         part server : LanguageServerStructure::LanguageServer {
             perform action routeQuery : FnLanguageServer::Serving::AnswerLanguageQuery {
-                doc /* The server finds the project of the file and turns the editor position into a position in the text. */
+                doc /* The server finds the project of the file and turns the editor position into a position in the text (Go to Definition and Find References take the same route). */
             }
             perform action answerHover : FnLanguageServer::Serving::AnswerHover {
                 doc /* The server adds the relations and multiplicity and answers the hover. */
