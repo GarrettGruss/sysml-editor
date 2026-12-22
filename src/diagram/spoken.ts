@@ -30,7 +30,8 @@ export function edgeName(e: VmEdge, nodes: readonly VmNode[] | ReadonlyMap<strin
   const find = (id: string) => (nodes instanceof Map ? nodes.get(id) : (nodes as readonly VmNode[]).find((n) => n.id === id)) as VmNode | undefined;
   const end = (id: string) => { const n = find(id); return n ? n.props?.name || n.label || nodeName(n) : "an element that is not shown"; };
   const kind = e.style === "generic" ? e.elementKind ?? "relationship" : e.style;
-  return `${kind}${e.label ? ` ${e.label}` : ""} from ${end(e.source)} to ${end(e.target)}`;
+  const label = e.label ?? e.name;
+  return `${kind}${label ? ` ${label}` : ""} from ${end(e.source)} to ${end(e.target)}`;
 }
 
 const count = (n: number, one: string): string => `${n} ${one}${n === 1 ? "" : "s"}`;

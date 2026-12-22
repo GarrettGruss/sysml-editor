@@ -499,6 +499,17 @@ export class Tools {
     if (message !== "" && !quiet) announcer().say(message);
   }
 
+  /**
+   * With Properties hidden the notice is shown over the canvas instead (D199): the same element moves, so its button and its text stay one thing.
+   * It sits in the page, not in the hidden panel.
+   */
+  dockNotice(): void {
+    const over = this.props.hasAttribute("hidden");
+    this.noticeLine.classList.toggle("canvas-notice", over);
+    if (over) document.body.append(this.noticeLine);
+    else this.props.insertBefore(this.noticeLine, this.list);
+  }
+
   /** A refused edit, with "Go to Definition" for an inherited element, as a refused delete offers it. */
   refuse(r: { text: string; definitionOf?: string }): void {
     this.notice(r.text);

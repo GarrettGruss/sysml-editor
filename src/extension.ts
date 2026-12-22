@@ -146,6 +146,10 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   // Diagrams read the server's model (#618), so opening one needs no local index.
   const diagramReader = { get ready() { return serverIndex.ready; }, index: serverIndex };
   const diagrams = new DiagramEditorProvider(context.extensionUri, (m) => log.warn(m), logger, diagramReader);
+  diagrams.panelViews = {
+    get: () => context.globalState.get("sysml.diagram.panels", {}),
+    save: (v) => void context.globalState.update("sysml.diagram.panels", v),
+  };
   const outline = new DiagramOutlineProvider(diagrams);
   context.subscriptions.push(outline, outline.attach());
   const diagramDeps = { reader: diagramReader, diagrams, files };
