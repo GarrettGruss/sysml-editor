@@ -18,8 +18,10 @@ package Arch {
         attribute glob : String;
     }
     metadata def Code {
-        doc /* Narrows the code that a function is allocated to, inside the code of its performer. */
+        doc /* Narrows the code that a function is allocated to, inside the code of its performer, to files (glob), to an entry point of a file (symbol) or to a place in a file (place). One line for each door of the function. */
         attribute glob : String;
+        attribute symbol : String[0..1];
+        attribute place : String[0..1];
     }
     metadata def Protocol {
         doc /* Marks an interface that is realised at run time (language server protocol, messages between a page and the host, HTTP, a spawned program, files) and not by a code dependency. */
