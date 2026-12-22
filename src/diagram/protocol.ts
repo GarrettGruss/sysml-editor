@@ -54,7 +54,7 @@ export interface EdgePoints {
 export type DiagramEdit =
   /** `routes` and `drop`: the stored routes of lines at the moved or resized nodes, adjusted by the webview (or to be removed), in the same edit. */
   | { kind: "layout"; label: "Move" | "Resize" | "Nudge" | "Align"; boxes: BoxPatch[]; routes?: EdgePoints[]; drop?: string[]; /** Nodes pinned in the same edit (a Ctrl drag, D144). */ pin?: string[] }
-  | { kind: "autoLayout"; boxes: NodeBox[]; edges: EdgePoints[] }
+  | { kind: "autoLayout"; boxes: NodeBox[]; edges: EdgePoints[]; /** The bar of the layout as drawn (D217). */ bar?: BarSummary }
   /** The per-diagram style (D35): show or hide the descriptions (first `doc`) on the nodes. Layout only; the `.sysml` text is untouched. */
   | { kind: "style"; descriptions?: boolean; /** The legend of the kinds drawn (D49). */ legend?: boolean; containment?: boolean; /** Layout direction (D71). */ layoutDirection?: "down" | "right" | "left" | "up"; /** Quick handles on or off (#680). */ quickHandles?: boolean; /** Draw the owner of a Sequence View as its context (#788). */ sequenceContext?: boolean }
   /** Show or hide compartments of one node (D49); `hidden` lists the titles that are hidden. Diagram style only. */
@@ -117,6 +117,9 @@ export type { ConnectRelation, NodeCommand };
 
 
 export type AlignCommand = "alignLeft" | "alignRight" | "alignTop" | "alignBottom" | "alignCenter" | "alignMiddle" | "distributeHorizontal" | "distributeVertical" | "arrangeRow" | "arrangeColumn" | "arrangeGrid" | "sameWidth" | "sameHeight" | "sameSize";
+/** The bar problems of a drawn diagram (webview `bar.ts`), and the area it covers. */
+export interface BarSummary { meetsBar: boolean; crossings: number; problems: { code: string; items: string[]; message: string }[]; width: number; height: number }
+
 export type DiagramCommand = "autoLayout" | "fit" | "zoomIn" | "zoomOut" | "selectAll" | "toggleSnap" | "toggleHelperLines" | AlignCommand;
 
 export type TestGesture = DiagramGesture;
@@ -129,7 +132,7 @@ export type HostToWebview =
   | { type: "exportPng"; requestId: number; theme: PngTheme; /** The SVG text of the whole diagram instead of a PNG (`pngResult.svg`). */ svg?: boolean; /** Cap on the image width in px (default 1600). */ maxWidth?: number; /** Test artifact: the editor window with the palette and properties panel drawn from the live DOM, in the editor's own theme. */ panels?: boolean }
   | { type: "getMetrics"; requestId: number }
   /** `whole`: Auto-layout lays out the whole diagram even when nodes are selected (the agent tool). */
-  | { type: "command"; name: DiagramCommand; whole?: boolean }
+  | { type: "command"; name: DiagramCommand; whole?: boolean; /** With `whole`: nodes placed by hand keep their box (D217). */ keepPlaced?: boolean }
   /** The host cleared its hover state: the webview reports its next hover even when it is unchanged. */
   | { type: "resetHover" }
   | { type: "select"; ids: string[] }
@@ -277,7 +280,7 @@ export type WebviewToHost =
   /** Positions the webview computed for nodes that had none (relative to the parent node), and routes for edges. */
   | { type: "layoutChanged"; nodes: NodeBox[]; edges: EdgePoints[] }
   /** The line crossings of the drawing after a layout or render (D148): the lint reads them; the host routes nothing. */
-  | { type: "crossings"; edgeCrossings: number; pairs: CrossingPair[]; intents?: IntentFailureReport[] }
+  | { type: "crossings"; edgeCrossings: number; pairs: CrossingPair[]; intents?: IntentFailureReport[]; /** The bar of the drawing (D217). */ bar?: BarSummary }
   /** `generation` is that of the last render the edit was made on. */
   | { type: "edit"; edit: DiagramEdit; generation?: number }
   | { type: "selection"; ids: string[] }

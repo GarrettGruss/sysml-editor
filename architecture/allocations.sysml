@@ -1313,6 +1313,9 @@ package Allocations {
     allocation a_e_hw5fvgxs5aae_ca8e8d08 {
         @Allocation { source = "e_hw5fvgxs5aae"; target = "e_rnzervqdjytf"; targetPath = "src/webview/diagram/crossings.ts"; targetSymbol = "src/webview/diagram/crossings"; }
     }
+    allocation a_e_hw5fvgxs5aae_bar00001 {
+        @Allocation { source = "e_hw5fvgxs5aae"; target = "e_cfgcvbgnw8y5"; targetPath = "src/webview/diagram/bar.ts"; targetSymbol = "src/webview/diagram/bar"; }
+    }
     allocation a_e_hw5fvgxs5aae_d3261c78 {
         @Allocation { source = "e_hw5fvgxs5aae"; target = "e_vyt355ve1bre"; targetPath = "src/webview/diagram/loops.ts"; targetSymbol = "src/webview/diagram/loops"; }
     }

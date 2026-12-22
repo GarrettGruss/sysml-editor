@@ -123,3 +123,22 @@ describe("the layout of a closed diagram", () => {
     expect(out.edges[0]!.points).toBeUndefined();
   });
 });
+
+describe("nodes placed by hand (D217)", () => {
+  const placed: DiagramDocument = { ...doc, nodes: [{ ...doc.nodes[0]!, x: 5, y: 6, w: 100, h: 50, style: { placed: true } }, { ...doc.nodes[1]!, x: 1, y: 2, w: 90, h: 40 }, doc.nodes[2]!], edges: [] };
+  it("a file with no marks keeps only its pinned nodes", () => {
+    const out = withoutLayout({ ...placed, nodes: placed.nodes.map((n) => ({ ...n, style: undefined })).map(({ style: _s, ...n }) => n) });
+    expect(out.nodes[0]).toEqual({ id: "n1", ref: doc.nodes[0]!.ref });
+    expect(out.nodes[1]).toEqual({ id: "n2", ref: "M::Wheel" });
+  });
+  it("a placed node keeps its box, and replacePlaced lays it out and removes the mark", () => {
+    expect(withoutLayout(placed).nodes[0]).toMatchObject({ x: 5, y: 6, w: 100, h: 50, style: { placed: true } });
+    expect(withoutLayout(placed).nodes[1]).toEqual({ id: "n2", ref: "M::Wheel" });
+    const out = withoutLayout(placed, placed, true);
+    expect(out.nodes[0]).toEqual({ id: "n1", ref: doc.nodes[0]!.ref });
+  });
+  it("a pinned node stays even with replacePlaced", () => {
+    const both = { ...placed, nodes: [{ ...placed.nodes[0]!, style: { placed: true, pinned: true } }, ...placed.nodes.slice(1)] };
+    expect(withoutLayout(both, both, true).nodes[0]).toMatchObject({ x: 5, y: 6 });
+  });
+});

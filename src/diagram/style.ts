@@ -4,8 +4,10 @@
  */
 import type { DiagramDocument, DiagramNode } from "../shared/diagram-format.js";
 
-export type NodeFlag = "hidden" | "faded" | "pinned";
+export type NodeFlag = "hidden" | "faded" | "pinned" | "placed";
 export const isFlagged = (n: Pick<DiagramNode, "style">, flag: NodeFlag): boolean => n.style?.[flag] === true;
+/** A node the user placed by hand (D217): a layout by an agent or a build keeps its box, as it keeps a pinned one. Files from before v0.14.0 have no mark. */
+export const keepsPlace = (n: Pick<DiagramNode, "style">): boolean => isFlagged(n, "pinned") || isFlagged(n, "placed");
 export const showsIcons = (doc: Pick<DiagramDocument, "style">): boolean => doc.style?.icons === true;
 export const hidesInherited = (doc: Pick<DiagramDocument, "style">): boolean => doc.style?.hideInherited === true;
 export const exposedPackage = (doc: Pick<DiagramDocument, "style">): { package: string; recursive: boolean } | undefined => {

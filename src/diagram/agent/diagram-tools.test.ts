@@ -4,7 +4,8 @@ import type { ServerIndex } from "../../../src/client/server-index.js";
 import { serializeDiagram, type DiagramDocument } from "../../shared/diagram-format.js";
 import { callTool, DIAGRAM_ELEMENT_CAP, DIAGRAM_FILE_CAP, toolDefinitions, validateDiagramPath, type ToolContext } from "../../agent-tools/index.js";
 import { FakeDiagrams, fixtureDiagram, fixtureText } from "../../agent-tools/test-support.js";
-import { layoutVerdict } from "./diagram-tools.js";
+import { compareBars, layoutSize, layoutVerdict } from "./diagram-tools.js";
+import type { BarSummary } from "../protocol.js";
 
 const text = fixtureText;
 const diagram = fixtureDiagram;
@@ -437,5 +438,28 @@ describe("sysml_list_diagrams stale references (#450)", () => {
     diagrams.files.set("ports-general.sysmld", d);
     const r = await ok(ctx, "sysml_list_diagrams");
     expect(r.diagrams[0].unresolved).toBeGreaterThanOrEqual(1);
+  });
+});
+
+describe("the bar decides which layout is kept (D216, D217)", () => {
+  const bar = (o: Partial<BarSummary>): BarSummary => ({ meetsBar: true, crossings: 0, problems: [], width: 500, height: 400, ...o });
+  const placedDoc = { version: 1, kind: "general", root: "P", sources: [], nodes: [{ id: "a", x: 0, y: 0 }], edges: [] } as unknown as DiagramDocument;
+  it("fewest other problems first, then crossings, then area; two crossings or fewer go by area when both meet the bar", () => {
+    const overlap = bar({ meetsBar: false, problems: [{ code: "node-overlap", items: ["a / b"], message: "1 nodes overlap" }] });
+    expect(compareBars(bar({ crossings: 9 }), overlap)).toBeLessThan(0);
+    expect(compareBars(bar({ crossings: 3 }), bar({ crossings: 6 }))).toBeLessThan(0);
+    expect(compareBars(bar({ crossings: 4, width: 300 }), bar({ crossings: 2 }))).toBeLessThan(0);
+    expect(compareBars(bar({ crossings: 6, width: 300 }), bar({ crossings: 2 }))).toBeGreaterThan(0);
+  });
+  it("keeps the previous layout when the new one is worse by that order, unless forced", () => {
+    const worse = bar({ meetsBar: false, problems: [{ code: "line-through-node", items: ["x"], message: "1 lines run through a node" }] });
+    expect(layoutVerdict(placedDoc, placedDoc, false, { before: bar({}), after: worse })).toMatchObject({ kept: true });
+    expect(layoutVerdict(placedDoc, placedDoc, true, { before: bar({}), after: worse }).kept).toBe(false);
+    expect(layoutVerdict(placedDoc, placedDoc, false, { before: worse, after: bar({}) }).kept).toBe(false);
+  });
+  it("size counts the elements against the limit and names containers with 5 or more", () => {
+    const nodes = [{ id: "k", ref: "P::K" }, ...[1, 2, 3, 4, 5].map((i) => ({ id: `c${i}`, ref: `P::K::c${i}`, parent: "k" }))];
+    expect(layoutSize({ ...placedDoc, nodes } as unknown as DiagramDocument, 20)).toEqual({ elements: 6, max: 20, over: false, split: ["P::K"] });
+    expect(layoutSize({ ...placedDoc, nodes } as unknown as DiagramDocument, 5)).toMatchObject({ over: true });
   });
 });

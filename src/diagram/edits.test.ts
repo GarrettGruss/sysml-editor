@@ -6,6 +6,7 @@ import { addElements, createDiagram } from "./create.js";
 import { applyAutoLayout, applyBoxPatches, applyDiagramStyle, applyEdgeLayout, removeItems, withDescendants } from "./edits.js";
 import { parseDiagram, serializeDiagram, type DiagramDocument } from "../shared/diagram-format.js";
 import { relink } from "./reconcile.js";
+import { savedCrossings } from "./agent/diagram-tools.js";
 import { relationOf } from "./relations.js";
 import { makeSourceMapper, resolveDiagram } from "./resolve.js";
 import { DiagramState, applyLayout, refresh } from "./session.js";
@@ -393,5 +394,15 @@ describe("applyDiagramStyle layoutDirection", () => {
     expect(applyDiagramStyle(d, { layoutDirection: "down" })).toBeUndefined();
     expect(applyDiagramStyle(base, { layoutDirection: "sideways" as never })).toBeUndefined();
     expect(applyDiagramStyle(base, { layoutDirection: "left" })!.style).toEqual({ layoutDirection: "left" });
+  });
+});
+
+describe("the layout edit saves every drawn route (D214)", () => {
+  it("a routed allocation line is stored in derivedEdges and savedCrossings counts it", () => {
+    const base = { version: 1, kind: "general", root: "P", sources: [], nodes: [{ id: "a", x: 0, y: 0, w: 10, h: 10 }, { id: "b", x: 0, y: 0, w: 10, h: 10 }], edges: [{ id: "e1", source: "a", target: "b" }] } as unknown as DiagramDocument;
+    const alloc = "d:allocation:a:b";
+    const out = applyAutoLayout(base, [], [{ id: "e1", points: [{ x: 0, y: 5 }, { x: 40, y: 5 }] }, { id: alloc, points: [{ x: 20, y: 0 }, { x: 20, y: 40 }] }])!;
+    expect(out.derivedEdges).toEqual({ [alloc]: { points: [{ x: 20, y: 0 }, { x: 20, y: 40 }] } });
+    expect(savedCrossings(out).count).toBe(1);
   });
 });

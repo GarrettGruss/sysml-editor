@@ -183,6 +183,16 @@ export function applyAutoLayout(doc: DiagramDocument, boxes: readonly NodeBox[],
       } else derivedEdges[id] = l;
     }
   }
+  // Every drawn line is saved (D214): a derived line that the file does not list yet (an allocation, a typing) gets its drawn route, so the saved file can be checked without the editor.
+  if (doc.kind !== "sequence") {
+    const stored = new Set(doc.edges.map((e) => e.id));
+    for (const [id, p] of pts) {
+      if (stored.has(id) || derivedEdges?.[id]) continue;
+      derivedEdges ??= {};
+      derivedEdges[id] = { points: p.map((q) => ({ x: q.x, y: q.y })) };
+      changed = true;
+    }
+  }
   if (!changed) return undefined;
   const { derivedEdges: _d, ...base } = doc;
   return { ...base, nodes, edges, ...(derivedEdges && Object.keys(derivedEdges).length ? { derivedEdges } : {}) };
