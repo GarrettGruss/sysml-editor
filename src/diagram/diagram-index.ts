@@ -35,6 +35,7 @@ export class DiagramFileIndex {
   setLazy(uri: string, text: string): void {
     this.docs.delete(uri);
     this.unparsed.delete(uri);
+    this.byRoot = undefined;
     this.pending.set(uri, text);
   }
 
@@ -42,6 +43,9 @@ export class DiagramFileIndex {
   get pendingCount(): number {
     return this.pending.size;
   }
+
+  /** Files by the text of their root, for `rootedAt`: built on the first question and dropped when a file changes. */
+  private byRoot: Map<string, string[]> | undefined;
 
   private settle(uri?: string): void {
     if (uri === undefined) {
@@ -57,6 +61,7 @@ export class DiagramFileIndex {
   /** Parse and store a file's text. A file that does not parse is remembered as unparsed and returns false. */
   set(uri: string, text: string): boolean {
     this.pending.delete(uri);
+    this.byRoot = undefined;
     const r = parseDiagram(text);
     if (!r.ok) {
       this.docs.delete(uri);
@@ -69,6 +74,7 @@ export class DiagramFileIndex {
   }
 
   delete(uri: string): void {
+    this.byRoot = undefined;
     this.pending.delete(uri);
     this.docs.delete(uri);
     this.unparsed.delete(uri);
@@ -83,6 +89,11 @@ export class DiagramFileIndex {
   /** URIs of every indexed file, parsed or not. */
   allUris(): string[] {
     return [...this.docs.keys(), ...this.pending.keys(), ...this.unparsed].sort();
+  }
+
+  /** Whether the file is indexed, parsed or not. */
+  has(uri: string): boolean {
+    return this.docs.has(uri) || this.pending.has(uri) || this.unparsed.has(uri);
   }
 
   isUnparsed(uri: string): boolean {
@@ -129,16 +140,19 @@ export class DiagramFileIndex {
    * ones included; they replace the file of the same URI. A file that does not parse, or whose root does not resolve, is no candidate.
    */
   rootedAt(element: Element, index: ModelReader, sourceOf: (diagramUri: string) => SourceMapper, overrides: ReadonlyMap<string, DiagramDocument> = new Map()): RootedDiagram[] {
-    const out: RootedDiagram[] = [];
+    const name = element.qualifiedName;
+    if (name === undefined) return []; // a diagram names its root by qualified name
     this.settle();
-    const name = element.name;
-    const uris = new Set([...this.docs.keys(), ...overrides.keys()]);
-    for (const uri of [...uris].sort()) {
-      const doc = overrides.get(uri) ?? this.docs.get(uri);
-      // Cheap narrowing before resolving: the root's text names the element.
-      if (!doc || (name !== undefined && !doc.root.includes(name))) continue;
-      if (resolveReference({ ref: doc.root }, doc, index, { sourceOf: sourceOf(uri) }) === element) out.push({ uri, kind: doc.kind });
+    if (!this.byRoot) {
+      this.byRoot = new Map();
+      for (const [uri, doc] of this.docs) this.byRoot.set(doc.root, [...(this.byRoot.get(doc.root) ?? []), uri]);
     }
-    return out;
+    const uris = (this.byRoot.get(name) ?? []).filter((u) => !overrides.has(u));
+    for (const [uri, doc] of overrides) if (doc.root === name) uris.push(uri);
+    return uris.sort().flatMap((uri) => {
+      const doc = overrides.get(uri) ?? this.docs.get(uri)!;
+      // `diagramUri` as in the editor: of several files that declare the name, the one nearest to the diagram counts.
+      return resolveReference({ ref: doc.root }, doc, index, { sourceOf: sourceOf(uri), diagramUri: uri }) === element ? [{ uri, kind: doc.kind }] : [];
+    });
   }
 }

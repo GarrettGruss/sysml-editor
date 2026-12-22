@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { createDiagram } from "./create.js";
 import { DiagramFileIndex } from "./diagram-index.js";
 import { makeSourceMapper } from "./resolve.js";
 
@@ -50,16 +51,40 @@ describe("DiagramFileIndex.rootedAt (D182)", () => {
   const doc = (root: string, kind = "general", sources = ["m.sysml"]) => ({ version: 1, kind, root, sources, nodes: [], edges: [] });
   const sourceOf = () => makeSourceMapper("file:///w");
 
-  it("finds the diagram of an element, and tells two files that declare the same qualified name apart", async () => {
+  it("finds the diagram of an element, and not that of another element with the same last name", async () => {
     const ix = await model();
     const idx = new DiagramFileIndex();
     idx.setLazy("file:///w/a.sysmld", JSON.stringify(doc("P::A")));
-    idx.setLazy("file:///w/b.sysmld", JSON.stringify(doc("P::A", "interconnection", ["other.sysml"])));
-    const a = ix.findByQualifiedName("P::A")[0]!;
-    const hits = idx.rootedAt(a, ix, sourceOf);
-    expect(hits.map((h) => h.uri)).toContain("file:///w/a.sysmld");
-    expect(hits.find((h) => h.uri === "file:///w/a.sysmld")!.kind).toBe("general");
+    expect(idx.rootedAt(ix.findByQualifiedName("P::A")[0]!, ix, sourceOf)).toEqual([{ uri: "file:///w/a.sysmld", kind: "general" }]);
     expect(idx.rootedAt(ix.findByQualifiedName("P::Q::A")[0]!, ix, sourceOf)).toEqual([]);
+  });
+  it("tells two files that declare the same qualified name apart: by the diagram's sources, else by the nearest folder (#349)", async () => {
+    const ix = await (await import("../../test/support/model.js")).modelOf({
+      "file:///w/one/m.sysml": "package Model { part def A { part x; } }",
+      "file:///w/two/m.sysml": "package Model { part def A { part y; } }",
+    });
+    const [one, two] = ["one", "two"].map((d) => ix.findByQualifiedName("Model::A").find((e) => e.uri === `file:///w/${d}/m.sysml`)!);
+    const idx = new DiagramFileIndex();
+    idx.setLazy("file:///w/s1.sysmld", JSON.stringify(doc("Model::A", "general", ["one/m.sysml"])));
+    idx.setLazy("file:///w/s2.sysmld", JSON.stringify(doc("Model::A", "general", ["two/m.sysml"])));
+    idx.setLazy("file:///w/two/near.sysmld", JSON.stringify(doc("Model::A", "general", [])));
+    expect(idx.rootedAt(one!, ix, sourceOf).map((h) => h.uri)).toEqual(["file:///w/s1.sysmld"]);
+    expect(idx.rootedAt(two!, ix, sourceOf).map((h) => h.uri)).toEqual(["file:///w/s2.sysmld", "file:///w/two/near.sysmld"]);
+    // A new diagram of the second one is rooted at it, not at the first declaration of the name.
+    const made = createDiagram(ix, two!, "general", { sourceOf: sourceOf() });
+    expect(made.sources).toEqual(["two/m.sysml"]);
+    expect(made.nodes.map((n) => n.ref)).toEqual(["Model::A", "Model::A::y"]);
+  });
+  it("follows a file that changes its root or is deleted, and finds a quoted name", async () => {
+    const ix = await (await import("../../test/support/model.js")).modelOf({ "file:///w/m.sysml": "package P { part def 'it\\'s A'; part def B; }" });
+    const quoted = ix.findByQualifiedName("P")[0]!.members[0]!, b = ix.findByQualifiedName("P::B")[0]!;
+    const idx = new DiagramFileIndex();
+    idx.setLazy("file:///w/a.sysmld", JSON.stringify(doc(quoted.qualifiedName!)));
+    expect(idx.rootedAt(quoted, ix, sourceOf)).toHaveLength(1);
+    idx.setLazy("file:///w/a.sysmld", JSON.stringify(doc("P::B")));
+    expect([idx.rootedAt(quoted, ix, sourceOf).length, idx.rootedAt(b, ix, sourceOf).length]).toEqual([0, 1]);
+    idx.delete("file:///w/a.sysmld");
+    expect(idx.rootedAt(b, ix, sourceOf)).toEqual([]);
   });
   it("counts an unsaved open diagram, and lets an open document replace the file", async () => {
     const ix = await model();

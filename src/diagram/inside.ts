@@ -7,9 +7,10 @@ import { inheritedMembers } from "../shared/model/inherited.js";
 import { isLibraryUri } from "../shared/model/library-uri.js";
 import type { ModelReader } from "../shared/model/reader.js";
 import type { Element } from "../shared/model/types.js";
-import type { DiagramKind } from "../shared/diagram-format.js";
+import type { DiagramDocument, DiagramKind } from "../shared/diagram-format.js";
 import { isStructure } from "./create.js";
-import type { RootedDiagram } from "./diagram-index.js";
+import type { DiagramFileIndex, RootedDiagram } from "./diagram-index.js";
+import { resolveReference, type SourceMapper } from "./resolve.js";
 
 /** Finds the diagrams whose root is an element; bind `DiagramFileIndex.rootedAt` with the model, source mapper and open documents. */
 export type RootedAt = (element: Element) => RootedDiagram[];
@@ -56,23 +57,102 @@ export function newDiagramKind(element: Element): DiagramKind {
   return "general";
 }
 
+/** Members that no diagram draws: documentation, comments and imports. */
+const NOT_DRAWN = new Set(["doc", "comment", "import", "expose"]);
+
 /** Whether a diagram could show something inside `element`: a member of its own or one inherited from a user-defined definition. */
 export function hasInside(index: ModelReader, element: Element): boolean {
-  return element.members.length > 0 || inheritedMembers(index, element).some((i) => isUserDefined(i.declaredIn));
+  return element.members.some((m) => !NOT_DRAWN.has(m.kind)) || inheritedMembers(index, element).some((i) => isUserDefined(i.declaredIn));
 }
 
-/** What Open Inside does for `element` (D183). */
-export function insideOf(index: ModelReader, element: Element, rootedAt: RootedAt): Inside {
-  const own = rootedAt(element).map((d) => ({ ...d, viaDefinition: false }));
-  if (own.length) return { candidates: own, nothing: false };
+/** The diagrams Open Inside can open for `element`, own ones first; a node has a marker (D187) when there is one. */
+export function insideCandidates(index: ModelReader, element: Element, rootedAt: RootedAt): InsideCandidate[] {
+  const own = rootedAt(element);
+  if (own.length) return own.map((d) => ({ ...d, viaDefinition: false }));
   const def = definitionOf(index, element);
-  const viaDef = def ? rootedAt(def).map((d) => ({ ...d, viaDefinition: true })) : [];
-  if (viaDef.length) return { candidates: viaDef, nothing: false };
-  if (hasInside(index, element)) return { candidates: [], newKind: newDiagramKind(element), nothing: false };
-  return { candidates: [], nothing: true };
+  return def ? rootedAt(def).map((d) => ({ ...d, viaDefinition: true })) : [];
+}
+
+/** What Open Inside does for `element` (D183). An element without a qualified name cannot be the root of a new diagram. */
+export function insideOf(index: ModelReader, element: Element, rootedAt: RootedAt): Inside {
+  const candidates = insideCandidates(index, element, rootedAt);
+  if (candidates.length) return { candidates, nothing: false };
+  if (element.qualifiedName !== undefined && hasInside(index, element)) return { candidates, newKind: newDiagramKind(element), nothing: false };
+  return { candidates, nothing: true };
 }
 
 // ---- path and parent (D185, D186) -----------------------------------------------------------
+
+/** What the path and Go Up read: the model as it is now and the diagrams as they are now. Make one per question with `drillContext`. */
+export interface DrillContext {
+  index: ModelReader;
+  rootedAt: RootedAt;
+  /** Whether the diagram is saved or open. */
+  exists(uri: string): boolean;
+  /** The content of a diagram that parses, with what its nodes and its root show now. */
+  diagram(uri: string): { doc: DiagramDocument; root: Element | undefined; elementOf(nodeId: string): Element | undefined } | undefined;
+}
+
+/** The context over the indexed diagram files; `open` holds the content of the open diagrams, unsaved ones included. */
+export function drillContext(files: DiagramFileIndex, index: ModelReader, sourceOf: (diagramUri: string) => SourceMapper, open: ReadonlyMap<string, DiagramDocument> = new Map()): DrillContext {
+  return {
+    index,
+    rootedAt: (e) => files.rootedAt(e, index, sourceOf, open),
+    exists: (uri) => open.has(uri) || files.has(uri),
+    diagram: (uri) => {
+      const doc = open.get(uri) ?? files.get(uri);
+      if (!doc) return undefined;
+      const opts = { sourceOf: sourceOf(uri), diagramUri: uri };
+      return {
+        doc,
+        root: resolveReference({ ref: doc.root }, doc, index, opts),
+        elementOf: (id) => {
+          const node = doc.nodes.find((n) => n.id === id);
+          return node && resolveReference(node, doc, index, opts);
+        },
+      };
+    },
+  };
+}
+
+/**
+ * Where the user came from, remembered in memory by the host per editor group and diagram (D185). It holds no `Element`: the model is
+ * indexed again after every edit, and an element can be renamed, moved or deleted meanwhile. The node of the origin diagram is the
+ * stable handle, because a diagram's references follow renames and moves; `openedNode` reads the element from it when asked.
+ */
+export interface Origin {
+  /** The diagram the user came from. */
+  uri: string;
+  /** The node the user opened. */
+  nodeId: string;
+  /** Qualified name of the element it showed then: tells the node from another one that got its id later. */
+  opened?: string;
+  /** The origin's own origin, so the chain survives a replaced preview tab. */
+  parent?: Origin;
+}
+
+/** The origin to remember when Open Inside opens the node `nodeId` of the diagram `uri`; `parent` is the origin of that diagram. */
+export function originOf(ctx: DrillContext, uri: string, nodeId: string, parent?: Origin): Origin {
+  const opened = ctx.diagram(uri)?.elementOf(nodeId)?.qualifiedName;
+  return { uri, nodeId, ...(opened !== undefined ? { opened } : {}), ...(parent ? { parent } : {}) };
+}
+
+/**
+ * The node the user opened and what it shows now, for the diagram rooted at `root`. Undefined when the element was deleted, or the node
+ * was removed from the origin diagram. The node counts when it still shows the element of that name, or (renamed or moved) when the
+ * diagram opened from it still is the inside of what it shows. Else another node that shows the element of that name counts.
+ */
+export function openedNode(ctx: DrillContext, root: Element | undefined, origin: Origin): { nodeId: string; element: Element } | undefined {
+  const d = ctx.diagram(origin.uri);
+  if (!d) return undefined;
+  const at = d.elementOf(origin.nodeId);
+  if (at && at.qualifiedName === origin.opened) return { nodeId: origin.nodeId, element: at };
+  const again = origin.opened === undefined ? undefined : d.doc.nodes.find((n) => n.ref === origin.opened);
+  const same = again && d.elementOf(again.id);
+  if (same) return { nodeId: again.id, element: same };
+  if (at && root && (at === root || definitionOf(ctx.index, at) === root)) return { nodeId: origin.nodeId, element: at };
+  return undefined;
+}
 
 /** One level of the path above the canvas. */
 export interface PathLevel {
@@ -82,21 +162,8 @@ export interface PathLevel {
   /** The diagram the level opens, when it is a button. Several diagrams of an ownership level: `choose` lists them. */
   uri?: string;
   choose?: RootedDiagram[];
-}
-
-/** Where the user came from, remembered in memory by the host per editor group and diagram (D185). */
-export interface Origin {
-  /** The diagram the user came from. */
-  uri: string;
-  /** That diagram's own path. */
-  path: PathLevel[];
-  /** The nodes of that diagram that contain the opened node, outermost first, without the diagram's root. */
-  containers: Element[];
-  /** The node the user opened, and the element it shows. */
+  /** On the level of an origin diagram: the node to select there, as Go Up does. Other levels select the element of the next level. */
   nodeId?: string;
-  opened: Element;
-  /** The origin's own origin, so the chain survives a replaced preview tab. */
-  parent?: Origin;
 }
 
 function ownersOf(e: Element): Element[] {
@@ -107,54 +174,69 @@ function ownersOf(e: Element): Element[] {
 
 const labelOf = (e: Element) => e.name ?? e.shortName ?? e.kind;
 
-function levelFor(e: Element, rootedAt: RootedAt, label = labelOf(e)): PathLevel {
+/** A level that is text: the last one is the open diagram. */
+const textLevel = (e: Element, label = labelOf(e)): PathLevel => ({ label, ...(e.qualifiedName !== undefined ? { qualifiedName: e.qualifiedName } : {}) });
+
+function levelFor(e: Element, rootedAt: RootedAt): PathLevel {
   const found = rootedAt(e);
-  return {
-    label,
-    ...(e.qualifiedName !== undefined ? { qualifiedName: e.qualifiedName } : {}),
-    ...(found.length === 1 ? { uri: found[0]!.uri } : {}),
-    ...(found.length > 1 ? { choose: found } : {}),
-  };
+  return { ...textLevel(e), ...(found.length === 1 ? { uri: found[0]!.uri } : {}), ...(found.length > 1 ? { choose: found } : {}) };
 }
 
 /**
- * The path above a diagram (D185). Without an origin: the owners of `root` from the outermost package, then the root. With one: the
- * origin's path, the nodes that contain the opened node, then the opened element (`name : Definition` when the diagram is the definition's).
- * The last level is the current diagram and is never a button.
+ * The path above the diagram rooted at `root` (D185). Without an origin, or when the origin diagram is gone: the owners of `root` from the
+ * outermost package, then the root. With one: the origin's path, the nodes that contain the opened node (without the origin's root), then
+ * the opened element (`name : Definition` when the diagram is the definition's). When the opened element is gone, the root stands for it.
+ * Everything is read from the model as it is now. The last level is the current diagram and is never a button.
  */
-export function pathOf(index: ModelReader, root: Element, origin: Origin | undefined, rootedAt: RootedAt): PathLevel[] {
-  if (!origin) {
-    return [...ownersOf(root).filter((o) => o.name !== undefined).map((o) => levelFor(o, rootedAt)), { label: labelOf(root), ...(root.qualifiedName !== undefined ? { qualifiedName: root.qualifiedName } : {}) }];
-  }
-  const last = origin.opened;
-  const def = definitionOf(index, last);
-  const viaDefinition = root !== last && def === root;
-  const label = viaDefinition ? `${labelOf(last)} : ${labelOf(root)}` : labelOf(last);
+export function pathOf(ctx: DrillContext, root: Element | undefined, origin?: Origin): PathLevel[] {
+  const from = origin && ctx.diagram(origin.uri);
+  if (!origin || !from) return root ? [...ownersOf(root).filter((o) => o.name !== undefined).map((o) => levelFor(o, ctx.rootedAt)), textLevel(root)] : [];
+  const opened = openedNode(ctx, root, origin);
+  const prefix = pathOf(ctx, from.root, origin.parent);
   // An origin level opens the origin diagram, whatever other diagrams its element is the root of.
-  const prefix = origin.path.map((l, i) => (i === origin.path.length - 1 ? { ...l, uri: origin.uri, choose: undefined } : l)).map(({ choose, ...l }) => (choose ? { ...l, choose } : l));
-  return [...prefix, ...origin.containers.map((c) => levelFor(c, rootedAt)), { label, ...(last.qualifiedName !== undefined ? { qualifiedName: last.qualifiedName } : {}) }];
+  const last = prefix.pop() ?? { label: from.doc.root };
+  prefix.push({ ...last, uri: origin.uri, ...(opened ? { nodeId: opened.nodeId } : {}) });
+  if (!opened) return root ? [...prefix, textLevel(root)] : prefix;
+  const containers: PathLevel[] = [];
+  const seen = new Set([opened.nodeId]);
+  for (let n = from.doc.nodes.find((x) => x.id === opened.nodeId); n?.parent !== undefined && !seen.has(n.parent); ) {
+    const up: string = n.parent;
+    seen.add(up);
+    const el = from.elementOf(up);
+    if (el && el !== from.root) containers.unshift(levelFor(el, ctx.rootedAt));
+    n = from.doc.nodes.find((x) => x.id === up);
+  }
+  const viaDefinition = root !== undefined && root !== opened.element && definitionOf(ctx.index, opened.element) === root;
+  return [...prefix, ...containers, textLevel(opened.element, viaDefinition ? `${labelOf(opened.element)} : ${labelOf(root)}` : undefined)];
 }
 
-/** Where Go Up leads. */
-export type Parent =
-  /** One diagram: open it and select (and reveal) `select`, a node id when known, else the node that shows `qualifiedName`. */
-  | { uri: string; nodeId?: string; qualifiedName?: string }
-  /** The nearest owner has several diagrams: a chooser; select `qualifiedName` in the one chosen. */
-  | { choose: RootedDiagram[]; qualifiedName?: string };
+/** A diagram Go Up can open, and the node to select and reveal in it. Without `nodeId` nothing is selected and the drawing is fitted. */
+export interface ParentDiagram {
+  uri: string;
+  nodeId?: string;
+}
+
+/** Where Go Up leads: one diagram, or a chooser when the nearest owner has several. */
+export type Parent = ParentDiagram | { choose: (RootedDiagram & ParentDiagram)[] };
 
 /**
- * The parent of the diagram rooted at `root` (D186): the origin diagram when it still exists, else the diagram of the nearest owner of the
- * root that has one. `exists` says whether a diagram is saved or open. Undefined when there is none.
+ * The parent of the diagram rooted at `root` (D186): the origin diagram while it exists, else the diagram of the nearest owner of the root
+ * that has one. Undefined when there is none.
  */
-export function parentOf(root: Element, origin: Origin | undefined, rootedAt: RootedAt, exists: (uri: string) => boolean): Parent | undefined {
-  if (origin && exists(origin.uri)) {
-    return { uri: origin.uri, ...(origin.nodeId !== undefined ? { nodeId: origin.nodeId } : {}), ...(origin.opened.qualifiedName !== undefined ? { qualifiedName: origin.opened.qualifiedName } : {}) };
+export function parentOf(ctx: DrillContext, root: Element | undefined, origin?: Origin): Parent | undefined {
+  if (origin && ctx.exists(origin.uri)) {
+    const opened = openedNode(ctx, root, origin);
+    return { uri: origin.uri, ...(opened ? { nodeId: opened.nodeId } : {}) };
   }
-  const select = root.qualifiedName !== undefined ? { qualifiedName: root.qualifiedName } : {};
-  for (let o = root.owner; o; o = o.owner) {
-    const found = rootedAt(o);
-    if (found.length === 1) return { uri: found[0]!.uri, ...select };
-    if (found.length > 1) return { choose: found, ...select };
+  const showing = (uri: string): { nodeId?: string } => {
+    const d = ctx.diagram(uri);
+    const n = d?.doc.nodes.find((x) => d.elementOf(x.id) === root);
+    return n ? { nodeId: n.id } : {};
+  };
+  for (let o = root?.owner; o; o = o.owner) {
+    const found = ctx.rootedAt(o);
+    if (found.length === 1) return { uri: found[0]!.uri, ...showing(found[0]!.uri) };
+    if (found.length > 1) return { choose: found.map((f) => ({ ...f, ...showing(f.uri) })) };
   }
   return undefined;
 }

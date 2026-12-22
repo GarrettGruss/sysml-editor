@@ -16,10 +16,14 @@ export interface InheritedMember {
 
 const MAX_DEPTH = 32;
 
-/** The elements `el` is typed by or specializes (resolved from `el`), without duplicates. */
+/**
+ * The elements `el` is typed by or specializes (resolved from `el`), without duplicates. A feature that only redefines another
+ * (`part :>> engine;`) and says nothing else has that feature as its supertype: it keeps the feature's type and members (D183).
+ */
 export function supertypesOf(index: ModelReader, el: Element): Element[] {
   const out: Element[] = [];
-  for (const text of [...el.typeNames, ...el.specializes, ...el.subsets]) {
+  const written = [...el.typeNames, ...el.specializes, ...el.subsets];
+  for (const text of written.length ? written : el.redefines) {
     const t = index.resolve(text, el);
     if (t && t !== el && !out.includes(t)) out.push(t);
   }
@@ -31,7 +35,7 @@ function isFeature(m: Element): boolean {
 }
 
 /** Names `el` redefines or declares itself: an inherited member of one of these names is not inherited. */
-function ownNames(index: ModelReader, el: Element): Set<string> {
+export function ownNames(index: ModelReader, el: Element): Set<string> {
   const names = new Set<string>();
   for (const m of el.members) {
     if (m.name !== undefined) names.add(m.name);
@@ -93,6 +97,26 @@ function computeInherited(index: ModelReader, element: Element): InheritedMember
   return out;
 }
 
+/** The user-defined supertypes of `element`, nearest level first (the levels `inheritedMembers` walks). */
+export function supertypeLevels(index: ModelReader, element: Element): Element[][] {
+  const seen = new Set<Element>([element]);
+  const out: Element[][] = [];
+  let level = supertypesOf(index, element);
+  while (level.length && out.length < MAX_DEPTH) {
+    const here = [...new Set(level)].filter((t) => !seen.has(t) && !isLibraryUri(t.uri));
+    if (!here.length) break;
+    for (const t of here) seen.add(t);
+    out.push(here);
+    level = here.flatMap((t) => supertypesOf(index, t));
+  }
+  return out;
+}
+
+const STATEMENT_KINDS = new Set(["succession", "transition", "flow"]);
+
+/** Whether `e` is drawn as a line (a connection, succession, transition, ...): `inheritedMembers` lists features only. */
+const isStatement = (e: Element): boolean => e.ends.length >= 2 || STATEMENT_KINDS.has(e.kind);
+
 /**
  * The declaring element when `element` reaches `context` by inheritance, else undefined. Also true for an element
  * that lies BENEATH an inherited member (an own member of an inherited feature): the nearest owner that
@@ -108,6 +132,9 @@ export function inheritedVia(index: ModelReader, element: Element, context: Elem
     if (e.owner === context) return undefined;
     const hit = inheritedMembers(index, context).find((x) => x.member === e);
     if (hit) return hit;
+    // A line that a supertype declares is part of that supertype too: changing it would change every usage.
+    const declarer = e.owner;
+    if (declarer && isStatement(e) && supertypeLevels(index, context).some((l) => l.includes(declarer))) return { member: e, declaredIn: declarer };
   }
   return undefined;
 }

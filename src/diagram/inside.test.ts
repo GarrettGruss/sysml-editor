@@ -1,7 +1,10 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { modelOf } from "../../test/support/model.js";
 import type { ServerIndex } from "../client/server-index.js";
-import { definitionOf, hasInside, insideOf, newDiagramKind, parentOf, pathOf, type Origin, type RootedAt } from "./inside.js";
+import { serializeDiagram, type DiagramDocument } from "../shared/diagram-format.js";
+import { DiagramFileIndex } from "./diagram-index.js";
+import { definitionOf, drillContext, hasInside, insideOf, newDiagramKind, originOf, parentOf, pathOf, type PathLevel, type RootedAt } from "./inside.js";
+import { makeSourceMapper } from "./resolve.js";
 
 const SRC = `package Top {
   package Sys {
@@ -62,38 +65,103 @@ describe("insideOf (D183)", () => {
   });
 });
 
-describe("pathOf and parentOf (D185, D186)", () => {
-  const rooted = table({ "Top::Sys": ["pkg"], "Top::Sys::Centre": ["def"] });
-  const originPath = [{ label: "Top", qualifiedName: "Top" }, { label: "Sys", qualifiedName: "Top::Sys", uri: "pkg" }];
+describe("elements that redefine, or cannot be a root", () => {
+  it("a feature that only redefines another has the inside of that feature's definition", async () => {
+    const m = await modelOf({ "file:///w/m.sysml": "package M { part def A { part q; } part def V { part e : A; } part v : V { part :>> e; } part d { doc /* only text */ } }" });
+    const e = m.findByQualifiedName("M::v::e")[0]!;
+    expect(definitionOf(m, e)).toBe(m.findByQualifiedName("M::A")[0]);
+    expect(insideOf(m, e, () => [])).toMatchObject({ newKind: "interconnection", nothing: false });
+    expect(insideOf(m, m.findByQualifiedName("M::d")[0]!, () => [])).toEqual({ candidates: [], nothing: true });
+  });
+});
 
-  it("without an origin: the owners from the outermost package, then the root; a level with a diagram is a button", () => {
-    const p = pathOf(ix, el("Top::Sys::Centre"), undefined, rooted);
-    expect(p.map((l) => l.label)).toEqual(["Top", "Sys", "Centre"]);
-    expect(p.map((l) => l.uri)).toEqual([undefined, "pkg", undefined]);
+describe("pathOf and parentOf (D185, D186)", () => {
+  const MODEL = `package Top {
+  package Sys {
+    part def Centre { part console { part screen; } }
+    part box { part centre : Centre; }
+  }
+}`;
+  const PKG = "file:///w/pkg.sysmld", DEF = "file:///w/def.sysmld", CONSOLE = "file:///w/console.sysmld";
+  const diagram = (root: string, refs: [id: string, ref: string, parent?: string][]): DiagramDocument =>
+    ({ version: 1, kind: "general", root, sources: ["m.sysml"], nodes: refs.map(([id, ref, parent]) => ({ id, ref, ...(parent ? { parent } : {}) })), edges: [] });
+  const docs = (): Record<string, DiagramDocument> => ({
+    [PKG]: diagram("Top::Sys", [["n1", "Top::Sys"], ["n2", "Top::Sys::box", "n1"], ["n3", "Top::Sys::box::centre", "n2"]]),
+    [DEF]: diagram("Top::Sys::Centre", [["n1", "Top::Sys::Centre"], ["n2", "Top::Sys::Centre::console", "n1"]]),
+    [CONSOLE]: diagram("Top::Sys::Centre::console", [["n1", "Top::Sys::Centre::console"]]),
   });
-  it("an ownership level with several diagrams offers a chooser", () => {
-    const p = pathOf(ix, el("Top::Sys::Centre"), undefined, table({ "Top::Sys": ["a", "b"] }));
-    expect(p[1]!.uri).toBeUndefined();
-    expect(p[1]!.choose).toHaveLength(2);
+  const setup = async (d: Record<string, DiagramDocument> = docs(), text = MODEL) => {
+    const index = await modelOf({ "file:///w/m.sysml": text });
+    const files = new DiagramFileIndex();
+    for (const [uri, doc] of Object.entries(d)) files.set(uri, serializeDiagram(doc));
+    const ctx = drillContext(files, index, () => makeSourceMapper("file:///w"));
+    return { ctx, files, el: (q: string) => index.findByQualifiedName(q)[0] };
+  };
+  const labels = (p: PathLevel[]) => p.map((l) => l.label);
+
+  it("without an origin: the owners, then the root; a level with one diagram is a button and one with several a chooser", async () => {
+    const { ctx, files, el } = await setup();
+    const p = pathOf(ctx, el("Top::Sys::Centre"));
+    expect(labels(p)).toEqual(["Top", "Sys", "Centre"]);
+    expect(p.map((l) => l.uri)).toEqual([undefined, PKG, undefined]);
+    files.set("file:///w/pkg2.sysmld", serializeDiagram(docs()[PKG]!));
+    expect(pathOf(ctx, el("Top::Sys::Centre"))[1]).toMatchObject({ choose: [{ uri: PKG }, { uri: "file:///w/pkg2.sysmld" }] });
   });
-  const mkOrigin = (): Origin => ({ uri: "pkg", path: originPath, containers: [], nodeId: "n4", opened: el("Top::Sys::centre") });
-  it("with an origin: its path, then the usage opened, shown as name : Definition when the diagram is the definition's", () => {
-    const origin = mkOrigin();
-    const p = pathOf(ix, el("Top::Sys::Centre"), origin, rooted);
-    expect(p.map((l) => l.label)).toEqual(["Top", "Sys", "centre : Centre"]);
-    expect(p[1]!.uri).toBe("pkg");
-    expect(pathOf(ix, el("Top::Sys::centre"), origin, rooted).at(-1)!.label).toBe("centre");
+  it("with an origin: its path, the nodes around the opened one, then name : Definition; the origin level selects the opened node", async () => {
+    const { ctx, el } = await setup();
+    const p = pathOf(ctx, el("Top::Sys::Centre"), originOf(ctx, PKG, "n3"));
+    expect(labels(p)).toEqual(["Top", "Sys", "box", "centre : Centre"]);
+    expect(p[1]).toMatchObject({ uri: PKG, nodeId: "n3" });
+    expect(p.at(-1)!.uri).toBeUndefined();
   });
-  it("the nodes that contain the opened node are levels between the origin and the opened element", () => {
-    const o: Origin = { ...mkOrigin(), containers: [el("Top::Sys::usageNoDef")], opened: el("Top::Sys::usageNoDef::inner") };
-    expect(pathOf(ix, el("Top::Sys::usageNoDef::inner"), o, rooted).map((l) => l.label)).toEqual(["Top", "Sys", "usageNoDef", "inner"]);
+  it("two levels in: the path and Go Up follow the chain of origins", async () => {
+    const { ctx, el } = await setup();
+    const first = originOf(ctx, PKG, "n3");
+    const second = originOf(ctx, DEF, "n2", first);
+    const p = pathOf(ctx, el("Top::Sys::Centre::console"), second);
+    expect(labels(p)).toEqual(["Top", "Sys", "box", "centre : Centre", "console"]);
+    expect(p[3]).toMatchObject({ uri: DEF, nodeId: "n2" });
+    expect(parentOf(ctx, el("Top::Sys::Centre::console"), second)).toEqual({ uri: DEF, nodeId: "n2" });
+    expect(parentOf(ctx, el("Top::Sys::Centre"), first)).toEqual({ uri: PKG, nodeId: "n3" });
   });
-  it("Go Up goes to the origin diagram while it exists, with the node the user came from", () => {
-    expect(parentOf(el("Top::Sys::Centre"), mkOrigin(), rooted, () => true)).toEqual({ uri: "pkg", nodeId: "n4", qualifiedName: "Top::Sys::centre" });
+  it("the opened element was renamed while the user was inside: the node still leads to it, under its new name", async () => {
+    const before = await setup();
+    const origin = originOf(before.ctx, PKG, "n3");
+    const renamed = docs();
+    renamed[PKG]!.nodes[2] = { ...renamed[PKG]!.nodes[2]!, ref: "Top::Sys::box::hub" };
+    const { ctx, el } = await setup(renamed, MODEL.replace("centre :", "hub :"));
+    expect(parentOf(ctx, el("Top::Sys::Centre"), origin)).toEqual({ uri: PKG, nodeId: "n3" });
+    expect(labels(pathOf(ctx, el("Top::Sys::Centre"), origin))).toEqual(["Top", "Sys", "box", "hub : Centre"]);
   });
-  it("without an origin, or when it is gone, Go Up goes to the nearest owner that has a diagram", () => {
-    expect(parentOf(el("Top::Sys::Centre"), mkOrigin(), rooted, () => false)).toEqual({ uri: "pkg", qualifiedName: "Top::Sys::Centre" });
-    expect(parentOf(el("Top::Sys::Centre"), undefined, table({ "Top": ["t1", "t2"] }), () => true)).toEqual({ choose: [{ uri: "t1", kind: "general" }, { uri: "t2", kind: "general" }], qualifiedName: "Top::Sys::Centre" });
-    expect(parentOf(el("Top::Sys::Centre"), undefined, table({}), () => true)).toBeUndefined();
+  it("the opened element was deleted: Go Up opens the origin diagram with nothing selected, also when its node id is used again", async () => {
+    const before = await setup();
+    const origin = originOf(before.ctx, PKG, "n3");
+    const text = MODEL.replace("part centre : Centre;", "part other;");
+    const stale = await setup(docs(), text);
+    expect(parentOf(stale.ctx, stale.el("Top::Sys::Centre"), origin)).toEqual({ uri: PKG });
+    expect(labels(pathOf(stale.ctx, stale.el("Top::Sys::Centre"), origin))).toEqual(["Top", "Sys", "Centre"]);
+    const reused = docs();
+    reused[PKG]!.nodes[2] = { ...reused[PKG]!.nodes[2]!, ref: "Top::Sys::box::other" };
+    const again = await setup(reused, text);
+    expect(parentOf(again.ctx, again.el("Top::Sys::Centre"), origin)).toEqual({ uri: PKG });
+  });
+  it("the node was removed and the element added again: the new node is selected", async () => {
+    const before = await setup();
+    const origin = originOf(before.ctx, PKG, "n3");
+    const d = docs();
+    d[PKG]!.nodes[2] = { ...d[PKG]!.nodes[2]!, id: "n7" };
+    const { ctx, el } = await setup(d);
+    expect(parentOf(ctx, el("Top::Sys::Centre"), origin)).toEqual({ uri: PKG, nodeId: "n7" });
+  });
+  it("without an origin, or when its diagram is gone, Go Up goes to the nearest owner that has a diagram and selects the root there", async () => {
+    const { ctx, files, el } = await setup();
+    const origin = originOf(ctx, PKG, "n3");
+    expect(parentOf(ctx, el("Top::Sys::Centre::console"))).toEqual({ uri: DEF, nodeId: "n2" });
+    expect(parentOf(ctx, el("Top::Sys::Centre"))).toEqual({ uri: PKG });
+    files.delete(PKG);
+    expect(parentOf(ctx, el("Top::Sys::Centre"), origin)).toBeUndefined();
+    expect(labels(pathOf(ctx, el("Top::Sys::Centre"), origin))).toEqual(["Top", "Sys", "Centre"]);
+    files.set("file:///w/a.sysmld", serializeDiagram(docs()[DEF]!));
+    expect(parentOf(ctx, el("Top::Sys::Centre::console"))).toEqual({ choose: [{ uri: "file:///w/a.sysmld", kind: "general", nodeId: "n2" }, { uri: DEF, kind: "general", nodeId: "n2" }] });
   });
 });

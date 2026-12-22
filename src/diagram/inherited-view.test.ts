@@ -3,6 +3,7 @@ import { createDiagram } from "./create.js";
 import { modelOf } from "../../test/support/model.js";
 import type { ServerIndex } from "../client/server-index.js";
 import type { DiagramDocument } from "../shared/diagram-format.js";
+import { isInheritedIn } from "../shared/model/inherited.js";
 import { resolveDiagram } from "./resolve.js";
 import { buildViewModel } from "./view-model.js";
 
@@ -157,5 +158,55 @@ describe("createDiagram with the inherited option (D183)", () => {
     expect(refs(plain.doc)).toEqual(["M::calls"]);
     const off = await make("M::doIt", "actionFlow");
     expect(refs(off.doc).some((r) => r!.startsWith("M::Chain"))).toBe(false);
+  });
+});
+
+describe("lines and levels of what a usage inherits (D183)", () => {
+  const SRC = `package M {
+  part def A { part q; part r; connection audio connect q to r; }
+  part def B :> A { connect q to r; }
+  part def C { part z; }
+  part multi : B, C;
+  part red : A { part :>> q; }
+  part redline : A { connection :>> audio connect q to r; }
+  action def Chain { action a; action b; first start; then a; first a then b; }
+  action own : Chain { action c; first b then c; first start then c; }
+  action redact : Chain { action :>> a; }
+  use case def U { actor who; }
+  use case u : U;
+}`;
+  const make = async (root: string, kind: Parameters<typeof createDiagram>[2]) => {
+    const ix = await modelOf({ ["file:///w/m.sysml"]: SRC });
+    const doc = createDiagram(ix, root, kind, { inherited: true });
+    const name = (id: string) => { const n = doc.nodes.find((x) => x.id === id)!; return n.ref ?? n.locator!.kind; };
+    return { ix, doc, vmodel: buildViewModel(doc, resolveDiagram(doc, ix), ix), lines: doc.edges.map((e) => `${e.ref ?? e.locator!.owner} ${name(e.source)} ${name(e.target)}`) };
+  };
+
+  it("members and lines come from every level and every definition, also from one that declares only a line", async () => {
+    const { doc, lines } = await make("M::multi", "interconnection");
+    expect(doc.nodes.map((n) => n.ref).sort()).toEqual(["M::A::q", "M::A::r", "M::C::z", "M::multi"]);
+    expect(lines).toEqual(["M::B M::A::q M::A::r", "M::A::audio M::A::q M::A::r"]);
+  });
+  it("a line to a redefined member joins the redefining one, and a redefined line is drawn once", async () => {
+    expect((await make("M::red", "interconnection")).lines).toEqual(["M::A::audio M::red::q M::A::r"]);
+    expect((await make("M::redact", "actionFlow")).lines).toEqual(["M::Chain start M::redact::a", "M::Chain M::redact::a M::Chain::b"]);
+    expect((await make("M::redline", "interconnection")).lines).toEqual(["M::redline::audio M::A::q M::A::r"]);
+  });
+  it("the usage's own succession may start at an inherited step, and there is one start", async () => {
+    const { doc, lines } = await make("M::own", "actionFlow");
+    expect(doc.nodes.filter((n) => n.locator?.kind === "start")).toHaveLength(1);
+    expect(lines).toEqual(["M::own M::Chain::b M::own::c", "M::own start M::own::c", "M::Chain start M::Chain::a", "M::Chain M::Chain::a M::Chain::b"]);
+  });
+  it("an inherited line is locked and is refused as inherited; an own line is not", async () => {
+    const { ix, doc, vmodel } = await make("M::own", "actionFlow");
+    expect(vmodel.edges.map((e) => e.locked !== undefined)).toEqual([false, false, true, true]);
+    const root = ix.findByQualifiedName("M::own")[0]!;
+    const res = resolveDiagram(doc, ix);
+    expect(doc.edges.map((e) => isInheritedIn(ix, res.get(e.id)!, root))).toEqual([false, false, true, true]);
+  });
+  it("what a use case inherits is marked although it stands beside the oval, and keeps its line", async () => {
+    const { vmodel } = await make("M::u", "general");
+    expect(vmodel.nodes[1]).toMatchObject({ inherited: { from: "M::U" }, props: { locked: "inherited" } });
+    expect(vmodel.edges).toMatchObject([{ style: "association", source: "n1", target: "n2" }]);
   });
 });
