@@ -6,6 +6,11 @@ use crate::lexer::Token;
 use crate::syntax_kind::SyntaxKind::{self, *};
 use std::string::String;
 
+/// A `//` comment without the spaces and tabs at its end; other characters are the author's.
+pub(super) fn trim_comment(text: &str) -> &str {
+    text.trim_end_matches([' ', '\t'])
+}
+
 /// One level of enclosing body: brackets open in the current member, and what it started with.
 #[derive(Default, Clone, Copy)]
 struct Frame {
@@ -159,7 +164,7 @@ impl<'a> Emitter<'a> {
                     }
                     let text = t.text(self.src);
                     if t.kind == LineComment {
-                        self.out.push_str(text.trim_end());
+                        self.out.push_str(trim_comment(text));
                         after_line_comment = true;
                     } else {
                         self.out.push_str(text);
@@ -212,13 +217,13 @@ impl<'a> Emitter<'a> {
             self.indent(l);
             return;
         }
+        let sp = spacing(&self.toks[p], &self.info[p], &self.toks[n], &self.info[n]);
         if any_comment {
-            if had_ws {
+            if !matches!(nk, Semi | Comma) && (had_ws || sp == Sp::One) {
                 self.out.push(' ');
             }
             return;
         }
-        let sp = spacing(&self.toks[p], &self.info[p], &self.toks[n], &self.info[n]);
         let space = match sp {
             Sp::One => true,
             Sp::Keep => had_ws,

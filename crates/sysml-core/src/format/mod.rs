@@ -138,7 +138,9 @@ fn shape(cst: &Cst) -> Vec<Item<'_>> {
             Ev::Exit => out.push(Item::Exit),
             Ev::E(SyntaxElement::Token(t)) => match t.kind {
                 SyntaxKind::Whitespace => {}
-                SyntaxKind::LineComment => out.push(Item::Tok(t.kind, t.text.trim_end())),
+                SyntaxKind::LineComment => {
+                    out.push(Item::Tok(t.kind, trivia::trim_comment(t.text)))
+                }
                 _ => out.push(Item::Tok(t.kind, t.text)),
             },
             Ev::E(SyntaxElement::Node(_)) => {}

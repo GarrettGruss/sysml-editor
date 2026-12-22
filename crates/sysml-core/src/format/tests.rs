@@ -330,3 +330,180 @@ fn short_bodies_kept() {
     let s = "part p {\n    constraint {\n        mass < limit\n    }\n}\n";
     assert_eq!(fmt(s), s);
 }
+
+/// Everything but whitespace, in order, from the lexer alone: a check that does not depend on
+/// the one inside `format_text`.
+fn words(s: &str) -> Vec<&str> {
+    crate::lexer::lex(s)
+        .into_iter()
+        .filter(|t| t.kind != SyntaxKind::Whitespace)
+        .map(|t| match t.kind {
+            SyntaxKind::LineComment => t.text(s).trim_end_matches([' ', '\t']),
+            _ => t.text(s),
+        })
+        .collect()
+}
+
+/// Comments, blank lines and line breaks at random token borders of fixture files: nothing but
+/// whitespace changes, the safety check never fires, and a second run changes nothing.
+#[test]
+fn comments_at_random_borders() {
+    const INSERTS: &[&str] = &[
+        "/* c */",
+        "// c\n",
+        "\n\n\n",
+        "\n",
+        "\t  ",
+        "//* x\n   y */",
+        " /* m\n\t m2  */ ",
+        "\r\n",
+        " // \u{e9} \r\n",
+        "\n/* own */\n",
+        "\n// own\n",
+    ];
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures");
+    let mut files = Vec::new();
+    collect(&root.join("sysml-v2-release"), &mut files);
+    collect(&root.join("sysml-v2-models"), &mut files);
+    let mut seed = 0x9E37_79B9_7F4A_7C15_u64;
+    let mut rnd = |n: usize| {
+        seed ^= seed << 13;
+        seed ^= seed >> 7;
+        seed ^= seed << 17;
+        (seed % n as u64) as usize
+    };
+    let mut bad = Vec::new();
+    let mut runs = 0;
+    for f in &files {
+        let Ok(src) = std::fs::read_to_string(f) else {
+            continue;
+        };
+        if src.is_empty() || src.len() > 6000 {
+            continue;
+        }
+        let d = Dialect::from_extension(f.extension().and_then(|e| e.to_str()).unwrap_or(""));
+        let toks = crate::lexer::lex(&src);
+        // Few inserts, so that most of the results still parse (a comment before a doc body is
+        // a syntax error).
+        let mut at: Vec<_> = (0..1 + toks.len() / 100)
+            .map(|_| (rnd(toks.len() + 1), rnd(INSERTS.len())))
+            .collect();
+        at.sort_unstable();
+        let mut text = String::new();
+        let mut from = 0;
+        for (i, ins) in at {
+            let to = toks.get(i).map_or(src.len(), |t| t.start);
+            text.push_str(&src[from..to]);
+            text.push_str(INSERTS[ins]);
+            from = to;
+        }
+        text.push_str(&src[from..]);
+        let opts = FormatOptions::default();
+        let out = match format_text(&text, d, &opts) {
+            Ok(o) => o,
+            Err(FormatError::Syntax { .. }) => continue,
+            Err(e) => {
+                bad.push(format!("{}: {e}", f.display()));
+                continue;
+            }
+        };
+        runs += 1;
+        if words(&text) != words(&out) {
+            bad.push(format!("{}: words differ", f.display()));
+        }
+        if format_text(&out, d, &opts).as_ref() != Ok(&out) {
+            bad.push(format!("{}: second run differs", f.display()));
+        }
+    }
+    assert!(files.is_empty() || runs > 100, "only {runs} runs");
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
+#[test]
+fn indent_unit_is_stable() {
+    // Continuation lines and expression bodies are indented by more than one unit; they must not
+    // decide the unit, or each run would indent deeper.
+    for s in [
+        "attribute x = f(a,\n b);\n",
+        "part p {\n  attribute x = a->collect {\n in y; y\n };\n  attribute z = a->collect {\n in y; y\n };\n}\n",
+        "/* a\n        b */ part p {\n   part x;\n}\n",
+    ] {
+        let o = format_text(s, Dialect::SysML, &FormatOptions::default()).unwrap();
+        let again = format_text(&o, Dialect::SysML, &FormatOptions::default()).unwrap();
+        assert_eq!(again, o);
+    }
+}
+
+#[test]
+fn comments_in_odd_places() {
+    // No space before `;` and `,` after a comment; the other rules hold next to a comment too.
+    assert_eq!(fmt("part x /* c */ ;\n"), "part x /* c */;\n");
+    assert_eq!(
+        fmt("attribute a/* c */:Real[/* m */0..*];\n"),
+        "attribute a /* c */ : Real[ /* m */0..*];\n"
+    );
+    assert_eq!(
+        fmt("action a {\nif x { action b; } else /* c */ if y { action d; }\n}\n"),
+        "action a {\n    if x {\n        action b;\n    } else /* c */ if y {\n        action d;\n    }\n}\n"
+    );
+    // Only comments.
+    assert_eq!(fmt("\n\n  // a\n\n\n\n  /* b */  "), "// a\n\n/* b */\n");
+    // A no-break space at the end of a comment is text.
+    assert_eq!(fmt("// a\u{a0}  \n"), "// a\u{a0}\n");
+}
+
+#[test]
+fn byte_order_mark_is_a_syntax_error() {
+    // The parser does not accept one, so the caller must take it off and put it back.
+    let r = format_text(
+        "\u{feff}part a;\n",
+        Dialect::SysML,
+        &FormatOptions::default(),
+    );
+    assert!(matches!(r, Err(FormatError::Syntax { .. })));
+}
+
+#[test]
+fn mixed_endings_tabs_and_long_lines() {
+    assert_eq!(
+        fmt("package P {\r\n \tpart a;\n  \t part b;\r\n}\n"),
+        "package P {\r\n    part a;\r\n    part b;\r\n}\r\n"
+    );
+    // The first line break goes away (the brace moves up); the one in the comment does not count.
+    let once = fmt("package P\r\n{ /* x\n y */\r\npart a;\r\n}\r\n");
+    assert_eq!(once, "package P { /* x\n y */\r\n    part a;\r\n}\r\n");
+    assert_eq!(fmt(&once), once);
+    // A line ending inside a comment is part of the comment.
+    assert_eq!(
+        fmt("part a;\r\n/* x\n y */\n"),
+        "part a;\r\n/* x\n y */\r\n"
+    );
+    let long = format!("attribute s = \"{}\";\n", "x  ".repeat(5000));
+    assert_eq!(fmt(&long), long);
+}
+
+/// Examples of D231 that the tests above do not hold: rules 3, 5, 6 and 9.
+#[test]
+fn more_rule_examples() {
+    assert_eq!(fmt("part def A;\n"), "part def A;\n");
+    assert_eq!(fmt("part x:>>y=3;\n"), "part x :>> y = 3;\n");
+    assert_eq!(fmt("part x  specializes   A;\n"), "part x specializes A;\n");
+    assert_eq!(
+        fmt("attribute n:Real default  =3;\n"),
+        "attribute n : Real default = 3;\n"
+    );
+    assert_eq!(fmt("attribute n:=3;\n"), "attribute n := 3;\n");
+    assert_eq!(
+        fmt("requirement def < 'R1' >  Mass;\n"),
+        "requirement def <'R1'> Mass;\n"
+    );
+    assert_eq!(
+        fmt("part def {\n  :>>x;\n}\n"),
+        "part def {\n  :>> x;\n}\n".replace("  ", "    ")
+    );
+    // A unit or an index is kept as written.
+    assert_eq!(
+        fmt("attribute a = 5[kg] + 5 [kg];\n"),
+        "attribute a = 5[kg] + 5 [kg];\n"
+    );
+}
