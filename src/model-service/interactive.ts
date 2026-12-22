@@ -412,14 +412,25 @@ export class ModelActions {
         item: i,
       }));
       const skipped = pre.skippedReadOnly ? `; ${pre.skippedReadOnly} in read-only files skipped` : "";
-      const chosen = await this.ui().pickMany(rows, { title: `Find and Replace: ${rows.length} change${rows.length === 1 ? "" : "s"}${skipped}`, placeHolder: "Untick what to keep, Enter to apply the rest", matchOnDescription: true, matchOnDetail: true });
+      const others = findReplaceOthers(pre);
+      const chosen = await this.ui().pickMany(rows, { title: `Find and Replace: ${rows.length} change${rows.length === 1 ? "" : "s"}${skipped}${others}`, placeHolder: "Untick what to keep, Enter to apply the rest", matchOnDescription: true, matchOnDetail: true });
       if (!chosen || chosen.length === 0) return undefined;
       const now = await this.service.previewFindReplace(o, project);
       if (!now.ok || key(now.items) !== key(shown)) continue;
       const r = await this.service.findReplace(o, new Set(chosen.map((c) => c.item.id)), undefined, project);
       const out = await this.report(r, r.ok ? r.description : "");
-      if (out.ok) void showInfo(`${out.description}. Undo with Ctrl+Z.`);
+      // With changes in other projects `report` has said it all, and that one undo restores everything.
+      if (out.ok && !dependentsMessage(out.followed ?? [], out.notUpdated ?? [])) void showInfo(`${out.description}. Undo with Ctrl+Z.`);
       return out;
     }
   }
+}
+
+/** What the preview says about the projects that depend on the changed one: references that follow, per project. */
+function findReplaceOthers(pre: { dependents?: readonly { name: string; references: number }[]; dependentsRefused?: string; notUpdated?: readonly string[] }): string {
+  const bits = (pre.dependents ?? []).filter((d) => d.references > 0).map((d) => `${d.references} reference${d.references === 1 ? "" : "s"} in ${d.name}`);
+  const out = bits.length ? `; also ${bits.join(", ")}` : "";
+  const refused = pre.dependentsRefused ? `; blocked: ${pre.dependentsRefused}` : "";
+  const unopen = pre.notUpdated?.length ? `; not updated (not open): ${pre.notUpdated.join(", ")}` : "";
+  return out + refused + unopen;
 }

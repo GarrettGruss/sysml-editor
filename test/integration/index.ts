@@ -114,7 +114,7 @@ export interface TestApi {
     /** The drill-down state the page of this diagram last got (path, Go Up, markers, unsaved). */
     inside(uri: vscode.Uri): { markers: string[]; path: { label: string; button: boolean }[]; canGoUp: boolean; unsaved: boolean } | undefined;
   };
-  dnd: { handleDrag(source: readonly ModelNode[], data: vscode.DataTransfer): void; handleDrop(target: ModelNode | undefined, data: vscode.DataTransfer): Promise<void> };
+  dnd: { handleDrag(source: readonly ModelNode[], data: vscode.DataTransfer): void; draggedRows(handles: readonly string[]): readonly unknown[]; handleDrop(target: ModelNode | undefined, data: vscode.DataTransfer): Promise<void> };
   requirements: {
     open(scope: ReqScope, view?: "table" | "matrix" | "document" | "configurations"): Promise<void>;
     close(scope: ReqScope): Promise<void>;

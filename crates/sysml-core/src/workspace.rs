@@ -98,6 +98,9 @@ pub struct Workspace {
     /// Name to the workspace slots that refer to it (the name-to-files reverse index).
     referrers: HashMap<String, Vec<u32>>,
     revision: u64,
+    /// URI prefix of the project's own files, when the workspace also holds those of its open
+    /// dependencies: their elements come after the project's own ones of the same name.
+    home: Option<String>,
 }
 
 impl Workspace {
@@ -112,7 +115,21 @@ impl Workspace {
             declared: HashMap::new(),
             referrers: HashMap::new(),
             revision: 0,
+            home: None,
         }
+    }
+
+    /// The URI (with a trailing slash) of the project this workspace is the model of; set before
+    /// documents are added.
+    pub fn set_home(&mut self, prefix: String) {
+        self.home = Some(prefix);
+    }
+
+    /// Whether the document belongs to a dependency (always false without a home).
+    pub fn is_dependency_doc(&self, doc: u32) -> bool {
+        self.home
+            .as_ref()
+            .is_some_and(|h| !self.is_library_doc(doc) && !self.uri(doc).starts_with(h.as_str()))
     }
 
     /// Bumped on every change; caches built from the workspace are valid for one revision.
@@ -395,15 +412,25 @@ impl Workspace {
         let mut roots = HashMap::new();
         let mut by_qn = HashMap::new();
         index_tree(slot, &d.tree, &mut roots, &mut by_qn);
+        let (docs, home) = (&self.docs, self.home.as_deref());
+        // The project's own documents first, then in the order they came.
+        let order = |e: &Eid| {
+            let late = home.is_some_and(|h| {
+                docs[(e.doc - base) as usize]
+                    .as_ref()
+                    .is_some_and(|d| !d.uri.starts_with(h))
+            });
+            (late, e.doc)
+        };
         for (k, v) in roots {
             let list = self.roots.entry(k).or_default();
             list.extend(v);
-            list.sort_by_key(|e| e.doc);
+            list.sort_by_key(order);
         }
         for (k, v) in by_qn {
             let list = self.by_qn.entry(k).or_default();
             list.extend(v);
-            list.sort_by_key(|e| e.doc);
+            list.sort_by_key(order);
         }
         for n in &d.declared {
             *self.declared.entry(n.clone()).or_insert(0) += 1;

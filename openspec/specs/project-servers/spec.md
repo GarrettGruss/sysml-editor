@@ -59,6 +59,13 @@ A model request or agent tool call SHALL run in the project given by its `projec
 - **WHEN** the same call is made while a file of the first project is the active editor
 - **THEN** it is refused in the same way
 
+### Requirement: Project named with one model
+While all folders share one model, a write call that names a `project` SHALL be refused with no change when it would change a file of another project or when no single open project has that name.
+
+#### Scenario: Setting off
+- **WHEN** `sysml.project.separateModels` is off, both projects declare `Core`, and an agent creates an element in `Core` with the project whose `Core` is not the one found
+- **THEN** the call is refused and neither project changes
+
 ### Requirement: Calls that list
 A tool call that lists files, diagrams, elements or problems and names no project SHALL answer for every project, each result with its project.
 
@@ -131,6 +138,43 @@ Renaming an element SHALL update its references in the files and diagrams of eve
 - **WHEN** the new name would make a name in A resolve to another element
 - **THEN** the rename is refused, names project A, and changes nothing
 
+### Requirement: Find and Replace across open projects
+A Find and Replace that changes names SHALL update the references, diagrams and diagram lists of every open project that depends on the changed project, for all names in one step, in one edit that one undo reverses. A replacement in documentation text SHALL change nothing in dependents.
+
+#### Scenario: Several names in one reference
+- **WHEN** a replacement renames `Motor` and its part `motorShaft` in B, and project A writes `Lib::Motor::motorShaft`
+- **THEN** the preview names A with its reference count, A's text and diagrams use both new names, nothing becomes unresolved, and one undo restores both projects
+
+#### Scenario: Dependent with unsaved text
+- **WHEN** a file of A has unsaved text and refers to a replaced name of B
+- **THEN** the reference is updated in the editor's text and the unsaved text is kept
+
+#### Scenario: Dependent that cannot follow
+- **WHEN** a new name would make a name in A resolve to another element
+- **THEN** the preview says that A blocks it, and applying it is refused with A's name and no change
+
+#### Scenario: Documentation only
+- **WHEN** the replaced text occurs only in documentation of B
+- **THEN** no file of A changes and no project A is reported
+
+### Requirement: Equal names in a project and its dependency
+Where a project and its dependency both declare a qualified name, an operation in the project SHALL act on the project's own element, and an edit of the dependency's element SHALL leave the project's own element, its references and its diagram nodes unchanged. The editor SHALL show a problem on the project's package and on a diagram that lists the dependency's file and shows the project's element of such a name.
+
+#### Scenario: Rename in the dependency
+- **WHEN** `Core::Frame` of B is renamed while A, which depends on B, has its own `Core::Frame` on a diagram
+- **THEN** A's text and the node on its diagram are unchanged
+
+#### Scenario: Add the dependency's element to a diagram
+- **WHEN** a user adds B's `Core::Frame` to a diagram of A by drag, command or Display Related Elements
+- **THEN** it is not added, and the message names both files
+
+### Requirement: Dependency files in a diagram
+A diagram SHALL name a file of another project in `sources` as the name in that project's manifest followed by the path inside the project, in the editor and on the command line alike, and never by a path of the machine. Diagrams with older entries SHALL still open.
+
+#### Scenario: Folder with another name
+- **WHEN** project `lib` lies in a folder named `lib-checkout` and its element is added to a diagram of A
+- **THEN** `sources` contains `lib/model.sysml`
+
 ### Requirement: Delete across open projects
 Deleting an element SHALL list its uses in every open project that depends on its project, with the project of each, before the user confirms and in the result.
 
@@ -139,7 +183,7 @@ Deleting an element SHALL list its uses in every open project that depends on it
 - **THEN** the confirmation lists the two uses and names project A
 
 ### Requirement: Dependents that are not open
-The result of a rename or delete SHALL name each project inside the workspace folders that is not loaded and depends on the changed project, as not updated.
+The result of a rename, a delete or a Find and Replace of names SHALL name each project inside the workspace folders that is not loaded and depends on the changed project, as not updated.
 
 #### Scenario: Project below another project
 - **WHEN** an element of B is renamed and a folder inside project A holds a manifest with a dependency on B that is not loaded
@@ -152,6 +196,10 @@ An edit that would move or copy content from one project to another SHALL be ref
 - **WHEN** a user drags an element from one project to a package of another
 - **THEN** the move is refused and nothing changes
 
+#### Scenario: Move that breaks a reference elsewhere
+- **WHEN** a user drags an element of B to another package of B and project A refers to it once by its qualified name
+- **THEN** the element is moved, no file of A changes, and the message says that one use in A no longer resolves
+
 ### Requirement: Undo with several projects
 Undo of a model edit SHALL restore the files of that edit, whichever project was edited since.
 
@@ -160,17 +208,28 @@ Undo of a model edit SHALL restore the files of that edit, whichever project was
 - **THEN** both projects have their original text
 
 ### Requirement: Adding and removing folders
-Adding or removing a workspace folder SHALL add or remove its project without a restart of the server and without a change to other projects.
+While several projects are open before and after the change, adding or removing a workspace folder SHALL add or remove its project without a restart of the server and without a change to other projects.
 
 #### Scenario: Remove a folder
 - **WHEN** a workspace folder is removed
 - **THEN** its problems disappear, its element IDs are saved, and other projects are unchanged
 
+### Requirement: From one project to several and back
+When a workspace folder, a `sysml.toml` or a setting changes a window from one project to several, or back, the editor SHALL ask once to reload the window, and SHALL keep the model layout it started with until then. It SHALL NOT ask at start.
+
+#### Scenario: Second manifest
+- **WHEN** a window has one project and a `sysml.toml` is created that makes a second one
+- **THEN** a message asks to reload the window, once, and after the reload each project has its own model
+
+#### Scenario: Manifest deleted
+- **WHEN** one of two manifests is deleted
+- **THEN** a message asks to reload the window
+
 ### Requirement: Manifests created and deleted
-Creating or deleting a `sysml.toml` SHALL move the files below it to the project they now belong to, keeping their element IDs and open buffers.
+While several projects are open before and after the change, creating or deleting a `sysml.toml` SHALL move the files below it to the project they now belong to without a restart, keeping their element IDs and open buffers.
 
 #### Scenario: New manifest
-- **WHEN** a `sysml.toml` is created in a subfolder of a workspace folder that has no manifest
+- **WHEN** a window has several projects and a `sysml.toml` is created in a subfolder of a workspace folder that has no manifest
 - **THEN** the files below it form a project of their own and their element IDs are unchanged
 
 ### Requirement: Model view with several projects

@@ -670,6 +670,9 @@ export function interactionTests(c: Ctx): Test[] {
       const car = childOf(await rootOf("Vehicle"), "Car");
       const dt = new vscode.DataTransfer();
       api.dnd.handleDrag([wheel, car], dt);
+      // A webview gets only the handles of the dragged rows from VS Code: they stand for the same elements.
+      assert.strictEqual(api.dnd.draggedRows([`1/${wheel.id}`, `1/${car.id}`]).length, 2, "the rows of the drag");
+      assert.strictEqual(api.dnd.draggedRows(["1/other"]).length, 0, "rows of another drag");
       assert.deepStrictEqual(JSON.parse(String(await dt.get(ELEMENT_MIME)!.asString())), ["Vehicle::Wheel", "Vehicle::Car"]);
       assert.strictEqual(await dt.get("text/plain")!.asString(), "Vehicle::Wheel\nVehicle::Car");
     }],

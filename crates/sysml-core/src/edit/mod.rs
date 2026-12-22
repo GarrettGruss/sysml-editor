@@ -124,17 +124,32 @@ pub struct Remaining {
     pub locations: Vec<delete_impact::Location>,
 }
 
+/// One declared name that a plan changes.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RenamedName {
+    pub uri: String,
+    /// Where the name starts in the file before the plan.
+    pub start: usize,
+    pub new_name: String,
+}
+
 /// What an open dependent project must follow when a plan is applied to the project it depends on
 /// (design D247). Offsets are byte offsets in the text of `uri` before the plan.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Followable {
-    /// The element whose name starts at `name_start` is renamed to `new_name`.
+    /// Elements whose declared names start at the given places get new names, all in one step (a
+    /// rename has one, Find and Replace any number).
     Rename {
-        uri: String,
-        name_start: usize,
-        new_name: String,
+        names: Vec<RenamedName>,
         /// The edits of the rename alone (a plan of several steps holds more).
         edits: Vec<TextEdit>,
+    },
+    /// The element that spans `start..end` is moved to another owner: a dependent changes nothing,
+    /// its references that no longer resolve are reported.
+    Move {
+        uri: String,
+        start: usize,
+        end: usize,
     },
     /// The element that spans `start..end` is deleted.
     Delete {
@@ -884,6 +899,19 @@ impl Project {
         self.docs.iter().find(|d| d.uri == uri)
     }
 
+    /// The element with qualified name `qn`; of equal names in this project and in a dependency
+    /// (or another project), this project's own one. The standard library's comes before both.
+    pub fn own_first(&self, qn: &str) -> Option<Eid> {
+        let all = self.ws.with_qualified_name(qn);
+        if let Some(&e) = all.first().filter(|e| self.ws.is_library(**e)) {
+            return Some(e);
+        }
+        all.iter()
+            .copied()
+            .find(|e| self.doc_of(*e).is_some())
+            .or_else(|| all.first().copied())
+    }
+
     pub fn doc_of(&self, id: Eid) -> Option<&Doc> {
         self.docs.iter().find(|d| d.slot == id.doc)
     }
@@ -892,7 +920,8 @@ impl Project {
     /// elements (they have no planner ID; they can only be referred to, never edited).
     pub fn eid_of_id(&self, id: &str) -> Option<Eid> {
         if let Some(qn) = id.strip_prefix("qn:") {
-            return self.ws.with_qualified_name(qn).first().copied();
+            // Of equal names in this project and a dependency, the project's own one.
+            return self.own_first(qn);
         }
         let &(d, el) = self.by_id.get(id)?;
         Some(Eid {

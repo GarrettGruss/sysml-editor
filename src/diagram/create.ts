@@ -7,7 +7,7 @@ import { isVisible } from "../tree/tree-model.js";
 import { inheritedMembers, ownNames, supertypeLevels } from "../shared/model/inherited.js";
 import type { DiagramDocument, DiagramEdge, DiagramKind, DiagramNode } from "../shared/diagram-format.js";
 import { endElement, relationOf, type Relation } from "./relations.js";
-import { makeSourceMapper, ownedCandidates, ownedStatements, resolveReference, referenceFor, resolveDiagram, type Resolution, type ResolveOptions, type SourceMapper } from "./resolve.js";
+import { makeSourceMapper, ownedCandidates, ownedStatements, resolveReference, referenceFor, resolveDiagram, shadowedBy, type Resolution, type ResolveOptions, type SourceMapper } from "./resolve.js";
 import { referenceKey } from "../shared/reference-key.js";
 import { splitQualified } from "../shared/model/names.js";
 import { buildViewModel, edgeStyleOf } from "./view-model.js";
@@ -374,11 +374,17 @@ export function addElement(doc: DiagramDocument, index: ModelReader, element: El
   const key = referenceKey(ref);
   const existing = [...doc.nodes, ...doc.edges].find((i) => referenceKey(i) === key);
   if (existing) return { doc, id: existing.id, added: false };
+  // An element of a dependency whose name the diagram's project declares too would be drawn as the project's own one (#996).
+  if (opts.sourceOf?.foreign?.(element.uri) && shadowedBy(doc, index, [element], opts)) return { doc, added: false };
   if (parentNodeId !== undefined && !doc.nodes.some((n) => n.id === parentNodeId)) throw new Error(`No node ${parentNodeId}`);
 
   const sourceOf = opts.sourceOf ?? makeSourceMapper();
   const src = sourceOf(element.uri);
-  const sources = doc.sources.includes(src) ? doc.sources : [...doc.sources, src].sort();
+  // Old files hold a path of the machine, or an empty string, for an element of a dependency: the stable name replaces them (#996).
+  const legacy = makeSourceMapper()(element.uri);
+  const stale = (s: string) => s === "" || (src !== legacy && s === legacy);
+  const kept = doc.sources.filter((s) => !stale(s) || s === src);
+  const sources = kept.includes(src) ? kept : [...kept, src].sort();
 
   const rel = relationOf(element, index);
   if (rel) {

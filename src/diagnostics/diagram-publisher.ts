@@ -2,7 +2,7 @@ import * as vscode from "vscode";
 import { crossingStore } from "../diagram/crossing-store.js";
 import { parseDiagram, VERSION_2_MESSAGE } from "../shared/diagram-format.js";
 import { DEFAULT_MAX_ELEMENTS, lintDiagram, type CrossingSeverity } from "../diagram/lint.js";
-import { makeSourceMapper } from "../diagram/resolve.js";
+import { workspaceSourceMapper } from "../diagram/source-mapper.js";
 import { readerFor, type ModelReader } from "../shared/model/reader.js";
 
 import { indexUsable, planFileChange, planIndexChange, runBatched } from "./lint-plan.js";
@@ -33,7 +33,7 @@ export function registerDiagramDiagnostics(index: ModelReader, ready: () => Prom
         return void collection.set(uri, [d]);
       }
       const maxElements = vscode.workspace.getConfiguration("sysml.diagram").get<number>("maxElements", DEFAULT_MAX_ELEMENTS);
-      const sourceOf = makeSourceMapper(vscode.workspace.getWorkspaceFolder(uri)?.uri.toString(), uri.toString());
+      const sourceOf = workspaceSourceMapper(uri, uri.toString());
       if (disposed) return;
       const lint = vscode.workspace.getConfiguration("sysml.diagram.lint");
       const measured = crossingStore.get(uri.toString());

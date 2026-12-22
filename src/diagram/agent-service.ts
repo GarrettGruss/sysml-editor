@@ -16,12 +16,13 @@ import { makeIndexFilter } from "../util/exclude.js";
 import { sourceMatches } from "../shared/edit/hash.js";
 import { writeIfUnchanged } from "./agent-guards.js";
 import { createDiagramFile, writeDiagramFile } from "./write-uri.js";
-import { makeSourceMapper, type SourceMapper } from "./resolve.js";
+import type { SourceMapper } from "./resolve.js";
+import { workspaceSourceMapper } from "./source-mapper.js";
 
 const decoder = new TextDecoder();
 const encoder = new TextEncoder();
 
-const sourceMapperFor = (uri: vscode.Uri): SourceMapper => makeSourceMapper(vscode.workspace.getWorkspaceFolder(uri)?.uri.toString(), uri.toString());
+const sourceMapperFor = (uri: vscode.Uri): SourceMapper => workspaceSourceMapper(uri, uri.toString());
 
 
 /** A layout decision with the two bars it was made on. */

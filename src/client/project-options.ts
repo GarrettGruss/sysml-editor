@@ -70,6 +70,21 @@ export function severalProjects(enabled: boolean, folders: readonly string[], ha
   return found >= 2;
 }
 
+/**
+ * Tells the user when the window should be reloaded because it went from one project to several or back (the readers are built once).
+ * `check` is called on every change of a folder, a manifest or the setting; `ask` runs once for a change, not again while it lasts, and not
+ * when the window is back at what it started with.
+ */
+export function layoutNotice(started: boolean, several: () => boolean, ask: () => void): () => void {
+  let known = started;
+  return () => {
+    const now = several();
+    if (now === known) return;
+    known = now;
+    if (now !== started) ask();
+  };
+}
+
 /** Whether a settings change needs the server restarted (these are read once, at initialization). */
 export function affectsServerOptions(affects: (key: string) => boolean): boolean {
   return ["sysml.exclude", "sysml.libraryPaths", "sysml.project.ignoreManifest", "sysml.inlayHints"].some(affects);
@@ -96,6 +111,17 @@ export function dependencyFolders(r: ProjectsReply | undefined): string[] {
   const out = new Set<string>();
   for (const p of r?.projects ?? []) for (const d of p.dependencies) if (d.root && !open.some((o) => sameFolder(o, d.root!))) out.add(d.root);
   return [...out];
+}
+
+/** The projects and every dependency with a folder, by manifest name: what a file of another project is named by (`sources` of a diagram). */
+export function namedProjects(r: ProjectsReply | undefined): { root: string; name: string }[] {
+  const out: { root: string; name: string }[] = [];
+  const add = (root: string | null | undefined, name: string | null | undefined): void => {
+    if (root && !out.some((o) => sameFolder(o.root, root))) out.push({ root, name: name || path.basename(root) });
+  };
+  for (const p of r?.projects ?? []) add(p.root, p.name);
+  for (const p of r?.projects ?? []) for (const d of p.dependencies) add(d.root, d.name);
+  return out;
 }
 
 /** Arguments of `sysml init` for the "Initialise SysML Project" command (D159, D161). */

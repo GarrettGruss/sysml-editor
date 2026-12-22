@@ -597,3 +597,128 @@ fn a_delete_drops_the_deleted_names_from_the_list_of_a_dependent() {
     );
     assert_eq!(done.reports[0].uses, 1);
 }
+
+#[test]
+fn find_replace_of_names_follows_like_a_rename_and_text_only_does_not() {
+    let pb = project(&[("b/lib.sysml", B)]);
+    let op = |scope: &str| Op::FindReplace {
+        find: "Wheel".into(),
+        replace: "Tyre".into(),
+        scope: Some(scope.into()),
+        match_case: None,
+        whole_word: None,
+        only: None,
+    };
+    let plan = pb.plan(&op("names")).unwrap();
+    assert_eq!(plan.follows.len(), 1);
+    let a = "package App {\n\tpart car : Lib::Wheel;\n}\n";
+    let mut deps = Dependents::new(vec![input(
+        "A",
+        &[("a/app.sysml", a)],
+        &[("b/lib.sysml", B)],
+        &[],
+    )]);
+    deps.step(&plan).unwrap();
+    let done = deps.finish();
+    assert_eq!(done.reports[0].references, 1);
+    assert!(done.files[0].1.contains("Lib::Tyre"), "{:?}", done.files);
+    // Text in documentation alone follows nowhere.
+    let with_doc = "package Lib {\n\tpart def Wheel { doc /* a Wheel here */ }\n}\n";
+    let pd = project(&[("b/lib.sysml", with_doc)]);
+    let plan = pd.plan(&op("documentation")).unwrap();
+    assert!(plan.follows.is_empty());
+}
+
+#[test]
+fn find_replace_follows_several_names_in_one_reference() {
+    let b = "package MotorLib {\n\tpart def Motor { part motorShaft; }\n\tpart def Axle;\n}\n";
+    let pb = project(&[("b/lib.sysml", b)]);
+    let plan = pb
+        .plan(&Op::FindReplace {
+            find: "motor".into(),
+            replace: "engine".into(),
+            scope: Some("names".into()),
+            match_case: None,
+            whole_word: None,
+            only: None,
+        })
+        .unwrap();
+    let a = "package App {\n\tpart m : MotorLib::Motor;\n\tref part s :> m.motorShaft;\n\tref part t :> MotorLib::Motor::motorShaft;\n}\n";
+    let v1 = r#"{"version":1,"kind":"general","root":"App","sources":[],"nodes":[{"id":"n1","ref":"MotorLib::Motor::motorShaft","x":0,"y":0}],"edges":[]}"#;
+    let v2 = r#"{"version":2,"kind":"general","root":{"hint":"App"},"sources":[],"nodes":[{"key":"n1","hint":"MotorLib::Motor::motorShaft"}],"edges":[]}"#;
+    let mut deps = Dependents::new(vec![input(
+        "A",
+        &[("a/app.sysml", a)],
+        &[("b/lib.sysml", b)],
+        &[("a/one.sysmld", v1), ("a/two.sysmld", v2)],
+    )]);
+    deps.step(&plan).map_err(|r| r.refused).unwrap();
+    let done = deps.finish();
+    assert_eq!(done.reports[0].references, 6);
+    let all: String = done.files.iter().map(|f| f.1.as_str()).collect();
+    assert!(!all.to_lowercase().contains("motor"), "{all}");
+}
+
+#[test]
+fn a_rename_leaves_the_diagram_nodes_of_an_own_element_with_the_same_name() {
+    let b = "package Core {\n\tpart def Frame;\n\tpart def Leg;\n}\n";
+    let a = "package Core {\n\tpart def Frame;\n}\n";
+    let d = r#"{"version":1,"kind":"general","root":"Core","sources":[],"nodes":[{"id":"n1","ref":"Core::Frame","x":0,"y":0},{"id":"n2","ref":"Core::Leg","x":0,"y":0}],"edges":[]}"#;
+    let pb = project(&[("b/lib.sysml", b)]);
+    let after = |qn: &str, new: &str| {
+        let plan = pb
+            .plan(&Op::Rename {
+                id: id_of(&pb, qn),
+                new_name: new.into(),
+            })
+            .unwrap();
+        let mut deps = Dependents::new(vec![input(
+            "A",
+            &[("a/app.sysml", a)],
+            &[("b/lib.sysml", b)],
+            &[("a/one.sysmld", d)],
+        )]);
+        deps.step(&plan).map_err(|r| r.refused).unwrap();
+        deps.finish().files
+    };
+    assert!(after("Core::Frame", "Chassis").is_empty());
+    // The package: only the node of the dependency's element follows.
+    let files = after("Core", "Kern");
+    assert!(files[0].1.contains("Kern::Leg"), "{files:?}");
+    assert!(files[0].1.contains("\"Core::Frame\""), "{files:?}");
+}
+
+#[test]
+fn a_reference_to_an_own_element_with_the_same_name_does_not_block_a_rename() {
+    let b = "package Core {\n\tpart def Frame;\n}\n";
+    let a = "package Core {\n\tpart def Frame;\n\tpart def Body :> Frame;\n\tpart c : Core::Frame;\n}\n";
+    let pb = project(&[("b/lib.sysml", b)]);
+    let plan = pb
+        .plan(&Op::Rename {
+            id: id_of(&pb, "Core::Frame"),
+            new_name: "Chassis".into(),
+        })
+        .unwrap();
+    let mut deps = Dependents::new(vec![input(
+        "A",
+        &[("a/app.sysml", a)],
+        &[("b/lib.sysml", b)],
+        &[],
+    )]);
+    deps.step(&plan).map_err(|r| r.refused).unwrap();
+    assert!(deps.finish().edits.is_empty());
+    // Nor is it a use that a delete leaves behind.
+    let plan = pb
+        .plan(&Op::Delete {
+            id: id_of(&pb, "Core::Frame"),
+        })
+        .unwrap();
+    let mut deps = Dependents::new(vec![input(
+        "A",
+        &[("a/app.sysml", a)],
+        &[("b/lib.sysml", b)],
+        &[],
+    )]);
+    deps.step(&plan).map_err(|r| r.refused).unwrap();
+    assert!(deps.finish().reports.is_empty());
+}

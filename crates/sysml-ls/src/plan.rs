@@ -445,8 +445,22 @@ impl Server {
                     match_case: flag("matchCase"),
                     whole_word: flag("wholeWord"),
                 };
-                serde_json::to_value(project.preview_find_replace(&opts))
-                    .map_err(|e| (ErrorCode::InternalError, e.to_string()))
+                let mut out = serde_json::to_value(project.preview_find_replace(&opts))
+                    .map_err(|e| (ErrorCode::InternalError, e.to_string()))?;
+                if out["ok"] == Value::Bool(true) {
+                    let op = sysml_core::edit::Op::FindReplace {
+                        find: opts.find.clone(),
+                        replace: opts.replace.clone(),
+                        scope: o.get("scope").and_then(Value::as_str).map(String::from),
+                        match_case: Some(opts.match_case),
+                        whole_word: Some(opts.whole_word),
+                        only: None,
+                    };
+                    if let Value::Object(m) = &mut out {
+                        m.extend(self.find_replace_dependents(mi, &project, &op));
+                    }
+                }
+                Ok(out)
             }
             Some("deleteImpact") => {
                 let dir = self.directory(mi);

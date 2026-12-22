@@ -272,7 +272,16 @@ pub(super) fn plan_move_member(
             format!(" to {}", p.describe(owner))
         }
     );
-    let plan = p.finish(edits, &[element, owner], description)?;
+    let mut plan = p.finish(edits, &[element, owner], description)?;
+    if !same_owner {
+        // Another owner changes the qualified name: the projects that depend on this one are only
+        // told which of their references no longer resolve (#995).
+        plan.follows.push(super::Followable::Move {
+            uri: doc.uri.clone(),
+            start: el.span.start,
+            end: el.span.end,
+        });
+    }
     if !skip_resolution_check {
         let texts = p.validate(&plan.edits)?;
         check_resolution_preserved(p, &plan.edits, &texts, None)?;

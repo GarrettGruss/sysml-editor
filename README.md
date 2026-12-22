@@ -201,7 +201,7 @@ Three settings tune the tree and apply at once: `sysml.tree.sort` (`source` or `
 
 Selecting an element in the tree also selects its node in every open diagram that shows it (selection only; no diagram is changed or saved; `sysml.tree.selectInDiagrams`). Toggles for what the tree lists: `sysml.tree.showMemberships` (imports and exposes), `sysml.tree.showStandardLibraries`, `sysml.tree.showUserLibraries` and `sysml.tree.showRootNamespaces`. A **Libraries** category lists the standard library and the user library folders, which are read-only. **SysML: Add Library Folder...** (also on a folder in the tree) records a workspace folder, or a folder inside one, in the workspace setting `sysml.libraries.folders`; nothing is written into the model. Editor commands and agent tools refuse to edit a file in a library folder with a message; the files themselves stay writable on disk.
 
-Drag an element in the tree onto another element to move its declaration there. It is saved at once and one Undo reverses it; a target that cannot own it, a move into the element itself or its own content, or a library is refused with a message and nothing changes.
+Drag an element in the tree onto another element to move its declaration there. It is saved at once and one Undo reverses it; a target that cannot own it, a move into the element itself or its own content, or a library is refused with a message and nothing changes. To add an element to a diagram, drag it from the tree onto the canvas and hold Shift while you drop (VS Code gives a drop to an editor of this kind only with Shift), or use **Add to Active Diagram**.
 
 ![The SysML Model tree with the Properties panel below it](docs/images/model-tree.png)
 

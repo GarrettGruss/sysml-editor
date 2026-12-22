@@ -36,6 +36,12 @@ export interface FindReplacePreview {
   skippedReadOnly: number;
   /** Files with syntax errors (or not yet checked) that hold matches and are skipped. */
   skippedFiles: string[];
+  /** Open projects that depend on this one and follow the renamed names (references per project). */
+  dependents?: import("./types.js").FollowedProject[];
+  /** Why a dependent cannot follow: the replacement is then refused. */
+  dependentsRefused?: string;
+  /** Dependent projects that are not open and cannot follow. */
+  notUpdated?: string[];
 }
 
 export interface FindReplaceRefusal {

@@ -897,6 +897,7 @@ package SysMLEditorMcp {
         doc /* Act in the requirements editor of a package or file (open, switch view, click, input, key, drag in the table of contents, mouse, export the matrix) and observe it. Needs the setting sysml.agent.uiControl on in a trusted workspace; every call is logged. Served by: Extension host (src/agent-tools/ui-tools.ts, ui-driver.ts, ui-support.ts); the Rust core refuses it, so VS Code must be open on the workspace. */
         @AgentTool { toolName = "sysml_ui_requirements"; category = ToolCategory::editor; }
         in 'package' : String [0..1] { doc /* Qualified name of the package scope. Optional. */ }
+        in project : String [0..1] { doc /* With several projects open: the root folder, or the name when only one has it, of the project that holds the package. Needed when more than one declares it. Optional. */ }
         in file : String [0..1] { doc /* Path of a .sysml file scope, inside the workspace. Optional. */ }
         in 'action' : String { doc /* What to do: open, view, click, input, key, dragToc, mouse, exportMatrix or observe. */ }
         in 'view' : String [0..1] { doc /* View to open or switch to: table, matrix or document. Optional. */ }

@@ -284,7 +284,11 @@ pub(super) fn plan_rename(p: &Project, element: Eid, new_name: &str) -> PlanResu
         .qualified_name
         .as_ref()
         .map(|qn| p.ws.with_qualified_name(qn))
-        .unwrap_or_default();
+        .unwrap_or_default()
+        .into_iter()
+        // An element of the same name in a dependency (another project) is another element.
+        .filter(|&d| d == element || p.doc_of(d).is_some())
+        .collect::<Vec<_>>();
     let decls: Vec<Eid> = if all.len() > 1 && all.contains(&element) {
         all
     } else {
@@ -404,9 +408,11 @@ pub(super) fn plan_rename(p: &Project, element: Eid, new_name: &str) -> PlanResu
     attach_rename_diagrams(&mut plan, p, &scan, el.qualified_name.as_deref(), new_name);
     if el.qualified_name.is_some() {
         plan.follows.push(super::Followable::Rename {
-            uri: p.ws.uri(element.doc).to_string(),
-            name_start: name_span.start,
-            new_name: new_name.to_string(),
+            names: vec![super::RenamedName {
+                uri: p.ws.uri(element.doc).to_string(),
+                start: name_span.start,
+                new_name: new_name.to_string(),
+            }],
             edits: plan.edits.clone(),
         });
     }
@@ -414,7 +420,7 @@ pub(super) fn plan_rename(p: &Project, element: Eid, new_name: &str) -> PlanResu
 }
 
 /// The version 1 diagram files, the `diagrams.toml` lists (and, in a dependent, the version 2 hints) that follow a rename.
-pub(super) fn attach_rename_diagrams(
+fn attach_rename_diagrams(
     plan: &mut Plan,
     p: &Project,
     scan: &super::refscan::Scan,
@@ -449,6 +455,6 @@ fn unjudged_position(text: &str, off: usize) -> (usize, usize) {
 }
 
 /// Whether several declarations of one name are parts of one element (a package split over files).
-fn is_namespace(kind: &str) -> bool {
+pub(super) fn is_namespace(kind: &str) -> bool {
     kind.ends_with("package") || kind == "namespace"
 }

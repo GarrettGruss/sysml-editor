@@ -283,6 +283,27 @@ pub(super) fn map_prefix(old: &[String], next: &[String], s: &str) -> Option<Str
     Some(join_qn(&all))
 }
 
+/// `s` with every segment renamed whose qualified name (`seg_key`) is in `rename`.
+pub(super) fn map_names(
+    rename: &std::collections::HashMap<String, String>,
+    s: &str,
+) -> Option<String> {
+    let segs = split_qualified(s);
+    let mut changed = false;
+    let out: Vec<String> = segs
+        .iter()
+        .enumerate()
+        .map(|(i, seg)| match rename.get(&segs[..=i].join("\0")) {
+            Some(n) => {
+                changed = true;
+                n.clone()
+            }
+            None => seg.clone(),
+        })
+        .collect();
+    changed.then(|| join_qn(&out))
+}
+
 /// The nearest named owner's qualified name.
 pub(super) fn named_owner_qn(p: &Project, e: crate::workspace::Eid) -> Option<String> {
     let mut o = p.ws.owner(e);
@@ -550,12 +571,7 @@ pub(super) fn attach(plan: &mut Plan, p: &Project, map: Option<Mapping>) {
 /// The qualified names a version 2 diagram keeps for elements without an ID (those of a dependency,
 /// D165): `hint` of the root, nodes and edges, and `sources`. A rename of the element rewrites them.
 /// `renames` holds the old and new name (as segments) of each.
-pub(super) fn attach_v2_hints(
-    plan: &mut Plan,
-    p: &Project,
-    renames: &[(Vec<String>, Vec<String>)],
-) {
-    let map = |s: &str| renames.iter().find_map(|(o, n)| map_prefix(o, n, s));
+pub(super) fn attach_v2_hints(plan: &mut Plan, p: &Project, map: &dyn Fn(&str) -> Option<String>) {
     let fix = |r: &mut diagram::ElementRef| -> bool {
         if r.id.is_some() {
             return false;

@@ -4,6 +4,9 @@
  * `agent-tools/ui-support.ts`.
  */
 import * as vscode from "vscode";
+import { existsSync } from "node:fs";
+import { isLibraryUri } from "./shared/model/library-uri.js";
+import { projectNameOf, projectOf, type ModelReader } from "./shared/model/reader.js";
 import {
   type AnswerOutcome, type CommandOutcome, type DiagramGesture, type DiagramObservation, type RequirementsAction, type RequirementsObservation, type RequirementsScopeArg,
   type HighlightOutcome, type HighlightTarget, type ScreenshotTarget, type UserEvent, type TreeNodeInfo, type TreeOutcome, type UiAnswer, type UiDriver, type UiGate, type UiPrompt, type UiState,
@@ -41,6 +44,8 @@ function dirtyFiles(only?: vscode.Uri): string[] {
 const COMMAND_WAIT_MS = 15_000;
 
 export interface UiDriverDeps {
+  /** The server's model, to tell which projects declare a name. */
+  reader?: { index: ModelReader };
   diagrams: DiagramEditorProvider;
   requirements: RequirementsEditor;
   newEntry(): NewEntryTestApi | undefined;
@@ -116,6 +121,24 @@ export class VsCodeUiDriver implements UiDriver, vscode.Disposable {
     } finally {
       this.action.leave();
     }
+  }
+
+  fileExists(absolutePath: string): boolean {
+    // A new diagram that is not saved yet is only in its editor.
+    return existsSync(absolutePath) || this.deps.diagrams.openDocument(vscode.Uri.file(absolutePath)) !== undefined;
+  }
+
+  packageProjects(qualifiedName: string): { name?: string; root: string }[] {
+    const index = this.deps.reader?.index;
+    if (!index) return [];
+    const found = new Map<string, { name?: string; root: string }>();
+    for (const e of index.findByQualifiedName(qualifiedName)) {
+      const root = projectOf(index, e);
+      if (e.kind !== "package" || root === undefined || isLibraryUri(e.uri) || found.has(root)) continue;
+      const name = projectNameOf(index, root);
+      found.set(root, { ...(name !== undefined ? { name } : {}), root });
+    }
+    return [...found.values()];
   }
 
   workspaceRoots(): string[] {
@@ -420,7 +443,7 @@ export class VsCodeUiDriver implements UiDriver, vscode.Disposable {
   }
 
   private scopeOf(s: RequirementsScopeArg): RequirementsScope {
-    return s.kind === "package" ? { kind: "package", qualifiedName: s.qualifiedName } : { kind: "file", uri: vscode.Uri.file(s.path).toString() };
+    return s.kind === "package" ? { kind: "package", qualifiedName: s.qualifiedName, ...(s.project !== undefined ? { project: s.project } : {}) } : { kind: "file", uri: vscode.Uri.file(s.path).toString() };
   }
 
   requirements(scopeArg: RequirementsScopeArg, action: RequirementsAction): Promise<RequirementsObservation> {

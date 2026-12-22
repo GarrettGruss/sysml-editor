@@ -128,7 +128,7 @@ export interface DiagramObservation {
   clipboard: UiState["clipboard"];
 }
 
-export type RequirementsScopeArg = { kind: "package"; qualifiedName: string } | { kind: "file"; path: string };
+export type RequirementsScopeArg = { kind: "package"; qualifiedName: string; project?: string } | { kind: "file"; path: string };
 export type RequirementsView = "table" | "matrix" | "document" | "configurations";
 
 /** What the requirements editor shows, as the integration tests read it. */
@@ -188,6 +188,10 @@ export interface UiDriver {
   gate(): UiGate;
   /** Absolute paths of the workspace folders. */
   workspaceRoots(): string[];
+  /** Whether a file is there, or open and not saved yet; absent when the driver cannot tell. A diagram that is not there is refused at once. */
+  fileExists?(absolutePath: string): boolean;
+  /** The projects that declare a package of this qualified name (several: the name does not say which one). Absent when the driver cannot tell. */
+  packageProjects?(qualifiedName: string): { name?: string; root: string }[];
   /** Command ids this extension contributes (`contributes.commands`). */
   ownCommands(): string[];
   /** Write one line to the "SysML Agent UI" output channel. */

@@ -18,7 +18,7 @@ import { serializeDiagram, type DiagramDocument, type DiagramKind } from "../sha
 import type { Origin } from "./inside.js";
 import { KIND_LABELS, defaultDiagramFileName, fileRoots, listElements, uniqueFileName } from "./new-diagram.js";
 import { uriKey } from "../uri-key.js";
-import { makeSourceMapper } from "./resolve.js";
+import { workspaceSourceMapper } from "./source-mapper.js";
 import { HIDDEN_FOLDERS_GLOB, makeIndexFilter } from "../util/exclude.js";
 import { reportMessage, showError, showInfo, showWarning } from "../ui-messages.js";
 import { shownIn, shownInOthers, type ShownIn } from "./shown-in.js";
@@ -208,7 +208,7 @@ export async function createAndOpen(deps: DiagramCommandDeps, element: Element, 
   }
   const name = uniqueFileName(defaultDiagramFileName(element.name ?? "diagram"), (n) => taken.has(n));
   const uri = vscode.Uri.joinPath(dir, name);
-  const created: DiagramDocument = createDiagram(readerFor(readIndex(deps), element), homeElement(readIndex(deps), element), kind, { sourceOf: makeSourceMapper(folder?.uri.toString()), ...(inside ? { inherited: true } : {}) });
+  const created: DiagramDocument = createDiagram(readerFor(readIndex(deps), element), homeElement(readIndex(deps), element), kind, { sourceOf: workspaceSourceMapper(uri), ...(inside ? { inherited: true } : {}) });
   // `sysml.diagram.quickHandles` (default on) sets the quick-handle toggle of a new diagram (#680).
   const doc: DiagramDocument = vscode.workspace.getConfiguration("sysml").get<boolean>("diagram.quickHandles", true) === false ? { ...created, style: { ...created.style, quickHandles: false } } : created;
   if (inside) await deps.diagrams.openNewInside(uri, serializeDiagram(doc), inside.column, inside.origin);
@@ -221,7 +221,7 @@ export async function showInDiagram(deps: DiagramCommandDeps, node?: ModelNode):
   await Promise.all([readReady(deps), deps.files.ready]);
   const element = node ? resolveNode(readIndex(deps), node) : await pickElement(deps, "Show Element in Diagram");
   if (!element) return;
-  const sourceOf = (uri: string) => makeSourceMapper(vscode.workspace.getWorkspaceFolder(vscode.Uri.parse(uri))?.uri.toString());
+  const sourceOf = (uri: string) => workspaceSourceMapper(uri);
   const hits = deps.files.index.showing(element, readIndex(deps), sourceOf, deps.diagrams.openDocuments());
   if (!hits.length) {
     // None shows it: offer a new diagram of it (not a modal; the notification goes away by itself).
@@ -263,7 +263,7 @@ export async function shownInList(deps: DiagramCommandDeps, node?: ModelNode, kn
   await Promise.all([readReady(deps), deps.files.ready]);
   const element = known ?? (node ? resolveNode(readIndex(deps), node) : await pickElement(deps, "Shown In"));
   if (!element) return;
-  const sourceOf = (uri: string) => makeSourceMapper(vscode.workspace.getWorkspaceFolder(vscode.Uri.parse(uri))?.uri.toString());
+  const sourceOf = (uri: string) => workspaceSourceMapper(uri);
   const hits = shownIn(readIndex(deps), element, deps.files.index.entries(sourceOf, deps.diagrams.openDocuments()));
   const name = element.qualifiedName ?? element.name ?? "this element";
   if (!hits.length) return void showInfo(`No diagram or table shows ${name}.`);
@@ -295,7 +295,7 @@ export async function shownInList(deps: DiagramCommandDeps, node?: ModelNode, kn
 
 // ---- Open Inside and Go Up (drill-down, D183 to D186) ----------------------------------------------
 
-const diagramSourceOf = (uri: string) => makeSourceMapper(vscode.workspace.getWorkspaceFolder(vscode.Uri.parse(uri))?.uri.toString());
+const diagramSourceOf = (uri: string) => workspaceSourceMapper(uri);
 const fileName = (uri: string) => vscode.workspace.asRelativePath(vscode.Uri.parse(uri));
 
 /**
