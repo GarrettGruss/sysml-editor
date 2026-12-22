@@ -26,8 +26,9 @@
         "layout": {
           "type": "object",
           "properties": {
-            "algorithm": { "type": "string", "enum": ["layered", "columns", "tree", "radial", "stress", "grid"] },
-            "direction": { "type": "string", "enum": ["down", "right", "left", "up"] }
+            "algorithm": { "type": "string", "enum": ["layered", "row", "column", "columns", "tree", "radial", "stress", "grid"] },
+            "direction": { "type": "string", "enum": ["down", "right", "left", "up"] },
+            "order": { "type": "string", "enum": ["given", "auto"], "description": "given: members stand in the listed order; auto: the layout orders them to avoid crossings. Absent: given for row, column and grid, else auto." }
           }
         },
         "hull": { "type": "string", "enum": ["none", "dashed"] }

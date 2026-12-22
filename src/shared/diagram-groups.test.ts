@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseDiagram, serializeDiagram, type DiagramDocument } from "./diagram-format.js";
-import { groupsWithout, readGroups, resolveGroups } from "./diagram-groups.js";
+import { groupsWithout, readGroups, resolveGroups, withGroupMembers, withoutGroupMembers, type DiagramGroup } from "./diagram-groups.js";
 import { removeItems } from "../diagram/edits.js";
 
 const nodes = [{ id: "a" }, { id: "b" }, { id: "c", parent: "b" }, { id: "d" }];
@@ -19,6 +19,7 @@ describe("groups: format", () => {
     const g = [{ id: "g1", members: ["a"], layout: { algorithm: "force" }, hull: "solid" }, { members: ["b"] }, { id: "g3" }, { id: "g1", members: ["d"] }];
     expect(codes(g)).toEqual(["group-invalid", "group-invalid", "group-invalid", "group-invalid", "group-invalid"]);
     expect(readGroups(g)[0]).toEqual({ id: "g1", members: ["a"] });
+    expect(codes([{ id: "g1", members: ["a"], layout: { algorithm: "row", order: "best" } }, { id: "", members: ["b"] }, { id: "g2", members: ["d"], layout: { algorithm: "column", order: "auto" } }])).toEqual(["group-invalid", "group-invalid"]);
     expect(codes("x")).toEqual(["group-invalid"]);
     expect(codes(undefined, { layoutStrategy: 3 })).toEqual(["group-invalid"]);
   });
@@ -38,6 +39,19 @@ describe("groups: format", () => {
     expect(groupsWithout(g, new Set(["a"]))![0]!.members).toEqual(["g2"]);
     expect(groupsWithout(g, new Set(["a", "b", "d"]))).toBeUndefined();
     expect(groupsWithout(g, new Set(["zz"]))).toBe(g);
+    // Removing another node leaves a group that was empty already, and an invalid entry, alone.
+    expect(groupsWithout([{ id: "g0", members: [] }, { id: "g1", members: ["a", "d"] }, "x"] as never, new Set(["a"]))).toEqual([{ id: "g0", members: [] }, { id: "g1", members: ["d"] }, "x"]);
+    expect(groupsWithout("x" as never, new Set(["a"]))).toBe("x");
+  });
+
+  it("undo puts the nodes back in their old place, also in a group that went with them", () => {
+    const before: DiagramGroup[] = [{ id: "g1", members: ["a", "g2", "e"] }, { id: "g2", title: "T", members: ["b", "d"] }];
+    for (const gone of [["b"], ["b", "d"], ["a", "b", "d", "e"], ["a"], ["e", "d"]]) {
+      const after = withoutGroupMembers({ groups: before }, new Set(gone));
+      expect(withGroupMembers(after, before, new Set(gone)).groups, gone.join()).toEqual(before);
+    }
+    // What the user did since then stays: d is in another group now.
+    expect(withGroupMembers({ groups: [{ id: "g9", members: ["d"] }] }, before, new Set(["b", "d"])).groups).toEqual([{ id: "g1", members: ["g2"] }, { id: "g2", title: "T", members: ["b"] }, { id: "g9", members: ["d"] }]);
   });
 });
 

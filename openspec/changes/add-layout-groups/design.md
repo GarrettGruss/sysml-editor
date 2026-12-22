@@ -46,6 +46,7 @@ A new optional top-level key `groups`:
 ```
 - `members` lists node keys (version 2 `key`, version 1 `id`) and group ids. A group id as a member is nesting. A node or group is a member of at most one group.
 - `layout.algorithm` is one of D215; `direction` takes the values of `style.layoutDirection`. Absent: the parent group's, else the diagram's.
+- `layout.order` is `given` (members stand in the listed order) or `auto` (the layout orders them so that fewer lines cross). #775 asks for both. Absent: the parent group's, else `given` for `row`, `column` and `grid` and `auto` for the others.
 - `hull`: `none` (default, nothing drawn) or `dashed` (a dashed border with the title).
 - `style.layoutStrategy` names a strategy of D216 when an agent or user chose one. Absent: automatic.
 - The format version stays. An older editor draws the diagram without groups and keeps the key; a test in each language pins this.
@@ -79,6 +80,7 @@ A group is a region inside one container.
 | Name | How | For |
 |---|---|---|
 | `layered` | ELK `layered`, as today with its search | flows, hierarchies, most diagrams |
+| `row`, `column` | own code: all members in one row (left to right) or one column | a sequence in the given order |
 | `columns` | own code | many lines between a few sets: allocation, satisfaction, hubs |
 | `tree` | ELK `mrtree` | specialization and composition trees |
 | `radial` | ELK `radial` | one node with neighbours all round |
