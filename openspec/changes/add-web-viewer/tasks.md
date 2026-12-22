@@ -20,8 +20,8 @@ Each numbered group is one agent PR and names the files it touches. Do them in t
 - [x] 4.3 Steps for a release in `docs/acceptance.md`
 
 ## 5. Levels (`src/webview/viewer/levels.ts`, `scripts/viewer-data.ts`)
-- [ ] 5.1 Level data in the manifest from `diagramsInside` (D255)
-- [ ] 5.2 Marker, Open inside, Go up, chooser, breadcrumb; tests
+- [x] 5.1 Level data in the manifest from `insideCandidates`, `pathOf` and `parentOf` of `src/diagram/inside.ts` (D255)
+- [x] 5.2 Marker, Open inside, Go up, chooser, breadcrumb; tests
 
 ## 6. Outline (`src/webview/viewer/outline.ts`)
 - [ ] 6.1 The list, selection both ways, order and names (D256); tests
