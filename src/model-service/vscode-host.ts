@@ -37,8 +37,6 @@ export class VsCodeModelHost implements ModelHost {
   planner?: ServerPlanner;
   /** Folders of the dependencies of the open `sysml.toml` projects: read-only like library folders (D161). */
   dependencyFolders?: () => string[];
-  /** The project (its root) a file belongs to, when the workspace has several; undefined otherwise. */
-  projectOfUri?: (uri: string) => string | undefined;
   /** With `sysml.core` rust: the server's text of a document (the client's mirror of its model). */
   serverText?: (uri: string) => string | undefined;
   planText(uri: string): string | undefined {
@@ -146,17 +144,18 @@ export class VsCodeModelHost implements ModelHost {
   /** Plans on the server, naming the version of every open document so a plan made against older text is rejected. */
   serverPlan: ModelHost["serverPlan"] = async (intent, diagrams, project) => {
     if (!this.planner) return { ok: false, reason: "The SysML server is not running, so nothing was changed." };
-    return this.planner.plan(intent, project === undefined ? diagrams : [...diagrams, ...(await this.otherProjectsDiagrams(diagrams, project))], project);
+    return this.planner.plan(intent, project === undefined ? diagrams : [...diagrams, ...(await this.openDiagramFiles(diagrams))], project);
   };
 
   /**
-   * The diagrams of other projects that are open in an editor, as saved: the closed ones are already sent. A rename or delete in
-   * this project follows into the diagrams of the projects that depend on it (D247); an open one takes the change in memory.
+   * The diagrams that are open in an editor, as saved: the closed ones are already sent. With several projects a rename follows
+   * into those of this project and of its dependents by the plan (D247), and an open one takes the change in memory. It cannot
+   * find out by itself: a copy of the project still has an element of the old name.
    */
-  private async otherProjectsDiagrams(sent: readonly LoadedDiagram[], project: string): Promise<LoadedDiagram[]> {
+  private async openDiagramFiles(sent: readonly LoadedDiagram[]): Promise<LoadedDiagram[]> {
     const out: LoadedDiagram[] = [];
     for (const d of this.diagrams.openContents()) {
-      if (this.projectOfUri?.(d.uri) === project || sent.some((s) => s.uri === d.uri)) continue;
+      if (sent.some((s) => s.uri === d.uri)) continue;
       const text = await this.savedText(d.uri);
       if (text !== undefined) out.push({ uri: d.uri, text });
     }
