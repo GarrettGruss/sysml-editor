@@ -330,7 +330,7 @@ package Context {
     doc /* The SysML Editor in its surroundings: the people and programs that use it and the systems it depends on. The system of interest is one part, SysMLEditor; its subsystems are in SystemStructure. */
 
     #OperationalPerformer part def Modeler {
-        doc /* A person who writes and checks SysML models in VS Code: text, diagrams, requirements and the model tree, and who may also run the sysml command at a terminal. The same person reads the gallery in a browser. */
+        doc /* A person who writes and checks SysML models in VS Code, as text, diagrams and requirements. The modeler works with the model tree, too, and may run the sysml command at a terminal. The same person reads the gallery in a browser. */
         port modelerWorkbench : ModelerWorkbenchPort;
         port workbenchUse : WorkbenchUsePort;
         port modelerCommandLine : CommandLineInterfacePort;
@@ -338,31 +338,31 @@ package Context {
     }
 
     #OperationalPerformer part def AiAgent {
-        doc /* An AI agent such as Claude Code that reads and changes models through the editor's model tools (MCP) or the sysml command line, and follows the skills (instruction files for agents) that come with the editor. */
+        doc /* An AI agent such as Claude Code that reads and changes models with the editor's tools or the command line. The tools are offered over MCP; the agent follows the skills (instruction files for agents) that come with the editor. */
         port agentToolBridge : AgentToolBridgePort;
         port agentToolHttp : AgentToolHttpPort;
         port agentCommandLine : CommandLineInterfacePort;
     }
 
     #OperationalPerformer part def CiPipeline {
-        doc /* A user's own automated job, on GitHub Actions or another service, that installs a release and checks the user's model repository with the sysml command line, acting on its exit code. It is not one of this repository's workflows; those are inside the system, in BuildRelease. */
+        doc /* A user's own automated job that checks the user's models with the sysml command line. It runs on GitHub Actions or another service, installs a release first and acts on the exit code of the command. It is not one of this repository's workflows; those are inside the system, in BuildRelease. */
         port ciReleaseInstallation : ReleaseInstallationPort;
         port ciCommandLine : CommandLineInterfacePort;
     }
 
     #OperationalPerformer part def ReleaseInstaller {
-        doc /* A person who puts a released version on a computer by running its install script, before using the editor for the first time or to update it. */
+        doc /* A person who puts a released version on a computer by running its install script. They do it before using the editor for the first time or to update it. */
         port releaseInstallation : ReleaseInstallationPort;
     }
 
     #OperationalPerformer part def Maintainer {
-        doc /* The person who owns the repository: merges the deploy pull request (the pull request from the branch deploy/v<version> into main, which only a human merges), pushes the version tag and adds acceptance results to the gallery. */
+        doc /* The person who owns the repository, decides what is released and adds acceptance results to the gallery. The maintainer merges the deploy pull request (from the branch deploy/v<version> into main, which only a human merges) and pushes the version tag. */
         port releaseTrigger : ReleaseTriggerPort;
         port galleryAdding : GalleryAddingPort;
     }
 
     #System part def VsCode {
-        doc /* The editor that hosts the extension. It is outside the system: it supplies the window, the text editor, the web views, the Markdown preview and the workspace API, and installs extension packages. */
+        doc /* The editor that hosts the extension; it is not part of the product. It supplies the window, the text editor, the web views, the Markdown preview and the workspace API, and installs extension packages. */
         port workbenchUse : ~WorkbenchUsePort;
         port vsCodeExtensionApi : ~VsCodeExtensionApiPort;
         port markdownPreviewApi : ~MarkdownPreviewApiPort;
@@ -371,7 +371,7 @@ package Context {
     }
 
     #System part def WorkspaceFiles {
-        doc /* The file system and git workspace of the user, which hold the model files, diagram files, project manifests, lock file, ID files and server discovery records. Seven subsystems touch them and each has its own port that says what it does; the Markdown preview only reads. In an open editor the extension host applies text edits through VS Code, so that undo works; every other subsystem writes to disk directly. The build and release tooling writes only files of this project's own repository (dist, docs/gallery), not the user's workspace. */
+        doc /* The user's folder with the model files, the diagrams and the project files, usually a git repository. The project files are the manifests, the lock file, the ID files and the server discovery records. Seven subsystems touch them and each has its own port that says what it does; the Markdown preview only reads. In an open editor the extension host applies text edits through VS Code, so that undo works; every other subsystem writes to disk directly. The build and release tooling writes only files of this project's own repository (dist, docs/gallery), not the user's workspace. */
         port fileAccessExtensionHost : ~WorkspaceFileAccessPort {
             doc /* The extension host applies text edits to open documents through VS Code's workspace edits; writes files that are not open (changes that a plan makes to other model files, new files, diagram files with an atomic write, exports of requirements as Markdown or CSV, diagram images, the DoDAF library and generated documents); creates folders; and deletes files and folders (to the trash). It reads files for its views. */
         }
@@ -396,7 +396,7 @@ package Context {
     }
 
     #System part def GitHub {
-        doc /* GitHub as this project uses it: Actions run the repository's workflows, Releases hold the published versions, Pages serves the gallery, and pull requests and tags are where the maintainer decides. */
+        doc /* GitHub as this project uses it: it runs the workflows, holds the releases and serves the gallery. Actions run the repository's workflows, Releases hold the published versions, Pages serves the gallery, and pull requests and tags are where the maintainer decides. */
         port workflowHosting : WorkflowHostingPort;
         port releaseDownload : ~ReleaseDownloadPort;
         port pagesHosting : ~PagesHostingPort;

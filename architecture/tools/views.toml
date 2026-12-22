@@ -32,6 +32,25 @@ flow-elements = 16        # steps, control nodes, start, done and the root; flow
 # EditorContext shown; all interfaces between them are drawn (the list cannot pick one of several
 # parallel interfaces between the same two boxes).
 # ---------------------------------------------------------------------------------------------
+# The first page: what the product is, who uses it and what it depends on, in one view with the boxes that open the rest
+# (the boxes are the part definitions, which carry the descriptions): `EditorContext` opens the interface views (C1, C2, C4) and the requirement maps, `editor` the system views and C3,
+# `modeler` the maps of the interfaces and of what the editor does. Root is the package Context: a general view.
+[c0]
+id = "c0-what-it-is"
+name = "What the SysML Editor is"
+root = "Context"
+box = "Context::editorContext"   # the usage: it opens the diagrams of EditorContext without a composition line to the boxes
+arrange = "row"   # the groups side by side in the order below, so that the page reads as a sentence
+parts = ["Context::Modeler", "Context::AiAgent", "Context::CiPipeline", "Context::ReleaseInstaller", "Context::Maintainer", "SystemStructure::SysMLEditor", "Context::VsCode", "Context::WorkspaceFiles", "Context::GitHub"]
+hide = ["parts", "ports"]
+legend = "The SysML Editor lets people and AI agents write, check and draw SysML v2 models as text, diagrams and requirements tables, inside VS Code or from a command line. Everything done in a diagram is written to the SysML text at once, so the text and the diagrams never disagree.\nOpen the editor for its parts, the context box for the interfaces and the requirements, the modeler for what the editor does."
+groups = [
+  { title = "People and programs that use it", parts = ["Context::Modeler", "Context::AiAgent", "Context::CiPipeline", "Context::ReleaseInstaller", "Context::Maintainer"] },
+  { title = "The product", parts = ["SystemStructure::SysMLEditor"] },
+  { title = "What it depends on", parts = ["Context::VsCode", "Context::WorkspaceFiles", "Context::GitHub"] },
+  { title = "Interfaces and requirements", parts = ["editorContext"] },
+]
+
 [[context]]
 id = "c1-people-and-vs-code"
 name = "People and VS Code"
@@ -57,7 +76,15 @@ def = "SystemStructure::SysMLEditor"
 parts = ["extensionHost", "languageServer", "cli", "rustCore", "sysmlPhysical", "mcpServer", "markdownPreview"]
 ports = ["fileAccessExtensionHost", "fileAccessLanguageServer", "fileAccessCli", "fileAccessRustCore", "fileAccessSysmlPhysical", "fileAccessMcpServer", "fileReadingMarkdownPreview"]
 lines = ["binding"]
-sentences-from = "Context::WorkspaceFiles"
+sentences = [
+  "The extension host applies text edits to open documents; writes other model files, diagram files, exports and the DoDAF library; creates folders and deletes files (to the trash); and reads files for its views.",
+  "The language server reads and watches the files of every open project; for an agent without an editor it also writes model and diagram files, and it removes its own discovery record when it stops.",
+  "The command line reads files and rewrites them in place (edits, formatting, migration); it writes the diagram list, the files that init, add, lock, export and import create, the discovery record of a running server, and the agent skills it installs.",
+  "The core library reads source files; it writes the lock file, the ID file, migrated diagram files with their backups, and a parse cache outside the workspace.",
+  "The physical tool reads the source code and writes the physical model, the allocation records and the ID file.",
+  "The command sysml mcp, when no server is live, changes model and diagram files itself and writes the agent's MCP configuration (.mcp.json).",
+  "The Markdown preview reads diagram files and never writes.",
+]
 
 [[context]]
 id = "c4-github"
@@ -72,18 +99,27 @@ lines = ["workflowHosting", "releaseDownload", "pagesHosting", "releaseTrigger"]
 # ---------------------------------------------------------------------------------------------
 [[system]]
 id = "s0-subsystems"
-hide = ["parts", "ports"]   # the boxes only name the subsystems; their parts and ports are in the structure views
+hide = ["parts", "ports"]   # the boxes only name the parts; their parts and ports are in the structure views
 kind = "general"   # without the frame of SysMLEditor: its filled box would hide the dashed hulls of the groups
 name = "What runs where"
 question = "Which parts is the SysML Editor made of, and in which program does each run?"
-parts = ["rustCore", "languageServer", "cli", "sysmlPhysical", "extensionHost", "diagramWebview", "requirementsWebview", "markdownPreview", "webViewer", "mcpServer", "buildRelease"]
+# Mixed levels: three subsystems run in more than one program, so their parts that run elsewhere stand as boxes of their own
+# (names with :: are definitions of such parts, shown with their description). SysMLEditor's doc and CONVENTIONS section 12 (view W) say where each runs.
+parts = ["rustCore", "languageServer", "cli", "sysmlPhysical", "McpServerStructure::SysmlMcpCommand",
+         "extensionHost", "mcpServer", "MarkdownPreviewStructure::PreviewExtensionSide",
+         "McpServerStructure::NodeBridge",
+         "diagramWebview", "requirementsWebview", "markdownPreview",
+         "webViewer",
+         "buildRelease", "WebViewerStructure::GalleryBuild"]
 lines = []
+legend = "Three subsystems run in more than one program. The agent server (mcpServer) runs mostly in the extension host; its command sysml mcp is part of the binary sysml (SysmlMcpCommand), and its Node bridge is a small program that an agent starts (NodeBridge). The Markdown preview has a host side in the extension host (PreviewExtensionSide) and a script in the preview page. The gallery viewer is a page in a browser; the scripts that build the gallery (GalleryBuild) run on the developer's computer. The core library is part of the binary sysml: the command line, the language server and the physical tool use it."
 groups = [
-  { title = "Binary sysml", parts = ["rustCore", "languageServer", "cli", "sysmlPhysical"] },
-  { title = "Extension host process", parts = ["extensionHost", "mcpServer"] },
+  { title = "Binary sysml", parts = ["rustCore", "languageServer", "cli", "sysmlPhysical", "McpServerStructure::SysmlMcpCommand"] },
+  { title = "Extension host (Node.js, one in each VS Code window)", parts = ["extensionHost", "mcpServer", "MarkdownPreviewStructure::PreviewExtensionSide"] },
+  { title = "Started by the agent", parts = ["McpServerStructure::NodeBridge"] },
   { title = "Sandboxed pages", parts = ["diagramWebview", "requirementsWebview", "markdownPreview"] },
   { title = "Browser", parts = ["webViewer"] },
-  { title = "GitHub and the developer computer", parts = ["buildRelease"] },
+  { title = "GitHub and the developer computer", parts = ["buildRelease", "WebViewerStructure::GalleryBuild"] },
 ]
 
 [[system]]
@@ -241,7 +277,8 @@ lines = ["rendererPanelCalls", "panelAnnouncementCalls", "pagePanelCalls", "rend
 "Labels and line highlight" = "9,26-28,87"
 "Legend and display options" = "50-52,58,66-68"
 "Connecting elements" = "36-39,53,63,79,116,117"
-"Adding, removing and copying" = "3-5,10,11,40,46-48,70"
+"Adding and removing elements" = "3-5,10,11,40"
+"Showing related elements, copying and duplicating" = "46-48,70"
 "Editing in place and properties" = "12,13,30,41-43,45,64,69"
 "Nesting, aligning and selecting" = "7,44,49,65,76-78,81,82"
 "Keys, zoom and navigation" = "6,32-35,54-56,88,118,119"
@@ -252,7 +289,8 @@ lines = ["rendererPanelCalls", "panelAnnouncementCalls", "pagePanelCalls", "rend
 "Drawing: transitions, outlines and lines" = "126-128"
 
 [theme.ACC]
-"Keys and focus" = "3-6,9-11"
+"Keys of the canvas" = "3-6"
+"Menu, selection and focus" = "9-11"
 "Placing, connecting and reshaping by keyboard" = "12-16"
 "Lines, outline and selection" = "7,8,22-25,29,30"
 "Announcements and instructions" = "17-21,36-38"
@@ -264,7 +302,8 @@ lines = ["rendererPanelCalls", "panelAnnouncementCalls", "pagePanelCalls", "rend
 "Reading the model" = "3,4,15,19,20,35,38,40,43"
 "Editing elements" = "14,36,37,39"
 "Requirements, behaviour and use cases" = "16-18,41"
-"Diagram tools" = "6-11,21,48"
+"Reading and generating diagrams" = "6-8,21,48"
+"Editing diagrams" = "9-11"
 "What the user is looking at" = "12,28,29,42"
 "The gate and the allowed commands" = "22,23,27"
 "Actions in the pages and the tree" = "24-26,44"
@@ -305,7 +344,8 @@ lines = ["rendererPanelCalls", "panelAnnouncementCalls", "pagePanelCalls", "rend
 
 [theme.WVW]
 "Looking at a diagram" = "1-5"
-"Links, levels and going back" = "7-12"
+"Links and choosing a diagram" = "7,9,12"
+"Levels and going back" = "8,10,11"
 "Page quality and release" = "6,13-20"
 
 [theme.PMF]

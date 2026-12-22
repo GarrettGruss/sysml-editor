@@ -195,7 +195,7 @@ def reach(g, proj, nodes_of):
     ch = sorted(set(ch), reverse=True)
     print('\nCHOOSER: elements that open more than one diagram (entries, element):', ch[:10])
     print('  more than 8 entries:', [c for c in ch if c[0] > 8])
-    start = [e['path'] for e in g.entries if e['path'].startswith('context/')]
+    start = [e['path'] for e in g.entries if e['path'].startswith('context/c0-')]
     seen, todo, depth = {p: 0 for p in start}, list(start), {}
     while todo:
         x = todo.pop(0)

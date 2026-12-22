@@ -13,7 +13,7 @@ written again. These are view state: a model edit does not change them and the n
 - `frame`: title, kind and legend of the frame.
 - `hide`: {qualified name of a node's element: [compartment titles]} -> `style.hiddenCompartments` of that node (the allocation views hide
   `ports` and `performs`, so that a leaf and its code are what one sees).
-- `groups`: [{title, members: [qualified names]}] -> layout groups drawn as dashed hulls with their title (S0 "What runs where").
+- `groups`: [{title, members: [qualified names]}] -> layout groups drawn as dashed hulls with their title (S0 "What runs where", c0); `arrange` (row, column ...) puts them in one more group without hull, side by side in the order listed.
 `--via-tool` sets only the frames, with one `sysml apply` call of `sysml_diagram_view` (minutes). `--only` takes a path pattern (`flows/*`)."""
 import sys, os, json, subprocess, argparse, fnmatch
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -65,6 +65,9 @@ def apply(d, t):
             used |= set(mem)
             if mem:
                 gs.append({'id': f'g{i}', 'title': g['title'], 'members': mem, 'layout': {'algorithm': g.get('algorithm', 'grid')}, 'hull': 'dashed'})
+        if gs and t.get('arrange'):
+            # the groups side by side, in the order listed: one more group without title or hull holds them
+            gs.append({'id': 'g0', 'members': [g['id'] for g in gs], 'layout': {'algorithm': t['arrange'], 'order': 'given'}})
         if gs:
             d['groups'] = gs
 

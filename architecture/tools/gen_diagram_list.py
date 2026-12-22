@@ -47,10 +47,14 @@ def unq(s):
 
 
 def first_sentence(t, n=260):
+    """The text up to n characters, cut after a whole sentence (the first sentence is always kept whole)."""
     t = ' '.join((t or '').split())
-    m = re.match(r'(.+?[.!?])(\s|$)', t)
-    t = m.group(1) if m else t
-    return t if len(t) <= n else t[:n - 1].rstrip() + '...'
+    out = ''
+    for sent in re.findall(r'.+?(?:[.!?](?=\s|$)|$)', t):
+        if out and len(out) + len(sent) + 1 > n:
+            break
+        out = (out + ' ' + sent).strip()
+    return out
 
 
 def ranges(spec):
@@ -122,7 +126,7 @@ class Gen:
     def doc(s, e):
         return e.d.get('documentation') or ''
 
-    def add(s, family, path, kind, root, name, question, elements=None, lines=None, legend='', note='', hide=None, **kw):
+    def add(s, family, path, kind, root, name, question, elements=None, lines=None, legend='', note='', hide=None, groups=None, arrange=None, **kw):
         assert path not in s.paths, 'duplicate path ' + path
         s.paths.add(path)
         e = {'path': path, 'kind': kind, 'root': root}
@@ -138,6 +142,10 @@ class Gen:
         s.titles[path] = {'title': name, 'kind': fk, 'legend': leg}
         if hide:
             s.titles[path]['hide'] = hide
+        if groups:
+            s.titles[path]['groups'] = groups
+        if arrange:
+            s.titles[path]['arrange'] = arrange
         n = len(elements) if elements is not None else None
         s.info.append({'family': family, 'path': path, 'kind': kind, 'name': name, 'question': question,
                        'elements': n, 'note': note})
@@ -159,6 +167,8 @@ class Gen:
         return specs
 
     def part_qn(s, d, name):
+        if '::' in name:
+            return name
         for p in s.parts(d):
             if unq(p.name) == name:
                 return p.qn
@@ -175,13 +185,17 @@ class Gen:
         if lines is not None:
             specs = s.line_specs(d, parts, lines, d.qn)
         els = [s.part_qn(d, p) for p in parts]
-        s.view_lines[path] = [(n, a, b) for n, a, b in s.edges(d) if a in parts and b in parts and (lines is None or n in lines)]
+        by = {n: (a, b) for n, a, b in s.edges(d)}
+        pairs = None if lines is None else {by[n] for n in lines if n in by}
+        s.view_lines[path] = [(n, a, b) for n, a, b in s.edges(d) if a in parts and b in parts and (pairs is None or (a, b) in pairs)]
         s.view_defs[path] = d.qn
+        s.view_parts[path] = list(parts)
         return s.add(family, path, 'interconnection', d.qn, name, question, els, specs, legend, note)
 
     # -- families ---------------------------------------------------------------------------------
     def build(s):
-        s.view_lines, s.view_defs = {}, {}
+        s.view_lines, s.view_defs, s.view_parts = {}, {}, {}
+        s.alloc_of_leaf = collections.defaultdict(list)
         s.context()
         s.system()
         s.structure()
@@ -192,6 +206,7 @@ class Gen:
         s.requirements()
         s.satisfaction()
         s.maps()
+        s.decorate()
         return s
 
     def port_doc(s, owner_qn, name):
@@ -208,6 +223,16 @@ class Gen:
 
     def context(s):
         d = s.byqn[CTX]
+        c0 = s.t.get('c0')
+        if c0:
+            els = [s.part_qn(d, p) for p in c0['parts']] + [c0['box']]
+            path = f"context/{c0['id']}.sysmld"
+            qn = lambda x: c0['box'] if x == 'editorContext' else s.part_qn(d, x)
+            s.add('context', path, 'general', c0['root'], c0['name'], '', els, [], legend=c0['legend'],
+                  hide={qn(x): c0['hide'] for x in c0['parts'] + ['editorContext']},
+                  groups=[{'title': g['title'], 'members': [qn(x) for x in g['parts']]} for g in c0['groups']],
+                  arrange=c0.get('arrange'),
+                  note=f"{len(els)} boxes")
         for v in s.t['context']:
             if v.get('ports'):
                 # parts of another definition, each with its port, joined by the binds
@@ -215,7 +240,7 @@ class Gen:
                 els = [s.part_qn(dd, p) for p in v['parts']]
                 for pn in v['ports']:
                     els.append(dd.qn + '::' + pn)
-                leg = '\n'.join(s.port_doc(v.get('sentences-from', ''), pn) for pn in v['ports'])
+                leg = '\n'.join(v['sentences']) if v.get('sentences') else '\n'.join(s.port_doc(v.get('sentences-from', ''), pn) for pn in v['ports'])
                 path = f"context/{v['id']}.sysmld"
                 s.view_lines[path] = [(f'bind {pn}', pn, pn) for pn in v['ports']]
                 s.view_defs[path] = dd.qn
@@ -233,11 +258,13 @@ class Gen:
                 els = [s.part_qn(s.sysdef, x) for x in v['parts']]
                 s.view_lines[path] = []
                 s.add('system', path, 'general', s.sysdef.qn, v['name'], v['question'], els, v.get('lines'), note=v.get('note', ''),
-                      hide={q: v['hide'] for q in els} if v.get('hide') else None)
+                      hide={q: (v['hide'] + ['performs'] if '::' in x else v['hide']) for q, x in zip(els, v['parts'])} if v.get('hide') else None)
             else:
                 s.interconnection('system', path, s.sysdef, v['name'], v['question'], v['parts'], v.get('lines'), note=v.get('note', ''))
             if v.get('groups'):
                 s.titles[path]['groups'] = [{'title': g['title'], 'members': [s.part_qn(s.sysdef, x) for x in g['parts']]} for g in v['groups']]
+            if v.get('legend'):
+                s.titles[path]['legend'] += '\n' + v['legend']
 
     def structure(s):
         splits = {x['def']: x for x in s.t.get('split', [])}
@@ -511,10 +538,13 @@ class Gen:
             base = f'allocation/{kebab(sub.name)}' if is_sub else f'allocation/{kebab(sub.name)}/{kebab(d.name)}'
             nm = f'Code ownership: {words(d.name)}'
             if suffix:
-                base += '-' + '-'.join(kebab(x) for x in suffix)
-                nm += ': ' + ' and '.join(words(x) for x in suffix)
+                base += '-' + '-'.join(kebab(x) for x in ([suffix[0]] + ([suffix[-1]] if len(suffix) > 1 else [])))
+                names = [words(x) for x in suffix]
+                nm += ': ' + (names[0] if len(names) == 1 else ', '.join(names[:-1]) + ' and ' + names[-1])
             shown = set(els)
             lines = [f'allocation {l.qn} -> {mm.qn}' for l in leaves for mm, pp, nn in s.leaf_modules(l) if mm.qn in shown] if EXPLICIT_ALLOC else ['allocation']
+            for l in leaves:
+                s.alloc_of_leaf[l.qn].append(nm)
             s.add('allocation', base + '.sysmld', 'general', d.qn, nm,
                   f'Which code does each leaf of {words(d.name)} own?',
                   els, lines, legend=leg, hide={l.qn: ['ports', 'performs'] for l in leaves}, note=f'{len(leaves)} leaves, {len([x for x in els if x.startswith("PhysicalModel::")])} modules')
@@ -543,7 +573,7 @@ class Gen:
             if cur:
                 pack.append(cur)
             for pk in pack:
-                emit(d, pk, sub, None if len(pack) == 1 and not comps else [pk[0].name] + ([pk[-1].name] if len(pk) > 1 else []))
+                emit(d, pk, sub, None if len(pack) == 1 and not comps else [x.name for x in pk])
 
         for sub in s.subsystems:
             rec(sub, sub)
@@ -610,6 +640,14 @@ class Gen:
         s._sat = (sat, capof)
         return s._sat
 
+    def status(s, r):
+        for x in s.m.members(r):
+            if x.kind == 'metadata' and 'Status' in x.d['resolved']:
+                v = re.search(r'value\s*=\s*"([^"]*)"', x.text)
+                why = re.search(r'(?:reason|change)\s*=\s*"([^"]*)"', x.text)
+                return (v.group(1) if v else ''), (why.group(1) if why else '')
+        return '', ''
+
     def requirements(s):
         """One view for each theme of a capability: its requirements and the leaves that satisfy them, with the
         satisfy lines. A leaf that is only a minor second satisfier is left out when the view would be too large."""
@@ -630,9 +668,10 @@ class Gen:
                 # first requirement of each theme, and each theme view has that requirement as its root
                 firsts = [r.qn for tn, rs in themes for r in rs[:1]]
                 rows = sorted(((s.num(r) or 0, r.d['shortName'], tn) for (tn, rs), r in zip(themes, [x[1][0] for x in themes])))
-                leg = 'Each box stands for a theme; open it to see the theme. The number in the box is the number below:\n' + '\n'.join(f'{sn}: {tn}' for n_, sn, tn in rows)
+                leg = 'Each box stands for the theme named on its outline; open it to see the theme. The same list by number:\n' + '\n'.join(f'{sn}: {tn}' for n_, sn, tn in rows)
                 s.add('requirements', f'requirements/{cd}/index.sysmld', 'requirements', cap.qn, f'{cn}: the themes',
                       f'Which themes does {cn.lower()} have?', firsts, [], legend=leg,
+                      groups=[{'title': tn, 'members': [rs[0].qn]} for tn, rs in themes],
                       note=f'{len(themes)} themes')
             for tn, rs in themes:
                 if len(rs) > maxr:
@@ -654,6 +693,11 @@ class Gen:
                 els = [r.qn for r in rs] + sorted(kept)
                 nl = sum(1 for r in links for t in links[r] if t in kept)
                 leg = f'{short}: {purpose}'
+                for r in rs:
+                    if not links[r.qn]:
+                        val, why = s.status(r)
+                        if val in ('out of scope', 'proposed') or not val:
+                            leg += f'\n{r.d["shortName"]} {words(r.name)}: not satisfied by a part' + (f' ({val}' + (f': {why}' if why else '') + ')' if val else ' (no part is recorded)') + '.'
                 if dropped:
                     leg += '\nLeft out because they only share the work: ' + ', '.join(words(x.split('::')[-1]) for x in dropped)
                     s.left_sat.append((p, len(dropped)))
@@ -733,6 +777,50 @@ class Gen:
         s.add('map', 'context/map-behaviour.sysmld', 'general', MODELER, 'Map: what the editor does',
               'What does the SysML Editor do for its users, topic by topic, and which states do its long-lived parts go through?',
               tops + s.direct_items + sts, [], legend='Open a topic to see its user flows; open a state machine to see its states.')
+        caps = {c.d['shortName']: c for c in s.capabilities()}
+        for g in s.t['capability-group']:
+            els = [caps[c].qn for c in g['caps'] if c in caps]
+            s.add('map', f"context/map-requirements-{g['id']}.sysmld", 'general', CTX, f"Map: what is required, {g['name'].lower()}",
+                  f"Which capabilities does the editor need to have in the area {g['name'].lower()}?",
+                  els, [], legend='Open a capability to see its requirements and the parts that satisfy them.')
+
+    def decorate(s):
+        """Text under a view that the list can say: the interfaces it leaves out and where they are drawn, parts without a line, the allocation views of its leaves."""
+        byname = collections.defaultdict(list)
+        for p, ls in s.view_lines.items():
+            if p in s.view_defs:
+                for n, a, b in ls:
+                    byname[(s.view_defs[p], n)].append(p)
+        ttl = lambda p: s.titles[p]['title']
+        for p, parts in s.view_parts.items():
+            d = s.byqn[s.view_defs[p]]
+            drawn = {n for n, a, b in s.view_lines[p]}
+            more = [n for n, a, b in s.edges(d) if a in parts and b in parts and n not in drawn]
+            extra = []
+            if more:
+                where = []
+                for n in more:
+                    for q in byname[(d.qn, n)]:
+                        if q != p and ttl(q) not in where:
+                            where.append(ttl(q))
+                extra.append(f"{len(more)} more interface{'s' if len(more) > 1 else ''} between these parts " + ('are drawn in: ' + '; '.join(where) + '.' if where else 'are not drawn here.'))
+            lines = s.view_lines[p]
+            if len(parts) > 1 and lines:
+                for x in parts:
+                    if not any(x in (a, b) for n, a, b in lines):
+                        extra.append(f'{words(x)} has no interface with the other parts shown here.')
+            if p.startswith('structure/'):
+                leaves = [s.m.type_of(q) for q in s.parts(d) if unq(q.name) in parts]
+                tl = []
+                for l in leaves:
+                    if l is not None and s.level(l) == 'Leaf':
+                        for t in s.alloc_of_leaf.get(l.qn, []):
+                            if t not in tl:
+                                tl.append(t)
+                if tl:
+                    extra.append('The code of the leaves is in: ' + '; '.join(tl) + '.')
+            if extra:
+                s.titles[p]['legend'] = (s.titles[p]['legend'] + '\n' if s.titles[p]['legend'] else '') + '\n'.join(extra)
 
     def write(s, out, titles):
         L = ['# Written by architecture/tools/gen_diagram_list.py from the model and architecture/tools/views.toml. Do not edit by hand.',
@@ -749,6 +837,9 @@ class Gen:
                     L.append(f'{k} = ' + (str(e[k]).lower() if isinstance(e[k], bool) else json.dumps(e[k])))
             L.append('')
         open(out, 'w').write('\n'.join(L))
+        # the folders exist before the first build: an editor that writes the first file of a missing folder can fail
+        for e in s.entries:
+            os.makedirs(os.path.join(os.path.dirname(os.path.abspath(out)), os.path.dirname(e['path'])), exist_ok=True)
         json.dump(s.titles, open(titles, 'w'), indent=1, ensure_ascii=False)
 
     def report(s):
