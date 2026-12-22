@@ -211,7 +211,14 @@ fn build(
                 "replacePlaced": replace_placed,
                 "all": all,
             });
-            return match crate::mcp::call_once(&rec, &sroot, "sysml_build_diagrams", args, true) {
+            return match crate::mcp::call_once(
+                &rec,
+                &sroot,
+                root,
+                "sysml_build_diagrams",
+                args,
+                true,
+            ) {
                 Ok((r, _)) => answer_of(r),
                 Err(CallError::Unreachable(m) | CallError::OutcomeUnknown(m)) => {
                     failed(EXIT_SERVER, m)

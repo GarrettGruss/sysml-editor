@@ -465,15 +465,16 @@ pub(super) fn attach_list(plan: &mut Plan, p: &Project, map: &dyn Fn(&str) -> Op
 }
 
 /// The `diagrams.toml` files after the delete of `qn`, whose elements are `ids`.
-pub(super) fn attach_list_delete(plan: &mut Plan, p: &Project, ids: &HashSet<String>, qn: &str) {
+pub(super) fn attach_list_delete(
+    plan: &mut Plan,
+    p: &Project,
+    is_gone: &dyn Fn(crate::workspace::Eid) -> bool,
+    qn: &str,
+) {
     attach_lists(plan, p, || {
         let (mut gone, mut left) = (HashSet::new(), HashSet::new());
         for (e, q) in named(p) {
-            let of = if p.id_of(e).is_some_and(|i| ids.contains(i)) {
-                &mut gone
-            } else {
-                &mut left
-            };
+            let of = if is_gone(e) { &mut gone } else { &mut left };
             of.insert(split_qualified(q));
         }
         move |text: &str, notes: &mut Vec<String>| {
@@ -543,6 +544,53 @@ pub(super) fn attach(plan: &mut Plan, p: &Project, map: Option<Mapping>) {
         let (updates, sources) = update_diagrams(&p.diagrams, map, ends);
         plan.diagram_updates = updates;
         plan.sources = sources;
+    }
+}
+
+/// The qualified names a version 2 diagram keeps for elements without an ID (those of a dependency,
+/// D165): `hint` of the root, nodes and edges, and `sources`. A rename of the element rewrites them.
+/// `renames` holds the old and new name (as segments) of each.
+pub(super) fn attach_v2_hints(
+    plan: &mut Plan,
+    p: &Project,
+    renames: &[(Vec<String>, Vec<String>)],
+) {
+    let map = |s: &str| renames.iter().find_map(|(o, n)| map_prefix(o, n, s));
+    let fix = |r: &mut diagram::ElementRef| -> bool {
+        if r.id.is_some() {
+            return false;
+        }
+        match r.hint.as_deref().and_then(map) {
+            Some(n) => {
+                r.hint = Some(n);
+                true
+            }
+            None => false,
+        }
+    };
+    for d in &p.diagrams {
+        let Parsed::V2(g) = &d.parsed else { continue };
+        let mut g2 = (**g).clone();
+        let mut changed = fix(&mut g2.root);
+        for n in &mut g2.nodes {
+            changed |= fix(&mut n.element);
+        }
+        for e in &mut g2.edges {
+            changed |= fix(&mut e.element);
+        }
+        for s in &mut g2.sources {
+            if let Some(n) = map(s) {
+                *s = n;
+                changed = true;
+            }
+        }
+        if changed {
+            plan.diagram_updates.push(DiagramUpdate {
+                uri: d.uri.clone(),
+                text: diagram::write(&g2),
+            });
+            plan.sources.push(source_of(&d.uri, &d.text));
+        }
     }
 }
 
@@ -898,6 +946,29 @@ pub(super) fn items_for(
         }
     }
     out
+}
+
+/// The diagrams that show the element `qn` or something below it by name: a version 1 reference, or
+/// in a version 2 file the hint of an element without an ID (one of a dependency, D165).
+pub(super) fn showing(p: &Project, qn: &str) -> Vec<String> {
+    let base = seg_key(qn);
+    let under = |r: Option<&str>| r.is_some_and(|r| under_name(Some(&base), r));
+    let by_hint = |e: &diagram::ElementRef| e.id.is_none() && under(e.hint.as_deref());
+    let shows = |d: &&LoadedDiagram| match &d.parsed {
+        Parsed::V2(g) => {
+            by_hint(&g.root)
+                || g.nodes.iter().any(|n| by_hint(&n.element))
+                || g.edges.iter().any(|e| by_hint(&e.element))
+        }
+        Parsed::V1(v) => ["nodes", "edges"]
+            .iter()
+            .filter_map(|k| v.get(k)?.as_array())
+            .flatten()
+            .any(|x| under(x.get("ref").and_then(Value::as_str))),
+        _ => false,
+    };
+    let shown = p.diagrams.iter().filter(shows);
+    shown.map(|d| d.uri.clone()).collect()
 }
 
 /// The new text of every loaded diagram without the listed nodes and edges, with the old texts as sources.

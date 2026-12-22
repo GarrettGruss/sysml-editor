@@ -7,6 +7,7 @@ import type { VmEdge, VmNode, ViewModel } from "../../diagram/view-model.js";
 import { LABEL_MARGIN, labelSpots, routeChannels, type EndSide, type RouterEnd, type RouterLine, type Side } from "./channel-router.js";
 import { describeBox, type Box, type Measure, type Pt } from "./geometry.js";
 import { HULL_PAD } from "./layout-groups.js";
+import { laneBorders, laneFrames } from "./swimlanes.js";
 import { labelSize, loopSidesFor, planSelfLoops } from "./loops.js";
 import { boxRouteDist, contains, labelOnRoute, outwardSide, rectsOverlap } from "./routing.js";
 import { hasFixedSnaps, middleSnap, opposite, planSnapSides, snapPointAt } from "./snap.js";
@@ -54,6 +55,18 @@ export function routeTogether(vm: ViewModel, abs: ReadonlyMap<string, Box>, meas
     if (p.label) obstacles.push({ box: p.label });
   }
 
+  // With swimlanes, lines keep off the lanes' headers and off pins that are not their ends: an end at a pin seems to be a flow of that pin.
+  const lanes = laneFrames(vm, abs, measure), pinsOf = new Map<string, Record<Side, number[]>>();
+  for (const l of lanes) obstacles.push({ box: l.head });
+  if (lanes.length) for (const n of vm.nodes) {
+    const b = abs.get(n.id), o = n.attachedTo !== undefined ? abs.get(n.attachedTo) : undefined;
+    if (n.shape !== "port" || !b || !o) continue;
+    obstacles.push({ box: b, id: n.id });
+    const at = pinsOf.get(n.attachedTo!) ?? { L: [], R: [], U: [], D: [] }, side = outwardSide(b, o);
+    at[side].push(side === "L" || side === "R" ? b.y + b.h / 2 : b.x + b.w / 2);
+    pinsOf.set(n.attachedTo!, at);
+  }
+
   const snapSides = planSnapSides(vm.nodes, vm.edges, abs, (id) => vm.edges.find((x) => x.id === id)?.points);
   const endOf = (e: VmEdge, atStart: boolean): RouterEnd => {
     const id = atStart ? e.source : e.target, other = atStart ? e.target : e.source, n = byId.get(id)!, box = abs.get(id)!;
@@ -75,7 +88,8 @@ export function routeTogether(vm: ViewModel, abs: ReadonlyMap<string, Box>, meas
       if (row) { const y = Math.round(box.y + row.y - 4); return { id, box, sides: [one("L", { x: box.x, y }), one("R", { x: box.x + box.w, y })] }; }
     }
     const range = (from: number, len: number) => { const m = Math.min(CORNER, len / 4); return { lo: from + m, hi: from + len - m }; };
-    return { id, box, avoid: c.dividers.map((y) => box.y + y), sides: [{ side: "L", ...range(box.y, box.h) }, { side: "R", ...range(box.y, box.h) }, { side: "U", ...range(box.x, box.w) }, { side: "D", ...range(box.x, box.w) }] };
+    const pins = pinsOf.get(id), off = (side: Side) => (pins?.[side].length ? { off: pins[side] } : {});
+    return { id, box, avoid: c.dividers.map((y) => box.y + y), sides: [{ side: "L", ...range(box.y, box.h), ...off("L") }, { side: "R", ...range(box.y, box.h), ...off("R") }, { side: "U", ...range(box.x, box.w), ...off("U") }, { side: "D", ...range(box.x, box.w), ...off("D") }] };
   };
 
   const lines: RouterLine[] = mine.map((e) => {
@@ -96,7 +110,8 @@ export function routeTogether(vm: ViewModel, abs: ReadonlyMap<string, Box>, meas
   const ids = new Set(mine.map((e) => e.id));
   const res = routeChannels({
     obstacles: obstacles.map((o) => o.box), lines,
-    borders: [...vm.nodes.filter((n) => holders.has(n.id) && abs.has(n.id)).map((n) => abs.get(n.id)!), ...hullBoxes(vm, abs)],
+    borders: [...vm.nodes.filter((n) => holders.has(n.id) && abs.has(n.id)).map((n) => abs.get(n.id)!), ...hullBoxes(vm, abs, measure)],
+    ...(lanes.length ? { labelsOff: laneBorders(lanes) } : {}),
     fixed: vm.edges.flatMap((e) => { const r = ids.has(e.id) || merged.has(e.id) ? undefined : (e.points?.length ? e.points : routes.get(e.id)); return r && r.length > 1 ? [r] : []; }),
     extent: { x, y, w: Math.max(...all.map((b) => b.x + b.w)) - x, h: Math.max(...all.map((b) => b.y + b.h)) - y },
   });
@@ -114,7 +129,11 @@ function memberNodes(vm: ViewModel, gid: string, seen = new Set<string>()): stri
 }
 
 /** The box of each dashed hull: its members' boxes grown by the hull padding. A line may cross it but should not run along it. */
-export function hullBoxes(vm: ViewModel, abs: ReadonlyMap<string, Box>): Box[] {
+export function hullBoxes(vm: ViewModel, abs: ReadonlyMap<string, Box>, measure?: Measure): Box[] {
+  // The lanes of an Action Flow view are dashed hulls made on the fly (add-action-swimlanes D222).
+  // Stored groups are not used while lanes are drawn.
+  const lanes = measure && vm.swimlanes ? laneFrames(vm, abs, measure).map((f) => f.box) : [];
+  if (lanes.length) return lanes;
   const out: Box[] = [];
   for (const g of vm.groups ?? []) {
     if (g.hull !== "dashed") continue;

@@ -175,7 +175,7 @@ fn check_preserved(
 }
 
 /// `decls` plus every implicitly named feature that (transitively) redefines one of them.
-fn with_implicit_redefiners(p: &Project, decls: &[Eid]) -> Vec<Eid> {
+pub(super) fn with_implicit_redefiners(p: &Project, decls: &[Eid]) -> Vec<Eid> {
     let r = crate::resolve::Resolver::new(&p.ws);
     let names: Vec<&str> = decls
         .iter()
@@ -184,10 +184,11 @@ fn with_implicit_redefiners(p: &Project, decls: &[Eid]) -> Vec<Eid> {
     let mut out: Vec<Eid> = decls.to_vec();
     loop {
         let mut grew = false;
-        for d in &p.docs {
+        // The dependencies too: a feature there that redefines a target carries its name.
+        for (slot, d) in p.ws.workspace_docs() {
             for (i, e) in d.tree.elements.iter().enumerate() {
                 let id = Eid {
-                    doc: d.slot,
+                    doc: slot,
                     el: i as u32,
                 };
                 if !e.name_implicit
@@ -210,7 +211,7 @@ fn with_implicit_redefiners(p: &Project, decls: &[Eid]) -> Vec<Eid> {
 
 /// An occurrence of the old name that cannot be judged, inside an element that specializes or
 /// redefines the renamed element (or its owner): it may be a reference the rename would leave behind.
-fn unjudged_in_specializing_scope(
+pub(super) fn unjudged_in_specializing_scope(
     p: &Project,
     scan: &super::refscan::Scan,
     decls: &[Eid],
@@ -389,23 +390,44 @@ pub(super) fn plan_rename(p: &Project, element: Eid, new_name: &str) -> PlanResu
         skipped_documents: scan.skipped.clone(),
         ..Plan::default()
     };
-    if !p.diagrams.is_empty() {
-        match el.qualified_name.as_deref() {
-            Some(qn) => {
-                let old_segs = split_qualified(qn);
-                let mut new_segs = old_segs[..old_segs.len() - 1].to_vec();
-                new_segs.push(new_name.to_string());
-                let ends = diagrams::ends_rewrites(p, &scan, &|_, _| true, &|ch, text| {
-                    diagrams::swapped_text(ch, text, &|_| quoted.clone())
-                });
-                let map = |s: &str| diagrams::map_prefix(&old_segs, &new_segs, s);
-                diagrams::attach(&mut plan, p, Some((&map, &ends)));
-                diagrams::attach_list(&mut plan, p, &map);
-            }
-            None => diagrams::attach(&mut plan, p, None),
-        }
+    attach_rename_diagrams(&mut plan, p, &scan, el.qualified_name.as_deref(), new_name);
+    if el.qualified_name.is_some() {
+        plan.follows.push(super::Followable::Rename {
+            uri: p.ws.uri(element.doc).to_string(),
+            name_start: name_span.start,
+            new_name: new_name.to_string(),
+            edits: plan.edits.clone(),
+        });
     }
     Ok(plan)
+}
+
+/// The version 1 diagram files, the `diagrams.toml` lists (and, in a dependent, the version 2 hints) that follow a rename.
+pub(super) fn attach_rename_diagrams(
+    plan: &mut Plan,
+    p: &Project,
+    scan: &super::refscan::Scan,
+    qn: Option<&str>,
+    new_name: &str,
+) {
+    if p.diagrams.is_empty() {
+        return;
+    }
+    let quoted = quote_name(new_name);
+    match qn {
+        Some(qn) => {
+            let old_segs = split_qualified(qn);
+            let mut new_segs = old_segs[..old_segs.len() - 1].to_vec();
+            new_segs.push(new_name.to_string());
+            let ends = diagrams::ends_rewrites(p, scan, &|_, _| true, &|ch, text| {
+                diagrams::swapped_text(ch, text, &|_| quoted.clone())
+            });
+            let map = |s: &str| diagrams::map_prefix(&old_segs, &new_segs, s);
+            diagrams::attach(plan, p, Some((&map, &ends)));
+            diagrams::attach_list(plan, p, &map);
+        }
+        None => diagrams::attach(plan, p, None),
+    }
 }
 
 fn unjudged_position(text: &str, off: usize) -> (usize, usize) {

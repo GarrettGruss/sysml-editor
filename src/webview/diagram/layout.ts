@@ -10,6 +10,7 @@ import { labelSize, loopExtent, loopSidesFor, type LoopExtent } from "./loops.js
 import { PAD, PORT_SIZE, absoluteBoxes, describeBox, type Box, type BoxContent, type Measure, type Pt } from "./geometry.js";
 import { estimateSides, realSides, sizeNeed } from "./layout-size.js";
 import { routeTogether, unclearLabel } from "./layout-lines.js";
+import { layoutLanes } from "./swimlanes.js";
 import { drawnCrossings } from "./crossings.js";
 import { buildSvg, mergeCandidates } from "./svg.js";
 import { asColumns, columns, isGroupNode, keepsDirection, layoutByAlgorithm, line, mirrorOf, orderedByNear, outsideOf, specDown, specOf, unwrapGroups, withGroups, type GroupReport, type LevelInput, type WrappedGroups } from "./layout-groups.js";
@@ -155,6 +156,9 @@ const routeLevels = new WeakMap<LayoutResult, Map<string, string | undefined>>()
  * mirrored with the level they were laid out at.
  */
 export async function layoutDiagram(vm: ViewModel, elk0: ElkLike, measure: Measure): Promise<LayoutResult> {
+  // An Action Flow view with swimlanes is laid out by rows and lanes (add-action-swimlanes D224); its lines are routed together like those across groups.
+  const lanes = layoutLanes(vm, measure);
+  if (lanes) return withLines(vm, lanes, measure, () => true);
   // A diagram with layout groups is laid out with each group as one more level (D213); one without is laid out as it always was.
   if (!withGroups(vm)) {
     const res = await layoutDiagramFlat(vm, elk0, measure);
