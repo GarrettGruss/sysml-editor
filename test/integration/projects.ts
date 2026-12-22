@@ -10,6 +10,7 @@ import * as vscode from "vscode";
 interface Element { uri: string; qualifiedName?: string }
 interface Reader { findByQualifiedName(qn: string): readonly Element[]; textOf(uri: string): string | undefined }
 interface Api {
+  agent: { call(name: string, input: object): Promise<{ text: string; isError?: boolean }> };
   serverIndex: Reader & { ready: Promise<void>; projectCount: number; readerFor(uri: string): Reader; settled(): Promise<void> };
   edit: Record<string, (...a: unknown[]) => Promise<{ ok: boolean; reason?: string }>>;
   diagram: {
@@ -108,4 +109,27 @@ export async function run(): Promise<void> {
   assert.strictEqual(disk("lib/lib.sysml"), start.lib, "its twin is not");
   assert.ok(!disk("app/app.sysml").includes("Motor") && refs("app/d.sysmld").includes("Vehicle::Engine") && refs("lib/d.sysmld").includes("Vehicle::Engine"), "nor what uses the twin");
   console.log("ok - projects: an edit of an element whose ID exists in two copies changes the copy it was made in");
+
+  // Agent tools (add-project-servers 10): a call that names no project is refused, in the server and in the extension.
+  await api.serverIndex.settled();
+  const ambiguous = await api.agent.call("sysml_get_element", { qualifiedName: "Vehicle::Wheel" });
+  assert.ok(ambiguous.isError && /project-ambiguous/.test(ambiguous.text) && ambiguous.text.includes("lib") && ambiguous.text.includes("other"), `a server tool: ${ambiguous.text}`);
+  const build = await api.agent.call("sysml_build_diagrams", {});
+  assert.ok(build.isError && /project-ambiguous/.test(build.text), `a tool that runs in the extension: ${build.text}`);
+  const named = await api.agent.call("sysml_get_element", { qualifiedName: "Vehicle::Wheel", project: "lib" });
+  assert.ok(!named.isError, `with project: ${named.text.slice(0, 200)}`);
+  console.log("ok - projects: an agent call that names no project is refused as project-ambiguous");
+
+  // A diagram tool names its project by the path and finds the root there, though the copy has the same name.
+  const made = await api.agent.call("sysml_create_diagram", { path: "lib/wheel.sysmld", root: "Vehicle::Wheel", kind: "general" });
+  assert.ok(!made.isError, `create diagram: ${made.text.slice(0, 300)}`);
+  assert.ok(disk("lib/wheel.sysmld").includes("Vehicle::Wheel"), "the diagram is in lib");
+  console.log("ok - projects: a diagram tool works in the project of its path");
+
+  // Find and Replace with a project changes that project only.
+  const found = await (api.edit.findReplace as unknown as (o: object, only?: undefined, origin?: undefined, project?: string) => Promise<{ ok: boolean; reason?: string }>)({ find: "Wheel", replace: "Tyre" }, undefined, undefined, path.join(folder, "lib"));
+  assert.ok(found.ok, found.reason ?? "");
+  assert.ok(disk("lib/lib.sysml").includes("part def Tyre"), "lib is changed");
+  assert.ok(!disk("other/lib.sysml").includes("Tyre"), "the copy is not");
+  console.log("ok - projects: find and replace with a project changes that project only");
 }
