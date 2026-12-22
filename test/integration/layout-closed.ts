@@ -36,8 +36,8 @@ export function layoutClosedTests(c: Ctx): Test[] {
   const rest = (d: FileDoc) => { const { derivedEdges: _d, ...o } = d; return { ...o, nodes: d.nodes.map(({ x: _x, y: _y, w: _w, h: _h, ...n }) => n), edges: d.edges.map(({ points: _p, ...e }) => e) }; };
   const noPanel = () => waitFor(() => !labels().includes(PANEL), 5000, "the temporary panel is gone");
   const ports = (nodes: FileNode[]) => ({ version: 1, kind: "general", root: "Ports", sources: ["ports.sysml"], nodes, edges: [] });
-  /** Two nodes that no line joins, nearer each other than a layout puts them: better by area, so it is kept. */
-  const tight = ports([{ id: "n1", ref: "Ports::Battery", x: 0, y: 0, w: 220, h: 110 }, { id: "n2", ref: "Ports::Motor", x: 222, y: 0, w: 220, h: 110 }]);
+  /** Two nodes that no line joins. */
+  const two = ports([{ id: "n1", ref: "Ports::Battery" }, { id: "n2", ref: "Ports::Motor" }]);
   const all = ports([["n1", "Power"], ["n2", "Battery"], ["n3", "Motor"], ["n4", "Drivetrain"]].map(([id, n]) => ({ id: id!, ref: `Ports::${n}`, x: 0, y: 0 })));
   const run = (f: string, d: object, fn: (f: string) => Promise<void>) => async () => {
     await vscode.commands.executeCommand("workbench.action.closeAllEditors");
@@ -88,7 +88,12 @@ export function layoutClosedTests(c: Ctx): Test[] {
       assert.strictEqual(api.diagram.state(uriOf(f)).dirty, false);
     })],
 
-    ["Closed layout: a better saved layout is measured and kept, also when a node without a position is added; force replaces it", run("tmp-closed-keep.sysmld", tight, async (f) => {
+    ["Closed layout: a better saved layout is measured and kept, also when a node without a position is added; force replaces it", run("tmp-closed-keep.sysmld", two, async (f) => {
+      await layout(f);
+      // The same boxes, nearer each other than a layout puts them: better by area, so it is kept.
+      const [a, b] = [boxOf(f, "n1"), boxOf(f, "n2")];
+      const tight = ports([{ ...two.nodes[0]!, ...a, x: 0, y: 0 }, { ...two.nodes[1]!, ...b, x: a.w! + 2, y: 0 }]);
+      write(f, tight);
       const saved = text(f);
       const r = await layout(f);
       assert.deepStrictEqual([r.applied, r.layout.kept, r.layout.line], ["none", true, "ok"], r.layout.note);
