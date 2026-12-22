@@ -1133,3 +1133,84 @@ fn unresolved_metadata_tag_is_a_warning_like_in_check() {
         "{msgs:?}"
     );
 }
+
+// Formatting (D234, D238, D240).
+#[test]
+fn formatting_uses_the_open_buffer_and_range_filters_lines() {
+    let disk = "package P {\n    part def A;\n}\n";
+    let dir = tmp("fmt");
+    let f = dir.join("a.sysml");
+    std::fs::write(&f, disk).unwrap();
+    let mut c = Client::start(&dir);
+    let u = furi(&f);
+    // The buffer differs from the disk: its text is formatted, not the file's.
+    c.open(&u, "package P{\n part def A;\n  part def  B :>A;\n}\n");
+    let opts = json!({"tabSize": 2, "insertSpaces": true});
+    let all = c.request(
+        "textDocument/formatting",
+        json!({"textDocument": {"uri": u}, "options": opts}),
+    );
+    let edits = all.as_array().unwrap();
+    assert!(!edits.is_empty(), "{all}");
+    let new: String = edits
+        .iter()
+        .map(|e| e["newText"].as_str().unwrap())
+        .collect();
+    assert!(new.contains("package P {"), "{new}");
+    assert!(new.contains("  part def B :> A;"), "{new}");
+    // Range: only the last member line; the other edits are dropped, whole lines only.
+    let part = c.request(
+        "textDocument/rangeFormatting",
+        json!({"textDocument": {"uri": u}, "options": opts,
+               "range": {"start": {"line": 2, "character": 5}, "end": {"line": 2, "character": 9}}}),
+    );
+    let p = part.as_array().unwrap();
+    assert_eq!(p.len(), 1, "{part}");
+    assert_eq!(p[0]["range"]["start"], json!({"line": 2, "character": 0}));
+    assert_eq!(p[0]["range"]["end"], json!({"line": 3, "character": 0}));
+    assert_eq!(p[0]["newText"], "  part def B :> A;\n");
+    // A file with a syntax error gets no edits.
+    c.change(&u, "package P { part def A");
+    let none = c.request(
+        "textDocument/formatting",
+        json!({"textDocument": {"uri": u}, "options": opts}),
+    );
+    assert!(none.as_array().unwrap().is_empty(), "{none}");
+    c.stop();
+}
+
+#[test]
+fn formatting_ignores_files_outside_the_project_and_project_request_reports() {
+    let dir = tmp("fmt-proj");
+    std::fs::write(dir.join("sysml.toml"), "[project]\nname = \"p\"\nversion = \"0.1.0\"\n\n[scope]\ninclude = [\"src/**/*.sysml\"]\n\n[format]\nindent = 2\n").unwrap();
+    std::fs::create_dir_all(dir.join("src")).unwrap();
+    std::fs::create_dir_all(dir.join("other")).unwrap();
+    std::fs::write(dir.join("src/a.sysml"), "package A{ part def X; }\n").unwrap();
+    std::fs::write(dir.join("src/bad.sysml"), "package B { part def A\n").unwrap();
+    std::fs::write(dir.join("other/o.sysml"), "package O{ part def X; }\n").unwrap();
+    let mut c = Client::start(&dir);
+    let out = furi(&dir.join("other/o.sysml"));
+    c.open(&out, "package O{ part def X; }\n");
+    let none = c.request(
+        "textDocument/formatting",
+        json!({"textDocument": {"uri": out}, "options": {"tabSize": 8, "insertSpaces": false}}),
+    );
+    assert!(none.as_array().unwrap().is_empty(), "{none}");
+    // Project indent wins over the editor's tab settings.
+    let ina = furi(&dir.join("src/a.sysml"));
+    let e = c.request(
+        "textDocument/formatting",
+        json!({"textDocument": {"uri": ina}, "options": {"tabSize": 8, "insertSpaces": false}}),
+    );
+    let text = e[0]["newText"].as_str().unwrap();
+    assert!(text.contains("\n  part def X;\n"), "{text:?}");
+    let r = c.request("sysml/format", json!({"root": furi(&dir)}));
+    let files = r["files"].as_array().unwrap();
+    assert_eq!(files.len(), 1, "{r}");
+    assert_eq!(files[0]["file"], "src/a.sysml");
+    let skipped = r["skipped"].as_array().unwrap();
+    assert_eq!(skipped.len(), 1, "{r}");
+    assert_eq!(skipped[0]["file"], "src/bad.sysml");
+    assert!(skipped[0]["error"].as_str().unwrap().contains(':'));
+    c.stop();
+}

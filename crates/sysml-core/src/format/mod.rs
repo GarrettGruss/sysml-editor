@@ -42,6 +42,15 @@ impl FormatOptions {
     }
 }
 
+impl FormatOptions {
+    /// The options a project's `[format]` table sets (D237).
+    pub fn from_config(cfg: &crate::manifest::FormatConfig) -> FormatOptions {
+        FormatOptions {
+            indent: cfg.indent.clone(),
+        }
+    }
+}
+
 /// Why a text was not formatted.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum FormatError {

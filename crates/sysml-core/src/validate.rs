@@ -14,6 +14,8 @@ use std::collections::HashSet;
 pub enum Severity {
     Error,
     Warning,
+    /// Reported but never counted as a warning (`format-drift`, D239).
+    Hint,
 }
 
 impl Severity {
@@ -21,6 +23,7 @@ impl Severity {
         match self {
             Severity::Error => "error",
             Severity::Warning => "warning",
+            Severity::Hint => "hint",
         }
     }
 }

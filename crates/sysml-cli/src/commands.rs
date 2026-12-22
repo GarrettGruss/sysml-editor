@@ -83,11 +83,12 @@ pub fn run(cli: &Cli) -> i32 {
             strict,
         } => crate::check_cmd::run(&ws, &rebase(files), *dodaf, *strict),
         Command::Apply { ops, server } => crate::apply_cmd::run(&ws, ops, server),
-        Command::Format {
-            files,
+        Command::Fmt {
+            paths,
             check,
-            write,
-        } => format(&ws, &rebase(files), *check, *write),
+            stdin,
+            ..
+        } => crate::fmt_cmd::run(&ws, &rebase(paths), *check, *stdin, cli.format == Format::Json),
         Command::Diagram {
             action: DiagramAction::Migrate { files },
         } => diagram_migrate(&ws, &rebase(files)),
@@ -256,7 +257,7 @@ fn io_error(msg: String) -> Outcome {
     }
 }
 
-fn collect(dir: &Path, out: &mut Vec<PathBuf>) -> std::io::Result<()> {
+pub(crate) fn collect(dir: &Path, out: &mut Vec<PathBuf>) -> std::io::Result<()> {
     let mut entries: Vec<_> = std::fs::read_dir(dir)?.collect::<Result<_, _>>()?;
     entries.sort_by_key(|e| e.file_name());
     for e in entries {
@@ -459,40 +460,6 @@ fn parse(ws: &Path, files: &[PathBuf], tree: bool) -> Outcome {
     }
 }
 
-fn format(ws: &Path, files: &[PathBuf], check: bool, write: bool) -> Outcome {
-    let list = match files_of(ws, files) {
-        Ok(l) => l,
-        Err(e) => return io_error(e.to_string()),
-    };
-    let mut changed = Vec::new();
-    for f in &list {
-        let text = match std::fs::read_to_string(f) {
-            Ok(t) => t,
-            Err(e) => return io_error(format!("{}: {e}", f.display())),
-        };
-        let new = sysml_core::format_stub(&text);
-        if new != text {
-            if write {
-                if let Err(e) = std::fs::write(f, &new) {
-                    return io_error(format!("{}: {e}", f.display()));
-                }
-            }
-            changed.push(rel(ws, f));
-        }
-    }
-    Outcome {
-        exit: if check && !changed.is_empty() {
-            EXIT_FINDINGS
-        } else {
-            EXIT_OK
-        },
-        text: format!("{} checked, {} changed", list.len(), changed.len()),
-        data: json!({"checked": list.len(), "changed": changed}),
-        diagnostics: vec![],
-        error: None,
-    }
-}
-
 fn diagram_migrate(ws: &Path, files: &[PathBuf]) -> Outcome {
     use sysml_core::diagram::{migrate_file, FileStatus, Loaded};
     let now = std::time::SystemTime::now()
@@ -601,6 +568,7 @@ fn validate(
             match d.severity {
                 Sev::Error => errors += 1,
                 Sev::Warning => warnings += 1,
+                Sev::Hint => {}
             }
             all.push((uri.clone(), d));
         }

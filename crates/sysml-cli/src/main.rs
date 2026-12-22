@@ -7,6 +7,7 @@ mod commands;
 mod diagram_check_cmd;
 mod discovery;
 mod envelope;
+mod fmt_cmd;
 mod headless;
 mod help;
 mod index_cmd;

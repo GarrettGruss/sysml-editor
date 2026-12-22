@@ -30,6 +30,7 @@ use sysml_core::pipeline::{load_file, load_files};
 use sysml_core::validate::Severity;
 use sysml_core::workspace::Workspace;
 
+mod format;
 mod plan;
 
 /// Quiet period of the file watcher before its events are applied (design D130).
@@ -132,6 +133,8 @@ pub fn run_with(conn: &Connection, on_listen: Option<OnListen>) -> Result<i32, B
         }),
         workspace_symbol_provider: Some(OneOf::Left(true)),
         inlay_hint_provider: Some(OneOf::Left(true)),
+        document_formatting_provider: Some(OneOf::Left(true)),
+        document_range_formatting_provider: Some(OneOf::Left(true)),
         semantic_tokens_provider: Some(
             lsp_types::SemanticTokensServerCapabilities::SemanticTokensOptions(
                 lsp_types::SemanticTokensOptions {
@@ -1833,6 +1836,9 @@ impl Server {
                 };
                 Ok(serde_json::to_value(list).unwrap_or(Value::Null))
             }
+            "textDocument/formatting" => Ok(self.format_edits(&params, false)),
+            "textDocument/rangeFormatting" => Ok(self.format_edits(&params, true)),
+            "sysml/format" => Ok(self.format_project(&params)),
             "textDocument/inlayHint" => {
                 let key = canonical(params["textDocument"]["uri"].as_str().unwrap_or(""));
                 let r: Range = serde_json::from_value(params["range"].clone()).map_err(bad)?;
@@ -2162,6 +2168,7 @@ fn to_lsp(d: sysml_core::validate::Diagnostic) -> Diagnostic {
         severity: Some(match d.severity {
             Severity::Error => DiagnosticSeverity::ERROR,
             Severity::Warning => DiagnosticSeverity::WARNING,
+            Severity::Hint => DiagnosticSeverity::HINT,
         }),
         code: Some(NumberOrString::String(d.code)),
         source: Some("sysml".to_string()),

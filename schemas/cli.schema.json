@@ -59,7 +59,7 @@
       "type": "object",
       "required": ["errors", "warnings"],
       "additionalProperties": false,
-      "properties": { "errors": { "type": "integer", "minimum": 0 }, "warnings": { "type": "integer", "minimum": 0 } }
+      "properties": { "errors": { "type": "integer", "minimum": 0 }, "warnings": { "type": "integer", "minimum": 0 }, "hints": { "type": "integer", "minimum": 1, "description": "Present only when `check` reported hints (`format-drift`); hints never change the exit code, also with --strict." } }
     },
     "Envelope": {
       "type": "object",
@@ -68,7 +68,7 @@
       "properties": {
         "schemaVersion": { "$ref": "#/$defs/SchemaVersion" },
         "cliVersion": { "type": "string" },
-        "command": { "enum": ["parse", "validate", "check", "apply", "create", "format", "index", "query", "rename", "delete", "set", "relate", "tool", "diagram", "server", "mcp", "skills", "init", "add", "remove", "lock", "sync", "tree", "export", "import", "project", "physical", "model"] },
+        "command": { "enum": ["parse", "validate", "check", "apply", "create", "fmt", "index", "query", "rename", "delete", "set", "relate", "tool", "diagram", "server", "mcp", "skills", "init", "add", "remove", "lock", "sync", "tree", "export", "import", "project", "physical", "model"] },
         "ok": { "type": "boolean" },
         "exitCode": { "$ref": "#/$defs/ExitCodes" },
         "data": { "type": "object" },
@@ -93,7 +93,7 @@
         "set": { "const": "sysml set (--id ID | --qualified-name QN) KEY=VALUE... [--dry-run]" },
         "relate": { "const": "sysml relate KIND --from QN --to QN [--dry-run]" },
         "tool": { "const": "sysml tool NAME [--args JSON | --args-file FILE]" },
-        "format": { "const": "sysml format [FILE...] [--check | --write]" },
+        "fmt": { "const": "sysml fmt [PATH...] [--check | --stdin]   (alias: sysml format)" },
         "index": { "const": "sysml index [--check] [--rebuild-ids]" },
         "query": { "const": "sysml query (--name PATTERN | --kind KIND | --id ID | --qualified-name QN) [--limit N]" },
         "diagram": { "const": "sysml diagram migrate FILE... | sysml diagram check [PATH...] [--strict]" },
@@ -135,7 +135,7 @@
         "set": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Change the type of a usage", "command": "sysml set --qualified-name Vehicle::engine type=Engine"}, {"description": "Set two properties at once and print the result as JSON", "command": "sysml set --id e_a1b2c3d4e5f6 shortName=E1 multiplicity=2 --format json"}, {"description": "Preview a property change without writing it", "command": "sysml set --qualified-name Vehicle::engine direction=in --dry-run"}] },
         "relate": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Specialize one definition from another", "command": "sysml relate specialization --from Vehicle::Truck --to Vehicle::Vehicle"}, {"description": "Connect two parts and print the planned edit as JSON", "command": "sysml relate connection --from Vehicle::engine --to Vehicle::transmission --dry-run --format json"}, {"description": "Record that a part satisfies a requirement", "command": "sysml relate satisfy --from Vehicle --to Reqs::MaxMass"}] },
         "tool": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Read one element through its tool", "command": "sysml tool sysml_get_element --args '{\"qualifiedName\":\"Vehicle::engine\"}' --format json"}, {"description": "Run a tool with arguments from a file", "command": "sysml tool sysml_find_replace --args-file find.json --format json"}, {"description": "List the relationship kinds allowed between two elements", "command": "sysml tool sysml_relationship_kinds --args '{\"source\":\"Vehicle::engine\",\"target\":\"Vehicle::transmission\"}' --format json"}] },
-        "format": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Format every file in place", "command": "sysml format --write"}, {"description": "Check formatting in CI without writing", "command": "sysml format --check --format json"}, {"description": "Format two files", "command": "sysml format model/vehicle.sysml model/engine.sysml --write"}] },
+        "fmt": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Format the project's own files in place", "command": "sysml fmt"}, {"description": "Check formatting in CI without writing", "command": "sysml fmt --check --format json"}, {"description": "Format one folder and one file", "command": "sysml fmt model/parts model/vehicle.sysml"}] },
         "index": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Build or refresh the element index and stable IDs", "command": "sysml index"}, {"description": "List ambiguous ID matches as JSON, for CI", "command": "sysml index --check --format json"}, {"description": "Mint all IDs again from the current text", "command": "sysml index --rebuild-ids"}] },
         "query": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Find elements by name pattern", "command": "sysml query --name 'Engine*'"}, {"description": "List the first 10 part usages as JSON", "command": "sysml query --kind PartUsage --limit 10 --format json"}, {"description": "Look up one element by qualified name", "command": "sysml query --qualified-name Vehicle::engine --format json"}] },
         "init": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Create sysml.toml and a starter model in the current folder", "command": "sysml init"}, {"description": "Create a library project with a chosen name in a new folder", "command": "sysml init libs/vehicle-lib --name vehicle-lib --lib"}, {"description": "Adopt a folder that already holds .sysml files and print the result as JSON", "command": "sysml init --from-folder --format json"}] },
@@ -257,12 +257,16 @@
       ]
     },
     "FormatResult": {
-      "description": "data of `format`.",
+      "description": "data of `fmt` (alias `format`). Exit 1 when a file was skipped, or with --check when a file would change. With --stdin: `data.text` in JSON mode, the formatted text on standard output otherwise.",
       "type": "object",
-      "required": ["checked", "changed"],
+      "required": ["checked", "changed", "skipped"],
       "additionalProperties": false,
-      "properties": { "checked": { "type": "integer", "minimum": 0 }, "changed": { "type": "array", "items": { "type": "string" } } },
-      "examples": [{ "checked": 5, "changed": ["a.sysml"] }]
+      "properties": {
+        "checked": { "type": "integer", "minimum": 0 },
+        "changed": { "type": "array", "description": "Files rewritten, or with --check files that would change.", "items": { "type": "string" } },
+        "skipped": { "type": "array", "description": "Files not formatted: a syntax error, with its position, or format-internal-error.", "items": { "type": "object", "required": ["file", "error"], "additionalProperties": false, "properties": { "file": { "type": "string" }, "error": { "type": "string" } } } }
+      },
+      "examples": [{ "checked": 5, "changed": ["a.sysml"], "skipped": [] }]
     },
     "IndexResult": {
       "description": "data of `index`.",

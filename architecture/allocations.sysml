@@ -1448,6 +1448,12 @@ package Allocations {
     allocation a_e_khxrm0s30ymz_231fd564 {
         @Allocation { source = "e_khxrm0s30ymz"; targetGlob = "crates/sysml-core/src/format/*.rs"; }
     }
+    allocation a_e_khxrm0s30ymz_cli_fmt {
+        @Allocation { source = "e_vs1dqkthqqvk"; targetGlob = "crates/sysml-cli/src/fmt_cmd.rs"; }
+    }
+    allocation a_e_khxrm0s30ymz_ls_format {
+        @Allocation { source = "e_khxrm0s30ymz"; targetGlob = "crates/sysml-ls/src/format.rs"; }
+    }
     allocation a_e_khxrm0s30ymz_7f7dd286 {
         @Allocation { source = "e_khxrm0s30ymz"; target = "e_2ayyfvn5b3wq"; targetPath = "crates/sysml-core/src/lib.rs"; targetSymbol = "crates::sysml-core"; }
     }

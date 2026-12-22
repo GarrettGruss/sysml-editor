@@ -92,9 +92,16 @@ pub fn render(
         .iter()
         .filter(|p| p.severity == Severity::Error)
         .count();
-    let warnings = problems.len() - errors;
+    let hints = problems
+        .iter()
+        .filter(|p| p.severity == Severity::Hint)
+        .count();
+    let warnings = problems.len() - errors - hints;
     data["files"] = json!(files);
     data["summary"] = json!({"errors": errors, "warnings": warnings});
+    if hints > 0 {
+        data["summary"]["hints"] = json!(hints);
+    }
     data["ids"] = ids.to_json();
     let id_line = if ids_skipped {
         "ids: not updated (syntax errors)".to_string()
@@ -105,8 +112,13 @@ pub fn render(
         )
     };
     let mut lines: Vec<String> = problems.iter().map(Problem::to_line).collect();
+    let hint_part = if hints > 0 {
+        format!(", {hints} hints")
+    } else {
+        String::new()
+    };
     lines.push(format!(
-        "{files} files, {errors} errors, {warnings} warnings; {id_line}"
+        "{files} files, {errors} errors, {warnings} warnings{hint_part}; {id_line}"
     ));
     (
         if errors > 0 { EXIT_FINDINGS } else { EXIT_OK },
@@ -148,7 +160,16 @@ pub fn run(ws: &Path, files: &[PathBuf], dodaf: bool, strict: bool) -> Outcome {
         Ok(p) => p,
         Err(e) => return io_error(e),
     };
-    let (problems, ids) = analyse(&h, &prev, only.as_deref(), dodaf, true);
+    let (mut problems, ids) = analyse(&h, &prev, only.as_deref(), dodaf, true);
+    // Layout drift (D239): `check` only, never `apply`; a hint unless `[format] check` says more.
+    let fmt_cfg = sysml_core::project::load_project(&h.root)
+        .and_then(|p| p.manifest)
+        .map(|m| m.format)
+        .unwrap_or_default();
+    problems.extend(check::format_drift(&h.project, only.as_deref(), &fmt_cfg));
+    problems.sort_by(|a, b| {
+        (&a.file, a.line, a.column, &a.code).cmp(&(&b.file, b.line, b.column, &b.code))
+    });
     if let Err(e) = save_sidecar_if_clean(&h) {
         return io_error(e);
     }
@@ -160,7 +181,7 @@ pub fn run(ws: &Path, files: &[PathBuf], dodaf: bool, strict: bool) -> Outcome {
         !h.project.docs.iter().all(|d| d.errors == 0),
         json!({}),
     );
-    if strict && exit == EXIT_OK && !problems.is_empty() {
+    if strict && exit == EXIT_OK && problems.iter().any(|p| p.severity != Severity::Hint) {
         exit = EXIT_FINDINGS;
     }
     Outcome {

@@ -13,13 +13,13 @@ Each numbered group is one agent PR and names the files it touches. Do them in t
 - [x] 2.3 `[format]` table (`indent`, `check`) in `crates/sysml-core/src/manifest.rs` (D237, D239)
 
 ## 3. CLI (`crates/sysml-cli`, `schemas/cli.schema.json`)
-- [ ] 3.1 `sysml fmt` with the `format` alias in `args.rs`, `commands.rs`, `help.rs`; scope and folders, `--stdin`, envelope, exit codes (D238); remove `format_stub` from `crates/sysml-core/src/lib.rs`
-- [ ] 3.2 IDs reconciled before and after the write (D235); test with a rename by hand
-- [ ] 3.3 `Hint` severity in `crates/sysml-core/src/validate.rs` and `check.rs`; `format-drift` in `check_cmd.rs`; `--strict` unchanged by hints (D239)
+- [x] 3.1 `sysml fmt` with the `format` alias in `args.rs`, `commands.rs`, `help.rs`; scope and folders, `--stdin`, envelope, exit codes (D238); remove `format_stub` from `crates/sysml-core/src/lib.rs`
+- [x] 3.2 IDs reconciled before and after the write (D235); test with a rename by hand
+- [x] 3.3 `Hint` severity in `crates/sysml-core/src/validate.rs` and `check.rs`; `format-drift` in `check_cmd.rs`; `--strict` unchanged by hints (D239)
 
 ## 4. Language server (`crates/sysml-ls`)
-- [ ] 4.1 Two providers in `src/lib.rs`, edits for changed lines, range filter, no edits for files that are not the project's own (D234, D240); tests in `tests/lsp.rs`
-- [ ] 4.2 Request `sysml/format` for a whole project (D238); test with an open buffer and a file with a syntax error
+- [x] 4.1 Two providers in `src/lib.rs`, edits for changed lines, range filter, no edits for files that are not the project's own (D234, D240); tests in `tests/lsp.rs`
+- [x] 4.2 Request `sysml/format` for a whole project (D238); test with an open buffer and a file with a syntax error
 
 ## 5. Extension (`src/client/`, `src/extension.ts`, `package.json`, `test/integration/`)
 - [ ] 5.1 `sysml.formatProject` and `sysml.listUnformattedFiles` in a new `src/client/format-commands.ts` (+ test), registered in `src/extension.ts` and `package.json` (D238)
