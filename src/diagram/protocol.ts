@@ -222,6 +222,8 @@ export interface DiagramMetrics {
   selected: string[];
   /** The tutor callout text while a highlight is shown. */
   highlight?: string;
+  /** The last text the live region said (D195). */
+  announcement?: string;
   /** Labels of the open context menu's items (empty when none is open). */
   menu: string[];
   /** Selected nodes that carry an accessible name (aria-label). */
@@ -352,6 +354,8 @@ export type WebviewToHost =
   /** `generation` is that of the last render the edit was made on. */
   | { type: "edit"; edit: DiagramEdit; generation?: number }
   | { type: "selection"; ids: string[] }
+  /** The live region said this (D195); the host keeps the last one for `sysml_ui_state`. */
+  | { type: "announced"; text: string }
   /** The node or edge id under the pointer; `id` absent when the pointer left the diagram. Throttled by the webview. */
   | { type: "hover"; id?: string }
   | { type: "relink"; id: string }

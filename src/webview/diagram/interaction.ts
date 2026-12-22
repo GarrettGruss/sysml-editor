@@ -282,9 +282,33 @@ export function rubberBand(scene: Scene, rect: Box): string[] {
     .map((i) => i.id);
 }
 
-/** Reading order (top to bottom, then left to right) for Tab navigation. */
-export function tabOrder(scene: Scene): string[] {
-  return [...scene.items].sort((a, b) => a.abs.y - b.abs.y || a.abs.x - b.abs.x || a.id.localeCompare(b.id)).map((i) => i.id);
+/** A line as the Tab order needs it. */
+export interface TabLine { id: string; source: string; target: string }
+
+/**
+ * Reading order (top to bottom, then left to right) for Tab navigation (D194). Each node is followed by the lines that start at it,
+ * ordered by the position of their other end; a line whose source is not drawn comes last, so no line is out of reach.
+ */
+export function tabOrder(scene: Scene, lines: readonly TabLine[] = []): string[] {
+  const nodes = [...scene.items].sort((a, b) => a.abs.y - b.abs.y || a.abs.x - b.abs.x || a.id.localeCompare(b.id)).map((i) => i.id);
+  if (!lines.length) return nodes;
+  const at = (id: string) => scene.get(id)?.abs;
+  const by = (a: TabLine, b: TabLine) => (at(a.target)?.y ?? Infinity) - (at(b.target)?.y ?? Infinity) || (at(a.target)?.x ?? Infinity) - (at(b.target)?.x ?? Infinity) || a.id.localeCompare(b.id);
+  const known = new Set(nodes);
+  const out: string[] = [];
+  for (const n of nodes) {
+    out.push(n);
+    for (const l of lines.filter((x) => x.source === n).sort(by)) out.push(l.id);
+  }
+  for (const l of lines.filter((x) => !known.has(x.source)).sort((a, b) => a.id.localeCompare(b.id))) out.push(l.id);
+  return out;
+}
+
+/** The item after (`dir` 1) or before (-1) `cur` in `order`; with no current item the first or last; undefined past either end (focus leaves the canvas). */
+export function stepTab(order: readonly string[], cur: string | undefined, dir: 1 | -1): string | undefined {
+  const i = cur === undefined ? -1 : order.indexOf(cur);
+  const next = i < 0 ? (dir === 1 ? 0 : order.length - 1) : i + dir;
+  return order[next];
 }
 
 export function normalizeRect(a: Pt, b: Pt): Box {

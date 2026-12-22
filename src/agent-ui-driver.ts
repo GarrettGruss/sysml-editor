@@ -343,6 +343,10 @@ export class VsCodeUiDriver implements UiDriver, vscode.Disposable {
       navigation: this.deps.requirements.testApi.navigation(),
       diagrams: this.deps.diagrams.insideStates().map((d) => breadcrumbOf(rel(vscode.Uri.parse(d.uri)), d.state)),
       clipboard,
+      announcements: [
+        ...this.deps.diagrams.announcements().map((a) => ({ editor: "diagram" as const, name: rel(vscode.Uri.parse(a.uri)), text: a.text })),
+        ...this.deps.requirements.announcements().map((a) => ({ editor: "requirements" as const, ...a })),
+      ],
     };
   }
 

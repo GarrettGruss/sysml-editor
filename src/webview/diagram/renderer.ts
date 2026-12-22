@@ -15,7 +15,7 @@ import { legendEntries } from "./legend.js";
 import { InlineInput } from "./inline-input.js";
 import { DOC_SHAPES, UNNAMED_KINDS, defaultStem, nextFreeName } from "../../diagram/authoring.js";
 import { addLoopPoint, lassoSelect, MIN_LASSO_POINTS } from "./lasso.js";
-import { DRAG_THRESHOLD, GRID, describeMove, handleBoxes, Interaction, snap, type DropFeedback, type InteractionHost, type PointerInput, type Scene } from "./interaction.js";
+import { DRAG_THRESHOLD, GRID, describeMove, handleBoxes, Interaction, snap, stepTab, tabOrder, type DropFeedback, type InteractionHost, type PointerInput, type Scene } from "./interaction.js";
 import type { DragReport } from "../../ui-gestures.js";
 import type { LayoutResult } from "./layout.js";
 import { checkEdges, crossingPairs } from "./metrics.js";
@@ -31,6 +31,10 @@ import { handlePickerItems, quickBarItems, type PaletteItem } from "../../diagra
 import { buildScene } from "./scene.js";
 import { looksLikeShorthand, parseShorthand } from "../../shared/shorthand-parse.js";
 import { arrowPan, wheelFactor } from "./view-input.js";
+import { announcer } from "../shared/announce.js";
+import { edgeName, selectionAnnouncement } from "./names.js";
+import { keyAction } from "./keymap.js";
+import { freeArea, panToReveal, type Rect } from "./reveal.js";
 import { refusal, Tools, type FramePart, type Suggestion, type Tool } from "./tools.js";
 import { DARK_PALETTE, LIGHT_PALETTE, applyNodeStyles, buildSvg, edgeHandlesSvg, esc, overlaySvg, wrapStandalone } from "./svg.js";
 
@@ -145,7 +149,8 @@ export class SvgRenderer implements DiagramRenderer {
     this.svg.setAttribute("class", "diagram");
     this.svg.setAttribute("tabindex", "0");
     this.svg.setAttribute("role", "application");
-    this.svg.setAttribute("aria-label", "SysML diagram. Tab selects the next element, arrow keys move it, Delete removes it from the diagram.");
+    this.svg.setAttribute("aria-label", "SysML diagram");
+    this.svg.setAttribute("aria-description", "Tab and Shift+Tab move between elements and their lines, Home and End go to the first and last. Enter opens the inside of the selected element. Arrow keys move it, Delete removes it from the diagram. Shift+F10 opens the menu of the selection. Plus, minus, 0 and 1 zoom.");
     this.world = document.createElementNS(SVG_NS, "g");
     this.world.setAttribute("class", "world");
     this.overlay = document.createElementNS(SVG_NS, "g");
@@ -158,7 +163,7 @@ export class SvgRenderer implements DiagramRenderer {
     this.tip.setAttribute("role", "tooltip");
     host.append(this.tip);
     const ihost: InteractionHost = {
-      onSelection: (ids) => { this.selectedEdge = undefined; this.selectedFrame = undefined; this.selectedRow = undefined; this.lassoEdges.clear(); this.repaint(); this.tools.setSelection(this.vm, ids); cb.onSelection(ids); },
+      onSelection: (ids) => { this.selectedEdge = undefined; this.selectedFrame = undefined; this.selectedRow = undefined; this.lassoEdges.clear(); this.repaint(); this.tools.setSelection(this.vm, ids); this.announceSelection(ids); cb.onSelection(ids); },
       onPreview: (boxes, band) => { this.preview = boxes; this.band = band; this.repaint(); },
       onEdit: (edit) => cb.onEdit(this.withRoutes(edit)),
       onPan: (dx, dy) => {
@@ -273,6 +278,7 @@ export class SvgRenderer implements DiagramRenderer {
     }
     this.world.innerHTML = r.content;
     this.markFramePart();
+    this.nameLines();
     applyNodeStyles(this.world, document.body.className.includes("vscode-high-contrast"));
     this.nodeEls = undefined;
     this.hiddenNodes = new Set();
@@ -422,7 +428,78 @@ export class SvgRenderer implements DiagramRenderer {
     this.selectedEdge = id;
     this.repaint();
     this.tools.setEdgeSelection(this.vm?.edges.find((e) => e.id === id));
+    this.announceSelection([id]);
     this.cb.onSelection([id]);
+  }
+
+  /** True while the host moves the selection (the model tree, the outline): the host already says it, so the diagram does not (D195). */
+  private hostSelecting = false;
+
+  /** Say what is selected, when the page has focus and the user made the change. Waits for a held key to end. */
+  private announceSelection(ids: readonly string[]): void {
+    if (this.hostSelecting || !this.vm || !document.hasFocus()) return;
+    const text = selectionAnnouncement(this.vm, this.itemOrder(), ids);
+    if (text) announcer().settle(text);
+  }
+
+  /** The Tab order: nodes, each followed by its lines. */
+  private itemOrder(): string[] {
+    return tabOrder(this.scene, (this.vm?.edges ?? []).map((e) => ({ id: e.id, source: e.source, target: e.target })));
+  }
+
+  /** The one selected item, a node or a line, or undefined with none or several. */
+  private currentItem(): string | undefined {
+    if (this.selectedEdge !== undefined && this.ia.selection.length === 0 && this.lassoEdges.size === 0) return this.selectedEdge;
+    return this.ia.selection.length === 1 && this.selectedEdge === undefined && this.lassoEdges.size === 0 ? this.ia.selection[0] : undefined;
+  }
+
+  /** Select an item of the Tab order, bring it into view and say it. */
+  private goToItem(id: string): void {
+    if (this.vm?.edges.some((e) => e.id === id) && !this.vm.nodes.some((n) => n.id === id)) this.selectEdge(id);
+    else { this.ia.flushNudge(); this.ia.setSelection([id]); }
+    this.revealIds([id]);
+  }
+
+  /**
+   * The keys of the map (keymap.ts) that act on the canvas: Tab, Home, End, the zoom keys and the menu key. They act only while the canvas itself has focus,
+   * not in an inline editor, the find box, a menu or the quick bar, and a key that acts stops propagation (VS Code still gets keys after `preventDefault`).
+   * A key that does not act (Tab past the last item) is left alone, so focus leaves the canvas.
+   */
+  private canvasKey(e: KeyboardEvent): boolean {
+    const a = keyAction(e);
+    if (!a || e.target !== this.svg || this.editor || this.frameEditor || this.quick || this.cg || this.lasso || this.rg || document.querySelector(".ctx-menu")) return false;
+    const say = (text: string) => announcer().settle(text);
+    const pct = () => `${Math.round(this.view.k * 100)}%`;
+    let acted = true;
+    switch (a) {
+      case "next": case "prev": case "first": case "last": {
+        const order = this.itemOrder();
+        const to = a === "first" ? order[0] : a === "last" ? order[order.length - 1] : stepTab(order, this.currentItem(), a === "next" ? 1 : -1);
+        if (to === undefined) acted = false;
+        else this.goToItem(to);
+        break;
+      }
+      case "zoomIn": this.zoomBy(1.25); say(`Zoom ${pct()}`); break;
+      case "zoomOut": this.zoomBy(0.8); say(`Zoom ${pct()}`); break;
+      case "fit": this.fit(); say(`Fit, ${pct()}`); break;
+      case "actual": this.zoomBy(1 / this.view.k); say("Zoom 100%"); break;
+      case "menu": {
+        const line = this.currentItem();
+        if (this.lassoEdges.size > 0) { acted = false; break; }
+        if (this.selectedEdge !== undefined && line === this.selectedEdge) {
+          const pts = this.drawn.routes.get(line);
+          const m = pts?.[Math.floor((pts.length - 1) / 2)];
+          const r = this.svg.getBoundingClientRect();
+          this.openEdgeMenu(line, m ? r.left + this.view.x + m.x * this.view.k : r.left + 20, m ? r.top + this.view.y + m.y * this.view.k : r.top + 20);
+        } else if (this.selectedEdge === undefined && this.ia.selection.length > 0) this.openMenu(this.ia.selection[0]!);
+        else acted = false;
+        break;
+      }
+    }
+    if (!acted) return false;
+    e.preventDefault();
+    e.stopPropagation();
+    return true;
   }
 
   /** Handles of the selected line: its route (when adjustable) and its label. */
@@ -713,6 +790,30 @@ export class SvgRenderer implements DiagramRenderer {
       if (on) { g.setAttribute("data-selected", "true"); g.setAttribute("aria-current", "true"); }
       else { g.removeAttribute("data-selected"); g.removeAttribute("aria-current"); }
     }
+    this.markLines();
+  }
+
+  /** DOM only (exports are built from the view model): each line says what it is (D194). Done when the drawing is rebuilt. */
+  private nameLines(): void {
+    const vm = this.vm;
+    if (!vm) return;
+    const byId = new Map(vm.edges.map((e) => [e.id, e] as const));
+    const nodes = new Map(vm.nodes.map((n) => [n.id, n] as const));
+    for (const g of this.world.querySelectorAll<SVGGElement>("g[data-edge]")) {
+      const e = byId.get(g.getAttribute("data-edge") ?? "");
+      if (!e) continue;
+      g.setAttribute("role", "img");
+      g.setAttribute("aria-label", edgeName(e, nodes));
+    }
+  }
+
+  /** The selected lines are the current ones, as the selected nodes are. */
+  private markLines(): void {
+    const on = this.selectedSet();
+    for (const g of this.world.querySelectorAll<SVGGElement>("g[data-edge]")) {
+      if (on.has(g.getAttribute("data-edge") ?? "")) g.setAttribute("aria-current", "true");
+      else g.removeAttribute("aria-current");
+    }
   }
 
   /**
@@ -946,21 +1047,41 @@ export class SvgRenderer implements DiagramRenderer {
 
   /** `reveal`: bring the selection into view with the smallest pan, or fit the drawing when `ids` is empty; `focus`: give the canvas keyboard focus. */
   select(ids: string[], reveal = false, focus = false): void {
-    this.selectNodes(ids);
+    this.hostSelecting = true;
+    try { this.selectNodes(ids); } finally { this.hostSelecting = false; }
     if (reveal) this.revealIds(ids);
     if (focus) this.svg.focus({ preventScroll: true });
   }
 
+  /** Screen box of an item (a node or a line), or undefined when it is not drawn. */
+  private screenBox(id: string): Rect | undefined {
+    const v = this.view;
+    const b = this.nodeBox(id);
+    if (b) return { left: b.x * v.k + v.x, top: b.y * v.k + v.y, right: (b.x + b.w) * v.k + v.x, bottom: (b.y + b.h) * v.k + v.y };
+    const pts = this.drawn.routes.get(id);
+    if (!pts?.length) return undefined;
+    const xs = pts.map((p) => p.x * v.k + v.x), ys = pts.map((p) => p.y * v.k + v.y);
+    return { left: Math.min(...xs), top: Math.min(...ys), right: Math.max(...xs), bottom: Math.max(...ys) };
+  }
+
+  /** The canvas without the floating palette and Properties panel, in canvas px (D196). */
+  private freeRect(): Rect {
+    const c = this.svg.getBoundingClientRect();
+    const rel = (r: DOMRect | undefined): Rect | undefined => (r && r.width > 0 ? { left: r.left - c.left, top: r.top - c.top, right: r.right - c.left, bottom: r.bottom - c.top } : undefined);
+    const shown = (e: HTMLElement) => (e.hidden ? undefined : e.getBoundingClientRect());
+    const { w, h } = this.canvasSize();
+    return freeArea({ left: 0, top: 0, right: w, bottom: h }, [rel(shown(this.tools.palette)), rel(shown(this.tools.props))]);
+  }
+
+  /** Bring items into view with the smallest pan, clear of the panels, or fit the drawing when there are none (D196). It reports the view, never an edit. */
   private revealIds(ids: string[]): void {
-    const boxes = ids.map((id) => this.nodeBox(id)).filter((b): b is Box => b !== undefined);
+    const boxes = ids.map((id) => this.screenBox(id)).filter((b): b is Rect => b !== undefined);
     if (!boxes.length) return void this.fit();
-    const b = boundsOf(boxes), { w, h } = this.canvasSize(), v = this.getView(), pad = 24;
-    const left = b.x * v.k + v.x, top = b.y * v.k + v.y, right = left + b.w * v.k, bottom = top + b.h * v.k;
-    const shift = (lo: number, hi: number, size: number) => (lo < pad ? pad - lo : hi > size - pad ? Math.max(size - pad - hi, pad - lo) : 0);
-    const dx = shift(left, right, w), dy = shift(top, bottom, h);
+    const item = { left: Math.min(...boxes.map((b) => b.left)), top: Math.min(...boxes.map((b) => b.top)), right: Math.max(...boxes.map((b) => b.right)), bottom: Math.max(...boxes.map((b) => b.bottom)) };
+    const { dx, dy } = panToReveal(item, this.freeRect(), Math.max(4, GRID * this.view.k));
     if (!dx && !dy) return;
     this.autoFit = false;
-    this.setView({ k: v.k, x: v.x + dx, y: v.y + dy });
+    this.setView({ k: this.view.k, x: this.view.x + dx, y: this.view.y + dy });
     this.cb.onView(this.getView());
   }
 
@@ -1304,6 +1425,7 @@ export class SvgRenderer implements DiagramRenderer {
       if (e.key === "Escape" && !this.tool && this.selectedEdge !== undefined) { this.selectedEdge = undefined; this.repaint(); this.tools.setSelection(this.vm, this.ia.selection); }
       if (e.key === "Escape" && this.tool) { this.setTool(undefined); e.preventDefault(); return; }
       if (e.key === "Enter" && !e.ctrlKey && !e.metaKey && !e.altKey && this.drillKey(e)) return;
+      if (this.canvasKey(e)) return;
       if (e.altKey && e.key === "Delete" && !this.editor && !(e.target instanceof HTMLInputElement) && !(e.target instanceof HTMLTextAreaElement)) {
         const ids = this.selectedEdge !== undefined ? [this.selectedEdge] : [...this.ia.selection];
         if (ids.length) this.cb.onModel({ kind: "deleteFromModel", ids, impact: true });

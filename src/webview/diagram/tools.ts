@@ -2,6 +2,7 @@
  * The palette and the properties panel of the diagram editor (HTML next to the SVG drawing), and
  * what they report to the test API. The panels only collect user input; the host runs the model edit.
  */
+import { announcer } from "../shared/announce.js";
 import { CONNECT_TOOLS, paletteFor, type PaletteItem } from "../../diagram/palette.js";
 import type { ConnectRelation, ModelIntent, PropertyChanges, RelationRow, RelationsState } from "../../diagram/protocol.js";
 import { renderRelations } from "./relations.js";
@@ -473,6 +474,8 @@ export class Tools {
   notice(message: string): void {
     this.noticeLine.textContent = message;
     this.noticeLine.hidden = message === "";
+    // One path for the visible and the spoken notice (D195).
+    if (message !== "") announcer().say(message);
   }
 
   /** A refused edit, with "Go to Definition" for an inherited element, as a refused delete offers it. */

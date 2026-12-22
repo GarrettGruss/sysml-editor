@@ -192,6 +192,8 @@ export interface RequirementsMetrics {
   scopeName: string;
   /** The tutor callout text while a highlight is shown. */
   highlight?: string;
+  /** The last text the live region said (D195). */
+  announcement?: string;
   table: {
     rows: { qn: string; cells: { id: string; name: string; text: string; owner: string; satisfy: string; verify: string }; selected: boolean; unsatisfied: boolean; unverified: boolean }[];
     selected?: string;
@@ -240,6 +242,8 @@ export interface RequirementsMetrics {
 
 export type WebviewToHost =
   | { type: "ready" }
+  /** The live region said this (D195); the host keeps the last one for `sysml_ui_state`. */
+  | { type: "announced"; text: string }
   | { type: "selected"; qn?: string }
   | { type: "intent"; intent: Intent }
   | { type: "viewChanged"; view: ViewMode }

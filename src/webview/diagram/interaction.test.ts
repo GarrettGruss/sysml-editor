@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { DiagramEdit } from "../../diagram/protocol.js";
 import type { Box } from "./geometry.js";
-import { GRID, Interaction, dropFeedbackAt, dropTargetAt, Scene, handleAt, hitTest, describeMove, planMove, planResize, rubberBand, snap, tabOrder, type InteractionHost, type PointerInput, type SceneItem } from "./interaction.js";
+import { GRID, Interaction, dropFeedbackAt, dropTargetAt, Scene, handleAt, hitTest, describeMove, planMove, planResize, rubberBand, snap, stepTab, tabOrder, type InteractionHost, type PointerInput, type SceneItem } from "./interaction.js";
 
 /** A container (parent) with a child and a port, plus a free node. Absolute origin of the container is (100, 100). */
 function scene(): Scene {
@@ -131,6 +131,22 @@ describe("rubber band and tab order", () => {
   });
   it("orders by reading position", () => {
     expect(tabOrder(scene())).toEqual(["box", "free", "kid", "port"]);
+  });
+  it("puts each line after its source, ordered by where it ends", () => {
+    const lines = [{ id: "l2", source: "box", target: "kid" }, { id: "l1", source: "box", target: "free" }, { id: "l3", source: "kid", target: "port" }];
+    // `free` lies above `kid`, so the line to it comes first.
+    expect(tabOrder(scene(), lines)).toEqual(["box", "l1", "l2", "free", "kid", "l3", "port"]);
+  });
+  it("keeps a line whose source is not drawn reachable, at the end", () => {
+    expect(tabOrder(scene(), [{ id: "z", source: "gone", target: "box" }, { id: "a", source: "gone", target: "box" }])).toEqual(["box", "free", "kid", "port", "a", "z"]);
+  });
+  it("steps through the order and leaves it at both ends", () => {
+    const o = ["a", "b", "c"];
+    expect(stepTab(o, "a", 1)).toBe("b");
+    expect(stepTab(o, "c", 1)).toBeUndefined();
+    expect(stepTab(o, "a", -1)).toBeUndefined();
+    expect(stepTab(o, undefined, 1)).toBe("a");
+    expect(stepTab(o, undefined, -1)).toBe("c");
   });
 });
 

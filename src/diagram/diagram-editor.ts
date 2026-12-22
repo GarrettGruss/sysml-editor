@@ -177,6 +177,8 @@ interface Panel {
   lastInside?: string;
   /** The last `relations` sent, likewise. */
   lastRelations?: string;
+  /** What the page's live region last said (D195). */
+  lastAnnouncement?: string;
   /** What to select, reveal and focus once this panel has its first render (D186). */
   pendingShow?: Shown;
 }
@@ -723,6 +725,9 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
           this.post(p, { type: "editRejected" });
         } else this.post(p, { type: this.userEdit(doc, m.edit) ? "editApplied" : "editRejected" });
         if (m.edit?.kind === "autoLayout") this.layoutDone(doc);
+        break;
+      case "announced":
+        if (typeof m.text === "string") p.lastAnnouncement = m.text;
         break;
       case "hover":
         p.hover = typeof m.id === "string" && this.inView(doc, m.id) ? m.id : undefined;
@@ -1882,6 +1887,17 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     this.drillSteps++;
     this.drillStarted++;
     void step.catch((e) => this.fail(what, e)).finally(() => { this.drillSteps--; });
+  }
+
+  /** What the live region of each open diagram last said, for `sysml_ui_state` (D195). */
+  announcements(): { uri: string; text: string }[] {
+    const out: { uri: string; text: string }[] = [];
+    for (const [key, panels] of this.panels) {
+      const ps = [...panels].filter((p) => p.lastAnnouncement !== undefined);
+      const p = ps.find((x) => x.panel.active) ?? ps[0];
+      if (p?.lastAnnouncement !== undefined) out.push({ uri: key, text: p.lastAnnouncement });
+    }
+    return out;
   }
 
   /** The drill-down state each open diagram last sent to its page: path, whether Go Up has a parent, markers, unsaved (D189). */

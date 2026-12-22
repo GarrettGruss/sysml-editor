@@ -1,6 +1,7 @@
 /** Entry point of the diagram webview bundle (`dist/webview/diagram.js`). */
 import { exportBox, exportHighlight } from "./export-map.js";
 import { Highlighter, bindHighlighter, domEnv } from "../shared/highlight.js";
+import { announcer } from "../shared/announce.js";
 import ELK from "elkjs/lib/elk.bundled.js";
 import type { DiagramEdit, HostToWebview, InsideState, NodeBox, PngTheme, WebviewToHost } from "../../diagram/protocol.js";
 import type { ViewModel } from "../../diagram/view-model.js";
@@ -14,6 +15,7 @@ import type { VisibilityCommand } from "../../ui-gestures.js";
 import { SvgRenderer, type View } from "./renderer.js";
 import { hopsEnabled, setHopsEnabled } from "./crossings.js";
 import { exportBackground, mergeCandidates } from "./svg.js";
+import { editName } from "./names.js";
 
 interface VsCodeApi {
   postMessage(m: WebviewToHost): void;
@@ -26,7 +28,10 @@ declare function acquireVsCodeApi(): VsCodeApi;
 
 const vscode = acquireVsCodeApi();
 const post = (m: WebviewToHost) => vscode.postMessage(m);
-const highlighter = new Highlighter(domEnv((t) => (t.node !== undefined ? document.querySelector(`g[data-node="${CSS.escape(t.node)}"]`) : t.selector !== undefined ? document.querySelector(t.selector) : null)));
+// The one live region of the page (D195). The host keeps the last text for `sysml_ui_state`.
+const live = announcer();
+live.onSaid((text) => post({ type: "announced", text }));
+const highlighter = new Highlighter(domEnv((t) => (t.node !== undefined ? document.querySelector(`g[data-node="${CSS.escape(t.node)}"]`) : t.selector !== undefined ? document.querySelector(t.selector) : null)), (text) => live.say(text, true));
 bindHighlighter(highlighter, document.body);
 const fail = (e: unknown) => post({ type: "error", message: e instanceof Error ? `${e.message}\n${e.stack ?? ""}` : String(e) });
 window.addEventListener("error", (e) => fail(e.error ?? e.message));
@@ -78,9 +83,11 @@ const measure: Measure = (text: string, style: TextStyle) => {
 const elk = new ELK() as unknown as ElkLike;
 const saved = vscode.getState();
 let lastCrossings: string | undefined;
+/** The layout edit that was sent last and not yet answered. */
+let lastEdit: DiagramEdit | undefined;
 const renderer = new SvgRenderer(document.body, measure, {
   onView: (view) => vscode.setState({ ...vscode.getState(), view }),
-  onEdit: (edit: DiagramEdit) => post({ type: "edit", edit, ...(generation !== undefined ? { generation } : {}) }),
+  onEdit: (edit: DiagramEdit) => { lastEdit = edit; post({ type: "edit", edit, ...(generation !== undefined ? { generation } : {}) }); },
   onSelection: (ids) => { post({ type: "selection", ids }); refreshStrip(); },
   onOpenInside: (id) => post({ type: "openInside", ...(id !== undefined ? { id } : {}) }),
   onGoUp: () => post({ type: "goUp" }),
@@ -414,7 +421,7 @@ window.addEventListener("message", (ev: MessageEvent<HostToWebview>) => {
       queue = queue.then(() => render(m.viewModel, m.generation)).catch(fail);
       break;
     case "getMetrics":
-      queue = queue.then(() => post({ type: "metricsResult", requestId: m.requestId, ...renderer.getMetrics(), ...(highlighter.shownText !== undefined ? { highlight: highlighter.shownText } : {}) })).catch(fail);
+      queue = queue.then(() => post({ type: "metricsResult", requestId: m.requestId, ...renderer.getMetrics(), ...(highlighter.shownText !== undefined ? { highlight: highlighter.shownText } : {}), ...(live.last ? { announcement: live.last } : {}) })).catch(fail);
       break;
     case "copyImage":
       queue = queue
@@ -466,6 +473,12 @@ window.addEventListener("message", (ev: MessageEvent<HostToWebview>) => {
       break;
     case "editApplied":
     case "editRejected":
+      // The result is said; a refusal waits a moment so that the reason the host sends as a notice is the one spoken (D195).
+      if (lastEdit) {
+        if (m.type === "editApplied") live.say(`${editName(lastEdit)} done`);
+        else live.settle(`${editName(lastEdit)} was not applied`, 400);
+        lastEdit = undefined;
+      }
       // After any render the edit caused (the queue keeps the order): the preview is dropped and the committed state drawn.
       queue = queue.then(() => renderer.editRejected()).catch(fail);
       break;
