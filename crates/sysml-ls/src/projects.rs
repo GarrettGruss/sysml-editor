@@ -781,7 +781,7 @@ impl Server {
     }
 
     /// Whether the project of model `d` has the project of model `f` as a `path` dependency.
-    fn depends_on_model(&self, d: usize, f: usize) -> bool {
+    pub(crate) fn depends_on_model(&self, d: usize, f: usize) -> bool {
         let Some(root) = self.models[f].root.as_deref() else {
             return false;
         };

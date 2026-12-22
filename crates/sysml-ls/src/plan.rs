@@ -128,12 +128,17 @@ fn plan_all(
     sidecar: &sysml_core::ids::Sidecar,
     diagrams: Vec<LoadedDiagram>,
     ops: &[Op],
+    follow: &mut Option<sysml_core::edit::Dependents>,
 ) -> sysml_core::edit::PlanResult {
     let first = Project::new(files, sidecar)
         .with_dependencies(deps.to_vec())
         .with_diagrams(diagrams.clone());
     if let [op] = ops {
-        return first.plan(op);
+        let p = first.plan(op)?;
+        if let Some(d) = follow.as_mut() {
+            d.step(&p)?;
+        }
+        return Ok(p);
     }
     let original: Vec<(String, String)> = files
         .iter()
@@ -166,6 +171,9 @@ fn plan_all(
                 .with_diagrams(diags.clone());
         }
         let p = project.plan(op)?;
+        if let Some(d) = follow.as_mut() {
+            d.step(&p)?;
+        }
         let mut by_uri: Vec<(String, Vec<&sysml_core::edit::TextEdit>)> = Vec::new();
         for e in &p.edits {
             match by_uri.iter_mut().find(|(u, _)| *u == e.uri) {
@@ -344,7 +352,11 @@ impl Server {
     }
 
     /// The documents and closed diagram files the request works on: every document as the server holds it.
-    fn inputs_of(&self, mi: usize, params: &Value) -> (Vec<SourceFile>, Vec<LoadedDiagram>) {
+    pub(crate) fn inputs_of(
+        &self,
+        mi: usize,
+        params: &Value,
+    ) -> (Vec<SourceFile>, Vec<LoadedDiagram>) {
         let mut files = Vec::new();
         let keys = self.model_keys(mi);
         for k in keys {
@@ -448,8 +460,29 @@ impl Server {
                     })
                     .unwrap_or_default();
                 match project.delete_impact(&id, &refs) {
-                    Ok(r) => serde_json::to_value(r)
-                        .map_err(|e| (ErrorCode::InternalError, e.to_string())),
+                    Ok(r) => {
+                        let mut v = serde_json::to_value(r)
+                            .map_err(|e| (ErrorCode::InternalError, e.to_string()))?;
+                        // The uses in the open projects that depend on this one (D247).
+                        if let Some(sysml_core::edit::Followable::Delete { uri, start, end }) =
+                            project.follow_of_delete(&id)
+                        {
+                            let all = open_diagrams(params);
+                            let inputs =
+                                self.dependent_inputs(mi, &|d| self.diagrams_owned_by(d, &all));
+                            if !inputs.is_empty() {
+                                let reports = sysml_core::edit::Dependents::preview_delete(
+                                    inputs, &uri, start, end,
+                                );
+                                v["dependents"] = json!(reports);
+                            }
+                            let nu = self.unloaded_dependents(mi);
+                            if !nu.is_empty() {
+                                v["notUpdated"] = json!(nu);
+                            }
+                        }
+                        Ok(v)
+                    }
                     Err(r) => Ok(json!({"refused": r.refused})),
                 }
             }
@@ -578,14 +611,41 @@ impl Server {
             .map(serde_json::from_value)
             .collect::<Result<_, _>>()
             .map_err(|e| (ErrorCode::InvalidParams, format!("invalid intent: {e}")))?;
-        let (files, diagrams) = self.inputs_of(mi, params);
+        let (files, mut diagrams) = self.inputs_of(mi, params);
+        // The open projects that depend on this one follow a rename or delete (D247); their diagram
+        // files are the client's, not this project's.
+        let dependent_models = self.dependents_ordered(mi);
+        diagrams.retain(|d| {
+            uri_to_path(&d.uri).is_none_or(|p| !dependent_models.contains(&self.owner_of_path(&p)))
+        });
+        let all_diagrams = open_diagrams(params);
+        let inputs = self.dependent_inputs(mi, &|d| self.diagrams_owned_by(d, &all_diagrams));
+        let held: HashMap<String, String> = inputs
+            .iter()
+            .flat_map(|i| i.sources.iter().map(|f| (f.uri.clone(), f.text.clone())))
+            .collect();
+        let mut follow = (!inputs.is_empty()).then(|| sysml_core::edit::Dependents::new(inputs));
         let (files, deps) = self.split_dependencies(mi, files);
         let project = Project::new(&files, self.models[mi].ids.sidecar())
             .with_dependencies(deps.clone())
             .with_diagrams(diagrams.clone());
-        match plan_all(&files, &deps, self.models[mi].ids.sidecar(), diagrams, &ops) {
+        let planned = plan_all(
+            &files,
+            &deps,
+            self.models[mi].ids.sidecar(),
+            diagrams,
+            &ops,
+            &mut follow,
+        );
+        match planned {
             Err(r) => Ok(json!({"refused": r.refused})),
-            Ok(plan) => {
+            Ok(mut plan) => {
+                let mut followed = Vec::new();
+                if let Some(d) = follow {
+                    let done = d.finish();
+                    done.merge_into(&mut plan);
+                    followed = done.reports;
+                }
                 if let Some(why) = self.stale_reason(params, &plan) {
                     return Ok(json!({"refused": why, "stale": true}));
                 }
@@ -596,7 +656,12 @@ impl Server {
                         None => by_uri.push((e.uri.clone(), vec![e])),
                     }
                 }
-                let text_of = |uri: &str| project.doc_by_uri(uri).map(|d| d.text.as_str());
+                let text_of = |uri: &str| {
+                    project
+                        .doc_by_uri(uri)
+                        .map(|d| d.text.as_str())
+                        .or_else(|| held.get(uri).map(String::as_str))
+                };
                 let changes: Vec<Value> = by_uri
                     .iter()
                     .map(|(uri, es)| {
@@ -615,12 +680,20 @@ impl Server {
                     })
                     .collect();
                 let pj = ts_plan(&plan, &text_of);
-                Ok(json!({
+                let mut reply = json!({
                     "edit": {"documentChanges": changes},
                     "plan": pj,
                     "selection": plan.affected_ids,
                     "description": plan.description,
-                }))
+                });
+                if !plan.follows.is_empty() {
+                    reply["followed"] = json!(followed);
+                    let not_updated = self.unloaded_dependents(mi);
+                    if !not_updated.is_empty() {
+                        reply["notUpdated"] = json!(not_updated);
+                    }
+                }
+                Ok(reply)
             }
         }
     }

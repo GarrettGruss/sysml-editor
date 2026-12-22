@@ -295,6 +295,13 @@ impl Hub {
             },
         });
         server.tag_reply(mi, &mut reply);
+        if !done.followed.is_empty() {
+            reply["structured"]["followed"] = json!(done.followed);
+        }
+        let not_updated = server.unloaded_dependents(mi);
+        if !not_updated.is_empty() {
+            reply["structured"]["notUpdated"] = json!(not_updated);
+        }
         if done.files.is_empty() {
             return Some(reply);
         }

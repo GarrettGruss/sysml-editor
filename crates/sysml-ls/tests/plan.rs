@@ -12,6 +12,10 @@ struct Client {
 
 impl Client {
     fn start(root: &std::path::Path) -> Client {
+        Client::start_folders(&[root], Value::Null)
+    }
+
+    fn start_folders(roots: &[&std::path::Path], options: Value) -> Client {
         let (server, conn) = Connection::memory();
         let handle = std::thread::spawn(move || {
             sysml_ls::run(&server).unwrap();
@@ -21,10 +25,13 @@ impl Client {
             handle: Some(handle),
             next: 1,
         };
-        let uri = format!("file://{}", root.display());
+        let folders: Vec<Value> = roots
+            .iter()
+            .map(|r| json!({"uri": format!("file://{}", r.display()), "name": "w"}))
+            .collect();
         c.request(
             "initialize",
-            json!({"capabilities": {}, "workspaceFolders": [{"uri": uri, "name": "w"}]}),
+            json!({"capabilities": {}, "workspaceFolders": folders, "initializationOptions": options}),
         );
         c.notify("initialized", json!({}));
         c
@@ -524,5 +531,168 @@ fn several_changes_of_one_renamed_element_keep_finding_it() {
         &text[e..]
     );
     assert!(out.contains("part <m1> motor : E[0..2] :> spare;"), "{out}");
+    c.stop();
+}
+
+// ---- rename and delete across open projects (add-project-servers, group 5) ----
+
+fn project(
+    dir: &std::path::Path,
+    name: &str,
+    deps: &str,
+    file: &str,
+    text: &str,
+) -> std::path::PathBuf {
+    let root = dir.join(name);
+    std::fs::create_dir_all(&root).unwrap();
+    std::fs::write(
+        root.join("sysml.toml"),
+        format!("[project]\nname = \"{name}\"\nversion = \"0.1.0\"\n{deps}"),
+    )
+    .unwrap();
+    std::fs::write(root.join(file), text).unwrap();
+    root
+}
+
+/// base <- mid <- top, and top also depends on base directly.
+fn chain(tag: &str, top_text: &str) -> (std::path::PathBuf, [std::path::PathBuf; 3]) {
+    let dir = tmp(tag);
+    let base = project(
+        &dir,
+        "base",
+        "",
+        "base.sysml",
+        "package Base {\n\tpart def Engine;\n}\n",
+    );
+    let mid = project(
+        &dir,
+        "mid",
+        "[dependencies]\nbase = { path = \"../base\" }\n",
+        "mid.sysml",
+        "package Mid {\n\talias E for Base::Engine;\n}\n",
+    );
+    let top = project(
+        &dir,
+        "top",
+        "[dependencies]\nbase = { path = \"../base\" }\nmid = { path = \"../mid\" }\n",
+        "top.sysml",
+        top_text,
+    );
+    (dir, [base, mid, top])
+}
+
+fn changed_files(r: &Value) -> Vec<String> {
+    let mut v: Vec<String> = r["edit"]["documentChanges"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| {
+            let u = c["textDocument"]["uri"].as_str().unwrap();
+            u.rsplit('/').next().unwrap().to_string()
+        })
+        .collect();
+    v.sort();
+    v
+}
+
+#[test]
+fn rename_follows_a_chain_of_three_projects_in_one_edit() {
+    let (_dir, [base, mid, top]) = chain(
+        "follow-chain",
+        "package Top {\n\tpart m : Base::Engine;\n\tpart e : Mid::E;\n}\n",
+    );
+    let mut c = Client::start_folders(&[&base, &mid, &top], json!({"projects": true}));
+    let r = c.request(
+        "model/plan",
+        json!({"project": base.to_string_lossy(),
+            "intent": {"op": "rename", "id": "Base::Engine", "newName": "Motor"}}),
+    );
+    assert!(r.get("refused").is_none(), "{r}");
+    assert_eq!(
+        changed_files(&r),
+        ["base.sysml", "mid.sysml", "top.sysml"],
+        "{r}"
+    );
+    let names: Vec<String> = r["followed"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|f| f["name"].as_str().unwrap().to_string())
+        .collect();
+    assert_eq!(names, ["mid", "top"], "{r}");
+    c.stop();
+}
+
+#[test]
+fn rename_is_refused_whole_when_a_dependent_cannot_follow() {
+    let (_dir, [base, mid, top]) = chain(
+        "follow-refuse",
+        "package Top {\n\tprivate import Base::*;\n\tpart def Motor;\n\tpart m : Engine;\n}\n",
+    );
+    let mut c = Client::start_folders(&[&base, &mid, &top], json!({"projects": true}));
+    let r = c.request(
+        "model/plan",
+        json!({"project": base.to_string_lossy(),
+            "intent": {"op": "rename", "id": "Base::Engine", "newName": "Motor"}}),
+    );
+    let why = r["refused"].as_str().unwrap_or_default();
+    assert!(why.contains("Project top cannot follow"), "{r}");
+    assert!(r.get("edit").is_none(), "{r}");
+    c.stop();
+}
+
+#[test]
+fn delete_lists_the_uses_in_dependents_and_f2_follows() {
+    let (_dir, [base, mid, top]) = chain(
+        "follow-delete",
+        "package Top {\n\tpart m : Base::Engine;\n\tpart n : Base::Engine;\n}\n",
+    );
+    let mut c = Client::start_folders(&[&base, &mid, &top], json!({"projects": true}));
+    let r = c.request(
+        "model/preview",
+        json!({"project": base.to_string_lossy(), "kind": "deleteImpact", "id": "Base::Engine"}),
+    );
+    let deps = r["dependents"].as_array().unwrap();
+    let top_use = deps.iter().find(|d| d["name"] == "top").unwrap();
+    assert_eq!(top_use["uses"], 2, "{r}");
+    // F2 on the reference in top gives the same edit in all three projects.
+    let ut = format!("file://{}", top.join("top.sysml").display());
+    let r = c.request(
+        "textDocument/rename",
+        json!({"textDocument": {"uri": ut}, "position": {"line": 1, "character": 18}, "newName": "Motor"}),
+    );
+    let changes = r["changes"].as_object().unwrap();
+    assert_eq!(changes.len(), 3, "{r}");
+    c.stop();
+}
+
+#[test]
+fn a_project_that_is_not_open_is_reported_as_not_updated() {
+    let dir = tmp("follow-unloaded");
+    let base = project(
+        &dir,
+        "base",
+        "",
+        "base.sysml",
+        "package Base { part def Engine; }\n",
+    );
+    // A project below another project is not loaded, but depends on base.
+    let outer = project(&dir, "outer", "", "outer.sysml", "package Outer;\n");
+    let inner = project(
+        &outer,
+        "inner",
+        "[dependencies]\nbase = { path = \"../../base\" }\n",
+        "inner.sysml",
+        "package Inner { part e : Base::Engine; }\n",
+    );
+    let _ = inner;
+    let mut c = Client::start_folders(&[&base, &outer], json!({"projects": true}));
+    let r = c.request(
+        "model/plan",
+        json!({"project": base.to_string_lossy(),
+            "intent": {"op": "rename", "id": "Base::Engine", "newName": "Motor"}}),
+    );
+    let nu = r["notUpdated"].as_array().unwrap();
+    assert!(nu[0].as_str().unwrap().starts_with("inner"), "{r}");
     c.stop();
 }

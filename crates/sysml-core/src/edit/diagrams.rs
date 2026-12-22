@@ -471,6 +471,47 @@ pub(super) fn attach(plan: &mut Plan, p: &Project, map: Option<Mapping>) {
     }
 }
 
+/// The qualified names a version 2 diagram keeps for elements without an ID (those of a dependency,
+/// D165): `hint` of the root, nodes and edges, and `sources`. A rename of the element rewrites them.
+pub(super) fn attach_v2_hints(plan: &mut Plan, p: &Project, old: &[String], new: &[String]) {
+    fn fix(r: &mut diagram::ElementRef, old: &[String], new: &[String]) -> bool {
+        if r.id.is_some() {
+            return false;
+        }
+        match r.hint.as_deref().and_then(|h| map_prefix(old, new, h)) {
+            Some(n) => {
+                r.hint = Some(n);
+                true
+            }
+            None => false,
+        }
+    }
+    for d in &p.diagrams {
+        let Parsed::V2(g) = &d.parsed else { continue };
+        let mut g2 = (**g).clone();
+        let mut changed = fix(&mut g2.root, old, new);
+        for n in &mut g2.nodes {
+            changed |= fix(&mut n.element, old, new);
+        }
+        for e in &mut g2.edges {
+            changed |= fix(&mut e.element, old, new);
+        }
+        for s in &mut g2.sources {
+            if let Some(n) = map_prefix(old, new, s) {
+                *s = n;
+                changed = true;
+            }
+        }
+        if changed {
+            plan.diagram_updates.push(DiagramUpdate {
+                uri: d.uri.clone(),
+                text: diagram::write(&g2),
+            });
+            plan.sources.push(source_of(&d.uri, &d.text));
+        }
+    }
+}
+
 // ---- canonical text (format.ts serializeDiagram)
 
 enum Out {

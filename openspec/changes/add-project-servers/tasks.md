@@ -21,9 +21,9 @@ Each numbered group is one agent PR and names the files it touches. Do them in t
 - [x] 4.3 CLI verbs, `apply` and `sysml mcp` send their project (`verbs.rs`, `apply_cmd.rs`, `mcp.rs`); discovery records per project (`server_cmd.rs`, `discovery.rs`)
 
 ## 5. Rename and delete across projects (`crates/sysml-core/src/edit/`, `crates/sysml-core/src/apply.rs`, `crates/sysml-ls/src/`)
-- [ ] 5.1 Following a rename in a dependent: `rename.rs`, `mod.rs` (dependency texts in the check), `diagrams.rs` (names of dependency elements in version 1 and 2 files); unit tests for an alias, an import, a feature chain, an implicit redefinition, a clash in the dependent (D247)
-- [ ] 5.2 Uses in dependents for delete and its impact: `delete.rs`, `delete_impact.rs`
-- [ ] 5.3 One plan from all open dependents, F2 through the same plan, `sysml/applyOps`, dependents that are not loaded: `lib.rs`, `plan.rs`, `hub.rs`, `apply.rs`; tests in `tests/plan.rs` with a chain of three projects
+- [x] 5.1 Following a rename in a dependent: `rename.rs`, `mod.rs` (dependency texts in the check), `diagrams.rs` (names of dependency elements in version 1 and 2 files); unit tests for an alias, an import, a feature chain, an implicit redefinition, a clash in the dependent (D247)
+- [x] 5.2 Uses in dependents for delete and its impact: `delete.rs`, `delete_impact.rs`
+- [x] 5.3 One plan from all open dependents, F2 through the same plan, `sysml/applyOps`, dependents that are not loaded: `lib.rs`, `plan.rs`, `hub.rs`, `apply.rs`; tests in `tests/plan.rs` with a chain of three projects
 
 ## 6. Folder and manifest changes (`crates/sysml-ls`, `crates/sysml-cli/src/server_cmd.rs`)
 - [ ] 6.1 `workspace/didChangeWorkspaceFolders`, manifests created and deleted, IDs moved, diagnostics cleared, watches and records updated (D248)

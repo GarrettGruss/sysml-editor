@@ -30,6 +30,7 @@ use sysml_core::pipeline::{load_file, load_files};
 use sysml_core::validate::Severity;
 use sysml_core::workspace::Workspace;
 
+mod follow;
 mod format;
 mod plan;
 mod projects;
@@ -1900,7 +1901,9 @@ impl Server {
             project: &project,
             trusted,
         };
-        sysml_core::tools::call(&ctx, name, args)
+        let mut out = sysml_core::tools::call(&ctx, name, args);
+        self.follow_tool(mi, name, args, open, &project, &mut out);
+        out
     }
 
     /// `sysml/applyOps`: the operations as one transaction on the server's model (open buffers
@@ -1918,7 +1921,11 @@ impl Server {
             .as_ref()
             .and_then(|r| url::Url::from_directory_path(r).ok())
             .map_or_else(|| "file:///".to_string(), |u| u.to_string());
-        sysml_core::apply::run_ops(
+        let dependents = {
+            let inputs = self.dependent_inputs(mi, &|d| self.diagrams_of(d, &[]));
+            (!inputs.is_empty()).then(|| sysml_core::edit::Dependents::new(inputs))
+        };
+        sysml_core::apply::run_ops_following(
             &root_uri,
             files,
             deps,
@@ -1926,6 +1933,7 @@ impl Server {
             self.models[mi].ids.sidecar(),
             ops,
             trusted,
+            dependents,
         )
     }
 
@@ -1947,22 +1955,25 @@ impl Server {
                 })
             })
             .collect();
-        // Version 1 diagram files on disk, whose qualified-name references a plan keeps in step.
+        let diagrams = self.disk_diagrams(mi);
+        (files, diagrams)
+    }
+
+    /// The diagram files on disk that belong to model `mi` (D243), whose references a plan keeps in step.
+    pub(crate) fn disk_diagrams(&self, mi: usize) -> Vec<(String, String)> {
         let mut diagrams = Vec::new();
         for r in &self.roots {
             collect_diagrams(r, &mut diagrams);
         }
-        let diagrams = diagrams
+        diagrams
             .into_iter()
-            // A diagram belongs to the project of its file (D243).
             .filter(|p| self.owner_of_path(p) == mi)
             .filter_map(|p| {
                 let text = std::fs::read_to_string(&p).ok()?;
                 let uri = url::Url::from_file_path(&p).ok()?.to_string();
                 Some((uri, text))
             })
-            .collect();
-        (files, diagrams)
+            .collect()
     }
 
     /// Apply a plan to disk, for a server no editor is attached to (design D128): text edits,
@@ -2271,7 +2282,12 @@ impl Server {
                 let off = off.ok_or((ErrorCode::InvalidParams, "bad position".to_string()))?;
                 let edits = self
                     .not_bundled(mi, nav, &key, off)
-                    .and_then(|()| nav.rename(&key, off, &p.new_name))
+                    .and_then(
+                        |()| match self.rename_following(mi, nav, &key, off, &p.new_name) {
+                            Some(r) => r,
+                            None => nav.rename(&key, off, &p.new_name),
+                        },
+                    )
                     .map_err(|m| (ErrorCode::RequestFailed, m))?;
                 #[allow(clippy::mutable_key_type)]
                 let mut changes: HashMap<Uri, Vec<lsp_types::TextEdit>> = HashMap::new();

@@ -3,8 +3,8 @@
 //! the disk, the caller writes [`Applied::files`] only when every operation succeeded.
 
 use crate::edit::{
-    apply_edits, source_of, DiagramUpdate, LoadedDiagram, NewFile, Plan, Project, SourceFile,
-    TextEdit,
+    apply_edits, source_of, Dependents, DiagramUpdate, FollowReport, LoadedDiagram, NewFile, Plan,
+    Project, SourceFile, TextEdit,
 };
 use crate::ids::Sidecar;
 use crate::tools::{self, ToolContext};
@@ -88,6 +88,8 @@ pub struct Applied {
     /// The whole transaction as one plan for a client that applies it (one minimal text edit per
     /// changed source file, version 1 diagram updates, new files).
     pub plan: Plan,
+    /// What the open projects that depend on the edited one changed or lost (D247).
+    pub followed: Vec<FollowReport>,
 }
 
 /// The one-edit text change from `old` to `new` (common prefix and suffix trimmed, byte offsets).
@@ -235,6 +237,32 @@ pub fn run_ops(
     ops: &[Op],
     trusted: bool,
 ) -> Result<Applied, OpFailure> {
+    run_ops_following(
+        root_uri,
+        sources,
+        dependencies,
+        diagrams,
+        sidecar,
+        ops,
+        trusted,
+        None,
+    )
+}
+
+/// `run_ops` that also keeps the open projects depending on this one in step: each operation's plan
+/// is followed in `dependents` (a rename or delete changes their files too), and a dependent that
+/// cannot follow fails the operation, naming itself (D247).
+#[allow(clippy::too_many_arguments)]
+pub fn run_ops_following(
+    root_uri: &str,
+    sources: Vec<SourceFile>,
+    dependencies: Vec<SourceFile>,
+    diagrams: Vec<(String, String)>,
+    sidecar: &Sidecar,
+    ops: &[Op],
+    trusted: bool,
+    mut dependents: Option<Dependents>,
+) -> Result<Applied, OpFailure> {
     let original: BTreeMap<String, String> = sources
         .iter()
         .map(|f| (f.uri.clone(), f.text.clone()))
@@ -277,6 +305,9 @@ pub fn run_ops(
         if let Some(plan) = &out.plan {
             drop(project);
             st.apply(plan).map_err(fail)?;
+            if let Some(d) = dependents.as_mut() {
+                d.step(plan).map_err(|r| fail(r.refused))?;
+            }
         }
         sc = next_sc;
         results.push(OpResult {
@@ -319,10 +350,19 @@ pub fn run_ops(
             }),
         }
     }
+    let mut followed = Vec::new();
+    if let Some(d) = dependents {
+        let done = d.finish();
+        done.merge_into(&mut plan);
+        files.extend(done.files);
+        files.sort();
+        followed = done.reports;
+    }
     Ok(Applied {
         results,
         files,
         sidecar: final_sidecar,
         plan,
+        followed,
     })
 }
