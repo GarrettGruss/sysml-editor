@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { downloadAndUnzipVSCode, resolveCliArgsFromVSCodeExecutablePath, runTests } from "@vscode/test-electron";
@@ -45,6 +45,7 @@ async function run(): Promise<void> {
 
   if (!vsix) {
     if (process.env.SYSML_RUST_ONLY) return runRustCore(version, root);
+    if (process.env.SYSML_PROJECTS_ONLY) return runProjects(version, root);
     // A fresh user-data dir per run: the UI-control tests write a user setting that must not outlive the run.
     const userData = mkdtempSync(path.join(os.tmpdir(), "sysml-user-data-"));
     disableLocalHistory(userData);
@@ -56,6 +57,7 @@ async function run(): Promise<void> {
       extensionTestsEnv: { SYSML_EXPECT_EXTENSION_PATH: root, SYSML_TEST_ARTIFACTS: artifacts, SYSML_USER_DATA: userData },
     });
     await runRustCore(version, root);
+    await runProjects(version, root);
     return;
   }
 
@@ -111,6 +113,39 @@ async function runRustCore(version: string, root: string): Promise<void> {
     version,
     extensionDevelopmentPath: root,
     extensionTestsPath: path.resolve(__dirname, "rust-core"),
+    launchArgs: [workspace, "--disable-extensions", "--user-data-dir", userData, "--disable-workspace-trust", "--no-sandbox", "--disable-gpu"],
+  });
+}
+
+/** A window with several projects (`SYSML_PROJECTS=1`): `app` depends on `lib`; `other` is a copy of `lib`, element IDs included. */
+async function runProjects(version: string, root: string): Promise<void> {
+  const tmp = mkdtempSync(path.join(os.tmpdir(), "sysml-projects-"));
+  const workspace = path.join(tmp, "ws");
+  const userData = path.join(tmp, "user-data");
+  const diagram = (rootName: string, source: string, refs: string[]) =>
+    JSON.stringify({ version: 1, kind: "general", root: rootName, sources: [source], nodes: refs.map((ref, i) => ({ id: `n${i}`, ref, x: 40 + 260 * i, y: 40 })), edges: [] }, null, 2) + "\n";
+  const manifest = (name: string, deps = "") => `[project]\nname = "${name}"\nversion = "0.1.0"\n${deps}`;
+  for (const p of ["lib", "app"]) mkdirSync(path.join(workspace, p), { recursive: true });
+  const write = (f: string, text: string) => writeFileSync(path.join(workspace, f), text);
+  write("lib/sysml.toml", manifest("lib"));
+  write("lib/lib.sysml", "package Vehicle {\n  part def Engin {\n    part piston;\n  }\n  part def Wheel;\n}\n");
+  write("app/sysml.toml", manifest("app", '\n[dependencies]\nlib = { path = "../lib" }\n'));
+  write("app/app.sysml", "package App {\n  private import Vehicle::*;\n  part def Car {\n    part engine : Engine;\n    part wheel : Wheel;\n  }\n  part spare : Engine;\n}\n");
+  write("app/d.sysmld", diagram("App", "app/app.sysml", ["App::Car", "Vehicle::Engine"]));
+  // A rename by the CLI writes the ID file that the copy then shares.
+  const exe = ["release", "debug"].map((p) => path.join(root, "target", p, process.platform === "win32" ? "sysml.exe" : "sysml")).find((p) => existsSync(p));
+  if (!exe) throw new Error("no sysml binary in target/ (npm run build)");
+  const cli = spawnSync(exe, ["rename", "--qualified-name", "Vehicle::Engin", "Engine", "--workspace", path.join(workspace, "lib")], { encoding: "utf8" });
+  if (cli.status !== 0) throw new Error(`the ID file could not be made: ${cli.stdout}${cli.stderr}`);
+  cpSync(path.join(workspace, "lib"), path.join(workspace, "other"), { recursive: true });
+  write("other/sysml.toml", manifest("other"));
+  for (const p of ["lib", "other"]) write(`${p}/d.sysmld`, diagram("Vehicle", `${p}/lib.sysml`, ["Vehicle::Engine", "Vehicle::Wheel"]));
+  disableLocalHistory(userData);
+  await runTests({
+    version,
+    extensionDevelopmentPath: root,
+    extensionTestsPath: path.resolve(__dirname, "projects"),
+    extensionTestsEnv: { SYSML_PROJECTS: "1" },
     launchArgs: [workspace, "--disable-extensions", "--user-data-dir", userData, "--disable-workspace-trust", "--no-sandbox", "--disable-gpu"],
   });
 }

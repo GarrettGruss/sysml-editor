@@ -22,7 +22,7 @@ async function setup(strict = false) {
   // As `ServerIndex` does: the service reads through a reader that has no `withTexts`, `setDocument` or planning support.
   if (strict) {
     const ix = host.index;
-    const allowed = new Set(["uris", "getDocument", "onDidChange", "resolve", "resolveAll", "findByQualifiedName", "isReadOnly", "settled", "pendingDetails", "revision", "textOf", "referencesInto"]);
+    const allowed = new Set(["uris", "getDocument", "onDidChange", "resolve", "resolveAll", "findByQualifiedName", "isReadOnly", "settled", "pendingDetails", "revision", "textOf", "referencesInto", "readerFor", "projectOf"]);
     (host as { index: unknown }).index = new Proxy({}, {
       get: (_t, k) => {
         if (typeof k !== "string" || !allowed.has(k)) throw new Error(`the reader has no ${String(k)}`);

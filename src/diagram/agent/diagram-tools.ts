@@ -3,7 +3,8 @@ import { isLibraryUri } from "../../shared/model/library-uri.js";
 import { type Element } from "../../shared/model/types.js";
 import { addElements, createDiagram, leftOutAnswer } from "../create.js";
 import { describeDiagram } from "../describe.js";
-import { removeItems } from "../edits.js";
+import { applyDiagramStyle, removeItems } from "../edits.js";
+import { swimlanesAnswer } from "../lanes.js";
 import { DIAGRAM_KINDS, type DiagramDocument, type DiagramKind } from "../../shared/diagram-format.js";
 import { resolveDiagram, type SourceMapper } from "../resolve.js";
 import { buildViewModel } from "../view-model.js";
@@ -76,7 +77,7 @@ function wrote(ctx: ToolContext, r: DiagramWriteResult, extra: Record<string, un
         : "Nothing changed: the diagram already matched the request (for a layout of a diagram that is not open, it stores no positions to clear; they are computed when it is opened).";
   const d = describeDiagram(r.doc, ctx.index, { sourceOf: r.sourceOf });
   // By default a summary, so an agent's context is not filled with every node and edge; `full: true` returns them (sysml_read_diagram always does).
-  const diagram = full ? d : { kind: d.kind, root: d.root, nodeCount: r.doc.nodes.length, edgeCount: r.doc.edges.length, ...(d.unresolved.length ? { unresolved: d.unresolved } : {}), ...(d.note ? { note: d.note } : {}), summary: "Pass `full: true` or call sysml_read_diagram for every node and edge." };
+  const diagram = full ? d : { kind: d.kind, root: d.root, nodeCount: r.doc.nodes.length, edgeCount: r.doc.edges.length, ...(d.lanes ? { lanes: d.lanes } : {}), ...(d.unresolved.length ? { unresolved: d.unresolved } : {}), ...(d.note ? { note: d.note } : {}), summary: "Pass `full: true` or call sysml_read_diagram for every node and edge." };
   return json({ path: r.path, applied: r.applied, note, ...extra, diagram });
 }
 
@@ -105,7 +106,7 @@ const listDiagrams: ToolDefinition = {
       } catch {
         /* a hint */
       }
-      return { path: i.path, kind: i.doc.kind, root: i.doc.root, nodeCount: i.doc.nodes.length, parses: true, open: i.open, ...(unresolved ? { unresolved } : {}) };
+      return { path: i.path, kind: i.doc.kind, root: i.doc.root, nodeCount: i.doc.nodes.length, parses: true, open: i.open, ...(i.doc.style?.swimlanes === true ? { swimlanes: true } : {}), ...(unresolved ? { unresolved } : {}) };
     });
     return infos.length > DIAGRAM_FILE_CAP
       ? json({ diagrams, note: `Showing the first ${DIAGRAM_FILE_CAP} of ${infos.length} diagrams (sorted by path).` })
@@ -317,7 +318,8 @@ const createDiagramTool: ToolDefinition = {
         }
       },
     });
-    return wrote(ctx, r, { created: true, ...(notFound.length ? { notFound } : {}) }, input.full === true);
+    const lanes = swimlanesAnswer(r.doc, ctx.index, { sourceOf: r.sourceOf });
+    return wrote(ctx, r, { created: true, ...(notFound.length ? { notFound } : {}), ...(lanes ? { swimlanes: lanes } : {}) }, input.full === true);
   },
 };
 
@@ -368,6 +370,7 @@ const addToDiagram: ToolDefinition = {
     const els = names.flatMap((q) => (elementNamed(ctx, q) ? [workspaceElement(ctx, q)] : []));
     if (!els.length) throw new ToolError(missingElements(ctx, names));
     let added = 0;
+    let lanesDecided = false;
     let drawn: string[] = [];
     let leftOut: Record<string, number> = {};
     const extra = Array.isArray(input.lines) ? (input.lines as unknown[]).filter((x): x is string => typeof x === "string") : [];
@@ -376,9 +379,11 @@ const addToDiagram: ToolDefinition = {
       added = res.added.length;
       drawn = res.drawn ?? [];
       leftOut = res.leftOut ?? {};
+      lanesDecided = res.doc.style?.swimlanes !== doc.style?.swimlanes;
       return res.added.length ? res.doc : undefined;
     });
-    return wrote(ctx, r, { added, ...(drawn.length ? { linesDrawn: drawn } : {}), ...(Object.keys(leftOut).length ? { linesLeftOut: leftOutAnswer(leftOut) } : {}), ...(added === 0 ? { alreadyShownOrNotPlaceable: true } : {}), ...(notFound.length ? { notFound } : {}) }, input.full === true);
+    const lanes = lanesDecided ? swimlanesAnswer(r.doc, ctx.index, { sourceOf: r.sourceOf }) : undefined;
+    return wrote(ctx, r, { added, ...(drawn.length ? { linesDrawn: drawn } : {}), ...(Object.keys(leftOut).length ? { linesLeftOut: leftOutAnswer(leftOut) } : {}), ...(added === 0 ? { alreadyShownOrNotPlaceable: true } : {}), ...(notFound.length ? { notFound } : {}), ...(lanes ? { swimlanes: lanes } : {}) }, input.full === true);
   },
 };
 
@@ -440,6 +445,7 @@ const layoutDiagram: ToolDefinition = {
       full: fullProp,
       path: pathProp,
       direction: { type: "string", enum: ["down", "right", "left", "up"], description: "Optional layout direction, stored in the diagram's style like the toolbar Direction button: down (top to bottom), right (left to right), left (right to left) or up (bottom to top). Omit to keep the current direction." },
+      swimlanes: { type: "boolean", description: "Action Flow views: draw the flow with one lane for each performer (true) or without lanes (false), stored in the diagram's style, and lay it out that way. Omit to keep the setting. The answer lists `swimlanes.lanes`; above 6 performers a new view has no lanes and the answer suggests splitting the flow." },
       force: { type: "boolean", description: "Apply the new layout even when it is worse than the current one (default false: the previous layout is kept then)." },
       replacePlaced: { type: "boolean", description: "Also lay out the nodes the user placed by hand (default false: they keep their position and size, as pinned nodes do; the answer's `placedKept` counts them)." },
     },
@@ -451,9 +457,11 @@ const layoutDiagram: ToolDefinition = {
     const svc = writable(ctx);
     const d = (input as { direction?: unknown }).direction;
     if (d !== undefined && d !== "down" && d !== "right" && d !== "left" && d !== "up") throw new ToolError('direction must be "down", "right", "left" or "up".');
+    if (input.swimlanes !== undefined && typeof input.swimlanes !== "boolean") throw new ToolError("swimlanes must be true or false.");
     const path = checkedPath(input);
-    const r = await svc.layout(path, d, input.force === true, input.replacePlaced === true, ctx.diagramMaxElements?.() ?? 20);
-    return wrote(ctx, r, r.layout ? { layout: r.layout } : {}, input.full === true);
+    const r = await svc.layout(path, d, input.force === true, input.replacePlaced === true, ctx.diagramMaxElements?.() ?? 20, input.swimlanes === undefined ? {} : { swimlanes: input.swimlanes as boolean });
+    const lanes = swimlanesAnswer(r.doc, ctx.index, { sourceOf: r.sourceOf });
+    return wrote(ctx, r, { ...(r.layout ? { layout: r.layout } : {}), ...(lanes && (input.swimlanes !== undefined || lanes.on) ? { swimlanes: lanes } : {}) }, input.full === true);
   },
 };
 
@@ -610,6 +618,7 @@ const diagramView: ToolDefinition = {
       stopExposing: { type: "boolean", description: "Stop exposing the package (the nodes drawn stay)." },
       frame: { type: "object", description: "Draw a frame round the diagram with this `title` and optional `kind` (such as bdd or ibd); an empty title removes the frame.", properties: { title: { type: "string", maxLength: 2000 }, kind: { type: "string", maxLength: 50 }, legend: { type: "string", maxLength: 20000, description: "Text drawn once inside the frame, below the diagram; no 200-character limit." } }, additionalProperties: false },
       banner: { type: "string", maxLength: 2000, description: "Text drawn above and below the diagram, such as a classification marking; an empty string removes it." },
+      swimlanes: { type: "boolean", description: "Action Flow views: draw (true) or do not draw (false) one lane for each part that performs an action. The lanes come from the model; only this setting is stored. Run sysml_layout_diagram afterwards to place the nodes in lanes (or pass `swimlanes` to it). The answer lists `swimlanes.lanes` ({ performer, actions })." },
       style: { type: "object", description: "Style nodes: `nodes` (ids) and any of `fill`, `line`, `fontColor` (a colour: #rgb, #rrggbb or a CSS colour name; an empty string clears it) and `bold`; `reset: true` clears the style of those nodes.", properties: { nodes: { type: "array", items: { type: "string", minLength: 1, maxLength: 200 } }, fill: { type: "string", maxLength: 20 }, line: { type: "string", maxLength: 20 }, fontColor: { type: "string", maxLength: 20 }, bold: { type: "boolean" }, reset: { type: "boolean" } }, required: ["nodes"], additionalProperties: false },
     },
     required: ["path"],
@@ -633,10 +642,11 @@ const diagramView: ToolDefinition = {
     const expose = typeof input.expose === "string" ? input.expose : undefined;
     const frame = input.frame as { title?: unknown; kind?: unknown; legend?: unknown } | undefined;
     const banner = typeof input.banner === "string" ? input.banner : undefined;
+    const swimlanes = typeof input.swimlanes === "boolean" ? input.swimlanes : undefined;
     const styleIn = input.style as { nodes?: unknown; fill?: unknown; line?: unknown; fontColor?: unknown; bold?: unknown; reset?: unknown } | undefined;
     if (frame !== undefined && (typeof frame !== "object" || frame === null || (frame.title !== undefined && typeof frame.title !== "string") || (frame.kind !== undefined && typeof frame.kind !== "string") || (frame.legend !== undefined && typeof frame.legend !== "string"))) throw new ToolError("frame must be { title, kind, legend } with strings.");
     if (styleIn !== undefined && (typeof styleIn !== "object" || styleIn === null || !Array.isArray(styleIn.nodes) || styleIn.nodes.some((x) => typeof x !== "string") || styleIn.nodes.length > DIAGRAM_ELEMENT_CAP)) throw new ToolError("style needs `nodes`, an array of node ids.");
-    if (expose === undefined && frame === undefined && banner === undefined && styleIn === undefined && !lists.some((l) => l.ids.length) && icons === undefined && inherited === undefined && input.showAllHidden !== true && input.stopExposing !== true) throw new ToolError("Give at least one change: hide, show, fade, unfade, pin, unpin, showAllHidden, icons, inheritedMembers, expose, stopExposing, frame, banner or style.");
+    if (expose === undefined && frame === undefined && banner === undefined && styleIn === undefined && swimlanes === undefined && !lists.some((l) => l.ids.length) && icons === undefined && inherited === undefined && input.showAllHidden !== true && input.stopExposing !== true) throw new ToolError("Give at least one change: hide, show, fade, unfade, pin, unpin, showAllHidden, icons, inheritedMembers, expose, stopExposing, frame, banner, swimlanes or style.");
     let added = 0;
     const r = await svc.edit(path, "Diagram View", (doc, sourceOf) => {
       const known = new Set(doc.nodes.map((n) => n.id));
@@ -646,6 +656,10 @@ const diagramView: ToolDefinition = {
       for (const l of lists) cur = setNodeFlag(cur, l.ids, l.flag, l.on) ?? cur;
       if (input.showAllHidden === true) cur = showAllHidden(cur) ?? cur;
       cur = applyViewOptions(cur, { ...(icons !== undefined ? { icons } : {}), ...(inherited !== undefined ? { inherited } : {}) }) ?? cur;
+      if (swimlanes !== undefined) {
+        if (doc.kind !== "actionFlow") throw new ToolError("swimlanes is for Action Flow views.");
+        cur = applyDiagramStyle(cur, { swimlanes }) ?? cur;
+      }
       if (input.stopExposing === true) cur = clearExpose(cur) ?? cur;
       if (frame !== undefined) cur = applyFrame(cur, typeof frame.title === "string" && frame.title.trim() ? { title: frame.title, ...(typeof frame.kind === "string" && frame.kind.trim() ? { kind: frame.kind } : {}), ...(typeof frame.legend === "string" && frame.legend.trim() ? { legend: frame.legend } : {}) } : null) ?? cur;
       if (banner !== undefined) cur = applyBanner(cur, banner) ?? cur;
@@ -671,7 +685,8 @@ const diagramView: ToolDefinition = {
       }
       return cur === doc ? undefined : cur;
     });
-    return wrote(ctx, r, { edit: "layout", layoutNote: LAYOUT_NOTE, added }, input.full === true);
+    const lanes = swimlanes !== undefined ? swimlanesAnswer(r.doc, ctx.index, { sourceOf: r.sourceOf }) : undefined;
+    return wrote(ctx, r, { edit: "layout", layoutNote: LAYOUT_NOTE, added, ...(lanes ? { swimlanes: lanes } : {}) }, input.full === true);
   },
 };
 
