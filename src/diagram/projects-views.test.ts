@@ -13,6 +13,7 @@ import { DiagramFileIndex } from "./diagram-index.js";
 import { drillContext, insideOf, originOf, parentOf, pathOf } from "./inside.js";
 import { lintDiagram } from "./lint.js";
 import { makeSourceMapper, resolveDiagram } from "./resolve.js";
+import { buildOutline } from "./outline.js";
 import { shownIn } from "./shown-in.js";
 import { buildViewModel } from "./view-model.js";
 
@@ -47,6 +48,16 @@ beforeAll(async () => {
   add("app/car.sysmld", diagram("App::Car", "app.sysml", ["App::Car", "App::Car::engine", "Vehicle::Engine", "Solo::Sail"]));
 }, 60000);
 afterAll(() => host.dispose());
+
+describe("what an agent and a screen reader are told", () => {
+  test("the outline says why a node of an unrelated project does not resolve", () => {
+    const uri = host.uri("app/car.sysmld"), doc = files.get(uri)!;
+    const index = host.readers.readerFor(uri);
+    const vm = buildViewModel(doc, resolveDiagram(doc, index), index);
+    const all = (items: ReturnType<typeof buildOutline>): ReturnType<typeof buildOutline> => items.flatMap((i) => [i, ...all(i.children)]);
+    expect(all(buildOutline(vm)).filter((i) => !i.resolved).map((i) => i.reason)).toEqual([expect.stringContaining("belongs to project solo")]);
+  });
+});
 
 describe("the Model view with several projects", () => {
   test("an element of a dependency has the tree node of its own file, from whichever model it comes", () => {

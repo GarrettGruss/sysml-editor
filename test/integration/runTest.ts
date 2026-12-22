@@ -117,7 +117,7 @@ async function runRustCore(version: string, root: string): Promise<void> {
   });
 }
 
-/** A window with several projects (`SYSML_PROJECTS=1`): `app` depends on `lib`; `other` is a copy of `lib`, element IDs included; `solo` stands alone. */
+/** A window with several projects: `app` depends on `lib`; `other` is a copy of `lib`, element IDs included; `solo` stands alone. */
 async function runProjects(version: string, root: string): Promise<void> {
   const tmp = mkdtempSync(path.join(os.tmpdir(), "sysml-projects-"));
   const workspace = path.join(tmp, "ws");
@@ -153,7 +153,6 @@ async function runProjects(version: string, root: string): Promise<void> {
     version,
     extensionDevelopmentPath: root,
     extensionTestsPath: path.resolve(__dirname, "projects"),
-    extensionTestsEnv: { SYSML_PROJECTS: "1" },
     launchArgs: [workspace, "--disable-extensions", "--user-data-dir", userData, "--disable-workspace-trust", "--no-sandbox", "--disable-gpu"],
   });
 }

@@ -129,7 +129,11 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
       // the check is advisory only
     }
   }
-  const several = severalProjects(process.env);
+  const folderPaths = (): string[] => (vscode.workspace.workspaceFolders ?? []).map((f) => f.uri.fsPath);
+  const wantSeveral = (): boolean =>
+    severalProjects(vscode.workspace.getConfiguration("sysml").get<boolean>("project.separateModels", true) && !vscode.workspace.getConfiguration("sysml").get<boolean>("project.ignoreManifest", false), folderPaths(), (f) => existsSync(path.join(f, "sysml.toml")), (f) => { try { return readdirSync(f, { withFileTypes: true }).filter((e) => e.isDirectory() && !e.name.startsWith(".") && e.name !== "node_modules").map((e) => path.join(f, e.name)); } catch { return []; } });
+  // Fixed for the life of the extension host: the readers are built once. A change of the folders that flips it asks for a reload.
+  const several = wantSeveral();
   const icons = { starting: "$(sync~spin)", running: "$(check)", restarting: "$(sync~spin)", failed: "$(error)", stopped: "$(circle-slash)" };
   const changedListeners = new Set<(e: ModelChanged) => void>();
   let depFolders: string[] = [];
@@ -256,6 +260,16 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
     if (affectsServerOptions((k) => e.affectsConfiguration(k))) sup.restart();
   });
 
+  const reloadIfChanged = (): void => {
+    if (wantSeveral() === several) return;
+    void vscode.window
+      .showInformationMessage("SysML: the projects of this window (folders with a sysml.toml, or the setting sysml.project.separateModels) changed. Reload the window to " + (several ? "read them as one model." : "keep each project's model apart."), "Reload Window")
+      .then((a) => (a ? vscode.commands.executeCommand("workbench.action.reloadWindow") : undefined));
+  };
+  const foldersSub = vscode.workspace.onDidChangeWorkspaceFolders(reloadIfChanged);
+  const separateSub = vscode.workspace.onDidChangeConfiguration((e) => {
+    if (e.affectsConfiguration("sysml.project.separateModels") || e.affectsConfiguration("sysml.project.ignoreManifest")) reloadIfChanged();
+  });
   const api: RustClient = {
     get client() {
       return client;
@@ -274,6 +288,8 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
       disposed = true;
       trustSub.dispose();
       settingsSub.dispose();
+      foldersSub.dispose();
+      separateSub.dispose();
       void sup.dispose().finally(() => {
         status.dispose();
         channel.dispose();

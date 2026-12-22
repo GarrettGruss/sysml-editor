@@ -422,9 +422,9 @@ export function foldersTests(c: Ctx): Test[] {
       await setup();
       try {
         const root = (await kids())[0]!;
-        await waitFor(async () => (await kids(root)).some((n) => label(n) === "tmp-tree"), 20000, "tmp-tree is listed");
+        // The diagrams of the test before may still be listed for a moment.
+        await waitFor(async () => (await kids(root)).some((n) => label(n) === "tmp-tree" && api.provider.getTreeItem(n).description === "no diagrams"), 20000, "tmp-tree is listed without diagrams");
         const tmp = await find(root, "tmp-tree");
-        assert.strictEqual(api.provider.getTreeItem(tmp).description, "no diagrams");
         assert.deepStrictEqual((await kids(tmp)).map(label), ["docs", "empty", "Nest"]);
         const nest = await find(tmp, "Nest");
         assert.deepStrictEqual((await kids(nest)).map(label), ["deep"]);

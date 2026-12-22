@@ -47,11 +47,41 @@
           },
           "note": {
             "type": "string"
+          },
+          "projects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "project": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "root": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                },
+                "result": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "project",
+                "result"
+              ]
+            },
+            "description": "Instead of the other fields when several projects are open and the call names none: the result for each."
           }
-        },
-        "required": [
-          "files"
-        ]
+        }
       }
     },
     "sysml_get_element_tree": {
@@ -89,11 +119,41 @@
           },
           "note": {
             "type": "string"
+          },
+          "projects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "project": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "root": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                },
+                "result": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "project",
+                "result"
+              ]
+            },
+            "description": "Instead of the other fields when several projects are open and the call names none: the result for each."
           }
-        },
-        "required": [
-          "nodes"
-        ]
+        }
       }
     },
     "sysml_get_element": {
@@ -286,11 +346,41 @@
           },
           "note": {
             "type": "string"
+          },
+          "projects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "project": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "root": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                },
+                "result": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "project",
+                "result"
+              ]
+            },
+            "description": "Instead of the other fields when several projects are open and the call names none: the result for each."
           }
-        },
-        "required": [
-          "problems"
-        ]
+        }
       }
     },
     "sysml_guide": {
@@ -383,11 +473,41 @@
           },
           "note": {
             "type": "string"
+          },
+          "projects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "project": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "root": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                },
+                "result": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "project",
+                "result"
+              ]
+            },
+            "description": "Instead of the other fields when several projects are open and the call names none: the result for each."
           }
-        },
-        "required": [
-          "diagrams"
-        ]
+        }
       }
     },
     "sysml_read_diagram": {
@@ -543,14 +663,41 @@
           "crossings": {
             "type": "object",
             "description": "Only when a checked diagram has lines but stores no route for them: its crossings are not measured."
+          },
+          "projects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "project": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "root": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                },
+                "result": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "project",
+                "result"
+              ]
+            },
+            "description": "Instead of the other fields when several projects are open and the call names none: the result for each."
           }
-        },
-        "required": [
-          "files",
-          "summary",
-          "ok",
-          "diagnostics"
-        ]
+        }
       }
     },
     "sysml_create_diagram": {
@@ -1260,6 +1407,10 @@
               "minLength": 1
             },
             "description": "Set by the editor: the diagrams it holds with unsaved changes, which are left alone. Leave out."
+          },
+          "project": {
+            "type": "string",
+            "description": "Project root or name, if several are open."
           }
         },
         "additionalProperties": false

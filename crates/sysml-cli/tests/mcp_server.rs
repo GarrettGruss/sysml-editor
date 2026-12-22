@@ -767,6 +767,29 @@ fn diagrams_build_goes_to_the_editor_that_is_open_on_the_project() {
     ed.stop();
 }
 
+/// What the editor runs for a socket call gets the project of the call, or the call is refused.
+#[test]
+fn a_tool_handed_to_the_editor_names_its_project() {
+    let (ws, ed, _) = two_projects("build-projects");
+    ed.stop();
+    let opts = json!({"projects": true, "reverseRequests": true, "trusted": true});
+    let (ed, _) = open_projects(&ws, opts);
+    let mut mcp = Mcp::start(&ws);
+    let r = mcp.tool("sysml_build_diagrams", json!({}));
+    assert!(text(&r).contains("project-ambiguous"), "{r}");
+    assert!(ed.reverse_seen.lock().unwrap().is_empty());
+    let r = mcp.tool("sysml_build_diagrams", json!({"project": "pb"}));
+    assert!(text(&r).contains("built"), "{r}");
+    let seen = ed.reverse_seen.lock().unwrap().clone();
+    let root = seen[0]["params"]["arguments"]["project"].as_str().unwrap();
+    assert!(
+        Path::new(root).is_absolute() && root.ends_with('b'),
+        "{root}"
+    );
+    drop(mcp);
+    ed.stop();
+}
+
 #[test]
 fn diagrams_build_through_a_server_without_an_editor_writes_the_files_and_exits_3() {
     let ws = Ws::new("build-detached");

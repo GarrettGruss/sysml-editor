@@ -1,4 +1,4 @@
-import { projectOf, readerFor, type ModelReader } from "../../shared/model/reader.js";
+import { projectNameOf, projectOf, readerFor, readerOfProject, type ModelReader } from "../../shared/model/reader.js";
 /** The diagram tools: list, read (JSON and PNG), create, add, remove and lay out. Transport-free; the editor is reached through `ctx.diagrams`. */
 import { isLibraryUri } from "../../shared/model/library-uri.js";
 import { type Element } from "../../shared/model/types.js";
@@ -309,14 +309,17 @@ const createDiagramTool: ToolDefinition = {
   readOnly: false,
   async handler(input, ctx) {
     const svc = writable(ctx);
-    const named = workspaceElement(ctx.index, input.root as string);
+    // The project of the call (the gate passes its root) tells apart the elements of one name.
+    const given = typeof input.project === "string" ? input.project : undefined;
+    const known = given !== undefined && projectNameOf(ctx.index, given) !== undefined;
+    const named = workspaceElement(known ? readerOfProject(ctx.index, given) : ctx.index, input.root as string);
     const kind = input.kind as DiagramKind;
     const elements = (input.elements as string[] | undefined) ?? undefined;
     if (elements && elements.length > DIAGRAM_ELEMENT_CAP) throw new ToolError(`At most ${DIAGRAM_ELEMENT_CAP} elements can be given; use fewer, or add more later with sysml_add_to_diagram.`);
     const path = typeof input.path === "string" ? checkedPath(input) : undefined;
     // Without a path the file goes beside the root's, so a root that several projects have needs one (D244).
     const owners = [...new Set(ctx.index.findByQualifiedName(named.qualifiedName!).map((e) => projectOf(ctx.index, e)))];
-    if (path === undefined && owners.length > 1) throw new ToolError(`"${input.root as string}" exists in more than one project (${owners.join(", ")}): give \`path\`, in the project the diagram is for.`);
+    if (path === undefined && !known && owners.length > 1) throw new ToolError(`"${input.root as string}" exists in more than one project (${owners.join(", ")}): give \`path\`, in the project the diagram is for.`);
     let notFound: string[] = [];
     let left: { element: string; reason: string }[] = [];
     let shared: { line: string; end: string; reason: string }[] = [];
@@ -340,7 +343,7 @@ const createDiagramTool: ToolDefinition = {
         }
       },
     });
-    const lanes = swimlanesAnswer(r.doc, ctx.index, { sourceOf: r.sourceOf });
+    const lanes = swimlanesAnswer(r.doc, scoped(ctx, r.sourceOf), { sourceOf: r.sourceOf });
     return wrote(ctx, r, { created: true, ...(notFound.length ? { notFound } : {}), ...(left.length ? { notPlaced: left } : {}), ...(shared.length ? { linesNotDrawn: shared } : {}), ...(lanes ? { swimlanes: lanes } : {}) }, input.full === true);
   },
 };
@@ -418,7 +421,7 @@ const addToDiagram: ToolDefinition = {
       const fresh = res.added.filter((id) => res.doc.nodes.some((n) => n.id === id));
       try { return joinGroup(res.doc, fresh, joinTo); } catch (e) { throw new ToolError((e as Error).message); }
     });
-    const lanes = lanesDecided ? swimlanesAnswer(r.doc, ctx.index, { sourceOf: r.sourceOf }) : undefined;
+    const lanes = lanesDecided ? swimlanesAnswer(r.doc, scoped(ctx, r.sourceOf), { sourceOf: r.sourceOf }) : undefined;
     return wrote(ctx, r, { added, ...(drawn.length ? { linesDrawn: drawn } : {}), ...(Object.keys(leftOut).length ? { linesLeftOut: leftOutAnswer(leftOut) } : {}), ...(added === 0 ? { alreadyShownOrNotPlaceable: true } : {}), ...(notFound.length ? { notFound } : {}), ...(left.length ? { notPlaced: left } : {}), ...(shared.length ? { linesNotDrawn: shared } : {}), ...(lanes ? { swimlanes: lanes } : {}) }, input.full === true);
   },
 };
@@ -524,7 +527,7 @@ const layoutDiagram: ToolDefinition = {
       });
     }
     const r = await svc.layout(path, d, input.force === true || named || groups !== undefined, input.replacePlaced === true, ctx.diagramMaxElements?.() ?? 20, input.swimlanes === undefined ? {} : { swimlanes: input.swimlanes as boolean });
-    const lanes = swimlanesAnswer(r.doc, ctx.index, { sourceOf: r.sourceOf });
+    const lanes = swimlanesAnswer(r.doc, scoped(ctx, r.sourceOf), { sourceOf: r.sourceOf });
     return wrote(ctx, r, { ...(r.layout ? { layout: r.layout } : {}), ...(lanes && (input.swimlanes !== undefined || lanes.on) ? { swimlanes: lanes } : {}) }, input.full === true);
   },
 };
@@ -544,6 +547,7 @@ const buildDiagramsTool: ToolDefinition = {
       removeSurplus: { type: "boolean", description: "Remove the nodes and lines that the list does not name (default false: they are kept and named as kept-node and kept-line). Use it when the diagrams must show exactly the list." },
       all: { type: "boolean", description: "Answer with a line for every diagram (nodes, crossings, what was done), not only for those that need attention. Use it when you must report on each diagram." },
       unsaved: { type: "array", items: { type: "string", minLength: 1 }, description: "Set by the editor: the diagrams it holds with unsaved changes, which are left alone. Leave out." },
+      project: { type: "string", description: "Project root or name, if several are open." },
     },
     additionalProperties: false,
   },
@@ -554,7 +558,7 @@ const buildDiagramsTool: ToolDefinition = {
     const list = (v: unknown): string[] | undefined => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : undefined);
     const paths = list(input.paths);
     const unsaved = list(input.unsaved);
-    const a = await buildDiagrams(ctx.diagramBuild, svc, { ...(paths ? { paths } : {}), ...(unsaved ? { unsaved } : {}), force: input.force === true, replacePlaced: input.replacePlaced === true, removeSurplus: input.removeSurplus === true, all: input.all === true }, ctx.diagramMaxElements?.() ?? 20);
+    const a = await buildDiagrams(ctx.diagramBuild, svc, { ...(paths ? { paths } : {}), ...(unsaved ? { unsaved } : {}), ...(typeof input.project === "string" && input.project ? { project: input.project } : {}), force: input.force === true, replacePlaced: input.replacePlaced === true, removeSurplus: input.removeSurplus === true, all: input.all === true }, ctx.diagramMaxElements?.() ?? 20);
     return json(a);
   },
 };
@@ -749,7 +753,7 @@ const diagramView: ToolDefinition = {
       }
       return cur === doc ? undefined : cur;
     });
-    const lanes = swimlanes !== undefined ? swimlanesAnswer(r.doc, ctx.index, { sourceOf: r.sourceOf }) : undefined;
+    const lanes = swimlanes !== undefined ? swimlanesAnswer(r.doc, scoped(ctx, r.sourceOf), { sourceOf: r.sourceOf }) : undefined;
     return wrote(ctx, r, { edit: "layout", layoutNote: LAYOUT_NOTE, added, ...(lanes ? { swimlanes: lanes } : {}) }, input.full === true);
   },
 };
@@ -759,11 +763,16 @@ const diagramView: ToolDefinition = {
 /** The additive fields of sysml_get_editor_context (D122): the selections outside the diagram editor and the surface used last. */
 function surfaceFields(ctx: ToolContext, svc: DiagramService): Record<string, unknown> {
   const s = svc.surfaces?.();
-  const named = (qn: string) => ({ qualifiedName: qn, ...(ctx.index.findByQualifiedName(qn)[0] ? { kind: ctx.index.findByQualifiedName(qn)[0]!.kind } : {}) });
+  // With several projects the name alone may stand for one element in each: every project that has it is named (D244).
+  const named = (qn: string, uri?: string) => {
+    const all = (uri === undefined ? ctx.index : readerFor(ctx.index, uri)).findByQualifiedName(qn);
+    const projects = [...new Set((uri === undefined ? all : all.slice(0, 1)).flatMap((e) => projectOf(ctx.index, e) ?? []))];
+    return { qualifiedName: qn, ...(all[0] ? { kind: all[0].kind } : {}), ...(projects.length === 1 ? { project: projects[0] } : projects.length ? { projects } : {}) };
+  };
   return {
-    tree: (s?.tree ?? []).map(named),
-    requirements: (s?.requirements ?? []).map(named),
-    text: s?.text ? { file: ctx.uriToPath(s.text.uri) ?? s.text.uri, cursor: s.text.cursor !== undefined ? named(s.text.cursor) : null, selection: s.text.selection.map(named) } : null,
+    tree: (s?.tree ?? []).map((q) => named(q)),
+    requirements: (s?.requirements ?? []).map((q) => named(q)),
+    text: s?.text ? { file: ctx.uriToPath(s.text.uri) ?? s.text.uri, cursor: s.text.cursor !== undefined ? named(s.text.cursor, s.text.uri) : null, selection: s.text.selection.map((q) => named(q, s.text!.uri)) } : null,
     lastSurface: s?.lastSurface ?? null,
   };
 }

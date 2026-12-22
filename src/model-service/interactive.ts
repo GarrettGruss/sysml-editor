@@ -242,13 +242,14 @@ export class ModelActions {
     return this.report(await this.service.importPackage(owner, pick.target), `Imported ${pick.label} into ${owner.name ?? owner.kind}`);
   }
 
-  /** New from Template…: choose a template and a file name; the caller writes the file. */
-  async chooseTemplate(): Promise<{ name: string; text: string } | undefined> {
+  /** New from Template…: choose a template and a file name; the caller writes the file. `at`: a file in its folder, which tells its project. */
+  async chooseTemplate(at?: string): Promise<{ name: string; text: string } | undefined> {
     const t = await this.ui().pick(FILE_TEMPLATES.map((x) => ({ label: x.label, description: x.description, template: x })), { title: "New file from template", placeHolder: "Choose a template" });
     if (!t) return undefined;
     const name = await this.ui().input({ title: `New ${t.label} file`, prompt: "File name", value: "model.sysml", valueSelection: [0, 5], validateInput: (v) => (/^[^/\\:*?"<>|]+\.sysml$/i.test(v.trim()) ? undefined : "Give a file name ending in .sysml.") });
     if (!name) return undefined;
-    const taken = (n: string) => this.index.findByQualifiedName(n).length > 0;
+    const index = at === undefined ? this.index : readerFor(this.index, at);
+    const taken = (n: string) => index.findByQualifiedName(n).length > 0;
     const pkg = await this.ui().input({ title: `Package name of ${name.trim()}`, prompt: "Name of the package in the new file", value: freePackageName(packageNameFor(name.trim()), taken), validateInput: (v) => (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(v.trim()) ? "Use letters, digits and underscores, not starting with a digit." : taken(v.trim()) ? "A package with this name already exists." : undefined) });
     if (!pkg) return undefined;
     return { name: name.trim(), text: templateText(t.template, pkg.trim()) };

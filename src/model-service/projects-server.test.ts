@@ -177,6 +177,14 @@ describe("edits with several projects", () => {
     expect(r).toEqual(expect.objectContaining({ ok: true, files: [host.uri("app/case.sysml")] }));
   });
 
+  test("a move onto an element that a copy has too stays in its project", async () => {
+    const more = LIB.replace(/\}\s*$/, "  part def Rim;\n  dependency from Wheel to Rim;\n  part Hub;\n}\n");
+    const { svc, el } = await open({ "other/lib.sysml": more });
+    expect(await svc.moveMember(el("other", "Vehicle::Hub"), { owner: el("other", "Vehicle::Wheel") })).toMatchObject({ ok: true });
+    expect(host.text("other/lib.sysml")).toMatch(/part def Wheel \{[^}]*part Hub/);
+    expect(host.text("lib/lib.sysml")).toBe(LIB);
+  });
+
   test("a move or copy between projects is refused with both names", async () => {
     const { svc, el } = await open();
     for (const r of [await svc.moveMember(el("app", "App::Car"), { owner: el("app", "Vehicle") }), await svc.duplicate([el("app", "Vehicle::Wheel")], { owner: el("app", "App") }), await svc.nest({ element: el("app", "App::spare") }, el("app", "Vehicle::Engine"))]) {
