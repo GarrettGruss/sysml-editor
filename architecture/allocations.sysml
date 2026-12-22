@@ -611,6 +611,9 @@ package Allocations {
     allocation a_e_7b5e2gszdb23_96348ed4 {
         @Allocation { source = "e_7b5e2gszdb23"; target = "e_02dsaec0zabr"; targetPath = "src/webview/requirements/doc-menu.ts"; targetSymbol = "src/webview/requirements/doc-menu"; }
     }
+    allocation a_e_7b5e2gszdb23_ef8763de {
+        @Allocation { source = "e_7b5e2gszdb23"; target = "e_anhepvaaxpz0"; targetPath = "src/webview/requirements/selection.ts"; targetSymbol = "src/webview/requirements/selection"; }
+    }
     allocation a_e_7b5e2gszdb23_c88e4680 {
         @Allocation { source = "e_7b5e2gszdb23"; target = "e_rnr7gnsae44v"; targetPath = "src/webview/requirements/main.ts"; targetSymbol = "src/webview/requirements/main"; }
     }

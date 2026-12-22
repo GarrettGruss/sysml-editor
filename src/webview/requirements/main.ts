@@ -4,6 +4,7 @@ import { Highlighter, bindHighlighter, domEnv } from "../shared/highlight.js";
 import { layoutFor, parseTestWidth } from "../../requirements/layout.js";
 import { allowedForMove, allowedForNew, gapsOf, subtreeOf, type Gap, type GhostMode } from "../../requirements/gaps.js";
 import { configurationsView } from "./configurations-view.js";
+import { reportSelection } from "./selection.js";
 import { matrixMetrics, matrixView } from "./matrix-view.js";
 import type { MatrixFilter } from "../../requirements/matrix-shape.js";
 import { LEGEND, gutterCells, matrixMenuItems, menuItems, statusClass, type MenuAction } from "./doc-menu.js";
@@ -302,11 +303,10 @@ function matrixSection(s: RequirementsState): HTMLElement {
 }
 
 function select(qn: string): void {
-  if (selected === qn) return;
+  // Always report the selection, so a re-click makes this the last surface (#872); redraw only when it changed.
+  const changed = reportSelection(selected, qn, (q) => vscode.postMessage({ type: "selected", qn: q }));
   selected = qn;
-  vscode.postMessage({ type: "selected", qn });
-  persist();
-  draw();
+  if (changed) { persist(); draw(); }
 }
 
 // ------------------------------------------------------------------ document view
@@ -629,9 +629,10 @@ function itemView(i: ItemVM, depth = 0, moreAbove: boolean[] = [], nextQn?: stri
   const wrapper = h("div", { class: "item" + (isCollapsed ? " collapsed" : "") + (i.qn === selected ? " selected" : ""), id: cssId(i.qn), "data-qn": i.qn, "data-number": i.number, "data-owner": i.ownerQn, "data-testid": "item", "aria-selected": i.qn === selected ? "true" : "false" }, block, kids);
   // A click on a requirement selects it (the innermost item only); no redraw, so a field being edited keeps its focus (#855).
   wrapper.addEventListener("click", (ev) => {
-    if ((ev.target as Element | null)?.closest(".item") !== wrapper || selected === i.qn) return;
+    if ((ev.target as Element | null)?.closest(".item") !== wrapper) return;
+    const changed = reportSelection(selected, i.qn, (q) => vscode.postMessage({ type: "selected", qn: q }));
     selected = i.qn;
-    vscode.postMessage({ type: "selected", qn: i.qn });
+    if (!changed) return; // already drawn selected: nothing to restyle
     persist();
     for (const el of document.querySelectorAll<HTMLElement>(".item[data-qn]")) {
       const on = el.dataset.qn === selected;
