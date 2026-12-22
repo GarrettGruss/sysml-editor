@@ -183,6 +183,12 @@ pub fn run_with(conn: &Connection, on_listen: Option<OnListen>) -> Result<i32, B
         .get("noProject")
         .and_then(Value::as_bool)
         .unwrap_or(false);
+    // One model per project (D250): the client asks for it until the extension handles several.
+    let divided = opts
+        .get("projects")
+        .and_then(Value::as_bool)
+        .unwrap_or(false)
+        && !no_project;
     let extra_exclude = strings("exclude");
     let library_paths: Vec<PathBuf> = strings("libraryPaths")
         .into_iter()
@@ -207,6 +213,7 @@ pub fn run_with(conn: &Connection, on_listen: Option<OnListen>) -> Result<i32, B
         library_paths,
         no_project,
         bundled_dirs(&opts),
+        divided,
     );
     // Reverse requests and workspace trust as the client declares them (design D128).
     server.reverse = opts
@@ -277,7 +284,7 @@ fn serve_loop(
             server.step_pending(conn);
             continue;
         }
-        let save_timer = match server.model.ids_dirty_since {
+        let save_timer = match server.ids_dirty_since() {
             Some(t) => crossbeam_channel::after(
                 (t + IDS_SAVE_DEBOUNCE).saturating_duration_since(Instant::now()),
             ),
@@ -669,8 +676,11 @@ impl DiskStat {
 }
 
 struct Server {
-    /// The model of the workspace (one for all of it until `projects` divides it, D242).
-    model: ProjectModel,
+    /// The models: one for the whole workspace, or with `divided` one per project and last the
+    /// shared model of the folders without a manifest (D242, D243).
+    models: Vec<ProjectModel>,
+    /// The client asked for one model per project (initialization option `projects`, D250).
+    divided: bool,
     /// Keys of the documents the client has open (their text is the editor's).
     open: HashSet<String>,
     /// Last diagnostics sent per key.
@@ -722,17 +732,47 @@ impl Server {
         library_paths: Vec<PathBuf>,
         no_project: bool,
         bundled: HashMap<String, PathBuf>,
+        divided: bool,
     ) -> Server {
         let cache = match std::env::var_os("SYSML_CACHE_DIR") {
             Some(d) if !d.is_empty() => Some(ParseCache::at(d)),
             _ if std::env::var_os("SYSML_NO_CACHE").is_some() => None,
             _ => ParseCache::user_default(),
         };
-        let mut s = Server {
-            model: ProjectModel::new(
-                Engine::new(Workspace::with_embedded_library()),
+        let projects = if no_project {
+            Vec::new()
+        } else {
+            load_projects(&roots, &library_paths)
+        };
+        // Without a manifest anywhere there is one model, which is today's.
+        let divided = divided && !projects.is_empty();
+        let new_engine = || Engine::new(Workspace::with_embedded_library());
+        let models: Vec<ProjectModel> = if divided {
+            let shared_root = roots
+                .iter()
+                .find(|r| !projects.iter().any(|p| same_path(&p.root, r)))
+                .cloned();
+            projects
+                .iter()
+                .map(|p| {
+                    ProjectModel::new(new_engine(), Some(p.root.clone()), Some(p.root.clone()))
+                })
+                .chain(std::iter::once(ProjectModel::new(
+                    new_engine(),
+                    shared_root,
+                    None,
+                )))
+                .collect()
+        } else {
+            vec![ProjectModel::new(
+                new_engine(),
                 roots.first().cloned(),
-            ),
+                None,
+            )]
+        };
+        let mut s = Server {
+            models,
+            divided,
             open: HashSet::new(),
             published: HashMap::new(),
             client_uri: HashMap::new(),
@@ -744,11 +784,7 @@ impl Server {
             versions: HashMap::new(),
             dirty: HashSet::new(),
             rescans: Vec::new(),
-            projects: if no_project {
-                Vec::new()
-            } else {
-                load_projects(&roots, &library_paths)
-            },
+            projects,
             extra_exclude,
             library_paths,
             no_project,
@@ -759,37 +795,51 @@ impl Server {
             manifest_texts: HashMap::new(),
             virtual_docs: HashSet::new(),
         };
-        let found = s.scope_files();
-        let mut files = Vec::new();
-        for f in found {
-            let Ok(url) = url::Url::from_file_path(&f) else {
-                continue;
-            };
-            let Some(key) = key_of_uri(url.as_str()) else {
-                continue;
-            };
-            if let Ok(u) = Uri::from_str(url.as_str()) {
-                s.client_uri.insert(key.clone(), u);
+        let mut loaded: Vec<(usize, Vec<(String, PathBuf)>)> = Vec::new();
+        for mi in 0..s.models.len() {
+            let mut files = Vec::new();
+            for f in s.scope_files_of(mi) {
+                let Ok(url) = url::Url::from_file_path(&f) else {
+                    continue;
+                };
+                let Some(key) = key_of_uri(url.as_str()) else {
+                    continue;
+                };
+                if let Ok(u) = Uri::from_str(url.as_str()) {
+                    s.client_uri.insert(key.clone(), u);
+                }
+                s.paths.insert(key.clone(), f.clone());
+                files.push((key, f));
             }
-            s.paths.insert(key.clone(), f.clone());
-            files.push((key, f));
+            loaded.push((mi, files));
         }
         // Before the files are read: a write in between shows as a change at the next `sync_disk`.
-        for (_, p) in &files {
-            s.stamp(p);
+        let mut stamped = HashSet::new();
+        for (_, files) in &loaded {
+            for (_, p) in files {
+                if stamped.insert(p.clone()) {
+                    s.stamp(p);
+                }
+            }
         }
         // Parallel cold index; unchanged files come from the parse cache.
-        s.model
-            .engine
-            .add_loaded(load_files(&files, s.cache.as_ref()));
-        s.sync_virtual_docs(&mut Vec::new());
-        if let Some(root) = &s.model.root {
-            let (sc, _warnings) =
-                sysml_core::ids::Sidecar::load(&sysml_core::ids::Sidecar::path_for(root), root)
-                    .unwrap_or_default();
-            s.model.ids = sysml_core::ids::IdTable::new(sc);
+        for (mi, files) in &loaded {
+            s.models[*mi]
+                .engine
+                .add_loaded(load_files(files, s.cache.as_ref()));
         }
-        s.model.touch = s.all_keys().into_iter().collect();
+        s.sync_virtual_docs(&mut Vec::new());
+        for mi in 0..s.models.len() {
+            if let Some(root) = s.models[mi].root.clone() {
+                let (sc, _warnings) = sysml_core::ids::Sidecar::load(
+                    &sysml_core::ids::Sidecar::path_for(&root),
+                    &root,
+                )
+                .unwrap_or_default();
+                s.models[mi].ids = sysml_core::ids::IdTable::new(sc);
+            }
+            s.models[mi].touch = s.owned_keys(mi).into_iter().collect();
+        }
         s.sync_ids(true);
         s.manifest_texts = s.read_manifests();
         s
@@ -799,46 +849,54 @@ impl Server {
     /// folder for (#813), and drop the ones no manifest depends on any more.
     /// Only the workspace files they affect are added to `affected`.
     fn sync_virtual_docs(&mut self, affected: &mut Vec<String>) {
-        let mut wanted: Vec<(String, &'static str)> = Vec::new();
-        let mut seen = HashSet::new();
-        for p in &self.projects {
-            for pkg in &p.resolution.packages {
-                if pkg.root.is_none()
-                    && pkg.source == sysml_core::resolver::PackageSource::Bundled
-                    && !self.bundled.contains_key(&pkg.name)
-                    && seen.insert(pkg.name.clone())
-                {
-                    for (file, text) in sysml_core::dependencies::bundled_files(&pkg.name) {
-                        wanted.push((
-                            format!(
-                                "{}{}/{file}",
-                                sysml_core::dependencies::BUNDLED_URI_PREFIX,
-                                pkg.name
-                            ),
-                            text,
-                        ));
+        let mut touched: HashSet<String> = HashSet::new();
+        for mi in 0..self.models.len() {
+            let mut wanted: Vec<(String, &'static str)> = Vec::new();
+            let mut seen = HashSet::new();
+            for p in self.states_of(mi) {
+                for pkg in &p.resolution.packages {
+                    if pkg.root.is_none()
+                        && pkg.source == sysml_core::resolver::PackageSource::Bundled
+                        && !self.bundled.contains_key(&pkg.name)
+                        && seen.insert(pkg.name.clone())
+                    {
+                        for (file, text) in sysml_core::dependencies::bundled_files(&pkg.name) {
+                            wanted.push((
+                                format!(
+                                    "{}{}/{file}",
+                                    sysml_core::dependencies::BUNDLED_URI_PREFIX,
+                                    pkg.name
+                                ),
+                                text,
+                            ));
+                        }
                     }
                 }
             }
-        }
-        let keep: HashSet<&String> = wanted.iter().map(|w| &w.0).collect();
-        let gone: Vec<String> = self
-            .virtual_docs
-            .iter()
-            .filter(|k| !keep.contains(k))
-            .cloned()
-            .collect();
-        let mut touched: HashSet<String> = gone.iter().cloned().collect();
-        for k in &gone {
-            self.virtual_docs.remove(k);
-            affected.extend(self.model.engine.remove(k));
-        }
-        for (key, text) in wanted {
-            if self.virtual_docs.insert(key.clone()) {
-                affected.extend(self.model.engine.set_text(&key, text.to_string()));
-                touched.insert(key);
+            let keep: HashSet<&String> = wanted.iter().map(|w| &w.0).collect();
+            let gone: Vec<String> = self.models[mi]
+                .virtual_keys
+                .iter()
+                .filter(|k| !keep.contains(k))
+                .cloned()
+                .collect();
+            touched.extend(gone.iter().cloned());
+            for k in &gone {
+                self.models[mi].virtual_keys.remove(k);
+                affected.extend(self.models[mi].engine.remove(k));
+            }
+            for (key, text) in wanted {
+                if self.models[mi].virtual_keys.insert(key.clone()) {
+                    affected.extend(self.models[mi].engine.set_text(&key, text.to_string()));
+                    touched.insert(key);
+                }
             }
         }
+        self.virtual_docs = self
+            .models
+            .iter()
+            .flat_map(|m| m.virtual_keys.iter().cloned())
+            .collect();
         affected.retain(|k| !touched.contains(k) && !self.virtual_docs.contains(k));
     }
 
@@ -896,7 +954,7 @@ impl Server {
             if self.open.contains(key) {
                 continue;
             }
-            let held = self.model.engine.text(key);
+            let held = self.text_of(key).map(String::as_str);
             let Some(now) = DiskStat::of(p) else {
                 if held.is_some() {
                     due.insert(p.clone());
@@ -935,9 +993,9 @@ impl Server {
         }
     }
 
-    /// The path stored in the sidecar for `key`: relative to the first root, `/` separated.
+    /// The path stored in the sidecar for `key`: relative to the root of its model, `/` separated.
     fn rel_of(&self, key: &str) -> String {
-        match (self.paths.get(key), &self.model.root) {
+        match (self.paths.get(key), &self.models[self.owner(key)].root) {
             (Some(p), Some(r)) => p.strip_prefix(r).map_or_else(
                 |_| key.to_string(),
                 |q| q.to_string_lossy().replace('\\', "/"),
@@ -946,10 +1004,22 @@ impl Server {
         }
     }
 
+    /// Remember that the IDs of `key` are to be reconciled (in the model it belongs to).
+    fn touch_key(&mut self, key: &str) {
+        let mi = self.owner(key);
+        self.models[mi].touch.insert(key.to_string());
+    }
+
     /// Reconcile the IDs of the files touched since the last call (`all`: also forget sidecar
     /// files that no longer exist).
     fn sync_ids(&mut self, all: bool) {
-        let keys = std::mem::take(&mut self.model.touch);
+        for mi in 0..self.models.len() {
+            self.sync_ids_of(mi, all);
+        }
+    }
+
+    fn sync_ids_of(&mut self, mi: usize, all: bool) {
+        let keys = std::mem::take(&mut self.models[mi].touch);
         if keys.is_empty() && !all {
             return;
         }
@@ -958,6 +1028,7 @@ impl Server {
         for k in &keys {
             // The sidecar covers the project's own files only (D154): dependency and bundled files are skipped.
             if self.virtual_docs.contains(k)
+                || self.owner(k) != mi
                 || self
                     .paths
                     .get(k)
@@ -966,7 +1037,8 @@ impl Server {
                 continue;
             }
             let rel = self.rel_of(k);
-            if self.model.engine.ws.slot_of(k).is_some() && self.model.engine.text(k).is_some() {
+            let m = &self.models[mi];
+            if m.engine.ws.slot_of(k).is_some() && m.engine.text(k).is_some() {
                 present.push((k.clone(), rel));
             } else {
                 removed.push((k.clone(), rel));
@@ -974,11 +1046,12 @@ impl Server {
         }
         let stale = if all {
             let rels: HashSet<String> = present.iter().map(|p| p.1.clone()).collect();
-            self.model.ids.stale_files(&rels)
+            self.models[mi].ids.stale_files(&rels)
         } else {
             Vec::new()
         };
-        let engine = &self.model.engine;
+        let m = &mut self.models[mi];
+        let engine = &m.engine;
         let inputs: Vec<sysml_core::ids::Input> = present
             .iter()
             .filter_map(|(k, rel)| {
@@ -992,45 +1065,63 @@ impl Server {
             })
             .collect();
         let now = sysml_core::ids::live::now_secs();
-        if self
-            .model
-            .ids
-            .update(&inputs, &removed, &stale, now)
-            .is_ok()
-            && self.model.ids.is_dirty()
-        {
-            self.model.ids_dirty_since.get_or_insert_with(Instant::now);
+        let ok = m.ids.update(&inputs, &removed, &stale, now).is_ok();
+        if ok && m.ids.is_dirty() {
+            m.ids_dirty_since.get_or_insert_with(Instant::now);
         }
     }
 
-    /// Write `.sysml/ids.json` when it has unsaved changes.
+    /// Write `.sysml/ids.json` of each model that has unsaved changes.
     fn save_ids(&mut self, shutdown: bool) {
-        self.model.ids_dirty_since = None;
         let now = sysml_core::ids::live::now_secs();
-        if let Some(root) = &self.model.root {
-            let _ = self
-                .model
-                .ids
-                .save(&sysml_core::ids::Sidecar::path_for(root), now, shutdown);
-        }
-        // Pending tombstones expire by time: come back to commit them.
-        if !shutdown && self.model.ids.has_pending() {
-            self.model.ids_dirty_since = Some(Instant::now());
+        for m in &mut self.models {
+            m.ids_dirty_since = None;
+            if let Some(root) = &m.root {
+                let _ = m
+                    .ids
+                    .save(&sysml_core::ids::Sidecar::path_for(root), now, shutdown);
+            }
+            // Pending tombstones expire by time: come back to commit them.
+            if !shutdown && m.ids.has_pending() {
+                m.ids_dirty_since = Some(Instant::now());
+            }
         }
     }
 
-    fn text_of(&self, uri: &str) -> Option<&String> {
-        self.model.engine.text_string(uri)
-    }
-
+    /// The keys of all documents of the workspace, library and bundled files left out.
     fn all_keys(&self) -> Vec<String> {
         let mut keys: Vec<String> = self
-            .model
+            .models
+            .iter()
+            .flat_map(|m| m.engine.ws.workspace_docs().map(|(_, d)| d.uri.clone()))
+            .filter(|k| !self.virtual_docs.contains(k))
+            .collect();
+        keys.sort();
+        keys.dedup();
+        keys
+    }
+
+    /// The documents model `mi` holds, its dependencies included (bundled files left out).
+    fn model_keys(&self, mi: usize) -> Vec<String> {
+        let mut keys: Vec<String> = self.models[mi]
             .engine
             .ws
             .workspace_docs()
             .map(|(_, d)| d.uri.clone())
             .filter(|k| !self.virtual_docs.contains(k))
+            .collect();
+        keys.sort();
+        keys
+    }
+
+    /// The documents of model `mi` that belong to it (not its dependencies).
+    fn owned_keys(&self, mi: usize) -> Vec<String> {
+        let mut keys: Vec<String> = self.models[mi]
+            .engine
+            .ws
+            .workspace_docs()
+            .map(|(_, d)| d.uri.clone())
+            .filter(|k| !self.virtual_docs.contains(k) && self.owner(k) == mi)
             .collect();
         keys.sort();
         keys
@@ -1044,34 +1135,49 @@ impl Server {
         };
         if self.open.contains(key) {
             // A clean open document whose file is gone leaves the model.
-            if !self.dirty.contains(key) && !path.exists() && self.model.engine.text(key).is_some()
-            {
-                return self.model.engine.remove(key);
+            if !self.dirty.contains(key) && !path.exists() && self.has_text(key) {
+                return self.remove_all(key);
             }
             // An open document that left the model with its file reads the file again when it comes back (the
             // editor's text is the file's: it has no unsaved edits).
-            if self.dirty.contains(key) || self.model.engine.text(key).is_some() {
+            if self.dirty.contains(key) || self.has_text(key) {
                 return Vec::new();
             }
         }
         if !path.is_file() {
-            return if self.model.engine.text(key).is_some() {
-                self.model.engine.remove(key)
+            return if self.has_text(key) {
+                self.remove_all(key)
             } else {
                 Vec::new()
             };
         }
         self.stamp(&path);
-        if let (Some(old), Some(new)) = (
-            self.model.engine.text(key),
-            std::fs::read_to_string(&path).ok().as_deref(),
-        ) {
-            if old == new {
+        let holders = self.holders(key);
+        if let Some(new) = std::fs::read_to_string(&path).ok().as_deref() {
+            if holders
+                .iter()
+                .all(|&mi| self.models[mi].engine.text(key) == Some(new))
+                && self.has_text(key)
+            {
                 return Vec::new();
             }
         }
         match load_file(key, &path, self.cache.as_ref()) {
-            Some(f) => self.model.engine.set_parsed(key, f.text, f.parsed),
+            Some(f) => {
+                let need: Vec<usize> = holders
+                    .into_iter()
+                    .filter(|&mi| self.models[mi].engine.text(key) != Some(f.text.as_str()))
+                    .collect();
+                let mut affected = Vec::new();
+                let Some((&last, rest)) = need.split_last() else {
+                    return affected;
+                };
+                for &mi in rest {
+                    affected.extend(self.models[mi].engine.set_text(key, f.text.clone()));
+                }
+                affected.extend(self.models[last].engine.set_parsed(key, f.text, f.parsed));
+                affected
+            }
             None => {
                 self.disk_stat.remove(&path);
                 Vec::new()
@@ -1099,8 +1205,8 @@ impl Server {
             if self.open.contains(&key) && self.dirty.contains(&key) {
                 continue;
             }
-            if self.model.engine.text(&key).is_some() {
-                affected.extend(self.model.engine.remove(&key));
+            if self.has_text(&key) {
+                affected.extend(self.remove_all(&key));
                 changed.push(key);
             }
         }
@@ -1132,6 +1238,47 @@ impl Server {
     /// Every model file in scope: per project root the files `[scope]` selects plus those of the
     /// dependencies, per other root every model file (as before manifests existed).
     fn scope_files(&self) -> Vec<PathBuf> {
+        let mut found: Vec<PathBuf> = (0..self.models.len())
+            .flat_map(|mi| self.scope_files_of(mi))
+            .collect();
+        found.sort();
+        found.dedup();
+        found
+    }
+
+    /// The files model `mi` holds. A divided workspace: a project's own files per its `[scope]`
+    /// with those of its dependencies, or for the shared model the files of the folders without a
+    /// manifest that no project owns (D243).
+    fn scope_files_of(&self, mi: usize) -> Vec<PathBuf> {
+        if !self.divided {
+            return self.undivided_scope_files();
+        }
+        let mut found = Vec::new();
+        match self.state_of(mi) {
+            Some(p) => {
+                found.extend(sysml_core::project::collect_project_files(
+                    &p.root,
+                    &p.scope(),
+                    &self.extra_exclude,
+                ));
+                self.dependency_files(p, &mut found);
+            }
+            None => {
+                for r in &self.roots {
+                    if !self.projects.iter().any(|p| same_path(&p.root, r)) {
+                        let mut all = Vec::new();
+                        collect(r, &mut all);
+                        found.extend(all.into_iter().filter(|f| self.owner_of_path(f) == mi));
+                    }
+                }
+            }
+        }
+        found.sort();
+        found.dedup();
+        found
+    }
+
+    fn undivided_scope_files(&self) -> Vec<PathBuf> {
         let mut found = Vec::new();
         for r in &self.roots {
             match self.projects.iter().find(|p| &p.root == r) {
@@ -1164,6 +1311,7 @@ impl Server {
     /// added from the text built into the core, as the headless CLI does.
     pub(crate) fn split_dependencies(
         &self,
+        mi: usize,
         files: Vec<sysml_core::edit::SourceFile>,
     ) -> (
         Vec<sysml_core::edit::SourceFile>,
@@ -1174,11 +1322,15 @@ impl Server {
                 && url::Url::parse(&f.uri)
                     .ok()
                     .and_then(|u| u.to_file_path().ok())
-                    .is_some_and(|p| !self.roots.iter().any(|r| path_under(&p, r)))
+                    .is_some_and(|p| {
+                        !self.roots.iter().any(|r| path_under(&p, r))
+                            // Files of another open project are dependencies here (D246).
+                            || (self.divided && self.owner_of_path(&p) != mi)
+                    })
         });
         let mut deps = deps;
         let mut seen = HashSet::new();
-        for p in &self.projects {
+        for p in self.states_of(mi) {
             for pkg in &p.resolution.packages {
                 if pkg.root.is_none()
                     && pkg.source == sysml_core::resolver::PackageSource::Bundled
@@ -1288,11 +1440,11 @@ impl Server {
             self.client_uri.entry(key.clone()).or_insert(u);
         }
         self.paths.insert(key.clone(), f);
-        let before = self.model.engine.text(&key).map(str::to_string);
+        let before = self.text_of(&key).cloned();
         let a = self.reload_disk(&key);
-        self.model.touch.insert(key.clone());
+        self.touch_key(&key);
         // A new file, or new text, changes the model even when nothing refers to it.
-        if !a.is_empty() || before.as_deref() != self.model.engine.text(&key) {
+        if !a.is_empty() || before.as_deref() != self.text_of(&key).map(String::as_str) {
             changed.push(key);
             affected.extend(a);
         }
@@ -1329,13 +1481,13 @@ impl Server {
             .filter(|(k, p)| {
                 !want.contains(&path_cmp_key(p))
                     && !self.open.contains(*k)
-                    && self.model.engine.text(k).is_some()
+                    && self.has_text(k)
                     && !self.roots_without_manifest_hold(p)
             })
             .map(|(k, _)| k.clone())
             .collect();
         for key in gone {
-            affected.extend(self.model.engine.remove(&key));
+            affected.extend(self.remove_all(&key));
             changed.push(key.clone());
             self.forget_if_gone(conn, &key);
         }
@@ -1343,7 +1495,7 @@ impl Server {
         let loaded: HashSet<String> = self
             .paths
             .iter()
-            .filter(|(k, _)| self.model.engine.text(k).is_some())
+            .filter(|(k, _)| self.has_text(k))
             .map(|(_, p)| path_cmp_key(p))
             .collect();
         for f in wanted {
@@ -1499,11 +1651,11 @@ impl Server {
                 self.client_uri.entry(key.clone()).or_insert(u);
             }
             self.paths.insert(key.clone(), p.clone());
-            let before = self.model.engine.text(&key).map(str::to_string);
+            let before = self.text_of(&key).cloned();
             let a = self.reload_disk(&key);
-            self.model.touch.insert(key.clone());
+            self.touch_key(&key);
             // A file that appeared, went away or got new text changes the model even when nothing refers to it.
-            if !a.is_empty() || before.as_deref() != self.model.engine.text(&key) {
+            if !a.is_empty() || before.as_deref() != self.text_of(&key).map(String::as_str) {
                 changed.push(key.clone());
             }
             affected.extend(a);
@@ -1519,8 +1671,9 @@ impl Server {
     /// other affected documents (dependents) are queued for the second pass.
     fn finish(&mut self, conn: &Connection, mut changed: Vec<String>, mut affected: Vec<String>) {
         affected.retain(|k| !self.virtual_docs.contains(k));
-        self.model.touch.extend(changed.iter().cloned());
-        self.model.touch.extend(affected.iter().cloned());
+        for k in changed.iter().chain(&affected) {
+            self.touch_key(k);
+        }
         self.sync_ids(false);
         affected.sort();
         affected.dedup();
@@ -1537,30 +1690,35 @@ impl Server {
             .collect();
         for k in &affected {
             if !first.contains(k) {
-                self.model.pending.insert(k.clone());
+                let mi = self.publisher(k);
+                self.models[mi].pending.insert(k.clone());
             }
         }
         for k in &first {
-            self.model.pending.remove(k);
+            for m in &mut self.models {
+                m.pending.remove(k);
+            }
         }
         self.publish(conn, &first, Some((&changed, &affected)));
     }
 
     fn has_pending(&self) -> bool {
-        !self.model.pending.is_empty()
+        self.models.iter().any(|m| !m.pending.is_empty())
     }
 
     /// One chunk of the second pass, validated at the current revision.
     fn step_pending(&mut self, conn: &Connection) {
-        let keys: Vec<String> = self
-            .model
+        let Some(mi) = self.models.iter().position(|m| !m.pending.is_empty()) else {
+            return;
+        };
+        let keys: Vec<String> = self.models[mi]
             .pending
             .iter()
             .take(PENDING_CHUNK)
             .cloned()
             .collect();
         for k in &keys {
-            self.model.pending.remove(k);
+            self.models[mi].pending.remove(k);
         }
         self.publish(conn, &keys, None);
     }
@@ -1636,14 +1794,18 @@ impl Server {
     /// `diagramUpdates` are computed against what the editor holds. Nothing is read back to disk.
     fn tool(
         &self,
+        mi: usize,
         name: &str,
         args: &Value,
         trusted: bool,
         open: &[(String, String)],
     ) -> sysml_core::tools::ToolOutcome {
-        let (files, mut diagrams) = self.snapshot();
+        let (files, mut diagrams) = self.snapshot(mi);
         for (uri, text) in open {
             let key = canonical(uri);
+            if self.divided && self.owner(&key) != mi {
+                continue; // a diagram of another project
+            }
             match diagrams.iter_mut().find(|d| canonical(&d.0) == key) {
                 Some(d) => *d = (uri.clone(), text.clone()),
                 None => diagrams.push((uri.clone(), text.clone())),
@@ -1653,8 +1815,8 @@ impl Server {
             .into_iter()
             .map(|(uri, text)| sysml_core::edit::LoadedDiagram::new(uri, text))
             .collect();
-        let (files, deps) = self.split_dependencies(files);
-        let project = sysml_core::edit::Project::new(&files, self.model.ids.sidecar())
+        let (files, deps) = self.split_dependencies(mi, files);
+        let project = sysml_core::edit::Project::new(&files, self.models[mi].ids.sidecar())
             .with_dependencies(deps)
             .with_diagrams(diagrams);
         let ctx = sysml_core::tools::ToolContext {
@@ -1668,11 +1830,12 @@ impl Server {
     /// included); the plan of the whole transaction and the sidecar it ended with.
     fn run_ops(
         &self,
+        mi: usize,
         ops: &[sysml_core::apply::Op],
         trusted: bool,
     ) -> Result<sysml_core::apply::Applied, sysml_core::apply::OpFailure> {
-        let (files, diagrams) = self.snapshot();
-        let (files, deps) = self.split_dependencies(files);
+        let (files, diagrams) = self.snapshot(mi);
+        let (files, deps) = self.split_dependencies(mi, files);
         let root_uri = self
             .roots
             .first()
@@ -1683,22 +1846,21 @@ impl Server {
             files,
             deps,
             diagrams,
-            self.model.ids.sidecar(),
+            self.models[mi].ids.sidecar(),
             ops,
             trusted,
         )
     }
 
     /// The workspace files (open buffers included) and the version 1 diagram files on disk.
-    fn snapshot(&self) -> (Vec<sysml_core::edit::SourceFile>, Vec<(String, String)>) {
-        let files: Vec<sysml_core::edit::SourceFile> = self
-            .model
+    fn snapshot(&self, mi: usize) -> (Vec<sysml_core::edit::SourceFile>, Vec<(String, String)>) {
+        let files: Vec<sysml_core::edit::SourceFile> = self.models[mi]
             .engine
             .ws
             .workspace_docs()
             .filter(|(_, d)| !self.virtual_docs.contains(&d.uri))
             .filter_map(|(_, d)| {
-                let text = self.model.engine.text(&d.uri)?.to_string();
+                let text = self.models[mi].engine.text(&d.uri)?.to_string();
                 Some(sysml_core::edit::SourceFile {
                     uri: self
                         .lsp_uri(&d.uri)
@@ -1715,6 +1877,8 @@ impl Server {
         }
         let diagrams = diagrams
             .into_iter()
+            // A diagram belongs to the project of its file (D243).
+            .filter(|p| self.owner_of_path(p) == mi)
             .filter_map(|p| {
                 let text = std::fs::read_to_string(&p).ok()?;
                 let uri = url::Url::from_file_path(&p).ok()?.to_string();
@@ -1807,23 +1971,25 @@ impl Server {
     }
 
     fn request(&self, method: &str, params: Value) -> Result<Value, (ErrorCode, String)> {
-        let get = |u: &str| self.text_of(u).map(String::as_str);
-        let skip = self.model.engine.error_keys().cloned().collect();
-        let nav = Nav::new(&self.model.engine.ws, &get)
+        let mi = self.model_for(&params);
+        let engine = &self.models[mi].engine;
+        let get = |u: &str| engine.text_string(u).map(String::as_str);
+        let skip = engine.error_keys().cloned().collect();
+        let nav = Nav::new(&engine.ws, &get)
             .with_skipped(skip)
-            .with_memo(self.model.engine.take_memo());
-        let result = self.dispatch(&nav, method, params);
-        self.model.engine.put_memo(nav.into_memo());
+            .with_memo(engine.take_memo());
+        let result = self.dispatch(mi, &nav, method, params);
+        engine.put_memo(nav.into_memo());
         result
     }
 
     /// Refuses the rename of an element of a bundled project held in memory: its text cannot be written.
-    fn not_bundled(&self, nav: &Nav<'_>, key: &str, off: usize) -> Result<(), String> {
+    fn not_bundled(&self, mi: usize, nav: &Nav<'_>, key: &str, off: usize) -> Result<(), String> {
         match nav.target_at(key, off) {
             Some(t)
                 if self
                     .virtual_docs
-                    .contains(self.model.engine.ws.uri(t.element().doc)) =>
+                    .contains(self.models[mi].engine.ws.uri(t.element().doc)) =>
             {
                 Err("library elements cannot be renamed".into())
             }
@@ -1833,6 +1999,7 @@ impl Server {
 
     fn dispatch(
         &self,
+        mi: usize,
         nav: &Nav<'_>,
         method: &str,
         params: Value,
@@ -1895,7 +2062,7 @@ impl Server {
                     .and_then(Value::as_bool)
                     .unwrap_or(false);
                 Ok(sysml_core::model_api::documents_without(
-                    &self.model.engine,
+                    &self.models[mi].engine,
                     &uri_of,
                     wanted.as_deref(),
                     library,
@@ -1912,8 +2079,8 @@ impl Server {
                     "model/tree" => {
                         let parent = str_of("parent");
                         sysml_core::model_api::tree_without(
-                            &self.model.engine,
-                            &self.model.ids,
+                            &self.models[mi].engine,
+                            &self.models[mi].ids,
                             &uri_of,
                             parent.as_deref(),
                             &|k| self.virtual_docs.contains(k),
@@ -1924,8 +2091,8 @@ impl Server {
                         let id = str_of("id")
                             .ok_or((ErrorCode::InvalidParams, "missing id".to_string()))?;
                         sysml_core::model_api::element(
-                            &self.model.engine,
-                            &self.model.ids,
+                            &self.models[mi].engine,
+                            &self.models[mi].ids,
                             &uri_of,
                             &id,
                         )
@@ -1934,7 +2101,7 @@ impl Server {
                     _ => {
                         let file = str_of("uri").map(|u| canonical(&u));
                         Ok(sysml_core::model_api::validate_without(
-                            &self.model.engine,
+                            &self.models[mi].engine,
                             &uri_of,
                             file.as_deref(),
                             &|k| self.virtual_docs.contains(k),
@@ -1942,9 +2109,9 @@ impl Server {
                     }
                 }
             }
-            "model/plan" => self.plan_request(&params),
-            "model/preview" => self.preview_request(&params),
-            "model/diagram" => self.diagram_request(&params),
+            "model/plan" => self.plan_request(mi, &params),
+            "model/preview" => self.preview_request(mi, &params),
+            "model/diagram" => self.diagram_request(mi, &params),
             "sysml/tool" => {
                 // The agent tools (design D128): `{name, arguments}`. A write tool also returns
                 // its plan (edits as byte offsets) for the client to apply. `trusted` is the
@@ -1958,7 +2125,7 @@ impl Server {
                     .get("trusted")
                     .and_then(Value::as_bool)
                     .unwrap_or(false);
-                let out = self.tool(name, &args, trusted, &open_diagrams(&params));
+                let out = self.tool(mi, name, &args, trusted, &open_diagrams(&params));
                 // `tsPlan`: the same plan with UTF-16 offsets, the shape the editor's apply path
                 // takes (the extension applies it, as `sysml/applyPlan` does for socket clients).
                 let text_of = |uri: &str| self.text_of(&canonical(uri)).map(String::as_str);
@@ -2005,7 +2172,7 @@ impl Server {
                 let off = off.ok_or((ErrorCode::InvalidParams, "bad position".to_string()))?;
                 let l = nav
                     .prepare_rename(&key, off)
-                    .and_then(|l| self.not_bundled(nav, &key, off).map(|()| l))
+                    .and_then(|l| self.not_bundled(mi, nav, &key, off).map(|()| l))
                     .map_err(|m| (ErrorCode::RequestFailed, m))?;
                 Ok(serde_json::to_value(self.range(&key, l.start, l.end)).unwrap_or(Value::Null))
             }
@@ -2014,7 +2181,7 @@ impl Server {
                 let (key, off) = at(&p.text_document_position);
                 let off = off.ok_or((ErrorCode::InvalidParams, "bad position".to_string()))?;
                 let edits = self
-                    .not_bundled(nav, &key, off)
+                    .not_bundled(mi, nav, &key, off)
                     .and_then(|()| nav.rename(&key, off, &p.new_name))
                     .map_err(|m| (ErrorCode::RequestFailed, m))?;
                 #[allow(clippy::mutable_key_type)]
@@ -2038,7 +2205,7 @@ impl Server {
                 let (key, off) = at(&p.text_document_position_params);
                 let text = self.text_of(&key).map(String::as_str).unwrap_or("");
                 let h = off.and_then(|o| {
-                    sysml_core::assist::hover(nav, &self.model.engine.ws, &key, o, text)
+                    sysml_core::assist::hover(nav, &self.models[mi].engine.ws, &key, o, text)
                 });
                 let Some(h) = h else { return Ok(Value::Null) };
                 let mut md = format!("{}\n", fenced(&format!("{} {}", h.kind, h.name)));
@@ -2074,7 +2241,7 @@ impl Server {
                     c.trigger_kind != lsp_types::CompletionTriggerKind::TRIGGER_CHARACTER
                 });
                 let done = off
-                    .map(|o| self.model.engine.complete(&key, o, manual))
+                    .map(|o| self.models[mi].engine.complete(&key, o, manual))
                     .unwrap_or_default();
                 let incomplete = done.incomplete;
                 let items: Vec<lsp_types::CompletionItem> = done
@@ -2120,7 +2287,7 @@ impl Server {
                 let text = self.text_of(&key).map(String::as_str).unwrap_or("");
                 let hints = sysml_core::inlay::inlay_hints(
                     nav,
-                    &self.model.engine.ws,
+                    &self.models[mi].engine.ws,
                     &key,
                     text,
                     (a, b),
@@ -2226,8 +2393,13 @@ impl Server {
                     self.open.insert(key.clone());
                     self.dirty.remove(&key);
                     self.versions.insert(key.clone(), p.text_document.version);
-                    if self.model.engine.text(&key) != Some(p.text_document.text.as_str()) {
-                        affected = self.model.engine.set_text(&key, p.text_document.text);
+                    let text = p.text_document.text;
+                    if self
+                        .holders(&key)
+                        .iter()
+                        .any(|&mi| self.models[mi].engine.text(&key) != Some(text.as_str()))
+                    {
+                        affected = self.set_text_all(&key, text);
                         changed.push(key.clone());
                     }
                     // An open document is always published, even without problems.
@@ -2248,7 +2420,7 @@ impl Server {
                         self.open.insert(key.clone());
                         self.dirty.insert(key.clone());
                         self.versions.insert(key.clone(), p.text_document.version);
-                        affected = self.model.engine.set_text(&key, c.text);
+                        affected = self.set_text_all(&key, c.text);
                         changed.push(key);
                     }
                 }
@@ -2315,7 +2487,7 @@ impl Server {
                             && !on_disk
                             && !(self.open.contains(&key) && self.dirty.contains(&key))
                         {
-                            affected.extend(self.model.engine.remove(&key));
+                            affected.extend(self.remove_all(&key));
                         } else {
                             affected.extend(self.reload_disk(&key));
                         }
@@ -2341,7 +2513,23 @@ impl Server {
         keys: &[String],
         announce: Option<(&[String], &[String])>,
     ) {
-        for (uri, diags) in self.model.engine.diagnostics(keys) {
+        // The problems of a file come from the model of its own project only: a client keeps one
+        // list per file (D246).
+        let mut results: Vec<(String, Vec<sysml_core::validate::Diagnostic>)> = Vec::new();
+        for mi in 0..self.models.len() {
+            let own: Vec<String> = if self.models.len() == 1 {
+                keys.to_vec()
+            } else {
+                keys.iter()
+                    .filter(|k| self.publisher(k) == mi)
+                    .cloned()
+                    .collect()
+            };
+            if !own.is_empty() {
+                results.extend(self.models[mi].engine.diagnostics(&own));
+            }
+        }
+        for (uri, diags) in results {
             if self.virtual_docs.contains(&uri) {
                 continue;
             }
@@ -2363,7 +2551,7 @@ impl Server {
             let _ = conn.sender.send(Message::Notification(Notification::new(
                 "model/changed".to_string(),
                 json!({
-                    "revision": self.model.engine.ws.revision(),
+                    "revision": self.revision(),
                     "changed": changed.iter().map(client).collect::<Vec<_>>(),
                     "affected": affected.iter().map(client).collect::<Vec<_>>(),
                 }),

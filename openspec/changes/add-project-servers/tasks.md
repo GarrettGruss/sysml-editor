@@ -3,13 +3,13 @@
 Each numbered group is one agent PR and names the files it touches. Do them in the stated order. Decisions D242 to D250 are in design.md. Until group 10 the server divides the workspace only for a client that asks for it (D250), so every group leaves the extension working. Every PR regenerates `architecture/physical/` and `architecture/.sysml/ids.json`, with new modules allocated in `architecture/allocations.sysml`.
 
 ## 1. Divide the server state (`crates/sysml-ls`)
-- [ ] 1.1 Record server memory with 1, 2 and 4 projects made from fixtures, before and after (D242)
+- [x] 1.1 Record server memory with 1, 2 and 4 projects made from fixtures, before and after (D242)
 - [x] 1.2 `ProjectModel` in a new `crates/sysml-ls/src/projects.rs`; `src/lib.rs`, `plan.rs` and `hub.rs` reach the model through it; still one model for the whole workspace, all goldens byte-equal
 
 ## 2. Several models (`crates/sysml-ls`)
-- [ ] 2.1 Option `projects`; finding projects, the shared model, file to project (D243)
-- [ ] 2.2 Dependencies between open projects, open buffers in every model that holds the file, diagnostics from the owner only (D246)
-- [ ] 2.3 Tests in `tests/model.rs` and `tests/lsp.rs`: equal package names, nested project, two folders without a manifest, a file outside every folder, dependency edited in a buffer
+- [x] 2.1 Option `projects`; finding projects, the shared model, file to project (D243)
+- [x] 2.2 Dependencies between open projects, open buffers in every model that holds the file, diagnostics from the owner only (D246)
+- [x] 2.3 Tests in `tests/model.rs` and `tests/lsp.rs`: equal package names, nested project, two folders without a manifest, a file outside every folder, dependency edited in a buffer
 
 ## 3. ID files (`crates/sysml-core/src/ids/`, `crates/sysml-ls`)
 - [ ] 3.1 ID file per project, save per project (D245)
