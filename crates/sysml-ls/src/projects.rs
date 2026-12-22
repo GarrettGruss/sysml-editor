@@ -865,6 +865,76 @@ impl Server {
         self.models[mi].ids.keep(disk);
     }
 
+    /// Without the option (or with no manifest): the ID files of the other projects of the
+    /// workspace are read too, so no element loses the ID the divided server gave it. Their paths
+    /// are stored as the one model stores them. The first folder's file wins for a file it has
+    /// entries for; an ID already used is not taken twice (the later copy of a project gets new
+    /// ones, which stay in this model and are logged). Nothing is written to those files, and
+    /// nothing is read when there is only one project (the common case costs no file access).
+    pub(crate) fn adopt_other_projects_ids(&mut self, mi: usize) {
+        if self.divided || mi != 0 {
+            return;
+        }
+        let Some(first) = self.models[0].root.clone() else {
+            return;
+        };
+        let mut roots: Vec<PathBuf> = Vec::new();
+        for r in self
+            .roots
+            .iter()
+            .skip(1)
+            .chain(self.projects.iter().map(|p| &p.root))
+        {
+            if !same_path(r, &first) && !roots.iter().any(|x| same_path(x, r)) {
+                roots.push(r.clone());
+            }
+        }
+        let mut more = sysml_core::ids::Sidecar::default();
+        let mut have: HashSet<String> = self.models[0]
+            .ids
+            .sidecar()
+            .elements
+            .values()
+            .map(|e| e.file.clone())
+            .collect();
+        let mut duplicates = 0;
+        for root in roots {
+            let path = sysml_core::ids::Sidecar::path_for(&root);
+            if !path.is_file() {
+                continue;
+            }
+            let Ok((sc, _)) = sysml_core::ids::Sidecar::load(&path, &root) else {
+                continue;
+            };
+            let mut claimed: HashSet<String> = HashSet::new();
+            for (id, mut e) in sc.elements {
+                let Some(p) = Self::stored_path(&e.file, &root) else {
+                    continue;
+                };
+                let file = self.stored_file(&p, &first);
+                if have.contains(&file) {
+                    continue;
+                }
+                if self.models[0].ids.sidecar().elements.contains_key(&id)
+                    || more.elements.contains_key(&id)
+                {
+                    duplicates += 1;
+                    continue;
+                }
+                claimed.insert(file.clone());
+                e.file = file;
+                more.elements.insert(id, e);
+            }
+            have.extend(claimed);
+        }
+        if duplicates > 0 {
+            self.id_messages.push((4, format!(
+                "{duplicates} element IDs of another project are already used by an element of the first folder (a copy of a project): those elements get new IDs in this model; the ID files are not changed."
+            )));
+        }
+        self.models[0].ids.keep(more);
+    }
+
     /// Divide an ID file that holds entries of other open projects among them (D245). Run before
     /// the ID files are loaded. A failure leaves the entries where they are; the next load tries again.
     /// Returns the entries that could not be written, by model, which that model uses all the same.

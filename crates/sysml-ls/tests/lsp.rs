@@ -2427,6 +2427,79 @@ fn an_id_two_copies_have_is_refused() {
     c.stop();
 }
 
+/// The way back: the option off reads every project's ID file, and switching on again finds the same IDs.
+#[test]
+fn ids_survive_the_option_off_and_on_again() {
+    let dir = tmp("ids-both-ways");
+    let (lib, app, other) = (dir.join("lib"), dir.join("app"), dir.join("other"));
+    named_manifest(&lib, "lib", "");
+    write(
+        &lib.join("lib.sysml"),
+        "package Vehicle { part def Engine; part def Wheel; }",
+    );
+    named_manifest(
+        &app,
+        "app",
+        "\n[dependencies]\nlib = { path = \"../lib\" }\n",
+    );
+    write(&app.join("app.sysml"), "package App { part def Car; }");
+    // first start with the option: IDs in each project's file; the copy has the same IDs as lib
+    Client::start_folders(&[&lib, &app], json!({"projects": true})).stop();
+    named_manifest(&other, "other", "");
+    write(
+        &other.join("lib.sysml"),
+        "package Vehicle { part def Engine; part def Wheel; }",
+    );
+    ids_of(&lib).save(&other.join(".sysml/ids.json")).unwrap();
+    let folders = [lib.as_path(), app.as_path(), other.as_path()];
+    let on = |tag: &str| {
+        let mut c = Client::start_folders(&folders, json!({"projects": true}));
+        let got: Vec<_> = [&lib, &app, &other]
+            .iter()
+            .map(|p| tree_ids(&mut c, Some(p)))
+            .collect();
+        c.stop();
+        eprintln!("{tag}: {got:?}");
+        got
+    };
+    let start = on("on 1");
+    assert_eq!(start[0], start[2], "the copy has the IDs of lib");
+    let files_before = [
+        std::fs::read_to_string(lib.join(".sysml/ids.json")).unwrap(),
+        std::fs::read_to_string(app.join(".sysml/ids.json")).unwrap(),
+        std::fs::read_to_string(other.join(".sysml/ids.json")).unwrap(),
+    ];
+    for round in 0..2 {
+        // off: one model, the first folder's file first, then the others'
+        let mut c = Client::start_folders(&folders, Value::Null);
+        let all = tree_ids(&mut c, None);
+        c.stop();
+        let ids: std::collections::HashSet<_> = all.iter().map(|n| n.1.clone()).collect();
+        assert_eq!(ids.len(), all.len(), "round {round}: no ID twice: {all:?}");
+        for (label, id) in start[0]
+            .iter()
+            .chain(start[1].iter())
+            .filter(|n| !n.1.is_empty())
+        {
+            assert!(
+                all.contains(&(label.clone(), id.clone())),
+                "round {round}: {label} keeps its ID {id}: {all:?}"
+            );
+        }
+        // nothing was written into the folders the undivided server did not write to
+        assert_eq!(
+            std::fs::read_to_string(app.join(".sysml/ids.json")).unwrap(),
+            files_before[1]
+        );
+        assert_eq!(
+            std::fs::read_to_string(other.join(".sysml/ids.json")).unwrap(),
+            files_before[2]
+        );
+        // on again: every element has the ID it had
+        assert_eq!(on("on again"), start, "round {round}");
+    }
+}
+
 /// The messages the server sends before it answers its first request.
 fn start_messages(roots: &[&std::path::Path]) -> Vec<String> {
     let (server, conn) = Connection::memory();
