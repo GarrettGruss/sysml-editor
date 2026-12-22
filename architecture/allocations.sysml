@@ -117,7 +117,7 @@ package Allocations {
         @Allocation { source = "e_1fn4hkqs9ntb"; target = "e_d87dfjg3w8x3"; targetPath = "src/diagram/agent-service.ts"; targetSymbol = "src/diagram/agent-service"; }
     }
     allocation a_e_1fn4hkqs9ntb_95f7f3c8 {
-        @Allocation { source = "e_1fn4hkqs9ntb"; target = "e_ez2skz5gj6y5"; targetPath = "src/diagram/build-command.ts"; targetSymbol = "src/diagram/build-command"; }
+        @Allocation { source = "e_1fn4hkqs9ntb"; target = "e_8qdd2tb4p39z"; targetPath = "src/diagram/build-command.ts"; targetSymbol = "src/diagram/build-command"; }
     }
     allocation a_e_1fn4hkqs9ntb_f0620b7e {
         @Allocation { source = "e_1fn4hkqs9ntb"; target = "e_jry39m488v61"; targetPath = "src/diagram/build-diagrams.ts"; targetSymbol = "src/diagram/build-diagrams"; }
@@ -1938,7 +1938,7 @@ package Allocations {
         @Allocation { source = "e_srfzeh6mcvq6"; target = "e_2mhn4m94674h"; targetPath = "src/client/format-host.ts"; targetSymbol = "src/client/format-host"; }
     }
     allocation a_e_srfzeh6mcvq6_7da495e0 {
-        @Allocation { source = "e_srfzeh6mcvq6"; target = "e_fkh405z5qajz"; targetPath = "src/client/format-commands.ts"; targetSymbol = "src/client/format-commands"; }
+        @Allocation { source = "e_srfzeh6mcvq6"; target = "e_8sakj0jdh05w"; targetPath = "src/client/format-commands.ts"; targetSymbol = "src/client/format-commands"; }
     }
     allocation a_e_srfzeh6mcvq6_154babf8 {
         @Allocation { source = "e_srfzeh6mcvq6"; target = "e_m7dwcvh29p9g"; targetPath = "src/client/project-commands.ts"; targetSymbol = "src/client/project-commands"; }
@@ -2079,7 +2079,7 @@ package Allocations {
         @Allocation { source = "e_vc6agtp40rkv"; target = "e_2mhn4m94674h"; targetPath = "src/client/format-host.ts"; targetSymbol = "src/client/format-host"; }
     }
     allocation a_e_vc6agtp40rkv_7da495e0 {
-        @Allocation { source = "e_vc6agtp40rkv"; target = "e_fkh405z5qajz"; targetPath = "src/client/format-commands.ts"; targetSymbol = "src/client/format-commands"; }
+        @Allocation { source = "e_vc6agtp40rkv"; target = "e_8sakj0jdh05w"; targetPath = "src/client/format-commands.ts"; targetSymbol = "src/client/format-commands"; }
     }
     allocation a_e_vc6agtp40rkv_154babf8 {
         @Allocation { source = "e_vc6agtp40rkv"; target = "e_m7dwcvh29p9g"; targetPath = "src/client/project-commands.ts"; targetSymbol = "src/client/project-commands"; }
