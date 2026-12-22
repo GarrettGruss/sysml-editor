@@ -871,6 +871,71 @@ fn route_fits(pts: &[(f64, f64)], src: Bx, tgt: Bx) -> bool {
             && !pts.windows(2).any(|w| through(w[0], w[1], tgt)))
 }
 
+/// How far from the border of its action a line may end at a pin: the pin (14 px) sits half outside.
+const PIN_REACH: f64 = 8.5;
+
+/// The ids of the stored lines whose saved route no longer joins their ends, so the editor draws
+/// another one. A flow is drawn from pin to pin (#728) while the file names the actions: an end
+/// at a pin may lie on the pin, just outside the action. A line that is not drawn is not told.
+fn stale_routes(
+    ctx: &ToolContext,
+    r: &crate::resolve::Resolver,
+    uri: &str,
+    doc: &Value,
+) -> Vec<String> {
+    let by_id: HashMap<&str, &Value> = items(doc, "nodes")
+        .iter()
+        .map(|n| (n["id"].as_str().unwrap_or_default(), n))
+        .collect();
+    let ends = |e: &Value| {
+        let at = |k: &str| abs_box(&by_id, e[k].as_str().unwrap_or_default(), 0);
+        Some((at("source")?, at("target")?))
+    };
+    let points = |e: &Value| -> Vec<(f64, f64)> {
+        items(e, "points")
+            .iter()
+            .filter_map(|p| Some((num(p, "x")?, num(p, "y")?)))
+            .collect()
+    };
+    let suspects: Vec<&Value> = items(doc, "edges")
+        .iter()
+        .filter(|e| {
+            let pts = points(e);
+            pts.len() >= 2 && ends(e).is_some_and(|(s, t)| !route_fits(&pts, s, t))
+        })
+        .collect();
+    if suspects.is_empty() {
+        return Vec::new();
+    }
+    let res = super::diagram_model::resolve_doc(ctx, uri, doc);
+    let vm = super::diagram_model::view_model(ctx, r, doc, &res);
+    suspects
+        .into_iter()
+        .filter(|e| {
+            let Some(l) = vm.edges.iter().find(|l| e["id"] == l.id.as_str()) else {
+                return false;
+            };
+            let (at_s, at_t) = (
+                e["source"] != l.source.as_str(),
+                e["target"] != l.target.as_str(),
+            );
+            let (Some((s, t)), pts) = (ends(e), points(e)) else {
+                return false;
+            };
+            let eq = |a: f64, b: f64| (a - b).abs() < 0.01;
+            let reach = |pin: bool| if pin { PIN_REACH } else { 1.5 };
+            let straight = pts
+                .windows(2)
+                .all(|w| eq(w[1].0, w[0].0) || eq(w[1].1, w[0].1));
+            !((at_s || at_t)
+                && straight
+                && on_border(pts[0], s, reach(at_s))
+                && on_border(pts[pts.len() - 1], t, reach(at_t)))
+        })
+        .filter_map(|e| e["id"].as_str().map(str::to_string))
+        .collect()
+}
+
 fn abs_box(nodes: &HashMap<&str, &Value>, id: &str, depth: usize) -> Option<Bx> {
     let n = nodes.get(id)?;
     let (x, y, w, h) = (num(n, "x")?, num(n, "y")?, num(n, "w")?, num(n, "h")?);

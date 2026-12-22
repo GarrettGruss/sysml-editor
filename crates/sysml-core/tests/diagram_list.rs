@@ -748,3 +748,41 @@ fn a_clean_diagram_stays_byte_for_byte() {
     let run = build(&files, &l);
     assert!(run.plan.is_none());
 }
+
+/// A flow is drawn from pin to pin; its route ends at the pins, half a pin outside the actions.
+#[test]
+fn a_flow_that_ends_at_the_pins_is_not_stale() {
+    let model = "package P { item def I;\n  action act {\n    action a { out item x : I; }\n    action b { in item y : I; }\n    flow of I from a.x to b.y;\n  }\n}\n";
+    let l = DiagramList::parse(
+        "[[diagram]]\npath = \"d.sysmld\"\nkind = \"actionFlow\"\nroot = \"P::act\"\n",
+    )
+    .unwrap();
+    let o = BuildOptions::default();
+    let mut files = apply(vec![], &build_with(model, &vec![], &l, &o).plan);
+    let mut v = doc(&files);
+    let mut next = 0;
+    for n in v["nodes"].as_array_mut().unwrap() {
+        let frame = n["ref"] == "P::act";
+        n["x"] = json!(if frame { 0 } else { 20 + next * 300 });
+        n["y"] = json!(if frame { 0 } else { 20 });
+        n["w"] = json!(if frame { 600 } else { 100 });
+        n["h"] = json!(if frame { 200 } else { 60 });
+        next += i64::from(!frame);
+    }
+    let set = |v: &mut Value, from: i64, to: i64| {
+        v["edges"][0]["points"] = json!([{"x": from, "y": 50}, {"x": to, "y": 50}]);
+    };
+    // Actions at x 20..120 and 320..420 (all inside the frame at 0, 0).
+    set(&mut v, 127, 313);
+    files[0].1 = serde_json::to_string_pretty(&v).unwrap();
+    assert!(!has(
+        &build_with(model, &files, &l, &o).reports[0].warnings,
+        "removed-stale-route"
+    ));
+    set(&mut v, 160, 313);
+    files[0].1 = serde_json::to_string_pretty(&v).unwrap();
+    assert!(has(
+        &build_with(model, &files, &l, &o).reports[0].warnings,
+        "removed-stale-route"
+    ));
+}

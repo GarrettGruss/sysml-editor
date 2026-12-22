@@ -11,8 +11,8 @@
 //! the loaded project and the parsed [`DiagramList`]; `list_build` returns a plan to apply.
 
 use super::{
-    abs_box, canonical_qn, files, items, patch_style, resolve_diagram, resolve_item, root_of,
-    route_fits, strs, writable, File,
+    canonical_qn, files, items, patch_style, resolve_diagram, resolve_item, root_of, stale_routes,
+    strs, writable, File,
 };
 use crate::diagram::check::{bar_problems, BarEdge, BarNode, BAR_UNRESOLVED};
 use crate::diagram_list::{
@@ -1004,31 +1004,12 @@ fn drop_stale_routes(
             }
         }
     }
-    {
-        let nodes = items(&doc, "nodes");
-        let by_id: std::collections::HashMap<&str, &Value> = nodes
-            .iter()
-            .map(|n| (n["id"].as_str().unwrap_or_default(), n))
-            .collect();
-        for e in items(&doc, "edges") {
-            let pts = point_list(e.get("points"));
-            if pts.len() < 2 {
-                continue;
-            }
-            let sb = abs_box(&by_id, e["source"].as_str().unwrap_or_default(), 0);
-            let tb = abs_box(&by_id, e["target"].as_str().unwrap_or_default(), 0);
-            if let (Some(sb), Some(tb)) = (sb, tb) {
-                if !route_fits(&pts, sb, tb) {
-                    gone.push(e["id"].as_str().unwrap_or_default().to_string());
-                }
-            }
-        }
-    }
+    let stale = stale_routes(ctx, rv, uri, &doc);
     if let Some(edges) = doc.get_mut("edges").and_then(Value::as_array_mut) {
         for e in edges {
             if e["id"]
                 .as_str()
-                .is_some_and(|i| gone.iter().any(|g| g == i))
+                .is_some_and(|i| stale.iter().any(|g| g == i))
             {
                 if let Some(o) = e.as_object_mut() {
                     o.remove("points");
@@ -1036,6 +1017,7 @@ fn drop_stale_routes(
             }
         }
     }
+    gone.extend(stale);
     (doc, gone)
 }
 

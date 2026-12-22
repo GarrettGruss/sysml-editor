@@ -2,7 +2,7 @@
 //! the same resolution as `sysml_read_diagram` (library elements, quoted names, aliases,
 //! successions and other unnamed statements, dependency files) and the editor's route fit.
 
-use super::{abs_box, files, items, resolve_diagram, route_fits, File};
+use super::{abs_box, files, items, resolve_diagram, stale_routes, File};
 use crate::diagram::check::{
     crossing_pairs, crossings_problem, overlaps, DiagramProblem, Pt, MISSING_END, OVERLAP,
     STALE_ROUTE, UNKNOWN_ELEMENT, UNREADABLE, UNRESOLVED_DERIVED, UNRESOLVED_PIN,
@@ -104,6 +104,7 @@ fn check_doc(ctx: &ToolContext, f: &File, doc: &Value, limit: usize) -> Vec<Diag
         .collect();
     let drawn = |id: &Value| id.as_str().is_some_and(|i| shown.contains(i));
     let mut routes: Vec<(String, Vec<Pt>)> = Vec::new();
+    let stale = stale_routes(ctx, &Resolver::new(&ctx.project.ws), &f.uri, doc);
     for e in items(doc, "edges") {
         let id = e["id"].as_str().unwrap_or_default();
         if unresolved(id) {
@@ -145,12 +146,8 @@ fn check_doc(ctx: &ToolContext, f: &File, doc: &Value, limit: usize) -> Vec<Diag
         }
         let p = points(e.get("points"));
         if ok && p.len() >= 2 {
-            let sb = abs_box(&by_id, e["source"].as_str().unwrap_or_default(), 0);
-            let tb = abs_box(&by_id, e["target"].as_str().unwrap_or_default(), 0);
-            if let (Some(sb), Some(tb)) = (sb, tb) {
-                if !route_fits(&p, sb, tb) {
-                    out.push(problem(Some(id), Severity::Warning, STALE_ROUTE, format!("The route of edge {id} no longer joins its end nodes; move a node or reroute the line.")));
-                }
+            if stale.iter().any(|s| s == id) {
+                out.push(problem(Some(id), Severity::Warning, STALE_ROUTE, format!("The route of edge {id} no longer joins its end nodes; move a node or reroute the line.")));
             }
             if drawn(&e["source"]) && drawn(&e["target"]) {
                 routes.push((id.to_string(), p));
