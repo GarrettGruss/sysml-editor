@@ -11,7 +11,7 @@ package SysMLEditorRequirements {
             requirement <'AGT-01'> extensionHostedMCPServer : SpecRequirement {
                 doc /* The MCP server SHALL be served by `sysml mcp` through the workspace language server, exposing the published tool contract unchanged to any MCP-compliant agent on the same machine. Model tools SHALL work while VS Code is closed through a headless server; tools that need the editor UI SHALL require VS Code open on the workspace. */
                 :>> status = SpecStatus::implemented;
-                @OpenSpecSource { spec = "openspec/changes/rewrite-language-server/specs/agent-integration/spec.md"; title = "Extension-hosted MCP server"; change = "rewrite-language-server"; delta = "MODIFIED"; }
+                @OpenSpecSource { spec = "openspec/changes/archive/2026-12-22-rewrite-language-server/specs/agent-integration/spec.md"; title = "Extension-hosted MCP server"; change = "rewrite-language-server"; delta = "MODIFIED"; }
                 /* Status implemented (rewrite-language-server shipped in v0.9.0 (default sysml.core = rust in package.json); its tasks.md was not ticked, so the status comes from the code); code: crates/sysml-cli/src/mcp.rs (sysml mcp, headless fallback), src/mcp */
                 requirement <'AGT-01.1'> externalAgentConnects : AcceptanceCriterion {
                     doc /* WHEN VS Code is open on the workspace and an MCP client connects using the documented configuration THEN the server lists its tools and every read and write tool works against that workspace, including unsaved buffers */
@@ -602,7 +602,7 @@ package SysMLEditorRequirements {
             requirement <'AGT-46'> cliFirstForModelWork : SpecRequirement {
                 doc /* Skills and `sysml_guide` topics SHALL teach agents to read and edit the model through `sysml` CLI subcommands, and to use MCP tools for UI and live-session work (`sysml_ui_*`, screenshots, editor context, live-webview tools). `sysml mcp` SHALL keep serving the full tool contract. */
                 :>> status = SpecStatus::implemented;
-                @OpenSpecSource { spec = "openspec/changes/rewrite-language-server/specs/agent-integration/spec.md"; title = "CLI first for model work"; change = "rewrite-language-server"; delta = "ADDED"; }
+                @OpenSpecSource { spec = "openspec/changes/archive/2026-12-22-rewrite-language-server/specs/agent-integration/spec.md"; title = "CLI first for model work"; change = "rewrite-language-server"; delta = "ADDED"; }
                 /* Status implemented (rewrite-language-server shipped in v0.9.0 (default sysml.core = rust in package.json); its tasks.md was not ticked, so the status comes from the code); code: src/skills/sysml-modeling, sysml_guide topics */
                 requirement <'AGT-46.1'> guideTopic : AcceptanceCriterion {
                     doc /* WHEN an agent reads the `sysml-modeling` topic THEN it shows `sysml query`, `create`, `validate` and the edit verbs with `--format json`, and states that MCP serves the same operations */
@@ -616,7 +616,7 @@ package SysMLEditorRequirements {
             requirement <'AGT-47'> discoveryNeverGuesses : SpecRequirement {
                 doc /* `sysml mcp` SHALL NOT silently choose between several live servers for a workspace; it SHALL report the clash and fail unless `--pid`, `--prefer-dev` or `SYSML_SERVER_PID` selects one. */
                 :>> status = SpecStatus::implemented;
-                @OpenSpecSource { spec = "openspec/changes/rewrite-language-server/specs/agent-integration/spec.md"; title = "Discovery never guesses"; change = "rewrite-language-server"; delta = "ADDED"; }
+                @OpenSpecSource { spec = "openspec/changes/archive/2026-12-22-rewrite-language-server/specs/agent-integration/spec.md"; title = "Discovery never guesses"; change = "rewrite-language-server"; delta = "ADDED"; }
                 /* Status implemented (rewrite-language-server shipped in v0.9.0 (default sysml.core = rust in package.json); its tasks.md was not ticked, so the status comes from the code); code: crates/sysml-cli/src/discovery.rs (--pid, --prefer-dev, SYSML_SERVER_PID), mcp.rs */
                 requirement <'AGT-47.1'> issue453 : AcceptanceCriterion {
                     doc /* WHEN an installed 0.6.0 window and a v0.8.0 development host are both open on the folder and the bridge starts without a selector THEN it lists both servers and fails instead of connecting to the 0.6.0 window */
@@ -630,7 +630,7 @@ package SysMLEditorRequirements {
             requirement <'AGT-48'> textFirstServerInstructions : SpecRequirement {
                 doc /* The MCP server instructions SHALL say to write new content as SysML text and run `sysml check`, and SHALL NOT say to edit only through the tools. */
                 :>> status = SpecStatus::implemented;
-                @OpenSpecSource { spec = "openspec/changes/add-text-first-authoring/specs/agent-integration/spec.md"; title = "Text-first server instructions"; change = "add-text-first-authoring"; delta = "ADDED"; }
+                @OpenSpecSource { spec = "openspec/changes/archive/2026-12-22-add-text-first-authoring/specs/agent-integration/spec.md"; title = "Text-first server instructions"; change = "add-text-first-authoring"; delta = "ADDED"; }
                 /* Status implemented (add-text-first-authoring: tasks 1, 2, 4 and 5 done); code: MCP server instructions and src/skills/sysml-modeling (task 4.1, 5.1 done) */
                 requirement <'AGT-48.1'> instructionsRead : AcceptanceCriterion {
                     doc /* WHEN an agent connects THEN the instructions name `sysml check` and list rename, delete, move and redefine as tool tasks */

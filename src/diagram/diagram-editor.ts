@@ -31,6 +31,8 @@ import { exportWithinLimit, IMAGE_TOO_LARGE, MAX_IMAGE_BYTES, RenderQueue } from
 import { addElement, addElements, rootProblem } from "./create.js";
 import { copyNodes, pasteNodes, type DiagramClip } from "./clipboard.js";
 import { RELATED_LABELS, displayRelated, memberChoices, missingRelated, setMembers, FREE_KINDS, type RelatedKind } from "./related.js";
+import { GROUP_COMMANDS, groupCommand, type GroupChange } from "./group-commands.js";
+import { applyGroups } from "./groups.js";
 import { applyAutoLayout, applyBoxPatches, applyDiagramStyle, applyEdgeLayout, materializePins, removeItems } from "./edits.js";
 import { STYLE_COMMANDS, styleCommand } from "./style-commands.js";
 import { setNodeFlag } from "./visibility.js";
@@ -754,6 +756,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         p.lastRelations = undefined;
         if (p.phases) { const fields = p.phases.fields(); logEvent(this.logger, "debug", "diagram.open webview-ready", { file: this.rel(doc.uri.toString()), ...fields, visible: p.panel.visible }, p.logId); this.openTimings.set(doc.uri.toString(), { ready: fields as Record<string, number> }); p.sinceOpen = p.phases; p.phases = undefined; }
         if (this.panelViews) this.post(p, { type: "panels", view: this.panelViews.get() });
+        this.post(p, this.viewSettings());
         this.rerender(doc);
         break;
       case "panels":
@@ -854,7 +857,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         break;
       }
       case "nodeCommand":
-        void this.sayCommand(doc, p, m.id !== undefined && !m.ids?.length ? [m.id] : (m.ids ?? doc.selection), () => this.nodeCommand(doc, m.command, m.id, m.ids)).catch((e) => this.fail("Diagram command", e));
+        void this.sayCommand(doc, p, m.id !== undefined && !m.ids?.length ? [m.id] : (m.ids ?? doc.selection), () => this.nodeCommand(doc, m.command, m.id, m.ids, m.arg)).catch((e) => this.fail("Diagram command", e));
         break;
       case "relink":
         void this.sayCommand(doc, p, [m.id], () => this.relinkInteractive(doc, m.id)).catch((e) => this.fail("Re-link", e));
@@ -1050,6 +1053,12 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         next = typeof edit.text === "string" && ["frame", "title", "kind", "legend", "banner"].includes(edit.part) ? applyFramePart(cur, edit.part, edit.text) : undefined;
         label = edit.part === "banner" ? (edit.text.trim() ? "Set Banner" : "Remove Banner") : edit.text.trim() ? "Set Frame" : "Remove Frame";
         break;
+      case "groups": {
+        const grouped = Array.isArray(edit.boxes) && Array.isArray(edit.edges) ? applyGroups(cur, edit.groups, edit.strategy) : undefined;
+        next = grouped ? (edit.boxes.length ? applyAutoLayout(grouped, edit.boxes, edit.edges, strings(edit.replaced), edit.direction) : undefined) ?? grouped : undefined;
+        label = typeof edit.label === "string" ? edit.label : "Group for Layout";
+        break;
+      }
       case "remove": {
         const ids = Array.isArray(edit.ids) ? edit.ids.filter((i) => typeof i === "string" && i !== doc.state.viewModel?.context?.id) : [];
         const removed = removeItems(cur, ids, doc.state.viewModel);
@@ -1718,8 +1727,20 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   /** References copied from a diagram, shared by all open diagrams (D47). */
   private clipboard?: DiagramClip;
 
+  /**
+   * A change of the layout groups (D217): the webview lays out the changed groups and answers with one `groups` edit, so
+   * the change and its layout are one undo step. With no ready panel the groups alone are stored.
+   */
+  private applyGroupChange(doc: SysmlDiagramDocument, change: GroupChange): void {
+    const p = [...(this.panels.get(doc.key) ?? [])].find((x) => x.ready);
+    if (p) { this.post(p, { type: "layoutGroups", label: change.label, groups: change.groups, ...(change.strategy !== undefined ? { strategy: change.strategy } : {}) }); return; }
+    const cur = this.activeDoc(doc) ?? doc.state.doc;
+    const next = cur ? applyGroups(cur, change.groups, change.strategy) : undefined;
+    if (next) this.edit(doc, next, change.label);
+  }
+
   /** The node commands: Show/Hide Parts and Ports, Display Related Elements, Copy and Paste. All are layout edits. */
-  async nodeCommand(doc: SysmlDiagramDocument, command: NodeCommand, id?: string, ids?: string[]): Promise<void> {
+  async nodeCommand(doc: SysmlDiagramDocument, command: NodeCommand, id?: string, ids?: string[], arg?: unknown): Promise<void> {
     const cur = doc.state.doc;
     if (!cur) { this.ui.notify("This diagram cannot be edited: its file does not parse."); return; }
     const index = this.ix(doc);
@@ -1732,6 +1753,10 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     }
     if ((STYLE_COMMANDS as readonly string[]).includes(command)) {
       await styleCommand({ ui: this.ui, doc: cur, selected, now: () => this.activeDoc(doc), edit: (d, label) => this.edit(doc, d, label) }, command as never);
+      return;
+    }
+    if ((GROUP_COMMANDS as readonly string[]).includes(command)) {
+      await groupCommand({ ui: this.ui, doc: cur, selected, now: () => this.activeDoc(doc), apply: (change) => this.applyGroupChange(doc, change) }, command, arg && typeof arg === "object" ? arg : undefined);
       return;
     }
     if (command === "copy") {
@@ -2371,6 +2396,17 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   private inView(doc: SysmlDiagramDocument, id: string): boolean {
     const vm = doc.state.viewModel;
     return id.length > 0 && id.length <= 500 && (!vm || vm.nodes.some((n) => n.id === id) || vm.edges.some((e) => e.id === id) || vm.context?.id === id);
+  }
+
+  /** The defaults of the view settings, read when a diagram opens and when a setting changes. */
+  viewSettings(): HostToWebview & { type: "viewSettings" } {
+    const cfg = vscode.workspace.getConfiguration("sysml.diagram");
+    return { type: "viewSettings", zoomDetail: cfg.get<boolean>("zoomDetail", true), focusSelected: cfg.get<boolean>("focusSelected", false) };
+  }
+
+  /** Send the view settings to every open diagram (a setting changed). */
+  sendViewSettings(): void {
+    for (const set of this.panels.values()) for (const q of set) if (q.ready) this.post(q, this.viewSettings());
   }
 
   private post(p: Panel, m: HostToWebview): void {

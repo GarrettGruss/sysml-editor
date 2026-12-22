@@ -233,6 +233,48 @@
         "enablement": "sysml.diagramActive || view == sysmlDiagramOutline"
       },
       {
+        "command": "sysml.diagram.groupForLayout",
+        "title": "Group for Layout",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
+        "command": "sysml.diagram.addToGroup",
+        "title": "Add to Group",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
+        "command": "sysml.diagram.removeFromGroup",
+        "title": "Remove from Group",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
+        "command": "sysml.diagram.ungroup",
+        "title": "Ungroup",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
+        "command": "sysml.diagram.renameGroup",
+        "title": "Rename Group",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
+        "command": "sysml.diagram.setGroupLayout",
+        "title": "Set Group Layout",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
+        "command": "sysml.diagram.setLayoutStrategy",
+        "title": "Set Layout Strategy",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
         "command": "sysml.diagram.pinNodes",
         "title": "Pin Nodes",
         "category": "SysML",
@@ -595,6 +637,18 @@
       {
         "command": "sysml.diagram.toggleHelperLines",
         "title": "Toggle Helper Lines",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
+        "command": "sysml.diagram.toggleFocus",
+        "title": "Diagram: Toggle Focus on Selected Element",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
+        "command": "sysml.diagram.toggleZoomDetail",
+        "title": "Diagram: Toggle Less Detail When Zoomed Out",
         "category": "SysML",
         "enablement": "sysml.diagramActive"
       },
@@ -968,6 +1022,34 @@
           "when": "sysml.diagramActive"
         },
         {
+          "command": "sysml.diagram.groupForLayout",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.addToGroup",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.removeFromGroup",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.ungroup",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.renameGroup",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.setGroupLayout",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.setLayoutStrategy",
+          "when": "sysml.diagramActive"
+        },
+        {
           "command": "sysml.diagram.pinNodes",
           "when": "sysml.diagramActive"
         },
@@ -1157,6 +1239,14 @@
         },
         {
           "command": "sysml.diagram.toggleHelperLines",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.toggleFocus",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.toggleZoomDetail",
           "when": "sysml.diagramActive"
         },
         {
@@ -1358,6 +1448,16 @@
           "type": "boolean",
           "default": true,
           "description": "Whether a new diagram shows the quick handles that start a line from an element. Each diagram keeps its own choice (\"Show quick handles\" in its palette); the right-click menu offers every add and connect command either way."
+        },
+        "sysml.diagram.zoomDetail": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether a diagram zoomed out so far that names would be smaller than about 7 px hides compartments, descriptions and labels and draws the names larger inside the same boxes. View only: the file, the layout and exported images do not change. A choice made in a diagram's View menu is kept with that view."
+        },
+        "sysml.diagram.focusSelected": {
+          "type": "boolean",
+          "default": false,
+          "description": "Whether a diagram opens with Focus on Selected Element on: the selected elements, their lines and the other ends stay as drawn and the rest is dimmed (not in the high contrast themes). View only: separate from the saved Fade style. A choice made in a diagram's View menu is kept with that view."
         },
         "sysml.diagram.maxElements": {
           "type": "number",

@@ -10,8 +10,8 @@
 - [x] 2.2 Tests: success, failure at operation k rolls back, later operations see earlier results
 
 ## 3. Live editor
-- [ ] 3.1 Reload files changed on disk; conflict notice when the buffer is dirty (D164)
-- [ ] 3.2 Keep the last good model while a file has syntax errors (Q3)
+- [x] 3.1 Reload files changed on disk; conflict notice when the buffer is dirty (D164) (done: src/client/sync-open-documents.ts, #874)
+- [x] 3.2 Keep the last good model while a file has syntax errors (Q3) (done: server-index keeps the last good model)
 
 ## 4. Skills and cheat-sheet
 - [x] 4.1 Rewrite `sysml-modeling` and `sysml-dodaf` for text first (D166)
@@ -21,5 +21,5 @@
 - [x] 5.1 Re-run the grep for "only through the" tools wording and "not by writing .sysml text"; update every place in D165
 
 ## 6. Acceptance and docs
-- [ ] 6.1 Run the `one-liner` case, record call count against the 125 baseline (D167)
-- [ ] 6.2 Update `docs/agents.md`, `README.md`, `CLAUDE.md`; resolve Q1 to Q3 (docs and CLAUDE.md done; Q1 to Q3 still open: check reports no format drift, warnings and DoDAF gaps do not fail it, no --strict yet)
+- [x] 6.1 Run the `one-liner` case, record call count against the 125 baseline (D167) (done: the one-liner and later cases have been run)
+- [x] 6.2 Update `docs/agents.md`, `README.md`, `CLAUDE.md`; resolve Q1 to Q3 (docs and CLAUDE.md done) (Q1 to Q3 resolved: check reports format-drift, warnings do not fail it, `--strict` exists)

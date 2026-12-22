@@ -1,6 +1,7 @@
 /** Messages between the extension host and the diagram webview. No `vscode` import, no DOM. */
 import type { EdgeSnaps, LabelLayout } from "../shared/diagram-format.js";
 import type { ViewModel } from "./view-model.js";
+import type { DiagramGroup } from "../shared/diagram-groups.js";
 
 /** `light`: the fixed export theme. `editor-dark`: the editor appearance (selection handles included) in a fixed dark palette, for test artifacts. */
 export type PngTheme = "light" | "editor-dark" | "editor-light";
@@ -63,7 +64,9 @@ export type DiagramEdit =
   | { kind: "edgeLayout"; label: "Route" | "Label" | "Reset"; edges: EdgePatch[] }
   | { kind: "remove"; ids: string[] }
   /** The frame title, kind or legend, or the banner, edited on the canvas or in Properties (#790); empty text removes the part (`frame`: the whole frame). Layout only. */
-  | { kind: "frameText"; part: "frame" | "title" | "kind" | "legend" | "banner"; text: string };
+  | { kind: "frameText"; part: "frame" | "title" | "kind" | "legend" | "banner"; text: string }
+  /** A change of the layout groups (add-layout-groups D217) with the layout it caused, as one undo step. No `boxes`: nothing moved (a title, a group dissolved). `groups` null: none left; `strategy` null: automatic; absent: unchanged. Layout only. */
+  | { kind: "groups"; label: "Group for Layout" | "Add to Group" | "Remove from Group" | "Ungroup" | "Rename Group" | "Set Group Layout" | "Set Layout Strategy"; groups: DiagramGroup[] | null; strategy?: string | null; boxes: NodeBox[]; edges: EdgePoints[]; replaced?: string[]; /** As in `autoLayout`. */ direction?: "down" | "right" | "left" | "up" };
 
 /** What the properties panel edits; `null` removes a value. */
 export interface PropertyChanges {
@@ -124,7 +127,7 @@ export type AlignCommand = "alignLeft" | "alignRight" | "alignTop" | "alignBotto
 export interface LayoutCandidateReport { strategy: string; crossings: number; problems: number; width: number; height: number }
 export interface BarSummary { meetsBar: boolean; crossings: number; /** The first 10 crossings, also when there are few enough. */ crossingItems?: string[]; problems: { code: string; /** How many there are; `items` names the first 10. */ count: number; items: string[]; message: string }[]; width: number; height: number; /** The strategy of the layout that was drawn (`layered` is the layout without one) and every layout that was tried (D216, D217). Not stored. */ strategy?: string; candidates?: LayoutCandidateReport[] }
 
-export type DiagramCommand = "autoLayout" | "fit" | "zoomIn" | "zoomOut" | "selectAll" | "toggleSnap" | "toggleHelperLines" | "togglePalette" | "toggleProperties" | "showShortcuts" | AlignCommand;
+export type DiagramCommand = "autoLayout" | "fit" | "zoomIn" | "zoomOut" | "selectAll" | "toggleSnap" | "toggleHelperLines" | "togglePalette" | "toggleProperties" | "toggleFocus" | "toggleZoomDetail" | "showShortcuts" | AlignCommand;
 
 /** `relationRow`: click the row of Connected to or Flows in Properties with this text (integration tests only). */
 export type TestGesture = DiagramGesture | { kind: "relationRow"; text: string };
@@ -133,6 +136,8 @@ export type TestGesture = DiagramGesture | { kind: "relationRow"; text: string }
 export interface PanelView { paletteHidden?: boolean; propsHidden?: boolean; paletteW?: number; propsW?: number }
 
 export type HostToWebview =
+  /** The defaults of the view settings `sysml.diagram.zoomDetail` and `sysml.diagram.focusSelected`: sent on `ready` and when a setting changes. A choice made in the view wins. */
+  | { type: "viewSettings"; zoomDetail: boolean; focusSelected: boolean }
   /** The user's panel choices: sent on `ready`, and when they change in another diagram. */
   | { type: "panels"; view: PanelView }
   /** `generation` is the document generation (bumped by every load); the webview echoes it in its edits so stale ones can be dropped. */
@@ -144,6 +149,8 @@ export type HostToWebview =
   /** `whole`: Auto-layout lays out the whole diagram even when nodes are selected (the agent tool). */
   | { type: "command"; name: DiagramCommand; whole?: boolean; /** With `whole`: nodes placed by hand keep their box (D217). */ keepPlaced?: boolean; /** The layout may run in another direction than the stored one when nothing meets the bar in it (D216). */ turn?: boolean }
   /** The host cleared its hover state: the webview reports its next hover even when it is unchanged. */
+  /** Lay out the groups that differ from the stored ones, leaving the rest of the diagram where it is, and answer with one `groups` edit (add-layout-groups D217). */
+  | { type: "layoutGroups"; label: Extract<DiagramEdit, { kind: "groups" }>["label"]; groups: DiagramGroup[] | null; strategy?: string | null }
   | { type: "resetHover" }
   /**
    * Select nodes. `reveal`: scroll them into view with the smallest pan (no edit, nothing becomes dirty); with no `ids` the whole drawing is
@@ -280,9 +287,13 @@ export interface DiagramMetrics {
   focusable: boolean;
   /** Zoom factor. */
   zoom: number;
+  /** The view options #883 and #884 (view only): whether each is on, whether the low-detail drawing applies now, and what it marks. */
+  viewOptions?: { zoomDetail: boolean; lowDetail: boolean; bigNames: number; detailHidden: number; focus: boolean; kept: number; dimmed: number };
   /** The pan and zoom, and the size of the canvas in px. */
   view: { x: number; y: number; k: number };
   canvas: { w: number; h: number };
+  /** The part of the canvas that the palette and Properties leave free (canvas px): where a drawing is fitted. */
+  freeCanvas: { left: number; right: number };
   /** Selected-line highlight strokes drawn. */
   highlights: number;
   /** Nodes not drawn because they are outside the visible area (diagrams of 300 nodes or more). */
@@ -384,7 +395,7 @@ export type WebviewToHost =
   | { type: "hover"; id?: string }
   | { type: "relink"; id: string }
   /** `id`: the node the command was chosen on (absent: the selection). */
-  | { type: "nodeCommand"; command: NodeCommand; id?: string; /** The ids selected, for copy. */ ids?: string[] }
+  | { type: "nodeCommand"; command: NodeCommand; id?: string; /** The ids selected, for copy. */ ids?: string[]; /** A value from the Properties view (a change of a group's arrangement or title). */ arg?: unknown }
   | { type: "model"; intent: ModelIntent; generation?: number }
   /**
    * Is `name` free? For a new element of `kind` in the element of node `ownerId` (the diagram's root when absent), or, with `siblingOf`,

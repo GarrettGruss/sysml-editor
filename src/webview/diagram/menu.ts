@@ -30,7 +30,7 @@ export function showMenu<A extends string>(host: HTMLElement, x: number, y: numb
     b.setAttribute("role", it.checked === undefined ? "menuitem" : "menuitemcheckbox");
     if (it.checked !== undefined) b.setAttribute("aria-checked", String(it.checked));
     b.textContent = it.label;
-    if (it.key !== undefined) { b.dataset.key = it.key; b.setAttribute("aria-keyshortcuts", it.key); }
+    if (it.key !== undefined) { b.dataset.key = it.key; b.setAttribute("aria-keyshortcuts", it.key.replace("Ctrl", "Control").replace("Cmd", "Meta")); }
     if (it.disabled) b.setAttribute("aria-disabled", "true");
     b.addEventListener("click", () => { if (it.disabled) return; close(); onPick(it.action); });
     menu.append(b);

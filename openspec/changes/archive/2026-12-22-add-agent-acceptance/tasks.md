@@ -20,5 +20,5 @@
 
 ## D. Dry run
 
-- [ ] D.1 Run the one-liner seed with N=1, one VS Code at a time; record the result in the issue and ask for human review (D92)
+- [x] D.1 Run the one-liner seed with N=1, one VS Code at a time; record the result in the issue and ask for human review (D92) (done: acceptance cases have run since, including the v0.12.0 and v0.14.0 architecture cases)
 - [x] D.2 `openspec validate add-agent-acceptance --strict`

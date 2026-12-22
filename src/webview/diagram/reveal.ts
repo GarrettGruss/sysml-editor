@@ -26,3 +26,10 @@ export function freeArea(canvas: Rect, panels: readonly (Rect | undefined)[]): R
   // Panels that leave almost nothing are ignored: the whole canvas is better than none.
   return right - left < 120 ? canvas : { left, top: canvas.top, right, bottom: canvas.bottom };
 }
+
+/** The view that shows all of `content` in the middle of `free`, never enlarged; the margin round it is `margin` px. */
+export function fitIn(content: { x: number; y: number; w: number; h: number }, free: Rect, margin = 20): { x: number; y: number; k: number } {
+  const w = free.right - free.left, h = free.bottom - free.top;
+  const k = Math.max(0.01, Math.min(1, (w - 2 * margin) / Math.max(1, content.w), (h - 2 * margin) / Math.max(1, content.h)));
+  return { k, x: free.left + (w - content.w * k) / 2 - content.x * k, y: free.top + (h - content.h * k) / 2 - content.y * k };
+}
