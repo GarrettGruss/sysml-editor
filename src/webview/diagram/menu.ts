@@ -1,5 +1,5 @@
 /** A small keyboard-accessible context menu. */
-export interface MenuItem<A extends string> { label: string; action: A; /** A check item: shown with a check mark while on. */ checked?: boolean }
+export interface MenuItem<A extends string> { label: string; action: A; /** A check item: shown with a check mark while on. */ checked?: boolean; /** Shown at the right and exposed as `aria-keyshortcuts`. */ key?: string; /** Shown but not acting (aria-disabled); it stays reachable by keyboard. */ disabled?: boolean }
 
 /** Where a menu of size w by h opens at (x, y) in a view of vw by vh: it flips upward or shifts left to stay visible, never past the top or left, and scrolls (maxHeight) when taller than the view (D143). */
 export function placeMenu(x: number, y: number, w: number, h: number, vw: number, vh: number): { left: number; top: number; maxHeight?: number } {
@@ -30,7 +30,9 @@ export function showMenu<A extends string>(host: HTMLElement, x: number, y: numb
     b.setAttribute("role", it.checked === undefined ? "menuitem" : "menuitemcheckbox");
     if (it.checked !== undefined) b.setAttribute("aria-checked", String(it.checked));
     b.textContent = it.label;
-    b.addEventListener("click", () => { close(); onPick(it.action); });
+    if (it.key !== undefined) { b.dataset.key = it.key; b.setAttribute("aria-keyshortcuts", it.key); }
+    if (it.disabled) b.setAttribute("aria-disabled", "true");
+    b.addEventListener("click", () => { if (it.disabled) return; close(); onPick(it.action); });
     menu.append(b);
     buttons.push(b);
   }
@@ -62,4 +64,13 @@ export function compartmentLabel(t: string, shown: boolean): string {
 export function relatePair(selection: readonly string[], id: string, resolved: (id: string) => boolean): { sourceId: string; targetId: string } | undefined {
   if (selection.length !== 2 || !selection.includes(id) || !selection.every(resolved)) return undefined;
   return { sourceId: selection[0]!, targetId: selection[1]! };
+}
+
+/** The drill-down items that start a node menu, with their keys (D184): Open Inside, Go Up (disabled without a parent diagram) and, for a resolved node, Shown In. */
+export function drillItems(canGoUp: boolean, resolved: boolean): MenuItem<"openInside" | "goUp" | "shownIn">[] {
+  return [
+    { label: "Open Inside", action: "openInside", key: "Enter" },
+    { label: "Go Up", action: "goUp", key: "Shift+Enter", disabled: !canGoUp },
+    ...(resolved ? [{ label: "Shown In\u2026", action: "shownIn" as const }] : []),
+  ];
 }

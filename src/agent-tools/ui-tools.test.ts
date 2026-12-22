@@ -27,13 +27,13 @@ class FakeDriver implements UiDriver {
     return this.broker.answer(id, a, (p) => (p.startsWith(ROOT) ? p : undefined));
   }
   async state(): Promise<UiState> {
-    return { selection: [], menus: [], undo: [], messages: this.messages.drain(), prompts: this.broker.list(), navigation: [], clipboard: "none" };
+    return { selection: [], menus: [], undo: [], messages: this.messages.drain(), prompts: this.broker.list(), navigation: [], diagrams: [{ path: "a.sysmld", breadcrumb: [{ label: "Fleet", button: true, current: false }, { label: "Ship", button: false, current: true }], canGoUp: true, unsaved: false }], clipboard: "none" };
   }
   gestures: { path: string; gesture: DiagramGesture }[] = [];
   async diagramGesture(path: string, gesture: DiagramGesture): Promise<DiagramObservation> {
     this.gestures.push({ path, gesture });
     const drag = gesture.kind === "drag" ? { requested: { dx: gesture.dx, dy: gesture.dy }, applied: { dx: 0, dy: 8 }, snapped: true, clamped: true } : undefined;
-    return { path, selected: [], menu: ["Align Left"], ...(drag ? { drag } : {}), nodes: [], edgeCount: 0, descriptions: true, palette: [], paletteSearch: "", snap: true, helperLines: false, guides: 0, inlineEditor: false, quickBar: [], zoom: 1, clipboard: "none" };
+    return { path, opened: path, unsaved: false, prompts: [], selected: [], menu: ["Align Left"], ...(drag ? { drag } : {}), nodes: [], edgeCount: 0, descriptions: true, palette: [], paletteSearch: "", snap: true, helperLines: false, guides: 0, inlineEditor: false, quickBar: [], zoom: 1, clipboard: "none" };
   }
   reqCalls: { scope: RequirementsScopeArg; action: RequirementsAction }[] = [];
   async requirements(scope: RequirementsScopeArg, action: RequirementsAction): Promise<RequirementsObservation> {
@@ -294,6 +294,20 @@ describe("sysml_ui_diagram", () => {
     const r = await call(new FakeDriver(), "sysml_ui_diagram", { path: "a.sysmld", gesture: { kind: "drag", id: "n3", dx: 0, dy: 10 } });
     expect(r.json.drag).toEqual({ requested: { dx: 0, dy: 10 }, applied: { dx: 0, dy: 8 }, snapped: true, clamped: true });
   });
+  it("passes the drill-down gestures and reports where the diagrams are", async () => {
+    const d = new FakeDriver();
+    for (const gesture of [{ kind: "openInside", id: "n1" }, { kind: "goUp" }, { kind: "breadcrumb", label: "Fleet" }, { kind: "marker", id: "n2" }]) {
+      const r = await call(d, "sysml_ui_diagram", { path: "a.sysmld", gesture });
+      expect(r.isError).toBeFalsy();
+    }
+    expect(d.gestures.map((g) => g.gesture)).toEqual([{ kind: "openInside", id: "n1" }, { kind: "goUp" }, { kind: "breadcrumb", label: "Fleet" }, { kind: "marker", id: "n2" }]);
+    const bad = await call(d, "sysml_ui_diagram", { path: "a.sysmld", gesture: { kind: "breadcrumb" } });
+    expect(bad.isError).toBe(true);
+    const state = (await call(d, "sysml_ui_state", {})).json;
+    expect(state.diagrams[0]).toMatchObject({ path: "a.sysmld", canGoUp: true, unsaved: false });
+    expect(state.diagrams[0].breadcrumb.map((l: { current: boolean }) => l.current)).toEqual([false, true]);
+  });
+
   it("passes a valid gesture and returns the observation, with the menu labels", async () => {
     const d = new FakeDriver();
     const r = await call(d, "sysml_ui_diagram", { path: "a.sysmld", gesture: { kind: "contextmenu", id: "n1" } });
