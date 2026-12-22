@@ -67,7 +67,19 @@ def apply(d, t):
                 gs.append({'id': f'g{i}', 'title': g['title'], 'members': mem, 'layout': {'algorithm': g.get('algorithm', 'grid')}, 'hull': 'dashed'})
         if gs and t.get('arrange'):
             # the groups side by side, in the order listed: one more group without title or hull holds them
-            gs.append({'id': 'g0', 'members': [g['id'] for g in gs], 'layout': {'algorithm': t['arrange'], 'order': 'given'}})
+            # (`row`, `column`, ...), or a list of columns: [[1], [2, 3]] is group 1 beside groups 2 and 3, which stand one below the other
+            how, members, have = t['arrange'], [g['id'] for g in gs], {g['id'] for g in gs}
+            if isinstance(how, list):
+                members = []
+                for k, col in enumerate(how, 1):
+                    col = [f'g{i}' for i in col if f'g{i}' in have]
+                    if len(col) > 1:
+                        gs.append({'id': f'c{k}', 'members': col, 'layout': {'algorithm': 'column', 'order': 'given'}})
+                        members.append(f'c{k}')
+                    else:
+                        members += col
+                how = 'row'
+            gs.append({'id': 'g0', 'members': members, 'layout': {'algorithm': how, 'order': 'given'}})
         if gs:
             d['groups'] = gs
 
