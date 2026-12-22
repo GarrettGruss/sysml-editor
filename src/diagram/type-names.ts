@@ -5,7 +5,7 @@
  * written. No DOM, no vscode.
  *
  * `buildViewModel` marks each type where it writes it into a text (`typeMark`) and replaces the marks when it knows all of them
- * (`typeNamer`). Text without a mark is never changed: a name that holds `::`, a guard, an effect or another expression.
+ * (`typeNamer`). Text without a mark is never changed: a name that holds `::`, a guard, a string or another expression.
  */
 const NAME = String.raw`(?:'(?:[^'\\]|\\.)*'|[A-Za-z_$][A-Za-z0-9_]*)`;
 const SEGMENT = new RegExp(NAME, "g");
@@ -30,6 +30,13 @@ export function typeMark(written: string, resolved?: string): string {
 /** The text of a trigger with its type marked; a change, time or other expression stays as it is. */
 export const markTrigger = (trigger: string, resolve: (name: string) => string | undefined): string =>
   (/^(?:when|at|after)\b/.test(trigger) ? trigger : trigger.replace(TRIGGER, (_, before: string, type: string) => before + typeMark(type, resolve(type))));
+
+/** A string or a quoted name, which stay whole, or a qualified type after a single colon (not the `::` of a path). */
+const TYPED = new RegExp(`"(?:[^"\\\\]|\\\\.)*"|(?<!:)(:\\s*)(${NAME}(?:::${NAME})+)(?![\\w:(])|'(?:[^'\\\\]|\\\\.)*'`, "g");
+
+/** The text of an action of a state or of an effect (`locate : Pkg::Locate`): each qualified type after a colon marked. */
+export const markActionTypes = (text: string, resolve: (name: string) => string | undefined): string =>
+  text.replace(TYPED, (all, before?: string, type?: string) => (type === undefined ? all : before + typeMark(type, resolve(type))));
 
 /** The names of the path in a type or a feature chain (`A::B.c`: the path is `A::B`), and what follows the path. */
 function pathOf(written: string): { segs: string[]; rest: string } {

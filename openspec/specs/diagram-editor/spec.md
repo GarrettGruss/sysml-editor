@@ -665,11 +665,19 @@ An interface usage SHALL be drawn with the `connection` edge style and its name 
 - **THEN** two connection edges have different routes and their labels do not overlap
 
 ### Requirement: Alternatives in the Sequence View
-The Sequence View SHALL draw alternative messages as a frame labelled `alt` with a guard for each branch, separated by dashed lines. Two or more messages that each follow the same message by a succession, and that the model leaves unordered against each other, SHALL be the branches: the guard of the first is its name, that of the others `else`. Reply messages (from the callee back to the caller) SHALL be drawn with a dashed line.
+The Sequence View SHALL draw alternative messages as a frame labelled `alt` with a guard for each branch, separated by dashed lines. Two or more messages that each follow the same message by a succession, and that the model leaves unordered against each other, SHALL be the branches: the guard of the first is its name, that of the others `else`. Reply messages SHALL be drawn with a dashed line: a message is a reply when a request the other way is still open, and it closes the newest such request; any other message is a request and stays open until answered, and a reply opens nothing. A message to oneself SHALL NOT be a reply. An alternative to a reply answers the same request and closes no other. The drawing, the outline and the spoken text SHALL use this one rule.
 
 #### Scenario: Ok or error
 - **WHEN** the view of `RequestSequence` has `first request then ok;` and `first request then error;` and no order between `ok` and `error`
 - **THEN** one `alt` frame holds `ok` under its guard and `error` under an `else` guard, and both are dashed
+
+#### Scenario: A request after a reply
+- **WHEN** a sequence has `a` to `b`, then `b` to `a`, then `a` to `b`
+- **THEN** only the second message is dashed
+
+#### Scenario: Nested calls
+- **WHEN** `a` calls `b`, `b` calls `a`, and the calls are answered in the reverse order
+- **THEN** each answer is dashed and closes the newest open call it answers
 
 ### Requirement: Create relationship from a selection
 Selecting two diagram elements SHALL offer "Create Relationship..." listing only the valid kinds. The webview SHALL send the request to the host by message. The relationship SHALL be written to the text and saved at once; diagram layout SHALL stay in memory until the diagram is saved. Undo SHALL restore the text.
@@ -1242,7 +1250,7 @@ An Action Flow view SHALL draw each parameter of an action as a pin and SHALL NO
 
 ### Requirement: A diagram shows the last name of a type
 
-Titles, compartments, lane headers, pins and labels of lines SHALL show a type by its last name (`saveDiagram : SaveDiagram`). Where two different types in one diagram have the same last name, each SHALL be shown with the owner before it (`DiagramEditing::SaveDiagram`), but never with more than the model writes. Only types are shortened: names, guards, effects and other expressions SHALL stay as written. Find in the diagram SHALL still find a node by the whole path of its type. A quoted name that contains `::` SHALL stay whole. The tooltip, Properties, the inline editor of the type and the model text SHALL keep what is written; the answers of agent tools keep qualified names.
+Titles, compartments, lane headers, pins and labels of lines SHALL show a type by its last name (`saveDiagram : SaveDiagram`). Where two different types in one diagram have the same last name, each SHALL be shown with the owner before it (`DiagramEditing::SaveDiagram`), but never with more than the model writes. Only types are shortened: names, guards and other expressions SHALL stay as written. The types written after a colon in the actions of a state (`do locate : Pkg::Locate`) and in the effect of a transition SHALL be shortened too; the tooltip keeps the path. Find in the diagram SHALL still find a node by the whole path of its type. A quoted name that contains `::` SHALL stay whole. The tooltip, Properties, the inline editor of the type and the model text SHALL keep what is written; the answers of agent tools keep qualified names.
 
 #### Scenario: A qualified type
 - **WHEN** an action is typed by `FnExtensionHostDiagram::DiagramEditing::SaveDiagram`
@@ -1255,3 +1263,14 @@ The description in a frame or box SHALL use the width of the box, at most three 
 #### Scenario: A wide frame
 - **WHEN** a frame is much wider than 250 px and holds a description that fits in two lines of that width
 - **THEN** the description is two lines, without an ellipsis
+
+### Requirement: A transition that is drawn is not listed
+A state machine SHALL NOT list in the `transitions` compartment of a state the transitions that the diagram draws as lines. A transition without a line in the diagram, also because its states are hidden, SHALL stay in the list.
+
+#### Scenario: All transitions drawn
+- **WHEN** every transition of a state machine is drawn as a line
+- **THEN** its frame has no `transitions` compartment
+
+#### Scenario: One transition not drawn
+- **WHEN** the line of one transition is not in the diagram
+- **THEN** the compartment lists that transition alone
