@@ -264,10 +264,9 @@ impl Server {
         self.models.iter().map(|m| m.engine.ws.revision()).sum()
     }
 
-    /// The model a request is about: its `project` argument (a root or a name), else the model of
-    /// the file it names, else the only project. A call that names none of these reads the first
-    /// project until D244 is complete; one that plans or writes an edit is refused, because the
-    /// edit could land in the wrong project.
+    /// The model a request is about (D244): the project it names, else the project of every file and
+    /// element it names, else the folder a CLI command was started in, else the only project. A call
+    /// about the model that says none of these is refused: it could land in the wrong project.
     pub(crate) fn model_for(&self, method: &str, params: &Value) -> Result<usize, String> {
         if let Some(mi) = self.named_model(params)? {
             return Ok(mi);
@@ -275,6 +274,10 @@ impl Server {
         // A tool that lists answers for every project (D244); the caller runs it per project.
         if method == "sysml/tool" && self.lists_all(params) {
             return Ok(0);
+        }
+        // Started in a folder without a manifest: its project is the shared model, if that counts.
+        if self.folder_model(params) == Some(self.shared()) && self.shared_counts() {
+            return Ok(self.shared());
         }
         let needs_project = match method {
             "sysml/tool" => params
@@ -322,70 +325,128 @@ impl Server {
             .and_then(Value::as_str)
             .is_some_and(sysml_physical::tools::is_physical_tool);
         let args = params.get("arguments").filter(|a| a.is_object());
-        if let Some(p) = params
-            .get("project")
-            .or_else(|| args.filter(|_| !physical).and_then(|a| a.get("project")))
-            .and_then(Value::as_str)
+        let ops: Vec<&Value> = params
+            .get("ops")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(|o| o.get("args"))
+            .collect();
+        // Every `project` the call gives, in the request, the tool arguments or an operation.
+        let mut given: Option<(&str, usize)> = None;
+        let mut all_ops = true;
+        for v in std::iter::once(params)
+            .chain(args.filter(|_| !physical))
+            .chain(ops.iter().copied())
         {
-            return self.model_of_project(p).map(Some).ok_or_else(|| {
+            let Some(p) = v.get("project").and_then(Value::as_str) else {
+                all_ops &= std::ptr::eq(v, params) || ops.is_empty();
+                continue;
+            };
+            let mi = self.model_of_project(p).ok_or_else(|| {
                 self.ambiguous(&format!("\"{p}\" does not name exactly one open project."))
-            });
+            })?;
+            if let Some((q, _)) = given.filter(|g| g.1 != mi) {
+                return Err(self.ambiguous(&format!(
+                    "The call gives both project {q} and project {p}; one call acts on one project."
+                )));
+            }
+            given = Some((p, mi));
         }
-        // Everything the call names: files and elements. All must belong to one project (D244).
-        let mut seen: Vec<(String, usize)> = Vec::new();
-        for v in [Some(params), args].into_iter().flatten() {
+        let folder = self.folder_model(params);
+        if let Some((p, mi)) = given {
+            // Operations without `project` are meant for the folder's project.
+            if !all_ops && params.get("project").is_none() && folder.is_some_and(|f| f != mi) {
+                return Err(self.ambiguous(&format!(
+                    "Some operations give project {p} and others none; one transaction acts on one project."
+                )));
+            }
+            return Ok(Some(mi));
+        }
+        if let Some(mi) = folder.filter(|&f| f != self.shared()) {
+            return Ok(Some(mi));
+        }
+        // Everything the call names: files and elements, each with the projects that have it.
+        let mut seen: Vec<(String, Vec<usize>)> = Vec::new();
+        for v in [Some(params), args]
+            .into_iter()
+            .flatten()
+            .chain(ops.iter().copied())
+        {
             for file in Self::named_files(v) {
-                match self.models_of_name(&file).as_slice() {
-                    [] => {}
-                    [mi] => seen.push((file, *mi)),
-                    _ => {
-                        return Err(self.ambiguous(&format!("Several projects have a file {file}.")))
-                    }
-                }
+                let of = self.models_of_name(&file);
+                seen.push((file, of));
             }
             for what in Self::named_elements(v) {
-                if let [mi] = self.owners_of_element(&what).as_slice() {
-                    seen.push((what, *mi));
-                }
+                let of = self.owners_of_element(&what);
+                seen.push((what, of));
             }
         }
         if let Some(intent) = params.get("intent") {
             self.intent_models(intent, &mut seen);
         }
-        if let Some((first, mi)) = seen.first() {
-            if let Some((second, m2)) = seen.iter().find(|(_, m)| m != mi) {
-                let of = |m: usize| self.project_label(m);
+        // What no project has says nothing: a new file, a name an earlier operation creates.
+        seen.retain(|(_, of)| !of.is_empty());
+        let common: Vec<usize> = (0..self.models.len())
+            .filter(|mi| !seen.is_empty() && seen.iter().all(|(_, of)| of.contains(mi)))
+            .collect();
+        match common.as_slice() {
+            [mi] => return Ok(Some(*mi)),
+            [] if seen.is_empty() => {}
+            [] => {
+                let apart = seen.iter().enumerate().find_map(|(i, a)| {
+                    let b = seen[i + 1..].iter();
+                    b.clone()
+                        .find(|b| !b.1.iter().any(|m| a.1.contains(m)))
+                        .map(|b| (a, b))
+                });
+                let say =
+                    |x: &(String, Vec<usize>)| format!("`{}` is in {}", x.0, self.labels(&x.1));
+                let what = match apart {
+                    Some((a, b)) => format!("{} and {}", say(a), say(b)),
+                    None => seen.iter().map(say).collect::<Vec<_>>().join(", "),
+                };
                 return Err(self.ambiguous(&format!(
-                    "`{first}` is in project {} and `{second}` in project {}; one call acts on one project, and a move, copy or export stays in one.",
-                    of(*mi),
-                    of(*m2)
+                    "{what}. One call changes one project; content is not moved or copied between projects."
                 )));
             }
-            return Ok(Some(*mi));
+            // The folder decides between equal names.
+            many if folder.is_some_and(|f| many.contains(&f)) => return Ok(folder),
+            many => {
+                return Err(self.ambiguous(&format!(
+                    "`{}` is in {}.",
+                    seen[0].0,
+                    self.labels(many)
+                )))
+            }
         }
         // The shared model counts only when a workspace folder gives it a file (D243).
         Ok((self.shared() == 1 && !self.shared_counts()).then_some(0))
     }
 
+    /// The model of the folder the CLI or `sysml mcp` was started in (`folder`), if it is open.
+    fn folder_model(&self, params: &Value) -> Option<usize> {
+        let p = Path::new(params.get("folder").and_then(Value::as_str)?);
+        self.model_of_folder(p)
+    }
+
+    fn labels(&self, models: &[usize]) -> String {
+        let l: Vec<String> = models.iter().map(|&m| self.project_label(m)).collect();
+        match l.as_slice() {
+            [one] => format!("project {one}"),
+            _ => format!("projects {}", l.join(", ")),
+        }
+    }
+
     /// The projects of the elements an edit intent names (`$el` references and IDs).
-    fn intent_models(&self, v: &Value, seen: &mut Vec<(String, usize)>) {
+    fn intent_models(&self, v: &Value, seen: &mut Vec<(String, Vec<usize>)>) {
         match v {
             Value::Object(o) => {
                 if let Some(r) = o.get("$el").filter(|_| o.len() == 1) {
-                    match r {
-                        Value::String(q) => {
-                            if let [mi] = self.owners_of_element(q).as_slice() {
-                                seen.push((q.clone(), *mi));
-                            }
-                        }
-                        Value::Object(f) => {
-                            if let Some(u) = f.get("uri").and_then(Value::as_str) {
-                                if let [mi] = self.models_of_name(u).as_slice() {
-                                    seen.push((u.to_string(), *mi));
-                                }
-                            }
-                        }
-                        _ => {}
+                    if let Some(q) = r.as_str() {
+                        seen.push((q.to_string(), self.owners_of_element(q)));
+                    } else if let Some(u) = r.get("uri").and_then(Value::as_str) {
+                        seen.push((u.to_string(), self.models_of_name(u)));
                     }
                     return;
                 }
@@ -393,12 +454,15 @@ impl Server {
                     self.intent_models(x, seen);
                 }
                 for q in Self::named_elements(v) {
-                    if let [mi] = self.owners_of_element(&q).as_slice() {
-                        seen.push((q, *mi));
-                    }
+                    let of = self.owners_of_element(&q);
+                    seen.push((q, of));
                 }
             }
             Value::Array(a) => a.iter().for_each(|x| self.intent_models(x, seen)),
+            // An ID under any key.
+            Value::String(s) if sysml_core::ids::is_valid_id(s) => {
+                seen.push((s.clone(), self.owners_of_element(s)));
+            }
             _ => {}
         }
     }
@@ -446,14 +510,18 @@ impl Server {
 
     fn project_label(&self, mi: usize) -> String {
         let j = self.project_json(mi);
-        j["name"]
-            .as_str()
-            .or(j["root"].as_str())
-            .unwrap_or("?")
-            .to_string()
+        let root = j["root"].as_str().unwrap_or("?");
+        let Some(name) = j["name"].as_str() else {
+            return root.to_string();
+        };
+        // Two projects with one name are told apart by their roots.
+        if self.model_of_project(name) == Some(mi) {
+            name.to_string()
+        } else {
+            root.to_string()
+        }
     }
 
-    /// Whether replies carry their project: only when several projects are open (D250).
     /// The reply of a call that was refused; `project-ambiguous` carries the projects as data.
     pub(crate) fn refusal(&self, text: String) -> Value {
         let structured = if text.starts_with("project-ambiguous") {
@@ -478,6 +546,7 @@ impl Server {
         }
     }
 
+    /// Whether replies carry their project: only when several projects are open (D250).
     pub(crate) fn tags_replies(&self) -> bool {
         self.divided && self.counted().len() > 1
     }
@@ -519,12 +588,31 @@ impl Server {
             "requirement",
             "variation",
             "parent",
+            "by",
+            "verificationCase",
+            "original",
+            "partUsage",
+            "concernDefinition",
+            "expose",
+            "with",
         ] {
             if let Some(s) = v.get(k).and_then(Value::as_str) {
                 out.push(s.to_string());
             }
         }
-        for k in ["ids", "elements"] {
+        // These can also be simple names, which say nothing about the project.
+        for k in ["from", "to", "feature", "type"] {
+            if let Some(s) = v.get(k).and_then(Value::as_str) {
+                if s.contains("::") {
+                    out.push(s.to_string());
+                }
+            }
+        }
+        // The locator of an unnamed statement: `{owner, kind, ends}`.
+        if let Some(s) = v.pointer("/statement/owner").and_then(Value::as_str) {
+            out.push(s.to_string());
+        }
+        for k in ["ids", "elements", "derived"] {
             for x in v.get(k).and_then(Value::as_array).into_iter().flatten() {
                 if let Some(s) = x.as_str() {
                     out.push(s.to_string());
@@ -549,7 +637,10 @@ impl Server {
                         .ws
                         .with_qualified_name(name)
                         .iter()
-                        .any(|e| self.owner(m.engine.ws.uri(e.doc)) == mi)
+                        // A library element belongs to no project.
+                        .any(|&e| {
+                            !m.engine.ws.is_library(e) && self.owner(m.engine.ws.uri(e.doc)) == mi
+                        })
                 }
             })
             .collect()
@@ -620,53 +711,48 @@ impl Server {
     /// The refusal of a call that could mean several projects, with their names and roots.
     fn ambiguous(&self, why: &str) -> String {
         let list: Vec<String> = self
-            .models
-            .iter()
-            .enumerate()
-            .filter_map(|(mi, m)| {
-                let root = m.root.as_ref()?.display();
-                let name = self
-                    .state_of(mi)
-                    .and_then(|p| p.project.manifest.as_ref())
-                    .map_or("no project", |f| f.project.name.as_str());
-                Some(format!("{name} ({root})"))
+            .counted()
+            .into_iter()
+            .map(|mi| {
+                let j = self.project_json(mi);
+                let part = |k: &str| j[k].as_str().unwrap_or("?").to_string();
+                format!("{} ({})", part("name"), part("root"))
             })
             .collect();
         format!(
-            "project-ambiguous: {why} Pass `project` (a root path or a unique name). Open: {}.",
+            "project-ambiguous: {why} Pass `project`: the root, or the name when only one has it. Open: {}.",
             list.join(", ")
         )
     }
 
-    /// The model of a project given by its root folder or its manifest name.
+    /// The model of a project given by its root folder, a folder inside it, or its name.
     pub(crate) fn model_of_project(&self, name: &str) -> Option<usize> {
-        let by_root = (0..self.models.len()).find(|&mi| {
-            self.models[mi]
-                .root
-                .as_deref()
-                .is_some_and(|r| same_path(r, Path::new(name)))
-        });
-        // A folder inside a project (the CLI sends the folder it was started in).
-        let inside = || {
-            let p = Path::new(name);
-            let known = p.is_absolute()
-                && p.is_dir()
-                && (self.roots.iter().any(|r| path_under(p, r))
-                    || self
-                        .models
-                        .iter()
-                        .any(|m| m.root.as_deref().is_some_and(|r| path_under(p, r))));
-            known.then(|| self.owner_of_path(p))
-        };
-        by_root.or_else(inside).or_else(|| {
-            let mut named = (0..self.shared()).filter(|&mi| {
-                self.state_of(mi)
-                    .and_then(|p| p.project.manifest.as_ref())
-                    .is_some_and(|m| m.project.name == name)
-            });
+        self.model_of_folder(Path::new(name)).or_else(|| {
+            let mut named = self
+                .counted()
+                .into_iter()
+                .filter(|&mi| self.project_json(mi)["name"].as_str() == Some(name));
             let first = named.next()?;
             named.next().is_none().then_some(first)
         })
+    }
+
+    /// The model of a project root, or of the project an open folder lies in.
+    fn model_of_folder(&self, p: &Path) -> Option<usize> {
+        if !p.is_absolute() {
+            return None;
+        }
+        let is_root = |m: &ProjectModel| m.root.as_deref().is_some_and(|r| same_path(r, p));
+        if let Some(mi) = self.models.iter().position(is_root) {
+            return Some(mi);
+        }
+        let open = p.is_dir()
+            && (self.roots.iter().any(|r| path_under(p, r))
+                || self
+                    .models
+                    .iter()
+                    .any(|m| m.root.as_deref().is_some_and(|r| path_under(p, r))));
+        open.then(|| self.owner_of_path(p))
     }
 
     /// The models of the files a URI or a path can name. A relative path is looked up in each
@@ -731,46 +817,86 @@ impl Server {
         let Some(root) = self.models[mi].root.as_deref() else {
             return true;
         };
+        // A URI that is no path here is one of another machine.
         let Some(p) = Self::stored_path(file, root) else {
-            return true;
+            return false;
         };
         if file.starts_with("file:") && !self.roots.iter().any(|r| path_under(&p, r)) {
             return false;
         }
-        self.owner_of_path(&p) == mi
+        // A project inside this one that is not open keeps its entries too (D243).
+        let closed = p
+            .ancestors()
+            .skip(1)
+            .take_while(|d| !same_path(d, root))
+            .filter(|d| path_under(d, root))
+            .any(|d| d.join(sysml_core::manifest::MANIFEST_FILE).is_file());
+        !closed && self.owner_of_path(&p) == mi
+    }
+
+    /// Before the ID file of model `mi` is written again: take over the entries of other projects
+    /// and of folders that are not open that the file on disk holds and the model does not (a git
+    /// checkout or an older server can bring them back while this one runs). The next start
+    /// divides them.
+    pub(crate) fn keep_foreign_ids(&mut self, mi: usize) {
+        if !self.divided || !self.models[mi].ids.is_dirty() {
+            return;
+        }
+        let Some(root) = self.models[mi].root.clone() else {
+            return;
+        };
+        let path = sysml_core::ids::Sidecar::path_for(&root);
+        let Ok((mut disk, _)) = sysml_core::ids::Sidecar::load(&path, &root) else {
+            return;
+        };
+        disk.elements
+            .retain(|_, e| !self.stale_is_ours(mi, &e.file));
+        disk.tombstones
+            .retain(|_, t| !self.stale_is_ours(mi, &t.entry.file));
+        self.models[mi].ids.keep(disk);
     }
 
     /// Divide an ID file that holds entries of other open projects among them (D245). Run before
     /// the ID files are loaded. A failure leaves the entries where they are; the next load tries again.
-    pub(crate) fn migrate_ids(&mut self) {
+    /// Returns the entries that could not be written, by model, which that model uses all the same.
+    pub(crate) fn migrate_ids(&mut self) -> Vec<(usize, sysml_core::ids::Sidecar)> {
+        let mut pending = Vec::new();
         if !self.divided {
-            return;
+            return pending;
         }
         for mi in 0..self.models.len() {
             if let Some(root) = self.models[mi].root.clone() {
-                self.migrate_root(&root, Some(mi));
+                pending.extend(self.migrate_root(&root, Some(mi)));
             }
         }
+        pending
     }
-
     /// Move the entries of the ID file at `root` that belong to other models to their ID files.
     /// `mi` is the model of `root` (`None`: a project that went away, its files belong to others now).
-    pub(crate) fn migrate_root(&self, root: &Path, mi: Option<usize>) {
+    /// Returns the entries that could not be written, by model.
+    pub(crate) fn migrate_root(
+        &mut self,
+        root: &Path,
+        mi: Option<usize>,
+    ) -> Vec<(usize, sysml_core::ids::Sidecar)> {
+        let mut pending = Vec::new();
+        let root = root.to_path_buf();
+        let others: Vec<PathBuf> = (0..self.models.len())
+            .filter(|&o| Some(o) != mi)
+            .filter_map(|o| self.models[o].root.clone())
+            .filter(|r| !same_path(r, &root))
+            .collect();
         let owners: Vec<usize> = (0..self.models.len())
             .filter(|&o| Some(o) != mi)
             .filter(|&o| {
                 self.models[o]
                     .root
                     .as_ref()
-                    .is_some_and(|r| !same_path(r, root))
+                    .is_some_and(|r| !same_path(r, &root))
             })
             .collect();
-        let others: Vec<PathBuf> = owners
-            .iter()
-            .filter_map(|&o| self.models[o].root.clone())
-            .collect();
         let route = |f: &str| -> Option<Route> {
-            let p = Self::stored_path(f, root)?;
+            let p = Self::stored_path(f, &root)?;
             let o = self.owner_of_path(&p);
             if Some(o) == mi {
                 return None;
@@ -781,7 +907,52 @@ impl Server {
                 file: Self::stored_file(&p, &others[target]),
             })
         };
-        let _ = migrate(root, &others, &route, &mut |_: Step| false);
+        let out = migrate(&root, &others, &route, &mut |_: Step| false);
+        let file = sysml_core::ids::Sidecar::path_for(&root);
+        let file = file.display();
+        match out {
+            Ok(o) => {
+                if let (true, Some(bak)) = (o.moved + o.dropped > 0, &o.backup) {
+                    let kept = match o.dropped {
+                        0 => String::new(),
+                        n => format!(
+                            " {n} were not used, because the project already has IDs for those files."
+                        ),
+                    };
+                    self.id_messages.push((3, format!(
+                        "Each project now keeps its element IDs in its own .sysml/ids.json. {} IDs were moved out of {file}.{kept} A copy of the old file is at {}.",
+                        o.moved,
+                        bak.display()
+                    )));
+                }
+                let why = o.failed.iter().map(|f| f.1.clone()).chain(o.untrimmed);
+                for w in why {
+                    self.id_messages.push((4, format!(
+                        "The element IDs in {file} could not be divided among the projects; they stay there and the next start tries again: {w}"
+                    )));
+                }
+                pending.extend(o.pending.into_iter().map(|(t, sc)| (owners[t], sc)));
+            }
+            Err(e) => self.id_messages.push((4, format!("{file}: {e}"))),
+        }
+        pending
+    }
+
+    /// Tell the user what `migrate_ids` did: once when IDs moved, and in the log what failed.
+    pub(crate) fn send_id_messages(&mut self, conn: &lsp_server::Connection) {
+        for (kind, m) in self.id_messages.drain(..) {
+            let method = if kind == 3 {
+                "window/showMessage"
+            } else {
+                "window/logMessage"
+            };
+            let _ = conn.sender.send(lsp_server::Message::Notification(
+                lsp_server::Notification::new(
+                    method.to_string(),
+                    serde_json::json!({"type": kind.min(3), "message": m}),
+                ),
+            ));
+        }
     }
 
     /// Whether the project of model `d` has the project of model `f` as a `path` dependency.

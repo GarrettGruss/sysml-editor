@@ -30,10 +30,131 @@ pub enum Step {
 pub struct Outcome {
     /// Entries (elements and tombstones) written to a target and removed from the old file.
     pub moved: usize,
-    /// Entries dropped because the target already had entries for their file.
+    /// Entries dropped because the target already had other entries for their file.
     pub dropped: usize,
     /// Targets that could not be written, with the reason; their entries stay in the old file.
     pub failed: Vec<(usize, String)>,
+    /// The entries of the failed targets, as the target would have stored them. The caller uses
+    /// them as that project's IDs: with new IDs for the same elements, a later save would write
+    /// those, and the next division would then prefer them over the old ones.
+    pub pending: Vec<(usize, Sidecar)>,
+    /// Why the old file still holds entries that were written to their targets.
+    pub untrimmed: Option<String>,
+    /// The copy of the old file, when entries were moved or dropped.
+    pub backup: Option<PathBuf>,
+}
+
+/// What one target gets.
+struct Part {
+    target: usize,
+    /// The target's file with the new entries.
+    merged: Sidecar,
+    /// Only the new entries.
+    added: Sidecar,
+    /// Old files whose entries need not stay in the old file any more.
+    finished: Vec<String>,
+    dropped: BTreeSet<String>,
+    blocked: Option<String>,
+}
+
+fn ids_of<'a>(sc: &'a Sidecar, file: &'a str) -> impl Iterator<Item = &'a String> {
+    let live = sc.elements.iter().filter(move |(_, e)| e.file == file);
+    let dead = sc.tombstones.iter();
+    let dead = dead.filter(move |(_, t)| t.entry.file == file);
+    live.map(|(id, _)| id).chain(dead.map(|(id, _)| id))
+}
+
+/// The file an ID belongs to in `sc`.
+fn file_of<'a>(sc: &'a Sidecar, id: &str) -> Option<&'a str> {
+    let live = sc.elements.get(id).map(|e| e.file.as_str());
+    live.or_else(|| sc.tombstones.get(id).map(|t| t.entry.file.as_str()))
+}
+
+/// Work out what the target at `root` gets of `old`; nothing is written.
+fn part(old: &Sidecar, target: usize, root: &Path, files: &[(&String, &String)]) -> Part {
+    let (sc, mut blocked) = match Sidecar::load(&Sidecar::path_for(root), root) {
+        Ok((sc, w)) => (sc, w.into_iter().next()),
+        Err(e) => (Sidecar::default(), Some(e)),
+    };
+    let own: BTreeSet<String> = sc.elements.values().map(|e| e.file.clone()).collect();
+    let mut p = Part {
+        target,
+        merged: sc,
+        added: Sidecar::default(),
+        finished: Vec::new(),
+        dropped: BTreeSet::new(),
+        blocked: blocked.take(),
+    };
+    for (old_file, new_file) in files {
+        if own.contains(*new_file) {
+            // The target's own entries win (D245 rule 2).
+            let lost = ids_of(old, old_file).filter(|id| file_of(&p.merged, id).is_none());
+            p.dropped.extend(lost.cloned());
+            p.finished.push((*old_file).clone());
+            continue;
+        }
+        if ids_of(old, old_file)
+            .any(|id| file_of(&p.merged, id).is_some_and(|f| f != new_file.as_str()))
+        {
+            // The same ID names another file there: keep these entries where they are.
+            continue;
+        }
+        for (id, e) in old.elements.iter().filter(|(_, e)| &e.file == *old_file) {
+            if file_of(&p.merged, id).is_none() {
+                let mut e = e.clone();
+                e.file = (*new_file).clone();
+                p.added.elements.insert(id.clone(), e);
+            }
+        }
+        for (id, t) in &old.tombstones {
+            if &t.entry.file == *old_file && file_of(&p.merged, id).is_none() {
+                let mut t = t.clone();
+                t.entry.file = (*new_file).clone();
+                p.added.tombstones.insert(id.clone(), t);
+            }
+        }
+        p.finished.push((*old_file).clone());
+    }
+    p.merged.elements.extend(p.added.elements.clone());
+    p.merged.tombstones.extend(p.added.tombstones.clone());
+    p
+}
+
+/// Copy `src` beside itself, complete or not at all. The first copy is never replaced; when IDs
+/// are about to be dropped that no earlier copy holds, a numbered one is added.
+fn back_up(src: &Path, dropped: &BTreeSet<String>) -> Result<PathBuf, String> {
+    let mut n = 1;
+    let to = loop {
+        let bak = src.with_file_name(match n {
+            1 => "ids.json.bak".to_string(),
+            n => format!("ids.json.bak.{n}"),
+        });
+        match std::fs::read_to_string(&bak) {
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => break bak,
+            Err(e) => return Err(format!("{}: {e}", bak.display())),
+            Ok(text) => {
+                let held = |id: &String| text.contains(&format!("\"{id}\""));
+                if dropped.iter().all(held) {
+                    return Ok(bak);
+                }
+            }
+        }
+        n += 1;
+    };
+    let text = std::fs::read(src).map_err(|e| format!("{}: {e}", src.display()))?;
+    super::sidecar::write_atomic(&to, &text).map_err(|e| format!("{}: {e}", to.display()))?;
+    Ok(to)
+}
+
+/// Make the renames in the folder of `path` durable, so a power failure cannot keep the trimmed
+/// old file and lose the new one.
+fn sync_folder(path: &Path) {
+    #[cfg(unix)]
+    if let Some(d) = path.parent().and_then(|d| std::fs::File::open(d).ok()) {
+        let _ = d.sync_all();
+    }
+    #[cfg(not(unix))]
+    let _ = path;
 }
 
 /// Divide the ID file at `source_root` among the `targets` (project roots). `route` names the
@@ -50,7 +171,7 @@ pub fn migrate(
     if !src.exists() {
         return Ok(Outcome::default());
     }
-    let (old, _warnings) = Sidecar::load(&src, source_root)?;
+    let (old, warnings) = Sidecar::load(&src, source_root)?;
     // old file -> (target, new file), for every file with an entry that has to move
     let mut groups: BTreeMap<String, (usize, String)> = BTreeMap::new();
     let files = old
@@ -70,111 +191,75 @@ pub fn migrate(
     if groups.is_empty() {
         return Ok(Outcome::default());
     }
-    let bak = src.with_file_name("ids.json.bak");
-    if !bak.exists() {
-        std::fs::copy(&src, &bak).map_err(|e| format!("{}: {e}", bak.display()))?;
-    }
-    if after(Step::Backup) {
-        return Err("interrupted after the backup".into());
-    }
-    let mut out = Outcome::default();
-    let mut done: BTreeSet<String> = BTreeSet::new();
+    let mut parts: Vec<Part> = Vec::new();
     for (ti, root) in targets.iter().enumerate() {
         let mine: Vec<(&String, &String)> = groups
             .iter()
             .filter(|(_, (t, _))| *t == ti)
             .map(|(old_file, (_, new_file))| (old_file, new_file))
             .collect();
-        if mine.is_empty() {
+        if !mine.is_empty() {
+            parts.push(part(&old, ti, root, &mine));
+        }
+    }
+    let mut out = Outcome::default();
+    let dropped = parts.iter().flat_map(|p| p.dropped.clone()).collect();
+    // A file in conflict or damaged is left for the user to repair: rewriting it would drop the
+    // lines that cannot be read.
+    let ready = match warnings.first() {
+        Some(w) => Err(w.clone()),
+        None => back_up(&src, &dropped),
+    };
+    match ready {
+        Ok(bak) => out.backup = Some(bak),
+        Err(e) => parts
+            .iter_mut()
+            .for_each(|p| p.blocked = Some(p.blocked.take().unwrap_or_else(|| e.clone()))),
+    }
+    if after(Step::Backup) {
+        return Err("interrupted after the backup".into());
+    }
+    let mut done: BTreeSet<String> = BTreeSet::new();
+    for p in parts {
+        let tpath = Sidecar::path_for(&targets[p.target]);
+        let n = p.added.elements.len() + p.added.tombstones.len();
+        let written = match p.blocked {
+            Some(e) => Err(e),
+            None if n == 0 => Ok(()),
+            None => p
+                .merged
+                .save(&tpath)
+                .map_err(|e| format!("{}: {e}", tpath.display())),
+        };
+        if let Err(e) = written {
+            out.failed.push((p.target, e));
+            out.pending.push((p.target, p.added));
             continue;
         }
-        let tpath = Sidecar::path_for(root);
-        let mut sc = match Sidecar::load(&tpath, root) {
-            Ok((sc, _)) => sc,
-            Err(e) => {
-                out.failed.push((ti, e));
-                continue;
-            }
-        };
-        let has_entries: BTreeSet<String> = sc
-            .elements
-            .values()
-            .map(|e| e.file.clone())
-            .chain(sc.tombstones.values().map(|t| t.entry.file.clone()))
-            .collect();
-        let mut finished: Vec<&String> = Vec::new();
-        let (mut moved, mut dropped) = (0, 0);
-        let mut changed = false;
-        for (old_file, new_file) in mine {
-            let n = old
-                .elements
-                .values()
-                .filter(|e| &e.file == old_file)
-                .count()
-                + old
-                    .tombstones
-                    .values()
-                    .filter(|t| &t.entry.file == old_file)
-                    .count();
-            if has_entries.contains(new_file) {
-                // The target's own entries win (D245 rule 2).
-                dropped += n;
-                finished.push(old_file);
-                continue;
-            }
-            let clash = old
-                .elements
-                .iter()
-                .filter(|(_, e)| &e.file == old_file)
-                .map(|(id, _)| id)
-                .chain(
-                    old.tombstones
-                        .iter()
-                        .filter(|(_, t)| &t.entry.file == old_file)
-                        .map(|(id, _)| id),
-                )
-                .any(|id| sc.elements.contains_key(id) || sc.tombstones.contains_key(id));
-            if clash {
-                // The same ID names another file there: keep these entries where they are.
-                continue;
-            }
-            for (id, e) in old.elements.iter().filter(|(_, e)| &e.file == old_file) {
-                let mut e = e.clone();
-                e.file = new_file.clone();
-                sc.elements.insert(id.clone(), e);
-            }
-            for (id, t) in old
-                .tombstones
-                .iter()
-                .filter(|(_, t)| &t.entry.file == old_file)
-            {
-                let mut t = t.clone();
-                t.entry.file = new_file.clone();
-                sc.tombstones.insert(id.clone(), t);
-            }
-            moved += n;
-            changed = true;
-            finished.push(old_file);
-        }
-        if changed {
-            if let Err(e) = sc.save(&tpath) {
-                out.failed.push((ti, format!("{}: {e}", tpath.display())));
-                continue;
-            }
-        }
-        out.moved += moved;
-        out.dropped += dropped;
-        done.extend(finished.into_iter().cloned());
-        if after(Step::Target(ti)) {
-            return Err(format!("interrupted after target {ti}"));
+        sync_folder(&tpath);
+        out.moved += n;
+        out.dropped += p.dropped.len();
+        done.extend(p.finished);
+        if after(Step::Target(p.target)) {
+            return Err(format!("interrupted after target {}", p.target));
         }
     }
     if !done.is_empty() {
-        let mut rest = old;
-        rest.elements.retain(|_, e| !done.contains(&e.file));
-        rest.tombstones.retain(|_, t| !done.contains(&t.entry.file));
-        rest.save(&src)
-            .map_err(|e| format!("{}: {e}", src.display()))?;
+        // Read again: another server may have written the file since.
+        let trimmed = match Sidecar::load(&src, source_root) {
+            Ok((mut now, w)) if w.is_empty() => {
+                let gone = |id: &String, f: &String| {
+                    done.contains(f) && file_of(&old, id) == Some(f.as_str())
+                };
+                now.elements.retain(|id, e| !gone(id, &e.file));
+                now.tombstones.retain(|id, t| !gone(id, &t.entry.file));
+                now.save(&src)
+                    .map_err(|e| format!("{}: {e}", src.display()))
+            }
+            Ok((_, w)) => Err(w[0].clone()),
+            Err(e) => Err(e),
+        };
+        out.untrimmed = trimmed.err();
         if after(Step::Source) {
             return Err("interrupted after the old file".into());
         }
@@ -382,5 +467,117 @@ mod tests {
         migrate(&fx.a(), &[fx.b()], &route, &mut |_| false).unwrap();
         assert!(load(&fx.a()).elements.contains_key("e_bbbbbbbbbbbb"));
         assert_eq!(load(&fx.b()).elements["e_bbbbbbbbbbbb"].file, "other.sysml");
+    }
+
+    #[test]
+    fn the_entries_of_a_failed_target_are_handed_to_the_caller() {
+        let fx = Fx::new("pending");
+        let old = old_file(&fx);
+        std::fs::write(fx.b().join(".sysml"), "a file, so no folder can be made").unwrap();
+        let out = migrate(&fx.a(), &[fx.b()], &route, &mut |_| false).unwrap();
+        let (t, sc) = &out.pending[0];
+        assert_eq!((*t, ids(sc).len()), (0, 3));
+        assert_eq!(sc.elements["e_bbbbbbbbbbbb"].file, "x.sysml");
+        // The project saves these IDs itself later; the next run then has nothing left to move.
+        std::fs::remove_file(fx.b().join(".sysml")).unwrap();
+        sc.save(&Sidecar::path_for(&fx.b())).unwrap();
+        let out = migrate(&fx.a(), &[fx.b()], &route, &mut |_| false).unwrap();
+        assert_eq!((out.moved, out.dropped), (0, 0));
+        let mut all = ids(&load(&fx.a()));
+        all.extend(ids(&load(&fx.b())));
+        assert_eq!(all, ids(&old));
+        assert!(!load(&fx.a()).elements.contains_key("e_bbbbbbbbbbbb"));
+    }
+
+    #[test]
+    fn no_backup_no_change() {
+        let fx = Fx::new("nobak");
+        let old = old_file(&fx);
+        // A folder in the place of the copy: it can be neither read nor written.
+        std::fs::create_dir_all(fx.a().join(".sysml/ids.json.bak")).unwrap();
+        let out = migrate(&fx.a(), &[fx.b()], &route, &mut |_| false).unwrap();
+        assert_eq!((out.moved, out.failed.len(), out.pending.len()), (0, 1, 1));
+        assert_eq!(load(&fx.a()), old);
+        assert!(!Sidecar::path_for(&fx.b()).exists());
+    }
+
+    #[test]
+    fn a_file_in_conflict_is_not_rewritten() {
+        for (side, other) in [("a", "b"), ("b", "a")] {
+            let fx = Fx::new("conflict");
+            old_file(&fx);
+            let p = Sidecar::path_for(&fx.dir.join(side));
+            let text = std::fs::read_to_string(Sidecar::path_for(&fx.a())).unwrap();
+            let text = format!("<<<<<<< ours\n{text}=======\nnot json\n>>>>>>> theirs\n");
+            std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+            std::fs::write(&p, &text).unwrap();
+            let q = Sidecar::path_for(&fx.dir.join(other));
+            let before = std::fs::read_to_string(&q).ok();
+            let out = migrate(&fx.a(), &[fx.b()], &route, &mut |_| false).unwrap();
+            assert_eq!(out.failed.len(), 1, "{side}");
+            assert_eq!(std::fs::read_to_string(&p).unwrap(), text, "{side}");
+            assert_eq!(std::fs::read_to_string(&q).ok(), before, "{side}");
+        }
+    }
+
+    #[test]
+    fn dropped_ids_no_backup_holds_get_another_backup() {
+        let fx = Fx::new("bak2");
+        old_file(&fx);
+        migrate(&fx.a(), &[fx.b()], &route, &mut |_| false).unwrap();
+        let dir = fx.a().join(".sysml");
+        let first = std::fs::read_to_string(dir.join("ids.json.bak")).unwrap();
+        // An older editor opened the workspace and gave the files of b new IDs in the old file.
+        let mut again = load(&fx.a());
+        again
+            .elements
+            .insert("e_gggggggggggg".into(), entry("../b/x.sysml", "X"));
+        again.save(&Sidecar::path_for(&fx.a())).unwrap();
+        let out = migrate(&fx.a(), &[fx.b()], &route, &mut |_| false).unwrap();
+        assert_eq!((out.moved, out.dropped), (0, 1));
+        assert_eq!(out.backup, Some(dir.join("ids.json.bak.2")));
+        let text = |n: &str| std::fs::read_to_string(dir.join(n)).unwrap();
+        assert!(text("ids.json.bak.2").contains("e_gggggggggggg"));
+        assert_eq!(text("ids.json.bak"), first);
+        assert!(load(&fx.b()).elements.contains_key("e_bbbbbbbbbbbb"));
+    }
+
+    #[test]
+    fn tombstones_alone_do_not_win_over_live_entries() {
+        let fx = Fx::new("tomb");
+        old_file(&fx);
+        let mut own = Sidecar::default();
+        own.tombstones.insert(
+            "e_ffffffffffff".into(),
+            crate::ids::sidecar::Tombstone {
+                entry: entry("x.sysml", "Gone"),
+                deleted_at: 1,
+            },
+        );
+        own.save(&Sidecar::path_for(&fx.b())).unwrap();
+        migrate(&fx.a(), &[fx.b()], &route, &mut |_| false).unwrap();
+        let b = load(&fx.b());
+        assert!(b.elements.contains_key("e_bbbbbbbbbbbb"));
+        assert!(b.tombstones.contains_key("e_ffffffffffff"));
+    }
+
+    #[test]
+    fn entries_another_server_wrote_meanwhile_stay() {
+        let fx = Fx::new("two");
+        old_file(&fx);
+        let a = fx.a();
+        migrate(&a, &[fx.b()], &route, &mut |s| {
+            if s == Step::Target(0) {
+                let mut now = load(&a);
+                now.elements
+                    .insert("e_hhhhhhhhhhhh".into(), entry("new.sysml", "N"));
+                now.save(&Sidecar::path_for(&a)).unwrap();
+            }
+            false
+        })
+        .unwrap();
+        let now = load(&a);
+        assert!(now.elements.contains_key("e_hhhhhhhhhhhh"));
+        assert!(!now.elements.contains_key("e_bbbbbbbbbbbb"));
     }
 }

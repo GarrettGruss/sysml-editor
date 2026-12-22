@@ -1398,7 +1398,7 @@
           "properties": {
             "project": {
               "type": "string",
-              "description": "The project to act on: its root folder or its name. Needed only when several projects are open and the call names no file or element of one."
+              "description": "Project root or name, if several are open."
             }
           },
           "additionalProperties": false
@@ -1431,7 +1431,7 @@
             },
             "project": {
               "type": "string",
-              "description": "The project to act on: its root folder or its name. Needed only when several projects are open and the call names no file or element of one."
+              "description": "Project root or name, if several are open."
             }
           },
           "additionalProperties": false
@@ -1457,7 +1457,7 @@
             },
             "project": {
               "type": "string",
-              "description": "The project to act on: its root folder or its name. Needed only when several projects are open and the call names no file or element of one."
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -1486,7 +1486,7 @@
             },
             "project": {
               "type": "string",
-              "description": "The project to act on: its root folder or its name. Needed only when several projects are open and the call names no file or element of one."
+              "description": "Project root or name, if several are open."
             }
           },
           "additionalProperties": false
@@ -1537,7 +1537,7 @@
           "properties": {
             "project": {
               "type": "string",
-              "description": "The project to act on: its root folder or its name. Needed only when several projects are open and the call names no file or element of one."
+              "description": "Project root or name, if several are open."
             }
           },
           "additionalProperties": false
@@ -1578,7 +1578,7 @@
             },
             "project": {
               "type": "string",
-              "description": "The project to act on: its root folder or its name. Needed only when several projects are open and the call names no file or element of one."
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -1616,7 +1616,7 @@
             },
             "project": {
               "type": "string",
-              "description": "The project to act on: its root folder or its name. Needed only when several projects are open and the call names no file or element of one."
+              "description": "Project root or name, if several are open."
             }
           },
           "additionalProperties": false
@@ -1671,7 +1671,7 @@
             },
             "project": {
               "type": "string",
-              "description": "The project to act on: its root folder or its name. Needed only when several projects are open and the call names no file or element of one."
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -1723,7 +1723,7 @@
             },
             "project": {
               "type": "string",
-              "description": "The project to act on: its root folder or its name. Needed only when several projects are open and the call names no file or element of one."
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -1771,7 +1771,7 @@
             },
             "project": {
               "type": "string",
-              "description": "The project to act on: its root folder or its name. Needed only when several projects are open and the call names no file or element of one."
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -1824,7 +1824,7 @@
             },
             "project": {
               "type": "string",
-              "description": "The project to act on: its root folder or its name. Needed only when several projects are open and the call names no file or element of one."
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -1872,7 +1872,7 @@
             },
             "project": {
               "type": "string",
-              "description": "The project to act on: its root folder or its name. Needed only when several projects are open and the call names no file or element of one."
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -1931,7 +1931,7 @@
             },
             "project": {
               "type": "string",
-              "description": "The project to act on: its root folder or its name. Needed only when several projects are open and the call names no file or element of one."
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -2107,7 +2107,7 @@
             },
             "project": {
               "type": "string",
-              "description": "The project to act on: its root folder or its name. Needed only when several projects are open and the call names no file or element of one."
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -2262,7 +2262,7 @@
             },
             "project": {
               "type": "string",
-              "description": "The project to act on: its root folder or its name. Needed only when several projects are open and the call names no file or element of one."
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -2327,7 +2327,7 @@
             },
             "project": {
               "type": "string",
-              "description": "The project to act on: its root folder or its name. Needed only when several projects are open and the call names no file or element of one."
+              "description": "Project root or name, if several are open."
             }
           },
           "additionalProperties": false
@@ -2364,7 +2364,7 @@
             },
             "project": {
               "type": "string",
-              "description": "The project to act on: its root folder or its name. Needed only when several projects are open and the call names no file or element of one."
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -2460,7 +2460,7 @@
             },
             "project": {
               "type": "string",
-              "description": "The project to act on: its root folder or its name. Needed only when several projects are open and the call names no file or element of one."
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -2608,7 +2608,7 @@
             },
             "project": {
               "type": "string",
-              "description": "The project to act on: its root folder or its name. Needed only when several projects are open and the call names no file or element of one."
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -2686,7 +2686,7 @@
             },
             "project": {
               "type": "string",
-              "description": "The project to act on: its root folder or its name. Needed only when several projects are open and the call names no file or element of one."
+              "description": "Project root or name, if several are open."
             }
           },
           "additionalProperties": false
@@ -2766,7 +2766,7 @@
             },
             "project": {
               "type": "string",
-              "description": "The project to act on: its root folder or its name. Needed only when several projects are open and the call names no file or element of one."
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -2813,7 +2813,7 @@
             },
             "project": {
               "type": "string",
-              "description": "The project to act on: its root folder or its name. Needed only when several projects are open and the call names no file or element of one."
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -2871,7 +2871,7 @@
             },
             "project": {
               "type": "string",
-              "description": "The project to act on: its root folder or its name. Needed only when several projects are open and the call names no file or element of one."
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -2929,7 +2929,7 @@
             },
             "project": {
               "type": "string",
-              "description": "The project to act on: its root folder or its name. Needed only when several projects are open and the call names no file or element of one."
+              "description": "Project root or name, if several are open."
             }
           },
           "additionalProperties": false
@@ -2969,7 +2969,7 @@
             },
             "project": {
               "type": "string",
-              "description": "The project to act on: its root folder or its name. Needed only when several projects are open and the call names no file or element of one."
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -3022,7 +3022,7 @@
             },
             "project": {
               "type": "string",
-              "description": "The project to act on: its root folder or its name. Needed only when several projects are open and the call names no file or element of one."
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -3072,7 +3072,7 @@
             },
             "project": {
               "type": "string",
-              "description": "The project to act on: its root folder or its name. Needed only when several projects are open and the call names no file or element of one."
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -3178,7 +3178,7 @@
             },
             "project": {
               "type": "string",
-              "description": "The project to act on: its root folder or its name. Needed only when several projects are open and the call names no file or element of one."
+              "description": "Project root or name, if several are open."
             }
           },
           "additionalProperties": false
@@ -3215,7 +3215,7 @@
             },
             "project": {
               "type": "string",
-              "description": "The project to act on: its root folder or its name. Needed only when several projects are open and the call names no file or element of one."
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -3287,7 +3287,7 @@
             },
             "project": {
               "type": "string",
-              "description": "The project to act on: its root folder or its name. Needed only when several projects are open and the call names no file or element of one."
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -3317,7 +3317,7 @@
             },
             "project": {
               "type": "string",
-              "description": "The project to act on: its root folder or its name. Needed only when several projects are open and the call names no file or element of one."
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -3357,7 +3357,7 @@
             },
             "project": {
               "type": "string",
-              "description": "The project to act on: its root folder or its name. Needed only when several projects are open and the call names no file or element of one."
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -3389,7 +3389,7 @@
             },
             "project": {
               "type": "string",
-              "description": "The project to act on: its root folder or its name. Needed only when several projects are open and the call names no file or element of one."
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -3420,7 +3420,7 @@
             },
             "project": {
               "type": "string",
-              "description": "The project to act on: its root folder or its name. Needed only when several projects are open and the call names no file or element of one."
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -3488,7 +3488,7 @@
             },
             "project": {
               "type": "string",
-              "description": "The project to act on: its root folder or its name. Needed only when several projects are open and the call names no file or element of one."
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -3523,7 +3523,7 @@
             },
             "project": {
               "type": "string",
-              "description": "The project to act on: its root folder or its name. Needed only when several projects are open and the call names no file or element of one."
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -3574,7 +3574,7 @@
             },
             "project": {
               "type": "string",
-              "description": "The project to act on: its root folder or its name. Needed only when several projects are open and the call names no file or element of one."
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -3624,7 +3624,7 @@
             },
             "project": {
               "type": "string",
-              "description": "The project to act on: its root folder or its name. Needed only when several projects are open and the call names no file or element of one."
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -3726,7 +3726,7 @@
             },
             "project": {
               "type": "string",
-              "description": "The project to act on: its root folder or its name. Needed only when several projects are open and the call names no file or element of one."
+              "description": "Project root or name, if several are open."
             }
           },
           "additionalProperties": false
@@ -3932,7 +3932,7 @@
             },
             "project": {
               "type": "string",
-              "description": "The project to act on: its root folder or its name. Needed only when several projects are open and the call names no file or element of one."
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [

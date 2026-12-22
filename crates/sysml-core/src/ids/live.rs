@@ -86,6 +86,28 @@ impl IdTable {
         self.dirty = true;
     }
 
+    /// Take over entries whose IDs this table does not have (of files it does not work on), so a
+    /// save does not remove them from the file.
+    pub fn keep(&mut self, more: Sidecar) {
+        let known = |t: &IdTable, id: &str| {
+            t.sidecar.elements.contains_key(id)
+                || t.sidecar.tombstones.contains_key(id)
+                || t.pending.contains_key(id)
+        };
+        for (id, e) in more.elements {
+            if !known(self, &id) {
+                let ids = self.rel_ids.entry(e.file.clone()).or_default();
+                ids.push(id.clone());
+                self.sidecar.elements.insert(id, e);
+            }
+        }
+        for (id, t) in more.tombstones {
+            if !known(self, &id) {
+                self.sidecar.tombstones.insert(id, t);
+            }
+        }
+    }
+
     /// Whether removed elements are still waiting out their window.
     pub fn has_pending(&self) -> bool {
         !self.pending.is_empty()
