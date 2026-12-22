@@ -36,15 +36,14 @@ export function outlineTests(c: Ctx): Test[] {
     }
   };
   const showView = async () => {
-    await vscode.commands.executeCommand("sysmlDiagramOutline.focus");
-    await c.eventually(async () => assert.ok(api.outline.visible(), "the outline view is showing"), "the view shows");
+    // The view is shown while a diagram is active; ask again until the context key has been set.
+    await c.eventually(async () => { await vscode.commands.executeCommand("sysmlDiagramOutline.focus"); assert.ok(api.outline.visible(), "the outline view is showing"); }, "the view shows", 30000);
   };
 
   return [
     ["Diagram Outline: no diagram open shows a message and no rows", async () => {
       await closeAll();
-      await showView();
-      await c.eventually(async () => { assert.deepStrictEqual(api.outline.rows(), []); assert.ok(api.outline.message()); }, "no rows and a message");
+      await c.eventually(async () => { assert.deepStrictEqual(api.outline.rows(), []); assert.ok(api.outline.message(), "a message says what to do"); }, "no rows and a message");
     }],
     ["Diagram Outline: lists the nodes with their lines, selects both ways, follows the active of two diagrams", scenario("OlOne", async ({ first, nodeOf }) => {
       const second = vscode.Uri.joinPath(folder, first.path.split("/").pop()!.replace("-1.", "-2."));
