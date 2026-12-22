@@ -248,6 +248,19 @@ export function drillDownTests(c: Ctx): Test[] {
       await api.diagram.open(parent);
       await is(parent, "the parent is shown");
 
+      // A double-click on the name of a node with a marker renames it; the node menu lists where the element is shown.
+      await api.diagram.gesture(parent, { kind: "dblclick", id: calls, area: "name" });
+      await c.eventually(async () => assert.strictEqual((await api.diagram.metrics(parent)).inlineEditor, true), "the inline rename opens");
+      assert.strictEqual(active().toString(), parent.toString(), "and no diagram");
+      await api.diagram.gesture(parent, { kind: "inline", end: "escape" });
+      const listed: string[][] = [];
+      const notify = (m: string) => { notes.push(m); };
+      api.diagram.setUi({ notify, pick: async (items: PickItem[]) => { listed.push(items.map((i) => i.label)); return undefined; } });
+      await api.diagram.gesture(parent, { kind: "contextmenu", id: calls });
+      await api.diagram.gesture(parent, { kind: "menuItem", label: "Shown In…" });
+      await c.eventually(async () => assert.ok(listed[0]?.includes("tmp-drfour-parent.sysmld"), JSON.stringify(listed)), "Shown In lists the diagrams of the element");
+      api.diagram.setUi({ notify, pick: async () => { throw new Error("no question was expected"); } });
+
       // Not in the find box, and not while a tool is active.
       await select(parent, calls);
       await api.diagram.gesture(parent, { kind: "find", query: "map", presses: 1 });

@@ -3448,7 +3448,7 @@ package PhysicalModel {
         }
     }
     part src_diagram_diagram_editor {
-        // hash: f06f9b2899f27672
+        // hash: 9784f69e1eaf3663
         @CodeRef { path = "src/diagram/diagram-editor.ts"; symbol = "src/diagram/diagram-editor"; 'language' = "typescript"; }
     }
     part src_diagram_diagram_index {
@@ -6908,7 +6908,7 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_renderer {
-        // hash: bb651222b163ce55
+        // hash: 12a34bfb52563d7e
         @CodeRef { path = "src/webview/diagram/renderer.ts"; symbol = "src/webview/diagram/renderer"; 'language' = "typescript"; }
     }
     part src_webview_diagram_route_edit {
@@ -7288,8 +7288,12 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_tools {
-        // hash: 288c18effdcfd194
+        // hash: ad1413d2e572ab81
         @CodeRef { path = "src/webview/diagram/tools.ts"; symbol = "src/webview/diagram/tools"; 'language' = "typescript"; }
+        action refusal {
+            // hash: c0872464cc35e61f
+            @CodeRef { path = "src/webview/diagram/tools.ts"; symbol = "src/webview/diagram/tools#refusal"; 'language' = "typescript"; }
+        }
     }
     part src_webview_diagram_view_input {
         // hash: 63dac32661e6c0ea
