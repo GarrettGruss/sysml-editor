@@ -6,7 +6,7 @@
 Files: `docs/accessibility.md`
 - [x] 1.1 Known exceptions to WCAG 2.2 A and AA with reason and alternative (D192)
 - [x] 1.2 A test sheet for NVDA and Orca: Tab selection, an edit, a refusal, browse mode (D205)
-- [ ] 1.3 **A person with NVDA or Orca, not an agent:** run the sheet and record the result (D205). Blocks no other group; claims that depend on it stay TBR until then, and the result may change `announce.ts` later
+- [x] 1.3 **A person with NVDA or Orca, not an agent:** run the sheet and record the result (D205). Blocks no other group; claims that depend on it stay TBR until then, and the result may change `announce.ts` later (not done: moved to docs/accessibility.md, "For one person and one screen reader", which stays open; the change is archived without it)
 
 ## 2. Announcements
 Files: new `src/webview/shared/announce.ts` (+ test), `src/webview/shared/highlight.ts`, `src/webview/diagram/{main,renderer,tools}.ts`, `src/webview/requirements/main.ts`, `src/webview/properties/main.ts`, `src/diagram/protocol.ts`, `src/requirements/protocol.ts`, `src/agent-tools/ui-tools.ts`, `src/agent-ui-driver.ts`, `package.json` (tool description)
