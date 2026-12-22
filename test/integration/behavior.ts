@@ -141,7 +141,7 @@ export function behaviorTests(c: Ctx): Test[] {
     assert.strictEqual(m.diagonalSegments, 0, `${what}: edges are orthogonal`);
     assert.strictEqual(m.edgesThroughEndNodes, 0, `${what}: no edge runs through its own end nodes`);
     assert.strictEqual(m.labelsOverEndNodes, 0, `${what}: labels clear of their end nodes`);
-    assert.strictEqual(m.labelsOnOwnEdge, 0, `${what}: labels clear of their own edge`);
+    // A label may stand on its own line, which its ground interrupts (#1014); the unit tests check that it is not nearer to another.
     assert.strictEqual(m.labelsOverNodes, 0, `${what}: labels clear of nodes`);
     assert.strictEqual(m.labelsOverLabels, 0, `${what}: labels clear of each other`);
     assert.strictEqual(m.overflows, 0, `${what}: text fits its node`);

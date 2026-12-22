@@ -98,8 +98,17 @@ Labels drawn on lines (names, guards, triggers, effects, keywords such as `«inc
 
 #### Scenario: A label is read as the name of its own line only (#1014)
 - **WHEN** a diagram has parallel lines whose labels cannot stand beside their lines clearly nearer to them than to any other line
-- **THEN** each label stands, in this order, beside its own line and clearly nearer to it than to any other; else on its own line, centred on a stretch (the line is interrupted by the label's background) where its box meets no other line, node, label or arrow head, and not within 12 px of the line's ends; else wrapped after the colon and the same two tried again; else on its own line where it covers the fewest other lines; never on a node, never nearer to another line, and a place the user gave a label stays
-- **AND** the labels of neighbouring parallel lines stand at different heights where that makes room, and the frame and the picture export contain every route and label of the diagram, also a line that runs along the outer frame
+- **THEN** each label stands, in this order, beside its own line and clearly nearer to it than to any other; else on its own line, which the label's background interrupts, where it covers no other line, label or line end, moved sideways on an upright stretch where that keeps it off the lines beside it; else there wrapped after the colon; else on its own line where it covers the least
+- **AND** no label stands on a node or nearer to another line than to its own, and a place the user gave a label stays
+
+#### Scenario: Room for the labels of parallel lines (#1014)
+- **WHEN** a layout places two nodes that face each other with two or more labelled lines between them
+- **THEN** the gap between the nodes is long enough for the labels one above the other, or for the widest label where the lines run sideways
+- **AND** two loops on one side of a node stand one above the other, each with its label, where the node is tall enough
+
+#### Scenario: Nothing outside the frame (#1014)
+- **WHEN** a line or label of the diagram lies outside the boxes of the nodes
+- **THEN** the frame and the picture export contain it
 
 #### Scenario: Turn wrapping off
 - **WHEN** the user right-clicks the label's handle and unchecks "Wrap Text"

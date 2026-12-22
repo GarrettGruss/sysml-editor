@@ -6,7 +6,7 @@
 import type { VmNode, ViewModel } from "../../diagram/view-model.js";
 import { layoutSequence } from "./sequence-layout.js";
 import { routedCrossings } from "./layout-score.js";
-import { labelSize, loopExtent, loopSidesFor, type LoopExtent } from "./loops.js";
+import { labelSize, loopExtent, loopHeight, loopSidesFor, type LoopExtent } from "./loops.js";
 import { PAD, PORT_SIZE, absoluteBoxes, describeBox, type Box, type BoxContent, type Measure, type Pt } from "./geometry.js";
 import { estimateSides, realSides, sizeNeed } from "./layout-size.js";
 import { routeTogether, unclearLabel } from "./layout-lines.js";
@@ -58,6 +58,8 @@ const SIDE_LABEL_MARGIN = 8;
  * clear of the arrowhead zones at both its ends (12 px each) and of both boxes; a 20 px gap put it on a box's border (issue 317).
  */
 const TURNED_LABEL_GAP = 48;
+/** The free piece of a line at each end of the labels that stand on parallel lines, and the room between two of them (#1014). */
+const LABEL_END = 12, LABEL_ROW = 5;
 
 const rank = (n: VmNode): number => (n.variant === "start" ? 0 : n.variant === "done" ? 2 : 1);
 const hasPos = (n: VmNode) => n.geometry?.x !== undefined || n.geometry?.y !== undefined;
@@ -453,7 +455,9 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
     const c = contentOf(n);
     const pn = portNeeds(n);
     const w = Math.max(c.w, needW, pn.w, stored ? (n.geometry?.w ?? 0) : 0);
-    const h = Math.max(c.h, needH, pn.rows > 0 ? c.headerH + pn.rows * 22 + 8 : 0, stored ? (n.geometry?.h ?? 0) : 0);
+    // A size that is stored is kept, also when the node's loops have no room to stand one above the other (#1014).
+    const loops = selfLabels.has(n.id) && stored && n.geometry?.h === undefined ? loopHeight(selfLabels.get(n.id)!, measure, loopSidesFor(vm.kind)) : 0;
+    const h = Math.max(c.h, needH, loops, pn.rows > 0 ? c.headerH + pn.rows * 22 + 8 : 0, stored ? (n.geometry?.h ?? 0) : 0);
     return { w: Math.ceil(w), h: Math.ceil(h) };
   };
 
@@ -903,11 +907,7 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
     // Inside a container, a gap whose line carries a label ELK places is already as wide as that label; the full spacing on
     // either side of the label's layer made the container far wider than its contents (issue 281).
     const labelled = pid !== undefined && !downAt(pid) && !lifted.length && edges.some((ed) => ed.labels?.length) && edges.every((ed) => (ed.labels?.length ?? 0) <= 1);
-    // Parallel lines that run down: their labels, wider than the lines are apart, stand on their lines one above the other (#1014), so the stretch is as long as that.
-    const stacked = new Map<string, number>();
-    if (pid !== undefined && downAt(pid)) for (const ed of edges) if (ed.labels?.length) { const k = [ed.sources[0], ed.targets[0]].sort().join("\u0000"); stacked.set(k, (stacked.get(k) ?? 0) + 1); }
-    const bundleGap = Math.max(0, ...[...stacked.values()].filter((n) => n > 1).map((n) => 24 + 15 * n + 4));
-    const between = String(Math.max(labelled ? 20 : Math.max(70, ...lifted.map((e) => labelSize(e.label!, measure, labelSize(e.label!, measure).w * 0.6).w + 12)), bundleGap));
+    const between = String(labelled ? 20 : Math.max(70, ...lifted.map((e) => labelSize(e.label!, measure, labelSize(e.label!, measure).w * 0.6).w + 12)));
     // The parts of a whole are kept in the whole's part order, so its composition diamonds run in that order (issue 263).
     const partsOf = new Map<string, string[]>();
     for (const ed of edges) {
@@ -1073,7 +1073,41 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
         rowH = Math.max(rowH, s.h);
       });
     }
+    roomForLabels(pid, out, sizes, routes);
     return { pos: out, routes };
+  };
+
+  /**
+   * Two or more labelled lines between two units that face each other are drawn side by side: their labels stand on them one above
+   * the other, or each in its line's row (#1014). A gap too small for that is opened: everything beyond it moves away, so no two
+   * nodes come nearer to each other.
+   */
+  const roomForLabels = (pid: string | undefined, pos: Map<string, { x: number; y: number }>, sizes: ReadonlyMap<string, { w: number; h: number }>, routes: { id: string; pts: Pt[] }[]): void => {
+    const pairs = new Map<string, { a: string; b: string; labels: { w: number; h: number }[] }>();
+    const unit = (id: string): string => byId.get(id)?.attachedTo ?? id;
+    for (const e of vm.edges) {
+      const a = unit(e.source), b = unit(e.target);
+      if (!e.label || e.fixed || a === b || !pos.has(a) || !pos.has(b)) continue;
+      const key = [a, b].sort().join("\u0000"), had = pairs.get(key) ?? { a, b, labels: [] };
+      had.labels.push(labelSize(e.label, measure));
+      pairs.set(key, had);
+    }
+    for (const { a, b, labels } of pairs.values()) for (const [at, size, across, len] of [["y", "h", "x", "w"], ["x", "w", "y", "h"]] as const) {
+      if (labels.length < 2) continue;
+      const need = 2 * LABEL_END + (at === "y" ? labels.reduce((n, l) => n + l.h + LABEL_ROW, 0) : Math.max(...labels.map((l) => l.w)));
+      const [near, far] = pos.get(a)![at] <= pos.get(b)![at] ? [a, b] : [b, a], p = pos.get(near)!, q = pos.get(far)!, from = q[at];
+      const facing = Math.min(p[across] + sizes.get(near)![len], q[across] + sizes.get(far)![len]) - Math.max(p[across], q[across]);
+      const gap = from - p[at] - sizes.get(near)![size], add = Math.ceil(need - gap);
+      if (facing < 2 * PORT_SIZE || gap <= 0 || add <= 0) continue;
+      const stay = new Set([...pos].filter(([, x]) => x[at] < from).map(([id]) => id));
+      for (const [id, x] of pos) if (!stay.has(id)) pos.set(id, { ...x, [at]: x[at] + add });
+      // A route that ends beyond the gap at a node that stays is left to the renderer.
+      for (let i = routes.length - 1; i >= 0; i--) {
+        const r = routes[i]!, e = vm.edges.find((x) => x.id === r.id)!, ends = [r.pts[0]!, r.pts.at(-1)!];
+        if ([liftTo(e.source, pid), liftTo(e.target, pid)].some((id, k) => id !== undefined && stay.has(id) === ends[k]![at] >= from)) routes.splice(i, 1);
+        else for (const w of r.pts) if (w[at] >= from) w[at] += add;
+      }
+    }
   };
 
   /**

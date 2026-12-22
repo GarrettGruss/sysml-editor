@@ -3,7 +3,6 @@
  * is nearer its own line than any other line, no two labels of different lines stack edge to edge,
  * and no label overlaps a node box other than a container of one of its ends that it lies inside, whose header still counts (#305).
  */
-import { labelsNearerToOtherLine } from "../../../test/support/label-near.js";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import ELK from "elkjs/lib/elk.bundled.js";
 import { describe, expect, it } from "vitest";
@@ -58,9 +57,10 @@ describe("edge labels belong to their own line (#302)", () => {
     const ls = [...svg.labels].filter(([id]) => !skip.has(id) && svg.routes.has(id));
     for (const [id, l] of ls) {
       const own = svg.routes.get(id)!, d = boxRouteDist(l, own);
-      // Not nearer to another line; on its own line it may touch another at its edge (#1014).
-      expect(labelsNearerToOtherLine(new Map([[id, l]]), svg.routes), `${id} label ${JSON.stringify(l)} at ${d.toFixed(1)} from its line`).toEqual([]);
-      void same;
+      for (const [oid, r] of svg.routes) {
+        if (oid === id || same(r, own)) continue;
+        expect(boxRouteDist(l, r), `${id} label ${JSON.stringify(l)} at ${d.toFixed(1)} from its line is as near ${oid}`).toBeGreaterThan(d);
+      }
     }
     const abs = absoluteBoxes(vm, lay.boxes), byId = new Map(vm.nodes.map((n) => [n.id, n] as const));
     const ancestors = (id: string) => { const out = new Set<string>(); for (let p = byId.get(id)?.parent; p; p = byId.get(p)?.parent) out.add(p); return out; };
