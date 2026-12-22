@@ -566,6 +566,44 @@ export function uiAgentTests(c: Ctx): Test[] {
       }
     })],
 
+    ["Drill-down through sysml_ui_diagram: inside and up name the open diagram, a chooser is listed and answered, and sysml_ui_state is right with two editors open", withFleet({
+      "tmp-ui-a.sysmld": { kind: "general", root: "UiFleet", nodes: nodes3 },
+      "tmp-ui-f1.sysmld": { kind: "general", root: "UiFleet::Frigate", nodes: [{ id: "n1", ref: "UiFleet::Frigate" }] },
+      "tmp-ui-f2.sysmld": { kind: "interconnection", root: "UiFleet::Frigate", nodes: [{ id: "n1", ref: "UiFleet::Frigate" }] },
+    }, async () => {
+      type Level = { label: string; button: boolean; current: boolean };
+      type Drill = { opened: string; unsaved: boolean; breadcrumb?: Level[]; markers?: string[]; prompts: { id: number; kind: string; items?: string[] }[]; selected: string[] };
+      const step = async (path: string, gesture: object) => await g(path, gesture) as unknown as Drill;
+      const a = "tmp-ui-a.sysmld";
+      const inside = await step(a, { kind: "openInside", id: "n3" });
+      assert.match(inside.opened, /Destroyer.*\.sysmld$/);
+      assert.strictEqual(inside.unsaved, true);
+      assert.deepStrictEqual(inside.breadcrumb, [{ label: "UiFleet", button: true, current: false }, { label: "Destroyer", button: false, current: true }]);
+      const up = await step(inside.opened, { kind: "goUp" });
+      assert.deepStrictEqual([up.opened, up.selected, up.unsaved], [a, ["n3"], false]);
+
+      // Two editors, side by side: each has its own path, Go Up and unsaved state.
+      const again = await step(a, { kind: "openInside", id: "n3" });
+      await vscode.commands.executeCommand("workbench.action.moveEditorToNextGroup");
+      await g(a, { kind: "select", id: "n2" });
+      let listed: ({ path: string; canGoUp: boolean; unsaved: boolean; breadcrumb: Level[] })[] = [];
+      await waitFor(async () => (listed = (await state() as unknown as { diagrams: typeof listed }).diagrams).length === 2, 15000, "both open diagrams are listed");
+      assert.deepStrictEqual(listed.map((d) => [d.path, d.canGoUp, d.unsaved, d.breadcrumb.at(-1)]).sort(), [
+        [again.opened, true, true, { label: "Destroyer", button: false, current: true }],
+        [a, false, false, { label: "UiFleet", button: false, current: true }],
+      ].sort());
+
+      // Two diagrams: the result lists the question with both, and the answer opens one.
+      const asked = await step(a, { kind: "openInside", id: "n2" });
+      assert.strictEqual(asked.opened, a);
+      assert.deepStrictEqual(asked.prompts[0]?.items, ["tmp-ui-f1.sysmld", "tmp-ui-f2.sysmld", "New diagram…"]);
+      ok(await call("sysml_ui_answer", { prompt: asked.prompts[0]!.id, pick: "tmp-ui-f2.sysmld" }), "choose a diagram");
+      await waitFor(async () => (await state()).activeEditor?.path === "tmp-ui-f2.sysmld", 15000, "the chosen diagram opens");
+      const back = await step("tmp-ui-f2.sysmld", { kind: "breadcrumb", label: "UiFleet" });
+      assert.deepStrictEqual([back.opened, back.selected], [a, ["n2"]]);
+      assert.ok(back.markers?.includes("n2"), `markers: ${JSON.stringify(back.markers)}`);
+    })],
+
     ["Tree New File and New Folder through sysml_ui_tree and sysml_ui_answer; a name in use is refused and the box stays open", withUi(async () => {
       const file = "tmp-ui-newfile.sysml", dir = "tmp-ui-newdir";
       try {

@@ -224,23 +224,31 @@ export class Tools {
     this.showRelations();
   }
 
+  /** The row the keyboard focus is on: a new drawing or answer for the same selection (the model changed) keeps it there. */
+  private focusedRow(): string | undefined {
+    return this.body.querySelector(".props-relations :focus")?.textContent ?? undefined;
+  }
+
   /** Draws the groups under the rows when they are about what the panel shows now; a stale answer is not drawn. */
-  private showRelations(): void {
+  private showRelations(focused = this.focusedRow()): void {
     this.body.querySelectorAll(".props-relations").forEach((n) => n.remove());
     const r = this.relations;
     if (!r) return;
     const current = this.shown ? this.shown.id : this.diagramShown && !this.shownEdge ? undefined : null;
     if (current === null || r.node !== current) return;
     const box = renderRelations(r, (row) => this.cb.onRelation(row));
-    if (box) this.body.append(box);
+    if (!box) return;
+    this.body.append(box);
+    if (focused !== undefined) [...box.querySelectorAll("button")].find((b) => b.textContent === focused)?.focus({ preventScroll: true });
   }
 
   /** Nothing selected: the diagram's own Properties, with its Editing section (issue 680 mockup). */
   showDiagram(vm: ViewModel): void {
+    const focused = this.focusedRow();
     this.showNothing("Select one element to edit its properties.");
     this.diagramShown = true;
     this.body.append(...this.editingSection(vm));
-    this.showRelations();
+    this.showRelations(focused);
   }
 
   /** The Editing section of the diagram's Properties: "Show quick handles" (per diagram, default on; issue 680). */
@@ -313,6 +321,7 @@ export class Tools {
   /** Show the fields of the selected frame, legend or banner. */
   setFrameSelection(vm: ViewModel, part: FramePart): void {
     this.shown = undefined;
+    this.diagramShown = false;
     this.shownEdge = undefined;
     this.inputs.clear();
     const rows: HTMLElement[] = [];

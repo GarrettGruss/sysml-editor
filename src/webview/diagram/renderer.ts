@@ -2292,7 +2292,8 @@ export class SvgRenderer implements DiagramRenderer {
         break;
       }
       case "breadcrumb":
-        throw new Error("a path level is activated in the page, not in the canvas");
+      case "relationRow":
+        throw new Error(`${g.kind} is activated in the page, not in the canvas`);
       case "key":
         this.svg.dispatchEvent(new KeyboardEvent("keydown", { key: g.key, shiftKey: !!g.shift, ctrlKey: !!g.ctrl, metaKey: !!g.meta, altKey: !!g.alt, bubbles: true, cancelable: true }));
         break;

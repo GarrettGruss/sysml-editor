@@ -212,6 +212,8 @@ export interface DiagramTestApi {
   activeUri(): string | undefined;
   /** Open Inside, Go Up or a path level is still running (a chooser waiting for its answer counts). */
   drilling(): boolean;
+  /** How many such steps were started; a gesture that started one did so before its result arrived. */
+  drillCount(): number;
   /** The drill-down state the page of this diagram last got (path, Go Up, markers, unsaved), when it has one. */
   inside(uri: vscode.Uri): InsideState | undefined;
   /** The id the panel's webview last reported under the pointer. */
@@ -269,8 +271,8 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     goUp(doc: SysmlDiagramDocument, column: vscode.ViewColumn): Promise<void>;
     shownIn(doc: SysmlDiagramDocument, element: Element): Promise<void>;
     level(doc: SysmlDiagramDocument, level: PathLevel, next: PathLevel | undefined, column: vscode.ViewColumn): Promise<void>;
-    /** A row of Connected to or Flows: open a diagram that shows the element, selected and in view (D188). */
-    showRelation(doc: SysmlDiagramDocument, qualifiedName: string, column: vscode.ViewColumn): Promise<void>;
+    /** A row of Connected to or Flows: open a diagram that shows the element (else the part it lies in), selected and in view (D188). */
+    showRelation(doc: SysmlDiagramDocument, qualifiedNames: readonly string[], column: vscode.ViewColumn): Promise<void>;
   };
   private readonly insideTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
@@ -675,6 +677,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         p.lastHash = undefined;
         p.drawn = false;
         p.lastInside = undefined;
+        p.lastRelations = undefined;
         if (p.phases) { const fields = p.phases.fields(); logEvent(this.logger, "debug", "diagram.open webview-ready", { file: this.rel(doc.uri.toString()), ...fields, visible: p.panel.visible }, p.logId); this.openTimings.set(doc.uri.toString(), { ready: fields as Record<string, number> }); p.sinceOpen = p.phases; p.phases = undefined; }
         this.rerender(doc);
         break;
@@ -690,7 +693,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         void Promise.resolve(vscode.commands.executeCommand("workbench.action.files.save")).then(() => this.scheduleInside(doc)).catch((e) => this.fail("Save", e));
         break;
       case "openRelation":
-        if (typeof m.qualifiedName === "string") this.drilling(this.drill?.showRelation(doc, m.qualifiedName, p.panel.viewColumn ?? this.activeColumn()), "Open");
+        if (typeof m.qualifiedName === "string") this.drilling(this.drill?.showRelation(doc, [m.qualifiedName, ...(typeof m.within === "string" ? [m.within] : [])], p.panel.viewColumn ?? this.activeColumn()), "Open");
         break;
       case "openLevel":
         this.drilling(this.openLevel(doc, p, m.index), "Open");
@@ -1868,12 +1871,14 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     this.show(doc, p, { ids: nodeId !== undefined ? [nodeId] : [], reveal: true, focus: true });
   }
 
-  /** Drill-down steps that are running, so that an agent waits for the diagram that opens (D189). */
+  /** Drill-down steps that are running and that were ever started, so that an agent waits for the diagram that opens (D189). */
   private drillSteps = 0;
+  private drillStarted = 0;
 
   private drilling(step: Promise<void> | undefined, what: string): void {
     if (!step) return;
     this.drillSteps++;
+    this.drillStarted++;
     void step.catch((e) => this.fail(what, e)).finally(() => { this.drillSteps--; });
   }
 
@@ -2420,6 +2425,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     selectionKey: () => this.selectionKey,
     activeUri: () => this.activeDocument()?.uri.toString(),
     drilling: () => this.drillSteps > 0,
+    drillCount: () => this.drillStarted,
     inside: (uri) => this.insideStates().find((x) => x.uri === uri.toString())?.state,
     hoverOf: (uri) => [...(this.panels.get(uri.toString()) ?? [])].map((x) => x.hover).find((h) => h !== undefined),
     edit: (uri, moves) => {

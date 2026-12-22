@@ -59,7 +59,7 @@ label.props-row.props-check { flex-direction: row; align-items: center; font-siz
 .props-notice { color: var(--vscode-errorForeground, inherit); }
 .props-goto { background: var(--vscode-button-background); color: var(--vscode-button-foreground); border: 1px solid var(--vscode-button-border, transparent); padding: 3px 10px; cursor: pointer; font-family: inherit; font-size: inherit; }
 .props-links { list-style: none; margin: 0 0 4px; padding: 0; }
-.props-link { background: none; border: 0; padding: 2px 0; color: var(--vscode-textLink-foreground); cursor: pointer; font-family: inherit; font-size: inherit; text-align: left; text-decoration: underline; }
+.props-link { overflow-wrap: anywhere; background: none; border: 0; padding: 2px 0; color: var(--vscode-textLink-foreground); cursor: pointer; font-family: inherit; font-size: inherit; text-align: left; text-decoration: underline; }
 .props-link:focus-visible { outline: 2px solid var(--vscode-focusBorder); outline-offset: 1px; }
 .props-inside { margin: 0 0 4px; }
 .inline-wrap { position: fixed; z-index: 11; box-sizing: border-box; }

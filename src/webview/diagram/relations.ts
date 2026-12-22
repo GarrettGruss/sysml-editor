@@ -21,6 +21,7 @@ export function renderRelations(state: RelationsState, onRow: (row: RelationRow)
   for (const g of state.groups) {
     const list = el("ul", "props-links");
     list.setAttribute("data-group", g.kind);
+    list.setAttribute("aria-label", g.title);
     for (const row of g.rows) {
       const li = el("li");
       const b = el("button", "props-link", rowText(row));

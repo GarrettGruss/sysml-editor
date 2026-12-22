@@ -24,7 +24,8 @@ import { occurrencesTests } from "./occurrences.js";
 import { useCaseTests } from "./use-case.js";
 import { markdownPreviewTests } from "./markdown-preview.js";
 import { elementRoots } from "./tree-util.js";
-import type { DiagramGesture as Gesture, RequirementsGesture as ReqGesture } from "../../src/ui-gestures.js";
+import type { RequirementsGesture as ReqGesture } from "../../src/ui-gestures.js";
+import type { TestGesture as Gesture } from "../../src/diagram/protocol.js";
 export type { Gesture, ReqGesture };
 
 // Structural copies of the extension's test API (importing src/ would pull the whole bundle into this compile).

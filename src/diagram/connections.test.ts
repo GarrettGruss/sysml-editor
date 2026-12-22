@@ -50,6 +50,61 @@ describe("connectionsOf", () => {
   });
 });
 
+const links = await modelOf({
+  "file:///ws/links.sysml": `package Links {
+  port def Plug { out item msg; }
+  part def Station { port plug : Plug; part desk { port jack : Plug; } }
+  part def Net {
+    part a : Station;
+    part b : Station;
+    part c;
+    part f;
+    connection one connect a.plug to b.plug;
+    connection two connect a to b;
+    interface link connect a.plug to b.desk.jack;
+    bind a.plug = c;
+    connection hub connect (a, c, f);
+    connect a to f;
+    connect a to f;
+    allocate a to c;
+    dependency from a to c;
+    flow from a.plug.msg to b.plug.msg;
+  }
+  part def Net2 :> Net { part :>> a; part :>> b; }
+  part sub : Net2;
+}`,
+});
+const at = (qn: string) => links.findByQualifiedName(`Links::${qn}`)[0]!;
+const texts = (qn: string, kind = "connection", shown: Record<string, string> = {}, outsideOnly = false) =>
+  (connectionsOf(links, at(qn), (e) => shown[e.qualifiedName ?? ""], outsideOnly).find((g) => g.kind === kind)?.rows ?? []).map((r) => `${r.name} via ${r.via}`);
+
+describe("connectionsOf through ports, bindings, interfaces and inherited connections", () => {
+  it("names the part at the other end, not the definition that declares its port, and lists every connection", () => {
+    expect(texts("Net::a").sort()).toEqual(["b via one", "b via two", "b.desk via link", "c via bind", "c via hub", "f via connect", "f via hub"]);
+  });
+
+  it("leaves out allocations and dependencies, and joins rows that would read the same", () => {
+    expect(texts("Net::c").sort()).toEqual(["a via bind", "a via hub", "f via hub"]);
+    expect(texts("Net::f").sort()).toEqual(["a via connect", "a via hub", "c via hub"]);
+  });
+
+  it("lists a flow between ports by its parts", () => {
+    expect(texts("Net::a", "flow")).toEqual(["b via flow"]);
+  });
+
+  it("selects the deepest part that is drawn, and says where an undrawn nested one lies", () => {
+    const row = (shown: Record<string, string>) => connectionsOf(links, at("Net::a"), (e) => shown[e.qualifiedName ?? ""])[0]!.rows.find((r) => r.via === "link")!;
+    expect(row({ "Links::Net::b": "n2" })).toMatchObject({ id: "n2", outside: false, qualifiedName: "Links::Net::b" });
+    expect(row({})).toMatchObject({ outside: true, qualifiedName: "Links::Station::desk", within: "Links::Net::b" });
+  });
+
+  it("gives a redefinition the connections it inherits, to the ends as they are redefined beside it", () => {
+    const rows = connectionsOf(links, at("Net2::a"), () => undefined)[0]!.rows;
+    expect(rows.find((r) => r.via === "one")!.qualifiedName).toBe("Links::Net2::b");
+    expect(rows.find((r) => r.via === "bind")!.qualifiedName).toBe("Links::Net::c");
+  });
+});
+
 describe("insideLine", () => {
   const file = (u: string) => u.split("/").pop()!;
   it("names the diagram, the definition's diagram, a new one, or nothing", () => {

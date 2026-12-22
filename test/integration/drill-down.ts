@@ -222,5 +222,79 @@ export function drillDownTests(c: Ctx): Test[] {
       assert.deepStrictEqual(files(), disk, "looking inside wrote no diagram");
       assert.strictEqual(c.tabDirty(parent), false);
     }, (pkg) => `package ${pkg} {\n  part def Queue { part slot; }\n  part def CallHandling {\n    part queue : Queue;\n    part recorder;\n  }\n  part def Centre {\n    part calls : CallHandling;\n    part map;\n    part hq;\n    connection reportLink connect calls to hq;\n  }\n}\n`)],
+
+    ["Enter, Shift+Enter, the marker and a Properties row do what Open Inside and Go Up do; Enter does nothing in the find box or with a tool active; the marker follows the files; Save clears the unsaved state", scenario("DrFour", async ({ parent, calls, notes }) => {
+      const def = uriOf("tmp-drfour-def.sysmld");
+      const press = (uri: vscode.Uri, shift = false) => api.diagram.gesture(uri, { kind: "key", key: "Enter", ...(shift ? { shift } : {}) });
+      const is = (uri: vscode.Uri, what: string) => c.eventually(async () => assert.strictEqual(active().toString(), uri.toString(), what), what, 20000);
+      const markers = (want: string[], what: string) => c.eventually(async () => assert.deepStrictEqual(api.diagram.inside(parent)?.markers, want, what), what, 20000);
+      const rows = async (uri: vscode.Uri) => ((await api.diagram.metrics(uri)).properties.relations ?? []).flatMap((g) => (g.title === "Inside" ? [] : g.rows));
+      const has = (uri: vscode.Uri, row: string) => c.eventually(async () => assert.ok((await rows(uri)).includes(row), `rows: ${JSON.stringify(await rows(uri))}`), `Properties lists ${row}`, 20000);
+      const select = async (uri: vscode.Uri, id: string) => {
+        await api.diagram.gesture(uri, { kind: "select", id });
+        await c.eventually(async () => assert.deepStrictEqual((await api.diagram.metrics(uri)).selected, [id]), "the node is selected");
+      };
+
+      // The marker follows the files while the diagram stays open.
+      await markers([], "no marker before the definition has a diagram");
+      const create = async () => { const r = await viaLm("sysml_create_diagram", { root: "DrFour::CallHandling", kind: "interconnection", path: "tmp-drfour-def.sysmld" }); assert.ok(JSON.parse(r.text).created, r.text); };
+      await create();
+      await markers([calls], "the marker appears");
+      rmSync(def.fsPath);
+      await markers([], "the marker disappears");
+      await create();
+      await markers([calls], "and appears again");
+      // The tool may have opened what it made: the steps start from the parent.
+      await api.diagram.open(parent);
+      await is(parent, "the parent is shown");
+
+      // Not in the find box, and not while a tool is active.
+      await select(parent, calls);
+      await api.diagram.gesture(parent, { kind: "find", query: "map", presses: 1 });
+      await new Promise((r) => setTimeout(r, 500));
+      assert.strictEqual(active().toString(), parent.toString(), "Enter in the find box opens nothing");
+      await api.diagram.gesture(parent, { kind: "key", key: "Escape" });
+      await select(parent, calls);
+      await api.diagram.gesture(parent, { kind: "palette", item: "connection" });
+      await press(parent);
+      await new Promise((r) => setTimeout(r, 500));
+      assert.strictEqual(active().toString(), parent.toString(), "Enter with the connection tool opens nothing");
+      await api.diagram.gesture(parent, { kind: "key", key: "Escape" });
+
+      // Enter and Shift+Enter, then the marker.
+      await select(parent, calls);
+      await press(parent);
+      await is(def, "Enter opens the definition's diagram");
+      await c.eventually(async () => assert.strictEqual(api.diagram.inside(def)?.path.at(-1)?.label, "calls : CallHandling"), "the path names the usage it was opened for", 20000);
+      await press(def, true);
+      await selectedInView(parent, calls);
+      await api.diagram.gesture(parent, { kind: "marker", id: calls });
+      await is(def, "the marker opens the same diagram");
+
+      // A row whose other end is on the diagram the user came from opens that one; one that is on this diagram is selected here.
+      await select(def, nodeOf(def, "DrFour::CallHandling::queue"));
+      await api.diagram.gesture(def, { kind: "key", key: "Escape" });
+      await has(def, "hq via reportLink (outside this diagram)");
+      await api.diagram.gesture(def, { kind: "relationRow", text: "hq via reportLink (outside this diagram)" });
+      const hq = nodeOf(parent, "DrFour::Centre::hq");
+      await selectedInView(parent, hq);
+      await has(parent, "calls via reportLink");
+      await api.diagram.gesture(parent, { kind: "relationRow", text: "calls via reportLink" });
+      await selectedInView(parent, calls);
+
+      // The other end of `far` is on no diagram: a message, and nothing opens.
+      await has(parent, "remote via far (outside this diagram)");
+      await api.diagram.gesture(parent, { kind: "relationRow", text: "remote via far (outside this diagram)" });
+      await c.eventually(async () => assert.deepStrictEqual(notes, ["No diagram shows DrFour::remote."]), "the message says that no diagram shows it");
+      assert.strictEqual(active().toString(), parent.toString());
+
+      // A new diagram is unsaved until it is saved.
+      await openInside(parent, hq);
+      const made = active();
+      await c.eventually(async () => assert.strictEqual(api.diagram.inside(made)?.unsaved, true), "the new diagram is unsaved", 20000);
+      await vscode.commands.executeCommand("workbench.action.files.save");
+      await c.eventually(async () => assert.strictEqual(api.diagram.inside(made)?.unsaved, false), "saving takes the notice away", 20000);
+      assert.ok(files().includes(made.path.split("/").pop()!), "the file is written");
+    }, (pkg) => `package ${pkg} {\n  part def CallHandling {\n    part queue;\n    part recorder;\n  }\n  part def Centre {\n    part calls : CallHandling;\n    part map;\n    part hq { part desk; }\n    connection reportLink connect calls to hq;\n    connection far connect calls to remote;\n  }\n  part remote;\n}\n`)],
   ];
 }

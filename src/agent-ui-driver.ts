@@ -357,10 +357,12 @@ export class VsCodeUiDriver implements UiDriver, vscode.Disposable {
     const uri = vscode.Uri.file(path);
     const api = this.deps.diagrams.testApi;
     await api.open(uri);
+    const steps = api.drillCount();
     const outcome = await api.gesture(uri, gesture);
-    // Open Inside, Go Up and a path level open a diagram, maybe a new tab: observe the one that is active now (D189).
+    // Open Inside, Go Up, a path level (also by Enter, a menu item or a toolbar button) open a diagram, maybe a new tab: observe the one that is
+    // active now (D189). The page asks the host for the step before it answers the gesture, so any other gesture does not wait.
     let seen = uri;
-    if (DRILL_GESTURES.has(gesture.kind)) seen = await this.afterDrill(uri);
+    if (api.drillCount() !== steps) seen = await this.afterDrill(uri);
     // A gesture that edits redraws a moment later: read until the boxes stop changing.
     let m = await api.metrics(seen);
     for (let i = 0; i < 6; i++) {
@@ -404,7 +406,6 @@ export class VsCodeUiDriver implements UiDriver, vscode.Disposable {
   private async afterDrill(asked: vscode.Uri): Promise<vscode.Uri> {
     const api = this.deps.diagrams.testApi;
     const end = Date.now() + 30_000;
-    await new Promise((r) => setTimeout(r, 50));
     while (api.drilling() && this.prompts().length === 0 && Date.now() < end) await new Promise((r) => setTimeout(r, 50));
     const active = api.activeUri();
     const now = active ? vscode.Uri.parse(active) : asked;

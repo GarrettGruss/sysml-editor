@@ -121,7 +121,8 @@ export type { ConnectRelation, NodeCommand };
 export type AlignCommand = "alignLeft" | "alignRight" | "alignTop" | "alignBottom" | "alignCenter" | "alignMiddle" | "distributeHorizontal" | "distributeVertical" | "arrangeRow" | "arrangeColumn" | "arrangeGrid" | "sameWidth" | "sameHeight" | "sameSize";
 export type DiagramCommand = "autoLayout" | "fit" | "zoomIn" | "zoomOut" | "selectAll" | "toggleSnap" | "toggleHelperLines" | AlignCommand;
 
-export type TestGesture = DiagramGesture;
+/** `relationRow`: click the row of Connected to or Flows in Properties with this text (integration tests only). */
+export type TestGesture = DiagramGesture | { kind: "relationRow"; text: string };
 
 export type HostToWebview =
   /** `generation` is the document generation (bumped by every load); the webview echoes it in its edits so stale ones can be dropped. */
@@ -305,6 +306,8 @@ export interface RelationRow {
   outside: boolean;
   /** The node of the other end when it is on the diagram. */
   id?: string;
+  /** Not on the diagram and nested (`hq.desk`): the outer part, which a diagram may show instead. */
+  within?: string;
 }
 
 export interface RelationGroup { kind: "connection" | "flow"; title: string; rows: RelationRow[] }
@@ -339,7 +342,7 @@ export type WebviewToHost =
   | { type: "saveDiagram" }
   | { type: "openLevel"; index: number }
   /** A row of Connected to or Flows whose other end is not on the diagram: open a diagram that shows it, selected (D188). */
-  | { type: "openRelation"; qualifiedName: string }
+  | { type: "openRelation"; qualifiedName: string; within?: string }
   /** The first drawing is done: layout and render times in ms (webview clock). */
   | { type: "rendered"; layoutMs: number; renderMs: number }
   /** Positions the webview computed for nodes that had none (relative to the parent node), and routes for edges. */

@@ -85,9 +85,9 @@ const renderer = new SvgRenderer(document.body, measure, {
   onOpenInside: (id) => post({ type: "openInside", ...(id !== undefined ? { id } : {}) }),
   onGoUp: () => post({ type: "goUp" }),
   onRelation: (row) => {
-    if (row.id === undefined) return post({ type: "openRelation", qualifiedName: row.qualifiedName });
-    // The other end is on this diagram: select it, in view, and tell the host as a click would.
-    renderer.select([row.id], true, false);
+    if (row.id === undefined) return post({ type: "openRelation", qualifiedName: row.qualifiedName, ...(row.within !== undefined ? { within: row.within } : {}) });
+    // The other end is on this diagram: select it, in view, and tell the host as a click would. The panel is drawn again without this row, so the canvas takes the focus.
+    renderer.select([row.id], true, true);
     post({ type: "selection", ids: [row.id] });
     refreshStrip();
   },
@@ -483,6 +483,14 @@ window.addEventListener("message", (ev: MessageEvent<HostToWebview>) => {
     case "testGesture":
       queue = queue
         .then(async () => {
+          if (m.gesture.kind === "relationRow") {
+            const text = m.gesture.text;
+            const row = [...document.querySelectorAll<HTMLButtonElement>(".props-link")].find((x) => x.textContent === text);
+            if (!row) throw new Error(`no row "${text}" in Properties`);
+            row.click();
+            post({ type: "gestureResult", requestId: m.requestId });
+            return;
+          }
           if (m.gesture.kind === "breadcrumb") {
             const label = m.gesture.label;
             const b = [...strip.querySelectorAll<HTMLButtonElement>(".drill-level")].find((x) => x.textContent === label);
