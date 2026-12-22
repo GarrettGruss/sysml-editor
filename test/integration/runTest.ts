@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { downloadAndUnzipVSCode, resolveCliArgsFromVSCodeExecutablePath, runTests } from "@vscode/test-electron";
@@ -117,7 +117,7 @@ async function runRustCore(version: string, root: string): Promise<void> {
   });
 }
 
-/** A window with several projects (`SYSML_PROJECTS=1`): `app` depends on `lib`; `other` is a copy of `lib`, element IDs included. */
+/** A window with several projects (`SYSML_PROJECTS=1`): `app` depends on `lib`; `other` is a copy of `lib`, element IDs included; `solo` stands alone. */
 async function runProjects(version: string, root: string): Promise<void> {
   const tmp = mkdtempSync(path.join(os.tmpdir(), "sysml-projects-"));
   const workspace = path.join(tmp, "ws");
@@ -125,13 +125,16 @@ async function runProjects(version: string, root: string): Promise<void> {
   const diagram = (rootName: string, source: string, refs: string[]) =>
     JSON.stringify({ version: 1, kind: "general", root: rootName, sources: [source], nodes: refs.map((ref, i) => ({ id: `n${i}`, ref, x: 40 + 260 * i, y: 40 })), edges: [] }, null, 2) + "\n";
   const manifest = (name: string, deps = "") => `[project]\nname = "${name}"\nversion = "0.1.0"\n${deps}`;
-  for (const p of ["lib", "app"]) mkdirSync(path.join(workspace, p), { recursive: true });
+  for (const p of ["lib", "app", "solo"]) mkdirSync(path.join(workspace, p), { recursive: true });
   const write = (f: string, text: string) => writeFileSync(path.join(workspace, f), text);
   write("lib/sysml.toml", manifest("lib"));
-  write("lib/lib.sysml", "package Vehicle {\n  part def Engin {\n    part piston;\n  }\n  part def Wheel;\n}\n");
+  write("lib/lib.sysml", "package Vehicle {\n  part def Engin {\n    doc /* own piston */\n    part piston;\n  }\n  part def Wheel;\n  part def Axle;\n  requirement <'L-1'> speed {\n    doc /* It shall be fast. */\n  }\n}\n");
   write("app/sysml.toml", manifest("app", '\n[dependencies]\nlib = { path = "../lib" }\n'));
   write("app/app.sysml", "package App {\n  private import Vehicle::*;\n  part def Car {\n    part engine : Engine;\n    part wheel : Wheel;\n  }\n  part spare : Engine;\n}\n");
-  write("app/d.sysmld", diagram("App", "app/app.sysml", ["App::Car", "Vehicle::Engine"]));
+  write("app/d.sysmld", diagram("App", "app/app.sysml", ["App::Car", "Vehicle::Engine", "Vehicle::Wheel"]));
+  write("app/car.sysmld", diagram("App::Car", "app/app.sysml", ["App::Car", "App::Car::engine"]));
+  write("solo/sysml.toml", manifest("solo"));
+  write("solo/solo.sysml", "package Solo {\n  part def Sail;\n}\n");
   // A rename by the CLI writes the ID file that the copy then shares.
   const exe = ["release", "debug"].map((p) => path.join(root, "target", p, process.platform === "win32" ? "sysml.exe" : "sysml")).find((p) => existsSync(p));
   if (!exe) throw new Error("no sysml binary in target/ (npm run build)");
@@ -139,7 +142,12 @@ async function runProjects(version: string, root: string): Promise<void> {
   if (cli.status !== 0) throw new Error(`the ID file could not be made: ${cli.stdout}${cli.stderr}`);
   cpSync(path.join(workspace, "lib"), path.join(workspace, "other"), { recursive: true });
   write("other/sysml.toml", manifest("other"));
-  for (const p of ["lib", "other"]) write(`${p}/d.sysmld`, diagram("Vehicle", `${p}/lib.sysml`, ["Vehicle::Engine", "Vehicle::Wheel"]));
+  // The copy went its own way since: the views tell it from `lib` by this.
+  write("other/lib.sysml", readFileSync(path.join(workspace, "lib/lib.sysml"), "utf8").replace("own piston", "copied piston").replace("L-1", "O-1").replace(/\}\s*$/, "  part def Rudder;\n}\n"));
+  for (const p of ["lib", "other"]) {
+    write(`${p}/d.sysmld`, diagram("Vehicle", `${p}/lib.sysml`, ["Vehicle::Engine", "Vehicle::Wheel"]));
+    write(`${p}/engine.sysmld`, diagram("Vehicle::Engine", `${p}/lib.sysml`, ["Vehicle::Engine"]));
+  }
   disableLocalHistory(userData);
   await runTests({
     version,

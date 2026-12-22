@@ -153,6 +153,8 @@ interface Doc {
 const range = (r: RangeDto): SourceRange => ({ start: { ...r.start }, end: { ...r.end } });
 
 export class ServerIndex implements ModelReader {
+  /** Set by `ModelReaders` when the workspace has several projects. */
+  explainMissing?: (qn: string) => string | undefined;
   private readonly docs = new Map<string, Doc>();
   /** The index whose library documents this one reads (`ServerIndexOptions.libraryFrom`). */
   private readonly lib: ServerIndex | undefined;

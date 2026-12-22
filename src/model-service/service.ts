@@ -405,12 +405,12 @@ export class ModelService {
   }
 
   /** With the Rust core: the server plans (`model/plan`). */
-  private srv(op: ServerIntent | ServerIntent[], closed: readonly LoadedDiagram[] = []): Promise<PlanResult> {
+  private srv(op: ServerIntent | ServerIntent[], closed: readonly LoadedDiagram[] = [], chosen?: string): Promise<PlanResult> {
     // With several projects the plan names the project of the file it edits: an element of an open dependency is planned in its
     // own project, also when the edit is made from a dependent (D246).
     const els = referencedElements(op);
     const at = this.homeOf(this.planUris, els) ?? this.planUris[0];
-    const project = at === undefined ? undefined : projectOf(this.index, at);
+    const project = chosen ?? (at === undefined ? undefined : projectOf(this.index, at));
     if (at !== undefined && project !== undefined) {
       const named = (e: Element) => `'${e.name ?? e.kind}' is in project ${projectName(this.index, e)}`;
       const moves = !Array.isArray(op) && ["moveMember", "nest", "duplicate"].includes(op.op);
@@ -910,10 +910,10 @@ export class ModelService {
   }
 
   /** Find and Replace in Model: the list of planned changes (nothing is changed). */
-  previewFindReplace(o: FindReplaceOptions): Promise<FindReplaceResult> {
+  previewFindReplace(o: FindReplaceOptions, project?: string): Promise<FindReplaceResult> {
     return this.serial(async () => {
       await this.host.sync();
-      return (await this.host.serverPreview({ kind: "findReplace", options: o, diagrams: [] })) as FindReplaceResult;
+      return (await this.host.serverPreview({ kind: "findReplace", options: o, ...(project !== undefined ? { project } : {}), diagrams: [] })) as FindReplaceResult;
     });
   }
 
@@ -921,10 +921,11 @@ export class ModelService {
    * Apply a find and replace as ONE edit (one undo entry, saved at once): names (declarations, references and
    * diagram files) and, when asked, documentation text. `only` limits it to the checked items of the preview.
    */
-  findReplace(o: FindReplaceOptions, only?: ReadonlySet<string>, origin?: Origin): Promise<OpResult> {
+  findReplace(o: FindReplaceOptions, only?: ReadonlySet<string>, origin?: Origin, project?: string): Promise<OpResult> {
+    // Without a scope the server refuses with several projects: the caller names the project (D244).
     return this.serial(() =>
       this.run(
-        async () => (this.srv({ op: "findReplace", find: o.find, replace: o.replace, ...(o.scope ? { scope: o.scope } : {}), ...(o.matchCase !== undefined ? { matchCase: o.matchCase } : {}), ...(o.wholeWord !== undefined ? { wholeWord: o.wholeWord } : {}), ...(only ? { only: [...only] } : {}) }, await this.host.closedDiagrams())),
+        async () => (this.srv({ op: "findReplace", find: o.find, replace: o.replace, ...(o.scope ? { scope: o.scope } : {}), ...(o.matchCase !== undefined ? { matchCase: o.matchCase } : {}), ...(o.wholeWord !== undefined ? { wholeWord: o.wholeWord } : {}), ...(only ? { only: [...only] } : {}) }, await this.host.closedDiagrams(), project)),
         () => ({ extra: {} }),
         origin,
         () => [],

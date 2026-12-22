@@ -152,6 +152,7 @@ function drawNodeBody(n: VmNode, b: Box, o: SvgOptions, measure: Measure, select
   const dash = warn || n.dashed ? ' stroke-dasharray="5 3"' : "";
   const sw = n.shape === "requirement" ? ' stroke-width="1.5"' : "";
   let g = `<g data-node="${esc(n.id)}" data-shape="${n.shape}" role="img" aria-label="${esc(nodeName(n) + (inh ? " (inherited from " + n.inherited!.from + ")" : ""))}"${inh ? ' data-inherited="true"' : ""}${selected ? ' data-selected="true" aria-current="true"' : ""} transform="translate(${f(b.x)} ${f(b.y)})">`;
+  if (warn && n.tooltip) g += `<title>${esc(n.tooltip)}</title>`;
   if (n.shape === "port") {
     if (n.tooltip) g = g.replace(/^<g /, `<g data-pin="${esc(n.pin?.direction ?? "")}" `) + `<title>${esc(n.tooltip)}</title>`;
     g += `<rect width="${f(b.w)}" height="${f(b.h)}"${dash}${paint(o, fill, stroke)}/>`;
