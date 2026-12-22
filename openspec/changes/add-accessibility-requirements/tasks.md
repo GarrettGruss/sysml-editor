@@ -47,13 +47,13 @@ Files: `src/webview/diagram/tools.ts`, `src/diagram/connections.ts` (+ tests), `
 
 ## 9. Panels and targets
 Files: new `src/webview/diagram/panels.ts` (+ test), `src/webview/diagram/{main,tools,renderer}.ts`, `src/webview/diagram/diagram.css`, `src/diagram/commands.ts`, `src/diagram/protocol.ts`, `package.json` (commands)
-- [ ] 9.1 Toggle buttons, edges that resize, commands; notices visible with Properties hidden (D199)
-- [ ] 9.2 24 px targets, reduced motion (D200)
+- [x] 9.1 Toggle buttons, edges that resize, commands; notices visible with Properties hidden (D199)
+- [x] 9.2 24 px targets, reduced motion (D200)
 
 ## 10. Loading, empty and shortcut list
 Files: `src/webview/diagram/main.ts`, new `src/webview/diagram/shortcuts.ts` (+ test), `src/webview/diagram/diagram.css`, `src/diagram/commands.ts`, `src/diagram/protocol.ts`, `package.json` (command), `media/walkthroughs/`, new `docs/diagram-keyboard.md`
-- [ ] 10.1 "Laying out…" and the empty message (D201)
-- [ ] 10.2 `sysml.diagram.showShortcuts` and `?`, from the table of `keymap.ts`; docs page and the test that compares them
+- [x] 10.1 "Laying out…" and the empty message (D201)
+- [x] 10.2 `sysml.diagram.showShortcuts` and `?`, from the table of `keymap.ts`; docs page and the test that compares them
 
 ## 11. Exports, preview and requirements editor
 Files: `src/webview/diagram/svg.ts` (`wrapStandalone`, + tests and snapshots), `src/webview/markdown/preview.ts`, `src/webview/markdown/preview.css`, `src/webview/requirements/{matrix-view,doc-menu,main}.ts`, `src/webview/requirements/requirements.css`
@@ -63,6 +63,7 @@ Files: `src/webview/diagram/svg.ts` (`wrapStandalone`, + tests and snapshots), `
 
 ## 12. Automated checks in CI
 Files: `package.json` and `package-lock.json` (devDependency `axe-core`), new `test/integration/accessibility.ts`, `test/integration/index.ts`, `test/integration/pointer.ts` (shared DevTools client), `THIRD-PARTY-NOTICES.md`
-- [ ] 12.1 axe-core as a development dependency, licence recorded (D203)
-- [ ] 12.2 Checker in each webview and theme kind (D204)
-- [ ] 12.3 Keyboard-only scenario (D204)
+- [x] 12.1 axe-core as a development dependency, licence recorded (D203)
+- [x] 12.2 Checker in each webview and theme kind (D204)
+- [x] 12.3 Keyboard-only scenario (D204)
+- [x] 12.4 The scenarios of the spec that need focus, a layout or time, in a headless browser (`test/page/diagram.page.test.ts`, `test/page/requirements.page.test.ts`)

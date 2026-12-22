@@ -599,6 +599,24 @@
         "enablement": "sysml.diagramActive"
       },
       {
+        "command": "sysml.diagram.togglePalette",
+        "title": "Diagram: Toggle Palette",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
+        "command": "sysml.diagram.toggleProperties",
+        "title": "Diagram: Toggle Properties",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
+        "command": "sysml.diagram.showShortcuts",
+        "title": "Diagram: Keyboard Shortcuts",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
         "command": "sysml.diagram.toggleLegend",
         "title": "Toggle Legend",
         "category": "SysML",
@@ -1139,6 +1157,18 @@
         },
         {
           "command": "sysml.diagram.toggleHelperLines",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.togglePalette",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.toggleProperties",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.showShortcuts",
           "when": "sysml.diagramActive"
         },
         {

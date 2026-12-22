@@ -46,7 +46,7 @@ import type { DiagramFileIndex } from "./diagram-index.js";
 import { draggedOf, type Dragged, type InsideState, type RelationsState } from "./protocol.js";
 import { connectionsOf, insideLine, relationshipGroups } from "./connections.js";
 import { shownInOthers } from "./shown-in.js";
-import type { BarSummary, DiagramCommand, DiagramEdit, HostToWebview, ModelIntent, NodeCommand, PngTheme, TestGesture, WebviewToHost } from "./protocol.js";
+import type { BarSummary, DiagramCommand, DiagramEdit, HostToWebview, ModelIntent, NodeCommand, PanelView, PngTheme, TestGesture, WebviewToHost } from "./protocol.js";
 import type { DragReport } from "../ui-gestures.js";
 import { applyUpdates, relink, type ReferenceUpdate } from "./reconcile.js";
 import { OpenPhases } from "./open-phases.js";
@@ -303,6 +303,9 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   /** The model of the project that holds the diagram's file: a diagram resolves there, dependencies included (D243). */
   private ix(doc: { uri: vscode.Uri }): ModelReader { return readerFor(this.reader.index, doc.uri.toString()); }
   private get readReady(): Promise<void> { return this.reader.ready; }
+
+  /** The user's palette and Properties choices, for all diagrams and across restarts (D199); set by the extension. */
+  panelViews?: { get(): PanelView; save(view: PanelView): void };
 
   constructor(private readonly extensionUri: vscode.Uri, private readonly log: (m: string) => void = () => {}, private readonly logger: Logger = noopLogger, private readonly reader: { readonly ready: Promise<void>; readonly index: ModelReader }) {
     this.subs.push(this.readIndex.onDidChange(() => this.scheduleRefresh()), this._onDidChange, this._onOutline);
@@ -750,7 +753,12 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         p.lastInside = undefined;
         p.lastRelations = undefined;
         if (p.phases) { const fields = p.phases.fields(); logEvent(this.logger, "debug", "diagram.open webview-ready", { file: this.rel(doc.uri.toString()), ...fields, visible: p.panel.visible }, p.logId); this.openTimings.set(doc.uri.toString(), { ready: fields as Record<string, number> }); p.sinceOpen = p.phases; p.phases = undefined; }
+        if (this.panelViews) this.post(p, { type: "panels", view: this.panelViews.get() });
         this.rerender(doc);
+        break;
+      case "panels":
+        this.panelViews?.save(m.view);
+        for (const set of this.panels.values()) for (const q of set) if (q !== p && q.ready) this.post(q, { type: "panels", view: m.view });
         break;
       case "openInside":
         this.drilling(this.drill?.openInside(doc, m.id, p.panel.viewColumn ?? this.activeColumn()), "Open Inside");

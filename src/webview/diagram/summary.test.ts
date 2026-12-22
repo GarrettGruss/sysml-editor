@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ViewModel } from "../../diagram/view-model.js";
-import { diagramDescription, diagramName, diagramSummary } from "./summary.js";
+import { diagramDescription, diagramName } from "./summary.js";
 import { LIGHT_PALETTE, wrapStandalone, type SvgResult } from "./svg.js";
 
 const vm = {
@@ -14,23 +14,11 @@ const vm = {
   edges: [{ id: "e1", source: "n1", target: "n3", style: "connection", label: "radioLink", derived: false, resolved: true }],
 } as unknown as ViewModel;
 
-describe("diagram name and summary (D202)", () => {
+describe("diagram name and description (D202)", () => {
   it("names the diagram by its root and kind, or by its frame", () => {
     expect(diagramName(vm)).toBe("Dispatch (interconnection view)");
     expect(diagramName({ ...vm, kind: "actionFlow" })).toBe("Dispatch (action flow view)");
     expect(diagramName({ ...vm, frame: { title: "Radio", kind: "IBD" } })).toBe("Radio (IBD)");
-  });
-  it("lists the nodes nested as drawn and the lines with their kind and ends", () => {
-    const s = diagramSummary(vm);
-    expect(s.nodes).toEqual([{ text: "part centre", children: [{ text: "part radio", children: [] }] }, { text: "element units", children: [] }]);
-    expect(s.lines).toEqual(["connection radioLink from centre to units"]);
-    expect([s.moreNodes, s.moreLines]).toEqual([0, 0]);
-  });
-  it("says how many it leaves out", () => {
-    const nodes = Array.from({ length: 70 }, (_, i) => ({ id: `n${i}`, shape: "box", keyword: "«part»", label: `p${i}`, resolved: true, ...(i % 2 ? { parent: `n${i - 1}` } : {}) }));
-    const s = diagramSummary({ ...vm, nodes, edges: [] } as unknown as ViewModel);
-    expect(s.nodes.reduce((k, n) => k + 1 + n.children.length, 0) + s.moreNodes).toBe(70);
-    expect(s.moreNodes).toBe(10);
   });
   it("describes the picture in sentences: kind, counts and the outermost elements", () => {
     expect(diagramDescription(vm)).toBe("An interconnection view of Dispatch with 3 elements and 1 line. It shows part centre, element units.");

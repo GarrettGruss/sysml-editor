@@ -495,20 +495,8 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__diagram__groups {
-        // hash: 4184dba5b2090fcf
+        // hash: 52c614d248ec6f33
         @CodeRef { path = "crates/sysml-core/src/diagram/groups.rs"; symbol = "crates::sysml-core::diagram::groups"; 'language' = "rust"; }
-        action is_strategy {
-            // hash: 830c036ec14072d1
-            @CodeRef { path = "crates/sysml-core/src/diagram/groups.rs"; symbol = "crates::sysml-core::diagram::groups::is_strategy"; 'language' = "rust"; }
-        }
-        action join_group {
-            // hash: 4b8554eabe9d2bd2
-            @CodeRef { path = "crates/sysml-core/src/diagram/groups.rs"; symbol = "crates::sysml-core::diagram::groups::join_group"; 'language' = "rust"; }
-        }
-        action no_such_group {
-            // hash: 5fd9a1d2f7a1c238
-            @CodeRef { path = "crates/sysml-core/src/diagram/groups.rs"; symbol = "crates::sysml-core::diagram::groups::no_such_group"; 'language' = "rust"; }
-        }
         action problems {
             // hash: 62eb59f9332b6616
             @CodeRef { path = "crates/sysml-core/src/diagram/groups.rs"; symbol = "crates::sysml-core::diagram::groups::problems"; 'language' = "rust"; }
@@ -516,10 +504,6 @@ package PhysicalModel {
         action raw {
             // hash: 3cdfd8b6dba69fe9
             @CodeRef { path = "crates/sysml-core/src/diagram/groups.rs"; symbol = "crates::sysml-core::diagram::groups::raw"; 'language' = "rust"; }
-        }
-        action unknown_strategy {
-            // hash: fbf3a496a7a371c0
-            @CodeRef { path = "crates/sysml-core/src/diagram/groups.rs"; symbol = "crates::sysml-core::diagram::groups::unknown_strategy"; 'language' = "rust"; }
         }
         action without_nodes {
             // hash: 812340c846d7b776
@@ -2295,7 +2279,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__tools__diagram_tools {
-        // hash: 833faf9ca23496b4
+        // hash: e932d6a7e531b145
         @CodeRef { path = "crates/sysml-core/src/tools/diagram_tools.rs"; symbol = "crates::sysml-core::tools::diagram_tools"; 'language' = "rust"; }
         action active_aspect {
             // hash: e8292dabe5819c05
@@ -2407,10 +2391,10 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__tools__diagram_tools__list {
-        // hash: 604f2fdd7b9e2185
+        // hash: 8267063b59610320
         @CodeRef { path = "crates/sysml-core/src/tools/diagram_tools/list.rs"; symbol = "crates::sysml-core::tools::diagram_tools::list"; 'language' = "rust"; }
         action build_tool {
-            // hash: 65c7a0bd91854f0e
+            // hash: 08e2ed5b6ba32965
             @CodeRef { path = "crates/sysml-core/src/tools/diagram_tools/list.rs"; symbol = "crates::sysml-core::tools::diagram_tools::list::build_tool"; 'language' = "rust"; }
         }
         action list_build {
@@ -3251,7 +3235,7 @@ package PhysicalModel {
         @CodeRef { path = "src/agent-tools/tools.ts"; symbol = "src/agent-tools/tools"; 'language' = "typescript"; }
     }
     part src_agent_tools_types {
-        // hash: 2275e5c0d42dd51e
+        // hash: ee484b9ee834c0a0
         @CodeRef { path = "src/agent-tools/types.ts"; symbol = "src/agent-tools/types"; 'language' = "typescript"; }
     }
     part src_agent_tools_ui_driver {
@@ -3652,11 +3636,11 @@ package PhysicalModel {
         }
     }
     part src_diagram_agent_service {
-        // hash: d50700ab57b6c7c2
+        // hash: 73ac3be80d51fbc8
         @CodeRef { path = "src/diagram/agent-service.ts"; symbol = "src/diagram/agent-service"; 'language' = "typescript"; }
     }
     part src_diagram_agent_diagram_tools {
-        // hash: a9efe9be54d62fe3
+        // hash: 764e063b72b2af1d
         @CodeRef { path = "src/diagram/agent/diagram-tools.ts"; symbol = "src/diagram/agent/diagram-tools"; 'language' = "typescript"; }
         action barLine {
             // hash: 276949d457d13212
@@ -3740,7 +3724,7 @@ package PhysicalModel {
         }
     }
     part src_diagram_build_diagrams {
-        // hash: 0d467000780e5f4a
+        // hash: ea7c055324facf72
         @CodeRef { path = "src/diagram/build-diagrams.ts"; symbol = "src/diagram/build-diagrams"; 'language' = "typescript"; }
         action buildDiagrams {
             // hash: 30126cdd0adcd055
@@ -3772,7 +3756,7 @@ package PhysicalModel {
         }
     }
     part src_diagram_commands {
-        // hash: 2c796db72acc33b8
+        // hash: 77dfde432edd758e
         @CodeRef { path = "src/diagram/commands.ts"; symbol = "src/diagram/commands"; 'language' = "typescript"; }
         action addToActiveDiagram {
             // hash: 69a8f21c396e784e
@@ -3807,7 +3791,7 @@ package PhysicalModel {
             @CodeRef { path = "src/diagram/commands.ts"; symbol = "src/diagram/commands#openShownPlace"; 'language' = "typescript"; }
         }
         action registerDiagramCommands {
-            // hash: 6b0c2a95691b9cc3
+            // hash: f8954b633c749bf3
             @CodeRef { path = "src/diagram/commands.ts"; symbol = "src/diagram/commands#registerDiagramCommands"; 'language' = "typescript"; }
         }
         action showInDiagram {
@@ -3912,7 +3896,7 @@ package PhysicalModel {
         }
     }
     part src_diagram_diagram_editor {
-        // hash: d7c1396316c88184
+        // hash: ec78eef2315f60a2
         @CodeRef { path = "src/diagram/diagram-editor.ts"; symbol = "src/diagram/diagram-editor"; 'language' = "typescript"; }
     }
     part src_diagram_diagram_index {
@@ -3920,10 +3904,10 @@ package PhysicalModel {
         @CodeRef { path = "src/diagram/diagram-index.ts"; symbol = "src/diagram/diagram-index"; 'language' = "typescript"; }
     }
     part src_diagram_edits {
-        // hash: 2edac420f1d1b51c
+        // hash: 4f184ff7b79d59b3
         @CodeRef { path = "src/diagram/edits.ts"; symbol = "src/diagram/edits"; 'language' = "typescript"; }
         action applyAutoLayout {
-            // hash: bc1edb64abc9db4f
+            // hash: cfdff1c2276ac9e4
             @CodeRef { path = "src/diagram/edits.ts"; symbol = "src/diagram/edits#applyAutoLayout"; 'language' = "typescript"; }
         }
         action applyBoxPatches {
@@ -4166,7 +4150,7 @@ package PhysicalModel {
         }
     }
     part src_diagram_outline {
-        // hash: beee2874cc1231a6
+        // hash: 1937399e9a7bf820
         @CodeRef { path = "src/diagram/outline.ts"; symbol = "src/diagram/outline"; 'language' = "typescript"; }
         action buildOutline {
             // hash: ace0fe09be29d98a
@@ -4214,7 +4198,7 @@ package PhysicalModel {
         }
     }
     part src_diagram_protocol {
-        // hash: 4d686625fa71995d
+        // hash: b5da17e170d434ba
         @CodeRef { path = "src/diagram/protocol.ts"; symbol = "src/diagram/protocol"; 'language' = "typescript"; }
     }
     part src_diagram_read_settled {
@@ -4450,7 +4434,7 @@ package PhysicalModel {
         }
     }
     part src_diagram_spoken {
-        // hash: 9eeec34ee68c2d95
+        // hash: 05ed0601996ed151
         @CodeRef { path = "src/diagram/spoken.ts"; symbol = "src/diagram/spoken"; 'language' = "typescript"; }
         action commandDone {
             // hash: 02dd93ae0cd24cfe
@@ -4469,7 +4453,7 @@ package PhysicalModel {
             @CodeRef { path = "src/diagram/spoken.ts"; symbol = "src/diagram/spoken#describeOffset"; 'language' = "typescript"; }
         }
         action edgeName {
-            // hash: 407f82902a76a4fb
+            // hash: 145a5619f9925135
             @CodeRef { path = "src/diagram/spoken.ts"; symbol = "src/diagram/spoken#edgeName"; 'language' = "typescript"; }
         }
         action editWords {
@@ -4626,10 +4610,10 @@ package PhysicalModel {
         }
     }
     part src_diagram_view_model {
-        // hash: 09ba9d19de8bb1df
+        // hash: 6ef55567c85a30d6
         @CodeRef { path = "src/diagram/view-model.ts"; symbol = "src/diagram/view-model"; 'language' = "typescript"; }
         action buildViewModel {
-            // hash: f8a58f6100a04c04
+            // hash: dacfe11802833108
             @CodeRef { path = "src/diagram/view-model.ts"; symbol = "src/diagram/view-model#buildViewModel"; 'language' = "typescript"; }
         }
         action edgeStyleOf {
@@ -5094,10 +5078,10 @@ package PhysicalModel {
         }
     }
     part src_extension {
-        // hash: 3f1b28b64764b861
+        // hash: 619d66e4cda49e49
         @CodeRef { path = "src/extension.ts"; symbol = "src/extension"; 'language' = "typescript"; }
         action activate {
-            // hash: fc0230a326e2d4cf
+            // hash: 3e2b87b811d72837
             @CodeRef { path = "src/extension.ts"; symbol = "src/extension#activate"; 'language' = "typescript"; }
         }
         action deactivate {
@@ -5843,39 +5827,19 @@ package PhysicalModel {
         }
     }
     part src_shared_diagram_groups {
-        // hash: 5a1eadcb843da12f
+        // hash: 2036a089c0a0e26f
         @CodeRef { path = "src/shared/diagram-groups.ts"; symbol = "src/shared/diagram-groups"; 'language' = "typescript"; }
         action groupsWithout {
             // hash: 39a0ded56237cb05
             @CodeRef { path = "src/shared/diagram-groups.ts"; symbol = "src/shared/diagram-groups#groupsWithout"; 'language' = "typescript"; }
         }
-        action isLayoutStrategy {
-            // hash: e93d1eda97d581aa
-            @CodeRef { path = "src/shared/diagram-groups.ts"; symbol = "src/shared/diagram-groups#isLayoutStrategy"; 'language' = "typescript"; }
-        }
-        action joinGroup {
-            // hash: 29466833ca762f9d
-            @CodeRef { path = "src/shared/diagram-groups.ts"; symbol = "src/shared/diagram-groups#joinGroup"; 'language' = "typescript"; }
-        }
-        action noSuchGroup {
-            // hash: 508f2f3d07895589
-            @CodeRef { path = "src/shared/diagram-groups.ts"; symbol = "src/shared/diagram-groups#noSuchGroup"; 'language' = "typescript"; }
-        }
         action readGroups {
             // hash: 106807b41a00d6ae
             @CodeRef { path = "src/shared/diagram-groups.ts"; symbol = "src/shared/diagram-groups#readGroups"; 'language' = "typescript"; }
         }
-        action readGroupsArgument {
-            // hash: 2d0cf617da007ad3
-            @CodeRef { path = "src/shared/diagram-groups.ts"; symbol = "src/shared/diagram-groups#readGroupsArgument"; 'language' = "typescript"; }
-        }
         action resolveGroups {
             // hash: c02846959d9fe420
             @CodeRef { path = "src/shared/diagram-groups.ts"; symbol = "src/shared/diagram-groups#resolveGroups"; 'language' = "typescript"; }
-        }
-        action unknownStrategy {
-            // hash: e19d2a02e47fabce
-            @CodeRef { path = "src/shared/diagram-groups.ts"; symbol = "src/shared/diagram-groups#unknownStrategy"; 'language' = "typescript"; }
         }
         action withGroupMembers {
             // hash: 795cf8ebc7c80934
@@ -7052,18 +7016,10 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_auto_layout {
-        // hash: 650ccbeb253a263e
+        // hash: 3cdee79e31c2f770
         @CodeRef { path = "src/webview/diagram/auto-layout.ts"; symbol = "src/webview/diagram/auto-layout"; 'language' = "typescript"; }
-        action isBetter {
-            // hash: 774dc5391de1b1af
-            @CodeRef { path = "src/webview/diagram/auto-layout.ts"; symbol = "src/webview/diagram/auto-layout#isBetter"; 'language' = "typescript"; }
-        }
-        action maxCandidates {
-            // hash: a4cc0369addc0943
-            @CodeRef { path = "src/webview/diagram/auto-layout.ts"; symbol = "src/webview/diagram/auto-layout#maxCandidates"; 'language' = "typescript"; }
-        }
         action wholeLayout {
-            // hash: 68decae0996e5a51
+            // hash: dbb62131cd933bbd
             @CodeRef { path = "src/webview/diagram/auto-layout.ts"; symbol = "src/webview/diagram/auto-layout#wholeLayout"; 'language' = "typescript"; }
         }
     }
@@ -7464,10 +7420,10 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_keymap {
-        // hash: 2ed2f63aff63cac6
+        // hash: e9f08b1105074d38
         @CodeRef { path = "src/webview/diagram/keymap.ts"; symbol = "src/webview/diagram/keymap"; 'language' = "typescript"; }
         action keyAction {
-            // hash: 7e8bbffa53d5bf68
+            // hash: e7fee22c33d56915
             @CodeRef { path = "src/webview/diagram/keymap.ts"; symbol = "src/webview/diagram/keymap#keyAction"; 'language' = "typescript"; }
         }
     }
@@ -7651,31 +7607,15 @@ package PhysicalModel {
             @CodeRef { path = "src/webview/diagram/layout-size.ts"; symbol = "src/webview/diagram/layout-size#sizeNeed"; 'language' = "typescript"; }
         }
     }
-    part src_webview_diagram_layout_strategies {
-        // hash: b97a406801028f47
-        @CodeRef { path = "src/webview/diagram/layout-strategies.ts"; symbol = "src/webview/diagram/layout-strategies"; 'language' = "typescript"; }
-        action jointLines {
-            // hash: 0bcef8d4ab782dd1
-            @CodeRef { path = "src/webview/diagram/layout-strategies.ts"; symbol = "src/webview/diagram/layout-strategies#jointLines"; 'language' = "typescript"; }
-        }
-        action namedCandidate {
-            // hash: bdd5e30ffabdfa95
-            @CodeRef { path = "src/webview/diagram/layout-strategies.ts"; symbol = "src/webview/diagram/layout-strategies#namedCandidate"; 'language' = "typescript"; }
-        }
-        action strategyCandidates {
-            // hash: 138feb0f25ec313e
-            @CodeRef { path = "src/webview/diagram/layout-strategies.ts"; symbol = "src/webview/diagram/layout-strategies#strategyCandidates"; 'language' = "typescript"; }
-        }
-    }
     part src_webview_diagram_layout {
-        // hash: b76c1ce29378c94b
+        // hash: ac766ee17f3765ce
         @CodeRef { path = "src/webview/diagram/layout.ts"; symbol = "src/webview/diagram/layout"; 'language' = "typescript"; }
         action aspectOf {
             // hash: 91fedbd785c9455d
             @CodeRef { path = "src/webview/diagram/layout.ts"; symbol = "src/webview/diagram/layout#aspectOf"; 'language' = "typescript"; }
         }
         action layoutDiagram {
-            // hash: 667d3a5f38cd79bd
+            // hash: b33864c1082d57c2
             @CodeRef { path = "src/webview/diagram/layout.ts"; symbol = "src/webview/diagram/layout#layoutDiagram"; 'language' = "typescript"; }
         }
     }
@@ -7712,7 +7652,7 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_main {
-        // hash: fb5229d2b877a6c8
+        // hash: 0e29ed98750b590c
         @CodeRef { path = "src/webview/diagram/main.ts"; symbol = "src/webview/diagram/main"; 'language' = "typescript"; }
     }
     part src_webview_diagram_marker {
@@ -7803,6 +7743,42 @@ package PhysicalModel {
             @CodeRef { path = "src/webview/diagram/names.ts"; symbol = "src/webview/diagram/names#selectionChange"; 'language' = "typescript"; }
         }
     }
+    part src_webview_diagram_panels {
+        // hash: 00e69aabcf000ac1
+        @CodeRef { path = "src/webview/diagram/panels.ts"; symbol = "src/webview/diagram/panels"; 'language' = "typescript"; }
+        action bothFit {
+            // hash: 7fb690d12f67d2d1
+            @CodeRef { path = "src/webview/diagram/panels.ts"; symbol = "src/webview/diagram/panels#bothFit"; 'language' = "typescript"; }
+        }
+        action clampWidth {
+            // hash: 2328df8f363bafad
+            @CodeRef { path = "src/webview/diagram/panels.ts"; symbol = "src/webview/diagram/panels#clampWidth"; 'language' = "typescript"; }
+        }
+        action dragWidth {
+            // hash: a5b9edfd98c57c6a
+            @CodeRef { path = "src/webview/diagram/panels.ts"; symbol = "src/webview/diagram/panels#dragWidth"; 'language' = "typescript"; }
+        }
+        action initialHidden {
+            // hash: e8a4305776b3abba
+            @CodeRef { path = "src/webview/diagram/panels.ts"; symbol = "src/webview/diagram/panels#initialHidden"; 'language' = "typescript"; }
+        }
+        action mergeUser {
+            // hash: 0e4b6b4b888a8eb2
+            @CodeRef { path = "src/webview/diagram/panels.ts"; symbol = "src/webview/diagram/panels#mergeUser"; 'language' = "typescript"; }
+        }
+        action stepWidth {
+            // hash: 410574d57183c11b
+            @CodeRef { path = "src/webview/diagram/panels.ts"; symbol = "src/webview/diagram/panels#stepWidth"; 'language' = "typescript"; }
+        }
+        action userView {
+            // hash: b0106fae5ef1e475
+            @CodeRef { path = "src/webview/diagram/panels.ts"; symbol = "src/webview/diagram/panels#userView"; 'language' = "typescript"; }
+        }
+        action widthOf {
+            // hash: f825f409b5b641f5
+            @CodeRef { path = "src/webview/diagram/panels.ts"; symbol = "src/webview/diagram/panels#widthOf"; 'language' = "typescript"; }
+        }
+    }
     part src_webview_diagram_path_strip {
         // hash: 4a1273d4376e8ef7
         @CodeRef { path = "src/webview/diagram/path-strip.ts"; symbol = "src/webview/diagram/path-strip"; 'language' = "typescript"; }
@@ -7836,7 +7812,7 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_renderer {
-        // hash: 77850b5053e41f35
+        // hash: 4f7037529b0bf43c
         @CodeRef { path = "src/webview/diagram/renderer.ts"; symbol = "src/webview/diagram/renderer"; 'language' = "typescript"; }
     }
     part src_webview_diagram_reveal {
@@ -8111,6 +8087,18 @@ package PhysicalModel {
             @CodeRef { path = "src/webview/diagram/sequence-layout.ts"; symbol = "src/webview/diagram/sequence-layout#sequenceFrames"; 'language' = "typescript"; }
         }
     }
+    part src_webview_diagram_shortcuts {
+        // hash: 3b62086bdcc12638
+        @CodeRef { path = "src/webview/diagram/shortcuts.ts"; symbol = "src/webview/diagram/shortcuts"; 'language' = "typescript"; }
+        action keymapMarkdown {
+            // hash: 9917fb7e5ca60876
+            @CodeRef { path = "src/webview/diagram/shortcuts.ts"; symbol = "src/webview/diagram/shortcuts#keymapMarkdown"; 'language' = "typescript"; }
+        }
+        action showShortcuts {
+            // hash: 3afa496b71f6ea17
+            @CodeRef { path = "src/webview/diagram/shortcuts.ts"; symbol = "src/webview/diagram/shortcuts#showShortcuts"; 'language' = "typescript"; }
+        }
+    }
     part src_webview_diagram_snap {
         // hash: 029ddbffc8bdf4bc
         @CodeRef { path = "src/webview/diagram/snap.ts"; symbol = "src/webview/diagram/snap"; 'language' = "typescript"; }
@@ -8172,19 +8160,15 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_summary {
-        // hash: 80b9114eb1a37df3
+        // hash: 371536c360282cc4
         @CodeRef { path = "src/webview/diagram/summary.ts"; symbol = "src/webview/diagram/summary"; 'language' = "typescript"; }
         action diagramDescription {
-            // hash: c5dd2337014d6ba4
+            // hash: 0e9dff27ffbcf995
             @CodeRef { path = "src/webview/diagram/summary.ts"; symbol = "src/webview/diagram/summary#diagramDescription"; 'language' = "typescript"; }
         }
         action diagramName {
             // hash: eeaaffcd2664c025
             @CodeRef { path = "src/webview/diagram/summary.ts"; symbol = "src/webview/diagram/summary#diagramName"; 'language' = "typescript"; }
-        }
-        action diagramSummary {
-            // hash: a202f8d2337b5cca
-            @CodeRef { path = "src/webview/diagram/summary.ts"; symbol = "src/webview/diagram/summary#diagramSummary"; 'language' = "typescript"; }
         }
         action elementCount {
             // hash: 51ce002eff1711e0
@@ -8276,7 +8260,7 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_tools {
-        // hash: 2f10f1bea693d3ae
+        // hash: 8e95ce1a6ced40af
         @CodeRef { path = "src/webview/diagram/tools.ts"; symbol = "src/webview/diagram/tools"; 'language' = "typescript"; }
         action refusal {
             // hash: c0872464cc35e61f
@@ -8296,7 +8280,7 @@ package PhysicalModel {
         }
     }
     part src_webview_markdown_preview {
-        // hash: fb4e20de22fe8d8c
+        // hash: 150e211fb1b5ba9e
         @CodeRef { path = "src/webview/markdown/preview.ts"; symbol = "src/webview/markdown/preview"; 'language' = "typescript"; }
     }
     part src_webview_markdown_serial {
@@ -10349,8 +10333,6 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_diagram_agent_diagram_tools_to_src_shared_diagram_format from src_diagram_agent_diagram_tools to src_shared_diagram_format;
     /* import edge */
-    dependency import_src_diagram_agent_diagram_tools_to_src_shared_diagram_groups from src_diagram_agent_diagram_tools to src_shared_diagram_groups;
-    /* import edge */
     dependency import_src_diagram_agent_diagram_tools_to_src_shared_model_library_uri from src_diagram_agent_diagram_tools to src_shared_model_library_uri;
     /* import edge */
     dependency import_src_diagram_agent_diagram_tools_to_src_shared_model_types from src_diagram_agent_diagram_tools to src_shared_model_types;
@@ -11969,8 +11951,6 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_webview_diagram_auto_layout_to_src_webview_diagram_layout from src_webview_diagram_auto_layout to src_webview_diagram_layout;
     /* import edge */
-    dependency import_src_webview_diagram_auto_layout_to_src_webview_diagram_layout_strategies from src_webview_diagram_auto_layout to src_webview_diagram_layout_strategies;
-    /* import edge */
     dependency import_src_webview_diagram_auto_layout_to_src_webview_diagram_svg from src_webview_diagram_auto_layout to src_webview_diagram_svg;
     /* import edge */
     dependency import_src_webview_diagram_bar_to_src_diagram_view_model from src_webview_diagram_bar to src_diagram_view_model;
@@ -12063,10 +12043,6 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_webview_diagram_layout_score_to_src_webview_diagram_routing from src_webview_diagram_layout_score to src_webview_diagram_routing;
     /* import edge */
-    dependency import_src_webview_diagram_layout_strategies_to_src_diagram_view_model from src_webview_diagram_layout_strategies to src_diagram_view_model;
-    /* import edge */
-    dependency import_src_webview_diagram_layout_strategies_to_src_shared_diagram_groups from src_webview_diagram_layout_strategies to src_shared_diagram_groups;
-    /* import edge */
     dependency import_src_webview_diagram_layout_to_src_diagram_view_model from src_webview_diagram_layout to src_diagram_view_model;
     /* import edge */
     dependency import_src_webview_diagram_layout_to_src_webview_diagram_crossings from src_webview_diagram_layout to src_webview_diagram_crossings;
@@ -12117,11 +12093,15 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_webview_diagram_main_to_src_webview_diagram_menu from src_webview_diagram_main to src_webview_diagram_menu;
     /* import edge */
+    dependency import_src_webview_diagram_main_to_src_webview_diagram_panels from src_webview_diagram_main to src_webview_diagram_panels;
+    /* import edge */
     dependency import_src_webview_diagram_main_to_src_webview_diagram_path_strip from src_webview_diagram_main to src_webview_diagram_path_strip;
     /* import edge */
     dependency import_src_webview_diagram_main_to_src_webview_diagram_renderer from src_webview_diagram_main to src_webview_diagram_renderer;
     /* import edge */
     dependency import_src_webview_diagram_main_to_src_webview_diagram_selection_layout from src_webview_diagram_main to src_webview_diagram_selection_layout;
+    /* import edge */
+    dependency import_src_webview_diagram_main_to_src_webview_diagram_shortcuts from src_webview_diagram_main to src_webview_diagram_shortcuts;
     /* import edge */
     dependency import_src_webview_diagram_main_to_src_webview_diagram_svg from src_webview_diagram_main to src_webview_diagram_svg;
     /* import edge */
@@ -12146,6 +12126,8 @@ package PhysicalModel {
     dependency import_src_webview_diagram_names_to_src_diagram_spoken from src_webview_diagram_names to src_diagram_spoken;
     /* import edge */
     dependency import_src_webview_diagram_names_to_src_diagram_view_model from src_webview_diagram_names to src_diagram_view_model;
+    /* import edge */
+    dependency import_src_webview_diagram_panels_to_src_diagram_protocol from src_webview_diagram_panels to src_diagram_protocol;
     /* import edge */
     dependency import_src_webview_diagram_path_strip_to_src_diagram_protocol from src_webview_diagram_path_strip to src_diagram_protocol;
     /* import edge */
@@ -12273,6 +12255,8 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_webview_diagram_sequence_layout_to_src_webview_diagram_layout from src_webview_diagram_sequence_layout to src_webview_diagram_layout;
     /* import edge */
+    dependency import_src_webview_diagram_shortcuts_to_src_webview_diagram_keymap from src_webview_diagram_shortcuts to src_webview_diagram_keymap;
+    /* import edge */
     dependency import_src_webview_diagram_snap_to_src_webview_diagram_geometry from src_webview_diagram_snap to src_webview_diagram_geometry;
     /* import edge */
     dependency import_src_webview_diagram_summary_to_src_diagram_lane_plan from src_webview_diagram_summary to src_diagram_lane_plan;
@@ -12334,6 +12318,8 @@ package PhysicalModel {
     dependency import_src_webview_diagram_tools_to_src_webview_diagram_relations from src_webview_diagram_tools to src_webview_diagram_relations;
     /* import edge */
     dependency import_src_webview_diagram_tools_to_src_webview_shared_announce from src_webview_diagram_tools to src_webview_shared_announce;
+    /* import edge */
+    dependency import_src_webview_markdown_preview_to_src_diagram_outline from src_webview_markdown_preview to src_diagram_outline;
     /* import edge */
     dependency import_src_webview_markdown_preview_to_src_diagram_view_model from src_webview_markdown_preview to src_diagram_view_model;
     /* import edge */
@@ -12710,8 +12696,6 @@ package PhysicalModel {
     dependency call_crates__sysml_core__diagram__check_bar_problems_to_crates__sysml_core__diagram__check_crossing_pairs from crates__sysml_core__diagram__check::bar_problems to crates__sysml_core__diagram__check::crossing_pairs;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__diagram__check_bar_problems_to_crates__sysml_core__diagram__check_overlaps from crates__sysml_core__diagram__check::bar_problems to crates__sysml_core__diagram__check::overlaps;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_crates__sysml_core__diagram__groups_join_group_to_crates__sysml_core__diagram__groups_no_such_group from crates__sysml_core__diagram__groups::join_group to crates__sysml_core__diagram__groups::no_such_group;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__diagram__groups_without_nodes_in_to_crates__sysml_core__diagram__groups_without_nodes from crates__sysml_core__diagram__groups::without_nodes_in to crates__sysml_core__diagram__groups::without_nodes;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
@@ -14701,8 +14685,6 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_diagram_describe_describeDiagram_to_src_shared_model_behavior_isSynthetic from src_diagram_describe::describeDiagram to src_shared_model_behavior::isSynthetic;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_diagram_edits_applyAutoLayout_to_src_diagram_edits_applyDiagramStyle from src_diagram_edits::applyAutoLayout to src_diagram_edits::applyDiagramStyle;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_diagram_edits_applyAutoLayout_to_src_diagram_visibility_setNodeFlag from src_diagram_edits::applyAutoLayout to src_diagram_visibility::setNodeFlag;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_diagram_edits_applyBoxPatches_to_src_webview_diagram_route_edit_adjustRoute from src_diagram_edits::applyBoxPatches to src_webview_diagram_route_edit::adjustRoute;
@@ -15695,10 +15677,6 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_requirements_view_model_scopeRoot_to_src_shared_requirement_kind_isRequirement from src_requirements_view_model::scopeRoot to src_shared_requirement_kind::isRequirement;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_shared_diagram_groups_joinGroup_to_src_shared_diagram_groups_noSuchGroup from src_shared_diagram_groups::joinGroup to src_shared_diagram_groups::noSuchGroup;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_shared_diagram_groups_readGroupsArgument_to_src_shared_diagram_groups_readGroups from src_shared_diagram_groups::readGroupsArgument to src_shared_diagram_groups::readGroups;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_shared_diagram_groups_resolveGroups_to_src_shared_diagram_groups_readGroups from src_shared_diagram_groups::resolveGroups to src_shared_diagram_groups::readGroups;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_shared_diagram_groups_withoutGroupMembers_to_src_shared_diagram_groups_groupsWithout from src_shared_diagram_groups::withoutGroupMembers to src_shared_diagram_groups::groupsWithout;
@@ -16131,15 +16109,15 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_util_exclude_makeIndexFilter_to_src_util_exclude_patternsFromObject from src_util_exclude::makeIndexFilter to src_util_exclude::patternsFromObject;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_webview_diagram_auto_layout_wholeLayout_to_src_webview_diagram_auto_layout_isBetter from src_webview_diagram_auto_layout::wholeLayout to src_webview_diagram_auto_layout::isBetter;
+    dependency call_src_webview_diagram_auto_layout_wholeLayout_to_src_webview_diagram_bar_barProblems from src_webview_diagram_auto_layout::wholeLayout to src_webview_diagram_bar::barProblems;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_webview_diagram_auto_layout_wholeLayout_to_src_webview_diagram_auto_layout_maxCandidates from src_webview_diagram_auto_layout::wholeLayout to src_webview_diagram_auto_layout::maxCandidates;
+    dependency call_src_webview_diagram_auto_layout_wholeLayout_to_src_webview_diagram_geometry_absoluteBoxes from src_webview_diagram_auto_layout::wholeLayout to src_webview_diagram_geometry::absoluteBoxes;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_webview_diagram_auto_layout_wholeLayout_to_src_webview_diagram_layout_strategies_jointLines from src_webview_diagram_auto_layout::wholeLayout to src_webview_diagram_layout_strategies::jointLines;
+    dependency call_src_webview_diagram_auto_layout_wholeLayout_to_src_webview_diagram_layout_layoutDiagram from src_webview_diagram_auto_layout::wholeLayout to src_webview_diagram_layout::layoutDiagram;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_webview_diagram_auto_layout_wholeLayout_to_src_webview_diagram_layout_strategies_namedCandidate from src_webview_diagram_auto_layout::wholeLayout to src_webview_diagram_layout_strategies::namedCandidate;
+    dependency call_src_webview_diagram_auto_layout_wholeLayout_to_src_webview_diagram_svg_buildSvg from src_webview_diagram_auto_layout::wholeLayout to src_webview_diagram_svg::buildSvg;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_webview_diagram_auto_layout_wholeLayout_to_src_webview_diagram_layout_strategies_strategyCandidates from src_webview_diagram_auto_layout::wholeLayout to src_webview_diagram_layout_strategies::strategyCandidates;
+    dependency call_src_webview_diagram_auto_layout_wholeLayout_to_src_webview_diagram_svg_mergeCandidates from src_webview_diagram_auto_layout::wholeLayout to src_webview_diagram_svg::mergeCandidates;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_bar_barProblems_to_src_webview_diagram_crossings_drawnCrossings from src_webview_diagram_bar::barProblems to src_webview_diagram_crossings::drawnCrossings;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
@@ -16353,6 +16331,20 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_names_selectionChange_to_src_diagram_spoken_nodeName from src_webview_diagram_names::selectionChange to src_diagram_spoken::nodeName;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_diagram_panels_bothFit_to_src_webview_diagram_panels_widthOf from src_webview_diagram_panels::bothFit to src_webview_diagram_panels::widthOf;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_diagram_panels_dragWidth_to_src_webview_diagram_panels_clampWidth from src_webview_diagram_panels::dragWidth to src_webview_diagram_panels::clampWidth;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_diagram_panels_initialHidden_to_src_webview_diagram_panels_bothFit from src_webview_diagram_panels::initialHidden to src_webview_diagram_panels::bothFit;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_diagram_panels_initialHidden_to_src_webview_diagram_panels_widthOf from src_webview_diagram_panels::initialHidden to src_webview_diagram_panels::widthOf;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_diagram_panels_mergeUser_to_src_webview_diagram_panels_userView from src_webview_diagram_panels::mergeUser to src_webview_diagram_panels::userView;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_diagram_panels_stepWidth_to_src_webview_diagram_panels_clampWidth from src_webview_diagram_panels::stepWidth to src_webview_diagram_panels::clampWidth;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_diagram_panels_widthOf_to_src_webview_diagram_panels_clampWidth from src_webview_diagram_panels::widthOf to src_webview_diagram_panels::clampWidth;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_path_strip_renderStrip_to_src_webview_diagram_path_strip_fitPath from src_webview_diagram_path_strip::renderStrip to src_webview_diagram_path_strip::fitPath;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_path_strip_renderStrip_to_src_webview_diagram_path_strip_fullPath from src_webview_diagram_path_strip::renderStrip to src_webview_diagram_path_strip::fullPath;
@@ -16513,19 +16505,15 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_snap_snapPointsOf_to_src_webview_diagram_snap_snapShapeOf from src_webview_diagram_snap::snapPointsOf to src_webview_diagram_snap::snapShapeOf;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_webview_diagram_summary_diagramDescription_to_src_shared_model_names_lastNames from src_webview_diagram_summary::diagramDescription to src_shared_model_names::lastNames;
+    dependency call_src_webview_diagram_summary_diagramDescription_to_src_diagram_lane_plan_laneNameOf from src_webview_diagram_summary::diagramDescription to src_diagram_lane_plan::laneNameOf;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_webview_diagram_summary_diagramDescription_to_src_webview_diagram_summary_diagramSummary from src_webview_diagram_summary::diagramDescription to src_webview_diagram_summary::diagramSummary;
+    dependency call_src_webview_diagram_summary_diagramDescription_to_src_diagram_spoken_nodeName from src_webview_diagram_summary::diagramDescription to src_diagram_spoken::nodeName;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_diagram_summary_diagramDescription_to_src_shared_model_names_lastNames from src_webview_diagram_summary::diagramDescription to src_shared_model_names::lastNames;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_summary_diagramDescription_to_src_webview_diagram_summary_elementCount from src_webview_diagram_summary::diagramDescription to src_webview_diagram_summary::elementCount;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_summary_diagramDescription_to_src_webview_diagram_summary_lineCount from src_webview_diagram_summary::diagramDescription to src_webview_diagram_summary::lineCount;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_webview_diagram_summary_diagramSummary_to_src_diagram_lane_plan_laneNameOf from src_webview_diagram_summary::diagramSummary to src_diagram_lane_plan::laneNameOf;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_webview_diagram_summary_diagramSummary_to_src_diagram_spoken_edgeName from src_webview_diagram_summary::diagramSummary to src_diagram_spoken::edgeName;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_webview_diagram_summary_diagramSummary_to_src_diagram_spoken_nodeName from src_webview_diagram_summary::diagramSummary to src_diagram_spoken::nodeName;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_svg_buildSvg_to_src_diagram_lane_plan_laneWords from src_webview_diagram_svg::buildSvg to src_diagram_lane_plan::laneWords;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */

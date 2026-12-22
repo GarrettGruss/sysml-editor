@@ -124,12 +124,17 @@ export type AlignCommand = "alignLeft" | "alignRight" | "alignTop" | "alignBotto
 export interface LayoutCandidateReport { strategy: string; crossings: number; problems: number; width: number; height: number }
 export interface BarSummary { meetsBar: boolean; crossings: number; /** The first 10 crossings, also when there are few enough. */ crossingItems?: string[]; problems: { code: string; /** How many there are; `items` names the first 10. */ count: number; items: string[]; message: string }[]; width: number; height: number; /** The strategy of the layout that was drawn (`layered` is the layout without one) and every layout that was tried (D216, D217). Not stored. */ strategy?: string; candidates?: LayoutCandidateReport[] }
 
-export type DiagramCommand = "autoLayout" | "fit" | "zoomIn" | "zoomOut" | "selectAll" | "toggleSnap" | "toggleHelperLines" | AlignCommand;
+export type DiagramCommand = "autoLayout" | "fit" | "zoomIn" | "zoomOut" | "selectAll" | "toggleSnap" | "toggleHelperLines" | "togglePalette" | "toggleProperties" | "showShortcuts" | AlignCommand;
 
 /** `relationRow`: click the row of Connected to or Flows in Properties with this text (integration tests only). */
 export type TestGesture = DiagramGesture | { kind: "relationRow"; text: string };
 
+/** The choices about the palette and the Properties panel (D199). A panel hidden for lack of room is not a choice. */
+export interface PanelView { paletteHidden?: boolean; propsHidden?: boolean; paletteW?: number; propsW?: number }
+
 export type HostToWebview =
+  /** The user's panel choices: sent on `ready`, and when they change in another diagram. */
+  | { type: "panels"; view: PanelView }
   /** `generation` is the document generation (bumped by every load); the webview echoes it in its edits so stale ones can be dropped. */
   | { type: "render"; viewModel: ViewModel; generation: number }
   /** Copy the whole diagram to the clipboard as a PNG; the webview answers with `copyResult`. */
@@ -348,6 +353,8 @@ export interface PathLevelState {
 
 export type WebviewToHost =
   | { type: "ready" }
+  /** The user hid, showed or resized a panel: kept for all diagrams, never in a file (D199). */
+  | { type: "panels"; view: PanelView }
   /**
    * Open Inside for the node `id` (absent: the single selected node), as Enter, the node menu, the strip button and the marker do (D184).
    * Go Up does what Shift+Enter does. `openLevel` activates level `index` of the last `inside.path`. The host does the same as the commands

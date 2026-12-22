@@ -449,6 +449,15 @@ export function registerDiagramCommands(deps: DiagramCommandDeps): vscode.Dispos
     registerCommand("sysml.diagram.toggleHelperLines", () => {
       if (!deps.diagrams.runCommand(active(), "toggleHelperLines")) void showInfo("Open a diagram first.");
     }),
+    registerCommand("sysml.diagram.togglePalette", () => {
+      if (!deps.diagrams.runCommand(active(), "togglePalette")) void showInfo("Open a diagram first.");
+    }),
+    registerCommand("sysml.diagram.toggleProperties", () => {
+      if (!deps.diagrams.runCommand(active(), "toggleProperties")) void showInfo("Open a diagram first.");
+    }),
+    registerCommand("sysml.diagram.showShortcuts", () => {
+      if (!deps.diagrams.runCommand(active(), "showShortcuts")) void showInfo("Open a diagram first.");
+    }),
     registerCommand("sysml.diagram.back", () => deps.diagrams.navigate(-1)),
     registerCommand("sysml.diagram.forward", () => deps.diagrams.navigate(1)),
     registerCommand("sysml.diagram.saveImage", () => {
