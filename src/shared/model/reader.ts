@@ -51,6 +51,8 @@ export interface ProjectReaders {
   projectOf(target: string | { uri: string }): string | undefined;
   /** The reader of the project with this root (as `projectOf` names it); undefined when there is none. */
   readerForProject?(root: string): ModelReader | undefined;
+  /** The name a message calls the project of a file by: its root when two projects have the same name. */
+  projectName(target: string | { uri: string }): string | undefined;
 }
 
 const isProjectReaders = (r: ModelReader): r is ModelReader & ProjectReaders => typeof (r as Partial<ProjectReaders>).readerFor === "function";
@@ -58,6 +60,11 @@ const isProjectReaders = (r: ModelReader): r is ModelReader & ProjectReaders => 
 /** The model of a file or element: the reader itself when it holds one project, which is every reader but `ModelReaders`. */
 export function readerFor(reader: ModelReader, target: string | { uri: string }): ModelReader {
   return isProjectReaders(reader) ? reader.readerFor(target) : reader;
+}
+
+/** What a message calls the project of a file or element; undefined when the reader holds one project. */
+export function projectName(reader: ModelReader, target: string | { uri: string }): string | undefined {
+  return isProjectReaders(reader) ? reader.projectName(target) : undefined;
 }
 
 /** The project of a file or element to name in a request, or undefined when the reader holds one project. */

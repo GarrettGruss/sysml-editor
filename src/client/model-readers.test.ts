@@ -146,4 +146,20 @@ describe("ModelReaders", () => {
     expect(m.readerForProject("/w/b/")).toBe(m.readerFor("file:///w/b/b.sysml"));
     expect(m.readerForProject("/nowhere")).toBeUndefined();
   });
+
+  it("asks for the projects again after a change, and answers from the old readers until the new ones are loaded", async () => {
+    let now: ProjectModelInfo[] = models;
+    const s = server(() => now);
+    const m = new ModelReaders(s.source, { ...base, listProjects: s.list });
+    await m.ready;
+    const empty: boolean[] = [];
+    m.onDidChange(() => empty.push(m.getDocument("file:///w/a/a.sysml") === undefined));
+    now = [models[1]!, models[0]!];
+    s.fire({ revision: 3, changed: ["file:///w/b/b.sysml"], affected: [] });
+    expect(m.getDocument("file:///w/a/a.sysml")).toBeDefined();
+    await m.settled();
+    expect(m.projects().map((p) => p.name)).toEqual(["pb", "pa"]);
+    expect(empty.length).toBeGreaterThan(0);
+    expect(empty).not.toContain(true);
+  });
 });

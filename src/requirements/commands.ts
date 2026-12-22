@@ -50,7 +50,8 @@ export function registerRequirementsCommands(deps: { /** The server's model. */ 
   return [
     registerCommand("sysml.openRequirementsEditor", async (arg?: unknown) => {
       const scope = await scopeFrom(arg);
-      if (scope) await deps.editor.open(scope);
+      const select = (arg as { select?: unknown } | undefined)?.select;
+      if (scope) await deps.editor.open(scope, undefined, typeof select === "string" ? select : undefined);
     }),
     registerCommand("sysml.openConfigurationsTable", async (arg?: unknown) => {
       await ready();

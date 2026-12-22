@@ -431,7 +431,7 @@ export function interactionTests(c: Ctx): Test[] {
       await c.eventually(async () => assert.strictEqual((await metrics(f)).nodes.length, 6), "undo brings the nodes back");
       // the context menu performs the same action
       await gesture(f, { kind: "contextmenu", id: "n2" });
-      await c.eventually(async () => assert.deepStrictEqual((await metrics(f)).menu, ["Open Inside", "Go Up", "Shown In…", "Rename", "Add Description", "Go to Definition", "Show/Hide Parts and Ports…", "Display Related Elements…", "Copy", "Duplicate", "Redefine Inherited Feature…", "Style…", "Fade", "Hide", "Pin", "Select Same Kind", "Select Same Owner", "Remove from Diagram", "Delete from Model…"]), "the menu of a resolved node offers rename, go to definition, remove from diagram and delete from model");
+      await c.eventually(async () => assert.deepStrictEqual((await metrics(f)).menu, ["Open Inside", "Go Up", "Shown In…", "Rename", "Add Description", "Go to Definition", "Resize", "Nest Into…", "Show/Hide Parts and Ports…", "Display Related Elements…", "Copy", "Duplicate", "Redefine Inherited Feature…", "Style…", "Fade", "Hide", "Pin", "Select Same Kind", "Select Same Owner", "Remove from Diagram", "Delete from Model…"]), "the menu of a resolved node offers rename, go to definition, remove from diagram and delete from model");
       await gesture(f, { kind: "select", id: "n0" }); // a click elsewhere closes the menu
       assert.deepStrictEqual((await metrics(f)).menu, []);
       await gesture(f, { kind: "menu", id: "n2", action: "remove" });
@@ -1177,30 +1177,34 @@ export function interactionTests(c: Ctx): Test[] {
       const wantNodes = nodeIdsIn(first.rect);
       assert.ok(wantNodes.length >= 1 && wantNodes.length < m0.nodes.length, "the loop touches some nodes, not all");
       const ctxSelected = async () => (JSON.parse((await viaMcp(api, "sysml_get_editor_context", {})).text) as { selected: { id: string }[] }).selected.map((s) => s.id).sort();
+      // `selected` lists the lines the loop touches as well.
+      const nodesOf = async (g: string) => { const m = await metrics(g); return m.selected.filter((id) => m.nodes.some((n) => n.id === id)).sort(); };
       // Alt-drag
       await gesture(f, { kind: "lasso", points: first.points, alt: true });
-      await c.eventually(async () => assert.deepStrictEqual([...(await metrics(f)).selected].sort(), [...wantNodes].sort()), "the loop selects every node it touches (not only those inside)");
+      await c.eventually(async () => assert.deepStrictEqual(await nodesOf(f), [...wantNodes].sort()), "the loop selects every node it touches (not only those inside)");
       await c.eventually(async () => {
         const got = await ctxSelected();
         for (const id of [...wantNodes, ...edgeIdsIn(first.rect)]) assert.ok(got.includes(id), `the editor context reports ${id}`);
       }, "the context reports the lasso selection at once");
+      const lit = (await metrics(f)).selected;
+      for (const id of edgeIdsIn(first.rect)) assert.ok(lit.includes(id), `the line ${id} is in \`selected\` too`);
       assert.strictEqual(dirty(f), false, "selecting does not change the diagram");
       // Esc cancels a loop in progress
-      const before = [...(await metrics(f)).selected].sort();
+      const before = await nodesOf(f);
       const all = loopTo(sorted[sorted.length - 1]!);
       await gesture(f, { kind: "lasso", points: all.points, alt: true, hold: true });
       await gesture(f, { kind: "key", key: "Escape" });
       await sleep(150);
-      assert.deepStrictEqual([...(await metrics(f)).selected].sort(), before, "Escape cancelled the loop: the selection is unchanged");
+      assert.deepStrictEqual(await nodesOf(f), before, "Escape cancelled the loop: the selection is unchanged");
       // Shift adds
       await gesture(f, { kind: "lasso", points: all.points, alt: true, shift: true });
       const union = [...new Set([...wantNodes, ...nodeIdsIn(all.rect)])].sort();
-      await c.eventually(async () => assert.deepStrictEqual([...(await metrics(f)).selected].sort(), union), "Shift adds the second loop to the selection");
+      await c.eventually(async () => assert.deepStrictEqual(await nodesOf(f), union), "Shift adds the second loop to the selection");
       // The toggle: a plain drag draws the loop
       await gesture(f, { kind: "select", id: sorted[0]!.id });
       await gesture(f, { kind: "lassoMode", on: true });
       await gesture(f, { kind: "lasso", points: first.points });
-      await c.eventually(async () => assert.deepStrictEqual([...(await metrics(f)).selected].sort(), [...wantNodes].sort()), "with the Lasso toggle on, a plain drag selects what it touches");
+      await c.eventually(async () => assert.deepStrictEqual(await nodesOf(f), [...wantNodes].sort()), "with the Lasso toggle on, a plain drag selects what it touches");
       await gesture(f, { kind: "lassoMode", on: false });
       assert.strictEqual(dirty(f), false, "no layout change, nothing to save");
     })],

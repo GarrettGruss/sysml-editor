@@ -31,10 +31,13 @@ export class Session {
   /** Called for each notification of the server, in order with its answers. */
   onNotification: ((method: string, params: unknown) => void) | undefined;
 
-  constructor(root = "file:///w") {
-    this.proc = spawn(binary, ["server", "--stdio", "--no-project"], { stdio: ["pipe", "pipe", "pipe"], cwd: mkdtempSync(path.join(tmpdir(), "sysml-plan-")) });
+  /** `projects`: read the manifests of these workspace folders and divide the workspace into projects (D250). */
+  constructor(root = "file:///w", projects?: readonly string[]) {
+    this.proc = spawn(binary, ["server", "--stdio", ...(projects ? [] : ["--no-project"])], { stdio: ["pipe", "pipe", "pipe"], cwd: mkdtempSync(path.join(tmpdir(), "sysml-plan-")) });
     this.proc.stdout.on("data", (c: Buffer) => this.onData(c));
     this.proc.stderr.on("data", () => {});
+    // A write after `dispose` ends in the exit handler below.
+    this.proc.stdin.on("error", () => {});
     this.proc.on("exit", () => {
       for (const p of this.pending.values()) p.reject(new Error("sysml server exited"));
       this.pending.clear();
@@ -47,7 +50,7 @@ export class Session {
     this.proc.unref();
     for (const s of [this.proc.stdout, this.proc.stderr, this.proc.stdin] as unknown as { unref?(): void }[]) s.unref?.();
     process.once("exit", () => this.proc.kill());
-    this.ready = this.request("initialize", { processId: null, rootUri: root, capabilities: {}, workspaceFolders: [{ uri: root, name: "w" }] }).then(() => this.notify("initialized", {}));
+    this.ready = this.request("initialize", { processId: null, rootUri: root, capabilities: {}, workspaceFolders: (projects ?? [root]).map((uri) => ({ uri, name: uri.split("/").pop() || "w" })), ...(projects ? { initializationOptions: { projects: true } } : {}) }).then(() => this.notify("initialized", {}));
   }
 
   dispose(): void {

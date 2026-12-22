@@ -2,6 +2,7 @@
 import { applyEdits, groupByUri } from "../shared/edit/text.js";
 import { sourceMatches } from "../shared/edit/hash.js";
 import { type PlanSource, type TextEdit } from "../shared/edit/types.js";
+import { withoutGroupMembers } from "../shared/diagram-groups.js";
 import { type LoadedDiagram } from "../shared/edit/rename.js";
 import { documentsOf } from "../../test/support/model.js";
 import { ServerIndex } from "../client/server-index.js";
@@ -200,7 +201,7 @@ export class FakeHost implements ModelHost {
     if (!cur) return false;
     this.followedItems.push({ uri, ...items });
     const gone = new Set([...items.nodes, ...items.edges]);
-    const change = structuralChange(cur, { ...cur, nodes: cur.nodes.filter((n) => !gone.has(n.id)), edges: cur.edges.filter((e) => !gone.has(e.id)) }, uri, baseOf(cur, base));
+    const change = structuralChange(cur, withoutGroupMembers({ ...cur, nodes: cur.nodes.filter((n) => !gone.has(n.id)), edges: cur.edges.filter((e) => !gone.has(e.id)) }, gone), uri, baseOf(cur, base));
     if (change) this.diagramMemory.set(uri, change.apply(cur, { uri, sourceOf: makeSourceMapper("file:///w") }));
     return change ? { change } : {};
   }

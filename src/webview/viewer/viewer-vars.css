@@ -11,6 +11,7 @@
   --vscode-charts-green:#1a7f37;
   --vscode-charts-purple:#8250df;
   --vscode-contrastBorder:initial;
+  --vscode-contrastActiveBorder:initial;
   --vscode-descriptionForeground:#59636e;
   --vscode-editor-background:#ffffff;
   --vscode-editor-font-family:ui-monospace, SFMono-Regular, Consolas, monospace;
@@ -58,6 +59,7 @@
   --vscode-charts-green:#3fb950;
   --vscode-charts-purple:#b180d7;
   --vscode-contrastBorder:initial;
+  --vscode-contrastActiveBorder:initial;
   --vscode-descriptionForeground:#9198a1;
   --vscode-editor-background:#0d1117;
   --vscode-editor-font-family:ui-monospace, SFMono-Regular, Consolas, monospace;
@@ -105,6 +107,7 @@
   --vscode-charts-green:#3fb950;
   --vscode-charts-purple:#b180d7;
   --vscode-contrastBorder:initial;
+  --vscode-contrastActiveBorder:initial;
   --vscode-descriptionForeground:#9198a1;
   --vscode-editor-background:#0d1117;
   --vscode-editor-font-family:ui-monospace, SFMono-Regular, Consolas, monospace;
@@ -155,6 +158,7 @@
   --vscode-charts-green:LinkText;
   --vscode-charts-purple:LinkText;
   --vscode-contrastBorder:CanvasText;
+  --vscode-contrastActiveBorder:Highlight;
   --vscode-descriptionForeground:CanvasText;
   --vscode-editor-background:Canvas;
   --vscode-editor-font-family:ui-monospace, SFMono-Regular, Consolas, monospace;

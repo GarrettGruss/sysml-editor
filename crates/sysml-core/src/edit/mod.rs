@@ -953,7 +953,9 @@ impl Project {
                 plan.sources.extend(srcs);
                 plan.skipped_diagrams = diagrams::skipped(&self.diagrams);
                 if let Some(qn) = qn.as_deref() {
-                    diagrams::attach_list_delete(plan, self, &ids, qn);
+                    let gone =
+                        |e: crate::workspace::Eid| self.id_of(e).is_some_and(|i| ids.contains(i));
+                    diagrams::attach_list_delete(plan, self, &gone, qn);
                 }
             }
         }

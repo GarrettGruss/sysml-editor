@@ -274,6 +274,8 @@ export function drillDownTests(c: Ctx): Test[] {
       await press(parent);
       await new Promise((r) => setTimeout(r, 500));
       assert.strictEqual(active().toString(), parent.toString(), "Enter with the connection tool opens nothing");
+      // Enter chose the source of a line: the first Escape cancels the line, the second the tool.
+      await api.diagram.gesture(parent, { kind: "key", key: "Escape" });
       await api.diagram.gesture(parent, { kind: "key", key: "Escape" });
 
       // Enter and Shift+Enter, then the marker.

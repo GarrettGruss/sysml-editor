@@ -20,7 +20,8 @@ import { uriKey } from "../uri-key.js";
 import { makeSourceMapper } from "./resolve.js";
 import { HIDDEN_FOLDERS_GLOB, makeIndexFilter } from "../util/exclude.js";
 import { showError, showInfo, showWarning } from "../ui-messages.js";
-import { shownIn } from "./shown-in.js";
+import { shownIn, shownInOthers, type ShownIn } from "./shown-in.js";
+import { shownName } from "./connections.js";
 
 const decoder = new TextDecoder();
 const exists = async (uri: vscode.Uri) => vscode.workspace.fs.stat(uri).then(() => true, () => false);
@@ -226,6 +227,22 @@ export async function showInDiagram(deps: DiagramCommandDeps, node?: ModelNode):
  * "Shown In...": the diagrams and requirements tables that show the element; open one, or delete a diagram
  * (after confirming; only the .sysmld file is removed, never the model).
  */
+/** The requirements editor of a package, with one of its requirements selected and in view. */
+async function openTable(scope: string, select: string | undefined): Promise<void> {
+  await vscode.commands.executeCommand("sysml.openRequirementsEditor", { kind: "package", qualifiedName: scope, ...(select !== undefined ? { select } : {}) });
+}
+
+/** Where `element` is shown, for the Properties view in the sidebar: the same answer as the diagram's Properties panel gives (D198). */
+export function shownPlaces(deps: DiagramCommandDeps, element: Element): ShownIn[] {
+  return shownInOthers(readIndex(deps), element, deps.files.index.entries(diagramSourceOf, deps.diagrams.openDocuments()));
+}
+
+/** Open one of those places, with the element selected. */
+export async function openShownPlace(deps: DiagramCommandDeps, place: ShownIn, element: string | undefined): Promise<void> {
+  if (place.kind === "table") return openTable(place.scope, element);
+  await deps.diagrams.openAndSelect(vscode.Uri.parse(place.key), [place.itemId]);
+}
+
 export async function shownInList(deps: DiagramCommandDeps, node?: ModelNode, known?: Element): Promise<void> {
   await Promise.all([readReady(deps), deps.files.ready]);
   const element = known ?? (node ? resolveNode(readIndex(deps), node) : await pickElement(deps, "Shown In"));
@@ -234,13 +251,13 @@ export async function shownInList(deps: DiagramCommandDeps, node?: ModelNode, kn
   const hits = shownIn(readerFor(readIndex(deps), element), element, deps.files.index.entries(sourceOf, deps.diagrams.openDocuments()));
   const name = element.qualifiedName ?? element.name ?? "this element";
   if (!hits.length) return void showInfo(`No diagram or table shows ${name}.`);
-  const items = hits.map((h) => ({ label: h.kind === "diagram" ? vscode.workspace.asRelativePath(vscode.Uri.parse(h.key)) : `Requirements table of ${h.scope}`, description: h.kind, hit: h }));
+  const items = hits.map((h) => ({ label: shownName(h, fileName), description: h.kind, hit: h }));
   const chosen = await deps.diagrams.ui.pick(items, { title: `Shown In: ${name}`, placeHolder: "Choose a diagram or table" });
   if (!chosen) return;
   const h = chosen.hit;
   const action = h.kind === "table" ? "Open" : (await deps.diagrams.ui.pick([{ label: "Open" }, { label: "Delete" }], { title: chosen.label, placeHolder: "Open or delete this diagram" }))?.label;
   if (!action) return;
-  if (h.kind === "table") return void (await vscode.commands.executeCommand("sysml.openRequirementsEditor", { kind: "package", qualifiedName: h.scope }));
+  if (h.kind === "table") return openTable(h.scope, element.qualifiedName);
   const uri = vscode.Uri.parse(h.key);
   if (action === "Open") return void (await deps.diagrams.openAndSelect(uri, [h.itemId]));
   if (!vscode.workspace.isTrusted) return void showWarning("Deleting a diagram is not available in an untrusted workspace.");
@@ -358,7 +375,11 @@ export async function showRelation(deps: DiagramCommandDeps, doc: { uri: vscode.
   const open = deps.diagrams.openDocuments();
   const found = elements.map((e) => deps.files.index.showing(e, index, diagramSourceOf, open).filter((h) => h.uri !== here));
   const hits = found.find((f) => f.length);
-  if (!hits) return deps.diagrams.ui.notify(`No diagram shows ${qualifiedName}.`);
+  if (!hits) {
+    // A requirement that no other diagram shows is still in the requirements table of its package (D198).
+    const table = shownInOthers(index, elements[0]!, []).find((h) => h.kind === "table");
+    return table ? openTable(table.scope, elements[0]!.qualifiedName) : deps.diagrams.ui.notify(`No diagram shows ${qualifiedName}.`);
+  }
   const origin = deps.diagrams.originAt(here, column);
   let hit = found.flat().find((h) => h.uri === origin?.uri);
   if (!hit) {
@@ -386,6 +407,10 @@ export function registerDiagramCommands(deps: DiagramCommandDeps): vscode.Dispos
     goUp: (doc, column) => goUp(deps, doc, column),
     showRelation: (doc, names, column) => showRelation(deps, doc, names, column),
     shownIn: (_doc, element) => shownInList(deps, undefined, element),
+    openShown: async (doc, hit, column) => {
+      if (hit.table !== undefined) return openTable(hit.table, hit.element);
+      if (hit.diagram !== undefined) await deps.diagrams.goUpTo(doc.uri, vscode.Uri.parse(hit.diagram), hit.itemId, column);
+    },
     level: (doc, level, next, column) => openLevel(deps, doc, level, next, column),
   };
   deps.diagrams.drillFiles = deps.files;

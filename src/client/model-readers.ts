@@ -56,6 +56,8 @@ export class ModelReaders implements ModelReader, ProjectReaders {
   /** Bumped when indexes are replaced, so `revision` never goes back. */
   private base = 0;
   private refreshing: Promise<void> = Promise.resolve();
+  /** A refresh for an announcement is waiting to start: it answers for the later ones too. */
+  private asked = false;
 
   constructor(private readonly source: ServerIndexSource, private readonly opts: ModelReadersOptions) {
     if (!opts.listProjects) {
@@ -63,9 +65,12 @@ export class ModelReaders implements ModelReader, ProjectReaders {
       this.bootstrap = Promise.resolve();
     } else {
       this.bootstrap = this.refreshProjects();
-      // A restarted server may have another set of projects; the indexes reload themselves on the same notification.
-      this.unsubscribe = source.onChanged((e) => {
-        if (e.changed.length === 0 && e.affected.length === 0) void this.refreshProjects();
+      // Folders, manifests and a restarted server change the set of projects. Only the server knows when it has taken such a
+      // change in, and it then announces changed documents, so every announcement asks again (a small request).
+      this.unsubscribe = source.onChanged(() => {
+        if (this.asked) return;
+        this.asked = true;
+        void this.refreshProjects();
       });
     }
   }
@@ -77,6 +82,7 @@ export class ModelReaders implements ModelReader, ProjectReaders {
     if (this.opts.listProjects && info) index.explainMissing = (qn) => this.explain(qn, index);
     this.subs.push(
       index.onDidChange((e) => {
+        if (!this.entries.some((x) => x.index === index)) return; // still loading, not shown yet
         for (const l of [...this.listeners]) l(e);
       }),
     );
@@ -91,6 +97,7 @@ export class ModelReaders implements ModelReader, ProjectReaders {
    */
   refreshProjects(): Promise<void> {
     const run = async (): Promise<void> => {
+      this.asked = false;
       const list = this.opts.listProjects;
       if (!list || this.disposed) return;
       let models: ProjectModelInfo[] | undefined;
@@ -109,14 +116,28 @@ export class ModelReaders implements ModelReader, ProjectReaders {
         ? this.entries.length === wanted.length && this.entries.every((e, i) => e.info?.root === wanted[i]!.root)
         : this.entries.length === 1 && this.entries[0]!.info === undefined;
       if (same) return;
-      const before = this.uris();
       const old = this.entries;
-      this.base += old.reduce((n, e) => n + e.index.revision, 0) + 1;
-      for (const s of this.subs) s.dispose();
+      const oldSubs = this.subs;
       this.subs = [];
-      for (const e of old) e.index.dispose();
       const entries: Entry[] = [];
       for (const info of wanted ?? [undefined]) entries.push(this.make(info, entries[0]?.index));
+      if (old.length) {
+        // The old indexes answer until the new ones are loaded: a view must never see an empty model and drop what it shows.
+        try {
+          await Promise.all(entries.map((e) => e.index.whenReady()));
+        } catch (err) {
+          this.opts.log?.(`the projects could not be loaded: ${err instanceof Error ? err.message : String(err)}`);
+          for (const s of this.subs) s.dispose();
+          this.subs = oldSubs;
+          for (const e of entries) e.index.dispose();
+          return;
+        }
+        if (this.disposed) return void entries.forEach((e) => e.index.dispose());
+      }
+      const before = this.uris();
+      this.base += old.reduce((n, e) => n + e.index.revision, 0) + 1;
+      for (const s of oldSubs) s.dispose();
+      for (const e of old) e.index.dispose();
       this.entries = entries;
       if (old.length) {
         const all = [...new Set([...before, ...this.uris()])];
@@ -184,6 +205,12 @@ export class ModelReaders implements ModelReader, ProjectReaders {
     return this.entries.find((e) => e.info?.root !== undefined && e.info.root !== null && e.info.root.replace(/[\\/]+$/, "") === r)?.index;
   }
 
+  projectName(target: string | { uri: string }): string | undefined {
+    if (this.entries.length < 2) return undefined;
+    const { name, root } = this.entryFor(target).info ?? { name: null, root: null };
+    return (name !== null && this.entries.filter((e) => e.info?.name === name).length === 1 ? name : root) ?? undefined;
+  }
+
   /** Every index, to ask each one (a change of a file reaches every model that holds it). */
   readers(): readonly ServerIndex[] {
     return this.entries.map((e) => e.index);
@@ -210,7 +237,8 @@ export class ModelReaders implements ModelReader, ProjectReaders {
   }
 
   expectFiles(created: readonly string[], removed: readonly string[]): void {
-    for (const e of this.entries) e.index.expectFiles(created, removed);
+    // A new file is waited for in its own project only: the others may never hold it.
+    for (const e of this.entries) e.index.expectFiles(created.filter((u) => this.owned(e.index, u)), removed);
   }
 
   changedOnDisk(key: string): void {
