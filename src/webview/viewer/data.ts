@@ -10,6 +10,26 @@ export interface ManifestDiagram {
   /** The editor's name of the kind, for example "Action Flow View". */
   kindLabel: string;
   root: string;
+  /** Where this diagram sits among the others (D255); absent in data made before levels. */
+  levels?: Levels;
+}
+
+/** What is inside a node: the diagrams of its own, else its definition's (`viaDefinition`); ids of the manifest. */
+export interface InsideData { to: string[]; viaDefinition?: boolean }
+
+/** One level of the path above a diagram: the owners of its root. `to` lists the diagrams that are rooted at the level's element. */
+export interface PathData { label: string; qualifiedName?: string; to?: string[] }
+
+/** A diagram Go Up can open and the node to select in it. */
+export interface ParentData { diagram: string; node?: string }
+
+export interface Levels {
+  /** By node id: only the nodes that have a diagram inside, other than this one. */
+  inside: Record<string, InsideData>;
+  /** The owners of the root, outermost first, then the root itself as the last level. */
+  path: PathData[];
+  /** The diagrams of the nearest owner of the root that has any (without a remembered origin). */
+  parent: ParentData[];
 }
 
 export interface Manifest {

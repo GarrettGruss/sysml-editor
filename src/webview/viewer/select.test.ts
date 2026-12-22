@@ -20,8 +20,9 @@ describe("selection", () => {
     expect(isClick({ x: 0, y: 0 }, { x: 2, y: 2 })).toBe(true);
     expect(isClick({ x: 0, y: 0 }, { x: 20, y: 0 })).toBe(false);
   });
-  it("selects on Enter and Space and clears on Escape", () => {
-    expect(itemKeyAction({ key: "Enter" })).toBe("select");
+  it("selects on Space, opens on Enter, goes up on Shift+Enter and clears on Escape", () => {
+    expect(itemKeyAction({ key: "Enter" })).toBe("open");
+    expect(itemKeyAction({ key: "Enter", shiftKey: true })).toBe("up");
     expect(itemKeyAction({ key: " " })).toBe("select");
     expect(itemKeyAction({ key: "Escape" })).toBe("clear");
     expect(itemKeyAction({ key: "Enter", ctrlKey: true })).toBeUndefined();

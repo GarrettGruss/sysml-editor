@@ -34,6 +34,19 @@ body { display: flex; flex-direction: column; font-family: var(--vscode-font-fam
 .stage .diagram g[data-node], .stage .diagram g[data-edge] { cursor: pointer; }
 .stage .diagram g[data-node]:focus-visible, .stage .diagram g[data-edge]:focus-visible { outline: 2px dashed var(--vscode-focusBorder); outline-offset: 2px; }
 .stage .diagram g[data-selected] :is(rect, path, polygon, ellipse, polyline) { stroke: var(--vscode-focusBorder); stroke-width: 3; }
+.drill-strip { position: static; }
+.drill-strip[hidden], #chooser[hidden] { display: none; }
+.drill-strip .drill-btn, .drill-strip .drill-level { min-height: 44px; min-width: 44px; }
+.drill-strip .drill-btn { padding: 0 12px; }
+.drill-strip .drill-path li { align-items: center; }
+#chooser { padding: 8px; border-bottom: 1px solid var(--vscode-editorWidget-border, transparent); background: var(--vscode-editorWidget-background); }
+#chooser h2 { margin: 0 0 4px; font-size: 1.05em; }
+#chooser ul { list-style: none; margin: 0 0 4px; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; }
+#chooser button { min-height: 44px; min-width: 44px; padding: 0 12px; font: inherit; cursor: pointer; background: var(--vscode-button-secondaryBackground); color: var(--vscode-button-secondaryForeground); border: 1px solid var(--vscode-editorWidget-border, currentColor); }
+#chooser button:focus-visible { outline: 2px solid var(--vscode-focusBorder); outline-offset: 2px; }
+#chooser small { margin-left: 6px; opacity: 0.8; }
+.stage .diagram .marker { forced-color-adjust: none; }
+@media (forced-colors: active) { .stage .diagram .marker-box { fill: Canvas; stroke: CanvasText; } .stage .diagram .marker-dot { fill: CanvasText; } }
 .stage { flex: 1 1 auto; min-height: 0; position: relative; touch-action: none; }
 @media (max-width: 50rem) {
   .panes { flex-direction: column; overflow: auto; }

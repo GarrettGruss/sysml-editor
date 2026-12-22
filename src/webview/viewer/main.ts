@@ -12,8 +12,11 @@ import { applyNodeStyles, buildSvg, esc } from "../diagram/svg.js";
 import type { Details, Manifest } from "./data.js";
 import { renderDetails } from "./details.js";
 import { loadDetails, loadDiagram, loadManifest, NotFoundError } from "./load.js";
-import { documentTitle, formatHash, MISMATCH, parseHash, readTheme, resolveTarget, selectItem, unknownItemMessage, writeTheme } from "./router.js";
+import { documentTitle, formatHash, pushLevel, MISMATCH, parseHash, readTheme, resolveTarget, selectItem, unknownItemMessage, writeTheme } from "./router.js";
 import { edgeName, isClick, isInView, itemBox, itemKeyAction } from "./select.js";
+import { markerAt, markerSvg, type MarkerSpec } from "../diagram/marker.js";
+import { renderStrip } from "../diagram/path-strip.js";
+import { entryOf, insideChoices, markedNodes, originFor, originOf, parentsOf, pathOf, type Level, type Origin } from "./levels.js";
 import { applyAction, keyAction, pinchView, viewBoxOf, wheelView, ZOOM_STEP, type View, type ViewAction } from "./view.js";
 
 const ctx = document.createElement("canvas").getContext("2d");
@@ -55,6 +58,117 @@ function show(): void {
   if (!drawing) return;
   const { w, h } = canvasSize();
   drawing.svg.setAttribute("viewBox", viewBoxOf(view, { w, h }));
+  renderMarkers();
+}
+
+// ---- levels (D255) ----------------------------------------------------------------------------
+
+/** The way the reader came to the open diagram: from the history entry, so Back and Forward bring it back. */
+let origin: Origin | undefined;
+let markers: MarkerSpec[] = [];
+
+const nodeName = (id: string): string => drawing?.details[id]?.name ?? drawing?.vm.nodes.find((n) => n.id === id)?.label ?? id;
+
+/** The markers are drawn by the editor's own code, in a layer over the drawing, and redrawn with the zoom because their size follows it. */
+function renderMarkers(): void {
+  if (!drawing) return;
+  let layer = drawing.svg.querySelector<SVGGElement>("g.overlay");
+  if (!layer) {
+    layer = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    layer.setAttribute("class", "overlay");
+    drawing.svg.append(layer);
+    const entry = manifest && entryOf(manifest, drawing.id);
+    markers = (entry ? markedNodes(entry) : []).flatMap((id) => { const box = drawing!.abs.get(id); return box ? [{ id, name: nodeName(id), box }] : []; });
+  }
+  // Parsed, not assigned as markup: the names come from the model (markerSvg escapes them as well).
+  const doc = new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg">${markerSvg(markers, view.k)}</svg>`, "image/svg+xml");
+  layer.replaceChildren(...[...doc.documentElement.childNodes].map((n) => document.importNode(n, true)));
+}
+
+function renderLevels(): void {
+  const strip = $("strip");
+  if (!manifest || !drawing) { strip.hidden = true; return; }
+  strip.hidden = false;
+  const id = drawing.id, m = manifest;
+  const path = pathOf(m, id, origin);
+  const parents = parentsOf(m, id, origin);
+  renderStrip(strip, { state: { markers: [], path, canGoUp: parents.length > 0, unsaved: false }, canOpenInside: selected !== undefined && insideChoices(m, id, selected).length > 0 }, {
+    openLevel: (i) => openLevel(path[i]),
+    goUp,
+    openInside: () => { if (selected !== undefined) openInside(selected); },
+    save: () => undefined,
+  });
+}
+
+function closeChooser(focus = false): void {
+  const c = $("chooser");
+  if (c.hidden) return;
+  keepFocus(() => { c.hidden = true; }, () => drawing?.svg ?? null);
+  if (focus) drawing?.svg.focus();
+}
+
+/** Several diagrams: a list to choose from, the kind of each. Every choice is an address. */
+function choose(title: string, items: { diagram: string; node?: string; origin?: Origin }[], note = ""): void {
+  if (!manifest) return;
+  const m = manifest;
+  $("chooser-title").textContent = title;
+  const list = $("chooser-list");
+  list.replaceChildren(...items.flatMap((it) => {
+    const entry = entryOf(m, it.diagram);
+    if (!entry) return [];
+    const li = document.createElement("li");
+    const b = document.createElement("button");
+    b.type = "button";
+    const t = document.createElement("span");
+    t.textContent = entry.title;
+    const k = document.createElement("small");
+    k.textContent = entry.kindLabel;
+    b.append(t, k);
+    b.addEventListener("click", () => { closeChooser(); go(it.diagram, it.node, it.origin); });
+    li.append(b);
+    return [li];
+  }));
+  if (note) message(note);
+  $("chooser").hidden = false;
+  list.querySelector("button")?.focus();
+}
+
+/** Opens a diagram as a new step of the history; `to` is the state of that step (the origin it keeps). */
+function go(diagram: string, node: string | undefined, to: Origin | undefined): void {
+  if (!manifest) return;
+  const target = { case: manifest.case, diagram, ...(node !== undefined ? { item: node } : {}) };
+  if (!pushLevel(history, target, to ? { origin: to } : null)) location.hash = formatHash(target);
+  else void open();
+}
+
+function openInside(node: string): void {
+  if (!manifest || !drawing) return;
+  const choices = insideChoices(manifest, drawing.id, node);
+  const name = nodeName(node);
+  if (choices.length === 0) {
+    // Nothing is created in the viewer: the details of the element are shown.
+    select(node, { record: true, scroll: true });
+    message(`No diagram is inside ${name}. Its details are shown.`);
+    return;
+  }
+  const from = { diagram: drawing.id, node, name, viaDefinition: choices[0]!.viaDefinition, ...(origin ? { origin } : {}) };
+  if (choices.length === 1) go(choices[0]!.entry.id, undefined, originFor(from));
+  else choose(`Diagrams inside ${name}`, choices.map((c) => ({ diagram: c.entry.id, origin: originFor(from) })));
+}
+
+function goUp(): void {
+  if (!manifest || !drawing) return;
+  const parents = parentsOf(manifest, drawing.id, origin);
+  if (parents.length === 0) { message("This is the top: no diagram is above this one."); return; }
+  const up = origin && entryOf(manifest, origin.diagram) ? origin.parent : undefined;
+  if (parents.length === 1) go(parents[0]!.diagram, parents[0]!.node, up);
+  else choose("Diagrams above this one", parents.map((p) => ({ diagram: p.diagram, ...(p.node !== undefined ? { node: p.node } : {}) })));
+}
+
+function openLevel(level: Level | undefined): void {
+  if (!level || level.to.length === 0 || !manifest) return;
+  if (level.to.length === 1) go(level.to[0]!, level.node, level.origin);
+  else choose(`Diagrams of ${level.label}`, level.to.map((d) => ({ diagram: d })));
 }
 
 function run(a: ViewAction): void {
@@ -128,6 +242,7 @@ function select(key: string | undefined, o: { record?: boolean; scroll?: boolean
   if (d) panel.prepend(h);
   document.body.dataset.selected = key ?? "";
   if (o.scroll && key !== undefined) bringIntoView(key);
+  renderLevels();
   if (o.record && manifest) {
     selectItem(history, { case: manifest.case, diagram: drawing.id, ...(key !== undefined ? { item: key } : {}) });
   }
@@ -184,6 +299,7 @@ async function draw(vm: ViewModel, id: string, details: Record<string, Details>,
   selected = undefined;
   matches = [];
   matchIndex = -1;
+  markers = [];
   drawing = { svg, bounds: r.bounds, id, vm, abs: absoluteBoxes(vm, layout.boxes), routes: layout.routes, details };
   run({ type: "fit" });
   select(undefined);
@@ -230,14 +346,27 @@ function wire(): void {
     const d = downAt;
     downAt = undefined;
     // A press that did not move is a click: it selects the item under it, or clears the selection on empty canvas.
-    if (e.type === "pointerup" && d && isClick(d, { x: e.clientX, y: e.clientY })) select(d.key, { record: true });
+    if (e.type === "pointerup" && d && isClick(d, { x: e.clientX, y: e.clientY })) {
+      const r = stage.getBoundingClientRect();
+      const hit = markerAt(markers, { x: (e.clientX - r.left - view.x) / view.k, y: (e.clientY - r.top - view.y) / view.k }, view.k, d.key);
+      if (hit !== undefined) { select(hit, { record: true }); openInside(hit); } else select(d.key, { record: true });
+    }
   };
   stage.addEventListener("pointerup", up);
   stage.addEventListener("pointercancel", up);
   stage.addEventListener("keydown", (e) => {
     const key = keyOf(e.target);
-    const ik = key === undefined ? undefined : itemKeyAction(e);
-    if (ik) {
+    const ik = itemKeyAction(e);
+    if (ik === "up") { e.preventDefault(); goUp(); return; }
+    if (ik === "open") {
+      const node = key !== undefined && drawing?.vm.nodes.some((n) => n.id === key) ? key : selected;
+      if (node === undefined) return;
+      e.preventDefault();
+      if (key !== undefined && key !== selected) select(key, { record: true });
+      openInside(node);
+      return;
+    }
+    if (ik && key !== undefined) {
       e.preventDefault();
       select(ik === "select" ? key : undefined, { record: true });
       return;
@@ -279,6 +408,8 @@ function wire(): void {
   const saved = readTheme(() => localStorage);
   if (saved) document.documentElement.dataset["theme"] = saved;
   wireFind();
+  $("chooser-close").addEventListener("click", () => closeChooser(true));
+  $("chooser").addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); closeChooser(true); } });
 }
 
 function findNext(dir: 1 | -1): void {
@@ -312,6 +443,7 @@ function fail(text: string, link?: { href: string; text: string }): void {
   drawing = undefined;
   selected = undefined;
   document.body.dataset.state = "error";
+  $("strip").hidden = true;
   document.body.dataset.selected = "";
   message(text, link);
   setTitle(manifest);
@@ -329,6 +461,8 @@ async function open(): Promise<void> {
   const turn = ++opened;
   const current = (): boolean => turn === opened;
   const target = parseHash(location.hash);
+  origin = originOf(history.state);
+  closeChooser();
   if (!target.case) { manifest = undefined; fail(location.hash.length > 2 ? MISMATCH : "Choose a case in the gallery.", GALLERY); return; }
   try {
     if (manifest?.case !== target.case) {
