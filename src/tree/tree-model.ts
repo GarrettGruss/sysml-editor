@@ -5,7 +5,8 @@
 import { inheritedMembers } from "../shared/model/inherited.js";
 import { isLibraryUri } from "../shared/model/library-uri.js";
 import { type Element } from "../shared/model/types.js";
-import { type ModelReader } from "../shared/model/reader.js";
+import { homeElement, projectOf, type ModelReader } from "../shared/model/reader.js";
+import type { Dragged } from "../diagram/protocol.js";
 import { redefineProblem } from "../shared/edit/redefine.js";
 import { expressionText } from "../shared/edit/expression.js";
 import { relatedGroups } from "./related.js";
@@ -223,7 +224,9 @@ export function resolveNode(index: ModelReader, node: ModelNode): Element | unde
 }
 
 /** The tree node for an element, or undefined when it is not shown in the tree (library, hidden kinds, gone). */
-export function nodeForElement(index: ModelReader, el: Element): ModelNode | undefined {
+export function nodeForElement(index: ModelReader, element: Element): ModelNode | undefined {
+  // A diagram of a dependent holds its own copy of the element.
+  const el = homeElement(index, element);
   const doc = index.getDocument(el.uri);
   if (!doc || isLibraryUri(el.uri)) return undefined;
   const chain: Element[] = [];
@@ -239,7 +242,20 @@ export function nodeForElement(index: ModelReader, el: Element): ModelNode | und
   return { uri: el.uri, id: makeId(el.uri, path) };
 }
 
-/** Qualified names of the elements the tree nodes stand for, for dragging them. */
+/** The dragged elements: qualified names, with the file as well when there are several projects (their names repeat). */
+export function draggedElements(index: ModelReader, nodes: readonly ModelNode[]): Dragged[] {
+  const out = new Map<string, Dragged>();
+  for (const n of nodes) {
+    const el = resolveNode(index, n);
+    if (el?.qualifiedName === undefined) continue;
+    const several = projectOf(index, el) !== undefined;
+    const key = several ? `${el.qualifiedName}\n${el.uri}` : el.qualifiedName;
+    if (!out.has(key)) out.set(key, several ? { name: el.qualifiedName, uri: el.uri } : el.qualifiedName);
+  }
+  return [...out.values()];
+}
+
+/** Qualified names of the elements the tree nodes stand for. */
 export function elementNames(index: ModelReader, nodes: readonly ModelNode[]): string[] {
   const out: string[] = [];
   for (const n of nodes) {

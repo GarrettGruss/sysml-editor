@@ -21,15 +21,16 @@ export function projectNames(projects: readonly ProjectModelInfo[]): string[] {
 
 /**
  * Roots for the tree. `folders` are the workspace folders; `projects` those of the server (empty or one: the folders).
- * A workspace folder that lies at or below no project root keeps its node, so files of folders without a manifest stay visible.
+ * A workspace folder at or below no project root keeps its node when `holds` says it has a model or diagram file outside the projects.
  */
-export function treeRoots(folders: readonly TreeRoot[], projects: readonly ProjectModelInfo[], rootKey: (root: string) => string): TreeRoot[] {
+export function treeRoots(folders: readonly TreeRoot[], projects: readonly ProjectModelInfo[], rootKey: (root: string) => string, holds: (folder: string, projects: readonly string[]) => boolean = () => true): TreeRoot[] {
   if (projects.length < 2) return [...folders];
   const names = projectNames(projects);
   const roots: TreeRoot[] = [];
   projects.forEach((p, i) => {
     if (p.root) roots.push({ name: names[i]!, uri: rootKey(p.root).replace(/\/+$/, "") });
   });
-  for (const f of folders) if (!roots.some((r) => f.uri === r.uri || f.uri.startsWith(r.uri + "/"))) roots.push(f);
+  const keys = roots.map((r) => r.uri);
+  for (const f of folders) if (!keys.some((r) => f.uri === r || f.uri.startsWith(r + "/")) && holds(f.uri, keys)) roots.push(f);
   return roots;
 }

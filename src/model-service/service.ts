@@ -5,7 +5,7 @@
  * saves the touched files, and forces the resulting changes onto diagram files (design D6, D11, D18).
  */
 import type { ServerIntent } from "../client/plan-requests.js";
-import { endOf, redefineArgs, ref, valueExpr } from "./server-ops.js";
+import { endOf, redefineArgs, ref, referencedElements, valueExpr } from "./server-ops.js";
 import { logEvent, noopLogger, startTimer, type Logger } from "../logger.js";
 import { type RedefineSpec, resolveRedefinePath } from "../shared/edit/redefine.js";
 import { type ConnectorForm, type FlowSpec } from "../shared/edit/connect.js";
@@ -23,14 +23,14 @@ import { type FindReplaceOptions, type FindReplaceResult } from "../shared/edit/
 import { type FollowedProject, type PlanOk, type PlanResult, type PlanSource, type RemainingReferences, type TextEdit, type UnjudgedReferences } from "../shared/edit/types.js";
 import { type LoadedDiagram } from "../shared/edit/rename.js";
 import { libraryRefusal } from "../tree/filters.js";
-import { projectOf, readerFor, type ModelReader } from "../shared/model/reader.js";
+import { projectName, projectOf, readerFor, type ModelReader } from "../shared/model/reader.js";
 import { inheritedVia, locate } from "../shared/model/inherited.js";
 import { isLibraryUri } from "../shared/model/library-uri.js";
 import { quoteName } from "../shared/model/names.js";
 import { type Element } from "../shared/model/types.js";
 import { ALL_KINDS, DEFINITION_KINDS, USAGE_KINDS, allowedChildKinds, kindProblem } from "./kinds.js";
 import type { RelationshipKind } from "../shared/edit/relationship-kinds.js";
-import { composeChanges, perDiagramChange, nestChange, nameNodesChange, placeElementChange, placeNodeAndLineChange, reconnectChange, addStatementChange, removeEntriesChange, retargetChange, type DiagramChange, type Placement } from "./diagram-changes.js";
+import { composeChanges, limitChange, perDiagramChange, nestChange, nameNodesChange, placeElementChange, placeNodeAndLineChange, reconnectChange, addStatementChange, removeEntriesChange, retargetChange, type DiagramChange, type Placement } from "./diagram-changes.js";
 import { referenceFor } from "../diagram/resolve.js";
 import { analyze, isSynthetic, virtualNode } from "../shared/model/behavior.js";
 import { makeRecord, planRedo, planUndo, type EditRecord } from "./undo.js";
@@ -346,8 +346,7 @@ export class ModelService {
   }
 
   /** The element as it is in the current model (it may have been re-parsed since the caller read it). */
-  private fresh(el: Element): Element | undefined {
-    const ix = this.rd(el);
+  private fresh(el: Element, ix: ModelReader = this.rd(el)): Element | undefined {
     const state = ix.getDocument(el.uri);
     if (!state) return undefined;
     let root = el;
@@ -406,17 +405,37 @@ export class ModelService {
   }
 
   /** With the Rust core: the server plans (`model/plan`). */
-  private srv(op: ServerIntent | ServerIntent[], closed: readonly LoadedDiagram[] = []): Promise<PlanResult> {
+  private srv(op: ServerIntent | ServerIntent[], closed: readonly LoadedDiagram[] = [], chosen?: string): Promise<PlanResult> {
     // With several projects the plan names the project of the file it edits: an element of an open dependency is planned in its
     // own project, also when the edit is made from a dependent (D246).
-    const named = this.planProject;
-    this.planProject = undefined;
-    const project = named ?? (this.planUris[0] === undefined ? undefined : projectOf(this.index, this.planUris[0]));
+    const els = referencedElements(op);
+    const at = this.homeOf(this.planUris, els) ?? this.planUris[0];
+    const project = chosen ?? (at === undefined ? undefined : projectOf(this.index, at));
+    if (at !== undefined && project !== undefined) {
+      const named = (e: Element) => `'${e.name ?? e.kind}' is in project ${projectName(this.index, e)}`;
+      const moves = !Array.isArray(op) && ["moveMember", "nest", "duplicate"].includes(op.op);
+      const away = moves ? els.find((e) => projectOf(this.index, e) !== projectOf(this.index, els[0]!)) : undefined;
+      if (away) return Promise.resolve({ ok: false, reason: `${named(els[0]!)} and ${named(away)}. Elements are not moved or copied between projects. Nothing was changed.` });
+      // The server finds elements by name in that project: one it does not hold would be taken for its own of the same name.
+      const strange = els.find((e) => !this.rd(at).getDocument(e.uri));
+      if (strange) return Promise.resolve({ ok: false, reason: `${named(strange)}, which project ${projectName(this.index, at)} does not depend on. Nothing was changed.` });
+    }
     return this.host.serverPlan(op, closed, project);
   }
 
-  /** The project a plan without a file names (find and replace), for the next `srv` call. */
-  private planProject: string | undefined;
+  /** The first of `uris` whose project holds all the elements: of a project and its dependency, the one that can refer to both. */
+  private homeOf(uris: readonly string[], els: readonly Element[]): string | undefined {
+    return uris.find((u) => els.every((e) => this.rd(u).getDocument(e.uri)));
+  }
+
+  /** What an edit forces on diagrams, for those of the edited project and the one the edit was made on. */
+  private ownDiagrams(change: DiagramChange, p: PlanOk, origin: Origin | undefined): DiagramChange {
+    // The edits of the project itself come before those that follow in its dependents.
+    const at = p.edits[0]?.uri ?? p.newFiles?.[0]?.uri ?? this.planUris[0];
+    const project = at === undefined ? undefined : projectOf(this.index, at);
+    if (project === undefined || change.target !== "all") return change;
+    return limitChange(change, (uri) => uri === origin?.diagram || projectOf(this.index, uri) === project);
+  }
 
   /** The files the edit being planned works on (set by `run`; edits run one at a time). */
   private planUris: string[] = [];
@@ -476,7 +495,14 @@ export class ModelService {
         base.set(uri, t);
       }
       const record = makeRecord(p.edits, base, p.newFiles);
-      const hooks = after(p, { before: base });
+      const wanted = after(p, { before: base });
+      const hooks = {
+        ...wanted,
+        change: () => {
+          const c = wanted.change?.();
+          return c && this.ownDiagrams(c, p, origin);
+        },
+      };
       const made = p.newFiles ?? [];
       if (made.length) {
         if (!this.host.createFiles) return fail("This host cannot create files.");
@@ -639,8 +665,10 @@ export class ModelService {
   private inheritedRefusal(t: Target, what: string): OpFailure | undefined {
     if (!t.context) return undefined;
     // A target built from another model of the same text (the server's mirror, #536) is looked up in this index: the walk compares by identity.
-    const element = this.fresh(t.element) ?? t.element, context = this.fresh(t.context) ?? t.context;
-    const via = inheritedVia(this.index, element, context);
+    // The walk stays in the model of the context: with several projects that one holds its own copy of a dependency's elements.
+    const ix = this.rd(t.context);
+    const element = this.fresh(t.element, ix) ?? t.element, context = this.fresh(t.context, ix) ?? t.context;
+    const via = inheritedVia(ix, element, context);
     if (!via) return undefined;
     const from = via.declaredIn;
     const def = from.name ?? from.kind;
@@ -825,7 +853,7 @@ export class ModelService {
           () =>
             place
               ? {
-                  element: () => (created = insertedElement(this.index, plan.edits, place.created)),
+                  element: () => (created = insertedElement(plan.edits[0] ? this.rd(plan.edits[0].uri) : this.index, plan.edits, place.created)),
                   change: () => {
                     if (!created) return undefined;
                     const label = `Add ${created.name ?? created.kind}`;
@@ -896,7 +924,7 @@ export class ModelService {
     // Without a scope the server refuses with several projects: the caller names the project (D244).
     return this.serial(() =>
       this.run(
-        async () => (this.planProject = project, this.srv({ op: "findReplace", find: o.find, replace: o.replace, ...(o.scope ? { scope: o.scope } : {}), ...(o.matchCase !== undefined ? { matchCase: o.matchCase } : {}), ...(o.wholeWord !== undefined ? { wholeWord: o.wholeWord } : {}), ...(only ? { only: [...only] } : {}) }, await this.host.closedDiagrams())),
+        async () => (this.srv({ op: "findReplace", find: o.find, replace: o.replace, ...(o.scope ? { scope: o.scope } : {}), ...(o.matchCase !== undefined ? { matchCase: o.matchCase } : {}), ...(o.wholeWord !== undefined ? { wholeWord: o.wholeWord } : {}), ...(only ? { only: [...only] } : {}) }, await this.host.closedDiagrams(), project)),
         () => ({ extra: {} }),
         origin,
         () => [],
@@ -1398,7 +1426,8 @@ export class ModelService {
     // The server's table decides (`model/preview` relationshipKinds); the ends are mapped by qualified name, never matched by identity.
     const [kindSource, kindTarget] = [this.fresh(source) ?? source, this.fresh(target) ?? target];
     const end = (e: Element) => ({ qualifiedName: e.qualifiedName, uri: e.uri });
-    const answer = (await this.host.serverPreview({ kind: "relationshipKinds", source: end(kindSource), target: end(kindTarget) })) as { refused?: string; kinds?: { kind: string; valid: boolean; reason?: string }[] };
+    const project = projectOf(this.index, this.homeOf([source.uri, target.uri], [source, target]) ?? source);
+    const answer = (await this.host.serverPreview({ kind: "relationshipKinds", source: end(kindSource), target: end(kindTarget), ...(project !== undefined ? { project } : {}) })) as { refused?: string; kinds?: { kind: string; valid: boolean; reason?: string }[] };
     if (answer.refused !== undefined) return { ok: false, reason: answer.refused };
     const entry = answer.kinds?.find((k) => k.kind === kind);
     if (!entry) return { ok: false, reason: `Unknown relationship kind ${kind}.` };

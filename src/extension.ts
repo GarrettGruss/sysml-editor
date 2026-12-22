@@ -46,7 +46,7 @@ import { startRustClient, warnDeprecatedCore, type RustClient } from "./client/i
 import { isDependencyUri } from "./client/project-options.js";
 import { toolPathToFsPath } from "./agent-paths.js";
 import { ModelReaders } from "./client/model-readers.js";
-import { projectOf, readerFor, type ModelReader } from "./shared/model/reader.js";
+import type { ModelReader } from "./shared/model/reader.js";
 
 /** Returned from `activate` so integration tests can reach the internals. */
 export interface TestApi {
@@ -112,16 +112,28 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   if (rustClient.projects) {
     // Folders and manifests change while the server runs (D248): the readers ask for the projects again.
     const manifests = vscode.workspace.createFileSystemWatcher("**/sysml.toml");
-    const again = () => void serverIndex.refreshProjects().then(() => provider.refreshTree());
+    const again = () => void serverIndex.refreshProjects();
     context.subscriptions.push(manifests, manifests.onDidCreate(again), manifests.onDidDelete(again), vscode.workspace.onDidChangeWorkspaceFolders(again));
   }
   /** What the Model view, the Properties view and the element details read. */
   const treeIndex: ModelReader = serverIndex;
   const treeReady = (): Promise<void> => serverIndex.ready;
-  const provider = new ModelTreeProvider(treeIndex, workspaceFolderEnv((folders) => treeRoots(folders, serverIndex.projects(), (r) => uriKey(vscode.Uri.file(r)))), context.workspaceState, model.onDidChangeFolders);
+  const files = new DiagramFiles();
+  const outside = (folder: string, projects: readonly string[]): boolean =>
+    [...serverIndex.uris(), ...files.index.allUris()].some((u) => u.startsWith(folder + "/") && !projects.some((p) => u.startsWith(p + "/")));
+  const shownRoots = (folders: { name: string; uri: string }[]) => treeRoots(folders, serverIndex.projects(), (r) => uriKey(vscode.Uri.file(r)), outside);
+  const provider = new ModelTreeProvider(treeIndex, workspaceFolderEnv(shownRoots), context.workspaceState, model.onDidChangeFolders);
   provider.logger = logger;
   // The projects are known once the server answers: the Model view then shows one node for each (D249).
-  if (rustClient.projects) void serverIndex.whenReady().then(() => { if (serverIndex.projectCount > 1) provider.refreshTree(); });
+  if (rustClient.projects) {
+    let shown = "";
+    const check = () => {
+      const now = serverIndex.projectCount > 1 || shown ? provider.roots.map((r) => `${r.name}\n${r.uri}`).join("\n\n") : "";
+      if (now !== shown) { shown = now; provider.refreshTree(); }
+    };
+    void serverIndex.whenReady().then(check);
+    context.subscriptions.push(serverIndex.onDidChange(check), files.onDidChange(check));
+  }
   const dnd = new ModelTreeDragAndDrop(treeIndex);
   // The Model view is still the one presentation (folders, filters, sorting, diagrams, drag and drop,
   // context actions live in ModelTreeProvider), over the server's model (treeIndex, #536). rustTree is the lazy `model/tree`
@@ -132,7 +144,6 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   // Diagrams read the server's model (#618), so opening one needs no local index.
   const diagramReader = { get ready() { return serverIndex.ready; }, index: serverIndex };
   const diagrams = new DiagramEditorProvider(context.extensionUri, (m) => log.warn(m), logger, diagramReader);
-  const files = new DiagramFiles();
   const diagramDeps = { reader: diagramReader, diagrams, files };
   const modelHost = new VsCodeModelHost(diagrams, files, (m) => log.warn(m), logger, treeIndex);
   const edit = new ModelService(modelHost, logger);
@@ -155,8 +166,8 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   diagrams.modelActions = actions;
   const requirements = new RequirementsEditor(context.extensionUri, edit, actions, () => diagrams.ui, logger, diagramReader);
   if (rustClient)
-    requirements.exportDocumentText = async (pkg) => {
-      const r = await rustClient.requests.raw<ServerToolReply>("sysml/tool", { name: "sysml_read_requirements_document", arguments: { package: pkg, export: true }, trusted: vscode.workspace.isTrusted });
+    requirements.exportDocumentText = async (pkg, project) => {
+      const r = await rustClient.requests.raw<ServerToolReply>("sysml/tool", { name: "sysml_read_requirements_document", arguments: { package: pkg, export: true, ...(project !== undefined ? { project } : {}) }, trusted: vscode.workspace.isTrusted });
       if (r.isError) throw new Error(r.text);
       return r.text;
     };
@@ -324,9 +335,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
       const el = resolveNode(diagramReader.index, n);
       if (!el) continue;
       const sourceOf = (uri: string) => makeSourceMapper(vscode.workspace.getWorkspaceFolder(vscode.Uri.parse(uri))?.uri.toString());
-      // A diagram shows the element of its own project (D243): a same-named element of another project is not selected there.
-      const mine = projectOf(diagramReader.index, el);
-      hits.push(...files.index.showing(el, readerFor(diagramReader.index, el), sourceOf, diagrams.openDocuments()).filter((h) => projectOf(diagramReader.index, h.uri) === mine));
+      hits.push(...files.index.showing(el, diagramReader.index, sourceOf, diagrams.openDocuments()));
     }
     if (!hits.length && nodes.length === 1) {
       unfollowed.missed(nodes[0]!.id);
@@ -374,7 +383,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
       navigate: (node) => goToDefinition(treeIndex, node, logger, "properties panel"),
       openShown: async (el, place) => {
         const hit = shownPlaces(diagramDeps, el).find((h) => placeKey(h) === place);
-        if (hit) await openShownPlace(diagramDeps, hit, el.qualifiedName);
+        if (hit) await openShownPlace(diagramDeps, hit, el);
         else void showError("The element is no longer shown there.");
       },
       gone: () => void showError("The element is no longer in the model."),

@@ -624,6 +624,33 @@ fn rename_follows_a_chain_of_three_projects_in_one_edit() {
 }
 
 #[test]
+fn a_plan_refers_to_a_dependency_but_never_edits_it() {
+    let (_dir, [base, mid, top]) = chain("dep-ref", "package Top {\n\tpart m;\n}\n");
+    let mut c = Client::start_folders(&[&base, &mid, &top], json!({"projects": true}));
+    let mut plan = |intent: Value| {
+        c.request(
+            "model/plan",
+            json!({"project": top.to_string_lossy(), "intent": intent}),
+        )
+    };
+    let r =
+        plan(json!({"op": "setType", "id": {"$el": "Top::m"}, "typeId": {"$el": "Base::Engine"}}));
+    assert_eq!(changed_files(&r), ["top.sysml"], "{r}");
+    for intent in [
+        json!({"op": "rename", "id": {"$el": "Base::Engine"}, "newName": "Motor"}),
+        json!({"op": "delete", "id": {"$el": "Base::Engine"}}),
+        json!({"op": "setShortName", "id": {"$el": "Base::Engine"}, "shortName": "e"}),
+        json!({"op": "moveMember", "id": {"$el": "Top::m"}, "owner": {"$el": "Base"}}),
+        json!({"op": "moveMember", "id": {"$el": "Base::Engine"}, "owner": {"$el": "Top"}}),
+        json!({"op": "specialize", "source": {"$el": "Base::Engine"}, "target": {"$el": "Base::Engine"}}),
+    ] {
+        let r = plan(intent);
+        assert!(r["refused"].is_string() && r.get("edit").is_none(), "{r}");
+    }
+    c.stop();
+}
+
+#[test]
 fn rename_is_refused_whole_when_a_dependent_cannot_follow() {
     let (_dir, [base, mid, top]) = chain(
         "follow-refuse",

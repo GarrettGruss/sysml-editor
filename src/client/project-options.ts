@@ -66,7 +66,7 @@ export function affectsServerOptions(affects: (key: string) => boolean): boolean
 /** Folders the dependencies of the open projects live in, as `sysml/projects` reports them. */
 export interface ProjectsReply {
   projects: { root: string; name?: string | null; dependencies: { name: string; version: string; source: string; root?: string | null }[] }[];
-  /** A workspace divided into projects: the models that count as projects (the shared model of folders without a manifest included). */
+  /** With several projects: the models that count as projects (the shared model of folders without a manifest included). */
   models?: { name: string | null; root: string | null; shared?: boolean }[];
 }
 

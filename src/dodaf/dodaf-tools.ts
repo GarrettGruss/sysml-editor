@@ -1,12 +1,21 @@
 /** The DoDAF generator tool. Transport-free; files and diagrams are reached through the context. */
 import { isLibraryUri } from "../shared/model/library-uri.js";
-import { projectOf, readerFor, readerOfProject, type ModelReader } from "../shared/model/reader.js";
+import { projectName, projectNameOf, projectOf, readerFor, readerOfProject, type ModelReader } from "../shared/model/reader.js";
 import { DEFAULT_FOLDER, generateDocument, validateFolder } from "./generate.js";
 import { rootCandidates } from "./command-flow.js";
 import { VIEW_IDS } from "./mapping.js";
-import { ToolError, type ToolDefinition } from "../agent-tools/types.js";
+import { ToolError, type ToolContext, type ToolDefinition } from "../agent-tools/types.js";
 
 const GAP_CAP = 200;
+
+/** The workspace-relative folder of the project a file belongs to; undefined with one project, or for a project that is the workspace folder. */
+function projectFolder(ctx: ToolContext, uri: string): string | undefined {
+  const root = projectOf(ctx.index, uri)?.replace(/\\/g, "/").replace(/\/+$/, "");
+  const path = ctx.uriToPath(uri);
+  if (root === undefined || path === undefined) return undefined;
+  const inside = decodeURIComponent(uri.replace(/^file:\/\//, "")).split(`${root}/`)[1];
+  return inside !== undefined && path.endsWith(`/${inside}`) ? path.slice(0, -inside.length - 1) : undefined;
+}
 
 const generate: ToolDefinition = {
   name: "sysml_dodaf_generate",
@@ -36,25 +45,32 @@ const generate: ToolDefinition = {
   async handler(input, ctx) {
     const files = ctx.dodaf;
     if (!files) throw new ToolError("DoDAF generation is not available in this session.");
+    const given = typeof input.project === "string" ? input.project : undefined;
+    const own = ctx.index.uris().find((u) => !isLibraryUri(u) && projectOf(ctx.index, u) !== undefined);
+    if (given !== undefined && own !== undefined && projectNameOf(ctx.index, given) === undefined) throw new ToolError(`"${given}" does not name exactly one open project.`);
     if (input.addLibrary === true) {
       if (!files.isTrusted()) throw new ToolError("This workspace is not trusted, so the DoDAF library cannot be added. Ask the user to trust the workspace.");
       if (!files.libraryText) throw new ToolError("The DoDAF library is not available in this session.");
-      if (await files.exists("DoDAF.sysml")) return { text: JSON.stringify({ library: "exists", path: "DoDAF.sysml" }) };
-      await files.writeText("DoDAF.sysml", await files.libraryText());
-      return { text: JSON.stringify({ library: "copied", path: "DoDAF.sysml" }) };
+      // With several projects names do not reach the others, so the library goes into the one that needs it.
+      if (own !== undefined && given === undefined) throw new ToolError("The workspace has several projects: pass `project`, the one to add the DoDAF library to.");
+      const member = given === undefined || own === undefined ? undefined : readerOfProject(ctx.index, given).uris().find((u) => !isLibraryUri(u) && readerFor(ctx.index, u) === readerOfProject(ctx.index, given));
+      const folder = member === undefined ? undefined : projectFolder(ctx, member);
+      const path = folder !== undefined ? `${folder}/DoDAF.sysml` : "DoDAF.sysml";
+      if (await files.exists(path)) return { text: JSON.stringify({ library: "exists", path }) };
+      await files.writeText(path, await files.libraryText());
+      return { text: JSON.stringify({ library: "copied", path }) };
     }
     const rootGiven = typeof input.root === "string" && input.root !== "";
     const plan = input.plan === true;
     if (!plan && !files.isTrusted())
       throw new ToolError("This workspace is not trusted, so the DoDAF generator is disabled. Ask the user to trust the workspace (Workspace Trust) to allow it. `plan: true` still works.");
-    const folder = typeof input.folder === "string" ? input.folder.replace(/\/+$/, "") : DEFAULT_FOLDER;
+    let folder = typeof input.folder === "string" ? input.folder.replace(/\/+$/, "") : DEFAULT_FOLDER;
     const bad = validateFolder(folder);
     if (bad) throw new ToolError(`Invalid folder "${folder.slice(0, 100)}": ${bad}.`);
     await ctx.readerReady?.();
     // A plan reports the gaps of the files as they are now: wait for the server to hold what is on disk and in the editors.
     await ctx.index.settled(undefined, true);
     // With several projects the document is made from one: the `project` argument, else the one that has the root (D244).
-    const given = typeof input.project === "string" ? input.project : undefined;
     let index: ModelReader = readerOfProject(ctx.index, given);
     // Without `root` the workspace's single top-level package is the root (#709).
     let qn = rootGiven ? (input.root as string) : "";
@@ -71,6 +87,12 @@ const generate: ToolDefinition = {
     if (root) index = readerFor(index, root);
     if (!root) throw new ToolError(`No element with qualified name "${qn}". Use sysml_get_element_tree to find qualified names.`);
     if (isLibraryUri(root.uri)) throw new ToolError(`"${qn}" is standard library content and cannot be the architecture root.`);
+    // The diagrams it writes resolve in the project that holds them (D243), so the document goes into the project of the root.
+    const inside = projectFolder(ctx, root.uri);
+    if (inside !== undefined) {
+      if (typeof input.folder !== "string") folder = `${inside}/${folder}`;
+      else if (folder !== inside && !folder.startsWith(`${inside}/`)) throw new ToolError(`"${folder}" is outside project ${projectName(ctx.index, root)}, which "${qn}" belongs to: its diagrams would not resolve there. Give a folder under ${inside}/.`);
+    }
     const views = input.views as string[] | undefined;
     const report = await generateDocument({
       index,

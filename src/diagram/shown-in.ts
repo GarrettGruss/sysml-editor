@@ -1,6 +1,6 @@
 /** Where an element is shown (SR-REL-02): the diagrams and tables that show it. `vscode`-free. */
 import type { Element } from "../shared/model/types.js";
-import type { ModelReader } from "../shared/model/reader.js";
+import { elementFor, readerFor, type ModelReader } from "../shared/model/reader.js";
 import type { DiagramDocument } from "../shared/diagram-format.js";
 import { resolveDiagram, type SourceMapper } from "./resolve.js";
 
@@ -27,7 +27,7 @@ function tableOf(element: Element): ShownIn[] {
 
 /** The first node of a diagram that shows each element. */
 function itemsOf(d: DiagramEntry, index: ModelReader): Map<Element, string> {
-  const res = resolveDiagram(d.doc, index, { sourceOf: d.sourceOf });
+  const res = resolveDiagram(d.doc, readerFor(index, d.key), { sourceOf: d.sourceOf });
   const items = new Map<Element, string>();
   for (const n of d.doc.nodes) {
     const e = res.get(n.id);
@@ -41,7 +41,7 @@ const shownCache = new WeakMap<ModelReader, { revision: number; byDiagram: Map<s
 /**
  * `shownIn` for a selection, without the diagram `except` (the open one). Each diagram is resolved once per model revision and content,
  * not once per selection, and an edit of one diagram resolves only that one again. The panels of all open diagrams and the Properties
- * view share the result.
+ * view share the result. With several projects `index` is the reader of all of them: each diagram is resolved in its own project.
  */
 export function shownInOthers(index: ModelReader, element: Element, diagrams: Iterable<DiagramEntry>, except?: string): ShownIn[] {
   let known = shownCache.get(index);
@@ -52,7 +52,8 @@ export function shownInOthers(index: ModelReader, element: Element, diagrams: It
     const signature = `${d.doc.sources?.join("|") ?? ""}\n${d.doc.nodes.map((n) => `${n.id}=${n.ref ?? JSON.stringify(n.locator)}`).join("\n")}`;
     let own = known.byDiagram.get(d.key);
     if (own?.signature !== signature) known.byDiagram.set(d.key, (own = { signature, items: itemsOf(d, index) }));
-    const itemId = own.items.get(element);
+    const el = elementFor(index, d.key, element);
+    const itemId = el && own.items.get(el);
     if (itemId !== undefined) out.push({ kind: "diagram", key: d.key, itemId });
   }
   return [...out, ...tableOf(element)];

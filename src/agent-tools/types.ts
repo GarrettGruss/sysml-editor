@@ -101,6 +101,8 @@ export interface EditContext {
 export interface DiagramFileInfo {
   /** Workspace-relative path. */
   path: string;
+  /** URI of the file: tells the project of the diagram. */
+  uri?: string;
   /** The diagram is open in an editor (its in-memory content is shown). */
   open: boolean;
   /** Open with changes not saved yet. */
