@@ -69,7 +69,7 @@ A lane is not stored. The diagram file holds `style.swimlanes` (true or false); 
 1. The performer of an action is the usage that owns its `perform action`. One lane per performer with at least one drawn action.
 2. The header has `«performer»` and the performer's name. A performer owned by another part usage has the path, as in the standard: `part0.part1`. The type follows when there is one: `host : ExtensionHost` (**ours**; the name compartment allows it).
 3. Performers that own performers are not nested: each has its own lane, with the path in the header (**ours**).
-4. An action that nobody performs is in a lane for the view's root, headed with the root's name, without `«performer»`. It is the first lane (**ours**, from #791).
+4. An action that nobody performs is in a lane for the view's root, headed with the root's name, without `«performer»`. It is the first lane (**ours**, from #791). When no drawn action has a performer there is no lane at all: a lane for the root alone says nothing about who does what. The view is then laid out and drawn as without lanes, and the summary of the lanes is empty and says why.
 5. Start and done stand to the left, outside the lanes, as in the standard. Fork, join, decide and merge are in the lane of the action before them, else of the action after them (**ours**).
 6. Lanes are ordered by the first action of each in succession order; ties follow the order in the model (**ours**).
 
@@ -80,7 +80,8 @@ A lane is not stored. The diagram file holds `style.swimlanes` (true or false); 
 3. A node without a predecessor goes in the first row.
 4. A row is as high as its highest node plus 40 px. A lane is as wide as its widest node or its header plus 60 px. All lanes have the height of all rows.
 5. Start stands at the row of its first successor, done at the row of its last predecessor.
-6. All lines are drawn by the router (D214).
+6. All lines are drawn by the router (D214). An end keeps 16 px (TBR) off the middle of a pin it does not belong to, so that a succession does not look like a flow of that pin. No label stands on a lane's border or header; a lane is wide enough for the guards beside its decisions.
+7. Lanes stand where the layout puts them: dragging a node never moves a border.
 
 With direction right, lanes are rows, one above the other, with the header at the left, and "row" and "column" swap (**ours**).
 

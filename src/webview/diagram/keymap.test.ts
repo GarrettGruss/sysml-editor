@@ -16,6 +16,11 @@ describe("keyAction", () => {
     expect(keyAction(k("1"))).toBe("actual");
     expect(keyAction(k("F10", { shiftKey: true }))).toBe("menu");
     expect(keyAction(k("ContextMenu"))).toBe("menu");
+    expect(keyAction(k(" ", { shiftKey: true }))).toBe("toggle");
+  });
+  test("Space alone is the pan key and is not an action", () => {
+    expect(keyAction(k(" "))).toBeUndefined();
+    expect(keyAction(k(" ", { shiftKey: true, ctrlKey: true }))).toBeUndefined();
   });
   test("a key with Ctrl, Cmd or Alt is never one of them (the window zoom and the system keep theirs)", () => {
     for (const key of ["Tab", "Home", "End", "+", "=", "-", "0", "1", "F10"]) {

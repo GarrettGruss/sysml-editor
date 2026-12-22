@@ -14,13 +14,14 @@ import { ModelTreeDragAndDrop, ModelTreeProvider, type TreeFilter, VIEW_ID, goTo
 import { NewEntryFlow, type NewEntryTestApi } from "./tree/new-entry-flow.js";
 import { newEntryTarget } from "./tree/new-entry.js";
 import { SEARCH_VIEW_ID, SearchViewProvider } from "./tree/search-view.js";
+import { placeKey } from "./model-service/properties.js";
 import { PROPERTIES_VIEW_ID, PropertiesViewProvider, wirePropertiesView } from "./tree/properties-view.js";
 import { registerLibraryCommands } from "./tree/library-commands.js";
 import { makeSourceMapper } from "./diagram/resolve.js";
 import { isFolderNode, isLinkNode, linkTarget, nodeForElement, resolveNode, type ModelNode } from "./tree/tree-model.js";
 import { SurfaceTracker, textSelectionOf } from "./agent-tools/editor-surfaces.js";
 import { uriKey } from "./uri-key.js";
-import { DiagramFiles, registerDiagramCommands } from "./diagram/commands.js";
+import { DiagramFiles, openShownPlace, registerDiagramCommands, shownPlaces } from "./diagram/commands.js";
 import { VsCodeDiagramService } from "./diagram/agent-service.js";
 import { AgentIntegration } from "./agent-integration.js";
 import { VsCodeUiDriver } from "./agent-ui-driver.js";
@@ -119,6 +120,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   const diagramReader = { get ready() { return serverIndex.ready; }, index: serverIndex };
   const diagrams = new DiagramEditorProvider(context.extensionUri, (m) => log.warn(m), logger, diagramReader);
   const files = new DiagramFiles();
+  const diagramDeps = { reader: diagramReader, diagrams, files };
   const modelHost = new VsCodeModelHost(diagrams, files, (m) => log.warn(m), logger, treeIndex);
   const edit = new ModelService(modelHost, logger);
   modelHost.service = edit;
@@ -339,13 +341,20 @@ export function activate(context: vscode.ExtensionContext): TestApi {
       setProperties: async (el, changes) => actions.report(await edit.setProperties({ element: el }, changes), "Changed properties"),
       redefine: (usage, member) => actions.redefine(usage, { member }),
       navigate: (node) => goToDefinition(treeIndex, node, logger, "properties panel"),
+      openShown: async (el, place) => {
+        const hit = shownPlaces(diagramDeps, el).find((h) => placeKey(h) === place);
+        if (hit) await openShownPlace(diagramDeps, hit, el.qualifiedName);
+        else void showError("The element is no longer shown there.");
+      },
       gone: () => void showError("The element is no longer in the model."),
       stale: () => { void showError("The model changed; showing the current element."); properties.model.resend(); },
       reselect: (node) => properties.model.select(node, "tree"),
     }),
     logger,
   );
-  const properties = wirePropertiesView({ index: treeIndex, provider: propertiesView, treeView: view, blocker: (uri) => edit.blockedReason(uri), logger });
+  const properties = wirePropertiesView({ index: treeIndex, provider: propertiesView, treeView: view, blocker: (uri) => edit.blockedReason(uri), shown: { of: (el) => shownPlaces(diagramDeps, el), file: (uri) => vscode.workspace.asRelativePath(vscode.Uri.parse(uri)) }, logger });
+  diagrams.onShownChange = () => properties.model.shownChanged();
+  void files.ready.then(() => properties.model.shownChanged());
   diagrams.onSelectedElement = (el) => properties.selectElement(el);
 
   context.subscriptions.push(
@@ -378,7 +387,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     diagrams,
     requirements,
     files,
-    ...registerDiagramCommands({ reader: diagramReader, diagrams, files }),
+    ...registerDiagramCommands(diagramDeps),
     ...registerModelCommands({ reader: diagramReader, actions, diagrams, selection: () => view.selection, blockedReason: (uri) => edit.blockedReason(uri) }),
     ...registerRequirementsCommands({ reader: diagramReader, editor: requirements, extensionUri: context.extensionUri, selection: () => view.selection }),
     vscode.window.registerCustomEditorProvider(DIAGRAM_VIEW_TYPE, diagrams, {

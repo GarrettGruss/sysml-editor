@@ -12,11 +12,15 @@ An Action Flow view with swimlanes on SHALL draw one lane for each part that per
 - **THEN** its lane is headed `part0.part1` and is not drawn inside another lane
 
 ### Requirement: Nodes without a performer
-An action that no part performs SHALL be in a lane headed with the name of the view's root. Start and done nodes SHALL stand outside the lanes.
+An action that no part performs SHALL be in a lane headed with the name of the view's root. Start and done nodes SHALL stand outside the lanes. When no part performs any drawn action, no lane SHALL be drawn.
 
 #### Scenario: Action without a performer
 - **WHEN** one of four actions has no performer
 - **THEN** it is in the root's lane and the other three are in their performers' lanes
+
+#### Scenario: No performer at all
+- **WHEN** swimlanes are on and no part performs any of the drawn actions
+- **THEN** the flow is drawn without lanes, and the summary says that no part performs the actions
 
 ### Requirement: Lanes come from the model
 Lanes SHALL follow the model each time the diagram is drawn. The diagram file SHALL hold only whether swimlanes are on.

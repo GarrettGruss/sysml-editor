@@ -3,6 +3,7 @@ import type { ModelReader } from "../shared/model/reader.js";
 import type { CrossingMeasure } from "./crossing-store.js";
 import type { IntentFailureReport } from "./protocol.js";
 import type { DiagramDocument } from "../shared/diagram-format.js";
+import { resolveGroups, type GroupProblemCode } from "../shared/diagram-groups.js";
 import { resolveDiagram, type SourceMapper } from "./resolve.js";
 
 /** Default of the `sysml.diagram.maxElements` setting: more elements than this make a diagram hard to read. */
@@ -12,7 +13,7 @@ export const MAX_DIAGRAM_EXTENT = 2400;
 /** At most this many routing-intent warnings are listed for one diagram; the rest are summed in one more. */
 export const MAX_INTENT_WARNINGS = 10;
 
-export type DiagramWarningCode = "too-many-elements" | "too-large" | "lifeline-without-messages" | "edge-crossings" | "routing-intent";
+export type DiagramWarningCode = "too-many-elements" | "too-large" | "lifeline-without-messages" | "edge-crossings" | "routing-intent" | GroupProblemCode;
 
 export interface DiagramWarning {
   code: DiagramWarningCode;
@@ -93,6 +94,8 @@ export function lintDiagram(doc: DiagramDocument, index: ModelReader, sourceOf: 
     if (listed++ >= MAX_INTENT_WARNINGS) { out.push({ code: "routing-intent", message: `${intentMsgs.size - MAX_INTENT_WARNINGS} more lines miss routing intents; run auto layout.`, severity: "info" }); break; }
     out.push({ code: "routing-intent", message: n > 1 ? m.replace(/^Line /, `${n} lines `).replace(" misses ", " miss ") : m, severity: "info" });
   }
+  // Groups the layout cannot use (D212).
+  for (const p of resolveGroups(doc.groups, doc.nodes, doc.style).problems) out.push({ code: p.code, message: p.message });
   const sev = options.crossingsSeverity ?? "warning";
   if (sev !== "off" && options.crossings && options.crossings.count >= Math.max(1, options.crossingsMin ?? 1))
     out.push({ code: "edge-crossings", message: crossingsMessage(options.crossings), severity: sev });
