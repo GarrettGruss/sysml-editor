@@ -121,3 +121,84 @@ export function commandDone(label: string, who: string): string {
   if (past !== undefined) return `${who}${/^(content|style) /.test(past) ? "," : ""} ${past}`;
   return ON_DIAGRAM[label] ?? `${label} done`;
 }
+
+/** Keyboard modes in place of dragging (D194). Modes that start from a menu. `browse` (moving without selecting) starts with Shift+Space. */
+export type ModeKind = "browse" | "reconnectSource" | "reconnectTarget" | "nestInto" | "resize" | "bend" | "moveLabel" | "resizeLabel";
+
+export const MODE_NAMES: Record<ModeKind, string> = {
+  browse: "Moving without selecting",
+  reconnectSource: "Reconnect Source",
+  reconnectTarget: "Reconnect Target",
+  nestInto: "Nest Into",
+  resize: "Resize",
+  bend: "Bend",
+  moveLabel: "Move Label",
+  resizeLabel: "Resize Label",
+};
+
+const LEAVE = "Escape leaves without a change.";
+
+/** What a mode says on the canvas and in the live region when it starts: its name, the keys that work and how to leave. */
+export function modeHint(kind: ModeKind): string {
+  const name = MODE_NAMES[kind];
+  switch (kind) {
+    case "browse": return `${name}. Tab, Shift+Tab, Home and End move. Shift+Space adds or removes the item. Shift+F10 opens its menu. Escape leaves and keeps the selection.`;
+    case "reconnectSource": case "reconnectTarget": return `${name}. Tab and Shift+Tab choose the element. Enter applies. ${LEAVE}`;
+    case "nestInto": return `${name}. Tab and Shift+Tab choose the container, or one level up to move it out. Enter applies. ${LEAVE}`;
+    case "resize": return `${name}. Arrow keys move the right and bottom edges, Shift for 4 steps. Enter applies. ${LEAVE}`;
+    case "bend": return `${name}. Tab and Shift+Tab choose a segment. Arrow keys move it across its direction, Shift for 4 steps. Enter applies. ${LEAVE}`;
+    case "moveLabel": return `${name}. Arrow keys move the label, Shift for 4 steps. Enter applies. ${LEAVE}`;
+    case "resizeLabel": return `${name}. Arrow keys change the width and height, Shift for 4 steps. Enter applies. ${LEAVE}`;
+  }
+}
+
+/** "8 right, 16 down" for an offset, or "no change". */
+export function describeOffset(dx: number, dy: number): string {
+  const parts = [dx ? `${Math.abs(dx)} ${dx > 0 ? "right" : "left"}` : "", dy ? `${Math.abs(dy)} ${dy > 0 ? "down" : "up"}` : ""].filter(Boolean);
+  return parts.length ? parts.join(", ") : "no change";
+}
+
+/** What Shift+Space says after it adds or removes an item. */
+export function toggleAnnouncement(name: string, added: boolean, count: number): string {
+  return `${added ? "Added" : "Removed"} ${name}, ${count} selected`;
+}
+
+/** The other texts the keyboard modes, Shift+Space and Enter with a tool say or show (D193, D194). */
+export const keySays = {
+  browseEnded: "Moving without selecting ended, selection kept",
+  chooseAnother: "Choose another element with Tab, then press Enter.",
+  chooseSource: "Choose the source with Tab, then press Enter. Escape cancels.",
+  addTool: (tool: string): string => `${tool} tool. Tab chooses the element to put it in; with nothing selected it goes on the diagram. Enter places it. Escape cancels.`,
+  connectTool: (tool: string): string => `${tool} tool. Tab and Shift+Tab choose the source. Enter starts the line. Escape cancels.`,
+  toolOff: (tool: string): string => `${tool} tool cancelled`,
+  lineOff: "The line is cancelled.",
+  naming: (kind: string, owner?: string): string => `New ${kind} ${owner ? `in ${owner}` : "on the diagram"}. Type its name. Enter adds it. Escape cancels.`,
+  notAdded: "Nothing was added",
+  browseEnter: "Enter does nothing while moving without selecting. Press Escape first.",
+  columnHeight: "The height follows the messages; only the width can change.",
+  limit: (size: string): string => `${size}, it cannot go further`,
+  portHolds: "A port cannot contain anything.",
+  connectHint: "Connecting. Tab and Shift+Tab choose the target. Enter connects. Escape cancels.",
+  connecting: (from: string): string => `Connecting from ${from}. Tab and Shift+Tab choose the target, Enter connects, Escape cancels.`,
+  notAvailable: (mode: string): string => `${mode} is not available for this item.`,
+  changed: "The diagram changed, so the mode ended without a change",
+  left: (mode: string): string => `${mode} left without a change`,
+  nothingToChoose: "There is nothing to choose.",
+  outOf: (parent: string): string => `Out of ${parent}, one level up, Enter moves it out`,
+  container: (name: string, problem?: string): string => `${name}${problem ? `: ${problem}` : ", Enter nests it here"}`,
+  reconnectTo: (name: string, invalid?: string): string => `${name}${invalid ? `: ${invalid}` : ", Enter reconnects the line here"}`,
+  cannotContain: (container: string, node: string): string => `${container} cannot contain ${node}`,
+  segment: (i: number, n: number, horizontal: boolean, lead = ""): string => `${lead ? lead + " " : ""}Segment ${i + 1} of ${n}, ${horizontal ? "horizontal, moves up and down" : "vertical, moves left and right"}`,
+  size: (w: number, h: number): string => `Width ${Math.round(w)}, height ${Math.round(h)}`,
+  noChange: "No change",
+  segmentAxis: (horizontal: boolean): string => (horizontal ? "This segment moves up and down." : "This segment moves left and right."),
+  segmentHeld: "The end of the line holds this segment at its snap point. Tab chooses another segment; Add Bend in the menu makes one.",
+  noBend: "There is no room for a bend on that line.",
+  segmentStuck: "That segment cannot move there.",
+  moved: (kind: "bend" | "moveLabel", offset: string): string => `${kind === "bend" ? "Segment" : "Label"} moved ${offset}`,
+  chooseElement: "Choose an element with Tab first.",
+  badEnd: "That element cannot be the end of the line.",
+  chooseContainer: "Choose a container with Tab first.",
+  segmentRefused: "That segment cannot move there; move it back or press Escape.",
+  labelRefused: "The label cannot be there.",
+};

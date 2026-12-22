@@ -7,6 +7,7 @@ import type { Box } from "../webview/diagram/geometry.js";
 import { MAX_COORD, validBox } from "./session.js";
 import { addElement } from "./create.js";
 import { setNodeFlag } from "./visibility.js";
+import { groupsWithout } from "../shared/diagram-groups.js";
 import type { ModelReader } from "../shared/model/reader.js";
 import type { SourceMapper } from "./resolve.js";
 
@@ -43,10 +44,13 @@ export function removeItems(doc: DiagramDocument, ids: readonly string[], vm?: V
   const goneEdges = new Set(wanted.filter((i) => doc.edges.some((e) => e.id === i)));
   // Edges the view model draws between removed nodes also go (their stored ends may differ from the drawn ones).
   for (const e of vm?.edges ?? []) if (gone.has(e.source) || gone.has(e.target)) goneEdges.add(e.id);
-  const { derivedEdges, ...rest } = doc;
+  const { derivedEdges, groups, ...rest } = doc;
   const keptDerived = Object.entries(derivedEdges ?? {}).filter(([id]) => !goneEdges.has(id));
+  // A removed node leaves its group; a group left empty is removed (D211).
+  const keptGroups = groupsWithout(groups, gone);
   return {
     ...rest,
+    ...(keptGroups ? { groups: keptGroups } : {}),
     nodes: (keepMembers ? doc.nodes.map((n) => lifted(doc, n, gone)) : doc.nodes).filter((n) => !gone.has(n.id)),
     edges: doc.edges.filter((e) => !goneEdges.has(e.id) && !gone.has(e.source) && !gone.has(e.target)),
     ...(keptDerived.length ? { derivedEdges: Object.fromEntries(keptDerived) } : {}),

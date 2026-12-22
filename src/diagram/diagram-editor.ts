@@ -44,7 +44,8 @@ import { followRenames, originAfterGoUp, Origins } from "./origins.js";
 import { drillContext, insideCandidates, insideOf, openedNode, parentOf, pathOf, type Origin, type PathLevel } from "./inside.js";
 import type { DiagramFileIndex } from "./diagram-index.js";
 import type { InsideState, RelationsState } from "./protocol.js";
-import { connectionsOf, insideLine } from "./connections.js";
+import { connectionsOf, insideLine, relationshipGroups } from "./connections.js";
+import { shownInOthers } from "./shown-in.js";
 import type { BarSummary, DiagramCommand, DiagramEdit, HostToWebview, ModelIntent, NodeCommand, PngTheme, TestGesture, WebviewToHost } from "./protocol.js";
 import type { DragReport } from "../ui-gestures.js";
 import { applyUpdates, relink, type ReferenceUpdate } from "./reconcile.js";
@@ -56,6 +57,7 @@ import type { ViewModel } from "./view-model.js";
 import { dropEntriesChange, type DiagramChange } from "../model-service/diagram-changes.js";
 import type { DiagramDocument as FileDoc, DiagramDocument as DiagramFile, DiagramProblem, ElementReference } from "../shared/diagram-format.js";
 import { parseDiagram, serializeDiagram, VERSION_2_MESSAGE } from "../shared/diagram-format.js";
+import { withoutGroupMembers } from "../shared/diagram-groups.js";
 import { baseOf, plannedFollow, structuralChange } from "./planned-change.js";
 import { showError, showInfo, showWarning } from "../ui-messages.js";
 import { runGestureReportingDrops } from "./gesture-drop.js";
@@ -269,6 +271,8 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   followInTree?: (element: Element, cause?: string, corr?: string) => void | Promise<void>;
   /** The element of the last node selected in a diagram (feeds the Properties view, D98). */
   onSelectedElement?: (element: Element) => void;
+  /** A diagram file or an open diagram changed: other views that say where an element is shown look again. */
+  onShownChange?: () => void;
   /** Why a document cannot be edited (library aside); nodes of such elements are locked in the view model. Set by the extension. */
   editBlocker?: (uri: string) => string | undefined;
   /** Model edits (palette, connection tool, delete from model, rename, properties); set by the extension. */
@@ -283,6 +287,8 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     openInside(doc: SysmlDiagramDocument, nodeId: string | undefined, column: vscode.ViewColumn): Promise<void>;
     goUp(doc: SysmlDiagramDocument, column: vscode.ViewColumn): Promise<void>;
     shownIn(doc: SysmlDiagramDocument, element: Element): Promise<void>;
+    /** A Shown in row: the diagram that shows the element with its node selected, or the requirements table. */
+    openShown(doc: SysmlDiagramDocument, hit: { diagram?: string; itemId?: string; table?: string; element?: string }, column: vscode.ViewColumn): Promise<void>;
     level(doc: SysmlDiagramDocument, level: PathLevel, next: PathLevel | undefined, column: vscode.ViewColumn): Promise<void>;
     /** A row of Connected to or Flows: open a diagram that shows the element (else the part it lies in), selected and in view (D188). */
     showRelation(doc: SysmlDiagramDocument, qualifiedNames: readonly string[], column: vscode.ViewColumn): Promise<void>;
@@ -756,6 +762,9 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         break;
       case "openRelation":
         if (typeof m.qualifiedName === "string") this.drilling(this.drill?.showRelation(doc, [m.qualifiedName, ...(typeof m.within === "string" ? [m.within] : [])], p.panel.viewColumn ?? this.activeColumn()), "Open");
+        break;
+      case "openShown":
+        this.drilling(this.drill?.openShown(doc, { ...(typeof m.diagram === "string" ? { diagram: m.diagram } : {}), ...(typeof m.itemId === "string" ? { itemId: m.itemId } : {}), ...(typeof m.table === "string" ? { table: m.table } : {}), ...(typeof m.qualifiedName === "string" ? { element: m.qualifiedName } : {}) }, p.panel.viewColumn ?? this.activeColumn()), "Open");
         break;
       case "openLevel":
         this.drilling(this.openLevel(doc, p, m.index), "Open");
@@ -2031,6 +2040,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
 
   /** Tells the panels of `doc` the markers, path, parent and unsaved state, a moment after what they depend on changed. */
   private scheduleInside(doc: SysmlDiagramDocument): void {
+    this.onShownChange?.();
     if (doc.renderOnly) return;
     clearTimeout(this.insideTimers.get(doc.key));
     this.insideTimers.set(doc.key, setTimeout(() => { this.insideTimers.delete(doc.key); for (const p of this.panels.get(doc.key) ?? []) this.scheduleRelations(doc, p); void this.sendInside(doc).catch((e) => this.log(`diagram: the drill-down state could not be read: ${e instanceof Error ? e.message : String(e)}`)); }, 50));
@@ -2069,7 +2079,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       if (!d.doc.nodes.some((n) => n.id === node)) return; // a line: its panel lists no relations
       const el = d.elementOf(node);
       state = el
-        ? { node, inside: insideLine(insideOf(ctx.index, el, ctx.rootedAt), (uri) => vscode.workspace.asRelativePath(vscode.Uri.parse(uri)), doc.uri.toString()), groups: connectionsOf(ctx.index, el, onDiagram) }
+        ? { node, inside: insideLine(insideOf(ctx.index, el, ctx.rootedAt), (uri) => vscode.workspace.asRelativePath(vscode.Uri.parse(uri)), doc.uri.toString()), groups: [...connectionsOf(ctx.index, el, onDiagram), ...relationshipGroups(ctx.index, el, onDiagram, shownInOthers(ctx.index, el, files.index.entries((uri) => makeSourceMapper(vscode.workspace.getWorkspaceFolder(vscode.Uri.parse(uri))?.uri.toString()), this.openDocuments()), doc.uri.toString()), (uri) => vscode.workspace.asRelativePath(vscode.Uri.parse(uri)))] }
         : { node, groups: [] };
     }
     const text = JSON.stringify(state);
@@ -2080,6 +2090,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
 
   /** Every open diagram again: diagram files, open diagrams or the model changed. */
   refreshInside(): void {
+    this.onShownChange?.();
     for (const d of this.docs.values()) this.scheduleInside(d);
   }
 
@@ -2354,7 +2365,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     const cur = doc.state.doc;
     if (!cur) return {};
     const gone = new Set([...items.nodes, ...items.edges]);
-    const change = structuralChange(cur, { ...cur, nodes: cur.nodes.filter((n) => !gone.has(n.id)), edges: cur.edges.filter((e) => !gone.has(e.id)) }, uri.toString(), baseOf(cur, baseText));
+    const change = structuralChange(cur, withoutGroupMembers({ ...cur, nodes: cur.nodes.filter((n) => !gone.has(n.id)), edges: cur.edges.filter((e) => !gone.has(e.id)) }, gone), uri.toString(), baseOf(cur, baseText));
     if (change) await this.forceOpen(doc, change, "apply");
     return change ? { change } : {};
   }
