@@ -146,7 +146,19 @@ export function layoutVerdict(before: DiagramDocument, next: DiagramDocument, fo
   return { crossingsBefore, crossingsAfter, kept: !force && placed && crossingsAfter > crossingsBefore };
 }
 
-const otherProblems = (b: BarSummary): number => b.problems.filter((p) => p.code !== "crossings").reduce((s, p) => s + p.items.length, 0);
+const otherProblems = (b: BarSummary): number => b.problems.filter((p) => p.code !== "crossings").reduce((s, p) => s + p.count, 0);
+
+const LINE_ITEMS = 3;
+/** One short line for an agent: "ok", or each problem with its number and the first elements concerned (`problems` names up to 10). */
+export function barLine(b: Pick<BarSummary, "meetsBar" | "problems">): string {
+  return b.meetsBar ? "ok" : b.problems.map((p) => `${p.code} (${p.count}): ${p.items.slice(0, LINE_ITEMS).join(", ")}${p.count > LINE_ITEMS ? `, and ${p.count - LINE_ITEMS} more` : ""}`).join("; ");
+}
+
+/** Why a layout was kept or replaced, for the note: the two measured by the order of `compareBars`. */
+export function barWords(b: BarSummary): string {
+  const other = otherProblems(b);
+  return `${b.crossings} crossings, ${other} other problem${other === 1 ? "" : "s"}, ${b.width} x ${b.height} px`;
+}
 
 /** D216 step 4: negative when `a` is the better layout: fewest problems other than crossings, then fewest crossings, then smallest area; two layouts that meet the bar and differ by 2 crossings or less (TBR) go by area. */
 export function compareBars(a: BarSummary, b: BarSummary): number {
@@ -366,8 +378,8 @@ const layoutDiagram: ToolDefinition = {
   name: "sysml_layout_diagram",
   description:
     "Arrange the nodes and edges of a diagram again (automatic layout). Pinned nodes and nodes the user placed by hand keep their position and size unless `replacePlaced` is true. " +
-    "If the diagram is open in an editor this runs the editor's Auto-layout command: the new layout is shown at once as an undoable, unsaved edit. If it is not open, no editor tab is opened: a temporary panel lays it out and the file is written with the positions and routes. Without VS Code (the `sysml` CLI or `sysml mcp` alone) there is no layout engine and the call is refused, changing nothing. " +
-    "Returns JSON with `applied` (editor, file or none), the diagram as it is now and `layout` { crossingsBefore, crossingsAfter, kept, note, meetsBar, problems, line, size, placedKept }: `line` is `ok` or exactly what is wrong (codes crossings, line-through-node, node-overlap, label-over-node, outside, unresolved), counted on the lines as drawn; `problems` lists them with the items concerned; " +
+    "If the diagram is open in an editor this runs the editor's Auto-layout command: the new layout is shown at once as an undoable, unsaved edit. If it is not open, no editor tab is opened: a temporary panel lays it out by the same rules and the file is saved with the positions, sizes and routes; the editor cannot undo that write, so commit the file first if you may want it back. Without VS Code (the `sysml` CLI or `sysml mcp` alone) there is no layout engine and the call is refused, changing nothing. " +
+    "Returns JSON with `applied` (editor, file or none), the diagram as it is now and `layout` { crossingsBefore, crossingsAfter, kept, note, meetsBar, problems, line, size, placedKept }: `line` is `ok` or exactly what is wrong with the elements concerned (codes crossings, line-through-node, node-overlap, label-over-node, outside, unresolved), counted on the lines as drawn; `problems` lists them with the items concerned; " +
     "`size` is { elements, max, over, split }. When the new layout is worse than the current one (fewest problems other than crossings, then fewest crossings, then smallest area) it is not applied (`kept: true`) unless `force` is true; a new `direction` always takes the new layout. Only the diagram changes. Not available in an untrusted workspace.",
   inputSchema: {
     type: "object",
@@ -375,7 +387,7 @@ const layoutDiagram: ToolDefinition = {
       full: fullProp,
       path: pathProp,
       direction: { type: "string", enum: ["down", "right", "left", "up"], description: "Optional layout direction, stored in the diagram's style like the toolbar Direction button: down (top to bottom), right (left to right), left (right to left) or up (bottom to top). Omit to keep the current direction." },
-      force: { type: "boolean", description: "Apply the new layout even when it has more line crossings than the current one (default false: the previous layout is kept then)." },
+      force: { type: "boolean", description: "Apply the new layout even when it is worse than the current one (default false: the previous layout is kept then)." },
       replacePlaced: { type: "boolean", description: "Also lay out the nodes the user placed by hand (default false: they keep their position and size, as pinned nodes do; the answer's `placedKept` counts them)." },
     },
     required: ["path"],

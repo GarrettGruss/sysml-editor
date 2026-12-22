@@ -1,7 +1,6 @@
 import type { ViewModel } from "../../diagram/view-model.js";
 import { drawnCrossings } from "./crossings.js";
-import { absoluteBoxes, type Box, type Measure, type Pt } from "./geometry.js";
-import { buildSvg } from "./svg.js";
+import type { Box, Pt } from "./geometry.js";
 
 /**
  * The readability bar of a drawn diagram (test/benchmark/layout/readability-bar.md, D217): the problems that make an agent look again,
@@ -9,7 +8,8 @@ import { buildSvg } from "./svg.js";
  * `unresolved` are the codes of the CLI, `label-over-node` and `outside` need the drawn labels and so exist only here.
  */
 export type BarCode = "crossings" | "line-through-node" | "node-overlap" | "label-over-node" | "outside" | "unresolved";
-export interface BarProblem { code: BarCode; items: string[]; message: string }
+/** `count`: how many there are; `items` names the first 10. */
+export interface BarProblem { code: BarCode; count: number; items: string[]; message: string }
 export interface BarResult { meetsBar: boolean; problems: BarProblem[]; crossings: number; /** The area the nodes cover, for choosing between layouts (D216). */ width: number; height: number }
 export interface BarOptions { maxCrossings?: number; sequence?: boolean }
 
@@ -32,13 +32,18 @@ const meet = (a: Box, c: Box): boolean => Math.min(a.x + a.w, c.x + c.w) - Math.
 export function barProblems(vm: ViewModel, abs: ReadonlyMap<string, Box>, routes: ReadonlyMap<string, readonly Pt[]>, labels: ReadonlyMap<string, Box>, opts: BarOptions = {}): BarResult {
   const max = opts.maxCrossings ?? 10, sequence = opts.sequence === true;
   const problems: BarProblem[] = [];
-  const add = (code: BarCode, items: string[], message: string): void => { if (items.length) problems.push({ code, items: items.slice(0, MAX_ITEMS), message }); };
-  const nodeName = new Map(vm.nodes.map((n) => [n.id, n.label ?? n.id] as const));
+  const add = (code: BarCode, items: string[], message: string): void => { if (items.length) problems.push({ code, count: items.length, items: items.slice(0, MAX_ITEMS), message }); };
+  // The names an agent can act on: a port with its owner, and the node id where two nodes have the same label.
+  const labelById = new Map(vm.nodes.map((n) => [n.id, n.label || n.id] as const));
+  const plain = (n: ViewModel["nodes"][number]): string => (n.attachedTo !== undefined && labelById.has(n.attachedTo) ? `${labelById.get(n.attachedTo)}.${labelById.get(n.id)}` : labelById.get(n.id)!);
+  const uses = new Map<string, number>();
+  for (const n of vm.nodes) uses.set(plain(n), (uses.get(plain(n)) ?? 0) + 1);
+  const nodeName = new Map(vm.nodes.map((n) => [n.id, uses.get(plain(n))! > 1 ? `${plain(n)} (${n.id})` : plain(n)] as const));
   const edgeName = (id: string): string => { const e = vm.edges.find((x) => x.id === id); return e ? `${nodeName.get(e.source) ?? e.source} -> ${nodeName.get(e.target) ?? e.target}` : id; };
   const node = new Map(vm.nodes.map((n) => [n.id, n]));
   const around = (id: string): Set<string> => { const s = new Set<string>(); for (let n = node.get(id); n && !s.has(n.id); n = node.get((n.parent ?? n.attachedTo) as string)) s.add(n.id); return s; };
 
-  add("unresolved", [...vm.nodes, ...vm.edges].filter((x) => !x.resolved).map((x) => ("label" in x && x.label ? String(x.label) : x.id)), `${[...vm.nodes, ...vm.edges].filter((x) => !x.resolved).length} nodes or lines do not resolve to a model element`);
+  add("unresolved", [...vm.nodes, ...vm.edges].filter((x) => !x.resolved).map((x) => ("source" in x ? edgeName(x.id) : nodeName.get(x.id)!)), "nodes or lines that do not resolve to a model element");
 
   const crossing = drawnCrossings(routes as Map<string, Pt[]>, vm.edges.map((e) => e.id));
   if (crossing.length > max) add("crossings", crossing.map((c) => `${edgeName(c.under)} x ${edgeName(c.over)}`), `${crossing.length} line crossings, at most ${max} allowed`);
@@ -64,22 +69,11 @@ export function barProblems(vm: ViewModel, abs: ReadonlyMap<string, Box>, routes
       if (!around(p).has(q) && !around(q).has(p) && meet(abs.get(p)!, abs.get(q)!)) overlaps.push(`${nodeName.get(p)} / ${nodeName.get(q)}`);
     }
   }
-  add("line-through-node", through, `${through.length} lines run through a node they do not end on`);
-  add("node-overlap", overlaps, `${overlaps.length} nodes overlap`);
-  add("label-over-node", labelOver, `${labelOver.length} line labels lie over a node`);
-  add("outside", outside, `${outside.length} lines or labels lie more than ${MARGIN} px outside the nodes`);
+  add("line-through-node", through, "lines that run through a node they do not end on");
+  add("node-overlap", overlaps, "pairs of nodes that overlap");
+  add("label-over-node", labelOver, "lines whose label lies over a node");
+  add("outside", outside, `lines that run, or whose label lies, more than ${MARGIN} px outside the nodes`);
   const width = all.length ? Math.round(Math.max(...all.map((q) => q.x + q.w)) - Math.min(...all.map((q) => q.x))) : 0;
   const height = all.length ? Math.round(Math.max(...all.map((q) => q.y + q.h)) - Math.min(...all.map((q) => q.y))) : 0;
   return { meetsBar: problems.length === 0, problems, crossings: crossing.length, width, height };
-}
-
-/** One short line for an agent: "ok" or exactly what is wrong. */
-export function barLine(r: BarResult): string {
-  return r.meetsBar ? "ok" : r.problems.map((p) => `${p.code}: ${p.message}`).join("; ");
-}
-
-/** The bar of a layout (a closed diagram's, or a candidate's): draws it once and judges what is drawn. Never judge saved routes. */
-export function barOfLayout(vm: ViewModel, layout: { boxes: ReadonlyMap<string, Box>; routes: ReadonlyMap<string, Pt[]> }, measure: Measure, opts: BarOptions = {}): BarResult {
-  const svg = buildSvg(vm, layout.boxes, measure, {}, { routes: layout.routes });
-  return barProblems(vm, absoluteBoxes(vm, layout.boxes), svg.routes, svg.labels, { sequence: vm.kind === "sequence", ...opts });
 }

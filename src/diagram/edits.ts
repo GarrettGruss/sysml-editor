@@ -6,6 +6,7 @@ import { adjustRoute } from "../webview/diagram/route-edit.js";
 import type { Box } from "../webview/diagram/geometry.js";
 import { MAX_COORD, validBox } from "./session.js";
 import { addElement } from "./create.js";
+import { setNodeFlag } from "./visibility.js";
 import type { ModelReader } from "../shared/model/reader.js";
 import type { SourceMapper } from "./resolve.js";
 
@@ -140,11 +141,13 @@ export function applyBoxPatches(doc: DiagramDocument, patches: readonly BoxPatch
   return { ...base, nodes, edges, ...(derivedEdges && Object.keys(derivedEdges).length ? { derivedEdges } : {}) };
 }
 
-/** Auto-layout: every node gets a new box and every listed edge a new route; routes of other edges are dropped. */
-export function applyAutoLayout(doc: DiagramDocument, boxes: readonly NodeBox[], routes: readonly EdgePoints[]): DiagramDocument | undefined {
+/** Auto-layout: every node gets a new box and every listed edge a new route; routes of other edges are dropped. The nodes in `replaced` lose the mark of a node placed by hand (D217). */
+export function applyAutoLayout(doc: DiagramDocument, boxes: readonly NodeBox[], routes: readonly EdgePoints[], replaced: readonly string[] = []): DiagramDocument | undefined {
+  const unmarked = setNodeFlag(doc, replaced, "placed", false);
+  if (unmarked) doc = unmarked;
   const byId = new Map(boxes.filter(validBox).map((b) => [b.id, b] as const));
   const pts = new Map(routes.filter((r) => Array.isArray(r.points) && r.points.length >= 2 && r.points.every((p) => finite(p?.x) && finite(p?.y))).map((r) => [r.id, r.points] as const));
-  let changed = false;
+  let changed = unmarked !== undefined;
   const nodes = doc.nodes.map((n) => {
     const b = byId.get(n.id);
     if (!b) return n;

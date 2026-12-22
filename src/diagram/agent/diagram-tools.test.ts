@@ -445,14 +445,18 @@ describe("the bar decides which layout is kept (D216, D217)", () => {
   const bar = (o: Partial<BarSummary>): BarSummary => ({ meetsBar: true, crossings: 0, problems: [], width: 500, height: 400, ...o });
   const placedDoc = { version: 1, kind: "general", root: "P", sources: [], nodes: [{ id: "a", x: 0, y: 0 }], edges: [] } as unknown as DiagramDocument;
   it("fewest other problems first, then crossings, then area; two crossings or fewer go by area when both meet the bar", () => {
-    const overlap = bar({ meetsBar: false, problems: [{ code: "node-overlap", items: ["a / b"], message: "1 nodes overlap" }] });
+    const overlap = bar({ meetsBar: false, problems: [{ code: "node-overlap", count: 1, items: ["a / b"], message: "1 nodes overlap" }] });
     expect(compareBars(bar({ crossings: 9 }), overlap)).toBeLessThan(0);
     expect(compareBars(bar({ crossings: 3 }), bar({ crossings: 6 }))).toBeLessThan(0);
     expect(compareBars(bar({ crossings: 4, width: 300 }), bar({ crossings: 2 }))).toBeLessThan(0);
     expect(compareBars(bar({ crossings: 6, width: 300 }), bar({ crossings: 2 }))).toBeGreaterThan(0);
   });
+  it("counts every problem, not only the ten that are named", () => {
+    const items = Array.from({ length: 10 }, (_, i) => `x${i}`), many = (count: number) => bar({ meetsBar: false, problems: [{ code: "node-overlap", count, items, message: "" }] });
+    expect(compareBars(many(12), many(30))).toBeLessThan(0);
+  });
   it("keeps the previous layout when the new one is worse by that order, unless forced", () => {
-    const worse = bar({ meetsBar: false, problems: [{ code: "line-through-node", items: ["x"], message: "1 lines run through a node" }] });
+    const worse = bar({ meetsBar: false, problems: [{ code: "line-through-node", count: 1, items: ["x"], message: "1 lines run through a node" }] });
     expect(layoutVerdict(placedDoc, placedDoc, false, { before: bar({}), after: worse })).toMatchObject({ kept: true });
     expect(layoutVerdict(placedDoc, placedDoc, true, { before: bar({}), after: worse }).kept).toBe(false);
     expect(layoutVerdict(placedDoc, placedDoc, false, { before: worse, after: bar({}) }).kept).toBe(false);

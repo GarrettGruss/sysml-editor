@@ -406,3 +406,16 @@ describe("the layout edit saves every drawn route (D214)", () => {
     expect(savedCrossings(out).count).toBe(1);
   });
 });
+
+describe("nodes placed by hand (D217)", () => {
+  const box = { x: 0, y: 0, w: 10, h: 10 };
+  const doc = { version: 1, kind: "general", root: "P", sources: [], nodes: [{ id: "a", ...box, style: { placed: true } }, { id: "b", ...box, style: { placed: true, pinned: true } }, { id: "c", ...box }], edges: [] } as unknown as DiagramDocument;
+  it("a layout that placed a node anew removes its mark, also when the node lands where it was; it never adds one", () => {
+    const out = applyAutoLayout(doc, [{ id: "a", ...box }, { id: "c", ...box, x: 50 }], [], ["a"])!;
+    expect(out.nodes.map((n) => n.style)).toEqual([undefined, { placed: true, pinned: true }, undefined]);
+  });
+  it("a layout that keeps the placed nodes keeps their marks", () => {
+    expect(applyAutoLayout(doc, [{ id: "a", ...box }, { id: "c", ...box, x: 50 }], [])!.nodes[0]!.style).toEqual({ placed: true });
+    expect(applyAutoLayout(doc, [{ id: "a", ...box }], [])).toBeUndefined();
+  });
+});

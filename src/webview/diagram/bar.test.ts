@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ViewModel } from "../../diagram/view-model.js";
-import { barLine, barProblems } from "./bar.js";
+import { barLine } from "../../diagram/agent/diagram-tools.js";
+import { barProblems } from "./bar.js";
 
 const node = (id: string, extra: object = {}) => ({ id, shape: "box", label: id, resolved: true, ...extra });
 const edge = (id: string, source: string, target: string, extra: object = {}) => ({ id, source, target, style: "association", resolved: true, ...extra });
@@ -59,7 +60,16 @@ describe("the readability bar of a drawn diagram", () => {
     const r = barProblems(three, abs3, new Map([["e1", pts([100, 30], [300, 30])]]), new Map(), { sequence: true });
     expect(r.meetsBar).toBe(true);
   });
-  it("one short line names what is wrong", () => {
-    expect(barLine(barProblems(three, abs3, new Map([["e1", pts([100, 30], [300, 30])]]), new Map()))).toMatch(/^line-through-node: 1 lines run through/);
+  it("one short line names what is wrong and where, at most three of a kind", () => {
+    expect(barLine(barProblems(three, abs3, new Map([["e1", pts([100, 30], [300, 30])]]), new Map()))).toBe("line-through-node (1): a -> b through c");
+    const many = vmOf([1, 2, 3, 4].map((i) => node(`n${i}`)), []);
+    const r = barProblems(many, new Map([1, 2, 3, 4].map((i) => [`n${i}`, box(i * 10, 0)])), new Map(), new Map());
+    expect(r.problems[0]).toMatchObject({ code: "node-overlap", count: 6 });
+    expect(barLine(r)).toBe("node-overlap (6): n1 / n2, n1 / n3, n1 / n4, and 3 more");
+  });
+  it("a port is named with its owner, two nodes with one label by their ids, an unresolved line by its ends", () => {
+    const vm = vmOf([node("a", { label: "Pump" }), node("b", { label: "Pump" }), node("p", { label: "out", attachedTo: "c" }), node("c", { label: "Tank" })], [edge("e1", "p", "a", { resolved: false })]);
+    const r = barProblems(vm, new Map([["a", box(0, 0)], ["b", box(10, 0)], ["c", box(500, 0)], ["p", box(495, 20, 10, 10)]]), new Map(), new Map());
+    expect(barLine(r)).toBe("unresolved (1): Tank.out -> Pump (a); node-overlap (1): Pump (a) / Pump (b)");
   });
 });

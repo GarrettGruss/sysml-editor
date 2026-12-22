@@ -6,8 +6,8 @@ import type { DiagramEdit, HostToWebview, NodeBox, PngTheme, WebviewToHost } fro
 import type { ViewModel } from "../../diagram/view-model.js";
 import { FONT_FAMILY, FONT_SIZE, SMALL_SIZE, type Measure, type TextStyle } from "./geometry.js";
 import { layoutDiagram, type ElkLike } from "./layout.js";
-import { barOfLayout } from "./bar.js";
-import { drawnRoutes, drawnSelectionEdges } from "./drawn-routes.js";
+import { wholeLayout } from "./auto-layout.js";
+import { drawnSelectionEdges } from "./drawn-routes.js";
 import { layoutSelection } from "./selection-layout.js";
 import { showMenu } from "./menu.js";
 import type { VisibilityCommand } from "../../ui-gestures.js";
@@ -115,7 +115,7 @@ async function render(vm: ViewModel, gen: number): Promise<void> {
     // Posted only when the crossings changed, so a render that moves nothing sends the host nothing.
     const pairs = renderer.crossingPairs(), intents = renderer.intentFailures();
     const bar = renderer.drawnBar();
-    const key = (bar ? `${bar.problems.map((q) => `${q.code}${q.items.length}`).join(",")}@${bar.width}x${bar.height}` : "") + pairs.map((p) => `${p.aId}|${p.bId}|${p.x}|${p.y}`).join(";") + "#" + intents.map((f) => `${f.edge}:${f.failed.map((x) => `${x.intent}=${x.shortfall}`).join(",")}`).join(";");
+    const key = (bar ? `${JSON.stringify(bar.problems)}@${bar.width}x${bar.height}` : "") + pairs.map((p) => `${p.aId}|${p.bId}|${p.x}|${p.y}`).join(";") + "#" + intents.map((f) => `${f.edge}:${f.failed.map((x) => `${x.intent}=${x.shortfall}`).join(",")}`).join(";");
     if (key !== lastCrossings) { lastCrossings = key; post({ type: "crossings", edgeCrossings: pairs.length, pairs, intents, ...(bar ? { bar } : {}) }); }
   }
   lastBoxes = new Map([...layout.boxes].map(([id, b]) => [id, { x: b.x, y: b.y, w: b.w, h: b.h }]));
@@ -135,6 +135,16 @@ async function render(vm: ViewModel, gen: number): Promise<void> {
   }
 }
 
+/** Whether the node or a node that holds it is one of `ids`. */
+function inSelection(vm: ViewModel, id: string, ids: readonly string[]): boolean {
+  for (let cur: string | undefined = id, i = 0; cur !== undefined && i < 100; i++) {
+    if (ids.includes(cur)) return true;
+    const n = vm.nodes.find((x) => x.id === cur);
+    cur = n?.attachedTo ?? n?.parent;
+  }
+  return false;
+}
+
 /** Auto-layout: the selected nodes, or everything when none is selected, are laid out again and sent as one edit. */
 async function autoLayout(whole = false, keepPlaced = false): Promise<void> {
   const vm = current;
@@ -146,25 +156,12 @@ async function autoLayout(whole = false, keepPlaced = false): Promise<void> {
   const picked = renderer.ia.selection.filter((id) => !pinned.has(id));
   const part = whole || (renderer.ia.selection.length > 0 && picked.length === 0) ? undefined : await layoutSelection(vm, picked, lastBoxes, elk, measure);
   if (part) {
-    post({ type: "edit", edit: { kind: "autoLayout", boxes: part.boxes, edges: drawnSelectionEdges(vm, lastBoxes, part, measure).filter((x) => !mergeCandidates(vm).has(x.id)) }, ...(gen !== undefined ? { generation: gen } : {}) });
+    post({ type: "edit", edit: { kind: "autoLayout", boxes: part.boxes, edges: drawnSelectionEdges(vm, lastBoxes, part, measure).filter((x) => !mergeCandidates(vm).has(x.id)), replaced: vm.nodes.filter((n) => n.placed && inSelection(vm, n.id, picked)).map((n) => n.id) }, ...(gen !== undefined ? { generation: gen } : {}) });
     return;
   }
-  const stripped: ViewModel = {
-    ...vm,
-    // A node that keeps its place goes into the layout with its box, so the rest is laid out around it.
-    nodes: vm.nodes.map(({ geometry: _g, ...n }) => { const k = pinned.has(n.id) ? lastBoxes.get(n.id) : undefined; return k ? { ...n, geometry: { x: k.x, y: k.y, w: k.w, h: k.h } } : n; }),
-    edges: vm.edges.map(({ points: _p, ...e }) => e),
-  };
-  const layout = await layoutDiagram(stripped, elk, measure);
-  const boxes: NodeBox[] = vm.nodes.flatMap((n) => {
-    const kept = pinned.has(n.id) ? lastBoxes.get(n.id) : undefined;
-    return kept ? [{ id: n.id, ...kept }] : layout.boxes.has(n.id) ? [{ id: n.id, ...layout.boxes.get(n.id)! }] : [];
-  });
-  const merged = mergeCandidates(stripped);
-  const drawn = drawnRoutes(stripped, layout, measure);
-  const edges = vm.edges.filter((e) => !merged.has(e.id) && layout.routes.has(e.id) && !pinned.has(e.source) && !pinned.has(e.target)).map((e) => ({ id: e.id, points: drawn.get(e.id) ?? layout.routes.get(e.id)! }));
-  const bar = barOfLayout(stripped, { boxes: new Map([...layout.boxes, ...[...pinned].flatMap((id) => (lastBoxes.get(id) ? [[id, lastBoxes.get(id)!] as const] : []))]), routes: layout.routes }, measure);
-  post({ type: "edit", edit: { kind: "autoLayout", boxes, edges, bar }, ...(gen !== undefined ? { generation: gen } : {}) });
+  const keep = new Set([...pinned].filter((id) => lastBoxes.has(id)));
+  const { boxes, edges, bar } = await wholeLayout(vm, lastBoxes, keep, elk, measure);
+  post({ type: "edit", edit: { kind: "autoLayout", boxes, edges, bar, replaced: vm.nodes.filter((n) => n.placed && !keep.has(n.id)).map((n) => n.id) }, ...(gen !== undefined ? { generation: gen } : {}) });
 }
 
 function toolbar(): void {
