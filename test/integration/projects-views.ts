@@ -158,8 +158,15 @@ export async function projectsViews(): Promise<void> {
   await vscode.commands.executeCommand("undo");
   await eventually("the open diagram follows the undo", () => assert.ok(libDoc.getText().includes("part def Engine") && has("lib/d.sysmld", "Vehicle::Engine")));
   assert.ok(has("other/d.sysmld", "Vehicle::Engine"), "the copy never changed");
+  // An undo in the text editor leaves the files it changed unsaved, as VS Code does; the dependent's is one of them.
+  const appDoc = await vscode.workspace.openTextDocument(uri("app/app.sysml"));
+  await eventually("the undo in the dependent", () => assert.ok(!appDoc.getText().includes("Motor"), appDoc.getText()));
   await libDoc.save();
-  await eventually("the undo is saved in both projects", () => assert.ok(disk("lib/lib.sysml") === text[0] && !disk("app/app.sysml").includes("Motor")));
+  await appDoc.save();
+  await eventually("both files as before", () => {
+    assert.strictEqual(disk("lib/lib.sysml"), text[0]);
+    assert.ok(!disk("app/app.sysml").includes("Motor"), disk("app/app.sysml"));
+  });
   api.diagram.setUi(undefined);
   await closeAll();
   console.log("ok - project views: an open diagram follows an undo in the text editor, though a copy has the old name");
