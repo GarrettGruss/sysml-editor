@@ -2,22 +2,22 @@
 import * as vscode from "vscode";
 import { registerCommand } from "../command-events.js";
 import { createFileExclusive } from "../diagram/write-file.js";
-import { isLibraryUri, type ModelReader } from "../model/index.js";
+import { isLibraryUri } from "../shared/model/library-uri.js";
+import { type ModelReader } from "../shared/model/reader.js";
 import { resolveNode, type ModelNode } from "../tree/tree-model.js";
-import type { WorkspaceModel } from "../workspace/workspace-model.js";
 import { hasConfigurations } from "./configurations.js";
 import type { RequirementsEditor } from "./editor.js";
 import type { RequirementsScope } from "./protocol.js";
 import { showError, showInfo, showWarning } from "../ui-messages.js";
 
-export function registerRequirementsCommands(deps: { model: WorkspaceModel; /** With sysml.core rust, the server's model: the commands read it and leave the TypeScript index unbuilt. */ reader?: { ready: Promise<void>; index: ModelReader }; editor: RequirementsEditor; extensionUri: vscode.Uri; selection: () => readonly ModelNode[] }): vscode.Disposable[] {
-  const ready = (): Promise<void> => deps.reader?.ready ?? deps.model.ready;
-  const readIndex = (): ModelReader => deps.reader?.index ?? deps.model.index;
+export function registerRequirementsCommands(deps: { /** The server's model. */ reader: { ready: Promise<void>; index: ModelReader }; editor: RequirementsEditor; extensionUri: vscode.Uri; selection: () => readonly ModelNode[] }): vscode.Disposable[] {
+  const ready = (): Promise<void> => deps.reader.ready;
+  const readIndex = (): ModelReader => deps.reader.index;
   const pickPackage = async (): Promise<RequirementsScope | undefined> => {
     await ready();
     const pkgs: { label: string; description: string; qn: string }[] = [];
     for (const u of readIndex().uris().filter((x) => !isLibraryUri(x) && !readIndex().isReadOnly(x)).sort()) {
-      const walk = (e: import("../model/index.js").Element) => {
+      const walk = (e: import("../shared/model/types.js").Element) => {
         if (e.kind === "package" && e.qualifiedName !== undefined) pkgs.push({ label: e.qualifiedName, description: vscode.workspace.asRelativePath(vscode.Uri.parse(u)), qn: e.qualifiedName });
         e.members.forEach(walk);
       };

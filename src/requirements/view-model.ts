@@ -1,10 +1,11 @@
 /** Builds the view models of the requirements editor from the model. No `vscode`, no DOM. */
-import type { Element, ModelReader } from "../model/index.js";
-import { isLibraryUri } from "../model/index.js";
+import type { Element } from "../shared/model/types.js";
+import type { ModelReader } from "../shared/model/reader.js";
+import { isLibraryUri } from "../shared/model/library-uri.js";
 import { buildDocumentModel, isAppendix, type RequirementItem, type Section, type SectionBlock } from "./document-model.js";
 import type { BlockVM, DocumentVM, ItemVM, RelationVM, RequirementPartVM, RequirementRowVM, RequirementsScope, RequirementsState, SectionVM } from "./protocol.js";
 import { hasSubject } from "../model-service/kinds.js";
-import { isRequirement } from "./relations.js";
+import { isRequirement } from "../shared/requirement-kind.js";
 import { buildMatrix, traceLine, type MatrixRow } from "./matrix.js";
 import { buildConfigurations, hasConfigurations } from "./configurations.js";
 import { buildRelations, listRequirements, type RequirementInfo, type Relations } from "./queries.js";
@@ -140,6 +141,11 @@ export function scopeRoot(index: ModelReader, scope: RequirementsScope): Element
   return index.getDocument(scope.uri)?.model.roots.find(isPkg);
 }
 
+/** Export Document needs the server's Markdown and a package scope (a file scope has no document). */
+export function canExportDocument(scope: RequirementsScope, serverAvailable: boolean): boolean {
+  return serverAvailable && scope.kind !== "file";
+}
+
 export function scopeName(index: ModelReader, scope: RequirementsScope): string {
   if (scope.kind === "package" || scope.kind === "configurations") return scope.qualifiedName;
   return decodeURIComponent(scope.uri.split("/").pop() ?? scope.uri);
@@ -156,6 +162,8 @@ export function buildState(index: ModelReader, scope: RequirementsScope, editabl
   const rel = buildRelations(index);
   const infos = scope.kind === "package" ? listRequirements(index, root!, rel) : listRequirements(index, scope.uri, rel);
   const matrix = buildMatrix(index, scope.kind === "package" ? root! : scope.uri, editable, rel);
+  const textOf = new Map(infos.map((i) => [i.qualifiedName, i.text]));
+  for (const r of matrix.rows) { const t = r.kind === "requirement" ? textOf.get(r.qn) : undefined; if (t) r.text = t; }
   const document = root ? documentVM(index, root, editable, rel) : undefined;
   if (document) {
     attachTraces(document, matrix.rows);

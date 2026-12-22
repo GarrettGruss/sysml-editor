@@ -1,6 +1,4 @@
 /** Pure helpers for "Delete File": the references from other files that stop resolving, and the confirmation text. `vscode`-free. */
-import { walkReferences } from "../edit/refscan.js";
-import { isLibraryUri, type Element, type ModelReader } from "../model/index.js";
 
 export interface FileReferences {
   /** References in other user files to elements declared in the file. */
@@ -18,33 +16,9 @@ const nameOf = (uri: string) => {
   }
 };
 
-/** Count the references in other workspace files (not the file itself, not library files) to elements the file declares. */
-export function referencesToFile(index: ModelReader, uri: string): FileReferences {
-  // With the Rust core: the server's resolutions, not the client's reference scan.
-  const server = (index as Partial<{ referencesInto(u: string): { uri: string; count: number }[] }>).referencesInto;
-  if (server) {
-    const files = server.call(index, uri);
-    return { count: files.reduce((n, f) => n + f.count, 0), files };
-  }
-  const targets = new Set<Element>();
-  const collect = (e: Element) => {
-    targets.add(e);
-    e.members.forEach(collect);
-  };
-  index.getDocument(uri)?.model.roots.forEach(collect);
-  const per = new Map<string, number>();
-  if (targets.size) {
-    walkReferences(
-      index,
-      (v) => {
-        if (v.uri === uri || isLibraryUri(v.uri)) return;
-        if (!v.resolved.some((r) => r !== undefined && targets.has(r))) return;
-        per.set(v.uri, (per.get(v.uri) ?? 0) + 1);
-      },
-      { targets },
-    );
-  }
-  const files = [...per].map(([u, count]) => ({ uri: u, count }));
+/** The references in other workspace files (not the file itself, not library files) to elements the file declares: the server's resolutions. */
+export function referencesToFile(index: object, uri: string): FileReferences {
+  const files = (index as { referencesInto?(uri: string): { uri: string; count: number }[] }).referencesInto?.(uri) ?? [];
   return { count: files.reduce((n, f) => n + f.count, 0), files };
 }
 

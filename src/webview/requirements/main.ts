@@ -4,6 +4,7 @@ import { Highlighter, bindHighlighter, domEnv } from "../shared/highlight.js";
 import { layoutFor, parseTestWidth } from "../../requirements/layout.js";
 import { allowedForMove, allowedForNew, gapsOf, subtreeOf, type Gap, type GhostMode } from "../../requirements/gaps.js";
 import { configurationsView } from "./configurations-view.js";
+import { reportSelection } from "./selection.js";
 import { matrixMetrics, matrixView } from "./matrix-view.js";
 import type { MatrixFilter } from "../../requirements/matrix-shape.js";
 import { LEGEND, gutterCells, matrixMenuItems, menuItems, statusClass, type MenuAction } from "./doc-menu.js";
@@ -302,11 +303,10 @@ function matrixSection(s: RequirementsState): HTMLElement {
 }
 
 function select(qn: string): void {
-  if (selected === qn) return;
+  // Always report the selection, so a re-click makes this the last surface (#872); redraw only when it changed.
+  const changed = reportSelection(selected, qn, (q) => vscode.postMessage({ type: "selected", qn: q }));
   selected = qn;
-  vscode.postMessage({ type: "selected", qn });
-  persist();
-  draw();
+  if (changed) { persist(); draw(); }
 }
 
 // ------------------------------------------------------------------ document view
@@ -626,7 +626,21 @@ function itemView(i: ItemVM, depth = 0, moreAbove: boolean[] = [], nextQn?: stri
   );
   const more = depth >= 1 ? [...moreAbove, nextQn !== undefined] : [];
   const kids = h("div", { class: "children", hidden: isCollapsed }, ...i.children.flatMap((c, k) => [...gapEl("requirement", i.qn, c.qn), itemView(c, depth + 1, more, i.children[k + 1]?.qn)]), ...gapEl("requirement", i.qn, undefined));
-  return h("div", { class: "item" + (isCollapsed ? " collapsed" : ""), id: cssId(i.qn), "data-qn": i.qn, "data-number": i.number, "data-owner": i.ownerQn, "data-testid": "item" }, block, kids);
+  const wrapper = h("div", { class: "item" + (isCollapsed ? " collapsed" : "") + (i.qn === selected ? " selected" : ""), id: cssId(i.qn), "data-qn": i.qn, "data-number": i.number, "data-owner": i.ownerQn, "data-testid": "item", "aria-selected": i.qn === selected ? "true" : "false" }, block, kids);
+  // A click on a requirement selects it (the innermost item only); no redraw, so a field being edited keeps its focus (#855).
+  wrapper.addEventListener("click", (ev) => {
+    if ((ev.target as Element | null)?.closest(".item") !== wrapper) return;
+    const changed = reportSelection(selected, i.qn, (q) => vscode.postMessage({ type: "selected", qn: q }));
+    selected = i.qn;
+    if (!changed) return; // already drawn selected: nothing to restyle
+    persist();
+    for (const el of document.querySelectorAll<HTMLElement>(".item[data-qn]")) {
+      const on = el.dataset.qn === selected;
+      el.classList.toggle("selected", on);
+      el.setAttribute("aria-selected", String(on));
+    }
+  });
+  return wrapper;
 }
 
 function renameItem(qn: string): void {
@@ -914,6 +928,11 @@ function documentView(s: RequirementsState): HTMLElement {
   gapMap = new Map(gapsOf(d).map((g) => [g.key, g]));
   itemCtx = new Map();
   const wrap = h("div", { class: "document", "data-testid": "document" });
+  if (s.canExportDocument) {
+    const exportBtn = h("button", { type: "button", "data-testid": "export-document" }, "Export Document (Markdown)");
+    exportBtn.addEventListener("click", () => intent({ type: "exportDocument", format: "markdown" }));
+    wrap.append(h("div", { class: "doc-export" }, exportBtn));
+  }
   const heading = d.annotated || !d.editable
     ? h("h1", { "data-testid": "doc-title" }, d.title)
     : h("h1", { "data-testid": "doc-title" }, field(d.rootQn + "|heading", d.title, { label: "Document heading", editable: d.editable, className: "heading doc-heading" }, (v, expected) => intent({ type: "setHeading", qn: d.rootQn, value: v, expected })));
@@ -1067,7 +1086,7 @@ function metrics(): RequirementsMetrics {
     };
   });
   const paragraphs = [...document.querySelectorAll<HTMLElement>("[data-testid=paragraph]")].map((p) => ({ section: p.closest("section")?.getAttribute("data-qn") ?? "", text: p.querySelector("textarea") ? val(p.querySelector("textarea")) : text(p.querySelector(".md")), lists: p.querySelectorAll("ul,ol").length, links: p.querySelectorAll("a").length }));
-  const items = [...document.querySelectorAll<HTMLElement>("[data-testid=item]")].map((i) => ({ number: i.dataset.number ?? "", owner: i.dataset.owner ?? "", collapsed: i.classList.contains("collapsed"), visible: i.getClientRects().length > 0 && !i.closest("[hidden]"), section: i.closest("section")?.getAttribute("data-qn") ?? "", id: val(i.querySelector("input.id")), name: val(i.querySelector("input.name")), text: val(i.querySelector("textarea")), trace: text(i.querySelector(":scope > .req-block [data-testid=trace]")), status: i.querySelector<HTMLElement>(":scope > .req-block")?.dataset.status ?? "", parts: [...i.querySelectorAll<HTMLElement>(":scope > .req-block .req-parts [data-testid=req-part]")].map((p) => `${p.dataset.part}: ${p.dataset.label}`) }));
+  const items = [...document.querySelectorAll<HTMLElement>("[data-testid=item]")].map((i) => ({ qn: i.dataset.qn ?? "", selected: i.classList.contains("selected"), number: i.dataset.number ?? "", owner: i.dataset.owner ?? "", collapsed: i.classList.contains("collapsed"), visible: i.getClientRects().length > 0 && !i.closest("[hidden]"), section: i.closest("section")?.getAttribute("data-qn") ?? "", id: val(i.querySelector("input.id")), name: val(i.querySelector("input.name")), text: val(i.querySelector("textarea")), trace: text(i.querySelector(":scope > .req-block [data-testid=trace]")), status: i.querySelector<HTMLElement>(":scope > .req-block")?.dataset.status ?? "", parts: [...i.querySelectorAll<HTMLElement>(":scope > .req-block .req-parts [data-testid=req-part]")].map((p) => `${p.dataset.part}: ${p.dataset.label}`) }));
   const over: string[] = [];
   for (const e of document.querySelectorAll<HTMLElement>("body *")) {
     if (e instanceof HTMLTextAreaElement || e instanceof HTMLInputElement || e.closest(".table-scroll") === e) continue;

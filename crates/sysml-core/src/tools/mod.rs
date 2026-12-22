@@ -15,6 +15,7 @@ mod behavior_tools;
 mod diagram_model;
 mod diagram_tools;
 mod dodaf;
+pub use dodaf::dodaf_tagged;
 mod dodaf_checks;
 mod dodaf_gen;
 mod dodaf_tables;
@@ -25,6 +26,7 @@ mod package_tools;
 mod read;
 mod requirements_model;
 mod requirements_tools;
+pub use requirements_tools::export_requirements;
 mod schema;
 pub mod service;
 mod write;
@@ -33,6 +35,7 @@ use crate::edit::{Plan, Project};
 use serde_json::{json, Value};
 use std::sync::OnceLock;
 
+pub use diagram_tools::check::{check_diagrams, diagnostic_json};
 pub use schema::validate_schema;
 
 /// What a tool handler can use: the project and the trust state of the workspace.
@@ -158,6 +161,7 @@ pub const CORE_TOOLS: &[&str] = &[
     "sysml_create_diagram",
     "sysml_add_to_diagram",
     "sysml_shown_in",
+    "sysml_diagram_check",
     "sysml_dodaf_generate",
 ];
 
@@ -259,6 +263,7 @@ pub fn call(ctx: &ToolContext, name: &str, input: &Value) -> ToolOutcome {
         | "sysml_create_diagram"
         | "sysml_add_to_diagram"
         | "sysml_shown_in"
+        | "sysml_diagram_check"
         | "sysml_dodaf_generate" => diagram_tools::call(ctx, name, args),
         _ => {
             return err(format!(

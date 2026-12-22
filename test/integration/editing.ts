@@ -1,5 +1,5 @@
 import * as assert from "node:assert";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import * as path from "node:path";
 import * as vscode from "vscode";
 import { bounded, pickItem, waitSettled, waitSettledText, saveDoc, type SettledWant } from "./settled.js";
@@ -433,6 +433,23 @@ export function editingTests(c: Ctx): Test[] {
       { openAll: false },
     )],
 
+    ["Delete from an agent (MCP) with a diagram open: the node goes from the open diagram's memory and from a closed diagram file (#853)", scenario(
+      "EdDelAg",
+      { "tmp-eddelag.sysmld": gen("EdDelAg"), "tmp-eddelag2.sysmld": gen("EdDelAg") },
+      async ({ model, diagram }) => {
+        const closed = "tmp-eddelag2.sysmld";
+        await api.diagram.open(uriOf(diagram));
+        await c.eventually(async () => assert.ok((await metrics(diagram)).nodes.length > 0), "rendered");
+        assert.ok(diskDiagram(closed).nodes.some((n) => n.ref === "EdDelAg::Vehicle::engine"), "the closed diagram shows engine");
+        const del = await viaMcp(api, "sysml_delete_element", { element: "EdDelAg::Vehicle::engine" });
+        assert.strictEqual(del.isError, false, del.text);
+        await settled(model, { absent: ["part engine : Engine;"] }, 15000, "the declaration is removed from the file");
+        await waitFor(() => !mem(diagram).nodes.some((n) => n.ref === "EdDelAg::Vehicle::engine"), 15000, "gone from the open diagram");
+        await waitFor(() => !diskDiagram(closed).nodes.some((n) => n.ref === "EdDelAg::Vehicle::engine"), 15000, "gone from the closed diagram file");
+      },
+      { openAll: false },
+    )],
+
     ["Change type from the properties panel, and the panel's fields", scenario("EdTyp", { "tmp-edtyp.sysmld": gen("EdTyp") }, async ({ model, diagram }) => {
       await gesture(diagram, { kind: "select", id: "n4" });
       await c.eventually(async () => {
@@ -654,8 +671,28 @@ export function editingTests(c: Ctx): Test[] {
       // nothing. The scenario just created this file, so wait until the view has fetched it.
       const fileNode = api.provider.getParent(api.provider.getParent(vehicle)!)!;
       await waitFor(() => api.provider.viewKnows(fileNode.id), 10000, "the tree view has the new file");
-      await api.view.reveal(vehicle, { select: true, focus: false });
-      await waitFor(async () => (await metrics(diagram)).selected.includes("n2"), 10000, "the diagram selects the Vehicle node");
+      // A reveal made while the view is still settling can be dropped and VS Code does not report it (#776): repeat it
+      // until the diagram reports the selection (a reveal of an already selected node is a no-op), instead of waiting once.
+      // The product reveal: it reveals the node object the view holds (a refresh replaces it; a stale one is never found).
+      let lastReveal = -Infinity;
+      let reveals = 0;
+      const tStart = performance.now();
+      try {
+        await waitFor(async () => {
+          if ((await metrics(diagram)).selected.includes("n2")) return true;
+          if (performance.now() - lastReveal > 2000) {
+            lastReveal = performance.now();
+            reveals++;
+            await api.provider.reveal(vehicle);
+          }
+          return false;
+        }, 20000, "the diagram selects the Vehicle node");
+      } catch (e) {
+        const m = await metrics(diagram);
+        const chain: string[] = [];
+        for (let n: ModelNode | undefined = vehicle, i = 0; n && i < 10; n = api.provider.getParent(n), i++) chain.push(`${n.kind}:${api.provider.viewKnows(n.id) ? "known" : "unknown"}:${api.provider.isHanded(n) ? "handed" : "not handed"}`);
+        assert.fail(`${e instanceof Error ? e.message : String(e)}; after ${Math.round(performance.now() - tStart)} ms and ${reveals} reveals: tree selection ${JSON.stringify(api.view.selection.map((x) => x.id))} visible=${api.view.visible}; chain ${chain.join(" < ")}; webview selection ${JSON.stringify(m.selected)}`);
+      }
       assert.strictEqual(dirty(diagram), false, "following the tree selection does not dirty the diagram");
       assert.strictEqual(onDisk(diagram), diskBefore, "nor save it");
       // library folder: the command records it in the workspace setting; edits are refused
@@ -1170,6 +1207,54 @@ export function editingTests(c: Ctx): Test[] {
       await vscode.commands.executeCommand("workbench.action.files.revert");
     })],
 
+    ["A file written from outside while open and clean is picked up before the next tool call (in place and by replace); a dirty buffer with a changed file is refused and nothing changes (#874)", scenario("EdStale", { "tmp-edstale.sysmld": gen("EdStale") }, async ({ model }) => {
+      const file = uriOf(model).fsPath;
+      const withLine = (text: string, line: string) => text.replace(/\}\s*$/, `${line}\n}\n`);
+      // in place, as an agent's file write or `sed -i` without a rename does
+      writeFileSync(file, withLine(onDisk(model), "  part def OutsideOne;"));
+      const a = await viaMcp(api, "sysml_create_element", { owner: "EdStale::Vehicle", kind: "part", name: "toolOne" });
+      assert.strictEqual(a.isError, false, a.text);
+      await waitFor(() => textDoc(model)?.isDirty === false, 15000, "the document is clean after the first edit");
+      assert.ok(/OutsideOne/.test(onDisk(model)) && /toolOne/.test(onDisk(model)), "the outside edit and the tool's edit are both on disk");
+      assert.strictEqual(textDoc(model)?.getText().replace(/\r\n/g, "\n"), onDisk(model).replace(/\r\n/g, "\n"), "the document holds the file");
+      // a read sees the file too, and the reload neither moves the focus nor opens a tab
+      const tabs = () => vscode.window.tabGroups.all.map((g) => ({ active: g.activeTab?.label, tabs: g.tabs.map((t) => t.label) }));
+      const before = tabs();
+      writeFileSync(file, withLine(onDisk(model), "  part def OutsideRead;"));
+      const read = await viaMcp(api, "sysml_get_element_tree", { root: "EdStale", depth: 2 });
+      assert.match(read.text, /OutsideRead/);
+      assert.deepStrictEqual(tabs(), before, "the tabs and the active editor are as before");
+      // by replace: a temp file renamed over it, as `sed -i` does
+      const tmp = `${file}.tmp`;
+      writeFileSync(tmp, withLine(onDisk(model), "  part def OutsideTwo;"));
+      renameSync(tmp, file);
+      const b = await viaMcp(api, "sysml_create_element", { owner: "EdStale::Vehicle", kind: "part", name: "toolTwo" });
+      assert.strictEqual(b.isError, false, b.text);
+      await waitFor(() => textDoc(model)?.isDirty === false, 15000, "the document is clean after the second edit");
+      for (const name of ["OutsideOne", "OutsideRead", "OutsideTwo", "toolOne", "toolTwo"]) assert.ok(onDisk(model).includes(name), `${name} is on disk`);
+      // dirty buffer and a changed file: a conflict
+      const doc = textDoc(model)!;
+      try {
+        const we = new vscode.WorkspaceEdit();
+        we.insert(doc.uri, new vscode.Position(0, 0), "// unsaved\n");
+        await vscode.workspace.applyEdit(we);
+        assert.strictEqual(doc.isDirty, true);
+        const changed = withLine(onDisk(model), "  part def OutsideThree;");
+        writeFileSync(file, changed);
+        const r = await viaMcp(api, "sysml_create_element", { owner: "EdStale::Vehicle", kind: "part", name: "toolThree" });
+        assert.strictEqual(r.isError, true, r.text);
+        assert.match(r.text, /tmp-edstale\.sysml/);
+        assert.match(r.text, /unsaved/);
+        assert.strictEqual(onDisk(model), changed, "nothing was changed on disk");
+        assert.strictEqual(doc.isDirty, true, "the editor's text is untouched");
+        assert.ok(doc.getText().startsWith("// unsaved"));
+      } finally {
+        await vscode.window.showTextDocument(doc);
+        await vscode.commands.executeCommand("workbench.action.files.revert");
+      }
+      await waitFor(() => !doc.isDirty, 15000, "the document is reverted");
+    })],
+
     ["Inherited rule at depth 2 through the agent tools: delete, rename, set properties and create are refused; nothing changes; both channels agree", scenario(
       "EdDeep",
       { "tmp-eddeep.sysmld": { version: 1, kind: "general", root: "EdDeep", sources: ["tmp-eddeep.sysml"], nodes: [{ id: "n1", ref: "EdDeep" }], edges: [] } },
@@ -1562,6 +1647,18 @@ export function editingTests(c: Ctx): Test[] {
       } finally {
         await cfg.update("tree.structure", undefined, vscode.ConfigurationTarget.Workspace);
       }
+    })],
+    ["Go to Definition by qualified name selects the element in the text editor and sets lastSurface text (#854)", scenario("EdGoTo", { "tmp-edgoto.sysmld": gen("EdGoTo") }, async ({ model }) => {
+      await waitFor(async () => (await elementRoots(api)).length > 0, 10000, "the tree has the package");
+      await vscode.commands.executeCommand("sysml.goToDefinition", "EdGoTo::Vehicle");
+      await waitFor(() => vscode.window.activeTextEditor?.document.uri.fsPath === uriOf(model).fsPath, 10000, "the file opens");
+      await waitFor(async () => {
+        const c = JSON.parse((await viaMcp(api, "sysml_get_editor_context", {})).text) as { lastSurface?: string; text?: { cursor?: { qualifiedName?: string } | null } };
+        return c.lastSurface === "text" && c.text?.cursor?.qualifiedName === "EdGoTo::Vehicle";
+      }, 10000, "the context reports the command's selection as the text selection");
+      let failed = "";
+      try { await vscode.commands.executeCommand("sysml.goToDefinition", "No::Such"); } catch (e) { failed = String(e); }
+      assert.ok(/no element has the qualified name/.test(failed), failed);
     })],
 
   ];

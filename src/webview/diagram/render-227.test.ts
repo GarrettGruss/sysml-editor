@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import ELK from "elkjs/lib/elk.bundled.js";
 import { describe, expect, it } from "vitest";
-import { ModelIndex } from "../../model/index.js";
-import { parseDiagram } from "../../diagram/format.js";
+import { modelOf } from "../../../test/support/model.js";
+import { parseDiagram } from "../../shared/diagram-format.js";
 import { resolveDiagram } from "../../diagram/resolve.js";
 import { buildViewModel } from "../../diagram/view-model.js";
 import { absoluteBoxes, boundsOf, type Box, type Measure, type Pt } from "./geometry.js";
@@ -19,8 +19,7 @@ const elk = new ELK() as unknown as ElkLike;
 const dir = new URL("../../../test/fixtures/run13/", import.meta.url);
 
 async function render(name: string) {
-  const ix = new ModelIndex();
-  ix.setDocument("file:///ws/model.sysml", readFileSync(new URL("model.sysml", dir), "utf8"));
+  const ix = await modelOf({ ["file:///ws/model.sysml"]: readFileSync(new URL("model.sysml", dir), "utf8") });
   const r = parseDiagram(readFileSync(new URL(name, dir), "utf8"));
   if (!r.ok) throw new Error("fixture does not parse");
   const vm = buildViewModel(r.doc, resolveDiagram(r.doc, ix), ix);

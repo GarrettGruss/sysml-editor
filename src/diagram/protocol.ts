@@ -1,5 +1,5 @@
 /** Messages between the extension host and the diagram webview. No `vscode` import, no DOM. */
-import type { EdgeSnaps, LabelLayout } from "./format.js";
+import type { EdgeSnaps, LabelLayout } from "../shared/diagram-format.js";
 import type { ViewModel } from "./view-model.js";
 
 /** `light`: the fixed export theme. `editor-dark`: the editor appearance (selection handles included) in a fixed dark palette, for test artifacts. */
@@ -56,12 +56,14 @@ export type DiagramEdit =
   | { kind: "layout"; label: "Move" | "Resize" | "Nudge" | "Align"; boxes: BoxPatch[]; routes?: EdgePoints[]; drop?: string[]; /** Nodes pinned in the same edit (a Ctrl drag, D144). */ pin?: string[] }
   | { kind: "autoLayout"; boxes: NodeBox[]; edges: EdgePoints[] }
   /** The per-diagram style (D35): show or hide the descriptions (first `doc`) on the nodes. Layout only; the `.sysml` text is untouched. */
-  | { kind: "style"; descriptions?: boolean; /** The legend of the kinds drawn (D49). */ legend?: boolean; containment?: boolean; /** Layout direction (D71). */ layoutDirection?: "down" | "right" }
+  | { kind: "style"; descriptions?: boolean; /** The legend of the kinds drawn (D49). */ legend?: boolean; containment?: boolean; /** Layout direction (D71). */ layoutDirection?: "down" | "right" | "left" | "up"; /** Quick handles on or off (#680). */ quickHandles?: boolean; /** Draw the owner of a Sequence View as its context (#788). */ sequenceContext?: boolean }
   /** Show or hide compartments of one node (D49); `hidden` lists the titles that are hidden. Diagram style only. */
   | { kind: "compartments"; id: string; hidden: string[] }
   /** A hand-edited route or label layout of lines. */
   | { kind: "edgeLayout"; label: "Route" | "Label" | "Reset"; edges: EdgePatch[] }
-  | { kind: "remove"; ids: string[] };
+  | { kind: "remove"; ids: string[] }
+  /** The frame title, kind or legend, or the banner, edited on the canvas or in Properties (#790); empty text removes the part (`frame`: the whole frame). Layout only. */
+  | { kind: "frameText"; part: "frame" | "title" | "kind" | "legend" | "banner"; text: string };
 
 /** What the properties panel edits; `null` removes a value. */
 export interface PropertyChanges {
@@ -78,13 +80,13 @@ export type ModelIntent =
   /** Create an element of `kind` in the element of node `ownerId` (the diagram's root when absent), placed at (x, y) relative to that node. */
   | { kind: "add"; paletteKind: string; ownerId?: string; x: number; y: number; /** The name confirmed in the inline input (the next free one when absent). */ name?: string }
   /** `relation`: a relationship tool of the palette (satisfy, verify, derivation, succession, transition, message); absent: a connection. */
-  | { kind: "connect"; sourceId: string; targetId: string; relation?: ConnectRelation }
+  | { kind: "connect"; sourceId: string; targetId: string; relation?: ConnectRelation; /** A message from a lifeline handle: the index in time order of the message it follows, -1 before the first (#680); absent: after the last one. */ after?: number }
   /** Create Relationship... on two selected nodes (D97): the host asks the relationship-kind table, picks a valid kind (or uses `relation`) and writes it as one model edit. */
   | { kind: "relate"; sourceId: string; targetId: string; relation?: RelationshipKind }
   /** A node of `paletteKind` and the `relation` line from `sourceId` to it, as one edit; the node at (x, y) relative to the source's container. */
   | { kind: "connectNew"; sourceId: string; relation: "succession" | "transition"; paletteKind: string; x: number; y: number; /** The name confirmed in the inline input (the next free one when absent). */ name?: string; /** `node`: select the new node afterwards (a quick handle gesture) instead of the line. */ focus?: "node" }
   /** A message from lifeline `sourceId` to a lifeline the host adds (D154): it asks which part to show, shows it near (x, y) and writes the message after the previous one, as one model edit. */
-  | { kind: "connectNewLifeline"; sourceId: string; x: number; y: number }
+  | { kind: "connectNewLifeline"; sourceId: string; x: number; y: number; /** The message goes after the message with this index in time order, -1 before the first (#680). */ after?: number }
   /** Rewrite one end of the line `id` to end at `nodeId`. */
   | { kind: "reconnect"; id: string; end: "source" | "target"; nodeId: string }
   /** Trigger, guard and effect of the transition edge `id`, as text (a missing field is left as it is). */
@@ -109,7 +111,7 @@ export type ModelIntent =
   /** Nest by dropping (D33): move the declaration of node `id` into the element of node `targetId` (the diagram's root when absent). */
   | { kind: "nest"; id: string; targetId?: string };
 
-import type { RelationshipKind } from "../edit/relationship-kinds.js";
+import type { RelationshipKind } from "../shared/edit/relationship-kinds.js";
 import type { ConnectRelation, NodeCommand, DiagramGesture, DragReport } from "../ui-gestures.js";
 export type { ConnectRelation, NodeCommand };
 
@@ -165,6 +167,9 @@ export interface MetricsEdge {
 }
 
 /** Two lines that cross, as the webview measured them: edge ids, drawn names, and the point (canvas coordinates). */
+/** The routing intents one automatically routed line fails (#682): `shortfall` is px for the end setback, else a count. */
+export interface IntentFailureReport { edge: string; name: string; failed: { intent: string; shortfall: number }[] }
+
 export interface CrossingPair { a: string; b: string; aId: string; bId: string; x: number; y: number }
 
 export interface DiagramMetrics {
@@ -272,7 +277,7 @@ export type WebviewToHost =
   /** Positions the webview computed for nodes that had none (relative to the parent node), and routes for edges. */
   | { type: "layoutChanged"; nodes: NodeBox[]; edges: EdgePoints[] }
   /** The line crossings of the drawing after a layout or render (D148): the lint reads them; the host routes nothing. */
-  | { type: "crossings"; edgeCrossings: number; pairs: CrossingPair[] }
+  | { type: "crossings"; edgeCrossings: number; pairs: CrossingPair[]; intents?: IntentFailureReport[] }
   /** `generation` is that of the last render the edit was made on. */
   | { type: "edit"; edit: DiagramEdit; generation?: number }
   | { type: "selection"; ids: string[] }

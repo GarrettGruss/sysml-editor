@@ -1,5 +1,5 @@
 /** The palette of element kinds valid for each diagram kind. No `vscode` import, no DOM. */
-import type { DiagramKind } from "./format.js";
+import type { DiagramKind } from "../shared/diagram-format.js";
 import { ALL_KINDS, USAGE_KINDS } from "../model-service/kinds.js";
 
 export interface PaletteItem {

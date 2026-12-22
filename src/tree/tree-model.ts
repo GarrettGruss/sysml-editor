@@ -1,11 +1,15 @@
 /**
- * Pure mapping from the ModelIndex to tree nodes. No `vscode` import: the VS Code adapter in
+ * Pure mapping from the model (`ModelReader`) to tree nodes. No `vscode` import: the VS Code adapter in
  * tree-provider.ts only renders what this module computes.
  */
-import { inheritedMembers, isLibraryUri, type Element, type ModelReader } from "../model/index.js";
-import { redefineProblem } from "../edit/redefine.js";
-import { expressionText } from "../edit/expression.js";
+import { inheritedMembers } from "../shared/model/inherited.js";
+import { isLibraryUri } from "../shared/model/library-uri.js";
+import { type Element } from "../shared/model/types.js";
+import { type ModelReader } from "../shared/model/reader.js";
+import { redefineProblem } from "../shared/edit/redefine.js";
+import { expressionText } from "../shared/edit/expression.js";
 import { relatedGroups } from "./related.js";
+import { isVariation } from "../shared/model/variability.js";
 import { DEFAULT_TREE_OPTIONS, labelWith, relationLines, sortSiblings, type TreeOptions } from "./options.js";
 
 /** A lightweight handle: the element is looked up again from the index, so nodes survive re-parses. */
@@ -15,15 +19,6 @@ export interface ModelNode {
   uri: string;
   /** Absent for element nodes (everything below a file in the Elements view). */
   kind?: "folder" | "file" | "diagram" | "message" | "placeholder" | "relations" | "libraries" | "group" | "link";
-}
-
-/** A path created or deleted in the workspace: `parent` is the folder URI key above `path`. */
-export interface FolderChange {
-  parent: string;
-  path: string;
-  deleted: boolean;
-  /** The URI the file system event carried (a `vscode.Uri`, opaque here), so it need not be rebuilt from `path`. */
-  uri?: unknown;
 }
 
 export interface NodeInfo {
@@ -277,8 +272,16 @@ export function labelOf(e: Element): string {
   return e.name ?? e.shortName ?? "<unnamed>";
 }
 
-export function descriptionOf(e: Element): string | undefined {
-  if (e.isDefinition) return e.kind;
+export function descriptionOf(e: Element, index?: ModelReader): string | undefined {
+  // The model drops the `variation` modifier, so it is read from the source (#857).
+  const variation = !!index && isVariation(index, e);
+  if (e.isDefinition) return variation ? `variation ${e.kind}` : e.kind;
+  const plain = usageDescription(e);
+  // A variation usage (`variation part x : T`) is marked the same way as a variation definition.
+  return variation ? `variation ${e.kind}` + (plain ? ` ${plain}` : "") : plain;
+}
+
+function usageDescription(e: Element): string | undefined {
   if (e.types.length > 0) {
     return `: ${e.types.join(", ")}` + (e.multiplicity ? ` ${e.multiplicity}` : "");
   }
@@ -320,7 +323,7 @@ export function nodeInfo(index: ModelReader, node: ModelNode, options: TreeOptio
   }
   if (isLinkNode(node)) {
     const t = linkTarget(index, node);
-    return t ? { label: labelWith(t.element, options), description: t.note ? `${t.note} (${descriptionOf(t.element) ?? t.element.kind})` : descriptionOf(t.element), icon: iconKeyOf(t.element), isRoot: false, hasChildren: false } : undefined;
+    return t ? { label: labelWith(t.element, options), description: t.note ? `${t.note} (${descriptionOf(t.element, index) ?? t.element.kind})` : descriptionOf(t.element, index), icon: iconKeyOf(t.element), isRoot: false, hasChildren: false } : undefined;
   }
   if (isRelationsNode(node)) return relationsOwner(index, node) ? { label: "Relations", icon: "element", isRoot: false, hasChildren: true } : undefined;
   if (isErrorNode(node)) {
@@ -330,7 +333,7 @@ export function nodeInfo(index: ModelReader, node: ModelNode, options: TreeOptio
   const e = resolveNode(index, node);
   if (!e) return undefined;
   const isRoot = !node.id.slice(node.uri.length).includes("/");
-  let description = descriptionOf(e);
+  let description = descriptionOf(e, index);
   if (isRoot) {
     const errors = index.getDocument(node.uri)?.errors.length ?? 0;
     description = fileName(node.uri) + (errors ? ` (${errors} syntax error${errors === 1 ? "" : "s"})` : "");
@@ -850,4 +853,31 @@ export function buildAllFilter(index: ModelReader, diagrams: Iterable<string>, q
 export function elementContextValue(index: ModelReader, el: Element, readOnly: boolean): string {
   if (readOnly) return "sysmlElementReadOnly";
   return el.isUsage && inheritedMembers(index, el).some((i) => redefineProblem(index, el, i.member) === undefined) ? "sysmlElementRedefinable" : "sysmlElement";
+}
+
+/**
+ * The object to reveal for `node`: the one the view was last handed under its id. VS Code finds a revealed element by object
+ * identity, and after a refresh it holds the object getChildren handed it then; an equal object built afresh (nodeForElement,
+ * a node read before the refresh) fails with "Data tree node not found" on every retry, and the selection never happens.
+ */
+export function revealTarget<T extends { id: string }>(handed: ReadonlyMap<string, T>, node: T): T {
+  return handed.get(node.id) ?? node;
+}
+
+/**
+ * Records `kids` as handed to the view, keeping the object it already holds for each id (its fields updated in place). VS Code
+ * finds a revealed element by object identity, and a reveal into a branch makes it fetch that branch's children again: fresh
+ * objects from that fetch replaced the one being revealed, which then failed with "Data tree node not found".
+ */
+export function keepIdentity<T extends { id: string }>(handed: Map<string, T>, kids: readonly T[]): T[] {
+  return kids.map((k) => {
+    const old = handed.get(k.id);
+    if (!old || old === k) {
+      handed.set(k.id, k);
+      return k;
+    }
+    for (const key of Object.keys(old)) if (!(key in k)) delete (old as Record<string, unknown>)[key];
+    Object.assign(old, k);
+    return old;
+  });
 }

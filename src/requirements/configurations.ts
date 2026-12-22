@@ -3,8 +3,11 @@
  * and the variant the root chooses. Derived from the model on every render; only the choice of a variant is edited (`planSetVariant`).
  * No `vscode`, no DOM.
  */
-import { findVariationPoint, inheritedMembers, variantName, variantsOf, type Element, type ModelReader } from "../model/index.js";
-import { choiceMember, chosenVariant, headOf, valueSpan } from "../edit/variability.js";
+import { findVariationPoint, variantName, variantsOf } from "../shared/model/variability.js";
+import { inheritedMembers } from "../shared/model/inherited.js";
+import { type Element } from "../shared/model/types.js";
+import { type ModelReader } from "../shared/model/reader.js";
+import { choiceMember, chosenVariant, headOf, valueSpan } from "../shared/edit/variability.js";
 import type { ConfigRowVM, ConfigurationsVM } from "./configurations-shape.js";
 
 export * from "./configurations-shape.js";

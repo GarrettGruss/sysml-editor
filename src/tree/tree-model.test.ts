@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { makeExcludeFilter } from "../workspace/exclude.js";
-import { ModelIndex, LIBRARY_URI_SCHEME } from "../model/index.js";
+import { makeExcludeFilter } from "../util/exclude.js";
+import { modelOf } from "../../test/support/model.js";
+import { type ModelReader } from "../shared/model/reader.js";
+import { LIBRARY_URI_SCHEME } from "../shared/model/library-uri.js";
 import {
   affectedDiagramNodes, affectedFolderNodes, diagramRoots, diagramChildren, diagramFolderInfo, diagramKindLabel, diagramNode, folderChain, isExcludedPath, visibleDiagrams, hasDiagramBelow, childNodes, fileChildren, folderChildren, folderInfo, folderParent, folderRoots, hasSysmlBelow, fileNode, folderNode, type FolderEnv, elementNames, nodeForElement, firstErrorPosition, firstErrorText, isErrorNode, iconKeyOf, nodeAtOffset, nodeInfo, resolveNode, rootNodes, elementContextValue,
   allChildren, allFolderInfo, buildAllFilter, buildDiagramFilter, buildElementFilter, keepElementNodes, keepFolderNodes, matchesQuery,
@@ -25,18 +27,28 @@ const SRC = `package P {
 }
 `;
 
-function setup(text = SRC) {
-  const ix = new ModelIndex();
-  ix.setDocument(A, text);
-  return ix;
+// One model per distinct text; every test below reads them, none edits them.
+const base = await modelOf({ [A]: SRC });
+const withWheel = await modelOf({ [A]: SRC.replace("part def Engine;", "part def Wheel;\n  part def Engine;") }, { library: false });
+const brokenEngine = await modelOf({ [A]: SRC.replace("part def Engine;", "part def Engine") }, { library: false });
+const brokenTail = await modelOf({ [A]: SRC + "package {" }, { library: false });
+const withB = await modelOf({ [A]: SRC, "file:///w/sub/b.sysml": "package B { part def <e1> Motor; part def Wheel; }" });
+const brokenFile = await modelOf({ "file:///w/broken.sysml": "package Broken {\n  part def\n" }, { library: false });
+const fixedFile = await modelOf({ "file:///w/broken.sysml": "package Broken { part def X; }" }, { library: false });
+const brokenTop = await modelOf({ "file:///w/top.sysml": "package Broken {\n  part def\n" }, { library: false });
+const viewQ = await modelOf({ [A]: "package Q { view v; }" }, { library: false });
+const shortOnly = await modelOf({ [A]: "package P { part def <x>; }" }, { library: false });
+const noDocs = await modelOf({}, { library: false });
+function setup(_text = SRC) {
+  return base;
 }
-const kids = (ix: ModelIndex, n: ModelNode) => childNodes(ix, n);
-const info = (ix: ModelIndex, n: ModelNode) => nodeInfo(ix, n)!;
+const kids = (ix: ModelReader, n: ModelNode) => childNodes(ix, n);
+const info = (ix: ModelReader, n: ModelNode) => nodeInfo(ix, n)!;
 
 describe("tree model", () => {
   it("lists workspace roots only, not library documents", () => {
     const ix = setup();
-    ix.setDocument(`${LIBRARY_URI_SCHEME}:///Lib.sysml`, "package Lib { part def X; }");
+    expect(ix.uris().some((u) => u.startsWith(LIBRARY_URI_SCHEME))).toBe(true);
     const roots = rootNodes(ix);
     expect(roots).toHaveLength(1);
     expect(info(ix, roots[0]!).label).toBe("P");
@@ -74,33 +86,33 @@ describe("tree model", () => {
     expect(byLabel.get("R")).toBe("requirement-def");
     expect(byLabel.get("c")).toBe("connection-usage");
     expect(byLabel.get("Inner")).toBe("package");
-    const ix2 = setup("package Q { view v; }");
+    const ix2 = viewQ;
     const v = kids(ix2, rootNodes(ix2)[0]!)[0]!;
     expect(iconKeyOf(resolveNode(ix2, v)!)).toBe("element");
   });
 
   it("uses the short name when there is no name", () => {
-    const ix = setup("package P { part def <x>; }");
+    const ix = shortOnly;
     expect(info(ix, kids(ix, rootNodes(ix)[0]!)[0]!).label).toBe("x");
   });
 
   it("keeps node ids stable across a re-parse", () => {
     const ix = setup();
     const before = kids(ix, rootNodes(ix)[0]!).map((n) => n.id);
-    ix.setDocument(A, SRC.replace("part def Engine;", "part def Wheel;\n  part def Engine;"));
-    const after = kids(ix, rootNodes(ix)[0]!).map((n) => n.id);
+    const after = kids(withWheel, rootNodes(withWheel)[0]!).map((n) => n.id);
     expect(after).toContain(before[1]!);
     expect(after).toHaveLength(before.length + 1);
     expect(new Set(after).size).toBe(after.length);
-    expect(resolveNode(ix, { uri: A, id: before[1]! })?.name).toBe("engine");
+    expect(resolveNode(withWheel, { uri: A, id: before[1]! })?.name).toBe("engine");
   });
 
-  it("describes a syntax error and keeps the old children", () => {
-    const ix = setup();
-    ix.setDocument(A, SRC.replace("part def Engine;", "part def Engine"));
+  // The server's index keeps the last good model of a document that broke (server-index.test.ts); a model read from text alone
+  // has none, so a file that is broken from the start shows an error node.
+  it("describes a syntax error", () => {
+    const ix = brokenEngine;
     const p = rootNodes(ix)[0]!;
-    expect(info(ix, p).description).toMatch(/^a\.sysml \(\d+ syntax errors?\)$/);
-    expect(kids(ix, p).length).toBeGreaterThan(3);
+    expect(isErrorNode(p)).toBe(true);
+    expect(info(ix, p).description).toBe("syntax error");
     expect(firstErrorText(ix, A)).toMatch(/^line \d+, column \d+: /);
   });
 
@@ -117,8 +129,7 @@ describe("tree model", () => {
 describe("files that never parsed cleanly", () => {
   const B = "file:///w/broken.sysml";
   it("show an error root with the file name, and keep clean files unchanged", () => {
-    const ix = new ModelIndex();
-    ix.setDocument(B, "package Broken {\n  part def\n");
+    const ix = brokenFile;
     const roots = rootNodes(ix);
     expect(roots).toHaveLength(1);
     expect(isErrorNode(roots[0]!)).toBe(true);
@@ -128,19 +139,13 @@ describe("files that never parsed cleanly", () => {
     expect(firstErrorPosition(ix, B)).toMatchObject({ line: expect.any(Number), column: expect.any(Number) });
   });
   it("is replaced by the real roots once the file parses", () => {
-    const ix = new ModelIndex();
-    ix.setDocument(B, "package Broken {\n  part def\n");
-    expect(isErrorNode(rootNodes(ix)[0]!)).toBe(true);
-    ix.setDocument(B, "package Broken { part def X; }");
-    expect(isErrorNode(rootNodes(ix)[0]!)).toBe(false);
-    expect(info(ix, rootNodes(ix)[0]!).label).toBe("Broken");
+    expect(isErrorNode(rootNodes(brokenFile)[0]!)).toBe(true);
+    expect(isErrorNode(rootNodes(fixedFile)[0]!)).toBe(false);
+    expect(info(fixedFile, rootNodes(fixedFile)[0]!).label).toBe("Broken");
   });
-  it("a file that parsed before keeps its last good model instead", () => {
-    const ix = setup();
-    ix.setDocument(A, SRC + "package {");
-    const roots = rootNodes(ix);
-    expect(roots.every((n) => !isErrorNode(n))).toBe(true);
-    expect(info(ix, roots[0]!).label).toBe("P");
+  it("a file with an error after a complete package still shows an error node when it never parsed cleanly", () => {
+    const roots = rootNodes(brokenTail);
+    expect(roots.every((n) => isErrorNode(n))).toBe(true);
   });
 });
 
@@ -158,11 +163,18 @@ describe("elements and tree nodes", () => {
   });
   it("has no node for library elements", () => {
     const ix = setup();
-    ix.setDocument(`${LIBRARY_URI_SCHEME}:///Lib.sysml`, "package Lib { part def X; }");
-    expect(nodeForElement(ix, ix.findByQualifiedName("Lib::X")[0]!)).toBeUndefined();
+    const lib = ix.uris().find((u) => u.startsWith(LIBRARY_URI_SCHEME))!;
+    const el = ix.getDocument(lib)!.model.roots[0]!;
+    expect(nodeForElement(ix, el)).toBeUndefined();
   });
 });
 
+const pkg = (u: string) => "package " + u.split("/").pop()!.replace(".sysml", "") + " { part def X; }";
+const fileUris = ["file:///w/top.sysml", "file:///w/a.sysml", "file:///w/hidden.sysml", "file:///w/Alpha/m.sysml", "file:///w/Alpha/sub/deep.sysml", "file:///w/node_modules/x.sysml", "file:///v/o.sysml"];
+const baseDocs = Object.fromEntries(fileUris.map((u) => [u, pkg(u)]));
+const viewModel = await modelOf(baseDocs, { library: false });
+const plusNew = await modelOf({ ...baseDocs, "file:///w/Alpha/sub/new.sysml": "package N;" }, { library: false });
+const plusNewA2 = await modelOf({ ...baseDocs, "file:///w/Alpha/sub/new.sysml": "package N;", "file:///w/a.sysml": "package A2;" }, { library: false });
 describe("Elements view", () => {
   // A fake disk: folder uri -> entries.
   const disk: Record<string, { name: string; isDir: boolean }[]> = {
@@ -185,16 +197,13 @@ describe("Elements view", () => {
     excluded: filter,
   };
   function ix() {
-    const i = new ModelIndex();
-    for (const u of ["file:///w/top.sysml", "file:///w/a.sysml", "file:///w/hidden.sysml", "file:///w/Alpha/m.sysml", "file:///w/Alpha/sub/deep.sysml", "file:///w/node_modules/x.sysml", "file:///v/o.sysml"])
-      i.setDocument(u, "package " + u.split("/").pop()!.replace(".sysml", "") + " { part def X; }");
-    return i;
+    return viewModel;
   }
   const names = (ns: ModelNode[]) => ns.map((n) => n.id.split("/").pop());
 
   it("has one root per workspace folder, also with no files (none only when no folder is open)", () => {
     expect(folderRoots(ix(), env).map((n) => n.id)).toEqual(["file:///w", "file:///v"]);
-    expect(folderRoots(new ModelIndex(), env).map((n) => n.id)).toEqual(["file:///w", "file:///v"]);
+    expect(folderRoots(noDocs, env).map((n) => n.id)).toEqual(["file:///w", "file:///v"]);
   });
 
   it("lists folders before files, sorted by name, without excluded entries or non-SysML files", async () => {
@@ -210,13 +219,13 @@ describe("Elements view", () => {
     expect(folderInfo(i, env, folderNode("file:///w"))).toMatchObject({ label: "w" });
     const docsKids = await folderChildren(i, env, folderNode("file:///w/docs"));
     expect(docsKids.every((n) => n.kind === "folder")).toBe(true);
-    const wKids = await folderChildren(new ModelIndex(), env, folderNode("file:///w"));
+    const wKids = await folderChildren(noDocs, env, folderNode("file:///w"));
     expect(wKids.length).toBeGreaterThan(0);
     expect(wKids.every((n) => n.kind === "folder")).toBe(true);
     expect(hasSysmlBelow(i, "file:///w/Alpha")).toBe(true);
     expect(hasSysmlBelow(i, "file:///w/zeta")).toBe(false);
     // a file below an excluded folder does not count when it is not indexed
-    const j = new ModelIndex();
+    const j = noDocs;
     expect(folderInfo(j, env, folderNode("file:///w/Alpha")).empty).toBe(true);
   });
 
@@ -257,18 +266,15 @@ describe("Elements view", () => {
   });
 
   it("refreshes the folders above an added or removed file, and only the file for a content change", () => {
-    const i = ix();
-    const before = new Set(i.uris().filter((u) => !u.startsWith(LIBRARY_URI_SCHEME)));
-    i.setDocument("file:///w/Alpha/sub/new.sysml", "package N;");
+    const i = plusNew;
+    const before = new Set(ix().uris().filter((u) => !u.startsWith(LIBRARY_URI_SCHEME)));
     expect(affectedFolderNodes(i, env, before, ["file:///w/Alpha/sub/new.sysml"]).map((n) => n.id)).toEqual(["file:///w", "file:///w/Alpha", "file:///w/Alpha/sub"]);
-    i.setDocument("file:///w/a.sysml", "package A2;");
-    expect(affectedFolderNodes(i, env, before, ["file:///w/a.sysml"])).toEqual([fileNode("file:///w/a.sysml")]);
-    expect(affectedFolderNodes(i, env, before, [`${LIBRARY_URI_SCHEME}:///Lib.sysml`])).toEqual([]);
+    expect(affectedFolderNodes(plusNewA2, env, before, ["file:///w/a.sysml"])).toEqual([fileNode("file:///w/a.sysml")]);
+    expect(affectedFolderNodes(plusNewA2, env, before, [`${LIBRARY_URI_SCHEME}:///Lib.sysml`])).toEqual([]);
   });
 
   it("keeps the error node under a file that never parsed", () => {
-    const i = new ModelIndex();
-    i.setDocument("file:///w/top.sysml", "package Broken {\n  part def\n");
+    const i = brokenTop;
     const kids = fileChildren(i, fileNode("file:///w/top.sysml"));
     expect(kids).toHaveLength(1);
     expect(isErrorNode(kids[0]!)).toBe(true);
@@ -365,8 +371,7 @@ describe("search filtering", () => {
   });
 
   it("keeps matching elements (name or short name) and their owners across files", () => {
-    const ix = setup();
-    ix.setDocument("file:///w/sub/b.sysml", "package B { part def <e1> Motor; part def Wheel; }");
+    const ix = withB;
     const f = buildElementFilter(ix, "engine");
     const p = rootNodes(ix).find((n) => n.uri === A)!;
     expect([...f.files]).toEqual([A]);
@@ -395,6 +400,7 @@ describe("search filtering", () => {
   });
 });
 
+const allViewModel = await modelOf(Object.fromEntries(["z", "m"].map((n) => [`file:///w/${n}.sysml`, `package ${n}Pkg { part def Engine; }`])), { library: false });
 describe("All view", () => {
   const disk: Record<string, { name: string; isDir: boolean }[]> = {
     "file:///w": [
@@ -405,8 +411,7 @@ describe("All view", () => {
     "file:///w/zeta": [],
   };
   const env: FolderEnv = { roots: [{ name: "w", uri: "file:///w" }], list: async (u) => disk[u] ?? [], child: (f, n) => `${f}/${n}`, excluded: () => false };
-  const ix = new ModelIndex();
-  for (const n of ["z", "m"]) ix.setDocument(`file:///w/${n}.sysml`, `package ${n}Pkg { part def Engine; }`);
+  const ix = allViewModel;
   const diagrams = new Set(["file:///w/b.sysmld", "file:///w/a.sysmld", "file:///w/Alpha/g.sysmld"]);
 
   it("lists subfolders, then .sysml files, then diagrams, each sorted by name", async () => {
@@ -417,8 +422,8 @@ describe("All view", () => {
   it("is empty only when neither a .sysml file nor a diagram is below", async () => {
     expect(allFolderInfo(ix, diagrams, env, folderNode("file:///w/Alpha"))).toMatchObject({ empty: false, description: undefined });
     expect(allFolderInfo(ix, diagrams, env, folderNode("file:///w/zeta"))).toEqual({ label: "zeta", description: "no SysML files or diagrams", empty: true });
-    expect(allFolderInfo(new ModelIndex(), new Set(), env, folderNode("file:///w/Alpha")).empty).toBe(true);
-    const onlyEmpty = await allChildren(new ModelIndex(), new Set(), env, folderNode("file:///w"));
+    expect(allFolderInfo(noDocs, new Set(), env, folderNode("file:///w/Alpha")).empty).toBe(true);
+    const onlyEmpty = await allChildren(noDocs, new Set(), env, folderNode("file:///w"));
     expect(onlyEmpty.every((n) => n.kind === "folder")).toBe(true);
   });
 
@@ -433,9 +438,9 @@ describe("All view", () => {
   });
 });
 
+const ctxModel = await modelOf({ "file:///w/c.sysml": "package C { part def V { attribute mass; } part v : V; part e; part w : V { attribute :>> mass; } }" }, { library: false });
 describe("elementContextValue", () => {
-  const ix = new ModelIndex();
-  ix.setDocument("file:///w/c.sysml", "package C { part def V { attribute mass; } part v : V; part e; part w : V { attribute :>> mass; } }");
+  const ix = ctxModel;
   const q = (n: string) => ix.findByQualifiedName(n)[0]!;
   it("offers Redefine only on a usage with a redefinable inherited feature", () => {
     expect(elementContextValue(ix, q("C::v"), false)).toBe("sysmlElementRedefinable");
@@ -443,5 +448,20 @@ describe("elementContextValue", () => {
     expect(elementContextValue(ix, q("C::e"), false)).toBe("sysmlElement");
     expect(elementContextValue(ix, q("C::w"), false)).toBe("sysmlElement");
     expect(elementContextValue(ix, q("C::v"), true)).toBe("sysmlElementReadOnly");
+  });
+});
+
+describe("variation definitions (#857)", () => {
+  it("are labelled with the variation modifier, plain definitions are not", async () => {
+    const ix = await modelOf({ "file:///w/v.sysml": "package V { variation part def Kind { variant part a : X; } part def X; }" }, { library: false });
+    const p = rootNodes(ix)[0]!;
+    const desc = Object.fromEntries(kids(ix, p).map((n) => [info(ix, n).label, info(ix, n).description]));
+    expect(desc).toMatchObject({ Kind: "variation part def", X: "part def" });
+  });
+  it("marks other variation kinds and variation usages the same way", async () => {
+    const ix = await modelOf({ "file:///w/v.sysml": "package V { variation action def Mode { variant action a; } part def X; variation part sel : X { variant part b : X; } }" }, { library: false });
+    const p = rootNodes(ix)[0]!;
+    const desc = Object.fromEntries(kids(ix, p).map((n) => [info(ix, n).label, info(ix, n).description]));
+    expect(desc).toMatchObject({ Mode: "variation action def", X: "part def", sel: "variation part : X" });
   });
 });

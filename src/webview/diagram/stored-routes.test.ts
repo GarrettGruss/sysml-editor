@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import ELK from "elkjs/lib/elk.bundled.js";
 import { describe, expect, it } from "vitest";
-import { ModelIndex } from "../../model/index.js";
-import { parseDiagram } from "../../diagram/format.js";
+import { modelOf } from "../../../test/support/model.js";
+import { parseDiagram } from "../../shared/diagram-format.js";
 import { resolveDiagram } from "../../diagram/resolve.js";
 import { buildViewModel } from "../../diagram/view-model.js";
 import type { Measure } from "./geometry.js";
@@ -16,8 +16,7 @@ const ws = new URL("../../../test/fixtures/workspace-basic/", import.meta.url);
 
 describe("a route kept as stored (integration regressions of v0.6.0)", () => {
   it("a stored route of a line with a twin keeps its bends when the twin is fanned beside it", async () => {
-    const ix = new ModelIndex();
-    ix.setDocument("file:///ws/states.sysml", readFileSync(new URL("states.sysml", ws), "utf8"));
+    const ix = await modelOf({ ["file:///ws/states.sysml"]: readFileSync(new URL("states.sysml", ws), "utf8") });
     const r = parseDiagram(readFileSync(new URL("lamp-state-transition.sysmld", ws), "utf8"));
     if (!r.ok) throw new Error("fixture does not parse");
     const vm0 = buildViewModel(r.doc, resolveDiagram(r.doc, ix), ix);

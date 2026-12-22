@@ -85,7 +85,8 @@ Each write tool call is one edit, applied without an approval prompt:
   `sysml_layout_diagram` runs the same code path as the Auto-layout command.
 - **The diagram is not open**: the change is written to the `.sysmld` file. `sysml_layout_diagram` cannot compute a layout
   without the editor, so for a closed diagram it clears the stored positions and routes in the file; the layout is
-  computed the next time the diagram is opened or rendered.
+  computed the next time the diagram is opened or rendered. Without VS Code (the `sysml` CLI or `sysml mcp` alone) there is
+  no layout engine, so `sysml_layout_diagram` refuses with a message saying so and changes nothing.
 - `sysml_create_diagram` always writes a new file. Without `path` it goes beside the root's source file under the root's name
   (a library element or a source outside the workspace uses the first workspace folder) and never overwrites: a taken name gets a number.
   An explicit `path` must be workspace-relative, end in `.sysmld`, stay inside the workspace, and must not exist.
@@ -243,7 +244,7 @@ agent's tool picker (names start with `sysml_`). With `mcp` the server appears i
 
 ## MCP clients outside VS Code (the bridge)
 
-The quickest setup is the CLI: `sysml mcp install` runs `claude mcp add --scope user sysml -- sysml mcp`, so Claude Code in any folder open in VS Code connects, and the entry survives extension upgrades (it does not contain the versioned extension path). Without `claude` on the PATH it prints the `mcpServers` entry for another client. `sysml mcp install --scope project` writes or merges the entry into `./.mcp.json`; the extension never writes that file. `sysml mcp status` lists the running VS Code servers. `sysml mcp [--workspace <dir>]` (`--project <dir>` is the same option; the nearest `sysml.toml` upward from the folder sets the project root) is the same bridge as below, bundled in the CLI.
+The quickest setup is the CLI: `sysml mcp install` runs `claude mcp add --scope user sysml -- sysml mcp`, so Claude Code in any folder open in VS Code connects, and the entry survives extension upgrades (it does not contain the versioned extension path). Without `claude` on the PATH it prints the `mcpServers` entry for another client. `sysml mcp install --scope project` writes or merges the entry into `./.mcp.json`; the extension never writes that file. `sysml mcp status` lists the running VS Code servers. `sysml mcp [--workspace <dir>]` (`--project <dir>` is the same option; without it the nearest `sysml.toml` upward from the current folder sets the project root, and an explicit `--project <dir>` is used as given, not searched upward) is the same bridge as below, bundled in the CLI.
 
 The manual route:
 

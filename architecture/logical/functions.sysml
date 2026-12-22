@@ -163,12 +163,6 @@ package SysMLEditorFunctions {
         in intent : EditIntent;
         out plan : EditPlan;
     }
-    #SystemFunction action def PublishProblems {
-        doc /* Show the problems of the model and of diagram files in the editor's Problems view. Performed by ProblemsPublisher; code: src/diagnostics/{publisher,problems,spec-cache,spec-rules}.ts. */
-        in problems : Diagnostic;
-        out shown : Diagnostic;
-        action diagramLint : PublishDiagramLint;
-    }
     #SystemFunction action def HostDiagram {
         doc /* Open a diagram file, exchange messages with its webview, resolve its elements against the model and keep layout and style unsaved until the user saves. Performed by DiagramCustomEditor; code: src/diagram/{diagram-editor,session,open-phases,protocol,intent-check,crossing-store,selection-follow,gesture-drop,nav-history}.ts. */
         in document : DiagramDocument;
@@ -334,13 +328,13 @@ package SysMLEditorFunctions {
         action supportManifest : SupportProjectManifest;
     }
     #SystemFunction action def SelectCore {
-        doc /* Choose the Rust or the TypeScript core by the sysml.core setting and find the server binary. Performed by CoreSelector; code: src/client/core-setting.ts. */
+        doc /* Find the server binary (the sysml.core setting is deprecated and ignored). Performed by CoreSelector; code: src/client/core-setting.ts. */
     }
     #SystemFunction action def SuperviseServer {
         doc /* Start the language server, restart it after a crash and stop it on deactivate. Performed by ServerSupervisor; code: src/client/{index,supervisor,restart-policy}.ts. */
     }
     #SystemFunction action def ScanWorkspace {
-        doc /* Scan the workspace files in a parse worker and keep documents in step with disk and editors. Performed by WorkspaceModel; code: src/workspace/{workspace-model,scan-tracker,gone-file,parse-worker-client,parse-worker-protocol}.ts. */
+        doc /* Keep the workspace files in step with disk and editors through the language server. Performed by WorkspaceModel; code: src/client/workspace-files.ts. */
         in text : SysmlText;
         out model : ModelSnapshot;
     }
@@ -456,12 +450,8 @@ package SysMLEditorFunctions {
         doc /* Generate the parser, skills and manifest and bundle the extension, webviews, MCP bridge and binaries. Performed by ExtensionBundler; code: esbuild.mjs. Allocated by a glob to a file the physical extraction does not read yet (not TypeScript or Rust); tracked in #729, planned for v0.13.0. */
         action generate : GenerateSources;
     }
-    #SystemFunction action def GateParser {
-        doc /* Compare the parser with the vendored grammar and the official example models. Performed by TsParserGate; code: scripts/{parser-gate,check-dfa-snapshot,reference-dump,parser-bench}.ts. */
-    }
     #SystemFunction action def RunCiChecks {
         doc /* Run the pull request checks, including the architecture model check and the drift check. Performed by CiWorkflow; code: .github/workflows/ci.yml, which runs the scripts it is allocated to. */
-        action parserGate : GateParser;
         action rustParserGate : GateRustParser;
         action vsix : CheckVsix;
     }
@@ -481,11 +471,6 @@ package SysMLEditorFunctions {
         in text : SysmlText;
         out tokens : TokenStream;
     }
-    #SystemFunction action def ParseWithTypeScriptCore {
-        doc /* Parse text with the ANTLR-based TypeScript parser when sysml.core is typescript or compare (src/parser). */
-        in text : SysmlText;
-        out tree : SyntaxTree;
-    }
     #SystemFunction action def ResolveNames {
         doc /* Look up a name in scope following the SysML rules for imports, inheritance, aliases and feature chains (resolve.rs). */
         in tree : SyntaxTree;
@@ -495,11 +480,6 @@ package SysMLEditorFunctions {
         doc /* Answer definition, references, prepare-rename, rename edits and symbol queries at an offset (nav.rs), and list what an element references and what references it (tools/read.rs related over edit/refscan.rs). */
         in request : LspMessage;
         out response : LspMessage;
-    }
-    #SystemFunction action def IndexModelTypeScript {
-        doc /* Build the element graph with the TypeScript model index (src/model). */
-        in tree : SyntaxTree;
-        out model : ModelSnapshot;
     }
     #SystemFunction action def PersistElementIds {
         doc /* Read and write the .sysml/ids.json sidecar in its fixed layout with tombstones (ids/sidecar.rs). */
@@ -565,11 +545,6 @@ package SysMLEditorFunctions {
         in intent : EditIntent;
         out plan : EditPlan;
     }
-    #SystemFunction action def PlanEditTypeScript {
-        doc /* Plan an edit with the TypeScript planner when sysml.core is typescript or compare (src/edit). */
-        in intent : EditIntent;
-        out plan : EditPlan;
-    }
     #SystemFunction action def ValidateToolInput {
         doc /* Check a tool call's arguments against the input schema before the handler runs (tools/schema.rs). */
         in call : ToolCall;
@@ -604,11 +579,6 @@ package SysMLEditorFunctions {
     }
     #SystemFunction action def FindDiagramUsages {
         doc /* Answer sysml_shown_in: which diagram files show an element, with the node id in each, and the requirements table scope of a requirement (tools/diagram_tools.rs shown_in). Performed by DiagramToolHandlers. */
-        in call : ToolCall;
-        out result : ToolResult;
-    }
-    #SystemFunction action def ServeToolsTypeScript {
-        doc /* Answer tool calls with the TypeScript handlers, including the UI-control tool definitions (src/agent-tools). */
         in call : ToolCall;
         out result : ToolResult;
     }
@@ -756,11 +726,6 @@ package SysMLEditorFunctions {
     }
 
     /* ---- Extension host subcomponents ---- */
-    #SystemFunction action def CompareCores {
-        doc /* Run both cores, use the TypeScript answer and log every difference of diagnostics and tree (src/client/compare.ts). */
-        in model : ModelSnapshot;
-        out problems : Diagnostic;
-    }
     #SystemFunction action def SupportProjectManifest {
         doc /* Pass the sysml.toml options to the server and register the init and add commands (src/client/project-options.ts, project-commands.ts). */
         in manifest : ProjectManifest;
@@ -797,11 +762,6 @@ package SysMLEditorFunctions {
         doc /* Ask the user the questions of a model edit, confirm destructive ones and run the tree edit commands, including Delete File, whose confirmation text comes from delete-file.ts of the model service (src/model-service/interactive.ts, commands.ts). */
         in gesture : UserGesture;
         out intent : EditIntent;
-    }
-    #SystemFunction action def ParseInWorker {
-        doc /* Parse a file on the worker thread and return its errors and model (src/parse-worker.ts). */
-        in text : SysmlText;
-        out model : ModelSnapshot;
     }
     #SystemFunction action def PublishDiagramLint {
         doc /* Lint saved diagram files and publish the warnings to the Problems panel (src/diagnostics/diagram-publisher.ts, src/diagram/lint.ts). */
@@ -960,9 +920,6 @@ package SysMLEditorFunctions {
     #SystemFunction action def GenerateSources {
         doc /* Generate the DFA snapshot, the skills bundle and the manifest contributions that the build needs (scripts/generate-dfa-snapshot.ts, generate-skills.ts, generate-manifest.ts). */
     }
-    #SystemFunction action def BuildCliPackage {
-        doc /* Bundle the Node installer package of the command line (cli/build.mjs). Allocated by a glob to a file the physical extraction does not read yet (not TypeScript or Rust); tracked in #729, planned for v0.13.0. */
-    }
     #SystemFunction action def PackageTargets {
         doc /* Package one VSIX per VS Code target holding one sysml binary (scripts/package-targets.ts). */
     }
@@ -970,17 +927,8 @@ package SysMLEditorFunctions {
         doc /* Compare the Rust parser with the TypeScript parser over the example models, with recorded gaps (scripts/parser-gate-rust.ts). */
         out report : TestReport;
     }
-    #SystemFunction action def ReportCoreDifferences {
-        doc /* Report differences between the Rust and the TypeScript core over the fixture corpus (scripts/compare-cores.ts). */
-        out report : TestReport;
-    }
     #SystemFunction action def GuardDeployBranch {
         doc /* Fail a pull request that targets main from a branch that is not a deploy branch (.github/workflows/deploy-branch-only.yml). Allocated by a glob to a file the physical extraction does not read yet (not TypeScript or Rust); tracked in #729, planned for v0.13.0. */
-        in request : GitHubRequest;
-        out response : GitHubRequest;
-    }
-    #SystemFunction action def RunNightlyCompare {
-        doc /* Run the scheduled core comparison and publish its report in the job summary (.github/workflows/nightly-compare.yml). Performed by CiWorkflow. */
         in request : GitHubRequest;
         out response : GitHubRequest;
     }

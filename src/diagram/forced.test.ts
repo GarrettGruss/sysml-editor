@@ -1,9 +1,10 @@
 import { describe, expect, test } from "vitest";
-import { ModelIndex } from "../model/index.js";
-import { serializeDiagram, type DiagramDocument } from "./format.js";
+import { modelOf } from "../../test/support/model.js";
+import type { ServerIndex } from "../client/server-index.js";
+import { serializeDiagram, type DiagramDocument } from "../shared/diagram-format.js";
 import { dropEntriesChange } from "../model-service/diagram-changes.js";
 import { DiagramState, dropKeys, forceChange, forceOnText, refresh, unforceChange } from "./session.js";
-import { referenceKey } from "./resolve.js";
+import { referenceKey } from "../shared/reference-key.js";
 
 const doc = (nodes: DiagramDocument["nodes"]): DiagramDocument => ({ version: 1, kind: "general", root: "P", sources: ["a.sysml"], nodes, edges: [] });
 const text = (d: DiagramDocument) => serializeDiagram(d);
@@ -56,18 +57,14 @@ describe("forced diagram changes", () => {
 });
 
 describe("items created in this session that vanish from the text", () => {
-  const model = (t: string) => {
-    const i = new ModelIndex();
-    i.setDocument("file:///w/a.sysml", t);
-    return i;
-  };
+  const model = (t: string) => modelOf({ "file:///w/a.sysml": t });
 
-  test("no unresolved placeholder: refresh reports them, an earlier unresolved item stays", () => {
+  test("no unresolved placeholder: refresh reports them, an earlier unresolved item stays", async () => {
     const s = new DiagramState(text(doc([{ id: "n1", ref: "P::A" }, { id: "n2", ref: "P::gone" }, { id: "n9", ref: "P::fresh" }])));
     s.created.add(referenceKey({ ref: "P::fresh" }));
-    const withNew = refresh(s, model("package P { part def A; part fresh; }"));
+    const withNew = refresh(s, await model("package P { part def A; part fresh; }"));
     expect(withNew!.vanished).toBeUndefined();
-    const r = refresh(s, model("package P { part def A; }"))!;
+    const r = refresh(s, await model("package P { part def A; }"))!;
     expect(r.vanished).toEqual(["ref:P::fresh"]);
     const dropped = dropKeys(s.doc!, r.vanished!);
     expect(dropped.nodes.map((n) => n.id)).toEqual(["n1", "n2"]);
@@ -76,11 +73,7 @@ describe("items created in this session that vanish from the text", () => {
 
 describe("vanished items: only a clean parse of the declaring document drops them", () => {
   const URI = "file:///w/a.sysml";
-  const model = (t: string, into?: ModelIndex) => {
-    const i = into ?? new ModelIndex();
-    i.setDocument(URI, t);
-    return i;
-  };
+  const model = (t: string) => modelOf({ [URI]: t });
   const fresh = () => {
     const s = new DiagramState(text(doc([{ id: "n1", ref: "P::A", x: 1, y: 1 }, { id: "n9", ref: "P::fresh", x: 70, y: 80 }])));
     s.created.add(referenceKey({ ref: "P::fresh" }));
@@ -89,32 +82,32 @@ describe("vanished items: only a clean parse of the declaring document drops the
   };
   const CTX = { uri: "file:///w/d.sysmld", sourceOf: (() => undefined) as never };
 
-  test("a document with a syntax error never drops anything (even though its model lacks the element), and fixing it keeps the node", () => {
+  test("a document with a syntax error never drops anything (even though its model lacks the element), and fixing it keeps the node", async () => {
     const s = fresh();
-    const ix = model("package P { part def A; part "); // never parsed cleanly: empty model
+    let ix = await model("package P { part def A; part "); // never parsed cleanly: empty model
     expect(ix.getDocument(URI)!.errors.length).toBeGreaterThan(0);
     expect(refresh(s, ix)!.vanished).toBeUndefined();
-    model("package P { part def A; part fresh; }", ix);
+    ix = await model("package P { part def A; part fresh; }");
     const r = refresh(s, ix)!;
     expect(r.vanished).toBeUndefined();
     expect(s.doc!.nodes.some((n) => n.id === "n9")).toBe(true);
   });
 
-  test("an item that rename detection matched is not dropped", () => {
+  test("an item that rename detection matched is not dropped", async () => {
     const s = fresh();
-    const ix = model("package P { part def A; part fresh; }");
+    let ix = await model("package P { part def A; part fresh; }");
     refresh(s, ix); // snapshot
-    model("package P { part def A; part fresher; }", ix);
+    ix = await model("package P { part def A; part fresher; }");
     const r = refresh(s, ix)!;
     expect(r.vanished).toBeUndefined();
     expect(r.updates?.some((u) => u.itemId === "n9")).toBe(true);
   });
 
-  test("Undo in the text editor (clean parse, element gone) drops the node; Redo brings it back at its position", () => {
+  test("Undo in the text editor (clean parse, element gone) drops the node; Redo brings it back at its position", async () => {
     const s = fresh();
-    const ix = model("package P { part def A; part fresh; }");
+    let ix = await model("package P { part def A; part fresh; }");
     expect(refresh(s, ix)!.vanished).toBeUndefined();
-    model("package P { part def A; }", ix);
+    ix = await model("package P { part def A; }");
     const gone = refresh(s, ix)!;
     expect(gone.vanished).toEqual(["ref:P::fresh"]);
     const change = dropEntriesChange(gone.vanished!, "drop");
@@ -124,7 +117,7 @@ describe("vanished items: only a clean parse of the declaring document drops the
     expect(s.doc!.nodes.map((n) => n.id)).toEqual(["n1"]);
     expect(refresh(s, ix)!.restore).toBeUndefined();
     // the element returns at the same qualified name
-    model("package P { part def A; part fresh; }", ix);
+    ix = await model("package P { part def A; part fresh; }");
     const back = refresh(s, ix)!;
     expect(back.restore).toEqual([change]);
     unforceChange(s, change, (d) => change.revert(d, CTX), s.disk);
@@ -150,20 +143,16 @@ describe("forced changes and hand-edited lines", () => {
 
 describe("stale edges", () => {
   const URI = "file:///w/a.sysml";
-  const model = (t: string) => {
-    const i = new ModelIndex();
-    i.setDocument(URI, t);
-    return i;
-  };
+  const model = (t: string) => modelOf({ [URI]: t });
   const withEdge = () => {
     const d = doc([{ id: "n1", ref: "P::A" }, { id: "n2", ref: "P::B" }, { id: "n3", ref: "P::gone" }]);
     return new DiagramState(text({ ...d, edges: [{ id: "e1", ref: "P::oldRel", source: "n1", target: "n2" }, { id: "e2", ref: "P::oldRel2", source: "n1", target: "n3" }] }));
   };
-  test("an unresolved edge whose end nodes resolve is dropped; one with an unresolved end stays", () => {
-    const r = refresh(withEdge(), model("package P { part def A; part def B; }"))!;
+  test("an unresolved edge whose end nodes resolve is dropped; one with an unresolved end stays", async () => {
+    const r = refresh(withEdge(), await model("package P { part def A; part def B; }"))!;
     expect(r.vanished).toEqual(["ref:P::oldRel"]);
   });
-  test("nothing is dropped while a document has a syntax error", () => {
-    expect(refresh(withEdge(), model("package P { part def A; part "))!.vanished).toBeUndefined();
+  test("nothing is dropped while a document has a syntax error", async () => {
+    expect(refresh(withEdge(), await model("package P { part def A; part "))!.vanished).toBeUndefined();
   });
 });

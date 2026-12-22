@@ -1,22 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { ModelIndex } from "../model/index.js";
+import { modelOf } from "../../test/support/model.js";
 import { planViews } from "./plan.js";
 import { writeDocument, EMPTY_VIEW_TEXT } from "./document.js";
 
 const LIB = readFileSync(join(__dirname, "../../resources/dodaf/DoDAF.sysml"), "utf8");
-const ix = new ModelIndex();
-ix.setDocument("file:///DoDAF.sysml", LIB);
-ix.setDocument(
-  "file:///m.sysml",
-  `package M {
+const ix = await modelOf({ ["file:///DoDAF.sysml"]: LIB, ["file:///m.sysml"]: `package M {
   private import DoDAF::*;
   #OperationalPerformer part p;
   #OperationalActivity action a1;
   #OperationalActivity action a2;
-}`,
-);
+}` });
 const root = ix.findByQualifiedName("M")[0]!;
 
 describe("planViews", () => {

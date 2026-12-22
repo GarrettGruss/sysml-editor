@@ -39,8 +39,30 @@ pub(super) fn call(ctx: &ToolContext, a: &Value) -> Handled {
             Some(plan),
         ));
     }
-    let Some(qn) = a["root"].as_str().filter(|r| !r.is_empty()) else {
-        return Err("`root` is required unless `addLibrary` is true.".into());
+    let default_root;
+    let qn = match a["root"].as_str().filter(|r| !r.is_empty()) {
+        Some(q) => q,
+        None => {
+            // Without `root` the workspace's single top-level package is the root (#709).
+            let roots = root_candidates(p);
+            if roots.len() != 1 {
+                let found = if roots.is_empty() {
+                    " (the workspace has no top-level package)".to_string()
+                } else {
+                    let shown: Vec<&str> = roots.iter().take(8).map(String::as_str).collect();
+                    format!(
+                        ": the workspace has {} top-level packages ({}), name one",
+                        roots.len(),
+                        shown.join(", ")
+                    )
+                };
+                return Err(format!(
+                    "`root` is required unless `addLibrary` is true{found}."
+                ));
+            }
+            default_root = roots.into_iter().next().unwrap_or_default();
+            default_root.as_str()
+        }
     };
     let plan = a["plan"] == true;
     if !plan && !ctx.trusted {
@@ -76,6 +98,11 @@ pub(super) fn call(ctx: &ToolContext, a: &Value) -> Handled {
         plan,
         refresh: a["refresh"] == true,
         replace_doc: a["refresh"] == true || a["overwrite"] == true,
+        diagram_links: match a["diagramLinks"].as_str() {
+            Some("sysmld") => "sysmld",
+            Some("svg") => "svg",
+            _ => "both",
+        },
         title: a["title"]
             .as_str()
             .map(str::trim)
@@ -85,4 +112,34 @@ pub(super) fn call(ctx: &ToolContext, a: &Value) -> Handled {
     let d = super::dodaf_tables::Dx::new(ctx);
     let (out, plan) = super::dodaf_gen::generate(&d, &req)?;
     Ok((Out::Json(out), plan))
+}
+
+/// The top-level packages of the workspace's own files, sorted; the copied DoDAF library
+/// (`DoDAF`) is not a candidate (#709).
+fn root_candidates(p: &crate::edit::Project) -> Vec<String> {
+    let mut out: Vec<String> = p
+        .docs
+        .iter()
+        .flat_map(|d| p.ws.doc_roots(d.slot))
+        .filter(|&e| !p.ws.is_library(e))
+        .map(|e| p.ws.el(e))
+        .filter(|e| e.kind == "package" || e.kind.ends_with(" package"))
+        .filter_map(|e| e.qualified_name.clone())
+        .filter(|q| q != "DoDAF")
+        .collect();
+    out.sort();
+    out.dedup();
+    out
+}
+
+/// `true` when `root` or anything it owns carries a DoDAF tag: the architectures the tags select (#856).
+pub fn dodaf_tagged(p: &crate::edit::Project, root: crate::workspace::Eid) -> bool {
+    let ctx = ToolContext {
+        project: p,
+        trusted: true,
+    };
+    let d = super::dodaf_tables::Dx::new(&ctx);
+    d.descendants(root)
+        .into_iter()
+        .any(|e| !d.dodaf_names(e).is_empty())
 }

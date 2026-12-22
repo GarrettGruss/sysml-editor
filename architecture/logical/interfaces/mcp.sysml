@@ -1,4 +1,4 @@
-/* Interface inventory: MCP agent tools. One action def per tool of schemas/mcp-tools.schema.json (53 tools), the port and interface defs of the surface, and the MCP session messages. Each tool is performed by the leaf that owns its handler code (the tool handlers of the core, PhysicalToolHandlers, TsToolHandlers). */
+/* Interface inventory: MCP agent tools. One action def per tool of schemas/mcp-tools.schema.json (53 tools), the port and interface defs of the surface, and the MCP session messages. Each tool is performed by the leaf that owns its handler code (the tool handlers of the core, PhysicalToolHandlers, UiDriver). */
 package SysMLEditorMcp {
     private import ScalarValues::*;
     private import SysMLEditorMetadata::*;

@@ -5,7 +5,7 @@ The logical model is the SysML v2 description of the SysML Editor itself: who us
 ## How to read this model
 
 1. Start at `context.sysml`: the actors (`Modeler`, `AiAgent`, `CiPipeline`, `Maintainer`) and the external systems (`VsCode`, `WorkspaceFiles`, `GitHub`) the editor talks to.
-2. Read `structure/system.sysml` for levels 0 to 2: `SysMLEditor`, its eleven subsystems (level 1) and their components (level 2), with ports, pair interfaces and delegation (section 3a). The table in section 2 lists them.
+2. Read `structure/system.sysml` for levels 0 to 2: `SysMLEditor`, its ten subsystems (level 1) and their components (level 2), with ports, pair interfaces and delegation (section 3a). The table in section 2 lists them.
 3. Read the subsystem files `structure/<subsystem>.sysml` for level 3: the small parts that own source files. The `doc` of each part ends with a `Code:` line naming its source files; every source file belongs to exactly one leaf part.
 4. Read `functions.sysml` for what the system does. It has two layers. The coarse functions at the top (`PlanEdit`, `ServeTools`, `RouteLspRequest`, ...) say what a whole component does. The finer functions from the section "Core subcomponents" on say what one level 3 part does. A coarse function is a decomposition: its nested action usages are typed by the finer functions it is made of. Every top-level function is performed by exactly one component (`perform action` in its part def).
 5. Read the interface files for the surfaces: `interfaces/cli.sysml` (commands), `interfaces/mcp.sysml` (agent tools), `interfaces/vscode.sysml` (commands, settings, views, language model tool contributions), `interfaces/webview.sysml` (postMessage protocols), `interfaces/lsp.sysml` (language server methods). Each command or tool is an `action def` with a nested `action implementedBy : <Function>;`.
@@ -54,7 +54,7 @@ Every file holds exactly one top-level package. A package cannot be split over t
 
 ## 2. The decomposition (levels 0 to 2)
 
-Level 0 is `SysMLEditorComponents::SysMLEditor`. Its part usages are the eleven subsystems (level 1). Their parts are the level 2 components. Reference a component by its part def, for example `SysMLEditorComponents::ModelHost`, or by its usage path, for example `SysMLEditor::extensionHost::modelHost`.
+Level 0 is `SysMLEditorComponents::SysMLEditor`. Its part usages are the ten subsystems (level 1). Their parts are the level 2 components. Reference a component by its part def, for example `SysMLEditorComponents::ModelHost`, or by its usage path, for example `SysMLEditor::extensionHost::modelHost`.
 
 | Level 1 usage : part def | Level 2 components (part def : usage) |
 |---|---|
@@ -68,13 +68,12 @@ Level 0 is `SysMLEditorComponents::SysMLEditor`. Its part usages are the eleven 
 | `markdownPreview : MarkdownPreview` | `MarkdownPlugin` (src/markdown), `MarkdownWebview` (src/webview/markdown) |
 | `mcp : McpIntegration` | `McpServer` (`server`), `McpBridge` (`bridge`), `AgentChannels` (`channels`), `AgentSkills` (`skills`) |
 | `toolchain : BuildToolchain` | `Bundler`, `ParserGate`, `CiWorkflow`, `ReleaseWorkflow`, `GalleryPublisher` |
-| `typeScriptCore : TypeScriptCore` (src/parser, src/model, src/edit, src/agent-tools) | `TsParser`, `TsModelIndex`, `TsEditPlanner`, `TsToolHandlers` (level 2 leaves). The legacy opt-in core (`sysml.core` set to typescript, removed in v0.13.0 by #514); no Rust component uses it, and the extension host, webviews, MCP server and build scripts reach it through the six `...ToTypeScriptCore` interfaces (port `toTypeScriptCore` on the client side) |
 
 The doc of each component names its source folders or modules ("Code: ..."). These lists decide the allocation to code: every Rust module and every top-level folder of `src/` is covered by exactly one leaf component.
 
 Level 3 (subcomponents): define a part def in `structure/<subsystem>.sysml` (package `Structure...`), then add `part x : StructureCore::X;` inside the level 2 part def in `structure/system.sysml`. Do not rename or remove a level 1 or level 2 part def or usage: flows and requirements refer to them by name.
 
-Commands and tools have no components of their own. A CLI command, an MCP tool or a VS Code command is an `action def` in a surface file, and the leaf component that owns its handler code performs it (section 4, Command or tool to performer). The interface packages `SysMLEditorCli`, `SysMLEditorMcp` and `SysMLEditorVsCode` group them by surface; they hold no structural parts, with one exception: the five CLI command modules (`InspectCommands`, `EditCommands`, `ProjectCommands`, `PhysicalCommands`, `ServerCommands`) are real level 2 components of `Cli` because each owns `crates/sysml-cli/src/*_cmd.rs` files; they perform only the commands whose code is in those files. The commands in `commands.rs` (the root command, parse, validate, format, diagram, diagram migrate) are performed by `CommandDispatcher`, those in `verbs.rs` (create, rename, delete, set, relate, tool) by `VerbComposer`. MCP tools are performed by `ReadToolHandlers`, `EditToolHandlers`, `DiagramToolHandlers`, `RequirementsToolHandlers`, `DodafToolHandlers`, `ToolDispatcher` (`write.rs`, `guide_tool.rs`), `PhysicalToolHandlers` and `TsToolHandlers` (the editor tools), according to the Rust or TypeScript file that handles them. VS Code commands are performed by the leaf that owns the file where the command is registered or handled (`DiagramCommandBinding`, `ModelInteraction`, `TreeProvider`, `Activation`, `NewEntryFlow`, `RequirementsCommandSet`, `DodafCommandFlow`, `DodafLibrary`, `ProjectSupport`).
+Commands and tools have no components of their own. A CLI command, an MCP tool or a VS Code command is an `action def` in a surface file, and the leaf component that owns its handler code performs it (section 4, Command or tool to performer). The interface packages `SysMLEditorCli`, `SysMLEditorMcp` and `SysMLEditorVsCode` group them by surface; they hold no structural parts, with one exception: the five CLI command modules (`InspectCommands`, `EditCommands`, `ProjectCommands`, `PhysicalCommands`, `ServerCommands`) are real level 2 components of `Cli` because each owns `crates/sysml-cli/src/*_cmd.rs` files; they perform only the commands whose code is in those files. The commands in `commands.rs` (the root command, parse, validate, format, diagram, diagram migrate) are performed by `CommandDispatcher`, those in `verbs.rs` (create, rename, delete, set, relate, tool) by `VerbComposer`. MCP tools are performed by `ReadToolHandlers`, `EditToolHandlers`, `DiagramToolHandlers`, `RequirementsToolHandlers`, `DodafToolHandlers`, `ToolDispatcher` (`write.rs`, `guide_tool.rs`), `PhysicalToolHandlers` and `UiCommandRunner` (the editor tools in `src/agent-tools`), according to the Rust or TypeScript file that handles them. VS Code commands are performed by the leaf that owns the file where the command is registered or handled (`DiagramCommandBinding`, `ModelInteraction`, `TreeProvider`, `Activation`, `NewEntryFlow`, `RequirementsCommandSet`, `DodafCommandFlow`, `DodafLibrary`, `ProjectSupport`).
 
 ## 3. Qualified-name patterns
 
@@ -270,7 +269,6 @@ These defs are the runtime protocol pairs. Each carries `@Physical::Protocol;` i
 | `BridgeToServer` | `McpIntegration` | `McpHttpLink` | stdio bridge to the hosted MCP server over loopback HTTP |
 | `RequirementsHostToRequirementsView` | `RequirementsEditor` | `PostMessageLink` | requirements panel and its webview |
 | `PluginToWebview` | `MarkdownPreview` | `EmbedLink` | view model embedded in the rendered HTML |
-| `WorkspaceModelToParseWorker` | `ModelHost` | `WorkerLink` | the parse worker thread |
 | `PropertiesPanelHostToPropertiesWebview` | `PropertiesView` | `PostMessageLink` | properties view and its webview |
 | `SearchBoxHostToSearchWebview` | `SearchView` | `PostMessageLink` | search box and its webview |
 | `CiToBundler`, `ReleaseToBundler`, `CiToParserGate` | `BuildToolchain` | `CliLink` | workflows run build and gate scripts |

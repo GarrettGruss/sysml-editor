@@ -700,7 +700,7 @@ export function foldersTests(c: Ctx): Test[] {
         await waitFor(() => !indexed("dfc.sysml"), 20000, "the file leaves the index");
         assert.ok(!existsSync(dir("dfc.sysml")), "gone from disk");
         await waitFor(async () => !(await vkids(tmp)).some((k) => label(k) === "dfc.sysml"), 20000, "the node leaves the tree");
-        // The agent tools read the TypeScript index, which with sysml.core rust follows the deletion on its own schedule.
+        // The agent tools read the server's model, which follows the deletion on its own schedule.
         let listed = "";
         await waitFor(async () => { listed = (await api.agent.testCallToolOverMcp("sysml_list_files", {})).text; return !listed.includes("dfc.sysml") && listed.includes("dfa.sysml"); }, 20000, "sysml_list_files drops the file").catch(() => assert.fail(listed));
       } finally {
@@ -724,7 +724,7 @@ export function foldersTests(c: Ctx): Test[] {
         else await vscode.workspace.fs.delete(vscode.Uri.file(dir(name)), { recursive: true });
         await waitFor(() => !indexed(name, "gone.sysml"), 20000, `${how}: the deleted folder's open file leaves the index`);
         await waitFor(async () => !(await vkids(tmp)).some((k) => label(k) === name), 20000, `${how}: the folder leaves the tree`);
-        // The agent tools read the TypeScript index, which with sysml.core rust follows the deletion on its own schedule.
+        // The agent tools read the server's model, which follows the deletion on its own schedule.
         let listed = "";
         await waitFor(async () => !(listed = (await api.agent.testCallToolOverMcp("sysml_list_files", {})).text).includes(`${name}/gone.sysml`), 20000, `${how}: sysml_list_files drops the file`).catch(() => assert.fail(listed));
         await vscode.commands.executeCommand("workbench.action.closeAllEditors");
@@ -752,10 +752,10 @@ export function foldersTests(c: Ctx): Test[] {
         const pkg = (await vkids(bFile))[0]!;
         const part = (await vkids(pkg))[0]!;
         let lastErr = "";
-        await waitFor(async () => {
-          await api.view.reveal(part, { select: true, focus: false }).then(undefined, (e: unknown) => { lastErr = String(e); });
-          return api.view.selection[0]?.id === part.id;
-        }, 10000, () => `the part is selected (reveal error: ${lastErr}; selection ${api.view.selection.map((n) => n.id).join(",")}; query "${api.provider.query}")`);
+        // One product reveal: it holds the selection itself (re-reveals, and refreshes the tree once if VS Code never selects).
+        await api.provider.reveal(part).then(undefined, (e: unknown) => { lastErr = String(e); });
+        await waitFor(() => api.view.selection[0]?.id === part.id
+        , 15000, () => `the part is selected (reveal error: ${lastErr}; parents ${[root, tmp, a, bFile, pkg].map((n) => `${n.id}:${api.provider.viewKnows(n.id) ? "handed" : "NOT handed"}`).join(" > ")}; selection ${api.view.selection.map((n) => n.id).join(",")}; query "${api.provider.query}")`);
         // Selected element: the file is created in folder a. The placeholder shows there first among the files.
         await vscode.commands.executeCommand("sysml.tree.newFile");
         await waitFor(() => api.newEntry.active() !== undefined, 5000, "the input box opens");
@@ -843,17 +843,10 @@ export function foldersTests(c: Ctx): Test[] {
       mkdirSync(dir(), { recursive: true });
       try {
         const root = (await vkids())[0]!;
-        // An indexed file whose deletion the watcher never reported: only Refresh can drop it. The Rust server owns its file list
-        // (no client-side ghost can be planted), so with sysml.core rust only the added file is checked.
-        const rust = process.env.SYSML_EXPECT_CORE === "rust";
-        if (!rust) {
-          const ghost = vscode.Uri.file(dir("ghost.sysml")).toString();
-          (api.model.index as unknown as { setDocument(u: string, t: string): void }).setDocument(ghost, "package Ghost;\n");
-          assert.ok(indexed("ghost.sysml"));
-        }
+        // The Rust server owns its file list (no client-side ghost can be planted), so only the added file is checked.
         writeFileSync(dir("fresh.sysml"), "package Fresh;\n");
         await vscode.commands.executeCommand("sysml.tree.refresh");
-        await waitFor(() => indexed("fresh.sysml") && (rust || !indexed("ghost.sysml")), 20000, "the new file is indexed and the ghost is dropped");
+        await waitFor(() => indexed("fresh.sysml"), 20000, "the new file is indexed");
         const tmp = await vfind(root, "tmp-tree");
         await waitFor(async () => (await vkids(tmp)).some((k) => label(k) === "fresh.sysml"), 20000, "the file appears");
       } finally {

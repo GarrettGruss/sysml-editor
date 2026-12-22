@@ -19,12 +19,6 @@ package StructureToolchain {
         doc /* Generates the DFA snapshot of the TypeScript parser, the skills bundle and the package manifest contributions.
             Code: scripts/{generate-dfa-snapshot,generate-skills,generate-manifest}.ts; scripts/dfa-training/{build-snippets,measure,snippets}.ts. */
         perform action generate : GenerateSources;
-        port toTypeScriptCore : ModelPort;
-    }
-    #System part def CliPackager {
-        doc /* Builds the Node installer package of the command line that installs the agent skills.
-            Code: cli/**. */
-        perform action packageCli : BuildCliPackage;
     }
     #System part def TargetPackager {
         doc /* Packages one VSIX per VS Code target, each holding exactly one sysml binary.
@@ -35,35 +29,13 @@ package StructureToolchain {
     }
 
     /* ---- ParserGate ---- */
-    #System part def TsParserGate {
-        doc /* Compares the TypeScript parser with the vendored ANTLR grammar and the official example models, with the DFA snapshot check.
-            Code: scripts/{parser-gate,check-dfa-snapshot,reference-dump,parser-bench}.ts. */
-        perform action gate : GateParser;
-        port fromCi : ~CliPort;
-        port fromRustParserGate : ~CallPort;
-        port toTypeScriptCore : ModelPort;
-        port toExtensionHost : CallPort;
-    }
     #System part def RustParserGate {
         doc /* Compares the Rust parser with the TypeScript parser over the same models, with recorded gaps and an allow list.
             Code: scripts/parser-gate-rust.ts. */
         perform action gateRust : GateRustParser;
         port cli : CliPort;
         port fromCi : ~CliPort;
-        port toTypeScriptCore : ModelPort;
-        port toTsParserGate : CallPort;
     }
-    #System part def CoreComparison {
-        doc /* The nightly report of differences between the Rust core and the TypeScript core over the fixture corpus, and the dump scripts that feed it.
-            Code: scripts/{compare-cores,compare-diagnostics,dump-element-tree,dump-plan-edits,dump-rename-edits,dump-tool-results}.ts; scripts/plan-corpus/{behavior,ctx,diagrams,packages,requirements,structural}.ts. */
-        perform action compare : ReportCoreDifferences;
-        port cli : CliPort;
-        port fromCi : ~CliPort;
-        port toTypeScriptCore : ModelPort;
-        port toExtensionHost : CallPort;
-        port toRequirementsWebview : CallPort;
-    }
-
     /* ---- CiWorkflow ---- */
     #System part def PullRequestChecks {
         doc /* The CI workflow on pull requests and pushes: format, clippy, cargo tests, Windows tests, parser parity, installer test, type check, build, package and VSIX check.
@@ -78,12 +50,6 @@ package StructureToolchain {
             Code: .github/workflows/deploy-branch-only.yml. */
         perform action guard : GuardDeployBranch;
         port github : GitHubPort;
-    }
-    #System part def NightlyCompare {
-        doc /* The scheduled workflow that runs the core comparison and publishes its report as the job summary.
-            Code: .github/workflows/nightly-compare.yml. */
-        port github : GitHubPort;
-        port toParserGate : CliPort;
     }
 
     /* ---- ReleaseWorkflow ---- */

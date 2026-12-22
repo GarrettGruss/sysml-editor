@@ -1,12 +1,12 @@
 /** Pure edits of a diagram document made by the user's layout actions. No `vscode` import. */
-import type { DerivedEdgeLayout, DiagramDocument, EdgeSnaps, LabelLayout, Point } from "./format.js";
+import type { DerivedEdgeLayout, DiagramDocument, EdgeSnaps, LabelLayout, Point } from "../shared/diagram-format.js";
 import type { BoxPatch, EdgePatch, EdgePoints, NodeBox } from "./protocol.js";
 import type { ViewModel } from "./view-model.js";
 import { adjustRoute } from "../webview/diagram/route-edit.js";
 import type { Box } from "../webview/diagram/geometry.js";
 import { MAX_COORD, validBox } from "./session.js";
 import { addElement } from "./create.js";
-import type { ModelReader } from "../model/index.js";
+import type { ModelReader } from "../shared/model/reader.js";
 import type { SourceMapper } from "./resolve.js";
 
 const MAX_POINTS = 1000;
@@ -14,12 +14,13 @@ const sameBox = (a: Box, b: Box) => a.x === b.x && a.y === b.y && a.w === b.w &&
 const finite = (v: unknown, max = MAX_COORD): v is number => typeof v === "number" && Number.isFinite(v) && Math.abs(v) <= max;
 
 /** Ids of the nodes under `ids` (children, and ports attached to them), by the stored parents and the view model. */
-export function withDescendants(doc: DiagramDocument, ids: Iterable<string>, vm?: ViewModel): Set<string> {
+export function withDescendants(doc: DiagramDocument, ids: Iterable<string>, vm?: ViewModel, keepMembers = false): Set<string> {
   const gone = new Set<string>(ids);
   const links: [string, string][] = [];
-  for (const n of doc.nodes) if (n.parent !== undefined) links.push([n.id, n.parent]);
+  // `keepMembers`: only what is attached to a node (its ports) goes with it, not the nodes drawn inside it.
+  if (!keepMembers) for (const n of doc.nodes) if (n.parent !== undefined) links.push([n.id, n.parent]);
   for (const n of vm?.nodes ?? []) {
-    if (n.parent !== undefined) links.push([n.id, n.parent]);
+    if (n.parent !== undefined && !keepMembers) links.push([n.id, n.parent]);
     if (n.attachedTo !== undefined) links.push([n.id, n.attachedTo]);
   }
   for (let grew = true; grew; ) {
@@ -29,12 +30,15 @@ export function withDescendants(doc: DiagramDocument, ids: Iterable<string>, vm?
   return gone;
 }
 
-/** Remove nodes with their child nodes and every edge attached to any of them. Nothing else changes. */
-export function removeItems(doc: DiagramDocument, ids: readonly string[], vm?: ViewModel): DiagramDocument {
+/**
+ * Remove nodes with their child nodes and every edge attached to any of them. Nothing else changes.
+ * With `keepMembers` a removed node's child nodes stay: each moves up to the removed node's parent (or the top level), keeping its place on the canvas.
+ */
+export function removeItems(doc: DiagramDocument, ids: readonly string[], vm?: ViewModel, keepMembers = false): DiagramDocument {
   const known = new Set([...doc.nodes, ...doc.edges].map((i) => i.id));
   const wanted = ids.filter((i) => known.has(i));
   if (!wanted.length) return doc;
-  const gone = withDescendants(doc, wanted.filter((i) => doc.nodes.some((n) => n.id === i)), vm);
+  const gone = withDescendants(doc, wanted.filter((i) => doc.nodes.some((n) => n.id === i)), vm, keepMembers);
   const goneEdges = new Set(wanted.filter((i) => doc.edges.some((e) => e.id === i)));
   // Edges the view model draws between removed nodes also go (their stored ends may differ from the drawn ones).
   for (const e of vm?.edges ?? []) if (gone.has(e.source) || gone.has(e.target)) goneEdges.add(e.id);
@@ -42,10 +46,25 @@ export function removeItems(doc: DiagramDocument, ids: readonly string[], vm?: V
   const keptDerived = Object.entries(derivedEdges ?? {}).filter(([id]) => !goneEdges.has(id));
   return {
     ...rest,
-    nodes: doc.nodes.filter((n) => !gone.has(n.id)),
+    nodes: (keepMembers ? doc.nodes.map((n) => lifted(doc, n, gone)) : doc.nodes).filter((n) => !gone.has(n.id)),
     edges: doc.edges.filter((e) => !goneEdges.has(e.id) && !gone.has(e.source) && !gone.has(e.target)),
     ...(keptDerived.length ? { derivedEdges: Object.fromEntries(keptDerived) } : {}),
   };
+}
+
+/** A node whose parent was removed, moved up to the nearest kept ancestor with its place on the canvas unchanged. */
+function lifted(doc: DiagramDocument, n: DiagramDocument["nodes"][number], gone: ReadonlySet<string>): DiagramDocument["nodes"][number] {
+  if (n.parent === undefined || !gone.has(n.parent)) return n;
+  let x = n.x, y = n.y;
+  let up: string | undefined = n.parent;
+  for (let i = 0; up !== undefined && gone.has(up) && i < 100; i++) {
+    const p = doc.nodes.find((m) => m.id === up);
+    if (!p) break;
+    if (x !== undefined && y !== undefined && p.x !== undefined && p.y !== undefined) { x += p.x; y += p.y; } else { x = undefined; y = undefined; }
+    up = p.parent;
+  }
+  const { parent: _parent, x: _x, y: _y, ...rest } = n;
+  return { ...rest, ...(up !== undefined && !gone.has(up) ? { parent: up } : {}), ...(x !== undefined && y !== undefined ? { x, y } : {}) };
 }
 
 /** Absolute box of a node from the stored relative boxes (a port: relative to its owner). Undefined when a box on the way is not stored. */
@@ -267,7 +286,7 @@ export function materializePins(doc: DiagramDocument, patches: readonly BoxPatch
  * showing removes the key); `legend` turns the legend on (`style.legend: true`). An empty `style` is removed. Layout only.
  * Undefined when nothing changes.
  */
-export function applyDiagramStyle(doc: DiagramDocument, patch: { descriptions?: boolean; legend?: boolean; containment?: boolean; layoutDirection?: "down" | "right" }): DiagramDocument | undefined {
+export function applyDiagramStyle(doc: DiagramDocument, patch: { descriptions?: boolean; legend?: boolean; containment?: boolean; layoutDirection?: "down" | "right" | "left" | "up"; quickHandles?: boolean; sequenceContext?: boolean }): DiagramDocument | undefined {
   const d = typeof patch?.descriptions === "boolean" ? patch.descriptions : undefined;
   const l = typeof patch?.legend === "boolean" ? patch.legend : undefined;
   const c = typeof patch?.containment === "boolean" ? patch.containment : undefined;
@@ -285,7 +304,15 @@ export function applyDiagramStyle(doc: DiagramDocument, patch: { descriptions?: 
     if (c) style.containment = true;
     else delete style.containment;
   }
-  if (patch?.layoutDirection === "down" || patch?.layoutDirection === "right") style.layoutDirection = patch.layoutDirection;
+  // Both default to on; only the off state is stored, so old files and new files without the key read the same.
+  for (const k of ["quickHandles", "sequenceContext"] as const) {
+    const v = patch?.[k];
+    if (typeof v === "boolean" && v !== (doc.style?.[k] !== false)) {
+      if (v) delete style[k];
+      else style[k] = false;
+    }
+  }
+  if (patch?.layoutDirection === "down" || patch?.layoutDirection === "right" || patch?.layoutDirection === "left" || patch?.layoutDirection === "up") style.layoutDirection = patch.layoutDirection;
   if (JSON.stringify(style) === JSON.stringify(old ?? {})) return undefined;
   return Object.keys(style).length ? { ...rest, style } : (rest as DiagramDocument);
 }

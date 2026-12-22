@@ -130,7 +130,7 @@ describe("audit line", () => {
 
 describe("sysml_ui_command", () => {
   it("allows sysml.* and the core commands only", () => {
-    for (const id of ["sysml.createDiagram", "sysml.deleteElement", "undo", "redo", "workbench.action.files.save", "workbench.action.files.saveAll", "workbench.action.navigateBack", "workbench.action.navigateForward"]) expect(isAllowedCommand(id, ["sysml.createDiagram", "sysml.deleteElement"])).toBe(true);
+    for (const id of ["sysml.createDiagram", "sysml.deleteElement", "undo", "redo", "workbench.action.files.save", "workbench.action.files.saveAll", "workbench.action.navigateBack", "workbench.action.navigateForward", "workbench.action.closeActiveEditor", "workbench.action.closeAllEditors"]) expect(isAllowedCommand(id, ["sysml.createDiagram", "sysml.deleteElement"])).toBe(true);
     for (const id of ["workbench.action.terminal.new", "sysml", "sysml.", "xsysml.a", "sysml.a b", "vscode.open", "workbench.action.files.saveAs", "sysml.x;rm"]) expect(isAllowedCommand(id, ["sysml.createDiagram", "sysml.deleteElement"])).toBe(false);
     expect(isAllowedCommand("sysml.otherExtension", ["sysml.createDiagram"])).toBe(false);
   });
@@ -342,6 +342,14 @@ describe("sysml_ui_requirements", () => {
     expect(d.reqCalls[0]).toEqual({ scope: { kind: "package", qualifiedName: "P" }, action: { kind: "view", view: "matrix" } });
     expect(d.reqCalls[1]!.action).toEqual({ kind: "gesture", gesture: { kind: "dragToc", fromQn: "P::A", ontoQn: "P::B", position: "before" } });
     expect(d.reqCalls[2]!.scope).toEqual({ kind: "file", path: `${ROOT}/m.sysml` });
+  });
+  it("accepts table as the old name of the matrix view and refuses configurations", async () => {
+    const d = new FakeDriver();
+    await call(d, "sysml_ui_requirements", { package: "P", action: "open", view: "table" });
+    await call(d, "sysml_ui_requirements", { package: "P", action: "view", view: "document" });
+    expect(d.reqCalls[0]!.action).toEqual({ kind: "open", view: "matrix" });
+    expect(d.reqCalls[1]!.action).toEqual({ kind: "view", view: "document" });
+    expect((await call(d, "sysml_ui_requirements", { package: "P", action: "open", view: "configurations" })).isError).toBe(true);
   });
   it("refuses a bad scope, selector, path or view", async () => {
     const d = new FakeDriver();

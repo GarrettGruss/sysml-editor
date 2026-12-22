@@ -34,7 +34,7 @@ const isDriver = (x: UiDriver | ToolResult): x is UiDriver => "runCommand" in x;
 const sysmlUiCommand: ToolDefinition = {
   name: "sysml_ui_command",
   description:
-    "Run an editor command as the user would from the command palette or a menu: any `sysml.*` command, or core undo, redo, save, save all, back and forward (ids: undo, redo, workbench.action.files.save, workbench.action.files.saveAll, workbench.action.navigateBack, workbench.action.navigateForward). Other ids are refused. " +
+    "Run an editor command as the user would from the command palette or a menu: any `sysml.*` command, or core undo, redo, save, save all, back, forward, close editor and close all editors (ids: undo, redo, workbench.action.files.save, workbench.action.files.saveAll, workbench.action.navigateBack, workbench.action.navigateForward, workbench.action.closeActiveEditor, workbench.action.closeAllEditors). Other ids are refused. " +
     "`args` are the command's arguments (JSON values; strings that are file paths must lie inside the workspace). The call returns when the command finishes or as soon as it opens a prompt (a quick pick, input box, confirmation or dialog); the result lists the open prompts, which you answer with sysml_ui_answer. " +
     "Delete commands ask for confirmation, which you must answer explicitly. Works only when the user has turned on the setting sysml.agent.uiControl in a trusted workspace; every call is logged.",
   inputSchema: {
@@ -55,7 +55,7 @@ const sysmlUiCommand: ToolDefinition = {
     const a = validateCommandArgs(input.args, d.workspaceRoots());
     if (!a.ok) return refused(`Refused: ${a.reason}.`);
     const r = await d.runCommand(id, a.args);
-    return r.ok ? json({ command: id, completed: r.completed, ...(r.result !== undefined ? { result: r.result } : {}), prompts: r.prompts }) : { isError: true, text: JSON.stringify({ command: id, error: r.reason, prompts: r.prompts }, null, 2) };
+    return r.ok ? json({ command: id, completed: r.completed, ...(r.result !== undefined ? { result: r.result } : {}), prompts: r.prompts, ...(r.note ? { note: r.note } : {}) }) : { isError: true, text: JSON.stringify({ command: id, error: r.reason, prompts: r.prompts }, null, 2) };
   },
 };
 
@@ -282,7 +282,9 @@ const sysmlUiDiagram: ToolDefinition = {
 // ---- requirements editor (2.4) ---------------------------------------------------------------------
 
 const REQ_ACTIONS = ["open", "view", "click", "input", "key", "dragToc", "mouse", "exportMatrix", "observe"] as const;
-const REQ_VIEWS = ["table", "matrix", "document"] as const;
+const REQ_VIEWS = ["matrix", "document", "table"] as const;
+/** The editor has a Matrix and a Document view; `table` is the old name of the Matrix view. */
+const reqView = (v: unknown): "matrix" | "document" => (oneOf(v, REQ_VIEWS, "view") === "document" ? "document" : "matrix");
 const REQ_MOUSE = ["contextmenu", "pointermove", "pointerdown", "pointerup", "click"] as const;
 
 function oneOf<T extends string>(v: unknown, list: readonly T[], where: string): T {
@@ -298,8 +300,8 @@ function selectorOf(v: unknown): string {
 const sysmlUiRequirements: ToolDefinition = {
   name: "sysml_ui_requirements",
   description:
-    "Act in the requirements editor of a package (`package`: qualified name) or a .sysml file (`file`), opening it when needed, and observe it. `action`: open {view?}, view {view: table|matrix|document}, click {selector}, input {selector, value, event?: change|input} (add a requirement inline, edit its text), key {selector, key, alt?}, dragToc {fromQn, ontoQn, position: before|after} (reorder or nest a section in the table of contents), mouse {type, selector, at?, dy?}, exportMatrix {format: csv|markdown, path} (written inside the workspace), observe. " +
-    "Selectors are the editor's data-testid or data-qn attributes, e.g. [data-testid=add-root-requirement], tr[data-qn=\"P::R1\"], [data-testid=toc-entry][data-qn=\"P::Sec\"]; expand and collapse are clicks on the section head. The result: the view, outline, requirement items, matrix rows, pending edits, and the notice shown. Needs sysml.agent.uiControl on in a trusted workspace; every call is logged.",
+    "Act in the requirements editor of a package (`package`: qualified name) or a .sysml file (`file`), opening it when needed, and observe it. `action`: open {view?} (the result lists the requirements of the view in `items`, with `selected`), view {view: matrix|document; `table` is accepted as the old name of matrix}, click {selector}, input {selector, value, event?: change|input} (add a requirement inline, edit its text), key {selector, key, alt?}, dragToc {fromQn, ontoQn, position: before|after} (reorder or nest a section in the table of contents), mouse {type, selector, at?, dy?}, exportMatrix {format: csv|markdown, path} (written inside the workspace), observe. " +
+    "Selectors are the editor's data-testid or data-qn attributes, e.g. [data-testid=add-root-requirement], tr[data-qn=\"P::R1\"], [data-testid=toc-entry][data-qn=\"P::Sec\"]; expand and collapse are clicks on the section head. A click on a requirement selects it in either view: tr[data-qn=\"P::R1\"] (Matrix) or [data-testid=item][data-qn=\"P::R1\"] (Document), and sysml_get_editor_context then reports it. The result: the view, outline, requirement items, matrix rows, pending edits, and the notice shown. Needs sysml.agent.uiControl on in a trusted workspace; every call is logged.",
   inputSchema: {
     type: "object",
     properties: {
@@ -339,8 +341,8 @@ const sysmlUiRequirements: ToolDefinition = {
     const kind = oneOf(input.action, REQ_ACTIONS, "action");
     let action: RequirementsAction;
     switch (kind) {
-      case "open": action = { kind, ...(input.view !== undefined ? { view: oneOf(input.view, REQ_VIEWS, "view") } : {}) }; break;
-      case "view": action = { kind, view: oneOf(input.view, REQ_VIEWS, "view") }; break;
+      case "open": action = { kind, ...(input.view !== undefined ? { view: reqView(input.view) } : {}) }; break;
+      case "view": action = { kind, view: reqView(input.view) }; break;
       case "observe": action = { kind }; break;
       case "exportMatrix": {
         const abs = resolveInWorkspace(text(input.path, "path", 4096), d.workspaceRoots());
@@ -374,7 +376,7 @@ const sysmlUiTree: ToolDefinition = {
   name: "sysml_ui_tree",
   description:
     "Use the SysML Model tree. `op`: list {parent?, depth? (1 to 4, default 1), limit?} lists the visible nodes with id, label, context value, depth and selection; select {nodes: [one id]} selects and reveals one node (ids from list; the tree API cannot select several, so more than one is refused); " +
-    "command {command, node?} runs a command the tree offers: the view title commands (sysml.tree.newFile, sysml.tree.newFolder, sysml.tree.refresh, sysml.tree.changeView, sysml.tree.clearSearch, sysml.search.previous, sysml.search.next; no node) or a node's context commands (sysml.tree.rename, sysml.tree.delete, sysml.tree.deleteFile, sysml.tree.addChild, sysml.tree.exportPackage, sysml.tree.importPackage, sysml.newDiagram, sysml.showInDiagram, sysml.shownIn, sysml.searchUnder, sysml.openRequirementsEditor, sysml.goToDefinition, sysml.addToActiveDiagram, sysml.tree.newFile, newFolder and newFromTemplate on folders). A command not offered for that node is refused. " +
+    "command {command, node?} runs a command the tree offers: the view title commands (sysml.tree.newFile, sysml.tree.newFolder, sysml.tree.refresh, sysml.tree.changeView, sysml.tree.clearSearch, sysml.search.previous, sysml.search.next; no node) or a node's context commands (sysml.tree.rename, sysml.tree.delete, sysml.tree.deleteFile, sysml.tree.addChild, sysml.tree.exportPackage, sysml.tree.importPackage, sysml.newDiagram, sysml.showInDiagram, sysml.shownIn, sysml.searchUnder, sysml.openRequirementsEditor, sysml.goToDefinition (opens the file and selects the element in the text editor, so sysml_get_editor_context reports it as the text selection), sysml.addToActiveDiagram, sysml.tree.newFile, newFolder and newFromTemplate on folders). A command not offered for that node is refused. " +
     "The result lists the prompts the command opened, which sysml_ui_answer answers. collapseAll collapses the tree. Needs sysml.agent.uiControl on in a trusted workspace; every call is logged.",
   inputSchema: {
     type: "object",
@@ -425,7 +427,7 @@ const sysmlUiTree: ToolDefinition = {
           if (!isAllowedCommand(command, d.ownCommands())) return refused(`The command "${command.slice(0, 60)}" is not on the allowlist.`);
           if (!treeCommandOffered(command, contextValue)) return refused(`The command "${command}" is not offered ${nodeId === undefined ? "in the tree's title bar" : `for a node with context value ${String(contextValue)}`}.`);
           const r = await d.treeCommand(command, nodeId);
-          return r.ok ? json({ command, completed: r.completed, ...(r.result !== undefined ? { result: r.result } : {}), prompts: r.prompts }) : { isError: true, text: JSON.stringify({ command, error: r.reason, prompts: r.prompts }, null, 2) };
+          return r.ok ? json({ command, completed: r.completed, ...(r.result !== undefined ? { result: r.result } : {}), prompts: r.prompts, ...(r.note ? { note: r.note } : {}) }) : { isError: true, text: JSON.stringify({ command, error: r.reason, prompts: r.prompts }, null, 2) };
         }
       }
     } catch (e) {

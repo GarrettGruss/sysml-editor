@@ -1,8 +1,6 @@
-/** The `sysml.core` setting: which implementation answers the language features (D131). Pure, no `vscode` import. */
-export type Core = "typescript" | "rust" | "compare";
-
-export function parseCore(value: unknown): Core {
-  return value === "typescript" || value === "compare" ? value : "rust";
+/** The deprecated `sysml.core` setting (D3): ignored, the Rust core is the only one. A warning for a value other than `rust`, else undefined. Pure, no `vscode` import. */
+export function coreSettingWarning(value: unknown): string | undefined {
+  return value === undefined || value === "rust" ? undefined : `sysml.core is deprecated and ignored (the value ${JSON.stringify(value)} has no effect): the Rust core is the only core. The setting is removed in v0.14.0.`;
 }
 
 /**
@@ -20,4 +18,11 @@ export function serverCandidates(setting: string | undefined, extensionPath: str
 /** Environment for the server so its discovery record names this extension (D137). */
 export function serverEnv(base: NodeJS.ProcessEnv, version: string, devHost: boolean): NodeJS.ProcessEnv {
   return { ...base, SYSML_EXTENSION: `sysml-editor ${version}`, SYSML_DEV_HOST: devHost ? "1" : "0" };
+}
+
+/** A warning when the server binary is older than the newest source file (dev host only, #710); undefined when it is current. */
+export function staleBinaryWarning(binary: string, binaryMtimeMs: number, newestSource: { path: string; mtimeMs: number } | undefined): string | undefined {
+  if (!newestSource || newestSource.mtimeMs <= binaryMtimeMs) return undefined;
+  const days = Math.max(0, Math.round((newestSource.mtimeMs - binaryMtimeMs) / 86_400_000));
+  return `The server binary ${binary} is older than the sources (${newestSource.path} is newer${days ? ` by about ${days} day(s)` : ""}). Run \`cargo build --release -p sysml-cli\` or scripts/dev.sh.`;
 }

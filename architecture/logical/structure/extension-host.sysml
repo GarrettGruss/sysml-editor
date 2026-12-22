@@ -18,8 +18,6 @@ package StructureExtensionHost {
         perform action searchPrevious : SysMLEditorVsCode::'sysml.search.previous';
         perform action treeClearSearch : SysMLEditorVsCode::'sysml.tree.clearSearch';
         perform action treeRefresh : SysMLEditorVsCode::'sysml.tree.refresh';
-        port toCompareMode : CallPort;
-        port toTypeScriptCore : ModelPort;
         port toDiagramHost : CallPort;
         port toMcp : CallPort;
         port toModelHost : ModelPort;
@@ -36,21 +34,10 @@ package StructureExtensionHost {
         port vscodeApi : VsCodeApiPort;
     }
     #System part def CoreSelector {
-        doc /* Reads the sysml.core setting (rust, typescript or compare) and prompts to reload when it changes.
+        doc /* Reads the sysml.core setting (deprecated and ignored: the Rust core is the only core), logs a warning for a value other than rust, and finds the server binary candidates.
             Code: src/client/core-setting.ts. */
         perform action select : SelectCore;
         port fromServerSupervisor : ~CallPort;
-    }
-    #System part def CompareMode {
-        doc /* Compare mode: both cores answer, the TypeScript answer is used and every difference between the diagnostics and trees is logged; local only.
-            Code: src/client/{compare,compare-glue,compare-runner}.ts. */
-        perform action compare : CompareCores;
-        port fromActivation : ~CallPort;
-        port fromToolchain : ~CallPort;
-        port toTypeScriptCore : ModelPort;
-        port toModelHost : ModelPort;
-        port toServerModelClient : CallPort;
-        port toServerSupervisor : CallPort;
     }
     #System part def ServerSupervisor {
         doc /* Starts the Rust language server over stdio with its initialization options, restarts it after a crash (3 restarts in 60 s with backoff), registers the reverse requests and stops it on deactivate.
@@ -58,7 +45,6 @@ package StructureExtensionHost {
         perform action supervise : SuperviseServer;
         port lsp : LspPort;
         port fromActivation : ~CallPort;
-        port fromCompareMode : ~CallPort;
         port fromProjectSupport : ~CallPort;
         port toCoreSelector : CallPort;
         port toReverseRequestHandler : CallPort;
@@ -75,27 +61,23 @@ package StructureExtensionHost {
     }
     #System part def ServerModelClient {
         doc /* The client mirror of the server model: the server index with lazy fetch on model/changed, the model/tree, model/element and model/validate requests and the Rust-backed tree provider.
-            Code: src/client/{server-index,model-requests,model-tree}.ts. */
+            Code: src/client/{server-index,model-requests,model-tree}.ts and the model reader interface and types it implements, src/shared/model/**. */
         perform action mirror : MirrorServerModel;
         port fromActivation : ~ModelPort;
-        port fromCompareMode : ~CallPort;
         port fromDodafGenerator : ~CallPort;
         port fromServerSupervisor : ~ModelPort;
-        port toTypeScriptCore : ModelPort;
     }
     #System part def PlanClient {
         doc /* Sends edit intents to the server as model/plan, model/preview and model/diagram requests and hands back the plan with the document versions it was planned against.
             Code: src/client/plan-requests.ts. */
         perform action forward : RouteIntentToServer;
         port fromActivation : ~CallPort;
-        port toTypeScriptCore : ModelPort;
     }
     #System part def ToolRouter {
         doc /* Routes every agent tool call to the server's sysml/tool request, serves the editor-only tools locally and applies the returned plan.
             Code: src/client/tool-routing.ts. */
         perform action route : RouteToolCall;
         port fromActivation : ~CallPort;
-        port toTypeScriptCore : ModelPort;
         port toReverseRequestHandler : CallPort;
     }
     #System part def ReverseRequestHandler {
@@ -105,7 +87,6 @@ package StructureExtensionHost {
         port fromActivation : ~CallPort;
         port fromServerSupervisor : ~CallPort;
         port fromToolRouter : ~CallPort;
-        port toTypeScriptCore : ModelPort;
     }
 
     /* ---- ModelHost ---- */
@@ -118,7 +99,6 @@ package StructureExtensionHost {
         port fromModelInteraction : ~ModelPort;
         port fromRequirementsWebview : ~ModelPort;
         port fromToolchain : ~CallPort;
-        port toTypeScriptCore : ModelPort;
         port toDiagramHost : ModelPort;
         port toEditApplier : ModelPort;
         port toModelTree : ModelPort;
@@ -131,7 +111,6 @@ package StructureExtensionHost {
         port fromHost : ~ModelPort;
         port fromModelService : ~ModelPort;
         port fromToolchain : ~CallPort;
-        port toTypeScriptCore : ModelPort;
         port toDiagramHost : ModelPort;
         port toModelTree : ModelPort;
         port toWorkspaceModel : CallPort;
@@ -163,7 +142,6 @@ package StructureExtensionHost {
         port fromHost : ~ModelPort;
         port fromPropertiesView : ~ModelPort;
         port fromRequirementsWebview : ~ModelPort;
-        port toTypeScriptCore : ModelPort;
         port toDiagramHost : ModelPort;
         port toModelService : ModelPort;
         port toModelTree : ModelPort;
@@ -171,34 +149,14 @@ package StructureExtensionHost {
         port toWorkspaceModel : CallPort;
     }
     #System part def WorkspaceModel {
-        doc /* Keeps one shared model index in step with the workspace: initial scan with a progress tracker, file events, open documents and the main-thread side of the parse worker.
-            Code: src/workspace/{workspace-model,scan-tracker,gone-file,parse-worker-client,parse-worker-protocol}.ts. */
+        doc /* Says which `.sysml` files belong to the model (`sysml.exclude`, `search.exclude`) and reports folders created or deleted; the model itself is the language server's.
+            Code: src/client/workspace-files.ts. */
         perform action scan : ScanWorkspace;
-        port worker : WorkerPort;
-        port fromEditApplier : ~CallPort;
         port fromHost : ~ModelPort;
         port fromMarkdownPreview : ~CallPort;
-        port fromModelInteraction : ~CallPort;
         port fromRequirementsWebview : ~ModelPort;
         port fromToolchain : ~CallPort;
-        port toTypeScriptCore : ModelPort;
         port toModelTree : ModelPort;
-    }
-    #System part def ParseWorker {
-        doc /* The parse worker thread: gives precise syntax errors and the model of a file without blocking the extension host.
-            Code: src/parse-worker.ts. */
-        perform action parseInWorker : ParseInWorker;
-        port host : ~WorkerPort;
-        port toTypeScriptCore : ModelPort;
-    }
-    #System part def ProblemsPublisher {
-        doc /* Publishes each file's problems, syntax errors and specification-rule results, to the Problems panel and keeps them current, with a cache per text and index revision.
-            Code: src/diagnostics/{publisher,problems,spec-cache,spec-rules}.ts. */
-        perform action publish : PublishProblems;
-        port fromHost : ~ModelPort;
-        port fromToolchain : ~CallPort;
-        port toTypeScriptCore : ModelPort;
-        port vscodeApi : VsCodeApiPort;
     }
     #System part def DiagramLintPublisher {
         doc /* Runs the diagram linter (diagrams that are too big, idle lifelines) for saved .sysmld files and publishes its warnings to the Problems panel.
@@ -206,7 +164,6 @@ package StructureExtensionHost {
         perform action lint : PublishDiagramLint;
         port fromDodafGenerator : ~ModelPort;
         port fromHost : ~ModelPort;
-        port toTypeScriptCore : ModelPort;
         port toDiagramHost : ModelPort;
     }
 
@@ -233,7 +190,6 @@ package StructureExtensionHost {
             Code: src/diagram/{diagram-index,shown-in}.ts. */
         perform action index : IndexDiagrams;
         port fromDiagramCommandBinding : ~ModelPort;
-        port toTypeScriptCore : ModelPort;
         port toDiagramFileStore : CallPort;
         port toDiagramViewModelBuilder : ModelPort;
     }
@@ -248,7 +204,6 @@ package StructureExtensionHost {
         port fromMarkdownPreview : ~CallPort;
         port fromModelHost : ~ModelPort;
         port fromRequirementsWebview : ~ModelPort;
-        port toTypeScriptCore : ModelPort;
         port toDiagramAuthoring : CallPort;
         port toDiagramFileStore : CallPort;
         port toDiagramStyleEditor : CallPort;
@@ -273,7 +228,6 @@ package StructureExtensionHost {
         port fromMarkdownPreview : ~CallPort;
         port fromModelHost : ~ModelPort;
         port fromToolchain : ~CallPort;
-        port toTypeScriptCore : ModelPort;
         port toDiagramFileStore : CallPort;
     }
     #System part def DiagramAuthoring {
@@ -287,7 +241,6 @@ package StructureExtensionHost {
         port fromDodafGenerator : ~CallPort;
         port fromModelHost : ~ModelPort;
         port fromToolchain : ~CallPort;
-        port toTypeScriptCore : ModelPort;
         port toDiagramFileStore : CallPort;
         port toDiagramViewModelBuilder : ModelPort;
         port toModelTree : ModelPort;
@@ -296,10 +249,8 @@ package StructureExtensionHost {
         doc /* View state kept in the .sysmld file: style, frame, banner, hide, fade, pin, expose, legend and aspects, and the commands that ask for their values.
             Code: src/diagram/{style,style-commands,visibility,visibility-commands}.ts. */
         perform action style : StyleDiagram;
-        port fromDiagramAgentService : ~CallPort;
         port fromDiagramCustomEditor : ~CallPort;
         port fromToolchain : ~CallPort;
-        port toTypeScriptCore : ModelPort;
         port toDiagramAuthoring : CallPort;
         port toDiagramFileStore : CallPort;
         port toDiagramViewModelBuilder : ModelPort;
@@ -325,6 +276,7 @@ package StructureExtensionHost {
         perform action diagramDisplayRelated : SysMLEditorVsCode::'sysml.diagram.displayRelated';
         perform action diagramStyleNodes : SysMLEditorVsCode::'sysml.diagram.styleNodes';
         perform action diagramSetFrame : SysMLEditorVsCode::'sysml.diagram.setFrame';
+        perform action diagramSetLegend : SysMLEditorVsCode::'sysml.diagram.setLegend';
         perform action diagramSetBanner : SysMLEditorVsCode::'sysml.diagram.setBanner';
         perform action diagramHideNodes : SysMLEditorVsCode::'sysml.diagram.hideNodes';
         perform action diagramFadeNodes : SysMLEditorVsCode::'sysml.diagram.fadeNodes';
@@ -365,7 +317,6 @@ package StructureExtensionHost {
         port fromDiagramAgentService : ~CallPort;
         port fromHost : ~CallPort;
         port fromModelHost : ~ModelPort;
-        port toTypeScriptCore : ModelPort;
         port toDiagramAuthoring : CallPort;
         port toDiagramCustomEditor : CallPort;
         port toDiagramFileStore : CallPort;
@@ -379,12 +330,10 @@ package StructureExtensionHost {
             Code: src/diagram/{agent-service,agent-guards,describe}.ts. */
         perform action serveAgent : ServeDiagramToolsInEditor;
         port fromHost : ~CallPort;
-        port toTypeScriptCore : ModelPort;
         port toDiagramAuthoring : CallPort;
         port toDiagramCommandBinding : CallPort;
         port toDiagramCustomEditor : CallPort;
         port toDiagramFileStore : CallPort;
-        port toDiagramStyleEditor : CallPort;
         port toDiagramViewModelBuilder : ModelPort;
         port toMcp : CallPort;
     }
@@ -396,8 +345,8 @@ package StructureExtensionHost {
         perform action drive : DriveEditorUi;
         perform action context : ReportEditorContext;
         port fromHost : ~CallPort;
-        port toTypeScriptCore : ModelPort;
         port toModelTree : CallPort;
+        port toGestureReplayer : CallPort;
         port toUserActionRecorder : CallPort;
         port vscodeApi : VsCodeApiPort;
     }
@@ -419,6 +368,7 @@ package StructureExtensionHost {
         perform action replay : ReplayUiGesture;
         port fromDiagramHost : ~CallPort;
         port fromRequirementsWebview : ~ModelPort;
+        port fromUiCommandRunner : ~CallPort;
     }
 
     /* ---- ModelTree ---- */
@@ -435,7 +385,6 @@ package StructureExtensionHost {
         port fromRequirementsWebview : ~ModelPort;
         port fromTreeProvider : ~ModelPort;
         port fromUiDriver : ~CallPort;
-        port toTypeScriptCore : ModelPort;
     }
     #System part def TreeProvider {
         doc /* The VS Code adapter that renders the tree, handles drag and drop moves and keeps selection across refresh, with the delayed rescan of new folders.
@@ -446,7 +395,6 @@ package StructureExtensionHost {
         port fromHost : ~ModelPort;
         port fromNewEntryFlow : ~CallPort;
         port fromUiDriver : ~CallPort;
-        port toTypeScriptCore : ModelPort;
         port toTreeModel : ModelPort;
         port vscodeApi : VsCodeApiPort;
     }
@@ -470,7 +418,6 @@ package StructureExtensionHost {
         perform action relate : CreateRelationshipFromTree;
         port fromDiagramHost : ~ModelPort;
         port fromModelHost : ~ModelPort;
-        port toTypeScriptCore : ModelPort;
     }
 
     /* ---- PropertiesView ---- */
@@ -480,7 +427,6 @@ package StructureExtensionHost {
         perform action host : HostPropertiesPanel;
         port panel : WebviewPort;
         port fromHost : ~CallPort;
-        port toTypeScriptCore : ModelPort;
         port toModelHost : ModelPort;
         port toModelTree : ModelPort;
         port vscodeApi : VsCodeApiPort;
@@ -515,7 +461,6 @@ package StructureExtensionHost {
             Code: src/dodaf/{plan,mapping,checks,diagram-builds,allocation,structure}.ts. */
         perform action plan : CheckDoDAFPlan;
         port fromDodafDocumentWriter : ~ModelPort;
-        port toTypeScriptCore : ModelPort;
         port toDiagramHost : CallPort;
         port toDodafLibrary : CallPort;
         port toDodafTableBuilder : ModelPort;
@@ -527,16 +472,14 @@ package StructureExtensionHost {
         perform action tables : BuildDodafTables;
         port fromDodafDocumentWriter : ~ModelPort;
         port fromDodafPlanner : ~ModelPort;
-        port toTypeScriptCore : ModelPort;
         port toDodafLibrary : CallPort;
     }
     #System part def DodafDocumentWriter {
         doc /* Generates the DoDAF document: creates or reuses diagrams, requests images, writes tables and the document from rendered sections.
-            Code: src/dodaf/{generate,document,workspace-files}.ts. */
+            Code: src/dodaf/{generate,document,workspace-files,dodaf-tools}.ts. */
         perform action generate : GenerateDoDAF;
         port files : FilePort;
         port fromDodafCommandFlow : ~CallPort;
-        port toTypeScriptCore : ModelPort;
         port toDiagramHost : CallPort;
         port toDodafLibrary : CallPort;
         port toDodafPlanner : ModelPort;
@@ -553,7 +496,6 @@ package StructureExtensionHost {
         port fromDodafDocumentWriter : ~CallPort;
         port fromDodafPlanner : ~CallPort;
         port fromDodafTableBuilder : ~CallPort;
-        port toTypeScriptCore : ModelPort;
         port toHost : CallPort;
     }
     #System part def DodafCommandFlow {
@@ -561,7 +503,6 @@ package StructureExtensionHost {
             Code: src/dodaf/{command-flow,commands}.ts. */
         perform action commands : RunDodafCommand;
         perform action dodafGenerate : SysMLEditorVsCode::'sysml.dodaf.generate';
-        port toTypeScriptCore : ModelPort;
         port toDodafDocumentWriter : CallPort;
         port toDodafLibrary : CallPort;
         port toMcp : CallPort;

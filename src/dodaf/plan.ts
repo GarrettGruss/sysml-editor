@@ -1,6 +1,7 @@
 /** Plans which DoDAF views to produce from a model (D80). Pure; no `vscode` import. */
-import type { Element, ModelReader } from "../model/index.js";
-import type { DiagramKind } from "../diagram/format.js";
+import type { Element } from "../shared/model/types.js";
+import type { ModelReader } from "../shared/model/reader.js";
+import type { DiagramKind } from "../shared/diagram-format.js";
 import { DEFAULT_MAX_ELEMENTS } from "../diagram/lint.js";
 import { makeSourceMapper } from "../diagram/resolve.js";
 import { isStructure } from "../diagram/create.js";

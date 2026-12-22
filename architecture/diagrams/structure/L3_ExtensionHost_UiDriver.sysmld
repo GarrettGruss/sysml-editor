@@ -24,15 +24,6 @@
       "parent": "n1"
     },
     {
-      "id": "n11",
-      "ref": "SysMLEditorComponents::UiDriver::toTypeScriptCore",
-      "x": -7,
-      "y": 163,
-      "w": 14,
-      "h": 14,
-      "parent": "n1"
-    },
-    {
       "id": "n12",
       "ref": "SysMLEditorComponents::UiDriver::toModelTree",
       "x": -7,
@@ -260,19 +251,6 @@
       },
       "source": "n10",
       "target": "n4"
-    },
-    {
-      "id": "e9",
-      "locator": {
-        "owner": "SysMLEditorComponents::UiDriver",
-        "kind": "bind",
-        "ends": [
-          "toTypeScriptCore",
-          "uiCommandRunner.toTypeScriptCore"
-        ]
-      },
-      "source": "n11",
-      "target": "n3"
     }
   ],
   "style": {

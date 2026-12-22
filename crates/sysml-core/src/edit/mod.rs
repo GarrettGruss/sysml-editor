@@ -66,7 +66,7 @@ use crate::workspace::{Eid, Workspace};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
-pub use delete_impact::{format_delete_impact, DeleteImpactReport, DiagramRefs};
+pub use delete_impact::{format_delete_impact, DeleteImpactReport, DiagramRefs, Location};
 pub use diagrams::{
     hash_text, join_qn, serialize_v1, source_of, DiagramItems, DiagramUpdate, EndsRewrite,
     LoadedDiagram, PlanSource,
@@ -112,6 +112,9 @@ pub enum SidecarChange {
 pub struct Remaining {
     pub count: usize,
     pub unjudged: usize,
+    /// Where the first 50 remaining references are (0-based line, UTF-16 column), for the warning after a delete.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub locations: Vec<delete_impact::Location>,
 }
 
 /// A successful plan. Never applied by the core.
@@ -588,6 +591,10 @@ pub enum Op {
         /// `to` names a part to create in the same edit.
         #[serde(rename = "newPart", default)]
         new_part: bool,
+        /// Write the message after the message with this index in time order (default: after the last
+        /// one); `-1` writes it before the first message.
+        #[serde(default)]
+        after: Option<i64>,
     },
     /// Delete a node or message with the statements that connect it.
     DeleteBehavior {
@@ -897,6 +904,13 @@ impl Project {
                 _ => (plan.affected_ids.iter().cloned().collect(), None),
             };
             plan.diagram_items = diagrams::items_for(self, &ids, qn.as_deref());
+            if matches!(op, Op::Delete { .. } | Op::DeleteBehavior { .. }) {
+                // A delete also rewrites the loaded diagram files: a closed diagram is written, an open one follows.
+                let (updates, srcs) = diagrams::without_items(self, &plan.diagram_items);
+                plan.diagram_updates = updates;
+                plan.sources.extend(srcs);
+                plan.skipped_diagrams = diagrams::skipped(&self.diagrams);
+            }
         }
     }
 
@@ -1251,17 +1265,25 @@ impl Project {
                 name,
                 item_type,
                 new_part,
-            } => behavior::plan_add_message(
-                self,
-                by_id(owner)?,
-                from,
-                to,
-                &behavior::MessageSpec {
-                    name: name.clone(),
-                    item_type: item_type.as_ref().map(|e| end_arg(self, e)).transpose()?,
-                    new_part: *new_part,
-                },
-            ),
+                after,
+            } => {
+                if after.is_some_and(|k| k < -1) {
+                    return refuse("The message position must be -1 (before the first message) or the index of a message.");
+                }
+                behavior::plan_add_message(
+                    self,
+                    by_id(owner)?,
+                    from,
+                    to,
+                    &behavior::MessageSpec {
+                        name: name.clone(),
+                        item_type: item_type.as_ref().map(|e| end_arg(self, e)).transpose()?,
+                        new_part: *new_part,
+                        after: after.filter(|k| *k >= 0).map(|k| k as usize),
+                        before_first: *after == Some(-1),
+                    },
+                )
+            }
             Op::DeleteBehavior { id } => behavior::plan_delete_behavior(self, by_id(id)?),
             Op::AddPseudoNode {
                 owner,
@@ -1476,8 +1498,13 @@ impl Project {
             let p = parse_with(&new, dialect_of(uri));
             let errors = p.errors.len() + p.error_node_count();
             if errors > doc.errors {
+                let detail = p
+                    .errors
+                    .first()
+                    .map(|e| format!(" ({})", describe_parse_error(e, &new)))
+                    .unwrap_or_default();
                 return refuse(format!(
-                    "The edit would leave a syntax error in {}; nothing was changed.",
+                    "The edit would leave a syntax error in {}{detail}; nothing was changed.",
                     file_name(uri)
                 ));
             }
@@ -1538,4 +1565,18 @@ pub fn plan_json(project: &Project, ops: &str) -> Result<String, String> {
         );
     }
     serde_json::to_string(&out).map_err(|e| e.to_string())
+}
+
+/// The parser's first error as `message at line L, column C of the new text` (#858).
+fn describe_parse_error(e: &crate::parser::ParseError, text: &str) -> String {
+    let off = e.offset.min(text.len());
+    let before = &text.as_bytes()[..off];
+    let line = before.iter().filter(|&&b| b == b'\n').count() + 1;
+    let col = off
+        - before
+            .iter()
+            .rposition(|&b| b == b'\n')
+            .map_or(0, |i| i + 1)
+        + 1;
+    format!("{} at line {line}, column {col} of the new text", e.message)
 }

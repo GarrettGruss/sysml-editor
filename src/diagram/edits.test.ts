@@ -1,9 +1,10 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { ModelIndex } from "../model/index.js";
+import { modelOf } from "../../test/support/model.js";
+import type { ServerIndex } from "../client/server-index.js";
 import { addElements, createDiagram } from "./create.js";
 import { applyAutoLayout, applyBoxPatches, applyDiagramStyle, applyEdgeLayout, removeItems, withDescendants } from "./edits.js";
-import { parseDiagram, serializeDiagram, type DiagramDocument } from "./format.js";
+import { parseDiagram, serializeDiagram, type DiagramDocument } from "../shared/diagram-format.js";
 import { relink } from "./reconcile.js";
 import { relationOf } from "./relations.js";
 import { makeSourceMapper, resolveDiagram } from "./resolve.js";
@@ -13,10 +14,8 @@ import { buildViewModel, type ViewModel } from "./view-model.js";
 const dir = new URL("../../test/fixtures/workspace-basic/", import.meta.url);
 const read = (n: string) => readFileSync(new URL(n, dir), "utf8");
 const sourceOf = makeSourceMapper("file:///ws");
-function load(...files: string[]): ModelIndex {
-  const ix = new ModelIndex();
-  for (const f of files) ix.setDocument(`file:///ws/${f}`, read(f));
-  return ix;
+async function load(...files: string[]): Promise<ServerIndex> {
+  return modelOf(Object.fromEntries(files.map((f) => [`file:///ws/${f}`, read(f)])));
 }
 const parse = (file: string): DiagramDocument => {
   const r = parseDiagram(read(file));
@@ -24,9 +23,9 @@ const parse = (file: string): DiagramDocument => {
   return r.doc;
 };
 
-describe("removing from a diagram", () => {
+describe("removing from a diagram", async () => {
   const doc = parse("drivetrain-interconnection.sysmld");
-  const ix = load("ports.sysml");
+  const ix = await load("ports.sysml");
   const vm = buildViewModel(doc, resolveDiagram(doc, ix, { sourceOf }), ix);
 
   it("removes a node with its child nodes and attached edges, and nothing else", () => {
@@ -40,6 +39,42 @@ describe("removing from a diagram", () => {
   });
   it("follows parent and port ownership from the view model", () => {
     expect([...withDescendants(doc, ["n0"], vm)].sort()).toEqual(["n0", "n1", "n2", "n3", "n4", "n5"]);
+  });
+  it("with keepMembers removes only the named node and lifts its children, keeping their place (#756)", () => {
+    const parent = doc.nodes.find((n) => n.id === "n0")!;
+    const next = removeItems(doc, ["n0"], vm, true);
+    expect(next.nodes.find((n) => n.id === "n0")).toBeUndefined();
+    const kept = doc.nodes.filter((k) => k.parent === "n0" && next.nodes.some((m) => m.id === k.id));
+    expect(kept.length).toBeGreaterThan(0);
+    for (const k of kept) {
+      const n = next.nodes.find((m) => m.id === k.id)!;
+      expect(n.parent).toBeUndefined();
+      if (k.x !== undefined && parent.x !== undefined) expect(n.x).toBe(k.x + parent.x);
+    }
+    expect(next.nodes.length).toBeGreaterThan(doc.nodes.length - 6);
+  });
+  it("with keepMembers gives the same document as the Rust core: children lifted two levels, their lines kept (#756)", () => {
+    // The same input and expected output as keep_members_matches_typescript in crates/sysml-core/src/tools/diagram_tools.rs.
+    const d = { version: 1, kind: "general", root: "P", sources: [], nodes: [
+      { id: "a", ref: "P::A", x: 10, y: 20 },
+      { id: "b", ref: "P::A::B", parent: "a", x: 5, y: 6 },
+      { id: "c", ref: "P::A::B::C", parent: "b", x: 1, y: 2 },
+      { id: "d", ref: "P::A::B::D", parent: "b", x: 30, y: 2 },
+    ], edges: [
+      { id: "e1", ref: "P::cd", source: "c", target: "d" },
+      { id: "e2", ref: "P::bc", source: "b", target: "c" },
+    ] } as unknown as DiagramDocument;
+    const next = removeItems(d, ["b"], undefined, true);
+    expect(next.nodes).toEqual([
+      { id: "a", ref: "P::A", x: 10, y: 20 },
+      { id: "c", ref: "P::A::B::C", parent: "a", x: 6, y: 8 },
+      { id: "d", ref: "P::A::B::D", parent: "a", x: 35, y: 8 },
+    ]);
+    expect(next.edges.map((e) => e.id)).toEqual(["e1"]);
+    expect(removeItems(d, ["a", "b"], undefined, true).nodes).toEqual([
+      { id: "c", ref: "P::A::B::C", x: 16, y: 28 },
+      { id: "d", ref: "P::A::B::D", x: 45, y: 28 },
+    ]);
   });
   it("round-trips: the result is a valid canonical document", () => {
     const next = removeItems(doc, ["n2"], vm);
@@ -100,16 +135,15 @@ describe("one undoable edit through the session", () => {
 });
 
 describe("re-link candidates remember the kind", () => {
-  it("records the kind of what an item resolved to, so a deleted element's kind is still known", () => {
-    const ix = load("ports.sysml");
+  it("records the kind of what an item resolved to, so a deleted element's kind is still known", async () => {
+    const ix = await load("ports.sysml");
     const st = new DiagramState(read("ports-general.sysmld"));
     refresh(st, ix, { sourceOf });
     const ref = st.doc!.nodes.find((n) => n.id === "n2")!.ref!;
     expect(st.kinds.get("n2")).toBeDefined();
     const kind = st.kinds.get("n2");
     // The element disappears from the model.
-    const ix2 = new ModelIndex();
-    ix2.setDocument("file:///ws/ports.sysml", read("ports.sysml").replace(/part def Motor \{[^}]*\}/, "part def Engine;"));
+    const ix2 = await modelOf({ ["file:///ws/ports.sysml"]: read("ports.sysml").replace(/part def Motor \{[^}]*\}/, "part def Engine;") });
     const r = refresh(st, ix2, { sourceOf })!;
     expect(r.viewModel.nodes.find((n) => n.id === "n2")!.resolved).toBe(ref === "Ports::Motor" ? false : true);
     expect(st.kinds.get("n2")).toBe(kind);
@@ -121,8 +155,8 @@ describe("re-link candidates remember the kind", () => {
   });
 });
 
-describe("requirements view", () => {
-  const ix = load("requirements.sysml");
+describe("requirements view", async () => {
+  const ix = await load("requirements.sysml");
   const doc = parse("requirements.sysmld");
   const vm = buildViewModel(doc, resolveDiagram(doc, ix, { sourceOf }), ix);
 
@@ -156,8 +190,8 @@ describe("requirements view", () => {
   });
 });
 
-describe("adding existing elements", () => {
-  const ix = load("ports.sysml");
+describe("adding existing elements", async () => {
+  const ix = await load("ports.sysml");
   const base = (kind: "general" | "interconnection", root: string) => createDiagram(ix, root, kind, { sourceOf });
 
   it("adds a node at top level in a general view and is a no-op the second time", () => {
@@ -357,6 +391,7 @@ describe("applyDiagramStyle layoutDirection", () => {
     const d = applyDiagramStyle(base, { layoutDirection: "down" })!;
     expect(d.style).toEqual({ layoutDirection: "down" });
     expect(applyDiagramStyle(d, { layoutDirection: "down" })).toBeUndefined();
-    expect(applyDiagramStyle(base, { layoutDirection: "up" as never })).toBeUndefined();
+    expect(applyDiagramStyle(base, { layoutDirection: "sideways" as never })).toBeUndefined();
+    expect(applyDiagramStyle(base, { layoutDirection: "left" })!.style).toEqual({ layoutDirection: "left" });
   });
 });

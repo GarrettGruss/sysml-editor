@@ -373,7 +373,15 @@ pub fn documents(
         None => slots.extend(ws.workspace_docs().map(|(s, _)| s)),
         Some(w) => {
             for (client, key) in w {
-                match ws.slot_of(key) {
+                // A library document is asked for by its `sysml-library:` URI.
+                let lib = || {
+                    ws.library()
+                        .docs
+                        .iter()
+                        .position(|d| d.uri == *client)
+                        .map(|i| i as u32)
+                };
+                match ws.slot_of(key).or_else(lib) {
                     Some(s) => slots.push(s),
                     None => missing.push(client.clone()),
                 }
@@ -388,6 +396,15 @@ pub fn documents(
             ws.uri(slot).to_string()
         } else {
             uri_of(ws.uri(slot))
+        }
+    };
+    // Into another workspace document also the target's qualified name: that document can be
+    // replaced without this one being sent again, and its element indices move then.
+    let target = |from: u32, t: Eid| {
+        if t.doc == from || ws.is_library_doc(t.doc) {
+            json!([client_uri(t.doc), t.el])
+        } else {
+            json!([client_uri(t.doc), t.el, ws.el(t).qualified_name])
         }
     };
     let docs: Vec<Value> = engine.with_resolver(|r| {
@@ -456,7 +473,7 @@ pub fn documents(
                                 continue;
                             }
                             if let Some(t) = r.resolve(&n, me) {
-                                resolved.insert(n, json!([client_uri(t.doc), t.el]));
+                                resolved.insert(n, target(slot, t));
                             }
                         }
                         // Metadata tags (`#Tag` prefixes, `@Tag { }` members) are not in the lists above; the
@@ -471,7 +488,7 @@ pub fn documents(
                                 continue;
                             }
                             if let Some(t) = r.resolve(&n, scope) {
-                                resolved.insert(n, json!([client_uri(t.doc), t.el]));
+                                resolved.insert(n, target(slot, t));
                             }
                         }
                         let visibility = e.visibility.map(|v| match v {

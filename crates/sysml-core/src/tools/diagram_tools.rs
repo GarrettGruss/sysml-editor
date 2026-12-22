@@ -10,6 +10,8 @@
 //! Left out: the image of `sysml_read_diagram` (it needs the diagram editor).
 
 use super::{json_out, Handled, Out, ToolContext};
+
+pub mod check;
 use crate::edit::behavior_model::{self as bm, N};
 use crate::edit::{serialize_v1, source_of, DiagramUpdate, NewFile, Plan};
 use crate::workspace::Eid;
@@ -41,6 +43,7 @@ pub(super) fn call(ctx: &ToolContext, name: &str, a: &Value) -> Handled {
         "sysml_create_diagram" => create(ctx, a),
         "sysml_add_to_diagram" => add(ctx, a),
         "sysml_shown_in" => shown_in(ctx, a),
+        "sysml_diagram_check" => check::tool(ctx, a),
         "sysml_dodaf_generate" => super::dodaf::call(ctx, a),
         _ => Err(format!("Unknown tool \"{name}\".")),
     }
@@ -715,7 +718,24 @@ fn describe(ctx: &ToolContext, f: &File, doc: &Value) -> Map<String, Value> {
     let mut out = Map::new();
     out.insert("kind".into(), doc["kind"].clone());
     out.insert("root".into(), doc["root"].clone());
-    out.insert("sources".into(), doc["sources"].clone());
+    // The stored `sources` go stale when an element's package moves to another file.
+    let mut live: Vec<String> = res
+        .values()
+        .copied()
+        .flatten()
+        .filter(|n| n.el().is_some())
+        .map(|n| super::diagram_model::source_file(ctx, n))
+        .collect();
+    live.sort();
+    live.dedup();
+    out.insert(
+        "sources".into(),
+        if live.is_empty() {
+            doc["sources"].clone()
+        } else {
+            json!(live)
+        },
+    );
     let mut cut = Vec::new();
     if nodes_all.len() > nodes.len() {
         cut.push(format!(
@@ -861,7 +881,44 @@ fn read(ctx: &ToolContext, a: &Value) -> Handled {
     if let Some(Value::Array(edges)) = out.get_mut("edges") {
         edges.extend(derived);
     }
+    out.insert("crossings".into(), saved_crossings(&doc));
     json_out(Value::Object(out))
+}
+
+/// The crossings of the saved routes (stored lines and the saved routes of derived lines), as the
+/// editor counts them. `measuredWhileOpen` is false: the editor's own measurement is current only
+/// while the diagram is open. Always present, 0 for a diagram without routes (#759).
+fn saved_crossings(doc: &Value) -> Value {
+    fn pts(v: &Value) -> Vec<(f64, f64)> {
+        v["points"]
+            .as_array()
+            .map(|a| {
+                a.iter()
+                    .filter_map(|p| Some((p["x"].as_f64()?, p["y"].as_f64()?)))
+                    .collect()
+            })
+            .unwrap_or_default()
+    }
+    let mut routes: Vec<(String, Vec<(f64, f64)>)> = items(doc, "edges")
+        .iter()
+        .filter_map(|e| Some((e["id"].as_str()?.to_string(), pts(e))))
+        .filter(|(_, p)| p.len() >= 2)
+        .collect();
+    if let Some(de) = doc.get("derivedEdges").and_then(Value::as_object) {
+        for (id, l) in de {
+            let p = pts(l);
+            if p.len() >= 2 {
+                routes.push((id.clone(), p));
+            }
+        }
+    }
+    let pairs = crate::diagram::check::crossing_pairs(&routes);
+    let lines: Vec<Value> = pairs
+        .iter()
+        .take(200)
+        .map(|(a, b)| json!({"a": a, "b": b, "aId": a, "bId": b}))
+        .collect();
+    json!({"count": pairs.len(), "lines": lines, "measuredWhileOpen": false, "source": "saved routes"})
 }
 
 fn shown_in(ctx: &ToolContext, a: &Value) -> Handled {
@@ -1116,8 +1173,8 @@ fn frame_of(doc: &Value) -> Option<Value> {
             .filter(|s| !s.is_empty())
             .map(str::to_string)
     };
-    let (title, kind) = (clean("title"), clean("kind"));
-    if title.is_none() && kind.is_none() {
+    let (title, kind, legend) = (clean("title"), clean("kind"), clean("legend"));
+    if title.is_none() && kind.is_none() && legend.is_none() {
         return None;
     }
     let mut m = Map::new();
@@ -1126,6 +1183,9 @@ fn frame_of(doc: &Value) -> Option<Value> {
     }
     if let Some(k) = kind {
         m.insert("kind".into(), json!(k));
+    }
+    if let Some(l) = legend {
+        m.insert("legend".into(), json!(l));
     }
     Some(Value::Object(m))
 }
@@ -1164,37 +1224,6 @@ fn apply_banner(doc: &Value, text: &str) -> Option<Value> {
         m.insert("banner".into(), json!(n));
     }
     Some(d)
-}
-
-/// `withoutLayout`: positions and routes dropped (a pinned node keeps its place); `base` has the other changes.
-fn without_layout(doc: &Value, base: &Value) -> Value {
-    let mut d = base.clone();
-    d["nodes"] = Value::Array(
-        items(doc, "nodes")
-            .iter()
-            .map(|n| {
-                if flagged(n, "pinned") {
-                    return n.clone();
-                }
-                let mut m = n.as_object().cloned().unwrap_or_default();
-                for k in ["x", "y", "w", "h"] {
-                    m.remove(k);
-                }
-                Value::Object(m)
-            })
-            .collect(),
-    );
-    d["edges"] = Value::Array(
-        items(doc, "edges")
-            .iter()
-            .map(|e| {
-                let mut m = e.as_object().cloned().unwrap_or_default();
-                m.remove("points");
-                Value::Object(m)
-            })
-            .collect(),
-    );
-    d
 }
 
 // ---------------------------------------------------------------- write tools
@@ -1276,29 +1305,27 @@ fn edit(
     Ok((Out::Json(Value::Object(out)), plan))
 }
 
+fn check_direction(dir: Option<&Value>) -> Result<(), String> {
+    match dir {
+        Some(d) if !matches!(d.as_str(), Some("down" | "right" | "left" | "up")) => {
+            Err("direction must be \"down\", \"right\", \"left\" or \"up\".".into())
+        }
+        _ => Ok(()),
+    }
+}
+
+/// The layout is computed by the diagram view in the editor, never by the core, so a diagram that
+/// is not open cannot be laid out. It answers with that and changes nothing (#741, #728 item 6)
+/// instead of clearing the stored positions.
 fn layout(ctx: &ToolContext, a: &Value) -> Handled {
     writable(ctx)?;
     let dir = a.get("direction");
-    if let Some(d) = dir {
-        if d != "down" && d != "right" {
-            return Err("direction must be \"down\" or \"right\".".into());
-        }
-    }
+    check_direction(dir)?;
     let path = checked_path(a)?;
-    edit(
-        ctx,
-        &path,
-        "Layout",
-        |_, cur| {
-            let dir_doc = dir
-                .and_then(|d| patch_style(cur, &[("layoutDirection", Some(d.clone()))]))
-                .unwrap_or_else(|| cur.clone());
-            let cleared = without_layout(cur, &dir_doc);
-            Ok((&cleared != cur).then_some(cleared))
-        },
-        |_| Vec::new(),
-        a["full"] == true,
-    )
+    load(ctx, &path)?;
+    Err(format!(
+        "sysml_layout_diagram needs {path} open in the diagram editor: the automatic layout is computed by the editor's diagram view. Nothing was changed. Open the diagram (for example with sysml_ui_diagram and gesture {{\"kind\":\"flush\"}}), then call the tool again."
+    ))
 }
 
 fn aspect(ctx: &ToolContext, a: &Value) -> Handled {
@@ -1420,7 +1447,15 @@ fn remove(ctx: &ToolContext, a: &Value) -> Handled {
                     }
                 })
                 .collect();
-            let d = super::diagram_model::remove_items(doc, &resolved, Some(&vm));
+            let d = super::diagram_model::remove_items_repointing(
+                ctx,
+                &rv,
+                &f.uri,
+                doc,
+                &resolved,
+                Some(&vm),
+                a["keepMembers"] == true,
+            );
             removed = items(doc, "nodes").len() - items(&d, "nodes").len()
                 + items(doc, "edges").len()
                 - items(&d, "edges").len();
@@ -1551,6 +1586,13 @@ fn view(ctx: &ToolContext, a: &Value) -> Handled {
                         .filter(|k| !k.trim().is_empty())
                     {
                         m.insert("kind".into(), json!(k));
+                    }
+                    if let Some(l) = f
+                        .get("legend")
+                        .and_then(Value::as_str)
+                        .filter(|l| !l.trim().is_empty())
+                    {
+                        m.insert("legend".into(), json!(l));
                     }
                     Value::Object(m)
                 });
@@ -1804,7 +1846,9 @@ fn create(ctx: &ToolContext, a: &Value) -> Handled {
     let root_qn = a["root"].as_str().unwrap_or_default();
     let root = workspace_element(ctx, root_qn)?;
     let kind = a["kind"].as_str().unwrap_or_default();
-    let elements: Option<Vec<String>> = a.get("elements").map(strs);
+    let elements: Option<Vec<String>> = a
+        .get("elements")
+        .map(|v| strs(v).iter().map(|q| canonical_qn(ctx, q)).collect());
     if elements.as_ref().is_some_and(|e| e.len() > ELEMENT_CAP) {
         return Err(format!("At most {ELEMENT_CAP} elements can be given; use fewer, or add more later with sysml_add_to_diagram."));
     }
@@ -1874,10 +1918,49 @@ fn create(ctx: &ToolContext, a: &Value) -> Handled {
     Ok((Out::Json(Value::Object(out)), Some(plan)))
 }
 
+/// The qualified name as the index holds it: a name written with an unquoted keyword segment
+/// (`A::interaction::b`) resolves to the quoted form (`A::'interaction'::b`).
+fn canonical_qn(ctx: &ToolContext, q: &str) -> String {
+    let ws = &ctx.project.ws;
+    if !ws.with_qualified_name(q).is_empty() {
+        return q.to_string();
+    }
+    // Each segment unquoted and quoted again only when it needs quotes: `'name'` is `name`.
+    let segs = crate::model::names::split_qualified(q);
+    let quoted = segs
+        .iter()
+        .map(|s| crate::model::names::quote_name(s))
+        .collect::<Vec<_>>()
+        .join("::");
+    if !ws.with_qualified_name(&quoted).is_empty() {
+        return quoted;
+    }
+    // A path through a usage's type (`A::frontEnd::dispatcher`) names the feature declared there.
+    let first = segs.first().and_then(|s| {
+        ws.with_qualified_name(&crate::model::names::quote_name(s))
+            .first()
+            .copied()
+    });
+    if let Some(first) = first {
+        let r = crate::resolve::Resolver::new(ws);
+        let mut el = Some(first);
+        for s in &segs[1..] {
+            el = el.and_then(|e| super::diagram_model::member_of(ctx, &r, e, s, 0));
+        }
+        if let Some(qn) = el.and_then(|e| ws.el(e).qualified_name.clone()) {
+            return qn;
+        }
+    }
+    q.to_string()
+}
+
 fn add(ctx: &ToolContext, a: &Value) -> Handled {
     writable(ctx)?;
     let path = checked_path(a)?;
-    let names = strs(&a["elements"]);
+    let names: Vec<String> = strs(&a["elements"])
+        .iter()
+        .map(|q| canonical_qn(ctx, q))
+        .collect();
     if names.len() > ELEMENT_CAP {
         return Err(format!(
             "At most {ELEMENT_CAP} elements per call; split the request."
@@ -1929,4 +2012,121 @@ fn add(ctx: &ToolContext, a: &Value) -> Handled {
         },
         a["full"] == true,
     )
+}
+
+#[cfg(test)]
+mod frame_tests {
+    use super::*;
+
+    #[test]
+    fn frame_keeps_a_long_legend_and_old_frames_still_load() {
+        let long = "x".repeat(900);
+        let doc = json!({"version": 1, "kind": "general", "root": "P", "sources": [], "nodes": [], "edges": []});
+        let with = apply_frame(&doc, Some(json!({"title": "T", "legend": long}))).unwrap();
+        assert_eq!(
+            frame_of(&with).unwrap()["legend"].as_str().unwrap().len(),
+            900
+        );
+        let text = serialize_v1(&with);
+        assert!(text.contains("\"legend\""));
+        // A frame written before the legend existed has no legend and is read as before.
+        let old = json!({"frame": {"title": "Old", "kind": "bdd"}});
+        assert_eq!(
+            frame_of(&old).unwrap(),
+            json!({"title": "Old", "kind": "bdd"})
+        );
+        // The banner is not limited to 200 characters.
+        assert_eq!(
+            banner_of(&json!({"banner": "b".repeat(500)}))
+                .unwrap()
+                .len(),
+            500
+        );
+    }
+
+    #[test]
+    fn saved_crossings_is_always_a_count() {
+        let none = json!({"nodes": [], "edges": []});
+        assert_eq!(saved_crossings(&none)["count"], 0);
+        let two = json!({"edges": [
+            {"id": "e1", "points": [{"x": 0, "y": 5}, {"x": 10, "y": 5}]},
+            {"id": "e2", "points": [{"x": 5, "y": 0}, {"x": 5, "y": 10}]}
+        ]});
+        let c = saved_crossings(&two);
+        assert_eq!(c["count"], 1);
+        assert_eq!(c["measuredWhileOpen"], false);
+    }
+
+    #[test]
+    fn keep_members_matches_typescript() {
+        // The same input and expected output as the keepMembers test in src/diagram/edits.test.ts (#756).
+        let doc = json!({"nodes": [
+            {"id": "a", "ref": "P::A", "x": 10, "y": 20},
+            {"id": "b", "ref": "P::A::B", "parent": "a", "x": 5, "y": 6},
+            {"id": "c", "ref": "P::A::B::C", "parent": "b", "x": 1, "y": 2},
+            {"id": "d", "ref": "P::A::B::D", "parent": "b", "x": 30, "y": 2}
+        ], "edges": [
+            {"id": "e1", "ref": "P::cd", "source": "c", "target": "d"},
+            {"id": "e2", "ref": "P::bc", "source": "b", "target": "c"}
+        ]});
+        let rm = |ids: &[&str]| {
+            let ids: Vec<String> = ids.iter().map(|s| s.to_string()).collect();
+            crate::tools::diagram_model::remove_items(&doc, &ids, None, true)
+        };
+        let one = rm(&["b"]);
+        assert_eq!(
+            one["nodes"],
+            json!([
+                {"id": "a", "ref": "P::A", "x": 10, "y": 20},
+                {"id": "c", "ref": "P::A::B::C", "parent": "a", "x": 6, "y": 8},
+                {"id": "d", "ref": "P::A::B::D", "parent": "a", "x": 35, "y": 8}
+            ])
+        );
+        assert_eq!(
+            one["edges"],
+            json!([{"id": "e1", "ref": "P::cd", "source": "c", "target": "d"}])
+        );
+        assert_eq!(
+            rm(&["a", "b"])["nodes"],
+            json!([
+                {"id": "c", "ref": "P::A::B::C", "x": 16, "y": 28},
+                {"id": "d", "ref": "P::A::B::D", "x": 45, "y": 28}
+            ])
+        );
+    }
+
+    #[test]
+    fn keep_members_lifts_children_of_a_removed_package() {
+        let doc = json!({"nodes": [
+            {"id": "p", "x": 100, "y": 50},
+            {"id": "c", "parent": "p", "x": 10, "y": 20}
+        ], "edges": []});
+        let ids = vec!["p".to_string()];
+        let gone = crate::tools::diagram_model::remove_items(&doc, &ids, None, false);
+        assert_eq!(items(&gone, "nodes").len(), 0);
+        let kept = crate::tools::diagram_model::remove_items(&doc, &ids, None, true);
+        let n = items(&kept, "nodes");
+        assert_eq!(n.len(), 1);
+        assert_eq!(n[0]["id"], "c");
+        assert!(n[0].get("parent").is_none());
+        assert_eq!(
+            (n[0]["x"].as_i64(), n[0]["y"].as_i64()),
+            (Some(110), Some(70))
+        );
+    }
+}
+
+#[cfg(test)]
+mod layout_direction_tests {
+    use super::*;
+
+    #[test]
+    fn layout_direction_accepts_four_values_and_rejects_others() {
+        for d in ["down", "right", "left", "up"] {
+            assert!(check_direction(Some(&json!(d))).is_ok(), "{d}");
+        }
+        assert!(check_direction(None).is_ok());
+        let err = check_direction(Some(&json!("sideways"))).unwrap_err();
+        assert!(err.contains("\"left\" or \"up\""), "{err}");
+    }
 }

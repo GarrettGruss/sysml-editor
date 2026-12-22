@@ -20,9 +20,9 @@ use toml_edit::{DocumentMut, InlineTable, Item, Table, Value as TomlValue};
 
 /// The folder commands work in (D159): the nearest ancestor of `given` with a `sysml.toml`, else
 /// `given` unchanged, so folders without a manifest behave as before. `no_project` skips the
-/// search.
-pub fn project_root(given: &Path, no_project: bool) -> PathBuf {
-    if no_project {
+/// search. An explicit `--project DIR` (`explicit`) is used as given and is not searched upward (#702).
+pub fn project_root(given: &Path, no_project: bool, explicit: bool) -> PathBuf {
+    if no_project || explicit {
         return given.to_path_buf();
     }
     std::fs::canonicalize(given)
@@ -375,9 +375,9 @@ pub fn add(
         ));
     }
     if let Some(v) = version {
-        if semver::VersionReq::parse(v).is_err() {
+        if sysml_core::manifest::parse_range(v).is_err() {
             return usage(format!(
-                "`{v}` is not a version range in Cargo syntax, for example `^2.2.0`."
+                "`{v}` is not a version range in npm syntax, for example `^2.2.0` or `>=2.2 <3`."
             ));
         }
     }
@@ -748,8 +748,14 @@ fn write_import_atomically(
             write(rel, b)?;
         }
         if target.is_dir() {
-            // Checked empty by the caller; an empty folder is replaced.
-            std::fs::remove_dir(target).map_err(|e| format!("{}: {e}", target.display()))?;
+            // Checked empty by the caller. The folder is kept and filled, never deleted and renamed over, so
+            // there is no moment without it (#702).
+            for e in std::fs::read_dir(&stage).map_err(|e| format!("{}: {e}", stage.display()))? {
+                let e = e.map_err(|e| format!("{}: {e}", stage.display()))?;
+                let to = target.join(e.file_name());
+                std::fs::rename(e.path(), &to).map_err(|e| format!("{}: {e}", to.display()))?;
+            }
+            return std::fs::remove_dir(&stage).map_err(|e| format!("{}: {e}", stage.display()));
         }
         std::fs::rename(&stage, target).map_err(|e| format!("{}: {e}", target.display()))
     })();
@@ -851,5 +857,66 @@ pub fn check(ws: &Path, lib: &[PathBuf]) -> Outcome {
         diagnostics: diags.iter().map(diag_json).collect(),
         error: None,
         text: lines.join("\n"),
+    }
+}
+
+/// `sysml export requirements PACKAGE --format md [-o FILE] [--matrix]` (#687): the specification
+/// document, or with `--matrix` the verification matrix, as whole Markdown. Without `-o` it is printed.
+pub fn export_requirements(
+    ws: &Path,
+    what: &[String],
+    md: bool,
+    matrix: bool,
+    output: Option<&Path>,
+) -> Outcome {
+    if what.first().map(String::as_str) != Some("requirements") || what.len() != 2 {
+        return usage(
+            "usage: sysml export requirements PACKAGE --format md [-o FILE] [--matrix]".to_string(),
+        );
+    }
+    if !md {
+        return usage("sysml export requirements needs --format md".to_string());
+    }
+    let h = match crate::headless::load(ws, false, false) {
+        Ok(h) => h,
+        Err(e) => return io_error(e),
+    };
+    let ctx = sysml_core::tools::ToolContext {
+        project: &h.project,
+        trusted: true,
+    };
+    let at = sysml_core::kpar::created_now();
+    let text = match sysml_core::tools::export_requirements(&ctx, &what[1], matrix, &at) {
+        Ok(t) => t,
+        Err(e) => {
+            return Outcome {
+                exit: EXIT_FINDINGS,
+                data: json!({}),
+                diagnostics: vec![],
+                error: Some(e.clone()),
+                text: e,
+            }
+        }
+    };
+    match output {
+        Some(out) => {
+            if let Err(e) = std::fs::write(out, &text) {
+                return io_error(format!("cannot write {}: {e}", out.display()));
+            }
+            Outcome {
+                exit: EXIT_OK,
+                data: json!({"path": out.to_string_lossy(), "package": what[1], "matrix": matrix}),
+                diagnostics: vec![],
+                error: None,
+                text: format!("wrote {}", out.display()),
+            }
+        }
+        None => Outcome {
+            exit: EXIT_OK,
+            data: json!({"package": what[1], "matrix": matrix, "markdown": text}),
+            diagnostics: vec![],
+            error: None,
+            text,
+        },
     }
 }

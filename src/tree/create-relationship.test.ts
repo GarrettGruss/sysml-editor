@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { FakeHost } from "../model-service/fake-host.js";
 import { ModelService } from "../model-service/service.js";
 import { createRelationshipFromTree, relationCandidates, chooseKind, serverKinds, type Pick } from "./create-relationship.js";
-import { relationshipKinds } from "../edit/index.js";
+import { relationshipKinds } from "../shared/edit/relationship-kinds.js";
 
 const URI = "file:///w/m.sysml";
 const MODEL = `package P {
@@ -15,9 +15,9 @@ const MODEL = `package P {
     }
 }
 `;
-function setup() {
+async function setup() {
   const host = new FakeHost();
-  host.addDocument(URI, MODEL);
+  await host.addDocument(URI, MODEL);
   const service = new ModelService(host);
   const q = (qn: string) => host.index.findByQualifiedName(qn)[0]!;
   return { host, service, index: host.index, q };
@@ -35,7 +35,7 @@ function picker(answers: string[]) {
 
 describe("createRelationshipFromTree", () => {
   test("a requirement and a part: satisfy is written and saved", async () => {
-    const { host, service, index, q } = setup();
+    const { host, service, index, q } = await setup();
     const { pick, offered } = picker(["sys", "satisfy"]);
     const r = await createRelationshipFromTree({ service, index, pick }, q("P::r1"));
     expect(r?.ok, JSON.stringify(r)).toBe(true);
@@ -45,14 +45,14 @@ describe("createRelationshipFromTree", () => {
     expect(offered[1]).not.toContain("Specialization");
     expect(host.applied).toHaveLength(1);
   });
-  test("the target picker lists elements with a valid kind, not the element itself", () => {
-    const { index, q } = setup();
+  test("the target picker lists elements with a valid kind, not the element itself", async () => {
+    const { index, q } = await setup();
     const names = relationCandidates(index, q("P::Frigate")).map((e) => e.qualifiedName);
     expect(names).toContain("P::Ship");
     expect(names).not.toContain("P::Frigate");
   });
   test("cancelling the picker changes nothing", async () => {
-    const { host, service, index, q } = setup();
+    const { host, service, index, q } = await setup();
     const r = await createRelationshipFromTree({ service, index, pick: async () => undefined }, q("P::r1"));
     expect(r).toBeUndefined();
     expect(host.buffers.get(URI)).toBe(MODEL);
@@ -61,20 +61,20 @@ describe("createRelationshipFromTree", () => {
 
 describe("ModelService.relate and chooseKind", () => {
   test("an invalid pair is refused with the reason and the text is unchanged", async () => {
-    const { host, service, q } = setup();
+    const { host, service, q } = await setup();
     const r = await service.relate(q("P::Ship"), q("P::sys"), "satisfy");
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.reason).toMatch(/^A satisfy cannot go from P::Ship to P::sys: /);
     expect(host.buffers.get(URI)).toBe(MODEL);
   });
   test("connect goes in the common owner", async () => {
-    const { host, service, q } = setup();
+    const { host, service, q } = await setup();
     const r = await service.relate(q("P::sys::a"), q("P::sys::b"), "connection");
     expect(r.ok, JSON.stringify(r)).toBe(true);
     expect(host.buffers.get(URI)).toContain("connect a to b;");
   });
   test("a given relation is used without asking, an invalid one is a problem", async () => {
-    const { index, q } = setup();
+    const { index, q } = await setup();
     const entries = relationshipKinds(index, q("P::r1"), q("P::sys"));
     const never: Pick = async () => { throw new Error("must not ask"); };
     expect(await chooseKind(never, q("P::r1"), q("P::sys"), entries, "satisfy")).toEqual({ kind: "satisfy" });
@@ -85,7 +85,7 @@ describe("ModelService.relate and chooseKind", () => {
 
 describe("serverKinds (sysml.core rust)", () => {
   test("candidates and kinds come from the server's preview", async () => {
-    const { service, index, q } = setup();
+    const { service, index, q } = await setup();
     const calls: Record<string, unknown>[] = [];
     const preview = async (p: object) => {
       calls.push(p as Record<string, unknown>);
@@ -101,7 +101,7 @@ describe("serverKinds (sysml.core rust)", () => {
   });
 
   test("a refused source offers nothing", async () => {
-    const { service, index, q } = setup();
+    const { service, index, q } = await setup();
     const { pick } = picker([]);
     const r = await createRelationshipFromTree({ service, kinds: serverKinds(index, async () => ({ refused: "x" })), pick }, q("P::r1"));
     expect(r).toMatchObject({ ok: false });

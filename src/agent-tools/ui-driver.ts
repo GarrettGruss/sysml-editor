@@ -70,7 +70,7 @@ export interface UiState {
 
 export type CommandOutcome =
   /** `completed` is false when the command was still running after it opened a prompt or after the wait limit. */
-  | { ok: true; completed: boolean; result?: unknown; prompts: UiPrompt[] }
+  | { ok: true; completed: boolean; result?: unknown; prompts: UiPrompt[]; note?: string }
   | { ok: false; reason: string; prompts: UiPrompt[] };
 
 /** What a diagram shows after a gesture settled: the metrics the integration tests read, bounded for an agent. */
@@ -110,7 +110,8 @@ export interface RequirementsObservation {
   view: RequirementsView;
   scopeName: string;
   outline: { number: string; heading: string; level: number; items: number }[];
-  items: { id: string; name: string; text: string; number: string }[];
+  /** The requirements of the view shown: the Document view's items, or the Matrix view's requirement rows (name and text empty there). */
+  items: { qn?: string; id: string; name: string; text: string; number: string; selected?: boolean }[];
   matrixRows: { qn: string; kind: string; number: string; id: string; satisfiedBy: string[]; verifiedBy: string[]; status: string }[];
   pendingEdits: string[];
   notice?: { level: string; message: string };

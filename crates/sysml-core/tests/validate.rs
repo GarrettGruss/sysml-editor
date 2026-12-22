@@ -183,7 +183,7 @@ fn collect(dir: &Path, out: &mut Vec<PathBuf>) {
 }
 
 /// No panic anywhere in the release examples, and few specification errors (the TypeScript
-/// validator reports the same ones, see scripts/compare-diagnostics.ts).
+/// validator reported the same ones when compare mode existed).
 #[test]
 fn release_examples_validate_without_panics() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/sysml-v2-release");
@@ -318,4 +318,82 @@ fn names_that_only_look_like_keywords_are_not_flagged() {
         .filter(|d| d.code == "unresolved-name")
         .collect();
     assert!(m.is_empty(), "{m:?}");
+}
+
+// ---- members of a feature chain in an expression (#871)
+
+const CHAIN_MODEL: &str = "package P {
+  private import ScalarValues::*;
+  part def Report { attribute severity : Integer; part detail : Detail; part loose { attribute code : Integer; } }
+  part def Detail { attribute code : Integer; }
+  part def Special :> Report { attribute extra : Integer; }
+  part def Holder { part r : Report; part s : Special; part u : Unknown1; part rd : Report; }
+  part h : Holder {
+    part :>> rd { attribute added : Integer; }
+  }
+  constraint c { EXPR }
+}";
+
+fn chain_unresolved(expr: &str) -> Vec<String> {
+    let src = CHAIN_MODEL.replace("EXPR", expr);
+    let ws = workspace(&src);
+    validate_document(&ws, URI, &src, &[])
+        .into_iter()
+        .filter(|d| d.code == "unresolved-name" && d.message.contains("not a member of '"))
+        .map(|d| d.message)
+        .collect()
+}
+
+#[test]
+fn a_good_chain_is_silent() {
+    for e in [
+        "h.r.severity < 3",
+        "h.r.detail.code < 3",
+        "h.s.severity < 3",
+    ] {
+        assert!(chain_unresolved(e).is_empty(), "{e}");
+    }
+}
+
+#[test]
+fn a_bad_member_anywhere_in_a_chain_warns() {
+    let m = chain_unresolved("h.r.noSuchField < 3");
+    assert_eq!(m.len(), 1, "{m:?}");
+    assert!(
+        m[0].contains("'noSuchField'") && m[0].contains("'h.r'") && m[0].contains("Report"),
+        "{m:?}"
+    );
+    let m = chain_unresolved("h.r.detail.nope < 3");
+    assert_eq!(m.len(), 1, "{m:?}");
+    assert!(m[0].contains("'nope'"), "{m:?}");
+    assert_eq!(chain_unresolved("h.nope.severity < 3").len(), 1);
+}
+
+#[test]
+fn an_inherited_member_is_found() {
+    assert!(chain_unresolved("h.s.severity < 3 and h.s.extra < 1").is_empty());
+}
+
+#[test]
+fn a_chain_through_a_redefinition_is_found() {
+    assert!(chain_unresolved("h.rd.added < 3 and h.rd.severity < 3").is_empty());
+}
+
+#[test]
+fn a_library_type_is_resolved_without_false_warnings() {
+    if !have_library() {
+        return;
+    }
+    assert!(chain_unresolved("h.r.severity < 3").is_empty());
+}
+
+#[test]
+fn an_untyped_usage_stays_silent() {
+    assert!(chain_unresolved("h.r.loose.anything < 3").is_empty());
+    assert!(chain_unresolved("h.r.loose.code < 3").is_empty());
+}
+
+#[test]
+fn an_unknown_head_type_stays_silent() {
+    assert!(chain_unresolved("h.u.anything < 3").is_empty());
 }

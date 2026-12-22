@@ -1,6 +1,7 @@
 /** Which system performs each system function (#199): the structure that owns it, else the system it is allocated to. No `vscode` import. */
 import { isStructure } from "../diagram/create.js";
-import type { Element, ModelReader } from "../model/index.js";
+import type { Element } from "../shared/model/types.js";
+import type { ModelReader } from "../shared/model/reader.js";
 import { selectByMetadata } from "./library.js";
 
 const within = (root: Element, el: Element): boolean => root.qualifiedName !== undefined && el.qualifiedName !== undefined && (el.qualifiedName === root.qualifiedName || el.qualifiedName.startsWith(`${root.qualifiedName}::`));

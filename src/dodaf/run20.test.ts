@@ -1,13 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { ModelIndex } from "../model/index.js";
+import { modelOf } from "../../test/support/model.js";
 import { buildAv2, buildOv4, buildSv5a } from "./tables/index.js";
 
 const dir = join(__dirname, "../../test/fixtures/dodaf-run20");
-const index = new ModelIndex();
-index.setDocument("file:///w/DoDAF.sysml", readFileSync(join(dir, "DoDAF.sysml"), "utf8"));
-index.setDocument("file:///w/model.sysml", readFileSync(join(dir, "model.sysml"), "utf8"));
+const index = await modelOf({ ["file:///w/DoDAF.sysml"]: readFileSync(join(dir, "DoDAF.sysml"), "utf8"), ["file:///w/model.sysml"]: readFileSync(join(dir, "model.sysml"), "utf8") });
 const root = index.findByQualifiedName("Model")[0]!;
 
 describe("run 20 (#264)", () => {

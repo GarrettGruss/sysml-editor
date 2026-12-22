@@ -66,8 +66,9 @@ fi
 
 if command -v sha256sum >/dev/null 2>&1; then sum="sha256sum"; else sum="shasum -a 256"; fi
 verify() {
-  expected=$(awk -v f="$1" '$2 == f {print $1}' "$src/SHA256SUMS")
+  expected=$(awk -v f="$1" '$2 == f {print $1}' "$src/SHA256SUMS" | sort -u)
   [ -n "$expected" ] || die "$1 is not listed in SHA256SUMS"
+  [ "$(printf '%s\n' "$expected" | wc -l | tr -d ' ')" = 1 ] || die "$1 is listed in SHA256SUMS with different checksums; refusing to install"
   actual=$($sum "$src/$1" | awk '{print $1}')
   [ "$expected" = "$actual" ] || die "checksum mismatch for $1; refusing to install"
 }

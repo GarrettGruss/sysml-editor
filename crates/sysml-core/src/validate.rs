@@ -179,14 +179,15 @@ impl Validator<'_> {
         for root in self.ws.doc_roots(doc) {
             self.walk_expression_refs(root, &mut refs);
         }
-        for (name, off) in refs {
+        for root in self.ws.doc_roots(doc) {
+            self.walk_tags(root, out);
+        }
+        for (message, off, name) in refs {
             let p = self.lines.pos(off);
             out.push(Diagnostic {
                 code: UNRESOLVED_CODE.to_string(),
                 severity: Severity::Warning,
-                message: format!(
-                    "Unresolved name '{name}' in expression: no element with that name is visible here"
-                ),
+                message,
                 start: p,
                 end: Position {
                     line: p.line,
@@ -194,6 +195,37 @@ impl Validator<'_> {
                 },
                 element: None,
             });
+        }
+    }
+
+    /// A `#Tag` prefix or `@Tag` annotation whose definition is not visible (a DoDAF tag without
+    /// `import DoDAF::*`) is as unresolved as a type name (#709, #817).
+    fn walk_tags(&self, id: Eid, out: &mut Vec<Diagnostic>) {
+        let e = self.el(id);
+        if let Some(src) = self.text.get(e.span.start..e.span.end) {
+            let scope = self.ws.owner(id).unwrap_or(id);
+            for tag in crate::tools::tag_names(src, &e.kind) {
+                if self.r.resolve(&tag, scope).is_some() {
+                    continue;
+                }
+                let p = self.lines.pos(e.span.start);
+                out.push(Diagnostic {
+                    code: UNRESOLVED_CODE.to_string(),
+                    severity: Severity::Warning,
+                    message: format!(
+                        "Unresolved metadata tag '{tag}': no definition with that name is visible here"
+                    ),
+                    start: p,
+                    end: Position {
+                        line: p.line,
+                        column: p.column + utf16_len(&tag) + 1,
+                    },
+                    element: None,
+                });
+            }
+        }
+        for m in self.ws.members(id) {
+            self.walk_tags(m, out);
         }
     }
 
@@ -295,6 +327,41 @@ impl Validator<'_> {
         }
     }
 
+    /// A member named `name` of a sibling usage that redefines `feature` (`part :>> host { ... }`).
+    fn redefinition_member(&self, feature: Eid, name: &str) -> Option<Eid> {
+        let fe = self.el(feature);
+        let fname = fe.name.as_deref()?;
+        let owner = Eid {
+            doc: feature.doc,
+            el: fe.owner? as u32,
+        };
+        for sib in self.ws.members(owner) {
+            let se = self.el(sib);
+            if sib == feature
+                || !se
+                    .redefines
+                    .iter()
+                    .any(|r| unquote_name(r.rsplit("::").next().unwrap_or(r)) == fname)
+            {
+                continue;
+            }
+            let hit = self.ws.members(sib).find(|m| {
+                let x = self.el(*m);
+                x.name.as_deref() == Some(name)
+                    || x.short_name.as_deref() == Some(name)
+                    || (x.name.is_none()
+                        && x.ends.iter().chain(&x.references).any(|r| {
+                            split_chain(r).and_then(|v| v.last().map(|l| unquote_name(l)))
+                                == Some(name.to_string())
+                        }))
+            });
+            if hit.is_some() {
+                return hit;
+            }
+        }
+        None
+    }
+
     /// Check a relationship end written as a plain name or a feature chain (`a.b::c.d`): the
     /// first segment must resolve like a type name, each later segment must be a member of
     /// the previous one (only judged when that element's supertypes are all known).
@@ -375,6 +442,11 @@ impl Validator<'_> {
                     break;
                 }
             }
+            // A sibling `part :>> cur { ... }` adds members to `cur`: the same path resolves
+            // through it as through the redefined feature itself.
+            if found.is_none() {
+                found = self.redefinition_member(cur, &name);
+            }
             match found {
                 Some(m) => cur = m,
                 None if !complete => return,
@@ -419,7 +491,7 @@ impl Validator<'_> {
         false
     }
 
-    fn walk_expression_refs(&self, id: Eid, out: &mut Vec<(String, usize)>) {
+    fn walk_expression_refs(&self, id: Eid, out: &mut Vec<(String, usize, String)>) {
         let e = self.el(id);
         for r in &e.expression_refs {
             let first = split_qualified(&r.name)
@@ -427,19 +499,32 @@ impl Validator<'_> {
                 .next()
                 .unwrap_or_default();
             let first = unquote_name(&first);
-            if self.ws.is_declared_name(&first) {
-                continue;
-            }
             if self.in_scope_names(id, &first) {
                 continue;
             }
-            if self.r.resolve(&r.name, id).is_some() {
+            if let Some(head) = self.r.resolve(&r.name, id) {
+                if let Some(m) = (!self.ws.is_library(id))
+                    .then(|| self.missing_chain_member(head, r.span.end))
+                    .flatten()
+                {
+                    out.push((m.message(), m.offset, m.name));
+                }
+                continue;
+            }
+            if self.ws.is_declared_name(&first) {
                 continue;
             }
             if self.may_be_inherited(&r.name, id, true) {
                 continue;
             }
-            out.push((r.name.clone(), r.span.start));
+            out.push((
+                format!(
+                    "Unresolved name '{}' in expression: no element with that name is visible here",
+                    r.name
+                ),
+                r.span.start,
+                r.name.clone(),
+            ));
         }
         for m in self.ws.members(id) {
             self.walk_expression_refs(m, out);
@@ -514,6 +599,166 @@ impl Validator<'_> {
             }
         }
         false
+    }
+
+    // ------------------------------------------------------------ chain members in expressions
+
+    /// The first member of a feature chain in an expression (`head.a.b`, `head_end` is where the
+    /// head's name ends) that the head's type, its supertypes, redefinitions and library types do
+    /// not have. Silent (`None`) whenever the head, a segment's type or a supertype cannot be
+    /// resolved: a false warning is worse than a miss.
+    fn missing_chain_member(&self, head: Eid, head_end: usize) -> Option<MissingMember> {
+        let mut cur = head;
+        let mut pos = head_end;
+        let bytes = self.text.as_bytes();
+        let mut label = self.el(head).name.clone().unwrap_or_default();
+        loop {
+            if bytes.get(pos) != Some(&b'.') {
+                return None;
+            }
+            let start = pos + 1;
+            let (name, end) = read_member(self.text, start)?;
+            // `a.f(x)` calls a function, `a.b` followed by `::` is a qualified name.
+            if matches!(bytes.get(end), Some(b'(') | Some(b':')) {
+                return None;
+            }
+            let c = self.el(cur);
+            if !(c.is_usage || c.is_definition) || c.kind == "alias" {
+                return None;
+            }
+            match self.member_of(cur, &name) {
+                Lookup::Found(m) => {
+                    cur = m;
+                    pos = end;
+                    label = format!("{label}.{name}");
+                }
+                Lookup::Unknown => return None,
+                Lookup::Missing => {
+                    let types: Vec<String> = c
+                        .type_names
+                        .iter()
+                        .chain(&c.specializes)
+                        .chain(&c.subsets)
+                        .cloned()
+                        .collect();
+                    return Some(MissingMember {
+                        name,
+                        offset: start,
+                        owner: label,
+                        types,
+                    });
+                }
+            }
+        }
+    }
+
+    /// Look `name` up in `el`: its own and nested members, and those of its types, supertypes,
+    /// subsetted and redefined features, library ones included.
+    fn member_of(&self, el: Eid, name: &str) -> Lookup {
+        let mut seen: HashSet<Eid> = HashSet::from([el]);
+        let mut todo = vec![el];
+        while let Some(t) = todo.pop() {
+            let x = self.el(t);
+            // Behaviors, connections, messages and the like bring members (start, done,
+            // payloads, parameters) in ways this lookup does not follow: stay silent.
+            if !CHAIN_KINDS.contains(&x.kind.as_str())
+                && !(x.is_definition && self.ws.is_library(t))
+            {
+                return Lookup::Unknown;
+            }
+            let named = |m: Eid| {
+                let y = self.el(m);
+                y.kind != "import"
+                    && (y.name.as_deref() == Some(name)
+                        || y.short_name.as_deref() == Some(name)
+                        || y.redefines
+                            .iter()
+                            .any(|r| unquote_name(r.rsplit("::").next().unwrap_or(r)) == name)
+                        || (y.name.is_none()
+                            && y.ends.iter().chain(&y.references).any(|r| {
+                                split_chain(r).and_then(|v| v.last().map(|l| unquote_name(l)))
+                                    == Some(name.to_string())
+                            })))
+            };
+            if let Some(m) = self.ws.members(t).find(|m| named(*m)) {
+                return Lookup::Found(m);
+            }
+            if let Some(m) = self.redefinition_member(t, name) {
+                return Lookup::Found(m);
+            }
+            // A usage that names no type at all is typed only by what its kind implies.
+            if x.is_usage
+                && x.type_names.is_empty()
+                && x.specializes.is_empty()
+                && x.subsets.is_empty()
+                && x.redefines.is_empty()
+                && x.references.is_empty()
+            {
+                return Lookup::Unknown;
+            }
+            // A redefinition without a type takes its type from the redefined feature, which
+            // lives in the owner's supertypes: not followed here.
+            if !x.redefines.is_empty() && x.type_names.is_empty() {
+                return Lookup::Unknown;
+            }
+            // An alias or an unusual shape in a member list could hide the name.
+            if self
+                .ws
+                .members(t)
+                .any(|m| matches!(self.el(m).kind.as_str(), "alias") && self.el(m).name.is_none())
+            {
+                return Lookup::Unknown;
+            }
+            // What every feature of this kind specializes without writing it.
+            if !self.ws.is_library(t) {
+                let base = match x.kind.as_str() {
+                    "part" | "part def" => "Parts::Part",
+                    "item" | "item def" => "Items::Item",
+                    "port" | "port def" => "Ports::Port",
+                    _ => "Base::DataValue",
+                };
+                match self.r.resolve(base, t) {
+                    Some(b) => {
+                        // Inside the base type itself (a library definition): not judged.
+                        let mut up = Some(t);
+                        while let Some(o) = up {
+                            if o == b
+                                || (self.el(o).qualified_name.is_some()
+                                    && self.el(o).qualified_name == self.el(b).qualified_name)
+                            {
+                                return Lookup::Unknown;
+                            }
+                            up = self.ws.owner(o);
+                        }
+                        if seen.insert(b) {
+                            todo.push(b);
+                        }
+                    }
+                    None => return Lookup::Unknown,
+                }
+            }
+            for s in x
+                .type_names
+                .iter()
+                .chain(&x.specializes)
+                .chain(&x.subsets)
+                .chain(&x.redefines)
+                .chain(&x.references)
+            {
+                if !is_plain_qualified(s) {
+                    return Lookup::Unknown;
+                }
+                match self.r.resolve(s, t) {
+                    Some(sup) => {
+                        if seen.insert(sup) {
+                            todo.push(sup);
+                        }
+                    }
+                    None => return Lookup::Unknown,
+                }
+            }
+        }
+        Lookup::Missing
     }
 
     // ------------------------------------------------------------ specification rules
@@ -921,3 +1166,75 @@ const CHAIN_KINDS: &[&str] = &[
     "attribute",
     "attribute def",
 ];
+
+enum Lookup {
+    Found(Eid),
+    Missing,
+    Unknown,
+}
+
+pub(crate) struct MissingMember {
+    pub name: String,
+    pub offset: usize,
+    owner: String,
+    types: Vec<String>,
+}
+
+impl MissingMember {
+    fn message(&self) -> String {
+        let ty = if self.types.is_empty() {
+            String::new()
+        } else {
+            format!(" (typed by {})", self.types.join(", "))
+        };
+        format!(
+            "Unresolved name '{}' in expression: it is not a member of '{}'{ty}",
+            self.name, self.owner
+        )
+    }
+}
+
+/// The identifier after a `.` in an expression: a plain or a quoted name. `None` for anything
+/// else (`{`, `?`, `metadata`, a number, a space).
+fn read_member(text: &str, start: usize) -> Option<(String, usize)> {
+    let rest = text.get(start..)?;
+    let mut it = rest.char_indices();
+    let (_, c0) = it.next()?;
+    if c0 == '\'' {
+        let close = rest[1..].find('\'')? + 1;
+        return Some((unquote_name(&rest[..=close]), start + close + 1));
+    }
+    if !(c0.is_alphabetic() || c0 == '_') {
+        return None;
+    }
+    let len = rest
+        .char_indices()
+        .find(|(_, c)| !(c.is_alphanumeric() || *c == '_'))
+        .map_or(rest.len(), |(i, _)| i);
+    let name = &rest[..len];
+    if name == "metadata" {
+        return None;
+    }
+    Some((name.to_string(), start + len))
+}
+
+/// The first unresolved member of a feature chain written after `head_end` in `text` (the head
+/// resolved to `head`); the message names the member and what it was looked up in. Used by
+/// `sysml_set_expression` so it refuses what `sysml check` would warn about.
+pub(crate) fn unresolved_chain_member(
+    ws: &Workspace,
+    r: &Resolver<'_>,
+    text: &str,
+    head: Eid,
+    head_end: usize,
+) -> Option<String> {
+    let lines = Lines::new(text);
+    let v = Validator {
+        ws,
+        r,
+        lines: &lines,
+        text,
+    };
+    v.missing_chain_member(head, head_end)
+        .map(|m| format!("{}.{}", m.owner, m.name))
+}

@@ -16,48 +16,16 @@
       "h": 224
     },
     {
-      "id": "n21",
-      "ref": "StructureToolchain::TsParserGate",
-      "x": 322,
-      "y": 20,
-      "w": 247,
-      "h": 224
-    },
-    {
       "id": "n22",
-      "ref": "PhysicalModel::scripts_parser_gate_rust",
+      "ref": "PhysicalModel::tools_parser_reference_gate",
       "x": 58,
       "y": 401,
       "w": 164,
       "h": 46
     },
     {
-      "id": "n35",
-      "ref": "PhysicalModel::scripts_check_dfa_snapshot",
-      "x": 279,
-      "y": 401,
-      "w": 185,
-      "h": 46
-    },
-    {
-      "id": "n36",
-      "ref": "PhysicalModel::scripts_parser_gate",
-      "x": 504,
-      "y": 401,
-      "w": 135,
-      "h": 46
-    },
-    {
-      "id": "n37",
-      "ref": "PhysicalModel::scripts_parser_bench",
-      "x": 679,
-      "y": 401,
-      "w": 145,
-      "h": 46
-    },
-    {
       "id": "n38",
-      "ref": "PhysicalModel::scripts_reference_dump",
+      "ref": "PhysicalModel::tools_parser_reference_reference",
       "x": 864,
       "y": 401,
       "w": 160,

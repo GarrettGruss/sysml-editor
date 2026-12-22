@@ -2,9 +2,10 @@
  * Attribute columns of the verification matrix: the attributes declared on the definitions of the requirements, and
  * the value of each for a requirement (its own redefinition, else the nearest definition default). No `vscode`, no DOM.
  */
-import type { Element, ModelReader } from "../model/index.js";
-import { isLibraryUri } from "../model/library-uri.js";
-import { isRequirement } from "./relations.js";
+import type { Element } from "../shared/model/types.js";
+import type { ModelReader } from "../shared/model/reader.js";
+import { isLibraryUri } from "../shared/model/library-uri.js";
+import { isRequirement } from "../shared/requirement-kind.js";
 
 /** The index of the quote that closes the string starting at `i` (the end of the text when it never closes). */
 function skipQuoted(s: string, i: number): number {

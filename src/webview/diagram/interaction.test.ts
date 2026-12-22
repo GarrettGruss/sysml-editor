@@ -79,8 +79,10 @@ describe("planMove", () => {
     expect(left.x).toBe(10);
     expect(left.y).toBe(40); // header 30 + padding 10
     const right = planMove(scene(), ["kid"], 900, 900).get("kid")!;
-    expect(right.x + 120).toBeLessThanOrEqual(400 - 10);
-    expect(right.y + 60).toBeLessThanOrEqual(300 - 10);
+    // At the right and bottom the container grows to hold the child (issue 728).
+    const grown = planMove(scene(), ["kid"], 900, 900).get("box")!;
+    expect(right.x + 120).toBeLessThanOrEqual(grown.w! - 10);
+    expect(right.y + 60).toBeLessThanOrEqual(grown.h! - 10);
   });
   it("slides a port along its owner's border and flips sides, staying on the border", () => {
     const down = planMove(scene(), ["port"], 0, 40).get("port")!;
@@ -462,5 +464,29 @@ describe("snap and helper lines in a move", () => {
     expect(r.x).toBe(203);
     expect(r.during).toBeGreaterThan(0);
     expect(r.after).toBe(0);
+  });
+});
+
+describe("parent frame growth (issue 728)", () => {
+  it("grows the parent when a child is dragged past its right and bottom edges", () => {
+    const plan = planMove(scene(), ["kid"], 400, 300, false);
+    const kid = plan.get("kid")!;
+    const box = plan.get("box")!;
+    expect(box.w).toBeGreaterThanOrEqual(kid.x + 120);
+    expect(box.h).toBeGreaterThanOrEqual(kid.y + 60);
+    expect(box.w).toBeGreaterThan(400);
+  });
+  it("commits the grown frame and the moved child as one layout edit, so one undo reverts both", () => {
+    const t = setup();
+    t.ia.pointerDown(t.ptr(150, 200)); t.ia.pointerMove(t.ptr(550, 500)); t.ia.pointerUp(t.ptr(550, 500));
+    expect(t.edits.length).toBe(1);
+    const e = t.edits[0] as Extract<DiagramEdit, { kind: "layout" }>;
+    expect(e.kind).toBe("layout"); // a layout edit: kept in memory until the diagram is saved, no model change
+    expect(e.boxes.map((b) => b.id).sort()).toEqual(["box", "kid"]);
+  });
+  it("still stops a child at the left and top of its parent", () => {
+    const plan = planMove(scene(), ["kid"], -500, -500, false);
+    expect(plan.get("kid")!.x).toBeGreaterThanOrEqual(0);
+    expect(plan.has("box")).toBe(false);
   });
 });

@@ -1,12 +1,14 @@
 import { describe, expect, test } from "vitest";
-import { ModelIndex } from "../model/index.js";
+import { modelOf } from "../../test/support/model.js";
 import { planTreeDrop } from "./drop.js";
 import { nodeForElement } from "./tree-model.js";
 
 const URI = "file:///w/m.sysml";
+const index = await modelOf({ [URI]: "package P { part def A; part def B { part x : A; } package Q; }" });
+const reqIndex = await modelOf({
+  [URI]: "package P { part def Person; requirement def R { subject s : Person; } requirement r : R; requirement plain; requirement def Other { subject t : Person; } }",
+});
 function setup() {
-  const index = new ModelIndex();
-  index.setDocument(URI, "package P { part def A; part def B { part x : A; } package Q; }");
   const node = (qn: string) => nodeForElement(index, index.findByQualifiedName(qn)[0]!)!;
   return { index, node };
 }
@@ -34,10 +36,8 @@ describe("planTreeDrop", () => {
     expect(planTreeDrop(s.index, ["P::A"], s.node("P::Q"), ["file:///w"])).toMatchObject({ ok: false, reason: expect.stringContaining("read-only") });
   });
   test("refuses a subject dropped into a requirement usage that inherits one", () => {
-    const index = new ModelIndex();
-    index.setDocument(URI, "package P { part def Person; requirement def R { subject s : Person; } requirement r : R; requirement plain; requirement def Other { subject t : Person; } }");
-    const node = (qn: string) => nodeForElement(index, index.findByQualifiedName(qn)[0]!)!;
-    expect(planTreeDrop(index, ["P::Other::t"], node("P::r"))).toMatchObject({ ok: false, reason: expect.stringContaining("inherits a subject") });
-    expect(planTreeDrop(index, ["P::Other::t"], node("P::plain"))).toMatchObject({ ok: true });
+    const node = (qn: string) => nodeForElement(reqIndex, reqIndex.findByQualifiedName(qn)[0]!)!;
+    expect(planTreeDrop(reqIndex, ["P::Other::t"], node("P::r"))).toMatchObject({ ok: false, reason: expect.stringContaining("inherits a subject") });
+    expect(planTreeDrop(reqIndex, ["P::Other::t"], node("P::plain"))).toMatchObject({ ok: true });
   });
 });

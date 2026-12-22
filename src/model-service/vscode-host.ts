@@ -2,19 +2,21 @@
 import { isFileGone } from "../diagram/file-gone.js";
 import * as vscode from "vscode";
 import { logEvent, noopLogger, type Logger } from "../logger.js";
-import { applyEdits, groupByUri, sourceMatches, type DiagramUpdate, type LoadedDiagram, type PlanSource, type TextEdit } from "../edit/index.js";
+import { groupByUri } from "../shared/edit/text.js";
+import { sourceMatches } from "../shared/edit/hash.js";
+import { type DiagramUpdate, type PlanSource, type TextEdit } from "../shared/edit/types.js";
+import { type LoadedDiagram } from "../shared/edit/rename.js";
 import type { DiagramEditorProvider } from "../diagram/diagram-editor.js";
 import type { DiagramFiles } from "../diagram/commands.js";
-import { parseDiagram } from "../diagram/format.js";
+import { parseDiagram } from "../shared/diagram-format.js";
 import { forceOnText } from "../diagram/session.js";
 import { makeSourceMapper } from "../diagram/resolve.js";
 import { writeDiagramFile } from "../diagram/write-uri.js";
-import { uriKey } from "../workspace/uri-key.js";
-import type { WorkspaceModel } from "../workspace/workspace-model.js";
-import type { ModelReader } from "../model/index.js";
+import { uriKey } from "../uri-key.js";
+import type { ModelReader } from "../shared/model/reader.js";
 import type { DiagramChange } from "./diagram-changes.js";
 import { libraryFolderUris } from "../tree/filters.js";
-import { makeExcludeFilter } from "../workspace/exclude.js";
+import { makeExcludeFilter } from "../util/exclude.js";
 import type { ApplyOutcome, ForceOutcome, ModelHost, ModelService, OpFailure, OpOk } from "./service.js";
 import { reportMessage } from "../ui-messages.js";
 import { isInside } from "../client/reverse-requests.js";
@@ -25,8 +27,6 @@ const encoder = new TextEncoder();
 const nameOf = (uri: string) => decodeURIComponent(uri.split(/[?#]/, 1)[0]!.split("/").pop() ?? uri);
 
 export class VsCodeModelHost implements ModelHost {
-  readonly index;
-  private readonly serverReader: boolean;
   /** Set by the extension once the service exists (undo entries call back into it). */
   service?: ModelService;
   /** With `sysml.core` rust: the server's edit planner (`model/plan`); the plans it returns are applied by `applyAndSave`. */
@@ -49,48 +49,30 @@ export class VsCodeModelHost implements ModelHost {
         await new Promise((r) => setTimeout(r, 25));
       }
     }
-    await this.reader.settled();
-  }
-  /** Plans made by the TypeScript planner while the Rust core is on (there must be none). */
-  localPlans: string[] = [];
-  serverPlanCount(): number | undefined {
-    return this.planner?.count;
-  }
-  noteLocalPlan(description: string): void {
-    this.localPlans.push(description);
-    this.log(`rust core: an edit was planned by the TypeScript planner: ${description}`);
+    await this.index.settled();
   }
 
   constructor(
-    private readonly model: WorkspaceModel,
     private readonly diagrams: DiagramEditorProvider,
     private readonly files: DiagramFiles,
     private readonly log: (m: string) => void = () => {},
     private readonly logger: Logger = noopLogger,
-    /** What the host reads (the server's model with `sysml.core` rust); writes go to the TypeScript index. */
-    readonly reader: ModelReader = model.index,
-  ) {
-    this.index = model.index;
-    this.serverReader = reader !== model.index;
-  }
+    /** What the host reads: the server's model. */
+    readonly index: ModelReader,
+  ) {}
 
   async sync(): Promise<void> {
-    // With a server reader (sysml.core rust) the model follows the editors through document sync: wait for it, and leave the TypeScript index (which this would build) alone.
-    if (this.serverReader) {
-      await this.reader.settled();
-      return;
-    }
-    for (const d of vscode.workspace.textDocuments) {
-      if (d.isClosed || d.uri.scheme !== "file" || !d.uri.path.toLowerCase().endsWith(".sysml")) continue;
-      const key = uriKey(d.uri);
-      if (this.index.getDocument(key)) this.index.setDocument(key, d.getText());
-    }
+    // The model follows the editors through document sync: wait for the server's model to catch up.
     await this.index.settled();
   }
 
   /** With a server reader: the next `sync()` waits until the server's model has (or has dropped) this file. */
   private expectFile(uri: string, present: boolean): void {
-    (this.reader as { expectFiles?(created: string[], removed: string[]): void }).expectFiles?.(present ? [uri] : [], present ? [] : [uri]);
+    (this.index as { expectFiles?(created: string[], removed: string[]): void }).expectFiles?.(present ? [uri] : [], present ? [] : [uri]);
+  }
+
+  openDiagramText(uri: string): string | undefined {
+    return this.diagrams.openContents().find((d) => d.uri === uri)?.text;
   }
 
   async currentText(uri: string): Promise<string | undefined> {
@@ -151,15 +133,13 @@ export class VsCodeModelHost implements ModelHost {
   }
 
   /** Plans on the server, naming the version of every open document so a plan made against older text is rejected. */
-  get serverPlan(): ModelHost["serverPlan"] {
-    const planner = this.planner;
-    return planner ? (intent, diagrams) => planner.plan(intent, diagrams) : undefined;
-  }
+  serverPlan: ModelHost["serverPlan"] = async (intent, diagrams) =>
+    this.planner ? this.planner.plan(intent, diagrams) : { ok: false, reason: "The SysML server is not running, so nothing was changed." };
 
-  get serverPreview(): ModelHost["serverPreview"] {
-    const planner = this.planner;
-    return planner ? (params) => planner.preview(params) : undefined;
-  }
+  serverPreview: ModelHost["serverPreview"] = async (params) => {
+    if (!this.planner) throw new Error("The SysML server is not running.");
+    return this.planner.preview(params);
+  };
 
   libraryFolders(): string[] {
     const roots = (vscode.workspace.workspaceFolders ?? []).map((f) => ({ name: f.name, uri: uriKey(f.uri) }));
@@ -215,8 +195,12 @@ export class VsCodeModelHost implements ModelHost {
     return this.diagrams.openUris().map((uri) => ({ uri, doc: this.diagrams.openDocument(vscode.Uri.parse(uri))?.state.doc }));
   }
 
-  async followOpenDiagram(uri: string, text: string): Promise<boolean> {
+  async followOpenDiagram(uri: string, text: string): Promise<false | { change?: DiagramChange }> {
     return this.diagrams.followPlannedUpdate(vscode.Uri.parse(uri), text);
+  }
+
+  async followOpenDiagramItems(uri: string, items: { nodes: readonly string[]; edges: readonly string[] }): Promise<false | { change?: DiagramChange }> {
+    return this.diagrams.followPlannedItems(vscode.Uri.parse(uri), items);
   }
 
   async writeDiagramFiles(updates: readonly DiagramUpdate[]): Promise<void> {
@@ -241,8 +225,7 @@ export class VsCodeModelHost implements ModelHost {
     for (const f of files) {
       await vscode.workspace.fs.writeFile(vscode.Uri.parse(f.uri), encoder.encode(f.text));
       this.expectFile(f.uri, true);
-      // With a server reader the Rust server learns of the file from the file watcher; the TypeScript index is not built.
-      if (!this.serverReader) this.index.setDocument(f.uri, f.text);
+      // The Rust server learns of the file from the file watcher.
     }
   }
 
@@ -254,7 +237,6 @@ export class VsCodeModelHost implements ModelHost {
         this.log(`removing ${uri} failed: ${String(e)}`);
       }
       this.expectFile(uri, false);
-      if (!this.serverReader) this.index.removeDocument(uri);
     }
   }
 

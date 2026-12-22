@@ -2,7 +2,7 @@
  * The DoDAF 2.02 view mapping as data (design D77) and the UAF-to-DoDAF name table (D85).
  * Titles checked against the DoDAF 2.02 view definitions. No `vscode` import.
  */
-import type { DiagramKind } from "../diagram/format.js";
+import type { DiagramKind } from "../shared/diagram-format.js";
 
 export const VIEW_IDS = [
   "AV-1", "AV-2", "CV-1", "CV-2", "OV-1", "OV-2", "OV-4", "OV-5a", "OV-5b", "OV-6c", "SV-1", "SV-2", "SV-4", "SV-5a", "SV-10c", "StdV-1", "DIV-2",

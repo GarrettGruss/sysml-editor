@@ -13,9 +13,9 @@ const MODEL = `package Model {
 `;
 const DIAGRAM = JSON.stringify({ version: 1, kind: "general", root: "Model", sources: ["m.sysml"], nodes: [{ id: "n1", ref: "Model::Vehicle", x: 10, y: 20 }], edges: [] });
 
-function setup() {
+async function setup() {
   const host = new FakeHost();
-  host.addDocument(URI, MODEL);
+  await host.addDocument(URI, MODEL);
   host.addDiagram("file:///w/d.sysmld", DIAGRAM, true);
   const svc = new ModelService(host);
   const q = (qn: string) => host.index.findByQualifiedName(qn)[0]!;
@@ -28,7 +28,7 @@ const ok = (r: { ok: boolean }): OpOk => {
 
 describe("ModelService.duplicate", () => {
   test("saves the copy at once, reports it, and one undo removes it", async () => {
-    const { host, svc, q } = setup();
+    const { host, svc, q } = await setup();
     const r = ok(await svc.duplicate([q("Model::Vehicle")]));
     expect(host.buffers.get(URI)).toContain("part def Vehicle_copy {");
     expect(host.disk.get(URI)).toBe(host.buffers.get(URI));
@@ -39,7 +39,7 @@ describe("ModelService.duplicate", () => {
   });
 
   test("a multi-selection is one operation", async () => {
-    const { host, svc, q } = setup();
+    const { host, svc, q } = await setup();
     ok(await svc.duplicate([q("Model::Vehicle"), q("Model::Engine")]));
     expect(host.applied).toHaveLength(1);
     const t = host.buffers.get(URI)!;
@@ -48,14 +48,14 @@ describe("ModelService.duplicate", () => {
   });
 
   test("a refusal changes nothing", async () => {
-    const { host, svc, q } = setup();
+    const { host, svc, q } = await setup();
     const r = await svc.duplicate([q("Model")]);
     expect(r.ok).toBe(false);
     expect(host.buffers.get(URI)).toBe(MODEL);
   });
 
   test("from a diagram the copy gets a node at the given position (the node is written with the model edit, as for every element created from a diagram)", async () => {
-    const { host, svc, q } = setup();
+    const { host, svc, q } = await setup();
     const vehicle = q("Model::Vehicle");
     ok(await svc.duplicate([vehicle], {}, { diagram: "file:///w/d.sysmld" }, new Map([[vehicle, { x: 40, y: 50 }]])));
     const nodes = host.diagramMemory.get("file:///w/d.sysmld")!.nodes;
@@ -65,7 +65,7 @@ describe("ModelService.duplicate", () => {
 
   test("each copy gets the position and parent of its own original, whatever the owners and the order", async () => {
     const host = new FakeHost();
-    host.addDocument(URI, `package Model {
+    await host.addDocument(URI, `package Model {
   part def Engine;
   part car { part a; part b; }
   part x;
@@ -86,7 +86,7 @@ describe("ModelService.duplicate", () => {
   });
 
   test("an element selected with its owner gets no node of its own", async () => {
-    const { host, svc, q } = setup();
+    const { host, svc, q } = await setup();
     const vehicle = q("Model::Vehicle");
     const engine = q("Model::Vehicle::engine");
     ok(await svc.duplicate([engine, vehicle], {}, { diagram: "file:///w/d.sysmld" }, new Map([[engine, { x: 5, y: 5, parentNode: "n1" }], [vehicle, { x: 70, y: 80 }]])));

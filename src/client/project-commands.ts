@@ -5,12 +5,12 @@ import * as vscode from "vscode";
 import { registerCommand } from "../command-events.js";
 import { showError, showInfo } from "../ui-messages.js";
 import type { RustClient } from "./index.js";
-import { initArgs } from "./project-options.js";
+import { defaultProjectName, initArgs } from "./project-options.js";
 
 export function registerProjectCommands(rust: RustClient | undefined): vscode.Disposable {
   return registerCommand("sysml.initProject", async (arg?: unknown) => {
     if (!rust) {
-      void showError("Initialise SysML Project needs sysml.core set to rust or compare.");
+      void showError("Initialise SysML Project needs the sysml language server, which is not running.");
       return undefined;
     }
     const folders = vscode.workspace.workspaceFolders ?? [];
@@ -23,7 +23,7 @@ export function registerProjectCommands(rust: RustClient | undefined): vscode.Di
       dir = folders.length === 1 ? folders[0]!.uri.fsPath : (await vscode.window.showQuickPick(folders.map((f) => ({ label: f.name, description: f.uri.fsPath })), { title: "Folder to initialise" }))?.description;
       if (!dir) return undefined;
     }
-    const name = await vscode.window.showInputBox({ title: "Project name", value: path.basename(dir), prompt: "The [project].name written to sysml.toml" });
+    const name = await vscode.window.showInputBox({ title: "Project name", value: defaultProjectName(path.basename(dir)), prompt: "The [project].name written to sysml.toml" });
     if (name === undefined) return undefined;
     const infer = await vscode.window.showQuickPick(["Include every .sysml file", "Infer [scope].include globs from the existing files"], { title: "Scope" });
     if (infer === undefined) return undefined;

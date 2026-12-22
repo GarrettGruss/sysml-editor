@@ -158,7 +158,9 @@ impl Hub {
             && args["plan"].as_bool() != Some(true)
             && args["addLibrary"].as_bool() != Some(true);
         let ui = name.starts_with("sysml_ui_") || draws_images;
-        let out = (!ui).then(|| server.tool(name, &args, Self::trusted(server)));
+        // The diagrams open in the editor, as it holds them now (the tool plans against these, not the files on disk).
+        let open = crate::open_diagrams(params);
+        let out = (!ui).then(|| server.tool(name, &args, Self::trusted(server), &open));
         let editor_only = ui
             || out
                 .as_ref()

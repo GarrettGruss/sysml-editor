@@ -62,12 +62,28 @@ describe("gradeWorkspace", () => {
     expect(g.checks.find(byId("links-resolve"))!.details).toEqual(["images/missing.svg: missing", "images/empty.svg: empty"]);
   });
 
+  it("resolves DoDAF names when the workspace has no copy of the DoDAF library", async () => {
+    const d = ws();
+    writeFileSync(join(d, "M.sysml"), "package M { private import DoDAF::*; #Capability part def Rescue; }");
+    expect((await gradeWorkspace(d)).checks.find(byId("unresolved-zero"))!.details).toEqual([]);
+  });
+
   it("fails links-resolve for image links to missing files and for image-not-exported notes (#214)", async () => {
     const d = ws();
     mkdirSync(join(d, "docs/dodaf/images"), { recursive: true });
     writeFileSync(join(d, "docs/dodaf/M.md"), doc(["AV-1"], "![a](images/OV-1.svg)\n\n_Image not exported: No diagram file_\n"));
     const g = await gradeWorkspace(d);
     expect(g.checks.find(byId("links-resolve"))!.details).toEqual(["images/OV-1.svg: missing", "No diagram file: image not exported"]);
+  });
+
+  it("checks that a linked .sysmld exists and parses as a diagram (#686)", async () => {
+    const d = ws();
+    mkdirSync(join(d, "docs/dodaf"), { recursive: true });
+    writeFileSync(join(d, "M-OV-1.sysmld"), "not json");
+    writeFileSync(join(d, "M-OV-2.sysmld"), structureDiagram());
+    writeFileSync(join(d, "docs/dodaf/M.md"), doc(["AV-1"], "![a](../../M-OV-1.sysmld)\n\n![b](../../M-OV-2.sysmld)\n"));
+    const g = await gradeWorkspace(d);
+    expect(g.checks.find(byId("diagram-links-parse"))!.details).toEqual(["../../M-OV-1.sysmld: does not parse"]);
   });
 
   it("checks the SV-1 structure diagram for a composition edge (#187)", async () => {

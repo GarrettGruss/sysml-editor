@@ -121,6 +121,7 @@ pub fn element_referenced_names(e: &Element, out: &mut std::collections::HashSet
         &e.redefines,
         &e.references,
         &e.ends,
+        &e.payload_types,
     ] {
         for t in list {
             add(t);
@@ -505,6 +506,8 @@ fn kind_override(n: &str) -> Option<&'static str> {
         "DefaultReferenceUsage" | "ReferenceUsage" => "ref",
         "PerformActionUsage" => "perform",
         "FlowUsage" => "flow",
+        // `message from a to b` without `of`: the kind is `message` whatever the optional parts (#837).
+        "Message" => "message",
         "SuccessionFlowUsage" => "succession flow",
         "AllocationUsage" => "allocation",
         "EnumeratedValue" => "enum",

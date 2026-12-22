@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { ModelIndex } from "../model/index.js";
+import { modelOf } from "../../test/support/model.js";
 import { FakeHost } from "../model-service/fake-host.js";
 import { ModelService } from "../model-service/service.js";
 import { RequirementsController } from "./controller.js";
@@ -24,9 +24,10 @@ const MODEL = `package P {
 }
 `;
 const editable = () => true;
+const ix = await modelOf({ [URI]: MODEL }, { library: false });
+const releaseText = readFileSync(new URL("../../fixtures/sysml-v2-release/sysml/src/examples/Variability Examples/VehicleVariabilityModel.sysml", import.meta.url), "utf8");
+const releaseModel = await modelOf({ "file:///w/v.sysml": releaseText });
 function setup() {
-  const ix = new ModelIndex();
-  ix.setDocument(URI, MODEL);
   return { ix, q: (qn: string) => ix.findByQualifiedName(qn)[0]! };
 }
 
@@ -67,9 +68,7 @@ describe("buildConfigurations", () => {
     expect(t.rows.filter((r) => r.variation).every((r) => !r.canChoose && r.reason)).toBe(true);
   });
   test("reads the example model of the release", () => {
-    const text = readFileSync(new URL("../../fixtures/sysml-v2-release/sysml/src/examples/Variability Examples/VehicleVariabilityModel.sysml", import.meta.url), "utf8");
-    const ix = new ModelIndex();
-    ix.setDocument("file:///w/v.sysml", text);
+    const ix = releaseModel;
     const root = ix.findByQualifiedName("VehicleVariabilityModel::'100% Model'::vehicle4Cyl")[0];
     expect(root, "vehicle4Cyl").toBeDefined();
     const t = buildConfigurations(ix, root!, editable);
@@ -79,9 +78,9 @@ describe("buildConfigurations", () => {
 });
 
 describe("the setVariant intent", () => {
-  function controller() {
+  async function controller() {
     const host = new FakeHost();
-    host.addDocument(URI, MODEL);
+    await host.addDocument(URI, MODEL);
     const service = new ModelService(host);
     const ui = { confirm: async () => true, pickOne: async () => undefined, pickMany: async () => undefined, pickVerification: async () => undefined, inputName: async () => undefined, report: () => {} };
     const ctl = new RequirementsController(service, host.index, ui, { revealInTree: () => {}, goToText: () => {}, showInDiagram: () => {} }, () => "P::config");
@@ -89,7 +88,7 @@ describe("the setVariant intent", () => {
     return { host, ctl, row };
   }
   test("choosing and clearing a variant is a model edit, saved at once", async () => {
-    const { host, ctl, row } = controller();
+    const { host, ctl, row } = await controller();
     expect((await ctl.handle({ type: "setVariant", rootQn: "P::config", point: "engine", variant: "four" })).ok).toBe(true);
     expect(host.disk.get(URI)).toContain("part config :> family");
     expect(host.disk.get(URI)).toContain(":>> engine = engine::four");
@@ -99,7 +98,7 @@ describe("the setVariant intent", () => {
     expect(row("engine").choice).toBeUndefined();
   });
   test("refuses a variant that is not one, a point that is not a variation and a definition", async () => {
-    const { host, ctl } = controller();
+    const { host, ctl } = await controller();
     expect((await ctl.handle({ type: "setVariant", rootQn: "P::config", point: "engine", variant: "nine" })).ok).toBe(false);
     expect((await ctl.handle({ type: "setVariant", rootQn: "P::config", point: "engine.cylinder", variant: "x" })).ok).toBe(false);
     expect((await ctl.handle({ type: "setVariant", rootQn: "P::Vehicle", point: "engine", variant: "four" })).ok).toBe(false);

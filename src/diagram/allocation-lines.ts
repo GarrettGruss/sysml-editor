@@ -6,7 +6,9 @@
  * itself (`alloc_record.rs`); this is the TypeScript counterpart. The TypeScript model has no element
  * IDs, so `.sysml/ids.json` is read here: an entry's `path` is the owner-ID chain and then the name.
  */
-import { isLibraryUri, type Element, type ModelReader } from "../model/index.js";
+import { isLibraryUri } from "../shared/model/library-uri.js";
+import { type Element } from "../shared/model/types.js";
+import { type ModelReader } from "../shared/model/reader.js";
 
 /** Value of `key = "..."` in a block, unescaped. */
 function field(block: string, key: string): string | undefined {

@@ -128,6 +128,8 @@ export interface RequirementsState {
   configurations?: ConfigurationsVM;
   /** Why the scope cannot be shown (no such package, file without a package), when it cannot. */
   problem?: string;
+  /** The host can write the document as Markdown (the server is available and the scope is a package); the button is hidden otherwise (#817). */
+  canExportDocument?: boolean;
 }
 
 /** What the webview asks the host to do. */
@@ -162,7 +164,9 @@ export type Intent =
   /** Choose the variant of a variation point of the configurations table's root (a usage); without `variant` the choice is cleared. */
   | { type: "setVariant"; rootQn: string; point: string; variant?: string }
   /** Write the matrix as CSV or Markdown to a file the user chooses. */
-  | { type: "exportMatrix"; format: "csv" | "markdown"; attributes?: string[] };
+  | { type: "exportMatrix"; format: "csv" | "markdown"; attributes?: string[] }
+  /** Write the document as Markdown (never truncated, with a header line) to a file the user chooses. */
+  | { type: "exportDocument"; format: "markdown" };
 
 export type Gesture = RequirementsGesture;
 
@@ -201,7 +205,7 @@ export interface RequirementsMetrics {
     toc: { number: string; heading: string; level: number; kind: string; qn: string }[];
     appendixLetters: string[];
     paragraphs: { section: string; text: string; lists: number; links: number }[];
-    items: { section: string; id: string; name: string; text: string; number: string; owner: string; collapsed: boolean; visible: boolean; trace: string; status: string; parts: string[] }[];
+    items: { qn?: string; selected?: boolean; section: string; id: string; name: string; text: string; number: string; owner: string; collapsed: boolean; visible: boolean; trace: string; status: string; parts: string[] }[];
     rootBlocks: number;
     /** Heading of the document (the owner) and whether it is editable. */
     heading: string;
@@ -211,7 +215,7 @@ export interface RequirementsMetrics {
   };
   matrix: {
     /** The drawn rows: the requirement cell's id and name, and the texts of the other cells. */
-    rows: { qn: string; kind: "section" | "requirement"; number: string; depth: number; id: string; satisfiedBy: string[]; usages: string; method: string; verifiedBy: string[]; status: string; links: string[]; selected: boolean }[];
+    rows: { qn: string; kind: "section" | "requirement"; number: string; depth: number; id: string; text?: string; satisfiedBy: string[]; usages: string; method: string; verifiedBy: string[]; status: string; links: string[]; selected: boolean }[];
     filter: string;
     /** Rows nest by ownership (default) or the table is flat. */
     hierarchy: boolean;

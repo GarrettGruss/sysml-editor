@@ -72,14 +72,6 @@
       "y": 390,
       "w": 295,
       "h": 46
-    },
-    {
-      "id": "n9",
-      "ref": "SysMLEditorComponents::CiWorkflow::nightlyCompare",
-      "x": 20,
-      "y": 167,
-      "w": 332,
-      "h": 46
     }
   ],
   "edges": [
@@ -180,29 +172,6 @@
         {
           "x": 536,
           "y": 413
-        }
-      ]
-    },
-    {
-      "id": "e5",
-      "locator": {
-        "owner": "SysMLEditorRequirements::ModelSynchronization",
-        "kind": "satisfy",
-        "ends": [
-          "modelSynchronizationCapability::coreSelectionAndParity",
-          "SysMLEditor::toolchain::ci::nightlyCompare"
-        ]
-      },
-      "source": "n9",
-      "target": "n4",
-      "points": [
-        {
-          "x": 352,
-          "y": 190
-        },
-        {
-          "x": 544,
-          "y": 190
         }
       ]
     }

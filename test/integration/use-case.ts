@@ -71,6 +71,45 @@ export function useCaseTests(c: Ctx): Test[] {
   const undo = () => vscode.commands.executeCommand("undo");
 
   return [
+    ["Cross-file references survive a reload of the target's file: a use case diagram over two files keeps its actor and include lines after the other file changes (#886)", async () => {
+      const a = "tmp-xa.sysml", b = "tmp-xb.sysml", diagram = "tmp-xb.sysmld";
+      const model = (more = "", note = "") => `package XA {\n${more}  part def Driver;\n  part def Passenger;\n  part def Car;\n${note}}\n`;
+      writeFileSync(uriOf(a).fsPath, model());
+      writeFileSync(uriOf(b).fsPath, "package XB {\n  private import XA::*;\n  use case def Park;\n  use case def Drive {\n    subject car : Car;\n    actor driver : Driver;\n    actor passenger : Passenger;\n    include use case park : Park;\n  }\n}\n");
+      // The ids name the elements, so the expected edges read as what they are.
+      const refs = { Drive: "XB::Drive", Park: "XB::Park", Driver: "XA::Driver", Passenger: "XA::Passenger", Car: "XA::Car" };
+      writeFileSync(uriOf(diagram).fsPath, JSON.stringify({ version: 1, kind: "general", root: "XB::Drive", sources: [a, b], nodes: Object.entries(refs).map(([id, ref]) => ({ id, ref })), edges: [] }, null, 2) + "\n");
+      try {
+        await vscode.workspace.openTextDocument(uriOf(a));
+        await vscode.workspace.openTextDocument(uriOf(b));
+        await waitFor(() => api.model.index.findByQualifiedName("XB::Drive").length > 0 && api.model.index.findByQualifiedName("XA::Driver").length > 0, 300000, "XA and XB are in the model");
+        const read = async () => {
+          const d = JSON.parse((await viaMcp(api, "sysml_read_diagram", { path: diagram })).text) as { edges: { relationship?: string; source: string; target: string }[]; unresolved: unknown[] };
+          assert.deepStrictEqual(d.unresolved, []);
+          return d.edges.map((e) => `${e.relationship} ${e.source} -> ${e.target}`).sort();
+        };
+        const expected = ["association Drive -> Driver", "association Drive -> Passenger", "include Drive -> Park"];
+        const check = (when: string) => c.eventually(async () => assert.deepStrictEqual(await read(), expected), `the actor and include lines are drawn ${when}`);
+        await check("at first");
+        // Text only, then an element above the targets (they move), then back.
+        for (const [when, text] of [["after a comment in the other file", model("", "  // note\n")], ["after the targets moved", model("  part def Extra;\n")], ["after the file is as it was", model()]] as const) {
+          const doc = await vscode.workspace.openTextDocument(uriOf(a));
+          const edit = new vscode.WorkspaceEdit();
+          edit.replace(uriOf(a), new vscode.Range(0, 0, doc.lineCount, 0), text);
+          const revision = api.model.index.revision;
+          await vscode.workspace.applyEdit(edit);
+          await doc.save();
+          // The lines are read after the other file was reloaded, not before it.
+          await waitFor(() => api.model.index.revision > revision, 60000, `the model is reloaded ${when}`);
+          await check(when);
+        }
+      } finally {
+        await vscode.commands.executeCommand("workbench.action.closeAllEditors");
+        for (const f of [a, b, diagram]) rmSync(uriOf(f).fsPath, { force: true });
+        await sleep(150);
+      }
+    }],
+
     ["Use cases: the palette adds an actor to a use case node and the Include tool writes include use case, each saved at once with one undo", scenario("UcPal", async ({ model, diagram }) => {
       const original = onDisk(model);
       await api.diagram.open(uriOf(diagram));

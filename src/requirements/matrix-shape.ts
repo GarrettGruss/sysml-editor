@@ -31,6 +31,8 @@ export interface MatrixRow {
   status?: MatrixStatus;
   /** Values of the attribute columns (`MatrixVM.attributeColumns`): the requirement's redefined value, else the definition default. A column without a value is absent. Left out when there are none. */
   attributes?: Record<string, string>;
+  /** Requirement rows only: the requirement's doc text, as the document view shows it. Left out when there is none. */
+  text?: string;
   editable: boolean;
 }
 

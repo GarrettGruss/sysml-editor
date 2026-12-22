@@ -1,9 +1,13 @@
 /** Creating diagrams from the model and adding elements to them. No `vscode` import. */
-import { analyze, interactionOf, isActionNode, isActionLike, isStateKind, isStateNode, isLibraryUri, ownsMessages, syntheticMembers, isVirtualKind, type Element, type ModelReader } from "../model/index.js";
+import { analyze, interactionOf, isActionNode, isActionLike, isStateKind, isStateNode, ownsMessages, syntheticMembers, isVirtualKind } from "../shared/model/behavior.js";
+import { isLibraryUri } from "../shared/model/library-uri.js";
+import { type Element } from "../shared/model/types.js";
+import { type ModelReader } from "../shared/model/reader.js";
 import { isVisible } from "../tree/tree-model.js";
-import type { DiagramDocument, DiagramEdge, DiagramKind, DiagramNode } from "./format.js";
+import type { DiagramDocument, DiagramEdge, DiagramKind, DiagramNode } from "../shared/diagram-format.js";
 import { endElement, relationOf } from "./relations.js";
-import { makeSourceMapper, ownedCandidates, resolveReference, referenceFor, referenceKey, resolveDiagram, type Resolution, type ResolveOptions, type SourceMapper } from "./resolve.js";
+import { makeSourceMapper, ownedCandidates, resolveReference, referenceFor, resolveDiagram, type Resolution, type ResolveOptions, type SourceMapper } from "./resolve.js";
+import { referenceKey } from "../shared/reference-key.js";
 
 export interface CreateOptions {
   /** Restrict the members shown to these qualified names (the root is always shown). */
@@ -28,10 +32,15 @@ export function diagramKindsFor(element: Element): DiagramKind[] {
   const kinds: DiagramKind[] = ["general"];
   if (isStructure(element)) kinds.push("interconnection");
   kinds.push("requirements");
-  if (isActionLike(element) && element.qualifiedName !== undefined) kinds.push("actionFlow");
+  if ((isActionLike(element) || performsActions(element)) && element.qualifiedName !== undefined) kinds.push("actionFlow");
   if (isStateKind(element.kind) && element.qualifiedName !== undefined) kinds.push("stateTransition");
   if (ownsMessages(element)) kinds.push("sequence");
   return kinds;
+}
+
+/** Whether a part, item or other structure owns `perform` or other action steps: an Action Flow View of it shows what it performs (#768). */
+export function performsActions(e: Element): boolean {
+  return isStructure(e) && e.members.some(isActionNode);
 }
 
 const STRUCTURE_KEYWORDS = new Set(["part", "item", "interface", "connection"]);
@@ -47,7 +56,7 @@ export function isStructure(e: Element): boolean {
 export function rootProblem(kind: DiagramKind, element: Element): string | undefined {
   const what = `${element.kind}${element.name !== undefined ? ` '${element.name}'` : ""}`;
   if (kind === "interconnection" && !isStructure(element)) return `An Interconnection View needs a part, item, interface or connection definition or usage as its root; ${what} is none of these.`;
-  if (kind === "actionFlow" && !isActionLike(element)) return `An Action Flow View needs an action or an action definition as its root; ${what} is neither.`;
+  if (kind === "actionFlow" && !isActionLike(element) && !performsActions(element)) return `An Action Flow View needs an action, an action definition, or a part (definition) that performs actions as its root; ${what} is none of these.`;
   if (kind === "stateTransition" && !isStateKind(element.kind)) return `A State Transition View needs a state or a state definition as its root; ${what} is neither.`;
   if (kind === "sequence" && !ownsMessages(element)) return `A Sequence View needs an occurrence, part or interaction that owns messages as its root; ${what} owns no \`message\`.`;
   return undefined;
@@ -112,6 +121,11 @@ export function createDiagram(index: ModelReader, rootQualifiedName: string, kin
   // A use case is an oval: its subject, actors and included use cases stand beside it, connected by lines, not inside it.
   const beside = kind === "general" && (root.kind === "use case" || root.kind === "use case def") ? undefined : rootId;
   for (const m of members.filter((m) => !isRelationship(m))) doc = addElement(doc, index, m, beside, { sourceOf }).doc;
+  if (allow) {
+    // Named elements deeper than the root's direct members (or typed members of a part) stand in the node of their owner (#857).
+    const deeper = [...allow].map((q) => index.findByQualifiedName(q)[0]).filter((e): e is Element => !!e && e !== root && !members.includes(e) && !isRelationship(e) && !isLibraryUri(e.uri));
+    if (deeper.length) doc = addElements(doc, index, deeper, { sourceOf }).doc;
+  }
   if (kind === "requirements") {
     // Requirements the root's relationships refer to, wherever they are declared.
     for (const m of members.filter(isRelationship)) {
@@ -122,9 +136,29 @@ export function createDiagram(index: ModelReader, rootQualifiedName: string, kin
       }
     }
   }
+  if (kind === "requirements" && !allow && root.kind.includes("requirement")) {
+    // A view rooted at a requirement shows what satisfies or verifies it, wherever the statement is owned (#728).
+    const walk = (e: Element): void => {
+      if (e.kind.includes("satisfy") || e.kind.includes("verify")) {
+        const r = relationOf(e, index);
+        const hits = r && endElement(index, r.target, (x) => x === root);
+        const from = r && endElement(index, r.source, (x) => x.qualifiedName !== undefined && !isLibraryUri(x.uri) && !x.kind.includes("package") && !relationOf(x, index));
+        if (hits && from) doc = addElement(doc, index, from, undefined, { sourceOf }).doc;
+      }
+      for (const m of e.members) walk(m);
+    };
+    for (const uri of index.uris()) if (!isLibraryUri(uri)) for (const r of index.getDocument(uri)?.model.roots ?? []) walk(r);
+  }
   // Edges do not change which nodes exist, so resolve once for all relationship ends.
   const resolution = resolveDiagram(doc, index, { sourceOf });
   for (const m of members.filter(isRelationship)) doc = addElement(doc, index, m, undefined, { sourceOf, resolution }).doc;
+  if (kind === "requirements" && !allow && root.kind.includes("requirement")) {
+    const walk = (e: Element): void => {
+      if ((e.kind.includes("satisfy") || e.kind.includes("verify")) && relationOf(e, index)) doc = addElement(doc, index, e, undefined, { sourceOf, resolution }).doc;
+      for (const m of e.members) walk(m);
+    };
+    for (const uri of index.uris()) if (!isLibraryUri(uri)) for (const r of index.getDocument(uri)?.model.roots ?? []) walk(r);
+  }
   return doc;
 }
 
@@ -186,6 +220,29 @@ export function addElement(doc: DiagramDocument, index: ModelReader, element: El
   return { doc: { ...doc, sources, nodes: [...doc.nodes, node] }, id: node.id, added: true };
 }
 
+/**
+ * Points the stored lines of connections, interfaces, bindings, satisfy and verify statements at the nodes their ends name now:
+ * a line added before the nested part or port it joins was drawn sits on the owning node until then (#728, #857).
+ */
+export function refreshEdges(doc: DiagramDocument, index: ModelReader, opts: ResolveOptions = {}): DiagramDocument {
+  const res = resolveDiagram(doc, index, opts);
+  let changed = false;
+  const edges = doc.edges.map((e) => {
+    const el = res.get(e.id);
+    const rel = el && relationOf(el, index);
+    if (!rel || !(rel.kind === "other" || rel.kind === "satisfy" || rel.kind === "verify")) return e;
+    const from = endNode(doc, index, rel.source, { ...opts, resolution: res });
+    const to = endNode(doc, index, rel.target, { ...opts, resolution: res });
+    if (!from || !to || (from === to && rel.source.text !== rel.target.text)) return e;
+    if (e.source === from && e.target === to) return e;
+    changed = true;
+    // The stored route, label place and snap points were drawn for the old ends: the line is routed again.
+    const { points: _p, label: _l, snap: _s, ...rest } = e as DiagramEdge & { snap?: unknown };
+    return { ...rest, source: from, target: to } as DiagramEdge;
+  });
+  return changed ? { ...doc, edges } : doc;
+}
+
 export interface AddedElements {
   doc: DiagramDocument;
   /** Node id for each element that is now on the diagram (added or already there). */
@@ -213,12 +270,14 @@ export function addElements(doc: DiagramDocument, index: ModelReader, elements: 
     const res0 = resolveDiagram(out.doc, index, opts);
     if (out.doc.kind === "interconnection" && element.owner) {
       parent = out.doc.nodes.find((n) => res0.get(n.id) === element.owner)?.id;
-      // A port of a definition sits on the shown usage that is typed by that definition.
-      if (parent === undefined && element.kind === "port") {
-        parent = out.doc.nodes.find((n) => {
+      // A port or part of a definition sits on the shown usage that is typed by that definition (#857).
+      // A part goes inside only when exactly one shown usage is typed by its definition; with several it is not guessed.
+      if (parent === undefined && (element.kind === "port" || element.kind.startsWith("part"))) {
+        const typed = out.doc.nodes.filter((n) => {
           const el = res0.get(n.id);
           return !!el && el.typeNames.some((t) => index.resolve(t, el) === element.owner);
-        })?.id;
+        });
+        parent = element.kind === "port" || typed.length === 1 ? typed[0]?.id : undefined;
       }
     }
     const r = addElement(out.doc, index, element, parent, opts);
@@ -244,5 +303,6 @@ export function addElements(doc: DiagramDocument, index: ModelReader, elements: 
       }
     }
   }
+  out.doc = refreshEdges(out.doc, index, opts);
   return out;
 }

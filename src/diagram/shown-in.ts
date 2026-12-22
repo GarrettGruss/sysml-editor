@@ -1,6 +1,7 @@
 /** Where an element is shown (SR-REL-02): the diagrams and tables that show it. `vscode`-free. */
-import type { Element, ModelReader } from "../model/index.js";
-import type { DiagramDocument } from "./format.js";
+import type { Element } from "../shared/model/types.js";
+import type { ModelReader } from "../shared/model/reader.js";
+import type { DiagramDocument } from "../shared/diagram-format.js";
 import { resolveDiagram, type SourceMapper } from "./resolve.js";
 
 export type ShownIn =

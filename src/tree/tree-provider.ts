@@ -1,24 +1,21 @@
 /** VS Code adapter for the model tree: renders what tree-model.ts computes. */
 import * as vscode from "vscode";
+import { holdSelection } from "./hold-selection.js";
 import { readTreeOptions, TREE_OPTION_KEYS, type TreeOptions } from "./options.js";
 import {
   DEFAULT_TREE_FILTERS, LIBRARIES_ID, TREE_FILTER_KEYS, hideLibraryNodes, isLibrariesNode, libraryFolderUris, librariesChildren, librariesContent, librariesLabel, librariesParent, librariesRoot, readTreeFilters, type TreeFilters,
 } from "./filters.js";
 import { logEvent, noopLogger, type Logger } from "../logger.js";
-import { uriKey } from "../workspace/uri-key.js";
-import type { Element, ModelReader } from "../model/index.js";
+import { uriKey } from "../uri-key.js";
+import type { Element } from "../shared/model/types.js";
+import type { ModelReader } from "../shared/model/reader.js";
 import { planTreeDrop } from "./drop.js";
 import { ELEMENT_MIME } from "../diagram/protocol.js";
 import { PLACEHOLDER_ID, effectiveName, placeholderNode, withPlaceholder, type NewEntryKind } from "./new-entry.js";
 import { RescanScheduler } from "./rescan-scheduler.js";
-import { HIDDEN_FOLDERS_GLOB, makeExcludeFilter, patternsFromObject } from "../workspace/exclude.js";
-import {
-  folderNode,
-  NO_MATCHES_NODE, allChildren, allFolderInfo, buildAllFilter, MAX_AUTO_EXPAND, messageText, tooManyMatchesNode, buildDiagramFilter, buildElementFilter, isMessageNode, keepElementNodes, keepFolderNodes, isExcludedPath,
-  affectedDiagramNodes, affectedFolderNodes, childNodes, diagramChildren, diagramFolderInfo, diagramKindLabel, elementNames, fileChildren, fileName, firstErrorPosition, firstErrorText,
-  diagramRoots, folderChildren, folderInfo, folderParent, folderRoots, isDiagramNode, isErrorNode, isFileNode, isFolderNode, isGroupNode, isLinkNode, isRelationsNode, linkTarget, nodeAtOffset, nodeInfo, resolveNode, elementContextValue, visibleDiagrams, workspaceUris, setMembershipsVisible,
-  type DiagramFilter, type ElementFilter, type FolderChange, type FolderEnv, type ModelNode,
-} from "./tree-model.js";
+import { HIDDEN_FOLDERS_GLOB, makeExcludeFilter, patternsFromObject } from "../util/exclude.js";
+import { folderNode, NO_MATCHES_NODE, allChildren, allFolderInfo, buildAllFilter, MAX_AUTO_EXPAND, messageText, tooManyMatchesNode, buildDiagramFilter, buildElementFilter, isMessageNode, keepElementNodes, keepFolderNodes, isExcludedPath, keepIdentity, revealTarget, affectedDiagramNodes, affectedFolderNodes, childNodes, diagramChildren, diagramFolderInfo, diagramKindLabel, elementNames, fileChildren, fileName, firstErrorPosition, firstErrorText, diagramRoots, folderChildren, folderInfo, folderParent, folderRoots, isDiagramNode, isErrorNode, isFileNode, isFolderNode, isGroupNode, isLinkNode, isRelationsNode, linkTarget, nodeAtOffset, nodeForElement, nodeInfo, resolveNode, elementContextValue, visibleDiagrams, workspaceUris, setMembershipsVisible, type DiagramFilter, type ElementFilter, type FolderEnv, type ModelNode } from "./tree-model.js";
+import { type FolderChange } from "../shared/folder-change.js";
 
 export type TreeFilter = "elements" | "diagrams" | "all";
 const FILTER_KEY = "sysml.treeFilter";
@@ -521,7 +518,7 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
     if (recordAsked) this.fetchSeq.set(key, seq);
     const record = () => recordAsked && this.fetchSeq.get(key) === seq;
     const track = (kids: ModelNode[]) => {
-      if (record()) for (const k of kids) this.handed.set(k.id, k);
+      if (record()) kids = keepIdentity(this.handed, kids);
       return kids;
     };
     if (node?.kind === "placeholder") return [];
@@ -562,7 +559,7 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
     const hide = (kids: ModelNode[]) => hideLibraryNodes(kids, this.libFolders);
     const track = (kids: ModelNode[]) => {
       kids = hide(kids);
-      if (record()) for (const k of kids) this.handed.set(k.id, k);
+      if (record()) kids = keepIdentity(this.handed, kids);
       return kids;
     };
     if (this.filterValue === "diagrams") {
@@ -805,7 +802,7 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
     }
     this.revealTargets.set(node.id, Date.now());
     try {
-      await view.reveal(node, { select: true, focus: false, expand: false });
+      await view.reveal(revealTarget(this.handed, node), { select: true, focus: false, expand: false });
       setTimeout(() => this.revealTargets.delete(node.id), 300);
     } catch (e) {
       this.revealTargets.delete(node.id);
@@ -814,31 +811,39 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
     if (!follow) this.settleReveal(view, node, say);
   }
 
-  /** A refresh just after an explicit reveal drops its selection; reveal again once refreshes stop (for a short while only, and not after the user selected something else). */
+  /** When the tree last asked VS Code to refresh; a reveal is applied once it has been quiet (#776). */
+  private treeChangedAt = Date.now();
+  private readonly trackChanges = this.onDidChangeTreeData(() => { this.treeChangedAt = Date.now(); });
+
+  /** Counts the user's selections outside the tree (diagram, requirements, text); set by the extension. A held reveal stops when it changes. */
+  selectionsOutsideTree: () => number = () => 0;
+
+  /** A refresh around an explicit reveal drops its selection without an event; poll and reveal again until it holds (see holdSelection). Only the latest reveal is held. */
   private settleReveal(view: vscode.TreeView<ModelNode>, node: ModelNode, say: (m: string) => void): void {
     this.settling?.dispose();
-    let timer: ReturnType<typeof setTimeout> | undefined;
     let moved = false;
-    const subs: vscode.Disposable[] = [];
-    const stop = () => {
-      if (timer) clearTimeout(timer);
-      for (const d of subs) d.dispose();
-      if (this.settling === handle) this.settling = undefined;
-    };
-    const handle = { dispose: stop };
-    subs.push(
-      view.onDidChangeSelection((e) => { if (e.selection.length && e.selection[0]!.id !== node.id) moved = true; }),
-      this.onDidChangeTreeData(() => {
-        if (timer) clearTimeout(timer);
-        timer = setTimeout(() => {
-          timer = undefined;
-          if (moved || (view.selection.length === 1 && view.selection[0]!.id === node.id) || !this.isShown(node)) return;
-          void view.reveal(node, { select: true, focus: false, expand: false }).then(undefined, (e: unknown) => say(`SysML tree: reveal of ${node.id} failed: ${e instanceof Error ? e.message : String(e)}`));
-        }, 300);
-      }),
-    );
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let wake: (() => void) | undefined;
+    const outsideAt = this.selectionsOutsideTree();
+    const sub = view.onDidChangeSelection((e) => { if (e.selection.length && e.selection[0]!.id !== node.id) moved = true; });
+    const handle = { dispose: () => { cancelled = true; sub.dispose(); if (timer) clearTimeout(timer); wake?.(); } };
     this.settling = handle;
-    setTimeout(stop, 3000);
+    void holdSelection({
+      isSelected: () => view.selection.length === 1 && view.selection[0]!.id === node.id,
+      moved: () => moved || this.selectionsOutsideTree() !== outsideAt,
+      cancelled: () => cancelled,
+      canShow: () => this.isShown(node),
+      changedAt: () => this.treeChangedAt,
+      reveal: () => {
+        // The selection this reveal makes is the extension's, not the user's (lastSurface, follow).
+        this.revealTargets.set(node.id, Date.now());
+        return Promise.resolve(view.reveal(revealTarget(this.handed, node), { select: true, focus: false, expand: false })).then(undefined, (e: unknown) => say(`SysML tree: reveal of ${node.id} failed: ${e instanceof Error ? e.message : String(e)}`));
+      },
+      recover: () => { say(`SysML tree: reveal of ${node.id} resolved without a selection; refreshing the tree once`); this.fullRefresh(); },
+      now: () => Date.now(),
+      sleep: (ms) => new Promise<void>((r) => { wake = r; timer = setTimeout(() => { timer = undefined; r(); }, ms); }),
+    }).finally(() => { sub.dispose(); if (timer) clearTimeout(timer); if (this.settling === handle) this.settling = undefined; });
   }
   private settling?: { dispose(): void };
 
@@ -975,6 +980,8 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
   }
 
   dispose(): void {
+    this.settling?.dispose();
+    this.trackChanges.dispose();
     clearTimeout(this.folderTimer);
     clearTimeout(this.filterTimer);
     this.rescans.clear();
@@ -1036,6 +1043,19 @@ export class ModelTreeDragAndDrop implements vscode.TreeDragAndDropController<Mo
     data.set(ELEMENT_MIME, new vscode.DataTransferItem(JSON.stringify(names)));
     data.set("text/plain", new vscode.DataTransferItem(names.join("\n")));
   }
+}
+
+/** The tree node a `sysml.goToDefinition` argument names: a node, or the qualified name of an element. Throws a clear message for anything else. */
+export function goToTarget(index: ModelReader, arg: unknown): ModelNode | undefined {
+  if (arg === undefined || arg === null) return undefined;
+  if (typeof arg === "string") {
+    const el = index.findByQualifiedName(arg)[0];
+    const node = el ? nodeForElement(index, el) : undefined;
+    if (!node) throw new Error(`sysml.goToDefinition: no element has the qualified name "${arg}".`);
+    return node;
+  }
+  if (typeof arg === "object" && typeof (arg as ModelNode).id === "string" && typeof (arg as ModelNode).uri === "string") return arg as ModelNode;
+  throw new Error("sysml.goToDefinition takes a tree node or the qualified name of an element (a string).");
 }
 
 /** Open the element's file with its name (or whole declaration) selected. */
@@ -1100,7 +1120,7 @@ export function registerCursorSync(index: ModelReader, view: vscode.TreeView<Mod
  * A refresh replaces tree items, and VS Code then drops a selection on them although the elements still
  * exist (a re-index of an unchanged file, #77). Select them again when a refresh, not the user, cleared it.
  */
-export function keepSelectionAcrossRefresh(index: ModelReader, view: vscode.TreeView<ModelNode>, provider: ModelTreeProvider, log: (m: string) => void, onRestore?: (node: ModelNode) => void): vscode.Disposable {
+export function keepSelectionAcrossRefresh(index: ModelReader, view: vscode.TreeView<ModelNode>, provider: ModelTreeProvider, log: (m: string) => void, onRestore?: (node: ModelNode) => void, onRestored?: (node: ModelNode) => void): vscode.Disposable {
   let last: readonly ModelNode[] = [];
   let lost: readonly ModelNode[] = [];
   let lostAt = 0;
@@ -1119,6 +1139,7 @@ export function keepSelectionAcrossRefresh(index: ModelReader, view: vscode.Tree
         for (const n of again) {
           onRestore?.(n);
           await provider.revealNode(view, n, log, true, "selection restore after refresh");
+          onRestored?.(n);
         }
         if (!view.selection.length && Date.now() - refreshedAt < 1000) schedule();
         else lost = [];

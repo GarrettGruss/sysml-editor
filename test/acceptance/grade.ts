@@ -4,13 +4,15 @@
  * generated document, every link and image resolves and is non-empty. Results are reported as
  * information; nothing here decides pass or fail for the case (D92).
  */
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { ModelIndex, loadLibrary } from "../../src/model/index.js";
-import { findUnresolvedNames } from "../../src/agent-tools/unresolved.js";
+import { type ModelReader } from "../../src/shared/model/reader.js";
+import { binary, modelOf } from "../support/model.js";
 import { VIEW_IDS } from "../../src/dodaf/mapping.js";
-import { parseDiagram } from "../../src/diagram/format.js";
+import { parseDiagram } from "../../src/shared/diagram-format.js";
 import { makeSourceMapper, resolveDiagram } from "../../src/diagram/resolve.js";
 import { buildViewModel } from "../../src/diagram/view-model.js";
 
@@ -96,9 +98,22 @@ export function checkDocument(docPath: string): Check[] {
   }
   // An image the generator could not export is a gap even though no link dangles.
   for (const m of md.matchAll(/_Image not exported: ([^\n]*?)_(?:\n|$)/g)) bad.push(`${m[1]!.trim()}: image not exported`);
+  // A diagram view links its live .sysmld (#686): it must exist and parse as a diagram (JSON text with a root).
+  const badDiagrams: string[] = [];
+  for (const link of localLinks(md).filter((l) => l.endsWith(".sysmld"))) {
+    const p = resolve(dirname(docPath), link);
+    if (!existsSync(p)) continue; // reported by links-resolve
+    try {
+      const d = JSON.parse(readFileSync(p, "utf8")) as { root?: unknown };
+      if (typeof d.root !== "string") badDiagrams.push(`${link}: not a diagram (no root)`);
+    } catch {
+      badDiagrams.push(`${link}: does not parse`);
+    }
+  }
   return [
     check("views-17", missing.map((v) => `missing ${v}`)),
     check("links-resolve", bad),
+    check("diagram-links-parse", badDiagrams),
   ];
 }
 
@@ -110,6 +125,35 @@ export function findLibrary(explicit?: string): string | undefined {
   );
 }
 
+interface CheckDiagnostic { code: string; file: string; message: string; range: { start: { line: number; character: number } } }
+
+/**
+ * Unresolved names by `sysml check --format json` over a scratch copy of the files (the copy carries the DoDAF library when
+ * the workspace has none). Keys of `texts` are file URIs; names are reported relative to `root`.
+ */
+function unresolvedNames(root: string, texts: Record<string, string>): string[] {
+  const tmp = mkdtempSync(join(tmpdir(), "sysml-grade-"));
+  try {
+    const rootUri = pathToFileURL(root).href;
+    for (const [uri, text] of Object.entries(texts)) {
+      const dest = join(tmp, uri.slice(rootUri.length + 1));
+      mkdirSync(dirname(dest), { recursive: true });
+      writeFileSync(dest, text);
+    }
+    let out: string;
+    try {
+      out = execFileSync(binary, ["check", "--format", "json", "--no-project", "--project", tmp], { encoding: "utf8", maxBuffer: 256 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"] });
+    } catch (e) {
+      out = (e as { stdout?: string }).stdout ?? "";
+      if (!out) throw e;
+    }
+    const diagnostics = (JSON.parse(out) as { diagnostics?: CheckDiagnostic[] }).diagnostics ?? [];
+    return diagnostics.filter((d) => d.code === "unresolved-name").map((d) => `${d.file}:${d.range.start.line + 1}:${d.range.start.character + 1} ${d.message}`);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
 /**
  * Grades one workspace. `docFolder` defaults to `docs/dodaf`. Without a standard library, names
  * from it (`ScalarValues`, `ISQ`) show up as unresolved; pass `libraryDir` or build once.
@@ -117,18 +161,19 @@ export function findLibrary(explicit?: string): string | undefined {
 export async function gradeWorkspace(workspace: string, docFolder = "docs/dodaf", libraryDir?: string): Promise<WorkspaceGrade> {
   const root = resolve(workspace);
   const sysml = walk(root, []).filter((f) => /\.(sysml|kerml)$/i.test(f));
-  const index = new ModelIndex();
   const libFile = join(__dirname, "../../resources/dodaf/DoDAF.sysml");
   const hasLibrary = sysml.some((f) => /DoDAF\.sysml$/.test(f));
-  if (!hasLibrary && existsSync(libFile)) index.setDocument(pathToFileURL(libFile).href, readFileSync(libFile, "utf8"));
   const library = findLibrary(libraryDir);
-  if (library) loadLibrary(index, library);
+  // The Rust core reads the files and its built-in standard library; the DoDAF library is added beside the workspace when absent (not in a hidden folder: `sysml check` skips those).
+  const texts: Record<string, string> = {};
+  if (!hasLibrary && existsSync(libFile)) texts[`${pathToFileURL(root).href}/zz-dodaf-library/DoDAF.sysml`] = readFileSync(libFile, "utf8");
   const uris = new Map<string, string>();
   for (const f of sysml) {
     const uri = pathToFileURL(f).href;
     uris.set(uri, f);
-    index.setDocument(uri, readFileSync(f, "utf8"));
+    texts[uri] = readFileSync(f, "utf8");
   }
+  const index = await modelOf(texts);
   await index.settled();
 
   const parse: string[] = [];
@@ -136,8 +181,8 @@ export async function gradeWorkspace(workspace: string, docFolder = "docs/dodaf"
   for (const [uri, f] of uris) {
     const rel = relative(root, f);
     for (const e of index.getDocument(uri)?.errors ?? []) parse.push(`${rel}:${e.line + 1}:${e.column + 1} ${e.message}`);
-    for (const u of findUnresolvedNames(index, uri)) unresolved.push(`${rel}:${u.line + 1}:${u.column + 1} ${u.message}`);
   }
+  unresolved.push(...unresolvedNames(root, texts));
 
   const checks: Check[] = [check("parses", parse), check("unresolved-zero", unresolved)];
   const folder = join(root, docFolder);
@@ -153,7 +198,7 @@ export async function gradeWorkspace(workspace: string, docFolder = "docs/dodaf"
 }
 
 /** The SV-1 structure check (#187): a `*SV-1-Structure*.sysmld` diagram exists and draws at least one composition edge. */
-export function checkStructureDiagram(root: string, files: readonly string[], index: ModelIndex): Check {
+export function checkStructureDiagram(root: string, files: readonly string[], index: ModelReader): Check {
   const diagrams = files.filter((f) => /SV-1-Structure[^/\\]*\.sysmld$/.test(f));
   if (diagrams.length === 0) return check("sv1-structure", ["no *SV-1-Structure*.sysmld diagram"]);
   const sourceOf = makeSourceMapper(pathToFileURL(root).href);

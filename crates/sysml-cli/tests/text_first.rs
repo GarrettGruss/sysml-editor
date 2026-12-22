@@ -256,6 +256,26 @@ fn check_dodaf_gaps_are_warnings_and_do_not_fail() {
 }
 
 #[test]
+fn check_dodaf_skips_untagged_packages_when_an_architecture_is_tagged() {
+    let ws = Ws::new("dodaf-scope");
+    let (c, v) = ws.apply(&json!([
+        {"tool": "sysml_dodaf_generate", "args": {"addLibrary": true}},
+    ]));
+    assert_eq!(c, 0, "{v}");
+    ws.write(
+        "arch.sysml",
+        "package Arch {\n  private import DoDAF::*;\n  #Capability part def Sys;\n}\n",
+    );
+    ws.write("rules.sysml", "package RuleCheck {\n  part def R;\n}\n");
+    ws.write("uc.sysml", "package UseCases {\n  part def U;\n}\n");
+    let (_, v) = ws.json(&["check", "--dodaf"]);
+    for d in v["diagnostics"].as_array().unwrap() {
+        let f = d["file"].as_str().unwrap_or("");
+        assert!(f != "rules.sysml" && f != "uc.sysml", "{d}");
+    }
+}
+
+#[test]
 fn check_errors_still_fail_with_dodaf() {
     let ws = Ws::new("dodaf-err");
     ws.write(
@@ -512,4 +532,49 @@ fn a_failed_write_leaves_every_file_as_it_was() {
         assert_eq!(v["data"]["written"], false, "{v}");
     }
     assert_eq!(ws.read("m.sysml"), before);
+}
+
+#[test]
+fn dodaf_generate_document_links_the_live_sysmld_diagrams() {
+    let ws = Ws::new("dodaf-links");
+    ws.write(
+        "Model.sysml",
+        include_str!("../../../test/fixtures/dodaf-dispatch/Model.sysml"),
+    );
+    let (c, v) = ws.apply(&json!([
+        {"tool": "sysml_dodaf_generate", "args": {"addLibrary": true}},
+        {"tool": "sysml_dodaf_generate", "args": {"root": "Model", "diagramLinks": "sysmld"}},
+    ]));
+    assert_eq!(c, 0, "{v}");
+    let doc = ws.read("docs/dodaf/Model.md");
+    assert!(doc.contains("](../../Model-OV-2.sysmld)"), "{doc}");
+    assert!(!doc.contains("](images/"), "{doc}");
+}
+
+#[test]
+fn delete_removes_the_nodes_from_a_closed_diagram() {
+    let ws = Ws::new("delete-diagram");
+    ws.json(&["check"]);
+    let d = json!({"version": 1, "kind": "general", "root": "P", "sources": ["m.sysml"],
+        "nodes": [{"id": "n1", "ref": "P::Vehicle"}, {"id": "n2", "ref": "P::Vehicle::engine", "parent": "n1"}, {"id": "n3", "ref": "P::Engine"}],
+        "edges": [{"id": "e1", "ref": "P::Vehicle::engine", "source": "n1", "target": "n3"}]});
+    ws.write("d.sysmld", &d.to_string());
+    let (c, v) = ws.json(&[
+        "tool",
+        "sysml_delete_impact",
+        "--args",
+        r#"{"element":"P::Vehicle"}"#,
+    ]);
+    assert_eq!(c, 0, "{v}");
+    assert_eq!(v["data"]["indirect"]["diagramNodes"][0]["count"], 2, "{v}");
+    let (c, v) = ws.json(&["delete", "--qualified-name", "P::Vehicle", "--force"]);
+    assert_eq!(c, 0, "{v}");
+    let text = ws.read("d.sysmld");
+    assert!(
+        !text.contains("Vehicle") && !text.contains("\"e1\""),
+        "{text}"
+    );
+    assert!(text.contains("P::Engine"), "{text}");
+    let (c, v) = ws.json(&["diagram", "check"]);
+    assert_eq!(c, 0, "{v}");
 }

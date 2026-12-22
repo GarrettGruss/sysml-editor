@@ -31,6 +31,24 @@ export function requirementsTests(c: Ctx): Test[] {
     }
     if (performance.now() - t0 > 3000) console.log(`  (waited ${Math.round(performance.now() - t0)} ms for: ${what})`);
   };
+  // VS Code drops a raw view.reveal made while the tree refreshes and reports nothing (#776). The product holds its own
+  // reveals (holdSelection); a test's raw reveal has no such hold, so repeat it at most 3 times, waiting on the view's selection.
+  // Failure diagnostics: refreshes are counted from the start of the run, so a refresh storm shows as a large count.
+  let refreshes = 0;
+  api.provider.onDidChangeTreeData(() => { refreshes++; });
+  const treeState = (node?: ModelNode): string => {
+    const chain: string[] = [];
+    for (let n: ModelNode | undefined = node, i = 0; n && i < 20; n = api.provider.getParent(n), i++) chain.push(`${n.kind}:${api.provider.viewKnows(n.id) ? "known" : "unknown"}:${String(api.provider.getTreeItem(n).collapsibleState)}`);
+    return `visible=${api.view.visible} selection=${JSON.stringify(api.view.selection.map((x) => x.id))} refreshes=${refreshes} chain=${chain.join(" < ")}`;
+  };
+  const revealUntil = async (selected: () => boolean, node: ModelNode) => {
+    for (let i = 0; i < 3; i++) {
+      await api.view.reveal(node, { select: true, focus: false });
+      const t0 = performance.now();
+      while (performance.now() - t0 < 3000) { if (selected()) return; await new Promise((r) => setTimeout(r, 100)); }
+    }
+    assert.fail(`the tree view never selected the node after 3 reveals (${treeState(node)})`);
+  };
   const close = async () => {
     await vscode.commands.executeCommand("workbench.action.revertAndCloseActiveEditor");
     await vscode.commands.executeCommand("workbench.action.closeAllEditors");
@@ -309,13 +327,14 @@ export function requirementsTests(c: Ctx): Test[] {
       await gesture(scope, { kind: "click", selector: "[data-testid=nav-tree]" });
       await gesture(scope, { kind: "click", selector: "[data-testid=nav-text]" });
       await gesture(scope, { kind: "click", selector: "[data-testid=nav-diagram]" });
-      assert.deepStrictEqual(api.requirements.navigation().slice(-3), [`tree ${target}`, `text ${target}`, `diagram ${target}`]);
+      // The clicks reach the extension as messages, handled after the gesture returns.
+      await eventually(async () => assert.deepStrictEqual(api.requirements.navigation().slice(-3), [`tree ${target}`, `text ${target}`, `diagram ${target}`]), "the three navigations are asked for");
       await eventually(async () => {
         const ed = vscode.window.activeTextEditor;
         assert.strictEqual(ed?.document.uri.fsPath, uriOf(file).fsPath, "the text editor is shown");
         assert.match(ed.document.lineAt(ed.selection.active.line).text, /brakeDistance/, "at the declaration");
       }, "go to text");
-      await eventually(async () => assert.strictEqual(String(api.view.selection[0] && api.provider.getTreeItem(api.view.selection[0]).label), "brakeDistance"), "the tree selects it");
+      await eventually(async () => assert.strictEqual(String(api.view.selection[0] && api.provider.getTreeItem(api.view.selection[0]).label), "brakeDistance", treeState()), "the tree selects it");
       // an edit in progress is kept across a refresh; so is the selection
       await gesture(scope, { kind: "input", selector: `[data-key="${qn(`${PR}::chassisMass`)}|text"]`, value: "typing...", event: "input" });
       const doc = textDoc(file)!;
@@ -863,7 +882,7 @@ export function requirementsTests(c: Ctx): Test[] {
       let root: ModelNode | undefined;
       await waitFor(async () => !!(root = (await elementRoots(api)).find((r) => label(r) === "ReqCtx")), 20000, "the tree has the package");
       const safety = api.provider.getChildren(root).find((x) => label(x) === "Safety")!;
-      await api.view.reveal(safety, { select: true, focus: false });
+      await revealUntil(() => api.view.selection[0]?.id === safety.id, safety);
       await waitFor(async () => { const x = await ctxOf(); return x.tree[0]?.qualifiedName === qn("Safety") && x.lastSurface === "tree"; }, 10000, "the context reports the tree selection as the last surface");
       // the requirements editor
       await gesture(scope, { kind: "click", selector: `tr[data-qn="${qn("Safety::brakeDistance")}"]` });
@@ -872,19 +891,26 @@ export function requirementsTests(c: Ctx): Test[] {
       const doc = await vscode.workspace.openTextDocument(uriOf(file));
       const at = doc.getText().indexOf("brakeDistance") + 3;
       const ed = await vscode.window.showTextDocument(doc, { selection: new vscode.Range(doc.positionAt(at), doc.positionAt(at)) });
-      // A move the extension or a command makes is not the user's: it must not count.
-      await api.surfaces.noteText({ textEditor: ed, selections: ed.selections, kind: vscode.TextEditorSelectionChangeKind.Command });
-      await sleep(200);
-      assert.strictEqual((await ctxOf()).text, null, "a command's cursor move is not reported");
-      await api.surfaces.noteText({ textEditor: ed, selections: ed.selections, kind: vscode.TextEditorSelectionChangeKind.Mouse });
+      // showTextDocument with a selection is a Command-kind selection, which counts (#854).
       await waitFor(async () => { const x = await ctxOf(); return x.text?.cursor?.qualifiedName === qn("Safety::brakeDistance") && x.lastSurface === "text" && x.text.file === file; }, 10000, "the context reports the element at the cursor as the last surface");
+      // A cursor move with no kind (an edit, undo) is not the user's: it must not change the reported text.
+      const other = doc.getText().indexOf("Safety") + 2;
+      // Only the event is made up: setting `ed.selection` would itself be reported as a Command-kind selection.
+      await api.surfaces.noteText({ textEditor: ed, selections: [new vscode.Selection(doc.positionAt(other), doc.positionAt(other))], kind: undefined });
+      await sleep(200);
+      assert.strictEqual((await ctxOf()).text?.cursor?.qualifiedName, qn("Safety::brakeDistance"), "a cursor move with no kind is not reported");
       const decl = doc.getText().indexOf("brakeDistance");
       ed.selection = new vscode.Selection(doc.positionAt(decl), doc.positionAt(decl + "brakeDistance".length));
       await api.surfaces.noteText({ textEditor: ed, selections: ed.selections, kind: vscode.TextEditorSelectionChangeKind.Keyboard });
       await waitFor(async () => (await ctxOf()).text?.selection.map((e) => e.qualifiedName).join() === qn("Safety::brakeDistance"), 10000, "the selected text names its element");
-      // selecting in the tree again makes the tree the last surface
-      await api.view.reveal(safety, { select: true, focus: false });
+      // selecting in the tree again makes the tree the last surface; this uses the product reveal once, which must hold by itself (#776)
+      await api.provider.reveal(safety);
+      await waitFor(async () => api.view.selection[0]?.id === safety.id, 15000, "the product reveal holds the tree selection");
+      await api.surfaces.noteTree([safety]);
       await waitFor(async () => { const x = await ctxOf(); return x.lastSurface === "tree" && x.tree[0]?.qualifiedName === qn("Safety"); }, 10000, "the tree selection is the last surface again");
+      // clicking the requirement that is already selected makes the requirements editor the last surface again (#872)
+      await gesture(scope, { kind: "click", selector: `tr[data-qn="${qn("Safety::brakeDistance")}"]` });
+      await waitFor(async () => { const x = await ctxOf(); return x.lastSurface === "requirements" && x.requirements[0]?.qualifiedName === qn("Safety::brakeDistance"); }, 10000, "a re-click on the selected requirement reports it as the last surface");
     })],
 
     ["Matrix: Remove from table hides the row only in the table, it can be added back; Add sub-requirement writes a nested requirement at once; the hierarchy toggle flattens the table", scenario("ReqM4", async ({ file, scope, qn, m }) => {

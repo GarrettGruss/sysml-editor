@@ -1,10 +1,10 @@
 /** Pure helpers for the interactive model edits (inputs, confirmation texts, completion). `vscode`-free. */
-import { referencesAfterDelete } from "../edit/delete.js";
-import { nameClash } from "../edit/insert.js";
-import { describeDependents } from "../edit/behavior.js";
-import type { SourceLocation } from "../edit/types.js";
-import type { DeleteImpactReport } from "../edit/delete-impact.js";
-import { isLibraryUri, type Element, type ModelIndex, type ModelReader } from "../model/index.js";
+import { nameClash } from "../shared/edit/insert.js";
+import type { SourceLocation } from "../shared/edit/types.js";
+import type { DeleteImpactReport } from "../shared/edit/delete-impact.js";
+import { isLibraryUri } from "../shared/model/library-uri.js";
+import { type Element } from "../shared/model/types.js";
+import { type ModelReader } from "../shared/model/reader.js";
 import { ALL_KINDS, CASE_MEMBER_KINDS, CONTROL_KINDS, PORTION_KINDS, PSEUDO_KINDS, REQUIREMENT_PART_KINDS, USAGE_KINDS } from "./kinds.js";
 
 export interface KindChoice {
@@ -38,35 +38,6 @@ export interface DeleteImpact {
   statements?: string[];
   /** The statement text of an unnamed element (a succession, transition or message). */
   label?: string;
-}
-
-function count(e: Element): number {
-  return e.members.reduce((n, m) => n + 1 + count(m), 0);
-}
-
-export function deleteImpact(index: ModelIndex, el: Element): DeleteImpact {
-  const own = el.members.filter((m) => m.kind !== "import").length ? count(el) : 0;
-  let references = 0;
-  let unjudged = 0;
-  let locations: SourceLocation[] = [];
-  try {
-    const r = referencesAfterDelete(index, el);
-    references = r.count;
-    locations = r.locations;
-    unjudged = r.unjudged ?? 0;
-  } catch {
-    /* the scan is a hint for the confirmation text only */
-  }
-  let statements: string[] = [];
-  try {
-    statements = describeDependents(index, el);
-  } catch {
-    /* a hint only */
-  }
-  let label: string | undefined;
-  const text = el.name === undefined ? index.getDocument(el.uri)?.text.slice(el.range.start.offset, el.range.end.offset).replace(/\s+/g, " ").trim() : undefined;
-  if (text) label = text.length > 70 ? text.slice(0, 67) + "..." : text;
-  return { ownedMembers: own, references, unjudged, locations, statements, ...(label ? { label } : {}) };
 }
 
 /** The same summary from the server's delete-impact report (`sysml.core` rust): nothing is read from a TypeScript index. */

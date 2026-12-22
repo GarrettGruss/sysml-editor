@@ -1,5 +1,6 @@
-//! Parity of the Rust tool handlers with the TypeScript tools. `tests/golden/tools/corpus.json`
-//! was produced by `npx tsx scripts/dump-tool-results.ts` (every tool call and result over the
+//! Parity of the Rust tool handlers with the recorded results of the former TypeScript tools. `tests/golden/tools/corpus.json`
+//! was produced by the TypeScript core (`scripts/dump-tool-results.ts`, removed in v0.13.0; the goldens are frozen and
+//! maintained by hand) (every tool call and result over the
 //! fixtures workspaces; write tools also record the resulting texts). Each call is replayed with
 //! `tools::call`: a refusal must be the same sentence, a result the same JSON, and the plan of a
 //! write tool must produce the same file texts. Workspaces whose sources are missing (fixtures
@@ -13,7 +14,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use sysml_core::edit::{apply_edits, LoadedDiagram, Project, SourceFile};
 use sysml_core::ids::Sidecar;
-use sysml_core::tools::{call, ToolContext};
+use sysml_core::tools::{call, contract_tool, validate_schema, ToolContext};
 
 fn repo() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
@@ -124,6 +125,8 @@ fn parity_with_typescript_tools() {
     }
     let mut stats: BTreeMap<String, Stat> = BTreeMap::new();
     let mut skipped = 0;
+    // Contract check: every successful Rust result matches the tool's `outputSchema`.
+    let mut contract_problems: Vec<String> = Vec::new();
     for c in corpus["cases"].as_array().unwrap() {
         let Some(Some((plain, with_diagrams))) = projects.get(c["workspace"].as_str().unwrap())
         else {
@@ -145,6 +148,14 @@ fn parity_with_typescript_tools() {
         };
         let out = call(&ctx, tool, &c["args"]);
         let expect_ok = c["ok"].as_bool().unwrap();
+        if let Some(structured) = out.result.structured() {
+            let def = contract_tool(tool).expect("tool is in the contract");
+            let schema = &def["outputSchema"];
+            let problems = validate_schema(&structured, schema, "result", schema);
+            if !problems.is_empty() {
+                contract_problems.push(format!("{label}: {}", problems.join("; ")));
+            }
+        }
         let problem: Option<String> = if out.result.is_error {
             if expect_ok {
                 Some(format!("Rust errored: {}", out.result.text))
@@ -164,7 +175,26 @@ fn parity_with_typescript_tools() {
         } else {
             let mine: Value = serde_json::from_str(&out.result.text)
                 .unwrap_or_else(|_| json!({ "text": out.result.text }));
-            let mut found = diff(&mine, &c["result"], "result");
+            // #857: a diagram description reports the files its shown elements are in now, while the
+            // frozen TypeScript goldens keep the stored (possibly stale) `sources`. Only that field of a
+            // diagram description is exempt; every other field of the case is still compared.
+            let (mut mine, mut want) = (mine, c["result"].clone());
+            strip_diagram_sources(&mut mine);
+            strip_diagram_sources(&mut want);
+            // `sysml_guide` returns the bundled skill text, which changes with every skill edit while the golden is
+            // frozen (#721): compare only the first line (the heading, or the topic list's first entry).
+            let mut found = if tool == "sysml_guide" {
+                let first = |v: &Value| {
+                    v["text"]
+                        .as_str()
+                        .and_then(|t| t.lines().next())
+                        .map(str::to_string)
+                };
+                let (a, b) = (first(&mine), first(&want));
+                (a.is_none() || a != b).then(|| format!("guide heading differs: {a:?} vs {b:?}"))
+            } else {
+                diff(&mine, &want, "result")
+            };
             if found.is_none() {
                 if let Some(want) = c.get("texts") {
                     let mut got = serde_json::Map::new();
@@ -231,6 +261,10 @@ fn parity_with_typescript_tools() {
         }
     }
     println!("parity total: {matched}/{total}, skipped {skipped} (sources missing)");
+    assert!(
+        contract_problems.is_empty(),
+        "results that do not match their outputSchema: {contract_problems:#?}"
+    );
     let allow_path = repo().join("crates/sysml-core/tests/golden/tools/tools_allow.json");
     let mut cases: Vec<String> = stats
         .values()
@@ -270,5 +304,19 @@ fn parity_with_typescript_tools() {
             "stale tools_allow.json entries: {stale:#?}"
         );
         println!("parity allowlist: {} entries", allow.len());
+    }
+}
+
+/// Removes `sources` from every diagram description (an object with `kind`, `root` and `nodes`) in `v`.
+fn strip_diagram_sources(v: &mut Value) {
+    match v {
+        Value::Object(m) => {
+            if m.contains_key("kind") && m.contains_key("root") && m.contains_key("nodes") {
+                m.remove("sources");
+            }
+            m.values_mut().for_each(strip_diagram_sources);
+        }
+        Value::Array(a) => a.iter_mut().for_each(strip_diagram_sources),
+        _ => {}
     }
 }

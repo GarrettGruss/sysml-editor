@@ -61,7 +61,7 @@ Value Low, cost S to L. Perspectives, toolbar customization, memory, welcome tab
 | 2 | Create relationship from selection and from the tree | DGM-025, 085, GST-036 | High | M | Relationships are the point of architecture diagrams; today the kinds are limited. |
 | 3 | General properties panel for any element | ELM-011, 012, 014, 015, GST-037, 081 | High | M | One place to see and edit everything about an element. |
 | 4 | Search scope, kind and documentation filters, next/prev result | PRJ-036, 044 to 046, 049 to 051, GST-031, 093 | High | S | Large models need targeted search; builds on the existing search view. |
-| 5 | Bulk find-and-replace of names and documentation | PRJ-053 | Med | S | Safe refactor using the rename planner already in `src/edit/rename.ts`. |
+| 5 | Bulk find-and-replace of names and documentation | PRJ-053 | Med | S | Safe refactor using the rename planner already in `crates/sysml-core/src/edit/rename.rs`. |
 | 6 | Redefine inherited feature from a usage | ELM-028, TLS-044 | High | M | Specialization is core to SysML v2; inherited features are visible but read-only. |
 | 7 | Convert, replace and reverse relationship commands | ELM-029 to 031 | Med | S | Cheap model repairs expressible as text edits. |
 | 8 | Inheritance and structure trees plus related-elements submenu | GST-041, 044, 046, 048, 049, 050 | High | M | Browse a definition's usages and specializations without diagrams. |

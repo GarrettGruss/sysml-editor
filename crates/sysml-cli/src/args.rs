@@ -34,6 +34,8 @@ pub struct Cli {
 pub enum Format {
     Text,
     Json,
+    /// Markdown, only for `export requirements` (other commands refuse it)
+    Md,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, ValueEnum)]
@@ -253,12 +255,6 @@ pub enum Command {
         /// Serve on stdin and stdout
         #[arg(long)]
         stdio: bool,
-        /// Serve on a local socket
-        #[arg(long, value_name = "PATH")]
-        socket: Option<PathBuf>,
-        /// Log level
-        #[arg(long, value_name = "LEVEL")]
-        log_level: Option<String>,
         #[command(subcommand)]
         sub: Option<ServerSub>,
     },
@@ -298,7 +294,7 @@ pub enum Command {
         /// Path to a project folder, relative to the current directory
         #[arg(long, value_name = "DIR")]
         path: Option<PathBuf>,
-        /// Version range in Cargo syntax, for example `^2.2.0` (default: `^` the version found)
+        /// Version range in npm syntax, for example `^2.2.0` (default: `^` the version found)
         #[arg(long = "version", value_name = "RANGE")]
         version_req: Option<String>,
     },
@@ -329,6 +325,12 @@ pub enum Command {
     Tree,
     /// Export the project as a KerML project archive (.kpar)
     Export {
+        /// `requirements PACKAGE`: write the requirements specification of PACKAGE as Markdown
+        #[arg(value_names = ["WHAT", "PACKAGE"], num_args = 0..=2)]
+        what: Vec<String>,
+        /// `export requirements`: write the verification matrix table instead of the document
+        #[arg(long)]
+        matrix: bool,
         /// Write a .kpar archive (.project.json, .meta.json and the model files)
         #[arg(long)]
         kpar: bool,
@@ -366,12 +368,34 @@ pub enum Command {
         #[command(subcommand)]
         action: PhysicalAction,
     },
+    /// Print the element model of the project (the language server's `model/documents`)
+    Model {
+        #[command(subcommand)]
+        action: ModelAction,
+    },
     /// Run the MCP server on stdio for an agent
     Mcp {
         #[command(flatten)]
         server: ServerSel,
         #[command(subcommand)]
         sub: Option<McpSub>,
+    },
+}
+
+#[derive(Subcommand, Debug)]
+pub enum ModelAction {
+    /// Print the whole element model of the workspace documents as the language server's `model/documents` answer
+    Documents {
+        /// Only these documents (default: every workspace document)
+        paths: Vec<PathBuf>,
+        /// Also include the library documents the chosen documents resolve into
+        #[arg(long)]
+        library: bool,
+        /// Answer many requests: read one JSON request per line on stdin
+        /// (`{"workspace": DIR, "library": BOOL}`) and write one JSON line per answer
+        /// (`{"data": ...}` or `{"error": ...}`); the library documents are serialized once
+        #[arg(long, conflicts_with = "paths")]
+        serve: bool,
     },
 }
 
@@ -402,11 +426,19 @@ pub enum PhysicalAction {
     },
     /// Allocate a logical element to physical ones (or remove the allocation) in the allocation file
     Allocate {
-        /// Logical element: qualified name or e_ ID
-        logical: String,
-        /// Physical element: path[::symbol], qualified name, e_ ID, or a glob such as src/dodaf/** (one or more)
-        #[arg(required = true, num_args = 1.., value_name = "PHYSICAL")]
+        /// Logical element: qualified name or e_ ID (omit with --batch)
+        logical: Option<String>,
+        /// Physical element: path[::symbol] (a short symbol works when unambiguous), qualified name,
+        /// e_ ID, or a glob such as src/dodaf/** or src/{a,b}.rs; `!GLOB` excludes paths from the globs
+        #[arg(num_args = 0.., value_name = "PHYSICAL")]
         physical: Vec<String>,
+        /// A glob even without wildcards, for example --glob esbuild.mjs (repeatable)
+        #[arg(long, value_name = "GLOB")]
+        glob: Vec<String>,
+        /// Allocate many at once: a file (or - for stdin) with one `LOGICAL TARGET [TARGET...]` per
+        /// line; `#` starts a comment
+        #[arg(long, value_name = "FILE")]
+        batch: Option<String>,
         /// Remove the allocations instead of adding them
         #[arg(long)]
         remove: bool,
@@ -443,6 +475,13 @@ pub enum DiagramAction {
         #[arg(required = true)]
         files: Vec<PathBuf>,
     },
+    /// Check .sysmld files (files or folders, recursively; default the workspace)
+    Check {
+        paths: Vec<PathBuf>,
+        /// Fail (exit 1) on warnings too
+        #[arg(long)]
+        strict: bool,
+    },
 }
 
 impl Command {
@@ -476,6 +515,7 @@ impl Command {
             Command::Import { .. } => "import",
             Command::Project { .. } => "project",
             Command::Physical { .. } => "physical",
+            Command::Model { .. } => "model",
         }
     }
 }

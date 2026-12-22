@@ -39,7 +39,9 @@ const WATCH_DEBOUNCE: Duration = Duration::from_millis(50);
 
 type BoxError = Box<dyn std::error::Error + Send + Sync>;
 
+mod documents;
 mod hub;
+pub use documents::{model_documents, model_documents_cached, LibraryCache};
 pub mod socket;
 #[cfg(windows)]
 pub mod winpipe;
@@ -129,6 +131,26 @@ pub fn run_with(conn: &Connection, on_listen: Option<OnListen>) -> Result<i32, B
             ..Default::default()
         }),
         workspace_symbol_provider: Some(OneOf::Left(true)),
+        inlay_hint_provider: Some(OneOf::Left(true)),
+        semantic_tokens_provider: Some(
+            lsp_types::SemanticTokensServerCapabilities::SemanticTokensOptions(
+                lsp_types::SemanticTokensOptions {
+                    legend: lsp_types::SemanticTokensLegend {
+                        token_types: sysml_core::nav::SEM_TYPES
+                            .iter()
+                            .map(|t| lsp_types::SemanticTokenType::new(t))
+                            .collect(),
+                        token_modifiers: sysml_core::nav::SEM_MODIFIERS
+                            .iter()
+                            .map(|t| lsp_types::SemanticTokenModifier::new(t))
+                            .collect(),
+                    },
+                    range: Some(true),
+                    full: Some(lsp_types::SemanticTokensFullOptions::Bool(true)),
+                    work_done_progress_options: Default::default(),
+                },
+            ),
+        ),
         ..Default::default()
     };
     let init = conn.initialize(serde_json::to_value(caps)?)?;
@@ -190,6 +212,17 @@ pub fn run_with(conn: &Connection, on_listen: Option<OnListen>) -> Result<i32, B
         .and_then(Value::as_bool)
         .unwrap_or(false);
     server.client_trust = opts.get("trusted").and_then(Value::as_bool);
+    // `sysml.inlayHints.*`: each kind is on unless the client turns it off.
+    if let Some(h) = opts.get("inlayHints") {
+        let flag = |k: &str, d: bool| h.get(k).and_then(Value::as_bool).unwrap_or(d);
+        let d = sysml_core::inlay::InlayOptions::default();
+        server.inlay = sysml_core::inlay::InlayOptions {
+            inherited_types: flag("inheritedTypes", d.inherited_types),
+            implicit_specializations: flag("implicitSpecializations", d.implicit_specializations),
+            default_multiplicities: flag("defaultMultiplicities", d.default_multiplicities),
+            resolved_references: flag("resolvedReferences", d.resolved_references),
+        };
+    }
     let (sock_tx, sock_rx) = crossbeam_channel::unbounded::<socket::SockEvent>();
     let mut hub = hub::Hub::default();
     let mut records = Vec::new();
@@ -488,10 +521,47 @@ fn lock_diagnostics_of(
     }
 }
 
+/// Folders below `dir` (a few levels deep, outside hidden, `node_modules` and `target` folders)
+/// that hold a `sysml.toml`; a project's own subfolders are not searched.
+fn nested_projects(dir: &Path, depth: usize, out: &mut Vec<PathBuf>) {
+    const MAX_DEPTH: usize = 3;
+    if depth >= MAX_DEPTH {
+        return;
+    }
+    let Ok(rd) = std::fs::read_dir(dir) else {
+        return;
+    };
+    let mut dirs: Vec<PathBuf> = rd
+        .flatten()
+        .filter(|e| {
+            e.path().is_dir() && !sysml_core::project::skipped_dir(&e.file_name().to_string_lossy())
+        })
+        .map(|e| e.path())
+        .collect();
+    dirs.sort();
+    for p in dirs {
+        if p.join(sysml_core::manifest::MANIFEST_FILE).is_file() {
+            if !out.contains(&p) {
+                out.push(p);
+            }
+        } else {
+            nested_projects(&p, depth + 1, out);
+        }
+    }
+}
+
 /// The projects among `roots` (those with a `sysml.toml`), with their dependencies resolved.
 fn load_projects(roots: &[PathBuf], library_paths: &[PathBuf]) -> Vec<ProjectState> {
-    roots
-        .iter()
+    // A folder opened above a project (the repository, with the project in a subfolder) has no
+    // manifest itself: its nested projects load with their dependencies, as `sysml check` in them does (#728).
+    let mut all: Vec<PathBuf> = roots.to_vec();
+    for r in roots {
+        if !r.join(sysml_core::manifest::MANIFEST_FILE).is_file() {
+            nested_projects(r, 0, &mut all);
+        }
+    }
+    all.dedup();
+    all.iter()
         .filter_map(|r| {
             let project = sysml_core::project::load_project(r)?;
             let resolution = project
@@ -577,6 +647,8 @@ struct Server {
     extra_exclude: Vec<String>,
     library_paths: Vec<PathBuf>,
     no_project: bool,
+    /// Which inlay hint kinds to compute (`sysml.inlayHints.*`).
+    inlay: sysml_core::inlay::InlayOptions,
     /// Folder of each bundled project the extension ships, by name.
     bundled: HashMap<String, PathBuf>,
     /// Last diagnostics sent per `sysml.toml`.
@@ -625,6 +697,7 @@ impl Server {
             extra_exclude,
             library_paths,
             no_project,
+            inlay: Default::default(),
             bundled,
             manifest_published: HashMap::new(),
         };
@@ -812,6 +885,29 @@ impl Server {
         }
     }
 
+    /// The files of a project's dependencies (bundled text the client gave a folder for, path and library folders).
+    fn dependency_files(&self, p: &ProjectState, found: &mut Vec<PathBuf>) {
+        for pkg in &p.resolution.packages {
+            if pkg.root.is_none() && pkg.source == sysml_core::resolver::PackageSource::Bundled {
+                if let Some(dir) = self.bundled.get(&pkg.name) {
+                    found.extend(sysml_core::project::collect_project_files(
+                        dir,
+                        &Default::default(),
+                        &[],
+                    ));
+                }
+            }
+            if let Some(dir) = &pkg.root {
+                let scope = pkg
+                    .manifest
+                    .as_ref()
+                    .map(|m| m.scope.clone())
+                    .unwrap_or_default();
+                found.extend(sysml_core::project::collect_project_files(dir, &scope, &[]));
+            }
+        }
+    }
+
     /// Every model file in scope: per project root the files `[scope]` selects plus those of the
     /// dependencies, per other root every model file (as before manifests existed).
     fn scope_files(&self) -> Vec<PathBuf> {
@@ -825,33 +921,15 @@ impl Server {
                         &scope,
                         &self.extra_exclude,
                     ));
-                    for pkg in &p.resolution.packages {
-                        if pkg.root.is_none()
-                            && pkg.source == sysml_core::resolver::PackageSource::Bundled
-                        {
-                            if let Some(dir) = self.bundled.get(&pkg.name) {
-                                found.extend(sysml_core::project::collect_project_files(
-                                    dir,
-                                    &Default::default(),
-                                    &[],
-                                ));
-                            }
-                        }
-                        if let Some(dir) = &pkg.root {
-                            let scope = pkg
-                                .manifest
-                                .as_ref()
-                                .map(|m| m.scope.clone())
-                                .unwrap_or_default();
-                            found.extend(sysml_core::project::collect_project_files(
-                                dir,
-                                &scope,
-                                &[],
-                            ));
-                        }
-                    }
+                    self.dependency_files(p, &mut found);
                 }
                 None => collect(r, &mut found),
+            }
+        }
+        // Projects found below a root: their own files are under the root, their dependencies are not.
+        for p in &self.projects {
+            if !self.roots.iter().any(|r| &p.root == r) {
+                self.dependency_files(p, &mut found);
             }
         }
         found.sort();
@@ -1319,8 +1397,25 @@ impl Server {
 
     /// Run an agent tool on the server's model (open buffers included). The IDs in plans are the
     /// server's: the project reconciles against its sidecar.
-    fn tool(&self, name: &str, args: &Value, trusted: bool) -> sysml_core::tools::ToolOutcome {
-        let (files, diagrams) = self.snapshot();
+    ///
+    /// `open` is the content of the diagrams open in the editor (`uri`, current text, which can
+    /// differ from the file on disk): it replaces the on-disk text of the same diagram, so a plan's
+    /// `diagramUpdates` are computed against what the editor holds. Nothing is read back to disk.
+    fn tool(
+        &self,
+        name: &str,
+        args: &Value,
+        trusted: bool,
+        open: &[(String, String)],
+    ) -> sysml_core::tools::ToolOutcome {
+        let (files, mut diagrams) = self.snapshot();
+        for (uri, text) in open {
+            let key = canonical(uri);
+            match diagrams.iter_mut().find(|d| canonical(&d.0) == key) {
+                Some(d) => *d = (uri.clone(), text.clone()),
+                None => diagrams.push((uri.clone(), text.clone())),
+            }
+        }
         let diagrams = diagrams
             .into_iter()
             .map(|(uri, text)| sysml_core::edit::LoadedDiagram::new(uri, text))
@@ -1344,12 +1439,21 @@ impl Server {
         trusted: bool,
     ) -> Result<sysml_core::apply::Applied, sysml_core::apply::OpFailure> {
         let (files, diagrams) = self.snapshot();
+        let (files, deps) = self.split_dependencies(files);
         let root_uri = self
             .roots
             .first()
             .and_then(|r| url::Url::from_directory_path(r).ok())
             .map_or_else(|| "file:///".to_string(), |u| u.to_string());
-        sysml_core::apply::run_ops(&root_uri, files, diagrams, self.ids.sidecar(), ops, trusted)
+        sysml_core::apply::run_ops(
+            &root_uri,
+            files,
+            deps,
+            diagrams,
+            self.ids.sidecar(),
+            ops,
+            trusted,
+        )
     }
 
     /// The workspace files (open buffers included) and the version 1 diagram files on disk.
@@ -1581,7 +1685,7 @@ impl Server {
                     .get("trusted")
                     .and_then(Value::as_bool)
                     .unwrap_or(false);
-                let out = self.tool(name, &args, trusted);
+                let out = self.tool(name, &args, trusted, &open_diagrams(&params));
                 // `tsPlan`: the same plan with UTF-16 offsets, the shape the editor's apply path
                 // takes (the extension applies it, as `sysml/applyPlan` does for socket clients).
                 let text_of = |uri: &str| self.text_of(&canonical(uri)).map(String::as_str);
@@ -1728,6 +1832,64 @@ impl Server {
                     items,
                 };
                 Ok(serde_json::to_value(list).unwrap_or(Value::Null))
+            }
+            "textDocument/inlayHint" => {
+                let key = canonical(params["textDocument"]["uri"].as_str().unwrap_or(""));
+                let r: Range = serde_json::from_value(params["range"].clone()).map_err(bad)?;
+                let (a, b) = match (self.offset(&key, r.start), self.offset(&key, r.end)) {
+                    (Some(a), Some(b)) => (a, b),
+                    (Some(a), None) => (a, usize::MAX),
+                    _ => return Ok(json!([])),
+                };
+                let text = self.text_of(&key).map(String::as_str).unwrap_or("");
+                let hints = sysml_core::inlay::inlay_hints(
+                    nav,
+                    &self.engine.ws,
+                    &key,
+                    text,
+                    (a, b),
+                    &self.inlay,
+                );
+                let out: Vec<lsp_types::InlayHint> = hints
+                    .iter()
+                    .map(|h| lsp_types::InlayHint {
+                        position: self.position(&key, h.offset),
+                        label: lsp_types::InlayHintLabel::String(h.label.clone()),
+                        kind: matches!(
+                            h.kind,
+                            sysml_core::inlay::HintKind::InheritedType
+                                | sysml_core::inlay::HintKind::ImplicitSpecialization
+                        )
+                        .then_some(lsp_types::InlayHintKind::TYPE),
+                        text_edits: None,
+                        tooltip: None,
+                        padding_left: Some(!matches!(
+                            h.kind,
+                            sysml_core::inlay::HintKind::InheritedType
+                        )),
+                        padding_right: None,
+                        data: None,
+                    })
+                    .collect();
+                Ok(serde_json::to_value(out).unwrap_or(Value::Null))
+            }
+
+            "textDocument/semanticTokens/full" | "textDocument/semanticTokens/range" => {
+                let uri = params["textDocument"]["uri"].as_str().unwrap_or("");
+                let key = canonical(uri);
+                let range = if method.ends_with("range") {
+                    let r: Range = serde_json::from_value(params["range"].clone()).map_err(bad)?;
+                    match (self.offset(&key, r.start), self.offset(&key, r.end)) {
+                        (Some(a), Some(b)) => Some((a, b)),
+                        (Some(a), None) => Some((a, usize::MAX)),
+                        _ => return Ok(json!({"data": []})),
+                    }
+                } else {
+                    None
+                };
+                let text = self.text_of(&key).map(String::as_str).unwrap_or("");
+                let toks = nav.semantic_tokens(&key, range);
+                Ok(json!({"data": encode_semantic(text, &toks)}))
             }
             "textDocument/documentSymbol" => {
                 let p: lsp_types::DocumentSymbolParams =
@@ -2075,12 +2237,92 @@ fn uri_to_path(uri: &str) -> Option<PathBuf> {
 }
 
 /// The workspace key of a client URI, or the URI itself when it is not a file URI.
+/// The diagrams the editor has open, as `sysml/tool` carries them: `diagrams: [{uri, text}]`.
+pub(crate) fn open_diagrams(params: &Value) -> Vec<(String, String)> {
+    params
+        .get("diagrams")
+        .and_then(Value::as_array)
+        .map(|a| {
+            a.iter()
+                .filter_map(|d| {
+                    Some((
+                        d.get("uri")?.as_str()?.to_string(),
+                        d.get("text")?.as_str()?.to_string(),
+                    ))
+                })
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
 fn canonical(uri: &str) -> String {
     key_of_uri(uri).unwrap_or_else(|| uri.to_string())
 }
 
+/// LSP relative encoding of semantic tokens (UTF-16 columns), one pass over the text.
+fn encode_semantic(text: &str, toks: &[sysml_core::nav::SemToken]) -> Vec<u32> {
+    let mut data = Vec::with_capacity(toks.len() * 5);
+    let (mut line, mut line_start) = (0u32, 0usize);
+    let (mut prev_line, mut prev_col) = (0u32, 0u32);
+    let mut cursor = 0usize;
+    for t in toks {
+        // Advance the line counter up to the token start.
+        if let Some(seg) = text.get(cursor..t.start) {
+            for (i, _) in seg.match_indices('\n') {
+                line += 1;
+                line_start = cursor + i + 1;
+            }
+            cursor = t.start;
+        } else {
+            continue;
+        }
+        let col = text[line_start..t.start].encode_utf16().count() as u32;
+        let len = text[t.start..t.end].encode_utf16().count() as u32;
+        let dl = line - prev_line;
+        let dc = if dl == 0 { col - prev_col } else { col };
+        data.extend([dl, dc, len, t.kind as u32, t.modifiers]);
+        prev_line = line;
+        prev_col = col;
+    }
+    data
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn semantic_encoding_counts_utf16_columns() {
+        use sysml_core::nav::{SemKind, SemToken};
+        // 'Ä𝔸' is 2 + 1 UTF-16 units wide before `x` is written; `b` follows on the next line.
+        let text = "part 'Ä𝔸' x;\n  b";
+        let x = text.find(" x").unwrap() + 1;
+        let b = text.rfind('b').unwrap();
+        let q = text.find('\'').unwrap();
+        let toks = [
+            SemToken {
+                start: q,
+                end: x - 1,
+                kind: SemKind::Property,
+                modifiers: 1,
+            },
+            SemToken {
+                start: x,
+                end: x + 1,
+                kind: SemKind::Type,
+                modifiers: 0,
+            },
+            SemToken {
+                start: b,
+                end: b + 1,
+                kind: SemKind::Property,
+                modifiers: 0,
+            },
+        ];
+        assert_eq!(
+            super::encode_semantic(text, &toks),
+            vec![0, 5, 5, 4, 1, 0, 6, 1, 1, 0, 1, 2, 1, 4, 0]
+        );
+    }
+
     #[test]
     fn path_comparison() {
         use std::path::Path;

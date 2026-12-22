@@ -1,8 +1,9 @@
 /** SV-5a traceability matrix (D78). No `vscode` import. */
-import type { Element, ModelReader } from "../../model/index.js";
+import type { Element } from "../../shared/model/types.js";
+import type { ModelReader } from "../../shared/model/reader.js";
 import type { Gap, Table } from "../render.js";
 import { functionHomes } from "../allocation.js";
-import { isActionLike } from "../../model/index.js";
+import { isActionLike } from "../../shared/model/behavior.js";
 import { annotated, attributeValue, cmp, descendants, doc, dodafNames, label } from "./common.js";
 
 export const MARK = "X";

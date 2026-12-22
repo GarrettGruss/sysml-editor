@@ -4,14 +4,13 @@ import { describe, expect, it } from "vitest";
 
 /**
  * `DiagramEditorProvider` imports `vscode` and cannot be constructed in a unit test, so this guards the source: the
- * `readIndex` getter must fall back to the TypeScript index (`this.model.index`) and never to itself (infinite recursion
- * in typescript mode), and no getter may read itself.
+ * `readIndex` getter reads the server's model (`this.reader.index`), and no getter may read itself (infinite recursion).
  */
 describe("DiagramEditorProvider read getters", () => {
   const src = readFileSync(path.resolve(import.meta.dirname, "diagram-editor.ts"), "utf8");
 
-  it("readIndex falls back to the TypeScript index in typescript mode", () => {
-    expect(src).toMatch(/private get readIndex\(\): ModelReader \{ return this\.reader\?\.index \?\? this\.model\.index; \}/);
+  it("readIndex reads the server's model", () => {
+    expect(src).toMatch(/private get readIndex\(\): ModelReader \{ return this\.reader\.index; \}/);
   });
 
   it("no getter refers to itself", () => {

@@ -1,0 +1,212 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "EmergencyDispatch::HandleCall",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "EmergencyDispatch::HandleCall"
+    },
+    {
+      "id": "n10",
+      "locator": {
+        "owner": "EmergencyDispatch::HandleCall",
+        "kind": "done",
+        "ends": []
+      },
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "EmergencyDispatch::HandleCall::answerCall",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "EmergencyDispatch::HandleCall::recordIncident",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "EmergencyDispatch::HandleCall::requestLocation",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "EmergencyDispatch::HandleCall::selectUnit",
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "EmergencyDispatch::HandleCall::sendOrder",
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "EmergencyDispatch::HandleCall::reentry",
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "EmergencyDispatch::HandleCall::locationCheck",
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "locator": {
+        "owner": "EmergencyDispatch::HandleCall",
+        "kind": "start",
+        "ends": []
+      },
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "EmergencyDispatch::HandleCall",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "answerCall"
+        ]
+      },
+      "source": "n9",
+      "target": "n2"
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "EmergencyDispatch::HandleCall",
+        "kind": "flow",
+        "ends": [
+          "recordIncident",
+          "selectUnit"
+        ]
+      },
+      "source": "n3",
+      "target": "n5"
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "EmergencyDispatch::HandleCall",
+        "kind": "flow",
+        "ends": [
+          "selectUnit",
+          "sendOrder"
+        ]
+      },
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "EmergencyDispatch::HandleCall",
+        "kind": "succession",
+        "ends": [
+          "answerCall",
+          "reentry"
+        ]
+      },
+      "source": "n2",
+      "target": "n7"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "EmergencyDispatch::HandleCall",
+        "kind": "succession",
+        "ends": [
+          "reentry",
+          "recordIncident"
+        ]
+      },
+      "source": "n7",
+      "target": "n3"
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "EmergencyDispatch::HandleCall",
+        "kind": "succession",
+        "ends": [
+          "recordIncident",
+          "locationCheck"
+        ]
+      },
+      "source": "n3",
+      "target": "n8"
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "EmergencyDispatch::HandleCall",
+        "kind": "succession",
+        "ends": [
+          "locationCheck",
+          "selectUnit"
+        ]
+      },
+      "source": "n8",
+      "target": "n5"
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "EmergencyDispatch::HandleCall",
+        "kind": "succession",
+        "ends": [
+          "locationCheck",
+          "requestLocation"
+        ]
+      },
+      "source": "n8",
+      "target": "n4"
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "EmergencyDispatch::HandleCall",
+        "kind": "succession",
+        "ends": [
+          "requestLocation",
+          "reentry"
+        ]
+      },
+      "source": "n4",
+      "target": "n7"
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "EmergencyDispatch::HandleCall",
+        "kind": "succession",
+        "ends": [
+          "selectUnit",
+          "sendOrder"
+        ]
+      },
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "EmergencyDispatch::HandleCall",
+        "kind": "succession",
+        "ends": [
+          "sendOrder",
+          "done"
+        ]
+      },
+      "source": "n6",
+      "target": "n10"
+    }
+  ]
+}

@@ -1,17 +1,23 @@
 import { execFile, spawn } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, statSync, readdirSync } from "node:fs";
 import * as path from "node:path";
 import * as vscode from "vscode";
 import { CloseAction, ErrorAction, LanguageClient, State, type LanguageClientOptions, type ServerOptions } from "vscode-languageclient/node";
-import { parseCore, serverCandidates, serverEnv, type Core } from "./core-setting.js";
+import { coreSettingWarning, serverCandidates, serverEnv, staleBinaryWarning } from "./core-setting.js";
 import { ModelRequests, type ModelChanged } from "./model-requests.js";
 import type { ApplyPlanResult, ServerPlan, UiToolReply } from "./reverse-requests.js";
 import { affectsServerOptions, dependencyFolders, initializationOptions, type ProjectsReply } from "./project-options.js";
+import { cleanBefore, saveRenamed } from "./rename-save.js";
 import { versionMatches } from "./restart-policy.js";
 import { Supervisor, type ServerHandle, type SupState } from "./supervisor.js";
 
-export function configuredCore(): Core {
-  return parseCore(vscode.workspace.getConfiguration("sysml").get("core"));
+/** Where the platform builds and the install script are published (the link of the missing-binary error). */
+export const INSTALL_URL = "https://github.com/GarrettGruss/sysml-editor#install";
+
+/** Logs once that the deprecated `sysml.core` setting is ignored (D3): the Rust core is the only one. */
+export function warnDeprecatedCore(log: (m: string) => void): void {
+  const w = coreSettingWarning(vscode.workspace.getConfiguration("sysml").get("core"));
+  if (w) log(w);
 }
 
 export interface RustClient extends vscode.Disposable {
@@ -40,40 +46,59 @@ export interface ReverseHandlers {
   uiTool(params: { name: string; arguments?: unknown }): Promise<UiToolReply>;
 }
 
-/** Middleware that drops the server's diagnostics and answers every provider request with nothing. */
-function quietMiddleware(): LanguageClientOptions["middleware"] {
-  return new Proxy({} as Record<string, unknown>, {
-    get: (_t, k) => {
-      if (k === "handleDiagnostics") return () => undefined;
-      if (typeof k === "string" && /^(provide|prepare|resolve)/.test(k)) return () => undefined;
-      return undefined;
+/**
+ * Text rename (F2): the server returns the edit and VS Code applies it; save the changed files at once like every other
+ * model edit (#746). Files with unsaved user edits from before the rename stay unsaved.
+ */
+async function renameAndSave(
+  document: vscode.TextDocument,
+  position: vscode.Position,
+  newName: string,
+  token: vscode.CancellationToken,
+  next: (d: vscode.TextDocument, p: vscode.Position, n: string, t: vscode.CancellationToken) => vscode.ProviderResult<vscode.WorkspaceEdit>,
+): Promise<vscode.WorkspaceEdit | null | undefined> {
+  const edit = await next(document, position, newName, token);
+  if (!edit) return edit;
+  const uris = edit.entries().map(([u]) => u.toString());
+  const dirtyNow = (u: string) => vscode.workspace.textDocuments.some((d) => d.uri.toString() === u && d.isDirty);
+  const clean = cleanBefore(uris, { isDirty: dirtyNow });
+  const host = {
+    isDirty: dirtyNow,
+    save: async (u: string) => {
+      const d = vscode.workspace.textDocuments.find((x) => x.uri.toString() === u);
+      await d?.save();
     },
-  }) as LanguageClientOptions["middleware"];
-}
-
-/** Asks for a reload when `sysml.core` changes, because the registered providers depend on it. */
-export function promptReloadOnCoreChange(active: Core): vscode.Disposable {
-  return vscode.workspace.onDidChangeConfiguration((e) => {
-    if (!e.affectsConfiguration("sysml.core") || configuredCore() === active) return;
-    void vscode.window.showInformationMessage("Changing sysml.core needs a window reload.", "Reload Window").then((a) => {
-      if (a === "Reload Window") void vscode.commands.executeCommand("workbench.action.reloadWindow");
-    });
+  };
+  // VS Code applies the returned edit after this function returns: save once the edited documents turn dirty.
+  const sub = vscode.workspace.onDidChangeTextDocument((e) => {
+    if (!clean.includes(e.document.uri.toString())) return;
+    // Only the rename's own change (it inserts the new name): a user edit after a cancelled preview is not saved.
+    if (!e.contentChanges.some((c) => c.text.includes(newName))) return;
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      sub.dispose();
+      void saveRenamed(clean, host);
+    }, 150);
   });
+  // The refactor preview may stay open a while; stop waiting after a minute (cancelled or applied with no change).
+  let timer: ReturnType<typeof setTimeout> = setTimeout(() => sub.dispose(), 60000);
+  return edit;
 }
 
 /**
  * Starts `sysml server --stdio` under supervision (D127): a crash restarts it with backoff (the new client re-sends the open
  * buffers), and the fourth crash within 60 s stops restarting, shows "Open log" and "Restart", and leaves plain text editing.
  */
-export function startRustClient(context: vscode.ExtensionContext, log: (m: string) => void, compare = false): RustClient | undefined {
-  // Loaded here, not at the top: in typescript mode the library must not be evaluated at activation (it slows it and raced the tree reveal tests).
+export function startRustClient(context: vscode.ExtensionContext, log: (m: string) => void): RustClient | undefined {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { LanguageClient, State } = require("vscode-languageclient/node") as typeof import("vscode-languageclient/node");
   const setting = vscode.workspace.getConfiguration("sysml").get<string>("server.path");
   const exe = process.platform === "win32" ? ".exe" : "";
   const command = serverCandidates(setting, context.extensionPath, path.join, exe, context.extensionMode !== vscode.ExtensionMode.Production).find((p) => existsSync(p));
   if (!command) {
-    void vscode.window.showErrorMessage("sysml.core is rust but no sysml binary was found. Set sysml.server.path, or install the platform build of the extension.");
+    void vscode.window.showErrorMessage("SysML: no sysml binary was found, so the extension cannot start. Set sysml.server.path, or install the platform build of the extension.", "Open install instructions").then((a) => {
+      if (a) void vscode.env.openExternal(vscode.Uri.parse(INSTALL_URL));
+    });
     return undefined;
   }
   const version = String(context.extension.packageJSON.version ?? "0");
@@ -88,6 +113,18 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
     channel.appendLine(m);
     log(m);
   };
+  say(`server binary: ${command}`);
+  if (context.extensionMode !== vscode.ExtensionMode.Production && command.startsWith(context.extensionPath)) {
+    try {
+      const warn = staleBinaryWarning(command, statSync(command).mtimeMs, newestSource(path.join(context.extensionPath, "crates")));
+      if (warn) {
+        say(`WARNING: ${warn}`);
+        void vscode.window.showWarningMessage(warn);
+      }
+    } catch {
+      // the check is advisory only
+    }
+  }
   const icons = { starting: "$(sync~spin)", running: "$(check)", restarting: "$(sync~spin)", failed: "$(error)", stopped: "$(circle-slash)" };
   const changedListeners = new Set<(e: ModelChanged) => void>();
   let depFolders: string[] = [];
@@ -117,7 +154,11 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
   });
   const show = (s: SupState, detail: string): void => {
     // A restarted server has rebuilt its model: views fetch again.
-    if (s === "running") emitChanged({ revision: 0, changed: [], affected: [] });
+    if (s === "running") {
+      emitChanged({ revision: 0, changed: [], affected: [] });
+      // The first refresh can run before the restarted client is initialised: repeat it once the server answers (#702).
+      void sup.ready().then(refreshProjects, () => undefined);
+    }
     status.text = `${icons[s]} SysML ${s}`;
     status.tooltip = detail || `SysML language server: ${s}`;
     status.show();
@@ -134,7 +175,7 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
       return Promise.resolve(cp);
     };
     const clientOptions: LanguageClientOptions = {
-      // No language is contributed for these files, so match them by path (open buffers sync even as plain text).
+      // The sysml and kerml languages are contributed (package.json); the path pattern keeps files matched when a user association maps them to another language id.
       documentSelector: [{ scheme: "file", pattern: "**/*.{sysml,kerml}" }, { language: "sysml" }, { language: "kerml" }],
       synchronize: { fileEvents: watcher },
       // This client answers the reverse requests, and socket clients (`sysml mcp`) inherit its workspace trust (D128).
@@ -143,6 +184,12 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
           exclude: cfg.get<string[]>("exclude", ["**/node_modules/**"]),
           libraryPaths: cfg.get<string[]>("libraryPaths", []),
           ignoreManifest: cfg.get<boolean>("project.ignoreManifest", false),
+          inlayHints: {
+            inheritedTypes: cfg.get<boolean>("inlayHints.inheritedTypes", true),
+            implicitSpecializations: cfg.get<boolean>("inlayHints.implicitSpecializations", true),
+            defaultMultiplicities: cfg.get<boolean>("inlayHints.defaultMultiplicities", true),
+            resolvedReferences: cfg.get<boolean>("inlayHints.resolvedReferences", true),
+          },
         },
         { reverseRequests: true, trusted: vscode.workspace.isTrusted },
         context.extensionPath,
@@ -150,9 +197,8 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
         existsSync,
       ),
       outputChannel: channel,
-      // Compare mode (D131): the server only answers requests; the TypeScript core stays authoritative, so the server's
-      // diagnostics and every language feature it registers are swallowed here.
-      ...(compare ? { middleware: quietMiddleware() } : {}),
+      // F2 rename saves the files it changed, like every other model edit (#746).
+      middleware: { provideRenameEdits: renameAndSave },
       errorHandler: {
         error: () => ({ action: ErrorAction.Continue }),
         closed: () => {
@@ -242,4 +288,21 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
     sup.start();
   });
   return api;
+}
+
+/** The newest Rust source file under `dir` (development host check only). */
+function newestSource(dir: string): { path: string; mtimeMs: number } | undefined {
+  let best: { path: string; mtimeMs: number } | undefined;
+  const walk = (d: string): void => {
+    for (const e of readdirSync(d, { withFileTypes: true })) {
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (e.name.endsWith(".rs") || e.name === "Cargo.toml") {
+        const m = statSync(p).mtimeMs;
+        if (!best || m > best.mtimeMs) best = { path: p, mtimeMs: m };
+      }
+    }
+  };
+  walk(dir);
+  return best;
 }

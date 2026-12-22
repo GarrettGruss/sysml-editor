@@ -6,8 +6,8 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import ELK from "elkjs/lib/elk.bundled.js";
 import { describe, expect, it } from "vitest";
-import { ModelIndex } from "../../model/index.js";
-import { parseDiagram } from "../../diagram/format.js";
+import { modelOf } from "../../../test/support/model.js";
+import { parseDiagram } from "../../shared/diagram-format.js";
 import { resolveDiagram } from "../../diagram/resolve.js";
 import { buildViewModel } from "../../diagram/view-model.js";
 import { dropPackageFrame } from "../../dodaf/diagram-builds.js";
@@ -22,8 +22,7 @@ const dirOf = (run: string) => new URL(`../../../test/fixtures/${run}/`, import.
 
 async function render(run: string, file: string) {
   const dir = dirOf(run);
-  const ix = new ModelIndex();
-  for (const f of ["model.sysml", "DoDAF.sysml"]) ix.setDocument(`file:///ws/${f}`, readFileSync(new URL(f, dir), "utf8"));
+  const ix = await modelOf(Object.fromEntries(["model.sysml", "DoDAF.sysml"].map((f) => [`file:///ws/${f}`, readFileSync(new URL(f, dir), "utf8")])));
   const r = parseDiagram(readFileSync(new URL(file, dir), "utf8"));
   if (!r.ok) throw new Error("fixture does not parse");
   const root = ix.findByQualifiedName(r.doc.root)[0];

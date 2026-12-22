@@ -126,7 +126,17 @@ fn delete_removes_lines_and_imports_and_reports_references() {
         apply(&p, &plan)["a.sysml"],
         "package T {\n\tpart def A;\n\n\tpart b : B;\n}\n"
     );
-    assert_eq!(plan.remaining_references.unwrap().count, 1);
+    let rem = plan.remaining_references.unwrap();
+    assert_eq!(rem.count, 1);
+    assert_eq!(rem.locations.len(), 1);
+    assert_eq!(
+        (
+            rem.locations[0].uri.as_str(),
+            rem.locations[0].line,
+            rem.locations[0].column
+        ),
+        ("file:///a.sysml", 5, 10)
+    );
     assert!(matches!(plan.sidecar[0], SidecarChange::Remove { .. }));
     let imp = project(&[
         ("a.sysml", "package P { part def X; }\n"),
@@ -180,6 +190,44 @@ fn create_inserts_into_body_or_creates_one() {
     })
     .unwrap();
     assert_eq!(out, "package T {\n\tpart def A {\n\t\tpart y;\n\t}\n}\n");
+}
+
+fn create_op(p: &Project, name: &str, ty: Option<&str>, doc: Option<&str>, resolve: bool) -> Op {
+    Op::Create {
+        owner: id_of(p, "T"),
+        decl: None,
+        kind: Some("attribute".into()),
+        name: Some(name.into()),
+        short_name: None,
+        type_text: ty.map(Into::into),
+        multiplicity: None,
+        visibility: None,
+        direction: None,
+        documentation: doc.map(Into::into),
+        value: None,
+        resolve_type: resolve,
+        position: Position::End,
+    }
+}
+
+#[test]
+fn create_with_documentation_indents_the_doc_in_the_new_body() {
+    let out = text_after("package T {\n    part def A;\n}\n", |p| {
+        create_op(p, "x", None, Some("Range */ ok"), false)
+    })
+    .unwrap();
+    assert_eq!(
+        out,
+        "package T {\n    part def A;\n    attribute x {\n        doc /* Range *\\/ ok */\n    }\n}\n"
+    );
+}
+
+#[test]
+fn create_resolves_a_type_and_writes_its_import() {
+    let src = "package L { attribute def Label; }\npackage T {\n    part def A;\n}\n";
+    let out = text_after(src, |p| create_op(p, "label", Some("L::Label"), None, true)).unwrap();
+    assert!(out.contains("import L::Label;"), "{out}");
+    assert!(out.contains("attribute label : Label;"), "{out}");
 }
 
 #[test]
@@ -514,6 +562,30 @@ fn guard_is_added_and_removed() {
         .map(|pl| apply(&p, &pl).remove("a.sysml").unwrap())
         .unwrap();
     assert!(out.contains("first a if true then b;"), "{out}");
+}
+
+#[test]
+fn invalid_expression_refusal_names_the_parser_message_and_position() {
+    let src = "package T {\n\taction def A {\n\t\taction a;\n\t\taction b;\n\t\tfirst a then b;\n\t}\n}\n";
+    let p = project(&[("a.sysml", src)]);
+    let s = p.docs[0]
+        .tree
+        .elements
+        .iter()
+        .position(|e| e.kind == "succession")
+        .unwrap();
+    let sid = p.docs[0].ids[s].clone();
+    let err = p
+        .plan(&Op::SetExpression {
+            id: sid,
+            expression: "x +* )".into(),
+        })
+        .unwrap_err();
+    assert!(
+        err.refused.contains("syntax error") && err.refused.contains("at line 5, column"),
+        "{}",
+        err.refused
+    );
 }
 
 #[test]

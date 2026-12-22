@@ -380,8 +380,20 @@ export function interactionTests(c: Ctx): Test[] {
       await gesture(f, { kind: "key", key: "a", ctrl: true });
       m = await metrics(f);
       assert.strictEqual(m.selected.length, m.nodes.length, "Ctrl+A selects all");
+      const tCtrlA = performance.now();
+      try {
+        await waitFor(async () => (await metrics(f)).selected.length === m.nodes.length, 5000, "Ctrl+A selection is reported");
+      } catch (e) {
+        assert.fail(`${e instanceof Error ? e.message : String(e)}; after ${Math.round(performance.now() - tCtrlA)} ms the webview reports ${JSON.stringify((await metrics(f)).selected)} of ${m.nodes.length} nodes; tree selection ${JSON.stringify(api.view.selection.map((x) => x.id))}`);
+      }
+      // The webview applies a key asynchronously with respect to the host's metrics read: wait for the reported state, not a sleep.
       await gesture(f, { kind: "key", key: "Escape" });
-      assert.deepStrictEqual((await metrics(f)).selected, [], "Escape clears the selection");
+      const tEsc = performance.now();
+      try {
+        await waitFor(async () => (await metrics(f)).selected.length === 0, 5000, "Escape clears the selection");
+      } catch (e) {
+        assert.fail(`${e instanceof Error ? e.message : String(e)}; after ${Math.round(performance.now() - tEsc)} ms the webview reports ${JSON.stringify((await metrics(f)).selected)}; tree selection ${JSON.stringify(api.view.selection.map((x) => x.id))}`);
+      }
       // nudge: three presses within 500 ms are one edit of three grid steps
       await gesture(f, { kind: "select", id: "n1" });
       const x0 = node(f, "n1").x!;

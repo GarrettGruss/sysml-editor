@@ -25,6 +25,20 @@ export const AGENT_UI_CHANNEL = "SysML Agent UI";
 /** Id of the New File / New Folder input box in the prompt list (it is not recorded by the broker). */
 export const NEW_ENTRY_PROMPT_ID = 999_999;
 
+/** VS Code gives extensions no access to its own modal dialogs (for example "file changed on disk"), so they cannot be listed in `prompts` (#740). */
+const NATIVE_DIALOG_NOTE = "The command has not finished and no editor prompt is open. A VS Code modal dialog (for example 'file changed on disk') may be waiting; it is not visible to this tool. Take a screenshot with sysml_ui_screenshot, and close the editor with workbench.action.closeActiveEditor or workbench.action.closeAllEditors to avoid it.";
+
+/** The file of the active tab, which is what `workbench.action.files.save` writes. */
+function activeFile(): vscode.Uri | undefined {
+  const input = vscode.window.tabGroups.activeTabGroup.activeTab?.input as { uri?: unknown } | undefined;
+  return input?.uri instanceof vscode.Uri ? input.uri : undefined;
+}
+
+/** The names of the open SysML documents with unsaved changes (of one file with `only`). */
+function dirtyFiles(only?: vscode.Uri): string[] {
+  return vscode.workspace.textDocuments.filter((d) => (!only || d.uri.toString() === only.toString()) && d.isDirty && !d.isUntitled && /\.(sysml|kerml|sysmld)$/i.test(d.uri.fsPath)).map((d) => vscode.workspace.asRelativePath(d.uri, false));
+}
+
 /** A command still running after this long is reported as not completed. */
 const COMMAND_WAIT_MS = 15_000;
 
@@ -33,6 +47,8 @@ export interface UiDriverDeps {
   requirements: RequirementsEditor;
   newEntry(): NewEntryTestApi | undefined;
   tree: { provider: ModelTreeProvider; view: vscode.TreeView<ModelNode> };
+  /** A tree selection the agent made as a user would (select, command on a node): it counts as the last surface used. */
+  noteTreeSelection?(nodes: readonly ModelNode[]): void;
   log(message: string): void;
   /** Command ids from this extension's `contributes.commands`. */
   ownCommands: string[];
@@ -177,9 +193,9 @@ export class VsCodeUiDriver implements UiDriver, vscode.Disposable {
         const r = await ask({ kind: "confirm", title: action, message: detail ? `${message}\n${detail}` : message });
         return !r.cancelled && r.confirmed === true;
       },
-      choose: async (message, actions) => {
-        if (!this.routing()) return base.choose(message, actions);
-        const r = await ask({ kind: "choice", message, items: [...actions] });
+      choose: async (message, actions, detail) => {
+        if (!this.routing()) return base.choose(message, actions, detail);
+        const r = await ask({ kind: "choice", message: detail ? `${message}\n${detail}` : message, items: [...actions] });
         return r.cancelled ? undefined : r.picked;
       },
       fail: async (f) => {
@@ -233,6 +249,7 @@ export class VsCodeUiDriver implements UiDriver, vscode.Disposable {
   private async executeInner(id: string, args: unknown[]): Promise<CommandOutcome> {
     this.touch();
     let run: Promise<unknown>;
+    const saved = id === "workbench.action.files.save" ? activeFile() : undefined;
     try {
       run = Promise.resolve(vscode.commands.executeCommand(id, ...args));
     } catch (e) {
@@ -246,7 +263,19 @@ export class VsCodeUiDriver implements UiDriver, vscode.Disposable {
     run.catch((e: unknown) => this.channel.appendLine(`command ${id} failed after it returned: ${e instanceof Error ? e.message : String(e)}`));
     try {
       const r = await runUntilPromptOrDone(run, this.broker, COMMAND_WAIT_MS);
-      if (!r.settled) return { ok: true, completed: false, prompts: this.prompts() };
+      if (!r.settled) {
+        const prompts = this.prompts();
+        // The modal itself cannot be read, but a save or close that hangs with unsaved files open names the likely one.
+        const dirty = dirtyFiles();
+        const likely = dirty.length && /save|close/i.test(id) ? ` Likely cause: ${dirty.join(", ")} ${dirty.length === 1 ? "has" : "have"} unsaved changes and the save or close is waiting on a VS Code dialog ("file changed on disk" or "save changes?"), which sysml_ui_answer cannot reach.` : "";
+        return { ok: true, completed: false, prompts, ...(prompts.length === 0 ? { note: NATIVE_DIALOG_NOTE + likely } : {}) };
+      }
+      if (saved || id === "workbench.action.files.saveAll") {
+        // `save` reports success even when VS Code refused to write (the file is newer on disk): say which files stayed dirty.
+        // `save` writes only the active file; others with unsaved changes are not its failure.
+        const dirty = dirtyFiles(saved);
+        if (dirty.length) return { ok: true, completed: false, prompts: this.prompts(), note: `Not saved: ${dirty.join(", ")} still ${dirty.length === 1 ? "has" : "have"} unsaved changes (VS Code refuses to save over a file that is newer on disk, or the file is read-only). Revert the file or resolve the conflict, then save again.` };
+      }
       const result = r.value === undefined || r.value === null ? undefined : toJsonResult(r.value);
       return { ok: true, completed: true, ...(result !== undefined ? { result } : {}), prompts: this.prompts() };
     } catch (e) {
@@ -386,7 +415,9 @@ export class VsCodeUiDriver implements UiDriver, vscode.Disposable {
       view: m.view,
       scopeName: m.scopeName,
       outline: (m.document?.outline ?? []).slice(0, 200).map((o) => ({ number: o.number, heading: o.heading, level: o.level, items: o.items })),
-      items: (m.document?.items ?? []).slice(0, 200).map((i) => ({ id: i.id, name: i.name, text: i.text.length > 300 ? `${i.text.slice(0, 300)}...` : i.text, number: i.number })),
+      items: m.view === "matrix"
+        ? (m.matrix?.rows ?? []).filter((r) => r.kind === "requirement").slice(0, 200).map((r) => ({ qn: r.qn, id: r.id, name: r.qn.split("::").pop() ?? r.qn, text: (r.text ?? "").length > 300 ? `${(r.text ?? "").slice(0, 300)}...` : r.text ?? "", number: r.number, selected: r.selected }))
+        : (m.document?.items ?? []).slice(0, 200).map((i) => ({ ...(i.qn ? { qn: i.qn } : {}), ...(i.selected ? { selected: true } : {}), id: i.id, name: i.name, text: i.text.length > 300 ? `${i.text.slice(0, 300)}...` : i.text, number: i.number })),
       matrixRows: (m.matrix?.rows ?? []).slice(0, 200).map((r) => ({ qn: r.qn, kind: r.kind, number: r.number, id: r.id, satisfiedBy: r.satisfiedBy, verifiedBy: r.verifiedBy, status: r.status })),
       pendingEdits: m.pendingEdits ?? [],
       ...(m.notice ? { notice: m.notice } : {}),
@@ -475,7 +506,10 @@ export class VsCodeUiDriver implements UiDriver, vscode.Disposable {
       for (const n of nodes) await this.deps.tree.provider.revealNode(view, n, say);
       for (let i = 0; i < 50 && view.selection[0]?.id !== want; i++) await new Promise((r) => setTimeout(r, 40));
       await quiet(300, 3000);
-      if (view.selection[0]?.id === want && (this.treeChangedAt === before || Date.now() - this.treeChangedAt >= 300)) return { ok: true };
+      if (view.selection[0]?.id === want && (this.treeChangedAt === before || Date.now() - this.treeChangedAt >= 300)) {
+        this.deps.noteTreeSelection?.(nodes);
+        return { ok: true };
+      }
     }
     return { ok: false, reason: `The tree did not keep the node selected; it was refreshing (view visible: ${view.visible}, selection: [${view.selection.map((s) => s.id).join(", ")}]${errors.length ? `, ${errors.join("; ")}` : ""}).` };
   }

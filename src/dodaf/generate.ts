@@ -1,7 +1,9 @@
 /** The DoDAF generator: creates or reuses diagrams, requests images, writes tables and the document (D80, D82, D83). No `vscode` import. */
-import type { Element, ModelReader } from "../model/index.js";
+import type { Element } from "../shared/model/types.js";
+import type { ModelReader } from "../shared/model/reader.js";
 import { makeSourceMapper } from "../diagram/resolve.js";
 import { buildable, candidateBuilds, makeDiagram, missingRootAdvice, noteDiagram } from "./diagram-builds.js";
+import { posix } from "node:path";
 import { ToolError, type DiagramService, type DodafFiles } from "../agent-tools/types.js";
 import { dropDanglingImages, encodeLink, mergeDocument, writeDocument, type DocumentSection } from "./document.js";
 import { annotationNames, DODAF_PACKAGE, resolveTag, selectByMetadata } from "./library.js";
@@ -10,7 +12,7 @@ import { structureDiagrams, structureHasRelations } from "./structure.js";
 import { VIEWS, VIEW_IDS } from "./mapping.js";
 import { planViews, type ViewPlan } from "./plan.js";
 import { escapeMd, renderMarkdown, type Gap, type Table } from "./render.js";
-import { declaredEmpty, measurableGap, standardGap, weakFlowGap } from "./checks.js";
+import { declaredEmpty, exchangeGaps, measurableGap, standardGap, weakFlowGap } from "./checks.js";
 import { annotated, attributeValue, descendants, doc, metadataMember } from "./tables/common.js";
 import { buildAv1, buildAv2, buildCv1, buildDiv2, buildOv4, buildOv5a, buildStdV1, buildSv5a, buildSv4Functions, buildRequirementTrace } from "./tables/index.js";
 import type { ViewId } from "./mapping.js";
@@ -35,6 +37,10 @@ export interface GenerateRequest {
   overwrite?: boolean;
   /** Document title (the top heading). Default: the root name plus "DoDAF Architecture Description". */
   title?: string;
+  /** How the document links a diagram view: its live `.sysmld` (drawn read-only by VS Code's Markdown preview), the static image, or both (default; #686). */
+  diagramLinks?: "sysmld" | "svg" | "both";
+  /** @internal image path relative to the document to the workspace-relative `.sysmld` it was drawn from. */
+  diagramOfImage?: Map<string, string>;
   /** Recreate the diagrams the plan names even when their files exist (not those open in an editor); layout of a saved diagram is lost. */
   refresh?: boolean;
   /** Workspace-relative path of a document URI; undefined outside the workspace. */
@@ -58,12 +64,16 @@ export interface ViewReport {
   note?: string;
   /** The author's reason when the view is marked intentionally empty (a comment saying so). */
   reason?: string;
+  /** Set on the SV-1 structure diagrams: they belong to the SV-1 view and are not counted as a view of their own (#709). */
+  partOf?: "SV-1";
 }
 
 export interface GenerateReport {
   document: string;
   planOnly: boolean;
   views: ViewReport[];
+  /** The number of views (the 17 core views at most): SV-1 and its structure diagrams count once (#709). */
+  viewCount: number;
   gaps: Gap[];
   /** Metadata definitions no element uses, per view (D79). */
   missing: Record<string, string[]>;
@@ -336,7 +346,7 @@ async function addStructure(req: GenerateRequest, p: ViewPlan, baseName: string,
       made.push(path);
       const stem = sd.fileName.replace(/\.sysmld$/, "").replace(`${baseName}-`, "");
       const target = `images/${stem}.${req.imageFormat}`;
-      const entry: ViewReport = { id: "SV-1-Structure", form: "diagram", status: "written", diagram: path, diagramCreated: !req.plan && !had, ...(rs.reloaded.has(path) ? { reloaded: true } : {}), ...(rs.kept.has(path) ? { kept: true } : {}), note: `SV-1 structure: ${stem.replace(/^SV-1-Structure-?/, "") || baseName}` };
+      const entry: ViewReport = { id: "SV-1-Structure", partOf: "SV-1", form: "diagram", status: "written", diagram: path, diagramCreated: !req.plan && !had, ...(rs.reloaded.has(path) ? { reloaded: true } : {}), ...(rs.kept.has(path) ? { kept: true } : {}), note: `SV-1 structure: ${stem.replace(/^SV-1-Structure-?/, "") || baseName}` };
       extra.push(entry);
       if (req.plan) { entry.status = "planned"; entry.image = join(req.folder, target); continue; }
       const img = await svc.renderImage(path, req.imageFormat);
@@ -344,10 +354,12 @@ async function addStructure(req: GenerateRequest, p: ViewPlan, baseName: string,
         gaps.push({ view: "SV-1-Structure", message: `SV-1 structure image not exported: ${img.reason}` });
         entry.note = `${stem}; image not exported: ${img.reason}`;
         entry.status = "skipped";
+        if ((req.diagramLinks ?? "both") !== "svg") section.markdown = [section.markdown, `### ${escapeMd(stem.replace(/^SV-1-Structure-?/, "SV-1 structure: ").replace(/: $/, ""))}`, `![${stem}](${encodeLink(posix.relative(req.folder, path))})`].filter(Boolean).join("\n\n");
         continue;
       }
       const out = join(req.folder, target);
       entry.image = out;
+      req.diagramOfImage?.set(target, path);
       pending.push(img.svg !== undefined ? { path: out, text: img.svg, section } : { path: out, bytes: img.png, section });
       section.markdown = [section.markdown, `### ${escapeMd(stem.replace(/^SV-1-Structure-?/, "SV-1 structure: ").replace(/: $/, ""))}`, `![${stem}](${encodeLink(target)})`, ...(section.markdown?.includes(STRUCTURE_CAPTION) || section.markdown?.includes(STRUCTURE_CAPTION_NONE) ? [] : [!related ? STRUCTURE_CAPTION_NONE : STRUCTURE_CAPTION])].filter(Boolean).join("\n\n");
     } catch (e) {
@@ -376,7 +388,7 @@ async function removeStaleOv5b(req: GenerateRequest, docPath: string, plans: Vie
   const rootEl = req.index.findByQualifiedName(plans[0]?.root ?? "")[0];
   const src = rootEl ? req.uriToPath(rootEl.uri) : undefined;
   if (src === undefined) return;
-  for (const m of old.matchAll(/!\[OV-5b\]\(images\/OV-5b-([^)/]+)\.(png|svg)\)/g)) {
+  for (const m of old.matchAll(/\[(?:OV-5b|static image)\]\(images\/OV-5b-([^)/]+)\.(png|svg)\)/g)) {
     let stem: string;
     try { stem = decodeURIComponent(m[1]!); } catch { continue; }
     const file = `${baseName}-OV-5b-${stem}.sysmld`;
@@ -406,7 +418,8 @@ export function cleanTitle(t: string): string {
   return t.replace(/[\r\n]+/g, " ").trim();
 }
 
-export async function generateDocument(req: GenerateRequest): Promise<GenerateReport> {
+export async function generateDocument(request: GenerateRequest): Promise<GenerateReport> {
+  const req: GenerateRequest = { ...request, diagramOfImage: new Map() };
   if (!req.index.findByQualifiedName(DODAF_PACKAGE).some((e) => e.kind === "package")) throw new ToolError(MISSING_LIBRARY_MESSAGE);
   const plans = planViews(req.index, req.root, req.views);
   const baseName = (req.root.name ?? "Architecture").replace(/[^\w.-]+/g, "_");
@@ -529,9 +542,15 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
               gaps.push({ view: p.id, message: `${p.id} image not exported: ${img.reason}` });
               const text = `_The image for this view could not be produced._`;
               section.narrative = [section.narrative, text].filter(Boolean).join("\n\n");
+              // The live diagram still links when its image failed (#817).
+              if ((req.diagramLinks ?? "both") !== "svg") {
+                const rel = posix.relative(req.folder, d.path);
+                link(rel);
+              }
             } else {
               const target = `${rel}.${req.imageFormat}`;
               report.image = join(req.folder, target);
+              req.diagramOfImage?.set(target, d.path);
               pending.push(img.svg !== undefined ? { path: report.image, text: img.svg, section } : { path: report.image, bytes: img.png, section });
               link(target);
             }
@@ -555,6 +574,7 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
     planned("SV-4") ? weakFlowGap(req.index, req.root) : undefined,
   ];
   for (const g of checks) if (g) gaps.push(g);
+  if (planned("OV-2") || planned("SV-2")) gaps.push(...exchangeGaps(req.index, req.root, planned("SV-2")));
   gaps.splice(0, gaps.length, ...gaps.filter((g) => !emptied.has(g.view)));
 
   // Files the generator did not write are never replaced unless asked (the marker identifies its own document).
@@ -565,7 +585,7 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
   const targets = req.plan ? views.flatMap((v) => (v.image ? [v.image] : [])) : pending.map((i) => i.path);
   for (const t of targets) if (!ours && (await req.files.exists(t))) refused.push(t);
   if (refused.length && !req.overwrite) {
-    if (req.plan) return { document: docPath, planOnly: true, views, gaps, missing, overwriteRefused: refused, ...(notes.length ? { notes } : {}) };
+    if (req.plan) return { document: docPath, planOnly: true, views, viewCount: views.filter((v) => v.partOf === undefined).length, gaps, missing, overwriteRefused: refused, ...(notes.length ? { notes } : {}) };
     throw new ToolError(`Not generated: ${refused.slice(0, 5).join(", ")} already exist and were not written by sysml_dodaf_generate. Choose another folder, or pass overwrite: true to replace them.`);
   }
 
@@ -595,11 +615,25 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
     // A partial run updates only its own sections and keeps the rest of the generated document.
     const previous = partial && ours ? new TextDecoder().decode(await req.files.readBytes(docPath).catch(() => new Uint8Array())) : "";
     // Never link an image that is not on disk (a failed export, or a link kept from an earlier run): say so in the document and report a gap.
-    const body = previous ? mergeDocument(previous, title, sections) : writeDocument(title, sections);
-    const checked = await dropDanglingImages(body, (t) => req.files.exists(join(req.folder, t)));
+    const merged = previous ? mergeDocument(previous, title, sections) : writeDocument(title, sections);
+    const body = linkDiagrams(merged, req.diagramOfImage ?? new Map(), req.folder, req.diagramLinks ?? "both");
+    const checked = await dropDanglingImages(body, (t) => req.files.exists(posix.normalize(join(req.folder, t))));
     for (const m of checked.missing) gaps.push({ view: viewOfImage(m, views), message: `image ${m} is not in the workspace; the document says so instead of linking it` });
     await req.files.writeText(docPath, GENERATED_MARKER + "\n" + checked.text);
   }
   const noImages = !req.plan && pending.length === 0 && gaps.some((g) => g.message.includes("image not exported"));
-  return { document: docPath, planOnly: req.plan, views, gaps, missing, ...(notes.length ? { notes } : {}), ...(noImages ? { notice: "Some diagram images could not be drawn, so the document links none of them. Only the diagram view in VS Code draws images: generate through MCP in VS Code (sysml_dodaf_generate) to get them." } : {}) };
+  return { document: docPath, planOnly: req.plan, views, viewCount: views.filter((v) => v.partOf === undefined).length, gaps, missing, ...(notes.length ? { notes } : {}), ...(noImages ? { notice: "Some diagram images could not be drawn, so the document links none of them. Only the diagram view in VS Code draws images: generate through MCP in VS Code (sysml_dodaf_generate) to get them." } : {}) };
+}
+
+/** #686: every image link of a diagram view also (or only) links the live `.sysmld` it was drawn from, relative to the document. */
+export function linkDiagrams(md: string, diagramOfImage: ReadonlyMap<string, string>, folder: string, mode: "sysmld" | "svg" | "both"): string {
+  if (mode === "svg" || diagramOfImage.size === 0) return md;
+  return md.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (all, alt: string, raw: string) => {
+    let target = raw;
+    try { target = decodeURIComponent(raw); } catch { /* keep raw */ }
+    const d = diagramOfImage.get(target);
+    if (!d) return all;
+    const live = `![${alt}](${encodeLink(posix.relative(folder, d))})`;
+    return mode === "sysmld" ? live : `${live}\n\n[static image](${raw})`;
+  });
 }

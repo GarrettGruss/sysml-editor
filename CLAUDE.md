@@ -2,7 +2,7 @@ This project is a VS Code extension. It hosts an MCP server for agents. The exte
 
 - Runtime: Node 22 LTS for TypeScript code; Rust stable (pinned in `rust-toolchain.toml`) for `crates/`. Do not use Bun or any `Bun.*` API anywhere (extension, tests, or scripts).
 - Package manager: `npm install`, `npm run <script>`, `npx <package>`.
-- Build: esbuild via `npm run build` (calls `cargo build --release` for the server; bundles the extension host as CJS with `vscode` external, the MCP bridge script, and the webviews).
+- Build: esbuild via `npm run build` (regenerates the skills bundle, then bundles the extension host as CJS with `vscode` external, the MCP bridge script, and the webviews; the server is built separately with `cargo build --release`).
 - Unit tests: Vitest via `npm test`. Integration tests: `@vscode/test-electron` via `npm run test:integration`. `cargo test` for crates; `npm run gate:parser:rust` for parser parity.
 - Type check: `npm run typecheck` (`tsc --noEmit`).
 - Use Node built-ins (`node:fs/promises`, `node:path`, `node:child_process`) and the global `fetch`. Do not use dotenv unless a task requires it.
@@ -11,12 +11,12 @@ Until the toolchain migration (task 1.1 in `openspec/changes/add-model-foundatio
 
 ## Architecture constraints
 
-- Parser, model index, edit planner, diagram serialization, and agent tool handlers must not import `vscode`, so they can be unit tested without it. These live in `crates/sysml-core` and must not depend on LSP or VS Code types; the TypeScript copies must stay vscode-free until removed.
+- Parser, model index, edit planner, diagram serialization, and agent tool handlers must not import `vscode`, so they can be unit tested without it. These live in `crates/sysml-core` and must not depend on LSP or VS Code types.
 - Diagrams are laid out and drawn only in the webview; do not add a second renderer in the extension host.
 - Webviews run in a browser sandbox and communicate with the extension host only through `postMessage`; the extension forwards intents to the language server.
 - `fixtures/` holds the official SysML v2 release and example models. Treat them as read-only test data.
 - Planning lives in `openspec/changes/`; completed changes are archived under `openspec/changes/archive/` and the current requirements live in `openspec/specs/`. Four of the first changes were implemented in this order: `add-model-foundation`, `add-diagram-viewing`, `add-model-editing`, `add-requirements-editor`. The fifth, `add-behavior-diagrams`, depends on `add-diagram-viewing` and `add-model-editing`. The v0.2.0 changes follow in this order: `fix-diagram-editing`, `add-diagram-authoring`, `add-requirements-authoring`, `add-tree-file-actions`; the two authoring changes depend on `fix-diagram-editing`. Each has its own `design.md`; decision numbers (D1 to D45) are shared across them. Do not start a later change before the earlier one is done.
-- The parser accepts the full official SysML v2 and KerML grammar and passes `gate:parser`. Do not write a subset grammar. The vendored ANTLR4 grammar is the reference for the gate.
+- The parser accepts the full official SysML v2 and KerML grammar and passes `gate:parser:rust`. Do not write a subset grammar. The vendored ANTLR4 grammar is the reference for the gate.
 - Every edit that changes the model through the editor or a tool is saved at once (the server plans, the client applies), so the graphical editors and the SysML text never disagree. Agents write new content as SysML text and run `sysml check` after writing, and use the tools for refactors (rename, delete, move, redefine). Diagram layout and style stay in memory until the user saves the diagram; a model edit must not save them. Features a usage inherits from its definition must not be changed from the usage.
 - `docs/trade-study.md` records the feasibility analysis and known gaps; `docs/mockups/` holds UI mockups.
 

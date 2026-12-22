@@ -4,16 +4,16 @@ import { writeFile } from "node:fs/promises";
 import * as vscode from "vscode";
 import { describeWebviewMessage, noopLogger, type Logger } from "../logger.js";
 import type { DiagramUi } from "../diagram/diagram-editor.js";
-import type { Element, ModelReader } from "../model/index.js";
+import type { Element } from "../shared/model/types.js";
+import type { ModelReader } from "../shared/model/reader.js";
 import type { ModelActions } from "../model-service/interactive.js";
 import type { ModelService } from "../model-service/service.js";
 import { nodeForElement, resolveNode, type ModelNode } from "../tree/tree-model.js";
-import type { WorkspaceModel } from "../workspace/workspace-model.js";
 import { RequirementsController, type ControllerResult, type Navigation, type PickItem, type RequirementsUi } from "./controller.js";
 import type { Gesture, HostToWebview, Intent, RequirementsMetrics, RequirementsScope, ViewMode, WebviewToHost } from "./protocol.js";
 import { parseIntent } from "./intent-guard.js";
-import { isRequirement } from "./relations.js";
-import { buildState, scopeRoot } from "./view-model.js";
+import { isRequirement } from "../shared/requirement-kind.js";
+import { buildState, canExportDocument, scopeRoot } from "./view-model.js";
 import { matrixToCsv, matrixToMarkdown } from "./matrix.js";
 
 export const REQUIREMENTS_VIEW_TYPE = "sysml.requirements";
@@ -79,13 +79,12 @@ export class RequirementsEditor implements vscode.Disposable {
 
   constructor(
     private readonly extensionUri: vscode.Uri,
-    private readonly model: WorkspaceModel,
     private readonly service: ModelService,
     private readonly actions: ModelActions,
     private readonly diagramUi: () => DiagramUi,
     private readonly logger: Logger = noopLogger,
-    /** With sysml.core rust, the server's model: the document, matrix and table are built from it and the TypeScript index is not built to show them. */
-    private readonly reader?: { ready: Promise<void>; index: ModelReader },
+    /** The server's model: the document, matrix and table are built from it. */
+    private readonly reader: { ready: Promise<void>; index: ModelReader },
   ) {
     this.subs.push(this.read.onDidChange(() => this.schedule()));
     this.subs.push(vscode.window.registerWebviewPanelSerializer(REQUIREMENTS_VIEW_TYPE, {
@@ -99,13 +98,13 @@ export class RequirementsEditor implements vscode.Disposable {
     }));
   }
 
-  /** What the views read: the reader when there is one, else the TypeScript index. */
+  /** What the views read. */
   private get read(): ModelReader {
-    return this.reader?.index ?? this.model.index;
+    return this.reader.index;
   }
 
   private get readReady(): Promise<void> {
-    return this.reader?.ready ?? this.model.ready;
+    return this.reader.ready;
   }
 
   /** The element of the read model that stands for `el` of the TypeScript index, matched by qualified name (identity does not carry across models). */
@@ -216,6 +215,7 @@ export class RequirementsEditor implements vscode.Disposable {
     if (!p.ready) return;
     await this.readReady.catch(() => undefined);
     const state = buildState(this.read, p.scope, (uri) => this.service.blockedReason(uri) === undefined);
+    state.canExportDocument = canExportDocument(p.scope, this.exportDocumentText !== undefined);
     const hash = JSON.stringify(state);
     if (!force && hash === p.lastHash) return;
     p.lastHash = hash;
@@ -302,7 +302,7 @@ export class RequirementsEditor implements vscode.Disposable {
       return { ok: false, message: checked.reason };
     }
     try {
-      result = checked.intent.type === "exportMatrix" ? await this.exportMatrix(p, checked.intent.format, undefined, checked.intent.attributes) : await this.controller(p.scope).handle(checked.intent);
+      result = checked.intent.type === "exportMatrix" ? await this.exportMatrix(p, checked.intent.format, undefined, checked.intent.attributes) : checked.intent.type === "exportDocument" ? await this.exportDocument(p) : await this.controller(p.scope).handle(checked.intent);
     } catch (e) {
       result = { ok: false, message: e instanceof Error ? e.message : String(e) };
     }
@@ -312,6 +312,19 @@ export class RequirementsEditor implements vscode.Disposable {
     // Always draw what the model says now (a refused edit must not leave a changed field on screen).
     await this.render(p, true);
     return result;
+  }
+
+  /** The whole document as Markdown from the server (set by the extension; the Rust core writes it, #687). */
+  exportDocumentText?: (packageQn: string) => Promise<string>;
+
+  /** Write the specification document as Markdown to a file the user chooses. */
+  private async exportDocument(p: Panel): Promise<ControllerResult> {
+    if (p.scope.kind === "file" || !this.exportDocumentText) return { ok: false, message: "There is no document for this scope." };
+    const qn = p.scope.qualifiedName;
+    const dest = await this.diagramUi().saveFile(vscode.workspace.workspaceFolders?.[0] ? vscode.Uri.joinPath(vscode.workspace.workspaceFolders[0].uri, `${qn.replace(/[^A-Za-z0-9_.-]+/g, "-")}-requirements.md`) : undefined, "Export Document", { Markdown: ["md"] });
+    if (!dest) return { ok: true, message: "cancelled" };
+    await writeFile(dest.fsPath, await this.exportDocumentText(qn), "utf8");
+    return { ok: true, message: `Exported ${dest.fsPath}` };
   }
 
   /** Write the matrix as CSV or Markdown to `target`, or to a file the user chooses. */

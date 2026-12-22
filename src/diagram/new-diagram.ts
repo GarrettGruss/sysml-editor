@@ -1,8 +1,9 @@
 /** Naming and choosing for "New Diagram…" and the element pickers. No `vscode` import. */
-import type { Element, ModelReader } from "../model/index.js";
-import { isLibraryUri } from "../model/index.js";
+import type { Element } from "../shared/model/types.js";
+import type { ModelReader } from "../shared/model/reader.js";
+import { isLibraryUri } from "../shared/model/library-uri.js";
 import { isVisible, workspaceUris } from "../tree/tree-model.js";
-import type { DiagramKind } from "./format.js";
+import type { DiagramKind } from "../shared/diagram-format.js";
 import { relationOf } from "./relations.js";
 
 export const DIAGRAM_EXTENSION = ".sysmld";

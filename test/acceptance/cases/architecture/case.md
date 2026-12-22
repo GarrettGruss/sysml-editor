@@ -20,7 +20,7 @@ Context
 
 Structure (decomposition)
 - at least three levels: system → subsystems → components, and subcomponents where a component has distinct parts
-- subsystems: Rust core library, language server, CLI, sysml-physical, VS Code extension host, diagram webview, requirements webview, Markdown preview, MCP server and bridge, build and release tooling; the legacy opt-in TypeScript core (removed in v0.13.0, #514) may be its own subsystem
+- subsystems: Rust core library, language server, CLI, sysml-physical, VS Code extension host, diagram webview, requirements webview, Markdown preview, MCP server and bridge, build and release tooling
 - every Rust crate module and every top-level folder under `src/` is covered by exactly one leaf component (checked through allocations)
 - ports on every component that talks to another, typed by the interface definitions below, and a connection for every runtime interaction
 
@@ -41,7 +41,7 @@ Traceability
 - every function is performed by exactly one component; every flow step names a function
 - every CLI command, MCP tool and VS Code command traces to the function that implements it
 - the architecture constraints of `CLAUDE.md` as requirements, each satisfied by a component
-- `sysml physical check --project architecture`: 0 errors, `untraced = "error"`; the only warnings allowed are the 4 `physical-allocation-glob-empty` ones for build functions whose code is not TypeScript, Rust or Python (`esbuild.mjs`, `cli/build.mjs`, `install.sh`, a workflow step), until #729 lands in v0.13.0
+- `sysml physical check --project architecture`: 0 errors and 0 warnings, `untraced = "error"`
 - `sysml check --strict --project architecture`: 0 errors, 0 warnings
 
 Requirements (decomposition and satisfaction)

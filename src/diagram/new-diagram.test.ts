@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { ModelIndex, LIBRARY_URI_SCHEME } from "../model/index.js";
+import { modelOf } from "../../test/support/model.js";
+import type { ServerIndex } from "../client/server-index.js";
 import { DiagramFileIndex } from "./diagram-index.js";
 import { createDiagram } from "./create.js";
-import { serializeDiagram } from "./format.js";
+import { serializeDiagram } from "../shared/diagram-format.js";
 import { defaultDiagramFileName, fileNameProblem, fileRoots, listElements, relinkCandidates, uniqueFileName } from "./new-diagram.js";
 import { makeSourceMapper } from "./resolve.js";
 
@@ -13,9 +14,7 @@ const SRC = `package P {
   part car : Car;
   satisfy R1 by car;
 }`;
-const ix = new ModelIndex();
-ix.setDocument("file:///w/p.sysml", SRC);
-ix.setDocument(`${LIBRARY_URI_SCHEME}:///Lib.sysml`, "package Lib { part def X; }");
+const ix = await modelOf({ "file:///w/p.sysml": SRC, "file:///w/lib-user.sysml": "package U { import ScalarValues::*; }" });
 
 describe("file names", () => {
   it("builds a default name and avoids existing files", () => {
@@ -53,7 +52,8 @@ describe("element lists", () => {
     const names = listElements(ix).map((e) => e.qualifiedName);
     expect(names).toContain("P::Car::w");
     expect(names).toContain("P::R1");
-    expect(names).not.toContain("Lib::X");
+    expect(ix.findByQualifiedName("ScalarValues::Real")).not.toHaveLength(0);
+    expect(names).not.toContain("ScalarValues::Real");
     expect(names.every((n) => !!n)).toBe(true);
     expect(names).toEqual([...names].sort((a, b) => a!.localeCompare(b!)));
   });
@@ -101,26 +101,25 @@ describe("New Diagram on a file", () => {
     const r = fileRoots(ix, "file:///w/p.sysml");
     expect(r.ok && r.roots.map((e) => e.qualifiedName)).toEqual(["P"]);
   });
-  it("offers every top-level package of a file with several", () => {
-    const m = new ModelIndex();
-    m.setDocument("file:///w/two.sysml", "package A { part def X; }\npackage B { part def Y; }");
+  it("offers every top-level package of a file with several", async () => {
+    const m = await modelOf({ ["file:///w/two.sysml"]: "package A { part def X; }\npackage B { part def Y; }" });
     const r = fileRoots(m, "file:///w/two.sysml");
     expect(r.ok && r.roots.map((e) => e.qualifiedName)).toEqual(["A", "B"]);
   });
-  it("says why an empty file or a file with errors and no earlier version cannot be used", () => {
-    const m = new ModelIndex();
-    m.setDocument("file:///w/empty.sysml", "// nothing here\n");
-    m.setDocument("file:///w/broken.sysml", "package {{{ ");
+  it("says why an empty file or a file with errors and no earlier version cannot be used", async () => {
+    const m = await modelOf({ "file:///w/empty.sysml": "// nothing here\n", "file:///w/broken.sysml": "package {{{ " });
     const empty = fileRoots(m, "file:///w/empty.sysml");
     expect(!empty.ok && empty.reason).toMatch(/no top-level elements/);
     const broken = fileRoots(m, "file:///w/broken.sysml");
     expect(!broken.ok && broken.reason).toMatch(/syntax errors/);
   });
-  it("keeps offering the last good model of a file that now has errors", () => {
-    const m = new ModelIndex();
-    m.setDocument("file:///w/x.sysml", "package A { part def X; }");
-    m.setDocument("file:///w/x.sysml", "package A { part def X; ((( }");
-    const r = fileRoots(m, "file:///w/x.sysml");
+  it("offers the model the reader keeps for a file that now has errors", async () => {
+    // The reader (ServerIndex) keeps the last good model while the text has errors; see server-index.test.ts.
+    const m = await modelOf({ "file:///w/x.sysml": "package A { part def X; }" });
+    const good = m.getDocument("file:///w/x.sysml")!;
+    const stale = { ...good, text: "package A { part def X; ((( }", errors: [{ line: 0, column: 24, message: "boom" }], stale: true };
+    const reader = new Proxy(m, { get: (t, k) => (k === "getDocument" ? (uri: string) => (uri === "file:///w/x.sysml" ? stale : t.getDocument(uri)) : Reflect.get(t, k)) });
+    const r = fileRoots(reader, "file:///w/x.sysml");
     expect(r.ok && r.roots.map((e) => e.qualifiedName)).toEqual(["A"]);
   });
 });

@@ -29,7 +29,7 @@ Our editor against each requirement in `../cameo-ui-model/ModelElements.sysml`. 
 | CAM-ELM-023 | pickMultipleValues | Missing | No multi-select picker. |
 | CAM-ELM-024 | innerElementValue | Partial | Add child exists in the tree and on diagrams; no property-based ownership editing. |
 | CAM-ELM-025 | valueSpecificationValue | Missing | No value specification editing. |
-| CAM-ELM-026 | ownedElementGroups | Partial | State and action behaviour is edited in diagrams (src/edit/behavior.ts); no owner-specification groups. |
+| CAM-ELM-026 | ownedElementGroups | Partial | State and action behaviour is edited in diagrams (the Rust edit planner); no owner-specification groups. |
 | CAM-ELM-027 | sortInnerElements | Partial | Requirements editor drag-to-reorder exists; general tree reordering is not provided. |
 | CAM-ELM-028 | redefinePart | Partial | Inherited features are shown read-only (src/model/inherited.ts); no redefine action. |
 | CAM-ELM-029 | convertElementKind | Missing | No convert command. |

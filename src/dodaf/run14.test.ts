@@ -1,14 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { ModelIndex } from "../model/index.js";
+import { modelOf } from "../../test/support/model.js";
 import { makeSourceMapper } from "../diagram/resolve.js";
 import { buildable, candidateBuilds, makeDiagram } from "./diagram-builds.js";
 
 const dir = join(__dirname, "../../test/fixtures/dodaf-run14");
-const index = new ModelIndex();
-index.setDocument("file:///w/DoDAF.sysml", readFileSync(join(dir, "DoDAF.sysml"), "utf8"));
-index.setDocument("file:///w/Model.sysml", readFileSync(join(dir, "Model.sysml"), "utf8"));
+const index = await modelOf({ ["file:///w/DoDAF.sysml"]: readFileSync(join(dir, "DoDAF.sysml"), "utf8"), ["file:///w/Model.sysml"]: readFileSync(join(dir, "Model.sysml"), "utf8") });
 const root = index.findByQualifiedName("Model")[0]!;
 
 describe("#233 run 14", () => {
@@ -23,14 +21,12 @@ describe("#233 run 14", () => {
     });
   }
 
-  it("keeps a system referenced by `ref part` in SV-1 and SV-2", () => {
-    const ix = new ModelIndex();
-    ix.setDocument("file:///w/DoDAF.sysml", readFileSync(join(dir, "DoDAF.sysml"), "utf8"));
-    ix.setDocument("file:///w/M.sysml", `package M { private import DoDAF::*;
+  it("keeps a system referenced by `ref part` in SV-1 and SV-2", async () => {
+    const ix = await modelOf({ ["file:///w/DoDAF.sysml"]: readFileSync(join(dir, "DoDAF.sysml"), "utf8"), ["file:///w/M.sysml"]: `package M { private import DoDAF::*;
       #System part def A { } #System part def B { }
       part def Net { part a : A; ref part other : B; connect a to other; flow of Sig from a to other; }
-      item def Sig; part net : Net; }`);
-    const r = ix.findByQualifiedName("M")[0]!;
+      item def Sig; part net : Net; }` });
+const r = ix.findByQualifiedName("M")[0]!;
     for (const id of ["SV-1", "SV-2"] as const) {
       const builds = candidateBuilds(ix, id, "interconnection", r).filter(buildable);
       const docs = builds.map((b) => makeDiagram(ix, b, makeSourceMapper()));

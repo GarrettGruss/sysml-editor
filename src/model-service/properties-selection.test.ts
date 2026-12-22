@@ -1,15 +1,33 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { ModelIndex } from "../model/index.js";
-import { applyEdits, planRename } from "../edit/index.js";
+import { modelOf } from "../../test/support/model.js";
+import { switchable } from "../../test/support/switchable.js";
 import { nodeAtOffset, nodeForElement } from "../tree/tree-model.js";
 import { PropertiesModel, type PropertiesState } from "./properties.js";
 
 const U = "file:///w/m.sysml";
 const TEXT = "package P { part a; part b; }";
 
+const models: Record<string, typeof base> = {};
+const base = await modelOf({ [U]: TEXT });
+const a2 = await modelOf({ [U]: "package P { part a [2]; part b; }" });
+const a3 = await modelOf({ [U]: "package P { part a [3]; part b; }" });
+const withC = await modelOf({ [U]: "package P { part a; part b; part c; }" });
+const noA = await modelOf({ [U]: "package P { part b; }" });
+const noB = await modelOf({ [U]: "package P { part a; }" });
+const renamed = await modelOf({ [U]: "package Q { part a; part b; }" });
+Object.assign(models, {
+  "package P { part a [2]; part b; }": a2,
+  "package P { part a [3]; part b; }": a3,
+  "package P { part a; part b; part c; }": withC,
+  "package P { part b; }": noA,
+  "package P { part a; }": noB,
+  "package Q { part a; part b; }": renamed,
+});
+
 function setup() {
-  const index = new ModelIndex();
-  index.setDocument(U, TEXT);
+  const sw = switchable(base);
+  const setDocument = (_u: string, text: string) => sw.set(models[text]!);
+  const index = new Proxy(sw.reader, { get: (t, k) => (k === "setDocument" ? setDocument : Reflect.get(t, k)) }) as typeof sw.reader & { setDocument: typeof setDocument };
   const posted: PropertiesState[] = [];
   const model = new PropertiesModel(index, (s) => posted.push(s), { debounceMs: 100 });
   model.visible = true;
@@ -19,8 +37,7 @@ function setup() {
 }
 
 test("a new model is hidden until the view is shown", () => {
-  const index = new ModelIndex();
-  index.setDocument(U, TEXT);
+  const index = base;
   const posted: PropertiesState[] = [];
   const model = new PropertiesModel(index, (s) => posted.push(s));
   expect(model.visible).toBe(false);
@@ -81,13 +98,10 @@ describe("PropertiesModel", () => {
     expect(posted.at(-1)).toEqual({ kind: "removed" });
   });
 
-  test("stays on the child when its parent is renamed through the planner", () => {
+  test("stays on the child when its parent is renamed", () => {
     const { index, posted, model, node } = setup();
     model.select(node("P::a"), "tree");
-    const plan = planRename(index, index.findByQualifiedName("P")[0]!, "Q");
-    expect(plan.ok).toBe(true);
-    if (!plan.ok) return;
-    index.setDocument(U, applyEdits(TEXT, plan.edits));
+    index.setDocument(U, "package Q { part a; part b; }");
     model.revisionChanged();
     vi.advanceTimersByTime(150);
     expect(posted.at(-1)).toMatchObject({ kind: "element", qualifiedName: "Q::a", fields: { name: { value: "a" } } });

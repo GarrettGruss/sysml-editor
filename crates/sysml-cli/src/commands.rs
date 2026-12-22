@@ -1,6 +1,7 @@
 //! Command behaviour. Only `parse` and `format` run; the edit verbs only parse their arguments.
 
 use crate::args::{Cli, Command, DiagramAction, FailOn, Format};
+use crate::check_cmd::usage;
 use crate::envelope::{self, EXIT_FINDINGS, EXIT_IO, EXIT_OK};
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
@@ -18,7 +19,7 @@ pub struct Outcome {
 pub fn run(cli: &Cli) -> i32 {
     crate::headless::set_library_paths(cli.library_path.clone());
     let given = cli.workspace.clone().unwrap_or_else(|| PathBuf::from("."));
-    let ws = crate::project_cmd::project_root(&given, cli.no_project);
+    let ws = crate::project_cmd::project_root(&given, cli.no_project, cli.workspace.is_some());
     // Relative FILE arguments stay relative to the folder as given (the cwd or --project),
     // not to the project root found above it, so a run in a subfolder means what it did.
     let base = std::fs::canonicalize(&given).unwrap_or_else(|_| given.clone());
@@ -48,6 +49,23 @@ pub fn run(cli: &Cli) -> i32 {
             .map_or(true, |v| v != "0" && !v.eq_ignore_ascii_case("false"));
         return crate::mcp::serve(&ws, server, trust);
     }
+    if let Command::Model {
+        action: crate::args::ModelAction::Documents { serve: true, .. },
+    } = &cli.command
+    {
+        return serve_model_documents();
+    }
+
+    // `--format md` is only for `export requirements` (#687); elsewhere it is a usage error,
+    // not silently text.
+    if cli.format == Format::Md
+        && !matches!(&cli.command, Command::Export { what, .. } if !what.is_empty())
+    {
+        eprintln!(
+            "error: --format md is only supported by `sysml export requirements`; use --format text or json"
+        );
+        return crate::check_cmd::EXIT_USAGE;
+    }
     let out = match &cli.command {
         Command::Mcp { sub: Some(sub), .. } => crate::mcp::sub_command(&ws, sub),
         Command::Server { sub: Some(_), .. } => crate::server_cmd::status(&ws),
@@ -73,6 +91,13 @@ pub fn run(cli: &Cli) -> i32 {
         Command::Diagram {
             action: DiagramAction::Migrate { files },
         } => diagram_migrate(&ws, &rebase(files)),
+        Command::Diagram {
+            action: DiagramAction::Check { paths, strict },
+        } => crate::diagram_check_cmd::run(&ws, &rebase(paths), *strict),
+        Command::Server { sub: None, .. } => usage(
+            "sysml server needs --stdio (or the `status` action); sockets and log levels are not supported."
+                .to_string(),
+        ),
         Command::Skills {
             project,
             dir,
@@ -110,6 +135,20 @@ pub fn run(cli: &Cli) -> i32 {
         }
         Command::Tree => crate::project_cmd::tree(&ws, &cli.library_path),
         Command::Export {
+            what,
+            matrix,
+            output,
+            ..
+        } if !what.is_empty() => crate::project_cmd::export_requirements(
+            &ws,
+            what,
+            cli.format == Format::Md,
+            *matrix,
+            output.as_deref(),
+        ),
+        Command::Export {
+            what: _,
+            matrix: _,
             kpar,
             output,
             with_diagrams,
@@ -135,6 +174,9 @@ pub fn run(cli: &Cli) -> i32 {
         Command::Project {
             action: crate::args::ProjectAction::Check,
         } => crate::project_cmd::check(&ws, &cli.library_path),
+        Command::Model {
+            action: crate::args::ModelAction::Documents { paths, library, .. },
+        } => model_documents(&ws, &rebase(paths), *library),
         Command::Physical { action } => crate::physical_cmd::run(&ws, &base, action),
         Command::Index { check, rebuild_ids } => crate::index_cmd::run(&ws, *check, *rebuild_ids),
         Command::Query {
@@ -172,7 +214,7 @@ pub fn run(cli: &Cli) -> i32 {
             );
             println!("{env}");
         }
-        Format::Text => {
+        Format::Text | Format::Md => {
             if cli.quiet {
                 let edit = matches!(
                     cli.command,
@@ -653,4 +695,67 @@ fn validate(
 ",
         ),
     }
+}
+
+/// `sysml model documents`: the `model/documents` answer of the language server for the project folder.
+fn model_documents(ws: &Path, paths: &[PathBuf], library: bool) -> Outcome {
+    let paths: Vec<String> = paths
+        .iter()
+        .map(|p| p.to_string_lossy().to_string())
+        .collect();
+    match sysml_ls::model_documents(ws, &paths, library) {
+        Ok(data) => {
+            let n = data["documents"].as_array().map_or(0, Vec::len);
+            let missing = data["missing"].as_array().map_or(0, Vec::len);
+            Outcome {
+                exit: if missing == 0 { EXIT_OK } else { EXIT_FINDINGS },
+                text: format!("{n} documents, {missing} missing"),
+                data,
+                diagnostics: vec![],
+                error: None,
+            }
+        }
+        Err(e) => Outcome {
+            exit: EXIT_IO,
+            data: json!({}),
+            diagnostics: vec![],
+            error: Some(e),
+            text: String::new(),
+        },
+    }
+}
+
+/// `sysml model documents --serve`: one `model/documents` answer per request line on stdin.
+fn serve_model_documents() -> i32 {
+    use std::io::{BufRead, Write};
+    let mut cache = sysml_ls::LibraryCache::default();
+    let stdout = std::io::stdout();
+    for line in std::io::stdin().lock().lines() {
+        let Ok(line) = line else { return EXIT_IO };
+        if line.trim().is_empty() {
+            continue;
+        }
+        let answer = match serde_json::from_str::<Value>(&line) {
+            Err(e) => json!({"error": format!("bad request: {e}")}),
+            Ok(req) => match req["workspace"].as_str() {
+                None => json!({"error": "bad request: no workspace"}),
+                Some(ws) => {
+                    let library = req["library"].as_bool().unwrap_or(true);
+                    match sysml_ls::model_documents_cached(Path::new(ws), &[], library, &mut cache)
+                    {
+                        Ok(data) => json!({"data": data}),
+                        Err(e) => json!({"error": e}),
+                    }
+                }
+            },
+        };
+        let mut out = stdout.lock();
+        if writeln!(out, "{answer}")
+            .and_then(|()| out.flush())
+            .is_err()
+        {
+            return EXIT_IO;
+        }
+    }
+    EXIT_OK
 }

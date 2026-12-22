@@ -1,5 +1,10 @@
 [
  {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Analysis Examples/Dynamics.sysml sysml_dodaf_generate {}",
+  "reason": "#709: without `root` the workspace's single top-level package (the copied DoDAF library excluded) is the root; the TypeScript golden predates this and always refused",
+  "side": "rust"
+ },
+ {
   "case": "fixtures/sysml-v2-release/sysml/src/examples/Analysis Examples/Dynamics.sysml sysml_get_element {\"qualifiedName\":\"Dynamics::StraightLineVehicleDynamics::v_in\"}",
   "reason": "`in attribute x` has direction `in`: the grammar allows featureDirection in refPrefix of every usage (SysMLv2Parser.g4 basicUsagePrefix); the TypeScript model drops it (same cause as the planner allowlist)",
   "side": "rust"
@@ -50,6 +55,11 @@
   "side": "rust"
  },
  {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorwayTopics.sysml sysml_dodaf_generate {}",
+  "reason": "#709: without `root` the workspace's single top-level package (the copied DoDAF library excluded) is the root; the TypeScript golden predates this and always refused",
+  "side": "rust"
+ },
+ {
   "case": "fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorwayTopics.sysml sysml_duplicate_element {\"element\":\"AHFNorway::AHFNorway_LocalCloudDD::APISProducer::giveItems\",\"name\":\"zzCopy\",\"withContents\":false,\"withReferences\":false}",
   "reason": "planner difference: both refuse the bodyless copy (it leaves a syntax error); the Rust message has no ANTLR error position (`at 104:3 (mismatched input '}')`)",
   "side": "ts"
@@ -80,6 +90,11 @@
   "side": "rust"
  },
  {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Association Examples/ProductSelection_UnownedEnds.sysml sysml_dodaf_generate {}",
+  "reason": "#709: without `root` the workspace's single top-level package (the copied DoDAF library excluded) is the root; the TypeScript golden predates this and always refused",
+  "side": "rust"
+ },
+ {
   "case": "fixtures/sysml-v2-release/sysml/src/examples/Association Examples/ProductSelection_UnownedEnds.sysml sysml_duplicate_element {\"element\":\"ProductSelection_UnownedEnds_SysML::SingleProductSelection::cart\"}",
   "reason": "copy of an `end` feature: Rust keeps the `end` keyword in the copy (it is a copy of the declaration); TypeScript drops it and so changes what the copy is",
   "side": "rust"
@@ -95,13 +110,28 @@
   "side": "rust"
  },
  {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Geometry Examples/ExternalShapeRefExample.sysml sysml_dodaf_generate {}",
+  "reason": "#709: without `root` the workspace's single top-level package (the copied DoDAF library excluded) is the root; the TypeScript golden predates this and always refused",
+  "side": "rust"
+ },
+ {
   "case": "fixtures/sysml-v2-release/sysml/src/examples/Geometry Examples/ExternalShapeRefExample.sysml sysml_set_element_properties {\"element\":\"ExternalShapeRefExample::myBatteryUnit::envelopingBoxBatteryUnit\",\"multiplicity\":\"\",\"type\":\"\"}",
   "reason": "removing or changing the type drops names the usage's body resolves through it (they would no longer resolve or would resolve elsewhere); the new resolution check of plan_set_type refuses, TypeScript has no such check (same cause as the planner allowlist)",
   "side": "rust"
  },
  {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Individuals Examples/AnalysisIndividualExample.sysml sysml_dodaf_generate {}",
+  "reason": "#709: without `root` the workspace's single top-level package (the copied DoDAF library excluded) is the root; the TypeScript golden predates this and always refused",
+  "side": "rust"
+ },
+ {
   "case": "fixtures/sysml-v2-release/sysml/src/examples/Individuals Examples/AnalysisIndividualExample.sysml sysml_rename_element {\"element\":\"AnalysisIndividualExample::FuelEconomyAnalysisModel::FuelEconomyAnalysis::fuelConsumption\",\"newName\":\"fuelConsumptionRenamed\"}",
   "reason": "Rust renames/follows features that implicitly redefine the target (commit 64f87b4): the `individual action :>> fuelConsumption` implicitly named like the target is renamed too, so the later `:> fuelConsumption` (line 87) keeps resolving; TypeScript does not follow it and refuses because that name would stop resolving.",
+  "side": "rust"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Interaction Sequencing Examples/ServerSequenceOutsideRealization-3.sysml sysml_dodaf_generate {}",
+  "reason": "#709: without `root` the workspace's single top-level package (the copied DoDAF library excluded) is the root; the TypeScript golden predates this and always refused",
   "side": "rust"
  },
  {
@@ -125,6 +155,16 @@
   "side": "rust"
  },
  {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Mass Roll-up Example/Vehicles.sysml sysml_dodaf_generate {}",
+  "reason": "#709: without `root` the workspace's single top-level package (the copied DoDAF library excluded) is the root; the TypeScript golden predates this and always refused",
+  "side": "rust"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Requirements Examples/HSUVRequirements.sysml sysml_dodaf_generate {}",
+  "reason": "#709: without `root` the workspace's single top-level package (the copied DoDAF library excluded) is the root; the TypeScript golden predates this and always refused",
+  "side": "rust"
+ },
+ {
   "case": "fixtures/sysml-v2-release/sysml/src/examples/Requirements Examples/HSUVRequirements.sysml sysml_duplicate_element {\"element\":\"HSUVRequirements::EcoFriendliness\",\"name\":\"zzCopy\",\"withContents\":false,\"withReferences\":false}",
   "reason": "planner difference: both refuse the bodyless copy (it leaves a syntax error); the Rust message has no ANTLR error position (`at 104:3 (mismatched input '}')`)",
   "side": "ts"
@@ -140,14 +180,29 @@
   "side": "rust"
  },
  {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ActionTest.sysml sysml_dodaf_generate {}",
+  "reason": "#709: without `root` the workspace's single top-level package (the copied DoDAF library excluded) is the root; the TypeScript golden predates this and always refused",
+  "side": "rust"
+ },
+ {
   "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ActionTest.sysml sysml_related_elements {\"element\":\"ActionTest::S\"}",
   "reason": "Rust also counts the payload type of an `accept` action (`accept rs : T`) as a reference to T, which the TypeScript reference scanner does not visit; the reference is real, so Rust is more complete (referencedBy also lists the action holding `then accept S;`).",
+  "side": "rust"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/CalculationTest.sysml sysml_dodaf_generate {}",
+  "reason": "#709: without `root` the workspace's single top-level package (the copied DoDAF library excluded) is the root; the TypeScript golden predates this and always refused",
   "side": "rust"
  },
  {
   "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/CalculationTest.sysml sysml_duplicate_element {\"element\":\"CalculationExample::vehicle\",\"name\":\"zzCopy\",\"withContents\":false,\"withReferences\":false}",
   "reason": "planner difference: both refuse the bodyless copy (it leaves a syntax error); the Rust message has no ANTLR error position (`at 104:3 (mismatched input '}')`)",
   "side": "ts"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ConstraintTest.sysml sysml_dodaf_generate {}",
+  "reason": "#709: without `root` the workspace's single top-level package (the copied DoDAF library excluded) is the root; the TypeScript golden predates this and always refused",
+  "side": "rust"
  },
  {
   "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ConstraintTest.sysml sysml_duplicate_element {\"element\":\"ConstraintTest::massAnalysis3\",\"name\":\"zzCopy\",\"withContents\":false,\"withReferences\":false}",
@@ -160,13 +215,28 @@
   "side": "rust"
  },
  {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/IndividualTest.sysml sysml_dodaf_generate {}",
+  "reason": "#709: without `root` the workspace's single top-level package (the copied DoDAF library excluded) is the root; the TypeScript golden predates this and always refused",
+  "side": "rust"
+ },
+ {
   "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/IndividualTest.sysml sysml_set_element_properties {\"element\":\"IndividualTest::IP2::p\",\"multiplicity\":\"3\",\"type\":\"IndividualTest::IP1\"}",
   "reason": "removing or changing the type drops names the usage's body resolves through it (they would no longer resolve or would resolve elsewhere); the new resolution check of plan_set_type refuses, TypeScript has no such check (same cause as the planner allowlist)",
   "side": "rust"
  },
  {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/RequirementTest.sysml sysml_dodaf_generate {}",
+  "reason": "#709: without `root` the workspace's single top-level package (the copied DoDAF library excluded) is the root; the TypeScript golden predates this and always refused",
+  "side": "rust"
+ },
+ {
   "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/RequirementTest.sysml sysml_set_visibility {\"element\":\"RequirementTest::R1::c1\",\"visibility\":\"private\"}",
   "reason": "TypeScript inserts the visibility after the `require` keyword (`require private constraint c1`), which does not parse, and refuses; the grammar puts the member prefix first, and Rust inserts `private require constraint c1`, which parses.",
+  "side": "rust"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysml sysml_dodaf_generate {}",
+  "reason": "#709: without `root` the workspace's single top-level package (the copied DoDAF library excluded) is the root; the TypeScript golden predates this and always refused",
   "side": "rust"
  },
  {
@@ -177,6 +247,11 @@
  {
   "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysml sysml_set_visibility {\"element\":\"VariabilityTest::V::x\",\"visibility\":\"private\"}",
   "reason": "TypeScript inserts the visibility after the `variant` keyword (`variant private part x`), which does not parse, and refuses; the grammar puts the member prefix first, and Rust inserts `private variant part x`, which parses.",
+  "side": "rust"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/State Space Representation Examples/EVSample.sysml sysml_dodaf_generate {}",
+  "reason": "#709: without `root` the workspace's single top-level package (the copied DoDAF library excluded) is the root; the TypeScript golden predates this and always refused",
   "side": "rust"
  },
  {
@@ -215,6 +290,11 @@
   "side": "rust"
  },
  {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Vehicle Example/VehicleIndividuals.sysml sysml_dodaf_generate {}",
+  "reason": "#709: without `root` the workspace's single top-level package (the copied DoDAF library excluded) is the root; the TypeScript golden predates this and always refused",
+  "side": "rust"
+ },
+ {
   "case": "fixtures/sysml-v2-release/sysml/src/examples/Vehicle Example/VehicleIndividuals.sysml sysml_duplicate_element {\"element\":\"VehicleIndividuals::IndividualConfigurations::vehicle1_C2::vehicle1_C2_t1::axleAssembly1_t1::rightFrontWheel_t1\",\"name\":\"zzCopy\",\"withContents\":false,\"withReferences\":false}",
   "reason": "planner difference: both refuse the bodyless copy (it leaves a syntax error); the Rust message has no ANTLR error position (`at 104:3 (mismatched input '}')`)",
   "side": "ts"
@@ -223,6 +303,11 @@
   "case": "fixtures/sysml-v2-release/sysml/src/examples/Vehicle Example/VehicleIndividuals.sysml sysml_duplicate_element {\"element\":\"VehicleIndividuals::IndividualSnapshots::vehicle1\",\"name\":\"zzCopy\",\"withContents\":false,\"withReferences\":false}",
   "reason": "planner difference: both refuse the bodyless copy (it leaves a syntax error); the Rust message has no ANTLR error position (`at 104:3 (mismatched input '}')`)",
   "side": "ts"
+ },
+ {
+  "case": "test/fixtures/behavior-basic sysml_dodaf_generate {}",
+  "reason": "#709: without `root` the workspace's single top-level package (the copied DoDAF library excluded) is the root; the TypeScript golden predates this and always refused",
+  "side": "rust"
  },
  {
   "case": "test/fixtures/behavior-basic sysml_find_replace {\"apply\":true,\"find\":\"Customer\",\"replace\":\"CustomerX\"}",
@@ -240,8 +325,33 @@
   "side": "ts"
  },
  {
+  "case": "test/fixtures/dodaf-example sysml_dodaf_generate {}",
+  "reason": "#709: without `root` the workspace's single top-level package (the copied DoDAF library excluded) is the root; the TypeScript golden predates this and always refused",
+  "side": "rust"
+ },
+ {
   "case": "test/fixtures/dodaf-example sysml_set_element_properties {\"element\":\"Rescue::callSystem\",\"multiplicity\":\"\",\"type\":\"\"}",
   "reason": "removing or changing the type drops names the usage's body resolves through it (they would no longer resolve or would resolve elsewhere); the new resolution check of plan_set_type refuses, TypeScript has no such check (same cause as the planner allowlist)",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/dodaf-example+DoDAF sysml_dodaf_generate {}",
+  "reason": "#709: without `root` the workspace's single top-level package (the copied DoDAF library excluded) is the root; the TypeScript golden predates this and always refused",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/plan-corpus sysml_dodaf_generate {}",
+  "reason": "#709: without `root` the workspace's single top-level package (the copied DoDAF library excluded) is the root; the TypeScript golden predates this and always refused",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/plan-packages sysml_dodaf_generate {}",
+  "reason": "#709: without `root` the workspace's single top-level package (the copied DoDAF library excluded) is the root; the TypeScript golden predates this and always refused",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/requirements sysml_dodaf_generate {}",
+  "reason": "#709: without `root` the workspace's single top-level package (the copied DoDAF library excluded) is the root; the TypeScript golden predates this and always refused",
   "side": "rust"
  },
  {
@@ -257,6 +367,11 @@
  {
   "case": "test/fixtures/requirements sysml_validate {}",
   "reason": "TypeScript warns that the import target `DocumentAnnotations` is unresolved because the dump script loads only the fixtures library; the extension ships DocumentAnnotations.sysml in dist/sysml.library and Rust embeds it, so in the real tool the import resolves.",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/run12 sysml_dodaf_generate {}",
+  "reason": "#709: without `root` the workspace's single top-level package (the copied DoDAF library excluded) is the root; the TypeScript golden predates this and always refused",
   "side": "rust"
  },
  {
@@ -285,6 +400,16 @@
   "side": "ts"
  },
  {
+  "case": "test/fixtures/run12+DoDAF sysml_dodaf_generate {}",
+  "reason": "#709: without `root` the workspace's single top-level package (the copied DoDAF library excluded) is the root; the TypeScript golden predates this and always refused",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/run13 sysml_dodaf_generate {}",
+  "reason": "#709: without `root` the workspace's single top-level package (the copied DoDAF library excluded) is the root; the TypeScript golden predates this and always refused",
+  "side": "rust"
+ },
+ {
   "case": "test/fixtures/run13 sysml_duplicate_element {\"element\":\"Model::DispatchSystem::alertStandard\",\"name\":\"zzCopy\",\"withContents\":false,\"withReferences\":false}",
   "reason": "planner difference: both refuse the bodyless copy (it leaves a syntax error); the Rust message has no ANTLR error position (`at 104:3 (mismatched input '}')`)",
   "side": "ts"
@@ -300,6 +425,11 @@
   "side": "ts"
  },
  {
+  "case": "test/fixtures/run13+DoDAF sysml_dodaf_generate {}",
+  "reason": "#709: without `root` the workspace's single top-level package (the copied DoDAF library excluded) is the root; the TypeScript golden predates this and always refused",
+  "side": "rust"
+ },
+ {
   "case": "test/fixtures/structure-basic sysml_set_element_properties {\"element\":\"Ports::Drivetrain::battery\",\"type\":\"Ports::Motor\"}",
   "reason": "removing or changing the type drops names the usage's body resolves through it (they would no longer resolve or would resolve elsewhere); the new resolution check of plan_set_type refuses, TypeScript has no such check (same cause as the planner allowlist)",
   "side": "rust"
@@ -307,6 +437,31 @@
  {
   "case": "test/fixtures/structure-basic sysml_set_element_properties {\"element\":\"Ports::Drivetrain::motor\",\"multiplicity\":\"3\",\"type\":\"Mobility::Vehicle\"}",
   "reason": "removing or changing the type drops names the usage's body resolves through it (they would no longer resolve or would resolve elsewhere); the new resolution check of plan_set_type refuses, TypeScript has no such check (same cause as the planner allowlist)",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_add_to_diagram {\"elements\":[\"Ports::Drivetrain::motor\",\"Lamp::TurnOff\",\"Ordering::OrderInteraction::warehouse\"],\"path\":\"test/fixtures/workspace-basic/requirements.sysmld\"}",
+  "reason": "#728: lines of connections, binding, satisfy and verify statements are pointed at the nested parts added later (the TypeScript golden left them on the owning part)",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_add_to_diagram {\"elements\":[\"Vehicle::Engine\",\"Ordering::Order\",\"Nope::X\"],\"full\":true,\"path\":\"test/fixtures/workspace-basic/requirements.sysmld\"}",
+  "reason": "#728: lines of connections, binding, satisfy and verify statements are pointed at the nested parts added later (the TypeScript golden left them on the owning part)",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_diagram_view {\"expose\":\"Ports\",\"path\":\"test/fixtures/workspace-basic/requirements.sysmld\"}",
+  "reason": "#728: lines of connections, binding, satisfy and verify statements are pointed at the nested parts added later (the TypeScript golden left them on the owning part)",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_remove_from_diagram {\"ids\":[\"n6\"],\"path\":\"test/fixtures/workspace-basic/requirements.sysmld\"}",
+  "reason": "#728: a stored line whose nested end node is removed moves back to the owner still shown (satisfy EngineMass by vehicle.engine returns to vehicle); the TypeScript golden dropped the line",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_dodaf_generate {}",
+  "reason": "#709: without `root` the workspace's single top-level package (the copied DoDAF library excluded) is the root; the TypeScript golden predates this and always refused",
   "side": "rust"
  }
 ]
