@@ -16,9 +16,9 @@ Touches: `src/webview/diagram/bar.ts` (new), `main.ts`, `src/diagram/protocol.ts
 
 ## 2. Diagram list without the editor (Rust)
 Touches: `crates/sysml-core/src/diagram_list.rs` (new), `diagram/check.rs`, `tools/diagram_tools/check.rs`, `crates/sysml-cli/src/diagrams_cmd.rs` (new), the rename, move and delete plans, tests, `architecture/allocations.sysml`.
-- [ ] 2.1 Read and validate `diagrams.toml`; resolve elements and line kinds (D218)
-- [ ] 2.2 `sysml diagrams init` and `check`; the bar codes for saved files (D217)
-- [ ] 2.3 Build steps 1 and 2: create the file, add and remove nodes and lines, leave an unchanged diagram alone; message and exit code 3 without an editor
+- [x] 2.1 Read and validate `diagrams.toml`; resolve elements and line kinds (D218)
+- [x] 2.2 `sysml diagrams init` and `check`; the bar codes for saved files (D217)
+- [x] 2.3 Build steps 1 and 2: create the file, add and remove nodes and lines, leave an unchanged diagram alone; message and exit code 3 without an editor
 - [ ] 2.4 Rename, move and delete update the list
 
 ## 3. Build in the editor
