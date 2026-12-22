@@ -1150,7 +1150,7 @@ function metrics(): RequirementsMetrics {
   const items = [...document.querySelectorAll<HTMLElement>("[data-testid=item]")].map((i) => ({ qn: i.dataset.qn ?? "", selected: i.classList.contains("selected"), number: i.dataset.number ?? "", owner: i.dataset.owner ?? "", collapsed: i.classList.contains("collapsed"), visible: i.getClientRects().length > 0 && !i.closest("[hidden]"), section: i.closest("section")?.getAttribute("data-qn") ?? "", id: val(i.querySelector("input.id")), name: val(i.querySelector("input.name")), text: val(i.querySelector("textarea")), trace: text(i.querySelector(":scope > .req-block [data-testid=trace]")), status: i.querySelector<HTMLElement>(":scope > .req-block")?.dataset.status ?? "", parts: [...i.querySelectorAll<HTMLElement>(":scope > .req-block .req-parts [data-testid=req-part]")].map((p) => `${p.dataset.part}: ${p.dataset.label}`) }));
   const over: string[] = [];
   for (const e of document.querySelectorAll<HTMLElement>("body *")) {
-    if (e instanceof HTMLTextAreaElement || e instanceof HTMLInputElement || e.closest(".table-scroll") === e) continue;
+    if (e instanceof HTMLTextAreaElement || e instanceof HTMLInputElement || e.closest(".table-scroll") === e || e.matches("[data-testid=live-region]")) continue; // the live region is hidden from sight by design
     if (e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== "visible" && !e.matches(".table-scroll")) over.push(`${e.tagName.toLowerCase()}.${e.className}`);
   }
   // A cell squeezed to nothing is as unreadable as clipped text.
