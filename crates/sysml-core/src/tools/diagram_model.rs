@@ -1393,7 +1393,7 @@ pub(super) fn view_model(ctx: &ToolContext, r: &Resolver, full: &Value, res: &Re
                 let owner_kind = owner.map(|o| p.ws.el(o).kind.clone()).unwrap_or_default();
                 // D227, D228: a variant is joined to its drawn variation, a time slice or snapshot
                 // to its drawn owner, instead of a composition.
-                let portion = k == "timeslice" || k == "snapshot";
+                let portion = el.el().is_some_and(|e| crate::edit::is_portion(p, e));
                 let line_owner = el
                     .el()
                     .filter(|&e| portion || crate::edit::is_variant(p, e))
@@ -1487,6 +1487,9 @@ pub(super) fn view_model(ctx: &ToolContext, r: &Resolver, full: &Value, res: &Re
                         if !mx.is_usage
                             || node_of.contains_key(&N::El(m))
                             || !(last == "part" || last == "item")
+                            // A variant is a choice and a time slice a portion, not a part (D227, D228).
+                            || crate::edit::is_variant(p, m)
+                            || crate::edit::is_portion(p, m)
                         {
                             continue;
                         }

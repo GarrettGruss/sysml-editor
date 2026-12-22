@@ -105,6 +105,8 @@ An action can be moved inside its lane. Dropped in another lane it returns to it
 ### D228: Time slices and snapshots (#865)
 - An occurrence has `timeslices` and `snapshots` compartments, listing those not drawn as nodes.
 - When both are drawn, a solid line with the notched disc at the occurrence joins a time slice or snapshot to its direct owner. No label. Derived, not stored, reported with `relationship: "portion"`.
+- `timeslice part t` and `snapshot part s` are portions like `timeslice t` and `snapshot s`. The notch of the disc opens toward the line, as in `portion-relationship.svg`.
+- A variant, time slice or snapshot is not a part: no composition line leads to it or to its type. In a new layout its owner stands first, as with a composition.
 
 ### D229: Where it is computed
 The lines and compartments are computed in the TypeScript view model for the editor and in `crates/sysml-core/src/tools/diagram_model.rs` for the tools, and both are tested on the same models: a variation with two variants; an individual with a time slice that has two snapshots; a flow with three performers and one action without a performer. A diagram with none of these does not change.

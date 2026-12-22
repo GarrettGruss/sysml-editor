@@ -267,20 +267,24 @@ const DASHED = new Set(["typing", "satisfy", "verify", "derivation", "flow", "in
 /** The dash pattern of the lines that are not plain dashed or solid: subsetting is dotted, redefinition dash-dot, binding a short dash (D113). */
 const PATTERNS: Readonly<Record<string, string>> = { subsetting: "2 4", redefinition: "10 3 2 3", binding: "3 3" };
 
-/** The circled plus of a variant line or the notched disc of a portion line, at the end `tip` of the line, which comes from `from`. */
+/**
+ * The symbol at the owner's end `tip` of a line that comes from `from`, as in the images of the standard
+ * (`owned-membership.svg` and `portion-relationship.svg` in fixtures/sysml-v2-release/bnf/images): a circled plus whose
+ * arms reach the circle, or a filled disc with a notch that opens toward the line, 54 degrees to each side, down to the centre.
+ */
 function ownerSymbol(style: "variant" | "portion", tip: Pt, from: Pt, o: SvgOptions, role: Role): string {
   const len = Math.hypot(from.x - tip.x, from.y - tip.y) || 1;
   const d = { x: (from.x - tip.x) / len, y: (from.y - tip.y) / len };
-  const r = style === "variant" ? 7 : 6;
+  const r = 7;
   const c = { x: tip.x + d.x * r, y: tip.y + d.y * r };
+  /** The point of the circle at `a` radians from the direction of the line. */
+  const at = (a: number) => `${f(c.x + r * (d.x * Math.cos(a) - d.y * Math.sin(a)))},${f(c.y + r * (d.y * Math.cos(a) + d.x * Math.sin(a)))}`;
   if (style === "variant") {
-    return `<circle cx="${f(c.x)}" cy="${f(c.y)}" r="${r}"${paint(o, "bg", role)}/><polyline points="${f(c.x - 4)},${f(c.y)} ${f(c.x + 4)},${f(c.y)}"${paint(o, "none", role)}/><polyline points="${f(c.x)},${f(c.y - 4)} ${f(c.x)},${f(c.y + 4)}"${paint(o, "none", role)}/>`;
+    const arm = (a: number) => `<polyline points="${at(a)} ${at(a + Math.PI)}"${paint(o, "none", role)}/>`;
+    return `<circle cx="${f(c.x)}" cy="${f(c.y)}" r="${r}"${paint(o, "bg", role)}/>${arm(0)}${arm(Math.PI / 2)}`;
   }
-  // The disc, with a wedge cut out on the side of the tip: the arc runs the long way round between the wedge's two corners.
-  const rot = (a: number) => ({ x: c.x + r * (-d.x * Math.cos(a) - d.y * Math.sin(a)), y: c.y + r * (-d.y * Math.cos(a) + d.x * Math.sin(a)) });
-  const a1 = rot(0.85), a2 = rot(-0.85);
-  const apex = { x: c.x - d.x * r * 0.2, y: c.y - d.y * r * 0.2 };
-  return `<path d="M ${f(a1.x)} ${f(a1.y)} A ${r} ${r} 0 1 0 ${f(a2.x)} ${f(a2.y)} L ${f(apex.x)} ${f(apex.y)} Z"${paint(o, "edge", role)}/>`;
+  const notch = 0.3 * Math.PI;
+  return `<path d="M ${at(notch)} A ${r} ${r} 0 1 1 ${at(-notch)} L ${f(c.x)},${f(c.y)} Z"${paint(o, "edge", role)}/>`;
 }
 
 function drawEdge(e: VmEdge, pts: Pt[], o: SvgOptions, label: Box | undefined, lines: string[], selected = false, merged = false, headless = false, hl: Pt[] = pts, hops: readonly Crossing[] = []): string {
@@ -299,7 +303,7 @@ function drawEdge(e: VmEdge, pts: Pt[], o: SvgOptions, label: Box | undefined, l
     // A generalization tree draws its one head itself.
     case "specialization": if (!headless) g += poly(headPoints(last, before, 14, 7), "bg"); break;
     case "message": g += poly(headPoints(last, before, 10, 4), "edge"); break;
-    // D227: a circled plus at the variation. D228: a disc with a notch, the notch toward the occurrence.
+    // D227: a circled plus at the variation. D228: a disc with a notch at the occurrence, the notch toward the line.
     case "variant": case "portion": g += ownerSymbol(e.style, last, before, o, roleLine); break;
     // An interface usage ends in small filled squares, a binding connector in filled dots.
     case "interface": { const sq = (p: Pt) => `<rect x="${f(p.x - 3)}" y="${f(p.y - 3)}" width="6" height="6"${paint(o, "edge", roleLine)}/>`; g += sq(first) + sq(last); break; }
@@ -438,9 +442,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     out += `<g data-context="${esc(seqCtx.id)}"${ctxSel ? ' data-selected="true"' : ""} role="img" aria-label="${esc(`${seqCtx.keyword} ${seqCtx.label}`)}"><rect x="${f(seqCtx.x)}" y="${f(seqCtx.y)}" width="${f(seqCtx.w)}" height="${f(seqCtx.h)}"${paint(o, "none", "edge")}/>`
       + `<line x1="${f(seqCtx.x)}" y1="${f(seqCtx.y + SEQ_CTX_HEAD)}" x2="${f(seqCtx.x + seqCtx.w)}" y2="${f(seqCtx.y + SEQ_CTX_HEAD)}"${paint(o, "none", "edge")}/>`
       + text(o, seqCtx.x + seqCtx.w / 2, seqCtx.y + 12, seqCtx.keyword, "small", "subtext", "middle") + text(o, seqCtx.x + seqCtx.w / 2, seqCtx.y + 25, seqCtx.label, "bold", "text", "middle")
-      // The header band is what is clicked to select the root: it holds no lifeline or message, and the rest of the box still pans.
-      + `<rect data-context-hit="${esc(seqCtx.id)}" x="${f(seqCtx.x)}" y="${f(seqCtx.y)}" width="${f(seqCtx.w)}" height="${SEQ_CTX_HEAD}" fill="none" stroke="none" pointer-events="all"/>`
-      + (ctxSel ? `<rect data-highlight="true" x="${f(seqCtx.x - 2)}" y="${f(seqCtx.y - 2)}" width="${f(seqCtx.w + 4)}" height="${f(seqCtx.h + 4)}" stroke-width="3" stroke-opacity="0.5" pointer-events="none"${paint(o, "none", "sel")}/>` : "")
+      + (ctxSel ? `<rect data-highlight="true" x="${f(seqCtx.x)}" y="${f(seqCtx.y)}" width="${f(seqCtx.w)}" height="${f(seqCtx.h)}" stroke-width="3" pointer-events="none"${paint(o, "none", "sel")}/>` : "")
       + "</g>";
   }
   for (const n of order) if (n.shape !== "port") out += drawNode(n, abs.get(n.id)!, o, measure, selected.has(n.id));
