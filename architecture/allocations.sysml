@@ -113,14 +113,14 @@ package Allocations {
     allocation a_e_1e9qtcq0d7ap_507a2a8a {
         @Allocation { source = "e_1e9qtcq0d7ap"; target = "e_zw5731txf9ac"; targetPath = "src/diagram/intent-check.ts"; targetSymbol = "src/diagram/intent-check"; }
     }
-    allocation a_e_1fn4hkqs9ntb_f0620b7e {
-        @Allocation { source = "e_1fn4hkqs9ntb"; target = "e_5y5y4xrc9kwh"; targetPath = "src/diagram/build-diagrams.ts"; targetSymbol = "src/diagram/build-diagrams"; }
+    allocation a_e_1fn4hkqs9ntb_95f7f3c8 {
+        @Allocation { source = "e_1fn4hkqs9ntb"; target = "e_9mvrr8ya1cc2"; targetPath = "src/diagram/build-command.ts"; targetSymbol = "src/diagram/build-command"; }
     }
     allocation a_e_1fn4hkqs9ntb_97225164 {
         @Allocation { source = "e_1fn4hkqs9ntb"; target = "e_d87dfjg3w8x3"; targetPath = "src/diagram/agent-service.ts"; targetSymbol = "src/diagram/agent-service"; }
     }
-    allocation a_e_1fn4hkqs9ntb_95f7f3c8 {
-        @Allocation { source = "e_1fn4hkqs9ntb"; target = "e_jc750gwvf4y4"; targetPath = "src/diagram/build-command.ts"; targetSymbol = "src/diagram/build-command"; }
+    allocation a_e_1fn4hkqs9ntb_f0620b7e {
+        @Allocation { source = "e_1fn4hkqs9ntb"; target = "e_ecqhs1h6s225"; targetPath = "src/diagram/build-diagrams.ts"; targetSymbol = "src/diagram/build-diagrams"; }
     }
     allocation a_e_1j0rkbh343hc_108b84fd {
         @Allocation { source = "e_1j0rkbh343hc"; target = "e_j1hcmq5ay28p"; targetPath = "crates/sysml-ls/src/hub.rs"; targetSymbol = "crates::sysml-ls::hub"; }
