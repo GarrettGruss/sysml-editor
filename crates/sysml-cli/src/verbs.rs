@@ -277,6 +277,7 @@ fn render(structured: Value, has_plan: bool, changes: Vec<Value>, dry_run: bool)
         .or_else(|| data.get("text").and_then(Value::as_str))
         .map(String::from)
         .unwrap_or(fallback);
+    let desc = format!("{desc}{}", left_out_notes(&data));
     let text = if dry_run && has_plan {
         let mut t = format!("Dry run, nothing written: {desc}");
         for c in &changes {
@@ -297,6 +298,45 @@ fn render(structured: Value, has_plan: bool, changes: Vec<Value>, dry_run: bool)
         error: None,
         text,
     }
+}
+
+/// What a diagram tool left out, one line each, so the text answer does not say only "done" (#975).
+fn left_out_notes(data: &Value) -> String {
+    let mut t = String::new();
+    let list = |k: &str| {
+        data.get(k)
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default()
+    };
+    for n in list("notFound") {
+        t.push_str(&format!(
+            "\n  not found: {}",
+            n.as_str().unwrap_or_default()
+        ));
+    }
+    for n in list("notPlaced") {
+        t.push_str(&format!(
+            "\n  not placed: {} ({})",
+            n["element"].as_str().unwrap_or_default(),
+            n["reason"].as_str().unwrap_or_default()
+        ));
+    }
+    for n in list("linesNotDrawn") {
+        t.push_str(&format!(
+            "\n  line not drawn: {} ({})",
+            n["line"].as_str().unwrap_or_default(),
+            n["reason"].as_str().unwrap_or_default()
+        ));
+    }
+    if let Some(l) = data.get("linesLeftOut") {
+        t.push_str(&format!(
+            "\n  lines left out: {} ({})",
+            l["count"],
+            l["toAdd"].as_str().unwrap_or_default()
+        ));
+    }
+    t
 }
 
 /// Qualified name of a target given by `--qualified-name` or `--id`.

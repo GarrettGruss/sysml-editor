@@ -1,5 +1,5 @@
 /** Creating diagrams from the model and adding elements to them. No `vscode` import. */
-import { analyze, interactionOf, isActionNode, isActionLike, isStateKind, isStateNode, ownsMessages, syntheticMembers, isVirtualKind } from "../shared/model/behavior.js";
+import { analyze, interactionOf, isActionNode, isActionLike, isStateKind, isStateNode, ownsMessages, syntheticMembers, isVirtualKind, type SharedEnd } from "../shared/model/behavior.js";
 import { isLibraryUri } from "../shared/model/library-uri.js";
 import { type Element } from "../shared/model/types.js";
 import { type ModelReader } from "../shared/model/reader.js";
@@ -183,7 +183,12 @@ export function createDiagram(index: ModelReader, rootOrName: string | Element, 
   let doc: DiagramDocument = { version: 1, kind, root: rootQualifiedName, sources: [sourceOf(root.uri)], nodes: [], edges: [] };
   doc = addElement(doc, index, root, undefined, { sourceOf }).doc;
   const inherited = options.inherited && kind !== "requirements" && kind !== "sequence" ? inheritedOf(index, root) : NOTHING_INHERITED;
-  if (kind === "actionFlow" || kind === "stateTransition") return createBehavior(doc, index, root, kind, sourceOf, inherited);
+  if (kind === "actionFlow" || kind === "stateTransition") {
+    doc = createBehavior(doc, index, root, kind, sourceOf, inherited);
+    // Given elements outside the root (a feature of a part definition the root's steps name): placed as an add does.
+    const outside = [...(allow ?? [])].map((q) => index.findByQualifiedName(q)[0]).filter((e): e is Element => !!e && e !== root && !isRelationship(e) && !isLibraryUri(e.uri));
+    return outside.length ? addElements(doc, index, outside, { sourceOf, nest: true, lines: "all" }).doc : doc;
+  }
   if (kind === "sequence") return createSequence(doc, index, root, sourceOf);
   const rootId = doc.nodes[0]!.id;
   // A use case is an oval: its subject, actors and included use cases stand beside it, connected by lines, not inside it.
@@ -232,6 +237,54 @@ export function createDiagram(index: ModelReader, rootOrName: string | Element, 
     }
   }
   return doc;
+}
+
+/** A statement of a line; asked where it has no relation, because an end of it names no element or a shared one. */
+const isUndrawnLine = (e: Element): boolean => e.kind === "succession" || e.kind === "transition";
+
+/** Why the line of a `SharedEnd` is not drawn. */
+const sharedReason = (s: SharedEnd): string => `${s.text} and ${s.other} are the same element ${s.definition.name ?? ""}::${s.feature.name ?? ""}, and its one node cannot say which part is meant`;
+
+/**
+ * What a create or add left out of the elements it was given, each with the reason: an element that is not on the diagram after the call
+ * (a line whose ends are not both drawn, or a node the view has no place for). The twin of `not_placed` in the Rust core.
+ */
+export function notPlaced(doc: DiagramDocument, index: ModelReader, names: readonly string[], sourceOf: SourceMapper): { element: string; reason: string }[] {
+  const shown = new Set([...resolveDiagram(doc, index, { sourceOf }).values()].filter((e): e is Element => !!e));
+  const out: { element: string; reason: string }[] = [];
+  const shared = (e: Element): string | undefined => {
+    const s = e.owner && analyze(index, e.owner).shared.find((x) => x.statement === e && shown.has(x.feature));
+    return s && sharedReason(s);
+  };
+  for (const q of names) {
+    const e = index.findByQualifiedName(q)[0];
+    if (!e || shown.has(e)) continue;
+    const reason = isLibraryUri(e.uri) ? "it is in a library" : relationOf(e, index) ? (shared(e) ?? "its ends are not both on the diagram") : isUndrawnLine(e) ? (shared(e) ?? "one of its ends names no element") : `a ${doc.kind} diagram has no place for a ${e.kind}`;
+    out.push({ element: q, reason });
+  }
+  return out;
+}
+
+/**
+ * The lines of the shown elements that are not drawn because one end is a chain through a part that sibling parts share the definition of
+ * (`host1.open`, `host2.open`: one node stands for both), once per definition. The twin of `shared_lines` in the Rust core.
+ */
+export function sharedLines(doc: DiagramDocument, index: ModelReader, sourceOf: SourceMapper): { line: string; end: string; reason: string }[] {
+  const shown = new Set([...resolveDiagram(doc, index, { sourceOf }).values()].filter((e): e is Element => !!e));
+  const owners = new Set<Element>();
+  for (const e of shown) { owners.add(e); if (e.owner) owners.add(e.owner); }
+  const seen = new Set<Element>();
+  const out: { line: string; end: string; reason: string }[] = [];
+  for (const o of owners) {
+    for (const s of analyze(index, o).shared) {
+      if (!shown.has(s.feature) || seen.has(s.definition)) continue;
+      seen.add(s.definition);
+      const text = index.getDocument(o.uri);
+      const line = text && "text" in text && typeof text.text === "string" ? text.text.slice(s.statement.range.start.offset, s.statement.range.end.offset).split(/\s+/).filter(Boolean).join(" ") : "";
+      out.push({ line, end: s.text, reason: sharedReason(s) });
+    }
+  }
+  return out;
 }
 
 /**
@@ -312,6 +365,8 @@ export function addElement(doc: DiagramDocument, index: ModelReader, element: El
     const edge: DiagramEdge = { id: nextId(doc, "e"), ...ref, source: from, target: to };
     return { doc: { ...doc, sources, edges: [...doc.edges, edge] }, id: edge.id, added: true };
   }
+  // A succession or transition with an end that leads nowhere is still a line, never a node.
+  if (isUndrawnLine(element)) return { doc, added: false };
   const node: DiagramNode = { id: nextId(doc, "n"), ...ref, ...(parentNodeId !== undefined ? { parent: parentNodeId } : {}) };
   return { doc: { ...doc, sources, nodes: [...doc.nodes, node] }, id: node.id, added: true };
 }

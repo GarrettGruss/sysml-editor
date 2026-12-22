@@ -2,7 +2,7 @@ import { projectNameOf, projectOf, readerFor, readerOfProject, type ModelReader 
 /** The diagram tools: list, read (JSON and PNG), create, add, remove and lay out. Transport-free; the editor is reached through `ctx.diagrams`. */
 import { isLibraryUri } from "../../shared/model/library-uri.js";
 import { type Element } from "../../shared/model/types.js";
-import { addElements, createDiagram, leftOutAnswer } from "../create.js";
+import { addElements, createDiagram, leftOutAnswer, notPlaced, sharedLines } from "../create.js";
 import { describeDiagram } from "../describe.js";
 import { applyDiagramStyle, removeItems } from "../edits.js";
 import { swimlanesAnswer } from "../lanes.js";
@@ -293,7 +293,7 @@ const createDiagramTool: ToolDefinition = {
     "or sequence (root: an occurrence, part or interaction that owns `message` usages; lifelines and the messages between them in time order). A root that does not fit the kind is refused with the reason. " +
     "`elements` optionally restricts the members shown to those qualified names. `path` is workspace-relative and must end in .sysmld; by default the file is created beside the root's source file under the element's name, " +
     "and an existing file is never overwritten (a numbered name is used, or an explicit existing path is rejected). The new diagram has no stored positions; the editor lays it out when it is opened. " +
-    "Changes the diagram file only, never the model. When everything is on it, one call of sysml_layout_diagram without options places the nodes, measures the result and tells whether it is done. Not available in an untrusted workspace.",
+    "Changes the diagram file only, never the model. When everything is on it, one call of sysml_layout_diagram without options places the nodes, measures the result and tells whether it is done. Not available in an untrusted workspace. The answer names in `notPlaced` each given element it could not place, with the reason, and in `linesNotDrawn` a line it did not draw because its end is a chain (`host1.open`) to an element that another part has too (once per definition).",
   inputSchema: {
     type: "object",
     properties: {
@@ -321,6 +321,8 @@ const createDiagramTool: ToolDefinition = {
     const owners = [...new Set(ctx.index.findByQualifiedName(named.qualifiedName!).map((e) => projectOf(ctx.index, e)))];
     if (path === undefined && !known && owners.length > 1) throw new ToolError(`"${input.root as string}" exists in more than one project (${owners.join(", ")}): give \`path\`, in the project the diagram is for.`);
     let notFound: string[] = [];
+    let left: { element: string; reason: string }[] = [];
+    let shared: { line: string; end: string; reason: string }[] = [];
     const r = await svc.create({
       ...(path !== undefined ? { path } : {}),
       root: named,
@@ -332,14 +334,17 @@ const createDiagramTool: ToolDefinition = {
         const why = notFound.map((q) => index.explainMissing?.(q)).find((w) => w !== undefined);
         if (why !== undefined) throw new ToolError(why);
         try {
-          return createDiagram(index, root.qualifiedName!, kind, { ...(elements ? { elements } : {}), sourceOf });
+          const doc = createDiagram(index, root.qualifiedName!, kind, { ...(elements ? { elements } : {}), sourceOf });
+          left = notPlaced(doc, index, elements ?? [], sourceOf);
+          shared = sharedLines(doc, index, sourceOf);
+          return doc;
         } catch (e) {
           throw new ToolError(e instanceof Error ? e.message : String(e));
         }
       },
     });
     const lanes = swimlanesAnswer(r.doc, scoped(ctx, r.sourceOf), { sourceOf: r.sourceOf });
-    return wrote(ctx, r, { created: true, ...(notFound.length ? { notFound } : {}), ...(lanes ? { swimlanes: lanes } : {}) }, input.full === true);
+    return wrote(ctx, r, { created: true, ...(notFound.length ? { notFound } : {}), ...(left.length ? { notPlaced: left } : {}), ...(shared.length ? { linesNotDrawn: shared } : {}), ...(lanes ? { swimlanes: lanes } : {}) }, input.full === true);
   },
 };
 
@@ -369,7 +374,7 @@ const addToDiagram: ToolDefinition = {
     "`elements` are qualified names. Elements already on the diagram are left alone. Adding a node draws the lines between that node and the nodes shown, of a kind the diagram shows already or draws as its main lines (Action Flow View: succession and flow; State Transition View: transition; Sequence View: message; Requirements View: satisfy, verify, derivation; Interconnection View: connection, interface, binding, flow; General View: allocation, connection, interface, binding, flow, succession, transition, message, satisfy, verify, derivation), and never a line between two nodes that were both on the diagram before; `lines` names more kinds (for example dependency) to draw among all shown nodes, also when the elements are on the diagram already. The answer lists the lines drawn in `linesDrawn` and, in `linesLeftOut`, how many it did not draw by kind and how to add them. Changes the diagram only, never the model, as one edit: if the diagram is open in an editor the change is applied " +
     "to the open document as an undoable, unsaved edit (the tab shows it as modified); if it is not open the file is written. Returns JSON with `applied` (editor, file or none), what was added and the diagram as it is now. " +
     "When everything is on it, one call of sysml_layout_diagram without options places the nodes, measures the result and tells whether it is done. " +
-    "Not available in an untrusted workspace.",
+    "Not available in an untrusted workspace. `notPlaced` and `linesNotDrawn` name what it could not place or draw, with the reason.",
   inputSchema: {
     type: "object",
     properties: {
@@ -393,6 +398,8 @@ const addToDiagram: ToolDefinition = {
     let lanesDecided = false;
     let drawn: string[] = [];
     let leftOut: Record<string, number> = {};
+    let left: { element: string; reason: string }[] = [];
+    let shared: { line: string; end: string; reason: string }[] = [];
     const extra = Array.isArray(input.lines) ? (input.lines as unknown[]).filter((x): x is string => typeof x === "string") : [];
     const joinTo = typeof input.group === "string" && input.group !== "" ? input.group : undefined;
     const r = await svc.edit(path, "Add to Diagram", (doc, sourceOf) => {
@@ -406,6 +413,8 @@ const addToDiagram: ToolDefinition = {
       added = res.added.length;
       drawn = res.drawn ?? [];
       leftOut = res.leftOut ?? {};
+      left = notPlaced(res.doc, index, names, sourceOf);
+      shared = sharedLines(res.doc, index, sourceOf);
       lanesDecided = res.doc.style?.swimlanes !== doc.style?.swimlanes;
       if (!res.added.length) return undefined;
       // A new node joins the group named in `group`, else the group that holds all its line partners (D211).
@@ -413,7 +422,7 @@ const addToDiagram: ToolDefinition = {
       try { return joinGroup(res.doc, fresh, joinTo); } catch (e) { throw new ToolError((e as Error).message); }
     });
     const lanes = lanesDecided ? swimlanesAnswer(r.doc, scoped(ctx, r.sourceOf), { sourceOf: r.sourceOf }) : undefined;
-    return wrote(ctx, r, { added, ...(drawn.length ? { linesDrawn: drawn } : {}), ...(Object.keys(leftOut).length ? { linesLeftOut: leftOutAnswer(leftOut) } : {}), ...(added === 0 ? { alreadyShownOrNotPlaceable: true } : {}), ...(notFound.length ? { notFound } : {}), ...(lanes ? { swimlanes: lanes } : {}) }, input.full === true);
+    return wrote(ctx, r, { added, ...(drawn.length ? { linesDrawn: drawn } : {}), ...(Object.keys(leftOut).length ? { linesLeftOut: leftOutAnswer(leftOut) } : {}), ...(added === 0 ? { alreadyShownOrNotPlaceable: true } : {}), ...(notFound.length ? { notFound } : {}), ...(left.length ? { notPlaced: left } : {}), ...(shared.length ? { linesNotDrawn: shared } : {}), ...(lanes ? { swimlanes: lanes } : {}) }, input.full === true);
   },
 };
 

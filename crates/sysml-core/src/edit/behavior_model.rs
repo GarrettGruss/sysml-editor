@@ -446,6 +446,109 @@ pub(crate) struct Analysis {
     pub flows: Vec<FlowInfo>,
     pub transitions: Vec<TransitionInfo>,
     pub synthetic: Vec<N>,
+    /// Successions and transitions with an end named by a chain (`host1.open`) to a feature that another part
+    /// has too (`host2.open`): no line is drawn, because the one node of the feature cannot say which is meant.
+    pub shared: Vec<SharedEnd>,
+}
+
+/// An end named by a chain to a feature that another part has too, so its one node cannot say which part is meant.
+#[derive(Debug, Clone)]
+pub(crate) struct SharedEnd {
+    pub statement: N,
+    /// The end as written (`host1.open`).
+    pub text: String,
+    /// Another way to the same feature (`host2.open`).
+    pub other: String,
+    /// The feature the chain ends at (`Host::open`).
+    pub feature: Eid,
+    /// The definition that owns it.
+    pub definition: Eid,
+}
+
+/// Where a chain led.
+pub(crate) struct Chain {
+    /// The element at the end of the chain.
+    pub feature: Eid,
+    /// The parts the chain went through, up to the last one that has the rest from its definition; empty when
+    /// every step is declared in the one before.
+    path: Vec<Eid>,
+    /// The end through another part of the same owner that leads to the same element (`host2.open`).
+    other: Option<String>,
+}
+
+/// The member of `el` with this name: its own, else the one it inherits.
+fn chain_member(p: &Project, r: &Resolver, el: Eid, name: &str) -> Option<Eid> {
+    p.ws.members(el)
+        .find(|&m| p.el(m).name.as_deref() == Some(name) && p.el(m).kind != "import")
+        .or_else(|| {
+            r.inherited_members(el)
+                .iter()
+                .map(|i| i.member)
+                .find(|&m| p.el(m).name.as_deref() == Some(name))
+        })
+}
+
+/// An end written as a feature chain (`host.open`) whose first name is not a member of `owner`: the first
+/// name is looked up from `owner` outward, the rest through the own and inherited members of what the name
+/// stands for. A feature of a definition is one element whatever part has it, so the chain also says whether
+/// another part beside one on the way, declared or inherited there, leads to the same element
+/// ([`Chain::other`]). The twin of `chainEnd` in behavior.ts.
+pub(crate) fn chain_end(p: &Project, r: &Resolver, owner: Eid, segs: &[String]) -> Option<Chain> {
+    let names: Vec<String> = segs.iter().map(|s| unquote_name(s)).collect();
+    let (first, rest) = names.split_first()?;
+    if rest.is_empty() || first.is_empty() {
+        return None;
+    }
+    let mut path = vec![r.resolve(&crate::model::names::quote_name(first), owner)?];
+    let mut crossed = 0;
+    for name in rest {
+        let cur = *path.last()?;
+        let next = chain_member(p, r, cur, name)?;
+        if p.ws.owner(next) != Some(cur) {
+            crossed = path.len();
+        }
+        path.push(next);
+    }
+    let feature = path.pop()?;
+    path.truncate(crossed);
+    let has = |c: Eid, m: Eid| {
+        p.ws.owner(m) == Some(c) || r.inherited_members(c).iter().any(|i| i.member == m)
+    };
+    let mut other = None;
+    for (i, &via) in path.iter().enumerate() {
+        // What holds the part: the element before it, or for the first the nearest owner that has or inherits it.
+        let holder = if i > 0 {
+            Some(path[i - 1])
+        } else {
+            std::iter::successors(Some(owner), |&o| p.ws.owner(o))
+                .find(|&o| has(o, via))
+                .or_else(|| p.ws.owner(via))
+        };
+        let Some(holder) = holder else { continue };
+        let beside =
+            p.ws.members(holder)
+                .chain(r.inherited_members(holder).iter().map(|x| x.member))
+                .find(|&m| {
+                    m != via
+                        && p.el(m).is_usage
+                        && p.el(m).name.is_some()
+                        && names[i + 1..]
+                            .iter()
+                            .try_fold(m, |c, name| chain_member(p, r, c, name))
+                            == Some(feature)
+                });
+        if let Some(m) = beside {
+            let mut way = segs.to_vec();
+            way[i] = crate::model::names::quote_name(p.el(m).name.as_deref().unwrap_or_default());
+            other = Some(way.join("."));
+            break;
+        }
+    }
+    Some(Chain {
+        feature,
+        path,
+        other,
+    })
 }
 
 #[derive(Debug, Default, Clone)]
@@ -540,6 +643,10 @@ pub(crate) fn analyze(p: &Project, owner: Eid) -> Analysis {
     let text = doc.text.as_str();
     let (mut used_start, mut used_done) = (false, false);
     let mut synth: Vec<N> = Vec::new();
+    let resolver = Resolver::new(&p.ws);
+    // The ends of the statement at hand that go through a part to a feature of its definition, then all of them.
+    let hits: std::cell::RefCell<Vec<(String, Chain)>> = Default::default();
+    let mut chains: Vec<(Eid, String, Chain)> = Vec::new();
     let end_el = |txt: Option<&str>, strict: bool, us: &mut bool, ud: &mut bool| -> Option<N> {
         let txt = txt?;
         if txt.is_empty() {
@@ -548,12 +655,21 @@ pub(crate) fn analyze(p: &Project, owner: Eid) -> Analysis {
         let t = txt.trim();
         let segs = split_segs(t);
         let seg = unquote_name(&first_segment(t));
+        // A chain through a part the owner does not hold (`host.open`, `host` being a part of the owner's owner).
+        let by_chain = || {
+            let c = chain_end(p, &resolver, owner, &segs)?;
+            let end = c.other.is_none().then_some(N::El(c.feature));
+            if !c.path.is_empty() {
+                hits.borrow_mut().push((t.to_string(), c));
+            }
+            end
+        };
         if let Some(m) = named_member(p, owner, &seg) {
             let mut cur = m;
             if strict {
                 for part in segs.iter().skip(1) {
                     let name = unquote_name(part);
-                    cur = members_of(p, cur)
+                    let next = members_of(p, cur)
                         .into_iter()
                         .find(|&x| {
                             p.el(x).name.as_deref() == Some(&name) && p.el(x).kind != "import"
@@ -562,13 +678,17 @@ pub(crate) fn analyze(p: &Project, owner: Eid) -> Analysis {
                             members_of(p, cur)
                                 .into_iter()
                                 .find(|&x| p.el(x).short_name.as_deref() == Some(&name))
-                        })?;
+                        });
+                    match next {
+                        Some(x) => cur = x,
+                        None => return by_chain(),
+                    }
                 }
             }
             return Some(N::El(cur));
         }
         if strict && segs.len() > 1 {
-            return None;
+            return by_chain();
         }
         if seg == "start" {
             *us = true;
@@ -586,6 +706,7 @@ pub(crate) fn analyze(p: &Project, owner: Eid) -> Analysis {
         let me = p.el(m);
         if me.kind == "first" && !me.ends.is_empty() {
             last = end_el(Some(&me.ends[0]), true, &mut used_start, &mut used_done);
+            chains.extend(hits.borrow_mut().drain(..).map(|(t, c)| (m, t, c)));
             continue;
         }
         let slice = &text[me.span.start..me.span.end];
@@ -639,6 +760,7 @@ pub(crate) fn analyze(p: &Project, owner: Eid) -> Analysis {
                 } else {
                     last
                 };
+                chains.extend(hits.borrow_mut().drain(..).map(|(t, c)| (m, t, c)));
                 if let (Some(source), Some(target)) = (source, target) {
                     let guard = if else_target.is_some() {
                         Some("else".to_string())
@@ -661,6 +783,7 @@ pub(crate) fn analyze(p: &Project, owner: Eid) -> Analysis {
                     last
                 };
                 let target = end_el(info.then.as_deref(), true, &mut used_start, &mut used_done);
+                chains.extend(hits.borrow_mut().drain(..).map(|(t, c)| (m, t, c)));
                 if let (Some(source), Some(target)) = (source, target) {
                     out.transitions.push(TransitionInfo {
                         statement: m,
@@ -714,6 +837,31 @@ pub(crate) fn analyze(p: &Project, owner: Eid) -> Analysis {
             last = Some(N::El(m));
         }
     }
+    // `host.open` and `sub.host.open` in one behavior: two parts, and one element for the step of both.
+    for (statement, text, c) in &chains {
+        let other = c.other.clone().or_else(|| {
+            chains
+                .iter()
+                .find(|(_, _, d)| d.feature == c.feature && d.path != c.path)
+                .map(|(_, t, _)| t.clone())
+        });
+        if let (Some(other), Some(definition)) = (other, p.ws.owner(c.feature)) {
+            let feature = N::El(c.feature);
+            out.successions
+                .retain(|s| s.source != feature && s.target != feature);
+            out.transitions
+                .retain(|t| t.source != feature && t.target != feature);
+            out.shared.push(SharedEnd {
+                statement: N::El(*statement),
+                text: text.clone(),
+                other,
+                feature: c.feature,
+                definition,
+            });
+        }
+    }
+    let drawn: Vec<N> = out.successions.iter().map(|s| s.statement).collect();
+    synth.retain(|s| drawn.contains(s));
     out.nodes = members
         .iter()
         .map(|&m| N::El(m))
