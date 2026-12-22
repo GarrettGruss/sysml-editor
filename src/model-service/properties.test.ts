@@ -84,6 +84,25 @@ describe("parsePropertiesMessage", () => {
   });
 });
 
+describe("shown in (D198)", () => {
+  const places = { of: () => [{ kind: "diagram", key: "file:///ws/d.sysmld", itemId: "n1" }, { kind: "table", scope: "P" }] as const, file: (u: string) => u.replace("file:///ws/", "") };
+
+  test("lists the diagrams and the table with the words of the diagram's own panel, after the other relationships", async () => {
+    const s = await setup();
+    const st = buildProperties(s.host.index, s.node("P::v"), undefined, places);
+    expect(st.kind === "element" && st.relationships.slice(-2)).toEqual([{ kind: "shown in", label: "d.sysmld", place: "file:///ws/d.sysmld" }, { kind: "shown in", label: "Requirements table of P", place: "P" }]);
+  });
+
+  test("a click asks to open the place; a message without one is ignored", async () => {
+    const s = await setup();
+    const opened: string[] = [];
+    const msg = parsePropertiesMessage({ type: "openShown", ref: s.node("P::v"), place: "P" })!;
+    await handlePropertiesMessage({ index: s.host.index, openShown: (el: { qualifiedName?: string }, place: string) => void opened.push(`${el.qualifiedName} ${place}`) } as unknown as PropertiesEdits, msg);
+    expect(opened).toEqual(["P::v P"]);
+    expect(parsePropertiesMessage({ type: "openShown", ref: s.node("P::v") })).toBeUndefined();
+  });
+});
+
 describe("edits from the panel (existing planners, saved at once)", () => {
   function deps(s: Awaited<ReturnType<typeof setup>>) {
     const gone: number[] = [];
@@ -93,7 +112,7 @@ describe("edits from the panel (existing planners, saved at once)", () => {
       index: s.host.index,
       setProperties: (el, c) => s.svc.setProperties({ element: el }, c),
       redefine: (u, m) => s.svc.redefine(u, m),
-      navigate: () => undefined,
+      navigate: () => undefined, openShown: () => undefined,
       gone: () => void gone.push(1),
       stale: () => void stale.push(1),
       reselect: (n) => void reselected.push(n.id),
@@ -176,7 +195,7 @@ describe("expression field (D110)", () => {
   test("a message carries the text; Update applies it at once and an invalid text is refused", async () => {
     expect(parsePropertiesMessage({ type: "setProperties", ref: { id: "a", uri: "b" }, changes: { expression: "1 + 2" } })).toMatchObject({ changes: { expression: "1 + 2" } });
     const s = await setup(M);
-    const d: PropertiesEdits = { index: s.host.index, setProperties: (el, c) => s.svc.setProperties({ element: el }, c), redefine: (u, m) => s.svc.redefine(u, m), navigate: () => undefined, gone: () => undefined, stale: () => undefined, reselect: () => undefined };
+    const d: PropertiesEdits = { index: s.host.index, setProperties: (el, c) => s.svc.setProperties({ element: el }, c), redefine: (u, m) => s.svc.redefine(u, m), navigate: () => undefined, openShown: () => undefined, gone: () => undefined, stale: () => undefined, reselect: () => undefined };
     await handlePropertiesMessage(d, { type: "setProperties", ref: s.node("P::A::mass"), changes: { expression: "2 * 500" } });
     expect(s.host.disk.get(U)).toContain("attribute mass = 2 * 500;");
     const before = s.host.disk.get(U);

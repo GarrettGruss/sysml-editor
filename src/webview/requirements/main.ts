@@ -6,6 +6,7 @@ import { layoutFor, parseTestWidth } from "../../requirements/layout.js";
 import { allowedForMove, allowedForNew, gapsOf, subtreeOf, type Gap, type GhostMode } from "../../requirements/gaps.js";
 import { configurationsView } from "./configurations-view.js";
 import { reportSelection } from "./selection.js";
+import { markFocus, movedTo, restoreFocus } from "./focus.js";
 import { filterAnnouncement, matrixMetrics, matrixView } from "./matrix-view.js";
 import type { MatrixFilter } from "../../requirements/matrix-shape.js";
 import { LEGEND, gutterCells, matrixMenuItems, menuItems, nestHow, statusClass, type MenuAction, type NestContext } from "./doc-menu.js";
@@ -61,6 +62,9 @@ let state: RequirementsState | undefined;
 let generation = 0;
 let notice: { level: "info" | "error"; message: string } | undefined;
 const collapsed = new Set<string>(saved.collapsed ?? []);
+/** The requirements of the state shown now and of the one before it, to follow one that moved (its qualified name changed). */
+let names: ReadonlySet<string> = new Set();
+let namesBefore: ReadonlySet<string> = new Set();
 const persist = () => vscode.setState({ ...(scope ? { scope } : {}), view, ...(selected ? { selected } : {}), collapsed: [...collapsed], filter: matrixFilter, hidden: [...hiddenRows], hierarchy, legendClosed, ...(attributeChoice ? { attributes: attributeChoice } : {}) });
 
 // ------------------------------------------------------------------ DOM helpers (text only, never innerHTML)
@@ -622,6 +626,8 @@ function itemView(i: ItemVM, depth = 0, moreAbove: boolean[] = [], nextQn?: stri
       ev.preventDefault();
       intent({ type: "moveRequirement", qn: i.qn, how: ev.key === "ArrowUp" ? "up" : "down" });
     } else if (ev.altKey && ev.shiftKey && (ev.key === "ArrowRight" || ev.key === "ArrowLeft") && i.editable) {
+      // On macOS these keys select a word in a text field; there they nest from the handle only.
+      if (/Mac/.test(navigator.platform) && ev.target instanceof HTMLInputElement) return;
       ev.preventDefault();
       doItemAction(itemCtx.get(i.qn)!, ev.key === "ArrowRight" ? "nest" : "unnest");
     }
@@ -640,7 +646,7 @@ function itemView(i: ItemVM, depth = 0, moreAbove: boolean[] = [], nextQn?: stri
   );
   const more = depth >= 1 ? [...moreAbove, nextQn !== undefined] : [];
   const kids = h("div", { class: "children", hidden: isCollapsed }, ...i.children.flatMap((c, k) => [...gapEl("requirement", i.qn, c.qn), itemView(c, depth + 1, more, i.children[k + 1]?.qn, { ...(k > 0 ? { prevQn: i.children[k - 1]!.qn } : {}), parent: { qn: i.qn, ownerQn: i.ownerQn, ...(nextQn !== undefined ? { nextQn } : {}) } })]), ...gapEl("requirement", i.qn, undefined));
-  const wrapper = h("div", { class: "item" + (isCollapsed ? " collapsed" : "") + (i.qn === selected ? " selected" : ""), id: cssId(i.qn), "data-qn": i.qn, "data-number": i.number, "data-owner": i.ownerQn, "data-testid": "item", "aria-selected": i.qn === selected ? "true" : "false" }, block, kids);
+  const wrapper = h("div", { class: "item" + (isCollapsed ? " collapsed" : "") + (i.qn === selected ? " selected" : ""), id: cssId(i.qn), "data-qn": i.qn, "data-number": i.number, "data-owner": i.ownerQn, "data-testid": "item", ...(i.qn === selected ? { "aria-current": "true" } : {}) }, block, kids);
   // A click on a requirement selects it (the innermost item only); no redraw, so a field being edited keeps its focus (#855).
   wrapper.addEventListener("click", (ev) => {
     if ((ev.target as Element | null)?.closest(".item") !== wrapper) return;
@@ -651,7 +657,8 @@ function itemView(i: ItemVM, depth = 0, moreAbove: boolean[] = [], nextQn?: stri
     for (const el of document.querySelectorAll<HTMLElement>(".item[data-qn]")) {
       const on = el.dataset.qn === selected;
       el.classList.toggle("selected", on);
-      el.setAttribute("aria-selected", String(on));
+      if (on) el.setAttribute("aria-current", "true");
+      else el.removeAttribute("aria-current");
     }
   });
   return wrapper;
@@ -673,6 +680,12 @@ function closeItemMenu(restore = false): void {
   itemMenuFocus = undefined;
 }
 
+/** Put a menu at the pointer, moved so that all of it is in the window (a menu taller than the window scrolls). */
+function placeMenu(menu: HTMLElement, x: number, y: number): void {
+  menu.style.left = `${Math.max(4, Math.min(x, window.innerWidth - menu.offsetWidth - 4))}px`;
+  menu.style.top = `${Math.max(4, Math.min(y, window.innerHeight - menu.offsetHeight - 4))}px`;
+}
+
 /** The action palette of one requirement (D168): a menu at the pointer; Arrow keys move, Enter chooses, Escape closes. */
 function openItemMenu(qn: string, x: number, y: number): void {
   const ctx = itemCtx.get(qn);
@@ -683,7 +696,7 @@ function openItemMenu(qn: string, x: number, y: number): void {
   removePalette();
   itemMenuFocus = (document.activeElement as HTMLElement | null) ?? undefined;
   const run = (action: MenuAction) => {
-    closeItemMenu();
+    closeItemMenu(true);
     doItemAction(ctx, action);
   };
   const menu = h("div", { class: "item-menu", role: "menu", "data-testid": "item-menu", "aria-label": `Actions of ${i.name || i.qn}` });
@@ -708,9 +721,8 @@ function openItemMenu(qn: string, x: number, y: number): void {
     const next = k.key === "Home" ? 0 : k.key === "End" ? items.length - 1 : k.key === "ArrowDown" ? (at + 1) % items.length : (at - 1 + items.length) % items.length;
     items[next]!.focus();
   });
-  menu.style.left = Math.max(4, Math.min(x, window.innerWidth - 290)) + "px";
-  menu.style.top = Math.max(4, Math.min(y, window.innerHeight - 440)) + "px";
   document.body.append(menu);
+  placeMenu(menu, x, y);
   itemMenuEl = menu;
   menu.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus();
 }
@@ -724,7 +736,7 @@ function openMatrixMenu(qn: string, x: number, y: number): void {
   itemMenuFocus = (document.activeElement as HTMLElement | null) ?? undefined;
   const anchor = () => document.querySelector<HTMLElement>(`tr[data-qn="${qn.replace(/["\\]/g, "\\$&")}"] [data-cell=requirement]`) ?? document.body;
   const run = (action: MenuAction) => {
-    closeItemMenu();
+    closeItemMenu(true);
     switch (action) {
       case "add-sub": ask(anchor(), `Name of the requirement inside ${row.name}`, "ask-sub", (t) => intent({ type: "addRequirement", kind: "requirement", id: "", name: t, ownerQn: qn })); break;
       case "satisfied-by": intent({ type: "addSatisfy", qn }); break;
@@ -755,9 +767,8 @@ function openMatrixMenu(qn: string, x: number, y: number): void {
     const at = items.indexOf(document.activeElement as HTMLButtonElement);
     items[k.key === "ArrowDown" ? (at + 1) % items.length : (at - 1 + items.length) % items.length]!.focus();
   });
-  menu.style.left = Math.max(4, Math.min(x, window.innerWidth - 290)) + "px";
-  menu.style.top = Math.max(4, Math.min(y, window.innerHeight - 260)) + "px";
   document.body.append(menu);
+  placeMenu(menu, x, y);
   itemMenuEl = menu;
   menu.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus();
 }
@@ -798,7 +809,13 @@ function doItemAction(ctx: ItemCtx, action: MenuAction): void {
     case "nest":
     case "unnest": {
       const how = nestHow(ctx.nest, action);
-      if (how) intent({ type: "moveRequirement", qn: i.qn, how });
+      if (!how) {
+        live.say(action === "nest" ? "There is no requirement above at this level to nest into." : "The requirement is not nested in another one.");
+        break;
+      }
+      // The requirement must stay in sight, so the one it moves into is open.
+      if (collapsed.delete(how.ownerQn)) persist();
+      intent({ type: "moveRequirement", qn: i.qn, how });
       break;
     }
     case "rename": renameItem(i.qn); break;
@@ -883,8 +900,8 @@ function sectionView(s: SectionVM, parentQn: string, prevQn: string | undefined)
     h("span", { class: "num", "data-testid": "sec-number" }, s.appendix && !s.number.includes(".") ? `Appendix ${s.number}` : s.number),
     field(s.qn + "|heading", s.heading, { label: "Heading", editable: s.editable, className: "heading" }, (v, expected) => intent({ type: "setHeading", qn: s.qn, value: v, expected })),
     h("span", { class: "sec-actions" },
-      button("Move up", "move-up", () => intent({ type: "moveSection", qn: s.qn, how: "up" }), { disabled: !s.canMoveUp, title: `Move ${s.heading} up` }),
-      button("Move down", "move-down", () => intent({ type: "moveSection", qn: s.qn, how: "down" }), { disabled: !s.canMoveDown, title: `Move ${s.heading} down` }),
+      button("Move up", "move-up", () => intent({ type: "moveSection", qn: s.qn, how: "up" }), { disabled: !s.canMoveUp, title: `Move up ${s.heading}` }),
+      button("Move down", "move-down", () => intent({ type: "moveSection", qn: s.qn, how: "down" }), { disabled: !s.canMoveDown, title: `Move down ${s.heading}` }),
       button("Delete", "delete-section", () => intent({ type: "deleteSection", qn: s.qn }), { className: "danger", disabled: !s.editable, title: `Delete section ${s.heading}` }),
     ),
   );
@@ -984,7 +1001,7 @@ function legendView(): HTMLElement {
     legendClosed = !legendClosed;
     persist();
     draw();
-  }, { title: legendClosed ? "Show the status legend" : "Hide the status legend", className: "legend-toggle" });
+  }, { title: legendClosed ? "Legend of the status colours: show" : "Hide legend of the status colours", className: "legend-toggle" });
   toggle.setAttribute("aria-expanded", String(!legendClosed));
   box.append(toggle);
   if (legendClosed) return box;
@@ -999,11 +1016,12 @@ function legendView(): HTMLElement {
 function draw(): void {
   // A redraw (a late model change, a pending edit) must not close a menu the user just opened; explicit closes clear itemMenuAt.
   const reopen = itemMenuAt;
-  closeItemMenu();
+  const menuAction = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>(".item-menu .mi")?.dataset.action;
+  closeItemMenu(reopen !== undefined);
   const s = state;
   const scrollY = window.scrollY;
   drawn = new Set();
-  const focusKey = (document.activeElement as HTMLElement | null)?.getAttribute?.("data-key");
+  const focused = markFocus(root);
   root.replaceChildren();
   const tabs = h("div", { class: "tabs", role: "tablist", "aria-label": "View" });
   for (const v of s?.configurations ? [] : (["matrix", "document"] as const)) {
@@ -1041,8 +1059,29 @@ function draw(): void {
       if (n) n.textContent = notice.message;
     }
   }
-  if (focusKey && !pending.has(focusKey)) void focusKey;
-  if (reopen && view === "document") openItemMenu(reopen.qn, reopen.x, reopen.y);
+  // The page was drawn anew: the control that had the focus gets it back, at the requirement's new place when it moved.
+  if (focused) restoreFocus(root, focused, (qn) => movedTo(qn, namesBefore, names) ?? qn);
+  if (reopen && view === "document") {
+    openItemMenu(reopen.qn, reopen.x, reopen.y);
+    if (menuAction !== undefined) itemMenuEl?.querySelector<HTMLElement>(`[data-action="${menuAction}"]:not(:disabled)`)?.focus();
+  }
+}
+
+/** Select a requirement that another view opened, bring it into view and focus it. */
+function reveal(qn: string): void {
+  if (!names.has(qn)) return;
+  hiddenRows.delete(qn);
+  // The sections and requirements around it are open.
+  for (const c of [...collapsed]) if (qn !== c && qn.startsWith(`${c}::`)) collapsed.delete(c);
+  selected = qn;
+  persist();
+  vscode.postMessage({ type: "selected", qn });
+  draw();
+  const quoted = qn.replace(/["\\]/g, "\\$&");
+  if (view === "matrix" && !document.querySelector(`tr[data-qn="${quoted}"]`)) { matrixFilter = "all"; persist(); draw(); }
+  const block = document.querySelector<HTMLElement>(`.item[data-qn="${quoted}"] > .req-block, tr[data-qn="${quoted}"]`);
+  block?.scrollIntoView({ block: "center" });
+  block?.querySelector<HTMLElement>(".drag-handle, input, a")?.focus({ preventScroll: true });
 }
 
 // ------------------------------------------------------------------ responsive layout
@@ -1269,6 +1308,16 @@ window.addEventListener("message", (ev: MessageEvent<HostToWebview>) => {
         state = m.state;
         scope = m.scope;
         generation = m.generation;
+        namesBefore = names;
+        names = new Set([...state.table.rows, ...(state.matrix?.rows ?? [])].map((r) => r.qn));
+        // The selection follows a requirement that moved.
+        if (selected && !names.has(selected)) {
+          const to = movedTo(selected, namesBefore, names);
+          if (to !== undefined) {
+            selected = to;
+            vscode.postMessage({ type: "selected", qn: to });
+          }
+        }
         if (m.view && !saved.view && generation <= 1) view = m.view;
         if (selected && !state.table.rows.some((r) => r.qn === selected) && !state.matrix?.rows.some((r) => r.qn === selected)) {
           selected = undefined;
@@ -1288,6 +1337,7 @@ window.addEventListener("message", (ev: MessageEvent<HostToWebview>) => {
         draw();
         break;
       case "editDone": live.say(m.text); break;
+      case "reveal": reveal(m.qn); break;
       case "notice":
         notice = { level: m.level, message: m.message };
         live.say(m.message);

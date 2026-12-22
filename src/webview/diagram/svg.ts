@@ -3,7 +3,6 @@
  * (colours come from CSS classes bound to VS Code theme variables) and the export (a fixed light
  * palette as attributes). Only presentation attributes are used, so no inline `style` is needed.
  */
-import { diagramDescription, diagramName } from "./summary.js";
 import type { VmEdge, VmNode, ViewModel } from "../../diagram/view-model.js";
 import {
   FONT_FAMILY, FONT_SIZE, SMALL_SIZE, TAB_PAD, absoluteBoxes, boundsOf, describeBox, diamondPoints, headPoints, tabWidth,
@@ -62,9 +61,6 @@ export interface SvgResult {
   hitRoutes: Map<string, Pt[]>;
   /** The routing intents each automatically routed line fails (issue 682); none for a line that meets them all and for a line the user routed. */
   intentFailures: { edge: string; failed: IntentFailure[] }[];
-  /** The accessible name and description of the whole drawing, for the exported SVG (D202). */
-  title?: string;
-  desc?: string;
 }
 
 export interface BuildExtras {
@@ -863,7 +859,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     out = framed.before + out + framed.after;
     shapes.push(...framed.boxes);
   }
-  return { content: out, bounds: boundsOf(shapes, 0), routes, labels, labelLines, laidOut, hitRoutes, intentFailures, title: diagramName(vm), desc: diagramDescription(vm) };
+  return { content: out, bounds: boundsOf(shapes, 0), routes, labels, labelLines, laidOut, hitRoutes, intentFailures };
 }
 
 const FRAME_PAD = 16;
@@ -961,15 +957,19 @@ export function edgeHandlesSvg(route: readonly Pt[] | undefined, label: Box | un
   return g;
 }
 
-/** A standalone SVG document (export mode adds a background rect and a margin). */
-export function wrapStandalone(r: SvgResult, o: SvgOptions & { palette: Palette }, margin = 24): { svg: string; width: number; height: number } {
+/**
+ * A standalone SVG document (export mode adds a background rect and a margin). `text` names and describes the picture (D202): a `title` and
+ * a `desc` as the first children of a root with the image role are its name and description without any id, so several exported pictures
+ * can be put inline on one page.
+ */
+export function wrapStandalone(r: SvgResult, o: SvgOptions & { palette: Palette }, text?: { title: string; desc: string }, margin = 24): { svg: string; width: number; height: number } {
   const x = r.bounds.x - margin;
   const y = r.bounds.y - margin;
   const w = Math.ceil(r.bounds.w + 2 * margin);
   const h = Math.ceil(r.bounds.h + 2 * margin);
-  const named = r.title !== undefined ? `<title id="svg-title">${esc(r.title)}</title>${r.desc ? `<desc id="svg-desc">${esc(r.desc)}</desc>` : ""}` : "";
+  const named = text ? `<title>${esc(text.title)}</title><desc>${esc(text.desc)}</desc>` : "";
   const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${f(x)} ${f(y)} ${w} ${h}" font-family="${FONT_FAMILY.replace(/'/g, "&apos;")}" role="img"${named ? ` aria-labelledby="svg-title"${r.desc ? ` aria-describedby="svg-desc"` : ""}` : ""}>${named}` +
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${f(x)} ${f(y)} ${w} ${h}" font-family="${FONT_FAMILY.replace(/'/g, "&apos;")}"${text ? ` role="img"` : ""}>${named}` +
     `<rect x="${f(x)}" y="${f(y)}" width="${w}" height="${h}" fill="${o.palette.bg}"/>` +
     `<g stroke-width="1" fill="none">${r.content}</g></svg>`;
   return { svg, width: w, height: h };

@@ -100,7 +100,7 @@ function columnPicker(all: readonly string[], c: MatrixContext): HTMLElement {
       [next[i], next[to]] = [next[to]!, next[i]!];
       c.setAttributes(next);
     };
-    box.append(h("div", { class: "column-item" }, h("label", {}, check, " " + a), on ? c.button("Move up", "column-up", swap(i - 1), { title: `Move ${a} left`, disabled: i === 0, className: "icon" }) : undefined, on ? c.button("Move down", "column-down", swap(i + 1), { title: `Move ${a} right`, disabled: i === shown.length - 1, className: "icon" }) : undefined));
+    box.append(h("div", { class: "column-item" }, h("label", {}, check, " " + a), on ? c.button("Move up", "column-up", swap(i - 1), { title: `Move up ${a}`, disabled: i === 0, className: "icon" }) : undefined, on ? c.button("Move down", "column-down", swap(i + 1), { title: `Move down ${a}`, disabled: i === shown.length - 1, className: "icon" }) : undefined));
   }
   return box;
 }

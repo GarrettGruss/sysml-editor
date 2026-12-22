@@ -17,54 +17,48 @@ export interface DiagramEntry {
 
 const isRequirement = (e: Element) => e.kind === "requirement" || e.kind === "requirement def";
 
-const isTableOwner = (o: Element | undefined): boolean => !!o && o.kind === "package" && !!o.qualifiedName;
+/** The requirements table that lists `element`: the one of the package it lies in. */
+function tableOf(element: Element): ShownIn[] {
+  if (!isRequirement(element)) return [];
+  let o = element.owner;
+  while (o && !(o.kind === "package" && o.qualifiedName)) o = o.owner;
+  return o?.qualifiedName ? [{ kind: "table", scope: o.qualifiedName }] : [];
+}
 
-const shownCache = new WeakMap<ModelReader, { signature: string; byElement: Map<Element, ShownIn[]> }>();
+/** The first node of a diagram that shows each element. */
+function itemsOf(d: DiagramEntry, index: ModelReader): Map<Element, string> {
+  const res = resolveDiagram(d.doc, index, { sourceOf: d.sourceOf });
+  const items = new Map<Element, string>();
+  for (const n of d.doc.nodes) {
+    const e = res.get(n.id);
+    if (e && !items.has(e)) items.set(e, n.id);
+  }
+  return items;
+}
+
+const shownCache = new WeakMap<ModelReader, { revision: number; byDiagram: Map<string, { signature: string; items: Map<Element, string> }> }>();
 
 /**
- * `shownIn` for the selection of a diagram, without the diagram `except` (the open one): the diagrams are resolved once per model
- * revision and diagram content, not once per selection.
+ * `shownIn` for a selection, without the diagram `except` (the open one). Each diagram is resolved once per model revision and content,
+ * not once per selection, and an edit of one diagram resolves only that one again. The panels of all open diagrams and the Properties
+ * view share the result.
  */
 export function shownInOthers(index: ModelReader, element: Element, diagrams: Iterable<DiagramEntry>, except?: string): ShownIn[] {
-  const entries = [...diagrams].filter((d) => d.key !== except).sort((a, b) => (a.key < b.key ? -1 : 1));
-  const signature = `${index.revision}\n` + entries.map((d) => d.key + ":" + d.doc.nodes.map((n) => `${n.id}=${n.ref ?? JSON.stringify(n.locator)}`).join(",")).join("\n");
   let known = shownCache.get(index);
-  if (known?.signature !== signature) {
-    const byElement = new Map<Element, ShownIn[]>();
-    for (const d of entries) {
-      const res = resolveDiagram(d.doc, index, { sourceOf: d.sourceOf });
-      const seen = new Set<Element>();
-      for (const n of d.doc.nodes) {
-        const e = res.get(n.id);
-        if (!e || seen.has(e)) continue;
-        seen.add(e);
-        byElement.set(e, [...(byElement.get(e) ?? []), { kind: "diagram", key: d.key, itemId: n.id }]);
-      }
-    }
-    known = { signature, byElement };
-    shownCache.set(index, known);
+  if (known?.revision !== index.revision) shownCache.set(index, (known = { revision: index.revision, byDiagram: new Map() }));
+  const out: ShownIn[] = [];
+  for (const d of [...diagrams].sort((a, b) => (a.key < b.key ? -1 : 1))) {
+    if (d.key === except) continue;
+    const signature = `${d.doc.sources?.join("|") ?? ""}\n${d.doc.nodes.map((n) => `${n.id}=${n.ref ?? JSON.stringify(n.locator)}`).join("\n")}`;
+    let own = known.byDiagram.get(d.key);
+    if (own?.signature !== signature) known.byDiagram.set(d.key, (own = { signature, items: itemsOf(d, index) }));
+    const itemId = own.items.get(element);
+    if (itemId !== undefined) out.push({ kind: "diagram", key: d.key, itemId });
   }
-  const out = [...(known.byElement.get(element) ?? [])];
-  if (isRequirement(element)) {
-    let o = element.owner;
-    while (o && !isTableOwner(o)) o = o.owner;
-    if (o?.qualifiedName) out.push({ kind: "table", scope: o.qualifiedName });
-  }
-  return out;
+  return [...out, ...tableOf(element)];
 }
 
 /** The diagrams (in key order) with a node that shows `element`, then the requirements table that lists it. */
 export function shownIn(index: ModelReader, element: Element, diagrams: Iterable<DiagramEntry>): ShownIn[] {
-  const out: ShownIn[] = [];
-  for (const d of [...diagrams].sort((a, b) => (a.key < b.key ? -1 : 1))) {
-    const res = resolveDiagram(d.doc, index, { sourceOf: d.sourceOf });
-    const hit = d.doc.nodes.find((n) => res.get(n.id) === element);
-    if (hit) out.push({ kind: "diagram", key: d.key, itemId: hit.id });
-  }
-  if (isRequirement(element)) {
-    let o = element.owner;
-    while (o && !(o.kind === "package" && o.qualifiedName)) o = o.owner;
-    if (o?.qualifiedName) out.push({ kind: "table", scope: o.qualifiedName });
-  }
-  return out;
+  return shownInOthers(index, element, diagrams);
 }

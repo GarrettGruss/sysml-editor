@@ -357,7 +357,8 @@ export type WebviewToHost =
   | { type: "openLevel"; index: number }
   /** A row of Connected to or Flows whose other end is not on the diagram: open a diagram that shows it, selected (D188). */
   | { type: "openRelation"; qualifiedName: string; within?: string }
-  | { type: "openShown"; diagram?: string; itemId?: string; table?: string }
+  /** A row of Shown in: open the diagram with its node `itemId` selected, or the requirements table with `qualifiedName` selected (D198). */
+  | { type: "openShown"; qualifiedName: string; diagram?: string; itemId?: string; table?: string }
   /** The first drawing is done: layout and render times in ms (webview clock). */
   | { type: "rendered"; layoutMs: number; renderMs: number }
   /** Positions the webview computed for nodes that had none (relative to the parent node), and routes for edges. */

@@ -175,6 +175,8 @@ export type HostToWebview =
   | { type: "notice"; level: "info" | "error"; message: string }
   /** The edit the user made in this editor is done: `text` says it for a screen reader (D195). */
   | { type: "editDone"; text: string }
+  /** Select this requirement, bring it into view and move the focus to it (it was opened from another view). */
+  | { type: "reveal"; qn: string }
   | { type: "getMetrics"; requestId: number }
   | { type: "exportPng"; requestId: number }
   | { type: "testGesture"; requestId: number; gesture: Gesture }

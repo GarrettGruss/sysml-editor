@@ -119,6 +119,9 @@ export function satisfiedRequirements(index: ModelReader, el: Element): { requir
   return [...withRedefined(index, el)].flatMap((e) => sat.get(e) ?? []);
 }
 
+/** What a place that shows an element is called, in both Properties views and in the Shown In list; `file` names a diagram file. */
+export const shownName = (h: ShownIn, file: (uri: string) => string): string => (h.kind === "diagram" ? file(h.key) : `Requirements table of ${h.scope}`);
+
 /** A row for an element that a group names; on the diagram when `onDiagram` finds its node. */
 function rowFor(e: Element, onDiagram: (e: Element) => string | undefined): RelationRow | undefined {
   if (e.qualifiedName === undefined || isLibraryUri(e.uri)) return undefined;
@@ -141,9 +144,7 @@ export function relationshipGroups(index: ModelReader, el: Element, onDiagram: (
   if (typed.length) groups.push({ kind: "typed", title: "Typed by", rows: typed });
   const satisfied = unique(satisfiedRequirements(index, el).map((s) => { const r = rowFor(s.requirement, onDiagram); return r && s.statement.name ? { ...r, via: s.statement.name } : r; }));
   if (satisfied.length) groups.push({ kind: "satisfy", title: "Satisfies", rows: satisfied });
-  const where = shown.map((h): RelationRow => h.kind === "diagram"
-    ? { name: file(h.key), qualifiedName: el.qualifiedName ?? "", outside: true, diagram: h.key, itemId: h.itemId }
-    : { name: `Requirements table of ${h.scope}`, qualifiedName: el.qualifiedName ?? "", outside: true, table: h.scope });
+  const where = shown.map((h): RelationRow => ({ name: shownName(h, file), qualifiedName: el.qualifiedName ?? "", outside: true, ...(h.kind === "diagram" ? { diagram: h.key, itemId: h.itemId } : { table: h.scope }) }));
   if (where.length) groups.push({ kind: "shown", title: "Shown in", rows: where });
   return groups;
 }

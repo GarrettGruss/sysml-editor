@@ -121,14 +121,14 @@ describe("insideLine", () => {
   });
 });
 
-  const sys = await modelOf({
-    "file:///ws/sat.sysml": `package Sat {
+const sys = await modelOf({
+  "file:///ws/sat.sysml": `package Sat {
   requirement def Range;
   part def Engine;
   part engine : Engine;
   satisfy Range by engine;
 }`,
-  });
+});
 
 describe("relationshipGroups (D198)", () => {
   const e = (qn: string) => sys.findByQualifiedName(qn)[0]!;
