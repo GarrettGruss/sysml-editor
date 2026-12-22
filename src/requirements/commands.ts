@@ -34,6 +34,9 @@ export function registerRequirementsCommands(deps: { /** The server's model. */ 
     await ready();
     if (arg instanceof vscode.Uri) return { kind: "file", uri: arg.toString() };
     const given = arg as { kind?: unknown; qualifiedName?: unknown } | undefined;
+    // A name that several projects have does not say which one: the user is asked.
+    const owners = given && typeof given.qualifiedName === "string" && typeof (given as { project?: unknown }).project !== "string" ? new Set(readIndex().findByQualifiedName(given.qualifiedName).map((e) => projectOf(readIndex(), e))) : new Set();
+    if (owners.size > 1) return pickPackage();
     if (given && given.kind === "package" && typeof given.qualifiedName === "string") return { kind: "package", qualifiedName: given.qualifiedName, ...(typeof (given as { project?: unknown }).project === "string" ? { project: (given as { project: string }).project } : {}) };
     const node = (arg as ModelNode | undefined) ?? deps.selection()[0];
     if (node && typeof (node as ModelNode).id === "string") {

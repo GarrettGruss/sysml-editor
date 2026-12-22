@@ -2,10 +2,11 @@ import * as assert from "node:assert";
 import { readFileSync } from "node:fs";
 import * as path from "node:path";
 import * as vscode from "vscode";
+import { projectsViews } from "./projects-views.js";
 
 /**
  * A window with several projects (`SYSML_PROJECTS=1`, add-project-servers): `app` depends on `lib`, and `other` is a copy of `lib`
- * with the same names and element IDs. An edit reaches its own project and the open dependents, never the copy.
+ * with the same names and element IDs; `solo` stands alone. An edit reaches its own project and the open dependents, never the copy.
  */
 interface Element { uri: string; qualifiedName?: string }
 interface Reader { findByQualifiedName(qn: string): readonly Element[]; textOf(uri: string): string | undefined }
@@ -38,7 +39,8 @@ export async function run(): Promise<void> {
   const refs = (f: string) => (JSON.parse(disk(f)) as { nodes: { ref?: string }[] }).nodes.map((n) => n.ref);
   const shown = (f: string) => api.diagram.state(uri(f)).doc?.nodes.map((n) => n.ref) ?? [];
   await api.serverIndex.ready;
-  await until("three projects", () => api.serverIndex.projectCount === 3, () => `(${api.serverIndex.projectCount})`);
+  await projectsViews();
+  await until("four projects", () => api.serverIndex.projectCount === 4, () => `(${api.serverIndex.projectCount})`);
   const el = (project: string, qn: string): Element => {
     const e = api.serverIndex.readerFor(uri(`${project}/x.sysml`).toString()).findByQualifiedName(qn)[0];
     assert.ok(e, `${qn} is in the model of ${project}`);

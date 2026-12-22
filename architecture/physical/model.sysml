@@ -5415,10 +5415,10 @@ package PhysicalModel {
         }
     }
     part src_requirements_commands {
-        // hash: 01288348d30c4e85
+        // hash: 365be2c9c1be0d5d
         @CodeRef { path = "src/requirements/commands.ts"; symbol = "src/requirements/commands"; 'language' = "typescript"; }
         action registerRequirementsCommands {
-            // hash: 124a73051e7cd6b6
+            // hash: a2d77c3405cdef06
             @CodeRef { path = "src/requirements/commands.ts"; symbol = "src/requirements/commands#registerRequirementsCommands"; 'language' = "typescript"; }
         }
     }
@@ -5483,7 +5483,7 @@ package PhysicalModel {
         }
     }
     part src_requirements_editor {
-        // hash: 7a80928134af7242
+        // hash: 50235b4f9df1eb70
         @CodeRef { path = "src/requirements/editor.ts"; symbol = "src/requirements/editor"; 'language' = "typescript"; }
         action scopeKey {
             // hash: 6e09f52dd5338e88
@@ -6497,10 +6497,10 @@ package PhysicalModel {
         }
     }
     part src_tree_related {
-        // hash: 05a57135a77ddb0f
+        // hash: a515d5d618f72139
         @CodeRef { path = "src/tree/related.ts"; symbol = "src/tree/related"; 'language' = "typescript"; }
         action relatedGroups {
-            // hash: 0fa8893e84445a22
+            // hash: da65592ffbc97fb4
             @CodeRef { path = "src/tree/related.ts"; symbol = "src/tree/related#relatedGroups"; 'language' = "typescript"; }
         }
     }
@@ -6821,14 +6821,14 @@ package PhysicalModel {
         }
     }
     part src_tree_tree_provider {
-        // hash: e838569494ccf45b
+        // hash: 538f988852781bd8
         @CodeRef { path = "src/tree/tree-provider.ts"; symbol = "src/tree/tree-provider"; 'language' = "typescript"; }
         action goToDefinition {
             // hash: 7ea24da661298b0b
             @CodeRef { path = "src/tree/tree-provider.ts"; symbol = "src/tree/tree-provider#goToDefinition"; 'language' = "typescript"; }
         }
         action goToTarget {
-            // hash: 05df408653914296
+            // hash: 0a879b82832b5ced
             @CodeRef { path = "src/tree/tree-provider.ts"; symbol = "src/tree/tree-provider#goToTarget"; 'language' = "typescript"; }
         }
         action keepSelectionAcrossRefresh {
@@ -11473,6 +11473,8 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_requirements_editor_to_src_tree_tree_model from src_requirements_editor to src_tree_tree_model;
     /* import edge */
+    dependency import_src_requirements_editor_to_src_uri_key from src_requirements_editor to src_uri_key;
+    /* import edge */
     dependency import_src_requirements_gaps_to_src_requirements_protocol from src_requirements_gaps to src_requirements_protocol;
     /* import edge */
     dependency import_src_requirements_intent_guard_to_src_requirements_protocol from src_requirements_intent_guard to src_requirements_protocol;
@@ -15735,6 +15737,8 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_tree_related_relatedGroups_to_src_shared_model_inherited_inheritedMembers from src_tree_related::relatedGroups to src_shared_model_inherited::inheritedMembers;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_tree_related_relatedGroups_to_src_shared_model_reader_readerFor from src_tree_related::relatedGroups to src_shared_model_reader::readerFor;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_tree_symbols_workspaceSymbols_to_src_shared_model_reader_projectName from src_tree_symbols::workspaceSymbols to src_shared_model_reader::projectName;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_tree_symbols_workspaceSymbols_to_src_tree_symbols_symbolKindOf from src_tree_symbols::workspaceSymbols to src_tree_symbols::symbolKindOf;
@@ -15938,6 +15942,8 @@ package PhysicalModel {
     dependency call_src_tree_tree_provider_goToDefinition_to_src_tree_tree_model_linkTarget from src_tree_tree_provider::goToDefinition to src_tree_tree_model::linkTarget;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_tree_tree_provider_goToDefinition_to_src_tree_tree_model_resolveNode from src_tree_tree_provider::goToDefinition to src_tree_tree_model::resolveNode;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_tree_tree_provider_goToTarget_to_src_shared_model_reader_projectName from src_tree_tree_provider::goToTarget to src_shared_model_reader::projectName;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_tree_tree_provider_goToTarget_to_src_tree_tree_model_nodeForElement from src_tree_tree_provider::goToTarget to src_tree_tree_model::nodeForElement;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */

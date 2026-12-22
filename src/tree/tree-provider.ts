@@ -8,7 +8,7 @@ import {
 import { logEvent, noopLogger, type Logger } from "../logger.js";
 import { uriKey } from "../uri-key.js";
 import type { Element } from "../shared/model/types.js";
-import type { ModelReader } from "../shared/model/reader.js";
+import { projectName, type ModelReader } from "../shared/model/reader.js";
 import { planTreeDrop } from "./drop.js";
 import { ELEMENT_MIME, draggedOf, type Dragged } from "../diagram/protocol.js";
 import { PLACEHOLDER_ID, effectiveName, placeholderNode, withPlaceholder, type NewEntryKind } from "./new-entry.js";
@@ -1049,7 +1049,10 @@ export class ModelTreeDragAndDrop implements vscode.TreeDragAndDropController<Mo
 export function goToTarget(index: ModelReader, arg: unknown): ModelNode | undefined {
   if (arg === undefined || arg === null) return undefined;
   if (typeof arg === "string") {
-    const el = index.findByQualifiedName(arg)[0];
+    const found = index.findByQualifiedName(arg);
+    const projects = new Set(found.map((e) => projectName(index, e)));
+    if (projects.size > 1) throw new Error(`sysml.goToDefinition: "${arg}" exists in more than one project (${[...projects].join(", ")}). Give the tree node instead.`);
+    const el = found[0];
     const node = el ? nodeForElement(index, el) : undefined;
     if (!node) throw new Error(`sysml.goToDefinition: no element has the qualified name "${arg}".`);
     return node;
