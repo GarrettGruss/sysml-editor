@@ -2948,7 +2948,7 @@ package PhysicalModel {
         @Infrastructure;
     }
     part scripts_viewer_data {
-        // hash: b1b616fd0f435ed7
+        // hash: de1161f7adc07ad8
         @CodeRef { path = "scripts/viewer-data.ts"; symbol = "scripts/viewer-data"; 'language' = "typescript"; }
         action stableJson {
             // hash: 8fc84daeea23a6ff
@@ -7600,7 +7600,7 @@ package PhysicalModel {
         }
     }
     part src_webview_viewer_data {
-        // hash: 873db550a3fae996
+        // hash: 21ced0775c7b2750
         @CodeRef { path = "src/webview/viewer/data.ts"; symbol = "src/webview/viewer/data"; 'language' = "typescript"; }
         action detailsOf {
             // hash: 467d7fc941fee1eb
@@ -7612,7 +7612,7 @@ package PhysicalModel {
         }
     }
     part src_webview_viewer_details {
-        // hash: 7ca4ddb7a52cd534
+        // hash: 96bb90d0eb4089aa
         @CodeRef { path = "src/webview/viewer/details.ts"; symbol = "src/webview/viewer/details"; 'language' = "typescript"; }
         action detailRows {
             // hash: bbc2507bae6aedbd
@@ -7628,35 +7628,39 @@ package PhysicalModel {
         }
     }
     part src_webview_viewer_levels {
-        // hash: 690db128b6de47dd
+        // hash: 8e84f3330f24e8df
         @CodeRef { path = "src/webview/viewer/levels.ts"; symbol = "src/webview/viewer/levels"; 'language' = "typescript"; }
         action entryOf {
             // hash: 1c68df12f8b1b208
             @CodeRef { path = "src/webview/viewer/levels.ts"; symbol = "src/webview/viewer/levels#entryOf"; 'language' = "typescript"; }
         }
         action insideChoices {
-            // hash: fd783819086e4d00
+            // hash: 50c228780ce75bc0
             @CodeRef { path = "src/webview/viewer/levels.ts"; symbol = "src/webview/viewer/levels#insideChoices"; 'language' = "typescript"; }
         }
         action markedNodes {
             // hash: abf9a71784764675
             @CodeRef { path = "src/webview/viewer/levels.ts"; symbol = "src/webview/viewer/levels#markedNodes"; 'language' = "typescript"; }
         }
-        action originFor {
-            // hash: a94e665c3be5339a
-            @CodeRef { path = "src/webview/viewer/levels.ts"; symbol = "src/webview/viewer/levels#originFor"; 'language' = "typescript"; }
+        action originAfter {
+            // hash: b6b20e60a7c9f974
+            @CodeRef { path = "src/webview/viewer/levels.ts"; symbol = "src/webview/viewer/levels#originAfter"; 'language' = "typescript"; }
         }
         action originOf {
-            // hash: e85f6c977d96dd25
+            // hash: 1e99eb16e4863417
             @CodeRef { path = "src/webview/viewer/levels.ts"; symbol = "src/webview/viewer/levels#originOf"; 'language' = "typescript"; }
         }
         action parentsOf {
-            // hash: 810a4cda9c1cc800
+            // hash: 881336f5d29c8f8d
             @CodeRef { path = "src/webview/viewer/levels.ts"; symbol = "src/webview/viewer/levels#parentsOf"; 'language' = "typescript"; }
         }
         action pathOf {
-            // hash: 9765c0a931f29b8b
+            // hash: 3f11d745ec505746
             @CodeRef { path = "src/webview/viewer/levels.ts"; symbol = "src/webview/viewer/levels#pathOf"; 'language' = "typescript"; }
+        }
+        action placeChooser {
+            // hash: e4ee768e888d485b
+            @CodeRef { path = "src/webview/viewer/levels.ts"; symbol = "src/webview/viewer/levels#placeChooser"; 'language' = "typescript"; }
         }
     }
     part src_webview_viewer_load {
@@ -7688,7 +7692,7 @@ package PhysicalModel {
         }
     }
     part src_webview_viewer_main {
-        // hash: 8649b863300702ac
+        // hash: 33cb92d166080e4d
         @CodeRef { path = "src/webview/viewer/main.ts"; symbol = "src/webview/viewer/main"; 'language' = "typescript"; }
     }
     part src_webview_viewer_router {
@@ -15100,8 +15104,6 @@ package PhysicalModel {
     dependency call_src_webview_viewer_levels_insideChoices_to_src_webview_viewer_levels_entryOf from src_webview_viewer_levels::insideChoices to src_webview_viewer_levels::entryOf;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_viewer_levels_parentsOf_to_src_webview_viewer_levels_entryOf from src_webview_viewer_levels::parentsOf to src_webview_viewer_levels::entryOf;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_webview_viewer_levels_pathOf_to_src_webview_viewer_levels_entryOf from src_webview_viewer_levels::pathOf to src_webview_viewer_levels::entryOf;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_viewer_load_loadDetails_to_src_webview_viewer_load_detailsUrl from src_webview_viewer_load::loadDetails to src_webview_viewer_load::detailsUrl;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */

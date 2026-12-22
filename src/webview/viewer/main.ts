@@ -15,8 +15,8 @@ import { loadDetails, loadDiagram, loadManifest, NotFoundError } from "./load.js
 import { documentTitle, formatHash, pushLevel, MISMATCH, parseHash, readTheme, resolveTarget, selectItem, unknownItemMessage, writeTheme } from "./router.js";
 import { edgeName, isClick, isInView, itemBox, itemKeyAction } from "./select.js";
 import { markerAt, markerSvg, type MarkerSpec } from "../diagram/marker.js";
-import { renderStrip } from "../diagram/path-strip.js";
-import { entryOf, insideChoices, markedNodes, originFor, originOf, parentsOf, pathOf, type Level, type Origin } from "./levels.js";
+import { fitPath, renderStrip } from "../diagram/path-strip.js";
+import { entryOf, insideChoices, markedNodes, originAfter, originOf, parentsOf, pathOf, placeChooser, type Level, type Origin } from "./levels.js";
 import { applyAction, keyAction, pinchView, viewBoxOf, wheelView, ZOOM_STEP, type View, type ViewAction } from "./view.js";
 
 const ctx = document.createElement("canvas").getContext("2d");
@@ -66,6 +66,9 @@ function show(): void {
 /** The way the reader came to the open diagram: from the history entry, so Back and Forward bring it back. */
 let origin: Origin | undefined;
 let markers: MarkerSpec[] = [];
+let markerZoom = 0;
+/** The element to select in a diagram that is being opened, by qualified name: a level of the path knows no node of it. */
+let showing: string | undefined;
 
 const nodeName = (id: string): string => drawing?.details[id]?.name ?? drawing?.vm.nodes.find((n) => n.id === id)?.label ?? id;
 
@@ -80,9 +83,11 @@ function renderMarkers(): void {
     const entry = manifest && entryOf(manifest, drawing.id);
     markers = (entry ? markedNodes(entry) : []).flatMap((id) => { const box = drawing!.abs.get(id); return box ? [{ id, name: nodeName(id), box }] : []; });
   }
-  // Parsed, not assigned as markup: the names come from the model (markerSvg escapes them as well).
-  const doc = new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg">${markerSvg(markers, view.k)}</svg>`, "image/svg+xml");
-  layer.replaceChildren(...[...doc.documentElement.childNodes].map((n) => document.importNode(n, true)));
+  if (layer.childElementCount > 0 && markerZoom === view.k) return;
+  markerZoom = view.k;
+  // Parsed, not assigned as markup; as HTML, because a control character in a name stops the XML parser. markerSvg escapes the names.
+  const doc = new DOMParser().parseFromString(`<svg>${markerSvg(markers, view.k)}</svg>`, "text/html");
+  layer.replaceChildren(...[...(doc.querySelector("svg")?.childNodes ?? [])].map((n) => document.importNode(n, true)));
 }
 
 function renderLevels(): void {
@@ -92,50 +97,63 @@ function renderLevels(): void {
   const id = drawing.id, m = manifest;
   const path = pathOf(m, id, origin);
   const parents = parentsOf(m, id, origin);
+  const had = strip.contains(document.activeElement) ? document.activeElement as HTMLElement : undefined;
   renderStrip(strip, { state: { markers: [], path, canGoUp: parents.length > 0, unsaved: false }, canOpenInside: selected !== undefined && insideChoices(m, id, selected).length > 0 }, {
-    openLevel: (i) => openLevel(path[i]),
+    openLevel: (i) => openLevel(path[i]!),
     goUp,
     openInside: () => { if (selected !== undefined) openInside(selected); },
     save: () => undefined,
   });
+  // A button that went away or was switched off must not take the focus with it.
+  if (had && (!had.isConnected || had.matches(":disabled"))) drawing.svg.focus();
 }
 
-function closeChooser(focus = false): void {
-  const c = $("chooser");
-  if (c.hidden) return;
-  keepFocus(() => { c.hidden = true; }, () => drawing?.svg ?? null);
-  if (focus) drawing?.svg.focus();
-}
+const chooser = (): HTMLDialogElement => $("chooser") as HTMLDialogElement;
+/** The browser gives the focus back to where it was. */
+const closeChooser = (): void => chooser().close();
+let chooserAt = 0;
 
-/** Several diagrams: a list to choose from, the kind of each. Every choice is an address. */
-function choose(title: string, items: { diagram: string; node?: string; origin?: Origin }[], note = ""): void {
+/**
+ * Several diagrams: a list to choose from, the kind of each. A modal dialog over the page, so nothing moves, the focus stays inside and
+ * Escape closes it; beside the part when it is about one, else under the strip. On a narrow page the style sheet puts it at the bottom.
+ */
+function choose(title: string, items: { diagram: string; node?: string; origin?: Origin; showing?: string }[], part?: string): void {
   if (!manifest) return;
   const m = manifest;
   $("chooser-title").textContent = title;
+  const entries = items.flatMap((it) => { const entry = entryOf(m, it.diagram); return entry ? [{ it, entry }] : []; });
   const list = $("chooser-list");
-  list.replaceChildren(...items.flatMap((it) => {
-    const entry = entryOf(m, it.diagram);
-    if (!entry) return [];
+  list.replaceChildren(...entries.map(({ it, entry }) => {
     const li = document.createElement("li");
     const b = document.createElement("button");
     b.type = "button";
     const t = document.createElement("span");
-    t.textContent = entry.title;
+    // Two diagrams can have the same title: the file tells them apart.
+    t.textContent = entries.some((o) => o.entry !== entry && o.entry.title === entry.title) ? `${entry.title} (${entry.id})` : entry.title;
     const k = document.createElement("small");
     k.textContent = entry.kindLabel;
-    b.append(t, k);
-    b.addEventListener("click", () => { closeChooser(); go(it.diagram, it.node, it.origin); });
+    b.append(t, " ", k);
+    b.addEventListener("click", () => { closeChooser(); go(it.diagram, it.node, it.origin, it.showing); });
     li.append(b);
-    return [li];
+    return li;
   }));
-  if (note) message(note);
-  $("chooser").hidden = false;
+  const d = chooser();
+  if (!d.open) d.showModal();
+  chooserAt = performance.now();
   list.querySelector("button")?.focus();
+  const stage = $("stage").getBoundingClientRect(), strip = $("strip").getBoundingClientRect();
+  const box = part === undefined ? undefined : itemElement(part)?.getBoundingClientRect();
+  const seen = box && box.right > stage.left && box.left < stage.right && box.bottom > stage.top && box.top < stage.bottom;
+  const at = seen ? box : { left: stage.left, right: stage.left, top: strip.bottom, bottom: strip.bottom };
+  const pos = placeChooser(at, { w: d.offsetWidth, h: d.offsetHeight }, { w: innerWidth, h: innerHeight });
+  d.style.left = `${pos.left}px`;
+  d.style.top = `${pos.top}px`;
 }
 
 /** Opens a diagram as a new step of the history; `to` is the state of that step (the origin it keeps). */
-function go(diagram: string, node: string | undefined, to: Origin | undefined): void {
+function go(diagram: string, node: string | undefined, to: Origin | undefined, show?: string): void {
   if (!manifest) return;
+  showing = show;
   const target = { case: manifest.case, diagram, ...(node !== undefined ? { item: node } : {}) };
   if (!pushLevel(history, target, to ? { origin: to } : null)) location.hash = formatHash(target);
   else void open();
@@ -151,24 +169,28 @@ function openInside(node: string): void {
     message(`No diagram is inside ${name}. Its details are shown.`);
     return;
   }
-  const from = { diagram: drawing.id, node, name, viaDefinition: choices[0]!.viaDefinition, ...(origin ? { origin } : {}) };
-  if (choices.length === 1) go(choices[0]!.entry.id, undefined, originFor(from));
-  else choose(`Diagrams inside ${name}`, choices.map((c) => ({ diagram: c.entry.id, origin: originFor(from) })));
+  const from: Origin = { diagram: drawing.id, node, ...(origin ? { parent: origin } : {}) };
+  if (choices.length === 1) go(choices[0]!.id, undefined, from);
+  else choose(`Diagrams inside ${name}`, choices.map((c) => ({ diagram: c.id, origin: from })), node);
+}
+
+/** Opens one diagram above this one, or lets the reader choose; each gets back the origin it had. */
+function goBackTo(title: string, items: { diagram: string; node?: string; showing?: string }[]): void {
+  const all = items.map((it) => { const o = originAfter(origin, it.diagram); return { ...it, ...(o ? { origin: o } : {}) }; });
+  if (all.length === 1) go(all[0]!.diagram, all[0]!.node, all[0]!.origin, all[0]!.showing);
+  else choose(title, all);
 }
 
 function goUp(): void {
   if (!manifest || !drawing) return;
   const parents = parentsOf(manifest, drawing.id, origin);
-  if (parents.length === 0) { message("This is the top: no diagram is above this one."); return; }
-  const up = origin && entryOf(manifest, origin.diagram) ? origin.parent : undefined;
-  if (parents.length === 1) go(parents[0]!.diagram, parents[0]!.node, up);
-  else choose("Diagrams above this one", parents.map((p) => ({ diagram: p.diagram, ...(p.node !== undefined ? { node: p.node } : {}) })));
+  if (parents.length === 0) message("This is the top: no diagram is above this one.");
+  else goBackTo("Diagrams above this one", parents);
 }
 
-function openLevel(level: Level | undefined): void {
-  if (!level || level.to.length === 0 || !manifest) return;
-  if (level.to.length === 1) go(level.to[0]!, level.node, level.origin);
-  else choose(`Diagrams of ${level.label}`, level.to.map((d) => ({ diagram: d })));
+function openLevel(level: Level): void {
+  if (!drawing || level.to.length === 0) return;
+  goBackTo(`Diagrams of ${level.label}`, level.to.map((diagram) => ({ diagram, ...(level.node !== undefined ? { node: level.node } : {}), ...(level.showing !== undefined ? { showing: level.showing } : {}) })));
 }
 
 function run(a: ViewAction): void {
@@ -244,7 +266,10 @@ function select(key: string | undefined, o: { record?: boolean; scroll?: boolean
   if (o.scroll && key !== undefined) bringIntoView(key);
   renderLevels();
   if (o.record && manifest) {
+    // What was said about the item before.
+    message("");
     selectItem(history, { case: manifest.case, diagram: drawing.id, ...(key !== undefined ? { item: key } : {}) });
+    openedHash = location.hash;
   }
 }
 
@@ -288,12 +313,15 @@ async function draw(vm: ViewModel, id: string, details: Record<string, Details>,
   if (!forced()) applyNodeStyles(svg);
   // A line merged into another draws nothing: it must not be an invisible tab stop.
   const edges = new Map(vm.edges.map((e) => [e.id, e]));
+  const entry = manifest && entryOf(manifest, id);
+  const marked = new Set(entry ? markedNodes(entry) : []);
   svg.querySelectorAll("[data-node],[data-edge]").forEach((g) => {
     if (g.childElementCount === 0) return;
     g.setAttribute("tabindex", "0");
     g.setAttribute("role", "button");
     const e = edges.get(g.getAttribute("data-edge") ?? "");
     if (e) g.setAttribute("aria-label", edgeName(vm, e));
+    else if (marked.has(g.getAttribute("data-node") ?? "")) g.setAttribute("aria-description", "Has a diagram inside: Enter opens it, Space selects");
   });
   if (inStage) svg.focus();
   selected = undefined;
@@ -357,16 +385,19 @@ function wire(): void {
   stage.addEventListener("keydown", (e) => {
     const key = keyOf(e.target);
     const ik = itemKeyAction(e);
-    if (ik === "up") { e.preventDefault(); goUp(); return; }
-    if (ik === "open") {
-      const node = key !== undefined && drawing?.vm.nodes.some((n) => n.id === key) ? key : selected;
-      if (node === undefined) return;
+    if (ik === "up" || ik === "open") {
       e.preventDefault();
-      if (key !== undefined && key !== selected) select(key, { record: true });
-      openInside(node);
+      // A key that is held down must not run through the levels.
+      if (e.repeat) return;
+      if (ik === "up") { goUp(); return; }
+      const item = key ?? selected;
+      if (item === undefined) return;
+      if (item !== selected) select(item, { record: true });
+      // A line has no inside: it is only selected.
+      if (drawing?.vm.nodes.some((n) => n.id === item)) openInside(item);
       return;
     }
-    if (ik && key !== undefined) {
+    if (ik && (key !== undefined || (ik === "clear" && selected !== undefined))) {
       e.preventDefault();
       select(ik === "select" ? key : undefined, { record: true });
       return;
@@ -381,6 +412,7 @@ function wire(): void {
   $("fit").addEventListener("click", () => run({ type: "fit" }));
   // The stage also changes size when a panel does, not only with the window.
   new ResizeObserver(show).observe(stage);
+  new ResizeObserver(() => fitPath($("strip"))).observe($("strip"));
   // Tab reaches items outside the visible part of the drawing: bring them into view, so the focus can be seen.
   stage.addEventListener("focusin", (e) => {
     const key = keyOf(e.target);
@@ -408,8 +440,18 @@ function wire(): void {
   const saved = readTheme(() => localStorage);
   if (saved) document.documentElement.dataset["theme"] = saved;
   wireFind();
-  $("chooser-close").addEventListener("click", () => closeChooser(true));
-  $("chooser").addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); closeChooser(true); } });
+  $("chooser-close").addEventListener("click", closeChooser);
+  // The tap or held Enter that opened the chooser must not choose as well: a touch sends its click after the dialog is there.
+  chooser().addEventListener("click", (e) => { if (e.detail > 0 && performance.now() - chooserAt < 350) { e.preventDefault(); e.stopPropagation(); } }, true);
+  chooser().addEventListener("keydown", (e) => {
+    if (e.repeat && e.key === "Enter") e.preventDefault();
+    // Tab goes round: a modal dialog alone lets the focus out to the browser's own controls.
+    if (e.key !== "Tab") return;
+    const all = [...chooser().querySelectorAll("button")], end = e.shiftKey ? all[0] : all.at(-1);
+    if (document.activeElement === end) { e.preventDefault(); (e.shiftKey ? all.at(-1) : all[0])?.focus(); }
+  });
+  // A click beside it closes it.
+  chooser().addEventListener("click", (e) => { if (e.target === chooser()) closeChooser(); });
 }
 
 function findNext(dir: 1 | -1): void {
@@ -434,7 +476,7 @@ function wireFind(): void {
   $("find-next").addEventListener("click", () => findNext(1));
   $("find-prev").addEventListener("click", () => findNext(-1));
   document.addEventListener("keydown", (e) => {
-    if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && !(e.target instanceof HTMLInputElement)) { e.preventDefault(); input.focus(); }
+    if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && !(e.target instanceof HTMLInputElement) && !chooser().open) { e.preventDefault(); input.focus(); }
   });
 }
 
@@ -456,12 +498,18 @@ function fail(text: string, link?: { href: string; text: string }): void {
 }
 
 let opened = 0;
+let openedHash = "";
+/** The node of the open diagram that shows the element of a path level. */
+const nodeShowing = (qualifiedName: string | undefined): string | undefined => (qualifiedName === undefined ? undefined : drawing?.vm.nodes.find((n) => drawing!.details[n.id]?.qualifiedName === qualifiedName)?.id);
 async function open(): Promise<void> {
   // A slower answer for an earlier address must not replace the drawing of a later one.
   const turn = ++opened;
   const current = (): boolean => turn === opened;
   const target = parseHash(location.hash);
+  openedHash = location.hash;
   origin = originOf(history.state);
+  const show = showing;
+  showing = undefined;
   closeChooser();
   if (!target.case) { manifest = undefined; fail(location.hash.length > 2 ? MISMATCH : "Choose a case in the gallery.", GALLERY); return; }
   try {
@@ -500,7 +548,10 @@ async function open(): Promise<void> {
     await draw(vm, res.entry.id, details, current);
     if (!current()) return;
     if (res.item !== undefined && !Object.hasOwn(details, res.item)) message(unknownItemMessage(res.item));
-    select(res.item);
+    const wanted = res.item === undefined ? nodeShowing(show) : undefined;
+    select(res.item ?? wanted, { record: wanted !== undefined });
+    // The keyboard goes on from the node the reader came from.
+    if (selected !== undefined && document.activeElement === $("stage").querySelector("svg")) (itemElement(selected) as SVGElement | null)?.focus({ preventScroll: true });
     // Again, now that the details panel has its size: on a narrow page it takes height from the drawing.
     run({ type: "fit" });
     if (selected !== undefined) bringIntoView(selected);
@@ -515,4 +566,6 @@ async function open(): Promise<void> {
 $("needs-http")?.remove();
 wire();
 window.addEventListener("hashchange", () => { void open(); });
+// Two steps can have the same address and another way to it (several steps back at once): then only this event comes.
+window.addEventListener("popstate", () => { if (location.hash === openedHash) void open(); });
 void open();

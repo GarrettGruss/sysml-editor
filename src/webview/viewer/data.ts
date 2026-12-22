@@ -15,7 +15,12 @@ export interface ManifestDiagram {
 }
 
 /** What is inside a node: the diagrams of its own, else its definition's (`viaDefinition`); ids of the manifest. */
-export interface InsideData { to: string[]; viaDefinition?: boolean }
+export interface InsideData {
+  to: string[];
+  viaDefinition?: boolean;
+  /** What the path adds when the reader goes in here: the nodes that contain this one, then its element (`name : Definition` for a definition's diagram). */
+  path: PathData[];
+}
 
 /** One level of the path above a diagram: the owners of its root. `to` lists the diagrams that are rooted at the level's element. */
 export interface PathData { label: string; qualifiedName?: string; to?: string[] }

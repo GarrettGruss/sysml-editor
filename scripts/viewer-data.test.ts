@@ -111,11 +111,27 @@ describe("viewer-data", () => {
     const m = JSON.parse(readFileSync(path.join(tmp, "case9", "viewer", "manifest.json"), "utf8")).diagrams as { id: string; levels: { inside: Record<string, unknown>; path: { label: string; to?: string[] }[]; parent: unknown[] } }[];
     const by = (id: string) => m.find((d) => d.id === id)!.levels;
     // Two diagrams inside Fn: a chooser; m1 has none; a node never leads to the diagram it is on.
-    expect(by("top").inside).toEqual({ n0: { to: ["fn1", "fn2"] } });
-    expect(by("fn1").inside).toEqual({ n0: { to: ["fn2"] } });
+    expect(by("top").inside).toEqual({ n0: { to: ["fn1", "fn2"], path: [{ label: "Fn", qualifiedName: "L::Fn" }] } });
+    expect(by("fn1").inside).toEqual({ n0: { to: ["fn2"], path: [{ label: "Fn", qualifiedName: "L::Fn" }] } });
     expect(by("top").path).toEqual([{ label: "L", qualifiedName: "L" }]);
     expect(by("fn1").path).toEqual([{ label: "L", qualifiedName: "L", to: ["top"] }, { label: "Fn", qualifiedName: "L::Fn" }]);
     expect(by("fn1").parent).toEqual([{ diagram: "top", node: "n0" }]);
     expect(by("top").parent).toEqual([]);
+  });
+
+  it("stores the path the editor shows for a node inside others, and for a usage shown by its definition (D185)", async () => {
+    const root = (r: string, nodes: object[]) => JSON.stringify({ version: 1, kind: "general", root: r, sources: ["m.sysml"], nodes, edges: [] });
+    const dir = run("run10", {
+      "top.sysmld": root("S", [{ id: "n0", ref: "S::car" }, { id: "n1", ref: "S::car::axle", parent: "n0" }, { id: "n2", ref: "S::car::axle::left", parent: "n1" }]),
+      "wheel.sysmld": root("S::Wheel", []),
+      "axle.sysmld": root("S::car::axle", []),
+    });
+    writeFileSync(path.join(dir, "m.sysml"), "package S { part def Wheel { part hub; } part car { part axle { part left : Wheel; } } }\n");
+    await viewerData(dir, path.join(tmp, "case10"));
+    const m = JSON.parse(readFileSync(path.join(tmp, "case10", "viewer", "manifest.json"), "utf8")).diagrams as { id: string; levels: { inside: Record<string, unknown> } }[];
+    expect(m.find((d) => d.id === "top")!.levels.inside).toEqual({
+      n1: { to: ["axle"], path: [{ label: "car", qualifiedName: "S::car" }, { label: "axle", qualifiedName: "S::car::axle" }] },
+      n2: { to: ["wheel"], viaDefinition: true, path: [{ label: "car", qualifiedName: "S::car" }, { label: "axle", qualifiedName: "S::car::axle", to: ["axle"] }, { label: "left : Wheel", qualifiedName: "S::car::axle::left" }] },
+    });
   });
 });
