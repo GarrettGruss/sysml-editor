@@ -5,7 +5,7 @@
  */
 import { barProblems, type BarResult } from "./bar.js";
 import type { VisibilityCommand } from "../../ui-gestures.js";
-import { ELEMENT_MIME, type ConnectRelation, type DiagramEdit, type EdgePatch, type DiagramMetrics, type IntentFailureReport, type AlignCommand, type ModelIntent, type NodeCommand, type PngTheme, type TestGesture } from "../../diagram/protocol.js";
+import { ELEMENT_MIME, type ConnectRelation, type DiagramEdit, type EdgePatch, type DiagramMetrics, type IntentFailureReport, type AlignCommand, type ModelIntent, type NodeCommand, type PngTheme, type RelationRow, type TestGesture } from "../../diagram/protocol.js";
 import type { ViewModel, VmNode } from "../../diagram/view-model.js";
 import { CULL_MIN_NODES, culledIds } from "./cull.js";
 import { absoluteBoxes, boundsOf, countOutsideParent, countOverCompartments, countOverlaps, describeBox, partRows, type Box, type Measure, type Pt } from "./geometry.js";
@@ -22,7 +22,8 @@ import type { LayoutResult } from "./layout.js";
 import { checkEdges, crossingPairs } from "./metrics.js";
 import { snapPointsOf } from "./snap.js";
 import type { EdgeSnaps } from "../../shared/diagram-format.js";
-import { compartmentLabel, relatePair, showMenu, type MenuItem } from "./menu.js";
+import { compartmentLabel, drillItems, relatePair, showMenu, type MenuItem } from "./menu.js";
+import { markerAt, markerRect, markerSvg, pinShift, type MarkerSpec } from "./marker.js";
 import { labelHit, layoutAt, moveBox, resizeBox, toggleWrap, type LabelLayout } from "./labels.js";
 import { addBend, adjustRoute, staleRoute, moveEndToSnap, dragBend, dragSegment, isHorizontal, routeHandleAt, keepSnapPoints, segmentAt, snapRouteEnds } from "./route-edit.js";
 import { clean, pickEdge, routeFits, type Side } from "./routing.js";
@@ -31,7 +32,7 @@ import { handlePickerItems, quickBarItems, type PaletteItem } from "../../diagra
 import { buildScene } from "./scene.js";
 import { looksLikeShorthand, parseShorthand } from "../../shared/shorthand-parse.js";
 import { arrowPan, wheelFactor } from "./view-input.js";
-import { Tools, type FramePart, type Suggestion, type Tool } from "./tools.js";
+import { refusal, Tools, type FramePart, type Suggestion, type Tool } from "./tools.js";
 import { DARK_PALETTE, LIGHT_PALETTE, applyNodeStyles, buildSvg, edgeHandlesSvg, esc, overlaySvg, wrapStandalone } from "./svg.js";
 
 export type Metrics = DiagramMetrics;
@@ -40,7 +41,7 @@ export interface DiagramRenderer {
   render(viewModel: ViewModel, layout: LayoutResult): void;
   getMetrics(): Metrics;
   /** Standalone SVG in a fixed theme, without editor chrome (`light`), or the editor appearance with selection (`editor-dark`). */
-  toSvgString(theme: PngTheme): string;
+  toSvgString(theme: PngTheme, o?: { markers?: boolean }): string;
 }
 
 import { centreOn, findKeyAction, findMatches, findStatus, stepMatch } from "./find.js";
@@ -60,6 +61,11 @@ export interface RendererCallbacks {
   onDrop(names: string[], at?: { x: number; y: number }): void;
   onModel(intent: ModelIntent): void;
   suggest(id: string, query: string): Promise<Suggestion[]>;
+  /** Open the inside of node `id` (the marker, Enter, the menu); absent: the single selected node. */
+  onOpenInside(id?: string): void;
+  onGoUp(): void;
+  /** A row of Connected to or Flows in Properties (D188). */
+  onRelation(row: RelationRow): void;
   /** Whether a name is free for a new or renamed element, and the default name of the kind. */
   checkName(req: { name: string; kind?: string; ownerId?: string; siblingOf?: string; rename?: boolean }): Promise<{ problem?: string; suggested?: string }>;
 }
@@ -105,6 +111,10 @@ export class SvgRenderer implements DiagramRenderer {
   /** A line drawn from a handle: its route leaves from this side once the host has written it. */
   private pendingSide?: { source: string; target: string; side: Side };
   private readonly tip: HTMLElement;
+  /** Ids of the nodes that have a diagram of their own and whether Go Up has a parent (the `inside` message, D187). */
+  private markerIds = new Set<string>();
+  private canGoUp = false;
+  private markerK = 1;
   private lastPoint: Pt = { x: 0, y: 0 };
   /** An edge (succession, transition, message) selected by a click on it; edges are not part of the node selection. */
   private selectedEdge?: string;
@@ -170,7 +180,7 @@ export class SvgRenderer implements DiagramRenderer {
     };
     this.ia = new Interaction(ihost);
     this.scene = this.ia.scene;
-    this.tools = new Tools(host, { onModel: (i) => cb.onModel(i), suggest: (id, q) => cb.suggest(id, q), chooseTool: (t) => this.setTool(t), toggleDescriptions: (show) => cb.onEdit({ kind: "style", descriptions: show }), toggleLegend: (show) => cb.onEdit({ kind: "style", legend: show }), toggleContainment: (show) => cb.onEdit({ kind: "style", containment: show }), toggleQuickHandles: (show) => cb.onEdit({ kind: "style", quickHandles: show }), toggleSequenceContext: (show) => cb.onEdit({ kind: "style", sequenceContext: show }), onFrameText: (part, text) => cb.onEdit({ kind: "frameText", part, text }) });
+    this.tools = new Tools(host, { onModel: (i) => cb.onModel(i), suggest: (id, q) => cb.suggest(id, q), chooseTool: (t) => this.setTool(t), toggleDescriptions: (show) => cb.onEdit({ kind: "style", descriptions: show }), toggleLegend: (show) => cb.onEdit({ kind: "style", legend: show }), toggleContainment: (show) => cb.onEdit({ kind: "style", containment: show }), toggleQuickHandles: (show) => cb.onEdit({ kind: "style", quickHandles: show }), toggleSequenceContext: (show) => cb.onEdit({ kind: "style", sequenceContext: show }), onFrameText: (part, text) => cb.onEdit({ kind: "frameText", part, text }), onRelation: (row) => cb.onRelation(row) });
     this.wire();
   }
 
@@ -696,13 +706,95 @@ export class SvgRenderer implements DiagramRenderer {
 
   private repaintOverlay(): void {
     const { boxes, handles } = this.selectionBoxes();
-    this.overlay.innerHTML = overlaySvg(boxes, handles, this.band, {}, this.view.k) + this.edgeHandles({}) + this.connectOverlay({}) + this.dropFeedbackSvg() + this.dropHighlight() + this.guidesSvg() + this.lassoOverlay() + this.snapPointsSvg() + this.rowOverlay();
+    this.overlay.innerHTML = overlaySvg(boxes, handles, this.band, {}, this.view.k) + this.edgeHandles({}) + this.connectOverlay({}) + this.dropFeedbackSvg() + this.dropHighlight() + this.guidesSvg() + this.lassoOverlay() + this.snapPointsSvg() + this.rowOverlay() + markerSvg(this.markerSpecs(), this.view.k);
     // The drawing's `selected` flags follow the selection.
     for (const g of this.world.querySelectorAll<SVGGElement>("g[data-node]")) {
+      this.markNode(g);
       const on = this.ia.selection.includes(g.getAttribute("data-node") ?? "");
       if (on) { g.setAttribute("data-selected", "true"); g.setAttribute("aria-current", "true"); }
       else { g.removeAttribute("data-selected"); g.removeAttribute("aria-current"); }
     }
+  }
+
+  /**
+   * Enter opens the inside of the one selected node, Shift+Enter goes up (D184). Not while an inline editor, a quick bar, a connection or a palette tool
+   * is active; a held key moves one level only. The key is consumed (VS Code still gets keys after `preventDefault`) only when it acts or is a repeat of one that did.
+   */
+  private drillKey(e: KeyboardEvent): boolean {
+    if (this.editor || this.frameEditor || this.quick || this.cg || this.tool || this.lasso || this.rg) return false;
+    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return false;
+    if (document.querySelector(".ctx-menu")) return false;
+    const act = e.shiftKey ? (this.canGoUp ? () => this.cb.onGoUp() : undefined) : (() => { const id = this.singleNode(); return id !== undefined ? () => this.cb.onOpenInside(id) : undefined; })();
+    if (!act) return false;
+    e.preventDefault();
+    e.stopPropagation();
+    if (!e.repeat) act();
+    return true;
+  }
+
+  /** The nodes that show a marker, with their boxes. */
+  private markerSpecs(): MarkerSpec[] {
+    if (!this.vm || !this.markerIds.size) return [];
+    const out: MarkerSpec[] = [];
+    for (const n of this.vm.nodes) {
+      const box = this.markerIds.has(n.id) && n.shape !== "port" ? this.scene.get(n.id)?.abs : undefined;
+      if (box) out.push({ id: n.id, name: n.props?.name ?? n.label, box });
+    }
+    return out;
+  }
+
+  private lastMarker?: { id: string; t: number };
+
+  /** The marker that a press at `p` opens; the resize handle of the selected node lies over its corner and wins. */
+  private markerPress(p: PointerInput): string | undefined {
+    return this.ia.handleAt(p) !== undefined ? undefined : markerAt(this.markerSpecs(), p, this.view.k, hit(this.scene, p));
+  }
+
+  /** DOM only (exports are built from the view model): the node says it has a diagram, and its pin mark leaves room for the marker. */
+  private markNode(g: SVGGElement): void {
+    const id = g.getAttribute("data-node") ?? "";
+    const has = this.markerIds.has(id);
+    const label = g.getAttribute("aria-label") ?? "";
+    const suffix = ", has a diagram";
+    if (has && !label.endsWith(suffix)) g.setAttribute("aria-label", label + suffix);
+    else if (!has && label.endsWith(suffix)) g.setAttribute("aria-label", label.slice(0, -suffix.length));
+    const pin = g.querySelector<SVGGElement>(":scope > g[data-pinned]");
+    if (pin) { if (has) pin.setAttribute("transform", `translate(${-pinShift(this.view.k)} 0)`); else pin.removeAttribute("transform"); }
+    this.makeRoom(g, id, has);
+  }
+
+  /** A first line as wide as the node («requirement def» over a short name) would run under the marker: it moves left into the node's padding. DOM only, once per drawing and marker size. */
+  private makeRoom(g: SVGGElement, id: string, has: boolean): void {
+    const box = this.scene.get(id)?.abs, key = has ? String(pinShift(this.view.k)) : null;
+    if (!box || g.getAttribute("data-marker-room") === key) return;
+    for (const t of g.querySelectorAll<SVGTextElement>(":scope > text[data-moved]")) { t.removeAttribute("transform"); t.removeAttribute("data-moved"); }
+    if (key === null) { g.removeAttribute("data-marker-room"); return; }
+    const m = markerRect({ x: 0, y: 0, w: box.w, h: box.h }, this.view.k), left = g.querySelector(":scope > g[data-icon]") ? 18 : 1;
+    let measured = false;
+    for (const t of g.querySelectorAll<SVGTextElement>(":scope > text")) {
+      const b = t.getBBox();
+      if (!b.width) continue; // not drawn now (culled)
+      measured = true;
+      const over = Math.min(b.x + b.width + 1 - m.x, b.x - left);
+      if (b.y >= m.y + m.h || over <= 0 || t.hasAttribute("transform")) continue;
+      t.setAttribute("transform", `translate(${-over} 0)`);
+      t.setAttribute("data-moved", "true");
+    }
+    if (measured) g.setAttribute("data-marker-room", key);
+  }
+
+  /** The `inside` message: markers and whether Go Up has a parent. The drawing is not redone, only the overlay. */
+  setInside(markers: readonly string[], canGoUp: boolean): void {
+    this.markerIds = new Set(markers);
+    this.markerK = this.view.k;
+    this.canGoUp = canGoUp;
+    this.repaintOverlay();
+  }
+
+  /** The single selected node (not a line, frame part or row), or undefined. */
+  singleNode(): string | undefined {
+    if (this.ia.selection.length !== 1 || this.selectedEdge !== undefined || this.lassoEdges.size || this.selectedFrame !== undefined || this.selectedRow !== undefined) return undefined;
+    return this.ia.selection[0];
   }
 
   /** The snap points of the end nodes of a line whose route is being dragged (D146). */
@@ -761,6 +853,13 @@ export class SvgRenderer implements DiagramRenderer {
     this.applyView();
   }
 
+  /** The canvas starts `dy` px lower (the strip above it grew): the drawing stays where it is on the screen. A drawing that is still fitted is fitted again instead. */
+  canvasMoved(dy: number): void {
+    if (!dy || this.autoFit || !this.vm) return;
+    this.setView({ ...this.view, y: this.view.y - dy });
+    this.cb.onView(this.getView());
+  }
+
   /** Size of the canvas in px, from its box (the attribute-free outer svg can report 0 for `clientWidth`). */
   private canvasSize(): { w: number; h: number } {
     const r = this.svg.getBoundingClientRect();
@@ -812,6 +911,8 @@ export class SvgRenderer implements DiagramRenderer {
     const t = `translate(${x} ${y}) scale(${k})`;
     this.world.setAttribute("transform", t);
     this.overlay.setAttribute("transform", t);
+    // From 100% zoom markers keep their screen size: draw them again when the zoom changed.
+    if (this.markerIds.size && this.markerK !== k) { this.markerK = k; this.repaintOverlay(); }
     this.cull();
     this.placeEditor();
   }
@@ -844,13 +945,39 @@ export class SvgRenderer implements DiagramRenderer {
 
   // ---- selection -------------------------------------------------------------------------
 
-  select(ids: string[]): void {
+  /** `reveal`: bring the selection into view with the smallest pan, or fit the drawing when `ids` is empty; `focus`: give the canvas keyboard focus. */
+  select(ids: string[], reveal = false, focus = false): void {
+    this.selectNodes(ids);
+    if (reveal) this.revealIds(ids);
+    if (focus) this.svg.focus({ preventScroll: true });
+  }
+
+  private revealIds(ids: string[]): void {
+    const boxes = ids.map((id) => this.nodeBox(id)).filter((b): b is Box => b !== undefined);
+    if (!boxes.length) return void this.fit();
+    const b = boundsOf(boxes), { w, h } = this.canvasSize(), v = this.getView(), pad = 24;
+    const left = b.x * v.k + v.x, top = b.y * v.k + v.y, right = left + b.w * v.k, bottom = top + b.h * v.k;
+    const shift = (lo: number, hi: number, size: number) => (lo < pad ? pad - lo : hi > size - pad ? Math.max(size - pad - hi, pad - lo) : 0);
+    const dx = shift(left, right, w), dy = shift(top, bottom, h);
+    if (!dx && !dy) return;
+    this.autoFit = false;
+    this.setView({ k: v.k, x: v.x + dx, y: v.y + dy });
+    this.cb.onView(this.getView());
+  }
+
+  private selectNodes(ids: string[]): void {
     if (ids.length === 1 && this.vm?.edges.some((e) => e.id === ids[0]) && !this.vm.nodes.some((n) => n.id === ids[0])) {
       this.selectEdge(ids[0]!);
       return;
     }
+    // As after a click, but without telling the host, which asked for it: a line, frame part or row is no longer selected, and Properties shows the node.
+    this.selectedEdge = undefined;
+    this.selectedFrame = undefined;
+    this.selectedRow = undefined;
+    this.lassoEdges.clear();
     this.ia.setSelection(ids, false);
-    this.repaintOverlay();
+    this.repaint();
+    this.tools.setSelection(this.vm, ids);
   }
 
   // ---- find ------------------------------------------------------------------------------
@@ -1044,6 +1171,15 @@ export class SvgRenderer implements DiagramRenderer {
         this.toolClick(this.toInput(e));
         return;
       }
+      const mk = e.button === 0 && !(e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) ? this.markerPress(this.toInput(e)) : undefined;
+      if (mk !== undefined) {
+        e.stopPropagation();
+        // The second press of a double-click opens nothing more.
+        const t = performance.now(), again = this.lastMarker && this.lastMarker.id === mk && t - this.lastMarker.t < 500;
+        this.lastMarker = { id: mk, t };
+        if (!again) this.cb.onOpenInside(mk);
+        return;
+      }
       const fpart = e.button === 0 ? this.framePartOf(e.target) : undefined;
       if (fpart !== undefined) {
         const t = performance.now(), again = this.lastFramePress && this.lastFramePress.part === fpart && t - this.lastFramePress.t < 500;
@@ -1168,6 +1304,7 @@ export class SvgRenderer implements DiagramRenderer {
       if (e.key === "Escape" && this.cancelLineGesture()) { e.preventDefault(); return; }
       if (e.key === "Escape" && !this.tool && this.selectedEdge !== undefined) { this.selectedEdge = undefined; this.repaint(); this.tools.setSelection(this.vm, this.ia.selection); }
       if (e.key === "Escape" && this.tool) { this.setTool(undefined); e.preventDefault(); return; }
+      if (e.key === "Enter" && !e.ctrlKey && !e.metaKey && !e.altKey && this.drillKey(e)) return;
       if (e.altKey && e.key === "Delete" && !this.editor && !(e.target instanceof HTMLInputElement) && !(e.target instanceof HTMLTextAreaElement)) {
         const ids = this.selectedEdge !== undefined ? [this.selectedEdge] : [...this.ia.selection];
         if (ids.length) this.cb.onModel({ kind: "deleteFromModel", ids, impact: true });
@@ -1269,7 +1406,8 @@ export class SvgRenderer implements DiagramRenderer {
     const editable = n.resolved && n.props !== undefined && n.props.locked === undefined;
     const sel = this.ia.selection;
     const several = sel.length > 1 && sel.includes(id);
-    const items: { label: string; action: MenuAction; checked?: boolean }[] = [
+    const items: MenuItem<MenuAction>[] = [
+      ...drillItems(this.canGoUp, n.resolved),
       ...(editable ? [{ label: "Rename", action: "rename" as const }] : []),
       ...(editable && DOC_SHAPES.has(n.shape) ? [{ label: n.props?.documentation ? "Edit Description" : "Add Description", action: "description" as const }] : []),
       ...(n.resolved ? [{ label: "Go to Definition", action: "goto" as const }] : []),
@@ -1348,7 +1486,10 @@ export class SvgRenderer implements DiagramRenderer {
       this.cb.onNodeCommand(action as NodeCommand, id, this.ia.selection.includes(id) ? [...this.ia.selection] : [id]);
       return;
     }
-    if (action === "rename") this.openEditor(id);
+    if (action === "openInside") this.cb.onOpenInside(id);
+    else if (action === "goUp") { if (this.canGoUp) this.cb.onGoUp(); }
+    else if (action === "shownIn") this.cb.onModel({ kind: "shownIn", id });
+    else if (action === "rename") this.openEditor(id);
     else if (action === "description") this.openDocEditor(id);
     else if (action === "goto") this.cb.onModel({ kind: "goToDefinition", id });
     else if (action === "redefine") this.cb.onModel({ kind: "redefine", id });
@@ -1934,7 +2075,7 @@ export class SvgRenderer implements DiagramRenderer {
     if (!n || !box) return;
     this.closeEditor();
     if (!n.resolved || !n.props || n.props.locked !== undefined || n.props.name === undefined) {
-      this.tools.notice(this.lockedNotice(n, "renamed", "This element has no name to edit."));
+      this.tools.refuse(refusal(n, "renamed", "This element has no name to edit."));
       return;
     }
     const original = n.props.name;
@@ -1967,7 +2108,7 @@ export class SvgRenderer implements DiagramRenderer {
     if (!n || !box) return;
     this.closeEditor();
     if (!n.resolved || !n.props || n.props.locked !== undefined || !DOC_SHAPES.has(n.shape)) {
-      this.tools.notice(this.lockedNotice(n, "changed", "This element has no description."));
+      this.tools.refuse(refusal(n, "changed", "This element has no description."));
       return;
     }
     const original = n.props.documentation ?? "";
@@ -1991,16 +2132,6 @@ export class SvgRenderer implements DiagramRenderer {
       },
       onCancel: () => { this.editor = undefined; this.svg.focus({ preventScroll: true }); },
     });
-  }
-
-  /** Why an element cannot be edited from this diagram (shown as a notice; inherited elements also have a tooltip on the node). */
-  private lockedNotice(n: ViewModel["nodes"][number] | undefined, what: string, none: string): string {
-    if (!n?.resolved) return `An unresolved item cannot be ${what}.`;
-    const l = n.props?.locked;
-    if (l === "inherited") return `'${n.props?.name ?? n.label}' is inherited from ${n.inherited?.from ?? "its definition"} and cannot be ${what} here. Change it in the definition.`;
-    if (l === "library") return "Standard library content is read-only.";
-    if (l === "readonly") return n.props?.lockedReason ?? "This element's file cannot be edited.";
-    return none;
   }
 
   // ---- test gestures ---------------------------------------------------------------------
@@ -2142,6 +2273,24 @@ export class SvgRenderer implements DiagramRenderer {
         break;
       }
       case "rubber": this.dragFrom({ x: g.x0, y: g.y0 }, g.x1 - g.x0, g.y1 - g.y0, 4, true); break;
+      case "openInside":
+        if (!this.scene.get(g.id)) throw new Error(`no node ${g.id}`);
+        this.cb.onOpenInside(g.id);
+        break;
+      case "goUp":
+        if (!this.canGoUp) throw new Error("there is no parent diagram to go up to");
+        this.cb.onGoUp();
+        break;
+      case "marker": {
+        const spec = this.markerSpecs().find((m) => m.id === g.id);
+        if (!spec) throw new Error(`no marker on ${g.id}`);
+        const h = markerRect(spec.box, this.view.k);
+        this.click({ x: h.x + h.w / 2, y: h.y + h.h / 2 });
+        break;
+      }
+      case "breadcrumb":
+      case "relationRow":
+        throw new Error(`${g.kind} is activated in the page, not in the canvas`);
       case "key":
         this.svg.dispatchEvent(new KeyboardEvent("keydown", { key: g.key, shiftKey: !!g.shift, ctrlKey: !!g.ctrl, metaKey: !!g.meta, altKey: !!g.alt, bubbles: true, cancelable: true }));
         break;
@@ -2461,7 +2610,7 @@ export class SvgRenderer implements DiagramRenderer {
     return { ...(ghost ? { ghost } : {}), quickBar: this.quick ? this.quick.items : [], ...this.quickAnchor(), connectHandles: this.overlay.querySelectorAll("[data-connect-handle]").length, reconnectHandles: this.overlay.querySelectorAll("[data-reconnect-handle]").length };
   }
 
-  toSvgString(theme: PngTheme): string {
+  toSvgString(theme: PngTheme, o: { markers?: boolean } = {}): string {
     if (!this.vm) return "";
     const palette = theme === "editor-dark" ? DARK_PALETTE : LIGHT_PALETTE;
     const rel = this.currentRel();
@@ -2470,6 +2619,8 @@ export class SvgRenderer implements DiagramRenderer {
       const { boxes, handles } = this.selectionBoxes();
       r.content += overlaySvg(boxes, handles, undefined, { palette }) + this.edgeHandles({ palette }) + this.connectOverlay({ palette });
     }
+    // The markers are part of what the editor shows, not of the diagram: only the editor screenshot asks for them.
+    if (o.markers) r.content += markerSvg(this.markerSpecs(), 1, palette);
     return wrapStandalone(r, { palette }).svg;
   }
 
@@ -2523,7 +2674,7 @@ const ALIGN_ITEMS: { label: string; action: AlignCommand }[] = [
 ];
 const isAlign = (a: string): a is AlignCommand => a in ALIGN_BY_COMMAND;
 const FREE_DIAGRAMS = new Set(["general", "interconnection", "requirements"]);
-type MenuAction = "resetPosition" | "duplicate" | "redefine" | "addItem" | "setDirection" | "addTransition" | `stateAction:${string}` | "relate" | "remove" | "relink" | "deleteModel" | "rename" | "goto" | "description" | NodeCommand | `compartment:${string}` | AlignCommand;
+type MenuAction = "resetPosition" | "duplicate" | "redefine" | "addItem" | "setDirection" | "addTransition" | `stateAction:${string}` | "relate" | "remove" | "relink" | "deleteModel" | "rename" | "goto" | "openInside" | "goUp" | "shownIn" | "description" | NodeCommand | `compartment:${string}` | AlignCommand;
 
 /** `light`, `dark` or `hc`, from the classes VS Code puts on the webview body. */
 function themeOf(): string {

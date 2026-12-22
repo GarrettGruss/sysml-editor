@@ -2,7 +2,7 @@
 import { exportBox, exportHighlight } from "./export-map.js";
 import { Highlighter, bindHighlighter, domEnv } from "../shared/highlight.js";
 import ELK from "elkjs/lib/elk.bundled.js";
-import type { DiagramEdit, HostToWebview, NodeBox, PngTheme, WebviewToHost } from "../../diagram/protocol.js";
+import type { DiagramEdit, HostToWebview, InsideState, NodeBox, PngTheme, WebviewToHost } from "../../diagram/protocol.js";
 import type { ViewModel } from "../../diagram/view-model.js";
 import { FONT_FAMILY, FONT_SIZE, SMALL_SIZE, type Measure, type TextStyle } from "./geometry.js";
 import { layoutDiagram, type ElkLike } from "./layout.js";
@@ -10,6 +10,7 @@ import { wholeLayout } from "./auto-layout.js";
 import { drawnSelectionEdges } from "./drawn-routes.js";
 import { layoutSelection } from "./selection-layout.js";
 import { showMenu } from "./menu.js";
+import { fitPath, renderStrip } from "./path-strip.js";
 import type { VisibilityCommand } from "../../ui-gestures.js";
 import { SvgRenderer, type View } from "./renderer.js";
 import { hopsEnabled, setHopsEnabled } from "./crossings.js";
@@ -35,6 +36,38 @@ window.addEventListener("unhandledrejection", (e) => fail(e.reason));
 // the listener registered below still sees the first render, and an error in set-up is reported rather than silent.
 post({ type: "ready" });
 let generation: number | undefined;
+/** The last `inside` message of the host (path, markers, Go Up, unsaved); the strip and the markers draw from it. */
+let insideState: InsideState = { markers: [], path: [], canGoUp: false, unsaved: false };
+
+/**
+ * The strip above the canvas: path, Go Up, Open Inside and the unsaved notice. The canvas, toolbar and panels start below it (`--strip-h`).
+ * It is there from the start, empty until the host has sent the state after the first drawing, so the drawing does not jump.
+ */
+const strip = document.createElement("div");
+strip.className = "drill-strip";
+document.body.append(strip);
+let stripH = 0;
+function measureStrip(): void {
+  const h = strip.offsetHeight, dy = h - stripH;
+  if (!dy) return;
+  stripH = h;
+  document.documentElement.style.setProperty("--strip-h", `${h}px`);
+  renderer.canvasMoved(dy);
+}
+function refreshStrip(): void {
+  const had = strip.contains(document.activeElement);
+  renderStrip(strip, { state: insideState, canOpenInside: renderer.singleNode() !== undefined }, {
+    openLevel: (index) => post({ type: "openLevel", index }),
+    goUp: () => post({ type: "goUp" }),
+    openInside: () => post({ type: "openInside" }),
+    save: () => post({ type: "saveDiagram" }),
+  });
+  measureStrip();
+  // The focused button went away (Save) or can no longer be used: the canvas takes the focus.
+  const now = document.activeElement;
+  if (had && (!strip.contains(now) || (now instanceof HTMLButtonElement && now.disabled))) renderer.svg.focus({ preventScroll: true });
+}
+window.addEventListener("resize", () => { fitPath(strip); measureStrip(); });
 
 const ctx = document.createElement("canvas").getContext("2d")!;
 const measure: Measure = (text: string, style: TextStyle) => {
@@ -49,7 +82,16 @@ let lastCrossings: string | undefined;
 const renderer = new SvgRenderer(document.body, measure, {
   onView: (view) => vscode.setState({ ...vscode.getState(), view }),
   onEdit: (edit: DiagramEdit) => post({ type: "edit", edit, ...(generation !== undefined ? { generation } : {}) }),
-  onSelection: (ids) => post({ type: "selection", ids }),
+  onSelection: (ids) => { post({ type: "selection", ids }); refreshStrip(); },
+  onOpenInside: (id) => post({ type: "openInside", ...(id !== undefined ? { id } : {}) }),
+  onGoUp: () => post({ type: "goUp" }),
+  onRelation: (row) => {
+    if (row.id === undefined) return post({ type: "openRelation", qualifiedName: row.qualifiedName, ...(row.within !== undefined ? { within: row.within } : {}) });
+    // The other end is on this diagram: select it, in view, and tell the host as a click would. The panel is drawn again without this row, so the canvas takes the focus.
+    renderer.select([row.id], true, true);
+    post({ type: "selection", ids: [row.id] });
+    refreshStrip();
+  },
   onHover: (id) => hoverReport(id),
   onRelink: (id) => post({ type: "relink", id }),
   onNodeCommand: (command, id, ids) => post({ type: "nodeCommand", command, ...(id !== undefined ? { id } : {}), ids }),
@@ -68,6 +110,7 @@ const renderer = new SvgRenderer(document.body, measure, {
     post({ type: "nameCheck", requestId, ...req });
   }),
 });
+refreshStrip();
 const nameChecks = new Map<number, (r: { problem?: string; suggested?: string }) => void>();
 let suggestId = 0;
 /** Hover reports are throttled (leading edge, then at most one per 100 ms); the last state always goes out. */
@@ -110,6 +153,7 @@ async function render(vm: ViewModel, gen: number): Promise<void> {
   const layout = await layoutDiagram(withKnownPositions(vm), elk, measure);
   const t1 = performance.now();
   renderer.render(vm, layout);
+  refreshStrip(); // the selected node may have gone
   generation = gen;
   {
     // Posted only when the crossings changed, so a render that moves nothing sends the host nothing.
@@ -266,24 +310,41 @@ function styledCopy(src: Element): Element {
   }
   if (src instanceof HTMLTextAreaElement) dst.textContent = src.value;
   else for (const c of Array.from(src.childNodes)) dst.append(c.nodeType === 1 ? styledCopy(c as Element) : c.cloneNode(true));
+  const before = pseudoCopy(src, "::before"), after = pseudoCopy(src, "::after");
+  if (before) dst.prepend(before);
+  if (after) dst.append(after);
   return dst;
+}
+
+/** The text that the CSS adds before or after an element (path separators, keys, check marks) as an element: a copy does not carry it. */
+function pseudoCopy(src: Element, which: "::before" | "::after"): Element | undefined {
+  const cs = getComputedStyle(src, which);
+  const attr = /^attr\(([\w-]+)\)/.exec(cs.content)?.[1];
+  const text = attr !== undefined ? src.getAttribute(attr) : /^"((?:[^"\\]|\\.)*)"/.exec(cs.content)?.[1];
+  if (!text || cs.display === "none") return undefined;
+  const e = document.createElement("span");
+  e.textContent = text;
+  let css = "";
+  for (let i = 0; i < cs.length; i++) if (cs[i] !== "content") css += `${cs[i]!}:${cs.getPropertyValue(cs[i]!)};`;
+  e.setAttribute("style", css);
+  return e;
 }
 
 /** The editor window as an SVG: the drawing and, as foreignObjects, the toolbar, palette and properties panel. */
 function windowSvg(theme: PngTheme): { svg: string; width: number; height: number } {
   const W = window.innerWidth;
   const H = window.innerHeight;
-  const inner = renderer.toSvgString(theme);
+  const inner = renderer.toSvgString(theme, { markers: true });
   const m = /width="(\d+)" height="(\d+)"/.exec(inner);
   const dw = Number(m?.[1] ?? 800);
   const dh = Number(m?.[2] ?? 600);
   const left = 150;
   const right = 270;
-  const top = 64;
+  const top = 64 + stripH;
   const k = Math.min(1, (W - left - right - 20) / dw, (H - top - 10) / dh);
   const nested = inner.replace(/width="\d+" height="\d+"/, `x="${left + 10}" y="${top}" width="${Math.round(dw * k)}" height="${Math.round(dh * k)}"`);
   let panels = "";
-  for (const sel of [".toolbar", ".palette", ".props", ".quick-bar", ".inline-wrap", ".ctx-menu", "[data-testid=tutor-spotlight]", "[data-testid=tutor-callout]"]) {
+  for (const sel of [".drill-strip", ".toolbar", ".palette", ".props", ".quick-bar", ".inline-wrap", ".ctx-menu", "[data-testid=tutor-spotlight]", "[data-testid=tutor-callout]"]) {
     const e = document.querySelector(sel);
     if (!e) continue;
     const r = e.getBoundingClientRect();
@@ -387,7 +448,15 @@ window.addEventListener("message", (ev: MessageEvent<HostToWebview>) => {
       }).catch(fail);
       break;
     case "select":
-      queue = queue.then(() => renderer.select(m.ids)).catch(fail);
+      queue = queue.then(() => { renderer.select(m.ids, m.reveal === true, m.focus === true); refreshStrip(); }).catch(fail);
+      break;
+    case "relations":
+      renderer.tools.setRelations(m);
+      break;
+    case "inside":
+      insideState = m;
+      renderer.setInside(m.markers, m.canGoUp);
+      refreshStrip();
       break;
     case "typeSuggestionsResult":
       suggestions.get(m.requestId)?.(m.items);
@@ -415,7 +484,25 @@ window.addEventListener("message", (ev: MessageEvent<HostToWebview>) => {
       break;
     case "testGesture":
       queue = queue
-        .then(async () => { const report = await renderer.testGesture(m.gesture); post({ type: "gestureResult", requestId: m.requestId, ...(report ? { move: report.move } : {}) }); })
+        .then(async () => {
+          if (m.gesture.kind === "relationRow") {
+            const text = m.gesture.text;
+            const row = [...document.querySelectorAll<HTMLButtonElement>(".props-link")].find((x) => x.textContent === text);
+            if (!row) throw new Error(`no row "${text}" in Properties`);
+            row.click();
+            post({ type: "gestureResult", requestId: m.requestId });
+            return;
+          }
+          if (m.gesture.kind === "breadcrumb") {
+            const label = m.gesture.label;
+            const b = [...strip.querySelectorAll<HTMLButtonElement>(".drill-level")].find((x) => x.textContent === label);
+            if (!b) throw new Error(`no path level "${label}" that is a button; levels: ${[...strip.querySelectorAll(".drill-level")].map((x) => x.textContent).join(", ") || "none"}`);
+            b.click();
+            post({ type: "gestureResult", requestId: m.requestId });
+            return;
+          }
+          const report = await renderer.testGesture(m.gesture);
+          post({ type: "gestureResult", requestId: m.requestId, ...(report ? { move: report.move } : {}) }); })
         .catch((e) => post({ type: "gestureResult", requestId: m.requestId, error: e instanceof Error ? e.message : String(e) }));
       break;
   }
