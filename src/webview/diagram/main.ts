@@ -16,6 +16,8 @@ import type { VisibilityCommand } from "../../ui-gestures.js";
 import { SvgRenderer, type View } from "./renderer.js";
 import { hopsEnabled, setHopsEnabled } from "./crossings.js";
 import { exportBackground, mergeCandidates } from "./svg.js";
+import { Panels, type PanelSide, type PanelView } from "./panels.js";
+import { showShortcuts } from "./shortcuts.js";
 import { editWords, type EditWords } from "../../diagram/spoken.js";
 
 interface VsCodeApi {
@@ -23,8 +25,8 @@ interface VsCodeApi {
   getState(): PanelState | undefined;
   setState(s: PanelState): void;
 }
-/** What the panel keeps with the open diagram view: the pan and zoom, and the snap and helper-line toggles (D111). */
-interface PanelState { view?: View; snap?: boolean; helpers?: boolean; hops?: boolean }
+/** What the panel keeps with the open diagram view: the pan and zoom, the snap and helper-line toggles (D111) and the visibility and width of the palette and Properties (D199). */
+interface PanelState extends PanelView { view?: View; snap?: boolean; helpers?: boolean; hops?: boolean }
 declare function acquireVsCodeApi(): VsCodeApi;
 
 const vscode = acquireVsCodeApi();
@@ -123,6 +125,53 @@ const renderer = new SvgRenderer(document.body, measure, {
   }),
 });
 refreshStrip();
+
+// What the page says while it waits and when there is nothing to draw (D201). Both sit over the canvas and let the pointer through (a drop still lands).
+const loading = document.createElement("div");
+loading.className = "canvas-status loading";
+loading.textContent = "Laying out\u2026";
+loading.hidden = true;
+const emptyNote = document.createElement("div");
+emptyNote.className = "canvas-status empty";
+emptyNote.hidden = true;
+document.body.append(loading, emptyNote);
+let drawn = false;
+/** "Laying out\u2026" shows when nothing is drawn this long after the page loaded (TBR): the wait for the model counts as well as the layout. */
+const LOADING_MS = 160;
+setTimeout(() => {
+  if (drawn) return;
+  loading.hidden = false;
+  live.say(loading.textContent ?? "");
+}, LOADING_MS);
+function emptyText(): string {
+  return "This diagram is empty. Drag elements from the model tree or choose a tool in the palette. "
+    + (panels.hidden("palette") ? "The palette is hidden: press the Palette button to show it. " : "")
+    + "With the keyboard, choose a tool in the palette, then press Enter on the canvas to place it.";
+}
+function refreshEmpty(): void {
+  const none = drawn && current !== undefined && current.nodes.length === 0;
+  emptyNote.hidden = !none;
+  if (none) emptyNote.textContent = emptyText();
+}
+
+// The palette and Properties: hide, show and resize; the choices are view state (D199).
+const panelButtons = new Map<PanelSide, HTMLButtonElement>();
+const panels = new Panels({ palette: renderer.tools.palette, props: renderer.tools.props }, document.body, {
+  get: () => vscode.getState() ?? {},
+  save: (patch) => vscode.setState({ ...vscode.getState(), ...patch }),
+  changed: () => {
+    for (const [side, b] of panelButtons) b.setAttribute("aria-pressed", String(!panels.hidden(side)));
+    renderer.tools.dockNotice();
+    refreshEmpty();
+  },
+  focusCanvas: () => renderer.svg.focus({ preventScroll: true }),
+});
+let closeShortcuts: (() => void) | undefined;
+function openShortcuts(): void {
+  closeShortcuts?.();
+  closeShortcuts = showShortcuts(document.body, () => { closeShortcuts = undefined; renderer.svg.focus({ preventScroll: true }); });
+}
+renderer.onShortcuts = openShortcuts;
 const nameChecks = new Map<number, (r: { problem?: string; suggested?: string }) => void>();
 let suggestId = 0;
 /** Hover reports are throttled (leading edge, then at most one per 100 ms); the last state always goes out. */
@@ -165,6 +214,9 @@ async function render(vm: ViewModel, gen: number): Promise<void> {
   const layout = await layoutDiagram(withKnownPositions(vm), elk, measure);
   const t1 = performance.now();
   renderer.render(vm, layout);
+  drawn = true;
+  loading.hidden = true;
+  refreshEmpty();
   refreshStrip(); // the selected node may have gone
   generation = gen;
   {
@@ -234,6 +286,20 @@ function toolbar(): void {
     b.addEventListener("click", () => { fn(); if (label !== "Find" && label !== "View") renderer.svg.focus({ preventScroll: true }); });
     bar.append(b);
   };
+  const panelToggle = (side: PanelSide, label: string, title: string) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = label;
+    b.title = title;
+    b.setAttribute("aria-label", title);
+    b.dataset.panel = side;
+    b.setAttribute("aria-pressed", String(!panels.hidden(side)));
+    b.addEventListener("click", () => panels.toggle(side));
+    panelButtons.set(side, b);
+    bar.append(b);
+  };
+  panelToggle("palette", "Palette", "Palette: show or hide it (the command Diagram: Toggle Palette can have a key)");
+  panelToggle("props", "Properties", "Properties: show or hide the panel (the command Diagram: Toggle Properties can have a key)");
   add("Fit", "Fit diagram to window", () => renderer.fit());
   add("Find", "Find a node by its label (Ctrl+F)", () => renderer.openFind());
   add("+", "Zoom in", () => renderer.zoomBy(1.25));
@@ -255,6 +321,12 @@ function toolbar(): void {
     sendEdit({ kind: "style", layoutDirection: cur === "down" ? "right" : cur === "right" ? "up" : cur === "up" ? "left" : "down" });
   });
   add("View", "View options: icons, inherited members, filter, expose a package, show hidden nodes", () => viewMenu(bar));
+  const keys = document.createElement("button");
+  keys.type = "button";
+  keys.textContent = "Keys";
+  keys.title = "Keyboard shortcuts of the diagram editor (?)";
+  keys.setAttribute("aria-label", "Keyboard shortcuts (?)");
+  keys.addEventListener("click", openShortcuts);
   const toggle = (label: string, title: string, key: "snap" | "helpers", on: boolean, set: (on: boolean) => void) => {
     const b = document.createElement("button");
     b.type = "button";
@@ -275,6 +347,7 @@ function toolbar(): void {
   };
   toggle("Snap", "Snap to grid while moving and resizing (on by default; kept with this diagram view)", "snap", saved?.snap !== false, (v) => renderer.setSnap(v));
   toggle("Guides", "Guides: show helper lines that align the dragged element with its neighbours (kept with this diagram view)", "helpers", saved?.helpers === true, (v) => renderer.setHelperLines(v));
+  bar.append(keys);
   document.body.append(bar);
 }
 
@@ -282,7 +355,9 @@ function toolbar(): void {
 function viewMenu(bar: HTMLElement): void {
   const r = bar.querySelector<HTMLElement>('button[aria-label^="View options"]')?.getBoundingClientRect();
   const vm = current;
-  const items: { label: string; action: VisibilityCommand | "toggleHops"; checked?: boolean }[] = [
+  const items: { label: string; action: VisibilityCommand | "toggleHops" | "togglePalette" | "toggleProperties"; checked?: boolean }[] = [
+    { label: "Palette", action: "togglePalette", checked: !panels.hidden("palette") },
+    { label: "Properties", action: "toggleProperties", checked: !panels.hidden("props") },
     { label: "Icons", action: "toggleIcons", checked: vm?.icons === true },
     { label: "Line hops", action: "toggleHops", checked: hopsEnabled() },
     { label: "Inherited Members", action: "toggleInherited", checked: vm?.hideInherited !== true },
@@ -292,6 +367,7 @@ function viewMenu(bar: HTMLElement): void {
   ];
   showMenu(document.body, r?.left ?? 0, (r?.bottom ?? 0) + 2, items, (a) => {
     // View state of this webview, kept with the view and never with the model or the diagram file (D147).
+    if (a === "togglePalette" || a === "toggleProperties") { panels.toggle(a === "togglePalette" ? "palette" : "props"); renderer.svg.focus({ preventScroll: true }); return; }
     if (a === "toggleHops") { setHopsEnabled(!hopsEnabled()); vscode.setState({ ...vscode.getState(), hops: hopsEnabled() }); renderer.redraw(); return; }
     post({ type: "nodeCommand", command: a, ids: [...renderer.ia.selection] });
   }, () => renderer.svg.focus({ preventScroll: true }));
@@ -454,6 +530,9 @@ window.addEventListener("message", (ev: MessageEvent<HostToWebview>) => {
         else if (m.name === "zoomIn") renderer.zoomBy(1.25);
         else if (m.name === "zoomOut") renderer.zoomBy(0.8);
         else if (m.name === "selectAll") renderer.selectAll();
+        else if (m.name === "togglePalette") panels.toggle("palette");
+        else if (m.name === "toggleProperties") panels.toggle("props");
+        else if (m.name === "showShortcuts") openShortcuts();
         else if (m.name === "toggleSnap") toggleButton("snap");
         else if (m.name === "toggleHelperLines") toggleButton("helpers");
         else renderer.align(m.name);

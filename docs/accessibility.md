@@ -22,7 +22,10 @@ automated accessibility check runs in CI.
 | 4 | Shift+Space, Add to Selection and Remove from Selection | Done |
 | 5 | Enter places with a palette tool and connects with a connection tool | Done |
 | 6 | Modes in place of dragging: Reconnect Source, Reconnect Target, Nest Into, Resize, Bend, Move Label, Resize Label | Done |
-| 7 to 12 | Outline, relationships in Properties, panels, loading and shortcut list, exports and preview, axe | Not done: the gaps below stay open |
+| 7, 8, 11 | Outline, relationships in Properties, exports and preview | In other branches |
+| 9 | Panels: hide, show, resize; 24 px targets; pressed state in high contrast; reduced motion | Done |
+| 10 | "Laying out…", the empty message, the shortcut list (`?`, the Keys button, the command) | Done |
+| 12 | axe-core in the integration suite | Not done |
 
 ## What is built (groups 2 and 3)
 
@@ -79,15 +82,16 @@ change; until that group is done, the criterion is not met.
 | 2.5.7 Dragging movements | Move, nest, resize, reconnect, bend, move label | A drag needs a pointer | Arrow keys move; Nest Into, Resize, Reconnect Source and Target, Bend, Move Label and Resize Label in the menu | Met |
 | 2.1.1 Keyboard | Add to the selection, place with a tool, connect with a tool | | Shift+Space or the menu; Enter with a tool | Met |
 | 2.5.8 Target size (minimum) | 8 px resize handles and ports | Handles keep their drawn size | Menu commands and Tab selection | Exception |
+| 2.5.8 Target size (minimum) | Toolbar, palette, menu, find and strip buttons | At least 24 px high and wide (group 9) | | Met |
 | 1.4.3, 1.4.11 Contrast | Items the user has faded | Faded items are meant to recede | Unfade in the menu | Exception |
 | 1.4.3, 1.4.11 Contrast | Diagram editor | Checked once by hand, see below | axe-core in the integration suite (group 12) | **Gap**: no regular check |
 | 1.4.3, 1.4.11 Contrast | Requirements editor, Properties view, Markdown preview | Not yet checked by a tool | axe-core in the integration suite (group 12) | **Gap** (not measured) |
-| 2.4.11 Focus not obscured | Item under a panel | Panels float over the canvas | Selection in view clears the panels (group 3, done); panels can be hidden (group 9) | Met for selection; **gap** for hiding |
+| 2.4.11 Focus not obscured | Item under a panel | Panels float over the canvas | Selection in view clears the panels (group 3); panels can be hidden (group 9) | Met |
 | 1.1.1 Text alternative | Exported SVG, Markdown preview | Not named yet | Group 11 | **Gap** |
 | 4.1.3 Status messages | Matrix filter count | Not announced yet | Group 11 | **Gap** |
 | 1.3.1, 4.1.2 | Matrix `aria-selected` on rows | Wrong state for a table row | `aria-current` (group 11) | **Gap** |
 | 2.5.7 Dragging | Nest and un-nest in the Document view | Drag only | Group 11 | **Gap** |
-| Shortcut list | `?` and the command | Not built | Group 10 | **Gap** |
+| Shortcut list | `?`, the Keys button and the command | Built (group 10); the page is `docs/diagram-keyboard.md` | | Met |
 
 Not checked at all: whether Shift+Space reaches the page with Korean and some Chinese and Japanese input methods
 (D193, conflict 6), and whether Alt+Shift switches the input language on Windows at the moment of release (conflict 10).
@@ -203,3 +207,15 @@ your way? A maintainer adds the result to the record at the end of this page.
 | | Orca | Linux | | | | Not tested (**TBR**) |
 
 Until a row is filled in, every statement above about what NVDA or Orca says is **TBR**.
+
+## What is built (groups 9 and 10)
+
+- Palette and Properties: a toolbar button each (pressed = shown), the commands Diagram: Toggle Palette and Diagram: Toggle Properties (no default key; bind one in
+  Keyboard Shortcuts), and two items in the View menu. A hidden panel leaves the canvas free; a refusal notice then shows over the canvas.
+- The inner edge of each panel is a focusable separator (`role="separator"`, `aria-valuenow`): Left and Right arrows resize by 16 px, with Shift by 64 px, Home and End go to the
+  limits; a drag does the same. Visibility and width are kept with the open view in the webview state, never in the diagram file, and do not mark it changed.
+  Properties, then the palette, start hidden when less than 400 px (TBR) of canvas would be left; that is not kept as a choice.
+- A pressed palette tool or toolbar toggle has a bar under it in every theme and a border in the two high contrast themes. Buttons are at least 24 px. Reduced motion switches off every transition.
+- "Laying out…" shows (and is announced) when nothing is drawn 160 ms (TBR) after the page loaded. An empty diagram says how to add elements by mouse and by keyboard.
+- `?`, the Keys button or Diagram: Keyboard Shortcuts show the table of `keymap.ts` in a dialog; Escape closes it and gives the focus back to the canvas.
+  `docs/diagram-keyboard.md` holds the same table, and a test compares them.

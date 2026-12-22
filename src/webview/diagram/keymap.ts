@@ -5,7 +5,7 @@
  * forwards a key to its own keybindings also after `preventDefault`). No DOM, no `vscode`.
  */
 
-export type KeyAction = "toggle" | "next" | "prev" | "first" | "last" | "zoomIn" | "zoomOut" | "fit" | "actual" | "menu";
+export type KeyAction = "toggle" | "next" | "prev" | "first" | "last" | "zoomIn" | "zoomOut" | "fit" | "actual" | "menu" | "shortcuts";
 
 export interface KeyRow {
   keys: string;
@@ -37,6 +37,7 @@ export const KEYMAP: readonly KeyRow[] = [
   { keys: "Space held", does: "A drag pans", status: "existing" },
   { keys: "+ or =, -", does: "Zoom in, out", action: "zoomIn", status: "new" },
   { keys: "0, 1", does: "Fit the diagram, 100%", action: "fit", status: "new" },
+  { keys: "?", does: "Show this list of keys; Escape closes it", action: "shortcuts", status: "new" },
 ];
 
 /** The part of a keyboard event that decides the action. */
@@ -59,6 +60,7 @@ export function keyAction(e: KeyLike): KeyAction | undefined {
     // Digits need Shift on a French layout; where they do not, Shift gives another character and another `key`.
     case "0": return "fit";
     case "1": return "actual";
+    case "?": return "shortcuts";
     default: return undefined;
   }
 }

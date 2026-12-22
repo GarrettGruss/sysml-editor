@@ -122,7 +122,7 @@ export type AlignCommand = "alignLeft" | "alignRight" | "alignTop" | "alignBotto
 /** The bar problems of a drawn diagram (webview `bar.ts`), and the area it covers. */
 export interface BarSummary { meetsBar: boolean; crossings: number; problems: { code: string; /** How many there are; `items` names the first 10. */ count: number; items: string[]; message: string }[]; width: number; height: number }
 
-export type DiagramCommand = "autoLayout" | "fit" | "zoomIn" | "zoomOut" | "selectAll" | "toggleSnap" | "toggleHelperLines" | AlignCommand;
+export type DiagramCommand = "autoLayout" | "fit" | "zoomIn" | "zoomOut" | "selectAll" | "toggleSnap" | "toggleHelperLines" | "togglePalette" | "toggleProperties" | "showShortcuts" | AlignCommand;
 
 /** `relationRow`: click the row of Connected to or Flows in Properties with this text (integration tests only). */
 export type TestGesture = DiagramGesture | { kind: "relationRow"; text: string };

@@ -613,6 +613,9 @@ export class SvgRenderer implements DiagramRenderer {
    * not in an inline editor, the find box, a menu or the quick bar, and a key that acts stops propagation (VS Code still gets keys after `preventDefault`).
    * A key that does not act (Tab past the last item) is left alone, so focus leaves the canvas.
    */
+  /** Set by the page: show the list of keys (`?`). */
+  onShortcuts?: () => void;
+
   private canvasKey(e: KeyboardEvent): boolean {
     const a = keyAction(e);
     if (!a || e.target !== this.svg || this.editor || this.frameEditor || this.quick || (this.cg && !(this.cg.sticky && this.tool)) || this.lasso || this.rg || document.querySelector(".ctx-menu")) return false;
@@ -635,6 +638,7 @@ export class SvgRenderer implements DiagramRenderer {
       case "zoomOut": this.zoomBy(0.8); say(`Zoom ${pct()}`); break;
       case "fit": this.fit(); say(`Diagram fitted, zoom ${pct()}`); break;
       case "actual": this.zoomBy(1 / this.view.k); say("Zoom 100%"); break;
+      case "shortcuts": if (this.onShortcuts) this.onShortcuts(); else acted = false; break;
       case "menu": {
         if (this.browse) { this.openItemMenu(this.browse.cur); break; }
         const line = this.currentItem();
