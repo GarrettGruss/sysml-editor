@@ -366,6 +366,34 @@ export function uiAgentTests(c: Ctx): Test[] {
       await waitFor(async () => (await state()).activeEditor?.dirty === false, 10000, "clean after save");
     })],
 
+    ["A file with unsaved edits that another program changes on disk gets one notice with its name; the same content, or a second look, gives none (#983)", withUi(async () => {
+      const name = "tmp-diskntc.sysml";
+      writeFileSync(abs(name), "package DiskNtc {\n  part def A;\n}\n");
+      try {
+        const doc = await vscode.workspace.openTextDocument(uriOf(name));
+        await vscode.window.showTextDocument(doc);
+        await state(); // drain
+        const edit = new vscode.WorkspaceEdit();
+        edit.insert(doc.uri, new vscode.Position(1, 0), "  part def Mine;\n");
+        await vscode.workspace.applyEdit(edit);
+        assert.ok(doc.isDirty, "the editor holds unsaved edits");
+        // Another program writes the file.
+        writeFileSync(abs(name), "package DiskNtc {\n  part def A;\n  part def Theirs;\n}\n");
+        const mine = (m: { text: string }) => m.text === "tmp-diskntc.sysml was changed on disk and has unsaved edits here.";
+        await waitFor(async () => { await state(); return seen.some(mine); }, 20000, `the notice (messages: ${JSON.stringify(seen.slice(-5))})`);
+        assert.strictEqual(seen.filter(mine).length, 1, "once");
+        // The same change seen again (another watcher event) is not a new change.
+        writeFileSync(abs(name), readFileSync(abs(name), "utf8"));
+        await sleep(2500);
+        await state();
+        assert.strictEqual(seen.filter(mine).length, 1, "still once");
+        assert.ok(doc.isDirty && doc.getText().includes("Mine"), "the editor text was not touched");
+      } finally {
+        await closeEditors();
+        rmSync(abs(name), { force: true });
+      }
+    })],
+
     ["Requirements through the tools: Document view outline, reorder by dragging a section, Matrix view and CSV export", withUi(async () => {
       const files = ["tmp-uireqd.sysml", "tmp-uireqm.sysml", "tmp-uimatrix.csv"];
       writeFileSync(abs(files[0]!), REQ_DOC);

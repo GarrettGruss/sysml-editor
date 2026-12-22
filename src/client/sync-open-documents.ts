@@ -15,6 +15,8 @@
  * Conflicts are decided by content, not by mtime. A file is stat'ed first and read again only when the stat changed or is too
  * recent to be trusted (two writes within one clock tick). Free of `vscode`: the editor facts are injected.
  */
+import { createHash } from "node:crypto";
+
 export interface OpenText {
   uri: string;
   /** Absolute file path. */
@@ -116,6 +118,18 @@ export class OpenDocumentSync {
       const disk = await this.read(doc.path);
       if (disk?.text === held) this.known.set(doc.uri, disk);
     });
+  }
+
+  /** Whether the document has unsaved editor text and a file that also changed on disk since the editor matched it (#983). Never changes a document. */
+  async inConflict(doc: OpenText): Promise<boolean> {
+    await Promise.all(this.noting);
+    return (await this.check(doc)) === "conflict";
+  }
+
+  /** A signature of the file's content as it is now, to tell one outside change from the next (a write of the same content is not a new change). */
+  async diskSignature(path: string): Promise<string | undefined> {
+    const text = await this.host.readFile(path);
+    return text !== undefined ? createHash("sha256").update(norm(text)).digest("hex") : this.host.hashFile?.(path);
   }
 
   noteClosed(uri: string): void {

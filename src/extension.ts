@@ -1,5 +1,7 @@
 import { DiagramOutlineProvider } from "./tree/outline-view.js";
 import { OpenDocumentSync, type OpenText } from "./client/sync-open-documents.js";
+import { DiskChangeNotice } from "./client/disk-change-notice.js";
+import { reportMessage } from "./ui-messages.js";
 import { stat as statFile, readFile as readFileBytes } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -231,11 +233,42 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     idle: () => edit.idle(),
     settle: () => serverIndex.settled(),
   });
+  // A file with unsaved edits that another program changed on disk: a notice with Compare, Keep Mine and Use the File on Disk (#983).
+  const findDoc = (uri: string) => vscode.workspace.textDocuments.find((d) => !d.isClosed && isSysmlFile(d) && d.uri.toString() === uri);
+  const diskNotice = new DiskChangeNotice({
+    document: (uri) => { const d = findDoc(uri); return d ? openText(d) : undefined; },
+    inConflict: (doc) => docSync.inConflict(doc),
+    diskSignature: (p) => docSync.diskSignature(p),
+    autoSaves: (uri) => vscode.workspace.getConfiguration("files", vscode.Uri.parse(uri)).get<string>("autoSave", "off") !== "off",
+    show: async (text) => {
+      reportMessage("warning", text);
+      const pick = await vscode.window.showWarningMessage(text, "Compare", "Keep Mine", "Use the File on Disk");
+      return pick === "Compare" ? "compare" : pick === "Keep Mine" ? "keep-mine" : pick === "Use the File on Disk" ? "use-disk" : undefined;
+    },
+    compare: async (doc) => {
+      const uri = vscode.Uri.parse(doc.uri);
+      await vscode.commands.executeCommand("vscode.diff", uri.with({ scheme: "sysml-disk" }), uri, `${doc.path.replace(/\\/g, "/").split("/").pop()} (file on disk, editor)`);
+    },
+    keepMine: async (doc) => { await docSync.noteSaved(doc); },
+    useDisk: async (doc) => {
+      const d = findDoc(doc.uri);
+      if (!d) return;
+      await vscode.window.showTextDocument(d, { preserveFocus: false });
+      await vscode.commands.executeCommand("workbench.action.files.revert");
+    },
+    sleep: (ms) => new Promise<void>((r) => setTimeout(r, ms)),
+  });
+  const diskWatcher = vscode.workspace.createFileSystemWatcher("**/*.{sysml,kerml}", true, false, true);
+  context.subscriptions.push(
+    vscode.workspace.registerTextDocumentContentProvider("sysml-disk", { provideTextDocumentContent: async (uri) => { try { return new TextDecoder("utf-8").decode(await readFileBytes(uri.with({ scheme: "file" }).fsPath)); } catch { return ""; } } }),
+    diskWatcher,
+    diskWatcher.onDidChange((u) => { void diskNotice.changed(u.toString()); }),
+  );
   context.subscriptions.push(
     vscode.workspace.onDidOpenTextDocument((d) => { if (isSysmlFile(d)) void docSync.noteOpened(openText(d)); }),
-    vscode.workspace.onDidSaveTextDocument((d) => { if (isSysmlFile(d)) { void docSync.noteSaved(openText(d)); void edit.followSavedText(uriKey(d.uri)).catch((e: unknown) => log.warn(`following a saved undo failed: ${String(e)}`)); } }),
+    vscode.workspace.onDidSaveTextDocument((d) => { if (isSysmlFile(d)) { diskNotice.forget(d.uri.toString()); void docSync.noteSaved(openText(d)); void edit.followSavedText(uriKey(d.uri)).catch((e: unknown) => log.warn(`following a saved undo failed: ${String(e)}`)); } }),
     vscode.workspace.onDidChangeTextDocument((e) => { if (!e.document.isDirty && isSysmlFile(e.document)) void docSync.noteChanged(openText(e.document)); }),
-    vscode.workspace.onDidCloseTextDocument((d) => docSync.noteClosed(d.uri.toString())),
+    vscode.workspace.onDidCloseTextDocument((d) => { diskNotice.forget(d.uri.toString()); docSync.noteClosed(d.uri.toString()); }),
   );
   vscode.workspace.textDocuments.filter(isSysmlFile).forEach((d) => void docSync.noteOpened(openText(d)));
   const syncDocuments = async (): Promise<SyncReport> => {
