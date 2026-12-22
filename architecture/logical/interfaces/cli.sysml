@@ -76,14 +76,14 @@ package SysMLEditorCli {
         action alsoUsesReconcileIds : ReconcileIds;
     }
 
-    action def 'sysml format' {
-        doc /* Rewrite SysML source in the canonical layout, keeping comments; it only reports unless --write is given. Exit codes: 0 nothing to change, or changes written; 1 with --check when a file would change; 2 usage error; 3 I/O error. */
-        @CliCommand { usage = "sysml format [FILES]... [--check] [--write]"; }
-        in files : String [0..*] { doc /* [FILES]...: files to format; default every .sysml and .kerml file of the workspace. */ }
-        in check : Boolean { doc /* --check: exit 1 when a file would change. */ }
-        in write : Boolean { doc /* --write: write changes in place. */ }
+    action def 'sysml fmt' {
+        doc /* Rewrite SysML and KerML source in the canonical layout, keeping comments; it writes the changed files in place (`sysml format` is a hidden alias that also writes). Exit codes: 0 done; 1 with --check when a file would change, or when a file was skipped; 2 usage error; 3 I/O error. */
+        @CliCommand { usage = "sysml fmt [PATHS]... [--check] [--stdin]"; }
+        in paths : String [0..*] { doc /* [PATHS]...: files or folders of the project's own files; default every own file. */ }
+        in check : Boolean { doc /* --check: write nothing, list the files that would change, exit 1 when any would. */ }
+        in stdin : Boolean { doc /* --stdin: format the text on standard input to standard output. */ }
         out report : String { doc /* Text report on stdout (--format text). */ }
-        out envelope : ToolResult { doc /* JSON envelope on stdout (--format json). data: checked, changed (FormatResult). */ }
+        out envelope : ToolResult { doc /* JSON envelope on stdout (--format json). data: checked, changed, skipped. */ }
         out exitCode : Integer { doc /* Process exit status. */ }
         action implementedBy : FormatSource;
     }
