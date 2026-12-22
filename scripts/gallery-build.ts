@@ -14,6 +14,24 @@ const cmpVer = (a: string, b: string) => {
   for (let i = 0; i < 3; i++) if (x[i]! !== y[i]!) return x[i]! - y[i]!;
   return 0;
 };
+/** What a case page needs of the manifest that viewer-data.ts writes (D253). */
+interface ViewerManifest { case: string; diagrams?: { id: string; title: string; kindLabel: string }[] }
+
+/** The "Diagrams" section of a case page that has viewer data: a link per diagram. Cases without viewer data get nothing, so their pages stay as they were. */
+async function viewerSection(src: string, version: string, c: string, root: string): Promise<string> {
+  const manifestFile = join(src, "viewer", "manifest.json");
+  if (!existsSync(manifestFile)) return "";
+  if (!existsSync(join(root, version, "viewer", "index.html"))) throw new Error(`gallery: ${version}/${c} has viewer data but ${version} has no viewer; run scripts/gallery-viewer.ts ${version}`);
+  const m = JSON.parse(await readFile(manifestFile, "utf8")) as ViewerManifest;
+  if (m.case !== c) throw new Error(`gallery: the viewer data of ${version}/${c} was made for the case ${m.case}; run scripts/viewer-data.ts again`);
+  for (const d of m.diagrams ?? []) for (const part of ["diagrams", "details"]) {
+    if (!existsSync(join(src, "viewer", part, `${d.id}.json`))) throw new Error(`gallery: ${version}/${c} has no viewer/${part}/${d.id}.json; run scripts/viewer-data.ts again and commit all of viewer/`);
+  }
+  const link = (id?: string) => `../viewer/index.html#/${encodeURIComponent(c)}${id === undefined ? "" : `/${encodeURIComponent(id)}`}`;
+  const items = (m.diagrams ?? []).map((d) => `<li><a href="${esc(link(d.id))}">${esc(d.title)}</a> (${esc(d.kindLabel)})</li>`).join("");
+  return `<h2>Diagrams</h2><p><a href="${esc(link())}">Open the diagram viewer</a></p><ul>${items}</ul>`;
+}
+
 const dirs = async (d: string) => (existsSync(d) ? (await readdir(d, { withFileTypes: true })).filter((e) => e.isDirectory()).map((e) => e.name) : []);
 
 export async function galleryBuild(outDir: string, root = GALLERY_ROOT): Promise<boolean> {
@@ -42,10 +60,13 @@ export async function galleryBuild(outDir: string, root = GALLERY_ROOT): Promise
       const docs = files.filter((r) => /^document\/[^/]+\.md$/.test(r));
       const docHtml = docs.length ? renderMarkdown(await readFile(join(src, docs[0]!), "utf8")).replace(/(src|href)="(?![a-z][a-z0-9+.-]*:|\/|#)([^"]+)"/gi, '$1="document/$2"') : "<p>No document.</p>";
       const dl = [...docs, ...files.filter((r) => /\.(sysml|sysmld)$/.test(r))].map((r) => `<li><a href="${esc(r)}">${esc(r)}</a></li>`).join("");
-      const body = `<p><a href="../../index.html">Index</a> / <a href="../../trend.html">Trend</a></p><h1>${esc(c)} ${esc(v)}</h1><h2>Report</h2>${renderMarkdown(report)}<h2>Downloads</h2><ul>${dl}</ul><h2>Generated document</h2>${docHtml}`;
+      const diagrams = await viewerSection(src, v, c, root);
+      const body = `<p><a href="../../index.html">Index</a> / <a href="../../trend.html">Trend</a></p><h1>${esc(c)} ${esc(v)}</h1><h2>Report</h2>${renderMarkdown(report)}${diagrams}<h2>Downloads</h2><ul>${dl}</ul><h2>Generated document</h2>${docHtml}`;
       await writeText(join(dest, "index.html"), page(`${c} ${v}`, body, "../../style.css"));
       items.push(`<li><a href="${v}/${esc(c)}/index.html">${esc(c)}</a></li>`);
     }
+    // The viewer the version was made with (D258): copied as it is, never rebuilt.
+    if (items.length && existsSync(join(root, v, "viewer", "index.html"))) await cp(join(root, v, "viewer"), join(outDir, v, "viewer"), { recursive: true });
     if (items.length) verRows.push(`<h2>${esc(v)}</h2><ul>${items.join("")}</ul>`);
   }
   if (cases.size === 0) return false;

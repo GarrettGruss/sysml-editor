@@ -8,9 +8,48 @@ body { display: flex; flex-direction: column; font-family: var(--vscode-font-fam
 .controls button:hover { background: var(--vscode-button-secondaryHoverBackground); }
 .controls button:focus-visible { outline: 2px solid var(--vscode-focusBorder); outline-offset: 2px; }
 #needs-http, #status { margin: 0; padding: 8px; }
-#status[hidden] { display: none; }
+#status:empty { padding: 0; }
+#diagrams[hidden] { display: none; }
+#skip { position: absolute; left: 4px; top: -100px; z-index: 1; min-height: 44px; padding: 0 12px; font: inherit; }
+#skip:focus { top: 4px; }
+:is(a, button, input, summary, #status):focus-visible { outline: 2px solid var(--vscode-focusBorder); outline-offset: -2px; }
+.panes { flex: 1 1 auto; min-height: 0; display: flex; }
+#diagrams { flex: 0 0 14rem; overflow: auto; border-right: 1px solid var(--vscode-editorWidget-border, transparent); }
+#diagrams summary { min-height: 44px; box-sizing: border-box; padding: 11px 8px; cursor: pointer; }
+#diagrams h2 { display: inline; margin: 0; font-size: 1.05em; }
+#diagrams ul { list-style: none; margin: 0; padding: 0; }
+#diagrams a { display: flex; flex-direction: column; justify-content: center; min-height: 44px; padding: 2px 8px; color: inherit; text-decoration: none; overflow-wrap: anywhere; }
+#diagrams a[aria-current="page"] { font-weight: bold; background: var(--vscode-list-activeSelectionBackground); color: var(--vscode-list-activeSelectionForeground); }
+#diagrams a span, #diagrams #case-page { text-decoration: underline; }
+#details { flex: 0 0 18rem; overflow: auto; padding: 8px; border-left: 1px solid var(--vscode-editorWidget-border, transparent); overflow-wrap: anywhere; }
+#details h2 { margin: 0 0 4px; font-size: 1.05em; }
+#details dt { font-weight: bold; margin-top: 6px; }
+#details dd { margin: 0; }
+#details dd.doc { white-space: pre-wrap; }
+.find { display: flex; align-items: center; gap: 4px; margin: 0; }
+.find input { min-height: 44px; box-sizing: border-box; font: inherit; width: 12rem; }
+.find button { min-width: 44px; min-height: 44px; font: inherit; cursor: pointer; }
+#find-status { min-width: 5rem; }
+#status a { margin-left: 8px; }
+.stage .diagram g[data-node], .stage .diagram g[data-edge] { cursor: pointer; }
+.stage .diagram g[data-node]:focus-visible, .stage .diagram g[data-edge]:focus-visible { outline: 2px dashed var(--vscode-focusBorder); outline-offset: 2px; }
+.stage .diagram g[data-selected] :is(rect, path, polygon, ellipse, polyline) { stroke: var(--vscode-focusBorder); stroke-width: 3; }
 .stage { flex: 1 1 auto; min-height: 0; position: relative; touch-action: none; }
+@media (max-width: 50rem) {
+  .panes { flex-direction: column; overflow: auto; }
+  #diagrams { flex: 0 0 auto; max-height: 60%; border-right: 0; border-bottom: 1px solid var(--vscode-editorWidget-border, transparent); }
+  #diagrams:not([hidden]) { display: flex; align-items: flex-start; }
+  #list { flex: 1 1 auto; }
+  .stage { flex: 1 0 max(50%, 15rem); }
+  #details { flex: 0 0 auto; max-height: 35%; border-left: 0; border-top: 1px solid var(--vscode-editorWidget-border, transparent); }
+}
 .stage .diagram { width: 100%; height: 100%; display: block; cursor: grab; }
 .stage .diagram:active { cursor: grabbing; }
 .stage .diagram:focus-visible { outline: 2px solid var(--vscode-focusBorder); outline-offset: -3px; }
-@media (forced-colors: active) { .controls button { forced-color-adjust: auto; } }
+@media (forced-colors: active) {
+  .controls button { forced-color-adjust: auto; }
+  .stage .diagram g[data-selected] :is(rect, path, polygon, ellipse, polyline) { stroke: Highlight; stroke-width: 5; }
+  /* Without this the browser paints a plate in the page colour behind the text, which has that colour too. */
+  #diagrams a[aria-current="page"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  #diagrams a[aria-current="page"]:focus-visible { outline-color: HighlightText; outline-offset: -4px; }
+}
