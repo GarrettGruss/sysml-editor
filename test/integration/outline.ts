@@ -97,7 +97,9 @@ export function outlineTests(c: Ctx): Test[] {
       await selected([b], "Enter on a row that is selected already selects it");
       // Only the text is left on show.
       await vscode.commands.executeCommand("workbench.action.files.saveAll"); // the hidden node is an unsaved layout edit: no question on close
-      await vscode.commands.executeCommand("workbench.action.closeEditorsInOtherGroups");
+      const tabs = vscode.window.tabGroups.all.flatMap((g) => g.tabs).filter((t) => t.input instanceof vscode.TabInputCustom && t.input.uri.toString() === first.toString());
+      assert.strictEqual(tabs.length, 1, "the diagram's tab");
+      await vscode.window.tabGroups.close(tabs);
       await c.eventually(async () => { assert.deepStrictEqual(api.outline.rows(), []); assert.ok(!api.outline.visible(), "the view is gone"); }, "no visible diagram, no outline");
     })],
     ["Diagram Outline: a node added to the diagram is listed without a refresh, and an emptied diagram says so", scenario("OlTwo", async ({ first }) => {
