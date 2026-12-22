@@ -1269,7 +1269,8 @@ export class SvgRenderer implements DiagramRenderer {
     this.selectedEdge = undefined;
     this.selectedFrame = undefined;
     this.selectedRow = undefined;
-    this.lassoEdges.clear();
+    // Several items may have lines among them (rows of the outline): they are shown selected as after a lasso.
+    this.lassoEdges = new Set(ids.length > 1 ? ids.filter((i) => this.vm?.edges.some((e) => e.id === i)) : []);
     this.ia.setSelection(ids, false);
     this.repaint();
     this.tools.setSelection(this.vm, ids);

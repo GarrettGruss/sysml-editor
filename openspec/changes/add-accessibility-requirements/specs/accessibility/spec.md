@@ -203,7 +203,7 @@ When an item is selected from the keyboard, the model tree, the outline or Find,
 - **THEN** the view does not move
 
 ### Requirement: Diagram outline
-The editor SHALL offer a "Diagram Outline" view that lists the nodes of the active diagram nested as drawn and, under each node, its lines with their other end.
+The editor SHALL offer a "Diagram Outline" view that lists the nodes of the shown diagram nested as drawn and, under each node, its lines with their other end. The shown diagram is the active one, or else the last active one that is still visible beside another editor.
 
 #### Scenario: Content
 - **WHEN** a diagram shows `engine` in `vehicle`, connected to `brakes` through port `p1`
