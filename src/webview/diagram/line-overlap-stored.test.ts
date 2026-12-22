@@ -5,7 +5,7 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { overlappingStretches } from "../../../test/support/line-overlap.js";
+import { nearStretches, overlappingStretches } from "../../../test/support/line-overlap.js";
 import { parseDiagram } from "../../shared/diagram-format.js";
 import { overlapsOf } from "./line-overlap.js";
 
@@ -27,7 +27,7 @@ describe("stored routes", () => {
       // A line drawn on the same points as another is a bundle drawn once, not a pair.
       const same = (i: number, j: number) => JSON.stringify(list[i]) === JSON.stringify(list[j]);
       const bar = overlapsOf(list, (i, j) => !same(i, j)).map((o) => [ids[o.a]!, ids[o.b]!].sort().join("/")).sort();
-      const oracle = overlappingStretches(routes).filter((o) => !same(ids.indexOf(o.a), ids.indexOf(o.b))).map((o) => [o.a, o.b].sort().join("/")).sort();
+      const oracle = [...new Map([...overlappingStretches(routes), ...nearStretches(routes, 4, 24)].map((o) => [`${o.a}/${o.b}`, o])).values()].filter((o) => !same(ids.indexOf(o.a), ids.indexOf(o.b))).map((o) => [o.a, o.b].sort().join("/")).sort();
       expect(bar, f).toEqual(oracle);
       pairs += bar.length;
     }

@@ -22,7 +22,7 @@ import { labelOnRoute } from "../../src/webview/diagram/routing.js";
 import { buildSvg, LIGHT_PALETTE, wrapStandalone } from "../../src/webview/diagram/svg.js";
 import { modelOf } from "../support/model.js";
 import { labelsNearerToOtherLine } from "../support/label-near.js";
-import { overlappingStretches } from "../support/line-overlap.js";
+import { nearStretches, overlappingStretches } from "../support/line-overlap.js";
 import { labelsOnNodes, textBoxes, textOnText } from "../support/text-fit.js";
 
 const env = process.env, dirs = (env["REDRAW"] ?? "").split(",").filter(Boolean);
@@ -63,6 +63,7 @@ describe.skipIf(!dirs.length)("diagrams drawn again", () => {
           // Not the branches of one tree, nor a flow drawn on the line of its succession.
           const apart = (o: { a: string; b: string }) => { const p = edge.get(o.a), q = edge.get(o.b); return key(o.a) !== key(o.b) && !(p?.style === "specialization" && q?.style === "specialization" && p.target === q.target); };
           const over = overlappingStretches(svg.routes).filter(apart), saved = vm.kind === "sequence" ? [] : overlappingStretches(stored).filter(apart);
+          const near4 = nearStretches(svg.routes, 4, 24).filter(apart), near8 = nearStretches(svg.routes, 8, 12).filter(apart);
           const near = labelsNearerToOtherLine(svg.labels, svg.routes), on = labelsOnNodes(vm, lay.boxes, texts, measure), clash = textOnText(texts);
           const crossed = [...svg.labels].filter(([id, l]) => [...svg.routes].some(([k, p]) => k !== id && key(k) !== key(id) && labelOnRoute(l, p)));
           const out = (x: number, y: number) => x < b.x - 0.5 || y < b.y - 0.5 || x > b.x + b.w + 0.5 || y > b.y + b.h + 0.5;
@@ -70,10 +71,10 @@ describe.skipIf(!dirs.length)("diagrams drawn again", () => {
           const moved = [...stored].filter(([id, p]) => svg.routes.has(id) && JSON.stringify(p.map((q) => [q.x, q.y])) !== JSON.stringify(svg.routes.get(id)!.map((q) => [q.x, q.y]))).map(([id]) => id);
           rows.push({
             dir, mode, name, kind: vm.kind, strategy, meets: bar.meetsBar, ...(said !== undefined && said !== bar.meetsBar ? { said } : {}), problems: bar.problems.map((p) => `${p.code}:${p.count} ${p.items.join("; ")}`),
-            overlaps: over.map((o) => `${o.a}/${o.b}:${o.len}`), savedOverlaps: saved.map((o) => `${o.a}/${o.b}:${o.len}`), crossings: bar.crossings, labels: svg.labels.size, nearer: near.map((n) => `${n.edge}->${n.other}`), crossed: crossed.map(([id]) => id), onNodes: on.map((o) => `${o.label.text} on ${o.node}`), textOnText: clash.map(([a, c]) => `${a.text} / ${c.text}`),
+            overlaps: over.map((o) => `${o.a}/${o.b}:${o.len}`), near4: near4.map((o) => `${o.a}/${o.b}:${o.len}`), near8: near8.map((o) => `${o.a}/${o.b}:${o.len}`), savedOverlaps: saved.map((o) => `${o.a}/${o.b}:${o.len}`), crossings: bar.crossings, labels: svg.labels.size, nearer: near.map((n) => `${n.edge}->${n.other}`), crossed: crossed.map(([id]) => id), onNodes: on.map((o) => `${o.label.text} on ${o.node}`), textOnText: clash.map(([a, c]) => `${a.text} / ${c.text}`),
             outside, w: Math.round(b.w), h: Math.round(b.h), ms: Math.round(ms), notAsStored: moved, routes: Object.fromEntries([...svg.routes.keys()].map((id) => [id, key(id)])),
           });
-          add("diagrams", 1); add("meetsBar", Number(bar.meetsBar)); add("overlaps", over.length); add("savedOverlaps", saved.length); add("crossings", bar.crossings); add("labels", svg.labels.size); add("nearer", near.length); add("crossed", crossed.length); add("onNodes", on.length); add("textOnText", clash.length); add("outside", Number(outside)); add("notAsStored", moved.length); add("area", b.w * b.h); add("layoutMs", ms); add("drawMs", drawMs);
+          add("diagrams", 1); add("meetsBar", Number(bar.meetsBar)); add("overlaps", over.length); add("near4", near4.length); add("near8", near8.length); add("savedOverlaps", saved.length); add("crossings", bar.crossings); add("labels", svg.labels.size); add("nearer", near.length); add("crossed", crossed.length); add("onNodes", on.length); add("textOnText", clash.length); add("outside", Number(outside)); add("notAsStored", moved.length); add("area", b.w * b.h); add("layoutMs", ms); add("drawMs", drawMs);
           if (env["REDRAW_SVG"]) { mkdirSync(env["REDRAW_SVG"], { recursive: true }); writeFileSync(join(env["REDRAW_SVG"], `${name.replaceAll("/", "__")}.${mode}.svg`), wrapStandalone(svg, { palette: LIGHT_PALETTE }).svg); }
         } catch (e) { add("failed", 1); rows.push({ dir, mode, name, error: (e as Error).message }); }
       }

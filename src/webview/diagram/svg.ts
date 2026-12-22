@@ -787,10 +787,11 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   // place, or off that line. A message, a route being dragged and a tree of specialisations stay too.
   {
     const live = drawn.filter((d) => !mergedInto.has(d.e.id) && d.e.source !== d.e.target);
+    const bodies = vm.nodes.filter((n) => n.shape !== "port" && n.attachedTo === undefined && abs.has(n.id));
     const storedOf = (d: (typeof drawn)[number]) => (d.e.points?.length && routeFits(d.e.points as Pt[], d.ends[0]!, d.ends[1]!) ? (d.e.points as Pt[]) : undefined);
     const auto = (d: (typeof drawn)[number]) => { const s = storedOf(d); return !d.e.fixed && !(s && samePts(s, d.pts)) && !extras.overrides?.get(d.e.id)?.points && !treeTails.has(d.e.id); };
     const pinned = (id: string, snap: unknown) => { const n = byId.get(id); return !!n && (n.attachedTo !== undefined || n.shape === "port" || hasFixedSnaps(n.shape) || snap !== undefined); };
-    separateOverlaps(live.map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, movable: auto(d), lockStart: pinned(d.e.source, d.e.snap?.src), lockEnd: pinned(d.e.target, d.e.snap?.tgt), stored: storedOf(d), ok: okFor(d) })), (i, j) => {
+    separateOverlaps(live.map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, movable: auto(d), lockStart: pinned(d.e.source, d.e.snap?.src), lockEnd: pinned(d.e.target, d.e.snap?.tgt), stored: storedOf(d), borders: bodies.filter((n) => n.id !== d.e.source && n.id !== d.e.target).map((n) => abs.get(n.id)!), ok: okFor(d) })), (i, j) => {
       // Lines that are one thing on purpose: the branches of a tree of specialisations into one parent.
       const p = live[i]!.e, q = live[j]!.e;
       return p.style === "specialization" && q.style === "specialization" && p.target === q.target;

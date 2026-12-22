@@ -26,11 +26,14 @@ export function overlappingStretches(routes: ReadonlyMap<string, readonly P[]>, 
       const len = Math.min(a1, b1) - Math.max(a0, b0);
       if (len <= touch) continue;
       // The common stretch begins at an end of both lines.
-      const lo = Math.max(a0, b0), hi = Math.min(a1, b1), ends = (l: readonly P[]) => [l[0]!, l[l.length - 1]!].filter((e) => Math.abs((ha ? e.y : e.x) - ax) <= track).map((e) => (ha ? e.x : e.y));
-      if (len <= SHARED_END && [lo, hi].some((v) => [a, b].every((l) => ends(l).some((e) => Math.abs(e - v) <= track)))) continue;
+      const lo = Math.max(a0, b0), hi = Math.min(a1, b1), ends = (l: readonly P[]) => [l[0]!, l[l.length - 1]!].filter((e) => Math.abs((ha ? e.y : e.x) - ax) <= SAME_TRACK).map((e) => (ha ? e.x : e.y));
+      if (len <= SHARED_END && [lo, hi].some((v) => [a, b].every((l) => ends(l).some((e) => Math.abs(e - v) <= SAME_TRACK)))) continue;
       const key = ids[i] + "\u0000" + ids[j], had = best.get(key);
       if (!had || len > had.len) best.set(key, { a: ids[i]!, b: ids[j]!, len: Math.round(len), at: ax, horizontal: ha });
     }
   }
   return [...best.values()];
 }
+
+/** The pairs of lines with parallel stretches less than `apart` px from each other over more than `length` px, not counting the first 24 px from an end they share: read as one line (issue 1016). */
+export const nearStretches = (routes: ReadonlyMap<string, readonly P[]>, apart: number, length: number): Overlap[] => overlappingStretches(routes, { track: apart - 0.01, touch: length });

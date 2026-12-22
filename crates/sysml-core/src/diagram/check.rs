@@ -165,6 +165,9 @@ const SAME_TRACK: f64 = 1.0;
 /// A common stretch this long or shorter is a touch (px).
 const TOUCH: f64 = 2.0;
 
+/// Stretches less than this far apart (px) over more than `NEAR_LENGTH` px look like one line.
+const NEAR: f64 = 4.0;
+const NEAR_LENGTH: f64 = 24.0;
 /// Two lines that start or end at one point (a vertex of a decision, a port) may run together this
 /// far from it (px): it may have more lines than places for them.
 const SHARED_END: f64 = 24.0;
@@ -191,7 +194,8 @@ fn from_shared_end(a: &[Pt], i: usize, b: &[Pt], j: usize) -> bool {
 }
 
 /// The pairs of lines that have stretches on one track, overlapping by more than 2 px (24 px from
-/// an end they share), with the length of the longest common stretch (issue 1016; the same rule as
+/// an end they share) or that run less than 4 px apart over more than 24 px, with the length of the
+/// longest common stretch (issue 1016; the same rule as
 /// the readability bar of the editor). A line with the same points as an earlier one is one drawn
 /// as a bundle and not a pair, and so are the specialisations into one parent (`trees`: line id to
 /// parent), which share a trunk.
@@ -230,9 +234,15 @@ pub fn overlap_pairs(
                     } else {
                         (s[0].0, t[0].0)
                     };
-                    if (a - b).abs() > SAME_TRACK {
+                    let off = (a - b).abs();
+                    if off >= NEAR {
                         continue;
                     }
+                    let least = if off <= SAME_TRACK {
+                        TOUCH
+                    } else {
+                        NEAR_LENGTH
+                    };
                     let span = |p: Pt, q: Pt| {
                         if hs {
                             (p.0.min(q.0), p.0.max(q.0))
@@ -242,7 +252,7 @@ pub fn overlap_pairs(
                     };
                     let ((s0, s1), (t0, t1)) = (span(s[0], s[1]), span(t[0], t[1]));
                     let len = s1.min(t1) - s0.max(t0);
-                    if len > TOUCH && !(len <= SHARED_END && from_shared_end(pa, i, pb, j)) {
+                    if len > least && !(len <= SHARED_END && from_shared_end(pa, i, pb, j)) {
                         best = best.max(len);
                     }
                 }
@@ -276,7 +286,7 @@ pub fn line_overlap_problem(pairs: &[(String, String, i64)]) -> Option<DiagramPr
         severity: Severity::Warning,
         code: LINE_OVERLAP,
         message: format!(
-            "{} pair{} of lines lie on the same track (saved routes): {shown}{more}; a reader cannot tell which goes where. Run auto layout or move one line.",
+            "{} pair{} of lines lie on the same track or less than 4 px apart (saved routes): {shown}{more}; a reader cannot tell which goes where. Run auto layout or move one line.",
             pairs.len(),
             if pairs.len() == 1 { "" } else { "s" }
         ),
@@ -431,7 +441,7 @@ pub fn bar_problems(
         out.push(BarProblem {
             code: BAR_LINE_OVERLAP,
             message: format!(
-                "{} pair{} of lines lie on the same track over some length.",
+                "{} pair{} of lines lie on the same track or less than 4 px apart over some length.",
                 stacked.len(),
                 if stacked.len() == 1 { "" } else { "s" }
             ),
@@ -696,6 +706,21 @@ mod tests {
             .map(|(a, b)| (a.to_string(), b.to_string()))
             .into();
         assert!(overlap_pairs(&[long, straight], &trees).is_empty());
+    }
+
+    #[test]
+    fn lines_less_than_4_px_apart_over_more_than_24_px_are_read_as_one() {
+        let none = std::collections::HashMap::new();
+        let a = r("a", &[(0.0, 10.0), (100.0, 10.0)]);
+        let n = |y: f64, x: f64| {
+            overlap_pairs(&[a.clone(), r("b", &[(x, y), (300.0, y)])], &none)
+                .first()
+                .map(|p| p.2)
+        };
+        assert_eq!(n(13.9, 40.0), Some(60));
+        assert_eq!(n(14.0, 40.0), None);
+        assert_eq!(n(12.0, 75.0), Some(25));
+        assert_eq!(n(12.0, 76.0), None);
     }
 
     #[test]

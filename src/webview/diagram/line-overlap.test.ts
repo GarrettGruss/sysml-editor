@@ -7,7 +7,7 @@ import { wholeLayout } from "./auto-layout.js";
 import { barProblems } from "./bar.js";
 import { type Box, type Measure, type Pt } from "./geometry.js";
 import { layoutDiagram, type ElkLike } from "./layout.js";
-import { overlapBetween, overlapsOf, separateOverlaps, type OverlapItem } from "./line-overlap.js";
+import { overlapBetween, overlapsOf, readAsOne, separateOverlaps, type OverlapItem } from "./line-overlap.js";
 import { buildSvg } from "./svg.js";
 
 const measure: Measure = (t, s) => t.length * (s === "small" ? 5.5 : 6.5);
@@ -52,6 +52,23 @@ describe("stretches of different lines on one track (issue 1016)", () => {
     separateOverlaps([x, y]);
     expect(x.pts).toEqual(pts([100, 30], [300, 30]));
     expect(overlapsOf([x.pts, y.pts]).length).toBe(1);
+  });
+  it("lines less than 4 px apart over more than 24 px are read as one", () => {
+    const a = pts([0, 10], [100, 10]);
+    expect(readAsOne(a, pts([40, 13.9], [300, 13.9]))).toBe(60);
+    expect(readAsOne(a, pts([40, 14], [300, 14]))).toBe(0);
+    expect(readAsOne(a, pts([75, 12], [300, 12]))).toBe(25);
+    expect(readAsOne(a, pts([76, 12], [300, 12]))).toBe(0);
+  });
+  it("moves a stretch beside another line to 8 px from it, but takes no crossing for a distance of 4 px or more", () => {
+    const a = box(0, 0), b = box(400, 200), c = box(0, 100), d = box(400, 300);
+    const one = item(pts([100, 30], [200, 30], [200, 230], [400, 230]), a, b, { movable: false }), two = item(pts([100, 130], [197, 130], [197, 330], [400, 330]), c, d);
+    separateOverlaps([one, two]);
+    expect(two.pts).toEqual(pts([100, 130], [192, 130], [192, 330], [400, 330]));
+    // 5 px off with lines that wall it in on the other side: it stays.
+    const x = item(pts([100, 30], [200, 30], [200, 230], [400, 230]), a, b, { movable: false }), y = item(pts([100, 130], [195, 130], [195, 330], [400, 330]), c, d, { ok: (r) => r[1]!.x > 200 });
+    separateOverlaps([x, y]);
+    expect(y.pts[1]).toEqual({ x: 195, y: 130 });
   });
   it("lines from one vertex may share 24 px, and one that shares more turns off earlier or steps aside", () => {
     const from = box(0, 0, 40, 40), b = box(300, 100), c = box(120, 200);
