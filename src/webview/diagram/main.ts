@@ -15,7 +15,7 @@ import type { VisibilityCommand } from "../../ui-gestures.js";
 import { SvgRenderer, type View } from "./renderer.js";
 import { hopsEnabled, setHopsEnabled } from "./crossings.js";
 import { exportBackground, mergeCandidates } from "./svg.js";
-import { editName } from "./names.js";
+import { editWords, type EditWords } from "../../diagram/spoken.js";
 
 interface VsCodeApi {
   postMessage(m: WebviewToHost): void;
@@ -83,11 +83,16 @@ const measure: Measure = (text: string, style: TextStyle) => {
 const elk = new ELK() as unknown as ElkLike;
 const saved = vscode.getState();
 let lastCrossings: string | undefined;
-/** The layout edit that was sent last and not yet answered. */
-let lastEdit: DiagramEdit | undefined;
+/** The diagram edits sent and not yet answered, oldest first, in words: the host answers each one in turn. Named when sent, as a removed node is gone afterwards. */
+const sentEdits: (EditWords | undefined)[] = [];
+/** Send a diagram edit. `silent`: made for an agent, so its result is not said. */
+function sendEdit(edit: DiagramEdit, gen = generation, silent = false): void {
+  sentEdits.push(current && !silent ? editWords(current, edit, renderer.ia.selection) : undefined);
+  post({ type: "edit", edit, ...(gen !== undefined ? { generation: gen } : {}) });
+}
 const renderer = new SvgRenderer(document.body, measure, {
   onView: (view) => vscode.setState({ ...vscode.getState(), view }),
-  onEdit: (edit: DiagramEdit) => { lastEdit = edit; post({ type: "edit", edit, ...(generation !== undefined ? { generation } : {}) }); },
+  onEdit: (edit: DiagramEdit) => sendEdit(edit),
   onSelection: (ids) => { post({ type: "selection", ids }); refreshStrip(); },
   onOpenInside: (id) => post({ type: "openInside", ...(id !== undefined ? { id } : {}) }),
   onGoUp: () => post({ type: "goUp" }),
@@ -194,7 +199,7 @@ async function autoLayout(whole = false): Promise<void> {
   const picked = renderer.ia.selection.filter((id) => !pinned.has(id));
   const part = whole || (renderer.ia.selection.length > 0 && picked.length === 0) ? undefined : await layoutSelection(vm, picked, lastBoxes, elk, measure);
   if (part) {
-    post({ type: "edit", edit: { kind: "autoLayout", boxes: part.boxes, edges: drawnSelectionEdges(vm, lastBoxes, part, measure).filter((x) => !mergeCandidates(vm).has(x.id)) }, ...(gen !== undefined ? { generation: gen } : {}) });
+    sendEdit({ kind: "autoLayout", boxes: part.boxes, edges: drawnSelectionEdges(vm, lastBoxes, part, measure).filter((x) => !mergeCandidates(vm).has(x.id)) }, gen, whole);
     return;
   }
   const stripped: ViewModel = {
@@ -210,7 +215,7 @@ async function autoLayout(whole = false): Promise<void> {
   const merged = mergeCandidates(stripped);
   const drawn = drawnRoutes(stripped, layout, measure);
   const edges = vm.edges.filter((e) => !merged.has(e.id) && layout.routes.has(e.id) && !pinned.has(e.source) && !pinned.has(e.target)).map((e) => ({ id: e.id, points: drawn.get(e.id) ?? layout.routes.get(e.id)! }));
-  post({ type: "edit", edit: { kind: "autoLayout", boxes, edges }, ...(gen !== undefined ? { generation: gen } : {}) });
+  sendEdit({ kind: "autoLayout", boxes, edges }, gen, whole);
 }
 
 function toolbar(): void {
@@ -245,7 +250,7 @@ function toolbar(): void {
   add("Direction", "Cycle the layout direction (down, right, up, left); use Auto-layout to apply it", () => {
     const k = current?.kind;
     const cur = current?.layoutDirection ?? (k === "actionFlow" || k === "stateTransition" ? "down" : "right");
-    post({ type: "edit", edit: { kind: "style", layoutDirection: cur === "down" ? "right" : cur === "right" ? "up" : cur === "up" ? "left" : "down" } });
+    sendEdit({ kind: "style", layoutDirection: cur === "down" ? "right" : cur === "right" ? "up" : cur === "up" ? "left" : "down" });
   });
   add("View", "View options: icons, inherited members, filter, expose a package, show hidden nodes", () => viewMenu(bar));
   const toggle = (label: string, title: string, key: "snap" | "helpers", on: boolean, set: (on: boolean) => void) => {
@@ -267,7 +272,7 @@ function toolbar(): void {
     bar.append(b);
   };
   toggle("Snap", "Snap to grid while moving and resizing (on by default; kept with this diagram view)", "snap", saved?.snap !== false, (v) => renderer.setSnap(v));
-  toggle("Guides", "Helper lines: show lines that align the dragged element with its neighbours (kept with this diagram view)", "helpers", saved?.helpers === true, (v) => renderer.setHelperLines(v));
+  toggle("Guides", "Guides: show helper lines that align the dragged element with its neighbours (kept with this diagram view)", "helpers", saved?.helpers === true, (v) => renderer.setHelperLines(v));
   document.body.append(bar);
 }
 
@@ -472,18 +477,24 @@ window.addEventListener("message", (ev: MessageEvent<HostToWebview>) => {
       nameChecks.delete(m.requestId);
       break;
     case "editApplied":
-    case "editRejected":
+    case "editRejected": {
       // The result is said; a refusal waits a moment so that the reason the host sends as a notice is the one spoken (D195).
-      if (lastEdit) {
-        if (m.type === "editApplied") live.say(`${editName(lastEdit)} done`);
-        else live.settle(`${editName(lastEdit)} was not applied`, 400);
-        lastEdit = undefined;
+      const sent = sentEdits.shift();
+      if (sent) {
+        renderer.editSaid();
+        if (m.type === "editApplied") live.say(sent.done);
+        else live.settle(sent.refused, 400, true);
       }
       // After any render the edit caused (the queue keeps the order): the preview is dropped and the committed state drawn.
       queue = queue.then(() => renderer.editRejected()).catch(fail);
       break;
+    }
+    case "editDone":
+      renderer.editSaid();
+      live.say(m.text);
+      break;
     case "notice":
-      renderer.tools.notice(m.message);
+      renderer.tools.notice(m.message, m.quiet === true);
       break;
     case "highlight": {
       const err = highlighter.show({ ...(m.node !== undefined ? { node: m.node } : {}), ...(m.selector !== undefined ? { selector: m.selector } : {}) }, m.text);

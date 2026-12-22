@@ -68,11 +68,21 @@ describe("Announcer", () => {
     advance(SETTLE_MS + 1);
     expect(said).toEqual(["three"]);
   });
-  test("say cancels a waiting settle", () => {
+  test("a result that arrives while a selection waits is said with it", () => {
     const { a, said, advance } = setup();
-    a.settle("later");
-    a.say("now");
+    a.settle("part units, 2 of 3, 1 line");
+    a.say("part centre moved");
     advance(SETTLE_MS + 1);
-    expect(said).toEqual(["now"]);
+    expect(said).toEqual(["part centre moved. part units, 2 of 3, 1 line"]);
+  });
+  test("a weak text gives way to anything said, and never replaces a waiting selection", () => {
+    const { a, said, advance } = setup();
+    a.settle("part centre was not moved", 400, true);
+    a.say("The file is read-only.");
+    advance(500);
+    a.settle("part units");
+    a.settle("part centre is now part hub", 700, true);
+    advance(1000);
+    expect(said).toEqual(["The file is read-only.", "part units"]);
   });
 });

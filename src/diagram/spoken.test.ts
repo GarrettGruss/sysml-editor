@@ -1,0 +1,66 @@
+import { describe, expect, test } from "vitest";
+import type { DiagramEdit } from "./protocol.js";
+import { commandDone, edgeName, editWords, itemsName, lastNames, nodeName, propertiesDone } from "./spoken.js";
+import type { ViewModel, VmEdge, VmNode } from "./view-model.js";
+
+const node = (id: string, name: string, more: Partial<VmNode> = {}): VmNode => ({ id, label: `${name} : T`, keyword: "«part»", shape: "usage", resolved: true, props: { kind: "part", name, isUsage: true }, ...more });
+const edge: VmEdge = { id: "e1", source: "n1", target: "n2", style: "connection", derived: false, resolved: true };
+const vm = { kind: "general", root: "A::B", nodes: [node("n1", "centre"), node("n2", "units"), node("n3", "map")], edges: [edge] } as unknown as ViewModel;
+const done = (e: DiagramEdit, sel: string[] = []) => editWords(vm, e, sel).done;
+
+describe("names never show an id or a code name", () => {
+  test("shapes without a keyword", () => {
+    const bare = (shape: VmNode["shape"], variant?: string) => nodeName({ id: "x", shape, label: "", resolved: true, ...(variant ? { variant } : {}) });
+    expect(bare("usecase")).toBe("use case");
+    expect(bare("start", "start")).toBe("start node");
+    expect(bare("fork", "join")).toBe("join node");
+    expect(bare("decision", "merge")).toBe("merge node");
+    expect(bare("unresolved")).toBe("missing element");
+  });
+  test("a line whose end is not drawn or has no name", () => {
+    expect(edgeName({ ...edge, source: "gone" }, vm.nodes)).toBe("connection from an element that is not shown to units");
+    const start: VmNode = { id: "s", shape: "start", label: "", resolved: true };
+    expect(edgeName({ ...edge, source: "s" }, [...vm.nodes, start])).toBe("connection from start node to units");
+  });
+  test("qualified names are cut to the last name", () => {
+    expect(lastNames("Rename A::'B c'::d to X::e")).toBe("Rename d to e");
+    expect(lastNames("A::'B c'")).toBe("'B c'");
+    expect(lastNames("Move")).toBe("Move");
+  });
+});
+
+describe("editWords", () => {
+  test("one element, several, a line", () => {
+    expect(done({ kind: "layout", label: "Nudge", boxes: [{ id: "n1" }, { id: "n3" }] as never }, ["n1"])).toBe("part centre moved");
+    expect(done({ kind: "layout", label: "Align", boxes: [] }, ["n1", "n2", "n3"])).toBe("3 elements arranged");
+    expect(done({ kind: "remove", ids: ["n1"] })).toBe("part centre removed from the diagram");
+    expect(done({ kind: "remove", ids: ["n1", "e1"] })).toBe("1 element and 1 line removed from the diagram");
+    expect(done({ kind: "edgeLayout", label: "Route", edges: [{ id: "e1" }] })).toBe("connection from centre to units, route changed");
+  });
+  test("the layout of the whole diagram is one sentence", () => {
+    expect(done({ kind: "autoLayout", boxes: vm.nodes.map((n) => ({ id: n.id, x: 0, y: 0, w: 1, h: 1 })), edges: [] })).toBe("diagram laid out");
+  });
+  test("a refusal agrees in number", () => {
+    expect(editWords(vm, { kind: "layout", label: "Move", boxes: [] }, ["n1"]).refused).toBe("part centre was not moved");
+    expect(editWords(vm, { kind: "remove", ids: ["n1", "n2"] }, []).refused).toBe("2 elements were not removed from the diagram");
+  });
+  test("diagram style", () => {
+    expect(done({ kind: "style", layoutDirection: "right" })).toBe("layout direction set to right");
+    expect(done({ kind: "style", legend: false })).toBe("legend hidden");
+    expect(done({ kind: "frameText", part: "title", text: "" })).toBe("frame title removed");
+  });
+});
+
+describe("results from the host", () => {
+  test("properties", () => {
+    expect(propertiesDone("part centre", { name: "hub" })).toBe("part centre renamed to hub");
+    expect(propertiesDone("part centre", { type: "Hub" })).toBe("part centre, type changed");
+    expect(propertiesDone("part centre", { type: "Hub", multiplicity: "2", visibility: null })).toBe("part centre, type, multiplicity and visibility changed");
+  });
+  test("commands", () => {
+    expect(commandDone("Hide", itemsName(vm, ["n1", "n2"]))).toBe("2 elements hidden");
+    expect(commandDone("Node Style", itemsName(vm, ["n1"]))).toBe("part centre, style changed");
+    expect(commandDone("Paste", "")).toBe("elements pasted");
+    expect(commandDone("Filter: Hide", "part centre")).toBe("matching elements hidden");
+  });
+});

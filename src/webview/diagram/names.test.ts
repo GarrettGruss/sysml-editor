@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import type { ViewModel, VmEdge, VmNode } from "../../diagram/view-model.js";
-import { edgeName, editName, itemAnnouncement, lineCount, selectionAnnouncement } from "./names.js";
+import { edgeName } from "../../diagram/spoken.js";
+import { itemAnnouncement, lineCount, selectionAnnouncement, selectionChange } from "./names.js";
 
 const node = (id: string, label: string, keyword = "part"): VmNode => ({ id, label, keyword, shape: "part", resolved: true, props: { name: label } }) as unknown as VmNode;
 const edge = (id: string, source: string, target: string, label?: string): VmEdge => ({ id, source, target, style: "connection", derived: false, resolved: true, ...(label ? { label } : {}) });
@@ -29,16 +30,23 @@ describe("names", () => {
     expect(itemAnnouncement(vm, order, "e1")).toBe("connection radioLink from centre to units, 2 of 3");
   });
   test("several are counted, none say nothing", () => {
-    expect(selectionAnnouncement(vm, order, ["a", "b"])).toBe("2 selected");
+    expect(selectionAnnouncement(vm, order, ["a", "b"])).toBe("2 elements selected");
+    expect(selectionAnnouncement(vm, order, ["a", "b", "e1"])).toBe("2 elements and 1 line selected");
     expect(selectionAnnouncement(vm, order, [])).toBe("");
   });
 });
 
-describe("editName", () => {
-  test("names the edits that are announced", () => {
-    expect(editName({ kind: "layout", label: "Nudge", boxes: [] })).toBe("Nudge");
-    expect(editName({ kind: "remove", ids: ["a"] })).toBe("Remove from diagram");
-    expect(editName({ kind: "edgeLayout", label: "Reset", edges: [] })).toBe("Reset");
-    expect(editName({ kind: "autoLayout", boxes: [], edges: [] })).toBe("Layout");
+describe("selectionChange: a redraw the user did not cause", () => {
+  const without = (id: string) => ({ ...vm, nodes: vm.nodes.filter((n) => n.id !== id), edges: [] }) as ViewModel;
+  test("says the selected item that went away, and nothing when others did", () => {
+    expect(selectionChange(vm, without("a"), ["a"])).toBe("part centre is no longer on the diagram");
+    expect(selectionChange(vm, without("a"), ["b"])).toBe("");
+    expect(selectionChange(vm, { ...vm, nodes: [], edges: [] } as ViewModel, ["a", "b"])).toBe("2 elements are no longer on the diagram");
+  });
+  test("says the new name of the one selected item", () => {
+    const now = { ...vm, nodes: [node("a", "hub"), vm.nodes[1]!] } as ViewModel;
+    expect(selectionChange(vm, now, ["a"])).toBe("part centre is now part hub");
+    expect(selectionChange(vm, now, ["b"])).toBe("");
+    expect(selectionChange(vm, vm, ["a"])).toBe("");
   });
 });

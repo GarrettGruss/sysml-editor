@@ -32,11 +32,12 @@ import { buildScene } from "./scene.js";
 import { looksLikeShorthand, parseShorthand } from "../../shared/shorthand-parse.js";
 import { arrowPan, wheelFactor } from "./view-input.js";
 import { announcer } from "../shared/announce.js";
-import { edgeName, selectionAnnouncement } from "./names.js";
+import { edgeName, lastNames, nodeName } from "../../diagram/spoken.js";
+import { selectionAnnouncement, selectionChange } from "./names.js";
 import { keyAction } from "./keymap.js";
 import { freeArea, panToReveal, type Rect } from "./reveal.js";
 import { refusal, Tools, type FramePart, type Suggestion, type Tool } from "./tools.js";
-import { DARK_PALETTE, LIGHT_PALETTE, applyNodeStyles, buildSvg, edgeHandlesSvg, esc, overlaySvg, wrapStandalone } from "./svg.js";
+import { DARK_PALETTE, LIGHT_PALETTE, applyNodeStyles, buildSvg, edgeHandlesSvg, esc, highlightSvg, overlaySvg, wrapStandalone } from "./svg.js";
 
 export type Metrics = DiagramMetrics;
 
@@ -47,7 +48,7 @@ export interface DiagramRenderer {
   toSvgString(theme: PngTheme, o?: { markers?: boolean }): string;
 }
 
-import { centreOn, findKeyAction, findMatches, findStatus, stepMatch } from "./find.js";
+import { centreOn, findKeyAction, findMatches, findCount, findStatus, stepMatch } from "./find.js";
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 /** Pan and zoom state. */
@@ -72,6 +73,9 @@ export interface RendererCallbacks {
   /** Whether a name is free for a new or renamed element, and the default name of the kind. */
   checkName(req: { name: string; kind?: string; ownerId?: string; siblingOf?: string; rename?: boolean }): Promise<{ problem?: string; suggested?: string }>;
 }
+
+/** A redraw this soon after the result of the user's own edit was said belongs to that edit. */
+const OWN_EDIT_MS = 1500;
 
 export class SvgRenderer implements DiagramRenderer {
   private vm?: ViewModel;
@@ -193,6 +197,8 @@ export class SvgRenderer implements DiagramRenderer {
   render(viewModel: ViewModel, layout: LayoutResult): void {
     const known = new Set(this.vm?.edges.map((e) => e.id));
     const knownNodes = new Set(this.vm?.nodes.map((n) => n.id));
+    this.sayChange(viewModel);
+    this.svg.setAttribute("aria-label", `SysML diagram ${viewModel.frame?.title || lastNames(viewModel.root)}`.trim());
     this.vm = viewModel;
     this.rel = new Map(layout.boxes);
     this.mins = new Map(layout.mins);
@@ -202,7 +208,10 @@ export class SvgRenderer implements DiagramRenderer {
     this.preview = undefined;
     this.band = undefined;
     this.scene = buildScene(viewModel, this.rel, this.mins, this.measure);
-    this.ia.setScene(this.scene);
+    // What the redraw leaves of the selection is not a choice of the user: `sayChange` has said what matters.
+    const quiet = this.hostSelecting;
+    this.hostSelecting = true;
+    try { this.ia.setScene(this.scene); } finally { this.hostSelecting = quiet; }
     // An open connection survives a re-render while its source (and, for a moved line end, the line) still exists.
     const g = this.cg;
     if (!(g && this.scene.get(g.source) && (g.kind !== "reconnect" || viewModel.edges.some((e) => e.id === g.edge)))) this.dropConnect();
@@ -267,15 +276,44 @@ export class SvgRenderer implements DiagramRenderer {
     return out;
   }
 
+  /** What the drawing in the page was built from; absent while a preview or an override is drawn. */
+  private built?: { vm: ViewModel; rel: ReadonlyMap<string, Box>; routes: ReadonlyMap<string, readonly Pt[]> };
+
+  private countStale(routes: ReadonlyMap<string, readonly Pt[]>): void {
+    for (const [id, pts] of this.pendingRoutes) {
+      const now = routes.get(id);
+      if (!now || now.length !== pts.length || now.some((q, i) => Math.abs(q.x - pts[i]!.x) > 0.5 || Math.abs(q.y - pts[i]!.y) > 0.5)) this.staleDraws++;
+    }
+  }
+
+  /** Move the highlight of the selected lines in the drawing as it is, the same as `buildSvg` draws it. */
+  private markSelectedLines(): void {
+    const on = this.selectedSet();
+    for (const g of this.world.querySelectorAll<SVGGElement>("g[data-edge]")) {
+      const id = g.getAttribute("data-edge") ?? "", has = g.hasAttribute("data-selected");
+      if (on.has(id) === has) continue;
+      if (has) { g.removeAttribute("data-selected"); g.querySelector(":scope > [data-highlight]")?.remove(); continue; }
+      g.setAttribute("data-selected", "true");
+      g.insertAdjacentHTML("afterbegin", highlightSvg(this.drawn.hitRoutes.get(id) ?? [], {}));
+    }
+  }
+
   private repaint(): void {
     if (!this.vm) return;
+    // Only the selection differs from what is drawn: routing every line again takes over a second on a large diagram, for each press of Tab.
+    const plain = !this.preview && this.overrides.size === 0;
+    const b = this.built;
+    if (plain && b && b.vm === this.vm && b.rel === this.rel && b.routes === this.layoutRoutes) {
+      this.countStale(this.drawn.routes);
+      this.markSelectedLines();
+      this.repaintOverlay();
+      return;
+    }
+    this.built = plain ? { vm: this.vm, rel: this.rel, routes: this.layoutRoutes } : undefined;
     const rel = this.currentRel();
     const r = buildSvg(this.vm, rel, this.measure, {}, { routes: this.layoutRoutes, selected: this.selectedSet(), overrides: this.overrides, ...(this.preview ? { preview: true } : {}) });
     this.drawn = { routes: r.routes, labels: r.labels, labelLines: r.labelLines, laidOut: r.laidOut, hitRoutes: r.hitRoutes, intentFailures: r.intentFailures };
-    for (const [id, pts] of this.pendingRoutes) {
-      const now = r.routes.get(id);
-      if (!now || now.length !== pts.length || now.some((q, i) => Math.abs(q.x - pts[i]!.x) > 0.5 || Math.abs(q.y - pts[i]!.y) > 0.5)) this.staleDraws++;
-    }
+    this.countStale(r.routes);
     this.world.innerHTML = r.content;
     this.markFramePart();
     this.nameLines();
@@ -437,14 +475,40 @@ export class SvgRenderer implements DiagramRenderer {
 
   /** Say what is selected, when the page has focus and the user made the change. Waits for a held key to end. */
   private announceSelection(ids: readonly string[]): void {
-    if (this.hostSelecting || !this.vm || !document.hasFocus()) return;
-    const text = selectionAnnouncement(this.vm, this.itemOrder(), ids);
-    if (text) announcer().settle(text);
+    if (!this.vm) return;
+    const order = this.itemOrder();
+    if (ids.length === 1) { const index = order.indexOf(ids[0]!); if (index >= 0) this.lastAt = { id: ids[0]!, index }; }
+    if (this.hostSelecting || !document.hasFocus()) return;
+    announcer().settle(selectionAnnouncement(this.vm, order, ids));
   }
 
-  /** The Tab order: nodes, each followed by its lines. */
+  private ownEditAt = -Infinity;
+
+  /** The result of an edit of this page was said: the redraw that belongs to it, before or after, is not said as a change made elsewhere. */
+  editSaid(): void { this.ownEditAt = performance.now(); }
+
+  /** A redraw changed what the user has selected (an agent, another view): say it. It waits, so that the result of the user's own edit replaces it. */
+  private sayChange(next: ViewModel): void {
+    if (!this.vm || performance.now() - this.ownEditAt < OWN_EDIT_MS) return;
+    const text = selectionChange(this.vm, next, [...this.selectedSet()]);
+    if (text) announcer().settle(text, OWN_EDIT_MS / 2, true);
+  }
+
+  /** The Tab order: nodes, each followed by its lines, of what is drawn. */
   private itemOrder(): string[] {
-    return tabOrder(this.scene, (this.vm?.edges ?? []).map((e) => ({ id: e.id, source: e.source, target: e.target })));
+    return tabOrder(this.scene, (this.vm?.edges ?? []).filter((e) => this.drawn.routes.has(e.id)).map((e) => ({ id: e.id, source: e.source, target: e.target })));
+  }
+
+  /** Where the last selected item was in the Tab order: after it was removed, Tab goes on from there and not from the start. */
+  private lastAt?: { id: string; index: number };
+
+  private stepItem(order: readonly string[], dir: 1 | -1): string | undefined {
+    const cur = this.currentItem(), last = this.lastAt;
+    if (cur === undefined && last && !this.vm?.nodes.some((n) => n.id === last.id) && !this.vm?.edges.some((e) => e.id === last.id) && order.length) {
+      const i = dir === 1 ? last.index : last.index - 1;
+      return order[Math.min(Math.max(i, 0), order.length - 1)];
+    }
+    return stepTab(order, cur, dir);
   }
 
   /** The one selected item, a node or a line, or undefined with none or several. */
@@ -455,8 +519,13 @@ export class SvgRenderer implements DiagramRenderer {
 
   /** Select an item of the Tab order, bring it into view and say it. */
   private goToItem(id: string): void {
+    this.ia.flushNudge(); // before the selection changes, so that its result names what was moved
     if (this.vm?.edges.some((e) => e.id === id) && !this.vm.nodes.some((n) => n.id === id)) this.selectEdge(id);
-    else { this.ia.flushNudge(); this.ia.setSelection([id]); }
+    else {
+      // The same node again, or one that is selected with lines, a frame part or a row: the interaction sees no change, but this one item is what the user asked for.
+      if (this.ia.selection.length === 1 && this.ia.selection[0] === id) { this.selectNodes([id]); this.announceSelection([id]); this.cb.onSelection([id]); }
+      else this.ia.setSelection([id]);
+    }
     this.revealIds([id]);
   }
 
@@ -474,14 +543,14 @@ export class SvgRenderer implements DiagramRenderer {
     switch (a) {
       case "next": case "prev": case "first": case "last": {
         const order = this.itemOrder();
-        const to = a === "first" ? order[0] : a === "last" ? order[order.length - 1] : stepTab(order, this.currentItem(), a === "next" ? 1 : -1);
+        const to = a === "first" ? order[0] : a === "last" ? order[order.length - 1] : this.stepItem(order, a === "next" ? 1 : -1);
         if (to === undefined) acted = false;
         else this.goToItem(to);
         break;
       }
       case "zoomIn": this.zoomBy(1.25); say(`Zoom ${pct()}`); break;
       case "zoomOut": this.zoomBy(0.8); say(`Zoom ${pct()}`); break;
-      case "fit": this.fit(); say(`Fit, ${pct()}`); break;
+      case "fit": this.fit(); say(`Diagram fitted, zoom ${pct()}`); break;
       case "actual": this.zoomBy(1 / this.view.k); say("Zoom 100%"); break;
       case "menu": {
         const line = this.currentItem();
@@ -765,6 +834,7 @@ export class SvgRenderer implements DiagramRenderer {
     this.lassoEdges = new Set(edgeIds);
     this.repaint();
     this.tools.setSelection(this.vm, this.ia.selection);
+    this.announceSelection([...this.ia.selection, ...edgeIds]);
     this.cb.onSelection([...this.ia.selection, ...edgeIds]);
   }
 
@@ -1050,7 +1120,10 @@ export class SvgRenderer implements DiagramRenderer {
     this.hostSelecting = true;
     try { this.selectNodes(ids); } finally { this.hostSelecting = false; }
     if (reveal) this.revealIds(ids);
-    if (focus) this.svg.focus({ preventScroll: true });
+    if (!focus) return;
+    this.svg.focus({ preventScroll: true });
+    // The user is taken here (Open Inside, Go Up, a row of Properties): say where. A selection that only follows another view is not said (D195).
+    if (this.vm) announcer().settle(selectionAnnouncement(this.vm, this.itemOrder(), ids));
   }
 
   /** Screen box of an item (a node or a line), or undefined when it is not drawn. */
@@ -1078,7 +1151,14 @@ export class SvgRenderer implements DiagramRenderer {
     const boxes = ids.map((id) => this.screenBox(id)).filter((b): b is Rect => b !== undefined);
     if (!boxes.length) return void this.fit();
     const item = { left: Math.min(...boxes.map((b) => b.left)), top: Math.min(...boxes.map((b) => b.top)), right: Math.max(...boxes.map((b) => b.right)), bottom: Math.max(...boxes.map((b) => b.bottom)) };
-    const { dx, dy } = panToReveal(item, this.freeRect(), Math.max(4, GRID * this.view.k));
+    const free = this.freeRect();
+    // A line longer than the free area: the corner of its box may be empty, so its start is shown.
+    const start = ids.length === 1 && this.nodeBox(ids[0]!) === undefined ? this.drawn.routes.get(ids[0]!)?.[0] : undefined;
+    if (start && (item.right - item.left > free.right - free.left || item.bottom - item.top > free.bottom - free.top)) {
+      const x = start.x * this.view.k + this.view.x, y = start.y * this.view.k + this.view.y;
+      Object.assign(item, { left: x, right: x, top: y, bottom: y });
+    }
+    const { dx, dy } = panToReveal(item, free, Math.max(4, GRID * this.view.k));
     if (!dx && !dy) return;
     this.autoFit = false;
     this.setView({ k: this.view.k, x: this.view.x + dx, y: this.view.y + dy });
@@ -1126,7 +1206,7 @@ export class SvgRenderer implements DiagramRenderer {
     el.append(input, status, mk("\u2191", "Previous match (Shift+Enter)", -1), mk("\u2193", "Next match (Enter)", 1));
     const box = { el, input, status, matches: [] as string[], current: -1 };
     this.findBox = box;
-    input.addEventListener("input", () => { box.matches = findMatches(this.findable(), input.value); box.current = -1; status.textContent = findStatus(box.matches.length, -1, input.value); });
+    input.addEventListener("input", () => { box.matches = findMatches(this.findable(), input.value); box.current = -1; status.textContent = findStatus(box.matches.length, -1, input.value); announcer().settle(findCount(box.matches.length, input.value), 500); });
     input.addEventListener("keydown", (e) => {
       e.stopPropagation();
       const a = findKeyAction(e);
@@ -1158,8 +1238,10 @@ export class SvgRenderer implements DiagramRenderer {
     f.current = stepMatch(f.matches.length, f.current, dir);
     f.status.textContent = findStatus(f.matches.length, f.current, f.input.value);
     const id = f.matches[f.current];
-    if (id === undefined) return;
+    if (id === undefined) return announcer().settle(f.status.textContent ?? "");
     this.select([id]);
+    const found = this.vm?.nodes.find((n) => n.id === id);
+    if (found) announcer().settle(`${nodeName(found)}, match ${f.current + 1} of ${f.matches.length}`);
     const box = this.nodeBox(id);
     if (!box) return;
     this.autoFit = false;
@@ -1267,6 +1349,7 @@ export class SvgRenderer implements DiagramRenderer {
     this.lassoEdges = lines;
     this.repaint();
     this.tools.setSelection(this.vm, this.ia.selection);
+    this.announceSelection([...this.ia.selection, ...lines]);
     this.cb.onSelection([...this.ia.selection, ...lines]);
   }
 
@@ -1422,10 +1505,11 @@ export class SvgRenderer implements DiagramRenderer {
       if (e.key === "Escape" && this.editor) { this.editor.cancel(); e.preventDefault(); return; }
       if (e.key === "Escape" && (this.cg || this.quick)) { this.cancelConnect(); e.preventDefault(); return; }
       if (e.key === "Escape" && this.cancelLineGesture()) { e.preventDefault(); return; }
-      if (e.key === "Escape" && !this.tool && this.selectedEdge !== undefined) { this.selectedEdge = undefined; this.repaint(); this.tools.setSelection(this.vm, this.ia.selection); }
+      if (e.key === "Escape" && !this.tool && this.selectedEdge !== undefined) { this.selectedEdge = undefined; this.repaint(); this.tools.setSelection(this.vm, this.ia.selection); this.cb.onSelection([...this.ia.selection]); if (!this.ia.selection.length) announcer().settle("nothing selected"); }
       if (e.key === "Escape" && this.tool) { this.setTool(undefined); e.preventDefault(); return; }
       if (e.key === "Enter" && !e.ctrlKey && !e.metaKey && !e.altKey && this.drillKey(e)) return;
       if (this.canvasKey(e)) return;
+      if (e.key === "Escape" && this.ia.selection.length > 0 && !this.ia.busy) announcer().settle("nothing selected");
       if (e.altKey && e.key === "Delete" && !this.editor && !(e.target instanceof HTMLInputElement) && !(e.target instanceof HTMLTextAreaElement)) {
         const ids = this.selectedEdge !== undefined ? [this.selectedEdge] : [...this.ia.selection];
         if (ids.length) this.cb.onModel({ kind: "deleteFromModel", ids, impact: true });
@@ -2652,7 +2736,7 @@ export class SvgRenderer implements DiagramRenderer {
   // ---- metrics and export ----------------------------------------------------------------
 
   /** Draws the scene again (a view option such as line hops changed). */
-  redraw(): void { this.repaint(); }
+  redraw(): void { this.built = undefined; this.repaint(); }
 
   /** The route of a line as it is on the screen, after every drawing pass (issue 873). */
   drawnRoute(id: string): readonly Pt[] | undefined { return this.drawn.routes.get(id); }

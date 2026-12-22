@@ -1,7 +1,8 @@
 /**
  * The live region of a webview (D195): one visually hidden `role="status"` element per document that says what happened without moving focus.
  * An identical text is made distinct so that it is spoken again; a repeat within `REPEAT_MS` (a held key, a drag) is dropped, and
- * `settle` waits for a burst to end so that only the last text is spoken. No `vscode` import.
+ * `settle` waits for a burst to end so that only the last text is spoken. A result that arrives while a selection waits is said together
+ * with it, so neither replaces the other. No `vscode` import.
  */
 
 export const REPEAT_MS = 400;
@@ -22,7 +23,7 @@ export class Announcer {
   private lastText = "";
   private lastAt = -Infinity;
   private flip = false;
-  private pending: { id: unknown } | undefined;
+  private pending: { id: unknown; text: string; weak: boolean } | undefined;
   private listener: ((text: string) => void) | undefined;
 
   constructor(private readonly region: RegionEl, private readonly timers: Timers = realTimers) {}
@@ -35,9 +36,11 @@ export class Announcer {
 
   /** Say `text` now. Empty text is ignored; the same text again within `REPEAT_MS` is dropped. `force` skips that check (a refusal the user caused again). */
   say(text: string, force = false): void {
-    const t = text.trim();
+    let t = text.trim();
     if (!t) return;
+    const waiting = this.pending;
     this.cancelPending();
+    if (waiting && !waiting.weak && waiting.text !== t) t = `${t.replace(/\.$/, "")}. ${waiting.text}`;
     const now = this.timers.now();
     if (!force && t === this.lastText && now - this.lastAt < REPEAT_MS) return;
     this.flip = t === this.lastText ? !this.flip : false;
@@ -47,11 +50,16 @@ export class Announcer {
     this.listener?.(t);
   }
 
-  /** Say `text` after `ms` without another call; a later call replaces it. For selections that follow each other as a key repeats. */
-  settle(text: string, ms = SETTLE_MS): void {
+  /**
+   * Say `text` after `ms` without another call; a later call replaces it. For selections that follow each other as a key repeats.
+   * `weak`: a text that only stands in for a better one (a refusal without its reason): anything said in the meantime replaces it.
+   */
+  settle(text: string, ms = SETTLE_MS, weak = false): void {
+    const t = text.trim();
+    if (!t || (weak && this.pending && !this.pending.weak)) return;
     this.cancelPending();
-    const slot = { id: undefined as unknown };
-    slot.id = this.timers.setTimeout(() => { if (this.pending === slot) { this.pending = undefined; this.say(text); } }, ms);
+    const slot = { id: undefined as unknown, text: t, weak };
+    slot.id = this.timers.setTimeout(() => { if (this.pending === slot) { this.pending = undefined; this.say(t); } }, ms);
     this.pending = slot;
   }
 

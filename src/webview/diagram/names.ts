@@ -1,18 +1,6 @@
-/** Accessible names and announcements of the items of a diagram (D194, D195). Pure: no DOM, no `vscode`. */
-import type { DiagramEdit } from "../../diagram/protocol.js";
-import type { ViewModel, VmEdge, VmNode } from "../../diagram/view-model.js";
-import { nodeName } from "./svg.js";
-
-const shortName = (n: VmNode | undefined, fallback: string): string => n?.props?.name ?? n?.label ?? fallback;
-
-/** "<kind> <label> from <source> to <target>": what a screen reader says for a line. */
-export function edgeName(e: VmEdge, nodes: readonly VmNode[] | ReadonlyMap<string, VmNode>): string {
-  const find = (id: string) => (nodes instanceof Map ? nodes.get(id) : (nodes as readonly VmNode[]).find((n) => n.id === id));
-  const kind = e.style === "generic" ? e.elementKind ?? "relationship" : e.style;
-  const from = shortName(find(e.source), e.source);
-  const to = shortName(find(e.target), e.target);
-  return `${kind}${e.label ? ` ${e.label}` : ""} from ${from} to ${to}`;
-}
+/** Announcements of the selection (D195). Pure: no DOM, no `vscode`. */
+import { countItems, edgeName, nodeName } from "../../diagram/spoken.js";
+import type { ViewModel } from "../../diagram/view-model.js";
 
 /** The lines that start or end at a node. */
 export function lineCount(vm: ViewModel, id: string): number {
@@ -26,25 +14,26 @@ export function itemAnnouncement(vm: ViewModel, order: readonly string[], id: st
   const at = order.indexOf(id);
   const pos = at >= 0 ? `, ${at + 1} of ${order.length}` : "";
   const node = vm.nodes.find((n) => n.id === id);
-  if (node) return `${nodeName(node)}${pos}, ${lines(lineCount(vm, id))}`;
+  if (node) return `${nodeName(node)}${node.inherited ? ", inherited" : ""}${pos}, ${lines(lineCount(vm, id))}`;
   const edge = vm.edges.find((e) => e.id === id);
   return edge ? `${edgeName(edge, vm.nodes)}${pos}` : "";
 }
 
-/** The announcement for a whole selection: the item itself, or the count. */
+/** The announcement for a whole selection: the item itself, or what is selected in numbers. */
 export function selectionAnnouncement(vm: ViewModel, order: readonly string[], ids: readonly string[]): string {
   if (ids.length === 0) return "";
   if (ids.length === 1) return itemAnnouncement(vm, order, ids[0]!);
-  return `${ids.length} selected`;
+  return `${countItems(vm, ids)} selected`;
 }
 
-/** What a layout edit is called when it is announced: "Move done", "Move was not applied" (D195). */
-export function editName(edit: DiagramEdit): string {
-  switch (edit.kind) {
-    case "layout": case "edgeLayout": return edit.label;
-    case "remove": return "Remove from diagram";
-    case "autoLayout": return "Layout";
-    case "compartments": case "style": return "Style";
-    case "frameText": return "Frame text";
-  }
+/** What to say when a redraw that the user did not cause changed what is selected: an item that went away, or the one item under a new name. */
+export function selectionChange(before: ViewModel, now: ViewModel, selected: readonly string[]): string {
+  const left = (id: string) => now.nodes.some((n) => n.id === id) || now.edges.some((e) => e.id === id);
+  const gone = selected.filter((id) => !left(id));
+  const name = (vm: ViewModel, id: string) => { const n = vm.nodes.find((x) => x.id === id), e = vm.edges.find((x) => x.id === id); return n ? nodeName(n) : e ? edgeName(e, vm.nodes) : ""; };
+  if (gone.length === 1) return `${name(before, gone[0]!)} is no longer on the diagram`;
+  if (gone.length) return `${countItems(before, gone)} are no longer on the diagram`;
+  if (selected.length !== 1) return "";
+  const was = name(before, selected[0]!), is = name(now, selected[0]!);
+  return was === is || !was ? "" : `${was} is now ${is}`;
 }

@@ -8,6 +8,7 @@ import {
   FONT_FAMILY, FONT_SIZE, SMALL_SIZE, TAB_PAD, absoluteBoxes, boundsOf, describeBox, diamondPoints, headPoints, tabWidth,
   type Box, type Measure, type Pt, type TextStyle,
 } from "./geometry.js";
+import { nodeName } from "../../diagram/spoken.js";
 import { HANDLES, handleBoxes } from "./interaction.js";
 import { laidOutLabel, labelHandleBoxes, LABEL_LINE, type LabelLayout } from "./labels.js";
 import { drawnCrossings, hopsEnabled, hopsOf, hoppedPath, type Crossing } from "./crossings.js";
@@ -102,12 +103,6 @@ function text(o: SvgOptions, x: number, y: number, s: string, style: TextStyle, 
   const weight = style === "bold" || nodeStyle?.bold ? ' font-weight="bold"' : "";
   const slant = style === "italic" ? ' font-style="italic"' : "";
   return `<text x="${f(x)}" y="${f(y)}" font-size="${size}"${weight}${slant} text-anchor="${anchor}"${paint(o, role, "none")}>${esc(s)}</text>`;
-}
-
-/** Accessible name of a node: its kind and label. */
-export function nodeName(n: VmNode): string {
-  const kind = n.keyword ? n.keyword.replace(/[«»]/g, "") : n.shape === "package" ? "package" : n.shape;
-  return `${kind} ${n.label}`.trim();
 }
 
 /** The hover tooltip of a node: why an inherited element cannot be edited here, and the full description. */
@@ -261,6 +256,11 @@ export function fanRoute(pts: Pt[], n: number, src: Box, tgt: Box, step = 16): P
   return out;
 }
 
+/** The highlight of a selected line, drawn under it. */
+export function highlightSvg(pts: readonly Pt[], o: SvgOptions): string {
+  return `<polyline data-highlight="true" points="${pts.map((p) => `${f(p.x)},${f(p.y)}`).join(" ")}" stroke-width="8" stroke-opacity="0.35" stroke-linecap="round" stroke-linejoin="round"${paint(o, "none", "sel")}/>`;
+}
+
 /** The least gap between the parallel risers of compositions from one whole (issue 275). */
 const RISER_GAP = 16;
 const DASHED = new Set(["typing", "satisfy", "verify", "derivation", "flow", "include", "dependency", "allocation"]);
@@ -274,7 +274,7 @@ function drawEdge(e: VmEdge, pts: Pt[], o: SvgOptions, label: Box | undefined, l
   const before = pts[pts.length - 2] ?? first;
   const dashed = DASHED.has(e.style) || e.style in PATTERNS || !e.resolved || e.reply === true;
   const roleLine: Role = e.resolved ? "edge" : "warn";
-  let g = `<g data-edge="${esc(e.id)}" data-style="${e.style}"${e.order !== undefined ? ` data-order="${e.order}"` : ""}${e.unordered ? ' data-unordered="true"' : ""}${e.reply ? ' data-reply="true"' : ""}${selected ? ' data-selected="true"' : ""}${merged ? ' data-merged="true"' : ""}>${selected ? `<polyline data-highlight="true" points="${hl.map((p) => `${f(p.x)},${f(p.y)}`).join(" ")}" stroke-width="8" stroke-opacity="0.35" stroke-linecap="round" stroke-linejoin="round"${paint(o, "none", "sel")}/>` : ""}${hops.length ? `<path data-hops="${hops.length}" d="${hoppedPath(pts, hops)}"` : `<polyline points="${pts.map((p) => `${f(p.x)},${f(p.y)}`).join(" ")}"`}${dashed ? ` stroke-dasharray="${PATTERNS[e.style] ?? "6 4"}"` : ""}${paint(o, "none", roleLine)}/>`;
+  let g = `<g data-edge="${esc(e.id)}" data-style="${e.style}"${e.order !== undefined ? ` data-order="${e.order}"` : ""}${e.unordered ? ' data-unordered="true"' : ""}${e.reply ? ' data-reply="true"' : ""}${selected ? ' data-selected="true"' : ""}${merged ? ' data-merged="true"' : ""}>${selected ? highlightSvg(hl, o) : ""}${hops.length ? `<path data-hops="${hops.length}" d="${hoppedPath(pts, hops)}"` : `<polyline points="${pts.map((p) => `${f(p.x)},${f(p.y)}`).join(" ")}"`}${dashed ? ` stroke-dasharray="${PATTERNS[e.style] ?? "6 4"}"` : ""}${paint(o, "none", roleLine)}/>`;
   // Drawn on the line it is merged with: only its selection highlight is its own.
   if (merged) return g.slice(0, Math.max(g.lastIndexOf("<polyline points="), g.lastIndexOf("<path data-hops="))) + "</g>";
   const poly = (ps: Pt[], fill: Role | "none") => `<polygon points="${ps.map((p) => `${f(p.x)},${f(p.y)}`).join(" ")}"${paint(o, fill, roleLine)}/>`;

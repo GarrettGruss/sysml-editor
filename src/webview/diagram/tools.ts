@@ -471,11 +471,11 @@ export class Tools {
     this.list.replaceChildren(...items.map((i) => { const o = el("option"); o.value = i.qualifiedName; o.label = i.name + (i.library ? " (library)" : ""); return o; }));
   }
 
-  notice(message: string): void {
+  notice(message: string, quiet = false): void {
     this.noticeLine.textContent = message;
     this.noticeLine.hidden = message === "";
-    // One path for the visible and the spoken notice (D195).
-    if (message !== "") announcer().say(message);
+    // One path for the visible and the spoken notice (D195); quiet in a second view of the diagram, or it is heard twice.
+    if (message !== "" && !quiet) announcer().say(message);
   }
 
   /** A refused edit, with "Go to Definition" for an inherited element, as a refused delete offers it. */

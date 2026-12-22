@@ -155,7 +155,12 @@ export type HostToWebview =
   /** The answer to `nameCheck`: why the name cannot be used (absent: fine), and the default name of the kind. */
   | { type: "nameCheckResult"; requestId: number; problem?: string; suggested?: string }
   /** A model edit was refused or failed; shown in the properties panel as well as in a notification. */
-  | { type: "notice"; message: string }
+  | { type: "notice"; message: string; /** Shown but not spoken: another view of this diagram speaks it. */ quiet?: boolean }
+  /**
+   * What the user just did from this page (a model edit, a command, Undo or Redo) is done: `text` says it for a screen reader (D195). Sent only to the
+   * view the user acted in, never for an edit made elsewhere.
+   */
+  | { type: "editDone"; text: string }
   /** The host did not apply the last diagram edit (stale or refused): the webview draws the committed state again. */
   | { type: "editRejected" }
   /** The host applied the last diagram edit; sent after any render it caused, so a preview is dropped even when the drawing did not change. */
