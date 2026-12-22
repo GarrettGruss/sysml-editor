@@ -225,11 +225,11 @@ Activating a row of the outline SHALL select that node or line in the diagram an
 - **THEN** that line is selected in the diagram and in view
 
 ### Requirement: Relationships in Properties
-Below its fields, the diagram editor's Properties panel SHALL group the relationships of the selected element as Connections, Flows, Typed by, Satisfies and Shown in, in this order.
+Below its fields, the diagram editor's Properties panel SHALL group the relationships of the selected element as Connected to, Flows, Typed by, Satisfies and Shown in, in this order.
 
 #### Scenario: Groups
 - **WHEN** the selected part has a connection, a type and satisfies a requirement
-- **THEN** the groups Connections, Typed by, Satisfies and Shown in are listed in this order, and no empty group is
+- **THEN** the groups Connected to, Typed by, Satisfies and Shown in are listed in this order, and no empty group is
 
 #### Scenario: Row opens the other end
 - **WHEN** the user activates a Satisfies row whose requirement is only on another diagram

@@ -26,5 +26,5 @@ The only written accessibility requirement is "Theme and accessibility" in the d
 ## Impact
 
 - `src/webview/diagram/*`, `src/webview/shared/*`, `src/webview/requirements/*`, `src/webview/markdown/preview.ts`, `src/diagram/{outline,connections,commands,protocol,diagram-editor}.ts`, `src/tree/`, `src/agent-tools/ui-tools.ts`, `package.json` (commands, view, devDependency), `test/integration/`, `docs/`, `media/walkthroughs/`.
-- Depends on `add-diagram-drill-down` for Enter and Shift+Enter and for the Connections and Flows groups of Properties.
+- Depends on `add-diagram-drill-down` for Enter and Shift+Enter and for the Connected to and Flows groups of Properties.
 - Decisions D192 to D205. Milestone v0.14.0. No change to file formats or the Rust core.

@@ -82,8 +82,8 @@ table{border-collapse:collapse;margin-top:8px}td,th{border:1px solid #3c3c3c;pad
 <rect class="n" x="30" y="90" width="90" height="46" rx="8"/><text class="t" x="75" y="117">intake</text><rect class="n" x="220" y="90" width="90" height="46" rx="8"/><text class="t" x="265" y="117">console</text><path class="l" d="M120 113H220M8 113H30M310 113H338"/>
 <rect class="p" x="2" y="107" width="12" height="12"/><rect class="p" x="332" y="107" width="12" height="12"/>
 <rect class="menu" x="352" y="40" width="188" height="160" rx="3"/><text class="mis" x="362" y="58">centre : DispatchCentre</text><text class="mk2" x="362" y="72">This diagram</text>
-<text class="mk2" x="362" y="94">Connections outside this diagram</text><text class="crumbl" x="362" y="114">calls</text><text class="mk2" x="400" y="114">via reportLink</text><text class="crumbl" x="362" y="134">units</text><text class="mk2" x="400" y="134">via radioLink</text><text class="crumbl" x="362" y="154">map</text><text class="mk2" x="400" y="154">via mapFeed</text></svg>
-<figcaption>The path and both buttons sit above the canvas. With nothing selected, Properties lists what the element connects to outside; each row is a button. With a part selected it says what is inside (the file, "a new, unsaved one" or "nothing inside") and lists that part's connections. The unsaved notice has a <b>Save</b> button.</figcaption></figure>
+<text class="mk2" x="362" y="94">Connected to, outside this diagram</text><text class="crumbl" x="362" y="114">calls</text><text class="mk2" x="400" y="114">via reportLink</text><text class="crumbl" x="362" y="134">units</text><text class="mk2" x="400" y="134">via radioLink</text><text class="crumbl" x="362" y="154">map</text><text class="mk2" x="400" y="154">via mapFeed</text></svg>
+<figcaption>The path and both buttons sit above the canvas. With nothing selected, Properties lists what the element connects to outside; each row is a button. With a part selected it says what is inside (the file, "a new, unsaved one" or "nothing inside") and lists what that part is connected to. The unsaved notice has a <b>Save</b> button.</figcaption></figure>
 </div>
 
 <h2>4. What opens</h2>
@@ -91,7 +91,7 @@ table{border-collapse:collapse;margin-top:8px}td,th{border:1px solid #3c3c3c;pad
 <tr><td>The element has one diagram</td><td>That diagram opens.</td></tr>
 <tr><td>Only its definition has one (a usage)</td><td>The definition's diagram opens. The path still shows the usage you came from.</td></tr>
 <tr><td>Several</td><td>A chooser lists them with their kind, and a New diagram entry.</td></tr>
-<tr><td>None</td><td>A new, unsaved diagram of a suitable kind opens, rooted at the definition unless the usage has members of its own. No file is written until you save.</td></tr>
+<tr><td>None</td><td>A new, unsaved diagram of a suitable kind opens, of the element itself. A usage shows its inherited members, which can be changed only in the definition. No file is written until you save.</td></tr>
 <tr><td>Nothing is inside the element</td><td>It stays selected and the editor says so.</td></tr>
 <tr><td>Go Up</td><td>The element you came from is selected and in view.</td></tr>
 <tr><td>Export an image</td><td>The marker and the path are left out. They are not SysML notation.</td></tr>

@@ -115,7 +115,7 @@ One function in the renderer pans the smallest distance that shows the item with
 A pure module next to `src/diagram/describe.ts` builds the outline model (nodes nested as drawn, each with its lines from both ends, unresolved marked) from the view model with no `vscode` import. A native tree in its own view "Diagram Outline" (`sysmlDiagramOutline`, SysML container, shown while a diagram is active) shows it for the active diagram (decided: not a branch of the Model view, which shows the model and not this diagram); the Markdown preview calls the same function for its text summary. Selecting a row posts the item id to the diagram editor, which selects it and brings it into view (D196). It is a list, not a second renderer.
 
 ### D198: Relationships in Properties
-Groups in order (decided): Connections, Flows, Typed by, Satisfies, Shown in. The first two and the row component come from `add-diagram-drill-down` (D188). Rows for Typed by and Satisfies come from `relatedElements` (`src/diagram/related.ts`), and for Shown in from `shownIn` (`src/diagram/shown-in.ts`) without the open diagram. `relatedElements` reports typing and satisfy in both directions; Typed by lists only the definitions of a usage, and Satisfies only the requirements the element satisfies. A group without rows is left out. The "Inside" text of D188 stays above the groups.
+Groups in order (decided): Connected to, Flows, Typed by, Satisfies, Shown in. The first two and the row component come from `add-diagram-drill-down` (D188). Rows for Typed by and Satisfies come from `relatedElements` (`src/diagram/related.ts`), and for Shown in from `shownIn` (`src/diagram/shown-in.ts`) without the open diagram. `relatedElements` reports typing and satisfy in both directions; Typed by lists only the definitions of a usage, and Satisfies only the requirements the element satisfies. A group without rows is left out. The "Inside" text of D188 stays above the groups.
 
 ### D199: Panels
 Two toggle buttons in the toolbar and the commands `sysml.diagram.togglePalette` and `sysml.diagram.toggleProperties`. The inner edge of each panel is a focusable `role="separator"` with `aria-valuenow`, moved with the arrow keys (Shift for larger steps). Visibility and width are kept in the webview state (`PanelState` in `main.ts`), not in the file. The panels start hidden when they would leave less than 400 px (TBR) of canvas; that is not stored as the user's choice. Notices are shown inside Properties today (`tools.notice`); with that panel hidden they are shown over the canvas.
@@ -138,12 +138,12 @@ Development dependency only, MPL-2.0 (`npm view axe-core license` returned `MPL-
 Unit tests for names, announcements, outline and key handling (Vitest). Integration: axe in each webview in the four theme kinds, set through `workbench.colorTheme` as the existing theme tests do, and one keyboard-only scenario. axe is evaluated in the webview over the DevTools connection that the pointer tests use (`test/integration/pointer.ts`), so the content security policy of the webviews and the shipped code do not change. Key events go the same way, so that VS Code's own key handling takes part. CI runs the suites; on the maintainer's machine only one runs at a time.
 
 ### D205: Screen reader record
-NVDA (Windows) and Orca (Linux) are tested on a real build: selection by Tab, an edit, a refusal, browse mode in the Document view. Issue #875 asks for this before the live region. A person must do it; an agent cannot. The live region is built without waiting, because 4.1.3 requires it whatever the test shows; the test decides whether it is enough (D195). Results go to `docs/accessibility.md`. All statements here about what a screen reader says are inferred and TBR until then.
+NVDA (Windows) and Orca (Linux) are tested on a real build: selection by Tab, an edit, a refusal, browse mode in the Document view. Issue #875 asks for this before the live region. A person must do it; an agent cannot. The live region is built without waiting, because 4.1.3 requires it whatever the test shows; the test decides whether it is enough (D195). The test blocks no task group (decided). Results go to `docs/accessibility.md`. All statements here about what a screen reader says are inferred and TBR until then.
 
 ## Decided by the lead (2026-12-21)
 
 1. The outline has its own view, "Diagram Outline" (D197).
-2. Relationship groups in Properties: Connections, Flows, Typed by, Satisfies, Shown in (D198).
+2. Relationship groups in Properties: Connected to, Flows, Typed by, Satisfies, Shown in (D198).
 3. Shift+Space adds to the selection, and a menu command does the same (D193).
 
 ## Risks

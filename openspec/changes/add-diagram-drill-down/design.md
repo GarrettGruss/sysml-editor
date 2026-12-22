@@ -11,7 +11,7 @@ Decision numbers continue after D181 (the highest used under `openspec/`). Sourc
 - `showInDiagram` in `src/diagram/commands.ts` finds diagrams that *show* an element (`DiagramFileIndex.showing`) and opens one with `openAndSelect` (`diagram-editor.ts`). `shownInList` does the same with `shownIn` and adds the requirements tables. Neither finds diagrams *about* an element. `sysml_shown_in` (Rust, `crates/sysml-core/src/tools/diagram_tools.rs`) answers the "shows" question for agents and does not change.
 - `newDiagram` in `commands.ts` asks for a kind, chooses a free file name beside the element's file, builds the document with `createDiagram` and calls `deps.diagrams.openNew(uri, text)`, which keeps it in memory until the user saves (D37).
 - `diagramKindsFor` (`src/diagram/create.ts`) lists `general` first, then `interconnection` for structure, then always `requirements`, then the behaviour kinds. "The first kind after general" is therefore `requirements` for an action or a state, so it cannot be used as the default.
-- `createDiagram` draws the root and the members the root itself *owns*. A diagram rooted at a usage without members of its own would be empty.
+- `createDiagram` draws the root and the members the root itself *owns*, so a diagram rooted at a usage without members of its own shows them only as compartment lines, not as nodes. `setMembers` (`src/diagram/related.ts`) can add inherited parts and ports with their lines, but not inherited steps or states.
 - `DiagramFileIndex` parses files lazily; `DiagramFiles` (`commands.ts`) keeps it current with a file watcher but reports no changes. `openDocuments()` gives the content of open diagrams, unsaved ones included.
 - `NavHistory` keeps Back and Forward per editor group, in memory. `navigate` skips and forgets an entry whose file does not exist, so today it forgets an unsaved diagram.
 - `openAndSelect` selects; it neither scrolls nor focuses the canvas.
@@ -32,13 +32,21 @@ The *definition* of a usage is the first user-defined definition (not in a libra
 | Else E is a usage and diagrams are rooted at its definition | These are the candidates |
 | One candidate | It opens |
 | Several candidates | A list: file, kind, last "New diagram…", which asks for the kind as New Diagram… does and uses the candidates' root |
-| None, and E or its definition has a member that a diagram can show, own or inherited from a user-defined definition | A new unsaved diagram |
+| None, and E has a member that a diagram can show, own or inherited from a user-defined definition | A new unsaved diagram rooted at E |
 | None, and nothing inside | E stays selected; "Nothing is inside <name>" |
 | E unresolved | It stays selected; the message says it cannot be resolved |
 
-**Root of a new diagram (decided).** The definition, so that one diagram serves every usage and its contents can be edited (a usage cannot change what it inherits). The usage itself when it has no user-defined definition or declares members of its own; redefinitions count as members, documentation and comments do not. If the definition already has a diagram, that diagram opens even when the usage declares members, as approved; New Diagram… can still make one of the usage. The mockup's unsaved example shows the frame title `«part» calls : CallHandlingSystem`; under this rule the frame names the definition, `«part def» CallHandlingSystem`, and the path still shows `calls`.
+**Root of a new diagram (decided).** E itself, also when E is a usage, as the approved mockup shows (`«part» calls : CallHandlingSystem`). What the user then sees and can do:
 
-**Kind of a new diagram (decided).** Taken from the root:
+- The members that E inherits are drawn as nodes, marked as inherited, with the lines between them; E's own members are drawn beside them.
+- Inherited members cannot be renamed, retyped or deleted here; the refusal offers Go to Definition (requirement "Inherited features are read-only").
+- New members go into the body of E and leave the definition and its other usages alone.
+
+`createDiagram` gets an option for this (`inherited`), for the four kinds below; only Open Inside sets it, so New Diagram… and the agent tools keep their result. Inherited members of library definitions are left out.
+
+*Alternative considered:* rooted at the definition, so that one diagram serves every usage and its contents can be edited. Rejected because the approved mockup shows the usage, and the user would land on another element than the one opened. A user who wants a shared diagram makes one of the definition with New Diagram…; Open Inside then finds it for every usage without a diagram of its own.
+
+**Kind of a new diagram (decided).** Taken from E:
 
 | Root | Kind |
 |---|---|
@@ -78,10 +86,10 @@ The marker is the approved shape, a small square inside a square, at the node's 
 
 The host sends marker ids, path, parent and unsaved state in a new message `inside`, not in `render`: finding them reads every diagram file once, and the drawing must not wait for that (see `add-diagram-open-budget`). It is sent after the first drawing and when `DiagramFiles`, an open diagram or the model changes.
 
-### D188: Connections in Properties
+### D188: Connected to and Flows in Properties
 Ports stay on the frame in standard notation; no extra symbols are drawn. The host answers a selection with a `relations` message built from `relatedElements` (`src/diagram/related.ts`, kinds `connection` and `flow`), so the panel does not search the model. That function walks the whole model, so it runs once per settled selection and is cached by model revision.
 
-Groups: "Inside" (what Open Inside would do), "Connections" and "Flows"; a group without rows is left out. The mockup calls the list "Connected to"; the lead's decision on group names for #879 (Connections, Flows, Typed by, Satisfies, Shown in) replaces that title, and `add-accessibility-requirements` (D198) adds the last three groups. With nothing selected, the groups list what lies outside: for a diagram with an origin, the connections of the opened usage; else those of the root.
+Groups: "Inside" (what Open Inside would do), "Connected to" (the title in the mockup) and "Flows"; a group without rows is left out. `add-accessibility-requirements` (D198) adds Typed by, Satisfies and Shown in. With nothing selected, the titles are "Connected to, outside this diagram" and "Flows, outside this diagram", and the groups list what lies outside: for a diagram with an origin, the connections of the opened usage; else those of the root.
 
 A row selects the other end when it is on the diagram. Otherwise it opens the origin diagram if that shows it, else the diagram that shows it (`showing`), with the list of Show in Diagram when there are several.
 

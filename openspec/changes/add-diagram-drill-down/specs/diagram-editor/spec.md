@@ -42,19 +42,34 @@ When Open Inside finds no diagram and the element has something inside, it SHALL
 - **THEN** that unsaved diagram is shown and no second one is made
 
 ### Requirement: Root of a new diagram
-A new diagram made by Open Inside for a usage SHALL have the usage's definition as its root. When the usage has no user-defined definition, or declares members of its own, the root SHALL be the usage.
+The root of a new diagram made by Open Inside SHALL be the element that was opened, also when it is a usage.
 
-#### Scenario: One diagram for every usage
-- **WHEN** `calls : CallHandlingSystem` declares no members, no diagram exists for either, and the user runs Open Inside on `calls` and saves
-- **THEN** the root of the diagram is `CallHandlingSystem`, and Open Inside on another usage of `CallHandlingSystem` opens the same diagram
+#### Scenario: Usage without a diagram
+- **WHEN** `calls : CallHandlingSystem` and its definition have no diagram and the user runs Open Inside on `calls`
+- **THEN** the new diagram has `calls` as its root and shows it as `«part» calls : CallHandlingSystem`
 
-#### Scenario: Usage with its own members
-- **WHEN** the usage declares a part of its own and no diagram exists for it or its definition
-- **THEN** the root of the new diagram is the usage
+#### Scenario: Saved diagram belongs to the usage
+- **WHEN** the user saves that diagram and runs Open Inside on another usage of `CallHandlingSystem`
+- **THEN** the diagram of `calls` does not open, and a new unsaved diagram of the other usage does
 
-#### Scenario: Library definition
-- **WHEN** the usage is typed only by a standard library definition and declares members
-- **THEN** the root of the new diagram is the usage
+### Requirement: Inherited members in a new diagram
+A new diagram made by Open Inside for a usage SHALL show the members that the usage inherits from its user-defined definition, drawn as inherited, together with the usage's own members and the lines between the members shown.
+
+#### Scenario: Usage without members of its own
+- **WHEN** `calls` declares nothing, `CallHandlingSystem` owns `queue` and `recorder` connected by `audio`, and the user runs Open Inside on `calls`
+- **THEN** the new diagram shows `queue` and `recorder` as inherited, and the line `audio`
+
+#### Scenario: Action usage
+- **WHEN** an action usage declares no steps, its definition owns two steps in succession, and neither has a diagram
+- **THEN** the new Action Flow View shows both steps as inherited, and the succession
+
+#### Scenario: Inherited member cannot be changed here
+- **WHEN** the user renames the inherited `queue` in the diagram of `calls`
+- **THEN** the rename is refused and the refusal offers "Go to Definition"
+
+#### Scenario: New member goes to the usage
+- **WHEN** the user places a part `logger` on the empty canvas of the diagram of `calls`
+- **THEN** `part logger;` is written in the body of `calls` and `CallHandlingSystem` is unchanged
 
 ### Requirement: Unsaved notice
 A diagram that has never been saved SHALL show a notice above the drawing that says it is not saved and offers Save.
@@ -217,12 +232,12 @@ When a diagram was opened by Open Inside, its path SHALL be the path of the diag
 - **WHEN** the user closes that tab and opens the same file from the Explorer
 - **THEN** the path ends with `ResponderUnit` under its owners
 
-### Requirement: Connections in Properties
-The diagram editor's Properties panel SHALL list the connections and the flows of the selected element. Each row SHALL name the other end and the connector or flow, and SHALL say "outside this diagram" when the other end is not on the diagram.
+### Requirement: Connected to and Flows in Properties
+The diagram editor's Properties panel SHALL list the connections of the selected element under "Connected to" and its flows under "Flows". Each row SHALL name the other end and the connector or flow, and SHALL say "outside this diagram" when the other end is not on the diagram.
 
 #### Scenario: Outside end
 - **WHEN** the selected part is connected by `radioLink` to `units`, which is not on the diagram
-- **THEN** a row shows `units`, `radioLink` and "outside this diagram"
+- **THEN** a row under "Connected to" shows `units`, `radioLink` and "outside this diagram"
 
 #### Scenario: Nothing drawn outside
 - **WHEN** an element inside the frame connects to something outside it
@@ -233,7 +248,7 @@ With nothing selected, the Properties panel SHALL list what the diagram's elemen
 
 #### Scenario: Usage context
 - **WHEN** the diagram of `DispatchCentre` was opened for `centre`, which `reportLink` connects to `calls`
-- **THEN** with nothing selected Properties lists `calls` via `reportLink`
+- **THEN** with nothing selected Properties lists `calls` via `reportLink` under "Connected to, outside this diagram"
 
 ### Requirement: Follow a connection
 Activating a connection or flow row SHALL select the other end when it is on the diagram. When it is not, activating the row SHALL open a diagram that shows the other end, with it selected and in view.
