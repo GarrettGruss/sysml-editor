@@ -96,6 +96,11 @@ Labels drawn on lines (names, guards, triggers, effects, keywords such as `«inc
 - **WHEN** the user right-clicks the label's handle and chooses "Reset Position and Size"
 - **THEN** the label returns to its computed place and size
 
+#### Scenario: A label is read as the name of its own line only (#1014)
+- **WHEN** a diagram has parallel lines whose labels cannot stand beside their lines clearly nearer to them than to any other line
+- **THEN** each label stands, in this order, beside its own line and clearly nearer to it than to any other; else on its own line, centred on a stretch (the line is interrupted by the label's background) where its box meets no other line, node, label or arrow head, and not within 12 px of the line's ends; else wrapped after the colon and the same two tried again; else on its own line where it covers the fewest other lines; never on a node, never nearer to another line, and a place the user gave a label stays
+- **AND** the labels of neighbouring parallel lines stand at different heights where that makes room, and the frame and the picture export contain every route and label of the diagram, also a line that runs along the outer frame
+
 #### Scenario: Turn wrapping off
 - **WHEN** the user right-clicks the label's handle and unchecks "Wrap Text"
 - **THEN** the label shows its text on one line, ignoring its width

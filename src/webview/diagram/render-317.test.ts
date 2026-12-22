@@ -59,7 +59,7 @@ describe("edge labels sit off boxes and other lines, near their own (#317)", () 
       // Drawn in a viewer font wider than the measure (the run 32 export), the text grows from its anchor: its own line
       // must still not run through it (OV-2 of run 32).
       const t = new RegExp(`data-edge-label="${id}"><text x="([-\\d.]+)"[^>]*text-anchor="(\\w+)"`).exec(svg.content);
-      if (t && l.h <= 14) {
+      if (t && l.h <= 14 && boxRouteDist(l, own) > 0) {
         const x = Number(t[1]), tw = (l.w - 4) * WIDER, x0 = t[2] === "start" ? x : t[2] === "end" ? x - tw : x - tw / 2;
         const drawn = { x: x0, y: l.y, w: tw, h: l.h };
         for (let i = 1; i < own.length; i++) expect(crosses(drawn, own[i - 1]!, own[i]!), `${id} text ${JSON.stringify(drawn)} is crossed by its own line ${JSON.stringify(own)}`).toBe(false);

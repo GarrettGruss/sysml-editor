@@ -12,6 +12,7 @@ import { nodeName } from "../../diagram/spoken.js";
 import { HANDLES, handleBoxes } from "./interaction.js";
 import { laidOutLabel, labelHandleBoxes, LABEL_LINE, type LabelLayout } from "./labels.js";
 import { clearLabelSpot, routedTogether } from "./layout-lines.js";
+import { LABEL_MARGIN } from "./channel-router.js";
 import { drawnCrossings, hopsEnabled, hopsOf, hoppedPath, type Crossing } from "./crossings.js";
 import { endOnSnap, hasFixedSnaps, middleSnap, planSnapSides, putEnd } from "./snap.js";
 import { clean, contains, edgeRoute, endsAlongSide, separateEndLegs, squareEnds, generalizationTree, separateHeads, lengthenStubs, moveOffDividers, overlapsWith, runsOnTop, crowdsLabels, placeLabel, placeLabelNear, rectsOverlap, labelOnRoute, LABEL_REACH, labelPad, boxRouteDist, routeFits, routeThroughBox, separateChannels, spreadEnds, uncrossLegs, fanColumns, routeIntentFailures } from "./routing.js";
@@ -789,6 +790,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     labelLines.set(d.e.id, r.lines);
     laidOut.add(d.e.id);
   }
+  let headZones: Box[] | undefined;
   const lifeX = vm.nodes.filter((n) => n.shape === "lifeline" && abs.has(n.id)).map((n) => abs.get(n.id)!.x + abs.get(n.id)!.w / 2);
   const placedHere: (typeof drawn)[number][] = [];
   for (const d of drawn) {
@@ -886,6 +888,54 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
       const b = placeLabel(d.pts, size.w, size.h, d.ends, { ...ctx, pad: size.pad, reach: 4 * LABEL_REACH }), own = boxRouteDist(b, d.pts);
       if (!containers.some((c) => straddles(b, c)) && !allNodes.some((n) => !containers.includes(n) && rectsOverlap(b, n)) && others.every((r) => boxRouteDist(b, r) > own)) box = b;
     }
+    // The last rule (#1014): a label stands beside its own line, clearly nearer to it than to any other; or on it, where the box meets no
+    // other line, node, label or arrow head (its ground interrupts the line); wrapped likewise; at the least on it where it covers the fewest lines.
+    const text = (b: Box, pad: number): Box => ({ x: b.x + pad, y: b.y, w: b.w - 2 * pad, h: b.h });
+    const inRoom = (t: Box): boolean => contains(frame, t) && (!within || contains(within, t));
+    const offNodes = (t: Box): boolean => !allNodes.some((n) => !containers.includes(n) && rectsOverlap(t, n)) && !containers.some((c) => straddles(t, c) || (rectsOverlap(t, c) && !d.ends.some((e) => contains(c, e))));
+    // The distance to a route, not worked out for one whose bounding box is further than `limit` (it is then no nearer).
+    const away = (t: Box, r: readonly Pt[], limit: number): boolean => { let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (const q of r) { if (q.x < x0) x0 = q.x; if (q.x > x1) x1 = q.x; if (q.y < y0) y0 = q.y; if (q.y > y1) y1 = q.y; } return x0 - (t.x + t.w) >= limit || t.x - x1 >= limit || y0 - (t.y + t.h) >= limit || t.y - y1 >= limit; };
+    const clearBeside = (t: Box): boolean => { const own = boxRouteDist(t, d.pts); return own > 0 && inRoom(t) && offNodes(t) && others.every((r) => away(t, r, own + LABEL_MARGIN) || boxRouteDist(t, r) >= own + LABEL_MARGIN); };
+    if (!box || !clearBeside(text(box, size.pad))) {
+      const heads = (headZones ??= drawn.filter((x) => !mergedInto.has(x.e.id) && x.pts.length > 1).flatMap((x) => endZones(x.e, x.pts)));
+      const free = (t: Box): boolean => inRoom(t) && offNodes(t) && !placed.some((l) => rectsOverlap(t, { x: l.x - 2, y: l.y - 2, w: l.w + 4, h: l.h + 4 })) && !heads.some((h) => rectsOverlap(t, h));
+      const sizes = [labelSize(d.e.label ?? "", measure), ...[0.6, 0.4, 0].map((frac) => labelSize(d.e.label ?? "", measure, frac === 0 ? 1 : full * frac))].filter((z, i) => i === 0 || z.lines.length > 1);
+      const onLine = (z: { w: number; h: number }): Box[] => {
+        const out: Box[] = [];
+        for (const [p, q] of d.pts.slice(1).map((q, i) => [d.pts[i]!, q] as const).sort((a, b) => Math.hypot(b[1].x - b[0].x, b[1].y - b[0].y) - Math.hypot(a[1].x - a[0].x, a[1].y - a[0].y))) {
+          const flat = Math.abs(p.y - q.y) < 0.5, len = Math.hypot(q.x - p.x, q.y - p.y), need = (flat ? z.w : z.h) + 24;
+          if (len < need) continue;
+          // From the middle outwards, every 3 px, as far as the free ends allow.
+          const half = (len - need) / 2;
+          for (let k = 0, step = Math.max(3, half / 12); k <= half; k += step) for (const sg of k === 0 ? [1] : [1, -1]) {
+            const t = 0.5 + (sg * k) / len, c = { x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t };
+            out.push({ x: c.x - z.w / 2, y: c.y - z.h / 2, w: z.w, h: z.h });
+          }
+        }
+        return out;
+      };
+      const covered = (t: Box): number => others.filter((r) => !away(t, r, 1.5) && boxRouteDist(t, r) < 1.5).length;
+      let chosen: { box: Box; lines: string[] } | undefined;
+      sizes.forEach((z, i) => {
+        if (chosen) return;
+        if (i > 0) {
+          const tg = tagged(z), b = placeLabelNear(d.pts, tg.w, tg.h, d.ends, { ...ctx, pad: tg.pad });
+          if (b && clearBeside(text(b, tg.pad))) { chosen = { box: text(b, tg.pad), lines: z.lines }; return; }
+        }
+        const t = onLine(z).find((c) => free(c) && covered(c) === 0);
+        if (t) chosen = { box: t, lines: z.lines };
+      });
+      // Beside its line and nearer to it than to any other, though not by the margin: better than a place on it that covers lines.
+      if (!chosen && box) {
+        const t = text(box, size.pad), own = boxRouteDist(t, d.pts);
+        if (own > 0 && inRoom(t) && offNodes(t) && others.every((r) => boxRouteDist(t, r) > own)) chosen = { box: t, lines: size.lines };
+      }
+      if (!chosen) {
+        let best = Infinity;
+        for (const z of sizes) for (const c of onLine(z)) if (free(c)) { const n = covered(c); if (n < best) { best = n; chosen = { box: c, lines: z.lines }; } }
+      }
+      if (chosen) return chosen;
+    }
     const at = box ?? placeLabel(d.pts, size.w, size.h, d.ends, { ...ctx, pad: size.pad });
     return { box: { ...at, x: at.x + size.pad, w: at.w - 2 * size.pad }, lines: size.lines };
   }
@@ -977,7 +1027,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     }
     out = out.slice(0, hullsAt) + hullSvg + out.slice(hullsAt);
   }
-  const shapes = [...abs.values(), ...lanes.map((l) => l.box), ...hulls.filter((h) => h.always).map((h) => h.box), ...labels.values(), ...portLabels, ...(seqCtx ? [{ x: seqCtx.x, y: seqCtx.y, w: seqCtx.w, h: seqCtx.h }] : [])];
+  const shapes = [...abs.values(), ...[...routes.values()].flatMap((pts) => pts.map((q) => ({ x: q.x, y: q.y, w: 0, h: 0 }))), ...lanes.map((l) => l.box), ...hulls.filter((h) => h.always).map((h) => h.box), ...labels.values(), ...portLabels, ...(seqCtx ? [{ x: seqCtx.x, y: seqCtx.y, w: seqCtx.w, h: seqCtx.h }] : [])];
   if (vm.legend) {
     // Right of the drawing, level with its top; part of the content so exports carry it (D49).
     const b = boundsOf(shapes, 0);

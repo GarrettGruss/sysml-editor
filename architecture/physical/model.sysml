@@ -2203,7 +2203,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__tools__diagram_model {
-        // hash: f1d714826b5b434d
+        // hash: 259bc93875985574
         @CodeRef { path = "crates/sysml-core/src/tools/diagram_model.rs"; symbol = "crates::sysml-core::tools::diagram_model"; 'language' = "rust"; }
         action add_element {
             // hash: 8f4a77311a24f31a
@@ -2350,7 +2350,7 @@ package PhysicalModel {
             @CodeRef { path = "crates/sysml-core/src/tools/diagram_model.rs"; symbol = "crates::sysml-core::tools::diagram_model::swimlanes_answer"; 'language' = "rust"; }
         }
         action view_model {
-            // hash: 3549d77e3a203750
+            // hash: 25a5b00c7e788455
             @CodeRef { path = "crates/sysml-core/src/tools/diagram_model.rs"; symbol = "crates::sysml-core::tools::diagram_model::view_model"; 'language' = "rust"; }
         }
         action visible_document {
@@ -3816,14 +3816,18 @@ package PhysicalModel {
         }
     }
     part src_diagram_allocation_lines {
-        // hash: 312893603e50fe2d
+        // hash: ab160f18b98a20cc
         @CodeRef { path = "src/diagram/allocation-lines.ts"; symbol = "src/diagram/allocation-lines"; 'language' = "typescript"; }
         action allocationLines {
-            // hash: 06b0400f5a0003d5
+            // hash: 8434a1416c42d1a4
             @CodeRef { path = "src/diagram/allocation-lines.ts"; symbol = "src/diagram/allocation-lines#allocationLines"; 'language' = "typescript"; }
         }
+        action expandBraces {
+            // hash: c18f50f7557aeaca
+            @CodeRef { path = "src/diagram/allocation-lines.ts"; symbol = "src/diagram/allocation-lines#expandBraces"; 'language' = "typescript"; }
+        }
         action globMatch {
-            // hash: cd42d646a6b531fd
+            // hash: e98e368316771c07
             @CodeRef { path = "src/diagram/allocation-lines.ts"; symbol = "src/diagram/allocation-lines#globMatch"; 'language' = "typescript"; }
         }
         action idResolverFromSidecar {
@@ -3833,6 +3837,10 @@ package PhysicalModel {
         action sidecarResolverCache {
             // hash: b275f9b671016c70
             @CodeRef { path = "src/diagram/allocation-lines.ts"; symbol = "src/diagram/allocation-lines#sidecarResolverCache"; 'language' = "typescript"; }
+        }
+        action specMatch {
+            // hash: effb8d6b82396085
+            @CodeRef { path = "src/diagram/allocation-lines.ts"; symbol = "src/diagram/allocation-lines#specMatch"; 'language' = "typescript"; }
         }
     }
     part src_diagram_authoring {
@@ -8036,7 +8044,7 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_layout {
-        // hash: 81f6dac9c46df304
+        // hash: b29c8685c7694c2f
         @CodeRef { path = "src/webview/diagram/layout.ts"; symbol = "src/webview/diagram/layout"; 'language' = "typescript"; }
         action aspectOf {
             // hash: 91fedbd785c9455d
@@ -8612,14 +8620,14 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_svg {
-        // hash: ec84de01ddf984cb
+        // hash: bb6641ee7790fd61
         @CodeRef { path = "src/webview/diagram/svg.ts"; symbol = "src/webview/diagram/svg"; 'language' = "typescript"; }
         action applyNodeStyles {
             // hash: dce45c925aa9fbef
             @CodeRef { path = "src/webview/diagram/svg.ts"; symbol = "src/webview/diagram/svg#applyNodeStyles"; 'language' = "typescript"; }
         }
         action buildSvg {
-            // hash: 7b208193d7a343bd
+            // hash: 4b679f560cfe1b31
             @CodeRef { path = "src/webview/diagram/svg.ts"; symbol = "src/webview/diagram/svg#buildSvg"; 'language' = "typescript"; }
         }
         action contextHighlightSvg {
@@ -12883,6 +12891,8 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_webview_diagram_svg_to_src_diagram_view_model from src_webview_diagram_svg to src_diagram_view_model;
     /* import edge */
+    dependency import_src_webview_diagram_svg_to_src_webview_diagram_channel_router from src_webview_diagram_svg to src_webview_diagram_channel_router;
+    /* import edge */
     dependency import_src_webview_diagram_svg_to_src_webview_diagram_crossings from src_webview_diagram_svg to src_webview_diagram_crossings;
     /* import edge */
     dependency import_src_webview_diagram_svg_to_src_webview_diagram_geometry from src_webview_diagram_svg to src_webview_diagram_geometry;
@@ -15147,9 +15157,13 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_diagram_agent_guards_exportWithinLimit_to_src_diagram_agent_guards_pngWidth from src_diagram_agent_guards::exportWithinLimit to src_diagram_agent_guards::pngWidth;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_diagram_allocation_lines_allocationLines_to_src_diagram_allocation_lines_globMatch from src_diagram_allocation_lines::allocationLines to src_diagram_allocation_lines::globMatch;
+    dependency call_src_diagram_allocation_lines_allocationLines_to_src_diagram_allocation_lines_specMatch from src_diagram_allocation_lines::allocationLines to src_diagram_allocation_lines::specMatch;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_diagram_allocation_lines_globMatch_to_src_diagram_allocation_lines_expandBraces from src_diagram_allocation_lines::globMatch to src_diagram_allocation_lines::expandBraces;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_diagram_allocation_lines_sidecarResolverCache_to_src_diagram_allocation_lines_idResolverFromSidecar from src_diagram_allocation_lines::sidecarResolverCache to src_diagram_allocation_lines::idResolverFromSidecar;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_diagram_allocation_lines_specMatch_to_src_diagram_allocation_lines_globMatch from src_diagram_allocation_lines::specMatch to src_diagram_allocation_lines::globMatch;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_diagram_authoring_defaultStem_to_src_diagram_authoring_directedKind from src_diagram_authoring::defaultStem to src_diagram_authoring::directedKind;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
