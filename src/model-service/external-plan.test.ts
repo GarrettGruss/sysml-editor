@@ -165,6 +165,153 @@ describe("applyExternalPlan (sysml/applyPlan shares the model edit path)", () =>
   });
 });
 
+describe("undo and redo of a server plan restore the closed diagram files it wrote (#862)", () => {
+  const setup = async () => {
+    const host = new FakeHost();
+    await host.addDocument(U, TEXT);
+    host.addDiagram(D1, diagram("P::A"));
+    host.addDiagram(D2, diagram("P::A"), true);
+    const plan = rename(TEXT, { diagramUpdates: [{ uri: D1, text: diagram("P::B") }], sources: [sourceOf(U, TEXT), sourceOf(D1, diagram("P::A"))] });
+    const svc = new ModelService(host);
+    const r = await svc.applyExternalPlan(plan);
+    if (!r.ok) throw new Error(r.reason);
+    return { host, svc, r };
+  };
+  test("one undo restores the text and the closed file; redo writes it again", async () => {
+    const { host, svc, r } = await setup();
+    expect(r.closedWrites).toEqual([{ uri: D1, before: diagram("P::A"), after: diagram("P::B") }]);
+    expect((await svc.undo(r)).textReverted).toBe(true);
+    expect(host.disk.get(U)).toBe(TEXT);
+    expect(host.diagramDisk.get(D1)).toBe(diagram("P::A"));
+    expect((await svc.redo(r)).textApplied).toBe(true);
+    expect(host.diagramDisk.get(D1)).toBe(diagram("P::B"));
+  });
+  test("a file that changed on disk after the edit is kept, and undo says so", async () => {
+    const { host, svc, r } = await setup();
+    host.diagramDisk.set(D1, diagram("P::B").replace('"x":1', '"x":9'));
+    const u = await svc.undo(r);
+    expect(u.warning).toContain("closed.sysmld");
+    expect(host.diagramDisk.get(D1)).toContain('"x":9');
+  });
+});
+
+describe("a diagram an editor holds is never written behind it", () => {
+  const memoryWithUnsaved = () => {
+    const d = JSON.parse(diagram("P::A"));
+    d.nodes[0].x = 333;
+    d.nodes.push({ id: "n2", ref: "P::Unsaved", x: 5, y: 5 });
+    return d;
+  };
+  const plan = (d: string) => rename(TEXT, { diagramUpdates: [{ uri: d, text: diagram("P::B") }], sources: [sourceOf(U, TEXT), sourceOf(d, diagram("P::A"))] });
+
+  test("a diagram opened after the plan was made (and even right before the write) takes the change in memory; its file is untouched", async () => {
+    for (const when of ["apply", "write"] as const) {
+      const host = new FakeHost();
+      await host.addDocument(U, TEXT);
+      host.addDiagram(D1, diagram("P::A"));
+      const open = () => void host.diagramMemory.set(D1, memoryWithUnsaved());
+      if (when === "apply") host.beforeApply = open;
+      else host.beforeClosedWrite = open;
+      const r = await new ModelService(host).applyExternalPlan(plan(D1), { memoryDiagrams: true });
+      expect(r.ok).toBe(true);
+      if (!r.ok) return;
+      expect(host.diagramDisk.get(D1)).toBe(diagram("P::A"));
+      expect(r.closedWrites).toBeUndefined();
+      expect(host.diagramMemory.get(D1)!.nodes.map((n) => [n.ref, n.x])).toEqual([["P::B", 333], ["P::Unsaved", 5]]);
+    }
+  });
+
+  test("a plan made from the file (a socket client) keeps nodes the open diagram has not saved, on rename and on delete", async () => {
+    const host = new FakeHost();
+    await host.addDocument(U, TEXT);
+    host.addDiagram(D2, diagram("P::A"), true);
+    host.diagramMemory.set(D2, memoryWithUnsaved());
+    expect((await new ModelService(host).applyExternalPlan(plan(D2))).ok).toBe(true);
+    expect(host.diagramMemory.get(D2)!.nodes.map((n) => n.ref)).toEqual(["P::B", "P::Unsaved"]);
+    expect(host.diagramDisk.get(D2)).toBe(diagram("P::A"));
+  });
+
+  test("undo of a closed write goes into the diagram when it has been opened since, and keeps its unsaved layout", async () => {
+    const host = new FakeHost();
+    await host.addDocument(U, TEXT);
+    host.addDiagram(D1, diagram("P::A"));
+    const svc = new ModelService(host);
+    const r = await svc.applyExternalPlan(plan(D1));
+    if (!r.ok) throw new Error(r.reason);
+    const mem = memoryWithUnsaved();
+    mem.nodes[0].ref = "P::B";
+    host.diagramMemory.set(D1, mem);
+    expect((await svc.undo(r)).warning).toBeUndefined();
+    expect(host.diagramDisk.get(D1)).toBe(diagram("P::B"));
+    expect(host.diagramMemory.get(D1)!.nodes.map((n) => [n.ref, n.x])).toEqual([["P::A", 333], ["P::Unsaved", 5]]);
+  });
+});
+
+describe("undo in the text editor, with no diagram open, restores the closed diagram files once the text is saved (#862)", () => {
+  /** What Undo or Redo in the text editor and the save after it do. */
+  const saveText = async (host: FakeHost, svc: ModelService, text: string) => {
+    host.buffers.set(U, text);
+    host.disk.set(U, text);
+    await host.reload();
+    await svc.followSavedText(U);
+  };
+  const step = (from: string, to: string) => {
+    const text = TEXT.replace("def A", `def ${from}`);
+    const at = text.indexOf(`${from};`);
+    return rename(text, { edits: [{ uri: U, range: { start: at, end: at + 1 }, newText: to }], diagramUpdates: [{ uri: D1, text: diagram(`P::${to}`) }], sources: [sourceOf(U, text), sourceOf(D1, diagram(`P::${from}`))] });
+  };
+  const setup = async () => {
+    const host = new FakeHost();
+    await host.addDocument(U, TEXT);
+    host.addDiagram(D1, diagram("P::A"));
+    const svc = new ModelService(host);
+    expect((await svc.applyExternalPlan(step("A", "B"))).ok).toBe(true);
+    await svc.followSavedText(U); // the edit's own save changes nothing
+    expect(host.diagramDisk.get(D1)).toBe(diagram("P::B"));
+    return { host, svc };
+  };
+  test("undo, then redo", async () => {
+    const { host, svc } = await setup();
+    expect(host.entries).toEqual([]);
+    await saveText(host, svc, TEXT);
+    expect(host.diagramDisk.get(D1)).toBe(diagram("P::A"));
+    await saveText(host, svc, TEXT.replace("def A", "def B"));
+    expect(host.diagramDisk.get(D1)).toBe(diagram("P::B"));
+  });
+  test("two edits undone before one save", async () => {
+    const { host, svc } = await setup();
+    expect((await svc.applyExternalPlan(step("B", "C"))).ok).toBe(true);
+    await saveText(host, svc, TEXT);
+    expect(host.diagramDisk.get(D1)).toBe(diagram("P::A"));
+  });
+  test("text that is only undone in the buffer, or is something else, changes no file", async () => {
+    const { host, svc } = await setup();
+    host.buffers.set(U, TEXT);
+    await svc.followSavedText(U);
+    await saveText(host, svc, TEXT + "// more\n");
+    expect(host.diagramDisk.get(D1)).toBe(diagram("P::B"));
+  });
+  test("a file changed since is kept and named", async () => {
+    const { host, svc } = await setup();
+    const other = diagram("P::B").replace('"x":1', '"x":9');
+    host.diagramDisk.set(D1, other);
+    await saveText(host, svc, TEXT);
+    expect(host.diagramDisk.get(D1)).toBe(other);
+    expect(host.warnings.at(-1)!.message).toContain("closed.sysmld");
+  });
+  test("a delete made in the tree (its own command, no diagram)", async () => {
+    const host = new FakeHost();
+    await host.addDocument(U, TEXT);
+    host.addDiagram(D1, diagram("P::A"));
+    const svc = new ModelService(host);
+    const r = await svc.deleteElement({ element: host.index.findByQualifiedName("P::A")[0]! });
+    expect(r.ok).toBe(true);
+    expect(host.diagramOnDisk(D1).nodes).toEqual([]);
+    await saveText(host, svc, TEXT);
+    expect(host.diagramOnDisk(D1).nodes.map((n) => n.ref)).toEqual(["P::A"]);
+  });
+});
+
 describe("undo of a server plan reverts what open diagrams took", () => {
   test("delete with the diagram open, undo: the node is back", async () => {
     const host = new FakeHost();

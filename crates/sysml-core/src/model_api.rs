@@ -175,10 +175,26 @@ pub fn tree(
     uri_of: &dyn Fn(&str) -> String,
     parent: Option<&str>,
 ) -> Option<Value> {
+    tree_without(engine, ids, uri_of, parent, &|_| false)
+}
+
+/// `tree` leaving out the files `hidden` accepts (documents held in memory only).
+pub fn tree_without(
+    engine: &Engine,
+    ids: &IdTable,
+    uri_of: &dyn Fn(&str) -> String,
+    parent: Option<&str>,
+    hidden: &dyn Fn(&str) -> bool,
+) -> Option<Value> {
     let nodes: Vec<Value> = match parent {
         None => {
             // Files in path order, each file's elements in source order: independent of load order.
-            let mut docs: Vec<_> = engine.ws.workspace_docs().map(|(_, d)| d).collect();
+            let mut docs: Vec<_> = engine
+                .ws
+                .workspace_docs()
+                .map(|(_, d)| d)
+                .filter(|d| !hidden(&d.uri))
+                .collect();
             docs.sort_by_cached_key(|a| uri_of(&a.uri));
             docs.into_iter()
                 .flat_map(|d| {
@@ -271,10 +287,21 @@ fn diagnostic(d: &Diagnostic) -> Value {
 /// `model/validate`: the diagnostics of one file (`file` is its key) or of the whole workspace.
 /// Files without problems are left out. Same codes and messages as `sysml validate`.
 pub fn validate(engine: &Engine, uri_of: &dyn Fn(&str) -> String, file: Option<&str>) -> Value {
-    let all = match file {
+    validate_without(engine, uri_of, file, &|_| false)
+}
+
+/// `validate` leaving out the files `hidden` accepts (documents held in memory only).
+pub fn validate_without(
+    engine: &Engine,
+    uri_of: &dyn Fn(&str) -> String,
+    file: Option<&str>,
+    hidden: &dyn Fn(&str) -> bool,
+) -> Value {
+    let mut all = match file {
         Some(f) => engine.diagnostics(&[f.to_string()]),
         None => engine.all_diagnostics(),
     };
+    all.retain(|(k, _)| !hidden(k));
     let (mut errors, mut warnings) = (0, 0);
     let mut files = Vec::new();
     for (k, ds) in &all {
@@ -365,12 +392,28 @@ pub fn documents(
     wanted: Option<&[(String, String)]>,
     library: bool,
 ) -> Value {
+    documents_without(engine, uri_of, wanted, library, &|_| false)
+}
+
+/// `documents` whose list of all files leaves out those `hidden` accepts (documents held in
+/// memory only).
+pub fn documents_without(
+    engine: &Engine,
+    uri_of: &dyn Fn(&str) -> String,
+    wanted: Option<&[(String, String)]>,
+    library: bool,
+    hidden: &dyn Fn(&str) -> bool,
+) -> Value {
     use crate::workspace::Eid;
     let ws = &engine.ws;
     let mut slots: Vec<u32> = Vec::new();
     let mut missing: Vec<String> = Vec::new();
     match wanted {
-        None => slots.extend(ws.workspace_docs().map(|(s, _)| s)),
+        None => slots.extend(
+            ws.workspace_docs()
+                .filter(|(_, d)| !hidden(&d.uri))
+                .map(|(s, _)| s),
+        ),
         Some(w) => {
             for (client, key) in w {
                 // A library document is asked for by its `sysml-library:` URI.
@@ -472,7 +515,9 @@ pub fn documents(
                             if resolved.contains_key(&n) {
                                 continue;
                             }
-                            if let Some(t) = r.resolve(&n, me) {
+                            // A redefined feature is one the owner inherits, not a member of the same name.
+                            let redefined = e.redefines.contains(&n).then(|| r.redefined(&n, me)).flatten();
+                            if let Some(t) = redefined.or_else(|| r.resolve(&n, me)) {
                                 resolved.insert(n, target(slot, t));
                             }
                         }

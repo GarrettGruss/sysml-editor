@@ -516,7 +516,6 @@ describe("closed diagrams are read inside the plan and checked before writing", 
     const diag = DIAGRAM(`[{"id":"n1","ref":"Model::Vehicle::engine"}]`);
     host.addDiagram("file:///w/c.sysmld", diag);
     const svc = new ModelService(host);
-    const orig = host.writeDiagramFiles.bind(host);
     // the file changes on disk between applying the text and writing the diagram
     const origApply = host.applyAndSave.bind(host);
     const changed = diag.replace('"n1"', '"n7"');
@@ -525,7 +524,6 @@ describe("closed diagrams are read inside the plan and checked before writing", 
       host.diagramDisk.set("file:///w/c.sysmld", changed);
       return r;
     };
-    host.writeDiagramFiles = orig;
     const r = ok(await svc.rename({ element: host.index.findByQualifiedName("Model::Vehicle::engine")[0]! }, "motor"));
     expect(host.diagramDisk.get("file:///w/c.sysmld")).toBe(changed);
     expect(r.diagramsChangedMeanwhile).toEqual(["file:///w/c.sysmld"]);

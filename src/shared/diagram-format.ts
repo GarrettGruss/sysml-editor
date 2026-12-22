@@ -116,7 +116,7 @@ function isObj(v: unknown): v is Obj {
  * The Rust tools say the same (`VERSION_2_MESSAGE` in `crates/sysml-core/src/tools/diagram_tools.rs`).
  */
 export const VERSION_2_MESSAGE =
-  "Version 2 diagram (written by `sysml diagram migrate`): the editor cannot open it yet. Restore the .v1.bak file next to it, or run `sysml diagram migrate --to 1 FILE` to write version 1 again.";
+  "Version 2 diagram (written by `sysml diagram migrate`): the editor cannot open it yet. Run `sysml diagram migrate --to 1 FILE` to write version 1 again, or restore the .v1.bak file next to it.";
 
 export function parseDiagram(text: string): ParseResult {
   let raw: unknown;

@@ -72,7 +72,7 @@ ${body}    use case def Report {
     const parsed = parseDiagram(JSON.stringify({ version: 1, kind: "general", root: "XB::Drive", sources: ["xa.sysml", "xb.sysml"], nodes: Object.entries(refs).map(([id, ref]) => ({ id, ref })), edges: [] }));
     if (!parsed.ok) throw new Error(JSON.stringify(parsed.problems));
     const lines = () => buildViewModel(parsed.doc, resolveDiagram(parsed.doc, l.index), l.index).edges.map((e) => `${e.style} ${e.source} -> ${e.target}`).sort();
-    const expected = ["association Drive -> Driver", "association Drive -> Passenger", "include Drive -> Park"];
+    const expected = ["association Drive -> Car", "association Drive -> Driver", "association Drive -> Passenger", "include Drive -> Park"];
     expect(lines()).toEqual(expected);
     for (const text of [xa("", "  // note\n"), xa("  part def Extra;\n"), xa()]) {
       await l.write({ "xa.sysml": text });

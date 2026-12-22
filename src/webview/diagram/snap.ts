@@ -194,7 +194,11 @@ export function putEnd(pts: readonly Pt[], atStart: boolean, to: Pt, side: SnapS
   } else {
     // A stub out of the side, then an L to the old neighbour.
     const st = { x: to.x + n.x * STUB, y: to.y + n.y * STUB };
-    out = [to, st, along ? { x: st.x, y: q.y } : { x: q.x, y: st.y }, ...r.slice(1)];
+    // A straight line has no bend to turn at: it turns half way across the gap, so it still meets the other node square to its side (issue 873).
+    if (r.length === 2 && segHoriz !== along) {
+      const m = along ? (p.y + q.y) / 2 : (p.x + q.x) / 2;
+      out = along ? [to, st, { x: st.x, y: m }, { x: q.x, y: m }, q] : [to, st, { x: m, y: st.y }, { x: m, y: q.y }, q];
+    } else out = [to, st, along ? { x: st.x, y: q.y } : { x: q.x, y: st.y }, ...r.slice(1)];
   }
   const cleaned = out.filter((pt, i) => i === 0 || !(eq(pt.x, out[i - 1]!.x) && eq(pt.y, out[i - 1]!.y)));
   for (let i = cleaned.length - 2; i > 0; i--) {

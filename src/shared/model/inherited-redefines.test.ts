@@ -18,8 +18,29 @@ describe("a redefinition without its own type (#909)", () => {
     expect(names(redef("P::c2"))).toEqual(["cyl", "pwr"]);
     // a member the usage redefines hides the inherited one
     expect(names(redef("P::c3"))).toEqual(["cyl"]);
-    // a feature that says its type keeps it: `redefines` is not added
     expect(supertypesOf(host.index, q("P::Car::e")).map((e) => e.qualifiedName)).toEqual(["P::Eng"]);
+  });
+});
+
+describe("a redefinition with its own type or subsetting (#909)", () => {
+  // The same model as `redefinition_with_its_own_type_or_subsetting_inherits_too` in crates/sysml-core/tests/validate.rs.
+  const TYPED = `package P {
+  part def Eng { part cyl; }
+  part def Turbo { part fan; }
+  part def Car { part e : Eng { part mount; } part f : Turbo; part g : Eng; }
+  part c1 : Car { part x : Turbo :>> e; }
+  part c2 : Car { part y :>> e :> f; }
+  part c3 : Car { part z :>> e, f; }
+  part c4 : Car { part w :>> e { part e; } }
+}`;
+  test("inherits from the redefined feature as well", async () => {
+    const host = new FakeHost();
+    await host.addDocument(U, TYPED);
+    const names = (qn: string) => inheritedMembers(host.index, host.index.findByQualifiedName(qn)[0]!).map((m) => m.member.name);
+    expect(names("P::c1::x")).toEqual(["fan", "mount", "cyl"]);
+    expect(names("P::c2::y")).toEqual(["mount", "fan", "cyl"]);
+    expect(names("P::c3::z")).toEqual(["mount", "cyl", "fan"]);
+    expect(names("P::c4::w")).toEqual(["mount", "cyl"]);
   });
 });
 

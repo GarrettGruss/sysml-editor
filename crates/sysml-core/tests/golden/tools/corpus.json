@@ -7395,7 +7395,7 @@
     "path": "fixtures/sysml-v2-release/sysml/src/examples/Analysis Examples/Dynamics.sysmld"
    },
    "texts": {
-    "fixtures/sysml-v2-release/sysml/src/examples/Analysis Examples/Dynamics.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Dynamics\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Analysis Examples/Dynamics.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Dynamics\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Dynamics::Position::dt\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Dynamics::dyn1::tm\"\n    }\n  ],\n  \"edges\": []\n}\n"
+    "fixtures/sysml-v2-release/sysml/src/examples/Analysis Examples/Dynamics.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Dynamics\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Analysis Examples/Dynamics.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Dynamics\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Dynamics::Position::dt\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Dynamics::dyn1::tm\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": []\n}\n"
    }
   },
   {
@@ -15476,7 +15476,7 @@
     "path": "fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorway.sysmld"
    },
    "texts": {
-    "fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorway.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"AHFNorway\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorwayTopics.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"AHFNorway\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"AHFNorway::Return_Ack\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"AHFNorway::AHFNorway_LocalCloudDD::APISProducer::x\"\n    }\n  ],\n  \"edges\": []\n}\n"
+    "fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorway.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"AHFNorway\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorwayTopics.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"AHFNorway\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"AHFNorway::Return_Ack\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"AHFNorway::AHFNorway_LocalCloudDD::APISProducer::x\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": []\n}\n"
    }
   },
   {
@@ -21886,7 +21886,7 @@
     "path": "fixtures/sysml-v2-release/sysml/src/examples/Association Examples/ProductSelection_UnownedEnds_SysML.sysmld"
    },
    "texts": {
-    "fixtures/sysml-v2-release/sysml/src/examples/Association Examples/ProductSelection_UnownedEnds_SysML.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"ProductSelection_UnownedEnds_SysML\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Association Examples/ProductSelection_UnownedEnds.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"ProductSelection_UnownedEnds_SysML\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"ProductSelection_UnownedEnds_SysML::ProductSelection::info\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"ProductSelection_UnownedEnds_SysML::OnlineCustomer::info1\"\n    }\n  ],\n  \"edges\": []\n}\n"
+    "fixtures/sysml-v2-release/sysml/src/examples/Association Examples/ProductSelection_UnownedEnds_SysML.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"ProductSelection_UnownedEnds_SysML\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Association Examples/ProductSelection_UnownedEnds.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"ProductSelection_UnownedEnds_SysML\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"ProductSelection_UnownedEnds_SysML::ProductSelection::info\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"ProductSelection_UnownedEnds_SysML::OnlineCustomer::info1\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": []\n}\n"
    }
   },
   {
@@ -27608,7 +27608,7 @@
     "path": "fixtures/sysml-v2-release/sysml/src/examples/Geometry Examples/ExternalShapeRefExample.sysmld"
    },
    "texts": {
-    "fixtures/sysml-v2-release/sysml/src/examples/Geometry Examples/ExternalShapeRefExample.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"ExternalShapeRefExample\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Geometry Examples/ExternalShapeRefExample.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"ExternalShapeRefExample\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"ExternalShapeRefExample::ExternalShapeRef::shapeIri\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"ExternalShapeRefExample::myBatteryUnit::envelopingBoxBatteryUnit\"\n    }\n  ],\n  \"edges\": []\n}\n"
+    "fixtures/sysml-v2-release/sysml/src/examples/Geometry Examples/ExternalShapeRefExample.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"ExternalShapeRefExample\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Geometry Examples/ExternalShapeRefExample.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"ExternalShapeRefExample\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"ExternalShapeRefExample::ExternalShapeRef::shapeIri\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"ExternalShapeRefExample::myBatteryUnit::envelopingBoxBatteryUnit\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": []\n}\n"
    }
   },
   {
@@ -34869,7 +34869,7 @@
     "path": "fixtures/sysml-v2-release/sysml/src/examples/Individuals Examples/AnalysisIndividualExample.sysmld"
    },
    "texts": {
-    "fixtures/sysml-v2-release/sysml/src/examples/Individuals Examples/AnalysisIndividualExample.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"AnalysisIndividualExample\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Individuals Examples/AnalysisIndividualExample.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"AnalysisIndividualExample\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"AnalysisIndividualExample::VehicleQuantities::hp\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"AnalysisIndividualExample::FuelEconomyAnalysisModel::FuelEconomyAnalysis::fuelConsumption\"\n    }\n  ],\n  \"edges\": []\n}\n"
+    "fixtures/sysml-v2-release/sysml/src/examples/Individuals Examples/AnalysisIndividualExample.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"AnalysisIndividualExample\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Individuals Examples/AnalysisIndividualExample.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"AnalysisIndividualExample\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"AnalysisIndividualExample::VehicleQuantities::hp\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"AnalysisIndividualExample::FuelEconomyAnalysisModel::FuelEconomyAnalysis::fuelConsumption\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": []\n}\n"
    }
   },
   {
@@ -42388,9 +42388,9 @@
     "applied": "file",
     "created": true,
     "diagram": {
-     "edgeCount": 0,
+     "edgeCount": 1,
      "kind": "general",
-     "nodeCount": 3,
+     "nodeCount": 4,
      "root": "ServerSequenceOutsideRealization_3",
      "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
     },
@@ -42401,7 +42401,7 @@
     "path": "fixtures/sysml-v2-release/sysml/src/examples/Interaction Sequencing Examples/ServerSequenceOutsideRealization_3.sysmld"
    },
    "texts": {
-    "fixtures/sysml-v2-release/sysml/src/examples/Interaction Sequencing Examples/ServerSequenceOutsideRealization_3.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"ServerSequenceOutsideRealization_3\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Interaction Sequencing Examples/ServerSequenceOutsideRealization-3.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"ServerSequenceOutsideRealization_3\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"ServerSequenceOutsideRealization_3::Configuration::server_3::publicationPort\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"ServerSequenceOutsideRealization_3::Configuration::consumer_3\"\n    }\n  ],\n  \"edges\": []\n}\n"
+    "fixtures/sysml-v2-release/sysml/src/examples/Interaction Sequencing Examples/ServerSequenceOutsideRealization_3.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"ServerSequenceOutsideRealization_3\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Interaction Sequencing Examples/ServerSequenceOutsideRealization-3.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"ServerSequenceOutsideRealization_3\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"ServerSequenceOutsideRealization_3::Configuration::consumer_3\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"ServerSequenceOutsideRealization_3::Configuration::server_3\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"ServerSequenceOutsideRealization_3::Configuration::server_3::publicationPort\",\n      \"parent\": \"n3\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"ref\": \"ServerSequenceOutsideRealization_3::Configuration::subscription_interface\",\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    }\n  ]\n}\n"
    }
   },
   {
@@ -48949,7 +48949,7 @@
     "path": "fixtures/sysml-v2-release/sysml/src/examples/Mass Roll-up Example/VehicleMasses.sysmld"
    },
    "texts": {
-    "fixtures/sysml-v2-release/sysml/src/examples/Mass Roll-up Example/VehicleMasses.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"VehicleMasses\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Mass Roll-up Example/Vehicles.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"VehicleMasses\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"VehicleMasses::car::vin\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"VehicleMasses::c::mass\"\n    }\n  ],\n  \"edges\": []\n}\n"
+    "fixtures/sysml-v2-release/sysml/src/examples/Mass Roll-up Example/VehicleMasses.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"VehicleMasses\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Mass Roll-up Example/Vehicles.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"VehicleMasses\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"VehicleMasses::car::vin\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"VehicleMasses::c::mass\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": []\n}\n"
    }
   },
   {
@@ -55565,7 +55565,7 @@
     "path": "fixtures/sysml-v2-release/sysml/src/examples/Requirements Examples/HSUVRequirements.sysmld"
    },
    "texts": {
-    "fixtures/sysml-v2-release/sysml/src/examples/Requirements Examples/HSUVRequirements.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"HSUVRequirements\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Requirements Examples/HSUVRequirements.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"HSUVRequirements\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"HSUVRequirements::EcoFriendliness\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"HSUVRequirements::Performance::Braking\"\n    }\n  ],\n  \"edges\": []\n}\n"
+    "fixtures/sysml-v2-release/sysml/src/examples/Requirements Examples/HSUVRequirements.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"HSUVRequirements\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Requirements Examples/HSUVRequirements.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"HSUVRequirements\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"HSUVRequirements::EcoFriendliness\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"HSUVRequirements::Performance::Braking\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": []\n}\n"
    }
   },
   {
@@ -56552,7 +56552,8 @@
          "m"
         ],
         "startLine": 24,
-        "endLine": 24
+        "endLine": 24,
+        "expression": "true"
        },
        {
         "kind": "succession",
@@ -56560,7 +56561,8 @@
          "done"
         ],
         "startLine": 25,
-        "endLine": 25
+        "endLine": 25,
+        "expression": "else"
        }
       ],
       "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ActionTest.sysml",
@@ -62223,7 +62225,7 @@
     "path": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ActionTest.sysmld"
    },
    "texts": {
-    "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ActionTest.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"ActionTest\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ActionTest.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"ActionTest\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"ActionTest::a1\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"ActionTest::a2::snd::payload\"\n    }\n  ],\n  \"edges\": []\n}\n"
+    "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ActionTest.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"ActionTest\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ActionTest.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"ActionTest\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"ActionTest::a1\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"ActionTest::a2::snd::payload\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": []\n}\n"
    }
   },
   {
@@ -69069,7 +69071,7 @@
     "path": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/CalculationExample.sysmld"
    },
    "texts": {
-    "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/CalculationExample.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"CalculationExample\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/CalculationTest.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"CalculationExample\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"CalculationExample::ms\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"CalculationExample::vehicle::eng\"\n    }\n  ],\n  \"edges\": []\n}\n"
+    "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/CalculationExample.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"CalculationExample\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/CalculationTest.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"CalculationExample\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"CalculationExample::ms\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"CalculationExample::vehicle::eng\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": []\n}\n"
    }
   },
   {
@@ -77195,7 +77197,7 @@
     "path": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ConstraintTest.sysmld"
    },
    "texts": {
-    "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ConstraintTest.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"ConstraintTest\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ConstraintTest.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"ConstraintTest\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"ConstraintTest::vehicle1a::massAnalysis::totalMass\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"ConstraintTest::vehicle2b::massAnalysis2::totalMass\"\n    }\n  ],\n  \"edges\": []\n}\n"
+    "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ConstraintTest.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"ConstraintTest\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ConstraintTest.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"ConstraintTest\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"ConstraintTest::vehicle1a::massAnalysis::totalMass\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"ConstraintTest::vehicle2b::massAnalysis2::totalMass\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": []\n}\n"
    }
   },
   {
@@ -83717,7 +83719,7 @@
     "path": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/IndividualTest.sysmld"
    },
    "texts": {
-    "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/IndividualTest.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"IndividualTest\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/IndividualTest.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"IndividualTest\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"IndividualTest::IP2\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"IndividualTest::I::i\"\n    }\n  ],\n  \"edges\": []\n}\n"
+    "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/IndividualTest.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"IndividualTest\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/IndividualTest.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"IndividualTest\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"IndividualTest::IP2\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"IndividualTest::I::i\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": []\n}\n"
    }
   },
   {
@@ -91081,7 +91083,7 @@
     "path": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/RequirementTest.sysmld"
    },
    "texts": {
-    "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/RequirementTest.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"RequirementTest\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/RequirementTest.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"RequirementTest\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"RequirementTest::R::A\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"RequirementTest::q::r\"\n    }\n  ],\n  \"edges\": []\n}\n"
+    "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/RequirementTest.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"RequirementTest\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/RequirementTest.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"RequirementTest\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"RequirementTest::R::A\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"RequirementTest::q::r\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": []\n}\n"
    }
   },
   {
@@ -91699,7 +91701,8 @@
        },
        {
         "name": "V",
-        "kind": "part def"
+        "kind": "part def",
+        "variation": true
        },
        {
         "name": "q",
@@ -91709,7 +91712,8 @@
        {
         "name": "v",
         "kind": "part",
-        "type": "P"
+        "type": "P",
+        "variation": true
        },
        {
         "name": "y",
@@ -91718,23 +91722,28 @@
        },
        {
         "name": "A",
-        "kind": "action def"
+        "kind": "action def",
+        "variation": true
        },
        {
         "name": "uc1",
-        "kind": "use case"
+        "kind": "use case",
+        "variation": true
        },
        {
         "name": "a1",
-        "kind": "analysis"
+        "kind": "analysis",
+        "variation": true
        },
        {
         "name": "v1",
-        "kind": "verification"
+        "kind": "verification",
+        "variation": true
        },
        {
         "name": "r",
-        "kind": "requirement"
+        "kind": "requirement",
+        "variation": true
        }
       ],
       "relationships": [],
@@ -91872,7 +91881,8 @@
       "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysml",
       "startLine": 9,
       "endLine": 11,
-      "readOnly": false
+      "readOnly": false,
+      "variant": true
      }
     ]
    }
@@ -91952,7 +91962,8 @@
       "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysml",
       "startLine": 15,
       "endLine": 19,
-      "readOnly": false
+      "readOnly": false,
+      "variation": true
      }
     ]
    }
@@ -92020,7 +92031,8 @@
       "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysml",
       "startLine": 24,
       "endLine": 24,
-      "readOnly": false
+      "readOnly": false,
+      "variant": true
      }
     ]
    }
@@ -92049,7 +92061,8 @@
       "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysml",
       "startLine": 25,
       "endLine": 25,
-      "readOnly": false
+      "readOnly": false,
+      "variant": true
      }
     ]
    }
@@ -92078,7 +92091,8 @@
       "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysml",
       "startLine": 29,
       "endLine": 29,
-      "readOnly": false
+      "readOnly": false,
+      "variant": true
      }
     ]
    }
@@ -92107,7 +92121,8 @@
       "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysml",
       "startLine": 30,
       "endLine": 30,
-      "readOnly": false
+      "readOnly": false,
+      "variant": true
      }
     ]
    }
@@ -92136,7 +92151,8 @@
       "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysml",
       "startLine": 35,
       "endLine": 35,
-      "readOnly": false
+      "readOnly": false,
+      "variation": true
      }
     ]
    }
@@ -92163,14 +92179,16 @@
       "ownedMembers": [
        {
         "name": "r1",
-        "kind": "requirement"
+        "kind": "requirement",
+        "variant": true
        }
       ],
       "relationships": [],
       "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysml",
       "startLine": 37,
       "endLine": 39,
-      "readOnly": false
+      "readOnly": false,
+      "variation": true
      }
     ]
    }
@@ -98116,7 +98134,7 @@
     "path": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysmld"
    },
    "texts": {
-    "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"VariabilityTest\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"VariabilityTest\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"VariabilityTest::uc1\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"VariabilityTest::V::x::b\"\n    }\n  ],\n  \"edges\": []\n}\n"
+    "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"VariabilityTest\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"VariabilityTest\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"VariabilityTest::uc1\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"VariabilityTest::V::x::b\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": []\n}\n"
    }
   },
   {
@@ -107003,7 +107021,7 @@
     "path": "fixtures/sysml-v2-release/sysml/src/examples/State Space Representation Examples/EVSample.sysmld"
    },
    "texts": {
-    "fixtures/sysml-v2-release/sysml/src/examples/State Space Representation Examples/EVSample.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"EVSample\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/State Space Representation Examples/EVSample.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"EVSample\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"EVSample::RangeRequirement::actualRange\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"EVSample::vehicle_compact::tire\"\n    }\n  ],\n  \"edges\": []\n}\n"
+    "fixtures/sysml-v2-release/sysml/src/examples/State Space Representation Examples/EVSample.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"EVSample\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/State Space Representation Examples/EVSample.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"EVSample\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"EVSample::RangeRequirement::actualRange\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"EVSample::vehicle_compact::tire\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": []\n}\n"
    }
   },
   {
@@ -107358,15 +107376,6 @@
       "message": "Incomplete redefinition: 'axleAssembly1_t0' redefines 'frontAxleAssembly', but no feature with that name exists. Complete the redefinition or remove it [validateRedefinitionComplete]",
       "rule": "validateRedefinitionComplete",
       "element": "VehicleIndividuals::IndividualConfigurations::vehicle1_C2::vehicle1_C2_t0::axleAssembly1_t0"
-     },
-     {
-      "file": "fixtures/sysml-v2-release/sysml/src/examples/Vehicle Example/VehicleIndividuals.sysml",
-      "line": 103,
-      "column": 19,
-      "severity": "error",
-      "message": "Incomplete redefinition: 'axleAssembly1_t1' redefines 'frontAxleAssembly', but no feature with that name exists. Complete the redefinition or remove it [validateRedefinitionComplete]",
-      "rule": "validateRedefinitionComplete",
-      "element": "VehicleIndividuals::IndividualConfigurations::vehicle1_C2::vehicle1_C2_t1::axleAssembly1_t1"
      }
     ]
    }
@@ -107430,15 +107439,6 @@
       "message": "Incomplete redefinition: 'axleAssembly1_t0' redefines 'frontAxleAssembly', but no feature with that name exists. Complete the redefinition or remove it [validateRedefinitionComplete]",
       "rule": "validateRedefinitionComplete",
       "element": "VehicleIndividuals::IndividualConfigurations::vehicle1_C2::vehicle1_C2_t0::axleAssembly1_t0"
-     },
-     {
-      "file": "fixtures/sysml-v2-release/sysml/src/examples/Vehicle Example/VehicleIndividuals.sysml",
-      "line": 103,
-      "column": 19,
-      "severity": "error",
-      "message": "Incomplete redefinition: 'axleAssembly1_t1' redefines 'frontAxleAssembly', but no feature with that name exists. Complete the redefinition or remove it [validateRedefinitionComplete]",
-      "rule": "validateRedefinitionComplete",
-      "element": "VehicleIndividuals::IndividualConfigurations::vehicle1_C2::vehicle1_C2_t1::axleAssembly1_t1"
      }
     ]
    }
@@ -114592,7 +114592,7 @@
     "path": "fixtures/sysml-v2-release/sysml/src/examples/Vehicle Example/VehicleIndividuals.sysmld"
    },
    "texts": {
-    "fixtures/sysml-v2-release/sysml/src/examples/Vehicle Example/VehicleIndividuals.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"VehicleIndividuals\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Vehicle Example/VehicleIndividuals.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"VehicleIndividuals\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"VehicleIndividuals::IndividualConfigurations\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"VehicleIndividuals::IndividualDefinitions::Wheel2\"\n    }\n  ],\n  \"edges\": []\n}\n"
+    "fixtures/sysml-v2-release/sysml/src/examples/Vehicle Example/VehicleIndividuals.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"VehicleIndividuals\",\n  \"sources\": [\n    \"fixtures/sysml-v2-release/sysml/src/examples/Vehicle Example/VehicleIndividuals.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"VehicleIndividuals\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"VehicleIndividuals::IndividualConfigurations\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"VehicleIndividuals::IndividualDefinitions::Wheel2\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": []\n}\n"
    }
   },
   {
@@ -143711,10 +143711,11 @@
     ],
     "unresolved": [],
     "crossings": {
-     "count": 0,
      "lines": [],
      "measuredWhileOpen": false,
-     "source": "saved routes"
+     "source": "saved routes",
+     "measured": false,
+     "note": "not measured: the diagram stores no route for its lines. Open it in the editor to measure its crossings."
     }
    }
   },
@@ -146490,10 +146491,11 @@
     ],
     "unresolved": [],
     "crossings": {
-     "count": 0,
      "lines": [],
      "measuredWhileOpen": false,
-     "source": "saved routes"
+     "source": "saved routes",
+     "measured": false,
+     "note": "not measured: the diagram stores no route for its lines. Open it in the editor to measure its crossings."
     }
    }
   },
@@ -147919,10 +147921,11 @@
     ],
     "unresolved": [],
     "crossings": {
-     "count": 0,
      "lines": [],
      "measuredWhileOpen": false,
-     "source": "saved routes"
+     "source": "saved routes",
+     "measured": false,
+     "note": "not measured: the diagram stores no route for its lines. Open it in the editor to measure its crossings."
     }
    }
   },
@@ -148623,7 +148626,7 @@
     }
    },
    "texts": {
-    "test/fixtures/run12/Model-SV-4.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run12/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model\"\n    },\n    {\n      \"id\": \"n10\",\n      \"ref\": \"Model::ReportUnitPosition\",\n      \"parent\": \"n5\"\n    },\n    {\n      \"id\": \"n11\",\n      \"ref\": \"Model::EmergencyResponse\"\n    },\n    {\n      \"id\": \"n12\",\n      \"ref\": \"Model::CallHandling\"\n    },\n    {\n      \"id\": \"n13\",\n      \"ref\": \"Model::IncidentDispatch\"\n    },\n    {\n      \"id\": \"n14\",\n      \"ref\": \"Model::Caller\"\n    },\n    {\n      \"id\": \"n15\",\n      \"ref\": \"Model::CallTaker\"\n    },\n    {\n      \"id\": \"n16\",\n      \"ref\": \"Model::Dispatcher\"\n    },\n    {\n      \"id\": \"n17\",\n      \"ref\": \"Model::Responder\"\n    },\n    {\n      \"id\": \"n18\",\n      \"ref\": \"Model::Psap\"\n    },\n    {\n      \"id\": \"n19\",\n      \"ref\": \"Model::ResponderAgency\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::CallSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n20\",\n      \"ref\": \"Model::AnswerCall\"\n    },\n    {\n      \"id\": \"n21\",\n      \"ref\": \"Model::ClassifyIncident\"\n    },\n    {\n      \"id\": \"n22\",\n      \"ref\": \"Model::AssignResponder\"\n    },\n    {\n      \"id\": \"n23\",\n      \"ref\": \"Model::SendResponder\"\n    },\n    {\n      \"id\": \"n24\",\n      \"ref\": \"Model::TrackIncident\"\n    },\n    {\n      \"id\": \"n25\",\n      \"ref\": \"Model::HandleEmergency\"\n    },\n    {\n      \"id\": \"n26\",\n      \"ref\": \"Model::operations\"\n    },\n    {\n      \"id\": \"n27\",\n      \"ref\": \"Model::dispatchSystems\"\n    },\n    {\n      \"id\": \"n28\",\n      \"ref\": \"Model::EmergencyCall\"\n    },\n    {\n      \"id\": \"n29\",\n      \"ref\": \"Model::IncidentReport\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::CadSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n30\",\n      \"ref\": \"Model::DispatchOrder\"\n    },\n    {\n      \"id\": \"n31\",\n      \"ref\": \"Model::UnitStatus\"\n    },\n    {\n      \"id\": \"n32\",\n      \"ref\": \"Model::Nena_i3\"\n    },\n    {\n      \"id\": \"n33\",\n      \"ref\": \"Model::P25Radio\"\n    },\n    {\n      \"id\": \"n34\",\n      \"ref\": \"Model::AnswerWithinTenSeconds\"\n    },\n    {\n      \"id\": \"n35\",\n      \"ref\": \"Model::DispatchWithinSixtySeconds\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::RadioSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::VehicleLocator\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::ReceiveCall\",\n      \"parent\": \"n2\"\n    },\n    {\n      \"id\": \"n7\",\n      \"ref\": \"Model::RecordIncident\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n8\",\n      \"ref\": \"Model::RecommendUnit\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n9\",\n      \"ref\": \"Model::TransmitOrder\",\n      \"parent\": \"n4\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e10\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReceiveCall\",\n          \"CallSystem\"\n        ]\n      },\n      \"source\": \"n6\",\n      \"target\": \"n2\"\n    },\n    {\n      \"id\": \"e11\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecordIncident\",\n          \"CadSystem\"\n        ]\n      },\n      \"source\": \"n7\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e12\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecommendUnit\",\n          \"CadSystem\"\n        ]\n      },\n      \"source\": \"n8\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e13\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"TransmitOrder\",\n          \"RadioSystem\"\n        ]\n      },\n      \"source\": \"n9\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e14\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReportUnitPosition\",\n          \"VehicleLocator\"\n        ]\n      },\n      \"source\": \"n10\",\n      \"target\": \"n5\"\n    },\n    {\n      \"id\": \"e15\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReceiveCall\",\n          \"AnswerCall\"\n        ]\n      },\n      \"source\": \"n6\",\n      \"target\": \"n20\"\n    },\n    {\n      \"id\": \"e16\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecordIncident\",\n          \"ClassifyIncident\"\n        ]\n      },\n      \"source\": \"n7\",\n      \"target\": \"n21\"\n    },\n    {\n      \"id\": \"e17\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecommendUnit\",\n          \"AssignResponder\"\n        ]\n      },\n      \"source\": \"n8\",\n      \"target\": \"n22\"\n    },\n    {\n      \"id\": \"e18\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"TransmitOrder\",\n          \"SendResponder\"\n        ]\n      },\n      \"source\": \"n9\",\n      \"target\": \"n23\"\n    },\n    {\n      \"id\": \"e19\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReportUnitPosition\",\n          \"TrackIncident\"\n        ]\n      },\n      \"source\": \"n10\",\n      \"target\": \"n24\"\n    },\n    {\n      \"id\": \"e20\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"satisfy\",\n        \"ends\": [\n          \"AnswerWithinTenSeconds\",\n          \"CallSystem\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n34\"\n    },\n    {\n      \"id\": \"e21\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"satisfy\",\n        \"ends\": [\n          \"DispatchWithinSixtySeconds\",\n          \"CadSystem\"\n        ]\n      },\n      \"source\": \"n3\",\n      \"target\": \"n35\"\n    },\n    {\n      \"id\": \"e6\",\n      \"ref\": \"Model::callToRecord\",\n      \"source\": \"n6\",\n      \"target\": \"n7\"\n    },\n    {\n      \"id\": \"e7\",\n      \"ref\": \"Model::incidentToRecommend\",\n      \"source\": \"n7\",\n      \"target\": \"n8\"\n    },\n    {\n      \"id\": \"e8\",\n      \"ref\": \"Model::recommendToTransmit\",\n      \"source\": \"n8\",\n      \"target\": \"n9\"\n    },\n    {\n      \"id\": \"e9\",\n      \"ref\": \"Model::positionToRecommend\",\n      \"source\": \"n10\",\n      \"target\": \"n8\"\n    }\n  ],\n  \"style\": {\n    \"expose\": \"Model\"\n  }\n}\n"
+    "test/fixtures/run12/Model-SV-4.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run12/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model\"\n    },\n    {\n      \"id\": \"n10\",\n      \"ref\": \"Model::ReportUnitPosition\",\n      \"parent\": \"n5\"\n    },\n    {\n      \"id\": \"n11\",\n      \"ref\": \"Model::EmergencyResponse\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n12\",\n      \"ref\": \"Model::CallHandling\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n13\",\n      \"ref\": \"Model::IncidentDispatch\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n14\",\n      \"ref\": \"Model::Caller\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n15\",\n      \"ref\": \"Model::CallTaker\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n16\",\n      \"ref\": \"Model::Dispatcher\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n17\",\n      \"ref\": \"Model::Responder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n18\",\n      \"ref\": \"Model::Psap\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n19\",\n      \"ref\": \"Model::ResponderAgency\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::CallSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n20\",\n      \"ref\": \"Model::AnswerCall\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n21\",\n      \"ref\": \"Model::ClassifyIncident\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n22\",\n      \"ref\": \"Model::AssignResponder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n23\",\n      \"ref\": \"Model::SendResponder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n24\",\n      \"ref\": \"Model::TrackIncident\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n25\",\n      \"ref\": \"Model::HandleEmergency\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n26\",\n      \"ref\": \"Model::operations\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n27\",\n      \"ref\": \"Model::dispatchSystems\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n28\",\n      \"ref\": \"Model::EmergencyCall\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n29\",\n      \"ref\": \"Model::IncidentReport\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::CadSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n30\",\n      \"ref\": \"Model::DispatchOrder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n31\",\n      \"ref\": \"Model::UnitStatus\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n32\",\n      \"ref\": \"Model::Nena_i3\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n33\",\n      \"ref\": \"Model::P25Radio\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n34\",\n      \"ref\": \"Model::AnswerWithinTenSeconds\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n35\",\n      \"ref\": \"Model::DispatchWithinSixtySeconds\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::RadioSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::VehicleLocator\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::ReceiveCall\",\n      \"parent\": \"n2\"\n    },\n    {\n      \"id\": \"n7\",\n      \"ref\": \"Model::RecordIncident\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n8\",\n      \"ref\": \"Model::RecommendUnit\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n9\",\n      \"ref\": \"Model::TransmitOrder\",\n      \"parent\": \"n4\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e10\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReceiveCall\",\n          \"CallSystem\"\n        ]\n      },\n      \"source\": \"n6\",\n      \"target\": \"n2\"\n    },\n    {\n      \"id\": \"e11\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecordIncident\",\n          \"CadSystem\"\n        ]\n      },\n      \"source\": \"n7\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e12\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecommendUnit\",\n          \"CadSystem\"\n        ]\n      },\n      \"source\": \"n8\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e13\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"TransmitOrder\",\n          \"RadioSystem\"\n        ]\n      },\n      \"source\": \"n9\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e14\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReportUnitPosition\",\n          \"VehicleLocator\"\n        ]\n      },\n      \"source\": \"n10\",\n      \"target\": \"n5\"\n    },\n    {\n      \"id\": \"e15\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReceiveCall\",\n          \"AnswerCall\"\n        ]\n      },\n      \"source\": \"n6\",\n      \"target\": \"n20\"\n    },\n    {\n      \"id\": \"e16\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecordIncident\",\n          \"ClassifyIncident\"\n        ]\n      },\n      \"source\": \"n7\",\n      \"target\": \"n21\"\n    },\n    {\n      \"id\": \"e17\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecommendUnit\",\n          \"AssignResponder\"\n        ]\n      },\n      \"source\": \"n8\",\n      \"target\": \"n22\"\n    },\n    {\n      \"id\": \"e18\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"TransmitOrder\",\n          \"SendResponder\"\n        ]\n      },\n      \"source\": \"n9\",\n      \"target\": \"n23\"\n    },\n    {\n      \"id\": \"e19\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReportUnitPosition\",\n          \"TrackIncident\"\n        ]\n      },\n      \"source\": \"n10\",\n      \"target\": \"n24\"\n    },\n    {\n      \"id\": \"e20\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"satisfy\",\n        \"ends\": [\n          \"AnswerWithinTenSeconds\",\n          \"CallSystem\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n34\"\n    },\n    {\n      \"id\": \"e21\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"satisfy\",\n        \"ends\": [\n          \"DispatchWithinSixtySeconds\",\n          \"CadSystem\"\n        ]\n      },\n      \"source\": \"n3\",\n      \"target\": \"n35\"\n    },\n    {\n      \"id\": \"e6\",\n      \"ref\": \"Model::callToRecord\",\n      \"source\": \"n6\",\n      \"target\": \"n7\"\n    },\n    {\n      \"id\": \"e7\",\n      \"ref\": \"Model::incidentToRecommend\",\n      \"source\": \"n7\",\n      \"target\": \"n8\"\n    },\n    {\n      \"id\": \"e8\",\n      \"ref\": \"Model::recommendToTransmit\",\n      \"source\": \"n8\",\n      \"target\": \"n9\"\n    },\n    {\n      \"id\": \"e9\",\n      \"ref\": \"Model::positionToRecommend\",\n      \"source\": \"n10\",\n      \"target\": \"n8\"\n    }\n  ],\n  \"style\": {\n    \"expose\": \"Model\"\n  }\n}\n"
    }
   },
   {
@@ -148768,7 +148771,8 @@
         "name": "EmergencyResponse",
         "qualifiedName": "Model::EmergencyResponse"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n12",
@@ -148778,7 +148782,8 @@
         "name": "CallHandling",
         "qualifiedName": "Model::CallHandling"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n13",
@@ -148788,7 +148793,8 @@
         "name": "IncidentDispatch",
         "qualifiedName": "Model::IncidentDispatch"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n14",
@@ -148798,7 +148804,8 @@
         "name": "Caller",
         "qualifiedName": "Model::Caller"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n15",
@@ -148808,7 +148815,8 @@
         "name": "CallTaker",
         "qualifiedName": "Model::CallTaker"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n16",
@@ -148818,7 +148826,8 @@
         "name": "Dispatcher",
         "qualifiedName": "Model::Dispatcher"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n17",
@@ -148828,7 +148837,8 @@
         "name": "Responder",
         "qualifiedName": "Model::Responder"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n18",
@@ -148838,7 +148848,8 @@
         "name": "Psap",
         "qualifiedName": "Model::Psap"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n19",
@@ -148848,7 +148859,8 @@
         "name": "ResponderAgency",
         "qualifiedName": "Model::ResponderAgency"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n20",
@@ -148858,7 +148870,8 @@
         "name": "AnswerCall",
         "qualifiedName": "Model::AnswerCall"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n21",
@@ -148868,7 +148881,8 @@
         "name": "ClassifyIncident",
         "qualifiedName": "Model::ClassifyIncident"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n22",
@@ -148878,7 +148892,8 @@
         "name": "AssignResponder",
         "qualifiedName": "Model::AssignResponder"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n23",
@@ -148888,7 +148903,8 @@
         "name": "SendResponder",
         "qualifiedName": "Model::SendResponder"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n24",
@@ -148898,7 +148914,8 @@
         "name": "TrackIncident",
         "qualifiedName": "Model::TrackIncident"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n25",
@@ -148908,7 +148925,8 @@
         "name": "HandleEmergency",
         "qualifiedName": "Model::HandleEmergency"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n26",
@@ -148918,7 +148936,8 @@
         "name": "operations",
         "qualifiedName": "Model::operations"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n27",
@@ -148928,7 +148947,8 @@
         "name": "dispatchSystems",
         "qualifiedName": "Model::dispatchSystems"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n28",
@@ -148938,7 +148958,8 @@
         "name": "EmergencyCall",
         "qualifiedName": "Model::EmergencyCall"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n29",
@@ -148948,7 +148969,8 @@
         "name": "IncidentReport",
         "qualifiedName": "Model::IncidentReport"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n30",
@@ -148958,7 +148980,8 @@
         "name": "DispatchOrder",
         "qualifiedName": "Model::DispatchOrder"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n31",
@@ -148968,7 +148991,8 @@
         "name": "UnitStatus",
         "qualifiedName": "Model::UnitStatus"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n32",
@@ -148978,7 +149002,8 @@
         "name": "Nena_i3",
         "qualifiedName": "Model::Nena_i3"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n33",
@@ -148988,7 +149013,8 @@
         "name": "P25Radio",
         "qualifiedName": "Model::P25Radio"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n34",
@@ -148998,7 +149024,8 @@
         "name": "AnswerWithinTenSeconds",
         "qualifiedName": "Model::AnswerWithinTenSeconds"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n35",
@@ -149008,7 +149035,8 @@
         "name": "DispatchWithinSixtySeconds",
         "qualifiedName": "Model::DispatchWithinSixtySeconds"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       }
      ],
      "edges": [
@@ -149381,7 +149409,7 @@
     }
    },
    "texts": {
-    "test/fixtures/run12/Model-SV-4.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run12/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model\"\n    },\n    {\n      \"id\": \"n10\",\n      \"ref\": \"Model::ReportUnitPosition\",\n      \"parent\": \"n5\"\n    },\n    {\n      \"id\": \"n11\",\n      \"ref\": \"Model::EmergencyResponse\"\n    },\n    {\n      \"id\": \"n12\",\n      \"ref\": \"Model::CallHandling\"\n    },\n    {\n      \"id\": \"n13\",\n      \"ref\": \"Model::IncidentDispatch\"\n    },\n    {\n      \"id\": \"n14\",\n      \"ref\": \"Model::Caller\"\n    },\n    {\n      \"id\": \"n15\",\n      \"ref\": \"Model::CallTaker\"\n    },\n    {\n      \"id\": \"n16\",\n      \"ref\": \"Model::Dispatcher\"\n    },\n    {\n      \"id\": \"n17\",\n      \"ref\": \"Model::Responder\"\n    },\n    {\n      \"id\": \"n18\",\n      \"ref\": \"Model::Psap\"\n    },\n    {\n      \"id\": \"n19\",\n      \"ref\": \"Model::ResponderAgency\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::CallSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n20\",\n      \"ref\": \"Model::AnswerCall\"\n    },\n    {\n      \"id\": \"n21\",\n      \"ref\": \"Model::ClassifyIncident\"\n    },\n    {\n      \"id\": \"n22\",\n      \"ref\": \"Model::AssignResponder\"\n    },\n    {\n      \"id\": \"n23\",\n      \"ref\": \"Model::SendResponder\"\n    },\n    {\n      \"id\": \"n24\",\n      \"ref\": \"Model::TrackIncident\"\n    },\n    {\n      \"id\": \"n25\",\n      \"ref\": \"Model::HandleEmergency\"\n    },\n    {\n      \"id\": \"n26\",\n      \"ref\": \"Model::operations\"\n    },\n    {\n      \"id\": \"n27\",\n      \"ref\": \"Model::dispatchSystems\"\n    },\n    {\n      \"id\": \"n28\",\n      \"ref\": \"Model::EmergencyCall\"\n    },\n    {\n      \"id\": \"n29\",\n      \"ref\": \"Model::IncidentReport\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::CadSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n30\",\n      \"ref\": \"Model::DispatchOrder\"\n    },\n    {\n      \"id\": \"n31\",\n      \"ref\": \"Model::UnitStatus\"\n    },\n    {\n      \"id\": \"n32\",\n      \"ref\": \"Model::Nena_i3\"\n    },\n    {\n      \"id\": \"n33\",\n      \"ref\": \"Model::P25Radio\"\n    },\n    {\n      \"id\": \"n34\",\n      \"ref\": \"Model::AnswerWithinTenSeconds\"\n    },\n    {\n      \"id\": \"n35\",\n      \"ref\": \"Model::DispatchWithinSixtySeconds\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::RadioSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::VehicleLocator\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::ReceiveCall\",\n      \"parent\": \"n2\"\n    },\n    {\n      \"id\": \"n7\",\n      \"ref\": \"Model::RecordIncident\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n8\",\n      \"ref\": \"Model::RecommendUnit\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n9\",\n      \"ref\": \"Model::TransmitOrder\",\n      \"parent\": \"n4\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e10\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReceiveCall\",\n          \"CallSystem\"\n        ]\n      },\n      \"source\": \"n6\",\n      \"target\": \"n2\"\n    },\n    {\n      \"id\": \"e11\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecordIncident\",\n          \"CadSystem\"\n        ]\n      },\n      \"source\": \"n7\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e12\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecommendUnit\",\n          \"CadSystem\"\n        ]\n      },\n      \"source\": \"n8\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e13\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"TransmitOrder\",\n          \"RadioSystem\"\n        ]\n      },\n      \"source\": \"n9\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e14\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReportUnitPosition\",\n          \"VehicleLocator\"\n        ]\n      },\n      \"source\": \"n10\",\n      \"target\": \"n5\"\n    },\n    {\n      \"id\": \"e15\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReceiveCall\",\n          \"AnswerCall\"\n        ]\n      },\n      \"source\": \"n6\",\n      \"target\": \"n20\"\n    },\n    {\n      \"id\": \"e16\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecordIncident\",\n          \"ClassifyIncident\"\n        ]\n      },\n      \"source\": \"n7\",\n      \"target\": \"n21\"\n    },\n    {\n      \"id\": \"e17\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecommendUnit\",\n          \"AssignResponder\"\n        ]\n      },\n      \"source\": \"n8\",\n      \"target\": \"n22\"\n    },\n    {\n      \"id\": \"e18\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"TransmitOrder\",\n          \"SendResponder\"\n        ]\n      },\n      \"source\": \"n9\",\n      \"target\": \"n23\"\n    },\n    {\n      \"id\": \"e19\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReportUnitPosition\",\n          \"TrackIncident\"\n        ]\n      },\n      \"source\": \"n10\",\n      \"target\": \"n24\"\n    },\n    {\n      \"id\": \"e20\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"satisfy\",\n        \"ends\": [\n          \"AnswerWithinTenSeconds\",\n          \"CallSystem\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n34\"\n    },\n    {\n      \"id\": \"e21\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"satisfy\",\n        \"ends\": [\n          \"DispatchWithinSixtySeconds\",\n          \"CadSystem\"\n        ]\n      },\n      \"source\": \"n3\",\n      \"target\": \"n35\"\n    },\n    {\n      \"id\": \"e6\",\n      \"ref\": \"Model::callToRecord\",\n      \"source\": \"n6\",\n      \"target\": \"n7\"\n    },\n    {\n      \"id\": \"e7\",\n      \"ref\": \"Model::incidentToRecommend\",\n      \"source\": \"n7\",\n      \"target\": \"n8\"\n    },\n    {\n      \"id\": \"e8\",\n      \"ref\": \"Model::recommendToTransmit\",\n      \"source\": \"n8\",\n      \"target\": \"n9\"\n    },\n    {\n      \"id\": \"e9\",\n      \"ref\": \"Model::positionToRecommend\",\n      \"source\": \"n10\",\n      \"target\": \"n8\"\n    }\n  ],\n  \"style\": {\n    \"expose\": \"Model\",\n    \"recursive\": true\n  }\n}\n"
+    "test/fixtures/run12/Model-SV-4.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run12/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model\"\n    },\n    {\n      \"id\": \"n10\",\n      \"ref\": \"Model::ReportUnitPosition\",\n      \"parent\": \"n5\"\n    },\n    {\n      \"id\": \"n11\",\n      \"ref\": \"Model::EmergencyResponse\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n12\",\n      \"ref\": \"Model::CallHandling\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n13\",\n      \"ref\": \"Model::IncidentDispatch\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n14\",\n      \"ref\": \"Model::Caller\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n15\",\n      \"ref\": \"Model::CallTaker\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n16\",\n      \"ref\": \"Model::Dispatcher\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n17\",\n      \"ref\": \"Model::Responder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n18\",\n      \"ref\": \"Model::Psap\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n19\",\n      \"ref\": \"Model::ResponderAgency\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::CallSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n20\",\n      \"ref\": \"Model::AnswerCall\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n21\",\n      \"ref\": \"Model::ClassifyIncident\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n22\",\n      \"ref\": \"Model::AssignResponder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n23\",\n      \"ref\": \"Model::SendResponder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n24\",\n      \"ref\": \"Model::TrackIncident\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n25\",\n      \"ref\": \"Model::HandleEmergency\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n26\",\n      \"ref\": \"Model::operations\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n27\",\n      \"ref\": \"Model::dispatchSystems\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n28\",\n      \"ref\": \"Model::EmergencyCall\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n29\",\n      \"ref\": \"Model::IncidentReport\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::CadSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n30\",\n      \"ref\": \"Model::DispatchOrder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n31\",\n      \"ref\": \"Model::UnitStatus\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n32\",\n      \"ref\": \"Model::Nena_i3\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n33\",\n      \"ref\": \"Model::P25Radio\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n34\",\n      \"ref\": \"Model::AnswerWithinTenSeconds\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n35\",\n      \"ref\": \"Model::DispatchWithinSixtySeconds\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::RadioSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::VehicleLocator\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::ReceiveCall\",\n      \"parent\": \"n2\"\n    },\n    {\n      \"id\": \"n7\",\n      \"ref\": \"Model::RecordIncident\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n8\",\n      \"ref\": \"Model::RecommendUnit\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n9\",\n      \"ref\": \"Model::TransmitOrder\",\n      \"parent\": \"n4\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e10\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReceiveCall\",\n          \"CallSystem\"\n        ]\n      },\n      \"source\": \"n6\",\n      \"target\": \"n2\"\n    },\n    {\n      \"id\": \"e11\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecordIncident\",\n          \"CadSystem\"\n        ]\n      },\n      \"source\": \"n7\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e12\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecommendUnit\",\n          \"CadSystem\"\n        ]\n      },\n      \"source\": \"n8\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e13\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"TransmitOrder\",\n          \"RadioSystem\"\n        ]\n      },\n      \"source\": \"n9\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e14\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReportUnitPosition\",\n          \"VehicleLocator\"\n        ]\n      },\n      \"source\": \"n10\",\n      \"target\": \"n5\"\n    },\n    {\n      \"id\": \"e15\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReceiveCall\",\n          \"AnswerCall\"\n        ]\n      },\n      \"source\": \"n6\",\n      \"target\": \"n20\"\n    },\n    {\n      \"id\": \"e16\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecordIncident\",\n          \"ClassifyIncident\"\n        ]\n      },\n      \"source\": \"n7\",\n      \"target\": \"n21\"\n    },\n    {\n      \"id\": \"e17\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecommendUnit\",\n          \"AssignResponder\"\n        ]\n      },\n      \"source\": \"n8\",\n      \"target\": \"n22\"\n    },\n    {\n      \"id\": \"e18\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"TransmitOrder\",\n          \"SendResponder\"\n        ]\n      },\n      \"source\": \"n9\",\n      \"target\": \"n23\"\n    },\n    {\n      \"id\": \"e19\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReportUnitPosition\",\n          \"TrackIncident\"\n        ]\n      },\n      \"source\": \"n10\",\n      \"target\": \"n24\"\n    },\n    {\n      \"id\": \"e20\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"satisfy\",\n        \"ends\": [\n          \"AnswerWithinTenSeconds\",\n          \"CallSystem\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n34\"\n    },\n    {\n      \"id\": \"e21\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"satisfy\",\n        \"ends\": [\n          \"DispatchWithinSixtySeconds\",\n          \"CadSystem\"\n        ]\n      },\n      \"source\": \"n3\",\n      \"target\": \"n35\"\n    },\n    {\n      \"id\": \"e6\",\n      \"ref\": \"Model::callToRecord\",\n      \"source\": \"n6\",\n      \"target\": \"n7\"\n    },\n    {\n      \"id\": \"e7\",\n      \"ref\": \"Model::incidentToRecommend\",\n      \"source\": \"n7\",\n      \"target\": \"n8\"\n    },\n    {\n      \"id\": \"e8\",\n      \"ref\": \"Model::recommendToTransmit\",\n      \"source\": \"n8\",\n      \"target\": \"n9\"\n    },\n    {\n      \"id\": \"e9\",\n      \"ref\": \"Model::positionToRecommend\",\n      \"source\": \"n10\",\n      \"target\": \"n8\"\n    }\n  ],\n  \"style\": {\n    \"expose\": \"Model\",\n    \"recursive\": true\n  }\n}\n"
    }
   },
   {
@@ -149499,7 +149527,7 @@
     }
    },
    "texts": {
-    "test/fixtures/run12/Model-SV-4.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run12/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model\"\n    },\n    {\n      \"id\": \"n10\",\n      \"ref\": \"Model::ReportUnitPosition\",\n      \"parent\": \"n5\"\n    },\n    {\n      \"id\": \"n11\",\n      \"ref\": \"Model::Caller\"\n    },\n    {\n      \"id\": \"n12\",\n      \"ref\": \"Model::operations::caller\"\n    },\n    {\n      \"id\": \"n13\",\n      \"ref\": \"Model::EmergencyCall::callerNumber\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::CallSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::CadSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::RadioSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::VehicleLocator\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::ReceiveCall\",\n      \"parent\": \"n2\"\n    },\n    {\n      \"id\": \"n7\",\n      \"ref\": \"Model::RecordIncident\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n8\",\n      \"ref\": \"Model::RecommendUnit\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n9\",\n      \"ref\": \"Model::TransmitOrder\",\n      \"parent\": \"n4\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e10\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReceiveCall\",\n          \"CallSystem\"\n        ]\n      },\n      \"source\": \"n6\",\n      \"target\": \"n2\"\n    },\n    {\n      \"id\": \"e11\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecordIncident\",\n          \"CadSystem\"\n        ]\n      },\n      \"source\": \"n7\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e12\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecommendUnit\",\n          \"CadSystem\"\n        ]\n      },\n      \"source\": \"n8\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e13\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"TransmitOrder\",\n          \"RadioSystem\"\n        ]\n      },\n      \"source\": \"n9\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e14\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReportUnitPosition\",\n          \"VehicleLocator\"\n        ]\n      },\n      \"source\": \"n10\",\n      \"target\": \"n5\"\n    },\n    {\n      \"id\": \"e6\",\n      \"ref\": \"Model::callToRecord\",\n      \"source\": \"n6\",\n      \"target\": \"n7\"\n    },\n    {\n      \"id\": \"e7\",\n      \"ref\": \"Model::incidentToRecommend\",\n      \"source\": \"n7\",\n      \"target\": \"n8\"\n    },\n    {\n      \"id\": \"e8\",\n      \"ref\": \"Model::recommendToTransmit\",\n      \"source\": \"n8\",\n      \"target\": \"n9\"\n    },\n    {\n      \"id\": \"e9\",\n      \"ref\": \"Model::positionToRecommend\",\n      \"source\": \"n10\",\n      \"target\": \"n8\"\n    }\n  ]\n}\n"
+    "test/fixtures/run12/Model-SV-4.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run12/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model\"\n    },\n    {\n      \"id\": \"n10\",\n      \"ref\": \"Model::ReportUnitPosition\",\n      \"parent\": \"n5\"\n    },\n    {\n      \"id\": \"n11\",\n      \"ref\": \"Model::Caller\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n12\",\n      \"ref\": \"Model::operations::caller\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n13\",\n      \"ref\": \"Model::EmergencyCall::callerNumber\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::CallSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::CadSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::RadioSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::VehicleLocator\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::ReceiveCall\",\n      \"parent\": \"n2\"\n    },\n    {\n      \"id\": \"n7\",\n      \"ref\": \"Model::RecordIncident\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n8\",\n      \"ref\": \"Model::RecommendUnit\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n9\",\n      \"ref\": \"Model::TransmitOrder\",\n      \"parent\": \"n4\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e10\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReceiveCall\",\n          \"CallSystem\"\n        ]\n      },\n      \"source\": \"n6\",\n      \"target\": \"n2\"\n    },\n    {\n      \"id\": \"e11\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecordIncident\",\n          \"CadSystem\"\n        ]\n      },\n      \"source\": \"n7\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e12\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecommendUnit\",\n          \"CadSystem\"\n        ]\n      },\n      \"source\": \"n8\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e13\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"TransmitOrder\",\n          \"RadioSystem\"\n        ]\n      },\n      \"source\": \"n9\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e14\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReportUnitPosition\",\n          \"VehicleLocator\"\n        ]\n      },\n      \"source\": \"n10\",\n      \"target\": \"n5\"\n    },\n    {\n      \"id\": \"e6\",\n      \"ref\": \"Model::callToRecord\",\n      \"source\": \"n6\",\n      \"target\": \"n7\"\n    },\n    {\n      \"id\": \"e7\",\n      \"ref\": \"Model::incidentToRecommend\",\n      \"source\": \"n7\",\n      \"target\": \"n8\"\n    },\n    {\n      \"id\": \"e8\",\n      \"ref\": \"Model::recommendToTransmit\",\n      \"source\": \"n8\",\n      \"target\": \"n9\"\n    },\n    {\n      \"id\": \"e9\",\n      \"ref\": \"Model::positionToRecommend\",\n      \"source\": \"n10\",\n      \"target\": \"n8\"\n    }\n  ]\n}\n"
    }
   },
   {
@@ -149648,7 +149676,8 @@
         "name": "Responder",
         "qualifiedName": "Model::Responder"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n12",
@@ -149660,7 +149689,8 @@
         "name": "radioSystem",
         "qualifiedName": "Model::dispatchSystems::radioSystem"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       }
      ],
      "edges": [
@@ -149872,7 +149902,7 @@
     }
    },
    "texts": {
-    "test/fixtures/run12/Model-SV-4.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run12/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model\"\n    },\n    {\n      \"id\": \"n10\",\n      \"ref\": \"Model::ReportUnitPosition\",\n      \"parent\": \"n5\"\n    },\n    {\n      \"id\": \"n11\",\n      \"ref\": \"Model::Responder\"\n    },\n    {\n      \"id\": \"n12\",\n      \"ref\": \"Model::dispatchSystems::radioSystem\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::CallSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::CadSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::RadioSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::VehicleLocator\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::ReceiveCall\",\n      \"parent\": \"n2\"\n    },\n    {\n      \"id\": \"n7\",\n      \"ref\": \"Model::RecordIncident\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n8\",\n      \"ref\": \"Model::RecommendUnit\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n9\",\n      \"ref\": \"Model::TransmitOrder\",\n      \"parent\": \"n4\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e10\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReceiveCall\",\n          \"CallSystem\"\n        ]\n      },\n      \"source\": \"n6\",\n      \"target\": \"n2\"\n    },\n    {\n      \"id\": \"e11\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecordIncident\",\n          \"CadSystem\"\n        ]\n      },\n      \"source\": \"n7\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e12\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecommendUnit\",\n          \"CadSystem\"\n        ]\n      },\n      \"source\": \"n8\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e13\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"TransmitOrder\",\n          \"RadioSystem\"\n        ]\n      },\n      \"source\": \"n9\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e14\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReportUnitPosition\",\n          \"VehicleLocator\"\n        ]\n      },\n      \"source\": \"n10\",\n      \"target\": \"n5\"\n    },\n    {\n      \"id\": \"e6\",\n      \"ref\": \"Model::callToRecord\",\n      \"source\": \"n6\",\n      \"target\": \"n7\"\n    },\n    {\n      \"id\": \"e7\",\n      \"ref\": \"Model::incidentToRecommend\",\n      \"source\": \"n7\",\n      \"target\": \"n8\"\n    },\n    {\n      \"id\": \"e8\",\n      \"ref\": \"Model::recommendToTransmit\",\n      \"source\": \"n8\",\n      \"target\": \"n9\"\n    },\n    {\n      \"id\": \"e9\",\n      \"ref\": \"Model::positionToRecommend\",\n      \"source\": \"n10\",\n      \"target\": \"n8\"\n    }\n  ]\n}\n"
+    "test/fixtures/run12/Model-SV-4.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run12/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model\"\n    },\n    {\n      \"id\": \"n10\",\n      \"ref\": \"Model::ReportUnitPosition\",\n      \"parent\": \"n5\"\n    },\n    {\n      \"id\": \"n11\",\n      \"ref\": \"Model::Responder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n12\",\n      \"ref\": \"Model::dispatchSystems::radioSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::CallSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::CadSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::RadioSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::VehicleLocator\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::ReceiveCall\",\n      \"parent\": \"n2\"\n    },\n    {\n      \"id\": \"n7\",\n      \"ref\": \"Model::RecordIncident\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n8\",\n      \"ref\": \"Model::RecommendUnit\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n9\",\n      \"ref\": \"Model::TransmitOrder\",\n      \"parent\": \"n4\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e10\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReceiveCall\",\n          \"CallSystem\"\n        ]\n      },\n      \"source\": \"n6\",\n      \"target\": \"n2\"\n    },\n    {\n      \"id\": \"e11\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecordIncident\",\n          \"CadSystem\"\n        ]\n      },\n      \"source\": \"n7\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e12\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecommendUnit\",\n          \"CadSystem\"\n        ]\n      },\n      \"source\": \"n8\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e13\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"TransmitOrder\",\n          \"RadioSystem\"\n        ]\n      },\n      \"source\": \"n9\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e14\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReportUnitPosition\",\n          \"VehicleLocator\"\n        ]\n      },\n      \"source\": \"n10\",\n      \"target\": \"n5\"\n    },\n    {\n      \"id\": \"e6\",\n      \"ref\": \"Model::callToRecord\",\n      \"source\": \"n6\",\n      \"target\": \"n7\"\n    },\n    {\n      \"id\": \"e7\",\n      \"ref\": \"Model::incidentToRecommend\",\n      \"source\": \"n7\",\n      \"target\": \"n8\"\n    },\n    {\n      \"id\": \"e8\",\n      \"ref\": \"Model::recommendToTransmit\",\n      \"source\": \"n8\",\n      \"target\": \"n9\"\n    },\n    {\n      \"id\": \"e9\",\n      \"ref\": \"Model::positionToRecommend\",\n      \"source\": \"n10\",\n      \"target\": \"n8\"\n    }\n  ]\n}\n"
    }
   },
   {
@@ -161466,7 +161496,7 @@
     "path": "test/fixtures/run13/Model.sysmld"
    },
    "texts": {
-    "test/fixtures/run13/Model.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model\",\n  \"sources\": [\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::DispatchSystems\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::OperationalNodes::responder\"\n    }\n  ],\n  \"edges\": []\n}\n"
+    "test/fixtures/run13/Model.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model\",\n  \"sources\": [\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::DispatchSystems\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::OperationalNodes::responder\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": []\n}\n"
    }
   },
   {
@@ -161602,10 +161632,11 @@
     ],
     "unresolved": [],
     "crossings": {
-     "count": 0,
      "lines": [],
      "measuredWhileOpen": false,
-     "source": "saved routes"
+     "source": "saved routes",
+     "measured": false,
+     "note": "not measured: the diagram stores no route for its lines. Open it in the editor to measure its crossings."
     }
    }
   },
@@ -162128,7 +162159,7 @@
     }
    },
    "texts": {
-    "test/fixtures/run13/Model-CV-2.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model\"\n    },\n    {\n      \"id\": \"n10\",\n      \"ref\": \"Model::ResponderAgency\"\n    },\n    {\n      \"id\": \"n11\",\n      \"ref\": \"Model::EmergencyReport\"\n    },\n    {\n      \"id\": \"n12\",\n      \"ref\": \"Model::IncidentRecord\"\n    },\n    {\n      \"id\": \"n13\",\n      \"ref\": \"Model::DispatchOrder\"\n    },\n    {\n      \"id\": \"n14\",\n      \"ref\": \"Model::StatusUpdate\"\n    },\n    {\n      \"id\": \"n15\",\n      \"ref\": \"Model::OperationalNodes\"\n    },\n    {\n      \"id\": \"n16\",\n      \"ref\": \"Model::operations\"\n    },\n    {\n      \"id\": \"n17\",\n      \"ref\": \"Model::AnswerCall\"\n    },\n    {\n      \"id\": \"n18\",\n      \"ref\": \"Model::CaptureIncidentDetails\"\n    },\n    {\n      \"id\": \"n19\",\n      \"ref\": \"Model::SelectResponder\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::EmergencyResponse\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n20\",\n      \"ref\": \"Model::DispatchResponder\"\n    },\n    {\n      \"id\": \"n21\",\n      \"ref\": \"Model::TrackResponse\"\n    },\n    {\n      \"id\": \"n22\",\n      \"ref\": \"Model::HandleEmergency\"\n    },\n    {\n      \"id\": \"n23\",\n      \"ref\": \"Model::CallSystem\"\n    },\n    {\n      \"id\": \"n24\",\n      \"ref\": \"Model::DispatchSystem\"\n    },\n    {\n      \"id\": \"n25\",\n      \"ref\": \"Model::MobileTerminal\"\n    },\n    {\n      \"id\": \"n26\",\n      \"ref\": \"Model::DispatchSystems\"\n    },\n    {\n      \"id\": \"n27\",\n      \"ref\": \"Model::systems\"\n    },\n    {\n      \"id\": \"n28\",\n      \"ref\": \"Model::ReceiveCallSignal\"\n    },\n    {\n      \"id\": \"n29\",\n      \"ref\": \"Model::RecordIncident\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::CallHandling\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n30\",\n      \"ref\": \"Model::RecommendUnit\"\n    },\n    {\n      \"id\": \"n31\",\n      \"ref\": \"Model::TransmitOrder\"\n    },\n    {\n      \"id\": \"n32\",\n      \"ref\": \"Model::ReportUnitStatus\"\n    },\n    {\n      \"id\": \"n33\",\n      \"ref\": \"Model::NenaI3\"\n    },\n    {\n      \"id\": \"n34\",\n      \"ref\": \"Model::CapCoding\"\n    },\n    {\n      \"id\": \"n35\",\n      \"ref\": \"Model::AnswerWithinTenSeconds\"\n    },\n    {\n      \"id\": \"n36\",\n      \"ref\": \"Model::DispatchWithinSixtySeconds\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::ResponderDispatch\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::Caller\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::CallTaker\"\n    },\n    {\n      \"id\": \"n7\",\n      \"ref\": \"Model::Dispatcher\"\n    },\n    {\n      \"id\": \"n8\",\n      \"ref\": \"Model::Responder\"\n    },\n    {\n      \"id\": \"n9\",\n      \"ref\": \"Model::Psap\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReceiveCallSignal\",\n          \"CallSystem\"\n        ]\n      },\n      \"source\": \"n28\",\n      \"target\": \"n23\"\n    },\n    {\n      \"id\": \"e10\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"TransmitOrder\",\n          \"DispatchSystem\"\n        ]\n      },\n      \"source\": \"n31\",\n      \"target\": \"n24\"\n    },\n    {\n      \"id\": \"e11\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"TransmitOrder\",\n          \"DispatchResponder\"\n        ]\n      },\n      \"source\": \"n31\",\n      \"target\": \"n20\"\n    },\n    {\n      \"id\": \"e12\",\n      \"ref\": \"Model::fnStatus\",\n      \"source\": \"n32\",\n      \"target\": \"n29\"\n    },\n    {\n      \"id\": \"e13\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReportUnitStatus\",\n          \"MobileTerminal\"\n        ]\n      },\n      \"source\": \"n32\",\n      \"target\": \"n25\"\n    },\n    {\n      \"id\": \"e14\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReportUnitStatus\",\n          \"TrackResponse\"\n        ]\n      },\n      \"source\": \"n32\",\n      \"target\": \"n21\"\n    },\n    {\n      \"id\": \"e15\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"satisfy\",\n        \"ends\": [\n          \"AnswerWithinTenSeconds\",\n          \"CallSystem\"\n        ]\n      },\n      \"source\": \"n23\",\n      \"target\": \"n35\"\n    },\n    {\n      \"id\": \"e16\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"satisfy\",\n        \"ends\": [\n          \"DispatchWithinSixtySeconds\",\n          \"DispatchSystem\"\n        ]\n      },\n      \"source\": \"n24\",\n      \"target\": \"n36\"\n    },\n    {\n      \"id\": \"e2\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReceiveCallSignal\",\n          \"AnswerCall\"\n        ]\n      },\n      \"source\": \"n28\",\n      \"target\": \"n17\"\n    },\n    {\n      \"id\": \"e3\",\n      \"ref\": \"Model::fnCallData\",\n      \"source\": \"n28\",\n      \"target\": \"n29\"\n    },\n    {\n      \"id\": \"e4\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecordIncident\",\n          \"DispatchSystem\"\n        ]\n      },\n      \"source\": \"n29\",\n      \"target\": \"n24\"\n    },\n    {\n      \"id\": \"e5\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecordIncident\",\n          \"CaptureIncidentDetails\"\n        ]\n      },\n      \"source\": \"n29\",\n      \"target\": \"n18\"\n    },\n    {\n      \"id\": \"e6\",\n      \"ref\": \"Model::fnIncident\",\n      \"source\": \"n29\",\n      \"target\": \"n30\"\n    },\n    {\n      \"id\": \"e7\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecommendUnit\",\n          \"DispatchSystem\"\n        ]\n      },\n      \"source\": \"n30\",\n      \"target\": \"n24\"\n    },\n    {\n      \"id\": \"e8\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecommendUnit\",\n          \"SelectResponder\"\n        ]\n      },\n      \"source\": \"n30\",\n      \"target\": \"n19\"\n    },\n    {\n      \"id\": \"e9\",\n      \"ref\": \"Model::fnOrder\",\n      \"source\": \"n30\",\n      \"target\": \"n31\"\n    }\n  ],\n  \"style\": {\n    \"expose\": \"Model\"\n  }\n}\n"
+    "test/fixtures/run13/Model-CV-2.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model\"\n    },\n    {\n      \"id\": \"n10\",\n      \"ref\": \"Model::ResponderAgency\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n11\",\n      \"ref\": \"Model::EmergencyReport\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n12\",\n      \"ref\": \"Model::IncidentRecord\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n13\",\n      \"ref\": \"Model::DispatchOrder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n14\",\n      \"ref\": \"Model::StatusUpdate\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n15\",\n      \"ref\": \"Model::OperationalNodes\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n16\",\n      \"ref\": \"Model::operations\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n17\",\n      \"ref\": \"Model::AnswerCall\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n18\",\n      \"ref\": \"Model::CaptureIncidentDetails\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n19\",\n      \"ref\": \"Model::SelectResponder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::EmergencyResponse\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n20\",\n      \"ref\": \"Model::DispatchResponder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n21\",\n      \"ref\": \"Model::TrackResponse\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n22\",\n      \"ref\": \"Model::HandleEmergency\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n23\",\n      \"ref\": \"Model::CallSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n24\",\n      \"ref\": \"Model::DispatchSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n25\",\n      \"ref\": \"Model::MobileTerminal\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n26\",\n      \"ref\": \"Model::DispatchSystems\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n27\",\n      \"ref\": \"Model::systems\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n28\",\n      \"ref\": \"Model::ReceiveCallSignal\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n29\",\n      \"ref\": \"Model::RecordIncident\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::CallHandling\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n30\",\n      \"ref\": \"Model::RecommendUnit\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n31\",\n      \"ref\": \"Model::TransmitOrder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n32\",\n      \"ref\": \"Model::ReportUnitStatus\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n33\",\n      \"ref\": \"Model::NenaI3\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n34\",\n      \"ref\": \"Model::CapCoding\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n35\",\n      \"ref\": \"Model::AnswerWithinTenSeconds\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n36\",\n      \"ref\": \"Model::DispatchWithinSixtySeconds\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::ResponderDispatch\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::Caller\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::CallTaker\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n7\",\n      \"ref\": \"Model::Dispatcher\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n8\",\n      \"ref\": \"Model::Responder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n9\",\n      \"ref\": \"Model::Psap\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReceiveCallSignal\",\n          \"CallSystem\"\n        ]\n      },\n      \"source\": \"n28\",\n      \"target\": \"n23\"\n    },\n    {\n      \"id\": \"e10\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"TransmitOrder\",\n          \"DispatchSystem\"\n        ]\n      },\n      \"source\": \"n31\",\n      \"target\": \"n24\"\n    },\n    {\n      \"id\": \"e11\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"TransmitOrder\",\n          \"DispatchResponder\"\n        ]\n      },\n      \"source\": \"n31\",\n      \"target\": \"n20\"\n    },\n    {\n      \"id\": \"e12\",\n      \"ref\": \"Model::fnStatus\",\n      \"source\": \"n32\",\n      \"target\": \"n29\"\n    },\n    {\n      \"id\": \"e13\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReportUnitStatus\",\n          \"MobileTerminal\"\n        ]\n      },\n      \"source\": \"n32\",\n      \"target\": \"n25\"\n    },\n    {\n      \"id\": \"e14\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReportUnitStatus\",\n          \"TrackResponse\"\n        ]\n      },\n      \"source\": \"n32\",\n      \"target\": \"n21\"\n    },\n    {\n      \"id\": \"e15\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"satisfy\",\n        \"ends\": [\n          \"AnswerWithinTenSeconds\",\n          \"CallSystem\"\n        ]\n      },\n      \"source\": \"n23\",\n      \"target\": \"n35\"\n    },\n    {\n      \"id\": \"e16\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"satisfy\",\n        \"ends\": [\n          \"DispatchWithinSixtySeconds\",\n          \"DispatchSystem\"\n        ]\n      },\n      \"source\": \"n24\",\n      \"target\": \"n36\"\n    },\n    {\n      \"id\": \"e2\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReceiveCallSignal\",\n          \"AnswerCall\"\n        ]\n      },\n      \"source\": \"n28\",\n      \"target\": \"n17\"\n    },\n    {\n      \"id\": \"e3\",\n      \"ref\": \"Model::fnCallData\",\n      \"source\": \"n28\",\n      \"target\": \"n29\"\n    },\n    {\n      \"id\": \"e4\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecordIncident\",\n          \"DispatchSystem\"\n        ]\n      },\n      \"source\": \"n29\",\n      \"target\": \"n24\"\n    },\n    {\n      \"id\": \"e5\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecordIncident\",\n          \"CaptureIncidentDetails\"\n        ]\n      },\n      \"source\": \"n29\",\n      \"target\": \"n18\"\n    },\n    {\n      \"id\": \"e6\",\n      \"ref\": \"Model::fnIncident\",\n      \"source\": \"n29\",\n      \"target\": \"n30\"\n    },\n    {\n      \"id\": \"e7\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecommendUnit\",\n          \"DispatchSystem\"\n        ]\n      },\n      \"source\": \"n30\",\n      \"target\": \"n24\"\n    },\n    {\n      \"id\": \"e8\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecommendUnit\",\n          \"SelectResponder\"\n        ]\n      },\n      \"source\": \"n30\",\n      \"target\": \"n19\"\n    },\n    {\n      \"id\": \"e9\",\n      \"ref\": \"Model::fnOrder\",\n      \"source\": \"n30\",\n      \"target\": \"n31\"\n    }\n  ],\n  \"style\": {\n    \"expose\": \"Model\"\n  }\n}\n"
    }
   },
   {
@@ -162207,7 +162238,8 @@
         "name": "Caller",
         "qualifiedName": "Model::Caller"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n6",
@@ -162217,7 +162249,8 @@
         "name": "CallTaker",
         "qualifiedName": "Model::CallTaker"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n7",
@@ -162227,7 +162260,8 @@
         "name": "Dispatcher",
         "qualifiedName": "Model::Dispatcher"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n8",
@@ -162237,7 +162271,8 @@
         "name": "Responder",
         "qualifiedName": "Model::Responder"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n9",
@@ -162247,7 +162282,8 @@
         "name": "Psap",
         "qualifiedName": "Model::Psap"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n10",
@@ -162257,7 +162293,8 @@
         "name": "ResponderAgency",
         "qualifiedName": "Model::ResponderAgency"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n11",
@@ -162267,7 +162304,8 @@
         "name": "EmergencyReport",
         "qualifiedName": "Model::EmergencyReport"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n12",
@@ -162277,7 +162315,8 @@
         "name": "IncidentRecord",
         "qualifiedName": "Model::IncidentRecord"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n13",
@@ -162287,7 +162326,8 @@
         "name": "DispatchOrder",
         "qualifiedName": "Model::DispatchOrder"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n14",
@@ -162297,7 +162337,8 @@
         "name": "StatusUpdate",
         "qualifiedName": "Model::StatusUpdate"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n15",
@@ -162307,7 +162348,8 @@
         "name": "OperationalNodes",
         "qualifiedName": "Model::OperationalNodes"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n16",
@@ -162319,7 +162361,8 @@
         "name": "operations",
         "qualifiedName": "Model::operations"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n17",
@@ -162329,7 +162372,8 @@
         "name": "AnswerCall",
         "qualifiedName": "Model::AnswerCall"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n18",
@@ -162339,7 +162383,8 @@
         "name": "CaptureIncidentDetails",
         "qualifiedName": "Model::CaptureIncidentDetails"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n19",
@@ -162349,7 +162394,8 @@
         "name": "SelectResponder",
         "qualifiedName": "Model::SelectResponder"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n20",
@@ -162359,7 +162405,8 @@
         "name": "DispatchResponder",
         "qualifiedName": "Model::DispatchResponder"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n21",
@@ -162369,7 +162416,8 @@
         "name": "TrackResponse",
         "qualifiedName": "Model::TrackResponse"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n22",
@@ -162379,7 +162427,8 @@
         "name": "HandleEmergency",
         "qualifiedName": "Model::HandleEmergency"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n23",
@@ -162389,7 +162438,8 @@
         "name": "CallSystem",
         "qualifiedName": "Model::CallSystem"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n24",
@@ -162399,7 +162449,8 @@
         "name": "DispatchSystem",
         "qualifiedName": "Model::DispatchSystem"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n25",
@@ -162409,7 +162460,8 @@
         "name": "MobileTerminal",
         "qualifiedName": "Model::MobileTerminal"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n26",
@@ -162419,7 +162471,8 @@
         "name": "DispatchSystems",
         "qualifiedName": "Model::DispatchSystems"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n27",
@@ -162431,7 +162484,8 @@
         "name": "systems",
         "qualifiedName": "Model::systems"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n28",
@@ -162441,7 +162495,8 @@
         "name": "ReceiveCallSignal",
         "qualifiedName": "Model::ReceiveCallSignal"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n29",
@@ -162451,7 +162506,8 @@
         "name": "RecordIncident",
         "qualifiedName": "Model::RecordIncident"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n30",
@@ -162461,7 +162517,8 @@
         "name": "RecommendUnit",
         "qualifiedName": "Model::RecommendUnit"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n31",
@@ -162471,7 +162528,8 @@
         "name": "TransmitOrder",
         "qualifiedName": "Model::TransmitOrder"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n32",
@@ -162481,7 +162539,8 @@
         "name": "ReportUnitStatus",
         "qualifiedName": "Model::ReportUnitStatus"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n33",
@@ -162491,7 +162550,8 @@
         "name": "NenaI3",
         "qualifiedName": "Model::NenaI3"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n34",
@@ -162501,7 +162561,8 @@
         "name": "CapCoding",
         "qualifiedName": "Model::CapCoding"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n35",
@@ -162511,7 +162572,8 @@
         "name": "AnswerWithinTenSeconds",
         "qualifiedName": "Model::AnswerWithinTenSeconds"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n36",
@@ -162521,7 +162583,8 @@
         "name": "DispatchWithinSixtySeconds",
         "qualifiedName": "Model::DispatchWithinSixtySeconds"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       }
      ],
      "edges": [
@@ -162894,7 +162957,7 @@
     }
    },
    "texts": {
-    "test/fixtures/run13/Model-CV-2.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model\"\n    },\n    {\n      \"id\": \"n10\",\n      \"ref\": \"Model::ResponderAgency\"\n    },\n    {\n      \"id\": \"n11\",\n      \"ref\": \"Model::EmergencyReport\"\n    },\n    {\n      \"id\": \"n12\",\n      \"ref\": \"Model::IncidentRecord\"\n    },\n    {\n      \"id\": \"n13\",\n      \"ref\": \"Model::DispatchOrder\"\n    },\n    {\n      \"id\": \"n14\",\n      \"ref\": \"Model::StatusUpdate\"\n    },\n    {\n      \"id\": \"n15\",\n      \"ref\": \"Model::OperationalNodes\"\n    },\n    {\n      \"id\": \"n16\",\n      \"ref\": \"Model::operations\"\n    },\n    {\n      \"id\": \"n17\",\n      \"ref\": \"Model::AnswerCall\"\n    },\n    {\n      \"id\": \"n18\",\n      \"ref\": \"Model::CaptureIncidentDetails\"\n    },\n    {\n      \"id\": \"n19\",\n      \"ref\": \"Model::SelectResponder\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::EmergencyResponse\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n20\",\n      \"ref\": \"Model::DispatchResponder\"\n    },\n    {\n      \"id\": \"n21\",\n      \"ref\": \"Model::TrackResponse\"\n    },\n    {\n      \"id\": \"n22\",\n      \"ref\": \"Model::HandleEmergency\"\n    },\n    {\n      \"id\": \"n23\",\n      \"ref\": \"Model::CallSystem\"\n    },\n    {\n      \"id\": \"n24\",\n      \"ref\": \"Model::DispatchSystem\"\n    },\n    {\n      \"id\": \"n25\",\n      \"ref\": \"Model::MobileTerminal\"\n    },\n    {\n      \"id\": \"n26\",\n      \"ref\": \"Model::DispatchSystems\"\n    },\n    {\n      \"id\": \"n27\",\n      \"ref\": \"Model::systems\"\n    },\n    {\n      \"id\": \"n28\",\n      \"ref\": \"Model::ReceiveCallSignal\"\n    },\n    {\n      \"id\": \"n29\",\n      \"ref\": \"Model::RecordIncident\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::CallHandling\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n30\",\n      \"ref\": \"Model::RecommendUnit\"\n    },\n    {\n      \"id\": \"n31\",\n      \"ref\": \"Model::TransmitOrder\"\n    },\n    {\n      \"id\": \"n32\",\n      \"ref\": \"Model::ReportUnitStatus\"\n    },\n    {\n      \"id\": \"n33\",\n      \"ref\": \"Model::NenaI3\"\n    },\n    {\n      \"id\": \"n34\",\n      \"ref\": \"Model::CapCoding\"\n    },\n    {\n      \"id\": \"n35\",\n      \"ref\": \"Model::AnswerWithinTenSeconds\"\n    },\n    {\n      \"id\": \"n36\",\n      \"ref\": \"Model::DispatchWithinSixtySeconds\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::ResponderDispatch\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::Caller\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::CallTaker\"\n    },\n    {\n      \"id\": \"n7\",\n      \"ref\": \"Model::Dispatcher\"\n    },\n    {\n      \"id\": \"n8\",\n      \"ref\": \"Model::Responder\"\n    },\n    {\n      \"id\": \"n9\",\n      \"ref\": \"Model::Psap\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReceiveCallSignal\",\n          \"CallSystem\"\n        ]\n      },\n      \"source\": \"n28\",\n      \"target\": \"n23\"\n    },\n    {\n      \"id\": \"e10\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"TransmitOrder\",\n          \"DispatchSystem\"\n        ]\n      },\n      \"source\": \"n31\",\n      \"target\": \"n24\"\n    },\n    {\n      \"id\": \"e11\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"TransmitOrder\",\n          \"DispatchResponder\"\n        ]\n      },\n      \"source\": \"n31\",\n      \"target\": \"n20\"\n    },\n    {\n      \"id\": \"e12\",\n      \"ref\": \"Model::fnStatus\",\n      \"source\": \"n32\",\n      \"target\": \"n29\"\n    },\n    {\n      \"id\": \"e13\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReportUnitStatus\",\n          \"MobileTerminal\"\n        ]\n      },\n      \"source\": \"n32\",\n      \"target\": \"n25\"\n    },\n    {\n      \"id\": \"e14\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReportUnitStatus\",\n          \"TrackResponse\"\n        ]\n      },\n      \"source\": \"n32\",\n      \"target\": \"n21\"\n    },\n    {\n      \"id\": \"e15\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"satisfy\",\n        \"ends\": [\n          \"AnswerWithinTenSeconds\",\n          \"CallSystem\"\n        ]\n      },\n      \"source\": \"n23\",\n      \"target\": \"n35\"\n    },\n    {\n      \"id\": \"e16\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"satisfy\",\n        \"ends\": [\n          \"DispatchWithinSixtySeconds\",\n          \"DispatchSystem\"\n        ]\n      },\n      \"source\": \"n24\",\n      \"target\": \"n36\"\n    },\n    {\n      \"id\": \"e2\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReceiveCallSignal\",\n          \"AnswerCall\"\n        ]\n      },\n      \"source\": \"n28\",\n      \"target\": \"n17\"\n    },\n    {\n      \"id\": \"e3\",\n      \"ref\": \"Model::fnCallData\",\n      \"source\": \"n28\",\n      \"target\": \"n29\"\n    },\n    {\n      \"id\": \"e4\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecordIncident\",\n          \"DispatchSystem\"\n        ]\n      },\n      \"source\": \"n29\",\n      \"target\": \"n24\"\n    },\n    {\n      \"id\": \"e5\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecordIncident\",\n          \"CaptureIncidentDetails\"\n        ]\n      },\n      \"source\": \"n29\",\n      \"target\": \"n18\"\n    },\n    {\n      \"id\": \"e6\",\n      \"ref\": \"Model::fnIncident\",\n      \"source\": \"n29\",\n      \"target\": \"n30\"\n    },\n    {\n      \"id\": \"e7\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecommendUnit\",\n          \"DispatchSystem\"\n        ]\n      },\n      \"source\": \"n30\",\n      \"target\": \"n24\"\n    },\n    {\n      \"id\": \"e8\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecommendUnit\",\n          \"SelectResponder\"\n        ]\n      },\n      \"source\": \"n30\",\n      \"target\": \"n19\"\n    },\n    {\n      \"id\": \"e9\",\n      \"ref\": \"Model::fnOrder\",\n      \"source\": \"n30\",\n      \"target\": \"n31\"\n    }\n  ],\n  \"style\": {\n    \"expose\": \"Model\",\n    \"recursive\": true\n  }\n}\n"
+    "test/fixtures/run13/Model-CV-2.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model\"\n    },\n    {\n      \"id\": \"n10\",\n      \"ref\": \"Model::ResponderAgency\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n11\",\n      \"ref\": \"Model::EmergencyReport\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n12\",\n      \"ref\": \"Model::IncidentRecord\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n13\",\n      \"ref\": \"Model::DispatchOrder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n14\",\n      \"ref\": \"Model::StatusUpdate\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n15\",\n      \"ref\": \"Model::OperationalNodes\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n16\",\n      \"ref\": \"Model::operations\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n17\",\n      \"ref\": \"Model::AnswerCall\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n18\",\n      \"ref\": \"Model::CaptureIncidentDetails\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n19\",\n      \"ref\": \"Model::SelectResponder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::EmergencyResponse\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n20\",\n      \"ref\": \"Model::DispatchResponder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n21\",\n      \"ref\": \"Model::TrackResponse\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n22\",\n      \"ref\": \"Model::HandleEmergency\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n23\",\n      \"ref\": \"Model::CallSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n24\",\n      \"ref\": \"Model::DispatchSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n25\",\n      \"ref\": \"Model::MobileTerminal\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n26\",\n      \"ref\": \"Model::DispatchSystems\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n27\",\n      \"ref\": \"Model::systems\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n28\",\n      \"ref\": \"Model::ReceiveCallSignal\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n29\",\n      \"ref\": \"Model::RecordIncident\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::CallHandling\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n30\",\n      \"ref\": \"Model::RecommendUnit\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n31\",\n      \"ref\": \"Model::TransmitOrder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n32\",\n      \"ref\": \"Model::ReportUnitStatus\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n33\",\n      \"ref\": \"Model::NenaI3\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n34\",\n      \"ref\": \"Model::CapCoding\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n35\",\n      \"ref\": \"Model::AnswerWithinTenSeconds\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n36\",\n      \"ref\": \"Model::DispatchWithinSixtySeconds\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::ResponderDispatch\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::Caller\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::CallTaker\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n7\",\n      \"ref\": \"Model::Dispatcher\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n8\",\n      \"ref\": \"Model::Responder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n9\",\n      \"ref\": \"Model::Psap\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReceiveCallSignal\",\n          \"CallSystem\"\n        ]\n      },\n      \"source\": \"n28\",\n      \"target\": \"n23\"\n    },\n    {\n      \"id\": \"e10\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"TransmitOrder\",\n          \"DispatchSystem\"\n        ]\n      },\n      \"source\": \"n31\",\n      \"target\": \"n24\"\n    },\n    {\n      \"id\": \"e11\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"TransmitOrder\",\n          \"DispatchResponder\"\n        ]\n      },\n      \"source\": \"n31\",\n      \"target\": \"n20\"\n    },\n    {\n      \"id\": \"e12\",\n      \"ref\": \"Model::fnStatus\",\n      \"source\": \"n32\",\n      \"target\": \"n29\"\n    },\n    {\n      \"id\": \"e13\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReportUnitStatus\",\n          \"MobileTerminal\"\n        ]\n      },\n      \"source\": \"n32\",\n      \"target\": \"n25\"\n    },\n    {\n      \"id\": \"e14\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReportUnitStatus\",\n          \"TrackResponse\"\n        ]\n      },\n      \"source\": \"n32\",\n      \"target\": \"n21\"\n    },\n    {\n      \"id\": \"e15\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"satisfy\",\n        \"ends\": [\n          \"AnswerWithinTenSeconds\",\n          \"CallSystem\"\n        ]\n      },\n      \"source\": \"n23\",\n      \"target\": \"n35\"\n    },\n    {\n      \"id\": \"e16\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"satisfy\",\n        \"ends\": [\n          \"DispatchWithinSixtySeconds\",\n          \"DispatchSystem\"\n        ]\n      },\n      \"source\": \"n24\",\n      \"target\": \"n36\"\n    },\n    {\n      \"id\": \"e2\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReceiveCallSignal\",\n          \"AnswerCall\"\n        ]\n      },\n      \"source\": \"n28\",\n      \"target\": \"n17\"\n    },\n    {\n      \"id\": \"e3\",\n      \"ref\": \"Model::fnCallData\",\n      \"source\": \"n28\",\n      \"target\": \"n29\"\n    },\n    {\n      \"id\": \"e4\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecordIncident\",\n          \"DispatchSystem\"\n        ]\n      },\n      \"source\": \"n29\",\n      \"target\": \"n24\"\n    },\n    {\n      \"id\": \"e5\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecordIncident\",\n          \"CaptureIncidentDetails\"\n        ]\n      },\n      \"source\": \"n29\",\n      \"target\": \"n18\"\n    },\n    {\n      \"id\": \"e6\",\n      \"ref\": \"Model::fnIncident\",\n      \"source\": \"n29\",\n      \"target\": \"n30\"\n    },\n    {\n      \"id\": \"e7\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecommendUnit\",\n          \"DispatchSystem\"\n        ]\n      },\n      \"source\": \"n30\",\n      \"target\": \"n24\"\n    },\n    {\n      \"id\": \"e8\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecommendUnit\",\n          \"SelectResponder\"\n        ]\n      },\n      \"source\": \"n30\",\n      \"target\": \"n19\"\n    },\n    {\n      \"id\": \"e9\",\n      \"ref\": \"Model::fnOrder\",\n      \"source\": \"n30\",\n      \"target\": \"n31\"\n    }\n  ],\n  \"style\": {\n    \"expose\": \"Model\",\n    \"recursive\": true\n  }\n}\n"
    }
   },
   {
@@ -163012,7 +163075,7 @@
     }
    },
    "texts": {
-    "test/fixtures/run13/Model-CV-2.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::EmergencyResponse\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::CallHandling\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::ResponderDispatch\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::CallTaker\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::DispatchSystems::dispatchSystem\"\n    }\n  ],\n  \"edges\": []\n}\n"
+    "test/fixtures/run13/Model-CV-2.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::EmergencyResponse\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::CallHandling\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::ResponderDispatch\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::CallTaker\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::DispatchSystems::dispatchSystem\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": []\n}\n"
    }
   },
   {
@@ -163095,7 +163158,8 @@
         "name": "Psap",
         "qualifiedName": "Model::Psap"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n6",
@@ -163107,7 +163171,8 @@
         "name": "dispatch",
         "qualifiedName": "Model::HandleEmergency::dispatch"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       }
      ],
      "edges": [],
@@ -163115,7 +163180,7 @@
     }
    },
    "texts": {
-    "test/fixtures/run13/Model-CV-2.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::EmergencyResponse\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::CallHandling\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::ResponderDispatch\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::Psap\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::HandleEmergency::dispatch\"\n    }\n  ],\n  \"edges\": []\n}\n"
+    "test/fixtures/run13/Model-CV-2.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::EmergencyResponse\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::CallHandling\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::ResponderDispatch\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::Psap\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::HandleEmergency::dispatch\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": []\n}\n"
    }
   },
   {
@@ -163409,10 +163474,11 @@
     ],
     "unresolved": [],
     "crossings": {
-     "count": 0,
      "lines": [],
      "measuredWhileOpen": false,
-     "source": "saved routes"
+     "source": "saved routes",
+     "measured": false,
+     "note": "not measured: the diagram stores no route for its lines. Open it in the editor to measure its crossings."
     }
    }
   },
@@ -165144,10 +165210,11 @@
     ],
     "unresolved": [],
     "crossings": {
-     "count": 0,
      "lines": [],
      "measuredWhileOpen": false,
-     "source": "saved routes"
+     "source": "saved routes",
+     "measured": false,
+     "note": "not measured: the diagram stores no route for its lines. Open it in the editor to measure its crossings."
     }
    }
   },
@@ -167472,10 +167539,11 @@
     ],
     "unresolved": [],
     "crossings": {
-     "count": 0,
      "lines": [],
      "measuredWhileOpen": false,
-     "source": "saved routes"
+     "source": "saved routes",
+     "measured": false,
+     "note": "not measured: the diagram stores no route for its lines. Open it in the editor to measure its crossings."
     }
    }
   },
@@ -168013,7 +168081,7 @@
     }
    },
    "texts": {
-    "test/fixtures/run13/Model-SV-1-Structure.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model\"\n    },\n    {\n      \"id\": \"n10\",\n      \"ref\": \"Model::CallTaker\"\n    },\n    {\n      \"id\": \"n11\",\n      \"ref\": \"Model::Dispatcher\"\n    },\n    {\n      \"id\": \"n12\",\n      \"ref\": \"Model::Responder\"\n    },\n    {\n      \"id\": \"n13\",\n      \"ref\": \"Model::Psap\"\n    },\n    {\n      \"id\": \"n14\",\n      \"ref\": \"Model::ResponderAgency\"\n    },\n    {\n      \"id\": \"n15\",\n      \"ref\": \"Model::EmergencyReport\"\n    },\n    {\n      \"id\": \"n16\",\n      \"ref\": \"Model::IncidentRecord\"\n    },\n    {\n      \"id\": \"n17\",\n      \"ref\": \"Model::DispatchOrder\"\n    },\n    {\n      \"id\": \"n18\",\n      \"ref\": \"Model::StatusUpdate\"\n    },\n    {\n      \"id\": \"n19\",\n      \"ref\": \"Model::OperationalNodes\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::CallSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n20\",\n      \"ref\": \"Model::operations\"\n    },\n    {\n      \"id\": \"n21\",\n      \"ref\": \"Model::AnswerCall\"\n    },\n    {\n      \"id\": \"n22\",\n      \"ref\": \"Model::CaptureIncidentDetails\"\n    },\n    {\n      \"id\": \"n23\",\n      \"ref\": \"Model::SelectResponder\"\n    },\n    {\n      \"id\": \"n24\",\n      \"ref\": \"Model::DispatchResponder\"\n    },\n    {\n      \"id\": \"n25\",\n      \"ref\": \"Model::TrackResponse\"\n    },\n    {\n      \"id\": \"n26\",\n      \"ref\": \"Model::HandleEmergency\"\n    },\n    {\n      \"id\": \"n27\",\n      \"ref\": \"Model::systems\"\n    },\n    {\n      \"id\": \"n28\",\n      \"ref\": \"Model::ReceiveCallSignal\"\n    },\n    {\n      \"id\": \"n29\",\n      \"ref\": \"Model::RecordIncident\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::DispatchSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n30\",\n      \"ref\": \"Model::RecommendUnit\"\n    },\n    {\n      \"id\": \"n31\",\n      \"ref\": \"Model::TransmitOrder\"\n    },\n    {\n      \"id\": \"n32\",\n      \"ref\": \"Model::ReportUnitStatus\"\n    },\n    {\n      \"id\": \"n33\",\n      \"ref\": \"Model::NenaI3\"\n    },\n    {\n      \"id\": \"n34\",\n      \"ref\": \"Model::CapCoding\"\n    },\n    {\n      \"id\": \"n35\",\n      \"ref\": \"Model::AnswerWithinTenSeconds\"\n    },\n    {\n      \"id\": \"n36\",\n      \"ref\": \"Model::DispatchWithinSixtySeconds\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::MobileTerminal\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::DispatchSystems\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::EmergencyResponse\"\n    },\n    {\n      \"id\": \"n7\",\n      \"ref\": \"Model::CallHandling\"\n    },\n    {\n      \"id\": \"n8\",\n      \"ref\": \"Model::ResponderDispatch\"\n    },\n    {\n      \"id\": \"n9\",\n      \"ref\": \"Model::Caller\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReceiveCallSignal\",\n          \"CallSystem\"\n        ]\n      },\n      \"source\": \"n28\",\n      \"target\": \"n2\"\n    },\n    {\n      \"id\": \"e10\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"TransmitOrder\",\n          \"DispatchSystem\"\n        ]\n      },\n      \"source\": \"n31\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e11\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"TransmitOrder\",\n          \"DispatchResponder\"\n        ]\n      },\n      \"source\": \"n31\",\n      \"target\": \"n24\"\n    },\n    {\n      \"id\": \"e12\",\n      \"ref\": \"Model::fnStatus\",\n      \"source\": \"n32\",\n      \"target\": \"n29\"\n    },\n    {\n      \"id\": \"e13\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReportUnitStatus\",\n          \"MobileTerminal\"\n        ]\n      },\n      \"source\": \"n32\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e14\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReportUnitStatus\",\n          \"TrackResponse\"\n        ]\n      },\n      \"source\": \"n32\",\n      \"target\": \"n25\"\n    },\n    {\n      \"id\": \"e15\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"satisfy\",\n        \"ends\": [\n          \"AnswerWithinTenSeconds\",\n          \"CallSystem\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n35\"\n    },\n    {\n      \"id\": \"e16\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"satisfy\",\n        \"ends\": [\n          \"DispatchWithinSixtySeconds\",\n          \"DispatchSystem\"\n        ]\n      },\n      \"source\": \"n3\",\n      \"target\": \"n36\"\n    },\n    {\n      \"id\": \"e2\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReceiveCallSignal\",\n          \"AnswerCall\"\n        ]\n      },\n      \"source\": \"n28\",\n      \"target\": \"n21\"\n    },\n    {\n      \"id\": \"e3\",\n      \"ref\": \"Model::fnCallData\",\n      \"source\": \"n28\",\n      \"target\": \"n29\"\n    },\n    {\n      \"id\": \"e4\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecordIncident\",\n          \"DispatchSystem\"\n        ]\n      },\n      \"source\": \"n29\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e5\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecordIncident\",\n          \"CaptureIncidentDetails\"\n        ]\n      },\n      \"source\": \"n29\",\n      \"target\": \"n22\"\n    },\n    {\n      \"id\": \"e6\",\n      \"ref\": \"Model::fnIncident\",\n      \"source\": \"n29\",\n      \"target\": \"n30\"\n    },\n    {\n      \"id\": \"e7\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecommendUnit\",\n          \"DispatchSystem\"\n        ]\n      },\n      \"source\": \"n30\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e8\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecommendUnit\",\n          \"SelectResponder\"\n        ]\n      },\n      \"source\": \"n30\",\n      \"target\": \"n23\"\n    },\n    {\n      \"id\": \"e9\",\n      \"ref\": \"Model::fnOrder\",\n      \"source\": \"n30\",\n      \"target\": \"n31\"\n    }\n  ],\n  \"style\": {\n    \"expose\": \"Model\"\n  }\n}\n"
+    "test/fixtures/run13/Model-SV-1-Structure.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model\"\n    },\n    {\n      \"id\": \"n10\",\n      \"ref\": \"Model::CallTaker\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n11\",\n      \"ref\": \"Model::Dispatcher\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n12\",\n      \"ref\": \"Model::Responder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n13\",\n      \"ref\": \"Model::Psap\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n14\",\n      \"ref\": \"Model::ResponderAgency\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n15\",\n      \"ref\": \"Model::EmergencyReport\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n16\",\n      \"ref\": \"Model::IncidentRecord\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n17\",\n      \"ref\": \"Model::DispatchOrder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n18\",\n      \"ref\": \"Model::StatusUpdate\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n19\",\n      \"ref\": \"Model::OperationalNodes\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::CallSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n20\",\n      \"ref\": \"Model::operations\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n21\",\n      \"ref\": \"Model::AnswerCall\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n22\",\n      \"ref\": \"Model::CaptureIncidentDetails\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n23\",\n      \"ref\": \"Model::SelectResponder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n24\",\n      \"ref\": \"Model::DispatchResponder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n25\",\n      \"ref\": \"Model::TrackResponse\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n26\",\n      \"ref\": \"Model::HandleEmergency\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n27\",\n      \"ref\": \"Model::systems\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n28\",\n      \"ref\": \"Model::ReceiveCallSignal\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n29\",\n      \"ref\": \"Model::RecordIncident\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::DispatchSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n30\",\n      \"ref\": \"Model::RecommendUnit\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n31\",\n      \"ref\": \"Model::TransmitOrder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n32\",\n      \"ref\": \"Model::ReportUnitStatus\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n33\",\n      \"ref\": \"Model::NenaI3\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n34\",\n      \"ref\": \"Model::CapCoding\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n35\",\n      \"ref\": \"Model::AnswerWithinTenSeconds\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n36\",\n      \"ref\": \"Model::DispatchWithinSixtySeconds\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::MobileTerminal\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::DispatchSystems\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::EmergencyResponse\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n7\",\n      \"ref\": \"Model::CallHandling\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n8\",\n      \"ref\": \"Model::ResponderDispatch\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n9\",\n      \"ref\": \"Model::Caller\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReceiveCallSignal\",\n          \"CallSystem\"\n        ]\n      },\n      \"source\": \"n28\",\n      \"target\": \"n2\"\n    },\n    {\n      \"id\": \"e10\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"TransmitOrder\",\n          \"DispatchSystem\"\n        ]\n      },\n      \"source\": \"n31\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e11\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"TransmitOrder\",\n          \"DispatchResponder\"\n        ]\n      },\n      \"source\": \"n31\",\n      \"target\": \"n24\"\n    },\n    {\n      \"id\": \"e12\",\n      \"ref\": \"Model::fnStatus\",\n      \"source\": \"n32\",\n      \"target\": \"n29\"\n    },\n    {\n      \"id\": \"e13\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReportUnitStatus\",\n          \"MobileTerminal\"\n        ]\n      },\n      \"source\": \"n32\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e14\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReportUnitStatus\",\n          \"TrackResponse\"\n        ]\n      },\n      \"source\": \"n32\",\n      \"target\": \"n25\"\n    },\n    {\n      \"id\": \"e15\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"satisfy\",\n        \"ends\": [\n          \"AnswerWithinTenSeconds\",\n          \"CallSystem\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n35\"\n    },\n    {\n      \"id\": \"e16\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"satisfy\",\n        \"ends\": [\n          \"DispatchWithinSixtySeconds\",\n          \"DispatchSystem\"\n        ]\n      },\n      \"source\": \"n3\",\n      \"target\": \"n36\"\n    },\n    {\n      \"id\": \"e2\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReceiveCallSignal\",\n          \"AnswerCall\"\n        ]\n      },\n      \"source\": \"n28\",\n      \"target\": \"n21\"\n    },\n    {\n      \"id\": \"e3\",\n      \"ref\": \"Model::fnCallData\",\n      \"source\": \"n28\",\n      \"target\": \"n29\"\n    },\n    {\n      \"id\": \"e4\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecordIncident\",\n          \"DispatchSystem\"\n        ]\n      },\n      \"source\": \"n29\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e5\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecordIncident\",\n          \"CaptureIncidentDetails\"\n        ]\n      },\n      \"source\": \"n29\",\n      \"target\": \"n22\"\n    },\n    {\n      \"id\": \"e6\",\n      \"ref\": \"Model::fnIncident\",\n      \"source\": \"n29\",\n      \"target\": \"n30\"\n    },\n    {\n      \"id\": \"e7\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecommendUnit\",\n          \"DispatchSystem\"\n        ]\n      },\n      \"source\": \"n30\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e8\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecommendUnit\",\n          \"SelectResponder\"\n        ]\n      },\n      \"source\": \"n30\",\n      \"target\": \"n23\"\n    },\n    {\n      \"id\": \"e9\",\n      \"ref\": \"Model::fnOrder\",\n      \"source\": \"n30\",\n      \"target\": \"n31\"\n    }\n  ],\n  \"style\": {\n    \"expose\": \"Model\"\n  }\n}\n"
    }
   },
   {
@@ -168131,7 +168199,7 @@
     }
    },
    "texts": {
-    "test/fixtures/run13/Model-SV-1-Structure.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::CallSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::DispatchSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::MobileTerminal\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::DispatchSystems\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::CallTaker\"\n    }\n  ],\n  \"edges\": []\n}\n"
+    "test/fixtures/run13/Model-SV-1-Structure.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::CallSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::DispatchSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::MobileTerminal\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::DispatchSystems\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::CallTaker\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": []\n}\n"
    }
   },
   {
@@ -168225,7 +168293,8 @@
         "name": "Psap",
         "qualifiedName": "Model::Psap"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n7",
@@ -168237,7 +168306,8 @@
         "name": "select",
         "qualifiedName": "Model::HandleEmergency::select"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       }
      ],
      "edges": [],
@@ -168245,7 +168315,7 @@
     }
    },
    "texts": {
-    "test/fixtures/run13/Model-SV-1-Structure.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::CallSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::DispatchSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::MobileTerminal\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::DispatchSystems\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::Psap\"\n    },\n    {\n      \"id\": \"n7\",\n      \"ref\": \"Model::HandleEmergency::select\"\n    }\n  ],\n  \"edges\": []\n}\n"
+    "test/fixtures/run13/Model-SV-1-Structure.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::CallSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::DispatchSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::MobileTerminal\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::DispatchSystems\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::Psap\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n7\",\n      \"ref\": \"Model::HandleEmergency::select\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": []\n}\n"
    }
   },
   {
@@ -168435,10 +168505,11 @@
     ],
     "unresolved": [],
     "crossings": {
-     "count": 0,
      "lines": [],
      "measuredWhileOpen": false,
-     "source": "saved routes"
+     "source": "saved routes",
+     "measured": false,
+     "note": "not measured: the diagram stores no route for its lines. Open it in the editor to measure its crossings."
     }
    }
   },
@@ -170801,10 +170872,11 @@
     ],
     "unresolved": [],
     "crossings": {
-     "count": 0,
      "lines": [],
      "measuredWhileOpen": false,
-     "source": "saved routes"
+     "source": "saved routes",
+     "measured": false,
+     "note": "not measured: the diagram stores no route for its lines. Open it in the editor to measure its crossings."
     }
    }
   },
@@ -171506,7 +171578,7 @@
     }
    },
    "texts": {
-    "test/fixtures/run13/Model-SV-4.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model\"\n    },\n    {\n      \"id\": \"n10\",\n      \"ref\": \"Model::EmergencyResponse\"\n    },\n    {\n      \"id\": \"n11\",\n      \"ref\": \"Model::CallHandling\"\n    },\n    {\n      \"id\": \"n12\",\n      \"ref\": \"Model::ResponderDispatch\"\n    },\n    {\n      \"id\": \"n13\",\n      \"ref\": \"Model::Caller\"\n    },\n    {\n      \"id\": \"n14\",\n      \"ref\": \"Model::CallTaker\"\n    },\n    {\n      \"id\": \"n15\",\n      \"ref\": \"Model::Dispatcher\"\n    },\n    {\n      \"id\": \"n16\",\n      \"ref\": \"Model::Responder\"\n    },\n    {\n      \"id\": \"n17\",\n      \"ref\": \"Model::Psap\"\n    },\n    {\n      \"id\": \"n18\",\n      \"ref\": \"Model::ResponderAgency\"\n    },\n    {\n      \"id\": \"n19\",\n      \"ref\": \"Model::EmergencyReport\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::CallSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n20\",\n      \"ref\": \"Model::IncidentRecord\"\n    },\n    {\n      \"id\": \"n21\",\n      \"ref\": \"Model::DispatchOrder\"\n    },\n    {\n      \"id\": \"n22\",\n      \"ref\": \"Model::StatusUpdate\"\n    },\n    {\n      \"id\": \"n23\",\n      \"ref\": \"Model::OperationalNodes\"\n    },\n    {\n      \"id\": \"n24\",\n      \"ref\": \"Model::operations\"\n    },\n    {\n      \"id\": \"n25\",\n      \"ref\": \"Model::AnswerCall\"\n    },\n    {\n      \"id\": \"n26\",\n      \"ref\": \"Model::CaptureIncidentDetails\"\n    },\n    {\n      \"id\": \"n27\",\n      \"ref\": \"Model::SelectResponder\"\n    },\n    {\n      \"id\": \"n28\",\n      \"ref\": \"Model::DispatchResponder\"\n    },\n    {\n      \"id\": \"n29\",\n      \"ref\": \"Model::TrackResponse\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::DispatchSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n30\",\n      \"ref\": \"Model::HandleEmergency\"\n    },\n    {\n      \"id\": \"n31\",\n      \"ref\": \"Model::DispatchSystems\"\n    },\n    {\n      \"id\": \"n32\",\n      \"ref\": \"Model::systems\"\n    },\n    {\n      \"id\": \"n33\",\n      \"ref\": \"Model::NenaI3\"\n    },\n    {\n      \"id\": \"n34\",\n      \"ref\": \"Model::CapCoding\"\n    },\n    {\n      \"id\": \"n35\",\n      \"ref\": \"Model::AnswerWithinTenSeconds\"\n    },\n    {\n      \"id\": \"n36\",\n      \"ref\": \"Model::DispatchWithinSixtySeconds\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::MobileTerminal\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::ReceiveCallSignal\",\n      \"parent\": \"n2\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::RecordIncident\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n7\",\n      \"ref\": \"Model::RecommendUnit\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n8\",\n      \"ref\": \"Model::TransmitOrder\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n9\",\n      \"ref\": \"Model::ReportUnitStatus\",\n      \"parent\": \"n4\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"ref\": \"Model::fnCallData\",\n      \"source\": \"n5\",\n      \"target\": \"n6\"\n    },\n    {\n      \"id\": \"e10\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReceiveCallSignal\",\n          \"AnswerCall\"\n        ]\n      },\n      \"source\": \"n5\",\n      \"target\": \"n25\"\n    },\n    {\n      \"id\": \"e11\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecordIncident\",\n          \"CaptureIncidentDetails\"\n        ]\n      },\n      \"source\": \"n6\",\n      \"target\": \"n26\"\n    },\n    {\n      \"id\": \"e12\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecommendUnit\",\n          \"SelectResponder\"\n        ]\n      },\n      \"source\": \"n7\",\n      \"target\": \"n27\"\n    },\n    {\n      \"id\": \"e13\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"TransmitOrder\",\n          \"DispatchResponder\"\n        ]\n      },\n      \"source\": \"n8\",\n      \"target\": \"n28\"\n    },\n    {\n      \"id\": \"e14\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReportUnitStatus\",\n          \"TrackResponse\"\n        ]\n      },\n      \"source\": \"n9\",\n      \"target\": \"n29\"\n    },\n    {\n      \"id\": \"e15\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"satisfy\",\n        \"ends\": [\n          \"AnswerWithinTenSeconds\",\n          \"CallSystem\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n35\"\n    },\n    {\n      \"id\": \"e16\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"satisfy\",\n        \"ends\": [\n          \"DispatchWithinSixtySeconds\",\n          \"DispatchSystem\"\n        ]\n      },\n      \"source\": \"n3\",\n      \"target\": \"n36\"\n    },\n    {\n      \"id\": \"e2\",\n      \"ref\": \"Model::fnIncident\",\n      \"source\": \"n6\",\n      \"target\": \"n7\"\n    },\n    {\n      \"id\": \"e3\",\n      \"ref\": \"Model::fnOrder\",\n      \"source\": \"n7\",\n      \"target\": \"n8\"\n    },\n    {\n      \"id\": \"e4\",\n      \"ref\": \"Model::fnStatus\",\n      \"source\": \"n9\",\n      \"target\": \"n6\"\n    },\n    {\n      \"id\": \"e5\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReceiveCallSignal\",\n          \"CallSystem\"\n        ]\n      },\n      \"source\": \"n5\",\n      \"target\": \"n2\"\n    },\n    {\n      \"id\": \"e6\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecordIncident\",\n          \"DispatchSystem\"\n        ]\n      },\n      \"source\": \"n6\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e7\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecommendUnit\",\n          \"DispatchSystem\"\n        ]\n      },\n      \"source\": \"n7\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e8\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"TransmitOrder\",\n          \"DispatchSystem\"\n        ]\n      },\n      \"source\": \"n8\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e9\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReportUnitStatus\",\n          \"MobileTerminal\"\n        ]\n      },\n      \"source\": \"n9\",\n      \"target\": \"n4\"\n    }\n  ],\n  \"style\": {\n    \"expose\": \"Model\"\n  }\n}\n"
+    "test/fixtures/run13/Model-SV-4.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model\"\n    },\n    {\n      \"id\": \"n10\",\n      \"ref\": \"Model::EmergencyResponse\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n11\",\n      \"ref\": \"Model::CallHandling\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n12\",\n      \"ref\": \"Model::ResponderDispatch\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n13\",\n      \"ref\": \"Model::Caller\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n14\",\n      \"ref\": \"Model::CallTaker\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n15\",\n      \"ref\": \"Model::Dispatcher\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n16\",\n      \"ref\": \"Model::Responder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n17\",\n      \"ref\": \"Model::Psap\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n18\",\n      \"ref\": \"Model::ResponderAgency\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n19\",\n      \"ref\": \"Model::EmergencyReport\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::CallSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n20\",\n      \"ref\": \"Model::IncidentRecord\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n21\",\n      \"ref\": \"Model::DispatchOrder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n22\",\n      \"ref\": \"Model::StatusUpdate\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n23\",\n      \"ref\": \"Model::OperationalNodes\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n24\",\n      \"ref\": \"Model::operations\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n25\",\n      \"ref\": \"Model::AnswerCall\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n26\",\n      \"ref\": \"Model::CaptureIncidentDetails\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n27\",\n      \"ref\": \"Model::SelectResponder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n28\",\n      \"ref\": \"Model::DispatchResponder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n29\",\n      \"ref\": \"Model::TrackResponse\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::DispatchSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n30\",\n      \"ref\": \"Model::HandleEmergency\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n31\",\n      \"ref\": \"Model::DispatchSystems\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n32\",\n      \"ref\": \"Model::systems\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n33\",\n      \"ref\": \"Model::NenaI3\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n34\",\n      \"ref\": \"Model::CapCoding\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n35\",\n      \"ref\": \"Model::AnswerWithinTenSeconds\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n36\",\n      \"ref\": \"Model::DispatchWithinSixtySeconds\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::MobileTerminal\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::ReceiveCallSignal\",\n      \"parent\": \"n2\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::RecordIncident\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n7\",\n      \"ref\": \"Model::RecommendUnit\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n8\",\n      \"ref\": \"Model::TransmitOrder\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n9\",\n      \"ref\": \"Model::ReportUnitStatus\",\n      \"parent\": \"n4\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"ref\": \"Model::fnCallData\",\n      \"source\": \"n5\",\n      \"target\": \"n6\"\n    },\n    {\n      \"id\": \"e10\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReceiveCallSignal\",\n          \"AnswerCall\"\n        ]\n      },\n      \"source\": \"n5\",\n      \"target\": \"n25\"\n    },\n    {\n      \"id\": \"e11\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecordIncident\",\n          \"CaptureIncidentDetails\"\n        ]\n      },\n      \"source\": \"n6\",\n      \"target\": \"n26\"\n    },\n    {\n      \"id\": \"e12\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecommendUnit\",\n          \"SelectResponder\"\n        ]\n      },\n      \"source\": \"n7\",\n      \"target\": \"n27\"\n    },\n    {\n      \"id\": \"e13\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"TransmitOrder\",\n          \"DispatchResponder\"\n        ]\n      },\n      \"source\": \"n8\",\n      \"target\": \"n28\"\n    },\n    {\n      \"id\": \"e14\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReportUnitStatus\",\n          \"TrackResponse\"\n        ]\n      },\n      \"source\": \"n9\",\n      \"target\": \"n29\"\n    },\n    {\n      \"id\": \"e15\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"satisfy\",\n        \"ends\": [\n          \"AnswerWithinTenSeconds\",\n          \"CallSystem\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n35\"\n    },\n    {\n      \"id\": \"e16\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"satisfy\",\n        \"ends\": [\n          \"DispatchWithinSixtySeconds\",\n          \"DispatchSystem\"\n        ]\n      },\n      \"source\": \"n3\",\n      \"target\": \"n36\"\n    },\n    {\n      \"id\": \"e2\",\n      \"ref\": \"Model::fnIncident\",\n      \"source\": \"n6\",\n      \"target\": \"n7\"\n    },\n    {\n      \"id\": \"e3\",\n      \"ref\": \"Model::fnOrder\",\n      \"source\": \"n7\",\n      \"target\": \"n8\"\n    },\n    {\n      \"id\": \"e4\",\n      \"ref\": \"Model::fnStatus\",\n      \"source\": \"n9\",\n      \"target\": \"n6\"\n    },\n    {\n      \"id\": \"e5\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReceiveCallSignal\",\n          \"CallSystem\"\n        ]\n      },\n      \"source\": \"n5\",\n      \"target\": \"n2\"\n    },\n    {\n      \"id\": \"e6\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecordIncident\",\n          \"DispatchSystem\"\n        ]\n      },\n      \"source\": \"n6\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e7\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecommendUnit\",\n          \"DispatchSystem\"\n        ]\n      },\n      \"source\": \"n7\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e8\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"TransmitOrder\",\n          \"DispatchSystem\"\n        ]\n      },\n      \"source\": \"n8\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e9\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReportUnitStatus\",\n          \"MobileTerminal\"\n        ]\n      },\n      \"source\": \"n9\",\n      \"target\": \"n4\"\n    }\n  ],\n  \"style\": {\n    \"expose\": \"Model\"\n  }\n}\n"
    }
   },
   {
@@ -171624,7 +171696,7 @@
     }
    },
    "texts": {
-    "test/fixtures/run13/Model-SV-4.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model\"\n    },\n    {\n      \"id\": \"n10\",\n      \"ref\": \"Model::Responder\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::CallSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::DispatchSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::MobileTerminal\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::ReceiveCallSignal\",\n      \"parent\": \"n2\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::RecordIncident\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n7\",\n      \"ref\": \"Model::RecommendUnit\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n8\",\n      \"ref\": \"Model::TransmitOrder\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n9\",\n      \"ref\": \"Model::ReportUnitStatus\",\n      \"parent\": \"n4\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"ref\": \"Model::fnCallData\",\n      \"source\": \"n5\",\n      \"target\": \"n6\"\n    },\n    {\n      \"id\": \"e2\",\n      \"ref\": \"Model::fnIncident\",\n      \"source\": \"n6\",\n      \"target\": \"n7\"\n    },\n    {\n      \"id\": \"e3\",\n      \"ref\": \"Model::fnOrder\",\n      \"source\": \"n7\",\n      \"target\": \"n8\"\n    },\n    {\n      \"id\": \"e4\",\n      \"ref\": \"Model::fnStatus\",\n      \"source\": \"n9\",\n      \"target\": \"n6\"\n    },\n    {\n      \"id\": \"e5\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReceiveCallSignal\",\n          \"CallSystem\"\n        ]\n      },\n      \"source\": \"n5\",\n      \"target\": \"n2\"\n    },\n    {\n      \"id\": \"e6\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecordIncident\",\n          \"DispatchSystem\"\n        ]\n      },\n      \"source\": \"n6\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e7\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecommendUnit\",\n          \"DispatchSystem\"\n        ]\n      },\n      \"source\": \"n7\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e8\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"TransmitOrder\",\n          \"DispatchSystem\"\n        ]\n      },\n      \"source\": \"n8\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e9\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReportUnitStatus\",\n          \"MobileTerminal\"\n        ]\n      },\n      \"source\": \"n9\",\n      \"target\": \"n4\"\n    }\n  ]\n}\n"
+    "test/fixtures/run13/Model-SV-4.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model\"\n    },\n    {\n      \"id\": \"n10\",\n      \"ref\": \"Model::Responder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::CallSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::DispatchSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::MobileTerminal\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::ReceiveCallSignal\",\n      \"parent\": \"n2\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::RecordIncident\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n7\",\n      \"ref\": \"Model::RecommendUnit\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n8\",\n      \"ref\": \"Model::TransmitOrder\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n9\",\n      \"ref\": \"Model::ReportUnitStatus\",\n      \"parent\": \"n4\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"ref\": \"Model::fnCallData\",\n      \"source\": \"n5\",\n      \"target\": \"n6\"\n    },\n    {\n      \"id\": \"e2\",\n      \"ref\": \"Model::fnIncident\",\n      \"source\": \"n6\",\n      \"target\": \"n7\"\n    },\n    {\n      \"id\": \"e3\",\n      \"ref\": \"Model::fnOrder\",\n      \"source\": \"n7\",\n      \"target\": \"n8\"\n    },\n    {\n      \"id\": \"e4\",\n      \"ref\": \"Model::fnStatus\",\n      \"source\": \"n9\",\n      \"target\": \"n6\"\n    },\n    {\n      \"id\": \"e5\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReceiveCallSignal\",\n          \"CallSystem\"\n        ]\n      },\n      \"source\": \"n5\",\n      \"target\": \"n2\"\n    },\n    {\n      \"id\": \"e6\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecordIncident\",\n          \"DispatchSystem\"\n        ]\n      },\n      \"source\": \"n6\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e7\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecommendUnit\",\n          \"DispatchSystem\"\n        ]\n      },\n      \"source\": \"n7\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e8\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"TransmitOrder\",\n          \"DispatchSystem\"\n        ]\n      },\n      \"source\": \"n8\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e9\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReportUnitStatus\",\n          \"MobileTerminal\"\n        ]\n      },\n      \"source\": \"n9\",\n      \"target\": \"n4\"\n    }\n  ]\n}\n"
    }
   },
   {
@@ -171764,7 +171836,8 @@
         "name": "dispatcher",
         "qualifiedName": "Model::Psap::dispatcher"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       },
       {
        "id": "n11",
@@ -171776,7 +171849,8 @@
         "name": "select",
         "qualifiedName": "Model::HandleEmergency::select"
        },
-       "resolved": true
+       "resolved": true,
+       "parent": "n1"
       }
      ],
      "edges": [
@@ -171988,7 +172062,7 @@
     }
    },
    "texts": {
-    "test/fixtures/run13/Model-SV-4.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model\"\n    },\n    {\n      \"id\": \"n10\",\n      \"ref\": \"Model::Psap::dispatcher\"\n    },\n    {\n      \"id\": \"n11\",\n      \"ref\": \"Model::HandleEmergency::select\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::CallSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::DispatchSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::MobileTerminal\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::ReceiveCallSignal\",\n      \"parent\": \"n2\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::RecordIncident\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n7\",\n      \"ref\": \"Model::RecommendUnit\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n8\",\n      \"ref\": \"Model::TransmitOrder\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n9\",\n      \"ref\": \"Model::ReportUnitStatus\",\n      \"parent\": \"n4\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"ref\": \"Model::fnCallData\",\n      \"source\": \"n5\",\n      \"target\": \"n6\"\n    },\n    {\n      \"id\": \"e2\",\n      \"ref\": \"Model::fnIncident\",\n      \"source\": \"n6\",\n      \"target\": \"n7\"\n    },\n    {\n      \"id\": \"e3\",\n      \"ref\": \"Model::fnOrder\",\n      \"source\": \"n7\",\n      \"target\": \"n8\"\n    },\n    {\n      \"id\": \"e4\",\n      \"ref\": \"Model::fnStatus\",\n      \"source\": \"n9\",\n      \"target\": \"n6\"\n    },\n    {\n      \"id\": \"e5\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReceiveCallSignal\",\n          \"CallSystem\"\n        ]\n      },\n      \"source\": \"n5\",\n      \"target\": \"n2\"\n    },\n    {\n      \"id\": \"e6\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecordIncident\",\n          \"DispatchSystem\"\n        ]\n      },\n      \"source\": \"n6\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e7\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecommendUnit\",\n          \"DispatchSystem\"\n        ]\n      },\n      \"source\": \"n7\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e8\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"TransmitOrder\",\n          \"DispatchSystem\"\n        ]\n      },\n      \"source\": \"n8\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e9\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReportUnitStatus\",\n          \"MobileTerminal\"\n        ]\n      },\n      \"source\": \"n9\",\n      \"target\": \"n4\"\n    }\n  ]\n}\n"
+    "test/fixtures/run13/Model-SV-4.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model\"\n    },\n    {\n      \"id\": \"n10\",\n      \"ref\": \"Model::Psap::dispatcher\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n11\",\n      \"ref\": \"Model::HandleEmergency::select\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::CallSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::DispatchSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::MobileTerminal\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::ReceiveCallSignal\",\n      \"parent\": \"n2\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::RecordIncident\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n7\",\n      \"ref\": \"Model::RecommendUnit\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n8\",\n      \"ref\": \"Model::TransmitOrder\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n9\",\n      \"ref\": \"Model::ReportUnitStatus\",\n      \"parent\": \"n4\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"ref\": \"Model::fnCallData\",\n      \"source\": \"n5\",\n      \"target\": \"n6\"\n    },\n    {\n      \"id\": \"e2\",\n      \"ref\": \"Model::fnIncident\",\n      \"source\": \"n6\",\n      \"target\": \"n7\"\n    },\n    {\n      \"id\": \"e3\",\n      \"ref\": \"Model::fnOrder\",\n      \"source\": \"n7\",\n      \"target\": \"n8\"\n    },\n    {\n      \"id\": \"e4\",\n      \"ref\": \"Model::fnStatus\",\n      \"source\": \"n9\",\n      \"target\": \"n6\"\n    },\n    {\n      \"id\": \"e5\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReceiveCallSignal\",\n          \"CallSystem\"\n        ]\n      },\n      \"source\": \"n5\",\n      \"target\": \"n2\"\n    },\n    {\n      \"id\": \"e6\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecordIncident\",\n          \"DispatchSystem\"\n        ]\n      },\n      \"source\": \"n6\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e7\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecommendUnit\",\n          \"DispatchSystem\"\n        ]\n      },\n      \"source\": \"n7\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e8\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"TransmitOrder\",\n          \"DispatchSystem\"\n        ]\n      },\n      \"source\": \"n8\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e9\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReportUnitStatus\",\n          \"MobileTerminal\"\n        ]\n      },\n      \"source\": \"n9\",\n      \"target\": \"n4\"\n    }\n  ]\n}\n"
    }
   },
   {
@@ -173732,7 +173806,8 @@
       "file": "test/fixtures/plan-corpus/variability.sysml",
       "startLine": 21,
       "endLine": 21,
-      "readOnly": false
+      "readOnly": false,
+      "variation": true
      }
     ]
    }
@@ -188483,7 +188558,7 @@
     "path": "test/fixtures/plan-packages/Fleet.sysmld"
    },
    "texts": {
-    "test/fixtures/plan-packages/Fleet.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Fleet\",\n  \"sources\": [\n    \"test/fixtures/plan-packages/fleet.sysml\",\n    \"test/fixtures/plan-packages/plant.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Fleet\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Fleet::Config::Deep\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Plant\"\n    }\n  ],\n  \"edges\": []\n}\n"
+    "test/fixtures/plan-packages/Fleet.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Fleet\",\n  \"sources\": [\n    \"test/fixtures/plan-packages/fleet.sysml\",\n    \"test/fixtures/plan-packages/plant.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Fleet\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Plant\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Fleet::Config::Deep\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": []\n}\n"
    }
   },
   {
@@ -205915,10 +205990,11 @@
     ],
     "unresolved": [],
     "crossings": {
-     "count": 0,
      "lines": [],
      "measuredWhileOpen": false,
-     "source": "saved routes"
+     "source": "saved routes",
+     "measured": false,
+     "note": "not measured: the diagram stores no route for its lines. Open it in the editor to measure its crossings."
     }
    }
   },
@@ -207126,7 +207202,7 @@
     }
    },
    "texts": {
-    "test/fixtures/workspace-basic/delivery-action-flow.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"actionFlow\",\n  \"root\": \"Delivery::deliverOrder\",\n  \"sources\": [\n    \"actions.sysml\",\n    \"test/fixtures/workspace-basic/interaction.sysml\",\n    \"test/fixtures/workspace-basic/ports.sysml\",\n    \"test/fixtures/workspace-basic/states.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Delivery::deliverOrder\"\n    },\n    {\n      \"id\": \"n10\",\n      \"ref\": \"Ordering::OrderInteraction::customer\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Delivery::deliverOrder::pack\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"locator\": {\n        \"owner\": \"Delivery::deliverOrder\",\n        \"kind\": \"decide\",\n        \"ends\": []\n      },\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Delivery::deliverOrder::retry\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Delivery::deliverOrder::ship\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"locator\": {\n        \"owner\": \"Delivery::deliverOrder\",\n        \"kind\": \"start\",\n        \"ends\": []\n      },\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n7\",\n      \"locator\": {\n        \"owner\": \"Delivery::deliverOrder\",\n        \"kind\": \"done\",\n        \"ends\": []\n      },\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n8\",\n      \"ref\": \"Ports::Power\"\n    },\n    {\n      \"id\": \"n9\",\n      \"ref\": \"Lamp\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"locator\": {\n        \"owner\": \"Delivery::deliverOrder\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"start\",\n          \"pack\"\n        ]\n      },\n      \"source\": \"n6\",\n      \"target\": \"n2\"\n    },\n    {\n      \"id\": \"e2\",\n      \"locator\": {\n        \"owner\": \"Delivery::deliverOrder\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"pack\",\n          \"decide\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e3\",\n      \"locator\": {\n        \"owner\": \"Delivery::deliverOrder\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"retry\"\n        ]\n      },\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e4\",\n      \"locator\": {\n        \"owner\": \"Delivery::deliverOrder\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"ship\"\n        ]\n      },\n      \"source\": \"n3\",\n      \"target\": \"n5\"\n    },\n    {\n      \"id\": \"e5\",\n      \"locator\": {\n        \"owner\": \"Delivery::deliverOrder\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"pack\"\n        ]\n      },\n      \"source\": \"n4\",\n      \"target\": \"n2\"\n    },\n    {\n      \"id\": \"e6\",\n      \"locator\": {\n        \"owner\": \"Delivery::deliverOrder\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"done\"\n        ]\n      },\n      \"source\": \"n5\",\n      \"target\": \"n7\"\n    },\n    {\n      \"id\": \"e7\",\n      \"locator\": {\n        \"owner\": \"Delivery::deliverOrder\",\n        \"kind\": \"flow\",\n        \"ends\": [\n          \"pack.parcel\",\n          \"ship.parcel\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n5\"\n    }\n  ]\n}\n"
+    "test/fixtures/workspace-basic/delivery-action-flow.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"actionFlow\",\n  \"root\": \"Delivery::deliverOrder\",\n  \"sources\": [\n    \"actions.sysml\",\n    \"test/fixtures/workspace-basic/interaction.sysml\",\n    \"test/fixtures/workspace-basic/ports.sysml\",\n    \"test/fixtures/workspace-basic/states.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Delivery::deliverOrder\"\n    },\n    {\n      \"id\": \"n10\",\n      \"ref\": \"Ordering::OrderInteraction::customer\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Delivery::deliverOrder::pack\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"locator\": {\n        \"owner\": \"Delivery::deliverOrder\",\n        \"kind\": \"decide\",\n        \"ends\": []\n      },\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Delivery::deliverOrder::retry\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Delivery::deliverOrder::ship\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"locator\": {\n        \"owner\": \"Delivery::deliverOrder\",\n        \"kind\": \"start\",\n        \"ends\": []\n      },\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n7\",\n      \"locator\": {\n        \"owner\": \"Delivery::deliverOrder\",\n        \"kind\": \"done\",\n        \"ends\": []\n      },\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n8\",\n      \"ref\": \"Lamp\"\n    },\n    {\n      \"id\": \"n9\",\n      \"ref\": \"Ports::Power\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"locator\": {\n        \"owner\": \"Delivery::deliverOrder\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"start\",\n          \"pack\"\n        ]\n      },\n      \"source\": \"n6\",\n      \"target\": \"n2\"\n    },\n    {\n      \"id\": \"e2\",\n      \"locator\": {\n        \"owner\": \"Delivery::deliverOrder\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"pack\",\n          \"decide\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e3\",\n      \"locator\": {\n        \"owner\": \"Delivery::deliverOrder\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"retry\"\n        ]\n      },\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e4\",\n      \"locator\": {\n        \"owner\": \"Delivery::deliverOrder\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"ship\"\n        ]\n      },\n      \"source\": \"n3\",\n      \"target\": \"n5\"\n    },\n    {\n      \"id\": \"e5\",\n      \"locator\": {\n        \"owner\": \"Delivery::deliverOrder\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"pack\"\n        ]\n      },\n      \"source\": \"n4\",\n      \"target\": \"n2\"\n    },\n    {\n      \"id\": \"e6\",\n      \"locator\": {\n        \"owner\": \"Delivery::deliverOrder\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"done\"\n        ]\n      },\n      \"source\": \"n5\",\n      \"target\": \"n7\"\n    },\n    {\n      \"id\": \"e7\",\n      \"locator\": {\n        \"owner\": \"Delivery::deliverOrder\",\n        \"kind\": \"flow\",\n        \"ends\": [\n          \"pack.parcel\",\n          \"ship.parcel\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n5\"\n    }\n  ]\n}\n"
    }
   },
   {
@@ -207625,10 +207701,11 @@
     ],
     "unresolved": [],
     "crossings": {
-     "count": 0,
      "lines": [],
      "measuredWhileOpen": false,
-     "source": "saved routes"
+     "source": "saved routes",
+     "measured": false,
+     "note": "not measured: the diagram stores no route for its lines. Open it in the editor to measure its crossings."
     }
    }
   },
@@ -209028,10 +209105,11 @@
     ],
     "unresolved": [],
     "crossings": {
-     "count": 0,
      "lines": [],
      "measuredWhileOpen": false,
-     "source": "saved routes"
+     "source": "saved routes",
+     "measured": false,
+     "note": "not measured: the diagram stores no route for its lines. Open it in the editor to measure its crossings."
     }
    }
   },
@@ -210370,10 +210448,11 @@
     ],
     "unresolved": [],
     "crossings": {
-     "count": 0,
      "lines": [],
      "measuredWhileOpen": false,
-     "source": "saved routes"
+     "source": "saved routes",
+     "measured": false,
+     "note": "not measured: the diagram stores no route for its lines. Open it in the editor to measure its crossings."
     }
    }
   },
@@ -211003,7 +211082,7 @@
     }
    },
    "texts": {
-    "test/fixtures/workspace-basic/mobility-use-case.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Mobility::'Provide Transportation'\",\n  \"sources\": [\n    \"test/fixtures/workspace-basic/actions.sysml\",\n    \"test/fixtures/workspace-basic/interaction.sysml\",\n    \"test/fixtures/workspace-basic/ports.sysml\",\n    \"usecases.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Mobility::'Provide Transportation'\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Mobility::'Provide Transportation'::vehicle\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Mobility::'Provide Transportation'::driver\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Mobility::'Provide Transportation'::'enter vehicle'\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Ports::Motor\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Delivery::deliverOrder::ship::parcel\"\n    },\n    {\n      \"id\": \"n7\",\n      \"ref\": \"Ordering::OrderInteraction\"\n    }\n  ],\n  \"edges\": []\n}\n"
+    "test/fixtures/workspace-basic/mobility-use-case.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Mobility::'Provide Transportation'\",\n  \"sources\": [\n    \"test/fixtures/workspace-basic/actions.sysml\",\n    \"test/fixtures/workspace-basic/interaction.sysml\",\n    \"test/fixtures/workspace-basic/ports.sysml\",\n    \"usecases.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Mobility::'Provide Transportation'\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Mobility::'Provide Transportation'::vehicle\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Mobility::'Provide Transportation'::driver\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Mobility::'Provide Transportation'::'enter vehicle'\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Ports::Motor\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Ordering::OrderInteraction\"\n    },\n    {\n      \"id\": \"n7\",\n      \"ref\": \"Delivery::deliverOrder::ship::parcel\"\n    }\n  ],\n  \"edges\": []\n}\n"
    }
   },
   {
@@ -211321,10 +211400,11 @@
      }
     ],
     "crossings": {
-     "count": 0,
      "lines": [],
      "measuredWhileOpen": false,
-     "source": "saved routes"
+     "source": "saved routes",
+     "measured": false,
+     "note": "not measured: the diagram stores no route for its lines. Open it in the editor to measure its crossings."
     }
    }
   },
@@ -212410,7 +212490,7 @@
     }
    },
    "texts": {
-    "test/fixtures/workspace-basic/ordering-sequence.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"sequence\",\n  \"root\": \"Ordering::OrderInteraction\",\n  \"sources\": [\n    \"interaction.sysml\",\n    \"test/fixtures/workspace-basic/ports.sysml\",\n    \"test/fixtures/workspace-basic/states.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Ordering::OrderInteraction\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Ordering::OrderInteraction::customer\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Ordering::OrderInteraction::shop\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Ordering::OrderInteraction::warehouse\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Ports::Motor::input\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Lamp\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"ref\": \"Ordering::OrderInteraction::placeOrder\",\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e2\",\n      \"ref\": \"Ordering::OrderInteraction::pickGoods\",\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e3\",\n      \"ref\": \"Ordering::OrderInteraction::sendReceipt\",\n      \"source\": \"n3\",\n      \"target\": \"n2\"\n    }\n  ]\n}\n"
+    "test/fixtures/workspace-basic/ordering-sequence.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"sequence\",\n  \"root\": \"Ordering::OrderInteraction\",\n  \"sources\": [\n    \"interaction.sysml\",\n    \"test/fixtures/workspace-basic/ports.sysml\",\n    \"test/fixtures/workspace-basic/states.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Ordering::OrderInteraction\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Ordering::OrderInteraction::customer\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Ordering::OrderInteraction::shop\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Ordering::OrderInteraction::warehouse\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Lamp\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Ports::Motor::input\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"ref\": \"Ordering::OrderInteraction::placeOrder\",\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e2\",\n      \"ref\": \"Ordering::OrderInteraction::pickGoods\",\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e3\",\n      \"ref\": \"Ordering::OrderInteraction::sendReceipt\",\n      \"source\": \"n3\",\n      \"target\": \"n2\"\n    }\n  ]\n}\n"
    }
   },
   {
@@ -212759,10 +212839,11 @@
     ],
     "unresolved": [],
     "crossings": {
-     "count": 0,
      "lines": [],
      "measuredWhileOpen": false,
-     "source": "saved routes"
+     "source": "saved routes",
+     "measured": false,
+     "note": "not measured: the diagram stores no route for its lines. Open it in the editor to measure its crossings."
     }
    }
   },
@@ -213702,22 +213783,22 @@
       {
        "id": "n6",
        "element": {
-        "kind": "part",
-        "types": [
-         "Wheel"
-        ],
-        "name": "wheels",
-        "qualifiedName": "Vehicle::Car::wheels"
+        "kind": "part def",
+        "types": [],
+        "name": "Shop",
+        "qualifiedName": "Ordering::Shop"
        },
        "resolved": true
       },
       {
        "id": "n7",
        "element": {
-        "kind": "part def",
-        "types": [],
-        "name": "Shop",
-        "qualifiedName": "Ordering::Shop"
+        "kind": "part",
+        "types": [
+         "Wheel"
+        ],
+        "name": "wheels",
+        "qualifiedName": "Vehicle::Car::wheels"
        },
        "resolved": true
       }
@@ -213727,7 +213808,7 @@
     }
    },
    "texts": {
-    "test/fixtures/workspace-basic/ports-general-auto.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Ports\",\n  \"sources\": [\n    \"ports.sysml\",\n    \"test/fixtures/workspace-basic/interaction.sysml\",\n    \"test/fixtures/workspace-basic/vehicle.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Ports::Power\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Ports::Battery\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Ports::Motor\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Ports::Drivetrain\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Ports::Drivetrain::battery\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Vehicle::Car::wheels\"\n    },\n    {\n      \"id\": \"n7\",\n      \"ref\": \"Ordering::Shop\"\n    }\n  ],\n  \"edges\": []\n}\n"
+    "test/fixtures/workspace-basic/ports-general-auto.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Ports\",\n  \"sources\": [\n    \"ports.sysml\",\n    \"test/fixtures/workspace-basic/interaction.sysml\",\n    \"test/fixtures/workspace-basic/vehicle.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Ports::Power\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Ports::Battery\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Ports::Motor\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Ports::Drivetrain\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Ports::Drivetrain::battery\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Ordering::Shop\"\n    },\n    {\n      \"id\": \"n7\",\n      \"ref\": \"Vehicle::Car::wheels\"\n    }\n  ],\n  \"edges\": []\n}\n"
    }
   },
   {
@@ -213890,10 +213971,11 @@
     ],
     "unresolved": [],
     "crossings": {
-     "count": 0,
      "lines": [],
      "measuredWhileOpen": false,
-     "source": "saved routes"
+     "source": "saved routes",
+     "measured": false,
+     "note": "not measured: the diagram stores no route for its lines. Open it in the editor to measure its crossings."
     }
    }
   },
@@ -215239,10 +215321,11 @@
     ],
     "unresolved": [],
     "crossings": {
-     "count": 0,
      "lines": [],
      "measuredWhileOpen": false,
-     "source": "saved routes"
+     "source": "saved routes",
+     "measured": false,
+     "note": "not measured: the diagram stores no route for its lines. Open it in the editor to measure its crossings."
     }
    }
   },

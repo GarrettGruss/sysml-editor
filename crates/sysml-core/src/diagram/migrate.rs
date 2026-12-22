@@ -8,7 +8,7 @@ use crate::model::ElementTree;
 use crate::parser::parse;
 use crate::snapshot::Library;
 use serde_json::Value;
-use std::cell::RefCell;
+use std::cell::{OnceCell, RefCell};
 use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -152,8 +152,10 @@ pub struct WorkspaceDirectory {
     loose: HashMap<StmtKey, Vec<String>>,
     /// Qualified name to owner ID, for `start` and `done`.
     lib: Option<Arc<Library>>,
-    /// IDs derived on demand (`start`, `done`, library elements) and what they stand for.
+    /// IDs derived on demand (library elements) and what they stand for.
     cache: RefCell<HashMap<String, Described>>,
+    /// The `start` and `done` IDs of every named element, built on the first ID nothing else knows.
+    virtuals: OnceCell<HashMap<String, Described>>,
 }
 
 impl WorkspaceDirectory {
@@ -303,6 +305,31 @@ impl WorkspaceDirectory {
     }
 }
 
+impl WorkspaceDirectory {
+    fn virtuals(&self) -> &HashMap<String, Described> {
+        self.virtuals.get_or_init(|| {
+            let mut out = HashMap::new();
+            for (qn, owner) in &self.by_qn {
+                for kind in ["start", "done"] {
+                    out.insert(
+                        derived_id(owner, kind, &[], 0),
+                        Described {
+                            qualified_name: None,
+                            locator: Some(Locator {
+                                owner: qn.clone(),
+                                kind: kind.to_string(),
+                                ends: vec![],
+                                index: None,
+                            }),
+                        },
+                    );
+                }
+            }
+            out
+        })
+    }
+}
+
 impl Directory for WorkspaceDirectory {
     fn id_for_qualified_name(&self, qn: &str) -> Option<String> {
         if let Some(id) = self.by_qn.get(qn) {
@@ -329,18 +356,6 @@ impl Directory for WorkspaceDirectory {
             // The virtual start or done node of an action: an ID derived from the owner's.
             let owner = self.by_qn.get(&l.owner)?;
             let id = derived_id(owner, &kind, &[], 0);
-            self.cache.borrow_mut().insert(
-                id.clone(),
-                Described {
-                    qualified_name: None,
-                    locator: Some(Locator {
-                        owner: l.owner.clone(),
-                        kind,
-                        ends: vec![],
-                        index: None,
-                    }),
-                },
-            );
             return Some(id);
         }
         let mut cands = self
@@ -367,6 +382,7 @@ impl Directory for WorkspaceDirectory {
             .get(id)
             .cloned()
             .or_else(|| self.cache.borrow().get(id).cloned())
+            .or_else(|| self.virtuals().get(id).cloned())
     }
 }
 
@@ -530,79 +546,48 @@ fn restore_extra(extra: &BTreeMap<String, Value>) -> BTreeMap<String, Value> {
         .collect()
 }
 
-/// A version 1 reference from a version 2 one: the qualified name or locator the ID has now;
-/// without a live element the stored hint or locator, and the reference is reported.
-fn to_v1_ref(
-    r: &ElementRef,
-    key: &str,
-    dir: &dyn Directory,
-    rep: &mut Report,
-) -> (Option<String>, Option<Locator>) {
-    let live = r.id.as_deref().and_then(|id| dir.describe(id));
-    if let Some(d) = live {
-        if d.qualified_name.is_some() || d.locator.is_some() {
-            return (d.qualified_name, d.locator);
-        }
-    }
-    let hint = r.hint.clone().or_else(|| {
-        r.locator
-            .as_ref()
-            .map(|l| format!("{}: {} {}", l.owner, l.kind, l.ends.join(", ")))
-    });
-    rep.unresolved.push(Unresolved {
-        key: key.to_string(),
-        hint: hint.unwrap_or_default(),
-    });
-    (r.hint.clone(), r.locator.clone())
-}
-
 /// Write a version 2 diagram back as version 1 (references by qualified name or locator), from
-/// the IDs; a reference whose ID is not live falls back to its stored hint and is reported.
+/// the IDs; a reference whose ID is not live is looked up by its stored hint, and one that names
+/// no element keeps that hint and is reported.
 pub fn downgrade(d: &Diagram, dir: &dyn Directory) -> (V1Diagram, Report) {
-    let mut rep = Report::default();
-    let (root, _) = to_v1_ref(&d.root, "root", dir, &mut rep);
+    let mut d = d.clone();
+    let rep = refresh(&mut d, dir);
     let nodes = d
         .nodes
         .iter()
-        .map(|n| {
-            let (reference, locator) = to_v1_ref(&n.element, &n.key, dir, &mut rep);
-            V1Node {
-                id: n.key.clone(),
-                reference,
-                locator,
-                x: n.x.clone(),
-                y: n.y.clone(),
-                w: n.w.clone(),
-                h: n.h.clone(),
-                collapsed: n.collapsed,
-                parent: n.parent.clone(),
-                style: n.style.clone(),
-                extra: restore_extra(&n.extra),
-            }
+        .map(|n| V1Node {
+            id: n.key.clone(),
+            reference: n.element.hint.clone(),
+            locator: n.element.locator.clone(),
+            x: n.x.clone(),
+            y: n.y.clone(),
+            w: n.w.clone(),
+            h: n.h.clone(),
+            collapsed: n.collapsed,
+            parent: n.parent.clone(),
+            style: n.style.clone(),
+            extra: restore_extra(&n.extra),
         })
         .collect();
     let edges = d
         .edges
         .iter()
-        .map(|e| {
-            let (reference, locator) = to_v1_ref(&e.element, &e.key, dir, &mut rep);
-            V1Edge {
-                id: e.key.clone(),
-                reference,
-                locator,
-                source: e.source.clone(),
-                target: e.target.clone(),
-                points: e.points.clone(),
-                label: e.label.clone(),
-                style: e.style.clone(),
-                extra: restore_extra(&e.extra),
-            }
+        .map(|e| V1Edge {
+            id: e.key.clone(),
+            reference: e.element.hint.clone(),
+            locator: e.element.locator.clone(),
+            source: e.source.clone(),
+            target: e.target.clone(),
+            points: e.points.clone(),
+            label: e.label.clone(),
+            style: e.style.clone(),
+            extra: restore_extra(&e.extra),
         })
         .collect();
     let v1 = V1Diagram {
         version: 1,
         kind: d.kind.clone(),
-        root: root.unwrap_or_default(),
+        root: d.root.hint.clone().unwrap_or_default(),
         sources: d.sources.clone(),
         nodes,
         edges,
@@ -620,7 +605,7 @@ pub fn write_v1(d: &V1Diagram) -> String {
 }
 
 /// Write one version 2 `.sysmld` file back as version 1; the original is kept as `<file>.v2.bak`
-/// (never overwritten). A version 1 file is left alone. With `write_files` false nothing is written.
+/// (see `keep_backup`). A version 1 file is left alone. With `write_files` false nothing is written.
 pub fn downgrade_file(path: &Path, dir: &dyn Directory, write_files: bool) -> FileOutcome {
     let fail = |from_version: u32, error: String| FileOutcome {
         status: FileStatus::Error,
@@ -652,15 +637,10 @@ pub fn downgrade_file(path: &Path, dir: &dyn Directory, write_files: bool) -> Fi
     let text = write_v1(&v1);
     let mut backup = None;
     if write_files {
-        let mut b = path.as_os_str().to_owned();
-        b.push(".v2.bak");
-        let b = PathBuf::from(b);
-        if !b.exists() {
-            if let Err(e) = atomic_write(&b, &original) {
-                return fail(2, format!("{}: {e}", b.display()));
-            }
+        match keep_backup(path, ".v2.bak", &original) {
+            Ok(b) => backup = Some(b),
+            Err(e) => return fail(2, format!("{}: no backup written: {e}", path.display())),
         }
-        backup = Some(b);
         if let Err(e) = atomic_write(path, &text) {
             return fail(2, format!("{}: {e}", path.display()));
         }
@@ -812,8 +792,31 @@ fn atomic_write(path: &Path, text: &str) -> std::io::Result<()> {
     r
 }
 
+/// Keep `original` as `<path><suffix>`. An older backup with another text is renamed to
+/// `<path><suffix>.N` first, so the name without a number is always the newest and none is lost.
+fn keep_backup(path: &Path, suffix: &str, original: &str) -> std::io::Result<PathBuf> {
+    let named = |tail: String| {
+        let mut b = path.as_os_str().to_owned();
+        b.push(tail);
+        PathBuf::from(b)
+    };
+    let b = named(suffix.to_string());
+    if b.exists() {
+        if std::fs::read(&b)? == original.as_bytes() {
+            return Ok(b);
+        }
+        let old = (1..)
+            .map(|n| named(format!("{suffix}.{n}")))
+            .find(|p| !p.exists())
+            .expect("a free number");
+        std::fs::rename(&b, old)?;
+    }
+    atomic_write(&b, original)?;
+    Ok(b)
+}
+
 /// Migrate or refresh one `.sysmld` file. Version 1 becomes version 2 and the original is kept
-/// as `<file>.v1.bak` (an existing backup is never overwritten). Version 2 is rewritten only
+/// as `<file>.v1.bak` (an older backup with another text is kept under a number). Version 2 is rewritten only
 /// when refreshing changes it. With `write` false nothing touches the disk.
 pub fn migrate_file(path: &Path, dir: &dyn Directory, write_files: bool) -> FileOutcome {
     let fail = |from_version: u32, error: String| FileOutcome {
@@ -844,15 +847,15 @@ pub fn migrate_file(path: &Path, dir: &dyn Directory, write_files: bool) -> File
     let mut backup = None;
     if changed && write_files {
         if from_version == 1 {
-            let mut b = path.as_os_str().to_owned();
-            b.push(".v1.bak");
-            let b = PathBuf::from(b);
-            if !b.exists() {
-                if let Err(e) = atomic_write(&b, &original) {
-                    return fail(from_version, format!("{}: {e}", b.display()));
+            match keep_backup(path, ".v1.bak", &original) {
+                Ok(b) => backup = Some(b),
+                Err(e) => {
+                    return fail(
+                        from_version,
+                        format!("{}: no backup written: {e}", path.display()),
+                    )
                 }
             }
-            backup = Some(b);
         }
         if let Err(e) = atomic_write(path, &text) {
             return fail(from_version, format!("{}: {e}", path.display()));

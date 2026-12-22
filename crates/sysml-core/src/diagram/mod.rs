@@ -173,6 +173,7 @@ pub enum Versioned {
 
 /// Read a `.sysmld` text of version 1 or 2.
 pub fn read(text: &str) -> Result<Versioned, String> {
+    let text = text.strip_prefix('\u{feff}').unwrap_or(text);
     let v: Value = serde_json::from_str(text).map_err(|e| format!("invalid JSON: {e}"))?;
     match v.get("version").and_then(Value::as_u64) {
         Some(1) => serde_json::from_value(v)

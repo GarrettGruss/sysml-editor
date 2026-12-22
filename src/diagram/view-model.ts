@@ -267,7 +267,7 @@ function compartmentsOf(e: Element, shown: Set<Element>, index: ModelReader, wit
   if (withOwn) {
     for (const m of e.members) {
       if (shown.has(m) || m.name === undefined || !m.isUsage || m.ends.length >= 2 || cited(m)) continue;
-      const g = group(m.direction ? "parameter" : m.kind);
+      const g = group(m.direction && m.kind !== "port" ? "parameter" : m.kind);
       // Lines of a node that is itself inherited (or lies beneath an inherited feature) are inherited too.
       if (inheritedOwner !== undefined) g.inherited[g.lines.length] = inheritedOwner;
       row(g, m, inheritedOwner);
@@ -277,7 +277,7 @@ function compartmentsOf(e: Element, shown: Set<Element>, index: ModelReader, wit
   // Features inherited through typing and specialization, after the own ones.
   for (const { member, declaredIn } of inheritedMembers(index, e)) {
     if (shown.has(member) || cited(member)) continue;
-    const g = group(member.direction ? "parameter" : member.kind);
+    const g = group(member.direction && member.kind !== "port" ? "parameter" : member.kind);
     g.inherited[g.lines.length] = declaredIn.qualifiedName ?? declaredIn.name ?? "";
     row(g, member, g.inherited[g.lines.length]);
     g.lines.push(directed(member) + member.name + typed(member));
@@ -447,6 +447,11 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
   const shown = new Set(nodeOfElement.keys());
   const general = doc.kind === "general";
 
+  // What a use case (usage) inherits stands beside its oval, not in it: the oval's node is its container all the same.
+  const oval = general ? doc.nodes.find((n) => n.ref === doc.root && resolution.get(n.id)?.kind === "use case") : undefined;
+  const ovalEl = oval && resolution.get(oval.id);
+  /** The node of the element that owns `el`, or of the use case at the root that inherits it. */
+  const ownerNode = (el: Element): string | undefined => (el.owner && nodeOfElement.get(el.owner)) ?? (ovalEl && el.isUsage && inheritedFrom(index, el, ovalEl) ? oval!.id : undefined);
   /** Per node id: the declaring element when the node's feature is inherited by its container, or lies beneath such a node. */
   const inheritedBy = new Map<string, string | undefined>();
   const byNodeId = new Map(doc.nodes.map((x) => [x.id, x] as const));
@@ -455,7 +460,7 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
     inheritedBy.set(n.id, undefined);
     const el = resolution.get(n.id);
     if (!el || depth > 50) return undefined;
-    const containerId = n.parent ?? (el.owner ? nodeOfElement.get(el.owner) : undefined);
+    const containerId = n.parent ?? ownerNode(el);
     const containerEl = containerId !== undefined ? resolution.get(containerId) : undefined;
     const direct = containerEl ? inheritedFrom(index, el, containerEl) : undefined;
     const container = containerId !== undefined ? byNodeId.get(containerId) : undefined;
@@ -635,6 +640,16 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
       label = out.label ?? label;
       const blocked = isLibraryUri(el.uri) ? "Standard library content is read-only." : readOnly?.(el.uri);
       if (blocked) out.locked = blocked;
+      else {
+        // A line of the definition shown in a usage: changing it here would change every usage.
+        for (let c = byId.get(e.source), i = 0; c && i < 50; c = c.parent !== undefined ? byId.get(c.parent) : undefined, i++) {
+          const at = resolution.get(c.id);
+          const from = at && inheritedFrom(index, el, at);
+          if (!from) continue;
+          out.locked = `This line is inherited from ${from.name ?? from.kind}; change it there, which changes every usage of ${from.name ?? from.kind}.`;
+          break;
+        }
+      }
     }
     if (label) out.label = label;
     if (!el) {
@@ -703,27 +718,28 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
           else add("composition", owner, id, el.name ? el.name + (el.multiplicity ? ` ${el.multiplicity}` : "") : undefined);
         }
       }
-      if (el.isUsage && !el.owner?.isDefinition && el.owner && USE_CASE_KINDS.has(el.owner.kind) && (el.kind === "actor" || el.kind === "subject")) {
-        const owner = nodeOfElement.get(el.owner);
+      if (el.isUsage && el.owner && USE_CASE_KINDS.has(el.owner.kind) && (el.kind === "actor" || el.kind === "subject") && (!el.owner.isDefinition || !nodeOfElement.has(el.owner))) {
+        const owner = ownerNode(el);
         if (owner !== undefined && nodeParent !== owner) add("association", owner, id, el.kind === "subject" ? "«subject»" : undefined);
       }
       if (USE_CASE_KINDS.has(el.kind) || el.kind === "use case") {
         // `include use case x : X;`, `include x;`: the included use case is the typed definition, or the usage named.
         // D72: an `actor` usage that is not a node stands for its definition, shared by every use case that has the actor.
-        for (const m of el.members) {
-          if (m.kind !== "actor" || !m.isUsage || nodeOfElement.has(m)) continue;
+        // The subject first: when an actor has the same type, the one line between the two keeps its label.
+        for (const m of [...el.members.filter((x) => x.kind === "subject"), ...el.members.filter((x) => x.kind === "actor")]) {
+          if (!m.isUsage || nodeOfElement.has(m)) continue;
           for (const ty of m.typeNames) {
             const t = index.resolve(ty, m);
             const tid = t ? nodeOfElement.get(t) : undefined;
-            if (tid !== undefined) add("association", id, tid);
+            // The subject is joined to its use case with the «subject» label (issue 888), as a drawn subject usage is.
+            if (tid !== undefined) add("association", id, tid, m.kind === "subject" ? "«subject»" : undefined);
           }
         }
         for (const inc of el.members.filter((m) => m.kind === "include use case" || m.kind === "include")) {
-          const targets = [...inc.typeNames.map((t) => index.resolve(t, inc)), ...inc.ends.map((t) => index.resolve(t.replace(/\s+/g, "").split(".")[0]!, inc)), nodeOfElement.has(inc) ? inc : undefined];
-          for (const t of targets) {
-            const tid = t ? nodeOfElement.get(t) : undefined;
-            if (tid !== undefined) add("include", id, tid, "«include»");
-          }
+          const targets = [...inc.typeNames.map((t) => index.resolve(t, inc)), ...inc.ends.map((t) => index.resolve(t.replace(/\s+/g, "").split(".")[0]!, inc))];
+          // One line per include: to the included use case when it is drawn, else to the include usage's own node (#896).
+          const tid = [...targets, inc].map((t) => (t ? nodeOfElement.get(t) : undefined)).find((t) => t !== undefined);
+          if (tid !== undefined) add("include", id, tid, "«include»");
         }
       }
       if (el.isDefinition) {

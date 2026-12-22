@@ -4,6 +4,7 @@ import { isLibraryUri } from "../shared/model/library-uri.js";
 import { type Element } from "../shared/model/types.js";
 import { type ModelReader } from "../shared/model/reader.js";
 import { isVisible } from "../tree/tree-model.js";
+import { inheritedMembers, ownNames, supertypeLevels } from "../shared/model/inherited.js";
 import type { DiagramDocument, DiagramEdge, DiagramKind, DiagramNode } from "../shared/diagram-format.js";
 import { endElement, relationOf } from "./relations.js";
 import { makeSourceMapper, ownedCandidates, resolveReference, referenceFor, resolveDiagram, type Resolution, type ResolveOptions, type SourceMapper } from "./resolve.js";
@@ -14,6 +15,12 @@ export interface CreateOptions {
   elements?: string[];
   /** Maps document URIs to the workspace-relative paths stored in `sources`. */
   sourceOf?: SourceMapper;
+  /**
+   * Also draw the members the root inherits from its user-defined definitions, at every level, with the lines between them (D183).
+   * A line to a member that the root redefines ends at the redefining one.
+   * Only for General, Interconnection, Action Flow and State Transition Views; set by Open Inside. Library members are left out.
+   */
+  inherited?: boolean;
 }
 
 /** Next unused id with the given prefix (`n` for nodes, `e` for edges): `n1`, `n2`, ... */
@@ -63,14 +70,15 @@ export function rootProblem(kind: DiagramKind, element: Element): string | undef
 }
 
 /** Behaviour views: the root and what it owns, recursively, as nested nodes, then the successions, flows, transitions or messages. */
-function createBehavior(doc0: DiagramDocument, index: ModelReader, root: Element, kind: DiagramKind, sourceOf: SourceMapper): DiagramDocument {
+function createBehavior(doc0: DiagramDocument, index: ModelReader, root: Element, kind: DiagramKind, sourceOf: SourceMapper, inherited: Inherited = NOTHING_INHERITED): DiagramDocument {
   let doc = doc0;
   const rootId = doc.nodes[0]!.id;
   const containers: Element[] = [];
   const shown = (m: Element) => (kind === "stateTransition" ? isStateNode(m) : isActionNode(m));
   const addTree = (el: Element, id: string, depth: number): void => {
     containers.push(el);
-    for (const m of el.members.filter(shown)) {
+    const inheritedHere = el === root ? inherited.members.filter(shown) : [];
+    for (const m of [...el.members.filter(shown), ...inheritedHere]) {
       const r = addElement(doc, index, m, id, { sourceOf });
       doc = r.doc;
       if (r.id && depth < 8 && m.members.some(shown)) addTree(m, r.id, depth + 1);
@@ -79,6 +87,18 @@ function createBehavior(doc0: DiagramDocument, index: ModelReader, root: Element
     for (const v of syntheticMembers(index, el).filter((x) => isVirtualKind(x.kind))) doc = addElement(doc, index, v, id, { sourceOf }).doc;
   };
   addTree(root, rootId, 0);
+  // The definition's start and done, and the successions or transitions it declares, belong to what the usage inherits.
+  // There is one start and one done: those of the root when it uses them, else the nearest definition's stand for the others.
+  const standIn = new Map(inherited.standIn);
+  const virtuals = new Map(syntheticMembers(index, root).filter((x) => isVirtualKind(x.kind)).map((v) => [v.kind, v]));
+  for (const d of inherited.declarers) for (const v of syntheticMembers(index, d).filter((x) => isVirtualKind(x.kind))) {
+    const first = virtuals.get(v.kind);
+    if (first) standIn.set(v, first);
+    else {
+      virtuals.set(v.kind, v);
+      doc = addElement(doc, index, v, rootId, { sourceOf }).doc;
+    }
+  }
   const resolution = resolveDiagram(doc, index, { sourceOf });
   for (const c of containers) {
     for (const cand of ownedCandidates(c, index)) {
@@ -86,7 +106,46 @@ function createBehavior(doc0: DiagramDocument, index: ModelReader, root: Element
       doc = addElement(doc, index, cand, undefined, { sourceOf, resolution }).doc;
     }
   }
+  for (const s of inherited.statements) doc = addElement(doc, index, s, undefined, { sourceOf, resolution, standIn }).doc;
   return doc;
+}
+
+/** What a usage inherits from its user-defined definitions, as a new diagram draws it (D183). */
+interface Inherited {
+  /** Features that become nodes, nearest definition first. */
+  members: readonly Element[];
+  /** The definitions, nearest first. */
+  declarers: readonly Element[];
+  /** Their relationship statements, without those a nearer element redefines. */
+  statements: readonly Element[];
+  /** A redefined feature, which is not drawn, to the feature that is drawn in its place. */
+  standIn: ReadonlyMap<Element, Element>;
+}
+
+const NOTHING_INHERITED: Inherited = { members: [], declarers: [], statements: [], standIn: new Map() };
+
+function inheritedOf(index: ModelReader, root: Element): Inherited {
+  const isRelationship = (e: Element) => relationOf(e, index) !== undefined;
+  const members = inheritedMembers(index, root).map((i) => i.member).filter((m) => !isLibraryUri(m.uri) && !isRelationship(m));
+  const levels = supertypeLevels(index, root);
+  const kept = new Set(members);
+  const standIn = new Map<Element, Element>();
+  const statements: Element[] = [];
+  const names = (e: Element) => ownNames(index, { ...e, members: [e] });
+  const drawn = [...root.members.filter((m) => m.isUsage && !isRelationship(m)), ...members].map((e) => ({ e, names: names(e) }));
+  const taken = ownNames(index, root);
+  for (const level of levels) {
+    for (const d of level) {
+      for (const m of d.members) {
+        if (m.name === undefined || kept.has(m) || !m.isUsage || isRelationship(m)) continue;
+        const by = drawn.find((x) => x.names.has(m.name!));
+        if (by) standIn.set(m, by.e);
+      }
+      for (const s of ownedCandidates(d, index)) if (isRelationship(s) && (s.name === undefined || !taken.has(s.name))) statements.push(s);
+    }
+    for (const d of level) for (const n of ownNames(index, d)) taken.add(n);
+  }
+  return { members, declarers: levels.flat(), statements, standIn };
 }
 
 /** A Sequence View: the participants as lifelines and the messages between them. */
@@ -99,10 +158,15 @@ function createSequence(doc0: DiagramDocument, index: ModelReader, root: Element
   return doc;
 }
 
-/** Pre-populate a diagram with the root and its visible direct members; no positions are written. */
-export function createDiagram(index: ModelReader, rootQualifiedName: string, kind: DiagramKind, options: CreateOptions = {}): DiagramDocument {
+/**
+ * Pre-populate a diagram with the root and its visible direct members; no positions are written. Give the root as an element when it
+ * is at hand: several files may declare its qualified name, and a name alone takes the first of them.
+ */
+export function createDiagram(index: ModelReader, rootOrName: string | Element, kind: DiagramKind, options: CreateOptions = {}): DiagramDocument {
   const sourceOf = options.sourceOf ?? makeSourceMapper();
-  const root = index.findByQualifiedName(rootQualifiedName).length
+  const rootQualifiedName = typeof rootOrName === "string" ? rootOrName : rootOrName.qualifiedName;
+  if (rootQualifiedName === undefined) throw new Error("A diagram needs a named element as its root.");
+  const root = typeof rootOrName !== "string" ? rootOrName : index.findByQualifiedName(rootQualifiedName).length
     ? resolveReference({ ref: rootQualifiedName }, { sources: [] }, index, { sourceOf })
     : undefined;
   if (!root) throw new Error(`No element named ${rootQualifiedName}`);
@@ -115,16 +179,19 @@ export function createDiagram(index: ModelReader, rootQualifiedName: string, kin
 
   let doc: DiagramDocument = { version: 1, kind, root: rootQualifiedName, sources: [sourceOf(root.uri)], nodes: [], edges: [] };
   doc = addElement(doc, index, root, undefined, { sourceOf }).doc;
-  if (kind === "actionFlow" || kind === "stateTransition") return createBehavior(doc, index, root, kind, sourceOf);
+  const inherited = options.inherited && kind !== "requirements" && kind !== "sequence" ? inheritedOf(index, root) : NOTHING_INHERITED;
+  if (kind === "actionFlow" || kind === "stateTransition") return createBehavior(doc, index, root, kind, sourceOf, inherited);
   if (kind === "sequence") return createSequence(doc, index, root, sourceOf);
   const rootId = doc.nodes[0]!.id;
   // A use case is an oval: its subject, actors and included use cases stand beside it, connected by lines, not inside it.
   const beside = kind === "general" && (root.kind === "use case" || root.kind === "use case def") ? undefined : rootId;
   for (const m of members.filter((m) => !isRelationship(m))) doc = addElement(doc, index, m, beside, { sourceOf }).doc;
+  // What the usage inherits stands in its node, marked as inherited by the view model; relationships are the definition's.
+  for (const m of inherited.members) doc = addElement(doc, index, m, beside, { sourceOf }).doc;
   if (allow) {
     // Named elements deeper than the root's direct members (or typed members of a part) stand in the node of their owner (#857).
     const deeper = [...allow].map((q) => index.findByQualifiedName(q)[0]).filter((e): e is Element => !!e && e !== root && !members.includes(e) && !isRelationship(e) && !isLibraryUri(e.uri));
-    if (deeper.length) doc = addElements(doc, index, deeper, { sourceOf }).doc;
+    if (deeper.length) doc = addElements(doc, index, deeper, { sourceOf, nest: true }).doc;
   }
   if (kind === "requirements") {
     // Requirements the root's relationships refer to, wherever they are declared.
@@ -152,6 +219,7 @@ export function createDiagram(index: ModelReader, rootQualifiedName: string, kin
   // Edges do not change which nodes exist, so resolve once for all relationship ends.
   const resolution = resolveDiagram(doc, index, { sourceOf });
   for (const m of members.filter(isRelationship)) doc = addElement(doc, index, m, undefined, { sourceOf, resolution }).doc;
+  for (const s of inherited.statements) doc = addElement(doc, index, s, undefined, { sourceOf, resolution, standIn: inherited.standIn }).doc;
   if (kind === "requirements" && !allow && root.kind.includes("requirement")) {
     const walk = (e: Element): void => {
       if ((e.kind.includes("satisfy") || e.kind.includes("verify")) && relationOf(e, index)) doc = addElement(doc, index, e, undefined, { sourceOf, resolution }).doc;
@@ -183,12 +251,16 @@ export interface AddResult {
   added: boolean;
 }
 
+/** `resolution`: the document already resolved. `standIn`: elements that are not shown to the shown element that a line to them joins. */
+type AddOptions = ResolveOptions & { resolution?: Resolution; standIn?: ReadonlyMap<Element, Element> };
+
 /** Node id of the element an end of a relationship names (or, without text, its nearest shown owner). */
-function endNode(doc: DiagramDocument, index: ModelReader, end: Parameters<typeof endElement>[1], opts: ResolveOptions & { resolution?: Resolution }): string | undefined {
+function endNode(doc: DiagramDocument, index: ModelReader, end: Parameters<typeof endElement>[1], opts: AddOptions): string | undefined {
   const res = opts.resolution ?? resolveDiagram(doc, index, opts);
   const shown = new Set<Element>();
   for (const nd of doc.nodes) { const el = res.get(nd.id); if (el) shown.add(el); }
-  const target = endElement(index, end, (x) => shown.has(x));
+  const named = endElement(index, end, (x) => shown.has(x) || opts.standIn?.has(x) === true);
+  const target = named && (opts.standIn?.get(named) ?? named);
   return target ? doc.nodes.find((nd) => res.get(nd.id) === target)?.id : undefined;
 }
 
@@ -196,7 +268,7 @@ function endNode(doc: DiagramDocument, index: ModelReader, end: Parameters<typeo
  * Add an element as a node (relationship statements become edges when both ends are shown).
  * Adding an element that is already on the diagram is a no-op returning the existing item.
  */
-export function addElement(doc: DiagramDocument, index: ModelReader, element: Element, parentNodeId?: string, opts: ResolveOptions & { resolution?: Resolution } = {}): AddResult {
+export function addElement(doc: DiagramDocument, index: ModelReader, element: Element, parentNodeId?: string, opts: AddOptions = {}): AddResult {
   const ref = referenceFor(element, index);
   if (!ref) return { doc, added: false };
   const key = referenceKey(ref);
@@ -243,6 +315,46 @@ export function refreshEdges(doc: DiagramDocument, index: ModelReader, opts: Res
   return changed ? { ...doc, edges } : doc;
 }
 
+const ancestors = (e: Element): Element[] => {
+  const out: Element[] = [];
+  for (let o = e.owner; o; o = o.owner) out.push(o);
+  return out;
+};
+/** The views whose nodes nest by ownership; a behaviour view lays out steps, states or lifelines. */
+const isStructureView = (doc: DiagramDocument): boolean => doc.kind === "general" || doc.kind === "interconnection" || doc.kind === "requirements";
+const isPackage = (e: Element): boolean => e.kind === "package" || e.kind.endsWith(" package");
+
+/**
+ * The node an element without a more specific place goes inside: that of its nearest owner on the diagram, the root's frame
+ * included. Nothing goes inside a use case root (an oval); in a requirements view only packages hold nodes (a nested
+ * requirement is drawn beside its owner, with a line). The twin of `nearest_owner_node` in the Rust core.
+ */
+function nearestOwnerNode(doc: DiagramDocument, res: Resolution, element: Element): string | undefined {
+  if (!isStructureView(doc)) return undefined;
+  for (const o of ancestors(element)) {
+    if ((o.kind === "use case" || o.kind === "use case def") && o.qualifiedName === doc.root) continue;
+    const pkg = isPackage(o);
+    if (doc.kind === "requirements" && !pkg) continue;
+    // A package declared in several files is one node.
+    const node = doc.nodes.find((n) => { const el = res.get(n.id); return !!el && (el === o || (pkg && o.qualifiedName !== undefined && el.qualifiedName === o.qualifiedName)); });
+    if (node) return node.id;
+  }
+  return undefined;
+}
+
+/** The node a port sits on: its owner's, added inside its own nearest shown owner when it is not shown. None for a package or library owner. */
+function portOwnerNode(out: AddedElements, index: ModelReader, owner: Element | undefined, opts: ResolveOptions): string | undefined {
+  if (!owner || isLibraryUri(owner.uri) || isPackage(owner) || relationOf(owner, index)) return undefined;
+  const res = resolveDiagram(out.doc, index, opts);
+  const shown = out.doc.nodes.find((n) => res.get(n.id) === owner)?.id;
+  if (shown !== undefined) return shown;
+  const parent = (owner.kind === "port" ? portOwnerNode(out, index, owner.owner, opts) : undefined) ?? nearestOwnerNode(out.doc, res, owner);
+  const r = addElement(out.doc, index, owner, parent, opts);
+  out.doc = r.doc;
+  if (r.added && r.id) out.added.push(r.id);
+  return r.id;
+}
+
 export interface AddedElements {
   doc: DiagramDocument;
   /** Node id for each element that is now on the diagram (added or already there). */
@@ -255,10 +367,15 @@ export interface AddedElements {
  * Add elements the way the user does (drop, "Add to Diagram"): a node inside
  * the node of its owner when that is on an Interconnection View, otherwise at top level, plus the
  * relationship statements around it whose ends are both on the diagram. Touches only the diagram.
+ * With `nest` (the agent tools and `createDiagram`, as in the Rust core) a node goes inside its nearest shown owner on
+ * the free views too, and a port on its owner, which is added when it is not shown (#826, #889).
  */
-export function addElements(doc: DiagramDocument, index: ModelReader, elements: readonly Element[], opts: ResolveOptions & { at?: { x: number; y: number } } = {}): AddedElements {
+export function addElements(doc: DiagramDocument, index: ModelReader, elements: readonly Element[], opts: ResolveOptions & { at?: { x: number; y: number }; nest?: boolean } = {}): AddedElements {
   const out: AddedElements = { doc, ids: [], added: [] };
-  for (const element of elements) {
+  // Owners before what they own, so a nested element lands inside its owner's node whatever the order given; lines last (#826).
+  const rank = (e: Element): number => (relationOf(e, index) ? Infinity : ancestors(e).length);
+  const ordered = opts.nest ? elements.map((e) => [rank(e), e] as const).sort(([a], [b]) => (a === b ? 0 : a - b)).map(([, e]) => e) : elements;
+  for (const element of ordered) {
     if (relationOf(element, index)) {
       const r = addElement(out.doc, index, element, undefined, opts);
       out.doc = r.doc;
@@ -280,6 +397,10 @@ export function addElements(doc: DiagramDocument, index: ModelReader, elements: 
         parent = element.kind === "port" || typed.length === 1 ? typed[0]?.id : undefined;
       }
     }
+    if (opts.nest) {
+      if (element.kind === "port" && isStructureView(out.doc)) parent ??= portOwnerNode(out, index, element.owner, opts);
+      parent ??= nearestOwnerNode(out.doc, res0, element);
+    }
     const r = addElement(out.doc, index, element, parent, opts);
     out.doc = r.doc;
     if (!r.id) continue;
@@ -293,7 +414,7 @@ export function addElements(doc: DiagramDocument, index: ModelReader, elements: 
     }
     const rootEl = resolveReference({ ref: out.doc.root }, out.doc, index, opts);
     const parentEl = parent !== undefined ? res0.get(parent) : undefined;
-    const owners = [...new Set([element, element.owner, parentEl, rootEl].filter((o): o is Element => !!o))];
+    const owners = [...new Set([element, element.owner, parentEl, rootEl, ...(opts.nest ? ancestors(element) : [])].filter((o): o is Element => !!o))];
     for (const owner of owners) {
       for (const cand of ownedCandidates(owner, index)) {
         if (!relationOf(cand, index)) continue;
