@@ -10,6 +10,7 @@ import { centreOn, findKeyAction, findMatches, findStatus, stepMatch } from "../
 import { layoutDiagram, type ElkLike } from "../diagram/layout.js";
 import { applyNodeStyles, buildSvg, esc } from "../diagram/svg.js";
 import type { Details, Manifest } from "./data.js";
+import { markOutline, renderOutline } from "./outline.js";
 import { renderDetails } from "./details.js";
 import { loadDetails, loadDiagram, loadManifest, NotFoundError } from "./load.js";
 import { documentTitle, formatHash, pushLevel, MISMATCH, parseHash, readTheme, resolveTarget, selectItem, unknownItemMessage, writeTheme } from "./router.js";
@@ -228,14 +229,30 @@ function keepFocus(change: () => void, to: () => Element | null): void {
 }
 const narrow = matchMedia("(max-width: 50rem)");
 
-const itemElement = (key: string): Element | null => (drawing ? [...drawing.svg.querySelectorAll("[data-node],[data-edge]")].find((e) => (e.getAttribute("data-node") ?? e.getAttribute("data-edge")) === key) ?? null : null);
+/** What can be selected: nodes, lines, and the box of the element that owns a Sequence View's lifelines. */
+const ITEMS = "[data-node],[data-edge],[data-context]";
+const idOf = (e: Element): string | undefined => e.getAttribute("data-node") ?? e.getAttribute("data-edge") ?? e.getAttribute("data-context") ?? undefined;
+const itemElement = (key: string): Element | null => (drawing ? [...drawing.svg.querySelectorAll(ITEMS)].find((e) => idOf(e) === key) ?? null : null);
 const keyOf = (t: EventTarget | null): string | undefined => {
-  const g = t instanceof Element ? t.closest("[data-node],[data-edge]") : null;
-  return g ? (g.getAttribute("data-node") ?? g.getAttribute("data-edge") ?? undefined) : undefined;
+  const g = t instanceof Element ? t.closest(ITEMS) : null;
+  return g ? idOf(g) : undefined;
 };
+
+/** A line drawn on another one has nothing of its own to mark: while it is selected its route is drawn. */
+function markMerged(el: Element | null, key: string | undefined): void {
+  drawing?.svg.querySelector("[data-merged-mark]")?.remove();
+  const pts = el && el.childElementCount === 0 && key !== undefined ? drawing?.routes.get(key) : undefined;
+  if (!el || !pts) return;
+  const line = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+  line.setAttribute("data-merged-mark", "true");
+  line.setAttribute("points", pts.map((p) => `${p.x},${p.y}`).join(" "));
+  el.append(line);
+}
 
 function bringIntoView(key: string): void {
   if (!drawing) return;
+  // The context box spans the drawing: showing all of it is what brings it into view.
+  if (key === drawing.vm.context?.id) { run({ type: "fit" }); return; }
   const box = itemBox(drawing.vm, drawing.abs, drawing.routes, key);
   // An item that can be seen already stays where it is, so a link to one does not push the rest of the drawing out.
   if (!box || isInView(box, view, canvasSize())) return;
@@ -256,6 +273,7 @@ function select(key: string | undefined, o: { record?: boolean; scroll?: boolean
   const el = key === undefined ? null : itemElement(key);
   el?.setAttribute("data-selected", "true");
   el?.setAttribute("aria-current", "true");
+  markMerged(el, key);
   const d = key === undefined ? undefined : drawing.details[key];
   const panel = $("details");
   const h = document.createElement("h2");
@@ -263,6 +281,12 @@ function select(key: string | undefined, o: { record?: boolean; scroll?: boolean
   renderDetails(panel, d);
   if (d) panel.prepend(h);
   document.body.dataset.selected = key ?? "";
+  const row = markOutline($("outline-list"), key), outline = $("outline");
+  // The marked row is brought into view inside the outline only: the page itself must not move. Not while a row has the focus: the list would jump.
+  if (row && !outline.contains(document.activeElement)) {
+    const r = row.getBoundingClientRect(), p = outline.getBoundingClientRect();
+    if (r.top < p.top || r.bottom > p.bottom) outline.scrollTop += r.top - p.top - (p.height - r.height) / 2;
+  }
   if (o.scroll && key !== undefined) bringIntoView(key);
   renderLevels();
   if (o.record && manifest) {
@@ -315,7 +339,7 @@ async function draw(vm: ViewModel, id: string, details: Record<string, Details>,
   const edges = new Map(vm.edges.map((e) => [e.id, e]));
   const entry = manifest && entryOf(manifest, id);
   const marked = new Set(entry ? markedNodes(entry) : []);
-  svg.querySelectorAll("[data-node],[data-edge]").forEach((g) => {
+  svg.querySelectorAll(ITEMS).forEach((g) => {
     if (g.childElementCount === 0) return;
     g.setAttribute("tabindex", "0");
     g.setAttribute("role", "button");
@@ -330,6 +354,10 @@ async function draw(vm: ViewModel, id: string, details: Record<string, Details>,
   markers = [];
   drawing = { svg, bounds: r.bounds, id, vm, abs: absoluteBoxes(vm, layout.boxes), routes: layout.routes, details };
   run({ type: "fit" });
+  $("outline-summary").textContent = renderOutline($("outline-list"), vm, (k) => {
+    // The focus stays on the row: a reader who uses only the list goes on from there.
+    select(k, { record: true, scroll: true });
+  });
   select(undefined);
   document.body.dataset.state = "drawn";
   document.body.dataset.nodes = String(vm.nodes.length);
@@ -430,6 +458,16 @@ function wire(): void {
     // After the browser has followed the link: a hidden link is not followed everywhere.
     setTimeout(() => keepFocus(() => { list.open = false; }, () => toDrawing() ?? list.querySelector("summary")));
   });
+  // The outline can be hidden; on a narrow page it is folded until asked for.
+  const outline = $("outline") as HTMLDetailsElement, toggle = $("outline-toggle");
+  const foldOutline = (): void => keepFocus(() => { outline.open = !narrow.matches; }, () => outline.querySelector("summary"));
+  foldOutline();
+  narrow.addEventListener("change", foldOutline);
+  toggle.addEventListener("click", () => {
+    outline.hidden = !outline.hidden;
+    toggle.setAttribute("aria-pressed", String(!outline.hidden));
+    if (!outline.hidden && narrow.matches) outline.open = true;
+  });
   $("theme").addEventListener("click", () => {
     const root = document.documentElement;
     const dark = root.dataset["theme"] ? root.dataset["theme"] === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
@@ -493,6 +531,8 @@ function fail(text: string, link?: { href: string; text: string }): void {
     renderList(manifest);
     if (manifest && narrow.matches) ($("list") as HTMLDetailsElement).open = true;
     $("stage").replaceChildren();
+    $("outline-list").replaceChildren();
+    $("outline-summary").textContent = "";
     $("details").replaceChildren();
   }, () => $("status"));
 }
@@ -555,6 +595,8 @@ async function open(): Promise<void> {
     // Again, now that the details panel has its size: on a narrow page it takes height from the drawing.
     run({ type: "fit" });
     if (selected !== undefined) bringIntoView(selected);
+    // The strip and the message have their size now, so the list has too.
+    $("diagram-links").querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" });
     if (Object.keys(details).length === 0 && vm.nodes.length > 0) message("The details of this diagram could not be loaded.");
   } catch (e) {
     if (!current()) return;

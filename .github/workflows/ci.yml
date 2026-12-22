@@ -179,6 +179,27 @@ jobs:
       # `npm test` builds the sysml binary first (pretest): the tests read models through `sysml model documents`.
       - run: npm test
 
+  viewer-page:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install the toolchain pinned in rust-toolchain.toml
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: test-bin-cli
+      - run: npm ci
+      - run: cargo build -q -p sysml-cli --profile test-bin
+      # The only job that downloads a browser.
+      - run: npx playwright-core install --with-deps chromium
+      - run: npm run test:page
+
   integration:
     needs: build
     runs-on: ubuntu-latest
