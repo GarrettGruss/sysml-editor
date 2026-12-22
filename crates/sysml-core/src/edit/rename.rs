@@ -284,7 +284,11 @@ pub(super) fn plan_rename(p: &Project, element: Eid, new_name: &str) -> PlanResu
         .qualified_name
         .as_ref()
         .map(|qn| p.ws.with_qualified_name(qn))
-        .unwrap_or_default();
+        .unwrap_or_default()
+        .into_iter()
+        // An element of the same name in a dependency (another project) is another element.
+        .filter(|&d| d == element || p.doc_of(d).is_some())
+        .collect::<Vec<_>>();
     let decls: Vec<Eid> = if all.len() > 1 && all.contains(&element) {
         all
     } else {

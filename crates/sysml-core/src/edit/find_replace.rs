@@ -705,6 +705,20 @@ pub(super) fn plan_find_replace(
         unjudged,
         ..Plan::default()
     };
+    // The names are renames: the open projects that depend on this one follow them like a rename.
+    for m in &names {
+        for &d in &m.decls {
+            let el = p.el(d);
+            if let (Some(ns), Some(_)) = (el.name_span, &el.qualified_name) {
+                plan.follows.push(super::Followable::Rename {
+                    uri: p.ws.uri(d.doc).to_string(),
+                    name_start: ns.start,
+                    new_name: m.new_name.clone(),
+                    edits: plan.edits.clone(),
+                });
+            }
+        }
+    }
     if let Some((rename, ends)) = &diagram_map {
         let map = |s: &str| -> Option<String> {
             let segs = split_qualified(s);

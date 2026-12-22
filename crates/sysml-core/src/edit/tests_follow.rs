@@ -597,3 +597,34 @@ fn a_delete_drops_the_deleted_names_from_the_list_of_a_dependent() {
     );
     assert_eq!(done.reports[0].uses, 1);
 }
+
+#[test]
+fn find_replace_of_names_follows_like_a_rename_and_text_only_does_not() {
+    let pb = project(&[("b/lib.sysml", B)]);
+    let op = |scope: &str| Op::FindReplace {
+        find: "Wheel".into(),
+        replace: "Tyre".into(),
+        scope: Some(scope.into()),
+        match_case: None,
+        whole_word: None,
+        only: None,
+    };
+    let plan = pb.plan(&op("names")).unwrap();
+    assert_eq!(plan.follows.len(), 1);
+    let a = "package App {\n\tpart car : Lib::Wheel;\n}\n";
+    let mut deps = Dependents::new(vec![input(
+        "A",
+        &[("a/app.sysml", a)],
+        &[("b/lib.sysml", B)],
+        &[],
+    )]);
+    deps.step(&plan).unwrap();
+    let done = deps.finish();
+    assert_eq!(done.reports[0].references, 1);
+    assert!(done.files[0].1.contains("Lib::Tyre"), "{:?}", done.files);
+    // Text in documentation alone follows nowhere.
+    let with_doc = "package Lib {\n\tpart def Wheel { doc /* a Wheel here */ }\n}\n";
+    let pd = project(&[("b/lib.sysml", with_doc)]);
+    let plan = pd.plan(&op("documentation")).unwrap();
+    assert!(plan.follows.is_empty());
+}

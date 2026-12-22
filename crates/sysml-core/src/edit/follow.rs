@@ -217,7 +217,7 @@ impl Dependents {
             // edits of those before it are what its copies of their files read afterwards.
             let mut done: Vec<TextEdit> = match f {
                 Followable::Rename { edits, .. } => edits.clone(),
-                Followable::Delete { .. } => Vec::new(),
+                Followable::Delete { .. } | Followable::Move { .. } => Vec::new(),
             };
             let mut moved: Vec<TextEdit> = Vec::new();
             for st in &mut self.list {
@@ -232,6 +232,19 @@ impl Dependents {
                         } => p.follow_rename(uri, *name_start, new_name, &done),
                         Followable::Delete { uri, start, end } => {
                             p.follow_delete(uri, *start, *end)
+                        }
+                        Followable::Move { uri, start, end } => {
+                            p.follow_delete(uri, *start, *end).map(|part| {
+                                // Nothing is edited there: what stays behind is reported.
+                                part.map(|mut part| {
+                                    part.edits.clear();
+                                    part.diagram_updates.clear();
+                                    part.diagram_list_notes.clear();
+                                    part.report.uses += part.report.imports;
+                                    part.report.imports = 0;
+                                    part
+                                })
+                            })
                         }
                     }
                     .map_err(|e| Refused {

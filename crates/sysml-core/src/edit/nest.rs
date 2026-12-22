@@ -81,7 +81,10 @@ fn decls_of(p: &Project, e: Eid) -> Vec<(String, usize)> {
         .qualified_name
         .as_ref()
         .map(|qn| p.ws.with_qualified_name(qn))
-        .unwrap_or_default();
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|&d| d == e || p.doc_of(d).is_some())
+        .collect::<Vec<_>>();
     let list = if all.is_empty() { vec![e] } else { all };
     list.into_iter()
         .map(|d| {

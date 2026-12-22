@@ -2652,11 +2652,12 @@ impl Server {
                     .and_then(Value::as_bool)
                     .unwrap_or(false);
                 let open = open_diagrams(&params);
-                let out = if self.lists_all(&params) {
+                let mut out = if self.lists_all(&params) {
                     self.tool_all(name, &args, trusted, &open)
                 } else {
                     self.tool(mi, name, &args, trusted, &open)
                 };
+                self.narrow_to_project(&params, &mut out);
                 // `tsPlan`: the same plan with UTF-16 offsets, the shape the editor's apply path
                 // takes (the extension applies it, as `sysml/applyPlan` does for socket clients).
                 let text_of = |uri: &str| self.text_of(&canonical(uri)).map(String::as_str);

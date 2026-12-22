@@ -203,7 +203,9 @@ impl Hub {
                 }
                 Ok(mi) => {
                     tool_mi = mi;
-                    Some(server.tool(mi, name, &args, Self::trusted(server), &open))
+                    let mut o = server.tool(mi, name, &args, Self::trusted(server), &open);
+                    server.narrow_to_project(params, &mut o);
+                    Some(o)
                 }
                 Err(e) => return Some(server.refusal(e)),
             }

@@ -136,6 +136,13 @@ pub enum Followable {
         /// The edits of the rename alone (a plan of several steps holds more).
         edits: Vec<TextEdit>,
     },
+    /// The element that spans `start..end` is moved to another owner: a dependent changes nothing,
+    /// its references that no longer resolve are reported.
+    Move {
+        uri: String,
+        start: usize,
+        end: usize,
+    },
     /// The element that spans `start..end` is deleted.
     Delete {
         uri: String,
@@ -883,6 +890,16 @@ impl Project {
         self.docs.iter().find(|d| d.uri == uri)
     }
 
+    /// The element with qualified name `qn`; of equal names in this project and in a dependency
+    /// (or another project), this project's own one.
+    pub fn own_first(&self, qn: &str) -> Option<Eid> {
+        let all = self.ws.with_qualified_name(qn);
+        all.iter()
+            .copied()
+            .find(|e| self.doc_of(*e).is_some())
+            .or_else(|| all.first().copied())
+    }
+
     pub fn doc_of(&self, id: Eid) -> Option<&Doc> {
         self.docs.iter().find(|d| d.slot == id.doc)
     }
@@ -891,7 +908,8 @@ impl Project {
     /// elements (they have no planner ID; they can only be referred to, never edited).
     pub fn eid_of_id(&self, id: &str) -> Option<Eid> {
         if let Some(qn) = id.strip_prefix("qn:") {
-            return self.ws.with_qualified_name(qn).first().copied();
+            // Of equal names in this project and a dependency, the project's own one.
+            return self.own_first(qn);
         }
         let &(d, el) = self.by_id.get(id)?;
         Some(Eid {

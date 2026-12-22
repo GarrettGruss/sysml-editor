@@ -202,6 +202,17 @@ impl Server {
             if !nu.is_empty() {
                 extra.insert("notUpdated".into(), json!(nu));
             }
+        } else if name == "sysml_find_replace" && out.plan.is_none() {
+            let g = |k: &str| args.get(k).and_then(Value::as_str).map(String::from);
+            let op = Op::FindReplace {
+                find: g("find").unwrap_or_default(),
+                replace: g("replace").unwrap_or_default(),
+                scope: g("scope").or(Some("names".into())),
+                match_case: Some(args["matchCase"] == Value::Bool(true)),
+                whole_word: Some(args["wholeWord"] == Value::Bool(true)),
+                only: None,
+            };
+            extra = self.find_replace_dependents(mi, project, &op);
         } else if name == "sysml_delete_element" || name == "sysml_rename_element" {
             let nu = self.unloaded_dependents(mi);
             if !nu.is_empty() {
@@ -215,6 +226,103 @@ impl Server {
             o.extend(extra);
             out.result.text = Value::Object(o).to_string();
         }
+    }
+
+    /// One model for all folders: a `project` the call names narrows a write to that project. A plan
+    /// that would change a file of another project is refused whole, never applied there (#995).
+    pub(crate) fn narrow_to_project(
+        &self,
+        params: &Value,
+        out: &mut sysml_core::tools::ToolOutcome,
+    ) {
+        if self.divided {
+            return;
+        }
+        let given = params
+            .get("project")
+            .or_else(|| params.get("arguments").and_then(|a| a.get("project")))
+            .and_then(Value::as_str);
+        let Some(given) = given else { return };
+        let found: Vec<&ProjectState> = self
+            .projects
+            .iter()
+            .filter(|p| {
+                p.project.manifest.as_ref().map(|m| m.project.name.as_str()) == Some(given)
+                    || same_path(&p.root, Path::new(given))
+            })
+            .collect();
+        let refuse = |out: &mut sysml_core::tools::ToolOutcome, text: String| {
+            out.result = sysml_core::tools::ToolResult {
+                text,
+                is_error: true,
+            };
+            out.plan = None;
+        };
+        let [project] = found.as_slice() else {
+            if self.projects.is_empty() {
+                return;
+            }
+            return refuse(
+                out,
+                format!("\"{given}\" does not name exactly one open project. Nothing was changed."),
+            );
+        };
+        let Some(plan) = &out.plan else { return };
+        let outside = |uri: &str| uri_to_path(uri).is_some_and(|f| !path_under(&f, &project.root));
+        let stray = plan
+            .edits
+            .iter()
+            .map(|e| &e.uri)
+            .chain(plan.new_files.iter().map(|n| &n.uri))
+            .chain(plan.diagram_updates.iter().map(|d| &d.uri))
+            .find(|u| outside(u));
+        if let Some(u) = stray {
+            let u = u.clone();
+            refuse(
+                out,
+                format!(
+                    "The change would write {u}, which is not in project {given}. All folders share one model, so name the element by a path only project {given} has. Nothing was changed."
+                ),
+            );
+        }
+    }
+
+    /// What a Find and Replace in model `mi` would do in the open projects that depend on it: their
+    /// reference counts, or why one cannot follow. Empty when it changes no name (text only) or
+    /// nothing depends on the project (#995).
+    pub(crate) fn find_replace_dependents(
+        &self,
+        mi: usize,
+        project: &Project,
+        op: &Op,
+    ) -> serde_json::Map<String, Value> {
+        let mut extra = serde_json::Map::new();
+        if !self.divided {
+            return extra;
+        }
+        let Ok(plan) = project.plan(op) else {
+            return extra;
+        };
+        if plan.follows.is_empty() {
+            return extra;
+        }
+        let inputs = self.dependent_inputs(mi, &|d| self.diagrams_of(d, &[]));
+        if !inputs.is_empty() {
+            let mut deps = Dependents::new(inputs);
+            match deps.step(&plan) {
+                Ok(()) => {
+                    extra.insert("dependents".into(), json!(deps.finish().reports));
+                }
+                Err(r) => {
+                    extra.insert("dependentsRefused".into(), json!(r.refused));
+                }
+            }
+        }
+        let nu = self.unloaded_dependents(mi);
+        if !nu.is_empty() {
+            extra.insert("notUpdated".into(), json!(nu));
+        }
+        extra
     }
 
     /// F2: the rename planned in the project that declares the element (also when the cursor is on
