@@ -3392,7 +3392,7 @@ package PhysicalModel {
         }
     }
     part src_diagram_diagram_editor {
-        // hash: b04bab5fe03b9bd1
+        // hash: 16812f43a458f5bc
         @CodeRef { path = "src/diagram/diagram-editor.ts"; symbol = "src/diagram/diagram-editor"; 'language' = "typescript"; }
     }
     part src_diagram_diagram_index {

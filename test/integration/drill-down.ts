@@ -84,8 +84,10 @@ export function drillDownTests(c: Ctx): Test[] {
 
       // An inherited line and an inherited part cannot be changed here.
       const before = text(model);
-      await api.diagram.gesture(inside, { kind: "inlineRename", id: nodeOf(inside, "DrOne::CallHandling::queue"), text: "line", commit: true });
-      await c.eventually(async () => assert.strictEqual(fails.length, 1), "the rename is refused");
+      await api.diagram.gesture(inside, { kind: "inlineRename", id: nodeOf(inside, "DrOne::CallHandling::queue"), text: "line", commit: true }).catch(() => undefined);
+      assert.strictEqual((await api.diagram.metrics(inside)).inlineEditor, false, "the name of an inherited part does not open for editing");
+      await api.diagram.gesture(inside, { kind: "menu", id: nodeOf(inside, "DrOne::CallHandling::queue"), action: "deleteModel" });
+      await c.eventually(async () => assert.strictEqual(fails.length, 1), "deleting the inherited part is refused");
       assert.match(fails[0]!.reason, /inherited from CallHandling/);
       assert.ok(fails[0]!.goToDefinition, "the refusal offers Go to Definition");
       const audio = mem(inside).edges[0]!.id;
