@@ -7,7 +7,7 @@ This project is a VS Code extension. It hosts an MCP server for agents. The exte
 - Type check: `npm run typecheck` (`tsc --noEmit`).
 - Use Node built-ins (`node:fs/promises`, `node:path`, `node:child_process`) and the global `fetch`. Do not use dotenv unless a task requires it.
 
-Until the toolchain migration (task 1.1 in `openspec/changes/archive/2026-12-04-add-model-foundation/tasks.md`) is done, the repo may still contain Bun artifacts (`bun.lock`, `@types/bun`, the `index.ts` stub). Those are leftovers, not conventions to follow.
+Until the toolchain migration (task 1.1 in `openspec/changes/add-model-foundation/tasks.md`) is done, the repo may still contain Bun artifacts (`bun.lock`, `@types/bun`, the `index.ts` stub). Those are leftovers, not conventions to follow.
 
 ## Architecture constraints
 
