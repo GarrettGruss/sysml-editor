@@ -185,7 +185,15 @@ impl Hub {
         // The diagrams open in the editor, as it holds them now (the tool plans against these, not the files on disk).
         let open = crate::open_diagrams(params);
         let mut tool_mi = 0;
+        let mut args = args;
         let out = if ui {
+            // What the editor runs on the model needs its project too, the folder of the call included (D244).
+            if server.divided && !name.starts_with("sysml_ui_") {
+                match server.model_for("sysml/tool", params) {
+                    Ok(mi) => server.name_project(mi, &mut args),
+                    Err(e) => return Some(server.refusal(e)),
+                }
+            }
             None
         } else {
             match server.model_for("sysml/tool", params) {
@@ -205,6 +213,9 @@ impl Hub {
                 .is_some_and(|o| o.result.is_error && sysml_core::tools::needs_editor(name, &args));
         if editor_only {
             if server.reverse {
+                if !ui {
+                    server.name_project(tool_mi, &mut args);
+                }
                 let p = Pending {
                     client,
                     id: id.clone(),

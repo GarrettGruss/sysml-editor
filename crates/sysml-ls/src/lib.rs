@@ -3056,10 +3056,11 @@ impl Server {
                 results.extend(m.engine.diagnostics(own));
             }
         }
-        for (uri, diags) in results {
+        for (uri, mut diags) in results {
             if self.virtual_docs.contains(&uri) {
                 continue;
             }
+            self.name_other_projects(&uri, &mut diags);
             let diags: Vec<Diagnostic> = diags.into_iter().map(to_lsp).collect();
             let unchanged = match self.published.get(&uri) {
                 Some(prev) => *prev == diags,

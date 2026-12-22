@@ -16,6 +16,8 @@ export interface BuildInput {
   all?: boolean;
   /** Set by a caller that holds diagrams with unsaved changes the service cannot see. */
   unsaved?: string[];
+  /** The root of the project whose list is built, when several are open. */
+  project?: string;
 }
 
 export interface BuildAnswer {
@@ -76,6 +78,7 @@ async function build(host: DiagramBuildHost, svc: DiagramService, input: BuildIn
     ...(input.force ? { force: true } : {}),
     ...(input.removeSurplus ? { removeSurplus: true } : {}),
     unsaved,
+    ...(input.project !== undefined ? { project: input.project } : {}),
   });
   const fileOf = new Map(files.map((f) => [f.path, f] as const));
   const layouts = new Set(needsLayout);

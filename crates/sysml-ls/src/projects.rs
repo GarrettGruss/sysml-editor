@@ -546,9 +546,49 @@ impl Server {
         }
     }
 
+    /// Give the arguments of a tool the editor runs the root of the project it is for (D244).
+    pub(crate) fn name_project(&self, mi: usize, args: &mut Value) {
+        if !self.tags_replies() {
+            return;
+        }
+        if let (Some(root), Value::Object(a)) = (&self.models[mi].root, args) {
+            a.insert("project".into(), root.to_string_lossy().into());
+        }
+    }
+
     /// Whether replies carry their project: only when several projects are open (D250).
     pub(crate) fn tags_replies(&self) -> bool {
         self.divided && self.counted().len() > 1
+    }
+
+    /// Say of a name that does not resolve that another open project has it (D243): without that, a
+    /// workspace that was one model before shows only that the name is gone.
+    pub(crate) fn name_other_projects(
+        &self,
+        key: &str,
+        diags: &mut [sysml_core::validate::Diagnostic],
+    ) {
+        if !self.divided {
+            return;
+        }
+        let mine = self.publisher(key);
+        for d in diags
+            .iter_mut()
+            .filter(|d| d.code == sysml_core::validate::UNRESOLVED_CODE)
+        {
+            let Some(name) = d.message.split('\'').nth(1) else {
+                continue;
+            };
+            let owners = self.owners_of_element(name);
+            let [other] = owners.as_slice() else { continue };
+            if *other == mine {
+                continue;
+            }
+            d.message.push_str(&format!(
+                " ({name} is in project {}, which is not a dependency of this one)",
+                self.project_label(*other)
+            ));
+        }
     }
 
     /// The files a call names, in `params` or in its `arguments`.

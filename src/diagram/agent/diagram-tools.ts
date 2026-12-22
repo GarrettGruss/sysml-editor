@@ -1,4 +1,4 @@
-import { projectOf, readerFor, type ModelReader } from "../../shared/model/reader.js";
+import { projectNameOf, projectOf, readerFor, readerOfProject, type ModelReader } from "../../shared/model/reader.js";
 /** The diagram tools: list, read (JSON and PNG), create, add, remove and lay out. Transport-free; the editor is reached through `ctx.diagrams`. */
 import { isLibraryUri } from "../../shared/model/library-uri.js";
 import { type Element } from "../../shared/model/types.js";
@@ -307,14 +307,17 @@ const createDiagramTool: ToolDefinition = {
   readOnly: false,
   async handler(input, ctx) {
     const svc = writable(ctx);
-    const named = workspaceElement(ctx.index, input.root as string);
+    // The project of the call (the gate passes its root) tells apart the elements of one name.
+    const given = typeof input.project === "string" ? input.project : undefined;
+    const known = given !== undefined && projectNameOf(ctx.index, given) !== undefined;
+    const named = workspaceElement(known ? readerOfProject(ctx.index, given) : ctx.index, input.root as string);
     const kind = input.kind as DiagramKind;
     const elements = (input.elements as string[] | undefined) ?? undefined;
     if (elements && elements.length > DIAGRAM_ELEMENT_CAP) throw new ToolError(`At most ${DIAGRAM_ELEMENT_CAP} elements can be given; use fewer, or add more later with sysml_add_to_diagram.`);
     const path = typeof input.path === "string" ? checkedPath(input) : undefined;
     // Without a path the file goes beside the root's, so a root that several projects have needs one (D244).
     const owners = [...new Set(ctx.index.findByQualifiedName(named.qualifiedName!).map((e) => projectOf(ctx.index, e)))];
-    if (path === undefined && owners.length > 1) throw new ToolError(`"${input.root as string}" exists in more than one project (${owners.join(", ")}): give \`path\`, in the project the diagram is for.`);
+    if (path === undefined && !known && owners.length > 1) throw new ToolError(`"${input.root as string}" exists in more than one project (${owners.join(", ")}): give \`path\`, in the project the diagram is for.`);
     let notFound: string[] = [];
     const r = await svc.create({
       ...(path !== undefined ? { path } : {}),
@@ -492,6 +495,7 @@ const buildDiagramsTool: ToolDefinition = {
       removeSurplus: { type: "boolean", description: "Remove the nodes and lines that the list does not name (default false: they are kept and named as kept-node and kept-line). Use it when the diagrams must show exactly the list." },
       all: { type: "boolean", description: "Answer with a line for every diagram (nodes, crossings, what was done), not only for those that need attention. Use it when you must report on each diagram." },
       unsaved: { type: "array", items: { type: "string", minLength: 1 }, description: "Set by the editor: the diagrams it holds with unsaved changes, which are left alone. Leave out." },
+      project: { type: "string", description: "Project root or name, if several are open." },
     },
     additionalProperties: false,
   },
@@ -502,7 +506,7 @@ const buildDiagramsTool: ToolDefinition = {
     const list = (v: unknown): string[] | undefined => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : undefined);
     const paths = list(input.paths);
     const unsaved = list(input.unsaved);
-    const a = await buildDiagrams(ctx.diagramBuild, svc, { ...(paths ? { paths } : {}), ...(unsaved ? { unsaved } : {}), force: input.force === true, replacePlaced: input.replacePlaced === true, removeSurplus: input.removeSurplus === true, all: input.all === true }, ctx.diagramMaxElements?.() ?? 20);
+    const a = await buildDiagrams(ctx.diagramBuild, svc, { ...(paths ? { paths } : {}), ...(unsaved ? { unsaved } : {}), ...(typeof input.project === "string" && input.project ? { project: input.project } : {}), force: input.force === true, replacePlaced: input.replacePlaced === true, removeSurplus: input.removeSurplus === true, all: input.all === true }, ctx.diagramMaxElements?.() ?? 20);
     return json(a);
   },
 };

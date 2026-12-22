@@ -2427,6 +2427,35 @@ fn an_id_two_copies_have_is_refused() {
     c.stop();
 }
 
+#[test]
+fn an_unresolved_name_of_another_project_says_so() {
+    let dir = tmp("pm-hint");
+    let (lib, app) = (dir.join("lib"), dir.join("app"));
+    named_manifest(&lib, "lib", "");
+    named_manifest(&app, "app", "");
+    write(&lib.join("l.sysml"), "package Lib { part def Thing; }");
+    let text = "package App { part t : Lib::Thing; part u : Nowhere; }";
+    write(&app.join("a.sysml"), text);
+    let messages = |o: Value| -> Vec<String> {
+        let c = Client::start_folders(&[&lib, &app], o);
+        let ua = furi(&app.join("a.sysml"));
+        c.open(&ua, text);
+        let d = c.diags(&ua);
+        c.stop();
+        d.iter()
+            .map(|x| x["message"].as_str().unwrap().to_string())
+            .collect()
+    };
+    let m = messages(json!({"projects": true}));
+    assert_eq!(m.len(), 2, "{m:?}");
+    assert!(
+        m[0].ends_with("(Lib::Thing is in project lib, which is not a dependency of this one)"),
+        "{m:?}"
+    );
+    assert!(!m[1].contains("project"), "{m:?}");
+    assert_eq!(messages(Value::Null).len(), 1);
+}
+
 /// The way back: the option off reads every project's ID file, and switching on again finds the same IDs.
 #[test]
 fn ids_survive_the_option_off_and_on_again() {

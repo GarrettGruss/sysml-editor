@@ -56,6 +56,8 @@ Otherwise the call is refused with `project-ambiguous` and the names and roots o
 
 The active editor decides only for commands the user runs in the extension, which then pass the project explicitly. It is not used for agent calls: the user can change the active editor while an agent works, and a write would land in the wrong project.
 
+Tool answers of the server show paths below the project's root, those of tools that run in the extension paths below the workspace folder. A call through the extension may use either: the path is looked up in the project given, else in the workspace folders and every project root. A path that exists in several projects does not decide, and neither does a new file whose path does not lead into a project.
+
 Tools that list, called without anything that names a project, answer for every project with each result tagged: `sysml_list_files`, `sysml_list_diagrams`, `sysml_get_element_tree` without `root`, `sysml_validate` without `file`, `sysml_diagram_check` without `paths`. `sysml_find_replace` without `scope` is a write and is refused as ambiguous. The physical tools already have a `project` argument (a folder); it keeps its meaning, and its default is the project of rule 3, and the first folder for the shared model. `sysml/applyOps` runs one transaction in one project.
 
 The CLI and `sysml mcp` send the folder they were started in as `folder`. A `project` the call gives comes first. A folder inside a project with a manifest means that project. For any other folder, what the call names decides, and the folder only settles equal names or a call that names nothing. So `sysml rename` in a project folder reaches that project in the running server. Discovery records exist for each project root and follow root changes.
@@ -116,4 +118,4 @@ This holds for every way to rename: the tool, the Properties view, a shorthand l
 ### D250: One project is unchanged, and the change can be merged in steps
 With one project, requests need no `project`, replies have no `project` field, and tree, diagnostics and ID file place are as today, except that a single project in a subfolder now keeps its ID file at its own root (D245). The existing parity goldens must stay byte-equal.
 
-Until the client can handle several projects, the server divides the workspace only when the client's initialization option `projects` is true. Task group 10 turns it on in the extension and then removes the option, so the deploy branch works after every PR.
+The server divides the workspace only when the client's initialization option `projects` is true. The extension sets it when the setting `sysml.project.separateModels` is on and at least two projects are open; the setting is read once when the extension starts, and a change that matters asks for a reload. The option stays for other clients.
