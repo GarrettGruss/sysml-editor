@@ -3974,7 +3974,7 @@ package PhysicalModel {
         }
     }
     part src_diagram_spoken {
-        // hash: 812be20d612ef80e
+        // hash: 4802b4e7dfde5876
         @CodeRef { path = "src/diagram/spoken.ts"; symbol = "src/diagram/spoken"; 'language' = "typescript"; }
         action commandDone {
             // hash: 02dd93ae0cd24cfe
@@ -3983,6 +3983,10 @@ package PhysicalModel {
         action countItems {
             // hash: d0a2a2bc4b2bedda
             @CodeRef { path = "src/diagram/spoken.ts"; symbol = "src/diagram/spoken#countItems"; 'language' = "typescript"; }
+        }
+        action describeOffset {
+            // hash: 067b3d30a0ffa1df
+            @CodeRef { path = "src/diagram/spoken.ts"; symbol = "src/diagram/spoken#describeOffset"; 'language' = "typescript"; }
         }
         action edgeName {
             // hash: 407f82902a76a4fb
@@ -4000,6 +4004,10 @@ package PhysicalModel {
             // hash: 759a9f42ba6d0ca6
             @CodeRef { path = "src/diagram/spoken.ts"; symbol = "src/diagram/spoken#itemsName"; 'language' = "typescript"; }
         }
+        action modeHint {
+            // hash: d923f3c7b7317c05
+            @CodeRef { path = "src/diagram/spoken.ts"; symbol = "src/diagram/spoken#modeHint"; 'language' = "typescript"; }
+        }
         action nodeName {
             // hash: 524cba4295bca181
             @CodeRef { path = "src/diagram/spoken.ts"; symbol = "src/diagram/spoken#nodeName"; 'language' = "typescript"; }
@@ -4011,6 +4019,10 @@ package PhysicalModel {
         action shortNode {
             // hash: d88e54cc3b362315
             @CodeRef { path = "src/diagram/spoken.ts"; symbol = "src/diagram/spoken#shortNode"; 'language' = "typescript"; }
+        }
+        action toggleAnnouncement {
+            // hash: 4e2ba69c9874997a
+            @CodeRef { path = "src/diagram/spoken.ts"; symbol = "src/diagram/spoken#toggleAnnouncement"; 'language' = "typescript"; }
         }
     }
     part src_diagram_style_commands {
@@ -6795,11 +6807,35 @@ package PhysicalModel {
             @CodeRef { path = "src/webview/diagram/interaction.ts"; symbol = "src/webview/diagram/interaction#tabOrder"; 'language' = "typescript"; }
         }
     }
+    part src_webview_diagram_key_modes {
+        // hash: f102d7ac4d046ef1
+        @CodeRef { path = "src/webview/diagram/key-modes.ts"; symbol = "src/webview/diagram/key-modes"; 'language' = "typescript"; }
+        action acrossStep {
+            // hash: f7d939ad9b973567
+            @CodeRef { path = "src/webview/diagram/key-modes.ts"; symbol = "src/webview/diagram/key-modes#acrossStep"; 'language' = "typescript"; }
+        }
+        action arrowStep {
+            // hash: 9c6a723141836067
+            @CodeRef { path = "src/webview/diagram/key-modes.ts"; symbol = "src/webview/diagram/key-modes#arrowStep"; 'language' = "typescript"; }
+        }
+        action firstFreeSpot {
+            // hash: 6b7b3026303ce22a
+            @CodeRef { path = "src/webview/diagram/key-modes.ts"; symbol = "src/webview/diagram/key-modes#firstFreeSpot"; 'language' = "typescript"; }
+        }
+        action pickStep {
+            // hash: a908a1fa9c923c86
+            @CodeRef { path = "src/webview/diagram/key-modes.ts"; symbol = "src/webview/diagram/key-modes#pickStep"; 'language' = "typescript"; }
+        }
+        action toggled {
+            // hash: 221ebe1658d0f8e2
+            @CodeRef { path = "src/webview/diagram/key-modes.ts"; symbol = "src/webview/diagram/key-modes#toggled"; 'language' = "typescript"; }
+        }
+    }
     part src_webview_diagram_keymap {
-        // hash: 0d5d35a27d10223d
+        // hash: 2ed2f63aff63cac6
         @CodeRef { path = "src/webview/diagram/keymap.ts"; symbol = "src/webview/diagram/keymap"; 'language' = "typescript"; }
         action keyAction {
-            // hash: 4f852f6840e45e62
+            // hash: 7e8bbffa53d5bf68
             @CodeRef { path = "src/webview/diagram/keymap.ts"; symbol = "src/webview/diagram/keymap#keyAction"; 'language' = "typescript"; }
         }
     }
@@ -7052,7 +7088,7 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_renderer {
-        // hash: fa9fb0329e7558cd
+        // hash: 18e13609a515ddd1
         @CodeRef { path = "src/webview/diagram/renderer.ts"; symbol = "src/webview/diagram/renderer"; 'language' = "typescript"; }
     }
     part src_webview_diagram_reveal {
@@ -10829,6 +10865,10 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_webview_diagram_interaction_to_src_webview_diagram_guides from src_webview_diagram_interaction to src_webview_diagram_guides;
     /* import edge */
+    dependency import_src_webview_diagram_key_modes_to_src_diagram_spoken from src_webview_diagram_key_modes to src_diagram_spoken;
+    /* import edge */
+    dependency import_src_webview_diagram_key_modes_to_src_webview_diagram_geometry from src_webview_diagram_key_modes to src_webview_diagram_geometry;
+    /* import edge */
     dependency import_src_webview_diagram_labels_to_src_shared_diagram_format from src_webview_diagram_labels to src_shared_diagram_format;
     /* import edge */
     dependency import_src_webview_diagram_labels_to_src_webview_diagram_geometry from src_webview_diagram_labels to src_webview_diagram_geometry;
@@ -10944,6 +10984,8 @@ package PhysicalModel {
     dependency import_src_webview_diagram_renderer_to_src_webview_diagram_inline_input from src_webview_diagram_renderer to src_webview_diagram_inline_input;
     /* import edge */
     dependency import_src_webview_diagram_renderer_to_src_webview_diagram_interaction from src_webview_diagram_renderer to src_webview_diagram_interaction;
+    /* import edge */
+    dependency import_src_webview_diagram_renderer_to_src_webview_diagram_key_modes from src_webview_diagram_renderer to src_webview_diagram_key_modes;
     /* import edge */
     dependency import_src_webview_diagram_renderer_to_src_webview_diagram_keymap from src_webview_diagram_renderer to src_webview_diagram_keymap;
     /* import edge */

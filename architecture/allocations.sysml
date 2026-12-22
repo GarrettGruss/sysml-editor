@@ -2102,6 +2102,9 @@ package Allocations {
     allocation a_e_vya4rmcwwfs3_ea14826a {
         @Allocation { source = "e_vya4rmcwwfs3"; target = "e_t20bmch6bgmc"; targetPath = "src/webview/diagram/reveal.ts"; targetSymbol = "src/webview/diagram/reveal"; }
     }
+    allocation a_e_vya4rmcwwfs3_c74a7a10 {
+        @Allocation { source = "e_vya4rmcwwfs3"; target = "e_txmvyghxzhb3"; targetPath = "src/webview/diagram/key-modes.ts"; targetSymbol = "src/webview/diagram/key-modes"; }
+    }
     allocation a_e_vya4rmcwwfs3_041b974e {
         @Allocation { source = "e_vya4rmcwwfs3"; target = "e_wppfe842h6gx"; targetPath = "src/webview/diagram/keymap.ts"; targetSymbol = "src/webview/diagram/keymap"; }
     }
