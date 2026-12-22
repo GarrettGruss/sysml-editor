@@ -1899,7 +1899,8 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   private showSwimlanes(doc: SysmlDiagramDocument, next: FileDoc, label: string): void {
     this.edit(doc, next, label, true);
     this.runCommand(doc, "autoLayout", true, false);
-    const why = noLanesReason(buildViewModel(next, resolveDiagram(next, this.ix(doc), this.opts(doc)), this.ix(doc)));
+    const index = this.ix(doc);
+    const why = noLanesReason(buildViewModel(next, resolveDiagram(next, index, this.opts(doc)), index));
     if (why) this.notice(doc, why);
   }
 
