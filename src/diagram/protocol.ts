@@ -124,7 +124,7 @@ export type AlignCommand = "alignLeft" | "alignRight" | "alignTop" | "alignBotto
 export interface LayoutCandidateReport { strategy: string; crossings: number; problems: number; width: number; height: number }
 export interface BarSummary { meetsBar: boolean; crossings: number; /** The first 10 crossings, also when there are few enough. */ crossingItems?: string[]; problems: { code: string; /** How many there are; `items` names the first 10. */ count: number; items: string[]; message: string }[]; width: number; height: number; /** The strategy of the layout that was drawn (`layered` is the layout without one) and every layout that was tried (D216, D217). Not stored. */ strategy?: string; candidates?: LayoutCandidateReport[] }
 
-export type DiagramCommand = "autoLayout" | "fit" | "zoomIn" | "zoomOut" | "selectAll" | "toggleSnap" | "toggleHelperLines" | "togglePalette" | "toggleProperties" | "showShortcuts" | AlignCommand;
+export type DiagramCommand = "autoLayout" | "fit" | "zoomIn" | "zoomOut" | "selectAll" | "toggleSnap" | "toggleHelperLines" | "togglePalette" | "toggleProperties" | "toggleFocus" | "toggleZoomDetail" | "showShortcuts" | AlignCommand;
 
 /** `relationRow`: click the row of Connected to or Flows in Properties with this text (integration tests only). */
 export type TestGesture = DiagramGesture | { kind: "relationRow"; text: string };
@@ -133,6 +133,8 @@ export type TestGesture = DiagramGesture | { kind: "relationRow"; text: string }
 export interface PanelView { paletteHidden?: boolean; propsHidden?: boolean; paletteW?: number; propsW?: number }
 
 export type HostToWebview =
+  /** The defaults of the view settings `sysml.diagram.zoomDetail` and `sysml.diagram.focusSelected`: sent on `ready` and when a setting changes. A choice made in the view wins. */
+  | { type: "viewSettings"; zoomDetail: boolean; focusSelected: boolean }
   /** The user's panel choices: sent on `ready`, and when they change in another diagram. */
   | { type: "panels"; view: PanelView }
   /** `generation` is the document generation (bumped by every load); the webview echoes it in its edits so stale ones can be dropped. */
@@ -280,9 +282,13 @@ export interface DiagramMetrics {
   focusable: boolean;
   /** Zoom factor. */
   zoom: number;
+  /** The view options #883 and #884 (view only): whether each is on, whether the low-detail drawing applies now, and what it marks. */
+  viewOptions?: { zoomDetail: boolean; lowDetail: boolean; bigNames: number; detailHidden: number; focus: boolean; kept: number; dimmed: number };
   /** The pan and zoom, and the size of the canvas in px. */
   view: { x: number; y: number; k: number };
   canvas: { w: number; h: number };
+  /** The part of the canvas that the palette and Properties leave free (canvas px): where a drawing is fitted. */
+  freeCanvas: { left: number; right: number };
   /** Selected-line highlight strokes drawn. */
   highlights: number;
   /** Nodes not drawn because they are outside the visible area (diagrams of 300 nodes or more). */

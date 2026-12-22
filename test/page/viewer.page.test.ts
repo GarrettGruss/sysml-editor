@@ -335,6 +335,33 @@ describe("the viewer page in a browser", () => {
     expect(total).toBeLessThanOrEqual(MAX_CASE_BYTES);
   });
 
+  it("shows less detail when zoomed out and focuses on the selected item; with both off the drawing is as before", async () => {
+    const { page, watch } = await newPage({ viewport: { width: 390, height: 800 }, hasTouch: true });
+    await page.goto(viewerUrl("#/small/main"));
+    await drawn(page);
+    await page.locator("#outline summary").click();
+    // Both buttons can be reached at phone width with the outline open, and nothing sticks out of the page.
+    for (const id of ["detail", "focus"]) { const b = (await page.locator(`#${id}`).boundingBox())!; expect(b.x >= 0 && b.x + b.width <= 390 && b.width >= 44 && b.height >= 44).toBe(true); }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    const content = (): Promise<string> => page.evaluate(() => document.querySelector("svg.diagram > g")!.innerHTML.replace(/ class=""/g, ""));
+    while (await page.locator("svg.zd-low").count()) await page.locator("#zoom-in").click();
+    const before = await content();
+    for (let i = 0; i < 8; i++) await page.locator("#zoom-out").click();
+    expect(await page.locator("svg.zd-low .zd-big").count()).toBeGreaterThan(3);
+    await page.locator("#focus").click();
+    expect(await page.locator(".fc-dim").count()).toBe(0);
+    await page.locator('#outline button[data-id="n4"]').click();
+    expect(await page.locator('g[data-node="n4"].fc-keep').count()).toBe(1);
+    expect(await page.locator('g[data-node="n2"].fc-dim').count()).toBe(1);
+    await page.locator("#detail").click();
+    await page.locator("#focus").click();
+    expect(await page.locator("#detail").getAttribute("aria-pressed")).toBe("false");
+    await page.evaluate(() => document.querySelectorAll("[data-selected]").forEach((e) => { e.removeAttribute("data-selected"); e.removeAttribute("aria-current"); }));
+    const plain = (x: string): string => x.replace(/ (aria-current|aria-pressed)="[^"]*"/g, "");
+    expect(plain(await content())).toBe(plain(before));
+    expect(watch.errors).toEqual([]);
+  });
+
   it.skipIf(!process.env["PAGE_SHOTS"])("takes pictures for a look (PAGE_SHOTS=folder)", async () => {
     for (const [name, opts] of Object.entries({ light: { colorScheme: "light" as const }, dark: { colorScheme: "dark" as const }, phone: { viewport: { width: 390, height: 800 }, hasTouch: true } })) {
       const { page } = await newPage(opts);
@@ -342,6 +369,9 @@ describe("the viewer page in a browser", () => {
       await drawn(page);
       if (name === "phone") await page.locator("#outline summary").click();
       await page.screenshot({ path: join(process.env["PAGE_SHOTS"]!, `step7-${name}.png`) });
+      await page.locator("#focus").click();
+      for (let i = 0; i < 4; i++) await page.locator("#zoom-out").click();
+      await page.screenshot({ path: join(process.env["PAGE_SHOTS"]!, `view-options-${name}.png`) });
     }
   });
   it("leaves an older gallery unchanged: no viewer link and no viewer folder", async () => {

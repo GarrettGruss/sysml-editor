@@ -26,7 +26,7 @@ interface VsCodeApi {
   setState(s: PanelState): void;
 }
 /** What the panel keeps with the open diagram view: the pan and zoom, the snap and helper-line toggles (D111) and the visibility and width of the palette and Properties (D199). */
-interface PanelState extends PanelView { view?: View; snap?: boolean; helpers?: boolean; hops?: boolean }
+interface PanelState extends PanelView { view?: View; snap?: boolean; helpers?: boolean; hops?: boolean; zoomDetail?: boolean; focus?: boolean }
 declare function acquireVsCodeApi(): VsCodeApi;
 
 const vscode = acquireVsCodeApi();
@@ -168,6 +168,7 @@ const panels = new Panels({ palette: renderer.tools.palette, props: renderer.too
     for (const [side, b] of panelButtons) b.setAttribute("aria-pressed", String(!panels.hidden(side)));
     renderer.tools.dockNotice();
     refreshEmpty();
+    renderer.panelsChanged();
   },
   focusCanvas: () => renderer.svg.focus({ preventScroll: true }),
 });
@@ -361,12 +362,14 @@ function toolbar(): void {
 function viewMenu(bar: HTMLElement): void {
   const r = bar.querySelector<HTMLElement>('button[aria-label^="View options"]')?.getBoundingClientRect();
   const vm = current;
-  const items: { label: string; action: VisibilityCommand | "toggleHops" | "toggleSwimlanes" | "togglePalette" | "toggleProperties"; checked?: boolean }[] = [
+  const items: { label: string; action: VisibilityCommand | "toggleHops" | "toggleSwimlanes" | "toggleZoomDetail" | "toggleFocus" | "togglePalette" | "toggleProperties"; checked?: boolean }[] = [
     { label: "Palette", action: "togglePalette", checked: !panels.hidden("palette") },
     { label: "Properties", action: "toggleProperties", checked: !panels.hidden("props") },
     { label: "Icons", action: "toggleIcons", checked: vm?.icons === true },
     ...(vm?.kind === "actionFlow" ? [{ label: "Swimlanes", action: "toggleSwimlanes" as const, checked: vm.swimlanes === true }] : []),
     { label: "Line hops", action: "toggleHops", checked: hopsEnabled() },
+    { label: "Less detail when zoomed out", action: "toggleZoomDetail", checked: renderer.zoomDetail },
+    { label: "Focus on Selected Element", action: "toggleFocus", checked: renderer.focusSelected },
     { label: "Inherited Members", action: "toggleInherited", checked: vm?.hideInherited !== true },
     { label: "Filter\u2026", action: "filter" },
     { label: "Expose Package\u2026", action: "expose" },
@@ -375,11 +378,29 @@ function viewMenu(bar: HTMLElement): void {
   showMenu(document.body, r?.left ?? 0, (r?.bottom ?? 0) + 2, items, (a) => {
     // View state of this webview, kept with the view and never with the model or the diagram file (D147).
     if (a === "togglePalette" || a === "toggleProperties") { panels.toggle(a === "togglePalette" ? "palette" : "props"); renderer.svg.focus({ preventScroll: true }); return; }
+    if (a === "toggleZoomDetail") { setZoomDetail(!renderer.zoomDetail); return; }
+    if (a === "toggleFocus") { setFocus(!renderer.focusSelected); return; }
     if (a === "toggleHops") { setHopsEnabled(!hopsEnabled()); vscode.setState({ ...vscode.getState(), hops: hopsEnabled() }); renderer.redraw(); return; }
     if (a === "toggleSwimlanes") { sendEdit({ kind: "style", swimlanes: vm?.swimlanes !== true }); return; }
     post({ type: "nodeCommand", command: a, ids: [...renderer.ia.selection] });
   }, () => renderer.svg.focus({ preventScroll: true }));
 }
+/** The defaults of the settings `sysml.diagram.zoomDetail` and `sysml.diagram.focusSelected`; the choice made in this view (kept with it) wins. */
+const viewDefaults = { zoomDetail: true, focus: false };
+function setZoomDetail(on: boolean): void {
+  renderer.setZoomDetail(on);
+  vscode.setState({ ...vscode.getState(), zoomDetail: on });
+  live.say(on ? "Less detail when zoomed out on" : "Less detail when zoomed out off");
+  renderer.svg.focus({ preventScroll: true });
+}
+function setFocus(on: boolean): void {
+  renderer.setFocusSelected(on);
+  vscode.setState({ ...vscode.getState(), focus: on });
+  live.say(on ? "Focus on selected element on" : "Focus on selected element off");
+  renderer.svg.focus({ preventScroll: true });
+}
+renderer.setZoomDetail(saved?.zoomDetail ?? viewDefaults.zoomDetail);
+renderer.setFocusSelected(saved?.focus ?? viewDefaults.focus);
 setHopsEnabled(saved?.hops !== false);
 renderer.setSnap(saved?.snap !== false);
 renderer.setHelperLines(saved?.helpers === true);
@@ -511,6 +532,12 @@ window.addEventListener("message", (ev: MessageEvent<HostToWebview>) => {
     case "render":
       queue = queue.then(() => render(m.viewModel, m.generation)).catch(fail);
       break;
+    case "viewSettings":
+      viewDefaults.zoomDetail = m.zoomDetail;
+      viewDefaults.focus = m.focusSelected;
+      if (vscode.getState()?.zoomDetail === undefined) renderer.setZoomDetail(m.zoomDetail);
+      if (vscode.getState()?.focus === undefined) renderer.setFocusSelected(m.focusSelected);
+      break;
     case "panels":
       panels.adopt(m.view);
       break;
@@ -544,6 +571,8 @@ window.addEventListener("message", (ev: MessageEvent<HostToWebview>) => {
         else if (m.name === "togglePalette") panels.toggle("palette");
         else if (m.name === "toggleProperties") panels.toggle("props");
         else if (m.name === "showShortcuts") openShortcuts();
+        else if (m.name === "toggleFocus") setFocus(!renderer.focusSelected);
+        else if (m.name === "toggleZoomDetail") setZoomDetail(!renderer.zoomDetail);
         else if (m.name === "toggleSnap") toggleButton("snap");
         else if (m.name === "toggleHelperLines") toggleButton("helpers");
         else renderer.align(m.name);

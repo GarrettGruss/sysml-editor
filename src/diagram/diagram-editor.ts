@@ -754,6 +754,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         p.lastRelations = undefined;
         if (p.phases) { const fields = p.phases.fields(); logEvent(this.logger, "debug", "diagram.open webview-ready", { file: this.rel(doc.uri.toString()), ...fields, visible: p.panel.visible }, p.logId); this.openTimings.set(doc.uri.toString(), { ready: fields as Record<string, number> }); p.sinceOpen = p.phases; p.phases = undefined; }
         if (this.panelViews) this.post(p, { type: "panels", view: this.panelViews.get() });
+        this.post(p, this.viewSettings());
         this.rerender(doc);
         break;
       case "panels":
@@ -2371,6 +2372,17 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   private inView(doc: SysmlDiagramDocument, id: string): boolean {
     const vm = doc.state.viewModel;
     return id.length > 0 && id.length <= 500 && (!vm || vm.nodes.some((n) => n.id === id) || vm.edges.some((e) => e.id === id) || vm.context?.id === id);
+  }
+
+  /** The defaults of the view settings, read when a diagram opens and when a setting changes. */
+  viewSettings(): HostToWebview & { type: "viewSettings" } {
+    const cfg = vscode.workspace.getConfiguration("sysml.diagram");
+    return { type: "viewSettings", zoomDetail: cfg.get<boolean>("zoomDetail", true), focusSelected: cfg.get<boolean>("focusSelected", false) };
+  }
+
+  /** Send the view settings to every open diagram (a setting changed). */
+  sendViewSettings(): void {
+    for (const set of this.panels.values()) for (const q of set) if (q.ready) this.post(q, this.viewSettings());
   }
 
   private post(p: Panel, m: HostToWebview): void {
