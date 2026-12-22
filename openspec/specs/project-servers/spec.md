@@ -208,17 +208,28 @@ Undo of a model edit SHALL restore the files of that edit, whichever project was
 - **THEN** both projects have their original text
 
 ### Requirement: Adding and removing folders
-Adding or removing a workspace folder SHALL add or remove its project without a restart of the server and without a change to other projects.
+While several projects are open before and after the change, adding or removing a workspace folder SHALL add or remove its project without a restart of the server and without a change to other projects.
 
 #### Scenario: Remove a folder
 - **WHEN** a workspace folder is removed
 - **THEN** its problems disappear, its element IDs are saved, and other projects are unchanged
 
+### Requirement: From one project to several and back
+When a workspace folder, a `sysml.toml` or a setting changes a window from one project to several, or back, the editor SHALL ask once to reload the window, and SHALL keep the model layout it started with until then. It SHALL NOT ask at start.
+
+#### Scenario: Second manifest
+- **WHEN** a window has one project and a `sysml.toml` is created that makes a second one
+- **THEN** a message asks to reload the window, once, and after the reload each project has its own model
+
+#### Scenario: Manifest deleted
+- **WHEN** one of two manifests is deleted
+- **THEN** a message asks to reload the window
+
 ### Requirement: Manifests created and deleted
-Creating or deleting a `sysml.toml` SHALL move the files below it to the project they now belong to, keeping their element IDs and open buffers.
+While several projects are open before and after the change, creating or deleting a `sysml.toml` SHALL move the files below it to the project they now belong to without a restart, keeping their element IDs and open buffers.
 
 #### Scenario: New manifest
-- **WHEN** a `sysml.toml` is created in a subfolder of a workspace folder that has no manifest
+- **WHEN** a window has several projects and a `sysml.toml` is created in a subfolder of a workspace folder that has no manifest
 - **THEN** the files below it form a project of their own and their element IDs are unchanged
 
 ### Requirement: Model view with several projects

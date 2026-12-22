@@ -70,6 +70,21 @@ export function severalProjects(enabled: boolean, folders: readonly string[], ha
   return found >= 2;
 }
 
+/**
+ * Tells the user when the window should be reloaded because it went from one project to several or back (the readers are built once).
+ * `check` is called on every change of a folder, a manifest or the setting; `ask` runs once for a change, not again while it lasts, and not
+ * when the window is back at what it started with.
+ */
+export function layoutNotice(started: boolean, several: () => boolean, ask: () => void): () => void {
+  let known = started;
+  return () => {
+    const now = several();
+    if (now === known) return;
+    known = now;
+    if (now !== started) ask();
+  };
+}
+
 /** Whether a settings change needs the server restarted (these are read once, at initialization). */
 export function affectsServerOptions(affects: (key: string) => boolean): boolean {
   return ["sysml.exclude", "sysml.libraryPaths", "sysml.project.ignoreManifest", "sysml.inlayHints"].some(affects);

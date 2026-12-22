@@ -12,7 +12,7 @@ import { addElement } from "./create.js";
 import { defaultLanesAfterAdd } from "./lanes.js";
 import { removeItems } from "./edits.js";
 import { endElement, relationOf } from "./relations.js";
-import { ownedCandidates, referenceFor, resolveDiagram, resolveReference, shadowedBy, type ResolveOptions } from "./resolve.js";
+import { ownedStatements, referenceFor, resolveDiagram, resolveReference, shadowedBy, type ResolveOptions } from "./resolve.js";
 import { referenceKey } from "../shared/reference-key.js";
 import type { ViewModel } from "./view-model.js";
 
@@ -68,7 +68,7 @@ function addLinesAround(doc: DiagramDocument, index: ModelReader, owners: readon
   let cur = doc;
   const added: string[] = [];
   for (const owner of new Set(owners.filter((o): o is Element => !!o))) {
-    for (const cand of ownedCandidates(owner, index)) {
+    for (const cand of ownedStatements(owner, index)) {
       if (!relationOf(cand, index)) continue;
       const r = addElement(cur, index, cand, undefined, opts);
       cur = r.doc;

@@ -11,8 +11,8 @@
 //! the loaded project and the parsed [`DiagramList`]; `list_build` returns a plan to apply.
 
 use super::{
-    canonical_qn, files, items, patch_style, resolve_diagram, resolve_item, root_of, strs,
-    writable, File,
+    canonical_qn, files, items, patch_style, resolve_diagram, resolve_item, root_of, stale_routes,
+    strs, writable, File,
 };
 use crate::diagram::check::{bar_problems, BarEdge, BarNode, BAR_UNRESOLVED};
 use crate::diagram_list::{
@@ -976,6 +976,69 @@ pub fn list_build(
     Ok(run)
 }
 
+/// Drops the stored route of each line that no longer joins its end boxes (the editor draws
+/// another one, and `diagram check` warns), and what is saved for a derived line the model no longer
+/// derives, as the editor does when it saves. Positions and valid routes stay. Returns the ids.
+fn drop_stale_routes(
+    ctx: &ToolContext,
+    rv: &Reader,
+    uri: &str,
+    mut doc: Value,
+) -> (Value, Vec<String>) {
+    let mut gone = Vec::new();
+    if doc["derivedEdges"]
+        .as_object()
+        .is_some_and(|d| !d.is_empty())
+    {
+        let live: HashSet<String> = view_model(ctx, rv, &doc, &resolve_doc(ctx, uri, &doc))
+            .edges
+            .into_iter()
+            .filter(|l| l.derived)
+            .map(|l| l.id)
+            .collect();
+        if let Some(saved) = doc["derivedEdges"].as_object_mut() {
+            gone.extend(saved.keys().filter(|id| !live.contains(*id)).cloned());
+            saved.retain(|id, _| live.contains(id));
+            if saved.is_empty() {
+                doc.as_object_mut().map(|o| o.remove("derivedEdges"));
+            }
+        }
+    }
+    let stale = stale_routes(ctx, rv, uri, &doc);
+    if let Some(edges) = doc.get_mut("edges").and_then(Value::as_array_mut) {
+        for e in edges {
+            if e["id"]
+                .as_str()
+                .is_some_and(|i| stale.iter().any(|g| g == i))
+            {
+                if let Some(o) = e.as_object_mut() {
+                    o.remove("points");
+                }
+            }
+        }
+    }
+    gone.extend(stale);
+    (doc, gone)
+}
+
+impl ListRun {
+    /// The line after the sum of a build without an editor: that nothing is left to check, or how
+    /// many diagrams have a line without a saved route, which only the editor can measure. `None`
+    /// when a diagram failed or needs a layout (the caller says so).
+    pub fn last_line(&self) -> Option<String> {
+        if !self.needs_layout.is_empty() || self.reports.iter().any(|r| !r.ok()) {
+            return None;
+        }
+        Some(match self.unmeasured.len() {
+            0 => crate::diagram_list::NO_FURTHER_CHECK.to_string(),
+            n => format!(
+                "Not measured: {n} diagram{} lines without a saved route, and no editor is open on the project to draw them.",
+                if n == 1 { " has" } else { "s have" }
+            ),
+        })
+    }
+}
+
 /// What the layout of a diagram needs ([`ListRun`]).
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Layout {
@@ -1035,7 +1098,20 @@ fn build_one(
             } else {
                 Done::Updated
             };
-            (done, s.doc, s.grown, s.turned, s.notes)
+            let mut notes = s.notes;
+            let (doc, renewed) = drop_stale_routes(ctx, rv, &uri, s.doc);
+            let done = if renewed.is_empty() {
+                done
+            } else {
+                Done::Updated
+            };
+            if !renewed.is_empty() {
+                notes.push((
+                    "removed-stale-route".into(),
+                    format!("routes renewed ({})", renewed.join(", ")),
+                ));
+            }
+            (done, doc, s.grown, s.turned, notes)
         }
     };
     let f = File {
@@ -1251,6 +1327,22 @@ pub fn reports_json(reports: &[DiagramReport]) -> Value {
     })
 }
 
+/// The `max-crossings` of each diagram in the list of the project, by path; empty without a valid
+/// list.
+pub(super) fn listed_limits(ctx: &ToolContext) -> std::collections::HashMap<String, usize> {
+    root_of(ctx)
+        .and_then(|b| path_of_uri(&b))
+        .and_then(|p| std::fs::read_to_string(p.join(FILE_NAME)).ok())
+        .and_then(|t| DiagramList::parse(&t).ok())
+        .map(|l| {
+            l.entries
+                .iter()
+                .map(|e| (e.path.clone(), l.max_crossings_of(e)))
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
 /// The path of a `file:` URI (a project root URI ends in `/`).
 fn path_of_uri(uri: &str) -> Option<std::path::PathBuf> {
     let rest = uri.strip_prefix("file://")?;
@@ -1322,9 +1414,12 @@ pub(in crate::tools) fn build_tool(ctx: &ToolContext, a: &Value) -> super::Handl
     let run = list_build(ctx, &list, &patterns, &opts)?;
     let lines = build_lines(&run.reports, a["all"].as_bool() == Some(true));
     let failing = run.reports.iter().filter(|r| !r.ok()).count();
+    let summary = lines.last().cloned().unwrap_or_default();
+    let mut lines = lines;
+    lines.extend(run.last_line());
     let mut out = json!({
         "ok": failing == 0 && run.needs_layout.is_empty(),
-        "summary": lines.last().cloned().unwrap_or_default(),
+        "summary": summary,
         "lines": lines,
         "needsLayout": run.needs_layout,
     });

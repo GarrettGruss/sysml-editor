@@ -669,6 +669,9 @@ impl DiagramReport {
     }
 }
 
+/// The last line of a build without `FAIL` that has nothing left for the editor to lay out.
+pub const NO_FURTHER_CHECK: &str = "No further check is needed.";
+
 /// The answer of a build in a few lines: one line for each diagram that is not ok or has a note
 /// (with `all`: for each diagram), then the sum of all (the lines of `sysml diagrams build` and of
 /// `sysml_build_diagrams`).

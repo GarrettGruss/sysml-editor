@@ -6,6 +6,7 @@ import type { DiagramDocument, ElementLocator, LabelLayout, Point } from "../sha
 import { routeFits, type Box } from "./route-fit.js";
 import { lanesOf, type LaneReport } from "./lanes.js";
 import { makeSourceMapper, referenceFor, resolveDiagram, statementFingerprint, type Resolution, type ResolveOptions } from "./resolve.js";
+import { buildViewModel } from "./view-model.js";
 
 export const MAX_DESCRIBED_NODES = 500;
 export const MAX_DESCRIBED_EDGES = 1000;
@@ -88,6 +89,38 @@ function behaviorOf(index: ModelReader, el: Element): DescribedBehavior | undefi
   return undefined;
 }
 
+/** How far from the border of its action a line may end at a pin: the pin (14 px) sits half outside. */
+const PIN_REACH = 8.5;
+
+/**
+ * The stored lines whose saved route no longer joins their ends, so the renderer draws another one (`stale_routes` in `sysml-core`; the cases
+ * of both are in `test/fixtures/stale-routes.json`). A flow is drawn from pin to pin (#728) while the file names the actions: an end at a pin
+ * may lie on the pin, half outside its action. A line that is not drawn is not told.
+ */
+export function staleRoutes(doc: DiagramDocument, res: Resolution, index: ModelReader): Set<string> {
+  // Stored node boxes are relative to the parent; the renderer judges a route in absolute coordinates.
+  const byId = new Map(doc.nodes.map((n) => [n.id, n]));
+  const absBox = (id: string, depth = 0): Box | undefined => {
+    const n = byId.get(id);
+    if (!n || n.x === undefined || n.y === undefined || n.w === undefined || n.h === undefined || depth > 100) return undefined;
+    if (n.parent === undefined) return { x: n.x, y: n.y, w: n.w, h: n.h };
+    const p = absBox(n.parent, depth + 1);
+    return p ? { x: p.x + n.x, y: p.y + n.y, w: n.w, h: n.h } : undefined;
+  };
+  const misses = (e: DiagramDocument["edges"][number], tolS?: number, tolT?: number): boolean => {
+    const s = absBox(e.source), t = absBox(e.target);
+    return !!s && !!t && (e.points?.length ?? 0) >= 2 && !routeFits(e.points, s, t, tolS ?? 1.5, tolT ?? 1.5);
+  };
+  const suspects = doc.edges.filter((e) => misses(e));
+  if (!suspects.length) return new Set();
+  const vm = buildViewModel(doc, res, index);
+  const reach = (drawn: string, stored: string): number => (vm.nodes.some((n) => n.id === drawn && n.pin && n.attachedTo === stored) ? PIN_REACH : 1.5);
+  return new Set(suspects.filter((e) => {
+    const l = vm.edges.find((x) => x.id === e.id);
+    return !!l && misses(e, reach(l.source, e.source), reach(l.target, e.target));
+  }).map((e) => e.id));
+}
+
 export function describeDiagram(doc: DiagramDocument, index: ModelReader, opts: ResolveOptions & { resolution?: Resolution } = {}): DiagramDescription {
   const res = opts.resolution ?? resolveDiagram(doc, index, opts);
   const describe = (id: string): DescribedItem => {
@@ -118,21 +151,12 @@ export function describeDiagram(doc: DiagramDocument, index: ModelReader, opts: 
     for (const k of ["x", "y", "w", "h", "collapsed"] as const) if (n[k] !== undefined) (out as unknown as Record<string, unknown>)[k] = n[k];
     return out;
   });
-  // Stored node boxes are relative to the parent; the renderer judges a route in absolute coordinates.
-  const byId = new Map(doc.nodes.map((n) => [n.id, n]));
-  const absBox = (id: string, depth = 0): Box | undefined => {
-    const n = byId.get(id);
-    if (!n || n.x === undefined || n.y === undefined || n.w === undefined || n.h === undefined || depth > 100) return undefined;
-    if (n.parent === undefined) return { x: n.x, y: n.y, w: n.w, h: n.h };
-    const p = absBox(n.parent, depth + 1);
-    return p ? { x: p.x + n.x, y: p.y + n.y, w: n.w, h: n.h } : undefined;
-  };
+  const stale = staleRoutes(doc, res, index);
   const edges = doc.edges.slice(0, MAX_DESCRIBED_EDGES).map((e) => {
     const out: DiagramDescription["edges"][number] = { ...describe(e.id), source: e.source, target: e.target };
     if (e.points?.length) {
       out.points = e.points;
-      const sb = absBox(e.source), tb = absBox(e.target);
-      if (sb && tb && !routeFits(e.points, sb, tb)) out.routeStale = true;
+      if (stale.has(e.id)) out.routeStale = true;
     }
     if (e.label) out.label = e.label;
     const el = res.get(e.id);

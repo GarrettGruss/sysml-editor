@@ -108,6 +108,25 @@ fn place(files: &mut [(String, String)]) {
     }
 }
 
+/// A route that joins the boxes of an edge whose nodes sit side by side in one row.
+fn joining(nodes: &Value, e: &Value) -> Value {
+    let at = |id: &Value| {
+        let n = nodes
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|n| n["id"] == *id)
+            .unwrap();
+        (n["x"].as_i64().unwrap(), n["y"].as_i64().unwrap() + 30)
+    };
+    let ((sx, y), (tx, _)) = (at(&e["source"]), at(&e["target"]));
+    if sx < tx {
+        json!([{"x": sx + 100, "y": y}, {"x": tx, "y": y}])
+    } else {
+        json!([{"x": sx, "y": y}, {"x": tx + 100, "y": y}])
+    }
+}
+
 fn refs(files: &[(String, String)]) -> Vec<String> {
     let v: Value = serde_json::from_str(&files[0].1).unwrap();
     v["nodes"]
@@ -338,8 +357,9 @@ fn a_line_without_a_saved_route_is_for_the_editor_to_measure() {
     assert!(run.plan.is_none() && run.needs_layout.is_empty());
     assert_eq!(run.unmeasured, ["d.sysmld"]);
     let mut v = doc(&files);
+    let nodes = v["nodes"].clone();
     for e in v["edges"].as_array_mut().unwrap() {
-        e["points"] = json!([{"x": 100, "y": 30}, {"x": 200, "y": 30}]);
+        e["points"] = joining(&nodes, e);
     }
     files[0].1 = serde_json::to_string_pretty(&v).unwrap();
     assert!(build(&files, &l).unmeasured.is_empty());
@@ -648,5 +668,170 @@ fn a_built_flow_gets_the_default_of_its_lanes_and_an_existing_one_keeps_what_it_
         assert_eq!(doc(&next)["style"]["swimlanes"], true);
         let back = apply(next.clone(), &build_with(&model, &next, &off, &o).plan);
         assert_eq!(doc(&back)["style"]["swimlanes"], false);
+    }
+}
+
+#[test]
+fn a_build_drops_a_stale_route_and_keeps_positions_and_valid_routes() {
+    let l = list(ABC);
+    let mut files = built(&l);
+    place(&mut files);
+    let mut v = doc(&files);
+    v["nodes"][1]["x"] = json!(250); // moved by hand
+    let good = joining(&v["nodes"], &v["edges"][0]);
+    v["edges"][0]["points"] = good.clone();
+    v["edges"][1]["points"] = json!([{"x": 5000, "y": 5000}, {"x": 5100, "y": 5000}]);
+    files[0].1 = serde_json::to_string_pretty(&v).unwrap();
+    let run = build(&files, &l);
+    assert!(run.plan.is_some());
+    assert_eq!(run.reports[0].done, Done::Updated);
+    assert!(run.reports[0]
+        .warnings
+        .iter()
+        .any(|(c, m)| c == "removed-stale-route" && m.contains("routes renewed")));
+    assert!(run.reports[0].short().contains("routes renewed"));
+    let after = apply(files.clone(), &run.plan);
+    let d = doc(&after);
+    assert_eq!(d["nodes"], v["nodes"]);
+    assert_eq!(d["edges"][0]["points"], good);
+    assert!(d["edges"][1].get("points").is_none());
+    // The editor still has to draw and measure the line: nothing is said to be finished.
+    assert_eq!(run.unmeasured, ["d.sysmld"]);
+    assert!(run
+        .last_line()
+        .unwrap()
+        .starts_with("Not measured: 1 diagram has"));
+    // A second build finds nothing stale.
+    let again = build(&after, &l);
+    assert!(again.plan.is_none());
+}
+
+#[test]
+fn a_build_drops_what_is_saved_for_a_derived_line_that_is_gone() {
+    let l = list(ABC);
+    let mut files = built(&l);
+    place(&mut files);
+    let mut v = doc(&files);
+    v["derivedEdges"] = json!({"d:composition:n1:n2": {"label": {"dx": 3, "dy": 4}}});
+    files[0].1 = serde_json::to_string_pretty(&v).unwrap();
+    let run = build(&files, &l);
+    assert!(has(&run.reports[0].warnings, "removed-stale-route"));
+    let after = apply(files, &run.plan);
+    assert!(doc(&after).get("derivedEdges").is_none());
+    assert_eq!(doc(&after)["nodes"], v["nodes"]);
+    assert!(build(&after, &l).plan.is_none());
+}
+
+#[test]
+fn a_build_says_that_no_check_is_needed_only_when_everything_is_known() {
+    let l = list(ABC);
+    let first = build(&vec![], &l);
+    assert_eq!(first.last_line(), None, "it needs a layout");
+    let mut files = built(&l);
+    place(&mut files);
+    let mut v = doc(&files);
+    let nodes = v["nodes"].clone();
+    for e in v["edges"].as_array_mut().unwrap() {
+        e["points"] = joining(&nodes, e);
+    }
+    files[0].1 = serde_json::to_string_pretty(&v).unwrap();
+    let run = build(&files, &l);
+    assert!(run.reports[0].ok(), "{:?}", run.reports[0].problems);
+    assert_eq!(run.last_line().unwrap(), "No further check is needed.");
+}
+
+#[test]
+fn a_clean_diagram_stays_byte_for_byte() {
+    let l = list(ABC);
+    let mut files = built(&l);
+    place(&mut files);
+    let run = build(&files, &l);
+    assert!(run.plan.is_none());
+}
+
+/// A flow is drawn from pin to pin; its route ends at the pins, half a pin outside the actions.
+#[test]
+fn a_flow_that_ends_at_the_pins_is_not_stale() {
+    let model = "package P { item def I;\n  action act {\n    action a { out item x : I; }\n    action b { in item y : I; }\n    flow of I from a.x to b.y;\n  }\n}\n";
+    let l = DiagramList::parse(
+        "[[diagram]]\npath = \"d.sysmld\"\nkind = \"actionFlow\"\nroot = \"P::act\"\n",
+    )
+    .unwrap();
+    let o = BuildOptions::default();
+    let mut files = apply(vec![], &build_with(model, &vec![], &l, &o).plan);
+    let mut v = doc(&files);
+    let mut next = 0;
+    for n in v["nodes"].as_array_mut().unwrap() {
+        let frame = n["ref"] == "P::act";
+        n["x"] = json!(if frame { 0 } else { 20 + next * 300 });
+        n["y"] = json!(if frame { 0 } else { 20 });
+        n["w"] = json!(if frame { 600 } else { 100 });
+        n["h"] = json!(if frame { 200 } else { 60 });
+        next += i64::from(!frame);
+    }
+    let set = |v: &mut Value, from: i64, to: i64| {
+        v["edges"][0]["points"] = json!([{"x": from, "y": 50}, {"x": to, "y": 50}]);
+    };
+    // Actions at x 20..120 and 320..420 (all inside the frame at 0, 0).
+    set(&mut v, 127, 313);
+    files[0].1 = serde_json::to_string_pretty(&v).unwrap();
+    assert!(!has(
+        &build_with(model, &files, &l, &o).reports[0].warnings,
+        "removed-stale-route"
+    ));
+    set(&mut v, 160, 313);
+    files[0].1 = serde_json::to_string_pretty(&v).unwrap();
+    assert!(has(
+        &build_with(model, &files, &l, &o).reports[0].warnings,
+        "removed-stale-route"
+    ));
+}
+
+/// `sysml_read_diagram`, `sysml_diagram_check` and the build agree on what a stale route is. The
+/// TypeScript side runs the same table in `src/diagram/diagram.test.ts`.
+#[test]
+fn read_check_and_build_agree_on_stale_routes() {
+    let table: Value =
+        serde_json::from_str(include_str!("../../../test/fixtures/stale-routes.json")).unwrap();
+    let model = table["model"].as_str().unwrap();
+    for c in table["cases"].as_array().unwrap() {
+        let (name, d) = (&c["name"], &c["doc"]);
+        let files = vec![("file:///w/d.sysmld".to_string(), d.to_string())];
+        let p = project_of(model, &files);
+        let ctx = ToolContext {
+            project: &p,
+            trusted: true,
+        };
+        let call = |tool: &str, args: Value| -> Value {
+            serde_json::from_str(&sysml_core::tools::call(&ctx, tool, &args).result.text).unwrap()
+        };
+        let read = call("sysml_read_diagram", json!({"path": "d.sysmld"}));
+        assert_eq!(read["unresolved"], json!([]), "{name}");
+        let stale: Vec<&Value> = read["edges"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|e| e["routeStale"] == true)
+            .map(|e| &e["id"])
+            .collect();
+        assert_eq!(json!(stale), c["stale"], "read: {name}");
+        let told = c["stale"] != json!([]);
+        let check = call("sysml_diagram_check", json!({"paths": ["d.sysmld"]}));
+        assert_eq!(
+            check.to_string().contains("stale-route"),
+            told,
+            "check: {name}"
+        );
+        let l = DiagramList::parse(&format!(
+            "[[diagram]]\npath = \"d.sysmld\"\nkind = {}\nroot = {}\n",
+            d["kind"], d["root"]
+        ))
+        .unwrap();
+        let run = build_with(model, &files, &l, &BuildOptions::default());
+        assert_eq!(
+            has(&run.reports[0].warnings, "removed-stale-route"),
+            told,
+            "build: {name}"
+        );
     }
 }

@@ -456,6 +456,16 @@ describe("describeDiagram", () => {
     expect(bd.note).toMatch(/600 nodes/);
   });
 
+  it("knows a stale route from one that ends at a pin or a port, as the Rust core does", async () => {
+    const table = JSON.parse(readFileSync("test/fixtures/stale-routes.json", "utf8")) as { model: string; cases: { name: string; stale: string[]; doc: DiagramDocument }[] };
+    const ix = await model(table.model);
+    for (const c of table.cases) {
+      const d = describeDiagram(c.doc, ix);
+      expect(d.unresolved, c.name).toEqual([]);
+      expect(d.edges.filter((e) => e.routeStale).map((e) => e.id), c.name).toEqual(c.stale);
+    }
+  });
+
   it("marks a stored route routeStale when it no longer joins its end boxes", async () => {
     const ix = await model(VEHICLE);
     const doc = createDiagram(ix, "VehicleModel::Vehicle", "general");

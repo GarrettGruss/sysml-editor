@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { workspaceUris } from "../tree/tree-model.js";
 import { rootCandidates } from "../dodaf/command-flow.js";
 import { ServerIndex, type ServerDocumentDto } from "./server-index.js";
-import { namedProjects, isDependencyUri, affectsServerOptions, bundledLibraries, dependencyFolders, initArgs, initializationOptions, resolveLibraryPaths, severalProjects } from "./project-options.js";
+import { layoutNotice, namedProjects, isDependencyUri, affectsServerOptions, bundledLibraries, dependencyFolders, initArgs, initializationOptions, resolveLibraryPaths, severalProjects } from "./project-options.js";
 
 describe("project options", () => {
   it("passes exclude, library paths, bundled folders and noProject to the server", () => {
@@ -121,5 +121,33 @@ describe("namedProjects", () => {
       { root: "/w/plain", name: null, dependencies: [] },
     ] })).toEqual([{ root: "/w/app", name: "app" }, { root: "/w/lib-checkout", name: "lib" }, { root: "/w/plain", name: "plain" }, { root: "/x/far-1", name: "far" }]);
     expect(namedProjects(undefined)).toEqual([]);
+  });
+});
+
+describe("layoutNotice", () => {
+  it("asks once when a manifest makes a second project, not at the start, not again, and not on the way back", () => {
+    const manifests = new Set(["/w/lib"]);
+    let asked = 0;
+    const now = () => severalProjects(true, ["/w/lib", "/w/app"], (f) => manifests.has(f));
+    const check = layoutNotice(now(), now, () => void asked++);
+    check();
+    expect(asked).toBe(0);
+    manifests.add("/w/app");
+    check();
+    check();
+    expect(asked).toBe(1);
+    manifests.delete("/w/app");
+    check();
+    expect(asked).toBe(1);
+    manifests.add("/w/app");
+    check();
+    expect(asked).toBe(2);
+  });
+  it("asks when a deleted manifest leaves one project", () => {
+    let several = true, asked = 0;
+    const check = layoutNotice(true, () => several, () => void asked++);
+    several = false;
+    check();
+    expect(asked).toBe(1);
   });
 });
