@@ -3,6 +3,15 @@ package InnerBuildRelease {
     private import InterfacesL1::*;
     doc /* The interfaces below BuildRelease: the GitHub workflows run the bundler, the parser parity gate and the installer test as programs, so these interfaces are realised when the workflows run, not by code dependencies. */
 
+    item def ExtensionPackage {
+        doc /* The extension as one file for one platform (a .vsix): the bundled scripts, pages, libraries and licences, and the sysml program of that platform. VS Code installs it. */
+    }
+    item def WebBundle {
+        doc /* A bundled browser script of one page with its style sheet. */
+    }
+    item def ReleaseBinary {
+        doc /* The sysml program built for one platform. */
+    }
     item def BuildCommand {
         doc /* A call of a build script with its arguments: bundle, package one platform, generate a file or check a package. */
     }

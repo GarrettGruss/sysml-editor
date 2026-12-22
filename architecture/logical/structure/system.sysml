@@ -14,21 +14,43 @@ package SystemStructure {
     private import WebViewerStructure::*;
     private import McpServerStructure::*;
     private import BuildReleaseStructure::*;
-    doc /* The structure of the SysML Editor: its subsystems and the interfaces between them. */
+    doc /* The structure of the SysML Editor: its subsystems and the interfaces between them. The interfaces with people and outside systems are in Context. */
 
     #System part def SysMLEditor {
-        doc /* The SysML Editor: a VS Code extension, a Rust language server and command line, and the agent and build tooling around them, for writing SysML v2 models as text, diagrams and requirements. */
-        part rustCore : RustCore;
-        part languageServer : LanguageServer;
-        part cli : Cli;
-        part sysmlPhysical : SysmlPhysical;
-        part extensionHost : ExtensionHost;
-        part diagramWebview : DiagramWebview;
-        part requirementsWebview : RequirementsWebview;
-        part markdownPreview : MarkdownPreview;
-        part webViewer : WebViewer;
-        part mcpServer : McpServer;
-        part buildRelease : BuildRelease;
+        doc /* The SysML Editor lets people and AI agents write, check and draw SysML v2 models (the modelling language of systems engineering) as text, diagrams and requirements tables, inside VS Code or from a command line, and keeps the text and the graphical editors in agreement. It is made of eleven subsystems: a Rust engine (core library, language server, command line, physical tool), the VS Code extension host with three pages it opens, a server for agents, a viewer for published results, and the tooling that builds and releases it. */
+        part rustCore : RustCore {
+            doc /* The core: the Rust library that reads SysML text, holds the model, checks it, plans edits and runs the agent tools. It has no user interface. */
+        }
+        part languageServer : LanguageServer {
+            doc /* The language server: one program for each workspace, which the extension host starts and which answers the editor about the files that are open, including text not yet saved. */
+        }
+        part cli : Cli {
+            doc /* The command line: the same model operations as the editor, as the program sysml, for people, scripts, pipelines and agents. */
+        }
+        part sysmlPhysical : SysmlPhysical {
+            doc /* The physical tool: it reads the source code into a physical model, that is a model of the code as modules and dependencies, and links the logical model to it. */
+        }
+        part extensionHost : ExtensionHost {
+            doc /* The extension host: the part of the VS Code extension that runs as a Node.js program inside VS Code. It owns the commands, the model tree and the editors, and it opens the pages. */
+        }
+        part diagramWebview : DiagramWebview {
+            doc /* The diagram page: a page, that is a web program in a sandboxed window with no access to the model, which draws a diagram and sends what the user does to the extension host. */
+        }
+        part requirementsWebview : RequirementsWebview {
+            doc /* The requirements page: a page that draws the requirements document and tables and sends what the user does to the extension host. */
+        }
+        part markdownPreview : MarkdownPreview {
+            doc /* The Markdown preview support: it draws diagrams that a Markdown file links, inside the Markdown preview of VS Code. */
+        }
+        part webViewer : WebViewer {
+            doc /* The gallery viewer: a read-only page for a browser that shows the diagrams of an acceptance run, and the scripts that build the gallery of all runs. */
+        }
+        part mcpServer : McpServer {
+            doc /* The agent server: it offers the model tools to AI agents over MCP, through the bridge or over HTTP (see AgentToolChannel in Context); it also holds the tools that drive the editor's own pages for tests and the tutor. */
+        }
+        part buildRelease : BuildRelease {
+            doc /* The build and release tooling: the bundler, the packaging, the install script, the parser parity gate and the workflows that run on GitHub. */
+        }
 
         port modelerWorkbench : ~ModelerWorkbenchPort;
         bind modelerWorkbench = extensionHost.modelerWorkbench;
@@ -40,27 +62,35 @@ package SystemStructure {
         bind agentCommandLine = cli.agentCommandLine;
         port ciCommandLine : ~CommandLineInterfacePort;
         bind ciCommandLine = cli.ciCommandLine;
-        port releaseControls : ~ReleaseControlsPort;
-        bind releaseControls = buildRelease.releaseControls;
+        port releaseInstallation : ~ReleaseInstallationPort;
+        bind releaseInstallation = buildRelease.releaseInstallation;
+        port galleryAdding : ~GalleryAddingPort;
+        bind galleryAdding = webViewer.galleryAdding;
         port vsCodeExtensionApi : VsCodeExtensionApiPort;
         bind vsCodeExtensionApi = extensionHost.vsCodeExtensionApi;
         port markdownPreviewApi : MarkdownPreviewApiPort;
         bind markdownPreviewApi = markdownPreview.markdownPreviewApi;
+        port extensionInstallation : ExtensionInstallationPort;
+        bind extensionInstallation = buildRelease.extensionInstallation;
         port fileAccessExtensionHost : WorkspaceFileAccessPort;
         bind fileAccessExtensionHost = extensionHost.fileAccessExtensionHost;
         port fileAccessLanguageServer : WorkspaceFileAccessPort;
         bind fileAccessLanguageServer = languageServer.fileAccessLanguageServer;
         port fileAccessCli : WorkspaceFileAccessPort;
         bind fileAccessCli = cli.fileAccessCli;
-        port githubBuildRelease : GitHubServicesPort;
-        bind githubBuildRelease = buildRelease.githubBuildRelease;
-        port githubWebViewer : GitHubServicesPort;
-        bind githubWebViewer = webViewer.githubWebViewer;
+        port workflowHosting : WorkflowHostingPort;
+        bind workflowHosting = buildRelease.workflowHosting;
+        port releaseDownload : ReleaseDownloadPort;
+        bind releaseDownload = buildRelease.releaseDownload;
+        port pagesHosting : PagesHostingPort;
+        bind pagesHosting = webViewer.pagesHosting;
 
         interface cliCoreCalls : CliCoreCalls connect cli.cliCoreCalls to rustCore.cliCoreCalls;
         interface cliServerCalls : CliServerCalls connect cli.cliServerCalls to languageServer.cliServerCalls;
         interface cliPhysicalCalls : CliPhysicalCalls connect cli.cliPhysicalCalls to sysmlPhysical.cliPhysicalCalls;
         interface commandLineInvocation : CommandLineInvocation connect extensionHost.commandLineInvocation to cli.commandLineInvocation;
+        interface buildCommandLineInvocation : CommandLineInvocation connect buildRelease.commandLineInvocation to cli.commandLineInvocation;
+        interface viewerCommandLineInvocation : CommandLineInvocation connect webViewer.commandLineInvocation to cli.commandLineInvocation;
         interface bridgeCommandHosting : BridgeCommandHosting connect mcpServer.bridgeCommandHosting to cli.bridgeCommandHosting;
         interface serverCoreCalls : ServerCoreCalls connect languageServer.serverCoreCalls to rustCore.serverCoreCalls;
         interface serverPhysicalCalls : ServerPhysicalCalls connect languageServer.serverPhysicalCalls to sysmlPhysical.serverPhysicalCalls;
@@ -72,7 +102,7 @@ package SystemStructure {
         interface diagramPageMessages : DiagramPageMessages connect extensionHost.diagramPageMessages to diagramWebview.diagramPageMessages;
         interface requirementsPageMessages : RequirementsPageMessages connect extensionHost.requirementsPageMessages to requirementsWebview.requirementsPageMessages;
         interface previewDiagramResolution : PreviewDiagramResolution connect markdownPreview.previewDiagramResolution to extensionHost.previewDiagramResolution;
-        interface viewerDataExport : ViewerDataExport connect webViewer.viewerDataExport to extensionHost.viewerDataExport;
+        interface viewerModelReading : ViewerModelReading connect webViewer.viewerModelReading to extensionHost.viewerModelReading;
         interface viewerPreviewResolution : ViewerPreviewResolution connect webViewer.viewerPreviewResolution to markdownPreview.viewerPreviewResolution;
         interface viewerDrawing : ViewerDrawing connect webViewer.viewerDrawing to diagramWebview.viewerDrawing;
         interface previewDrawing : PreviewDrawing connect markdownPreview.previewDrawing to diagramWebview.previewDrawing;
@@ -80,7 +110,7 @@ package SystemStructure {
         interface agentToolHosting : AgentToolHosting connect mcpServer.agentToolHosting to extensionHost.agentToolHosting;
         interface uiGestureContract : UiGestureContract connect mcpServer.uiGestureContract to diagramWebview.uiGestureContract;
         interface requirementsGestureContract : RequirementsGestureContract connect mcpServer.requirementsGestureContract to requirementsWebview.requirementsGestureContract;
-        interface toolContractCheck : ToolContractCheck connect buildRelease.toolContractCheck to mcpServer.toolContractCheck;
+        interface toolContractReading : ToolContractReading connect buildRelease.toolContractReading to mcpServer.toolContractReading;
         interface extensionBundle : ExtensionBundle connect buildRelease.extensionBundle to extensionHost.extensionBundle;
         interface diagramPageBundle : DiagramPageBundle connect buildRelease.diagramPageBundle to diagramWebview.diagramPageBundle;
         interface requirementsPageBundle : RequirementsPageBundle connect buildRelease.requirementsPageBundle to requirementsWebview.requirementsPageBundle;

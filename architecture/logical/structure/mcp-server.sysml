@@ -20,7 +20,7 @@ package McpServerStructure {
         port agentToolHosting : AgentToolHostingPort;
         port uiGestureContract : UiGestureContractPort;
         port requirementsGestureContract : RequirementsGestureContractPort;
-        port toolContractCheck : ~ToolContractCheckPort;
+        port toolContractReading : ~ToolContractReadingPort;
         port agentToolChannel : ~AgentToolChannelPort;
         bind bridgeCommandHosting = bridge.bridgeCommandHosting;
         bind bridgeCoreCalls = bridge.bridgeCoreCalls;
@@ -29,7 +29,7 @@ package McpServerStructure {
         bind agentToolHosting = integration.agentToolHosting;
         bind uiGestureContract = tools.uiGestureContract;
         bind requirementsGestureContract = integration.requirementsGestureContract;
-        bind toolContractCheck = hostedServer.toolContractCheck;
+        bind toolContractReading = hostedServer.toolContractReading;
         bind agentToolChannel = bridge.agentToolChannel;
         interface mcpDiscoveryLookup : McpDiscoveryLookup connect bridge.mcpDiscoveryLookup to hostedServer.mcpDiscoveryLookup;
         interface mcpServerHosting : McpServerHosting connect integration.mcpServerHosting to hostedServer.mcpServerHosting;
@@ -40,11 +40,11 @@ package McpServerStructure {
     #Component part def HostedServer {
         doc /* The hosted server. */
         part httpServer : HttpServer;
-        port toolContractCheck : ~ToolContractCheckPort;
+        port toolContractReading : ~ToolContractReadingPort;
         port mcpDiscoveryLookup : ~McpDiscoveryLookupPort;
         port mcpServerHosting : ~McpServerHostingPort;
         port mcpToolCalls : McpToolCallsPort;
-        bind toolContractCheck = httpServer.toolContractCheck;
+        bind toolContractReading = httpServer.toolContractReading;
         bind mcpDiscoveryLookup = httpServer.mcpDiscoveryLookup;
         bind mcpServerHosting = httpServer.mcpServerHosting;
         bind mcpToolCalls = httpServer.mcpToolCalls;
@@ -53,7 +53,7 @@ package McpServerStructure {
     #Leaf part def HttpServer {
         doc /* Serves the agent tools over streamable HTTP on loopback with a per-session token, offers the bundled skills as prompts, loads the published tool contract and writes the discovery record that lets clients find the server. */
         @Owns { glob = "src/mcp/{server,server-controller,discovery,tool-contract}.ts"; }
-        port toolContractCheck : ~ToolContractCheckPort;
+        port toolContractReading : ~ToolContractReadingPort;
         port mcpDiscoveryLookup : ~McpDiscoveryLookupPort;
         port mcpServerHosting : ~McpServerHostingPort;
         port mcpToolCalls : McpToolCallsPort;

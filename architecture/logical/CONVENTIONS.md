@@ -57,7 +57,7 @@ A function is an `#SystemFunction action def` in `Fn<Sub>::<Capability>`. It is 
 ```sysml
 item def LayoutEdit { doc /* A change of position, size, route or style of nodes. */ }
 port def PanelStateCallsPort {
-    doc /* The calling end of PanelStateCalls. */
+    doc /* The editor panel's end of PanelStateCalls: it starts each exchange with a layout edit and receives the snapshot of the diagram. */
     out item layoutEdit : LayoutEdit;
     in item diagramSnapshot : DiagramSnapshot;
 }
@@ -134,3 +134,22 @@ satisfy LanguageServerCapability::ServerStartsOnStdio by LanguageServerStructure
 
 ## 11 Size limits for later diagrams
 At most 20 elements in a view, one level of the decomposition in it: a part definition has about 12 direct parts; a flow about 12 steps and 6 performers; an inventory container 20 entries; requirement trees are split by requirement group. Interfaces are shown through the parts that they join, not by package.
+
+## 12 Views of the top level
+The system has 11 subsystems and 33 connections between them, and the context has 9 elements and 19 interfaces: too many for one readable picture. The top level is shown in views by meaning; each view has at most 12 elements and about 10 lines, every connection is in at least one view, and a subsystem opens (drill-down) to its own structure diagram. Interfaces are drawn through the parts they join and carry their usage name as the label. Names below are the interface usages in `Context::EditorContext` and `SystemStructure::SysMLEditor`.
+
+Context (first diagram of the model; the title says which view):
+| View | Elements | Lines (interface usages) |
+|---|---|---|
+| C1 Who uses the editor | SysMLEditor, Modeler, AiAgent, CiPipeline, ReleaseInstaller, Maintainer, VsCode (7) | modelerWorkbench, workbenchUse, galleryBrowsing, agentToolChannel, agentCommandLine, ciCommandLine, releaseInstallation, ciReleaseInstallation, galleryAdding (9) |
+| C2 What the editor depends on | SysMLEditor, VsCode, WorkspaceFiles, GitHub, Maintainer (5) | vsCodeExtensionApi, markdownPreviewApi, extensionInstallation, fileAccessExtensionHost, fileAccessLanguageServer, fileAccessCli, workflowHosting, releaseDownload, pagesHosting, releaseTrigger (10) |
+
+System (second diagram of the model, then one per view; the first shows the 11 subsystems as nodes without lines and is the entry to the views):
+| View | Elements | Lines (interface usages) |
+|---|---|---|
+| S1 Text, server and command line | ExtensionHost, LanguageServer, Cli, RustCore, SysmlPhysical (5) | languageServerProtocol, commandLineInvocation, cliCoreCalls, cliServerCalls, cliPhysicalCalls, serverCoreCalls, serverPhysicalCalls, physicalCoreCalls (8) |
+| S2 Pages that draw | ExtensionHost, DiagramWebview, RequirementsWebview, MarkdownPreview, WebViewer, Cli (6) | diagramPageMessages, requirementsPageMessages, previewDiagramResolution, previewDrawing, webpageHelpers, viewerModelReading, viewerPreviewResolution, viewerDrawing, viewerCommandLineInvocation (9) |
+| S3 Agents | McpServer, ExtensionHost, Cli, LanguageServer, RustCore, SysmlPhysical, DiagramWebview, RequirementsWebview (8) | bridgeCommandHosting, bridgeCoreCalls, bridgePhysicalCalls, localSocketProtocol, agentToolHosting, uiGestureContract, requirementsGestureContract (7) |
+| S4 Build, release and gallery | BuildRelease, ExtensionHost, DiagramWebview, RequirementsWebview, MarkdownPreview, WebViewer, Cli, McpServer (8) | extensionBundle, diagramPageBundle, requirementsPageBundle, previewPageBundle, viewerPageBundle, binaryBuild, buildCommandLineInvocation, toolContractReading, galleryPublishing (9) |
+Check for the one who draws: C1 and C2 together hold the 19 context interfaces (fileAccess* are three usages of one interface), S1 to S4 the 33 connections of SysMLEditor; a subsystem that appears in several views is the same node and opens the same structure diagram. A view is not cut into numbered parts; if an interface is added, it goes into the view whose meaning it has and a view that gets over 12 elements or 12 lines is split by meaning.
+Words (each is explained once, where the thing is defined): the gallery in `ContextInterfaces::GalleryBrowsing`, the bridge in `ContextInterfaces::AgentToolChannel`, the deploy pull request in `Context::Maintainer`, the envelope in `InterfacesL1::Envelope`, resolved in `InterfacesL1::ResolvedDiagram`; core, host, page and physical model in the part docs of `SysMLEditor`.

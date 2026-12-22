@@ -56,9 +56,9 @@ package ExtensionHostDiagramStructure {
         port previewDiagramResolution : ~PreviewDiagramResolutionPort;
         bind previewDiagramResolution = diagramState.previewDiagramResolution;
         bind previewDiagramResolution = diagramViewModel.previewDiagramResolution;
-        port viewerDataExport : ~ViewerDataExportPort;
-        bind viewerDataExport = diagramState.viewerDataExport;
-        bind viewerDataExport = diagramEditorPanel.viewerDataExport;
+        port viewerModelReading : ~ViewerModelReadingPort;
+        bind viewerModelReading = diagramState.viewerModelReading;
+        bind viewerModelReading = diagramEditorPanel.viewerModelReading;
         port agentToolHosting : ~AgentToolHostingPort;
         bind agentToolHosting = diagramAgentService.agentToolHosting;
         bind agentToolHosting = diagramEditorPanel.agentToolHosting;
@@ -94,7 +94,7 @@ package ExtensionHostDiagramStructure {
         port userQuestionsRequirementsEditor : ~UserQuestionsPort;
         port userQuestionsModelEditing : ~UserQuestionsPort;
         port diagramPageMessages : DiagramPageMessagesPort;
-        port viewerDataExport : ~ViewerDataExportPort;
+        port viewerModelReading : ~ViewerModelReadingPort;
         port agentToolHosting : ~AgentToolHostingPort;
         port modelerWorkbench : ~ModelerWorkbenchPort;
         port fileAccessExtensionHost : WorkspaceFileAccessPort;
@@ -169,7 +169,7 @@ package ExtensionHostDiagramStructure {
         port diagramChangeForcing : ~DiagramChangeForcingPort;
         port dodafDiagramBuilding : ~DodafDiagramBuildingPort;
         port previewDiagramResolution : ~PreviewDiagramResolutionPort;
-        port viewerDataExport : ~ViewerDataExportPort;
+        port viewerModelReading : ~ViewerModelReadingPort;
         port agentToolHosting : ~AgentToolHostingPort;
         port panelStateCalls : ~PanelStateCallsPort;
         port commandsStateCalls : ~CommandsStateCallsPort;

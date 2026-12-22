@@ -130,6 +130,14 @@ package SurfaceVscode {
             :>> menus = "view/item/context: edit@2.3 when view == sysmlModel && viewItem =~ /^sysmlElement(Redefinable)?$/; commandPalette: (no group) when false";
             :>> keybinding = "none";
         }
+        item 'sysml.tree.createRelationship' : VsCodeCommand {
+            doc /* Create Relationship…: command of the SysML category. */
+            :>> title = "Create Relationship…";
+            :>> category = "SysML";
+            :>> enablement = "always";
+            :>> menus = "view/item/context: edit@2.4 when view == sysmlModel && viewItem =~ /^sysmlElement(Redefinable)?$/; commandPalette: (no group) when false";
+            :>> keybinding = "none";
+        }
         item 'sysml.tree.editExpression' : VsCodeCommand {
             doc /* Edit Expression…: command of the SysML category. */
             :>> title = "Edit Expression…";
@@ -170,15 +178,20 @@ package SurfaceVscode {
             :>> menus = "view/item/context: edit@2.96 when view == sysmlModel && viewItem =~ /^sysmlElement(Redefinable)?$/";
             :>> keybinding = "none";
         }
-        item 'sysml.tree.createRelationship' : VsCodeCommand {
-            doc /* Create Relationship…: command of the SysML category. */
-            :>> title = "Create Relationship…";
-            :>> category = "SysML";
-            :>> enablement = "always";
-            :>> menus = "view/item/context: edit@2.4 when view == sysmlModel && viewItem =~ /^sysmlElement(Redefinable)?$/; commandPalette: (no group) when false";
-            :>> keybinding = "none";
-        }
-        dependency from 'sysml.tree.createRelationship' to FnExtensionHost::Actions::CreateRelationshipFromTree;
+        dependency from 'sysml.tree.addChild' to FnExtensionHost::Applying::AddChildCommand;
+        dependency from 'sysml.tree.rename' to FnExtensionHost::Applying::RenameElementCommand;
+        dependency from 'sysml.findReplace' to FnExtensionHost::Applying::FindReplaceCommand;
+        dependency from 'sysml.tree.convert' to FnExtensionHost::Applying::ConvertKindCommand;
+        dependency from 'sysml.tree.redefine' to FnExtensionHost::Applying::RedefineFeatureCommand;
+        dependency from 'sysml.tree.replaceReference' to FnExtensionHost::Applying::ReplaceReferenceCommand;
+        dependency from 'sysml.tree.setType' to FnExtensionHost::Applying::SetTypeCommand;
+        dependency from 'sysml.tree.reverse' to FnExtensionHost::Applying::ReverseRelationshipCommand;
+        dependency from 'sysml.tree.createRelationship' to FnExtensionHost::Applying::CreateRelationshipCommand;
+        dependency from 'sysml.tree.editExpression' to FnExtensionHost::Applying::EditExpressionCommand;
+        dependency from 'sysml.tree.duplicate' to FnExtensionHost::Applying::DuplicateElementsCommand;
+        dependency from 'sysml.tree.delete' to FnExtensionHost::Applying::DeleteElementCommand;
+        dependency from 'sysml.tree.exportPackage' to FnExtensionHost::Applying::ExportPackageCommand;
+        dependency from 'sysml.tree.importPackage' to FnExtensionHost::Applying::ImportPackageCommand;
     }
     item def VsCodeTreeCommands {
         doc /* Commands of the Model tree and its search: files, folders, libraries, navigation and search. */
@@ -287,13 +300,23 @@ package SurfaceVscode {
             :>> menus = "view/title: navigation@102 when view == sysmlModel && sysml.searchActive";
             :>> keybinding = "none";
         }
+        dependency from 'sysml.tree.newFile' to FnExtensionHost::ViewCommands::StartNewFileOrFolder;
         dependency from 'sysml.tree.newFile' to FnExtensionHost::Actions::CreateFileOrFolder;
+        dependency from 'sysml.tree.newFolder' to FnExtensionHost::ViewCommands::StartNewFileOrFolder;
         dependency from 'sysml.tree.newFolder' to FnExtensionHost::Actions::CreateFileOrFolder;
+        dependency from 'sysml.tree.newFromTemplate' to FnExtensionHost::Applying::NewFromTemplateCommand;
+        dependency from 'sysml.tree.newFromTemplate' to FnExtensionHost::Actions::OfferFileTemplates;
+        dependency from 'sysml.tree.deleteFile' to FnExtensionHost::Applying::DeleteFileCommand;
         dependency from 'sysml.libraries.addFolder' to FnExtensionHost::Actions::AddLibraryFolder;
+        dependency from 'sysml.tree.refresh' to FnExtensionHost::ViewCommands::RefreshModel;
         dependency from 'sysml.tree.refresh' to FnExtensionHost::Tree::RefreshModelTree;
-        dependency from 'sysml.tree.changeView' to FnExtensionHost::Tree::BuildModelTree;
+        dependency from 'sysml.tree.changeView' to FnExtensionHost::ViewCommands::ChangeModelViewFilter;
         dependency from 'sysml.goToDefinition' to FnExtensionHost::ViewCommands::OpenElementSource;
         dependency from 'sysml.tree.openRelated' to FnExtensionHost::ViewCommands::OpenElementSource;
+        dependency from 'sysml.searchUnder' to FnExtensionHost::ViewCommands::SearchWithinElement;
+        dependency from 'sysml.search.next' to FnExtensionHost::ViewCommands::StepSearchResults;
+        dependency from 'sysml.search.previous' to FnExtensionHost::ViewCommands::StepSearchResults;
+        dependency from 'sysml.tree.clearSearch' to FnExtensionHost::ViewCommands::ClearSearch;
     }
     item def VsCodeDiagramFileCommands {
         doc /* Commands that create, open, navigate, save and build diagrams, and that act on the model from the open diagram. */
@@ -421,17 +444,26 @@ package SurfaceVscode {
         dependency from 'sysml.newDiagram' to FnExtensionHostDiagram::DiagramEditing::CreateNewDiagram;
         dependency from 'sysml.showInDiagram' to FnExtensionHostDiagram::DiagramEditing::ShowInDiagram;
         dependency from 'sysml.shownIn' to FnExtensionHostDiagram::DiagramEditing::ShowInDiagram;
-        dependency from 'sysml.addToActiveDiagram' to FnExtensionHostDiagram::State::CreateDiagramFromModel;
+        dependency from 'sysml.shownIn' to FnExtensionHostDiagram::State::FindWhereElementIsShown;
+        dependency from 'sysml.addToActiveDiagram' to FnExtensionHostDiagram::DiagramEditing::AddElementsToDiagram;
         dependency from 'sysml.diagrams.build' to FnExtensionHostDiagram::DiagramEditing::BuildDiagramsCommand;
         dependency from 'sysml.diagram.openInside' to FnExtensionHostDiagram::DiagramEditing::NavigateDrillDown;
         dependency from 'sysml.diagram.goUp' to FnExtensionHostDiagram::DiagramEditing::NavigateDrillDown;
         dependency from 'sysml.diagram.back' to FnExtensionHostDiagram::DiagramEditing::NavigateDrillDown;
+        dependency from 'sysml.diagram.back' to FnExtensionHostDiagram::DiagramEditing::NavigateDiagramHistory;
         dependency from 'sysml.diagram.forward' to FnExtensionHostDiagram::DiagramEditing::NavigateDrillDown;
+        dependency from 'sysml.diagram.forward' to FnExtensionHostDiagram::DiagramEditing::NavigateDiagramHistory;
+        dependency from 'sysml.diagram.autoLayout' to FnExtensionHostDiagram::DiagramEditing::RunDiagramPageCommand;
         dependency from 'sysml.diagram.autoLayout' to FnDiagramWebview::Placement::LayoutDiagramNodes;
+        dependency from 'sysml.diagram.saveImage' to FnExtensionHostDiagram::DiagramEditing::SaveDiagramAsImage;
         dependency from 'sysml.diagram.saveImage' to FnDiagramWebview::Drawing::ExportDiagramImage;
+        dependency from 'sysml.diagram.copyImage' to FnExtensionHostDiagram::DiagramEditing::SaveDiagramAsImage;
         dependency from 'sysml.diagram.copyImage' to FnDiagramWebview::Drawing::ExportDiagramImage;
+        dependency from 'sysml.diagram.duplicate' to FnExtensionHost::Applying::DuplicateDiagramSelectionCommand;
         dependency from 'sysml.diagram.duplicate' to FnExtensionHostDiagram::DiagramEditing::DuplicateDiagramSelection;
+        dependency from 'sysml.diagram.deleteImpact' to FnExtensionHost::Applying::ShowDeleteImpactCommand;
         dependency from 'sysml.diagram.deleteImpact' to FnExtensionHostDiagram::DiagramEditing::DeleteDiagramSelectionFromModel;
+        dependency from 'sysml.diagram.deleteFromModel' to FnExtensionHost::Applying::DeleteFromModelCommand;
         dependency from 'sysml.diagram.deleteFromModel' to FnExtensionHostDiagram::DiagramEditing::DeleteDiagramSelectionFromModel;
     }
     item def VsCodeDiagramViewCommands {
@@ -509,14 +541,22 @@ package SurfaceVscode {
             :>> menus = "commandPalette: (no group) when sysml.diagramActive";
             :>> keybinding = "none";
         }
+        dependency from 'sysml.diagram.toggleSnap' to FnExtensionHostDiagram::DiagramEditing::RunDiagramPageCommand;
         dependency from 'sysml.diagram.toggleSnap' to FnDiagramWebview::Page::HandleHostMessages;
+        dependency from 'sysml.diagram.toggleHelperLines' to FnExtensionHostDiagram::DiagramEditing::RunDiagramPageCommand;
         dependency from 'sysml.diagram.toggleHelperLines' to FnDiagramWebview::Page::HandleHostMessages;
+        dependency from 'sysml.diagram.toggleFocus' to FnExtensionHostDiagram::DiagramEditing::RunDiagramPageCommand;
         dependency from 'sysml.diagram.toggleFocus' to FnDiagramWebview::Drawing::FocusOnSelection;
+        dependency from 'sysml.diagram.toggleZoomDetail' to FnExtensionHostDiagram::DiagramEditing::RunDiagramPageCommand;
         dependency from 'sysml.diagram.toggleZoomDetail' to FnDiagramWebview::Drawing::ReduceDetailWhenZoomedOut;
+        dependency from 'sysml.diagram.togglePalette' to FnExtensionHostDiagram::DiagramEditing::RunDiagramPageCommand;
         dependency from 'sysml.diagram.togglePalette' to FnDiagramWebview::Page::HandleHostMessages;
+        dependency from 'sysml.diagram.toggleProperties' to FnExtensionHostDiagram::DiagramEditing::RunDiagramPageCommand;
         dependency from 'sysml.diagram.toggleProperties' to FnDiagramWebview::Page::HandleHostMessages;
+        dependency from 'sysml.diagram.showShortcuts' to FnExtensionHostDiagram::DiagramEditing::RunDiagramPageCommand;
         dependency from 'sysml.diagram.showShortcuts' to FnDiagramWebview::Page::HandleHostMessages;
-        dependency from 'sysml.diagram.toggleLegend' to FnExtensionHostDiagram::DiagramEditing::RunDiagramMenuCommand;
+        dependency from 'sysml.diagram.toggleLegend' to FnExtensionHostDiagram::DiagramEditing::ToggleLegendAndSwimlanes;
+        dependency from 'sysml.diagram.toggleSwimlanes' to FnExtensionHostDiagram::DiagramEditing::ToggleLegendAndSwimlanes;
         dependency from 'sysml.diagram.toggleSwimlanes' to FnDiagramWebview::Drawing::DrawSwimlanes;
     }
     item def VsCodeDiagramVisibilityCommands {
@@ -682,26 +722,26 @@ package SurfaceVscode {
             :>> menus = "commandPalette: (no group) when sysml.diagramActive";
             :>> keybinding = "none";
         }
-        dependency from 'sysml.diagram.showHideParts' to FnExtensionHostDiagram::DiagramEditing::RunDiagramMenuCommand;
-        dependency from 'sysml.diagram.displayRelated' to FnExtensionHostDiagram::DiagramEditing::RunDiagramMenuCommand;
-        dependency from 'sysml.diagram.styleNodes' to FnExtensionHostDiagram::DiagramEditing::RunDiagramMenuCommand;
-        dependency from 'sysml.diagram.setFrame' to FnExtensionHostDiagram::DiagramEditing::RunDiagramMenuCommand;
-        dependency from 'sysml.diagram.setLegend' to FnExtensionHostDiagram::DiagramEditing::RunDiagramMenuCommand;
-        dependency from 'sysml.diagram.setBanner' to FnExtensionHostDiagram::DiagramEditing::RunDiagramMenuCommand;
-        dependency from 'sysml.diagram.hideNodes' to FnExtensionHostDiagram::DiagramEditing::RunDiagramMenuCommand;
-        dependency from 'sysml.diagram.fadeNodes' to FnExtensionHostDiagram::DiagramEditing::RunDiagramMenuCommand;
-        dependency from 'sysml.diagram.unfadeNodes' to FnExtensionHostDiagram::DiagramEditing::RunDiagramMenuCommand;
-        dependency from 'sysml.diagram.pinNodes' to FnExtensionHostDiagram::DiagramEditing::RunDiagramMenuCommand;
-        dependency from 'sysml.diagram.unpinNodes' to FnExtensionHostDiagram::DiagramEditing::RunDiagramMenuCommand;
-        dependency from 'sysml.diagram.showHiddenNodes' to FnExtensionHostDiagram::DiagramEditing::RunDiagramMenuCommand;
-        dependency from 'sysml.diagram.hideContent' to FnExtensionHostDiagram::DiagramEditing::RunDiagramMenuCommand;
-        dependency from 'sysml.diagram.showValuedContent' to FnExtensionHostDiagram::DiagramEditing::RunDiagramMenuCommand;
-        dependency from 'sysml.diagram.resetContent' to FnExtensionHostDiagram::DiagramEditing::RunDiagramMenuCommand;
-        dependency from 'sysml.diagram.filterNodes' to FnExtensionHostDiagram::DiagramEditing::RunDiagramMenuCommand;
-        dependency from 'sysml.diagram.exposePackage' to FnExtensionHostDiagram::DiagramEditing::RunDiagramMenuCommand;
-        dependency from 'sysml.diagram.displayPaths' to FnExtensionHostDiagram::DiagramEditing::RunDiagramMenuCommand;
-        dependency from 'sysml.diagram.toggleIcons' to FnExtensionHostDiagram::DiagramEditing::RunDiagramMenuCommand;
-        dependency from 'sysml.diagram.toggleInherited' to FnExtensionHostDiagram::DiagramEditing::RunDiagramMenuCommand;
+        dependency from 'sysml.diagram.showHideParts' to FnExtensionHostDiagram::DiagramEditing::ApplyNodeCommand;
+        dependency from 'sysml.diagram.displayRelated' to FnExtensionHostDiagram::DiagramEditing::ApplyNodeCommand;
+        dependency from 'sysml.diagram.styleNodes' to FnExtensionHostDiagram::DiagramEditing::StyleDiagramNodes;
+        dependency from 'sysml.diagram.setFrame' to FnExtensionHostDiagram::DiagramEditing::StyleDiagramNodes;
+        dependency from 'sysml.diagram.setLegend' to FnExtensionHostDiagram::DiagramEditing::StyleDiagramNodes;
+        dependency from 'sysml.diagram.setBanner' to FnExtensionHostDiagram::DiagramEditing::StyleDiagramNodes;
+        dependency from 'sysml.diagram.hideNodes' to FnExtensionHostDiagram::DiagramEditing::ControlNodeVisibility;
+        dependency from 'sysml.diagram.fadeNodes' to FnExtensionHostDiagram::DiagramEditing::ControlNodeVisibility;
+        dependency from 'sysml.diagram.unfadeNodes' to FnExtensionHostDiagram::DiagramEditing::ControlNodeVisibility;
+        dependency from 'sysml.diagram.pinNodes' to FnExtensionHostDiagram::DiagramEditing::ControlNodeVisibility;
+        dependency from 'sysml.diagram.unpinNodes' to FnExtensionHostDiagram::DiagramEditing::ControlNodeVisibility;
+        dependency from 'sysml.diagram.showHiddenNodes' to FnExtensionHostDiagram::DiagramEditing::ControlNodeVisibility;
+        dependency from 'sysml.diagram.hideContent' to FnExtensionHostDiagram::DiagramEditing::ControlNodeVisibility;
+        dependency from 'sysml.diagram.showValuedContent' to FnExtensionHostDiagram::DiagramEditing::ControlNodeVisibility;
+        dependency from 'sysml.diagram.resetContent' to FnExtensionHostDiagram::DiagramEditing::ControlNodeVisibility;
+        dependency from 'sysml.diagram.filterNodes' to FnExtensionHostDiagram::DiagramEditing::ControlNodeVisibility;
+        dependency from 'sysml.diagram.exposePackage' to FnExtensionHostDiagram::DiagramEditing::ControlNodeVisibility;
+        dependency from 'sysml.diagram.displayPaths' to FnExtensionHostDiagram::DiagramEditing::ControlNodeVisibility;
+        dependency from 'sysml.diagram.toggleIcons' to FnExtensionHostDiagram::DiagramEditing::ControlNodeVisibility;
+        dependency from 'sysml.diagram.toggleInherited' to FnExtensionHostDiagram::DiagramEditing::ControlNodeVisibility;
     }
     item def VsCodeDiagramGroupCommands {
         doc /* Commands that group nodes for layout, select alike nodes and copy and paste nodes. */
@@ -794,15 +834,15 @@ package SurfaceVscode {
             :>> menus = "view/item/context: 3_clipboard@10 when view == sysmlDiagramOutline && viewItem == sysmlOutlineNode; commandPalette: (no group) when sysml.diagramActive";
             :>> keybinding = "none";
         }
-        dependency from 'sysml.diagram.groupForLayout' to FnExtensionHostDiagram::DiagramEditing::RunDiagramMenuCommand;
-        dependency from 'sysml.diagram.addToGroup' to FnExtensionHostDiagram::DiagramEditing::RunDiagramMenuCommand;
-        dependency from 'sysml.diagram.removeFromGroup' to FnExtensionHostDiagram::DiagramEditing::RunDiagramMenuCommand;
-        dependency from 'sysml.diagram.ungroup' to FnExtensionHostDiagram::DiagramEditing::RunDiagramMenuCommand;
-        dependency from 'sysml.diagram.renameGroup' to FnExtensionHostDiagram::DiagramEditing::RunDiagramMenuCommand;
-        dependency from 'sysml.diagram.setGroupLayout' to FnExtensionHostDiagram::DiagramEditing::RunDiagramMenuCommand;
-        dependency from 'sysml.diagram.setLayoutStrategy' to FnExtensionHostDiagram::DiagramEditing::RunDiagramMenuCommand;
-        dependency from 'sysml.diagram.selectSameKind' to FnExtensionHostDiagram::DiagramEditing::RunDiagramMenuCommand;
-        dependency from 'sysml.diagram.selectSameOwner' to FnExtensionHostDiagram::DiagramEditing::RunDiagramMenuCommand;
+        dependency from 'sysml.diagram.groupForLayout' to FnExtensionHostDiagram::DiagramEditing::ManageLayoutGroups;
+        dependency from 'sysml.diagram.addToGroup' to FnExtensionHostDiagram::DiagramEditing::ManageLayoutGroups;
+        dependency from 'sysml.diagram.removeFromGroup' to FnExtensionHostDiagram::DiagramEditing::ManageLayoutGroups;
+        dependency from 'sysml.diagram.ungroup' to FnExtensionHostDiagram::DiagramEditing::ManageLayoutGroups;
+        dependency from 'sysml.diagram.renameGroup' to FnExtensionHostDiagram::DiagramEditing::ManageLayoutGroups;
+        dependency from 'sysml.diagram.setGroupLayout' to FnExtensionHostDiagram::DiagramEditing::ManageLayoutGroups;
+        dependency from 'sysml.diagram.setLayoutStrategy' to FnExtensionHostDiagram::DiagramEditing::ManageLayoutGroups;
+        dependency from 'sysml.diagram.selectSameKind' to FnExtensionHostDiagram::DiagramEditing::ControlNodeVisibility;
+        dependency from 'sysml.diagram.selectSameOwner' to FnExtensionHostDiagram::DiagramEditing::ControlNodeVisibility;
         dependency from 'sysml.diagram.copyNodes' to FnExtensionHostDiagram::DiagramEditing::CopyPasteDiagramNodes;
         dependency from 'sysml.diagram.pasteNodes' to FnExtensionHostDiagram::DiagramEditing::CopyPasteDiagramNodes;
     }
@@ -921,19 +961,33 @@ package SurfaceVscode {
             :>> menus = "commandPalette: (no group) when sysml.diagramActive";
             :>> keybinding = "none";
         }
+        dependency from 'sysml.diagram.alignLeft' to FnExtensionHostDiagram::DiagramEditing::RunDiagramPageCommand;
         dependency from 'sysml.diagram.alignLeft' to FnDiagramWebview::PointerGestures::AlignAndArrangeNodes;
+        dependency from 'sysml.diagram.alignRight' to FnExtensionHostDiagram::DiagramEditing::RunDiagramPageCommand;
         dependency from 'sysml.diagram.alignRight' to FnDiagramWebview::PointerGestures::AlignAndArrangeNodes;
+        dependency from 'sysml.diagram.alignTop' to FnExtensionHostDiagram::DiagramEditing::RunDiagramPageCommand;
         dependency from 'sysml.diagram.alignTop' to FnDiagramWebview::PointerGestures::AlignAndArrangeNodes;
+        dependency from 'sysml.diagram.alignBottom' to FnExtensionHostDiagram::DiagramEditing::RunDiagramPageCommand;
         dependency from 'sysml.diagram.alignBottom' to FnDiagramWebview::PointerGestures::AlignAndArrangeNodes;
+        dependency from 'sysml.diagram.alignCenter' to FnExtensionHostDiagram::DiagramEditing::RunDiagramPageCommand;
         dependency from 'sysml.diagram.alignCenter' to FnDiagramWebview::PointerGestures::AlignAndArrangeNodes;
+        dependency from 'sysml.diagram.alignMiddle' to FnExtensionHostDiagram::DiagramEditing::RunDiagramPageCommand;
         dependency from 'sysml.diagram.alignMiddle' to FnDiagramWebview::PointerGestures::AlignAndArrangeNodes;
+        dependency from 'sysml.diagram.distributeHorizontally' to FnExtensionHostDiagram::DiagramEditing::RunDiagramPageCommand;
         dependency from 'sysml.diagram.distributeHorizontally' to FnDiagramWebview::PointerGestures::AlignAndArrangeNodes;
+        dependency from 'sysml.diagram.distributeVertically' to FnExtensionHostDiagram::DiagramEditing::RunDiagramPageCommand;
         dependency from 'sysml.diagram.distributeVertically' to FnDiagramWebview::PointerGestures::AlignAndArrangeNodes;
+        dependency from 'sysml.diagram.arrangeRow' to FnExtensionHostDiagram::DiagramEditing::RunDiagramPageCommand;
         dependency from 'sysml.diagram.arrangeRow' to FnDiagramWebview::PointerGestures::AlignAndArrangeNodes;
+        dependency from 'sysml.diagram.arrangeColumn' to FnExtensionHostDiagram::DiagramEditing::RunDiagramPageCommand;
         dependency from 'sysml.diagram.arrangeColumn' to FnDiagramWebview::PointerGestures::AlignAndArrangeNodes;
+        dependency from 'sysml.diagram.arrangeGrid' to FnExtensionHostDiagram::DiagramEditing::RunDiagramPageCommand;
         dependency from 'sysml.diagram.arrangeGrid' to FnDiagramWebview::PointerGestures::AlignAndArrangeNodes;
+        dependency from 'sysml.diagram.sameWidth' to FnExtensionHostDiagram::DiagramEditing::RunDiagramPageCommand;
         dependency from 'sysml.diagram.sameWidth' to FnDiagramWebview::PointerGestures::AlignAndArrangeNodes;
+        dependency from 'sysml.diagram.sameHeight' to FnExtensionHostDiagram::DiagramEditing::RunDiagramPageCommand;
         dependency from 'sysml.diagram.sameHeight' to FnDiagramWebview::PointerGestures::AlignAndArrangeNodes;
+        dependency from 'sysml.diagram.sameSize' to FnExtensionHostDiagram::DiagramEditing::RunDiagramPageCommand;
         dependency from 'sysml.diagram.sameSize' to FnDiagramWebview::PointerGestures::AlignAndArrangeNodes;
     }
     item def VsCodeDiagramAspectCommands {
@@ -971,10 +1025,10 @@ package SurfaceVscode {
             :>> menus = "commandPalette: (no group) when sysml.diagramActive";
             :>> keybinding = "none";
         }
-        dependency from 'sysml.diagram.saveAspect' to FnExtensionHostDiagram::DiagramEditing::RunDiagramMenuCommand;
-        dependency from 'sysml.diagram.applyAspect' to FnExtensionHostDiagram::DiagramEditing::RunDiagramMenuCommand;
-        dependency from 'sysml.diagram.clearAspect' to FnExtensionHostDiagram::DiagramEditing::RunDiagramMenuCommand;
-        dependency from 'sysml.diagram.deleteAspect' to FnExtensionHostDiagram::DiagramEditing::RunDiagramMenuCommand;
+        dependency from 'sysml.diagram.saveAspect' to FnExtensionHostDiagram::DiagramEditing::ManageDiagramAspects;
+        dependency from 'sysml.diagram.applyAspect' to FnExtensionHostDiagram::DiagramEditing::ManageDiagramAspects;
+        dependency from 'sysml.diagram.clearAspect' to FnExtensionHostDiagram::DiagramEditing::ManageDiagramAspects;
+        dependency from 'sysml.diagram.deleteAspect' to FnExtensionHostDiagram::DiagramEditing::ManageDiagramAspects;
     }
     item def VsCodeProjectCommands {
         doc /* Commands that set up a project and format it. */
@@ -1005,7 +1059,7 @@ package SurfaceVscode {
         }
         dependency from 'sysml.initProject' to FnExtensionHost::Server::InitialiseProjectCommand;
         dependency from 'sysml.formatProject' to FnExtensionHost::Requests::FormatProjectCommand;
-        dependency from 'sysml.listUnformattedFiles' to FnExtensionHost::Requests::FormatProjectCommand;
+        dependency from 'sysml.listUnformattedFiles' to FnExtensionHost::Requests::ListUnformattedFiles;
     }
     item def VsCodeRequirementsAndDodafCommands {
         doc /* Commands that open the requirements editor and its tables and that add libraries and generate the DoDAF document. */
@@ -1059,9 +1113,11 @@ package SurfaceVscode {
             :>> keybinding = "none";
         }
         dependency from 'sysml.openRequirementsEditor' to FnExtensionHost::Editor::OpenRequirementsEditor;
-        dependency from 'sysml.openConfigurationsTable' to FnExtensionHost::Editor::OpenRequirementsEditor;
-        dependency from 'sysml.dodaf.generate' to FnExtensionHost::Generation::GenerateDodafDocument;
+        dependency from 'sysml.openConfigurationsTable' to FnExtensionHost::Editor::OpenConfigurationsTable;
+        dependency from 'sysml.copyDocumentAnnotations' to FnExtensionHost::Editor::CopyDocumentAnnotations;
+        dependency from 'sysml.dodaf.generate' to FnExtensionHost::Generation::RunGenerateCommand;
         dependency from 'sysml.dodaf.addLibrary' to FnExtensionHost::Generation::AddDodafLibrary;
+        dependency from 'sysml.nasaSe.addLibrary' to FnExtensionHost::Generation::AddNasaSeLibrary;
     }
     item def VsCodeProjectSettings {
         doc /* Settings of the server, the files of the model, libraries and the project manifest. */
@@ -1097,10 +1153,11 @@ package SurfaceVscode {
         }
         dependency from 'sysml.server.path' to FnExtensionHost::Server::LocateServerBinary;
         dependency from 'sysml.exclude' to FnExtensionHost::Requests::SelectModelFiles;
-        dependency from 'sysml.libraryPaths' to FnExtensionHost::Requests::SelectModelFiles;
-        dependency from 'sysml.project.ignoreManifest' to FnExtensionHost::Requests::SelectModelFiles;
-        dependency from 'sysml.project.separateModels' to FnExtensionHost::Requests::SelectModelFiles;
+        dependency from 'sysml.libraryPaths' to FnExtensionHost::Server::PassServerOptions;
+        dependency from 'sysml.project.ignoreManifest' to FnExtensionHost::Server::PassServerOptions;
+        dependency from 'sysml.project.separateModels' to FnExtensionHost::Server::PassServerOptions;
         dependency from 'sysml.libraries.folders' to FnExtensionHost::Actions::AddLibraryFolder;
+        dependency from 'sysml.libraries.folders' to FnExtensionHost::Tree::HideLibraryContent;
     }
     item def VsCodeLanguageSettings {
         doc /* Settings of the editor features of the language server: inlay hints. */
@@ -1168,7 +1225,7 @@ package SurfaceVscode {
             :>> type = "number";
             :>> defaultValue = "1";
         }
-        dependency from 'sysml.diagram.imageTheme' to FnExtensionHostDiagram::DiagramEditing::OpenDiagramEditor;
+        dependency from 'sysml.diagram.imageTheme' to FnExtensionHostDiagram::DiagramEditing::SaveDiagramAsImage;
         dependency from 'sysml.diagram.quickHandles' to FnExtensionHostDiagram::DiagramEditing::CreateNewDiagram;
         dependency from 'sysml.diagram.zoomDetail' to FnExtensionHostDiagram::DiagramEditing::OpenDiagramEditor;
         dependency from 'sysml.diagram.focusSelected' to FnExtensionHostDiagram::DiagramEditing::OpenDiagramEditor;
@@ -1235,16 +1292,27 @@ package SurfaceVscode {
             :>> defaultValue = "false";
         }
         dependency from 'sysml.tree.sort' to FnExtensionHost::Tree::BuildModelTree;
+        dependency from 'sysml.tree.sort' to FnExtensionHost::Tree::FilterModelTree;
         dependency from 'sysml.tree.qualifiedNames' to FnExtensionHost::Tree::BuildModelTree;
+        dependency from 'sysml.tree.qualifiedNames' to FnExtensionHost::Tree::FilterModelTree;
         dependency from 'sysml.tree.relations' to FnExtensionHost::Tree::BuildModelTree;
+        dependency from 'sysml.tree.relations' to FnExtensionHost::Tree::FilterModelTree;
         dependency from 'sysml.tree.structure' to FnExtensionHost::Tree::BuildModelTree;
+        dependency from 'sysml.tree.structure' to FnExtensionHost::Tree::FilterModelTree;
         dependency from 'sysml.tree.selectInDiagrams' to FnExtensionHost::Tree::BuildModelTree;
+        dependency from 'sysml.tree.selectInDiagrams' to FnExtensionHost::Tree::FilterModelTree;
         dependency from 'sysml.tree.showMemberships' to FnExtensionHost::Tree::BuildModelTree;
+        dependency from 'sysml.tree.showMemberships' to FnExtensionHost::Tree::FilterModelTree;
         dependency from 'sysml.tree.showStandardLibraries' to FnExtensionHost::Tree::BuildModelTree;
+        dependency from 'sysml.tree.showStandardLibraries' to FnExtensionHost::Tree::FilterModelTree;
         dependency from 'sysml.tree.showUserLibraries' to FnExtensionHost::Tree::BuildModelTree;
+        dependency from 'sysml.tree.showUserLibraries' to FnExtensionHost::Tree::FilterModelTree;
         dependency from 'sysml.tree.showRootNamespaces' to FnExtensionHost::Tree::BuildModelTree;
-        dependency from 'sysml.tree.followCursor' to FnExtensionHostDiagram::DiagramEditing::ShowInDiagram;
+        dependency from 'sysml.tree.showRootNamespaces' to FnExtensionHost::Tree::FilterModelTree;
+        dependency from 'sysml.tree.followCursor' to FnExtensionHost::Tree::FollowCursorInTree;
+        dependency from 'sysml.tree.followCursor' to FnExtensionHostDiagram::DiagramEditing::FollowSelectionIntoTree;
         dependency from 'sysml.tree.expressionInternals' to FnExtensionHost::Tree::BuildModelTree;
+        dependency from 'sysml.tree.expressionInternals' to FnExtensionHost::Tree::FilterModelTree;
     }
     item def VsCodeAgentSettings {
         doc /* Settings that let agents use and drive the editor. */
@@ -1265,8 +1333,9 @@ package SurfaceVscode {
             :>> defaultValue = "false";
         }
         dependency from 'sysml.agent.channels' to FnMcpServer::AgentHosting::RegisterAgentChannels;
-        dependency from 'sysml.agent.tutor' to FnMcpServer::UiTools::GuideUser;
+        dependency from 'sysml.agent.tutor' to FnMcpServer::UiTools::GateUiControl;
         dependency from 'sysml.agent.uiControl' to FnMcpServer::AgentHosting::DriveEditorUi;
+        dependency from 'sysml.agent.uiControl' to FnMcpServer::UiTools::GateUiControl;
     }
     item def VsCodeViews {
         doc /* The views of the SysML activity bar, the container that holds them and the text of an empty view. */
@@ -1317,11 +1386,12 @@ package SurfaceVscode {
             :>> container = "sysml";
             :>> condition = "workspaceFolderCount == 0";
         }
+        dependency from 'sysmlSearch' to FnExtensionHost::Sidebar::SearchTree;
         dependency from 'sysmlModel' to FnExtensionHost::Tree::BuildModelTree;
         dependency from 'sysmlDiagramOutline' to FnExtensionHost::Sidebar::ShowDiagramOutline;
         dependency from 'sysmlProperties' to FnExtensionHost::Sidebar::ShowPropertiesPanel;
-        dependency from 'sysml' to FnExtensionHost::Lifecycle::ActivateExtension;
-        dependency from 'viewsWelcome sysmlModel' to FnExtensionHost::Lifecycle::ActivateExtension;
+        dependency from 'sysml' to FnExtensionHost::Lifecycle::DeclareContributions;
+        dependency from 'viewsWelcome sysmlModel' to FnExtensionHost::Lifecycle::DeclareContributions;
     }
     item def VsCodeEditors {
         doc /* The custom editors of the extension. */
@@ -1457,21 +1527,21 @@ package SurfaceVscode {
             :>> commands = "sysml.tree.newFile when view == sysmlModel && sysml.treeFilter != diagrams [1]; sysml.tree.newFolder when view == sysmlModel && sysml.treeFilter != diagrams [2]; sysml.tree.refresh when view == sysmlModel [3]; sysml.tree.changeView when view == sysmlModel [101]; sysml.search.previous when view == sysmlModel && sysml.searchActive [103]; sysml.search.next when view == sysmlModel && sysml.searchActive [104]; sysml.tree.clearSearch when view == sysmlModel && sysml.searchActive [102]";
             :>> conditions = "view == sysmlModel | view == sysmlModel && sysml.searchActive | view == sysmlModel && sysml.treeFilter != diagrams";
         }
-        dependency from 'editor/title navigation' to FnExtensionHost::Lifecycle::ActivateExtension;
-        dependency from 'view/item/context 1_diagram' to FnExtensionHost::Lifecycle::ActivateExtension;
-        dependency from 'view/item/context 2_select' to FnExtensionHost::Lifecycle::ActivateExtension;
-        dependency from 'view/item/context 3_clipboard' to FnExtensionHost::Lifecycle::ActivateExtension;
-        dependency from 'view/item/context navigation' to FnExtensionHost::Lifecycle::ActivateExtension;
-        dependency from 'view/item/context diagram' to FnExtensionHost::Lifecycle::ActivateExtension;
-        dependency from 'view/item/context search' to FnExtensionHost::Lifecycle::ActivateExtension;
-        dependency from 'view/item/context edit' to FnExtensionHost::Lifecycle::ActivateExtension;
-        dependency from 'view/item/context library' to FnExtensionHost::Lifecycle::ActivateExtension;
-        dependency from 'view/item/context requirements' to FnExtensionHost::Lifecycle::ActivateExtension;
-        dependency from 'commandPalette (no group)' to FnExtensionHost::Lifecycle::ActivateExtension;
-        dependency from 'explorer/context navigation' to FnExtensionHost::Lifecycle::ActivateExtension;
-        dependency from 'view/title 1_edit' to FnExtensionHost::Lifecycle::ActivateExtension;
-        dependency from 'view/title 2_format' to FnExtensionHost::Lifecycle::ActivateExtension;
-        dependency from 'view/title navigation' to FnExtensionHost::Lifecycle::ActivateExtension;
+        dependency from 'editor/title navigation' to FnExtensionHost::Lifecycle::DeclareContributions;
+        dependency from 'view/item/context 1_diagram' to FnExtensionHost::Lifecycle::DeclareContributions;
+        dependency from 'view/item/context 2_select' to FnExtensionHost::Lifecycle::DeclareContributions;
+        dependency from 'view/item/context 3_clipboard' to FnExtensionHost::Lifecycle::DeclareContributions;
+        dependency from 'view/item/context navigation' to FnExtensionHost::Lifecycle::DeclareContributions;
+        dependency from 'view/item/context diagram' to FnExtensionHost::Lifecycle::DeclareContributions;
+        dependency from 'view/item/context search' to FnExtensionHost::Lifecycle::DeclareContributions;
+        dependency from 'view/item/context edit' to FnExtensionHost::Lifecycle::DeclareContributions;
+        dependency from 'view/item/context library' to FnExtensionHost::Lifecycle::DeclareContributions;
+        dependency from 'view/item/context requirements' to FnExtensionHost::Lifecycle::DeclareContributions;
+        dependency from 'commandPalette (no group)' to FnExtensionHost::Lifecycle::DeclareContributions;
+        dependency from 'explorer/context navigation' to FnExtensionHost::Lifecycle::DeclareContributions;
+        dependency from 'view/title 1_edit' to FnExtensionHost::Lifecycle::DeclareContributions;
+        dependency from 'view/title 2_format' to FnExtensionHost::Lifecycle::DeclareContributions;
+        dependency from 'view/title navigation' to FnExtensionHost::Lifecycle::DeclareContributions;
     }
     item def VsCodeKeybindings {
         doc /* The keyboard shortcuts of the extension. */
@@ -1497,7 +1567,9 @@ package SurfaceVscode {
             :>> command = "sysml.diagram.deleteImpact";
             :>> condition = "sysml.diagramActive && activeCustomEditorId == sysml.diagram";
         }
-        dependency from 'alt+delete sysml.diagram.deleteImpact' to FnExtensionHostDiagram::DiagramEditing::DeleteDiagramSelectionFromModel;
+        dependency from 'f2 sysml.tree.rename' to FnExtensionHost::Applying::RenameElementCommand;
+        dependency from 'ctrl+d sysml.tree.duplicate' to FnExtensionHost::Applying::DuplicateElementsCommand;
+        dependency from 'alt+delete sysml.diagram.deleteImpact' to FnExtensionHost::Applying::ShowDeleteImpactCommand;
     }
     item def VsCodeLanguages {
         doc /* The languages and syntax grammars of the extension. */
@@ -1529,9 +1601,13 @@ package SurfaceVscode {
             :>> configuration = "./syntaxes/kerml.tmLanguage.json";
         }
         dependency from 'language sysml' to FnExtensionHost::Lifecycle::HighlightSyntax;
+        dependency from 'language sysml' to FnExtensionHost::Lifecycle::DeclareContributions;
         dependency from 'language kerml' to FnExtensionHost::Lifecycle::HighlightSyntax;
+        dependency from 'language kerml' to FnExtensionHost::Lifecycle::DeclareContributions;
         dependency from 'grammar source.sysml' to FnExtensionHost::Lifecycle::HighlightSyntax;
+        dependency from 'grammar source.sysml' to FnExtensionHost::Lifecycle::DeclareContributions;
         dependency from 'grammar source.kerml' to FnExtensionHost::Lifecycle::HighlightSyntax;
+        dependency from 'grammar source.kerml' to FnExtensionHost::Lifecycle::DeclareContributions;
     }
     item def VsCodeWalkthroughs {
         doc /* The guided walkthroughs of the Get Started page. */
@@ -1548,8 +1624,10 @@ package SurfaceVscode {
             :>> steps = "newDiagram: Create a diagram; place: Place an element; connect: Connect elements; save: Save the diagram";
             :>> stepCount = "4";
         }
-        dependency from 'sysml.firstSteps' to FnExtensionHost::Lifecycle::ActivateExtension;
-        dependency from 'sysml.diagramBasics' to FnExtensionHost::Lifecycle::ActivateExtension;
+        dependency from 'sysml.firstSteps' to FnExtensionHost::Lifecycle::OfferWalkthroughs;
+        dependency from 'sysml.firstSteps' to FnExtensionHost::Lifecycle::DeclareContributions;
+        dependency from 'sysml.diagramBasics' to FnExtensionHost::Lifecycle::OfferWalkthroughs;
+        dependency from 'sysml.diagramBasics' to FnExtensionHost::Lifecycle::DeclareContributions;
     }
     item def VsCodeOtherContributions {
         doc /* The contribution points that are not commands, settings, views or menus. */
@@ -1583,10 +1661,13 @@ package SurfaceVscode {
             :>> count = "4";
             :>> names = "workspaceContains:** /*.sysml; workspaceContains:** /*.kerml; onCustomEditor:sysml.diagram; onWebviewPanel:sysml.requirements";
         }
-        dependency from 'languageModelTools' to FnMcpServer::AgentHosting::RegisterAgentChannels;
-        dependency from 'mcpServerDefinitionProviders sysml.mcpServer' to FnMcpServer::AgentHosting::RegisterAgentChannels;
+        dependency from 'languageModelTools' to FnMcpServer::AgentHosting::ServeLanguageModelTools;
+        dependency from 'languageModelTools' to FnExtensionHost::Lifecycle::DeclareContributions;
+        dependency from 'mcpServerDefinitionProviders sysml.mcpServer' to FnMcpServer::AgentHosting::RegisterHostedMcpServer;
         dependency from 'markdown preview' to FnMarkdownPreview::Plugin::MarkLinkedDiagrams;
+        dependency from 'markdown preview' to FnExtensionHost::Lifecycle::DeclareContributions;
         dependency from 'configurationDefaults' to FnExtensionHost::Lifecycle::HighlightSyntax;
-        dependency from 'activationEvents' to FnExtensionHost::Lifecycle::ActivateExtension;
+        dependency from 'configurationDefaults' to FnExtensionHost::Lifecycle::DeclareContributions;
+        dependency from 'activationEvents' to FnExtensionHost::Lifecycle::DeclareContributions;
     }
 }

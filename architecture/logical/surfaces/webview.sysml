@@ -761,6 +761,7 @@ package SurfaceWebview {
         dependency from 'requirements announced' to FnExtensionHost::Editor::OpenRequirementsEditor;
         dependency from 'requirements selected' to FnExtensionHost::Editor::OpenRequirementsEditor;
         dependency from 'requirements intent' to FnExtensionHost::Editor::GuardRequirementsMessage;
+        dependency from 'requirements intent' to FnExtensionHost::Editor::ApplyRequirementIntent;
         dependency from 'requirements intent' to FnExtensionHost::Editor::OpenRequirementsEditor;
         dependency from 'requirements viewChanged' to FnExtensionHost::Editor::OpenRequirementsEditor;
         dependency from 'requirements error' to FnExtensionHost::Editor::OpenRequirementsEditor;
@@ -813,7 +814,14 @@ package SurfaceWebview {
             :>> direction = "pageToHost";
             :>> payload = "format";
         }
+        dependency from 'requirements intent.setHeading' to FnExtensionHost::Editor::ApplyRequirementIntent;
+        dependency from 'requirements intent.setParagraph' to FnExtensionHost::Editor::ApplyRequirementIntent;
+        dependency from 'requirements intent.addSection' to FnExtensionHost::Editor::ApplyRequirementIntent;
+        dependency from 'requirements intent.addParagraph' to FnExtensionHost::Editor::ApplyRequirementIntent;
+        dependency from 'requirements intent.moveSection' to FnExtensionHost::Editor::ApplyRequirementIntent;
+        dependency from 'requirements intent.deleteSection' to FnExtensionHost::Editor::ApplyRequirementIntent;
         dependency from 'requirements intent.exportDocument' to FnExtensionHost::Editor::ExportRequirementsMarkdown;
+        dependency from 'requirements intent.exportDocument' to FnExtensionHost::Editor::ApplyRequirementIntent;
     }
     item def RequirementsTableIntentKinds {
         doc /* The kinds of intent a requirements page sends to edit requirements, their relations and parts, and to export the matrix; the host checks each one and changes the model through the model service. */
@@ -920,7 +928,24 @@ package SurfaceWebview {
             :>> direction = "pageToHost";
             :>> payload = "format, attributes?";
         }
+        dependency from 'requirements intent.setCell' to FnExtensionHost::Editor::ApplyRequirementIntent;
+        dependency from 'requirements intent.addRequirement' to FnExtensionHost::Editor::ApplyRequirementIntent;
+        dependency from 'requirements intent.moveRequirement' to FnExtensionHost::Editor::ApplyRequirementIntent;
+        dependency from 'requirements intent.deleteRequirement' to FnExtensionHost::Editor::ApplyRequirementIntent;
+        dependency from 'requirements intent.addSatisfy' to FnExtensionHost::Editor::ApplyRequirementIntent;
+        dependency from 'requirements intent.addVerify' to FnExtensionHost::Editor::ApplyRequirementIntent;
+        dependency from 'requirements intent.addDerivedFrom' to FnExtensionHost::Editor::ApplyRequirementIntent;
+        dependency from 'requirements intent.addDerives' to FnExtensionHost::Editor::ApplyRequirementIntent;
+        dependency from 'requirements intent.removeSatisfy' to FnExtensionHost::Editor::ApplyRequirementIntent;
+        dependency from 'requirements intent.removeVerify' to FnExtensionHost::Editor::ApplyRequirementIntent;
+        dependency from 'requirements intent.removeDerivation' to FnExtensionHost::Editor::ApplyRequirementIntent;
+        dependency from 'requirements intent.navigate' to FnExtensionHost::Editor::ApplyRequirementIntent;
+        dependency from 'requirements intent.addRequirementPart' to FnExtensionHost::Editor::ApplyRequirementIntent;
+        dependency from 'requirements intent.addRequirementMember' to FnExtensionHost::Editor::ApplyRequirementIntent;
+        dependency from 'requirements intent.removeRequirementPart' to FnExtensionHost::Editor::ApplyRequirementIntent;
+        dependency from 'requirements intent.setVariant' to FnExtensionHost::Editor::ApplyRequirementIntent;
         dependency from 'requirements intent.exportMatrix' to FnExtensionHost::Editor::ExportVerificationMatrix;
+        dependency from 'requirements intent.exportMatrix' to FnExtensionHost::Editor::ApplyRequirementIntent;
     }
     item def PropertiesAndSearchMessages {
         doc /* Messages of the Properties panel and the search box of the sidebar, in both directions. */

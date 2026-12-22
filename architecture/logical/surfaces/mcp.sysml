@@ -346,16 +346,27 @@ package SurfaceMcp {
             :>> readOnly = "false";
         }
         dependency from 'sysml_list_diagrams' to FnRustCoreEdit::DiagramToolCalls::ListDiagrams;
+        dependency from 'sysml_list_diagrams' to FnExtensionHostDiagram::Agent::ListDiagramsForAgent;
         dependency from 'sysml_read_diagram' to FnRustCoreEdit::DiagramToolCalls::ReadDiagram;
+        dependency from 'sysml_read_diagram' to FnExtensionHostDiagram::Agent::ReadDiagramForAgent;
         dependency from 'sysml_create_diagram' to FnRustCoreEdit::DiagramToolCalls::CreateDiagram;
+        dependency from 'sysml_create_diagram' to FnExtensionHostDiagram::Agent::CreateDiagramForAgent;
         dependency from 'sysml_add_to_diagram' to FnRustCoreEdit::DiagramToolCalls::AddToDiagram;
+        dependency from 'sysml_add_to_diagram' to FnExtensionHostDiagram::Agent::ChangeDiagramContentForAgent;
         dependency from 'sysml_remove_from_diagram' to FnRustCoreEdit::DiagramToolCalls::AddToDiagram;
+        dependency from 'sysml_remove_from_diagram' to FnExtensionHostDiagram::Agent::ChangeDiagramContentForAgent;
         dependency from 'sysml_layout_diagram' to FnRustCoreEdit::DiagramToolCalls::LayoutDiagram;
+        dependency from 'sysml_layout_diagram' to FnExtensionHostDiagram::Agent::LayoutDiagramForAgent;
         dependency from 'sysml_diagram_view' to FnRustCoreEdit::DiagramToolCalls::SetDiagramView;
+        dependency from 'sysml_diagram_view' to FnExtensionHostDiagram::Agent::ApplyDiagramViewForAgent;
         dependency from 'sysml_show_hide_diagram_members' to FnRustCoreEdit::DiagramToolCalls::SetDiagramView;
+        dependency from 'sysml_show_hide_diagram_members' to FnExtensionHostDiagram::Agent::ApplyDiagramViewForAgent;
         dependency from 'sysml_apply_diagram_aspect' to FnRustCoreEdit::DiagramToolCalls::ApplyDiagramAspect;
+        dependency from 'sysml_apply_diagram_aspect' to FnExtensionHostDiagram::Agent::ApplyDiagramViewForAgent;
         dependency from 'sysml_diagram_check' to FnRustCoreEdit::DiagramToolCalls::CheckDiagramTool;
+        dependency from 'sysml_diagram_check' to FnExtensionHostDiagram::Agent::CheckDiagramForAgent;
         dependency from 'sysml_build_diagrams' to FnRustCoreEdit::DiagramToolCalls::BuildDiagramListTool;
+        dependency from 'sysml_build_diagrams' to FnExtensionHostDiagram::Agent::BuildDiagramsForAgent;
     }
     item def McpDodafAndPhysicalTools {
         doc /* Tools that generate DoDAF documents and extract, allocate and check the physical model. */
@@ -388,7 +399,10 @@ package SurfaceMcp {
             :>> outputs = "files*; summary*; diagnostics*";
             :>> readOnly = "true";
         }
+        dependency from 'sysml_dodaf_generate' to FnRustCoreEdit::DodafToolCalls::GenerateDodafTool;
+        dependency from 'sysml_dodaf_generate' to FnRustCoreEdit::DodafToolCalls::PlanDodafViewsTool;
         dependency from 'sysml_dodaf_generate' to FnRustCoreEdit::DodafToolCalls::AddDodafLibraryTool;
+        dependency from 'sysml_dodaf_generate' to FnExtensionHost::Generation::ServeDodafGenerateTool;
         dependency from 'sysml_physical_extract' to FnSysmlPhysical::Running::AnswerPhysicalTool;
         dependency from 'sysml_physical_allocate' to FnSysmlPhysical::Running::AnswerPhysicalTool;
         dependency from 'sysml_physical_check' to FnSysmlPhysical::Running::AnswerPhysicalTool;

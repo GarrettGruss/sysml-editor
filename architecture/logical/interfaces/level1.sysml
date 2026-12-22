@@ -1,98 +1,104 @@
 package InterfacesL1 {
     private import Arch::*;
-    doc /* The interfaces between the subsystems of the SysML Editor (level 1) and the items that cross them. One interface joins each pair of subsystems that interact; the detail of who inside each subsystem takes part is added below it. Interfaces marked with the protocol stereotype are realised at run time, not by a code dependency. */
+    doc /* The interfaces between the subsystems of the SysML Editor (level 1) and the items that pass through them. One interface joins each pair of subsystems that interact; the detail of who inside each subsystem takes part is written below it. An interface marked with the protocol stereotype is realised at run time (a started program, a message, a socket, a build step) and not by a code dependency. In each interface the caller is the end that starts the exchange. */
     item def CoreRequest {
-        doc /* A call into the Rust core: text or a model snapshot with the operation wanted (parse, validate, format, plan an edit) and its options. */
+        doc /* A call into the core library: text or a model snapshot together with the operation wanted (parse, check, format, plan an edit) and its options. */
     }
     item def CoreResult {
-        doc /* What the core returns: syntax trees, problem lists, formatted text or a plan of text edits. */
+        doc /* What the core library returns: a syntax tree, a list of problems, formatted text or a plan of text edits. */
     }
     item def ToolCall {
-        doc /* One agent tool call: the tool name and its JSON arguments. */
+        doc /* One call of an agent tool: the tool name and its arguments as JSON. */
     }
     item def ToolResult {
-        doc /* The JSON answer of a tool, with the edit plan when the tool wrote. */
+        doc /* The JSON answer of an agent tool, with the plan of text edits when the tool changed the model. */
     }
     item def ServerStartRequest {
-        doc /* A request to run the language server inside another program, with its options. */
+        doc /* A request to run the language server inside the sysml program (the command sysml server), with its options. */
     }
     item def ModelDocuments {
-        doc /* The element model of all documents of a workspace as the server states it. */
+        doc /* The model of a project folder as a list: every element of every file with its name, kind, owner and relationships. It is what the language server answers to model/documents and what sysml model documents prints. */
     }
     item def PhysicalRequest {
-        doc /* A call to the physical model tool: extract, allocate or check, with the project and its settings. */
+        doc /* A call of the physical tool: read the source code into a model of its modules and dependencies, record which code realises a logical element, or check that the three still agree. */
     }
     item def PhysicalReport {
-        doc /* The findings and counts of a physical model operation. */
+        doc /* What the physical tool found and counted: the modules, the recorded links to code and the differences between the logical model and the code. */
     }
     item def CommandArguments {
-        doc /* The arguments of a sysml command as typed on the command line. */
+        doc /* The words typed after sysml on a command line: the command, its arguments and its options. */
     }
     item def Envelope {
-        doc /* The result of a command as text or as the JSON envelope with its exit code. */
+        doc /* The answer of one sysml command, as plain text or as JSON with the same content: the result or the problems found, and a numeric exit code that a script can test. */
     }
     item def LspMessage {
-        doc /* A request or notification of the language server protocol, standard or custom (sysml/*, model/*). */
+        doc /* A request or notification of the language server protocol, the standard one that editors speak or a custom sysml/* or model/* message of this editor. */
     }
     item def LspReply {
-        doc /* The answer to a language server request. */
+        doc /* The language server's answer to a request of the language server protocol. */
     }
     item def DiagramViewModel {
-        doc /* The plain-JSON description of what a diagram page draws: nodes, lines, lanes and style. */
+        doc /* The plain description of what a diagram page draws: its nodes, lines, lanes and style, with no reference to the model behind them. */
     }
     item def DiagramIntent {
-        doc /* A request from the diagram page: a layout edit, a model edit, a navigation or a selection. */
+        doc /* What the user asked for on the diagram page, sent to the extension host: a change of layout, a change of the model, a move to another diagram or a selection. */
     }
     item def RequirementsViewModel {
-        doc /* The tables and document the requirements page draws. */
+        doc /* The tables and the document that the requirements page draws. */
     }
     item def RequirementsIntent {
-        doc /* A request from the requirements page: an edit, a move, a link or a selection. */
+        doc /* What the user asked for on the requirements page: an edit, a move, a new link or a selection. */
     }
     item def DiagramLink {
-        doc /* A link to a diagram file found in Markdown. */
+        doc /* A link to a .sysmld diagram file that was found in a Markdown document. */
+    }
+    item def ModelIndex {
+        doc /* A read-only copy of the model, held in memory by the extension host and kept in step with the language server, in which names and relationships are looked up. */
     }
     item def ResolvedDiagram {
-        doc /* A diagram document resolved against the workspace model, ready to be drawn. */
+        doc /* A diagram file whose names have been matched with the elements of the model, so that it can be laid out and drawn. */
     }
     item def ViewerData {
-        doc /* The files the gallery viewer reads for one case: manifest, diagrams and element details. */
+        doc /* The files the gallery viewer reads for one case: the list of its diagrams, each diagram as a view model, and the details of each element. */
     }
     item def DrawnDiagram {
-        doc /* A diagram laid out and drawn as SVG. */
+        doc /* A diagram laid out and drawn as an SVG picture. */
     }
     item def AnnouncementText {
-        doc /* A short text for a screen reader or a tutor callout. */
+        doc /* A short text for a screen reader to speak, for example what a key press just did. */
+    }
+    item def TutorCallout {
+        doc /* A dimmed highlight over one element of a page with a short explaining text beside it, used by the tutor. */
     }
     item def UiGesture {
-        doc /* A test gesture on the diagram or requirements page, driven by an agent or an integration test. */
+        doc /* One test gesture for a page: a click, a drag, a key, a request for a measurement or for a picture. An agent or an integration test sends it. */
+    }
+    item def UiGestureResult {
+        doc /* The page's answer to a test gesture: that it was done, what moved, measured sizes, a picture of the page, or an error. */
     }
     item def ToolContract {
-        doc /* The published list of agent tools with their schemas. */
+        doc /* The published list of agent tools with their inputs and outputs (schemas/mcp-tools.schema.json). */
     }
-    item def ExtensionPackage {
-        doc /* The bundled extension: host script, bridge script, web pages and the platform binary. */
+    item def BundleSource {
+        doc /* The source files a bundling step starts from: the entry script of the extension host, of the bridge or of a page, its style sheet and the files they import. */
     }
-    item def WebBundle {
-        doc /* A bundled web page script and its style sheet. */
-    }
-    item def ReleaseBinary {
-        doc /* The built sysml binary of one platform. */
+    item def BinarySource {
+        doc /* The Rust crates that are compiled into the single sysml program (core library, language server, physical tool, bridge and command line). */
     }
     item def GalleryRequest {
-        doc /* A request to build and publish the gallery of a version. */
+        doc /* A request to build the pages of the gallery from the acceptance results in the repository. */
     }
     item def GalleryPages {
-        doc /* The published gallery pages, images and viewer data. */
+        doc /* The built pages of the gallery: its index, the reports and documents, the images and the viewer data. */
     }
 
     port def CliCoreCallsPort {
-        doc /* The calling end of the interface CliCoreCalls: what the caller sends and what it receives. */
+        doc /* The command line's end: it starts every call by sending a request and receives the result. */
         out item coreRequest : CoreRequest;
         in item coreResult : CoreResult;
     }
     interface def CliCoreCalls {
-        doc /* The command line calls the core library to parse, check, format, plan edits and run tools. */
+        doc /* The command line asks the core library to parse, check, format, plan edits and run model tools, and prints what it gets back. */
         end caller : CliCoreCallsPort;
         end provider : ~CliCoreCallsPort;
         flow of CoreRequest from caller.coreRequest to provider.coreRequest;
@@ -100,12 +106,12 @@ package InterfacesL1 {
     }
 
     port def CliServerCallsPort {
-        doc /* The calling end of the interface CliServerCalls: what the caller sends and what it receives. */
+        doc /* The command line's end: it starts a call either to run the server or to list the model documents of a folder, and receives the documents. */
         out item serverStartRequest : ServerStartRequest;
         in item modelDocuments : ModelDocuments;
     }
     interface def CliServerCalls {
-        doc /* The command line runs the language server in its own process and builds the model documents of a folder without a running server. */
+        doc /* The command line runs the language server inside its own program (sysml server) and lists the model of a project folder without a running server. */
         end caller : CliServerCallsPort;
         end provider : ~CliServerCallsPort;
         flow of ServerStartRequest from caller.serverStartRequest to provider.serverStartRequest;
@@ -113,12 +119,12 @@ package InterfacesL1 {
     }
 
     port def CliPhysicalCallsPort {
-        doc /* The calling end of the interface CliPhysicalCalls: what the caller sends and what it receives. */
+        doc /* The command line's end: it starts a call with a request for one physical operation and receives the report. */
         out item physicalRequest : PhysicalRequest;
         in item physicalReport : PhysicalReport;
     }
     interface def CliPhysicalCalls {
-        doc /* The command line runs the physical model operations. */
+        doc /* The command line runs the physical tool for sysml physical extract, allocate and check. */
         end caller : CliPhysicalCallsPort;
         end provider : ~CliPhysicalCallsPort;
         flow of PhysicalRequest from caller.physicalRequest to provider.physicalRequest;
@@ -126,12 +132,12 @@ package InterfacesL1 {
     }
 
     port def CommandLineInvocationPort {
-        doc /* The calling end of the interface CommandLineInvocation: what the caller sends and what it receives. */
+        doc /* The calling program's end: it starts the command by passing the arguments and reads the envelope that comes back. */
         out item commandArguments : CommandArguments;
         in item envelope : Envelope;
     }
     interface def CommandLineInvocation {
-        doc /* The extension runs the bundled binary as a program, for example to initialise a project. */
+        doc /* A program of this system starts the sysml program with arguments and reads its answer and exit code: the extension host (for example to create a project), the build and release workflows (validate, check, physical check) and the gallery scripts (model documents). */
         @Protocol;
         end caller : CommandLineInvocationPort;
         end provider : ~CommandLineInvocationPort;
@@ -140,12 +146,12 @@ package InterfacesL1 {
     }
 
     port def BridgeCommandHostingPort {
-        doc /* The calling end of the interface BridgeCommandHosting: what the caller sends and what it receives. */
+        doc /* The bridge's end: it passes the arguments of sysml mcp to the command line's code and receives the envelope. */
         out item commandArguments : CommandArguments;
         in item envelope : Envelope;
     }
     interface def BridgeCommandHosting {
-        doc /* The MCP bridge is a subcommand of the sysml binary and uses its argument parsing, envelope and server discovery. */
+        doc /* The bridge, which an agent starts as the command sysml mcp, is a subcommand of the sysml program and uses the command line's argument parsing, envelope and server discovery. */
         end caller : BridgeCommandHostingPort;
         end provider : ~BridgeCommandHostingPort;
         flow of CommandArguments from caller.commandArguments to provider.commandArguments;
@@ -153,12 +159,12 @@ package InterfacesL1 {
     }
 
     port def ServerCoreCallsPort {
-        doc /* The calling end of the interface ServerCoreCalls: what the caller sends and what it receives. */
+        doc /* The language server's end: it starts each call by sending a request and receives the result. */
         out item coreRequest : CoreRequest;
         in item coreResult : CoreResult;
     }
     interface def ServerCoreCalls {
-        doc /* The language server calls the core library for every model question and every edit plan. */
+        doc /* The language server asks the core library every model question and every edit plan. */
         end caller : ServerCoreCallsPort;
         end provider : ~ServerCoreCallsPort;
         flow of CoreRequest from caller.coreRequest to provider.coreRequest;
@@ -166,12 +172,12 @@ package InterfacesL1 {
     }
 
     port def ServerPhysicalCallsPort {
-        doc /* The calling end of the interface ServerPhysicalCalls: what the caller sends and what it receives. */
+        doc /* The language server's end: it starts a call with a physical request and receives the report. */
         out item physicalRequest : PhysicalRequest;
         in item physicalReport : PhysicalReport;
     }
     interface def ServerPhysicalCalls {
-        doc /* The language server calls the physical model tools for the agent tools it serves. */
+        doc /* The language server runs the physical tool when an agent tool asks for the physical model. */
         end caller : ServerPhysicalCallsPort;
         end provider : ~ServerPhysicalCallsPort;
         flow of PhysicalRequest from caller.physicalRequest to provider.physicalRequest;
@@ -179,7 +185,7 @@ package InterfacesL1 {
     }
 
     port def PhysicalCoreCallsPort {
-        doc /* The calling end of the interface PhysicalCoreCalls: what the caller sends and what it receives. */
+        doc /* The physical tool's end: it starts each call by asking for files or IDs and receives the result. */
         out item coreRequest : CoreRequest;
         in item coreResult : CoreResult;
     }
@@ -192,12 +198,12 @@ package InterfacesL1 {
     }
 
     port def BridgeCoreCallsPort {
-        doc /* The calling end of the interface BridgeCoreCalls: what the caller sends and what it receives. */
+        doc /* The bridge's end: it starts a tool call and receives the tool result. */
         out item toolCall : ToolCall;
         in item toolResult : ToolResult;
     }
     interface def BridgeCoreCalls {
-        doc /* The bridge lists and runs agent tools of the core library when no editor is needed. */
+        doc /* When no editor is running, the bridge lists and runs the agent tools of the core library itself. */
         end caller : BridgeCoreCallsPort;
         end provider : ~BridgeCoreCallsPort;
         flow of ToolCall from caller.toolCall to provider.toolCall;
@@ -205,12 +211,12 @@ package InterfacesL1 {
     }
 
     port def BridgePhysicalCallsPort {
-        doc /* The calling end of the interface BridgePhysicalCalls: what the caller sends and what it receives. */
+        doc /* The bridge's end: it starts a call with a physical request and receives the report. */
         out item physicalRequest : PhysicalRequest;
         in item physicalReport : PhysicalReport;
     }
     interface def BridgePhysicalCalls {
-        doc /* The bridge runs the physical model tools. */
+        doc /* The bridge runs the physical tools for an agent. */
         end caller : BridgePhysicalCallsPort;
         end provider : ~BridgePhysicalCallsPort;
         flow of PhysicalRequest from caller.physicalRequest to provider.physicalRequest;
@@ -218,12 +224,12 @@ package InterfacesL1 {
     }
 
     port def LocalSocketProtocolPort {
-        doc /* The calling end of the interface LocalSocketProtocol: what the caller sends and what it receives. */
+        doc /* The bridge's end: it opens the connection and sends each tool call, then reads the result. */
         out item toolCall : ToolCall;
         in item toolResult : ToolResult;
     }
     interface def LocalSocketProtocol {
-        doc /* The bridge reaches the live server of a workspace on its local socket with framed JSON-RPC and so sees unsaved text. */
+        doc /* The bridge reaches the live language server of a workspace on its local socket with framed JSON-RPC messages, and so sees text that is not yet saved. */
         @Protocol;
         end caller : LocalSocketProtocolPort;
         end provider : ~LocalSocketProtocolPort;
@@ -232,12 +238,12 @@ package InterfacesL1 {
     }
 
     port def LanguageServerProtocolPort {
-        doc /* The calling end of the interface LanguageServerProtocol: what the caller sends and what it receives. */
+        doc /* The extension host's end: it starts the server and sends each request or notification, and receives the replies. */
         out item lspMessage : LspMessage;
         in item lspReply : LspReply;
     }
     interface def LanguageServerProtocol {
-        doc /* The extension talks to the language server over standard input and output with the language server protocol and the custom sysml/* and model/* requests. */
+        doc /* The extension host talks to the language server over standard input and output with the language server protocol and the custom sysml/* and model/* messages. */
         @Protocol;
         end caller : LanguageServerProtocolPort;
         end provider : ~LanguageServerProtocolPort;
@@ -246,12 +252,12 @@ package InterfacesL1 {
     }
 
     port def DiagramPageMessagesPort {
-        doc /* The calling end of the interface DiagramPageMessages: what the caller sends and what it receives. */
+        doc /* The extension host's end: it sends the view model when a diagram opens or changes and receives the user's intents. */
         out item diagramViewModel : DiagramViewModel;
         in item diagramIntent : DiagramIntent;
     }
     interface def DiagramPageMessages {
-        doc /* The host sends the diagram page its view model and the page sends back intents; the page never reads the model. */
+        doc /* The extension host sends the diagram page what to draw and the page sends back what the user asked for; the page never reads the model itself. */
         @Protocol;
         end caller : DiagramPageMessagesPort;
         end provider : ~DiagramPageMessagesPort;
@@ -260,12 +266,12 @@ package InterfacesL1 {
     }
 
     port def RequirementsPageMessagesPort {
-        doc /* The calling end of the interface RequirementsPageMessages: what the caller sends and what it receives. */
+        doc /* The extension host's end: it sends the view model when the requirements change and receives the user's intents. */
         out item requirementsViewModel : RequirementsViewModel;
         in item requirementsIntent : RequirementsIntent;
     }
     interface def RequirementsPageMessages {
-        doc /* The host sends the requirements page its tables and document and the page sends back intents. */
+        doc /* The extension host sends the requirements page its tables and document and the page sends back what the user asked for. */
         @Protocol;
         end caller : RequirementsPageMessagesPort;
         end provider : ~RequirementsPageMessagesPort;
@@ -274,38 +280,42 @@ package InterfacesL1 {
     }
 
     port def PreviewDiagramResolutionPort {
-        doc /* The calling end of the interface PreviewDiagramResolution: what the caller sends and what it receives. */
+        doc /* The preview's end: it starts each lookup with a diagram link, reads the model copy and receives the diagram ready to draw. */
         out item diagramLink : DiagramLink;
+        in item modelIndex : ModelIndex;
         in item resolvedDiagram : ResolvedDiagram;
     }
     interface def PreviewDiagramResolution {
-        doc /* The Markdown preview asks the host's diagram code to resolve a linked diagram against the model, and the host registers the preview plugin. */
+        doc /* The Markdown preview finds a diagram file and matches its names with the model by reusing the extension host's diagram code and reading its model copy; the extension host creates the preview with that copy and hands VS Code its plugin. */
         end caller : PreviewDiagramResolutionPort;
         end provider : ~PreviewDiagramResolutionPort;
         flow of DiagramLink from caller.diagramLink to provider.diagramLink;
+        flow of ModelIndex from provider.modelIndex to caller.modelIndex;
         flow of ResolvedDiagram from provider.resolvedDiagram to caller.resolvedDiagram;
     }
 
-    port def ViewerDataExportPort {
-        doc /* The calling end of the interface ViewerDataExport: what the caller sends and what it receives. */
+    port def ViewerModelReadingPort {
+        doc /* The gallery script's end: it starts the work by handing over the model documents and receives the index and the diagram view models. */
         out item modelDocuments : ModelDocuments;
-        in item viewerData : ViewerData;
+        in item modelIndex : ModelIndex;
+        in item diagramViewModel : DiagramViewModel;
     }
-    interface def ViewerDataExport {
-        doc /* The gallery scripts read the model through the host's index and diagram code and write the viewer data. */
-        end caller : ViewerDataExportPort;
-        end provider : ~ViewerDataExportPort;
+    interface def ViewerModelReading {
+        doc /* The gallery scripts turn the model documents of a case into the diagrams and element details that the viewer shows, by reusing the extension host's model index and diagram code; the viewer page imports the shape of the diagram view model from the same code. */
+        end caller : ViewerModelReadingPort;
+        end provider : ~ViewerModelReadingPort;
         flow of ModelDocuments from caller.modelDocuments to provider.modelDocuments;
-        flow of ViewerData from provider.viewerData to caller.viewerData;
+        flow of ModelIndex from provider.modelIndex to caller.modelIndex;
+        flow of DiagramViewModel from provider.diagramViewModel to caller.diagramViewModel;
     }
 
     port def ViewerPreviewResolutionPort {
-        doc /* The calling end of the interface ViewerPreviewResolution: what the caller sends and what it receives. */
+        doc /* The gallery script's end: it starts each lookup with a diagram link and receives the diagram ready to draw. */
         out item diagramLink : DiagramLink;
         in item resolvedDiagram : ResolvedDiagram;
     }
     interface def ViewerPreviewResolution {
-        doc /* The gallery scripts reuse the preview's diagram resolution. */
+        doc /* The gallery scripts reuse the Markdown preview's code that finds and resolves a linked diagram. */
         end caller : ViewerPreviewResolutionPort;
         end provider : ~ViewerPreviewResolutionPort;
         flow of DiagramLink from caller.diagramLink to provider.diagramLink;
@@ -313,12 +323,12 @@ package InterfacesL1 {
     }
 
     port def ViewerDrawingPort {
-        doc /* The calling end of the interface ViewerDrawing: what the caller sends and what it receives. */
+        doc /* The viewer page's end: it calls the drawing code with a view model and receives the drawn diagram. */
         out item diagramViewModel : DiagramViewModel;
         in item drawnDiagram : DrawnDiagram;
     }
     interface def ViewerDrawing {
-        doc /* The viewer page uses the diagram page's layout and drawing code without VS Code. */
+        doc /* The viewer page lays out and draws diagrams with the diagram page's code, in a browser without VS Code. */
         end caller : ViewerDrawingPort;
         end provider : ~ViewerDrawingPort;
         flow of DiagramViewModel from caller.diagramViewModel to provider.diagramViewModel;
@@ -326,12 +336,12 @@ package InterfacesL1 {
     }
 
     port def PreviewDrawingPort {
-        doc /* The calling end of the interface PreviewDrawing: what the caller sends and what it receives. */
+        doc /* The preview script's end: it calls the drawing code with a view model and receives the drawn diagram. */
         out item diagramViewModel : DiagramViewModel;
         in item drawnDiagram : DrawnDiagram;
     }
     interface def PreviewDrawing {
-        doc /* The preview script uses the diagram page's layout and drawing code. */
+        doc /* The preview script in the Markdown preview lays out and draws diagrams with the diagram page's code. */
         end caller : PreviewDrawingPort;
         end provider : ~PreviewDrawingPort;
         flow of DiagramViewModel from caller.diagramViewModel to provider.diagramViewModel;
@@ -339,23 +349,25 @@ package InterfacesL1 {
     }
 
     port def WebpageHelpersPort {
-        doc /* The calling end of the interface WebpageHelpers: what the caller sends and what it receives. */
+        doc /* The requirements page's end: it calls a helper with a text or a callout; nothing comes back. */
         out item announcementText : AnnouncementText;
+        out item tutorCallout : TutorCallout;
     }
     interface def WebpageHelpers {
-        doc /* The requirements page uses the helpers the diagram page shares: live region and tutor highlight. */
+        doc /* The requirements page uses two helpers that the diagram page also uses: the live region that speaks an announcement and the tutor's highlight with its callout. */
         end caller : WebpageHelpersPort;
         end provider : ~WebpageHelpersPort;
         flow of AnnouncementText from caller.announcementText to provider.announcementText;
+        flow of TutorCallout from caller.tutorCallout to provider.tutorCallout;
     }
 
     port def AgentToolHostingPort {
-        doc /* The calling end of the interface AgentToolHosting: what the caller sends and what it receives. */
+        doc /* The tool layer's end: it starts each call with the agent's tool call and receives the result from the host's services. */
         out item toolCall : ToolCall;
         in item toolResult : ToolResult;
     }
     interface def AgentToolHosting {
-        doc /* The hosted MCP server and the tool layer call the host's model service, diagram service, client and editor state to answer tools. */
+        doc /* The tool layer and the MCP server that run inside the extension host answer agent tool calls with the host's model service, diagram service, client and editor state. */
         end caller : AgentToolHostingPort;
         end provider : ~AgentToolHostingPort;
         flow of ToolCall from caller.toolCall to provider.toolCall;
@@ -363,117 +375,121 @@ package InterfacesL1 {
     }
 
     port def UiGestureContractPort {
-        doc /* The calling end of the interface UiGestureContract: what the caller sends and what it receives. */
+        doc /* The UI driver's end: it sends a gesture and receives the page's answer. */
         out item uiGesture : UiGesture;
+        in item uiGestureResult : UiGestureResult;
     }
     interface def UiGestureContract {
-        doc /* The agent UI driver and the UI tools use the test gestures that a page defines. */
+        doc /* The agent's UI driver sends test gestures to the diagram page and the page answers each one. */
         end caller : UiGestureContractPort;
         end provider : ~UiGestureContractPort;
         flow of UiGesture from caller.uiGesture to provider.uiGesture;
+        flow of UiGestureResult from provider.uiGestureResult to caller.uiGestureResult;
     }
 
     port def RequirementsGestureContractPort {
-        doc /* The calling end of the interface RequirementsGestureContract: what the caller sends and what it receives. */
+        doc /* The UI driver's end: it sends a gesture and receives the page's answer. */
         out item uiGesture : UiGesture;
+        in item uiGestureResult : UiGestureResult;
     }
     interface def RequirementsGestureContract {
-        doc /* The agent UI driver uses the requirements page's messages. */
+        doc /* The agent's UI driver sends test gestures to the requirements page and the page answers each one. */
         end caller : RequirementsGestureContractPort;
         end provider : ~RequirementsGestureContractPort;
         flow of UiGesture from caller.uiGesture to provider.uiGesture;
+        flow of UiGestureResult from provider.uiGestureResult to caller.uiGestureResult;
     }
 
-    port def ToolContractCheckPort {
-        doc /* The calling end of the interface ToolContractCheck: what the caller sends and what it receives. */
+    port def ToolContractReadingPort {
+        doc /* The build's end: it reads the tool contract; it sends nothing. */
         in item toolContract : ToolContract;
     }
-    interface def ToolContractCheck {
-        doc /* The build generates the manifest from the tool contract. */
-        end caller : ToolContractCheckPort;
-        end provider : ~ToolContractCheckPort;
+    interface def ToolContractReading {
+        doc /* The build reads the published list of agent tools and generates from it the tool entries of the extension manifest (package.json). */
+        end caller : ToolContractReadingPort;
+        end provider : ~ToolContractReadingPort;
         flow of ToolContract from provider.toolContract to caller.toolContract;
     }
 
     port def ExtensionBundlePort {
-        doc /* The calling end of the interface ExtensionBundle: what the caller sends and what it receives. */
-        in item extensionPackage : ExtensionPackage;
+        doc /* The build's end: it takes the sources of the extension and starts the bundling step. */
+        in item bundleSource : BundleSource;
     }
     interface def ExtensionBundle {
-        doc /* The build bundles the extension host script and the package that VS Code installs. */
+        doc /* The build bundles the extension host script and the bridge script, copies the standard library, skills and resources next to them, and so makes the files that VS Code loads. */
         @Protocol;
         end caller : ExtensionBundlePort;
         end provider : ~ExtensionBundlePort;
-        flow of ExtensionPackage from provider.extensionPackage to caller.extensionPackage;
+        flow of BundleSource from provider.bundleSource to caller.bundleSource;
     }
 
     port def DiagramPageBundlePort {
-        doc /* The calling end of the interface DiagramPageBundle: what the caller sends and what it receives. */
-        in item webBundle : WebBundle;
+        doc /* The build's end: it takes the page's source and starts the bundling step. */
+        in item bundleSource : BundleSource;
     }
     interface def DiagramPageBundle {
-        doc /* The build bundles the diagram page. */
+        doc /* The build bundles the diagram page into one script and one style sheet that the extension host loads into a webview. */
         @Protocol;
         end caller : DiagramPageBundlePort;
         end provider : ~DiagramPageBundlePort;
-        flow of WebBundle from provider.webBundle to caller.webBundle;
+        flow of BundleSource from provider.bundleSource to caller.bundleSource;
     }
 
     port def RequirementsPageBundlePort {
-        doc /* The calling end of the interface RequirementsPageBundle: what the caller sends and what it receives. */
-        in item webBundle : WebBundle;
+        doc /* The build's end: it takes the page's source and starts the bundling step. */
+        in item bundleSource : BundleSource;
     }
     interface def RequirementsPageBundle {
-        doc /* The build bundles the requirements page. */
+        doc /* The build bundles the requirements page into one script and one style sheet. */
         @Protocol;
         end caller : RequirementsPageBundlePort;
         end provider : ~RequirementsPageBundlePort;
-        flow of WebBundle from provider.webBundle to caller.webBundle;
+        flow of BundleSource from provider.bundleSource to caller.bundleSource;
     }
 
     port def PreviewPageBundlePort {
-        doc /* The calling end of the interface PreviewPageBundle: what the caller sends and what it receives. */
-        in item webBundle : WebBundle;
+        doc /* The build's end: it takes the script's source and starts the bundling step. */
+        in item bundleSource : BundleSource;
     }
     interface def PreviewPageBundle {
-        doc /* The build bundles the preview script. */
+        doc /* The build bundles the preview script and its style sheet for the Markdown preview. */
         @Protocol;
         end caller : PreviewPageBundlePort;
         end provider : ~PreviewPageBundlePort;
-        flow of WebBundle from provider.webBundle to caller.webBundle;
+        flow of BundleSource from provider.bundleSource to caller.bundleSource;
     }
 
     port def ViewerPageBundlePort {
-        doc /* The calling end of the interface ViewerPageBundle: what the caller sends and what it receives. */
-        in item webBundle : WebBundle;
+        doc /* The build's end: it takes the page's source and starts the bundling step. */
+        in item bundleSource : BundleSource;
     }
     interface def ViewerPageBundle {
-        doc /* The build bundles the viewer page. */
+        doc /* The build bundles the viewer page for the gallery, so that it runs in a browser. */
         @Protocol;
         end caller : ViewerPageBundlePort;
         end provider : ~ViewerPageBundlePort;
-        flow of WebBundle from provider.webBundle to caller.webBundle;
+        flow of BundleSource from provider.bundleSource to caller.bundleSource;
     }
 
     port def BinaryBuildPort {
-        doc /* The calling end of the interface BinaryBuild: what the caller sends and what it receives. */
-        in item releaseBinary : ReleaseBinary;
+        doc /* The build's end: it takes the Rust sources and starts the compile step. */
+        in item binarySource : BinarySource;
     }
     interface def BinaryBuild {
-        doc /* The build compiles the sysml binary, which holds the core, the server, the physical tool and the bridge, and packages it per platform. */
+        doc /* The build compiles the Rust crates into the sysml program for each platform; that program holds the core library, the language server, the physical tool, the bridge and the command line. */
         @Protocol;
         end caller : BinaryBuildPort;
         end provider : ~BinaryBuildPort;
-        flow of ReleaseBinary from provider.releaseBinary to caller.releaseBinary;
+        flow of BinarySource from provider.binarySource to caller.binarySource;
     }
 
     port def GalleryPublishingPort {
-        doc /* The calling end of the interface GalleryPublishing: what the caller sends and what it receives. */
+        doc /* The workflow's end: it starts the build with a request and receives the built pages. */
         out item galleryRequest : GalleryRequest;
         in item galleryPages : GalleryPages;
     }
     interface def GalleryPublishing {
-        doc /* The release workflow runs the gallery scripts and publishes their pages. */
+        doc /* The release workflow runs the gallery scripts to build the gallery pages from the acceptance results in the repository and publishes them. */
         @Protocol;
         end caller : GalleryPublishingPort;
         end provider : ~GalleryPublishingPort;

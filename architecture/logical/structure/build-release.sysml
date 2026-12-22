@@ -12,7 +12,7 @@ package BuildReleaseStructure {
         part build : Build;
         part release : Release;
         part gate : Gate;
-        port toolContractCheck : ToolContractCheckPort;
+        port toolContractReading : ToolContractReadingPort;
         port extensionBundle : ExtensionBundlePort;
         port diagramPageBundle : DiagramPageBundlePort;
         port requirementsPageBundle : RequirementsPageBundlePort;
@@ -20,9 +20,12 @@ package BuildReleaseStructure {
         port viewerPageBundle : ViewerPageBundlePort;
         port binaryBuild : BinaryBuildPort;
         port galleryPublishing : GalleryPublishingPort;
-        port releaseControls : ~ReleaseControlsPort;
-        port githubBuildRelease : GitHubServicesPort;
-        bind toolContractCheck = build.toolContractCheck;
+        port commandLineInvocation : CommandLineInvocationPort;
+        port releaseInstallation : ~ReleaseInstallationPort;
+        port extensionInstallation : ExtensionInstallationPort;
+        port releaseDownload : ReleaseDownloadPort;
+        port workflowHosting : WorkflowHostingPort;
+        bind toolContractReading = build.toolContractReading;
         bind extensionBundle = build.extensionBundle;
         bind diagramPageBundle = build.diagramPageBundle;
         bind requirementsPageBundle = build.requirementsPageBundle;
@@ -30,8 +33,11 @@ package BuildReleaseStructure {
         bind viewerPageBundle = build.viewerPageBundle;
         bind binaryBuild = release.binaryBuild;
         bind galleryPublishing = release.galleryPublishing;
-        bind releaseControls = release.releaseControls;
-        bind githubBuildRelease = release.githubBuildRelease;
+        bind commandLineInvocation = release.commandLineInvocation;
+        bind releaseInstallation = release.releaseInstallation;
+        bind extensionInstallation = release.extensionInstallation;
+        bind releaseDownload = release.releaseDownload;
+        bind workflowHosting = release.workflowHosting;
         interface pipelineBuildSteps : PipelineBuildSteps connect release.pipelineBuildSteps to build.pipelineBuildSteps;
         interface pipelineParityRuns : PipelineParityRuns connect release.pipelineParityRuns to gate.pipelineParityRuns;
     }
@@ -39,14 +45,14 @@ package BuildReleaseStructure {
     #Component part def Build {
         doc /* Bundling, generating files and packaging. */
         part bundling : Bundling;
-        port toolContractCheck : ToolContractCheckPort;
+        port toolContractReading : ToolContractReadingPort;
         port extensionBundle : ExtensionBundlePort;
         port diagramPageBundle : DiagramPageBundlePort;
         port requirementsPageBundle : RequirementsPageBundlePort;
         port previewPageBundle : PreviewPageBundlePort;
         port viewerPageBundle : ViewerPageBundlePort;
         port pipelineBuildSteps : ~PipelineBuildStepsPort;
-        bind toolContractCheck = bundling.toolContractCheck;
+        bind toolContractReading = bundling.toolContractReading;
         bind extensionBundle = bundling.extensionBundle;
         bind diagramPageBundle = bundling.diagramPageBundle;
         bind requirementsPageBundle = bundling.requirementsPageBundle;
@@ -64,7 +70,7 @@ package BuildReleaseStructure {
         @Owns { glob = "./rust-toolchain.toml"; }
         @Owns { glob = "./tsconfig.json"; }
         @Owns { glob = "./.vscodeignore"; }
-        port toolContractCheck : ToolContractCheckPort;
+        port toolContractReading : ToolContractReadingPort;
         port extensionBundle : ExtensionBundlePort;
         port diagramPageBundle : DiagramPageBundlePort;
         port requirementsPageBundle : RequirementsPageBundlePort;
@@ -88,14 +94,20 @@ package BuildReleaseStructure {
         part workflows : Workflows;
         port binaryBuild : BinaryBuildPort;
         port galleryPublishing : GalleryPublishingPort;
-        port releaseControls : ~ReleaseControlsPort;
-        port githubBuildRelease : GitHubServicesPort;
+        port commandLineInvocation : CommandLineInvocationPort;
+        port releaseInstallation : ~ReleaseInstallationPort;
+        port extensionInstallation : ExtensionInstallationPort;
+        port releaseDownload : ReleaseDownloadPort;
+        port workflowHosting : WorkflowHostingPort;
         port pipelineBuildSteps : PipelineBuildStepsPort;
         port pipelineParityRuns : PipelineParityRunsPort;
         bind binaryBuild = workflows.binaryBuild;
         bind galleryPublishing = workflows.galleryPublishing;
-        bind releaseControls = workflows.releaseControls;
-        bind githubBuildRelease = workflows.githubBuildRelease;
+        bind commandLineInvocation = workflows.commandLineInvocation;
+        bind releaseInstallation = installer.releaseInstallation;
+        bind extensionInstallation = installer.extensionInstallation;
+        bind releaseDownload = installer.releaseDownload;
+        bind workflowHosting = workflows.workflowHosting;
         bind pipelineBuildSteps = workflows.pipelineBuildSteps;
         bind pipelineParityRuns = workflows.pipelineParityRuns;
         interface pipelineInstallerChecks : PipelineInstallerChecks connect workflows.pipelineInstallerChecks to installer.pipelineInstallerChecks;
@@ -105,6 +117,9 @@ package BuildReleaseStructure {
         doc /* The install script that fetches a release, checks its checksums and sets up the binary and, when VS Code is present, the extension, and the script that tests it. */
         @Owns { glob = "scripts/{install,test-install}.sh"; }
         port pipelineInstallerChecks : ~PipelineInstallerChecksPort;
+        port releaseInstallation : ~ReleaseInstallationPort;
+        port extensionInstallation : ExtensionInstallationPort;
+        port releaseDownload : ReleaseDownloadPort;
         perform action installRelease : Installing::InstallRelease;
         perform action testInstaller : Installing::TestInstaller;
     }
@@ -114,8 +129,8 @@ package BuildReleaseStructure {
         @Owns { glob = ".github/workflows/*.yml"; }
         port binaryBuild : BinaryBuildPort;
         port galleryPublishing : GalleryPublishingPort;
-        port releaseControls : ~ReleaseControlsPort;
-        port githubBuildRelease : GitHubServicesPort;
+        port commandLineInvocation : CommandLineInvocationPort;
+        port workflowHosting : WorkflowHostingPort;
         port pipelineBuildSteps : PipelineBuildStepsPort;
         port pipelineParityRuns : PipelineParityRunsPort;
         port pipelineInstallerChecks : PipelineInstallerChecksPort;

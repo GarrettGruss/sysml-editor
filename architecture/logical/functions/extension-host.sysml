@@ -79,7 +79,7 @@ package FnExtensionHost {
             @Code { glob = "src/client/index.ts"; }
         }
         #SystemFunction action def StartLanguageClient {
-            doc /* Run the server over standard input and output and open the language client for .sysml and .kerml files, so that VS Code shows the diagnostics, hover, completion, definition, rename, formatting, colours and inlay hints that the server computes. Show the server state in the status bar. */
+            doc /* Run the server over standard input and output and open the language client for .sysml and .kerml files, so that VS Code shows the diagnostics, hover, completion, definition, rename, formatting, colours and inlay hints that the server computes. Show the server state in the status bar and tell the server when the workspace becomes trusted. */
             @Code { glob = "src/client/index.ts"; }
             out item lspMessage : LspMessage;
             in item lspReply : LspReply;
@@ -138,6 +138,8 @@ package FnExtensionHost {
             doc /* Fetch tree children, element details and validation results from the server. */
             @Code { glob = "src/client/model-requests.ts"; }
             @Code { glob = "src/client/model-tree.ts"; }
+            in item modelQuery : ModelQuery;
+            out item elementFacts : ElementFacts;
         }
     }
 
@@ -189,6 +191,7 @@ package FnExtensionHost {
         #SystemFunction action def CheckEditAllowed {
             doc /* Refuse an edit in standard library content, in a library folder, in a file that is not on disk or in an untrusted workspace, and say why. */
             @Code { glob = "src/model-service/service.ts"; }
+            out item editOutcome : EditOutcome;
         }
         #SystemFunction action def AddModelElement {
             doc /* Add a declaration of a kind that is allowed there inside an owner, with its name, type, multiplicity and place in the owner. */
@@ -284,6 +287,8 @@ package FnExtensionHost {
             doc /* Undo or redo a model edit as new text edits checked against the current text. */
             @Code { glob = "src/model-service/undo.ts"; }
             @Code { glob = "src/model-service/service.ts"; }
+            in item editOutcome : EditOutcome;
+            out item planApplication : PlanApplication;
         }
         #SystemFunction action def ListAddableKinds {
             doc /* Say which declaration kinds can be added where. */
@@ -644,6 +649,7 @@ package FnExtensionHost {
         #SystemFunction action def ResolveDodafTags {
             doc /* Find the elements that carry a DoDAF annotation, and say which annotation names exist. */
             @Code { glob = "src/dodaf/library.ts"; }
+            out item dodafTags : DodafTags;
         }
         #SystemFunction action def ChooseDiagramBuilds {
             doc /* Decide which element and which content each diagram view is drawn from, and make the diagram file. */
@@ -750,17 +756,19 @@ package FnExtensionHost {
         #SystemFunction action def ListInheritedFeatures {
             doc /* List the features a usage or definition inherits through typing and specialization. */
             @Code { glob = "src/shared/model/inherited.ts"; }
+            out item elementFacts : ElementFacts;
         }
         #SystemFunction action def AnalyseBehaviour {
             doc /* Read successions, flows, control nodes, state machines with their transitions and actions, and interactions with their messages and time order from the source text. */
             @Code { glob = "src/shared/model/behavior.ts"; }
+            out item elementFacts : ElementFacts;
         }
         #SystemFunction action def ReadVariability {
             doc /* Read variation points and variants from the declaration, which the parsed model does not keep. */
             @Code { glob = "src/shared/model/variability.ts"; }
         }
         #SystemFunction action def SplitNames {
-            doc /* Cut source text into tokens, quote and unquote names and split qualified names. */
+            doc /* Cut source text into tokens, quote and unquote names, split qualified names and hold the reserved words of the language. */
             @Code { glob = "src/shared/model/tokenizer.ts"; }
             @Code { glob = "src/shared/model/names.ts"; }
             @Code { glob = "src/shared/model/keywords.ts"; }

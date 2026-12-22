@@ -1,46 +1,73 @@
 package ContextInterfaces {
     private import Arch::*;
     private import InterfacesL1::*;
-    doc /* The interfaces at the border of the SysML Editor: with the people and programs that use it and with the systems it depends on. They are realised at run time by people, programs and services, not by code dependencies inside the system. */
+    doc /* The interfaces at the border of the SysML Editor: with the people and programs that use it and with the systems it depends on. They are realised at run time by people, programs and services, not by code dependencies inside the system. In each interface the caller is the end that starts the exchange. */
     item def UserAction {
         doc /* What a person does in the editor: a command, a gesture, typed text or an answer to a prompt. */
     }
     item def ScreenUpdate {
-        doc /* What the person sees back: views, diagrams, tables, diagnostics, messages. */
+        doc /* What the person sees back: views, diagrams, tables, problem markers and messages. */
     }
     item def ReleaseRequest {
-        doc /* A maintainer decision about a version: merge a deploy pull request, tag a version, run a workflow. */
+        doc /* A decision of the maintainer on GitHub: merge the deploy pull request into main, push a version tag, or start the release workflow by hand as a dry run. */
     }
-    item def ReleaseNotice {
-        doc /* The result of a release step, shown to the maintainer. */
+    item def WorkflowRun {
+        doc /* A run of one of this repository's GitHub workflows, started by a pull request, a push or a tag, with its jobs and results. */
+    }
+    item def PublishedRelease {
+        doc /* One released version with its files: the sysml program for each platform, the extension package, the install script and the list of checksums. */
+    }
+    item def GallerySite {
+        doc /* The built pages of the gallery, handed to GitHub Pages to publish. */
+    }
+    item def AssetRequest {
+        doc /* A request for the files of one version for one platform: the version, the operating system and the processor. */
+    }
+    item def InstallRequest {
+        doc /* The command that installs a release, with optional settings: which version, and whether to leave out the extension. */
+    }
+    item def InstallSummary {
+        doc /* What the installation reports: the version installed, whether the extension was installed, and the next steps to take by hand. */
+    }
+    item def ExtensionInstallCall {
+        doc /* The command that VS Code runs to add an extension package to the editor (code --install-extension). */
+    }
+    item def ExtensionInstallResult {
+        doc /* Whether VS Code accepted the extension package. */
     }
     item def ExtensionApiCall {
-        doc /* A call of the extension to the VS Code API: register a command, open a webview, apply a workspace edit, read a setting. */
+        doc /* A call of the extension to the VS Code API: register a command, open a webview, apply a workspace edit or read a setting. */
     }
     item def EditorEvent {
-        doc /* An event of VS Code for the extension: activation, a command run, a document change, a setting change. */
+        doc /* An event of VS Code for the extension: activation, a command that was run, a change of a document or of a setting. */
     }
     item def PreviewContribution {
-        doc /* The markdown-it plugin and preview scripts that the extension contributes to the Markdown preview. */
+        doc /* The markdown-it plugin and the preview script that the extension adds to the Markdown preview of VS Code. */
     }
     item def MarkdownDocument {
-        doc /* A Markdown document being previewed. */
+        doc /* A Markdown document that is shown in the preview. */
     }
     item def FileWrite {
         doc /* Text or bytes written to a file of the workspace. */
     }
     item def FileContent {
-        doc /* The content and change events of workspace files. */
+        doc /* The content of workspace files and the events that tell a file changed. */
     }
-    item def WorkflowRun {
-        doc /* A run of a GitHub workflow: its jobs, results and artifacts. */
+    item def SiteRequest {
+        doc /* A request of the viewer page in a browser for one of the files of the published gallery. */
     }
-    item def PublishedRelease {
-        doc /* A release with its assets, and the published gallery. */
+    item def SiteFile {
+        doc /* One file of the published gallery: the page, its script and style sheet, a data file or an image. */
+    }
+    item def AcceptanceRun {
+        doc /* The folder of one acceptance run (its model, diagrams and document) with its report, a version name and a case name. */
+    }
+    item def GalleryAddReport {
+        doc /* The answer of the gallery script: the folder it wrote, or why it refused the run (for example a document without SVG images). */
     }
 
     port def ModelerWorkbenchPort {
-        doc /* The calling end of the interface ModelerWorkbench: what the caller sends and what it receives. */
+        doc /* The modeler's end: the modeler starts by acting in the window and sees the result. */
         out item userAction : UserAction;
         in item screenUpdate : ScreenUpdate;
     }
@@ -53,13 +80,27 @@ package ContextInterfaces {
         flow of ScreenUpdate from provider.screenUpdate to caller.screenUpdate;
     }
 
+    port def WorkbenchUsePort {
+        doc /* The modeler's end: the modeler starts by acting in the window and sees the result. */
+        out item userAction : UserAction;
+        in item screenUpdate : ScreenUpdate;
+    }
+    interface def WorkbenchUse {
+        doc /* The modeler works in the VS Code window that holds the editor: its text editor, panels, settings and terminal. */
+        @Protocol;
+        end caller : WorkbenchUsePort;
+        end provider : ~WorkbenchUsePort;
+        flow of UserAction from caller.userAction to provider.userAction;
+        flow of ScreenUpdate from provider.screenUpdate to caller.screenUpdate;
+    }
+
     port def GalleryBrowsingPort {
-        doc /* The calling end of the interface GalleryBrowsing: what the caller sends and what it receives. */
+        doc /* The modeler's end: the modeler starts by choosing a case, a diagram or an element and sees what the viewer draws. */
         out item userAction : UserAction;
         in item screenUpdate : ScreenUpdate;
     }
     interface def GalleryBrowsing {
-        doc /* The modeler opens the published gallery in a web browser and follows diagrams by drill-down. */
+        doc /* The modeler opens the gallery in a web browser, reads the report of an acceptance run and follows its diagrams down level by level. The gallery is the set of published results of the acceptance runs, which test the editor by building a model with it. */
         @Protocol;
         end caller : GalleryBrowsingPort;
         end provider : ~GalleryBrowsingPort;
@@ -68,12 +109,12 @@ package ContextInterfaces {
     }
 
     port def AgentToolChannelPort {
-        doc /* The calling end of the interface AgentToolChannel: what the caller sends and what it receives. */
+        doc /* The agent's end: the agent starts each call and receives the result. */
         out item toolCall : ToolCall;
         in item toolResult : ToolResult;
     }
     interface def AgentToolChannel {
-        doc /* The agent calls the model tools over MCP, on stdio through the bridge or over HTTP, and reads their results. */
+        doc /* The agent calls the editor's model tools over MCP (the protocol agents use for tools), either through the bridge, a small program (the command sysml mcp) that the agent starts and that passes its messages on to the editor, or over HTTP, and reads the results. */
         @Protocol;
         end caller : AgentToolChannelPort;
         end provider : ~AgentToolChannelPort;
@@ -82,12 +123,12 @@ package ContextInterfaces {
     }
 
     port def CommandLineInterfacePort {
-        doc /* The calling end of the interface CommandLineInterface: what the caller sends and what it receives. */
+        doc /* The caller's end: it starts each command with its arguments and reads the envelope. */
         out item commandArguments : CommandArguments;
         in item envelope : Envelope;
     }
     interface def CommandLineInterface {
-        doc /* A program or agent runs sysml commands and reads the text or JSON envelope and the exit code. */
+        doc /* A person's script or an agent runs sysml commands and reads the text or JSON answer and the exit code. */
         @Protocol;
         end caller : CommandLineInterfacePort;
         end provider : ~CommandLineInterfacePort;
@@ -95,27 +136,55 @@ package ContextInterfaces {
         flow of Envelope from provider.envelope to caller.envelope;
     }
 
-    port def ReleaseControlsPort {
-        doc /* The calling end of the interface ReleaseControls: what the caller sends and what it receives. */
-        out item releaseRequest : ReleaseRequest;
-        in item releaseNotice : ReleaseNotice;
+    port def ReleaseInstallationPort {
+        doc /* The installing side's end: it starts the install script and reads the summary it prints. */
+        out item installRequest : InstallRequest;
+        in item installSummary : InstallSummary;
     }
-    interface def ReleaseControls {
-        doc /* The maintainer merges the deploy pull request, tags a version and watches the release. */
+    interface def ReleaseInstallation {
+        doc /* A person, or a pipeline of a user, installs a released version on a computer by running the install script of that release. */
         @Protocol;
-        end caller : ReleaseControlsPort;
-        end provider : ~ReleaseControlsPort;
-        flow of ReleaseRequest from caller.releaseRequest to provider.releaseRequest;
-        flow of ReleaseNotice from provider.releaseNotice to caller.releaseNotice;
+        end caller : ReleaseInstallationPort;
+        end provider : ~ReleaseInstallationPort;
+        flow of InstallRequest from caller.installRequest to provider.installRequest;
+        flow of InstallSummary from provider.installSummary to caller.installSummary;
+    }
+
+    port def ReleaseDownloadPort {
+        doc /* The install script's end: it asks for the files of a version and a platform and receives them. */
+        out item assetRequest : AssetRequest;
+        in item publishedRelease : PublishedRelease;
+    }
+    interface def ReleaseDownload {
+        doc /* The install script downloads the files of one version from GitHub Releases and checks them against the published checksums. */
+        @Protocol;
+        end caller : ReleaseDownloadPort;
+        end provider : ~ReleaseDownloadPort;
+        flow of AssetRequest from caller.assetRequest to provider.assetRequest;
+        flow of PublishedRelease from provider.publishedRelease to caller.publishedRelease;
+    }
+
+    port def ExtensionInstallationPort {
+        doc /* The install script's end: it runs the VS Code command and reads whether it worked. */
+        out item extensionInstallCall : ExtensionInstallCall;
+        in item extensionInstallResult : ExtensionInstallResult;
+    }
+    interface def ExtensionInstallation {
+        doc /* The install script asks VS Code to add the extension package of the release. */
+        @Protocol;
+        end caller : ExtensionInstallationPort;
+        end provider : ~ExtensionInstallationPort;
+        flow of ExtensionInstallCall from caller.extensionInstallCall to provider.extensionInstallCall;
+        flow of ExtensionInstallResult from provider.extensionInstallResult to caller.extensionInstallResult;
     }
 
     port def VsCodeExtensionApiPort {
-        doc /* The calling end of the interface VsCodeExtensionApi: what the caller sends and what it receives. */
+        doc /* The extension's end: it calls the API and receives the events VS Code raises. */
         out item extensionApiCall : ExtensionApiCall;
         in item editorEvent : EditorEvent;
     }
     interface def VsCodeExtensionApi {
-        doc /* The extension uses the VS Code API: commands, views, custom editors, webviews, workspace edits, settings, language model tools and MCP registration. */
+        doc /* The extension uses the VS Code API: commands, views, custom editors, webviews, workspace edits, settings, language model tools and the registration of the MCP server. */
         @Protocol;
         end caller : VsCodeExtensionApiPort;
         end provider : ~VsCodeExtensionApiPort;
@@ -124,12 +193,12 @@ package ContextInterfaces {
     }
 
     port def MarkdownPreviewApiPort {
-        doc /* The calling end of the interface MarkdownPreviewApi: what the caller sends and what it receives. */
+        doc /* The extension's end: it contributes the plugin and receives the Markdown documents to preview. */
         out item previewContribution : PreviewContribution;
         in item markdownDocument : MarkdownDocument;
     }
     interface def MarkdownPreviewApi {
-        doc /* The extension contributes a plugin and scripts to the Markdown preview of VS Code. */
+        doc /* The extension adds a plugin and a script to the Markdown preview of VS Code, which hands it each document it shows. */
         @Protocol;
         end caller : MarkdownPreviewApiPort;
         end provider : ~MarkdownPreviewApiPort;
@@ -138,7 +207,7 @@ package ContextInterfaces {
     }
 
     port def WorkspaceFileAccessPort {
-        doc /* The calling end of the interface WorkspaceFileAccess: what the caller sends and what it receives. */
+        doc /* The system's end: it starts each write or read and receives the content and the change events. */
         out item fileWrite : FileWrite;
         in item fileContent : FileContent;
     }
@@ -151,41 +220,43 @@ package ContextInterfaces {
         flow of FileContent from provider.fileContent to caller.fileContent;
     }
 
-    port def GitHubServicesPort {
-        doc /* The calling end of the interface GitHubServices: what the caller sends and what it receives. */
-        out item workflowRun : WorkflowRun;
-        in item publishedRelease : PublishedRelease;
+    port def WorkflowHostingPort {
+        doc /* The workflows' end: they receive the run that GitHub starts and send the release and the gallery site they build. */
+        out item publishedRelease : PublishedRelease;
+        out item gallerySite : GallerySite;
+        in item workflowRun : WorkflowRun;
     }
-    interface def GitHubServices {
-        doc /* The release and the gallery run on GitHub: Actions run workflows, Releases hold assets and Pages hosts the gallery. */
+    interface def WorkflowHosting {
+        doc /* GitHub starts this repository's workflows when a pull request, a push or a tag arrives and runs them; the workflows publish the release files and the gallery site back to GitHub. */
         @Protocol;
-        end caller : GitHubServicesPort;
-        end provider : ~GitHubServicesPort;
-        flow of WorkflowRun from caller.workflowRun to provider.workflowRun;
-        flow of PublishedRelease from provider.publishedRelease to caller.publishedRelease;
+        end caller : WorkflowHostingPort;
+        end provider : ~WorkflowHostingPort;
+        flow of PublishedRelease from caller.publishedRelease to provider.publishedRelease;
+        flow of GallerySite from caller.gallerySite to provider.gallerySite;
+        flow of WorkflowRun from provider.workflowRun to caller.workflowRun;
     }
 
-    port def ActionsHostingPort {
-        doc /* The calling end of the interface ActionsHosting: what the caller sends and what it receives. */
-        out item workflowRun : WorkflowRun;
-        in item publishedRelease : PublishedRelease;
+    port def PagesHostingPort {
+        doc /* The viewer page's end: it starts each fetch with a request for a file and receives the file. */
+        out item siteRequest : SiteRequest;
+        in item siteFile : SiteFile;
     }
-    interface def ActionsHosting {
-        doc /* The pipeline runs as a GitHub Actions workflow on every pull request and push. */
+    interface def PagesHosting {
+        doc /* GitHub Pages serves the published gallery; the viewer page, running in a browser, fetches its data and images from there. */
         @Protocol;
-        end caller : ActionsHostingPort;
-        end provider : ~ActionsHostingPort;
-        flow of WorkflowRun from caller.workflowRun to provider.workflowRun;
-        flow of PublishedRelease from provider.publishedRelease to caller.publishedRelease;
+        end caller : PagesHostingPort;
+        end provider : ~PagesHostingPort;
+        flow of SiteRequest from caller.siteRequest to provider.siteRequest;
+        flow of SiteFile from provider.siteFile to caller.siteFile;
     }
 
     port def ReleaseTriggerPort {
-        doc /* The calling end of the interface ReleaseTrigger: what the caller sends and what it receives. */
+        doc /* The maintainer's end: the maintainer starts by making the decision on GitHub and sees the workflow run. */
         out item releaseRequest : ReleaseRequest;
         in item workflowRun : WorkflowRun;
     }
     interface def ReleaseTrigger {
-        doc /* The maintainer merges and tags on GitHub, which starts the release workflow. */
+        doc /* The maintainer merges the deploy pull request and pushes a version tag on GitHub, which starts the release workflow. This happens on GitHub; the editor itself is not involved. */
         @Protocol;
         end caller : ReleaseTriggerPort;
         end provider : ~ReleaseTriggerPort;
@@ -193,18 +264,18 @@ package ContextInterfaces {
         flow of WorkflowRun from provider.workflowRun to caller.workflowRun;
     }
 
-    port def WorkbenchUsePort {
-        doc /* The calling end of the interface WorkbenchUse: what the caller sends and what it receives. */
-        out item userAction : UserAction;
-        in item screenUpdate : ScreenUpdate;
+    port def GalleryAddingPort {
+        doc /* The maintainer's end: the maintainer starts the script with the run and its report and reads the answer. */
+        out item acceptanceRun : AcceptanceRun;
+        in item galleryAddReport : GalleryAddReport;
     }
-    interface def WorkbenchUse {
-        doc /* The modeler works in the VS Code window that hosts the editor. */
+    interface def GalleryAdding {
+        doc /* The maintainer, or an agent working for the maintainer, copies a finished acceptance run into the repository's gallery folder with the gallery-add script. */
         @Protocol;
-        end caller : WorkbenchUsePort;
-        end provider : ~WorkbenchUsePort;
-        flow of UserAction from caller.userAction to provider.userAction;
-        flow of ScreenUpdate from provider.screenUpdate to caller.screenUpdate;
+        end caller : GalleryAddingPort;
+        end provider : ~GalleryAddingPort;
+        flow of AcceptanceRun from caller.acceptanceRun to provider.acceptanceRun;
+        flow of GalleryAddReport from provider.galleryAddReport to caller.galleryAddReport;
     }
 }
 
@@ -214,38 +285,44 @@ package Context {
     private import InterfacesL1::*;
     private import ContextInterfaces::*;
     private import SystemStructure::*;
-    doc /* The SysML Editor in its surroundings: the people and programs that use it and the systems it depends on. Everything inside the system is in SystemStructure. */
+    doc /* The SysML Editor in its surroundings: the people and programs that use it and the systems it depends on. The system of interest is one part, SysMLEditor; its subsystems are in SystemStructure. */
 
     #OperationalPerformer part def Modeler {
-        doc /* A person who writes and checks SysML models in VS Code: text, diagrams, requirements and the model tree. */
+        doc /* A person who writes and checks SysML models in VS Code: text, diagrams, requirements and the model tree. The same person reads the gallery in a browser. */
         port modelerWorkbench : ModelerWorkbenchPort;
-        port galleryBrowsing : GalleryBrowsingPort;
         port workbenchUse : WorkbenchUsePort;
+        port galleryBrowsing : GalleryBrowsingPort;
     }
 
     #OperationalPerformer part def AiAgent {
-        doc /* An AI agent such as Claude Code that reads and changes models through the MCP tools or the command line and follows the installed skills. */
+        doc /* An AI agent such as Claude Code that reads and changes models through the editor's model tools (MCP) or the sysml command line, and follows the skills (instruction files for agents) that come with the editor. */
         port agentToolChannel : AgentToolChannelPort;
         port agentCommandLine : CommandLineInterfacePort;
     }
 
     #OperationalPerformer part def CiPipeline {
-        doc /* An automated pipeline that checks a model repository with the command line and acts on exit codes. */
+        doc /* A user's own automated job, on GitHub Actions or another service, that installs a release and checks the user's model repository with the sysml command line, acting on its exit code. It is not one of this repository's workflows; those are inside the system, in BuildRelease. */
+        port ciReleaseInstallation : ReleaseInstallationPort;
         port ciCommandLine : CommandLineInterfacePort;
-        port actionsHosting : ActionsHostingPort;
+    }
+
+    #OperationalPerformer part def ReleaseInstaller {
+        doc /* A person who puts a released version on a computer by running its install script, before using the editor for the first time or to update it. */
+        port releaseInstallation : ReleaseInstallationPort;
     }
 
     #OperationalPerformer part def Maintainer {
-        doc /* The person who merges deploy pull requests, tags versions and watches releases. */
-        port releaseControls : ReleaseControlsPort;
+        doc /* The person who owns the repository: merges the deploy pull request (the pull request from the branch deploy/v<version> into main, which only a human merges), pushes the version tag and adds acceptance results to the gallery. */
         port releaseTrigger : ReleaseTriggerPort;
+        port galleryAdding : GalleryAddingPort;
     }
 
     #System part def VsCode {
-        doc /* The editor that hosts the extension. It is outside the system: it supplies the window, the text editor, webviews and the workspace API. */
+        doc /* The editor that hosts the extension. It is outside the system: it supplies the window, the text editor, the web views, the Markdown preview and the workspace API, and installs extension packages. */
+        port workbenchUse : ~WorkbenchUsePort;
         port vsCodeExtensionApi : ~VsCodeExtensionApiPort;
         port markdownPreviewApi : ~MarkdownPreviewApiPort;
-        port workbenchUse : ~WorkbenchUsePort;
+        port extensionInstallation : ~ExtensionInstallationPort;
     }
 
     #System part def WorkspaceFiles {
@@ -256,10 +333,10 @@ package Context {
     }
 
     #System part def GitHub {
-        doc /* GitHub Actions, Releases and Pages: where the code is built and tested, versions are published and the gallery is hosted. */
-        port githubBuildRelease : ~GitHubServicesPort;
-        port githubWebViewer : ~GitHubServicesPort;
-        port actionsHosting : ~ActionsHostingPort;
+        doc /* GitHub as this project uses it: Actions run the repository's workflows, Releases hold the published versions, Pages serves the gallery, and pull requests and tags are where the maintainer decides. */
+        port workflowHosting : ~WorkflowHostingPort;
+        port releaseDownload : ~ReleaseDownloadPort;
+        port pagesHosting : ~PagesHostingPort;
         port releaseTrigger : ~ReleaseTriggerPort;
     }
 
@@ -269,26 +346,30 @@ package Context {
         part modeler : Modeler;
         part aiAgent : AiAgent;
         part ciPipeline : CiPipeline;
+        part releaseInstaller : ReleaseInstaller;
         part maintainer : Maintainer;
         part vsCode : VsCode;
         part workspaceFiles : WorkspaceFiles;
         part gitHub : GitHub;
         interface modelerWorkbench : ModelerWorkbench connect modeler.modelerWorkbench to editor.modelerWorkbench;
+        interface workbenchUse : WorkbenchUse connect modeler.workbenchUse to vsCode.workbenchUse;
         interface galleryBrowsing : GalleryBrowsing connect modeler.galleryBrowsing to editor.galleryBrowsing;
         interface agentToolChannel : AgentToolChannel connect aiAgent.agentToolChannel to editor.agentToolChannel;
         interface agentCommandLine : CommandLineInterface connect aiAgent.agentCommandLine to editor.agentCommandLine;
         interface ciCommandLine : CommandLineInterface connect ciPipeline.ciCommandLine to editor.ciCommandLine;
-        interface releaseControls : ReleaseControls connect maintainer.releaseControls to editor.releaseControls;
+        interface releaseInstallation : ReleaseInstallation connect releaseInstaller.releaseInstallation to editor.releaseInstallation;
+        interface ciReleaseInstallation : ReleaseInstallation connect ciPipeline.ciReleaseInstallation to editor.releaseInstallation;
+        interface galleryAdding : GalleryAdding connect maintainer.galleryAdding to editor.galleryAdding;
+        interface releaseTrigger : ReleaseTrigger connect maintainer.releaseTrigger to gitHub.releaseTrigger;
         interface vsCodeExtensionApi : VsCodeExtensionApi connect editor.vsCodeExtensionApi to vsCode.vsCodeExtensionApi;
         interface markdownPreviewApi : MarkdownPreviewApi connect editor.markdownPreviewApi to vsCode.markdownPreviewApi;
+        interface extensionInstallation : ExtensionInstallation connect editor.extensionInstallation to vsCode.extensionInstallation;
         interface fileAccessExtensionHost : WorkspaceFileAccess connect editor.fileAccessExtensionHost to workspaceFiles.fileAccessExtensionHost;
         interface fileAccessLanguageServer : WorkspaceFileAccess connect editor.fileAccessLanguageServer to workspaceFiles.fileAccessLanguageServer;
         interface fileAccessCli : WorkspaceFileAccess connect editor.fileAccessCli to workspaceFiles.fileAccessCli;
-        interface githubBuildRelease : GitHubServices connect editor.githubBuildRelease to gitHub.githubBuildRelease;
-        interface githubWebViewer : GitHubServices connect editor.githubWebViewer to gitHub.githubWebViewer;
-        interface actionsHosting : ActionsHosting connect ciPipeline.actionsHosting to gitHub.actionsHosting;
-        interface releaseTrigger : ReleaseTrigger connect maintainer.releaseTrigger to gitHub.releaseTrigger;
-        interface workbenchUse : WorkbenchUse connect modeler.workbenchUse to vsCode.workbenchUse;
+        interface workflowHosting : WorkflowHosting connect editor.workflowHosting to gitHub.workflowHosting;
+        interface releaseDownload : ReleaseDownload connect editor.releaseDownload to gitHub.releaseDownload;
+        interface pagesHosting : PagesHosting connect editor.pagesHosting to gitHub.pagesHosting;
     }
 
     part editorContext : EditorContext;

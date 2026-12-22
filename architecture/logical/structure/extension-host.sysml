@@ -22,7 +22,7 @@ package ExtensionHostStructure {
         port diagramPageMessages : DiagramPageMessagesPort;
         port requirementsPageMessages : RequirementsPageMessagesPort;
         port previewDiagramResolution : ~PreviewDiagramResolutionPort;
-        port viewerDataExport : ~ViewerDataExportPort;
+        port viewerModelReading : ~ViewerModelReadingPort;
         port agentToolHosting : ~AgentToolHostingPort;
         port extensionBundle : ~ExtensionBundlePort;
         port modelerWorkbench : ~ModelerWorkbenchPort;
@@ -30,26 +30,33 @@ package ExtensionHostStructure {
         port fileAccessExtensionHost : WorkspaceFileAccessPort;
         bind commandLineInvocation = runtime.commandLineInvocation;
         bind languageServerProtocol = runtime.languageServerProtocol;
+        bind diagramPageMessages = diagramEditor.diagramPageMessages;
         bind requirementsPageMessages = requirementsEditor.requirementsPageMessages;
-        bind viewerDataExport = runtime.viewerDataExport;
+        bind previewDiagramResolution = diagramEditor.previewDiagramResolution;
+        bind viewerModelReading = runtime.viewerModelReading;
+        bind viewerModelReading = diagramEditor.viewerModelReading;
         bind agentToolHosting = runtime.agentToolHosting;
         bind agentToolHosting = modelEditing.agentToolHosting;
         bind agentToolHosting = modelTree.agentToolHosting;
         bind agentToolHosting = requirementsEditor.agentToolHosting;
         bind agentToolHosting = dodafGenerator.agentToolHosting;
+        bind agentToolHosting = diagramEditor.agentToolHosting;
         bind extensionBundle = runtime.extensionBundle;
         bind modelerWorkbench = runtime.modelerWorkbench;
         bind modelerWorkbench = modelEditing.modelerWorkbench;
         bind modelerWorkbench = modelTree.modelerWorkbench;
         bind modelerWorkbench = requirementsEditor.modelerWorkbench;
         bind modelerWorkbench = dodafGenerator.modelerWorkbench;
+        bind modelerWorkbench = diagramEditor.modelerWorkbench;
         bind vsCodeExtensionApi = runtime.vsCodeExtensionApi;
         bind fileAccessExtensionHost = runtime.fileAccessExtensionHost;
         bind fileAccessExtensionHost = modelEditing.fileAccessExtensionHost;
+        bind fileAccessExtensionHost = diagramEditor.fileAccessExtensionHost;
         interface componentSetupModelEditing : ComponentSetup connect runtime.componentSetupModelEditing to modelEditing.componentSetup;
         interface componentSetupModelTree : ComponentSetup connect runtime.componentSetupModelTree to modelTree.componentSetup;
         interface componentSetupRequirementsEditor : ComponentSetup connect runtime.componentSetupRequirementsEditor to requirementsEditor.componentSetup;
         interface componentSetupDodafGenerator : ComponentSetup connect runtime.componentSetupDodafGenerator to dodafGenerator.componentSetup;
+        interface componentSetupDiagramEditor : ComponentSetup connect runtime.componentSetupDiagramEditor to diagramEditor.componentSetup;
         interface editPlanRequests : EditPlanRequests connect modelEditing.editPlanRequests to runtime.editPlanRequests;
         interface modelMirrorReadingModelTree : ModelMirrorReading connect modelTree.modelMirrorReading to runtime.modelMirrorReadingModelTree;
         interface modelMirrorReadingDodafGenerator : ModelMirrorReading connect dodafGenerator.modelMirrorReading to runtime.modelMirrorReadingDodafGenerator;
@@ -58,14 +65,22 @@ package ExtensionHostStructure {
         interface sharedModelUseModelTree : SharedModelUse connect modelTree.sharedModelUse to sharedModel.sharedModelUseModelTree;
         interface sharedModelUseRequirementsEditor : SharedModelUse connect requirementsEditor.sharedModelUse to sharedModel.sharedModelUseRequirementsEditor;
         interface sharedModelUseDodafGenerator : SharedModelUse connect dodafGenerator.sharedModelUse to sharedModel.sharedModelUseDodafGenerator;
+        interface sharedModelUseDiagramEditor : SharedModelUse connect diagramEditor.sharedModelUse to sharedModel.sharedModelUseDiagramEditor;
         interface modelEditCallsModelTree : ModelEditCalls connect modelTree.modelEditCalls to modelEditing.modelEditCallsModelTree;
         interface modelEditCallsRequirementsEditor : ModelEditCalls connect requirementsEditor.modelEditCalls to modelEditing.modelEditCallsRequirementsEditor;
+        interface modelEditCallsDiagramEditor : ModelEditCalls connect diagramEditor.modelEditCalls to modelEditing.modelEditCallsDiagramEditor;
         interface treeNodeResolutionModelEditing : TreeNodeResolution connect modelEditing.treeNodeResolution to modelTree.treeNodeResolutionModelEditing;
         interface treeNodeResolutionRequirementsEditor : TreeNodeResolution connect requirementsEditor.treeNodeResolution to modelTree.treeNodeResolutionRequirementsEditor;
+        interface treeNodeResolutionDiagramEditor : TreeNodeResolution connect diagramEditor.treeNodeResolution to modelTree.treeNodeResolutionDiagramEditor;
+        interface diagramChangeForcing : DiagramChangeForcing connect modelEditing.diagramChangeForcing to diagramEditor.diagramChangeForcing;
+        interface treeDiagramExchange : TreeDiagramExchange connect modelTree.treeDiagramExchange to diagramEditor.treeDiagramExchange;
+        interface userQuestionsRequirementsEditor : UserQuestions connect requirementsEditor.userQuestions to diagramEditor.userQuestionsRequirementsEditor;
+        interface userQuestionsModelEditing : UserQuestions connect modelEditing.userQuestions to diagramEditor.userQuestionsModelEditing;
+        interface dodafDiagramBuilding : DodafDiagramBuilding connect dodafGenerator.dodafDiagramBuilding to diagramEditor.dodafDiagramBuilding;
     }
 
     #Component part def Runtime {
-        doc /* Start-up, the link to the language server and the client's copy of its model. It is the only component that talks to the server; the others ask it for plans and for model reads. */
+        doc /* Start-up, the link to the language server and the client's copy of its model. It owns the connection to the server; the other components reach the server through it, for plans and for reads of the model. */
         part activation : Activation;
         part serverLink : ServerLink;
         part modelMirror : ModelMirror;
@@ -81,7 +96,7 @@ package ExtensionHostStructure {
         port sharedModelUse : SharedModelUsePort;
         port commandLineInvocation : CommandLineInvocationPort;
         port languageServerProtocol : LanguageServerProtocolPort;
-        port viewerDataExport : ~ViewerDataExportPort;
+        port viewerModelReading : ~ViewerModelReadingPort;
         port agentToolHosting : ~AgentToolHostingPort;
         port extensionBundle : ~ExtensionBundlePort;
         port modelerWorkbench : ~ModelerWorkbenchPort;
@@ -89,7 +104,7 @@ package ExtensionHostStructure {
         port fileAccessExtensionHost : WorkspaceFileAccessPort;
         bind commandLineInvocation = serverLink.commandLineInvocation;
         bind languageServerProtocol = serverLink.languageServerProtocol;
-        bind viewerDataExport = modelMirror.viewerDataExport;
+        bind viewerModelReading = modelMirror.viewerModelReading;
         bind agentToolHosting = serverLink.agentToolHosting;
         bind agentToolHosting = modelMirror.agentToolHosting;
         bind extensionBundle = activation.extensionBundle;
@@ -183,7 +198,7 @@ package ExtensionHostStructure {
         port sharedModelUse : SharedModelUsePort;
         port componentSetup : ~ComponentSetupPort;
         port serverRequestChannel : ServerRequestChannelPort;
-        port viewerDataExport : ~ViewerDataExportPort;
+        port viewerModelReading : ~ViewerModelReadingPort;
         port agentToolHosting : ~AgentToolHostingPort;
         perform action mirrorServerModel : Mirror::MirrorServerModel;
         perform action divideModelByProject : Mirror::DivideModelByProject;
@@ -560,7 +575,7 @@ package ExtensionHostStructure {
     }
 
     #Component part def SharedModel {
-        doc /* TypeScript code that the host and the web pages share and that no web page or tool may do without: the diagram file format, the reading side of the element model and the plan data with small checks of the edit commands. It is not a copy of the Rust planners: the planners run in the Rust core, and this code only uses their answers. */
+        doc /* TypeScript code that the host and the web pages share: the diagram file format, the reading side of the element model and the plan data with small checks for the edit commands. It is not a copy of the Rust planners, which run in the Rust core; the extension needs this code today to read the server's model and to use its plans. */
         part sharedFormat : SharedFormat;
         part modelReader : ModelReader;
         part editSupport : EditSupport;

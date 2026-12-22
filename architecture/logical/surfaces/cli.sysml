@@ -179,7 +179,7 @@ package SurfaceCli {
             doc /* Add a dependency to sysml.toml and update sysml.lock. */
             :>> summary = "Add a dependency to sysml.toml and update sysml.lock";
             :>> arguments = "<DEP>: Dependency name";
-            :>> flags = "--path <DIR>: Path to a project folder, relative to the current directory";
+            :>> flags = "--path <DIR>: Path to a project folder, relative to the current directory; --version <RANGE>: Version range in npm syntax, for example `^2.2.0` (default: `^` the version found)";
             :>> output = "text lines; with --format json one envelope (the schema has no data definition for this command)";
             :>> exitCodes = "0 ok; 2 usage error; 1 the dependency cannot be resolved; 3 I/O error";
         }

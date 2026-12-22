@@ -9,22 +9,22 @@ package MarkdownPreviewStructure {
 
     #System #Subsystem part def MarkdownPreview {
         doc /* The Markdown preview support: a markdown-it plugin turns links to .sysmld diagrams into read-only drawings in the VS Code Markdown preview, laid out and drawn with the same code as the diagram page. */
-        part host : Host;
+        part extensionSide : PreviewExtensionSide;
         part previewPage : PreviewPage;
         port previewDiagramResolution : PreviewDiagramResolutionPort;
         port viewerPreviewResolution : ~ViewerPreviewResolutionPort;
         port previewDrawing : PreviewDrawingPort;
         port previewPageBundle : ~PreviewPageBundlePort;
         port markdownPreviewApi : MarkdownPreviewApiPort;
-        bind previewDiagramResolution = host.previewDiagramResolution;
-        bind viewerPreviewResolution = host.viewerPreviewResolution;
+        bind previewDiagramResolution = extensionSide.previewDiagramResolution;
+        bind viewerPreviewResolution = extensionSide.viewerPreviewResolution;
         bind previewDrawing = previewPage.previewDrawing;
         bind previewPageBundle = previewPage.previewPageBundle;
-        bind markdownPreviewApi = host.markdownPreviewApi;
-        interface diagramPlaceholders : DiagramPlaceholders connect host.diagramPlaceholders to previewPage.diagramPlaceholders;
+        bind markdownPreviewApi = extensionSide.markdownPreviewApi;
+        interface diagramPlaceholders : DiagramPlaceholders connect extensionSide.diagramPlaceholders to previewPage.diagramPlaceholders;
     }
 
-    #Component part def Host {
+    #Component part def PreviewExtensionSide {
         doc /* The extension side of the preview: the plugin that marks diagram links and the code that resolves them against the model. */
         part previewPlugin : PreviewPlugin;
         part previewResolve : PreviewResolve;

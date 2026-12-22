@@ -11,20 +11,24 @@ package WebViewerStructure {
         doc /* The published gallery of acceptance results, which holds the report, the generated document and the diagrams of each acceptance run by version: a read-only diagram viewer page that runs in a browser without VS Code, and the scripts that write its data and build the gallery pages. */
         part viewerUi : ViewerUi;
         part gallery : Gallery;
-        port viewerDataExport : ViewerDataExportPort;
+        port viewerModelReading : ViewerModelReadingPort;
         port viewerPreviewResolution : ViewerPreviewResolutionPort;
         port viewerDrawing : ViewerDrawingPort;
         port viewerPageBundle : ~ViewerPageBundlePort;
         port galleryPublishing : ~GalleryPublishingPort;
         port galleryBrowsing : ~GalleryBrowsingPort;
-        port githubWebViewer : GitHubServicesPort;
-        bind viewerDataExport = gallery.viewerDataExport;
+        port pagesHosting : PagesHostingPort;
+        port commandLineInvocation : CommandLineInvocationPort;
+        port galleryAdding : ~GalleryAddingPort;
+        bind commandLineInvocation = gallery.commandLineInvocation;
+        bind galleryAdding = gallery.galleryAdding;
+        bind viewerModelReading = gallery.viewerModelReading;
         bind viewerPreviewResolution = gallery.viewerPreviewResolution;
         bind viewerDrawing = viewerUi.viewerDrawing;
         bind viewerPageBundle = viewerUi.viewerPageBundle;
         bind galleryPublishing = gallery.galleryPublishing;
         bind galleryBrowsing = viewerUi.galleryBrowsing;
-        bind githubWebViewer = viewerUi.githubWebViewer;
+        bind pagesHosting = viewerUi.pagesHosting;
         interface viewerDataFiles : ViewerDataFiles connect gallery.viewerDataFiles to viewerUi.viewerDataFiles;
     }
 
@@ -35,12 +39,12 @@ package WebViewerStructure {
         port viewerDrawing : ViewerDrawingPort;
         port viewerPageBundle : ~ViewerPageBundlePort;
         port galleryBrowsing : ~GalleryBrowsingPort;
-        port githubWebViewer : GitHubServicesPort;
+        port pagesHosting : PagesHostingPort;
         port viewerDataFiles : ~ViewerDataFilesPort;
         bind viewerDrawing = viewerPage.viewerDrawing;
         bind viewerPageBundle = viewerPage.viewerPageBundle;
         bind galleryBrowsing = viewerPage.galleryBrowsing;
-        bind githubWebViewer = viewerData.githubWebViewer;
+        bind pagesHosting = viewerData.pagesHosting;
         bind viewerDataFiles = viewerData.viewerDataFiles;
         interface viewerDataAccess : ViewerDataAccess connect viewerPage.viewerDataAccess to viewerData.viewerDataAccess;
     }
@@ -67,7 +71,7 @@ package WebViewerStructure {
     #Leaf part def ViewerData {
         doc /* The data the page reads and where it lives, the addresses and history, what Open Inside, Go Up and the path do, and the format of the data files. */
         @Owns { glob = "src/webview/viewer/{data,load,levels,router}.ts"; }
-        port githubWebViewer : GitHubServicesPort;
+        port pagesHosting : PagesHostingPort;
         port viewerDataAccess : ~ViewerDataAccessPort;
         port viewerDataFiles : ~ViewerDataFilesPort;
         perform action loadViewerData : Data::LoadViewerData;
@@ -79,11 +83,15 @@ package WebViewerStructure {
     #Component part def Gallery {
         doc /* Building the viewer data and the published pages. */
         part galleryBuild : GalleryBuild;
-        port viewerDataExport : ViewerDataExportPort;
+        port viewerModelReading : ViewerModelReadingPort;
         port viewerPreviewResolution : ViewerPreviewResolutionPort;
         port galleryPublishing : ~GalleryPublishingPort;
         port viewerDataFiles : ViewerDataFilesPort;
-        bind viewerDataExport = galleryBuild.viewerDataExport;
+        port commandLineInvocation : CommandLineInvocationPort;
+        port galleryAdding : ~GalleryAddingPort;
+        bind commandLineInvocation = galleryBuild.commandLineInvocation;
+        bind galleryAdding = galleryBuild.galleryAdding;
+        bind viewerModelReading = galleryBuild.viewerModelReading;
         bind viewerPreviewResolution = galleryBuild.viewerPreviewResolution;
         bind galleryPublishing = galleryBuild.galleryPublishing;
         bind viewerDataFiles = galleryBuild.viewerDataFiles;
@@ -92,10 +100,12 @@ package WebViewerStructure {
     #Leaf part def GalleryBuild {
         doc /* The scripts that export a model's diagrams and details as viewer data and build and extend the gallery. */
         @Owns { glob = "scripts/{gallery-add,gallery-build,gallery-lib,viewer-data}.ts"; }
-        port viewerDataExport : ViewerDataExportPort;
+        port viewerModelReading : ViewerModelReadingPort;
         port viewerPreviewResolution : ViewerPreviewResolutionPort;
         port galleryPublishing : ~GalleryPublishingPort;
         port viewerDataFiles : ViewerDataFilesPort;
+        port commandLineInvocation : CommandLineInvocationPort;
+        port galleryAdding : ~GalleryAddingPort;
         perform action exportViewerData : Build::ExportViewerData;
         perform action buildGallery : Build::BuildGallery;
         perform action addCaseToGallery : Build::AddCaseToGallery;
