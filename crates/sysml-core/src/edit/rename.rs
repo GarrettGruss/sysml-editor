@@ -396,6 +396,7 @@ pub(super) fn plan_rename(p: &Project, element: Eid, new_name: &str) -> PlanResu
             uri: p.ws.uri(element.doc).to_string(),
             name_start: name_span.start,
             new_name: new_name.to_string(),
+            edits: plan.edits.clone(),
         });
     }
     Ok(plan)

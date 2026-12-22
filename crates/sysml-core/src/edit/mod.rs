@@ -132,6 +132,8 @@ pub enum Followable {
         uri: String,
         name_start: usize,
         new_name: String,
+        /// The edits of the rename alone (a plan of several steps holds more).
+        edits: Vec<TextEdit>,
     },
     /// The element that spans `start..end` is deleted.
     Delete {

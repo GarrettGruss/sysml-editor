@@ -612,12 +612,9 @@ impl Server {
             .collect::<Result<_, _>>()
             .map_err(|e| (ErrorCode::InvalidParams, format!("invalid intent: {e}")))?;
         let (files, mut diagrams) = self.inputs_of(mi, params);
-        // The open projects that depend on this one follow a rename or delete (D247); their diagram
-        // files are the client's, not this project's.
-        let dependent_models = self.dependents_ordered(mi);
-        diagrams.retain(|d| {
-            uri_to_path(&d.uri).is_none_or(|p| !dependent_models.contains(&self.owner_of_path(&p)))
-        });
+        // The client sends the diagram files of every project; a diagram belongs to the project of its
+        // file (D243). Those of the open projects that depend on this one follow with them (D247).
+        diagrams.retain(|d| uri_to_path(&d.uri).is_none_or(|p| self.owner_of_path(&p) == mi));
         let all_diagrams = open_diagrams(params);
         let inputs = self.dependent_inputs(mi, &|d| self.diagrams_owned_by(d, &all_diagrams));
         let held: HashMap<String, String> = inputs

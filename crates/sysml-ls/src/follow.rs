@@ -168,8 +168,10 @@ impl Server {
         let mut extra = serde_json::Map::new();
         if name == "sysml_delete_impact" {
             let target = args["element"].as_str().and_then(|qn| {
-                let e = project.ws.with_qualified_name(qn).first().copied()?;
-                project.follow_of_delete(project.id_of(e)?)
+                // Of several elements with the name, the project's own one (a dependency's has no ID).
+                let named = project.ws.with_qualified_name(qn);
+                let id = named.into_iter().find_map(|e| project.id_of(e))?;
+                project.follow_of_delete(id)
             });
             if let Some(Followable::Delete { uri, start, end }) = target {
                 let reports = Dependents::preview_delete(
@@ -243,7 +245,13 @@ impl Server {
         let i =
             project.ws.tree(slot).elements.iter().position(|e| {
                 !e.name_implicit && e.name_span.is_some_and(|s| s.start == decl.start)
-            })?;
+            });
+        // Not the editor's own rename: it would change only the files one model holds.
+        let Some(i) = i else {
+            return Some(Err(
+                "This element has no name of its own; rename the element it redefines.".to_string(),
+            ));
+        };
         let eid = project.ws.eid(slot, i);
         let id = project.id_of(eid)?.to_string();
         let mut plan = match project.plan(&Op::Rename {
