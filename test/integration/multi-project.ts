@@ -5,7 +5,7 @@ import * as vscode from "vscode";
 
 interface Api {
   rustClient?: { ready(): Promise<void>; state(): string };
-  rustTree?: { rootLabels(): Promise<string[]> };
+  provider: { getChildren(n?: unknown): Promise<unknown[]> | unknown[]; getTreeItem(n: never): { label?: unknown } };
   agent: { call(name: string, input: object): Promise<{ text: string; isError?: boolean; structured?: Record<string, unknown> }> };
 }
 
@@ -35,9 +35,8 @@ export async function run(): Promise<void> {
   const text = (n: string, f: string) => readFileSync(path.join(dir(n), f), "utf8");
 
   // Tree: one node per project, whatever the package names.
-  const tree = api.rustTree;
-  assert.ok(tree, "the Model view is served by the Rust server");
-  await until("one tree node per project", async () => JSON.stringify((await tree.rootLabels()).sort()) === JSON.stringify(["app", "lib", "other"]));
+  const labels = async () => (await api.provider.getChildren()).map((n) => String(api.provider.getTreeItem(n as never).label)).sort();
+  await until("one tree node per project", async () => JSON.stringify(await labels()) === JSON.stringify(["app", "lib", "other"]));
   console.log("ok - several projects: the Model view has one node per project");
 
   // An agent call that does not say which project: refused, with the projects.
