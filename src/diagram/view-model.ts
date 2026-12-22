@@ -267,7 +267,7 @@ function compartmentsOf(e: Element, shown: Set<Element>, index: ModelReader, wit
   if (withOwn) {
     for (const m of e.members) {
       if (shown.has(m) || m.name === undefined || !m.isUsage || m.ends.length >= 2 || cited(m)) continue;
-      const g = group(m.direction ? "parameter" : m.kind);
+      const g = group(m.direction && m.kind !== "port" ? "parameter" : m.kind);
       // Lines of a node that is itself inherited (or lies beneath an inherited feature) are inherited too.
       if (inheritedOwner !== undefined) g.inherited[g.lines.length] = inheritedOwner;
       row(g, m, inheritedOwner);
@@ -277,7 +277,7 @@ function compartmentsOf(e: Element, shown: Set<Element>, index: ModelReader, wit
   // Features inherited through typing and specialization, after the own ones.
   for (const { member, declaredIn } of inheritedMembers(index, e)) {
     if (shown.has(member) || cited(member)) continue;
-    const g = group(member.direction ? "parameter" : member.kind);
+    const g = group(member.direction && member.kind !== "port" ? "parameter" : member.kind);
     g.inherited[g.lines.length] = declaredIn.qualifiedName ?? declaredIn.name ?? "";
     row(g, member, g.inherited[g.lines.length]);
     g.lines.push(directed(member) + member.name + typed(member));
@@ -736,11 +736,10 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
           }
         }
         for (const inc of el.members.filter((m) => m.kind === "include use case" || m.kind === "include")) {
-          const targets = [...inc.typeNames.map((t) => index.resolve(t, inc)), ...inc.ends.map((t) => index.resolve(t.replace(/\s+/g, "").split(".")[0]!, inc)), nodeOfElement.has(inc) ? inc : undefined];
-          for (const t of targets) {
-            const tid = t ? nodeOfElement.get(t) : undefined;
-            if (tid !== undefined) add("include", id, tid, "«include»");
-          }
+          const targets = [...inc.typeNames.map((t) => index.resolve(t, inc)), ...inc.ends.map((t) => index.resolve(t.replace(/\s+/g, "").split(".")[0]!, inc))];
+          // One line per include: to the included use case when it is drawn, else to the include usage's own node (#896).
+          const tid = [...targets, inc].map((t) => (t ? nodeOfElement.get(t) : undefined)).find((t) => t !== undefined);
+          if (tid !== undefined) add("include", id, tid, "«include»");
         }
       }
       if (el.isDefinition) {
