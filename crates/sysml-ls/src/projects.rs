@@ -795,16 +795,25 @@ impl Server {
     }
 
     /// The file as the ID file at `root` stores it: relative to `root`, else its document key.
-    fn stored_file(p: &Path, root: &Path) -> String {
-        p.strip_prefix(root).map_or_else(
-            |_| {
-                url::Url::from_file_path(p)
-                    .ok()
-                    .and_then(|u| key_of_uri(u.as_str()))
-                    .unwrap_or_else(|| p.to_string_lossy().into_owned())
-            },
-            |q| q.to_string_lossy().replace('\\', "/"),
-        )
+    /// The path of a document key is in lower case on Windows, so a loaded file is spelled as it
+    /// is on disk and the root is compared as `path_under` does.
+    fn stored_file(&self, p: &Path, root: &Path) -> String {
+        let key = url::Url::from_file_path(p)
+            .ok()
+            .and_then(|u| key_of_uri(u.as_str()));
+        let p = key
+            .as_ref()
+            .and_then(|k| self.paths.get(k))
+            .map_or(p, |q| q);
+        if !path_under(p, root) {
+            return key.unwrap_or_else(|| p.to_string_lossy().into_owned());
+        }
+        let parts: Vec<_> = p
+            .components()
+            .skip(root.components().count())
+            .map(|c| c.as_os_str().to_string_lossy())
+            .collect();
+        parts.join("/")
     }
 
     /// Whether the entries of `file` in the ID file of model `mi` may be turned into tombstones
@@ -891,7 +900,7 @@ impl Server {
                 let target = owners.iter().position(|&x| x == o)?;
                 Some(Route {
                     target,
-                    file: Self::stored_file(&p, &others[target]),
+                    file: self.stored_file(&p, &others[target]),
                 })
             };
             let out = migrate(&root, &others, &route, &mut |_: Step| false);
