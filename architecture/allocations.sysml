@@ -884,7 +884,7 @@ package Allocations {
         @Allocation { source = "e_ahex6dpghzd2"; target = "e_49day07cz0hx"; targetPath = "src/tree/filters.ts"; targetSymbol = "src/tree/filters"; }
     }
     allocation a_e_ahex6dpghzd2_7bb15830 {
-        @Allocation { source = "e_ahex6dpghzd2"; target = "e_6pdkrxvbmj8s"; targetPath = "src/tree/project-roots.ts"; targetSymbol = "src/tree/project-roots"; }
+        @Allocation { source = "e_ahex6dpghzd2"; target = "e_52er2rr6gyhe"; targetPath = "src/tree/project-roots.ts"; targetSymbol = "src/tree/project-roots"; }
     }
     allocation a_e_ahex6dpghzd2_1b2b20b8 {
         @Allocation { source = "e_ahex6dpghzd2"; target = "e_9fhhahr55zps"; targetPath = "src/tree/symbols.ts"; targetSymbol = "src/tree/symbols"; }
@@ -2161,6 +2161,12 @@ package Allocations {
     allocation a_e_vwpc758wrhfg_83c058c2 {
         @Allocation { source = "e_vwpc758wrhfg"; target = "e_x2nehzczfbtc"; targetPath = "crates/sysml-ls/src/lib.rs"; targetSymbol = "crates::sysml-ls"; }
     }
+    allocation a_e_vya4rmcwwfs3_5bc46b00 {
+        @Allocation { source = "e_vya4rmcwwfs3"; target = "e_8x6wceq43zjf"; targetPath = "src/diagram/outline.ts"; targetSymbol = "src/diagram/outline"; }
+    }
+    allocation a_e_vya4rmcwwfs3_662681c0 {
+        @Allocation { source = "e_vya4rmcwwfs3"; target = "e_9pqf8grfs8gk"; targetPath = "src/tree/outline-view.ts"; targetSymbol = "src/tree/outline-view"; }
+    }
     allocation a_e_vya4rmcwwfs3_28113b8e {
         @Allocation { source = "e_vya4rmcwwfs3"; target = "e_9zqp5516r3wp"; targetPath = "src/webview/diagram/guides.ts"; targetSymbol = "src/webview/diagram/guides"; }
     }
@@ -2519,6 +2525,6 @@ package Allocations {
         @Allocation { source = "e_b0szwfzmncxs"; target = "e_3epe0q1mwqw2"; targetPath = "src/client/model-readers.ts"; targetSymbol = "src/client/model-readers"; }
     }
     allocation a_e_ahex6dpghzd2_7bb15830 {
-        @Allocation { source = "e_ahex6dpghzd2"; target = "e_6pdkrxvbmj8s"; targetPath = "src/tree/project-roots.ts"; targetSymbol = "src/tree/project-roots"; }
+        @Allocation { source = "e_ahex6dpghzd2"; target = "e_52er2rr6gyhe"; targetPath = "src/tree/project-roots.ts"; targetSymbol = "src/tree/project-roots"; }
     }
 }
