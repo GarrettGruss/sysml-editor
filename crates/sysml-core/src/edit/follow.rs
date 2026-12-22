@@ -10,19 +10,19 @@ use super::delete_impact::{position, Location};
 use super::diagrams;
 use super::refscan::scan_references;
 use super::rename::{
-    attach_rename_diagrams, check_resolution_preserved, collides_with, location,
+    check_resolution_preserved, collides_with, is_namespace, location,
     unjudged_in_specializing_scope, with_implicit_redefiners,
 };
 use super::text::is_name;
 use super::{
     apply_edits, refuse, source_of, DiagramUpdate, Followable, LoadedDiagram, Plan, PlanSource,
-    Project, Refused, SourceFile, TextEdit,
+    Project, Refused, RenamedName, SourceFile, TextEdit,
 };
 use crate::ids::Sidecar;
-use crate::model::names::{quote_name, split_qualified, unquote_name};
+use crate::model::names::{quote_name, unquote_name};
 use crate::workspace::Eid;
 use serde::Serialize;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 /// One open project that depends on the edited one, as the server holds it.
 #[derive(Clone)]
@@ -217,21 +217,29 @@ impl Dependents {
             // edits of those before it are what its copies of their files read afterwards.
             let mut done: Vec<TextEdit> = match f {
                 Followable::Rename { edits, .. } => edits.clone(),
-                Followable::Delete { .. } => Vec::new(),
+                Followable::Delete { .. } | Followable::Move { .. } => Vec::new(),
             };
             let mut moved: Vec<TextEdit> = Vec::new();
             for st in &mut self.list {
                 let part = {
                     let p = st.project();
                     match f {
-                        Followable::Rename {
-                            uri,
-                            name_start,
-                            new_name,
-                            ..
-                        } => p.follow_rename(uri, *name_start, new_name, &done),
+                        Followable::Rename { names, .. } => p.follow_rename(names, &done),
                         Followable::Delete { uri, start, end } => {
                             p.follow_delete(uri, *start, *end)
+                        }
+                        Followable::Move { uri, start, end } => {
+                            p.follow_delete(uri, *start, *end).map(|part| {
+                                // Nothing is edited there: what stays behind is reported.
+                                part.map(|mut part| {
+                                    part.edits.clear();
+                                    part.diagram_updates.clear();
+                                    part.diagram_list_notes.clear();
+                                    part.report.uses += part.report.imports;
+                                    part.report.imports = 0;
+                                    part
+                                })
+                            })
                         }
                     }
                     .map_err(|e| Refused {
@@ -415,6 +423,12 @@ pub(super) fn minimal_edit(uri: &str, old: &str, new: &str) -> TextEdit {
 }
 
 impl Project {
+    /// Whether a file of this project (not of a dependency) declares the qualified name.
+    fn declares(&self, qn: &str) -> bool {
+        let all = self.ws.with_qualified_name(qn);
+        all.iter().any(|&e| self.doc_of(e).is_some())
+    }
+
     /// The element of a dependency file that starts at `start` (a name or a whole span), when the
     /// file is held as a dependency here, not as an own file.
     fn dependency_slot(&self, uri: &str) -> Option<u32> {
@@ -422,80 +436,129 @@ impl Project {
         (!self.ws.is_library_doc(slot) && !self.docs.iter().any(|d| d.slot == slot)).then_some(slot)
     }
 
-    /// The edits of this project that follow a rename in a dependency it holds: its references to the
-    /// element, its diagram files. `None` when the file is not held here. `dep_edits` are the edits of
-    /// the plan (declarations included); the new texts of the dependency files are checked against.
+    /// The edits of this project that follow a rename of elements in dependencies it holds: its
+    /// references to them, its diagram files. `None` when no file of them is held here. `dep_edits`
+    /// are the edits of the plan (declarations included); the new texts of the dependency files are
+    /// checked against.
     pub(super) fn follow_rename(
         &self,
-        uri: &str,
-        name_start: usize,
-        new_name: &str,
+        names: &[RenamedName],
         dep_edits: &[TextEdit],
     ) -> Result<Option<Part>, Refused> {
-        let Some(slot) = self.dependency_slot(uri) else {
+        // The renamed elements as this project holds them, with their new names.
+        let mut elements: Vec<(Eid, String, &str)> = Vec::new();
+        for n in names {
+            let Some(slot) = self.dependency_slot(&n.uri) else {
+                continue;
+            };
+            let found =
+                self.ws.tree(slot).elements.iter().position(|e| {
+                    !e.name_implicit && e.name_span.is_some_and(|s| s.start == n.start)
+                });
+            let Some(i) = found else { continue };
+            let id = Eid {
+                doc: slot,
+                el: i as u32,
+            };
+            let Some(qn) = self.el(id).qualified_name.clone() else {
+                continue;
+            };
+            // A name this project declares itself always means its own element here, so nothing
+            // refers to the renamed one. Packages of one name are read as one: they go on.
+            if self.declares(&qn) && !is_namespace(&self.el(id).kind) {
+                continue;
+            }
+            elements.push((id, qn, &n.new_name));
+        }
+        if elements.is_empty() {
             return Ok(None);
-        };
-        let Some(i) =
-            self.ws.tree(slot).elements.iter().position(|e| {
-                !e.name_implicit && e.name_span.is_some_and(|s| s.start == name_start)
-            })
-        else {
-            return Ok(None);
-        };
-        let element = Eid {
-            doc: slot,
-            el: i as u32,
-        };
-        let el = self.el(element);
-        let Some(qn) = el.qualified_name.clone() else {
-            return Ok(None);
-        };
+        }
         // The declarations the plan renames. Another one with the same name (this project's own, or
         // of another dependency) keeps it.
+        let edited: HashSet<(&str, usize)> = dep_edits
+            .iter()
+            .map(|e| (e.uri.as_str(), e.start))
+            .collect();
         let renamed = |d: Eid| {
-            d == element
-                || self.el(d).name_span.is_some_and(|s| {
-                    let u = self.ws.uri(d.doc);
-                    dep_edits.iter().any(|e| e.uri == u && e.start == s.start)
-                })
+            self.el(d)
+                .name_span
+                .is_some_and(|s| edited.contains(&(self.ws.uri(d.doc), s.start)))
         };
-        let (mut decls, others): (Vec<Eid>, Vec<Eid>) = self
-            .ws
-            .with_qualified_name(&qn)
-            .into_iter()
-            .filter(|d| !self.ws.is_library(*d))
-            .partition(|&d| renamed(d));
-        if !decls.contains(&element) {
-            decls.push(element);
+        let mut decls: Vec<Eid> = Vec::new();
+        let mut known: HashSet<Eid> = HashSet::new();
+        // Declarations that keep the name of a renamed element.
+        let mut others: Vec<(&str, Eid)> = Vec::new();
+        // The new name of each old one, and of each qualified name.
+        let mut new_of: HashMap<String, &str> = HashMap::new();
+        let mut paths: HashMap<String, String> = HashMap::new();
+        for (element, qn, new_name) in &elements {
+            for d in self.ws.with_qualified_name(qn) {
+                if self.ws.is_library(d) {
+                    continue;
+                }
+                if d == *element || renamed(d) {
+                    if known.insert(d) {
+                        decls.push(d);
+                    }
+                } else {
+                    others.push((qn, d));
+                }
+            }
+            if known.insert(*element) {
+                decls.push(*element);
+            }
+            if let Some(n) = &self.el(*element).name {
+                new_of.insert(n.clone(), new_name);
+            }
+            paths.insert(diagrams::seg_key(qn), new_name.to_string());
         }
-        if let Some(clash) = collides_with(self, element, &decls, new_name) {
-            return refuse(format!(
-                "it would then have two elements named '{new_name}' in the same scope ({}).",
-                location(self, clash)
-            ));
+        for (element, _, new_name) in &elements {
+            if let Some(clash) = collides_with(self, *element, &decls, new_name) {
+                return refuse(format!(
+                    "it would then have two elements named '{new_name}' in the same scope ({}).",
+                    location(self, clash)
+                ));
+            }
         }
         let targets = with_implicit_redefiners(self, &decls);
         let scan = scan_references(self, &targets, false);
-        if let (Some(&o), false) = (others.first(), scan.replacements.is_empty()) {
-            return refuse(format!(
-                "{qn} is also declared at {}, which keeps the name, so its references cannot be told apart.",
-                location(self, o)
-            ));
+        for (qn, o) in &others {
+            // Only references to an element of this very name are in doubt.
+            let same: Vec<Eid> = elements
+                .iter()
+                .filter(|(_, q, _)| q == qn)
+                .map(|(e, ..)| *e)
+                .collect();
+            let used = if elements.len() == 1 {
+                !scan.replacements.is_empty()
+            } else {
+                let t = with_implicit_redefiners(self, &same);
+                !scan_references(self, &t, false).replacements.is_empty()
+            };
+            if used {
+                return refuse(format!(
+                    "{qn} is also declared at {}, which keeps the name, so its references cannot be told apart.",
+                    location(self, *o)
+                ));
+            }
         }
         if let Some(msg) = unjudged_in_specializing_scope(self, &scan, &decls) {
             return refuse(msg);
         }
-        let quoted = quote_name(new_name);
+        let quoted = |written: &str| {
+            let old = unquote_name(written);
+            quote_name(new_of.get(&old).copied().unwrap_or(&old))
+        };
         let mut edits: Vec<TextEdit> = Vec::new();
         let mut seen = HashSet::new();
         for r in &scan.replacements {
-            let u = &self.docs[r.doc].uri;
-            if seen.insert((u.clone(), r.tok.start)) {
+            let d = &self.docs[r.doc];
+            if seen.insert((d.uri.clone(), r.tok.start)) {
                 edits.push(TextEdit {
-                    uri: u.clone(),
+                    uri: d.uri.clone(),
                     start: r.tok.start,
                     end: r.tok.end,
-                    new_text: quoted.clone(),
+                    new_text: quoted(r.tok.text(&d.text)),
                 });
             }
         }
@@ -520,31 +583,37 @@ impl Project {
         }
         check_resolution_preserved(self, &all, &texts, None)?;
         let mut plan = Plan::default();
-        attach_rename_diagrams(&mut plan, self, &scan, Some(&qn), new_name);
         if !self.diagrams.is_empty() {
-            let old_segs = split_qualified(&qn);
-            let mut new_segs = old_segs[..old_segs.len() - 1].to_vec();
-            new_segs.push(new_name.to_string());
-            let mut renames = vec![(old_segs, new_segs)];
-            // A feature of a dependency that redefines the element without a name of its own.
-            for &t in targets.iter().filter(|t| !decls.contains(t)) {
+            let ends = diagrams::ends_rewrites(self, &scan, &|_, _| true, &|ch, text| {
+                diagrams::swapped_text(ch, text, &|t| quoted(t.text(text)))
+            });
+            // A feature of a dependency that redefines an element without a name of its own.
+            for &t in targets.iter().filter(|t| !known.contains(t)) {
                 let own = self.docs.iter().any(|d| d.slot == t.doc);
-                if let (false, Some(q)) = (own, &self.el(t).qualified_name) {
-                    let old = split_qualified(q);
-                    let mut new = old[..old.len() - 1].to_vec();
-                    new.push(new_name.to_string());
-                    renames.push((old, new));
+                let e = self.el(t);
+                if let (false, Some(q), Some(n)) = (own, &e.qualified_name, &e.name) {
+                    if let Some(new) = new_of.get(n) {
+                        paths.insert(diagrams::seg_key(q), new.to_string());
+                    }
                 }
             }
-            diagrams::attach_v2_hints(&mut plan, self, &renames);
+            // A name this project declares itself is its own element, also when the renamed one had the same.
+            let map = |s: &str| {
+                (!self.declares(s))
+                    .then(|| diagrams::map_names(&paths, s))
+                    .flatten()
+            };
+            diagrams::attach(&mut plan, self, Some((&map, &ends)));
+            diagrams::attach_list(&mut plan, self, &map);
+            diagrams::attach_v2_hints(&mut plan, self, &map);
         }
-        let names = el.name.as_deref().into_iter().collect();
+        let old_names = new_of.keys().map(String::as_str).collect();
         Ok(Some(Part {
             report: FollowReport {
                 references: edits.len(),
                 unjudged: scan.unjudged.len(),
                 locations: locations(self, &scan.unjudged),
-                not_examined: skipped_with(self, &scan.skipped, &names),
+                not_examined: skipped_with(self, &scan.skipped, &old_names),
                 skipped_diagrams: plan.skipped_diagrams,
                 ..FollowReport::default()
             },
@@ -577,6 +646,11 @@ impl Project {
             .iter()
             .enumerate()
             .filter(|(_, e)| e.name.is_some() && e.span.start >= start && e.span.end <= end)
+            // What this project declares itself is what it refers to, not the dependency's.
+            .filter(|(_, e)| {
+                is_namespace(&e.kind)
+                    || !e.qualified_name.as_ref().is_some_and(|q| self.declares(q))
+            })
             .map(|(i, _)| Eid {
                 doc: slot,
                 el: i as u32,
@@ -659,6 +733,7 @@ impl Project {
         let shown = targets
             .first()
             .and_then(|&t| self.el(t).qualified_name.as_deref())
+            .filter(|qn| !self.declares(qn))
             .map(|qn| diagrams::showing(self, qn))
             .unwrap_or_default();
         // The names of the deleted element in the lists: handled as inside one project.
@@ -666,6 +741,7 @@ impl Project {
         if let Some(qn) = targets
             .first()
             .and_then(|&t| self.el(t).qualified_name.clone())
+            .filter(|qn| !self.declares(qn))
         {
             diagrams::attach_list_delete(&mut plan, self, &inside, &qn);
         }

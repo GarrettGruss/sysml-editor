@@ -116,6 +116,7 @@ fn pipeline(c: &mut Criterion) {
                 rel: r,
                 tree: e.ws.tree(e.ws.slot_of(k).unwrap()),
                 source: e.text(k).unwrap(),
+                broken: false,
             })
             .collect();
         table.update(&ins, &[], &[], 0).unwrap();

@@ -10,7 +10,7 @@ pub mod migrate;
 pub mod reconcile;
 pub mod sidecar;
 
-pub use live::{IdTable, Input};
+pub use live::{reconcile_broken, IdTable, Input};
 pub use migrate::{complete, Names};
 pub use reconcile::{reconcile, Ambiguity, FileInput, Reconciled};
 pub use sidecar::{Entry, Sidecar, Tombstone};

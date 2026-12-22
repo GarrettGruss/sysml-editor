@@ -111,6 +111,13 @@ Commands SHALL find the nearest `sysml.toml` upward from the current directory. 
 - **WHEN** `--project ../other` is given
 - **THEN** the manifest found upward from `../other` is used
 
+### Requirement: Files named on the command line
+When no project applies to the current directory, a file named for `check`, `validate`, `fmt` or `diagram check` SHALL be handled in its own project, the one with the nearest `sysml.toml` above the file. Files of several projects SHALL be grouped, with one summary each. A file that cannot be handled SHALL be refused with a message that names its project and `--project`.
+
+#### Scenario: Project in a subfolder
+- **WHEN** `sysml fmt arch/logical/a.sysml` runs in the root of a repository whose project is `arch/`
+- **THEN** the file is formatted with the settings of `arch/sysml.toml`
+
 ### Requirement: Editor project support
 The editor SHALL offer "SysML: Initialise Project…", running the same logic as `sysml init`. Changes to `sysml.toml` or `sysml.lock` SHALL reload the language server's project scope without reloading the window.
 

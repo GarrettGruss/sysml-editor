@@ -66,30 +66,21 @@ pub fn run(cli: &Cli) -> i32 {
         );
         return crate::check_cmd::EXIT_USAGE;
     }
+    let grouped = if cli.no_project || cli.workspace.is_some() {
+        None
+    } else {
+        file_args(&cli.command).and_then(|f| by_project(&ws, &rebase(f)))
+    };
     let out = match &cli.command {
+        _ if grouped.is_some() => run_grouped(cli, grouped.unwrap_or_default()),
         Command::Mcp { sub: Some(sub), .. } => crate::mcp::sub_command(&ws, sub),
         Command::Server { sub: Some(_), .. } => crate::server_cmd::status(&ws),
         Command::Parse { files, tree, .. } => parse(&ws, &rebase(files), *tree),
-        Command::Validate {
-            paths,
-            fail_on,
-            rule,
-            max_diagnostics,
-            server,
-            ..
-        } => validate(&ws, &rebase(paths), *fail_on, rule, *max_diagnostics, server),
-        Command::Check {
-            files,
-            dodaf,
-            strict,
-        } => crate::check_cmd::run(&ws, &rebase(files), *dodaf, *strict),
+        Command::Validate { paths, .. } | Command::Check { files: paths, .. } => {
+            file_command(cli, &ws, &rebase(paths)).unwrap()
+        }
         Command::Apply { ops, server } => crate::apply_cmd::run(&ws, ops, server),
-        Command::Fmt {
-            paths,
-            check,
-            stdin,
-            ..
-        } => crate::fmt_cmd::run(&ws, &rebase(paths), *check, *stdin, cli.format == Format::Json),
+        Command::Fmt { paths, .. } => file_command(cli, &ws, &rebase(paths)).unwrap(),
         Command::Diagram {
             action:
                 DiagramAction::Migrate {
@@ -99,8 +90,8 @@ pub fn run(cli: &Cli) -> i32 {
                 },
         } => diagram_migrate(&ws, &rebase(files), *allow_version_2, to.unwrap_or(2)),
         Command::Diagram {
-            action: DiagramAction::Check { paths, strict },
-        } => crate::diagram_check_cmd::run(&ws, &rebase(paths), *strict),
+            action: DiagramAction::Check { paths, .. },
+        } => file_command(cli, &ws, &rebase(paths)).unwrap(),
         Command::Diagrams { action } => crate::diagrams_cmd::run(&ws, action),
         Command::Server { sub: None, .. } => usage(
             "sysml server needs --stdio (or the `status` action); sockets and log levels are not supported."
@@ -761,4 +752,147 @@ fn serve_model_documents() -> i32 {
         }
     }
     EXIT_OK
+}
+
+/// The FILE arguments of the commands that take files and work on their project: `check`,
+/// `validate`, `fmt` (also `format`) and `diagram check`. `query` and `parse` take none (`query`
+/// reads the project only); `fmt --stdin` has no files.
+fn file_args(c: &Command) -> Option<&[PathBuf]> {
+    match c {
+        Command::Validate { paths, .. } | Command::Fmt { paths, .. } => Some(paths),
+        Command::Check { files, .. } => Some(files),
+        Command::Diagram {
+            action: DiagramAction::Check { paths, .. },
+        } => Some(paths),
+        _ => None,
+    }
+}
+
+/// Run `check`, `validate`, `fmt` or `diagram check` on the project at `ws` for `files`.
+fn file_command(cli: &Cli, ws: &Path, files: &[PathBuf]) -> Option<Outcome> {
+    Some(match &cli.command {
+        Command::Validate {
+            fail_on,
+            rule,
+            max_diagnostics,
+            server,
+            ..
+        } => validate(ws, files, *fail_on, rule, *max_diagnostics, server),
+        Command::Check { dodaf, strict, .. } => crate::check_cmd::run(ws, files, *dodaf, *strict),
+        Command::Fmt { check, stdin, .. } => {
+            crate::fmt_cmd::run(ws, files, *check, *stdin, cli.format == Format::Json)
+        }
+        Command::Diagram {
+            action: DiagramAction::Check { strict, .. },
+        } => crate::diagram_check_cmd::run(ws, files, *strict),
+        _ => return None,
+    })
+}
+
+/// The project of a file or folder named on the command line: the nearest `sysml.toml` above the
+/// file it stands for, else above the link. A file in a downloaded dependency (`.sysml/deps`) has
+/// none: it is not the user's to change.
+pub fn project_of(p: &Path) -> Option<PathBuf> {
+    let find = |p: &Path| {
+        let dir = if p.is_dir() { p } else { p.parent()? };
+        sysml_core::project::find_project_root(dir)
+    };
+    let real = crate::headless::canon(p).ok();
+    let link = p
+        .parent()
+        .and_then(|d| crate::headless::canon(d).ok())
+        .and_then(|d| Some(d.join(p.file_name()?)));
+    [real, link]
+        .into_iter()
+        .flatten()
+        .find_map(|p| find(&p))
+        .filter(|r| !r.components().any(|c| c.as_os_str() == ".sysml"))
+}
+
+/// The files named on the command line by project, when the current folder is in none (a manifest
+/// there, like `--project`, decides for all files). `None` when no file has a project, so the
+/// command works as before. Files without one stay with `ws`.
+fn by_project(ws: &Path, files: &[PathBuf]) -> Option<Vec<(PathBuf, Vec<PathBuf>)>> {
+    let here = crate::headless::canon(ws).ok()?;
+    if here.join(sysml_core::manifest::MANIFEST_FILE).is_file() {
+        return None;
+    }
+    let mut groups: Vec<(PathBuf, Vec<PathBuf>)> = Vec::new();
+    let mut found = false;
+    for f in files {
+        let abs = here.join(f);
+        let root = project_of(&abs);
+        found |= root.is_some();
+        let key = root.unwrap_or_else(|| here.clone());
+        match groups.iter_mut().find(|g| g.0 == key) {
+            Some(g) => g.1.push(abs),
+            None => groups.push((key, vec![abs])),
+        }
+    }
+    found.then_some(groups)
+}
+
+/// For a file that is not handled: its project and the option that takes it.
+pub fn project_hint(p: &Path, root: &Path) -> String {
+    match project_of(p) {
+        Some(r) if r != root => format!(
+            " It belongs to the project at {}: use `--project {}`.",
+            r.display(),
+            if r.to_string_lossy().contains(' ') {
+                format!("\"{}\"", r.display())
+            } else {
+                r.display().to_string()
+            }
+        ),
+        _ => String::new(),
+    }
+}
+
+/// One run per project; one summary per project when there are several.
+fn run_grouped(cli: &Cli, groups: Vec<(PathBuf, Vec<PathBuf>)>) -> Outcome {
+    // `fmt` writes nothing when one of the files is refused, whatever project it is in.
+    if matches!(cli.command, Command::Fmt { .. }) {
+        for (root, files) in &groups {
+            if let Err(o) = crate::fmt_cmd::select(root, files) {
+                return o;
+            }
+        }
+    }
+    let one = groups.len() == 1;
+    let mut outs = Vec::new();
+    for (root, files) in groups {
+        let o = file_command(cli, &root, &files)
+            .unwrap_or_else(|| io_error("not a file command".into()));
+        outs.push((root, o));
+    }
+    if one {
+        return outs.remove(0).1;
+    }
+    let mut exit = 0;
+    let mut text = Vec::new();
+    let mut diagnostics = Vec::new();
+    let mut errors = Vec::new();
+    let mut projects = Vec::new();
+    for (root, o) in outs {
+        exit = exit.max(o.exit);
+        text.push(format!("project {}:\n{}", root.display(), o.text));
+        // File names are relative to their project, so each says which one.
+        diagnostics.extend(o.diagnostics.into_iter().map(|mut d| {
+            d["project"] = json!(root.to_string_lossy());
+            d
+        }));
+        if let Some(e) = o.error {
+            errors.push(format!("{}: {e}", root.display()));
+        }
+        let mut d = o.data;
+        d["project"] = json!(root.to_string_lossy());
+        projects.push(d);
+    }
+    Outcome {
+        exit,
+        data: json!({"projects": projects}),
+        diagnostics,
+        error: (!errors.is_empty()).then(|| errors.join("\n")),
+        text: text.join("\n"),
+    }
 }

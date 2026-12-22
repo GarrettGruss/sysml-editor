@@ -1,0 +1,292 @@
+{
+  "about": "Lines to an element of a package that is declared in several files (#990), and the lines of `verify`. Run by crates/sysml-core/tests/split_package_990.rs and src/diagram/agent/split-package.test.ts: each case creates a diagram (`kind`, default general) from `elements`, adds each of `add` in its own call, and counts the lines. `notPlaced` lists the reasons the create gives.",
+  "cases": [
+    {
+      "name": "dependency, target in the first, the same and a later file",
+      "files": {
+        "a.sysml": "package X { part def A; }",
+        "b.sysml": "package X { part def B; }\npackage Y { part def C; dependency from C to X::A; dependency from C to X::B; dependency from C to X::D; }",
+        "c.sysml": "package X { part def D; }"
+      },
+      "root": "Y",
+      "elements": [
+        "Y::C",
+        "X::A",
+        "X::B",
+        "X::D"
+      ],
+      "edges": 3
+    },
+    {
+      "name": "satisfy and verify of requirements in a split package",
+      "files": {
+        "a.sysml": "package R { requirement def Q1; }",
+        "b.sysml": "package R { requirement def Q2; }\npackage Y { part def C; satisfy R::Q1 by C; satisfy R::Q2 by C; satisfy R::Q3 by C; }",
+        "c.sysml": "package R { requirement def Q3; }"
+      },
+      "root": "Y",
+      "elements": [
+        "Y::C",
+        "R::Q1",
+        "R::Q2",
+        "R::Q3"
+      ],
+      "edges": 3
+    },
+    {
+      "name": "verify in a verification case objective",
+      "files": {
+        "a.sysml": "package R { requirement def Q1; }",
+        "b.sysml": "package Y { verification def V { objective { verify R::Q1; verify R::Q3; } } }",
+        "c.sysml": "package R { requirement def Q3; }"
+      },
+      "root": "Y",
+      "elements": [
+        "Y::V",
+        "R::Q1",
+        "R::Q3"
+      ],
+      "edges": 2
+    },
+    {
+      "name": "derivation connection",
+      "files": {
+        "a.sysml": "package R { requirement def Q1; }",
+        "b.sysml": "package R { requirement def Q2; }\npackage Y { #derivation connection { end #original ::> R::Q1; end #derive ::> R::Q2; } #derivation connection { end #original ::> R::Q2; end #derive ::> R::Q3; } }",
+        "c.sysml": "package R { requirement def Q3; }"
+      },
+      "root": "Y",
+      "elements": [
+        "R::Q1",
+        "R::Q2",
+        "R::Q3"
+      ],
+      "edges": 2
+    },
+    {
+      "name": "allocation",
+      "files": {
+        "a.sysml": "package X { part def A; }",
+        "b.sysml": "package X { part def B; }\npackage Y { allocate X::A to X::B; allocate X::B to X::D; }",
+        "c.sysml": "package X { part def D; }"
+      },
+      "root": "Y",
+      "elements": [
+        "X::A",
+        "X::B",
+        "X::D"
+      ],
+      "edges": 2
+    },
+    {
+      "name": "typing and specialization",
+      "files": {
+        "a.sysml": "package X { part def A; }",
+        "b.sysml": "package X { part def B :> X::A; }\npackage Y { part def C :> X::B; part c : X::A; part d : X::D; }",
+        "c.sysml": "package X { part def D; }"
+      },
+      "root": "Y",
+      "elements": [
+        "Y::C",
+        "Y::c",
+        "Y::d",
+        "X::A",
+        "X::B",
+        "X::D"
+      ],
+      "edges": 0,
+      "related": {
+        "X::A": 2,
+        "X::B": 1,
+        "X::D": 1
+      }
+    },
+    {
+      "name": "split nested packages",
+      "files": {
+        "a.sysml": "package O { package X { part def A; } }",
+        "b.sysml": "package O { package X { part def B; } }\npackage Y { part def C; dependency from C to O::X::A; dependency from C to O::X::B; dependency from C to O::X::D; }",
+        "c.sysml": "package O { package X { part def D; } }"
+      },
+      "root": "Y",
+      "elements": [
+        "Y::C",
+        "O::X::A",
+        "O::X::B",
+        "O::X::D"
+      ],
+      "edges": 3
+    },
+    {
+      "name": "the same name in two packages that are not the same",
+      "files": {
+        "a.sysml": "package X { part def A; }",
+        "b.sysml": "package Z { package X { part def A; } }\npackage Y { part def C; dependency from C to X::A; dependency from C to Z::X::A; }"
+      },
+      "root": "Y",
+      "elements": [
+        "Y::C",
+        "X::A",
+        "Z::X::A"
+      ],
+      "edges": 2
+    },
+    {
+      "name": "a private member is not reached from outside",
+      "files": {
+        "a.sysml": "package X { private part def P; }",
+        "b.sysml": "package X { part def B; }\npackage Y { part def C; dependency from C to X::P; dependency from C to X::B; }"
+      },
+      "root": "Y",
+      "elements": [
+        "Y::C",
+        "X::P",
+        "X::B"
+      ],
+      "edges": 1
+    },
+    {
+      "name": "a member declared in two files is one element",
+      "files": {
+        "a.sysml": "package X { part def A; }",
+        "b.sysml": "package X { part def A; }\npackage Y { part def C; dependency from C to X::A; }"
+      },
+      "root": "Y",
+      "elements": [
+        "Y::C",
+        "X::A"
+      ],
+      "edges": 1
+    },
+    {
+      "name": "an import and an alias in one file of the package",
+      "files": {
+        "a.sysml": "package Z { part def A; part def D; }\npackage X { public import Z::*; alias E for Z::D; }",
+        "b.sysml": "package X { part def B; }\npackage Y { part def C; dependency from C to X::A; dependency from C to X::E; dependency from C to X::B; }"
+      },
+      "root": "Y",
+      "elements": [
+        "Y::C",
+        "Z::A",
+        "Z::D",
+        "X::B"
+      ],
+      "edges": 3
+    },
+    {
+      "name": "names in quotes",
+      "files": {
+        "a.sysml": "package 'X 1' { part def 'A.a'; }",
+        "b.sysml": "package 'X 1' { part def B; }\npackage Y { part def C; dependency from C to 'X 1'::'A.a'; dependency from C to 'X 1'::B; }"
+      },
+      "root": "Y",
+      "elements": [
+        "Y::C",
+        "'X 1'::'A.a'",
+        "'X 1'::B"
+      ],
+      "edges": 2
+    },
+    {
+      "name": "a part of a usage in a split package",
+      "files": {
+        "a.sysml": "package X { part def E { part f; } part e : E; }",
+        "b.sysml": "package X { part def B; }\npackage Y { part def C; dependency from C to X::e.f; }"
+      },
+      "root": "Y",
+      "elements": [
+        "Y::C",
+        "X::e"
+      ],
+      "edges": 1
+    },
+    {
+      "name": "verify of a definition and in a named objective",
+      "files": {
+        "a.sysml": "package R { requirement def Q1; requirement q1 : Q1; }",
+        "b.sysml": "package R { requirement q3; }\npackage Y { verification def V { objective { verify requirement : R::Q1; verify R::q3; } } verification def W { objective o { verify R::q1; } } }"
+      },
+      "root": "Y",
+      "elements": [
+        "Y::V",
+        "Y::W",
+        "R::Q1",
+        "R::q1",
+        "R::q3"
+      ],
+      "edges": 3
+    },
+    {
+      "name": "the same in a requirements view",
+      "files": {
+        "a.sysml": "package R { requirement def Q1; requirement q1 : Q1; }",
+        "b.sysml": "package R { requirement q3; }\npackage Y { verification def V { objective { verify requirement : R::Q1; verify R::q3; } } verification def W { objective o { verify R::q1; } } }"
+      },
+      "root": "Y",
+      "elements": [
+        "Y::V",
+        "Y::W",
+        "R::Q1",
+        "R::q1",
+        "R::q3"
+      ],
+      "edges": 3,
+      "kind": "requirements"
+    },
+    {
+      "name": "verify: the case first, then the requirements",
+      "files": {
+        "a.sysml": "package R { requirement def Q1; requirement q1 : Q1; }",
+        "b.sysml": "package R { requirement q3; }\npackage Y { verification def V { objective { verify requirement : R::Q1; verify R::q3; } } verification def W { objective o { verify R::q1; } } }"
+      },
+      "root": "Y",
+      "elements": [
+        "Y::V",
+        "Y::W"
+      ],
+      "edges": 3,
+      "add": [
+        "R::Q1",
+        "R::q1",
+        "R::q3"
+      ]
+    },
+    {
+      "name": "verify: the requirements first, then the cases",
+      "files": {
+        "a.sysml": "package R { requirement def Q1; requirement q1 : Q1; }",
+        "b.sysml": "package R { requirement q3; }\npackage Y { verification def V { objective { verify requirement : R::Q1; verify R::q3; } } verification def W { objective o { verify R::q1; } } }"
+      },
+      "root": "Y",
+      "elements": [
+        "R::Q1",
+        "R::q1",
+        "R::q3"
+      ],
+      "edges": 3,
+      "add": [
+        "Y::V",
+        "Y::W"
+      ]
+    },
+    {
+      "name": "a connection in a requirements view",
+      "files": {
+        "a.sysml": "package Y { part def P { port x; port y; } part a : P; part b : P; connection k connect a to b; connection l connect a.x to a.y; }"
+      },
+      "root": "Y",
+      "elements": [
+        "Y::a",
+        "Y::b",
+        "Y::k",
+        "Y::l"
+      ],
+      "edges": 0,
+      "kind": "requirements",
+      "notPlaced": {
+        "Y::k": "both its ends are on the diagram, but a requirements diagram draws no line for it",
+        "Y::l": "its ends are not both on the diagram"
+      }
+    }
+  ]
+}

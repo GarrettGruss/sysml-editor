@@ -20,6 +20,23 @@ use sysml_core::tools::{call, ToolContext};
 
 const CONTRACT: &str = include_str!("../../../schemas/mcp-tools.schema.json");
 const PROTOCOL: &str = "2025-06-18";
+const INSTRUCTIONS: &str = include_str!("../../../src/skills/instructions.md");
+
+/// The server instructions, from `src/skills/instructions.md` (the extension's server sends the
+/// same text). Lines marked `@editor ` only apply with a running editor: kept (marker removed)
+/// when `editor`, left out otherwise.
+pub(crate) fn instructions(editor: bool) -> String {
+    INSTRUCTIONS
+        .replace("\r\n", "\n")
+        .trim_end()
+        .lines()
+        .filter_map(|l| match l.strip_prefix("@editor ") {
+            Some(rest) => editor.then_some(rest),
+            None => Some(l),
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
+}
 
 /// What a tool call produced, in MCP terms.
 pub(crate) struct Reply {
@@ -715,6 +732,7 @@ fn handle(bridge: &mut Bridge, method: &str, params: &Value) -> Result<Value, (i
                 .unwrap_or(PROTOCOL),
             "capabilities": { "tools": { "listChanged": false } },
             "serverInfo": { "name": "sysml-editor", "version": env!("CARGO_PKG_VERSION") },
+            "instructions": instructions(matches!(bridge.selection(), Selection::One(_))),
         })),
         "ping" => Ok(json!({})),
         "tools/list" => Ok(tool_list()),
@@ -904,5 +922,29 @@ pub fn sub_command(ws: &Path, sub: &McpSub) -> Outcome {
             }
         }
         McpSub::Install => install(&ws),
+    }
+}
+
+#[cfg(test)]
+mod instructions_tests {
+    use super::instructions;
+
+    /// Both channels send the same text: the editor's text is in the generated TypeScript bundle
+    /// (`src/skills/bundle.generated.ts`, from the same `instructions.md`); headless drops only
+    /// the editor-only lines.
+    #[test]
+    fn both_channels_send_the_same_instructions() {
+        let bundle = include_str!("../../../src/skills/bundle.generated.ts");
+        let full = instructions(true);
+        let literal = serde_json::to_string(&full).unwrap();
+        assert!(
+            bundle.contains(&format!("SERVER_INSTRUCTIONS: string = {literal};")),
+            "run `npm run generate:skills`"
+        );
+        let headless = instructions(false);
+        assert!(!full.contains("@editor") && !headless.contains("@editor"));
+        assert!(headless.len() < full.len());
+        assert!(headless.contains("sysml_list_files") && headless.contains("sysml_guide"));
+        assert!(!headless.contains("live-session") && !headless.contains("saved at once"));
     }
 }

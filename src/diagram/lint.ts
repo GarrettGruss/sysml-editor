@@ -4,7 +4,7 @@ import type { CrossingMeasure } from "./crossing-store.js";
 import type { IntentFailureReport } from "./protocol.js";
 import type { DiagramDocument } from "../shared/diagram-format.js";
 import { resolveGroups, type GroupProblemCode } from "../shared/diagram-groups.js";
-import { resolveDiagram, type SourceMapper } from "./resolve.js";
+import { resolveDiagram, shadowedNames, type SourceMapper } from "./resolve.js";
 
 /** Default of the `sysml.diagram.maxElements` setting: more elements than this make a diagram hard to read. */
 export const DEFAULT_MAX_ELEMENTS = 20;
@@ -13,7 +13,7 @@ export const MAX_DIAGRAM_EXTENT = 2400;
 /** At most this many routing-intent warnings are listed for one diagram; the rest are summed in one more. */
 export const MAX_INTENT_WARNINGS = 10;
 
-export type DiagramWarningCode = "too-many-elements" | "too-large" | "lifeline-without-messages" | "edge-crossings" | "routing-intent" | "other-project" | GroupProblemCode;
+export type DiagramWarningCode = "too-many-elements" | "too-large" | "lifeline-without-messages" | "edge-crossings" | "routing-intent" | "other-project" | "shadowed-element" | GroupProblemCode;
 
 export interface DiagramWarning {
   code: DiagramWarningCode;
@@ -68,6 +68,7 @@ export function lintDiagram(doc: DiagramDocument, index: ModelReader, sourceOf: 
   // An element of a project that is no dependency (D243): said once for each, with what to do about it.
   const other = new Set([...doc.nodes, ...doc.edges].flatMap((i) => (i.ref !== undefined && !resolution.get(i.id) ? (index.explainMissing?.(i.ref) ?? []) : [])));
   for (const message of other) out.push({ code: "other-project", message });
+  for (const s of shadowedNames(doc, index, sourceOf)) out.push({ code: "shadowed-element", message: `${s.name} is declared in ${s.shown} and in ${s.other}; this diagram shows the one of ${s.shown}. If you meant the other one, rename one of the two.` });
   // The root of a sequence diagram is a hidden frame, not a lifeline or a shown element.
   const shown = doc.nodes.filter((n) => !(doc.kind === "sequence" && n.ref === doc.root));
   if (shown.length > max) out.push({ code: "too-many-elements", message: `Diagram shows ${shown.length} elements; more than ${max} is hard to read. Split it into several diagrams or hide some elements.` });

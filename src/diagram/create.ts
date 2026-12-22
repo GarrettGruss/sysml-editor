@@ -7,8 +7,9 @@ import { isVisible } from "../tree/tree-model.js";
 import { inheritedMembers, ownNames, supertypeLevels } from "../shared/model/inherited.js";
 import type { DiagramDocument, DiagramEdge, DiagramKind, DiagramNode } from "../shared/diagram-format.js";
 import { endElement, relationOf, type Relation } from "./relations.js";
-import { makeSourceMapper, ownedCandidates, resolveReference, referenceFor, resolveDiagram, type Resolution, type ResolveOptions, type SourceMapper } from "./resolve.js";
+import { makeSourceMapper, ownedCandidates, ownedStatements, resolveReference, referenceFor, resolveDiagram, shadowedBy, type Resolution, type ResolveOptions, type SourceMapper } from "./resolve.js";
 import { referenceKey } from "../shared/reference-key.js";
+import { splitQualified } from "../shared/model/names.js";
 import { buildViewModel, edgeStyleOf } from "./view-model.js";
 import { defaultLanesAfterAdd, withDefaultLanes } from "./lanes.js";
 
@@ -227,6 +228,17 @@ export function createDiagram(index: ModelReader, rootOrName: string | Element, 
   // Edges do not change which nodes exist, so resolve once for all relationship ends.
   const resolution = resolveDiagram(doc, index, { sourceOf });
   for (const m of members.filter(isRelationship)) doc = addElement(doc, index, m, undefined, { sourceOf, resolution }).doc;
+  if (allow) {
+    // The lines between the listed elements, wherever their statements are owned, and the listed statements themselves.
+    const shown = doc.nodes.map((n) => resolution.get(n.id)).filter((e): e is Element => !!e);
+    const has = new Set(shown);
+    const listed = [...allow].map((q) => index.findByQualifiedName(q)[0]).filter((e): e is Element => !!e && !isLibraryUri(e.uri) && isRelationship(e));
+    const owners = new Set([root, ...shown.flatMap((e) => (e.owner ? [e, e.owner] : [e]))]);
+    for (const s of new Set([...listed, ...[...owners].flatMap((o) => ownedStatements(o, index))])) {
+      const rel = relationOf(s, index);
+      if (rel && endElement(index, rel.source, (x) => has.has(x)) && endElement(index, rel.target, (x) => has.has(x))) doc = addElement(doc, index, s, undefined, { sourceOf, resolution }).doc;
+    }
+  }
   for (const s of inherited.statements) doc = addElement(doc, index, s, undefined, { sourceOf, resolution, standIn: inherited.standIn }).doc;
   if (kind === "requirements") {
     const shown = new Set([...resolution.values()].filter((e): e is Element => !!e));
@@ -245,6 +257,15 @@ const isUndrawnLine = (e: Element): boolean => e.kind === "succession" || e.kind
 /** Why the line of a `SharedEnd` is not drawn. */
 const sharedReason = (s: SharedEnd): string => `${s.text} and ${s.other} are the same element ${s.definition.name ?? ""}::${s.feature.name ?? ""}, and its one node cannot say which part is meant`;
 
+/** Why a line is not drawn: an end that is not on the diagram, or ends that are both shown with a line the view does not draw. */
+function endsReason(doc: DiagramDocument, index: ModelReader, e: Element, shown: ReadonlySet<Element>): string {
+  const rel = relationOf(e, index);
+  const from = rel && endElement(index, rel.source, (x) => shown.has(x));
+  const to = rel && endElement(index, rel.target, (x) => shown.has(x));
+  // Two nested ends that both fall on the node of their owner are not on the diagram themselves.
+  return from && to && from !== to ? `both its ends are on the diagram, but a ${doc.kind} diagram draws no line for it` : "its ends are not both on the diagram";
+}
+
 /**
  * What a create or add left out of the elements it was given, each with the reason: an element that is not on the diagram after the call
  * (a line whose ends are not both drawn, or a node the view has no place for). The twin of `not_placed` in the Rust core.
@@ -259,7 +280,7 @@ export function notPlaced(doc: DiagramDocument, index: ModelReader, names: reado
   for (const q of names) {
     const e = index.findByQualifiedName(q)[0];
     if (!e || shown.has(e)) continue;
-    const reason = isLibraryUri(e.uri) ? "it is in a library" : relationOf(e, index) ? (shared(e) ?? "its ends are not both on the diagram") : isUndrawnLine(e) ? (shared(e) ?? "one of its ends names no element") : `a ${doc.kind} diagram has no place for a ${e.kind}`;
+    const reason = isLibraryUri(e.uri) ? "it is in a library" : relationOf(e, index) ? (shared(e) ?? endsReason(doc, index, e, shown)) : isUndrawnLine(e) ? (shared(e) ?? "one of its ends names no element") : `a ${doc.kind} diagram has no place for a ${e.kind}`;
     out.push({ element: q, reason });
   }
   return out;
@@ -293,7 +314,7 @@ export function sharedLines(doc: DiagramDocument, index: ModelReader, sourceOf: 
  */
 function onTheWay(end: Relation["source"], el: Element | undefined): boolean {
   if (!el || end.element || !isPackage(el)) return false;
-  return end.text === undefined || end.text.split(/\.|::/).pop()?.trim().replace(/^'(.*)'$/, "$1") !== el.name;
+  return end.text === undefined || splitQualified(end.text).pop() !== el.name;
 }
 
 /** Satisfy, verify and derivation statements anywhere in the workspace, wherever they are owned (`workspace_requirement_statements` in the Rust core). */
@@ -320,6 +341,8 @@ function requirementsMembers(members: Element[], index: ModelReader): Element[] 
   }
   return members.filter((m) => m.kind.includes("requirement") || related.has(m) || relationOf(m, index) !== undefined);
 }
+
+const INTERCONNECTIONS: ReadonlySet<string> = new Set(["connection", "interface", "binding", "connect", "bind"]);
 
 export interface AddResult {
   doc: DiagramDocument;
@@ -351,17 +374,27 @@ export function addElement(doc: DiagramDocument, index: ModelReader, element: El
   const key = referenceKey(ref);
   const existing = [...doc.nodes, ...doc.edges].find((i) => referenceKey(i) === key);
   if (existing) return { doc, id: existing.id, added: false };
+  // An element of a dependency whose name the diagram's project declares too would be drawn as the project's own one (#996).
+  if (opts.sourceOf?.foreign?.(element.uri) && shadowedBy(doc, index, [element], opts)) return { doc, added: false };
   if (parentNodeId !== undefined && !doc.nodes.some((n) => n.id === parentNodeId)) throw new Error(`No node ${parentNodeId}`);
 
   const sourceOf = opts.sourceOf ?? makeSourceMapper();
   const src = sourceOf(element.uri);
-  const sources = doc.sources.includes(src) ? doc.sources : [...doc.sources, src].sort();
+  // Old files hold a path of the machine, or an empty string, for an element of a dependency: the stable name replaces them (#996).
+  const legacy = makeSourceMapper()(element.uri);
+  const stale = (s: string) => s === "" || (src !== legacy && s === legacy);
+  const kept = doc.sources.filter((s) => !stale(s) || s === src);
+  const sources = kept.includes(src) ? kept : [...kept, src].sort();
 
   const rel = relationOf(element, index);
   if (rel) {
     const from = endNode(doc, index, rel.source, opts);
     const to = endNode(doc, index, rel.target, opts);
     if (!from || !to) return { doc, added: false };
+    // A requirements view shows requirement relationships, not interconnections.
+    if (doc.kind === "requirements" && rel.kind === "other" && element.kind.split(" ").some((k) => INTERCONNECTIONS.has(k))) return { doc, added: false };
+    // Ends naming different nested parts that are not drawn fall on one node: no self-loop.
+    if (from === to && rel.source.text !== rel.target.text) return { doc, added: false };
     const edge: DiagramEdge = { id: nextId(doc, "e"), ...ref, source: from, target: to };
     return { doc: { ...doc, sources, edges: [...doc.edges, edge] }, id: edge.id, added: true };
   }
@@ -499,7 +532,7 @@ export function addElements(doc: DiagramDocument, index: ModelReader, elements: 
   const stated = new Map<Element, [Element, Relation][]>();
   const statedBy = (owner: Element): [Element, Relation][] => {
     let hit = stated.get(owner);
-    if (!hit) stated.set(owner, (hit = ownedCandidates(owner, index).flatMap((c): [Element, Relation][] => { const rel = relationOf(c, index); return rel ? [[c, rel]] : []; })));
+    if (!hit) stated.set(owner, (hit = ownedStatements(owner, index).flatMap((c): [Element, Relation][] => { const rel = relationOf(c, index); return rel ? [[c, rel]] : []; })));
     return hit;
   };
   const isDrawn = (cand: Element): boolean => {
@@ -574,7 +607,9 @@ export function addElements(doc: DiagramDocument, index: ModelReader, elements: 
     const rootEl = resolveReference({ ref: out.doc.root }, out.doc, index, opts);
     const parentEl = parent !== undefined ? res0.get(parent) : undefined;
     // Every owner above: `first manifest.stepA then project.stepB` belongs to the action that owns both performers (#918).
-    const owners = [...new Set([element, element.owner, parentEl, rootEl, ...ancestors(element)].filter((o): o is Element => !!o))];
+    // A requirement does not know the cases that verify it: ask those on the diagram.
+    const cases = [...resolveDiagram(out.doc, index, opts).values()].filter((e) => e?.kind === "verification" || e?.kind === "verification def");
+    const owners = [...new Set([element, element.owner, parentEl, rootEl, ...ancestors(element), ...cases].filter((o): o is Element => !!o))];
     for (const owner of owners) draw(statedBy(owner));
   }
   out.doc = refreshEdges(out.doc, index, opts);

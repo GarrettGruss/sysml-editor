@@ -1792,7 +1792,7 @@
       {
         "name": "sysml_diagram_check",
         "displayName": "SysML: Diagram Check",
-        "modelDescription": "Check diagram files (.sysmld) against the model, as `sysml diagram check` does. Errors: diagram-unreadable (not valid JSON, an unsupported version, or a version 2 file written by `sysml diagram migrate`, which the editor cannot open yet: the message says how to get back to version 1), unknown-element (a node or edge refers to an element that no longer exists), edge-missing-end. Warnings: stale-route (a saved route no longer joins its end boxes), edge-crossings and node-overlap (measured from the saved positions and routes, so they can differ slightly from the editor's drawing), unresolved-pin, unresolved-derived-edge. `paths` are workspace-relative .sysmld files (default: every diagram). A diagram that has lines but stores no route for them has no edge-crossings check: it is listed under `crossings.notMeasured`, with `crossings.measured: false`. Returns JSON: files, summary { errors, warnings }, ok (false on errors, or on warnings with `strict`), diagnostics [{ file, range, severity, code, message }] and, only when a diagram is not measured, crossings { measured, notMeasured, note }. Read-only.",
+        "modelDescription": "Check diagram files (.sysmld) against the model, as `sysml diagram check` does. Errors: diagram-unreadable (not valid JSON, an unsupported version, or a version 2 file written by `sysml diagram migrate`, which the editor cannot open yet: the message says how to get back to version 1), unknown-element (a node or edge refers to an element that no longer exists), edge-missing-end. Warnings: stale-route (a saved route no longer joins its end boxes), edge-crossings (for a diagram listed in `diagrams.toml` only above its `max-crossings`) and node-overlap (measured from the saved positions and routes, so they can differ slightly from the editor's drawing), unresolved-pin, unresolved-derived-edge. `paths` are workspace-relative .sysmld files (default: every diagram). A diagram that has lines but stores no route for them has no edge-crossings check: it is listed under `crossings.notMeasured`, with `crossings.measured: false`. Returns JSON: files, summary { errors, warnings }, ok (false on errors, or on warnings with `strict`), diagnostics [{ file, range, severity, code, message }] and, only when a diagram is not measured, crossings { measured, notMeasured, note }. Read-only.",
         "toolReferenceName": "sysmlDiagramCheck",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",
@@ -4445,6 +4445,12 @@
               "minLength": 1,
               "maxLength": 500,
               "description": "Qualified name of the package scope."
+            },
+            "project": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "description": "With several projects open: the root folder, or the name when only one has it, of the project that holds the package. Needed when more than one declares it (project-ambiguous)."
             },
             "file": {
               "type": "string",

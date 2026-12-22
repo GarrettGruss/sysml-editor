@@ -1007,7 +1007,15 @@ export class ModelTreeDragAndDrop implements vscode.TreeDragAndDropController<Mo
     refuse(reason: string): Promise<unknown>;
   };
 
+  /** The last drag that left the tree: the IDs of its rows and the elements they stand for. */
+  private last: { ids: string[]; names: Dragged[] } = { ids: [], names: [] };
+
   constructor(private readonly index: ModelReader) {}
+
+  /** The elements of the last drag, when the row handles VS Code gives a webview (`1/<row id>`) are its rows; else nothing. */
+  draggedRows(handles: readonly string[]): readonly Dragged[] {
+    return handles.length && handles.every((h) => this.last.ids.some((id) => h.endsWith(id))) ? this.last.names : [];
+  }
 
   async handleDrop(target: ModelNode | undefined, data: vscode.DataTransfer): Promise<void> {
     const item = data.get(ELEMENT_MIME);
@@ -1039,6 +1047,7 @@ export class ModelTreeDragAndDrop implements vscode.TreeDragAndDropController<Mo
 
   handleDrag(source: readonly ModelNode[], data: vscode.DataTransfer): void {
     const names = draggedElements(this.index, source);
+    this.last = { ids: source.map((n) => n.id), names };
     if (!names.length) return;
     data.set(ELEMENT_MIME, new vscode.DataTransferItem(JSON.stringify(names)));
     data.set("text/plain", new vscode.DataTransferItem(names.map((n) => (typeof n === "string" ? n : n.name)).join("\n")));

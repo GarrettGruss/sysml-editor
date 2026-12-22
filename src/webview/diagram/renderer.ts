@@ -5,7 +5,7 @@
  */
 import { barProblems, type BarResult } from "./bar.js";
 import type { GroupCommand, VisibilityCommand } from "../../ui-gestures.js";
-import { ELEMENT_MIME, draggedOf, type ConnectRelation, type DiagramEdit, type Dragged, type EdgePatch, type DiagramMetrics, type IntentFailureReport, type AlignCommand, type ModelIntent, type NodeCommand, type PngTheme, type RelationRow, type TestGesture } from "../../diagram/protocol.js";
+import { ELEMENT_MIME, TREE_MIME, draggedOf, treeHandlesOf, type ConnectRelation, type DiagramEdit, type Dragged, type EdgePatch, type DiagramMetrics, type IntentFailureReport, type AlignCommand, type ModelIntent, type NodeCommand, type PngTheme, type RelationRow, type TestGesture } from "../../diagram/protocol.js";
 import type { ViewModel, VmNode } from "../../diagram/view-model.js";
 import { CULL_MIN_NODES, culledIds } from "./cull.js";
 import { PAD, absoluteBoxes, boundsOf, countOutsideParent, countOverCompartments, countOverlaps, describeBox, partRows, type Box, type Measure, type Pt } from "./geometry.js";
@@ -71,6 +71,8 @@ export interface RendererCallbacks {
   onRelink(id: string): void;
   onNodeCommand(command: NodeCommand, id: string | undefined, ids: string[], arg?: unknown): void;
   onDrop(names: Dragged[], at?: { x: number; y: number }): void;
+  /** Rows of the Model tree were dropped (their handles). */
+  onDropRows(handles: string[], at: { x: number; y: number }): void;
   onModel(intent: ModelIntent): void;
   suggest(id: string, query: string): Promise<Suggestion[]>;
   /** Open the inside of node `id` (the marker, Enter, the menu); absent: the single selected node. */
@@ -1820,7 +1822,7 @@ export class SvgRenderer implements DiagramRenderer {
       if (this.browse && e.relatedTarget instanceof Element && !e.relatedTarget.closest(".ctx-menu")) this.endBrowse();
     });
     svg.addEventListener("dragover", (e) => {
-      if (e.dataTransfer && [...e.dataTransfer.types].some((t) => t === ELEMENT_MIME || t === "text/plain")) {
+      if (e.dataTransfer && [...e.dataTransfer.types].some((t) => t === ELEMENT_MIME || t === TREE_MIME || t === "text/plain")) {
         e.preventDefault();
         e.dataTransfer.dropEffect = "copy";
       }
@@ -1829,9 +1831,12 @@ export class SvgRenderer implements DiagramRenderer {
       const dt = e.dataTransfer;
       if (!dt) return;
       const raw = dt.getData(ELEMENT_MIME) || dt.getData("text/plain");
-      if (!raw) return;
+      // The data the extension puts on a drag from its tree is empty here (VS Code gives it to its own drop targets only): the rows say what was dragged.
+      const rows = raw ? [] : treeHandlesOf(dt.getData(TREE_MIME));
+      if (!raw && !rows.length) return;
       e.preventDefault();
       const p = this.toInput(e);
+      if (rows.length) return this.cb.onDropRows(rows, { x: p.x, y: p.y });
       this.handleDrop(raw, { x: p.x, y: p.y });
     });
   }

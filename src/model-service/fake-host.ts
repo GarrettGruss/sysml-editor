@@ -126,9 +126,15 @@ export class FakeHost implements ModelHost {
   }
 
   libraries: string[] = [];
+  /** Folders of dependencies of open projects (read-only, not by the library setting). */
+  dependencyFolders: string[] = [];
+
+  dependencyFolderUris(): string[] {
+    return this.dependencyFolders;
+  }
 
   libraryFolders(): string[] {
-    return this.libraries;
+    return [...this.libraries, ...this.dependencyFolders];
   }
 
   /** Files only the write path refuses (outside the workspace once symlinks are resolved), and how often it was asked. */

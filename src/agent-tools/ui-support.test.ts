@@ -131,3 +131,13 @@ describe("VS Code modal dialogs (#892)", () => {
     expect(n).toContain("Ask the user");
   });
 });
+
+describe("a relative path with several folders (#996)", () => {
+  it("is found in the folder that has it, not only the first", () => {
+    const a = mkdtempSync(path.join(tmpdir(), "sysml-a-"));
+    const b = mkdtempSync(path.join(tmpdir(), "sysml-b-"));
+    writeFileSync(path.join(b, "only-in-b.sysmld"), "{}");
+    expect(resolveInWorkspace("only-in-b.sysmld", [a, b])).toBe(realpathSync(path.join(b, "only-in-b.sysmld")));
+    expect(resolveInWorkspace("missing.sysmld", [a, b])).toBe(path.join(realpathSync(a), "missing.sysmld"));
+  });
+});

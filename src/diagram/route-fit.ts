@@ -27,10 +27,10 @@ export function segmentThroughBox(p: Pt, q: Pt, box: Box, rim = 1): boolean {
 export const routeThroughBox = (pts: readonly Pt[], box: Box): boolean => pts.some((p, i) => i > 0 && segmentThroughBox(pts[i - 1]!, p, box));
 
 /** A stored or computed route is kept only while it still joins the borders of the two end boxes. */
-export function routeFits(pts: readonly Pt[] | undefined, src: Box, tgt: Box, tol = 1.5): pts is Pt[] {
+export function routeFits(pts: readonly Pt[] | undefined, src: Box, tgt: Box, tol = 1.5, tolTgt = tol): pts is Pt[] {
   if (!pts || pts.length < 2 || !pts.every((p) => Number.isFinite(p.x) && Number.isFinite(p.y))) return false;
   if (!isOrthogonal(pts)) return false;
-  if (!onBorder(pts[0]!, src, tol) || !onBorder(pts[pts.length - 1]!, tgt, tol)) return false;
+  if (!onBorder(pts[0]!, src, tol) || !onBorder(pts[pts.length - 1]!, tgt, tolTgt)) return false;
   const nested = contains(src, tgt) || contains(tgt, src);
   return nested || (!routeThroughBox(pts, src) && !routeThroughBox(pts, tgt));
 }

@@ -279,6 +279,12 @@ impl<'a> Nav<'a> {
         self
     }
 
+    /// Whether two elements are both the project's own or both of a dependency: equal names across
+    /// that line are different elements.
+    fn same_side(&self, a: Eid, b: Eid) -> bool {
+        self.ws.is_dependency_doc(a.doc) == self.ws.is_dependency_doc(b.doc)
+    }
+
     /// One element for all declarations of a merged namespace.
     fn canon(&self, id: Eid) -> Eid {
         if self.ws.is_library(id) {
@@ -289,7 +295,7 @@ impl<'a> Nav<'a> {
                 .ws
                 .with_qualified_name(qn)
                 .into_iter()
-                .find(|x| self.ws.el(*x).kind == self.ws.el(id).kind)
+                .find(|x| self.ws.el(*x).kind == self.ws.el(id).kind && self.same_side(*x, id))
                 .unwrap_or(id),
             None => id,
         }
@@ -304,7 +310,7 @@ impl<'a> Nav<'a> {
                     .ws
                     .with_qualified_name(qn)
                     .into_iter()
-                    .filter(|x| self.ws.el(*x).kind == e.kind)
+                    .filter(|x| self.ws.el(*x).kind == e.kind && self.same_side(*x, id))
                     .collect();
                 if all.len() > 1 && all.contains(&id) {
                     all

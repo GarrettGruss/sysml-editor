@@ -261,6 +261,7 @@ fn build(
     } else if failing > 0 {
         EXIT_FINDINGS
     } else {
+        lines.extend(run.last_line());
         EXIT_OK
     };
     Outcome {

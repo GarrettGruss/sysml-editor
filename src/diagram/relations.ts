@@ -7,6 +7,7 @@
 import { behaviorEnds, interactionOf, isActionLike } from "../shared/model/behavior.js";
 import { type Element } from "../shared/model/types.js";
 import { type ModelReader } from "../shared/model/reader.js";
+import { quoteName, splitQualified } from "../shared/model/names.js";
 
 /** One end of a relationship: a name as written (resolved from `scope`), or the nearest shown owner of `scope`. */
 export interface RelationEnd {
@@ -67,8 +68,9 @@ export function relationOf(e: Element, index: ModelReader): Relation | undefined
     if (e.kind === "satisfy" || e.kind === "verify") return { kind: e.kind, source: last, target: first };
     return { kind: "other", source: first, target: last };
   }
-  // `verify R;` inside a verification case objective: the verifier is the owner.
-  if (e.kind === "verify" && e.ends.length === 1 && e.owner) return { kind: "verify", source: { scope: e.owner }, target: { scope, text: e.ends[0]! } };
+  // `verify r;` or `verify requirement : R;` inside a verification case objective: the verifier is the owner.
+  const verified = e.kind === "verify" && e.ends.length === 1 ? e.ends[0] : e.kind === "verify requirement" ? e.typeNames[0] : undefined;
+  if (verified !== undefined && e.owner) return { kind: "verify", source: { scope: e.owner }, target: { scope, text: verified } };
   return undefined;
 }
 
@@ -81,11 +83,25 @@ export function endElement(index: ModelReader, end: RelationEnd, has: (e: Elemen
     for (let o: Element | undefined = end.scope; o; o = o.owner) if (has(o)) return o;
     return undefined;
   }
-  const [first, ...rest] = end.text.replace(/\s+/g, "").split(/\.|::/);
-  let el = first ? index.resolve(first, end.scope) : undefined;
-  let hit = el && has(el) ? el : undefined;
-  for (const seg of rest) {
-    el = el && memberOf(index, el, seg);
+  const segs = splitQualified(end.text);
+  // How many segments come before the first `.`: `X::A.p.q` has two.
+  const qualified = splitQualified(/^(?:'(?:[^'\\]|\\.)*'|[^'.])*/s.exec(end.text)![0]).length;
+  let el: Element | undefined;
+  let hit: Element | undefined;
+  let prefix = "";
+  for (const [i, seg] of segs.entries()) {
+    const before = el;
+    el = undefined;
+    if (i < qualified) {
+      // The name up to here means what it means to `sysml check`: the server's resolver knows every declaration of a package, its
+      // imports, aliases and private members. It lists prefixes with the quotes they need, and a whole name as written.
+      if (i > 0) prefix += "::";
+      if (i === 0 && seg === "$") { prefix = "$"; continue; }
+      prefix += quoteName(seg);
+      el = index.resolve(prefix, end.scope) ?? (i === segs.length - 1 ? index.resolve(end.text, end.scope) : undefined);
+    }
+    // A package has no members but those the resolver finds.
+    if (!el && before && (i >= qualified || !(before.kind === "package" || before.kind.endsWith(" package")))) el = memberOf(index, before, seg);
     if (!el) break;
     if (has(el)) hit = el;
   }

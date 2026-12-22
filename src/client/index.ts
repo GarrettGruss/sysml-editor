@@ -6,7 +6,7 @@ import { CloseAction, ErrorAction, LanguageClient, State, type LanguageClientOpt
 import { serverCandidates, serverEnv, staleBinaryWarning } from "./core-setting.js";
 import { ModelRequests, type ModelChanged } from "./model-requests.js";
 import type { ApplyPlanResult, ServerPlan, UiToolReply } from "./reverse-requests.js";
-import { affectsServerOptions, dependencyFolders, initializationOptions, severalProjects, type ProjectsReply } from "./project-options.js";
+import { affectsServerOptions, dependencyFolders, initializationOptions, layoutNotice, namedProjects, severalProjects, type ProjectsReply } from "./project-options.js";
 import { cleanBefore, saveRenamed } from "./rename-save.js";
 import { versionMatches } from "./restart-policy.js";
 import { Supervisor, type ServerHandle, type SupState } from "./supervisor.js";
@@ -29,6 +29,8 @@ export interface RustClient extends vscode.Disposable {
   readonly command: string;
   /** Folders of the dependencies of the open projects, read-only like library content (D161). Refreshed after each model change. */
   dependencyFolders(): string[];
+  /** The projects and their dependencies with their manifest names. Refreshed with `dependencyFolders`. */
+  namedProjects(): { root: string; name: string }[];
   /** Whether the server was asked to divide the workspace into projects (`severalProjects`). */
   readonly projects: boolean;
   /** The server's projects (`sysml/projects`). */
@@ -131,12 +133,14 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
   const icons = { starting: "$(sync~spin)", running: "$(check)", restarting: "$(sync~spin)", failed: "$(error)", stopped: "$(circle-slash)" };
   const changedListeners = new Set<(e: ModelChanged) => void>();
   let depFolders: string[] = [];
+  let named: { root: string; name: string }[] = [];
   const refreshProjects = (): void => {
     if (!client) return;
     void client
       .sendRequest<ProjectsReply>("sysml/projects", {})
       .then((r) => {
         depFolders = dependencyFolders(r);
+        named = namedProjects(r);
       })
       .catch(() => undefined);
   };
@@ -254,12 +258,19 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
     if (affectsServerOptions((k) => e.affectsConfiguration(k))) sup.restart();
   });
 
-  const reloadIfChanged = (): void => {
-    if (wantSeveral() === several) return;
+  const reloadIfChanged = layoutNotice(several, wantSeveral, () => {
     void vscode.window
       .showInformationMessage("SysML: the projects of this window (folders with a sysml.toml, or the setting sysml.project.separateModels) changed. Reload the window to " + (several ? "read them as one model." : "keep each project's model apart."), "Reload Window")
       .then((a) => (a ? vscode.commands.executeCommand("workbench.action.reloadWindow") : undefined));
+  });
+  // A manifest that is created or deleted makes or removes a project as a folder does. A checkout deletes and writes files in turn: wait for the end.
+  let manifestTimer: NodeJS.Timeout | undefined;
+  const manifestChanged = (): void => {
+    clearTimeout(manifestTimer);
+    manifestTimer = setTimeout(reloadIfChanged, 500);
   };
+  const manifests = vscode.workspace.createFileSystemWatcher("**/sysml.toml", false, true, false);
+  const manifestSubs = [manifests, manifests.onDidCreate(manifestChanged), manifests.onDidDelete(manifestChanged)];
   const foldersSub = vscode.workspace.onDidChangeWorkspaceFolders(reloadIfChanged);
   const separateSub = vscode.workspace.onDidChangeConfiguration((e) => {
     if (e.affectsConfiguration("sysml.project.separateModels") || e.affectsConfiguration("sysml.project.ignoreManifest")) reloadIfChanged();
@@ -270,6 +281,7 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
     },
     command,
     dependencyFolders: () => depFolders,
+    namedProjects: () => named,
     projects: several,
     listProjects: () => requests.raw<ProjectsReply>("sysml/projects", {}),
     ready: () => sup.ready(),
@@ -284,6 +296,8 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
       settingsSub.dispose();
       foldersSub.dispose();
       separateSub.dispose();
+      clearTimeout(manifestTimer);
+      for (const s of manifestSubs) s.dispose();
       void sup.dispose().finally(() => {
         status.dispose();
         channel.dispose();
