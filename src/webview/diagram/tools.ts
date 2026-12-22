@@ -58,6 +58,16 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
   return e;
 }
 
+/** Why an element cannot be edited from this diagram. `definitionOf`: an inherited node, whose refusal offers "Go to Definition". */
+export function refusal(n: VmNode | undefined, what: string, none: string): { text: string; definitionOf?: string } {
+  if (!n?.resolved) return { text: `An unresolved item cannot be ${what}.` };
+  const l = n.props?.locked;
+  if (l === "inherited") return { text: `'${n.props?.name ?? n.label}' is inherited from ${n.inherited?.from ?? "its definition"} and cannot be ${what} here. Change it in the definition.`, definitionOf: n.id };
+  if (l === "library") return { text: "Standard library content is read-only." };
+  if (l === "readonly") return { text: n.props?.lockedReason ?? "This element's file cannot be edited." };
+  return { text: none };
+}
+
 export class Tools {
   readonly palette = el("div", "palette");
   readonly props = el("div", "props");
@@ -423,6 +433,17 @@ export class Tools {
   notice(message: string): void {
     this.noticeLine.textContent = message;
     this.noticeLine.hidden = message === "";
+  }
+
+  /** A refused edit, with "Go to Definition" for an inherited element, as a refused delete offers it. */
+  refuse(r: { text: string; definitionOf?: string }): void {
+    this.notice(r.text);
+    const id = r.definitionOf;
+    if (id === undefined) return;
+    const b = el("button", "props-goto", "Go to Definition");
+    b.type = "button";
+    b.addEventListener("click", () => this.cb.onModel({ kind: "goToDefinition", id }));
+    this.noticeLine.append(" ", b);
   }
 
   // ---- test API ----------------------------------------------------------------------------

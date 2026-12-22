@@ -31,7 +31,7 @@ import { handlePickerItems, quickBarItems, type PaletteItem } from "../../diagra
 import { buildScene } from "./scene.js";
 import { looksLikeShorthand, parseShorthand } from "../../shared/shorthand-parse.js";
 import { arrowPan, wheelFactor } from "./view-input.js";
-import { Tools, type FramePart, type Suggestion, type Tool } from "./tools.js";
+import { refusal, Tools, type FramePart, type Suggestion, type Tool } from "./tools.js";
 import { DARK_PALETTE, LIGHT_PALETTE, applyNodeStyles, buildSvg, edgeHandlesSvg, esc, overlaySvg, wrapStandalone } from "./svg.js";
 
 export type Metrics = DiagramMetrics;
@@ -2066,7 +2066,7 @@ export class SvgRenderer implements DiagramRenderer {
     if (!n || !box) return;
     this.closeEditor();
     if (!n.resolved || !n.props || n.props.locked !== undefined || n.props.name === undefined) {
-      this.tools.notice(this.lockedNotice(n, "renamed", "This element has no name to edit."));
+      this.tools.refuse(refusal(n, "renamed", "This element has no name to edit."));
       return;
     }
     const original = n.props.name;
@@ -2099,7 +2099,7 @@ export class SvgRenderer implements DiagramRenderer {
     if (!n || !box) return;
     this.closeEditor();
     if (!n.resolved || !n.props || n.props.locked !== undefined || !DOC_SHAPES.has(n.shape)) {
-      this.tools.notice(this.lockedNotice(n, "changed", "This element has no description."));
+      this.tools.refuse(refusal(n, "changed", "This element has no description."));
       return;
     }
     const original = n.props.documentation ?? "";
@@ -2123,16 +2123,6 @@ export class SvgRenderer implements DiagramRenderer {
       },
       onCancel: () => { this.editor = undefined; this.svg.focus({ preventScroll: true }); },
     });
-  }
-
-  /** Why an element cannot be edited from this diagram (shown as a notice; inherited elements also have a tooltip on the node). */
-  private lockedNotice(n: ViewModel["nodes"][number] | undefined, what: string, none: string): string {
-    if (!n?.resolved) return `An unresolved item cannot be ${what}.`;
-    const l = n.props?.locked;
-    if (l === "inherited") return `'${n.props?.name ?? n.label}' is inherited from ${n.inherited?.from ?? "its definition"} and cannot be ${what} here. Change it in the definition.`;
-    if (l === "library") return "Standard library content is read-only.";
-    if (l === "readonly") return n.props?.lockedReason ?? "This element's file cannot be edited.";
-    return none;
   }
 
   // ---- test gestures ---------------------------------------------------------------------

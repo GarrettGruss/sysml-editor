@@ -1,51 +1,63 @@
 import { describe, expect, it } from "vitest";
-import { Origins } from "./origins.js";
+import { followRenames, originAfterGoUp, Origins } from "./origins.js";
 import type { Origin } from "./inside.js";
 
 const o = (uri: string, parent?: Origin): Origin => ({ uri, nodeId: "n1", ...(parent ? { parent } : {}) });
 
 describe("Origins (D185)", () => {
-  it("is kept per group and diagram, and a later Open Inside replaces it", () => {
+  it("is kept per tab, and a later Open Inside replaces it", () => {
     const m = new Origins();
-    m.set("1", "d", o("a"));
-    expect(m.get("1", "d")?.uri).toBe("a");
-    expect(m.get("2", "d")).toBeUndefined();
-    m.set("1", "d", o("b"));
-    expect(m.get("1", "d")?.uri).toBe("b");
+    const left = {}, right = {};
+    m.set(left, o("a"));
+    expect(m.get(left)?.uri).toBe("a");
+    expect(m.get(right)).toBeUndefined();
+    m.set(left, o("b"));
+    expect(m.get(left)?.uri).toBe("b");
+    m.set(left, undefined);
+    expect(m.get(left)).toBeUndefined();
   });
-  it("is dropped when asked and when the tab is gone", () => {
+  it("reaches the tab it was opened for, once, and no tab of another group", () => {
     const m = new Origins();
-    m.set("1", "d", o("a"));
-    m.set("1", "e", o("a"));
-    m.drop("1", "d");
-    expect(m.get("1", "d")).toBeUndefined();
-    m.retain([["2", "e"]]);
-    expect(m.get("1", "e")).toBeUndefined();
+    const other = {}, tab = {}, again = {};
+    m.expect("1", "d", o("a"));
+    m.arrived(other, "2", "d");
+    m.arrived(tab, "1", "d");
+    m.arrived(again, "1", "d");
+    expect([m.get(other), m.get(tab)?.uri, m.get(again)]).toEqual([undefined, "a", undefined]);
   });
-  it("Go Up gives the parent diagram its own origin back and clears the one it left", () => {
+  it("is not given to a tab when a command without an origin opens the diagram", () => {
     const m = new Origins();
-    const outer = o("top");
-    const mid = o("mid", outer);
-    m.set("1", "mid", outer);
-    m.set("1", "inner", mid);
-    m.goUp("1", "inner", "mid", m.get("1", "inner"));
-    expect(m.get("1", "inner")).toBeUndefined();
-    expect(m.get("1", "mid")).toBe(outer);
-    m.goUp("1", "mid", "top", outer);
-    expect(m.get("1", "mid")).toBeUndefined();
-    expect(m.get("1", "top")).toBeUndefined();
+    const tab = {};
+    m.expect("1", "d", o("a"));
+    m.expect("1", "d", undefined);
+    m.arrived(tab, "1", "d");
+    expect(m.get(tab)).toBeUndefined();
   });
 });
 
-describe("Origins.goUp along the chain", () => {
-  it("a level two steps up takes the origin that diagram had", () => {
-    const m = new Origins();
-    const top = o("x");
-    const mid = o("top", top);
-    const inner = o("mid", mid);
-    m.set("1", "deep", inner);
-    m.goUp("1", "deep", "top", inner);
-    expect(m.get("1", "top")).toBe(top);
-    expect(m.get("1", "deep")).toBeUndefined();
+describe("originAfterGoUp", () => {
+  const top = o("top");
+  const mid = o("mid", top);
+  it("gives each diagram along the chain the origin it had", () => {
+    expect(originAfterGoUp(mid, "mid")).toBe(top);
+    expect(originAfterGoUp(mid, "top")).toBeUndefined();
+  });
+  it("leaves a diagram outside the chain as it is", () => {
+    expect(originAfterGoUp(mid, "other")).toBe("keep");
+    expect(originAfterGoUp(undefined, "other")).toBe("keep");
+  });
+  it("ends when a definition contains itself: a, inside b, inside a, then up three times", () => {
+    const a1 = undefined, b = o("a", a1), a2 = o("b", b);
+    const atB = originAfterGoUp(a2, "b") as Origin;
+    expect(atB).toBe(b);
+    expect(originAfterGoUp(atB, "a")).toBeUndefined();
+  });
+});
+
+describe("followRenames", () => {
+  it("follows a renamed diagram anywhere in the chain and keeps the object otherwise", () => {
+    const chain = o("mid", o("top"));
+    expect(followRenames(chain, () => undefined)).toBe(chain);
+    expect(followRenames(chain, (u) => (u === "top" ? "new" : undefined))).toEqual(o("mid", o("new")));
   });
 });
