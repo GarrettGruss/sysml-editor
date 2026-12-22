@@ -600,7 +600,7 @@ impl<'w> Resolver<'w> {
     }
 
     /// All declarations merged with `e` (a package declared in several documents).
-    fn equivalents(&self, id: Eid) -> Vec<Eid> {
+    pub(crate) fn equivalents(&self, id: Eid) -> Vec<Eid> {
         let e = self.ws.el(id);
         let Some(qn) = &e.qualified_name else {
             return vec![id];
