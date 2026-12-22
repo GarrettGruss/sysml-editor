@@ -120,7 +120,9 @@ export type { ConnectRelation, NodeCommand };
 
 export type AlignCommand = "alignLeft" | "alignRight" | "alignTop" | "alignBottom" | "alignCenter" | "alignMiddle" | "distributeHorizontal" | "distributeVertical" | "arrangeRow" | "arrangeColumn" | "arrangeGrid" | "sameWidth" | "sameHeight" | "sameSize";
 /** The bar problems of a drawn diagram (webview `bar.ts`), and the area it covers. */
-export interface BarSummary { meetsBar: boolean; crossings: number; /** The first 10 crossings, also when there are few enough. */ crossingItems?: string[]; problems: { code: string; /** How many there are; `items` names the first 10. */ count: number; items: string[]; message: string }[]; width: number; height: number }
+/** One layout the automatic layout tried (D217). */
+export interface LayoutCandidateReport { strategy: string; crossings: number; problems: number; width: number; height: number }
+export interface BarSummary { meetsBar: boolean; crossings: number; /** The first 10 crossings, also when there are few enough. */ crossingItems?: string[]; problems: { code: string; /** How many there are; `items` names the first 10. */ count: number; items: string[]; message: string }[]; width: number; height: number; /** The strategy of the layout that was drawn (`layered` is the layout without one) and every layout that was tried (D216, D217). Not stored. */ strategy?: string; candidates?: LayoutCandidateReport[] }
 
 export type DiagramCommand = "autoLayout" | "fit" | "zoomIn" | "zoomOut" | "selectAll" | "toggleSnap" | "toggleHelperLines" | AlignCommand;
 

@@ -283,6 +283,9 @@ export class VsCodeDiagramService implements DiagramService {
           kept: v?.kept ?? false,
           note,
           ...(bar ? { meetsBar: bar.meetsBar, problems: bar.problems.slice(0, 10), line: barLine(bar) } : {}),
+          // Told, not stored (D216): the strategy of the layout that was drawn and every layout that was tried.
+          ...(bar?.strategy !== undefined && !v?.kept ? { strategy: bar.strategy } : {}),
+          ...(bar?.candidates?.length && !v?.kept ? { candidates: bar.candidates } : {}),
           size: layoutSize(doc, maxElements),
           ...(placedKept ? { placedKept } : {}),
         };

@@ -281,11 +281,11 @@ package Allocations {
     allocation a_e_3608h9n4jvp2_ac3b923a {
         @Allocation { source = "e_3608h9n4jvp2"; target = "e_93pdw0sr0jqp"; targetPath = "crates/sysml-core/src/tools/requirements_tools.rs"; targetSymbol = "crates::sysml-core::tools::requirements_tools"; }
     }
-    allocation a_e_36cme22e9r4t_aaeb70fa {
-        @Allocation { source = "e_36cme22e9r4t"; target = "e_ky9fg5dsqse8"; targetPath = "crates/sysml-core/src/edit/list_names.rs"; targetSymbol = "crates::sysml-core::edit::list_names"; }
-    }
     allocation a_e_36cme22e9r4t_fbfff860 {
         @Allocation { source = "e_36cme22e9r4t"; target = "e_k3nspp88npdy"; targetPath = "crates/sysml-core/src/edit/diagrams.rs"; targetSymbol = "crates::sysml-core::edit::diagrams"; }
+    }
+    allocation a_e_36cme22e9r4t_aaeb70fa {
+        @Allocation { source = "e_36cme22e9r4t"; target = "e_ky9fg5dsqse8"; targetPath = "crates/sysml-core/src/edit/list_names.rs"; targetSymbol = "crates::sysml-core::edit::list_names"; }
     }
     allocation a_e_3803w0nnxywr_b165eb0b {
         @Allocation { source = "e_3803w0nnxywr"; target = "e_ds35ykp45997"; targetPath = "crates/sysml-cli/src/project_cmd.rs"; targetSymbol = "crates::sysml-cli::project_cmd::tree"; }
@@ -598,6 +598,9 @@ package Allocations {
     }
     allocation a_e_6wpgka5yztx6_9f927ac4 {
         @Allocation { source = "e_6wpgka5yztx6"; target = "e_awyqj44cq8yn"; targetPath = "src/webview/diagram/layout-lines.ts"; targetSymbol = "src/webview/diagram/layout-lines"; }
+    }
+    allocation a_e_6wpgka5yztx6_f8369230 {
+        @Allocation { source = "e_6wpgka5yztx6"; target = "e_cp6cbmza001e"; targetPath = "src/webview/diagram/layout-strategies.ts"; targetSymbol = "src/webview/diagram/layout-strategies"; }
     }
     allocation a_e_6wpgka5yztx6_38e4a820 {
         @Allocation { source = "e_6wpgka5yztx6"; target = "e_hyssa7z7yy9w"; targetPath = "src/webview/diagram/layout.ts"; targetSymbol = "src/webview/diagram/layout"; }

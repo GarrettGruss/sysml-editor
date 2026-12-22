@@ -17,6 +17,25 @@ pub const DIRECTIONS: [&str; 4] = ["down", "right", "left", "up"];
 pub const ORDERS: [&str; 2] = ["given", "auto"];
 pub const HULLS: [&str; 2] = ["none", "dashed"];
 
+/// The strategies of the automatic layout (D216); `style.layoutStrategy` and the `strategy`
+/// argument also take an algorithm and `auto`.
+pub const STRATEGIES: [&str; 3] = ["tree", "two-sided", "hub"];
+
+/// Whether `name` is something `style.layoutStrategy` may name: a strategy or an algorithm.
+pub fn is_strategy(name: &str) -> bool {
+    STRATEGIES.contains(&name) || ALGORITHMS.contains(&name)
+}
+
+/// The refusal for a strategy name that is none of them.
+pub fn unknown_strategy(name: &str) -> String {
+    let all: Vec<&str> = STRATEGIES
+        .iter()
+        .chain(ALGORITHMS.iter())
+        .copied()
+        .collect();
+    format!("Unknown strategy \"{name}\": use auto, {}.", all.join(", "))
+}
+
 pub const INVALID: &str = "group-invalid";
 pub const UNKNOWN_MEMBER: &str = "group-unknown-member";
 pub const REDUNDANT_MEMBER: &str = "group-redundant-member";
@@ -280,6 +299,107 @@ pub fn without_nodes(doc: &mut Value, gone: &HashSet<String>) {
     }
 }
 
+/// What `join_group` refuses with when the named group does not exist.
+pub fn no_such_group(id: &str) -> String {
+    format!("There is no group \"{id}\" on this diagram; groups are set with the `groups` argument of sysml_layout_diagram.")
+}
+
+/// Nodes that were added to a diagram join a group (D211): the one named by `group` (which must
+/// exist), else the innermost group that holds every line partner of the node, when the partners
+/// are all in groups. A node that is in a group already stays there. `ids` are node ids.
+pub fn join_group(doc: &mut Value, ids: &[String], group: Option<&str>) -> Result<(), String> {
+    let list = doc
+        .get("groups")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
+    if ids.is_empty() {
+        return Ok(());
+    }
+    if let Some(g) = group {
+        if !list.iter().any(|x| x["id"] == g) {
+            return Err(no_such_group(g));
+        }
+    }
+    if list.is_empty() {
+        return Ok(());
+    }
+    let mut next = list;
+    let edges: Vec<(String, String)> = doc
+        .get("edges")
+        .and_then(Value::as_array)
+        .map(|a| {
+            a.iter()
+                .filter_map(|e| {
+                    Some((
+                        e.get("source")?.as_str()?.to_string(),
+                        e.get("target")?.as_str()?.to_string(),
+                    ))
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    let owner = |next: &[Value], m: &str| next.iter().position(|g| members(g).contains(&m));
+    let chain = |next: &[Value], m: &str| {
+        let mut out: Vec<usize> = Vec::new();
+        let mut cur = owner(next, m);
+        while let Some(i) = cur {
+            if out.contains(&i) || out.len() >= 100 {
+                break;
+            }
+            out.push(i);
+            cur = g_id(&next[i]).and_then(|id| owner(next, id));
+        }
+        out
+    };
+    let mut changed = false;
+    for id in ids {
+        if owner(&next, id).is_some() {
+            continue;
+        }
+        let mut target = group.and_then(|g| next.iter().position(|x| x["id"] == g));
+        if target.is_none() {
+            let mut partners: Vec<&str> = Vec::new();
+            for (s, t) in &edges {
+                let p = if s == id && t != id {
+                    Some(t.as_str())
+                } else if t == id && s != id {
+                    Some(s.as_str())
+                } else {
+                    None
+                };
+                if let Some(p) = p {
+                    if !partners.contains(&p) {
+                        partners.push(p);
+                    }
+                }
+            }
+            let chains: Vec<Vec<usize>> = partners.iter().map(|p| chain(&next, p)).collect();
+            if !partners.is_empty() && chains.iter().all(|c| !c.is_empty()) {
+                target = chains[0]
+                    .iter()
+                    .copied()
+                    .find(|g| chains.iter().all(|c| c.contains(g)));
+            }
+        }
+        let Some(t) = target else { continue };
+        if let Some(m) = next[t].get_mut("members").and_then(Value::as_array_mut) {
+            m.push(Value::String(id.clone()));
+            changed = true;
+        }
+    }
+    if changed {
+        if let Some(top) = doc.as_object_mut() {
+            top.insert("groups".to_string(), Value::Array(next));
+        }
+    }
+    Ok(())
+}
+
+fn g_id(g: &Value) -> Option<&str> {
+    g.get("id").and_then(Value::as_str)
+}
+
 /// `without_nodes` for the extra keys of a typed (version 1 or 2) diagram.
 pub fn without_nodes_in(
     extra: &mut std::collections::BTreeMap<String, Value>,
@@ -368,5 +488,32 @@ mod tests {
             d["groups"],
             json!([{"id":"g0","members":[]},{"id":"g1","members":["d"]},"x"])
         );
+    }
+    #[test]
+    fn added_nodes_join_the_named_group_or_the_group_of_their_partners() {
+        let mut d = json!({"nodes":[{"id":"a"},{"id":"b"},{"id":"c"},{"id":"n"}],
+          "edges":[{"id":"e1","source":"n","target":"a"},{"id":"e2","source":"b","target":"n"}],
+          "groups":[{"id":"g1","members":["a","b"]},{"id":"g2","members":["c"]}]});
+        let mut named = d.clone();
+        join_group(&mut named, &["n".into()], Some("g2")).unwrap();
+        assert_eq!(named["groups"][1]["members"], json!(["c", "n"]));
+        join_group(&mut d, &["n".into()], None).unwrap();
+        assert_eq!(d["groups"][0]["members"], json!(["a", "b", "n"]));
+        // Partners in two groups, or none: no group.
+        let mut split = json!({"nodes":[],"edges":[{"id":"e","source":"n","target":"a"},{"id":"f","source":"n","target":"c"}],
+          "groups":[{"id":"g1","members":["a"]},{"id":"g2","members":["c"]}]});
+        let before = split.clone();
+        join_group(&mut split, &["n".into()], None).unwrap();
+        assert_eq!(split, before);
+        let err = join_group(&mut split, &["n".into()], Some("zz")).unwrap_err();
+        assert!(err.contains("no group \"zz\""), "{err}");
+    }
+
+    #[test]
+    fn a_group_of_a_group_holds_the_partners_of_both() {
+        let mut d = json!({"edges":[{"id":"e","source":"n","target":"a"},{"id":"f","source":"n","target":"c"}],
+          "groups":[{"id":"g1","members":["a","g2"]},{"id":"g2","members":["c"]}]});
+        join_group(&mut d, &["n".into()], None).unwrap();
+        assert_eq!(d["groups"][0]["members"], json!(["a", "g2", "n"]));
     }
 }

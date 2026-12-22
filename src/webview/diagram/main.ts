@@ -216,8 +216,8 @@ async function autoLayout(whole = false, keepPlaced = false): Promise<void> {
     return;
   }
   const keep = new Set([...pinned].filter((id) => lastBoxes.has(id)));
-  const { boxes, edges, bar } = await wholeLayout(vm, lastBoxes, keep, elk, measure);
-  sendEdit({ kind: "autoLayout", boxes, edges, bar, replaced: vm.nodes.filter((n) => n.placed && !keep.has(n.id)).map((n) => n.id) }, gen, whole);
+  const { boxes, edges, bar, strategy, candidates } = await wholeLayout(vm, lastBoxes, keep, elk, measure);
+  sendEdit({ kind: "autoLayout", boxes, edges, bar: { ...bar, strategy, candidates }, replaced: vm.nodes.filter((n) => n.placed && !keep.has(n.id)).map((n) => n.id) }, gen, whole);
 }
 
 function toolbar(): void {

@@ -56,11 +56,11 @@ Touches: `src/webview/diagram/channel-router.ts` (new), `layout-lines.ts` (new),
 
 ## 8. Automatic strategies
 Touches: `src/webview/diagram/layout-strategies.ts` (new), `main.ts`, `src/diagram/agent/diagram-tools.ts`, `crates/sysml-core/src/tools/diagram_tools.rs` (schema), parity goldens, tests.
-- [ ] 8.1 The rules `tree`, `two-sided` and `hub` per level (D216); one test per rule and one for no match
-- [ ] 8.2 Candidates, their order and the time limit (D216)
-- [ ] 8.3 `strategy` and `groups` arguments; `group` argument of `sysml_add_to_diagram` (D211, D217); goldens updated by hand
-- [ ] 8.4 Test on the 30 benchmark diagrams: from scratch, 30 of 30 meet the bar and none is worse than today
-- [ ] 8.5 A generated SV-1 with a hub meets the bar (#586)
+- [x] 8.1 The rules `tree`, `two-sided` and `hub` per level (D216); one test per rule and one for no match
+- [x] 8.2 Candidates, their order and the time limit (D216)
+- [x] 8.3 `strategy` and `groups` arguments; `group` argument of `sysml_add_to_diagram` (D211, D217); goldens updated by hand
+- [x] 8.4 Test on the 30 benchmark diagrams: from scratch, 30 of 30 meet the bar and none is worse than today
+- [x] 8.5 A generated SV-1 with a hub meets the bar (#586)
 
 ## 9. Groups in the editor
 Touches: `src/diagram/commands.ts`, `package.json`, `src/webview/diagram/renderer.ts`, `interaction.ts`, Properties view, tests.
