@@ -143,7 +143,7 @@ mod tests {
         let no_json = ["mcp", "mcp install", "server", "skills"];
         for p in &all_paths {
             // `diagram` only groups subcommands (its help lists them); `diagram migrate` has examples.
-            if p == "diagram" {
+            if p == "diagram" || p == "diagrams" {
                 continue;
             }
             let list = all

@@ -95,6 +95,7 @@ pub fn run(cli: &Cli) -> i32 {
         Command::Diagram {
             action: DiagramAction::Check { paths, strict },
         } => crate::diagram_check_cmd::run(&ws, &rebase(paths), *strict),
+        Command::Diagrams { action } => crate::diagrams_cmd::run(&ws, action),
         Command::Server { sub: None, .. } => usage(
             "sysml server needs --stdio (or the `status` action); sockets and log levels are not supported."
                 .to_string(),
