@@ -303,6 +303,17 @@ pub(super) fn plan_rename(p: &Project, element: Eid, new_name: &str) -> PlanResu
             return refuse(format!("{} has no name to change.", p.describe(d)));
         }
     }
+    // Packages are split over files and renamed as one. Two other elements with one name are two
+    // elements: a reference finds only the first, so neither can be renamed for certain.
+    if decls.len() > 1 && decls.iter().any(|&d| !is_namespace(&p.el(d).kind)) {
+        let at: Vec<String> = decls.iter().map(|&d| location(p, d)).collect();
+        return refuse(format!(
+            "{} elements have the name {} ({}), so the rename is not certain. Rename the one you mean in the text first. Nothing was changed.",
+            decls.len(),
+            el.qualified_name.as_deref().unwrap_or(&old),
+            at.join(", ")
+        ));
+    }
     if let Some(clash) = collides(p, element, &decls, new_name) {
         let scope =
             p.ws.owner(element)
@@ -435,4 +446,9 @@ fn unjudged_position(text: &str, off: usize) -> (usize, usize) {
     let line = before.matches('\n').count();
     let start = before.rfind('\n').map_or(0, |i| i + 1);
     (line, before[start..].encode_utf16().count())
+}
+
+/// Whether several declarations of one name are parts of one element (a package split over files).
+fn is_namespace(kind: &str) -> bool {
+    kind.ends_with("package") || kind == "namespace"
 }
