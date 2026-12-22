@@ -3,12 +3,12 @@
 Each numbered group is one agent PR and names the files it touches. Do them in the stated order. Group 5 needs `add-diagram-drill-down` group 1 (`src/diagram/inside.ts`), group 6 needs `add-accessibility-requirements` group 4 (`src/diagram/outline.ts`); 5 and 6 do not depend on each other. Decisions D251 to D259 are in design.md. Every PR regenerates `architecture/physical/` and `architecture/.sysml/ids.json`, with new modules allocated in `architecture/allocations.sysml`.
 
 ## 1. Data script (`scripts/`)
-- [ ] 1.1 Move the code that turns `sysml model documents` into a `ServerIndex` from `test/support/model.ts` to a module both use
-- [ ] 1.2 `scripts/viewer-data.ts`: manifest, view models, details, sizes, errors (D253); tests on a small case, with an allocation line, a version 1 file and two equal runs
+- [x] 1.1 Move the code that turns `sysml model documents` into a `ServerIndex` from `test/support/model.ts` to a module both use
+- [x] 1.2 `scripts/viewer-data.ts`: manifest, view models, details, sizes, errors (D253); tests on a small case, with an allocation line, a version 1 file and two equal runs
 
 ## 2. Drawing page (`src/webview/viewer/`, `scripts/gallery-viewer.ts`)
-- [ ] 2.1 `main.ts`, `view.ts`: load a manifest and a diagram, draw, pan, zoom, fit (D251, D252); `scripts/gallery-viewer.ts` builds the page into a given folder, not into `dist/` (D258)
-- [ ] 2.2 `index.html`, `viewer.css`: themes, forced colours, CSP, the static line (D257, D259); tests for the variables, the bundle content and the size
+- [x] 2.1 `main.ts`, `view.ts`: load a manifest and a diagram, draw, pan, zoom, fit (D251, D252); `scripts/gallery-viewer.ts` builds the page into a given folder, not into `dist/` (D258)
+- [x] 2.2 `index.html`, `viewer.css`: themes, forced colours, CSP, the static line (D257, D259); tests for the variables, the bundle content and the size
 
 ## 3. Selection, details, find and addresses (`src/webview/viewer/`)
 - [ ] 3.1 `select.ts`, `details.ts`: selection by pointer and keyboard, details panel, find (D252)
