@@ -1,30 +1,52 @@
 # Layout benchmark
 
-Goal of #775: 80% less agent effort on diagram layout. This folder is the measuring set. Change: `openspec/changes/add-layout-groups` (D221).
+Goal of #775: 80% less agent effort on diagram layout. This folder is the measuring set (change `openspec/changes/add-layout-groups`, D221). It uses only what v0.13.0 has, so the same files measure v0.13.0 (baseline) and v0.14.0.
 
 | File | What |
 |---|---|
-| `diagrams.json` | 30 diagrams of `architecture/diagrams/` (kind, root, elements), pinned to `modelCommit` |
-| `edits.json` | the six fixed model edits of the refresh task |
+| `diagrams.json` | 30 diagrams of `architecture/diagrams/` at `modelCommit`: kind, root, elements, lines |
+| `edits.patch`, `edits.json` | the eight model edits of the refresh task, and what each one does |
+| `diagrams-after-edits.json` | the same 30, with elements and lines after the edits |
 | `readability-bar.md` | the bar every diagram must meet |
 | `prompt-build.md`, `prompt-refresh.md` | the exact prompts |
-| `record.schema.json` | what to record |
+| `grade.mjs` | grades the saved files against the bar |
+| `record.mjs`, `record.schema.json` | turns a transcript and a grade into a record |
 
-The 30 are, by folder and kind: structure interconnection 7, allocation general 5, satisfaction requirements 4, flows action flow 4, requirements 3, flows sequence 2, states 2, interfaces general 2, context interconnection 1. For each, the smallest, the largest and evenly spaced sizes between (nodes 2 to 30).
+The 30, by folder and kind: structure 7, allocation 5, satisfaction 4, action flow 4, requirements 3, sequence 2, states 2, interfaces 2, context 1. Sizes run from the smallest to the largest of each kind (2 to 30 nodes).
 
-## Run (same steps on v0.13.0 for the baseline and on v0.14.0)
-1. Install the build under test in VS Code (the `.vsix` of the release; one VS Code instance at a time). Check out the repository at `modelCommit` in a scratch worktree (do not use the working tree under test): `git worktree add /tmp/bench-layout fd6f6777`. Link `fixtures/` as for any worktree.
-2. Check that `diagrams.json` covers `edits.json` (`affects` paths are all listed) and that every edit's names exist at the commit: `sysml check --strict --project architecture` before editing.
-3. Task 1, full build: delete the 30 diagram files listed in `diagrams.json`; open the folder in VS Code; start a fresh agent session (Sonnet, high effort, SysML MCP tools only; no other repo knowledge); send `prompt-build.md`; record. Then restore the committed files from git for the next run.
-4. Task 2, refresh: restore the 30 diagrams from git (the committed layouts), apply `edits.json` in order (`sysml apply`, or by hand for the text edits), run `sysml check --strict --project architecture`, regenerate `elements` for the edited model into a scratch copy of `diagrams.json`; start a fresh agent session; send `prompt-refresh.md`; record.
-5. Repeat each task 3 times; write the median into `baseline.json` (v0.13.0) or `result.json` (v0.14.0), shaped by `record.schema.json`.
-6. After each run grade it yourself, not by the agent's answer: open each of the 30 files with `sysml_read_diagram` (or `sysml diagrams check` on v0.14.0) and count how many meet `readability-bar.md`.
+At `modelCommit`, 27 of the 30 meet the bar. The three that miss it (`AllocationCoreTools`, `AllocationTsRequirements`, `SysMLEditorSystemContext`) are part of the refresh task on both builds.
 
-## What to record
-Tool calls (tool-use blocks in the transcript), tokens (input plus output, from the transcript's usage), wall time (prompt to final answer), diagrams meeting the bar, diagrams over 20 nodes, retries. Target: median tool calls and median tokens each at most 20% of the baseline for both tasks, with at least 29 of 30 meeting the bar.
+## Set up once per build
+
+- `TREE`: a source checkout of the build under test, with `npm ci` done and the `sysml` binary built. The grader draws with its code.
+- Install that build's `.vsix` in VS Code and put its `sysml` first on `PATH`.
+- User settings: `"sysml.agent.uiControl": true` (the agent needs it to open and save diagrams). Trust the workspace. Leave every other `sysml.*` setting at its default.
+- One VS Code instance at a time.
+
+## Each run
+
+Run the commands from the root of this repository. `RUN` is a new folder for each run, outside the repository.
+
+1. `git worktree add --detach RUN/repo fd6f6777`. Do not copy `architecture/` instead: element IDs in `.sysml/` belong to the checkout, and the allocation lines need them.
+2. Copy the bar and the list of the task to `RUN/input/`: `readability-bar.md`, and `diagrams.json` or, for the refresh task, `diagrams-after-edits.json` under the name `diagrams.json`. The agent sees nothing else of this folder.
+3. Task 1, full build: delete the 30 files at `path` from `RUN/repo/architecture/`.
+4. Task 2, refresh: `git -C RUN/repo apply "$PWD/test/benchmark/layout/edits.patch"`, then `sysml check --strict --project RUN/repo/architecture` (0 errors, 0 warnings).
+5. Move `RUN/repo/.git` to `RUN/git-pointer`, so that the old diagrams cannot be read from history.
+6. Open `RUN/repo/architecture` as the only folder in VS Code. Start a fresh agent session (Sonnet, high effort) in that folder with the SysML MCP server, a shell and the skills that this build ships, and no other tools, skills, memory or instructions. Send the prompt.
+7. When it answers, close VS Code without saving: only what the agent saved counts.
+8. `node test/benchmark/layout/grade.mjs --build TREE --project RUN/repo/architecture --list RUN/input/diagrams.json --out RUN/grade.json`
+9. `node test/benchmark/layout/record.mjs --transcript SESSION.jsonl --grade RUN/grade.json > RUN/record.json`. Look at `suspect`: a run that reached the old diagrams is void and is repeated.
+10. Move the pointer back and `git worktree remove --force RUN/repo`.
+
+Do each task three times. Write the runs and their medians to `baseline.json` (v0.13.0) or `result.json` (v0.14.0), shaped by `record.schema.json`.
+
+## Target
+
+For each task: median tool calls and median tokens at most 20% of the baseline, with at least 29 of 30 diagrams meeting the bar in the median run. Size is reported (`overCap`), not graded.
 
 ## Rules
+
 - The same model and effort for baseline and result.
-- Do not edit the prompts, the list or the bar between the baseline and the result; a change to the benchmark means a new baseline.
-- The v0.13.0 baseline uses only the v0.13.0 tools; the agent is not told about features that do not exist there.
-- One VS Code test run at a time; a 30-diagram run takes about an hour.
+- The prompts, lists, patch, bar and scripts do not change between baseline and result; a change means a new baseline. If v0.14.0 moves a source file, only the import paths in `grade.mjs` may follow.
+- Nothing the agent sees names a feature of one build.
+- The skills and tool descriptions of a build are part of what is measured.

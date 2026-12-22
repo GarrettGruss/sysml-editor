@@ -1,61 +1,15 @@
 {
-  "description": "The fixed model edits of the refresh task. Apply them in this order, as one `sysml apply` transaction or one tool call each, on the architecture project at modelCommit (diagrams.json). After applying, `sysml check --strict --project architecture` must have 0 errors. The harness (README step 3) applies them; the measuring agent is only told that the model changed.",
+  "description": "What edits.patch changes: the eight model edits of the refresh task. The harness applies the patch with `git apply`; this file only documents it. E1 and E2 were made with the v0.13.0 rename and delete tools, which also update the diagram that shows the element; the other edits are text edits and leave the diagrams as they were. diagrams-after-edits.json lists the elements and lines after the patch.",
   "modelCommit": "fd6f6777d5d067f0db335a7f2fc4b2f0c4f72dbd",
+  "patch": "edits.patch",
   "edits": [
-    {
-      "id": "E1-rename",
-      "kind": "rename",
-      "tool": "sysml_rename_element",
-      "args": { "qualifiedName": "SysMLEditorComponents::McpServer::mcpDiscoveryFile", "newName": "discoveryFile" },
-      "affects": ["diagrams/structure/L3_Mcp_McpServer.sysmld", "diagrams/structure/L1_System.sysmld"]
-    },
-    {
-      "id": "E2-move-part",
-      "kind": "move",
-      "description": "Move the part usage mcpServerController out of McpServer into McpBridge, keeping its type and its interface to mcpHttpServer unconnected (the interface is removed by E3).",
-      "file": "logical/structure/system.sysml",
-      "text": { "cut": "        part mcpServerController : StructureMcp::McpServerController;\n", "pasteAfter": "    #System part def McpBridge {\n        doc /* The stdio script an agent starts; it relays calls to the VS Code server of its workspace.\n            Subcomponents (level 3): BridgeRelay, BridgeProcess. The code is listed in each of them. */\n        port agent : ~McpStdioPort;\n" },
-      "affects": ["diagrams/structure/L3_Mcp_McpServer.sysmld"]
-    },
-    {
-      "id": "E3-remove-interface",
-      "kind": "delete",
-      "tool": "sysml_delete_element",
-      "args": { "qualifiedName": "SysMLEditorComponents::McpServer::mcpServerControllerToMcpHttpServer" },
-      "affects": ["diagrams/structure/L3_Mcp_McpServer.sysmld"]
-    },
-    {
-      "id": "E4-new-flow-step",
-      "kind": "insert",
-      "description": "A new step in the project manifest flow: verify the lock after sync.",
-      "file": "logical/flows/project-manifest.sysml",
-      "text": {
-        "afterLine": "            perform action stepResolveSync : ResolveDependencies;\n",
-        "insert": "            perform action stepVerifyLock : ResolveDependencies;\n"
-      },
-      "also": { "afterLine": "        first manifest.stepResolveSync then project.stepExport;\n", "replaceWith": "        first manifest.stepResolveSync then manifest.stepVerifyLock;\n        first manifest.stepVerifyLock then project.stepExport;\n" },
-      "affects": ["diagrams/flows/ManageProjectFlowActivity.sysmld"]
-    },
-    {
-      "id": "E5-new-part",
-      "kind": "insert",
-      "description": "A new component in McpServer with two interfaces, so the interconnection view gains a node with two lines.",
-      "file": "logical/structure/system.sysml",
-      "text": {
-        "afterLine": "        part mcpDiscoveryFile : StructureMcp::McpDiscoveryFile;\n",
-        "insert": "        part toolAudit : StructureMcp::McpDiscoveryFile;\n        interface toolAuditToMcpHttpServer : McpHttpServerToMcpDiscoveryFile\n            connect mcpHttpServer.toMcpDiscoveryFile to toolAudit.fromMcpHttpServer;\n"
-      },
-      "affects": ["diagrams/structure/L3_Mcp_McpServer.sysmld"]
-    },
-    {
-      "id": "E6-new-allocation",
-      "kind": "tool",
-      "description": "Allocate one more code file to a component already shown in an allocation diagram.",
-      "tool": "sysml_physical_allocate",
-      "args": { "note": "choose the first physical element not yet allocated under the component shown by physical allocation diagram AllocationCoreTools; the harness picks it by `sysml physical check --project architecture` and records the choice in the result" },
-      "affects": ["diagrams/allocation/AllocationCoreTools.sysmld"]
-    }
-  ],
-  "affectedDiagramsAtLeast": ["diagrams/structure/L3_Mcp_McpServer.sysmld", "diagrams/flows/ManageProjectFlowActivity.sysmld", "diagrams/allocation/AllocationCoreTools.sysmld"],
-  "notes": "diagrams.json lists 30 diagrams; ManageProjectFlowActivity and L3_Mcp_McpServer must be in it: the harness check (README step 2) fails if an edit's `affects` names a diagram outside the list, so the list is extended in the same PR as any new edit."
+    { "id": "E1", "kind": "rename", "change": "McpServer::mcpDiscoveryFile becomes McpServer::discoveryFile", "diagram": "diagrams/structure/L3_Mcp_McpServer.sysmld" },
+    { "id": "E2", "kind": "delete", "change": "The interface McpServer::mcpServerControllerToMcpHttpServer is deleted", "diagram": "diagrams/structure/L3_Mcp_McpServer.sysmld" },
+    { "id": "E3", "kind": "move", "change": "The part mcpServerController moves from McpServer to McpBridge; its binding in McpServer is removed", "diagram": "diagrams/structure/L3_Mcp_McpServer.sysmld" },
+    { "id": "E4", "kind": "insert", "change": "New step ManageProjectFlow::manifest::stepVerifyLock between stepResolveSync and stepExport", "diagram": "diagrams/flows/ManageProjectFlowActivity.sysmld" },
+    { "id": "E5", "kind": "insert", "change": "New part McpServer::toolAudit with an interface and a binding", "diagram": "diagrams/structure/L3_Mcp_McpServer.sysmld" },
+    { "id": "E6", "kind": "allocate", "change": "StructureCore::DiagramToolHandlers is also allocated to crates/sysml-core/src/tools/diagram_tools/check.rs (PhysicalModel::crates__sysml_core__tools__diagram_tools__check)", "diagram": "diagrams/allocation/AllocationCoreTools.sysmld" },
+    { "id": "E7", "kind": "insert", "change": "New state McpBridgeConnection::draining between connected and closed", "diagram": "diagrams/states/McpBridgeConnection.sysmld" },
+    { "id": "E8", "kind": "insert", "change": "Two new satisfy links: scopeSettings by manifestParser, lockFileAndSync by idSidecarStore", "diagram": "diagrams/satisfaction/SatisfactionCore_ManifestLoaderAndElementIds.sysmld" }
+  ]
 }
