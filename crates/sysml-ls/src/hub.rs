@@ -32,8 +32,25 @@ use std::collections::HashMap;
 enum Kind {
     /// The tool's own reply, sent once the editor applied the plan; with the sidecar to go back
     /// to when it did not (`sysml/applyOps` adopts the transaction's IDs before it applies).
-    Apply(Value, Option<sysml_core::ids::Sidecar>),
+    Apply(Value, Option<Before>),
     Ui,
+}
+
+/// The IDs of a model before a transaction, and the layout of the models it was made in.
+struct Before {
+    model: usize,
+    layout: u64,
+    ids: sysml_core::ids::Sidecar,
+}
+
+impl Before {
+    /// Give the model its IDs back. When the models were rebuilt since (D248) they were reconciled
+    /// with the files as they are, and the model may be another one: nothing is put back then.
+    fn restore(self, server: &mut Server) {
+        if self.layout == server.layout {
+            server.models[self.model].ids.adopt(self.ids);
+        }
+    }
 }
 
 struct Pending {
@@ -142,8 +159,10 @@ impl Hub {
         let apply = params.get("apply").and_then(Value::as_bool).unwrap_or(true);
         // The physical-model tools run on the files of the workspace (D179); they plan nothing.
         if sysml_physical::tools::is_physical_tool(name) {
-            let Some(root) = server.root.clone() else {
-                return Some(tool_error("No workspace folder is open.".to_string()));
+            let root = match server.physical_root(params) {
+                Ok(Some(r)) => r,
+                Ok(None) => return Some(tool_error("No workspace folder is open.".to_string())),
+                Err(e) => return Some(tool_error(e)),
             };
             return Some(
                 match sysml_physical::tools::call(&root, name, &args, Self::trusted(server)) {
@@ -165,7 +184,21 @@ impl Hub {
         let ui = name.starts_with("sysml_ui_") || draws_images || builds;
         // The diagrams open in the editor, as it holds them now (the tool plans against these, not the files on disk).
         let open = crate::open_diagrams(params);
-        let out = (!ui).then(|| server.tool(name, &args, Self::trusted(server), &open));
+        let mut tool_mi = 0;
+        let out = if ui {
+            None
+        } else {
+            match server.model_for("sysml/tool", params) {
+                Ok(_) if server.lists_all(params) => {
+                    Some(server.tool_all(name, &args, Self::trusted(server), &open))
+                }
+                Ok(mi) => {
+                    tool_mi = mi;
+                    Some(server.tool(mi, name, &args, Self::trusted(server), &open))
+                }
+                Err(e) => return Some(server.refusal(e)),
+            }
+        };
         let editor_only = ui
             || out
                 .as_ref()
@@ -195,6 +228,20 @@ impl Hub {
             "isError": out.result.is_error,
             "structured": out.result.structured(),
         });
+        if !server.lists_all(params) {
+            server.tag_reply(tool_mi, &mut reply);
+            if let Some(p) = out.plan.as_ref().filter(|p| p.nest.is_some()) {
+                let mut probe = json!({
+                    "plan": serde_json::to_value(p).unwrap_or(Value::Null),
+                    "text": reply["text"].clone(),
+                });
+                server.annotate_move(tool_mi, &mut probe);
+                if let Some(u) = probe.get("unresolvedInDependents") {
+                    reply["unresolvedInDependents"] = u.clone();
+                    reply["text"] = probe["text"].clone();
+                }
+            }
+        }
         let Some(plan) = out.plan.filter(|_| !out.result.is_error) else {
             return Some(reply);
         };
@@ -242,7 +289,11 @@ impl Hub {
             Err(e) => return Some(tool_error(e)),
         };
         let apply = params.get("apply").and_then(Value::as_bool).unwrap_or(true);
-        let done = match server.run_ops(&ops, Self::trusted(server)) {
+        let mi = match server.model_for("sysml/applyOps", params) {
+            Ok(mi) => mi,
+            Err(e) => return Some(server.refusal(e)),
+        };
+        let done = match server.run_ops(mi, &ops, Self::trusted(server)) {
             Ok(d) => d,
             Err(f) => {
                 return Some(json!({
@@ -262,6 +313,17 @@ impl Hub {
                 "filesWritten": done.files.iter().map(|f| f.0.clone()).collect::<Vec<_>>(),
             },
         });
+        server.tag_reply(mi, &mut reply);
+        if !done.followed.is_empty() {
+            reply["structured"]["followed"] = json!(done.followed);
+        }
+        let not_updated = match done.follows {
+            true => server.unloaded_dependents(mi),
+            false => Vec::new(),
+        };
+        if !not_updated.is_empty() {
+            reply["structured"]["notUpdated"] = json!(not_updated);
+        }
         if done.files.is_empty() {
             return Some(reply);
         }
@@ -269,8 +331,12 @@ impl Hub {
             reply["plan"] = serde_json::to_value(&done.plan).unwrap_or(Value::Null);
             return Some(reply);
         }
-        let before = server.ids.sidecar().clone();
-        server.ids.adopt(done.sidecar.clone());
+        let before = Before {
+            model: mi,
+            layout: server.layout,
+            ids: server.models[mi].ids.sidecar().clone(),
+        };
+        server.models[mi].ids.adopt(done.sidecar.clone());
         if server.reverse {
             let text_of = |uri: &str| server.text_of(&crate::canonical(uri)).map(String::as_str);
             let params = json!({ "tool": "sysml/applyOps", "plan": crate::plan::ts_plan(&done.plan, &text_of) });
@@ -285,7 +351,7 @@ impl Hub {
         match server.apply_to_disk(conn, &done.plan) {
             Ok(()) => Some(reply),
             Err(e) => {
-                server.ids.adopt(before);
+                before.restore(server);
                 Some(tool_error(format!("The edit was not applied: {e}")))
             }
         }
@@ -301,7 +367,7 @@ impl Hub {
             Err(e) => match p.kind {
                 Kind::Apply(_, back) => {
                     if let Some(b) = back {
-                        server.ids.adopt(b);
+                        b.restore(server);
                     }
                     tool_error(format!("The edit was not applied: {}", e.message))
                 }
@@ -312,7 +378,7 @@ impl Hub {
                 Kind::Apply(mut reply, back) => {
                     if r.get("ok").and_then(Value::as_bool) != Some(true) {
                         if let Some(b) = back {
-                            server.ids.adopt(b);
+                            b.restore(server);
                         }
                     }
                     if r.get("ok").and_then(Value::as_bool) == Some(true) {
