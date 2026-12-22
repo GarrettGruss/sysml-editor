@@ -31,20 +31,18 @@ export function estimateSides(ends: number, down: boolean): EndSides {
 }
 
 /**
- * After placement: the side of each line end, by where the partner lies. A partner level with the node, or right above or below it,
- * is met on the side facing it. One that lies diagonally can be met on either of two sides: the nearest first, each takes the side
- * with the fewest ends so far, as the router spreads the lines of a hub over its sides.
+ * After placement: the side of each line end, by where the partner lies. A partner that lies diagonally can be met on either of two
+ * sides: the nearest first, each takes the one it faces most, until that side is full at its largest size (`content` and the cap);
+ * the others take the second side, as the router spreads the lines of a hub.
  */
-export function realSides(self: { x: number; y: number; w: number; h: number }, partners: readonly { x: number; y: number; w: number; h: number }[]): EndSides {
+export function realSides(self: { x: number; y: number; w: number; h: number }, partners: readonly { x: number; y: number; w: number; h: number }[], content: { w: number; h: number } = self): EndSides {
   const s: EndSides = { l: 0, r: 0, t: 0, b: 0 };
-  const cx = self.x + self.w / 2, cy = self.y + self.h / 2;
-  const at = partners.map((p) => ({ dx: p.x + p.w / 2 - cx, dy: p.y + p.h / 2 - cy }));
-  const level = (p: { dy: number }) => Math.abs(p.dy) <= self.h / 2, inLine = (p: { dx: number }) => Math.abs(p.dx) <= self.w / 2;
-  for (const p of at) if (level(p)) s[p.dx >= 0 ? "r" : "l"]++; else if (inLine(p)) s[p.dy >= 0 ? "b" : "t"]++;
-  const far = (p: { dx: number; dy: number }) => Math.abs(p.dx) + Math.abs(p.dy);
-  for (const p of at.filter((p) => !level(p) && !inLine(p)).sort((a, b) => far(a) - far(b))) {
+  const full = Math.max(END_CAP * Math.max(content.w, content.h), self.w, self.h) / END_PITCH - 1;
+  const at = partners.map((p) => ({ dx: p.x + p.w / 2 - self.x - self.w / 2, dy: p.y + p.h / 2 - self.y - self.h / 2 }));
+  for (const p of at.sort((a, b) => Math.abs(a.dx) + Math.abs(a.dy) - Math.abs(b.dx) - Math.abs(b.dy))) {
     const h = p.dx >= 0 ? "r" : "l", v = p.dy >= 0 ? "b" : "t";
-    s[s[h] < s[v] ? h : v]++;
+    const [first, second] = Math.abs(p.dx) * self.h >= Math.abs(p.dy) * self.w ? [h, v] as const : [v, h] as const;
+    s[s[first] + 1 > full && s[second] < s[first] ? second : first]++;
   }
   return s;
 }

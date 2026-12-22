@@ -158,20 +158,23 @@ export async function layoutDiagram(vm: ViewModel, elk0: ElkLike, measure: Measu
   // A diagram with layout groups is laid out with each group as one more level (D213); one without is laid out as it always was.
   if (!withGroups(vm)) {
     const res = await layoutDiagramFlat(vm, elk0, measure);
-    // The lines of a node that grew with their number are routed together, in the order of the nodes they go to (D220).
+    // The lines of a node that grew with their number are routed together, in the order of the nodes they go to (D220), when that is better.
     const grown = grownNodes.get(res);
-    return grown?.size ? withLines(vm, res, measure, (e) => grown.has(e.source) || grown.has(e.target)) : res;
+    if (!grown?.size) return res;
+    const lines = withLines(vm, res, measure, (e) => grown.has(e.source) || grown.has(e.target));
+    return lines !== res && lineProblems(vm, lines, measure) < lineProblems(vm, res, measure) ? lines : res;
   }
   // The level of a group cannot see the lines that cross its border, so it leaves them no room. When lines still cross, or a label
   // finds no clear place, the diagram is also laid out with more space round every node, and the best is kept (D214).
   let best: LayoutResult | undefined, bestN = Infinity;
-  for (const { room, columned } of tooLargeToRoute(vm) ? TRIES.slice(0, 1) : TRIES) {
+  const tries = tooLargeToRoute(vm) ? TRIES.slice(0, 1) : TRIES;
+  for (const { room, columned } of tries) {
     const w = withGroups(vm)!;
     if (columned && !asColumns(w)) continue;
     roomOf.set(w.vm.nodes, room);
     const res = withLines(vm, unwrapGroups(await layoutGroups(w, elk0, measure), w, vm), measure, () => true);
+    if (tries.length === 1) return res;
     const n = lineProblems(vm, res, measure);
-    if (process.env["DBG"]) console.log("room", room, columned, n, Math.max(...[...res.boxes.values()].map((q) => q.y + q.h)));
     if (n < bestN) { best = res; bestN = n; }
     if (n === 0 || res.placed.size === 0) break;
   }
@@ -191,11 +194,14 @@ function withLines(vm: ViewModel, res: LayoutResult, measure: Measure, wanted: (
   return lines.size ? { ...res, routes: new Map([...res.routes, ...lines]) } : res;
 }
 
-/** What a reader would trip over in the lines as drawn: crossings, and labels that could belong to another line. */
+/** What a reader would trip over in the lines as drawn: crossings, labels that could belong to another line, and lines outside the drawing. */
 function lineProblems(vm: ViewModel, res: LayoutResult, measure: Measure): number {
   const svg = buildSvg(vm, res.boxes, measure, {}, { routes: res.routes });
   const unclear = [...svg.labels].filter(([id, l]) => svg.routes.has(id) && unclearLabel(l, svg.routes.get(id)!, [...svg.routes].flatMap(([k, r]) => (k === id ? [] : [r])))).length;
-  return drawnCrossings(svg.routes, vm.edges.map((e) => e.id)).length + unclear;
+  const all = [...absoluteBoxes(vm, res.boxes).values()];
+  const x0 = Math.min(...all.map((b) => b.x)), y0 = Math.min(...all.map((b) => b.y)), x1 = Math.max(...all.map((b) => b.x + b.w)), y1 = Math.max(...all.map((b) => b.y + b.h));
+  const outside = [...svg.routes.values()].filter((r) => r.some((p) => p.x < x0 || p.y < y0 || p.x > x1 || p.y > y1)).length;
+  return drawnCrossings(svg.routes, vm.edges.map((e) => e.id)).length + unclear + outside;
 }
 
 /** At most this many runs of the layout look for a better order inside the groups (TBR). */
@@ -533,7 +539,7 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
         const ps = partnersOf.get(k.id)!, self = placement.pos.get(k.id);
         if (!ps.length || !self) continue;
         const others = ps.flatMap((id) => { const p = id !== undefined ? placement.pos.get(id) : undefined; return p ? [{ ...p, ...sizes.get(id!)! }] : []; });
-        const real = realSides({ ...self, ...sizes.get(k.id)! }, others), away = estimateSides(ps.length - others.length, downHere);
+        const real = realSides({ ...self, ...sizes.get(k.id)! }, others, mins.get(k.id)!), away = estimateSides(ps.length - others.length, downHere);
         if (growTo(k, sizeNeed({ l: real.l + away.l, r: real.r + away.r, t: real.t + away.t, b: real.b + away.b }, mins.get(k.id)!))) grew = true;
       }
       if (grew) placement = await place(pid, loose, sizes);

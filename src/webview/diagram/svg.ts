@@ -514,14 +514,6 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
       continue;
     }
     if (!s || !t) continue;
-    const whole = extras.overrides?.get(e.id)?.points ? undefined : e.points?.length ? (vm.groups?.length ? e.points : undefined) : routedTogether(extras.routes?.get(e.id)) ? extras.routes!.get(e.id)! : undefined;
-    if (whole && e.source !== e.target && routeFits(whole as Pt[], s, t)) {
-      const pts = whole.map((p) => ({ x: p.x, y: p.y }));
-      settled.add(e.id);
-      routes.set(e.id, pts);
-      drawn.push({ e, pts, ends: [s, t] });
-      continue;
-    }
     if (e.source === e.target) {
       // A transition from a state to itself: its own loop, planned above with the node's other loops.
       const pts = loopPlan.get(e.id)!.pts;
@@ -546,6 +538,14 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     const portOwners = new Set([e.source, e.target].map((id) => byId.get(id)?.attachedTo).filter((x): x is string => x !== undefined));
     const bands = userRoute ? [] : vm.nodes.filter((n) => parentIds.has(n.id) && n.id !== e.source && n.id !== e.target && !portOwners.has(n.id) && n.shape !== "port" && abs.has(n.id)).map((n) => headerBand(n));
     const obstacles = [...bands, ...vm.nodes.filter((n) => n.shape !== "port" && !skip.has(n.id) && abs.has(n.id)).map((n) => abs.get(n.id)!), ...loopBoxes.filter((b) => b.node !== e.source && b.node !== e.target).map((b) => b.box)];
+    const whole = extras.overrides?.get(e.id)?.points ? undefined : e.points?.length ? (vm.groups?.length ? e.points : undefined) : routedTogether(extras.routes?.get(e.id)) ? extras.routes!.get(e.id)! : undefined;
+    if (whole && routeFits(whole as Pt[], s, t) && !obstacles.some((o) => routeThroughBox(whole as Pt[], o))) {
+      const pts = whole.map((p) => ({ x: p.x, y: p.y }));
+      settled.add(e.id);
+      routes.set(e.id, pts);
+      drawn.push({ e, pts, ends: [s, t] });
+      continue;
+    }
     // A stored route that no longer fits (an end moved or was resized) keeps its interior bends where it can.
     // ELK lays out one edge per pair of nodes; a line with one back the other way is routed here with it, so the two
     // run side by side instead of one going round the other (issue 292).

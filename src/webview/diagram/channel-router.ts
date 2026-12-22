@@ -22,11 +22,11 @@ const NODE_CLEAR = 8;
 export const LABEL_MARGIN = 6;
 
 // Costs, in px of extra length (TBR).
-const CROSS = 600, BEND = 40, OVERLAP = 60, CLOSE = 5, NEAR = 0.4, BESIDE_NODE = 0.5, ALONG_BORDER = 25, OUTSIDE = 4, THROUGH_LABEL = 12, OFF_CENTRE = 1, SHORT_STUB = 60;
+const CROSS = 600, BEND = 40, OVERLAP = 60, CLOSE = 5, NEAR = 0.2, BESIDE_NODE = 0.5, ALONG_BORDER = 25, OUTSIDE = 4, THROUGH_LABEL = 12, OFF_CENTRE = 1, SHORT_STUB = 60;
 /** The most grid points; a larger drawing gets a coarser grid. */
 const MAX_CELLS = 45_000;
 /** Steps the improving rounds may take after every line has a route. */
-const MAX_STEPS = 400_000;
+const MAX_STEPS = 1_000_000;
 const ROUNDS = 5;
 /** A line on the canvas runs at most this far outside the nodes: an exported picture has a margin of 24 px. */
 const OUTSIDE_MAX = 16;
@@ -71,7 +71,6 @@ interface Costs { hw: number; h: Int32Array; v: Int32Array }
 
 const horizontal = (s: Side) => s === "L" || s === "R";
 const OUT: Record<Side, number> = { R: 0, L: 1, D: 2, U: 3 };
-const lengthOf = (r: readonly Pt[]) => r.slice(1).reduce((t, p, i) => t + Math.abs(p.x - r[i]!.x) + Math.abs(p.y - r[i]!.y), 0);
 const lower = (a: readonly number[], v: number): number => { let lo = 0, hi = a.length; while (lo < hi) { const m = (lo + hi) >> 1; if (a[m]! < v) lo = m + 1; else hi = m; } return lo; };
 
 /** The polyline `o` px to the right of `r` as seen along it; undefined when a stretch is too short to keep its direction. */
@@ -416,7 +415,7 @@ export function routeChannels(inp: RouterInput): Map<string, Pt[]> {
   near = NEAR;
   for (const r of inp.fixed) mark(r, 1);
   for (const { b, path, labels } of last) lay(b, path, labels);
-  again(2);
+  again();
   for (const b of bundles) b.drawn.forEach((r, i) => out.set(b.lines[i]!.id, r.map((p) => ({ x: Math.round(p.x * 2) / 2, y: Math.round(p.y * 2) / 2 }))));
   return out;
 }
@@ -484,5 +483,3 @@ class Heap {
     return top;
   }
 }
-
-export { lengthOf };

@@ -49,9 +49,10 @@ Touches: `src/webview/diagram/layout.ts`, `layout-groups.ts` (new), tests.
 - [x] 6.5 `row`, `column` and the order inside a group, `given` or `auto` (D210, D215)
 
 ## 7. Lines across groups, and node size (webview)
-Touches: `src/webview/diagram/routing.ts`, `routing-intents.ts`, `svg.ts`, `group-lines.ts` (new), `layout-size.ts` (new), `layout.ts`, tests.
+Touches: `src/webview/diagram/channel-router.ts` (new), `layout-lines.ts` (new), `layout-size.ts` (new), `layout.ts`, `layout-groups.ts`, `svg.ts`, tests.
 - [x] 7.1 Parallel channels between two groups; no line follows a dashed hull (D214)
 - [x] 7.2 Node size from line count, with a hub of 28 lines (D220, #898)
+- [x] 7.3 Lines stay inside their container, labels clearly at one line, the lines of a hub in the order of its partners (D214, D220)
 
 ## 8. Automatic strategies
 Touches: `src/webview/diagram/layout-strategies.ts` (new), `main.ts`, `src/diagram/agent/diagram-tools.ts`, `crates/sysml-core/src/tools/diagram_tools.rs` (schema), parity goldens, tests.
