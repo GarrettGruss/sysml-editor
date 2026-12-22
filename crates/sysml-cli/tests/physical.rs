@@ -409,6 +409,7 @@ fn extract_check_ignores_hash_only_changes() {
     for f in ["physical/model.sysml", "physical/Physical.sysml"] {
         let crlf = fs::read_to_string(t.0.join(f))
             .unwrap()
+            .replace("\r\n", "\n")
             .replace('\n', "\r\n");
         fs::write(t.0.join(f), crlf).unwrap();
     }
