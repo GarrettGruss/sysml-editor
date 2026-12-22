@@ -199,36 +199,46 @@ impl Sidecar {
     /// Save atomically: write a unique temp file in the same directory, fsync it, then rename
     /// over the target (retrying a few times on Windows sharing violations).
     pub fn save(&self, path: &Path) -> std::io::Result<()> {
-        use std::io::Write;
-        let dir = path.parent().unwrap_or(Path::new("."));
-        std::fs::create_dir_all(dir)?;
-        let mut r = [0u8; 4];
-        let _ = getrandom::fill(&mut r);
-        let tmp = dir.join(format!(
-            ".ids.{}.{:08x}.tmp",
-            std::process::id(),
-            u32::from_le_bytes(r)
-        ));
+        write_atomic(path, self.to_text().as_bytes())
+    }
+}
+
+/// See [`Sidecar::save`]. No temp file is left behind when it fails.
+pub(super) fn write_atomic(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    use std::io::Write;
+    let dir = path.parent().unwrap_or(Path::new("."));
+    std::fs::create_dir_all(dir)?;
+    let mut r = [0u8; 4];
+    let _ = getrandom::fill(&mut r);
+    let tmp = dir.join(format!(
+        ".ids.{}.{:08x}.tmp",
+        std::process::id(),
+        u32::from_le_bytes(r)
+    ));
+    let write = || {
         let mut f = std::fs::File::create(&tmp)?;
-        f.write_all(self.to_text().as_bytes())?;
-        f.sync_all()?;
-        drop(f);
-        let mut last = None;
-        for attempt in 0..5u64 {
-            match std::fs::rename(&tmp, path) {
-                Ok(()) => return Ok(()),
-                Err(e) => {
-                    last = Some(e);
-                    if !cfg!(windows) {
-                        break;
-                    }
-                    std::thread::sleep(std::time::Duration::from_millis(20 * (attempt + 1)));
+        f.write_all(bytes)?;
+        f.sync_all()
+    };
+    if let Err(e) = write() {
+        let _ = std::fs::remove_file(&tmp);
+        return Err(e);
+    }
+    let mut last = None;
+    for attempt in 0..5u64 {
+        match std::fs::rename(&tmp, path) {
+            Ok(()) => return Ok(()),
+            Err(e) => {
+                last = Some(e);
+                if !cfg!(windows) {
+                    break;
                 }
+                std::thread::sleep(std::time::Duration::from_millis(20 * (attempt + 1)));
             }
         }
-        let _ = std::fs::remove_file(&tmp);
-        Err(last.unwrap())
     }
+    let _ = std::fs::remove_file(&tmp);
+    Err(last.unwrap())
 }
 
 fn now_secs() -> u64 {

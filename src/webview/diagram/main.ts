@@ -174,7 +174,7 @@ const panels = new Panels({ palette: renderer.tools.palette, props: renderer.too
 let closeShortcuts: (() => void) | undefined;
 function openShortcuts(): void {
   closeShortcuts?.();
-  closeShortcuts = showShortcuts(document.body, () => { closeShortcuts = undefined; renderer.svg.focus({ preventScroll: true }); });
+  closeShortcuts = showShortcuts(document.body, (back) => { closeShortcuts = undefined; (back ?? renderer.svg).focus({ preventScroll: true }); });
 }
 renderer.onShortcuts = openShortcuts;
 const nameChecks = new Map<number, (r: { problem?: string; suggested?: string }) => void>();

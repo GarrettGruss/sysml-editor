@@ -159,7 +159,9 @@ svg, svg * { -webkit-user-select: none; user-select: none; }
 .shortcuts-scroll:focus-visible, .shortcuts-close:focus-visible { outline: 1px solid var(--vscode-focusBorder, var(--vscode-editor-foreground)); outline-offset: 1px; }
 .shortcuts table { border-collapse: collapse; width: 100%; }
 .shortcuts th, .shortcuts td { text-align: left; vertical-align: top; padding: 3px 8px; border-bottom: 1px solid var(--vscode-editorWidget-border, var(--vscode-contrastBorder, transparent)); }
-.shortcuts th[scope="row"] { white-space: nowrap; font-weight: 600; }
+.shortcuts th[scope="row"] { width: 34%; font-weight: 600; }
+.shortcuts h3 { margin: 12px 0 4px; font-size: 1em; }
+.shortcuts h3:first-child { margin-top: 0; }
 .shortcuts-close { align-self: flex-end; margin-top: 8px; background: var(--vscode-button-background); color: var(--vscode-button-foreground); border: 1px solid var(--vscode-button-border, var(--vscode-contrastBorder, transparent)); padding: 3px 14px; cursor: pointer; font: inherit; }
 
 /* Targets are at least 24 px (2.5.8, D200). */

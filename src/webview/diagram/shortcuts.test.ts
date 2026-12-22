@@ -1,15 +1,34 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { KEYMAP } from "./keymap.js";
-import { keymapMarkdown } from "./shortcuts.js";
+import { KEYMAP, KEY_GROUPS } from "./keymap.js";
+import { keymapMarkdown, POINTER_ACTIONS } from "./shortcuts.js";
 
 const read = (f: string) => readFileSync(new URL(f, import.meta.url), "utf8");
 
 describe("shortcut list (D201)", () => {
+  const listed = KEY_GROUPS.flatMap((g) => g.rows.map((r) => r.keys)).join("\n") + KEY_GROUPS.flatMap((g) => g.rows.map((r) => r.does)).join("\n");
   it("has a row for each row of the key map, in its order", () => {
-    const lines = keymapMarkdown().split("\n").slice(2);
-    expect(lines).toHaveLength(KEYMAP.length);
-    KEYMAP.forEach((r, i) => expect(lines[i]).toBe(`| ${r.keys} | ${r.does} |`));
+    const lines = keymapMarkdown().split("\n");
+    const at = KEYMAP.map((r) => lines.indexOf(`| ${r.keys} | ${r.does} |`));
+    expect(at.every((x, i) => x > (i ? at[i - 1]! : 0))).toBe(true);
+  });
+  it("names every key that a handler of the webviews or a keybinding of the extension uses", () => {
+    const word: Record<string, string> = { ContextMenu: "Menu key", " ": "Space", ArrowUp: "Arrow", ArrowDown: "Arrow", ArrowLeft: "Arrow", ArrowRight: "Arrow", _: "-" };
+    const files = ["renderer.ts", "interaction.ts", "view-input.ts", "key-modes.ts", "connect.ts", "find.ts", "menu.ts", "inline-input.ts", "tools.ts", "panels.ts", "keymap.ts", "../requirements/main.ts", "../properties/main.ts", "../shared/highlight.ts"];
+    const used = new Set<string>();
+    for (const f of files) for (const m of read(f).matchAll(/\b(?:key|k)(?:\.toLowerCase\(\))? === "([^"]+)"|^\s+case "([^"]+)":.*return/gm)) {
+      const k = m[1] ?? m[2]!;
+      if (/^([^A-Z]|[A-Z][A-Za-z0-9]+)$/.test(k)) used.add(k); // not the sides U, D, L, R
+    }
+    expect(used.size).toBeGreaterThan(15);
+    const missing = [...used].filter((k) => !new RegExp(`(^|[^A-Za-z])${(word[k] ?? k).replace(/[+?]/g, "\\$&")}($|[^A-Za-z])`, "im").test(listed));
+    expect(missing).toEqual([]);
+    const pkg = JSON.parse(read("../../../package.json")) as { contributes: { keybindings: { key: string }[] } };
+    for (const b of pkg.contributes.keybindings) expect(listed.toLowerCase(), b.key).toContain(b.key.replace("ctrl+", "ctrl/cmd+"));
+  });
+  it("gives a way without a pointer for each pointer action, and the menu items and commands it names exist", () => {
+    const labels = ["renderer.ts", "../../../package.json"].map((f) => read(f)).join("\n").replace(/\\u2026/g, "…");
+    for (const [pointer, without] of POINTER_ACTIONS) for (const m of without.matchAll(/\*\*(.+?)\*\*/g)) expect(labels, pointer).toContain(`"${m[1]}"`);
   });
   it("docs/diagram-keyboard.md holds the table of the key map, so a key added to the map and not to the page fails here", () => {
     const doc = read("../../../docs/diagram-keyboard.md");
