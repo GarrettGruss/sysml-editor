@@ -65,9 +65,11 @@ The CLI and `sysml mcp` send the folder they were started in as `folder`. A `pro
 
 An ID file written before this change can hold entries of other projects; it is the one at the first workspace root, also when that folder is itself no project (D243). On load, for every entry and tombstone whose file belongs to another open project or to the shared model kept elsewhere:
 1. The entries of one file move together (their owner chains refer to each other), and their paths are rewritten as the new file stores them.
-2. When the other project's ID file already has entries for that file, those win and the moved ones are dropped. That file is the one the CLI writes and git holds, and `@Allocation` records in the model text use its IDs. Diagrams that used a dropped ID are found again by the hint they store.
+2. When the other project's ID file already has entries for that file, those win and the moved ones are dropped. When both number the same elements (they share an ID), what came later is kept as well: an element of the file as it is now that only the old file knows, and the new name of an ID whose old name is gone. That file is the one the CLI writes and git holds, and `@Allocation` records in the model text use its IDs. Diagrams that used a dropped ID are found again by the hint they store.
 3. The old file is first copied to `.sysml/ids.json.bak` (once; an existing copy is kept). Then the other projects' ID files are written, and only when that succeeded the old file is written without the moved entries. A failure or crash in between leaves the entries in the old file, and the next load does the same again. Until then the project works with the entries that could not be written, so it never gives those elements new IDs. IDs dropped by rule 2 that no backup holds get a numbered backup (`ids.json.bak.2`). An ID file in conflict is not divided. The user is told once.
 4. Entries whose file belongs to no open project (a folder that is not open now, a URI of another machine) stay in the old file unchanged and do not become tombstones.
+
+Without the option (`projects` off) the one model reads the ID files of the other projects of the workspace too, by the same rules with the first folder's file as the winner, and writes only that file. So switching the option off and on keeps every ID. The backups are listed in `.sysml/.gitignore`.
 
 An element cut from one project and pasted into another gets a new ID.
 

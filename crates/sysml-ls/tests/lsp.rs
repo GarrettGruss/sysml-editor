@@ -2427,6 +2427,144 @@ fn an_id_two_copies_have_is_refused() {
     c.stop();
 }
 
+/// The way back: the option off reads every project's ID file, and switching on again finds the same IDs.
+#[test]
+fn ids_survive_the_option_off_and_on_again() {
+    let dir = tmp("ids-both-ways");
+    let (lib, app, other) = (dir.join("lib"), dir.join("app"), dir.join("other"));
+    named_manifest(&lib, "lib", "");
+    write(
+        &lib.join("lib.sysml"),
+        "package Vehicle { part def Engine; part def Wheel; }",
+    );
+    named_manifest(
+        &app,
+        "app",
+        "\n[dependencies]\nlib = { path = \"../lib\" }\n",
+    );
+    write(&app.join("app.sysml"), "package App { part def Car; }");
+    // first start with the option: IDs in each project's file; the copy has the same IDs as lib
+    Client::start_folders(&[&lib, &app], json!({"projects": true})).stop();
+    named_manifest(&other, "other", "");
+    write(
+        &other.join("lib.sysml"),
+        "package Vehicle { part def Engine; part def Wheel; }",
+    );
+    ids_of(&lib).save(&other.join(".sysml/ids.json")).unwrap();
+    let folders = [lib.as_path(), app.as_path(), other.as_path()];
+    let on = |tag: &str| {
+        let mut c = Client::start_folders(&folders, json!({"projects": true}));
+        let got: Vec<_> = [&lib, &app, &other]
+            .iter()
+            .map(|p| tree_ids(&mut c, Some(p)))
+            .collect();
+        c.stop();
+        eprintln!("{tag}: {got:?}");
+        got
+    };
+    let start = on("on 1");
+    assert_eq!(start[0], start[2], "the copy has the IDs of lib");
+    let files_before = [
+        std::fs::read_to_string(lib.join(".sysml/ids.json")).unwrap(),
+        std::fs::read_to_string(app.join(".sysml/ids.json")).unwrap(),
+        std::fs::read_to_string(other.join(".sysml/ids.json")).unwrap(),
+    ];
+    for round in 0..2 {
+        // off: one model, the first folder's file first, then the others'
+        let mut c = Client::start_folders(&folders, Value::Null);
+        let all = tree_ids(&mut c, None);
+        c.stop();
+        let ids: std::collections::HashSet<_> = all.iter().map(|n| n.1.clone()).collect();
+        assert_eq!(ids.len(), all.len(), "round {round}: no ID twice: {all:?}");
+        for (label, id) in start[0]
+            .iter()
+            .chain(start[1].iter())
+            .filter(|n| !n.1.is_empty())
+        {
+            assert!(
+                all.contains(&(label.clone(), id.clone())),
+                "round {round}: {label} keeps its ID {id}: {all:?}"
+            );
+        }
+        // nothing was written into the folders the undivided server did not write to
+        assert_eq!(
+            std::fs::read_to_string(app.join(".sysml/ids.json")).unwrap(),
+            files_before[1]
+        );
+        assert_eq!(
+            std::fs::read_to_string(other.join(".sysml/ids.json")).unwrap(),
+            files_before[2]
+        );
+        // on again: every element has the ID it had
+        assert_eq!(on("on again"), start, "round {round}");
+    }
+}
+
+/// Work done while the option is off, and IDs another machine gave meanwhile with it on.
+#[test]
+fn ids_of_edits_made_with_the_option_off_are_kept() {
+    let dir = tmp("ids-off-edits");
+    let (a, b) = (dir.join("a"), dir.join("b"));
+    named_manifest(&a, "pa", "");
+    named_manifest(&b, "pb", "");
+    write(&a.join("a.sysml"), "package A { part def X; }");
+    write(
+        &b.join("b.sysml"),
+        "package B { part def Engine; part def Wheel; }",
+    );
+    let run = |o: Value| Client::start_folders(&[&a, &b], o).stop();
+    let on = || run(json!({"projects": true}));
+    let id = |sc: &sysml_core::ids::Sidecar, name: &str| {
+        let mut hits = sc.elements.iter().filter(|(_, e)| e.name() == name);
+        let id = hits.next().unwrap_or_else(|| panic!("{name}: {sc:?}")).0;
+        assert!(hits.next().is_none(), "{name} twice");
+        id.clone()
+    };
+    on();
+    let engine = id(&ids_of(&b), "Engine");
+    // Off: renamed with other content, and a new element.
+    write(
+        &b.join("b.sysml"),
+        "package B { part def Motor { part piston; } part def Wheel; part def Axle; }",
+    );
+    run(Value::Null);
+    let off = ids_of(&a);
+    let axle = id(&off, "Axle");
+    let motor = id(&off, "Motor");
+    // The rename and the new content came in one step, so the ID may be a new one; it stays from here.
+    on();
+    let sc = ids_of(&b);
+    assert_eq!((id(&sc, "Motor"), id(&sc, "Axle")), (motor.clone(), axle));
+    assert_ne!(engine, "");
+    assert!(ids_of(&a).elements.values().all(|e| e.file == "a.sysml"));
+    // Off again, so the first file has entries of b; then a pull brings an element with its ID.
+    write(
+        &b.join("b.sysml"),
+        "package B { part def Motor { part piston; } part def Wheel; part def Axle; part def Own; }",
+    );
+    run(Value::Null);
+    let mut pulled = ids_of(&b);
+    let mut e = pulled.elements[&motor].clone();
+    *e.path.last_mut().unwrap() = "Pulled".into();
+    pulled.elements.insert("e_pppppppppppp".into(), e);
+    pulled.save(&b.join(".sysml/ids.json")).unwrap();
+    write(
+        &b.join("b.sysml"),
+        "package B { part def Motor { part piston; } part def Wheel; part def Axle; part def Own; part def Pulled; }",
+    );
+    run(Value::Null);
+    let sc = ids_of(&a);
+    assert_eq!(id(&sc, "Pulled"), "e_pppppppppppp");
+    assert_eq!(id(&sc, "Motor"), motor);
+    let own = id(&sc, "Own");
+    on();
+    let sc = ids_of(&b);
+    assert_eq!(
+        (id(&sc, "Pulled"), id(&sc, "Own")),
+        ("e_pppppppppppp".into(), own)
+    );
+}
+
 /// The messages the server sends before it answers its first request.
 fn start_messages(roots: &[&std::path::Path]) -> Vec<String> {
     let (server, conn) = Connection::memory();
