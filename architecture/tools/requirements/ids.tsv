@@ -687,6 +687,7 @@ DED-127.1	diagram-editor	The outline of a group is seen inside a box :: Group in
 DED-128	diagram-editor	Lines of an automatic layout do not lie on one track	
 DED-128.1	diagram-editor	Lines of an automatic layout do not lie on one track :: Two lines share a height in the headers of their nodes	
 DED-128.2	diagram-editor	Lines of an automatic layout do not lie on one track :: An overlap that cannot be removed	
+DED-128.3	diagram-editor	Lines of an automatic layout do not lie on one track :: More lines than vertices	
 DFI-01	diagram-files	Separate diagram file	
 DFI-01.1	diagram-files	Separate diagram file :: Moving a node	
 DFI-01.2	diagram-files	Separate diagram file :: Deleting the diagram	
