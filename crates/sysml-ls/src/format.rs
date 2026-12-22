@@ -91,6 +91,12 @@ pub fn line_edits(old: &str, new: &str, lines: Option<(u32, u32)>) -> Vec<TextEd
         .collect()
 }
 
+/// The text without a byte order mark. The parser rejects one; an editor's buffer has none (the
+/// editor writes it back on save), so edits must be positions in the text without it.
+fn without_bom(text: &str) -> &str {
+    text.strip_prefix('\u{feff}').unwrap_or(text)
+}
+
 fn dialect_of(key: &str) -> Dialect {
     Dialect::from_extension(key.rsplit('.').next().unwrap_or(""))
 }
@@ -167,6 +173,7 @@ impl Server {
         let (Some(text), Some((_, cfg))) = (self.text_of(&key), cfg) else {
             return json!([]);
         };
+        let text = without_bom(text);
         let new = match format_text(text, dialect_of(&key), &options_for(&cfg, params)) {
             Ok(new) => {
                 self.format_refused.borrow_mut().remove(&key);
@@ -241,6 +248,7 @@ impl Server {
             if !same_path(&own_root, &root) {
                 continue;
             }
+            let text = without_bom(text);
             checked += 1;
             let uri = self
                 .client_uri
@@ -252,7 +260,7 @@ impl Server {
                 .to_string_lossy()
                 .replace('\\', "/");
             match format_text(text, dialect_of(key), &options_for(&cfg, params)) {
-                Ok(new) if new != *text => files.push(json!({
+                Ok(new) if new != text => files.push(json!({
                     "uri": uri,
                     "file": file,
                     "dirty": self.dirty.contains(key),

@@ -1370,9 +1370,13 @@ fn formatting_leaves_nested_projects_and_dependencies_alone() {
 #[test]
 fn project_format_works_in_a_folder_without_a_manifest() {
     let dir = tmp("fmt-nomanifest");
-    std::fs::write(dir.join("a.sysml"), "package A{part def X;}\n").unwrap();
+    // A byte order mark is not part of the text an editor holds.
+    std::fs::write(dir.join("a.sysml"), "\u{feff}package A{part def X;}").unwrap();
     let mut c = Client::start(&dir);
     let r = c.request("sysml/format", json!({"root": furi(&dir)}));
     assert_eq!(r["files"].as_array().unwrap().len(), 1, "{r}");
+    let e = &r["files"][0]["edits"][0];
+    assert_eq!(e["range"]["end"], json!({"line": 0, "character": 22}));
+    assert_eq!(e["newText"], "package A {\n    part def X;\n}\n");
     c.stop();
 }
