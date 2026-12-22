@@ -256,6 +256,11 @@ export function fanRoute(pts: Pt[], n: number, src: Box, tgt: Box, step = 16): P
   return out;
 }
 
+/** The selection outline of a Sequence View's context box; also added alone when only the selection changed. */
+export function contextHighlightSvg(b: Box, o: SvgOptions): string {
+  return `<rect data-highlight="true" x="${f(b.x)}" y="${f(b.y)}" width="${f(b.w)}" height="${f(b.h)}" stroke-width="3" pointer-events="none"${paint(o, "none", "sel")}/>`;
+}
+
 /** The highlight of a selected line, drawn under it. */
 export function highlightSvg(pts: readonly Pt[], o: SvgOptions): string {
   return `<polyline data-highlight="true" points="${pts.map((p) => `${f(p.x)},${f(p.y)}`).join(" ")}" stroke-width="8" stroke-opacity="0.35" stroke-linecap="round" stroke-linejoin="round"${paint(o, "none", "sel")}/>`;
@@ -442,7 +447,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     out += `<g data-context="${esc(seqCtx.id)}"${ctxSel ? ' data-selected="true"' : ""} role="img" aria-label="${esc(`${seqCtx.keyword} ${seqCtx.label}`)}"><rect x="${f(seqCtx.x)}" y="${f(seqCtx.y)}" width="${f(seqCtx.w)}" height="${f(seqCtx.h)}"${paint(o, "none", "edge")}/>`
       + `<line x1="${f(seqCtx.x)}" y1="${f(seqCtx.y + SEQ_CTX_HEAD)}" x2="${f(seqCtx.x + seqCtx.w)}" y2="${f(seqCtx.y + SEQ_CTX_HEAD)}"${paint(o, "none", "edge")}/>`
       + text(o, seqCtx.x + seqCtx.w / 2, seqCtx.y + 12, seqCtx.keyword, "small", "subtext", "middle") + text(o, seqCtx.x + seqCtx.w / 2, seqCtx.y + 25, seqCtx.label, "bold", "text", "middle")
-      + (ctxSel ? `<rect data-highlight="true" x="${f(seqCtx.x)}" y="${f(seqCtx.y)}" width="${f(seqCtx.w)}" height="${f(seqCtx.h)}" stroke-width="3" pointer-events="none"${paint(o, "none", "sel")}/>` : "")
+      + (ctxSel ? contextHighlightSvg(seqCtx, o) : "")
       + "</g>";
   }
   for (const n of order) if (n.shape !== "port") out += drawNode(n, abs.get(n.id)!, o, measure, selected.has(n.id));

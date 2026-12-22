@@ -1565,7 +1565,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       void showInfo(doc.selection.length ? "The context box is the diagram's root; it cannot be deleted here." : "Select an element in the diagram first.");
       return;
     }
-    this.sayDone(doc, await this.onModelIntent(doc, { kind: "deleteFromModel", ids: ids, ...(impact ? { impact: true } : {}) }));
+    this.sayDone(doc, await this.onModelIntent(doc, { kind: "deleteFromModel", ids, ...(impact ? { impact: true } : {}) }));
   }
 
   /** "Duplicate" on the selected nodes (the command, the context menu and Ctrl+D). */
@@ -1575,7 +1575,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       void showInfo(doc.selection.length ? "The context box is the diagram's root; it cannot be duplicated here." : "Select an element in the diagram first.");
       return;
     }
-    this.sayDone(doc, await this.onModelIntent(doc, { kind: "duplicate", ids: ids }));
+    this.sayDone(doc, await this.onModelIntent(doc, { kind: "duplicate", ids }));
   }
 
   // ---- model-aware actions ---------------------------------------------------------------

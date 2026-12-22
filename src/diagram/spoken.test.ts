@@ -88,4 +88,11 @@ describe("keyboard texts", () => {
     expect(keySays.segment(1, 3, true, "Bend.")).toBe("Bend. Segment 2 of 3, horizontal, moves up and down");
     expect(keySays.container("part a", "part a cannot contain part b")).toContain("cannot contain");
   });
+  test("a tool says what its keys do and how to leave it", () => {
+    for (const t of [keySays.addTool("Part"), keySays.connectTool("Connection"), keySays.naming("part", "part def System"), keySays.connectHint, keySays.connecting("part a"), keySays.chooseSource]) expect(t).toMatch(/Escape cancels/);
+    expect(keySays.naming("part")).toMatch(/^New part on the diagram\./);
+  });
+  test("moving out names the container left, since it goes one level up and not to the top", () => {
+    expect(keySays.outOf("part def System")).toBe("Out of part def System, one level up, Enter moves it out");
+  });
 });

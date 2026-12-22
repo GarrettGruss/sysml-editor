@@ -536,6 +536,40 @@ export function interactionTests(c: Ctx): Test[] {
       api.diagram.setUi(undefined);
     })],
 
+    ["a step added by the agent tool or a drop draws the successions its activity owns, in a closed and an open diagram, and one undo removes both (#918)", async () => {
+      const model = "tmp-steps.sysml", f = "tmp-steps.sysmld", step = "TmpS::Manage::manifest::verifyLock";
+      await writeModel(model, "package TmpS {\n  part def Manage {\n    part host { perform action begin; }\n    part manifest { perform action sync; perform action verifyLock; }\n    part project { perform action publish; }\n    first host.begin then manifest.sync;\n    first manifest.sync then manifest.verifyLock;\n    first manifest.verifyLock then project.publish;\n  }\n}\n");
+      const edge = (id: string, ends: string[], source: string, target: string) => ({ id, locator: { owner: "TmpS::Manage", kind: "succession", ends }, source, target });
+      // As the benchmark's diagram: rooted at the first step, with a line whose statement is gone.
+      const text = diagramText({
+        version: 1, kind: "actionFlow", root: "TmpS::Manage::host::begin", sources: [model],
+        nodes: [{ id: "n1", ref: "TmpS::Manage::host::begin", x: 40, y: 40, w: 160, h: 60 }, { id: "n2", ref: "TmpS::Manage::manifest::sync", x: 40, y: 180, w: 160, h: 60 }, { id: "n3", ref: "TmpS::Manage::project::publish", x: 40, y: 320, w: 160, h: 60 }],
+        edges: [edge("e1", ["host.begin", "manifest.sync"], "n1", "n2"), edge("e2", ["manifest.sync", "project.publish"], "n2", "n3")],
+      } as never);
+      const through = (d: DiagramDoc) => {
+        const id = d.nodes.find((n) => n.ref === step)?.id;
+        return id === undefined ? -1 : d.edges.filter((e) => e.source === id || e.target === id).length;
+      };
+      try {
+        await modelHas(step);
+        writeFileSync(uriOf(f).fsPath, text);
+        const r = JSON.parse((await viaMcp(api, "sysml_add_to_diagram", { path: f, elements: [step] })).text) as { applied: string; linesDrawn?: string[] };
+        assert.strictEqual(r.applied, "file");
+        assert.deepStrictEqual([...(r.linesDrawn ?? [])].sort(), [`succession TmpS::Manage::manifest::sync -> ${step}`, `succession ${step} -> TmpS::Manage::project::publish`]);
+        assert.strictEqual(through(JSON.parse(readFileSync(uriOf(f).fsPath, "utf8")) as DiagramDoc), 2, "both lines are in the file");
+        writeFileSync(uriOf(f).fsPath, text);
+        await api.diagram.open(uriOf(f));
+        await waitFor(() => doc(f)?.nodes.length === 3, 10000, "the diagram is open without the step");
+        const before = JSON.stringify(doc(f));
+        await gesture(f, { kind: "drop", names: [step] });
+        await waitFor(() => through(doc(f)) === 2, 10000, "the drop draws both successions");
+        await isUndone(f, before);
+      } finally {
+        await close();
+        rm(f, model);
+      }
+    }],
+
     // ---- tree drag to every diagram kind, at the pointer ---------------------------------
     ...(["ports-general", "drivetrain-interconnection", "lamp-state-transition", "delivery-action-flow", "ordering-sequence", "mobility-use-case", "requirements"] as const).map((base) => [
       `a tree drag onto ${base} adds the node at the drop point`,
@@ -1143,30 +1177,34 @@ export function interactionTests(c: Ctx): Test[] {
       const wantNodes = nodeIdsIn(first.rect);
       assert.ok(wantNodes.length >= 1 && wantNodes.length < m0.nodes.length, "the loop touches some nodes, not all");
       const ctxSelected = async () => (JSON.parse((await viaMcp(api, "sysml_get_editor_context", {})).text) as { selected: { id: string }[] }).selected.map((s) => s.id).sort();
+      // `selected` lists the lines the loop touches as well.
+      const nodesOf = async (g: string) => { const m = await metrics(g); return m.selected.filter((id) => m.nodes.some((n) => n.id === id)).sort(); };
       // Alt-drag
       await gesture(f, { kind: "lasso", points: first.points, alt: true });
-      await c.eventually(async () => assert.deepStrictEqual([...(await metrics(f)).selected].sort(), [...wantNodes].sort()), "the loop selects every node it touches (not only those inside)");
+      await c.eventually(async () => assert.deepStrictEqual(await nodesOf(f), [...wantNodes].sort()), "the loop selects every node it touches (not only those inside)");
       await c.eventually(async () => {
         const got = await ctxSelected();
         for (const id of [...wantNodes, ...edgeIdsIn(first.rect)]) assert.ok(got.includes(id), `the editor context reports ${id}`);
       }, "the context reports the lasso selection at once");
+      const lit = (await metrics(f)).selected;
+      for (const id of edgeIdsIn(first.rect)) assert.ok(lit.includes(id), `the line ${id} is in \`selected\` too`);
       assert.strictEqual(dirty(f), false, "selecting does not change the diagram");
       // Esc cancels a loop in progress
-      const before = [...(await metrics(f)).selected].sort();
+      const before = await nodesOf(f);
       const all = loopTo(sorted[sorted.length - 1]!);
       await gesture(f, { kind: "lasso", points: all.points, alt: true, hold: true });
       await gesture(f, { kind: "key", key: "Escape" });
       await sleep(150);
-      assert.deepStrictEqual([...(await metrics(f)).selected].sort(), before, "Escape cancelled the loop: the selection is unchanged");
+      assert.deepStrictEqual(await nodesOf(f), before, "Escape cancelled the loop: the selection is unchanged");
       // Shift adds
       await gesture(f, { kind: "lasso", points: all.points, alt: true, shift: true });
       const union = [...new Set([...wantNodes, ...nodeIdsIn(all.rect)])].sort();
-      await c.eventually(async () => assert.deepStrictEqual([...(await metrics(f)).selected].sort(), union), "Shift adds the second loop to the selection");
+      await c.eventually(async () => assert.deepStrictEqual(await nodesOf(f), union), "Shift adds the second loop to the selection");
       // The toggle: a plain drag draws the loop
       await gesture(f, { kind: "select", id: sorted[0]!.id });
       await gesture(f, { kind: "lassoMode", on: true });
       await gesture(f, { kind: "lasso", points: first.points });
-      await c.eventually(async () => assert.deepStrictEqual([...(await metrics(f)).selected].sort(), [...wantNodes].sort()), "with the Lasso toggle on, a plain drag selects what it touches");
+      await c.eventually(async () => assert.deepStrictEqual(await nodesOf(f), [...wantNodes].sort()), "with the Lasso toggle on, a plain drag selects what it touches");
       await gesture(f, { kind: "lassoMode", on: false });
       assert.strictEqual(dirty(f), false, "no layout change, nothing to save");
     })],

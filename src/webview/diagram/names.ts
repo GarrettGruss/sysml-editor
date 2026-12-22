@@ -1,5 +1,5 @@
 /** Announcements of the selection (D195). Pure: no DOM, no `vscode`. */
-import { countItems, edgeName, nodeName } from "../../diagram/spoken.js";
+import { contextName, countItems, edgeName, nodeName } from "../../diagram/spoken.js";
 import type { ViewModel } from "../../diagram/view-model.js";
 
 /** The lines that start or end at a node. */
@@ -16,7 +16,8 @@ export function itemAnnouncement(vm: ViewModel, order: readonly string[], id: st
   const node = vm.nodes.find((n) => n.id === id);
   if (node) return `${nodeName(node)}${node.inherited ? ", inherited" : ""}${pos}, ${lines(lineCount(vm, id))}`;
   const edge = vm.edges.find((e) => e.id === id);
-  return edge ? `${edgeName(edge, vm.nodes)}${pos}` : "";
+  if (edge) return `${edgeName(edge, vm.nodes)}${pos}`;
+  return vm.context?.id === id ? `${contextName(vm.context)}, the owner of this sequence` : "";
 }
 
 /** The announcement for a whole selection: the item itself, or what is selected in numbers. */
@@ -28,9 +29,9 @@ export function selectionAnnouncement(vm: ViewModel, order: readonly string[], i
 
 /** What to say when a redraw that the user did not cause changed what is selected: an item that went away, or the one item under a new name. */
 export function selectionChange(before: ViewModel, now: ViewModel, selected: readonly string[]): string {
-  const left = (id: string) => now.nodes.some((n) => n.id === id) || now.edges.some((e) => e.id === id);
+  const left = (id: string) => now.nodes.some((n) => n.id === id) || now.edges.some((e) => e.id === id) || now.context?.id === id;
   const gone = selected.filter((id) => !left(id));
-  const name = (vm: ViewModel, id: string) => { const n = vm.nodes.find((x) => x.id === id), e = vm.edges.find((x) => x.id === id); return n ? nodeName(n) : e ? edgeName(e, vm.nodes) : ""; };
+  const name = (vm: ViewModel, id: string) => { const n = vm.nodes.find((x) => x.id === id), e = vm.edges.find((x) => x.id === id); return n ? nodeName(n) : e ? edgeName(e, vm.nodes) : vm.context?.id === id ? contextName(vm.context) : ""; };
   if (gone.length === 1) return `${name(before, gone[0]!)} is no longer on the diagram`;
   if (gone.length) return `${countItems(before, gone)} are no longer on the diagram`;
   if (selected.length !== 1) return "";

@@ -26,6 +26,12 @@ describe("names", () => {
     const lone = { ...vm, edges: [] } as ViewModel;
     expect(itemAnnouncement(lone, ["a", "b"], "b")).toBe("part units, 2 of 2, no lines");
   });
+  test("a sequence's owner box is named, and a redraw does not say it is gone", () => {
+    const seq = (label: string) => ({ ...vm, kind: "sequence", context: { id: "root", keyword: "«part def»", label } }) as unknown as ViewModel;
+    expect(selectionAnnouncement(seq("Flow"), order, ["root"])).toBe("part def Flow, the owner of this sequence");
+    expect(selectionChange(seq("Flow"), seq("Flow"), ["root"])).toBe("");
+    expect(selectionChange(seq("Flow"), seq("Session"), ["root"])).toBe("part def Flow is now part def Session");
+  });
   test("a line says its position", () => {
     expect(itemAnnouncement(vm, order, "e1")).toBe("connection radioLink from centre to units, 2 of 3");
   });
