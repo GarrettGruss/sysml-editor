@@ -223,9 +223,59 @@ export interface Analysis {
   transitions: TransitionInfo[];
   /** Start and done nodes, and implied successions. */
   synthetic: Element[];
+  /** Successions and transitions with an end named by a chain (`host1.open`) through a part that sibling parts share the definition of: no line is drawn. */
+  shared: SharedEnd[];
 }
 
-const EMPTY = (owner: Element): Analysis => ({ owner, nodes: [], successions: [], flows: [], transitions: [], synthetic: [] });
+/** An end named by a chain through a part that shares its definition with sibling parts. */
+export interface SharedEnd {
+  statement: Element;
+  /** The end as written. */
+  text: string;
+  /** The feature the chain ends at (`Host::open`). */
+  feature: Element;
+  /** The definition that owns it. */
+  definition: Element;
+}
+
+/** Where a feature chain led: the element at its end, or a feature of a definition that sibling parts use too. */
+export type Chain = { found: Element } | { shared: { feature: Element; definition: Element } };
+
+function chainMember(index: ModelReader, el: Element, name: string, depth = 0): Element | undefined {
+  const own = el.members.find((m) => m.name === name);
+  if (own || depth > 5) return own;
+  for (const t of [...el.typeNames, ...el.specializes]) {
+    const def = index.resolve(t, el);
+    const found = def && chainMember(index, def, name, depth + 1);
+    if (found) return found;
+  }
+  return undefined;
+}
+
+/**
+ * An end written as a feature chain (`host.open`) whose first name is not a member of `owner`: the first name is looked up from `owner`
+ * outward, the rest through the members and the types of what the name stands for. Through a part whose sibling parts share its type
+ * (`host1`, `host2`) the chain is `shared`: the feature belongs to the definition, so no part is meant. The twin of `chain_end` in the Rust core.
+ */
+export function chainEnd(index: ModelReader, owner: Element, segs: readonly string[]): Chain | undefined {
+  const [first, ...rest] = segs;
+  if (!first || !rest.length) return undefined;
+  let cur = index.resolve(unq(first), owner);
+  if (!cur) return undefined;
+  let via: Element | undefined;
+  for (const part of rest) {
+    const next = chainMember(index, cur, unq(part));
+    if (!next) return undefined;
+    if (next.owner !== cur) via = cur;
+    cur = next;
+  }
+  if (!via || !cur.owner) return { found: cur };
+  const types = via.typeNames.map((t) => index.resolve(t, via!)).filter((d): d is Element => !!d);
+  const sibling = (via.owner?.members ?? []).some((m) => m !== via && m.isUsage && m.typeNames.some((t) => { const d = index.resolve(t, m); return !!d && types.includes(d); }));
+  return sibling ? { shared: { feature: cur, definition: cur.owner } } : { found: cur };
+}
+
+const EMPTY = (owner: Element): Analysis => ({ owner, nodes: [], successions: [], flows: [], transitions: [], synthetic: [], shared: [] });
 
 /** Per-owner results; elements are immutable per parse, and everything read here is text of the owner's own document. */
 const analyses = new WeakMap<Element, Analysis>();
@@ -256,21 +306,31 @@ export function analyze(index: ModelReader, owner: Element): Analysis {
     return inherited;
   };
   /** `strict`: every segment of a dotted path must resolve (a succession or transition end); otherwise only the first (a flow end names a node and a feature of it). */
+  let pending: { text: string; feature: Element; definition: Element } | undefined;
   const endEl = (txt: string | undefined, strict = false): Element | undefined => {
     if (!txt) return undefined;
     const segs = splitSegs(txt.trim());
     const seg = unq(firstSegment(txt.trim()));
     const m = byName(seg);
+    // A chain through a part the owner does not hold (`host.open`, `host` being a part of the owner's owner).
+    const byChain = (): Element | undefined => {
+      const c = chainEnd(index, owner, segs);
+      if (!c) return undefined;
+      inheritedEnds.set(owner, index.revision);
+      if ("found" in c) return c.found;
+      pending = { text: txt.trim(), feature: c.shared.feature, definition: c.shared.definition };
+      return undefined;
+    };
     if (m) {
       let cur: Element | undefined = m;
       if (strict) for (const part of segs.slice(1)) {
         const name = unq(part);
         cur = cur.members.find((x) => x.name === name && x.kind !== "import") ?? cur.members.find((x) => x.shortName === name);
-        if (!cur) return undefined;
+        if (!cur) return byChain();
       }
       return cur;
     }
-    if (strict && segs.length > 1) return undefined;
+    if (strict && segs.length > 1) return byChain();
     if (seg === "start") { usedStart.v = true; return start; }
     if (seg === "done") { usedDone.v = true; return done; }
     return undefined;
@@ -289,6 +349,7 @@ export function analyze(index: ModelReader, owner: Element): Analysis {
     const m = members[mi]!;
     if (m.kind === "first" && m.ends[0] !== undefined) {
       last = endEl(m.ends[0], true);
+      pending = undefined;
       continue;
     }
     const thenAfter = m.kind === "entry" && m.ends.length === 0 ? /^\s*then\s+([^;{}\s][^;{}]*);/.exec(text.slice(m.range.end.offset, m.range.end.offset + 400)) : null;
@@ -315,6 +376,7 @@ export function analyze(index: ModelReader, owner: Element): Analysis {
         const elseTarget = parts.find((p) => p.kw === "else")?.text;
         const target = endEl(get("then") ?? elseTarget, true);
         const source = get("first") !== undefined ? endEl(get("first"), true) : last;
+        if (pending) { out.shared.push({ statement: m, ...pending }); pending = undefined; }
         if (source && target) {
           const guard = elseTarget !== undefined ? "else" : get("if");
           out.successions.push({ statement: m, source, target, ...(guard !== undefined ? { guard } : {}), implied: false });
@@ -323,6 +385,7 @@ export function analyze(index: ModelReader, owner: Element): Analysis {
         const info = parseTransition(text, m);
         const source = info.first !== undefined ? endEl(info.first, true) : last;
         const target = endEl(info.then, true);
+        if (pending) { out.shared.push({ statement: m, ...pending }); pending = undefined; }
         if (source && target) {
           out.transitions.push({
             statement: m, source, target,

@@ -131883,7 +131883,13 @@
      "nodeCount": 2,
      "edgeCount": 0,
      "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
-    }
+    },
+    "notPlaced": [
+     {
+      "element": "Rescue::callLink",
+      "reason": "its ends are not both on the diagram"
+     }
+    ]
    },
    "texts": {
     "test/fixtures/dodaf-example/Rescue.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Rescue\",\n  \"sources\": [\n    \"test/fixtures/dodaf-example/Rescue.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Rescue\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Rescue::mapSystem\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": []\n}\n"
@@ -147571,7 +147577,13 @@
       }
      ],
      "unresolved": []
-    }
+    },
+    "notPlaced": [
+     {
+      "element": "Model::dispatchSystems::callData",
+      "reason": "its ends are not both on the diagram"
+     }
+    ]
    },
    "texts": {
     "test/fixtures/run12/Model-OV-5b.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"actionFlow\",\n  \"root\": \"Model::HandleEmergency\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run12/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model::HandleEmergency\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::HandleEmergency::answerCall\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::HandleEmergency::classifyIncident\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::HandleEmergency::assignResponder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::HandleEmergency::sendResponder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::HandleEmergency::trackIncident\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n7\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"start\",\n        \"ends\": []\n      },\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n8\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"done\",\n        \"ends\": []\n      },\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n9\",\n      \"ref\": \"Model::CallTaker\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"start\",\n          \"answerCall\"\n        ]\n      },\n      \"source\": \"n7\",\n      \"target\": \"n2\"\n    },\n    {\n      \"id\": \"e2\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"answerCall\",\n          \"classifyIncident\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e3\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"classifyIncident\",\n          \"assignResponder\"\n        ]\n      },\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e4\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"assignResponder\",\n          \"sendResponder\"\n        ]\n      },\n      \"source\": \"n4\",\n      \"target\": \"n5\"\n    },\n    {\n      \"id\": \"e5\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"trackIncident\",\n          \"done\"\n        ]\n      },\n      \"source\": \"n6\",\n      \"target\": \"n8\"\n    },\n    {\n      \"id\": \"e6\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"sendResponder\",\n          \"trackIncident\"\n        ]\n      },\n      \"source\": \"n5\",\n      \"target\": \"n6\"\n    }\n  ]\n}\n"
@@ -162903,7 +162915,13 @@
      "nodeCount": 6,
      "edgeCount": 0,
      "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
-    }
+    },
+    "notPlaced": [
+     {
+      "element": "Model::OperationalNodes::sendOrder",
+      "reason": "its ends are not both on the diagram"
+     }
+    ]
    },
    "texts": {
     "test/fixtures/run13/Model-CV-2.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::EmergencyResponse\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::CallHandling\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::ResponderDispatch\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::CallTaker\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::DispatchSystems::dispatchSystem\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": []\n}\n"
@@ -166815,7 +166833,17 @@
      "nodeCount": 9,
      "edgeCount": 6,
      "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
-    }
+    },
+    "notPlaced": [
+     {
+      "element": "Model::OperationalNodes::reportEmergency",
+      "reason": "its ends are not both on the diagram"
+     },
+     {
+      "element": "Model::DispatchSystems::orderData",
+      "reason": "its ends are not both on the diagram"
+     }
+    ]
    },
    "texts": {
     "test/fixtures/run13/Model-OV-5b.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"actionFlow\",\n  \"root\": \"Model::HandleEmergency\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model::HandleEmergency\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::HandleEmergency::answer\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::HandleEmergency::capture\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::HandleEmergency::select\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::HandleEmergency::dispatch\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::HandleEmergency::track\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n7\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"start\",\n        \"ends\": []\n      },\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n8\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"done\",\n        \"ends\": []\n      },\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n9\",\n      \"ref\": \"Model::ResponderDispatch\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"start\",\n          \"answer\"\n        ]\n      },\n      \"source\": \"n7\",\n      \"target\": \"n2\"\n    },\n    {\n      \"id\": \"e2\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"answer\",\n          \"capture\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e3\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"capture\",\n          \"select\"\n        ]\n      },\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e4\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"select\",\n          \"dispatch\"\n        ]\n      },\n      \"source\": \"n4\",\n      \"target\": \"n5\"\n    },\n    {\n      \"id\": \"e5\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"track\",\n          \"done\"\n        ]\n      },\n      \"source\": \"n6\",\n      \"target\": \"n8\"\n    },\n    {\n      \"id\": \"e6\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"dispatch\",\n          \"track\"\n        ]\n      },\n      \"source\": \"n5\",\n      \"target\": \"n6\"\n    }\n  ]\n}\n"
@@ -167952,7 +167980,17 @@
      "nodeCount": 6,
      "edgeCount": 0,
      "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
-    }
+    },
+    "notPlaced": [
+     {
+      "element": "Model::OperationalNodes::sendOrder",
+      "reason": "its ends are not both on the diagram"
+     },
+     {
+      "element": "Model::DispatchSystems::orderData",
+      "reason": "its ends are not both on the diagram"
+     }
+    ]
    },
    "texts": {
     "test/fixtures/run13/Model-SV-1-Structure.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::CallSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::DispatchSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::MobileTerminal\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::DispatchSystems\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::CallTaker\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": []\n}\n"
@@ -170078,7 +170116,13 @@
      "toAdd": "Pass `lines` with the kinds to draw them among all shown nodes (for example [\"dependency\"]), or name the relationship in `elements`."
     },
     "note": "Written to the diagram file (it is not open in an editor).",
-    "path": "test/fixtures/run13/Model-SV-2.sysmld"
+    "path": "test/fixtures/run13/Model-SV-2.sysmld",
+    "notPlaced": [
+     {
+      "element": "Model::OperationalNodes::sendOrder",
+      "reason": "its ends are not both on the diagram"
+     }
+    ]
    },
    "texts": {
     "test/fixtures/run13/Model-SV-2.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"interconnection\",\n  \"root\": \"Model::DispatchSystems\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model::DispatchSystems\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::DispatchSystems::callSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::DispatchSystems::dispatchSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::DispatchSystems::mobileTerminal\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::CallTaker\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e3\",\n      \"ref\": \"Model::DispatchSystems::callData\",\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e4\",\n      \"ref\": \"Model::DispatchSystems::orderData\",\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e5\",\n      \"ref\": \"Model::DispatchSystems::statusData\",\n      \"source\": \"n4\",\n      \"target\": \"n3\"\n    }\n  ]\n}\n"
@@ -171362,7 +171406,17 @@
      "toAdd": "Pass `lines` with the kinds to draw them among all shown nodes (for example [\"dependency\"]), or name the relationship in `elements`."
     },
     "note": "Written to the diagram file (it is not open in an editor).",
-    "path": "test/fixtures/run13/Model-SV-4.sysmld"
+    "path": "test/fixtures/run13/Model-SV-4.sysmld",
+    "notPlaced": [
+     {
+      "element": "Model::OperationalNodes::reportStatus",
+      "reason": "its ends are not both on the diagram"
+     },
+     {
+      "element": "Model::DispatchSystems::callData",
+      "reason": "its ends are not both on the diagram"
+     }
+    ]
    },
    "texts": {
     "test/fixtures/run13/Model-SV-4.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model\"\n    },\n    {\n      \"id\": \"n10\",\n      \"ref\": \"Model::Responder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::CallSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::DispatchSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::MobileTerminal\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::ReceiveCallSignal\",\n      \"parent\": \"n2\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::RecordIncident\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n7\",\n      \"ref\": \"Model::RecommendUnit\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n8\",\n      \"ref\": \"Model::TransmitOrder\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n9\",\n      \"ref\": \"Model::ReportUnitStatus\",\n      \"parent\": \"n4\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"ref\": \"Model::fnCallData\",\n      \"source\": \"n5\",\n      \"target\": \"n6\"\n    },\n    {\n      \"id\": \"e2\",\n      \"ref\": \"Model::fnIncident\",\n      \"source\": \"n6\",\n      \"target\": \"n7\"\n    },\n    {\n      \"id\": \"e3\",\n      \"ref\": \"Model::fnOrder\",\n      \"source\": \"n7\",\n      \"target\": \"n8\"\n    },\n    {\n      \"id\": \"e4\",\n      \"ref\": \"Model::fnStatus\",\n      \"source\": \"n9\",\n      \"target\": \"n6\"\n    }\n  ]\n}\n"
@@ -180500,7 +180554,13 @@
      "Nope::X"
     ],
     "note": "Written to the diagram file (it is not open in an editor).",
-    "path": "test/fixtures/plan-corpus/Structure.sysmld"
+    "path": "test/fixtures/plan-corpus/Structure.sysmld",
+    "notPlaced": [
+     {
+      "element": "Structure::Drive::s2",
+      "reason": "its ends are not both on the diagram"
+     }
+    ]
    },
    "texts": {
     "test/fixtures/plan-corpus/Structure.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Structure\",\n  \"sources\": [\n    \"test/fixtures/plan-corpus/structure.sysml\",\n    \"test/fixtures/plan-corpus/usecase.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Structure\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Cases::Sub\"\n    }\n  ],\n  \"edges\": []\n}\n"
@@ -197109,7 +197169,13 @@
      "Nope::X"
     ],
     "note": "Written to the diagram file (it is not open in an editor).",
-    "path": "test/fixtures/workspace-basic/Delivery.sysmld"
+    "path": "test/fixtures/workspace-basic/Delivery.sysmld",
+    "notPlaced": [
+     {
+      "element": "Lamp::lamp::on_to_off",
+      "reason": "its ends are not both on the diagram"
+     }
+    ]
    },
    "texts": {
     "test/fixtures/workspace-basic/Delivery.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Delivery\",\n  \"sources\": [\n    \"test/fixtures/workspace-basic/actions.sysml\",\n    \"test/fixtures/workspace-basic/states.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Delivery\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Lamp::TurnOn\"\n    }\n  ],\n  \"edges\": []\n}\n"
@@ -207093,7 +207159,13 @@
       }
      ],
      "unresolved": []
-    }
+    },
+    "notPlaced": [
+     {
+      "element": "Lamp::lamp::on_to_off",
+      "reason": "its ends are not both on the diagram"
+     }
+    ]
    },
    "texts": {
     "test/fixtures/workspace-basic/delivery-action-flow.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"actionFlow\",\n  \"root\": \"Delivery::deliverOrder\",\n  \"sources\": [\n    \"actions.sysml\",\n    \"test/fixtures/workspace-basic/ports.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Delivery::deliverOrder\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Delivery::deliverOrder::pack\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"locator\": {\n        \"owner\": \"Delivery::deliverOrder\",\n        \"kind\": \"decide\",\n        \"ends\": []\n      },\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Delivery::deliverOrder::retry\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Delivery::deliverOrder::ship\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"locator\": {\n        \"owner\": \"Delivery::deliverOrder\",\n        \"kind\": \"start\",\n        \"ends\": []\n      },\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n7\",\n      \"locator\": {\n        \"owner\": \"Delivery::deliverOrder\",\n        \"kind\": \"done\",\n        \"ends\": []\n      },\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n8\",\n      \"ref\": \"Ports::Motor\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"locator\": {\n        \"owner\": \"Delivery::deliverOrder\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"start\",\n          \"pack\"\n        ]\n      },\n      \"source\": \"n6\",\n      \"target\": \"n2\"\n    },\n    {\n      \"id\": \"e2\",\n      \"locator\": {\n        \"owner\": \"Delivery::deliverOrder\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"pack\",\n          \"decide\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e3\",\n      \"locator\": {\n        \"owner\": \"Delivery::deliverOrder\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"retry\"\n        ]\n      },\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e4\",\n      \"locator\": {\n        \"owner\": \"Delivery::deliverOrder\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"ship\"\n        ]\n      },\n      \"source\": \"n3\",\n      \"target\": \"n5\"\n    },\n    {\n      \"id\": \"e5\",\n      \"locator\": {\n        \"owner\": \"Delivery::deliverOrder\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"pack\"\n        ]\n      },\n      \"source\": \"n4\",\n      \"target\": \"n2\"\n    },\n    {\n      \"id\": \"e6\",\n      \"locator\": {\n        \"owner\": \"Delivery::deliverOrder\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"done\"\n        ]\n      },\n      \"source\": \"n5\",\n      \"target\": \"n7\"\n    },\n    {\n      \"id\": \"e7\",\n      \"locator\": {\n        \"owner\": \"Delivery::deliverOrder\",\n        \"kind\": \"flow\",\n        \"ends\": [\n          \"pack.parcel\",\n          \"ship.parcel\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n5\"\n    }\n  ]\n}\n"
@@ -209648,7 +209720,13 @@
      "nodeCount": 8,
      "edgeCount": 4,
      "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
-    }
+    },
+    "notPlaced": [
+     {
+      "element": "Ordering::OrderInteraction::placeOrder",
+      "reason": "its ends are not both on the diagram"
+     }
+    ]
    },
    "texts": {
     "test/fixtures/workspace-basic/lamp-state-transition.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"stateTransition\",\n  \"root\": \"Lamp::lamp\",\n  \"sources\": [\n    \"states.sysml\",\n    \"test/fixtures/workspace-basic/actions.sysml\",\n    \"test/fixtures/workspace-basic/ports.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Lamp::lamp\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Lamp::lamp::off\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Lamp::lamp::operating\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Lamp::lamp::operating::low\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Lamp::lamp::operating::high\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n6\",\n      \"locator\": {\n        \"owner\": \"Lamp::lamp\",\n        \"kind\": \"start\",\n        \"ends\": []\n      },\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n7\",\n      \"ref\": \"Ports::Battery::output\"\n    },\n    {\n      \"id\": \"n8\",\n      \"ref\": \"Delivery::deliverOrder::ship\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"locator\": {\n        \"owner\": \"Lamp::lamp\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"start\",\n          \"off\"\n        ]\n      },\n      \"source\": \"n6\",\n      \"target\": \"n2\"\n    },\n    {\n      \"id\": \"e2\",\n      \"ref\": \"Lamp::lamp::off_to_on\",\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e3\",\n      \"ref\": \"Lamp::lamp::on_to_off\",\n      \"source\": \"n3\",\n      \"target\": \"n2\"\n    },\n    {\n      \"id\": \"e4\",\n      \"ref\": \"Lamp::lamp::operating::low_to_high\",\n      \"source\": \"n4\",\n      \"target\": \"n5\"\n    }\n  ]\n}\n"
@@ -210743,7 +210821,13 @@
      ],
      "edges": [],
      "unresolved": []
-    }
+    },
+    "notPlaced": [
+     {
+      "element": "Lamp::lamp::operating::low_to_high",
+      "reason": "its ends are not both on the diagram"
+     }
+    ]
    },
    "texts": {
     "test/fixtures/workspace-basic/mobility-use-case.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Mobility::'Provide Transportation'\",\n  \"sources\": [\n    \"test/fixtures/workspace-basic/ports.sysml\",\n    \"usecases.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Mobility::'Provide Transportation'\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Mobility::'Provide Transportation'::vehicle\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Mobility::'Provide Transportation'::driver\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Mobility::'Provide Transportation'::'enter vehicle'\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Ports::Drivetrain::battery\"\n    }\n  ],\n  \"edges\": []\n}\n"
@@ -212254,7 +212338,13 @@
        "unordered": false
       }
      ]
-    }
+    },
+    "notPlaced": [
+     {
+      "element": "Lamp::lamp::on_to_off",
+      "reason": "its ends are not both on the diagram"
+     }
+    ]
    },
    "texts": {
     "test/fixtures/workspace-basic/ordering-sequence.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"sequence\",\n  \"root\": \"Ordering::OrderInteraction\",\n  \"sources\": [\n    \"interaction.sysml\",\n    \"test/fixtures/workspace-basic/ports.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Ordering::OrderInteraction\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Ordering::OrderInteraction::customer\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Ordering::OrderInteraction::shop\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Ordering::OrderInteraction::warehouse\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Ports::Drivetrain::motor\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"ref\": \"Ordering::OrderInteraction::placeOrder\",\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e2\",\n      \"ref\": \"Ordering::OrderInteraction::pickGoods\",\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e3\",\n      \"ref\": \"Ordering::OrderInteraction::sendReceipt\",\n      \"source\": \"n3\",\n      \"target\": \"n2\"\n    }\n  ]\n}\n"

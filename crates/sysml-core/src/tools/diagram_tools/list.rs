@@ -1059,6 +1059,16 @@ fn build_one(
     }
     warnings.extend(size_warning(list, e, counted));
     warnings.extend(derived_note(ctx, rv, &f.uri, counted, e));
+    for l in crate::tools::diagram_model::shared_lines(ctx, &f.uri, counted) {
+        warnings.push((
+            "line-not-drawn".into(),
+            format!(
+                "{} ({})",
+                l["line"].as_str().unwrap_or_default(),
+                l["reason"].as_str().unwrap_or_default()
+            ),
+        ));
+    }
     Ok((
         DiagramReport {
             path: e.path.clone(),

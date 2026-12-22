@@ -611,7 +611,10 @@ impl DiagramReport {
     /// lines it could not leave out. The others are for `check`.
     fn notes(&self) -> impl Iterator<Item = &(String, String)> {
         self.warnings.iter().filter(|(c, _)| {
-            c.starts_with("kept-") || c.starts_with("removed-") || c == "derived-line"
+            c.starts_with("kept-")
+                || c.starts_with("removed-")
+                || c == "derived-line"
+                || c == "line-not-drawn"
         })
     }
 

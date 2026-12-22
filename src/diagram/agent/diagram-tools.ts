@@ -1,7 +1,7 @@
 /** The diagram tools: list, read (JSON and PNG), create, add, remove and lay out. Transport-free; the editor is reached through `ctx.diagrams`. */
 import { isLibraryUri } from "../../shared/model/library-uri.js";
 import { type Element } from "../../shared/model/types.js";
-import { addElements, createDiagram, leftOutAnswer } from "../create.js";
+import { addElements, createDiagram, leftOutAnswer, notPlaced, sharedLines } from "../create.js";
 import { describeDiagram } from "../describe.js";
 import { removeItems } from "../edits.js";
 import { DIAGRAM_KINDS, type DiagramDocument, type DiagramKind } from "../../shared/diagram-format.js";
@@ -284,7 +284,7 @@ const createDiagramTool: ToolDefinition = {
     "or sequence (root: an occurrence, part or interaction that owns `message` usages; lifelines and the messages between them in time order). A root that does not fit the kind is refused with the reason. " +
     "`elements` optionally restricts the members shown to those qualified names. `path` is workspace-relative and must end in .sysmld; by default the file is created beside the root's source file under the element's name, " +
     "and an existing file is never overwritten (a numbered name is used, or an explicit existing path is rejected). The new diagram has no stored positions; the editor lays it out when it is opened. " +
-    "Changes the diagram file only, never the model. Not available in an untrusted workspace.",
+    "Changes the diagram file only, never the model. Not available in an untrusted workspace. The answer names in `notPlaced` each given element it could not place, with the reason, and in `linesNotDrawn` a line it did not draw because its end is a chain through a part that other parts share the definition of (once per definition).",
   inputSchema: {
     type: "object",
     properties: {
@@ -306,18 +306,23 @@ const createDiagramTool: ToolDefinition = {
     if (elements && elements.length > DIAGRAM_ELEMENT_CAP) throw new ToolError(`At most ${DIAGRAM_ELEMENT_CAP} elements can be given; use fewer, or add more later with sysml_add_to_diagram.`);
     const path = typeof input.path === "string" ? checkedPath(input) : undefined;
     const notFound = (elements ?? []).filter((q) => !elementNamed(ctx, q));
+    let left: { element: string; reason: string }[] = [];
+    let shared: { line: string; end: string; reason: string }[] = [];
     const r = await svc.create({
       ...(path !== undefined ? { path } : {}),
       root,
       make: (sourceOf) => {
         try {
-          return createDiagram(ctx.index, root.qualifiedName!, kind, { ...(elements ? { elements } : {}), sourceOf });
+          const doc = createDiagram(ctx.index, root.qualifiedName!, kind, { ...(elements ? { elements } : {}), sourceOf });
+          left = notPlaced(doc, ctx.index, elements ?? [], sourceOf);
+          shared = sharedLines(doc, ctx.index, sourceOf);
+          return doc;
         } catch (e) {
           throw new ToolError(e instanceof Error ? e.message : String(e));
         }
       },
     });
-    return wrote(ctx, r, { created: true, ...(notFound.length ? { notFound } : {}) }, input.full === true);
+    return wrote(ctx, r, { created: true, ...(notFound.length ? { notFound } : {}), ...(left.length ? { notPlaced: left } : {}), ...(shared.length ? { linesNotDrawn: shared } : {}) }, input.full === true);
   },
 };
 
@@ -346,7 +351,7 @@ const addToDiagram: ToolDefinition = {
     "Add model elements to an existing diagram as nodes (relationship statements such as satisfy or connect become edges when both ends are on the diagram). " +
     "`elements` are qualified names. Elements already on the diagram are left alone. Adding a node draws the lines between that node and the nodes shown, of a kind the diagram shows already or draws as its main lines (Action Flow View: succession and flow; State Transition View: transition; Sequence View: message; Requirements View: satisfy, verify, derivation; Interconnection View: connection, interface, binding, flow; General View: allocation, connection, interface, binding, flow, succession, transition, message, satisfy, verify, derivation), and never a line between two nodes that were both on the diagram before; `lines` names more kinds (for example dependency) to draw among all shown nodes, also when the elements are on the diagram already. The answer lists the lines drawn in `linesDrawn` and, in `linesLeftOut`, how many it did not draw by kind and how to add them. Changes the diagram only, never the model, as one edit: if the diagram is open in an editor the change is applied " +
     "to the open document as an undoable, unsaved edit (the tab shows it as modified); if it is not open the file is written. Returns JSON with `applied` (editor, file or none), what was added and the diagram as it is now. " +
-    "Not available in an untrusted workspace.",
+    "Not available in an untrusted workspace. `notPlaced` and `linesNotDrawn` name what it could not place or draw, with the reason.",
   inputSchema: {
     type: "object",
     properties: {
@@ -370,15 +375,19 @@ const addToDiagram: ToolDefinition = {
     let added = 0;
     let drawn: string[] = [];
     let leftOut: Record<string, number> = {};
+    let left: { element: string; reason: string }[] = [];
+    let shared: { line: string; end: string; reason: string }[] = [];
     const extra = Array.isArray(input.lines) ? (input.lines as unknown[]).filter((x): x is string => typeof x === "string") : [];
     const r = await svc.edit(path, "Add to Diagram", (doc, sourceOf) => {
       const res = addElements(doc, ctx.index, els, { sourceOf, nest: true, lines: { extra } });
       added = res.added.length;
       drawn = res.drawn ?? [];
       leftOut = res.leftOut ?? {};
+      left = notPlaced(res.doc, ctx.index, names, sourceOf);
+      shared = sharedLines(res.doc, ctx.index, sourceOf);
       return res.added.length ? res.doc : undefined;
     });
-    return wrote(ctx, r, { added, ...(drawn.length ? { linesDrawn: drawn } : {}), ...(Object.keys(leftOut).length ? { linesLeftOut: leftOutAnswer(leftOut) } : {}), ...(added === 0 ? { alreadyShownOrNotPlaceable: true } : {}), ...(notFound.length ? { notFound } : {}) }, input.full === true);
+    return wrote(ctx, r, { added, ...(drawn.length ? { linesDrawn: drawn } : {}), ...(Object.keys(leftOut).length ? { linesLeftOut: leftOutAnswer(leftOut) } : {}), ...(added === 0 ? { alreadyShownOrNotPlaceable: true } : {}), ...(notFound.length ? { notFound } : {}), ...(left.length ? { notPlaced: left } : {}), ...(shared.length ? { linesNotDrawn: shared } : {}) }, input.full === true);
   },
 };
 
