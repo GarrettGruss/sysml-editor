@@ -93,6 +93,8 @@ pub struct Entry {
     pub exclude_lines: Vec<String>,
     pub direction: Option<String>,
     pub strategy: Option<String>,
+    /// Action Flow views: draw one lane for each performer (`style.swimlanes`); `None`: the view's own default (D226).
+    pub swimlanes: Option<bool>,
     pub max_elements: Option<usize>,
     pub max_crossings: Option<usize>,
 }
@@ -218,6 +220,10 @@ fn entry_of(t: &dyn TableLike, at: &str, errs: &mut Vec<String>) -> Entry {
             "exclude-lines" => e.exclude_lines = line_specs(v, &what, errs).unwrap_or_default(),
             "direction" => e.direction = one_of(v, &what, &DIRECTIONS, errs),
             "strategy" => e.strategy = one_of(v, &what, &STRATEGIES, errs),
+            "swimlanes" => match v.as_bool() {
+                Some(b) => e.swimlanes = Some(b),
+                None => errs.push(format!("{what} must be true or false.")),
+            },
             "max-elements" => e.max_elements = count(v, &what, errs),
             "max-crossings" => e.max_crossings = count(v, &what, errs),
             _ => errs.push(format!("{at}: unknown key `{k}`.")),
@@ -433,6 +439,9 @@ fn entry_text(e: &Entry) -> String {
     if let Some(d) = &e.strategy {
         s.push_str(&format!("strategy = {}\n", quote(d)));
     }
+    if let Some(b) = e.swimlanes {
+        s.push_str(&format!("swimlanes = {b}\n"));
+    }
     if let Some(n) = e.max_elements {
         s.push_str(&format!("max-elements = {n}\n"));
     }
@@ -443,7 +452,7 @@ fn entry_text(e: &Entry) -> String {
 }
 
 /// The keys of an entry in a JSON list.
-const JSON_KEYS: [&str; 11] = [
+const JSON_KEYS: [&str; 12] = [
     "path",
     "kind",
     "root",
@@ -453,6 +462,7 @@ const JSON_KEYS: [&str; 11] = [
     "exclude-lines",
     "direction",
     "strategy",
+    "swimlanes",
     "max-elements",
     "max-crossings",
 ];

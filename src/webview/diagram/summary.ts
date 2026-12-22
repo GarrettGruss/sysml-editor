@@ -5,6 +5,7 @@
  */
 import { lastNames } from "../../shared/model/names.js";
 import { edgeName, nodeName } from "../../diagram/spoken.js";
+import { laneNameOf } from "../../diagram/lane-plan.js";
 import type { ViewModel } from "../../diagram/view-model.js";
 
 /** How many elements and lines the summary lists, and how many names the one-sentence description gives. */
@@ -44,7 +45,8 @@ export function diagramSummary(vm: ViewModel): { nodes: SummaryNode[]; lines: st
     for (const n of inside.get(key) ?? []) {
       if (left <= 0) break;
       left--;
-      out.push({ text: nodeName(n), children: walk(n.id) });
+      const lane = laneNameOf(vm, n.id);
+      out.push({ text: `${nodeName(n)}${lane ? ` in ${lane}` : ""}`, children: walk(n.id) });
     }
     return out;
   };
