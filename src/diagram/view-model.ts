@@ -5,7 +5,7 @@
 import { analyze, interactionOf, isSynthetic, stateActions, isStateKind } from "../shared/model/behavior.js";
 import { inheritedFrom, inheritedMembers } from "../shared/model/inherited.js";
 import { isLibraryUri } from "../shared/model/library-uri.js";
-import { isVariant, isVariation } from "../shared/model/variability.js";
+import { isVariant, isVariation, portionOf, variantName } from "../shared/model/variability.js";
 import { type Element } from "../shared/model/types.js";
 import { type ModelReader } from "../shared/model/reader.js";
 import { dodafTag, isRefUsage } from "../dodaf/library.js";
@@ -27,7 +27,9 @@ export type ShapeKind =
   | "usecase" | "lifeline";
 export type EdgeStyle = "composition" | "specialization" | "typing" | "connection" | "satisfy" | "verify" | "derivation" | "generic" | "succession" | "flow" | "transition" | "message" | "include" | "association" | "dependency"
   /** D113: an interface usage, a binding connector, an allocation, a subsetting and a redefinition each have their own line. */
-  | "interface" | "binding" | "allocation" | "subsetting" | "redefinition";
+  | "interface" | "binding" | "allocation" | "subsetting" | "redefinition"
+  /** D227, D228: a variant to its variation, a time slice or snapshot to its occurrence. Derived, never stored. */
+  | "variant" | "portion";
 
 export interface Compartment {
   /** Empty: no title row (state actions). */
@@ -79,6 +81,8 @@ export interface VmNode {
   /** Drawn faded and pinned (D111): a pinned node keeps its place on auto layout. */
   faded?: boolean;
   pinned?: boolean;
+  /** Placed by hand (D217): an agent layout keeps its box unless asked to replace it. */
+  placed?: boolean;
   /** Fill, line and font the user set on the node (D112). */
   style?: { fill?: string; line?: string; fontColor?: string; bold?: boolean };
 }
@@ -163,7 +167,7 @@ export interface ViewModel {
   /** Quick handles are off for this diagram (style `quickHandles: false`, #680). Absent: on. */
   quickHandles?: false;
   /** Sequence views: the part, occurrence or interaction that owns the lifelines, drawn as the enclosing context (#788). */
-  context?: { id: string; keyword: string; label: string; qualifiedName?: string };
+  context?: { id: string; keyword: string; label: string; qualifiedName?: string; /** The owner's properties, shown when the box is selected (#833). */ props?: NodeProps };
   /** The frame and the banner of the diagram (D112). */
   frame?: { title?: string; kind?: string; legend?: string };
   banner?: string;
@@ -264,25 +268,46 @@ function compartmentsOf(e: Element, shown: Set<Element>, index: ModelReader, wit
       ...(isLibraryUri(m.uri) ? { locked: "library" as const } : locked !== undefined ? { locked: "inherited" as const } : {}),
     } };
   };
-  if (withOwn) {
+  {
     for (const m of e.members) {
-      if (shown.has(m) || m.name === undefined || !m.isUsage || m.ends.length >= 2 || cited(m)) continue;
-      const g = group(m.direction && m.kind !== "port" ? "parameter" : m.kind);
+      // A usage lists only its variants, time slices and snapshots (D227, D228); its other own members are listed for a definition.
+      const portion = portionOf(index, m);
+      if (!withOwn && portion === undefined && !isVariant(index, m)) continue;
+      // A variant that is not a node is listed under `variants` (D227); its name may be what a `variant a;` refers to.
+      const variant = !shown.has(m) && isVariant(index, m);
+      const name = variant ? variantName(m) : m.name;
+      if (shown.has(m) || name === undefined || !(m.isUsage || variant) || (m.ends.length >= 2 && !variant) || cited(m)) continue;
+      const g = group(variant ? "variant" : portion ?? (m.direction && m.kind !== "port" ? "parameter" : m.kind));
       // Lines of a node that is itself inherited (or lies beneath an inherited feature) are inherited too.
       if (inheritedOwner !== undefined) g.inherited[g.lines.length] = inheritedOwner;
       row(g, m, inheritedOwner);
-      g.lines.push(directed(m) + m.name + typed(m));
+      g.lines.push(directed(m) + name + typed(m));
     }
   }
   // Features inherited through typing and specialization, after the own ones.
   for (const { member, declaredIn } of inheritedMembers(index, e)) {
     if (shown.has(member) || cited(member)) continue;
-    const g = group(member.direction && member.kind !== "port" ? "parameter" : member.kind);
+    const g = group(portionOf(index, member) ?? (member.direction && member.kind !== "port" ? "parameter" : member.kind));
     g.inherited[g.lines.length] = declaredIn.qualifiedName ?? declaredIn.name ?? "";
     row(g, member, g.inherited[g.lines.length]);
     g.lines.push(directed(member) + member.name + typed(member));
   }
   return [...groups].map(([kind, g]) => ({ title: kind.endsWith("s") ? kind : kind + "s", lines: g.lines, ...(Object.keys(g.inherited).length ? { inherited: g.inherited } : {}), ...(Object.keys(g.rows).length ? { rows: g.rows } : {}) }));
+}
+
+/** What the Properties panel shows of an element, and why it cannot be edited there, if so. */
+function propsOf(el: Element, inherited: boolean, blocked: string | undefined): NodeProps {
+  return {
+    kind: el.kind,
+    isUsage: el.isUsage,
+    ...(el.qualifiedName !== undefined ? { qualifiedName: el.qualifiedName } : {}),
+    ...(el.name !== undefined ? { name: el.name } : {}),
+    ...(el.shortName !== undefined ? { shortName: el.shortName } : {}),
+    ...(el.types.length ? { type: el.types.join(", ") } : {}),
+    ...(el.multiplicity !== undefined ? { multiplicity: el.multiplicity } : {}),
+    ...(el.documentation !== undefined ? { documentation: unescapeTerminator(el.documentation) } : {}),
+    ...(isLibraryUri(el.uri) ? { locked: "library" as const } : inherited ? { locked: "inherited" as const } : isSynthetic(el) ? { locked: "readonly" as const, lockedReason: `The ${el.kind} node is implied by the language and has no declaration of its own.` } : blocked ? { locked: "readonly" as const, lockedReason: blocked } : {}),
+  };
 }
 
 const REQUIREMENT_PARTS: readonly [kind: string, title: string][] = [["require constraint", "require"], ["assume constraint", "assume"], ["stakeholder", "stakeholders"], ["frame concern", "frames"]];
@@ -480,7 +505,7 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
     const el = resolution.get(n.id);
     const geometry: NonNullable<VmNode["geometry"]> = {};
     for (const k of ["x", "y", "w", "h"] as const) if (typeof n[k] === "number") geometry[k] = n[k];
-    const out: VmNode = { id: n.id, shape: "unresolved", label: "", resolved: !!el, ...(fadedWithAncestors(n) ? { faded: true } : {}), ...(isFlagged(n, "pinned") ? { pinned: true } : {}) };
+    const out: VmNode = { id: n.id, shape: "unresolved", label: "", resolved: !!el, ...(fadedWithAncestors(n) ? { faded: true } : {}), ...(isFlagged(n, "pinned") ? { pinned: true } : {}), ...(isFlagged(n, "placed") ? { placed: true } : {}) };
     const ns = nodeStyleOf(n);
     if (Object.keys(ns).length) out.style = ns;
     if (Object.keys(geometry).length) out.geometry = geometry;
@@ -497,9 +522,10 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
     out.shape = shape;
     out.label = labelOf(el, shape);
     if (shape === "lifeline" && out.label === "(unnamed)") out.label = participantLabel(el);
-    if (!isPackage(el)) out.keyword = `«${isVariation(index, el) ? "variation " : isVariant(index, el) && el.kind !== "variant" ? "variant " : ""}${el.kind}»`;
+    const portion = portionOf(index, el);
+    if (!isPackage(el)) out.keyword = `«${isVariation(index, el) ? "variation " : isVariant(index, el) && el.kind !== "variant" ? "variant " : ""}${portion !== undefined && portion !== el.kind ? `${portion} ` : ""}${el.kind}»`;
     // A timeslice or snapshot is drawn with a dashed border (D113).
-    if (el.kind === "timeslice" || el.kind === "snapshot") out.dashed = true;
+    if (portion !== undefined) out.dashed = true;
     if (shape === "start" || shape === "done" || shape === "fork" || shape === "decision") { out.variant = el.kind; delete out.keyword; }
     if (shape === "lifeline") delete out.keyword;
     // A DoDAF diagram shows the DoDAF tag as the keyword; an untagged definition holding other nodes (scaffolding) shows none.
@@ -577,17 +603,7 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
       const fam = isPackage(el) ? "package" : nestFamily(el.kind);
       if (fam && (shape !== "port")) out.nest = { family: fam, movable: el.isUsage && fam !== "package" && !isLibraryUri(el.uri) && !isSynthetic(el) && !blocked && el.name !== undefined };
     }
-    out.props = {
-      kind: el.kind,
-      isUsage: el.isUsage,
-      ...(el.qualifiedName !== undefined ? { qualifiedName: el.qualifiedName } : {}),
-      ...(el.name !== undefined ? { name: el.name } : {}),
-      ...(el.shortName !== undefined ? { shortName: el.shortName } : {}),
-      ...(el.types.length ? { type: el.types.join(", ") } : {}),
-      ...(el.multiplicity !== undefined ? { multiplicity: el.multiplicity } : {}),
-      ...(el.documentation !== undefined ? { documentation: unescapeTerminator(el.documentation) } : {}),
-      ...(isLibraryUri(el.uri) ? { locked: "library" as const } : from ? { locked: "inherited" as const } : isSynthetic(el) ? { locked: "readonly" as const, lockedReason: `The ${el.kind} node is implied by the language and has no declaration of its own.` } : blocked ? { locked: "readonly" as const, lockedReason: blocked } : {}),
-    };
+    out.props = propsOf(el, from !== undefined, blocked);
     if (shape === "port") {
       if (portOwner !== undefined) out.attachedTo = portOwner;
     } else if (n.parent !== undefined && doc.kind !== "sequence") out.parent = n.parent;
@@ -710,7 +726,11 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
     }
     for (const [el, id] of general ? nodeOfElement : []) {
       const nodeParent = byId.get(id)?.parent;
-      if (el.isUsage && el.owner?.isDefinition) {
+      // D227, D228: a variant is joined to its drawn variation, a time slice or snapshot to its drawn owner, instead of a composition.
+      const portion = portionOf(index, el) !== undefined;
+      const lineOwner = el.owner && (portion || isVariant(index, el)) ? nodeOfElement.get(el.owner) : undefined;
+      if (lineOwner !== undefined && nodeParent !== lineOwner) add(portion ? "portion" : "variant", id, lineOwner);
+      if (el.isUsage && el.owner?.isDefinition && lineOwner === undefined) {
         const owner = nodeOfElement.get(el.owner);
         const useCase = USE_CASE_KINDS.has(el.owner.kind) || el.owner.kind === "use case";
         if (owner !== undefined && nodeParent !== owner && el.kind !== "include use case") {
@@ -745,7 +765,8 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
       if (el.isDefinition) {
         // Parts a definition owns that are drawn in its compartment, not as nodes: a line to the definition they are typed by (composition for a part, plain for a reference).
         for (const m of el.members) {
-          if (!m.isUsage || nodeOfElement.has(m) || !/(^|\s)(part|item)$/.test(m.kind)) continue;
+          // A variant is a choice and a time slice a portion, not a part: they have their own compartments (D227, D228).
+          if (!m.isUsage || nodeOfElement.has(m) || !/(^|\s)(part|item)$/.test(m.kind) || isVariant(index, m) || portionOf(index, m) !== undefined) continue;
           for (const ty of m.typeNames) {
             const t = index.resolve(ty, m);
             const tid = t ? nodeOfElement.get(t) : undefined;
@@ -803,7 +824,7 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
   const hiddenCount = fullDoc.nodes.filter((n) => isFlagged(n, "hidden")).length;
   // A Sequence View draws the part, occurrence or interaction that owns the lifelines as the context they sit in (#788; SysML v2 §8.2.3.9).
   const ctxEl = hiddenRoot !== undefined && showsSequenceContext(doc) ? resolution.get(hiddenRoot) : undefined;
-  const context = hiddenRoot !== undefined && ctxEl ? { id: hiddenRoot, keyword: `«${ctxEl.kind}»`, label: ctxEl.name ?? doc.root.split("::").pop() ?? doc.root, ...(ctxEl.qualifiedName !== undefined ? { qualifiedName: ctxEl.qualifiedName } : {}) } : undefined;
+  const context = hiddenRoot !== undefined && ctxEl ? { id: hiddenRoot, keyword: `«${ctxEl.kind}»`, label: ctxEl.name ?? doc.root.split("::").pop() ?? doc.root, ...(ctxEl.qualifiedName !== undefined ? { qualifiedName: ctxEl.qualifiedName } : {}), props: propsOf(ctxEl, false, readOnly?.(ctxEl.uri)) } : undefined;
   const options = { ...(context ? { context } : {}), ...(showsQuickHandles(doc) ? {} : { quickHandles: false as const }), ...(showsIcons(doc) ? { icons: true } : {}), ...(hidesInherited(doc) ? { hideInherited: true } : {}), ...(exposedPackage(doc) ? { expose: exposedPackage(doc)! } : {}), ...(hiddenCount ? { hiddenCount } : {}) };
   const vm: ViewModel = { kind: doc.kind, root: doc.root, nodes, edges, descriptions: showsDescriptions(doc), ...(showsLegend(doc) ? { legend: true } : {}), ...(showsContainment(doc) ? { containment: true } : {}), ...(layoutDirectionOf(doc) ? { layoutDirection: layoutDirectionOf(doc)! } : {}), ...(fragments.length ? { fragments } : {}), ...(frameOf(doc) ? { frame: frameOf(doc)! } : {}), ...(bannerOf(doc) ? { banner: bannerOf(doc)! } : {}), ...options };
   return hidesInherited(doc) ? withoutInherited(vm) : vm;

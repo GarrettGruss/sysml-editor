@@ -414,3 +414,112 @@ fn parity_with_typescript_planner() {
         println!("parity allowlist: {} entries", allow.len());
     }
 }
+
+/// The planner's new text is in the formatter's layout (D230): every corpus operation is planned
+/// on a formatted copy of its workspace, and formatting the edited files changes nothing.
+/// Operations that take text away are left out: they may leave an empty body over two lines or a
+/// blank line next to a brace, which the formatter then cleans up.
+#[test]
+fn plans_keep_formatted_files_formatted() {
+    use sysml_core::format::{format_text, FormatOptions};
+    let fmt = |uri: &str, text: &str| {
+        let d = sysml_core::parser::Dialect::from_extension(uri.rsplit('.').next().unwrap_or(""));
+        format_text(text, d, &FormatOptions::default()).ok()
+    };
+    let corpus: Value = serde_json::from_str(
+        &std::fs::read_to_string(repo().join("crates/sysml-core/tests/golden/plan/corpus.json"))
+            .unwrap(),
+    )
+    .unwrap();
+    let mut projects: BTreeMap<String, Project> = BTreeMap::new();
+    for (name, files) in corpus["workspaces"].as_object().unwrap() {
+        let list: Option<Vec<SourceFile>> = files
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|f| {
+                let rel = f.as_str()?;
+                let text = std::fs::read_to_string(repo().join(rel)).ok()?;
+                let uri = format!("file:///ws/{rel}");
+                Some(SourceFile {
+                    text: fmt(&uri, &text).unwrap_or(text),
+                    uri,
+                    file: rel.to_string(),
+                })
+            })
+            .collect();
+        if let Some(l) = list {
+            projects.insert(name.clone(), Project::new(&l, &Sidecar::default()));
+        }
+    }
+    let mut bad: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    let mut checked = 0;
+    for c in corpus["cases"].as_array().unwrap() {
+        let op_name = c["op"].as_str().unwrap();
+        let removes = op_name.starts_with("remove")
+            || op_name.starts_with("delete")
+            || matches!(op_name, "moveMember" | "exportPackage")
+            || (op_name == "setVariant" && c["args"]["variantRef"].is_null());
+        if c["args"]["decl"].is_string() || op_name == "previewFindReplace" || removes {
+            continue;
+        }
+        let Some(p) = projects.get(c["workspace"].as_str().unwrap()) else {
+            continue;
+        };
+        let Some(plan) = build_op(p, c).and_then(|op| p.plan(&op).ok()) else {
+            continue;
+        };
+        let mut texts: Vec<(String, String)> = Vec::new();
+        for d in &p.docs {
+            let es: Vec<_> = plan.edits.iter().filter(|e| e.uri == d.uri).collect();
+            if !es.is_empty() && fmt(&d.uri, &d.text).as_ref() == Some(&d.text) {
+                texts.push((
+                    d.uri.clone(),
+                    sysml_core::edit::apply_edits(&d.text, &es).unwrap(),
+                ));
+            }
+        }
+        for f in &plan.new_files {
+            texts.push((f.uri.clone(), f.text.clone()));
+        }
+        for (uri, text) in texts {
+            let Some(out) = fmt(&uri, &text) else {
+                continue;
+            };
+            checked += 1;
+            if out != text {
+                let at = out
+                    .lines()
+                    .zip(text.lines())
+                    .position(|(a, b)| a != b)
+                    .unwrap_or(0);
+                let show = |s: &str| {
+                    s.lines()
+                        .skip(at.saturating_sub(1))
+                        .take(3)
+                        .collect::<Vec<_>>()
+                        .join("\n    ")
+                };
+                bad.entry(op_name.to_string()).or_default().push(format!(
+                    "{} {}\n  planner:\n    {}\n  formatter:\n    {}",
+                    c["target"]["qn"],
+                    c["args"],
+                    show(&text),
+                    show(&out)
+                ));
+            }
+        }
+    }
+    println!("{checked} edited files checked");
+    let list: Vec<String> = bad
+        .iter()
+        .map(|(op, v)| {
+            format!(
+                "{op}: {} files\n{}",
+                v.len(),
+                v[..v.len().min(3)].join("\n")
+            )
+        })
+        .collect();
+    assert!(list.is_empty(), "{}", list.join("\n"));
+}

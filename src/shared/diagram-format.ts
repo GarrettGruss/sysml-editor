@@ -111,6 +111,13 @@ function isObj(v: unknown): v is Obj {
   return typeof v === "object" && v !== null && !Array.isArray(v);
 }
 
+/**
+ * Said of a version 2 file (stable IDs, written by `sysml diagram migrate`): this reader and the editor handle version 1 only.
+ * The Rust tools say the same (`VERSION_2_MESSAGE` in `crates/sysml-core/src/tools/diagram_tools.rs`).
+ */
+export const VERSION_2_MESSAGE =
+  "Version 2 diagram (written by `sysml diagram migrate`): the editor cannot open it yet. Run `sysml diagram migrate --to 1 FILE` to write version 1 again, or restore the .v1.bak file next to it.";
+
 export function parseDiagram(text: string): ParseResult {
   let raw: unknown;
   try {
@@ -121,6 +128,7 @@ export function parseDiagram(text: string): ParseResult {
   const problems: DiagramProblem[] = [];
   const bad = (path: string, message: string) => void problems.push({ path, message });
   if (!isObj(raw)) return { ok: false, problems: [{ path: "$", message: "A diagram must be a JSON object" }] };
+  if (raw.version === 2) return { ok: false, problems: [{ path: "$.version", message: VERSION_2_MESSAGE }] };
 
   if (raw.version === undefined) bad("$.version", "Missing required field");
   else if (raw.version !== DIAGRAM_VERSION) bad("$.version", `Unsupported version ${JSON.stringify(raw.version)} (expected ${DIAGRAM_VERSION})`);

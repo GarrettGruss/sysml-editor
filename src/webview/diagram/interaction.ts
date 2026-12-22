@@ -555,7 +555,7 @@ export class Interaction {
       return;
     }
     // A Ctrl (Cmd) drag also pins the nodes, in the same edit, so one undo reverts both (D144).
-    if (g.plan?.size) this.commit(g.plan, g.kind === "move" ? "Move" : "Resize", g.kind === "move" && g.moved && g.pin ? g.ids : undefined);
+    if (g.plan?.size) this.commit(g.plan, g.kind === "move" ? "Move" : "Resize", g.kind === "resize" ? [g.id] : g.kind === "move" ? g.ids : [], g.kind === "move" && g.moved && g.pin ? g.ids : undefined);
   }
 
   cancel(): boolean {
@@ -573,7 +573,7 @@ export class Interaction {
     return true;
   }
 
-  private commit(plan: Plan, label: "Move" | "Resize" | "Nudge" | "Align", pin?: string[]): void {
+  private commit(plan: Plan, label: "Move" | "Resize" | "Nudge" | "Align", by: readonly string[], pin?: string[]): void {
     const boxes: BoxPatch[] = [];
     for (const [id, p] of plan) {
       const it = this.scene.get(id);
@@ -581,7 +581,9 @@ export class Interaction {
       const same = p.x === it.rel.x && p.y === it.rel.y && (p.w === undefined || p.w === it.rel.w) && (p.h === undefined || p.h === it.rel.h);
       if (!same) boxes.push({ id, x: p.x, y: p.y, ...(p.w !== undefined ? { w: p.w } : {}), ...(p.h !== undefined ? { h: p.h } : {}) });
     }
-    if (boxes.length) this.host.onEdit({ kind: "layout", label, boxes, ...(pin ? { pin } : {}) });
+    // The nodes the user placed (D217): not a container that grew round them, nor what a resize carried along.
+    const placed = by.filter((id) => boxes.some((b) => b.id === id));
+    if (boxes.length) this.host.onEdit({ kind: "layout", label, boxes, placed, ...(pin ? { pin } : {}) });
   }
 
   /** Align or distribute the selection: one layout edit, so one undo step. */
@@ -589,7 +591,7 @@ export class Interaction {
     this.flushNudge();
     const p = plan(this.scene, [...this.sel]);
     this.host.onPreview(p.size ? applyPlan(this.scene, p) : undefined, undefined);
-    this.commit(p, label);
+    this.commit(p, label, [...this.sel]);
   }
 
   /** Post a pending nudge now (a later action, focus loss or the end of the coalescing window). */
@@ -600,7 +602,7 @@ export class Interaction {
     this.host.clearTimer(n.timer);
     const plan = planMove(this.scene, n.ids, n.dx, n.dy, false);
     this.host.onPreview(plan.size ? applyPlan(this.scene, plan) : undefined, undefined);
-    this.commit(plan, "Nudge");
+    this.commit(plan, "Nudge", n.ids);
   }
 
   /** Returns whether the key was used (the caller then stops the browser's own handling). */

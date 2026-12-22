@@ -926,6 +926,9 @@ pub(super) struct Vm {
     /// Ids of the nodes drawn, each with its stored parent and (a port) the node it sits on.
     pub nodes: Vec<(String, Option<String>, Option<String>)>,
     pub edges: Vec<VmEdge>,
+    /// A Sequence View's context (#788, #833): the id of the root node, drawn as the box the
+    /// lifelines sit in. Selectable (it is the root element), never a movable or removable node.
+    pub context: Option<String>,
 }
 
 fn edge_style_of(kind: &str) -> &'static str {
@@ -1107,6 +1110,12 @@ pub(super) fn view_model(ctx: &ToolContext, r: &Resolver, full: &Value, res: &Re
 
     // Nodes: the stored parent, and the node a port sits on.
     let mut vm = Vm::default();
+    // `style.sequenceContext: false` hides the box, as in the TypeScript view model.
+    if doc["style"]["sequenceContext"] != false {
+        vm.context = hidden_root
+            .clone()
+            .filter(|h| res.get(h.as_str()).copied().flatten().is_some());
+    }
     let mut inherited: HashMap<String, bool> = HashMap::new();
     let mut inherited_of = |id: &str| -> bool {
         // Iterative form of `inheritedOf`: walk up the containers until a direct inheritance is found.
@@ -1382,7 +1391,25 @@ pub(super) fn view_model(ctx: &ToolContext, r: &Resolver, full: &Value, res: &Re
                 let owner = owner_el(el);
                 let owner_def = owner.is_some_and(|o| p.ws.el(o).is_definition);
                 let owner_kind = owner.map(|o| p.ws.el(o).kind.clone()).unwrap_or_default();
-                if is_usage(el) && owner_def {
+                // D227, D228: a variant is joined to its drawn variation, a time slice or snapshot
+                // to its drawn owner, instead of a composition.
+                let portion = el.el().is_some_and(|e| crate::edit::is_portion(p, e));
+                let line_owner = el
+                    .el()
+                    .filter(|&e| portion || crate::edit::is_variant(p, e))
+                    .and(owner)
+                    .and_then(|o| node_of.get(&N::El(o)).cloned());
+                if let Some(on) = &line_owner {
+                    if node_parent.as_ref() != Some(on) {
+                        add(
+                            &mut vm.edges,
+                            if portion { "portion" } else { "variant" },
+                            id,
+                            on,
+                        );
+                    }
+                }
+                if is_usage(el) && owner_def && line_owner.is_none() {
                     let on = owner.and_then(|o| node_of.get(&N::El(o)).cloned());
                     let use_case = USE_CASE_KINDS.contains(&owner_kind.as_str());
                     if let Some(on) = on {
@@ -1460,6 +1487,9 @@ pub(super) fn view_model(ctx: &ToolContext, r: &Resolver, full: &Value, res: &Re
                         if !mx.is_usage
                             || node_of.contains_key(&N::El(m))
                             || !(last == "part" || last == "item")
+                            // A variant is a choice and a time slice a portion, not a part (D227, D228).
+                            || crate::edit::is_variant(p, m)
+                            || crate::edit::is_portion(p, m)
                         {
                             continue;
                         }

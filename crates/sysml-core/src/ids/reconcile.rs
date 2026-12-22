@@ -19,7 +19,7 @@
 use super::sidecar::{Entry, Sidecar, Tombstone, TOMBSTONE_TTL_SECS};
 use super::{hash64, mint_id};
 use crate::model::{Element, ElementTree};
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 
 pub struct FileInput<'a> {
     /// Workspace-relative file path stored in the sidecar.
@@ -94,6 +94,17 @@ fn key(
 
 /// Reconcile `files` against the previous sidecar `prev`; `now` is seconds since the Unix epoch.
 pub fn reconcile(prev: &Sidecar, files: &[FileInput], now: u64) -> Result<Reconciled, String> {
+    reconcile_live(prev, files, now, &HashSet::new())
+}
+
+/// [`reconcile`] where the old entries `no_rename` are not candidates of rule 2 (rename): elements
+/// a running server saw removed some time ago can still be moved, but not renamed.
+pub(super) fn reconcile_live(
+    prev: &Sidecar,
+    files: &[FileInput],
+    now: u64,
+    no_rename: &HashSet<String>,
+) -> Result<Reconciled, String> {
     // Flatten new elements; `base[f]` is the flat index of the first element of file `f`.
     let mut news: Vec<New> = Vec::new();
     let mut base = Vec::new();
@@ -153,7 +164,11 @@ pub fn reconcile(prev: &Sidecar, files: &[FileInput], now: u64) -> Result<Reconc
                 .push(i);
             }
             let mut og: BTreeMap<Vec<String>, Vec<&String>> = BTreeMap::new();
-            for (id, e) in prev.elements.iter().filter(|(id, _)| !used.contains(*id)) {
+            for (id, e) in prev
+                .elements
+                .iter()
+                .filter(|(id, _)| !used.contains(*id) && !(rule == 2 && no_rename.contains(*id)))
+            {
                 og.entry(key(
                     rule,
                     &e.file,

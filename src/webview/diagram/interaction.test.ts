@@ -241,7 +241,7 @@ describe("Interaction", () => {
     for (let i = 1; i <= 20; i++) t.ia.pointerMove(t.ptr(600 + i * 3, 120 + i));
     expect(t.edits).toEqual([]);
     t.ia.pointerUp(t.ptr(660, 140));
-    expect(t.edits).toEqual([{ kind: "layout", label: "Move", boxes: [{ id: "free", x: 664, y: 120 }] }]);
+    expect(t.edits).toEqual([{ kind: "layout", label: "Move", boxes: [{ id: "free", x: 664, y: 120 }], placed: ["free"] }]);
   });
 
   it("does not move on a click, and a drag of a child outside its container is held at the edge", () => {
@@ -253,13 +253,21 @@ describe("Interaction", () => {
     expect(e.boxes[0]).toEqual({ id: "kid", x: 10, y: 80 });
   });
 
+  it("names the nodes the user placed, not the container that grew round one (D217)", () => {
+    const t = setup();
+    t.ia.pointerDown(t.ptr(150, 200)); t.ia.pointerMove(t.ptr(900, 900)); t.ia.pointerUp(t.ptr(900, 900));
+    const e = t.edits[0] as Extract<DiagramEdit, { kind: "layout" }>;
+    expect(e.boxes.map((b) => b.id).sort()).toEqual(["box", "kid"]);
+    expect(e.placed).toEqual(["kid"]);
+  });
+
   it("resizes through a handle with one edit", () => {
     const t = setup();
     t.ia.setSelection(["free"]);
     t.ia.pointerDown(t.ptr(700, 160)); // se handle
     t.ia.pointerMove(t.ptr(740, 190)); t.ia.pointerMove(t.ptr(752, 200));
     t.ia.pointerUp(t.ptr(752, 200));
-    expect(t.edits).toEqual([{ kind: "layout", label: "Resize", boxes: [{ id: "free", x: 600, y: 100, w: 152, h: 100 }] }]);
+    expect(t.edits).toEqual([{ kind: "layout", label: "Resize", boxes: [{ id: "free", x: 600, y: 100, w: 152, h: 100 }], placed: ["free"] }]);
   });
 
   it("rubber-bands with shift on the background and pans without it", () => {
@@ -290,7 +298,7 @@ describe("Interaction", () => {
     expect(t.timers).toHaveLength(1);
     expect(t.timers[0]!.ms).toBe(500);
     t.timers[0]!.fn();
-    expect(t.edits).toEqual([{ kind: "layout", label: "Nudge", boxes: [{ id: "free", x: 616, y: 108 }] }]);
+    expect(t.edits).toEqual([{ kind: "layout", label: "Nudge", boxes: [{ id: "free", x: 616, y: 108 }], placed: ["free"] }]);
   });
 
   it("flushes a pending nudge before the next action", () => {
@@ -298,7 +306,7 @@ describe("Interaction", () => {
     t.ia.setSelection(["free"]);
     t.ia.keyDown({ key: "ArrowLeft", shift: false, mod: false });
     t.ia.pointerDown(t.ptr(5, 5)); t.ia.pointerUp(t.ptr(5, 5));
-    expect(t.edits).toEqual([{ kind: "layout", label: "Nudge", boxes: [{ id: "free", x: 592, y: 100 }] }]);
+    expect(t.edits).toEqual([{ kind: "layout", label: "Nudge", boxes: [{ id: "free", x: 592, y: 100 }], placed: ["free"] }]);
   });
 
   it("Delete removes the selection in one edit and Backspace does nothing; Ctrl+A selects all; Tab walks the nodes", () => {
