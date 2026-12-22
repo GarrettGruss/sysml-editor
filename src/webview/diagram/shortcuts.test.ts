@@ -65,7 +65,7 @@ describe("panels, targets and motion in the stylesheet (D199, D200)", () => {
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)[^]*transition: none !important/);
   });
   it("the panels take their width from the variables and a hidden panel is not shown", () => {
-    expect(css).toContain("width: var(--palette-w, 128px)");
+    expect(css).toContain("width: var(--palette-w, 142px)");
     expect(css).toContain("width: var(--props-w, 250px)");
     expect(css).toMatch(/\.palette\[hidden\], \.props\[hidden\]/);
   });

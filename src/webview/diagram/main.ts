@@ -354,6 +354,7 @@ function toolbar(): void {
   toggle("Guides", "Guides: show helper lines that align the dragged element with its neighbours (kept with this diagram view)", "helpers", saved?.helpers === true, (v) => renderer.setHelperLines(v));
   bar.append(keys);
   document.body.append(bar);
+  panels.clearOf(bar);
 }
 
 /** The View menu of the toolbar (D111): the diagram-wide visibility controls. Each item is a host command. */

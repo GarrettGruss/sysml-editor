@@ -7532,7 +7532,7 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_main {
-        // hash: 054cd1abf4d21be1
+        // hash: 8ae637dfbbad3e11
         @CodeRef { path = "src/webview/diagram/main.ts"; symbol = "src/webview/diagram/main"; 'language' = "typescript"; }
     }
     part src_webview_diagram_marker {
@@ -7624,8 +7624,12 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_panels {
-        // hash: ffd5a4e247d0e062
+        // hash: fe8cb4e198bc65cb
         @CodeRef { path = "src/webview/diagram/panels.ts"; symbol = "src/webview/diagram/panels"; 'language' = "typescript"; }
+        action bothFit {
+            // hash: 7fb690d12f67d2d1
+            @CodeRef { path = "src/webview/diagram/panels.ts"; symbol = "src/webview/diagram/panels#bothFit"; 'language' = "typescript"; }
+        }
         action clampWidth {
             // hash: 2328df8f363bafad
             @CodeRef { path = "src/webview/diagram/panels.ts"; symbol = "src/webview/diagram/panels#clampWidth"; 'language' = "typescript"; }
@@ -7635,7 +7639,7 @@ package PhysicalModel {
             @CodeRef { path = "src/webview/diagram/panels.ts"; symbol = "src/webview/diagram/panels#dragWidth"; 'language' = "typescript"; }
         }
         action initialHidden {
-            // hash: 54f5dad4b93565b3
+            // hash: e8a4305776b3abba
             @CodeRef { path = "src/webview/diagram/panels.ts"; symbol = "src/webview/diagram/panels#initialHidden"; 'language' = "typescript"; }
         }
         action mergeUser {
@@ -7964,14 +7968,14 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_shortcuts {
-        // hash: 7940a49acc750882
+        // hash: 3b62086bdcc12638
         @CodeRef { path = "src/webview/diagram/shortcuts.ts"; symbol = "src/webview/diagram/shortcuts"; 'language' = "typescript"; }
         action keymapMarkdown {
             // hash: 9917fb7e5ca60876
             @CodeRef { path = "src/webview/diagram/shortcuts.ts"; symbol = "src/webview/diagram/shortcuts#keymapMarkdown"; 'language' = "typescript"; }
         }
         action showShortcuts {
-            // hash: 485eb9e2746100ed
+            // hash: 3afa496b71f6ea17
             @CodeRef { path = "src/webview/diagram/shortcuts.ts"; symbol = "src/webview/diagram/shortcuts#showShortcuts"; 'language' = "typescript"; }
         }
     }
@@ -16125,7 +16129,11 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_names_selectionChange_to_src_diagram_spoken_nodeName from src_webview_diagram_names::selectionChange to src_diagram_spoken::nodeName;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_diagram_panels_bothFit_to_src_webview_diagram_panels_widthOf from src_webview_diagram_panels::bothFit to src_webview_diagram_panels::widthOf;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_panels_dragWidth_to_src_webview_diagram_panels_clampWidth from src_webview_diagram_panels::dragWidth to src_webview_diagram_panels::clampWidth;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_diagram_panels_initialHidden_to_src_webview_diagram_panels_bothFit from src_webview_diagram_panels::initialHidden to src_webview_diagram_panels::bothFit;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_panels_initialHidden_to_src_webview_diagram_panels_widthOf from src_webview_diagram_panels::initialHidden to src_webview_diagram_panels::widthOf;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */

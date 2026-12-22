@@ -8,8 +8,8 @@ export type { PanelView };
 
 export type PanelSide = "palette" | "props";
 
-export const DEFAULT_WIDTH: Record<PanelSide, number> = { palette: 128, props: 250 };
-export const MIN_WIDTH: Record<PanelSide, number> = { palette: 96, props: 200 };
+export const DEFAULT_WIDTH: Record<PanelSide, number> = { palette: 142, props: 250 };
+export const MIN_WIDTH: Record<PanelSide, number> = { palette: 110, props: 200 };
 export const MAX_WIDTH: Record<PanelSide, number> = { palette: 320, props: 480 };
 /** Canvas width that panels leave free when a diagram is opened (TBR, D199). */
 export const MIN_CANVAS = 400;
@@ -50,6 +50,11 @@ export function dragWidth(side: PanelSide, start: number, dx: number, viewport: 
   return clampWidth(side, side === "palette" ? start + dx : start - dx, viewport);
 }
 
+/** The two panels fit side by side (they do not at 400% zoom). */
+export function bothFit(view: PanelView, viewport: number): boolean {
+  return widthOf(view, "palette", viewport) + widthOf(view, "props", viewport) + 3 * MARGIN <= viewport;
+}
+
 /**
  * Which panels are hidden when a diagram is opened. A choice of the user stands. Without one, Properties and then the palette are hidden
  * while they would leave the canvas less than `MIN_CANVAS` px. That is not a choice and is not kept.
@@ -59,6 +64,7 @@ export function initialHidden(view: PanelView, viewport: number): { palette: boo
   const free = () => viewport - 2 * MARGIN - (palette ? 0 : widthOf(view, "palette", viewport) + MARGIN) - (props ? 0 : widthOf(view, "props", viewport) + MARGIN);
   if (view.propsHidden === undefined && free() < MIN_CANVAS) props = true;
   if (view.paletteHidden === undefined && free() < MIN_CANVAS) palette = true;
+  if (!palette && !props && !bothFit(view, viewport)) props = true; // both chosen, in a window that cannot hold them side by side
   return { palette, props };
 }
 
@@ -94,6 +100,8 @@ export class Panels {
   private readonly hiddenNow: Record<PanelSide, boolean>;
   private readonly seps: Record<PanelSide, HTMLElement>;
   private readonly width: Record<PanelSide, number>;
+  private bar?: HTMLElement;
+  private readonly sizes = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(() => this.place());
 
   constructor(private readonly els: Record<PanelSide, HTMLElement>, root: HTMLElement, private readonly cb: PanelsHost) {
     const h = initialHidden(cb.get(), window.innerWidth);
@@ -103,11 +111,15 @@ export class Panels {
     root.append(this.seps.palette, this.seps.props);
     this.apply();
     window.addEventListener("resize", () => { this.refit(); });
-    if (typeof ResizeObserver !== "undefined") {
-      const ro = new ResizeObserver(() => this.place());
-      ro.observe(els.palette);
-      ro.observe(els.props);
-    }
+    this.sizes?.observe(els.palette);
+    this.sizes?.observe(els.props);
+  }
+
+  /** The toolbar the panels keep clear of. */
+  clearOf(bar: HTMLElement): void {
+    this.bar = bar;
+    this.sizes?.observe(bar);
+    this.place();
   }
 
   hidden(side: PanelSide): boolean { return this.hiddenNow[side]; }
@@ -116,6 +128,8 @@ export class Panels {
   toggle(side: PanelSide, show = this.hiddenNow[side]): void {
     if (this.hiddenNow[side] === !show) return;
     this.hiddenNow[side] = !show;
+    const other = side === "palette" ? "props" : "palette";
+    if (show && !this.hiddenNow[other] && !bothFit(this.cb.get(), window.innerWidth)) this.hiddenNow[other] = true; // for lack of room, so not kept as a choice
     this.cb.save({ ...this.cb.get(), ...(side === "palette" ? { paletteHidden: !show } : { propsHidden: !show }) });
     if (!show && this.els[side].contains(document.activeElement)) this.cb.focusCanvas();
     this.apply();
@@ -169,6 +183,12 @@ export class Panels {
 
   /** The separators sit on the inner edge of their panel, as tall as the panel. */
   private place(): void {
+    // The palette starts below the toolbar, which wraps in a narrow window; Properties too when the toolbar reaches it.
+    const bar = this.bar?.getBoundingClientRect(), root = document.documentElement.style;
+    if (bar) {
+      root.setProperty("--toolbar-h", `${bar.height}px`);
+      root.setProperty("--props-below", bar.right + MARGIN > window.innerWidth - MARGIN - this.width.props ? `${bar.height + MARGIN}px` : "0px");
+    }
     for (const side of ["palette", "props"] as const) {
       const p = this.els[side];
       if (p.hidden) continue;
@@ -176,7 +196,7 @@ export class Panels {
       const s = this.seps[side];
       s.style.top = `${r.top}px`;
       s.style.height = `${Math.max(24, r.height)}px`;
-      s.style.left = `${(side === "palette" ? r.right : r.left) - 12}px`;
+      s.style.left = `${(side === "palette" ? r.right : r.left) + (side === "palette" ? -4 : -20)}px`; // mostly outside: the scroll bar and the content of the panel stay free
     }
   }
 

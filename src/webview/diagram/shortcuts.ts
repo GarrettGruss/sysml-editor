@@ -111,6 +111,6 @@ export function showShortcuts(host: HTMLElement, onClose: (back: HTMLElement | u
     to.focus();
   });
   host.append(back);
-  close.focus();
+  scroll.focus({ preventScroll: true }); // the arrow keys scroll the list at once
   return done;
 }
