@@ -96,6 +96,20 @@ describe("tool routing (sysml.core rust)", () => {
     expect(f.request).toHaveBeenCalled();
   });
 
+  it("refuses a model tool when the document sync reports a conflict, and changes nothing", async () => {
+    const f = fake({ text: "x", tsPlan: {} as never }, { syncDocuments: async () => "m.sysml has unsaved changes and was changed on disk" });
+    expect(await routeTool("sysml_rename_element", {}, f.router)).toEqual({ isError: true, text: "m.sysml has unsaved changes and was changed on disk" });
+    expect(f.request).not.toHaveBeenCalled();
+    expect(f.applyPlan).not.toHaveBeenCalled();
+  });
+
+  it("does not sync before UI tools", async () => {
+    const sync = vi.fn(async () => "refused");
+    const f = fake({}, { syncDocuments: sync });
+    expect((await routeTool("sysml_ui_tree", {}, f.router)).text).toBe("local sysml_ui_tree");
+    expect(sync).not.toHaveBeenCalled();
+  });
+
   it("keeps UI tools local without asking the server", async () => {
     const f = fake();
     expect((await routeTool("sysml_ui_tree", {}, f.router)).text).toBe("local sysml_ui_tree");
@@ -108,8 +122,8 @@ describe("tool routing (sysml.core rust)", () => {
     f.applyPlan.mockResolvedValue({ ok: true, unsaved: ["a.sysml"] });
     const r = await routeTool("sysml_rename_element", {}, f.router);
     expect(f.applyPlan).toHaveBeenCalledWith(plan);
-    expect(r.text).toBe("renamed\nApplied, but not saved: a.sysml.");
-    expect(r.structured).toMatchObject({ filesNotSaved: ["a.sysml"], note: "Applied, but not saved: a.sysml." });
+    expect(r.text).toMatch(/^renamed\nApplied, but not saved: a\.sysml\. The edit is in the editor of a\.sysml as an unsaved change/);
+    expect(r.structured).toMatchObject({ filesNotSaved: ["a.sysml"], note: expect.stringContaining("Applied, but not saved: a.sysml.") });
   });
 
   it("returns an error when the editor refuses the plan", async () => {

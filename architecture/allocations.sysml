@@ -599,6 +599,9 @@ package Allocations {
     allocation a_e_78m97vga0xha_57019d4c {
         @Allocation { source = "e_78m97vga0xha"; target = "e_hp9r4ad2ayhb"; targetPath = "crates/sysml-core/src/tools/diagram_model.rs"; targetSymbol = "crates::sysml-core::tools::diagram_model"; }
     }
+    allocation a_e_791n34yw77ef_syncdocs {
+        @Allocation { source = "e_791n34yw77ef"; targetGlob = "src/client/sync-open-documents**"; }
+    }
     allocation a_e_791n34yw77ef_95f2e2b0 {
         @Allocation { source = "e_791n34yw77ef"; target = "e_dnbv3zvswre5"; targetPath = "src/client/tool-routing.ts"; targetSymbol = "src/client/tool-routing"; }
     }

@@ -919,7 +919,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__edit__expression {
-        // hash: 912acf3add66d6a9
+        // hash: b51cc8c8229a113d
         @CodeRef { path = "crates/sysml-core/src/edit/expression.rs"; symbol = "crates::sysml-core::edit::expression"; 'language' = "rust"; }
         action expression_text {
             // hash: 36f9a1dacc2daf9f
@@ -2383,12 +2383,8 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__validate {
-        // hash: 905cd4b1efcb2f4e
+        // hash: ae381adb55413937
         @CodeRef { path = "crates/sysml-core/src/validate.rs"; symbol = "crates::sysml-core::validate"; 'language' = "rust"; }
-        action unresolved_chain_member {
-            // hash: 1fe3b43ca08d8ba7
-            @CodeRef { path = "crates/sysml-core/src/validate.rs"; symbol = "crates::sysml-core::validate::unresolved_chain_member"; 'language' = "rust"; }
-        }
         action validate_document {
             // hash: a6504e4aa0dcf584
             @CodeRef { path = "crates/sysml-core/src/validate.rs"; symbol = "crates::sysml-core::validate::validate_document"; 'language' = "rust"; }
@@ -2763,7 +2759,7 @@ package PhysicalModel {
         @CodeRef { path = "scripts/generate-skills.ts"; symbol = "scripts/generate-skills"; 'language' = "typescript"; }
     }
     part scripts_install_sh {
-        // hash: d4925bb22ddab94d
+        // hash: 9d831f13dabbb6d4
         @CodeRef { path = "scripts/install.sh"; symbol = "scripts/install.sh"; 'language' = "file"; }
     }
     part scripts_package_targets {
@@ -2952,7 +2948,7 @@ package PhysicalModel {
         @Infrastructure;
     }
     part src_agent_ui_driver {
-        // hash: 1226fe4cdc864d60
+        // hash: 61812b7a0e5fbcf8
         @CodeRef { path = "src/agent-ui-driver.ts"; symbol = "src/agent-ui-driver"; 'language' = "typescript"; }
     }
     part src_client_core_setting {
@@ -3115,8 +3111,12 @@ package PhysicalModel {
         // hash: 04ea1e7668199cdb
         @CodeRef { path = "src/client/supervisor.ts"; symbol = "src/client/supervisor"; 'language' = "typescript"; }
     }
+    part src_client_sync_open_documents {
+        // hash: 659adbda870bf326
+        @CodeRef { path = "src/client/sync-open-documents.ts"; symbol = "src/client/sync-open-documents"; 'language' = "typescript"; }
+    }
     part src_client_tool_routing {
-        // hash: 616d3f34006ef900
+        // hash: 5c670cd7307089df
         @CodeRef { path = "src/client/tool-routing.ts"; symbol = "src/client/tool-routing"; 'language' = "typescript"; }
         action isDiagramWriteTool {
             // hash: b702919a54242fd3
@@ -3131,7 +3131,7 @@ package PhysicalModel {
             @CodeRef { path = "src/client/tool-routing.ts"; symbol = "src/client/tool-routing#needsOpenEditor"; 'language' = "typescript"; }
         }
         action routeTool {
-            // hash: 9acb244d9a606c9e
+            // hash: 37a648e6de2d7b06
             @CodeRef { path = "src/client/tool-routing.ts"; symbol = "src/client/tool-routing#routeTool"; 'language' = "typescript"; }
         }
     }
@@ -4330,10 +4330,10 @@ package PhysicalModel {
         }
     }
     part src_extension {
-        // hash: b7c6a32545cb1ddd
+        // hash: 1f32358f3091bb02
         @CodeRef { path = "src/extension.ts"; symbol = "src/extension"; 'language' = "typescript"; }
         action activate {
-            // hash: 83413708c1ebcfcb
+            // hash: 1cdcf046979f47a1
             @CodeRef { path = "src/extension.ts"; symbol = "src/extension#activate"; 'language' = "typescript"; }
         }
         action deactivate {
@@ -4899,7 +4899,7 @@ package PhysicalModel {
         }
     }
     part src_requirements_matrix_shape {
-        // hash: 88109018fe39a34c
+        // hash: 9033d7a216d5ebb4
         @CodeRef { path = "src/requirements/matrix-shape.ts"; symbol = "src/requirements/matrix-shape"; 'language' = "typescript"; }
         action filterRows {
             // hash: 1e112c48964e2085
@@ -5019,10 +5019,10 @@ package PhysicalModel {
         }
     }
     part src_requirements_view_model {
-        // hash: 682c497343d9b54c
+        // hash: 5151dcbbc2a9f9dc
         @CodeRef { path = "src/requirements/view-model.ts"; symbol = "src/requirements/view-model"; 'language' = "typescript"; }
         action buildState {
-            // hash: 4e4445abd813de83
+            // hash: ffb5591502407eeb
             @CodeRef { path = "src/requirements/view-model.ts"; symbol = "src/requirements/view-model#buildState"; 'language' = "typescript"; }
         }
         action canExportDocument {
@@ -5563,7 +5563,7 @@ package PhysicalModel {
         }
     }
     part src_skills_bundle_generated {
-        // hash: 69f8b676472259f8
+        // hash: cbaf79a4641d43b4
         @CodeRef { path = "src/skills/bundle.generated.ts"; symbol = "src/skills/bundle.generated"; 'language' = "typescript"; }
         @Infrastructure;
     }
@@ -5661,10 +5661,10 @@ package PhysicalModel {
         }
     }
     part src_tree_hold_selection {
-        // hash: 5164c2a21d611ab4
+        // hash: 502334c3a0a21519
         @CodeRef { path = "src/tree/hold-selection.ts"; symbol = "src/tree/hold-selection"; 'language' = "typescript"; }
         action holdSelection {
-            // hash: 01435f9aa3793efc
+            // hash: 27687b6b8c9dbbe2
             @CodeRef { path = "src/tree/hold-selection.ts"; symbol = "src/tree/hold-selection#holdSelection"; 'language' = "typescript"; }
         }
     }
@@ -6057,7 +6057,7 @@ package PhysicalModel {
         }
     }
     part src_tree_tree_provider {
-        // hash: f3eaaa8f1c213bf3
+        // hash: 90f7a61a54b1d4ae
         @CodeRef { path = "src/tree/tree-provider.ts"; symbol = "src/tree/tree-provider"; 'language' = "typescript"; }
         action goToDefinition {
             // hash: 7ea24da661298b0b
@@ -7104,14 +7104,14 @@ package PhysicalModel {
         }
     }
     part src_webview_requirements_main {
-        // hash: de275eae4e55fa6a
+        // hash: 286e8fd034b024ba
         @CodeRef { path = "src/webview/requirements/main.ts"; symbol = "src/webview/requirements/main"; 'language' = "typescript"; }
     }
     part src_webview_requirements_matrix_view {
-        // hash: cbce3effeee5c8f1
+        // hash: 72028421c4450fd3
         @CodeRef { path = "src/webview/requirements/matrix-view.ts"; symbol = "src/webview/requirements/matrix-view"; 'language' = "typescript"; }
         action matrixMetrics {
-            // hash: 0c050d7f397d9c5e
+            // hash: 978b2008b3e5a0d1
             @CodeRef { path = "src/webview/requirements/matrix-view.ts"; symbol = "src/webview/requirements/matrix-view#matrixMetrics"; 'language' = "typescript"; }
         }
         action matrixView {
@@ -7121,14 +7121,6 @@ package PhysicalModel {
         action summaryText {
             // hash: 7bc634d04d01ed17
             @CodeRef { path = "src/webview/requirements/matrix-view.ts"; symbol = "src/webview/requirements/matrix-view#summaryText"; 'language' = "typescript"; }
-        }
-    }
-    part src_webview_requirements_selection {
-        // hash: 9c0497f10cd75181
-        @CodeRef { path = "src/webview/requirements/selection.ts"; symbol = "src/webview/requirements/selection"; 'language' = "typescript"; }
-        action reportSelection {
-            // hash: 69d59e9bdd8f4b1f
-            @CodeRef { path = "src/webview/requirements/selection.ts"; symbol = "src/webview/requirements/selection#reportSelection"; 'language' = "typescript"; }
         }
     }
     part src_webview_search_main {
@@ -9323,6 +9315,8 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_extension_to_src_client_server_index from src_extension to src_client_server_index;
     /* import edge */
+    dependency import_src_extension_to_src_client_sync_open_documents from src_extension to src_client_sync_open_documents;
+    /* import edge */
     dependency import_src_extension_to_src_client_tool_routing from src_extension to src_client_tool_routing;
     /* import edge */
     dependency import_src_extension_to_src_client_workspace_files from src_extension to src_client_workspace_files;
@@ -10352,8 +10346,6 @@ package PhysicalModel {
     dependency import_src_webview_requirements_main_to_src_webview_requirements_doc_menu from src_webview_requirements_main to src_webview_requirements_doc_menu;
     /* import edge */
     dependency import_src_webview_requirements_main_to_src_webview_requirements_matrix_view from src_webview_requirements_main to src_webview_requirements_matrix_view;
-    /* import edge */
-    dependency import_src_webview_requirements_main_to_src_webview_requirements_selection from src_webview_requirements_main to src_webview_requirements_selection;
     /* import edge */
     dependency import_src_webview_requirements_main_to_src_webview_shared_highlight from src_webview_requirements_main to src_webview_shared_highlight;
     /* import edge */
