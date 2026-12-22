@@ -1,5 +1,5 @@
 /** Creating diagrams from the model and adding elements to them. No `vscode` import. */
-import { analyze, interactionOf, isActionNode, isActionLike, isStateKind, isStateNode, ownsMessages, syntheticMembers, isVirtualKind, type SharedEnd } from "../shared/model/behavior.js";
+import { analyze, interactionOf, isActionNode, isPerformerKind, isActionLike, isStateKind, isStateNode, ownsMessages, syntheticMembers, isVirtualKind, type SharedEnd } from "../shared/model/behavior.js";
 import { isLibraryUri } from "../shared/model/library-uri.js";
 import { type Element } from "../shared/model/types.js";
 import { type ModelReader } from "../shared/model/reader.js";
@@ -72,6 +72,20 @@ export function rootProblem(kind: DiagramKind, element: Element): string | undef
   return undefined;
 }
 
+/**
+ * The steps the part usages owned by `owner` perform, at any depth of part usages: they belong to the flow of the action (#1009).
+ * A part the owner does not own is not looked at, so its steps stay outside the root (#975). The twin of `performed_steps` in the Rust core.
+ */
+export function performedSteps(owner: Pick<Element, "members">, depth = 0): Element[] {
+  const out: Element[] = [];
+  if (depth > 8) return out;
+  for (const m of owner.members) {
+    if (!(m.isUsage && isPerformerKind(m.kind) && m.name !== undefined)) continue;
+    out.push(...m.members.filter(isActionNode), ...performedSteps(m, depth + 1));
+  }
+  return out;
+}
+
 /** Behaviour views: the root and what it owns, recursively, as nested nodes, then the successions, flows, transitions or messages. */
 function createBehavior(doc0: DiagramDocument, index: ModelReader, root: Element, kind: DiagramKind, sourceOf: SourceMapper, inherited: Inherited = NOTHING_INHERITED): DiagramDocument {
   let doc = doc0;
@@ -80,11 +94,14 @@ function createBehavior(doc0: DiagramDocument, index: ModelReader, root: Element
   const shown = (m: Element) => (kind === "stateTransition" ? isStateNode(m) : isActionNode(m));
   const addTree = (el: Element, id: string, depth: number): void => {
     containers.push(el);
-    const inheritedHere = el === root ? inherited.members.filter(shown) : [];
-    for (const m of [...el.members.filter(shown), ...inheritedHere]) {
+    const stepsOf = (e: Pick<Element, "members">) => (kind === "actionFlow" ? performedSteps(e) : []);
+    // The part usages a root inherits perform its steps too.
+    const inheritedHere = el === root ? [...inherited.members.filter(shown), ...stepsOf(inherited)] : [];
+    const performed = stepsOf(el);
+    for (const m of [...el.members.filter(shown), ...performed, ...inheritedHere]) {
       const r = addElement(doc, index, m, id, { sourceOf });
       doc = r.doc;
-      if (r.id && depth < 8 && m.members.some(shown)) addTree(m, r.id, depth + 1);
+      if (r.id && depth < 8 && (m.members.some(shown) || stepsOf(m).length)) addTree(m, r.id, depth + 1);
       else if (r.id) containers.push(m);
     }
     for (const v of syntheticMembers(index, el).filter((x) => isVirtualKind(x.kind))) doc = addElement(doc, index, v, id, { sourceOf }).doc;
@@ -187,7 +204,8 @@ export function createDiagram(index: ModelReader, rootOrName: string | Element, 
   if (kind === "actionFlow" || kind === "stateTransition") {
     doc = createBehavior(doc, index, root, kind, sourceOf, inherited);
     // Given elements outside the root (a feature of a part definition the root's steps name): placed as an add does.
-    const outside = [...(allow ?? [])].map((q) => index.findByQualifiedName(q)[0]).filter((e): e is Element => !!e && e !== root && !isRelationship(e) && !isLibraryUri(e.uri));
+    const performed = kind === "actionFlow" ? new Set(performedSteps(root)) : new Set<Element>();
+    const outside = [...(allow ?? [])].map((q) => index.findByQualifiedName(q)[0]).filter((e): e is Element => !!e && e !== root && !performed.has(e) && !isRelationship(e) && !isLibraryUri(e.uri));
     return outside.length ? addElements(doc, index, outside, { sourceOf, nest: true, lines: "all" }).doc : doc;
   }
   if (kind === "sequence") return createSequence(doc, index, root, sourceOf);
@@ -437,6 +455,25 @@ const isStructureView = (doc: DiagramDocument): boolean => doc.kind === "general
 const isPackage = (e: Element): boolean => e.kind === "package" || e.kind.endsWith(" package");
 
 /**
+ * The node a step of the root of an Action Flow view goes into when it is added: the nearest shown action on the way up, else the root's frame (#1009).
+ * The rule of creation: only steps the root owns or inherits, directly or through part usages. The twin of `step_parent` in the Rust core.
+ */
+function stepParent(doc: DiagramDocument, index: ModelReader, res: Resolution, element: Element): string | undefined {
+  if (doc.kind !== "actionFlow" || !isActionNode(element)) return undefined;
+  const shown = (o: Element): string | undefined => doc.nodes.find((n) => res.get(n.id) === o)?.id;
+  const root = doc.nodes.find((n) => res.get(n.id)?.qualifiedName === doc.root);
+  if (!root) return undefined;
+  const from = new Set(supertypeLevels(index, res.get(root.id)!).flat());
+  let near: string | undefined;
+  for (let o = element.owner; o; o = o.owner) {
+    if (o.qualifiedName === doc.root || from.has(o)) return near ?? root.id;
+    if (!(o.isUsage && (isPerformerKind(o.kind) || isActionNode(o)))) return undefined;
+    near ??= shown(o);
+  }
+  return undefined;
+}
+
+/**
  * The node an element without a more specific place goes inside: that of its nearest owner on the diagram, the root's frame
  * included. Nothing goes inside a use case root (an oval); in a requirements view only packages hold nodes (a nested
  * requirement is drawn beside its owner, with a line). The twin of `nearest_owner_node` in the Rust core.
@@ -477,7 +514,7 @@ export type AddLines = "all" | { extra?: readonly string[] };
 /** The kinds of line a view draws when an element is added to it, besides those it shows already. */
 export function mainLines(kind: DiagramKind): readonly string[] {
   switch (kind) {
-    case "actionFlow": return ["succession", "flow"];
+    case "actionFlow": return ["succession", "flow", "succession-flow"];
     case "stateTransition": return ["transition"];
     case "sequence": return ["message"];
     case "requirements": return ["satisfy", "verify", "derivation"];
@@ -592,6 +629,7 @@ export function addElements(doc: DiagramDocument, index: ModelReader, elements: 
       if (element.kind === "port" && isStructureView(out.doc)) parent ??= portOwnerNode(out, index, element.owner, opts);
       parent ??= nearestOwnerNode(out.doc, res0, element);
     }
+    parent ??= stepParent(out.doc, index, res0, element);
     const r = addElement(out.doc, index, element, parent, opts);
     out.doc = r.doc;
     if (!r.id) continue;

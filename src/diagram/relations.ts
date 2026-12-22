@@ -45,15 +45,18 @@ export function relationOf(e: Element, index: ModelReader): Relation | undefined
   const d = derivation(index, e);
   if (d) return d;
   const scope = e.owner ?? e;
-  if (e.kind === "succession" || e.kind === "transition" || e.kind === "flow") {
+  if (e.kind === "succession" || e.kind === "transition" || e.kind === "flow" || e.kind === "succession flow") {
     const b = behaviorEnds(index, e);
     // A flow a part or system owns names features of its parts (`from a.f to b.g`): draw it between the deepest shown features, not the parts the names start with.
-    const chain = e.kind === "flow" && e.ends.length >= 2 && !(e.owner && isActionLike(e.owner)) && e.ends.some((x) => x.includes("."));
+    const chain = (e.kind === "flow" || e.kind === "succession flow") && e.ends.length >= 2 && !(e.owner && isActionLike(e.owner)) && e.ends.some((x) => x.includes("."));
     if (chain) return { kind: "flow", source: { scope, text: e.ends[0]! }, target: { scope, text: e.ends[e.ends.length - 1]! } };
-    if (b) return { kind: e.kind, source: { scope, element: b.source }, target: { scope, element: b.target } };
-    if (e.kind !== "flow") return undefined;
+    if (b) return { kind: e.kind === "succession flow" ? "flow" : e.kind, source: { scope, element: b.source }, target: { scope, element: b.target } };
+    if (e.kind !== "flow" && e.kind !== "succession flow") return undefined;
   }
   if (e.kind === "message" && e.ends.length >= 2) {
+    // A message between the steps of an action is a flow between them.
+    const b = behaviorEnds(index, e);
+    if (b) return { kind: "flow", source: { scope, element: b.source }, target: { scope, element: b.target } };
     // A message runs between the participants (lifelines) named at its ends, which may be unnamed redefinitions (`ref part :>> driver`).
     const i = e.owner ? interactionOf(index, e.owner) : undefined;
     const m = i?.messages.find((x) => x.statement === e);

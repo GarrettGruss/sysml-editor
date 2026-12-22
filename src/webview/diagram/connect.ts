@@ -3,7 +3,7 @@
  * by which tool, and where the quick-connect handles sit. No DOM.
  */
 import type { ConnectRelation } from "../../diagram/protocol.js";
-import type { ViewModel, VmNode } from "../../diagram/view-model.js";
+import type { EdgeStyle, ViewModel, VmNode } from "../../diagram/view-model.js";
 import type { Box, Pt } from "./geometry.js";
 import { clean, routeOrthogonal, type Side } from "./routing.js";
 
@@ -74,6 +74,11 @@ export function endProblem(vm: ViewModel | undefined, relation: ConnectRelation 
     if (n.shape !== "lifeline") return "A message connects lifelines.";
   } else if (source !== undefined && source === target && relation !== undefined) return "A line needs two different elements.";
   return undefined;
+}
+
+/** The relation whose rules hold for the ends of a drawn line: a succession flow joins features, as a flow does. */
+export function lineRelation(style: EdgeStyle): ConnectRelation | "flow" {
+  return (style === "succession-flow" ? "flow" : style) as ConnectRelation | "flow";
 }
 
 /** The relation a quick-connect handle draws on a diagram of this kind, or undefined when its nodes have no handles. */

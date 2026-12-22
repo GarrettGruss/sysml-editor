@@ -405,6 +405,32 @@ fn single_lines_can_be_listed_or_left_out() {
     assert!(check(&files, &made).ok());
 }
 
+/// `flow` and `succession-flow` are two kinds: leaving out one keeps the other (#1009).
+#[test]
+fn flows_and_succession_flows_are_left_out_apart() {
+    let model = "package P { item def I; action def A { action a; action b; action c; flow f of I from a to b; succession flow s of I from b to c; first a then b; } }\n";
+    let drawn = |leave: &str| {
+        let l = DiagramList::parse(&format!(
+            "[[diagram]]\npath = \"d.sysmld\"\nkind = \"actionFlow\"\nroot = \"P::A\"\nexclude-lines = [{leave}]\n"
+        ))
+        .unwrap();
+        let run = build_with(model, &vec![], &l, &BuildOptions::default());
+        let files = apply(vec![], &run.plan);
+        let mut refs: Vec<String> = doc(&files)["edges"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|e| e["ref"].as_str().unwrap_or("succession").to_string())
+            .collect();
+        refs.sort();
+        refs
+    };
+    assert_eq!(drawn(""), ["P::A::f", "P::A::s", "succession"]);
+    assert_eq!(drawn("\"flow\""), ["P::A::s", "succession"]);
+    assert_eq!(drawn("\"succession-flow\""), ["P::A::f", "succession"]);
+    assert_eq!(drawn("\"succession\""), ["P::A::f", "P::A::s"]);
+}
+
 #[test]
 fn a_line_the_view_derives_cannot_be_left_out_and_is_reported() {
     let model = "package P { part def A; part def B :> A; }\n";

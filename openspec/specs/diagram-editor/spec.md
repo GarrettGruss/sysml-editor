@@ -166,6 +166,40 @@ The editor SHALL support an Action Flow View that shows the actions nested in an
 - **WHEN** the action contains a `decide` node with guarded successions
 - **THEN** the decision node is shown with one outgoing edge per branch, labeled with its guard
 
+### Requirement: Steps performed by parts of the action
+A new Action Flow View SHALL hold, besides the actions that its root owns, the actions that part usages owned by the root perform, at any depth of part usages, and SHALL place them in the frame of the root with its control nodes, start and done. The same SHALL hold for each action shown in the view that has steps of its own. The performers may be parts, items, actors or occurrences, also as references. Actions performed by a part that the root does not own, and actions that are declared in the definition of a part, SHALL NOT be added by default, and SHALL stand outside the frame of the root when they are listed. An Action Flow View that the editor makes with inherited members SHALL also hold the actions that inherited part usages perform. Diagrams that are stored SHALL NOT get these actions by themselves.
+
+#### Scenario: Performers inside the action
+- **WHEN** an Action Flow View is created for an action that owns `part user { perform action press; }` and `part host { perform action save; }`
+- **THEN** `press` and `save` stand in the frame of the action, and each is in the lane of its part
+
+#### Scenario: Part in a part
+- **WHEN** a part usage inside a part usage of the action performs `scan`
+- **THEN** `scan` stands in the frame of the action
+
+#### Scenario: Part beside the action
+- **WHEN** a step `open` of a part that the owner of the action holds is listed for the view
+- **THEN** `open` stands outside the frame of the action
+
+### Requirement: Flows between steps
+An Action Flow View SHALL draw a `flow`, a `succession flow` and a `message` whose ends are steps of the action, or features of these steps, from step to step or from pin to pin, with the item as label. An end that goes through the part usages of the action to an action they own (`user.press`) SHALL be read as that step. A `succession flow` SHALL be a line kind of its own, `succession-flow`: a solid line with an open arrow and the label `«succession flow»` above the item. `lines` and `exclude-lines` of a diagram list SHALL treat `flow` and `succession-flow` as two kinds. A `flow` or a `succession flow` between the same two steps as a succession SHALL be drawn on the line of the succession, unless the user routed it. The ends of a `succession flow` SHALL be movable by the same rules as those of a flow.
+
+#### Scenario: Flow between performed steps
+- **WHEN** the action holds `flow click of Click from user.press to host.save;`
+- **THEN** a dashed line labelled `click : Click` runs from `press` to `save`
+
+#### Scenario: Succession and succession flow of one pair
+- **WHEN** the action holds `first a then b;` and `succession flow of Item from a to b;`
+- **THEN** one line is drawn from `a` to `b`, labelled `«succession flow»` and `Item`
+
+#### Scenario: Plain flows left out
+- **WHEN** a diagram list has `exclude-lines = ["flow"]` for the view
+- **THEN** its flows are left out and its succession flows are drawn
+
+#### Scenario: Move the end of a succession flow
+- **WHEN** the user drags the end of a succession flow onto a fork
+- **THEN** the move is refused, because flows connect features and not control nodes
+
 ### Requirement: State Transition View
 The editor SHALL support a State Transition View that shows the states nested in a state, their entry, do, and exit actions, and the transitions between them labeled with trigger, guard, and effect.
 

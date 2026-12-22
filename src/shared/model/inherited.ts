@@ -112,7 +112,7 @@ export function supertypeLevels(index: ModelReader, element: Element): Element[]
   return out;
 }
 
-const STATEMENT_KINDS = new Set(["succession", "transition", "flow"]);
+const STATEMENT_KINDS = new Set(["succession", "transition", "flow", "succession flow"]);
 
 /** Whether `e` is drawn as a line (a connection, succession, transition, ...): `inheritedMembers` lists features only. */
 const isStatement = (e: Element): boolean => e.ends.length >= 2 || STATEMENT_KINDS.has(e.kind);
