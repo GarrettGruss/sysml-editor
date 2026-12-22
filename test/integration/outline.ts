@@ -36,7 +36,7 @@ export function outlineTests(c: Ctx): Test[] {
     }
   };
   const showView = async () => {
-    // The view is shown while a diagram is active; ask again until the context key has been set.
+    // Ask again until the sidebar has opened.
     await c.eventually(async () => { await vscode.commands.executeCommand("sysmlDiagramOutline.focus"); assert.ok(api.outline.visible(), "the outline view is showing"); }, "the view shows", 30000);
   };
 

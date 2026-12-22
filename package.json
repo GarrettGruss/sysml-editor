@@ -97,7 +97,6 @@
         {
           "id": "sysmlDiagramOutline",
           "name": "Diagram Outline",
-          "when": "sysml.diagramActive",
           "initialSize": 8
         },
         {
