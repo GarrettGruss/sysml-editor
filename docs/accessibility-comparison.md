@@ -39,7 +39,7 @@ ahead on keyboard use, high contrast and meaning without colour. So we took a fe
 
 ## What was taken, what was not
 
-Taken (#875 to #882, #879, #881 as shown above):
+Taken (details in the table):
 
 - #875 announcements and selection in view.
 - #876 the outline, as a text version of the diagram.
@@ -51,7 +51,7 @@ Taken (#875 to #882, #879, #881 as shown above):
 - #882 loading, empty and shortcut messages.
 
 Not started: #883 (less detail when zoomed out) and #884 (focus on an element's neighbours). #885 (toolbar and palette design
-pass) is waiting for a mockup.
+pass) is not started either.
 
 Left out on purpose:
 
@@ -69,7 +69,7 @@ We reuse no code from floorplan.
 - A person must run the screen reader sheet in `docs/accessibility.md` with NVDA or Orca. Until then, what a screen reader says
   is unconfirmed, and the editor does not claim conformance with WCAG 2.2 AA. Task 1.3 of `add-accessibility-requirements`.
 - #883 less detail when zoomed out, and #884 focus on neighbours: not started.
-- #885 toolbar and palette design pass: needs a mockup first.
+- #885 toolbar and palette design pass: not started.
 - Every item marked "open PR" above is not in the release until its pull request is merged.
 - The Markdown preview is not covered by the automated check, because it is a VS Code page, not one of our webviews.
 - Findings that axe-core reports and we accepted with a reason are listed in `docs/accessibility.md`; each is removed when fixed.
