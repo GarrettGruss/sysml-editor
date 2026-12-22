@@ -1,3 +1,4 @@
+import { projectOf, readerFor, type ModelReader } from "../../shared/model/reader.js";
 /** The diagram tools: list, read (JSON and PNG), create, add, remove and lay out. Transport-free; the editor is reached through `ctx.diagrams`. */
 import { isLibraryUri } from "../../shared/model/library-uri.js";
 import { type Element } from "../../shared/model/types.js";
@@ -36,6 +37,11 @@ export function validateDiagramPath(path: string): string | undefined {
   return undefined;
 }
 
+/** The model of the project of the diagram being worked on (its source mapper knows the file): copies of a project never mix (D243). */
+function scoped(ctx: ToolContext, sourceOf?: { diagramUri?: string }): ModelReader {
+  return sourceOf?.diagramUri !== undefined ? readerFor(ctx.index, sourceOf.diagramUri) : ctx.index;
+}
+
 function service(ctx: ToolContext): DiagramService {
   if (!ctx.diagrams) throw new ToolError("Diagrams are not available in this session.");
   return ctx.diagrams;
@@ -56,13 +62,14 @@ function writable(ctx: ToolContext): DiagramService {
   return svc;
 }
 
-function elementNamed(ctx: ToolContext, qn: string): Element | undefined {
-  return ctx.index.findByQualifiedName(qn)[0];
+function elementNamed(index: ModelReader, qn: string): Element | undefined {
+  return index.findByQualifiedName(qn)[0];
 }
 
-function workspaceElement(ctx: ToolContext, qn: string): Element {
-  const el = elementNamed(ctx, qn);
-  if (!el) throw new ToolError(`No element with qualified name "${qn}". Use sysml_get_element_tree to find qualified names.`);
+/** An element for a diagram; `index` is the model of the diagram's project, which says why it lacks an element of another one. */
+function workspaceElement(index: ModelReader, qn: string): Element {
+  const el = elementNamed(index, qn);
+  if (!el) throw new ToolError(index.explainMissing?.(qn) ?? `No element with qualified name "${qn}". Use sysml_get_element_tree to find qualified names.`);
   if (isLibraryUri(el.uri)) throw new ToolError(`"${qn}" is standard library content, which cannot be a diagram root or be added to a diagram.`);
   return el;
 }
@@ -75,7 +82,7 @@ function wrote(ctx: ToolContext, r: DiagramWriteResult, extra: Record<string, un
       : r.applied === "file"
         ? "Written to the diagram file (it is not open in an editor)."
         : "Nothing changed: the diagram already matched the request (for a layout of a diagram that is not open, it stores no positions to clear; they are computed when it is opened).";
-  const d = describeDiagram(r.doc, ctx.index, { sourceOf: r.sourceOf });
+  const d = describeDiagram(r.doc, scoped(ctx, r.sourceOf), { sourceOf: r.sourceOf });
   // By default a summary, so an agent's context is not filled with every node and edge; `full: true` returns them (sysml_read_diagram always does).
   const diagram = full ? d : { kind: d.kind, root: d.root, nodeCount: r.doc.nodes.length, edgeCount: r.doc.edges.length, ...(d.lanes ? { lanes: d.lanes } : {}), ...(d.unresolved.length ? { unresolved: d.unresolved } : {}), ...(d.note ? { note: d.note } : {}), summary: "Pass `full: true` or call sysml_read_diagram for every node and edge." };
   return json({ path: r.path, applied: r.applied, note, ...extra, diagram });
@@ -102,7 +109,7 @@ const listDiagrams: ToolDefinition = {
       // Items whose element is gone from the model (a stale reference after a move, rename or delete outside the editor).
       let unresolved = 0;
       try {
-        unresolved = describeDiagram(i.doc, ctx.index).unresolved.length;
+        unresolved = describeDiagram(i.doc, i.uri !== undefined ? readerFor(ctx.index, i.uri) : ctx.index).unresolved.length;
       } catch {
         /* a hint */
       }
@@ -118,7 +125,7 @@ const listDiagrams: ToolDefinition = {
 function derivedEdges(ctx: ToolContext, doc: DiagramDocument, sourceOf: SourceMapper, known: Set<string>, elementOfId?: IdResolver): Record<string, unknown>[] {
   try {
     // `elementOfId` lets the view derive the `@Allocation` record lines, as the open editor draws them (#755).
-    const vm = buildViewModel(doc, resolveDiagram(doc, ctx.index, { sourceOf }), ctx.index, undefined, elementOfId);
+    const vm = buildViewModel(doc, resolveDiagram(doc, scoped(ctx, sourceOf), { sourceOf }), scoped(ctx, sourceOf), undefined, elementOfId);
     return vm.edges.filter((e) => e.derived && !known.has(e.id)).map((e) => ({ id: e.id, derived: true, ...(e.style !== undefined ? { relationship: e.style } : {}), source: e.source, target: e.target, resolved: true }));
   } catch {
     return [];
@@ -214,11 +221,11 @@ function pinItems(ctx: ToolContext, doc: DiagramDocument, sourceOf: SourceMapper
   if (doc.kind !== "actionFlow") return out;
   try {
     const stored = new Set(doc.nodes.map((n) => n.id));
-    const vm = buildViewModel(doc, resolveDiagram(doc, ctx.index, { sourceOf }), ctx.index);
+    const vm = buildViewModel(doc, resolveDiagram(doc, scoped(ctx, sourceOf), { sourceOf }), scoped(ctx, sourceOf));
     for (const n of vm.nodes) {
       if (!n.pin || n.attachedTo === undefined) continue;
       const qn = n.pin.qualifiedName;
-      const el = qn !== undefined ? ctx.index.findByQualifiedName(qn)[0] : undefined;
+      const el = qn !== undefined ? scoped(ctx, sourceOf).findByQualifiedName(qn)[0] : undefined;
       out.set(n.id, {
         id: n.id, type: "node", pin: true, ...(stored.has(n.id) ? {} : { derived: true }), attachedTo: n.attachedTo,
         element: { kind: el?.kind ?? "reference usage", name: n.label, ...(qn !== undefined ? { qualifiedName: qn } : {}), direction: n.pin.direction, ...(n.pin.type ? { type: n.pin.type } : {}) },
@@ -255,7 +262,7 @@ const readDiagram: ToolDefinition = {
     const svc = service(ctx);
     const path = checkedPath(input);
     const c = await svc.read(path);
-    const described = describeDiagram(c.doc, ctx.index, { sourceOf: c.sourceOf });
+    const described = describeDiagram(c.doc, scoped(ctx, c.sourceOf), { sourceOf: c.sourceOf });
     const pins = pinItems(ctx, c.doc, c.sourceOf);
     const nodes = [...described.nodes.map((n) => { const p = pins.get(n.id); return p ? { ...n, pin: true, attachedTo: p.attachedTo } : n; }), ...[...pins.values()].filter((p) => p.derived)];
     const storedIds = new Set(c.doc.edges.map((e) => e.id));
@@ -301,22 +308,31 @@ const createDiagramTool: ToolDefinition = {
   readOnly: false,
   async handler(input, ctx) {
     const svc = writable(ctx);
-    const root = workspaceElement(ctx, input.root as string);
+    const named = workspaceElement(ctx.index, input.root as string);
     const kind = input.kind as DiagramKind;
     const elements = (input.elements as string[] | undefined) ?? undefined;
     if (elements && elements.length > DIAGRAM_ELEMENT_CAP) throw new ToolError(`At most ${DIAGRAM_ELEMENT_CAP} elements can be given; use fewer, or add more later with sysml_add_to_diagram.`);
     const path = typeof input.path === "string" ? checkedPath(input) : undefined;
-    const notFound = (elements ?? []).filter((q) => !elementNamed(ctx, q));
+    // Without a path the file goes beside the root's, so a root that several projects have needs one (D244).
+    const owners = [...new Set(ctx.index.findByQualifiedName(named.qualifiedName!).map((e) => projectOf(ctx.index, e)))];
+    if (path === undefined && owners.length > 1) throw new ToolError(`"${input.root as string}" exists in more than one project (${owners.join(", ")}): give \`path\`, in the project the diagram is for.`);
+    let notFound: string[] = [];
     let left: { element: string; reason: string }[] = [];
     let shared: { line: string; end: string; reason: string }[] = [];
     const r = await svc.create({
       ...(path !== undefined ? { path } : {}),
-      root,
+      root: named,
       make: (sourceOf) => {
+        // The project of the file decides (D243): an element it does not have is refused, not drawn as unresolved.
+        const index = scoped(ctx, sourceOf);
+        const root = workspaceElement(index, input.root as string);
+        notFound = (elements ?? []).filter((q) => !elementNamed(index, q));
+        const why = notFound.map((q) => index.explainMissing?.(q)).find((w) => w !== undefined);
+        if (why !== undefined) throw new ToolError(why);
         try {
-          const doc = createDiagram(ctx.index, root.qualifiedName!, kind, { ...(elements ? { elements } : {}), sourceOf });
-          left = notPlaced(doc, ctx.index, elements ?? [], sourceOf);
-          shared = sharedLines(doc, ctx.index, sourceOf);
+          const doc = createDiagram(index, root.qualifiedName!, kind, { ...(elements ? { elements } : {}), sourceOf });
+          left = notPlaced(doc, index, elements ?? [], sourceOf);
+          shared = sharedLines(doc, index, sourceOf);
           return doc;
         } catch (e) {
           throw new ToolError(e instanceof Error ? e.message : String(e));
@@ -331,7 +347,7 @@ const createDiagramTool: ToolDefinition = {
 // ------------------------------------------------------------------ sysml_add_to_diagram
 
 /** The refusal for names that match nothing; a name that is the end of longer names lists a few of those (#889). As the Rust core words it. */
-function missingElements(ctx: ToolContext, names: readonly string[]): string {
+function missingElements(index: ModelReader, names: readonly string[]): string {
   const msg = `None of the elements exist: ${names.join(", ")}. Use sysml_get_element_tree to find qualified names.`;
   // A path written with dots (`unit.radio`) is the same name; a dot inside quotes stays.
   const tails = names.map((n) => `::${n.replace(/'(?:[^'\\]|\\.)*'|\./g, (m) => (m === "." ? "::" : m))}`);
@@ -341,7 +357,7 @@ function missingElements(ctx: ToolContext, names: readonly string[]): string {
     if (q !== undefined) tails.forEach((t, i) => { if (q.endsWith(t)) found[i]!.add(q); });
     for (const m of e.members) walk(m);
   };
-  for (const uri of ctx.index.uris()) if (!isLibraryUri(uri)) for (const r of ctx.index.getDocument(uri)?.model.roots ?? []) walk(r);
+  for (const uri of index.uris()) if (!isLibraryUri(uri)) for (const r of index.getDocument(uri)?.model.roots ?? []) walk(r);
   const shortest = (a: string, b: string): number => a.length - b.length || (a < b ? -1 : 1);
   const hints = [...new Set(found.flatMap((s) => [...s].sort(shortest).slice(0, 3)))].slice(0, 10);
   return hints.length ? `${msg} Names start at the root package. Did you mean: ${hints.join(", ")}?` : msg;
@@ -371,9 +387,7 @@ const addToDiagram: ToolDefinition = {
     const path = checkedPath(input);
     const names = input.elements as string[];
     if (names.length > DIAGRAM_ELEMENT_CAP) throw new ToolError(`At most ${DIAGRAM_ELEMENT_CAP} elements per call; split the request.`);
-    const notFound = names.filter((q) => !elementNamed(ctx, q));
-    const els = names.flatMap((q) => (elementNamed(ctx, q) ? [workspaceElement(ctx, q)] : []));
-    if (!els.length) throw new ToolError(missingElements(ctx, names));
+    let notFound: string[] = [];
     let added = 0;
     let lanesDecided = false;
     let drawn: string[] = [];
@@ -382,12 +396,18 @@ const addToDiagram: ToolDefinition = {
     let shared: { line: string; end: string; reason: string }[] = [];
     const extra = Array.isArray(input.lines) ? (input.lines as unknown[]).filter((x): x is string => typeof x === "string") : [];
     const r = await svc.edit(path, "Add to Diagram", (doc, sourceOf) => {
-      const res = addElements(doc, ctx.index, els, { sourceOf, nest: true, lines: { extra } });
+      const index = scoped(ctx, sourceOf);
+      notFound = names.filter((q) => !elementNamed(index, q));
+      const why = notFound.map((q) => index.explainMissing?.(q)).find((w) => w !== undefined);
+      if (why !== undefined) throw new ToolError(why);
+      const els = names.flatMap((q) => (elementNamed(index, q) ? [workspaceElement(index, q)] : []));
+      if (!els.length) throw new ToolError(missingElements(index, names));
+      const res = addElements(doc, index, els, { sourceOf, nest: true, lines: { extra } });
       added = res.added.length;
       drawn = res.drawn ?? [];
       leftOut = res.leftOut ?? {};
-      left = notPlaced(res.doc, ctx.index, names, sourceOf);
-      shared = sharedLines(res.doc, ctx.index, sourceOf);
+      left = notPlaced(res.doc, index, names, sourceOf);
+      shared = sharedLines(res.doc, index, sourceOf);
       lanesDecided = res.doc.style?.swimlanes !== doc.style?.swimlanes;
       return res.added.length ? res.doc : undefined;
     });
@@ -425,7 +445,7 @@ const removeFromDiagram: ToolDefinition = {
     let removed = 0;
     const r = await svc.edit(path, "Remove from Diagram", (doc, sourceOf) => {
       const known = new Set([...doc.nodes, ...doc.edges].map((i) => i.id));
-      const vm = buildViewModel(doc, resolveDiagram(doc, ctx.index, { sourceOf }), ctx.index);
+      const vm = buildViewModel(doc, resolveDiagram(doc, scoped(ctx, sourceOf), { sourceOf }), scoped(ctx, sourceOf));
       const byName = new Map<string, string>();
       for (const n of vm.nodes) if (n.props?.qualifiedName && known.has(n.id) && !byName.has(n.props.qualifiedName)) byName.set(n.props.qualifiedName, n.id);
       unknown = ids.filter((i) => !known.has(i) && !byName.has(i));
@@ -580,17 +600,17 @@ const showHideMembers: ToolDefinition = {
       if (!doc.nodes.some((n) => n.id === node)) throw new ToolError(`No node with id ${node} in ${path}. Use sysml_read_diagram to see the ids.`);
       if (!FREE_KINDS.includes(doc.kind)) throw new ToolError(`A ${doc.kind} diagram draws what its root owns; parts and ports can be shown only in general, interconnection and requirements diagrams.`);
       const opts = { sourceOf };
-      const choices = memberChoices(doc, ctx.index, node, opts);
+      const choices = memberChoices(doc, scoped(ctx, opts.sourceOf), node, opts);
       const byName = (n: string) => choices.filter((c) => c.label === n);
       const unknown = [...show, ...hide].filter((n) => !byName(n).length);
       if (unknown.length) throw new ToolError(`${unknown.slice(0, 10).join(", ")} ${unknown.length === 1 ? "is" : "are"} not a part or port of that node. Available: ${choices.map((c) => c.label).slice(0, 30).join(", ") || "none"}.`);
       const wanted = new Set(choices.filter((c) => c.drawn).map((c) => c.key));
       for (const n of show) for (const c of byName(n)) wanted.add(c.key);
       for (const n of hide) for (const c of byName(n)) wanted.delete(c.key);
-      const vm = buildViewModel(doc, resolveDiagram(doc, ctx.index, opts), ctx.index);
-      const res = setMembers(doc, ctx.index, node, wanted, opts, vm);
+      const vm = buildViewModel(doc, resolveDiagram(doc, scoped(ctx, opts.sourceOf), opts), scoped(ctx, opts.sourceOf));
+      const res = setMembers(doc, scoped(ctx, opts.sourceOf), node, wanted, opts, vm);
       counts = { added: res.added, removed: res.removed };
-      members = memberChoices(res.doc, ctx.index, node, opts).map((c) => ({ name: c.label, kind: c.kind, drawn: c.drawn, ...(c.inheritedFrom ? { inheritedFrom: c.inheritedFrom } : {}) }));
+      members = memberChoices(res.doc, scoped(ctx, opts.sourceOf), node, opts).map((c) => ({ name: c.label, kind: c.kind, drawn: c.drawn, ...(c.inheritedFrom ? { inheritedFrom: c.inheritedFrom } : {}) }));
       return res.added || res.removed ? res.doc : undefined;
     });
     return wrote(ctx, r, { edit: "layout", layoutNote: LAYOUT_NOTE, ...counts, members }, input.full === true);
@@ -687,7 +707,7 @@ const diagramView: ToolDefinition = {
         cur = applyNodeStyle(cur, nodes, patch) ?? cur;
       }
       if (expose !== undefined) {
-        const e = exposePackage(cur, ctx.index, expose, input.recursive === true, { sourceOf });
+        const e = exposePackage(cur, scoped(ctx, sourceOf), expose, input.recursive === true, { sourceOf });
         if (e.problem) throw new ToolError(e.problem);
         cur = e.doc;
         added = e.added;
@@ -731,14 +751,14 @@ const getEditorContext: ToolDefinition = {
     const more = surfaceFields(ctx, svc);
     if (!st.active) return json({ activeDiagram: null, hovered: null, selected: [], openDiagrams, ...more });
     const c = await svc.read(st.active.path);
-    const d = describeDiagram(c.doc, ctx.index, { sourceOf: c.sourceOf });
+    const d = describeDiagram(c.doc, scoped(ctx, c.sourceOf), { sourceOf: c.sourceOf });
     const items = new Map<string, Record<string, unknown>>();
     for (const n of d.nodes) items.set(n.id, { id: n.id, type: "node", element: n.element, resolved: n.resolved });
     for (const e of d.edges) items.set(e.id, { id: e.id, type: "edge", element: e.element, resolved: e.resolved });
     // Lines the view derives from the model (typing, composition, ...) are not stored in the diagram; only ids of the current view count.
     const derived = new Map<string, Record<string, unknown>>();
     try {
-      const vm = buildViewModel(c.doc, resolveDiagram(c.doc, ctx.index, { sourceOf: c.sourceOf }), ctx.index);
+      const vm = buildViewModel(c.doc, resolveDiagram(c.doc, scoped(ctx, c.sourceOf), { sourceOf: c.sourceOf }), scoped(ctx, c.sourceOf));
       for (const e of vm.edges) if (e.derived && !items.has(e.id)) derived.set(e.id, { id: e.id, type: "edge", derived: true, ...(e.style !== undefined ? { relationship: e.style } : {}), source: e.source, target: e.target, resolved: true });
     } catch { /* the stored items alone are reported */ }
     for (const [id, p] of pinItems(ctx, c.doc, c.sourceOf)) if (p.derived) derived.set(id, p);

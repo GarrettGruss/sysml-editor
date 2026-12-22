@@ -5,7 +5,7 @@
  */
 import { barProblems, type BarResult } from "./bar.js";
 import type { VisibilityCommand } from "../../ui-gestures.js";
-import { ELEMENT_MIME, type ConnectRelation, type DiagramEdit, type EdgePatch, type DiagramMetrics, type IntentFailureReport, type AlignCommand, type ModelIntent, type NodeCommand, type PngTheme, type RelationRow, type TestGesture } from "../../diagram/protocol.js";
+import { ELEMENT_MIME, draggedOf, type ConnectRelation, type DiagramEdit, type Dragged, type EdgePatch, type DiagramMetrics, type IntentFailureReport, type AlignCommand, type ModelIntent, type NodeCommand, type PngTheme, type RelationRow, type TestGesture } from "../../diagram/protocol.js";
 import type { ViewModel, VmNode } from "../../diagram/view-model.js";
 import { CULL_MIN_NODES, culledIds } from "./cull.js";
 import { PAD, absoluteBoxes, boundsOf, countOutsideParent, countOverCompartments, countOverlaps, describeBox, partRows, type Box, type Measure, type Pt } from "./geometry.js";
@@ -68,7 +68,7 @@ export interface RendererCallbacks {
   onHover(id: string | undefined): void;
   onRelink(id: string): void;
   onNodeCommand(command: NodeCommand, id: string | undefined, ids: string[]): void;
-  onDrop(names: string[], at?: { x: number; y: number }): void;
+  onDrop(names: Dragged[], at?: { x: number; y: number }): void;
   onModel(intent: ModelIntent): void;
   suggest(id: string, query: string): Promise<Suggestion[]>;
   /** Open the inside of node `id` (the marker, Enter, the menu); absent: the single selected node. */
@@ -1723,12 +1723,11 @@ export class SvgRenderer implements DiagramRenderer {
     });
   }
 
-  /** The payload of a drop: a JSON array of qualified names, or a single qualified name as text. */
+  /** The payload of a drop: a JSON array of dragged elements, or a single qualified name as text. */
   private handleDrop(raw: string, at?: { x: number; y: number }): void {
-    let names: string[] = [];
+    let names: Dragged[] = [];
     try {
-      const v: unknown = JSON.parse(raw);
-      if (Array.isArray(v)) names = v.filter((x): x is string => typeof x === "string");
+      names = draggedOf(JSON.parse(raw));
     } catch {
       names = raw.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
     }

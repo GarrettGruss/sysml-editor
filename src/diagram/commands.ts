@@ -2,7 +2,7 @@
 import * as vscode from "vscode";
 import { registerCommand } from "../command-events.js";
 import type { Element } from "../shared/model/types.js";
-import type { ModelReader } from "../shared/model/reader.js";
+import { homeElement, missingFrom, projectName, projectOf, readerFor, type ModelReader } from "../shared/model/reader.js";
 import { isLibraryUri } from "../shared/model/library-uri.js";
 import type { ModelNode } from "../tree/tree-model.js";
 import { resolveNode } from "../tree/tree-model.js";
@@ -130,18 +130,25 @@ function elementsOf(deps: DiagramCommandDeps, clicked?: ModelNode, selected?: re
 }
 
 async function pickElement(deps: DiagramCommandDeps, title: string): Promise<Element | undefined> {
-  const items = listElements(readIndex(deps)).map((e) => ({ label: e.name!, description: e.qualifiedName!, detail: e.kind, element: e }));
+  const all = readIndex(deps);
+  // With several projects the project tells equal names apart.
+  const items = listElements(all).map((e) => { const project = projectName(all, e); return { label: e.name!, description: e.qualifiedName!, detail: project === undefined ? e.kind : `${e.kind}, project ${project}`, element: e }; });
   return (await deps.diagrams.ui.pick(items, { title, placeHolder: "Type the name of a model element", matchOnDescription: true }))?.element;
 }
 
 /**
  * Where a diagram of `element` goes by default: beside its source file when that lies inside a workspace
- * folder, otherwise (library element, file outside every folder, non-file source) the first workspace folder.
+ * folder, otherwise (library element, file outside every folder, non-file source) the root of `project`, or without one the first
+ * workspace folder.
  */
-export function diagramTargetFolder(element: Element): { dir: vscode.Uri; folder: vscode.WorkspaceFolder } | undefined {
+export function diagramTargetFolder(element: Element, project?: string): { dir: vscode.Uri; folder: vscode.WorkspaceFolder } | undefined {
   const source = vscode.Uri.parse(element.uri);
   const own = !isLibraryUri(element.uri) && source.scheme === "file" ? vscode.workspace.getWorkspaceFolder(source) : undefined;
   if (own) return { dir: vscode.Uri.joinPath(source, ".."), folder: own };
+  // With several projects it must lie in one that has the element, or it would show nothing (D243).
+  const root = project !== undefined ? vscode.Uri.file(project) : undefined;
+  const holder = root && vscode.workspace.getWorkspaceFolder(root);
+  if (root && holder) return { dir: root, folder: holder };
   const first = vscode.workspace.workspaceFolders?.[0];
   return first && { dir: first.uri, folder: first };
 }
@@ -185,7 +192,7 @@ export async function createAndOpen(deps: DiagramCommandDeps, element: Element, 
     void showWarning("A diagram needs a named element as its root.");
     return undefined;
   }
-  const target = diagramTargetFolder(element);
+  const target = diagramTargetFolder(element, projectOf(readIndex(deps), inside?.origin?.uri ?? element));
   if (!target) {
     void showWarning("Open a folder to create a diagram file.");
     return undefined;
@@ -199,7 +206,7 @@ export async function createAndOpen(deps: DiagramCommandDeps, element: Element, 
   }
   const name = uniqueFileName(defaultDiagramFileName(element.name ?? "diagram"), (n) => taken.has(n));
   const uri = vscode.Uri.joinPath(dir, name);
-  const created: DiagramDocument = createDiagram(readIndex(deps), element, kind, { sourceOf: makeSourceMapper(folder?.uri.toString()), ...(inside ? { inherited: true } : {}) });
+  const created: DiagramDocument = createDiagram(readerFor(readIndex(deps), element), homeElement(readIndex(deps), element), kind, { sourceOf: makeSourceMapper(folder?.uri.toString()), ...(inside ? { inherited: true } : {}) });
   // `sysml.diagram.quickHandles` (default on) sets the quick-handle toggle of a new diagram (#680).
   const doc: DiagramDocument = vscode.workspace.getConfiguration("sysml").get<boolean>("diagram.quickHandles", true) === false ? { ...created, style: { ...created.style, quickHandles: false } } : created;
   if (inside) await deps.diagrams.openNewInside(uri, serializeDiagram(doc), inside.column, inside.origin);
@@ -229,8 +236,8 @@ export async function showInDiagram(deps: DiagramCommandDeps, node?: ModelNode):
  * (after confirming; only the .sysmld file is removed, never the model).
  */
 /** The requirements editor of a package, with one of its requirements selected and in view. */
-async function openTable(scope: string, select: string | undefined): Promise<void> {
-  await vscode.commands.executeCommand("sysml.openRequirementsEditor", { kind: "package", qualifiedName: scope, ...(select !== undefined ? { select } : {}) });
+async function openTable(scope: string, select: string | undefined, project: string | undefined): Promise<void> {
+  await vscode.commands.executeCommand("sysml.openRequirementsEditor", { kind: "package", qualifiedName: scope, ...(project !== undefined ? { project } : {}), ...(select !== undefined ? { select } : {}) });
 }
 
 /** Where `element` is shown, for the Properties view in the sidebar: the same answer as the diagram's Properties panel gives (D198). */
@@ -239,8 +246,8 @@ export function shownPlaces(deps: DiagramCommandDeps, element: Element): ShownIn
 }
 
 /** Open one of those places, with the element selected. */
-export async function openShownPlace(deps: DiagramCommandDeps, place: ShownIn, element: string | undefined): Promise<void> {
-  if (place.kind === "table") return openTable(place.scope, element);
+export async function openShownPlace(deps: DiagramCommandDeps, place: ShownIn, element: Element): Promise<void> {
+  if (place.kind === "table") return openTable(place.scope, element.qualifiedName, projectOf(readIndex(deps), element));
   await deps.diagrams.openAndSelect(vscode.Uri.parse(place.key), [place.itemId]);
 }
 
@@ -258,7 +265,7 @@ export async function shownInList(deps: DiagramCommandDeps, node?: ModelNode, kn
   const h = chosen.hit;
   const action = h.kind === "table" ? "Open" : (await deps.diagrams.ui.pick([{ label: "Open" }, { label: "Delete" }], { title: chosen.label, placeHolder: "Open or delete this diagram" }))?.label;
   if (!action) return;
-  if (h.kind === "table") return openTable(h.scope, element.qualifiedName);
+  if (h.kind === "table") return openTable(h.scope, element.qualifiedName, projectOf(readIndex(deps), element));
   const uri = vscode.Uri.parse(h.key);
   if (action === "Open") return void (await deps.diagrams.openAndSelect(uri, [h.itemId]));
   if (!vscode.workspace.isTrusted) return void showWarning("Deleting a diagram is not available in an untrusted workspace.");
@@ -368,18 +375,18 @@ export async function openLevel(deps: DiagramCommandDeps, doc: { uri: vscode.Uri
  */
 export async function showRelation(deps: DiagramCommandDeps, doc: { uri: vscode.Uri }, qualifiedNames: readonly string[], column: vscode.ViewColumn): Promise<void> {
   await Promise.all([readReady(deps), deps.files.ready]);
-  const index = readIndex(deps);
+  const index = readerFor(readIndex(deps), doc.uri.toString());
   const qualifiedName = qualifiedNames[0]!;
   const elements = qualifiedNames.flatMap((qn) => index.findByQualifiedName(qn).slice(0, 1));
   if (!elements.length) return deps.diagrams.ui.notify(`${qualifiedName} is not in the model.`);
   const here = doc.uri.toString();
   const open = deps.diagrams.openDocuments();
-  const found = elements.map((e) => deps.files.index.showing(e, index, diagramSourceOf, open).filter((h) => h.uri !== here));
+  const found = elements.map((e) => deps.files.index.showing(e, readIndex(deps), diagramSourceOf, open).filter((h) => h.uri !== here));
   const hits = found.find((f) => f.length);
   if (!hits) {
     // A requirement that no other diagram shows is still in the requirements table of its package (D198).
     const table = shownInOthers(index, elements[0]!, []).find((h) => h.kind === "table");
-    return table ? openTable(table.scope, elements[0]!.qualifiedName) : deps.diagrams.ui.notify(`No diagram shows ${qualifiedName}.`);
+    return table ? openTable(table.scope, elements[0]!.qualifiedName, projectOf(readIndex(deps), elements[0]!)) : deps.diagrams.ui.notify(`No diagram shows ${qualifiedName}.`);
   }
   const origin = deps.diagrams.originAt(here, column);
   let hit = found.flat().find((h) => h.uri === origin?.uri);
@@ -398,6 +405,9 @@ export function addToActiveDiagram(deps: DiagramCommandDeps, clicked?: ModelNode
     return;
   }
   const els = elementsOf(deps, clicked, selected);
+  // An element of a project the diagram's project does not depend on is refused with the reason.
+  const why = els.map((e) => missingFrom(readIndex(deps), doc.uri.toString(), e)).find((r) => r !== undefined);
+  if (why !== undefined) return void showWarning(why);
   if (els.length) deps.diagrams.addElementsTo(doc, els);
 }
 
@@ -409,7 +419,10 @@ export function registerDiagramCommands(deps: DiagramCommandDeps): vscode.Dispos
     showRelation: (doc, names, column) => showRelation(deps, doc, names, column),
     shownIn: (_doc, element) => shownInList(deps, undefined, element),
     openShown: async (doc, hit, column) => {
-      if (hit.table !== undefined) return openTable(hit.table, hit.element);
+      if (hit.table !== undefined) {
+        const el = hit.element !== undefined ? readerFor(readIndex(deps), doc.uri.toString()).findByQualifiedName(hit.element)[0] : undefined;
+        return openTable(hit.table, hit.element, projectOf(readIndex(deps), el ?? doc.uri.toString()));
+      }
       if (hit.diagram !== undefined) await deps.diagrams.goUpTo(doc.uri, vscode.Uri.parse(hit.diagram), hit.itemId, column);
     },
     level: (doc, level, next, column) => openLevel(deps, doc, level, next, column),

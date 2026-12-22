@@ -60,7 +60,7 @@ export interface DiagramDescription {
   edges: (DescribedItem & { source: string; target: string; points?: Point[]; /** The stored route no longer joins its end boxes, so the renderer discards (or repairs) it and `points` is not what is drawn. */ routeStale?: boolean; label?: LabelLayout; behavior?: DescribedBehavior })[];
   /** Sequence views: the messages in time order, with the lifelines they run between. Vertical positions are computed, never stored. */
   messages?: { id?: string; name?: string; itemType?: string; from: string; to: string; order: number; unordered: boolean }[];
-  unresolved: { id: string; ref?: string; locator?: ElementLocator }[];
+  unresolved: { id: string; ref?: string; locator?: ElementLocator; /** Set when the element belongs to a project that is not a dependency. */ reason?: string }[];
   /** An Action Flow view with swimlanes on: the lanes, in the order they are drawn, each with its performer's id (or `root`) and the ids of its actions in flow order (add-action-swimlanes D226). */
   lanes?: LaneReport[];
   note?: string;
@@ -145,6 +145,7 @@ export function describeDiagram(doc: DiagramDocument, index: ModelReader, opts: 
     id: i.id,
     ...(i.ref !== undefined ? { ref: i.ref } : {}),
     ...(i.locator !== undefined ? { locator: i.locator } : {}),
+    ...((reason) => (reason !== undefined ? { reason } : {}))(i.ref !== undefined ? index.explainMissing?.(i.ref) : undefined),
   }));
   // The stored `sources` go stale when an element's package moves to another file: report where the shown elements are now.
   const sourceOf = opts.sourceOf ?? makeSourceMapper();

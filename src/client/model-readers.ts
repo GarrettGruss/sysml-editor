@@ -12,7 +12,7 @@
  * Pure: no `vscode` import.
  */
 import type { DocumentState, Element } from "../shared/model/types.js";
-import type { Disposable, ModelChangeEvent, ModelReader, ProjectReaders } from "../shared/model/reader.js";
+import { elementIn, type Disposable, type ModelChangeEvent, type ModelReader, type ProjectReaders } from "../shared/model/reader.js";
 import { isLibraryUri } from "../shared/model/library-uri.js";
 import { ServerIndex, type ServerIndexOptions, type ServerIndexSource } from "./server-index.js";
 
@@ -79,6 +79,7 @@ export class ModelReaders implements ModelReader, ProjectReaders {
     const root = info?.root ?? undefined;
     const { listProjects: _l, rootKey: _r, ...rest } = this.opts;
     const index = new ServerIndex(this.source, { ...rest, ...(root !== undefined ? { project: root } : {}), ...(lib ? { libraryFrom: lib } : {}) });
+    if (this.opts.listProjects && info) index.explainMissing = (qn) => this.explain(qn, index);
     this.subs.push(
       index.onDidChange((e) => {
         if (!this.entries.some((x) => x.index === index)) return; // still loading, not shown yet
@@ -182,10 +183,67 @@ export class ModelReaders implements ModelReader, ProjectReaders {
     return this.entryFor(target).info?.root ?? undefined;
   }
 
+  /** Words for a name that does not resolve in `own` but is an element of another project (D243). */
+  private explain(qn: string, own: ServerIndex): string | undefined {
+    if (own.findByQualifiedName(qn).length > 0) return undefined;
+    const me = this.entries.find((e) => e.index === own);
+    for (const e of this.entries) {
+      if (e.index === own || !e.info) continue;
+      if (e.index.findByQualifiedName(qn).some((x) => !isLibraryUri(x.uri) && this.owned(e.index, x.uri)))
+        return this.notADependency(qn, e, me);
+    }
+    return undefined;
+  }
+
+  /** Why `mine` cannot show `what` of project `other`, and what to do about it. */
+  private notADependency(what: string, other: Entry, mine: Entry | undefined): string {
+    const [a, b] = [this.nameOf(other), mine ? this.nameOf(mine) : "this project"];
+    const said = `${what} belongs to project ${a}, which is not a dependency of ${b}.`;
+    if (!mine) return said;
+    if (other.info?.shared) return `${said} The folder of ${a} has no sysml.toml, so it cannot be one: run \`sysml init\` there first.`;
+    if (mine.info?.shared) return `${said} The folder of ${b} has no sysml.toml, so it has no dependencies: run \`sysml init\` there first.`;
+    // Dependencies must not go round.
+    if (mine.prefix && other.index.uris().some((u) => u.startsWith(mine.prefix!) && this.owned(mine.index, u))) return `${said} It cannot be one, because ${a} depends on ${b}.`;
+    const from = (mine.info?.root ?? "").replace(/\\/g, "/").split("/"), to = (other.info?.root ?? "").replace(/\\/g, "/").split("/");
+    let same = 0;
+    while (same < from.length && same < to.length && from[same] === to[same]) same++;
+    const path = [...from.slice(same).map(() => ".."), ...to.slice(same)].join("/") || ".";
+    const quote = (t: string) => (/^[\w./@+-]+$/.test(t) ? t : `"${t}"`);
+    return `${said} To use it, run \`sysml add ${quote(other.info?.name ?? a)} --path ${quote(path)}\` in the folder of ${b}.`;
+  }
+
+  missingFrom(target: string | { uri: string }, e: Element): string | undefined {
+    if (this.entries.length < 2) return undefined;
+    const [mine, other] = [this.entryFor(target), this.entryFor(e)];
+    if (mine === other || elementIn(mine.index, e)) return undefined;
+    return this.notADependency(e.qualifiedName ?? e.name ?? e.kind, other, mine);
+  }
+
+  /** The name of a project, or its root when another one has the same name. */
+  private nameOf(e: Entry): string {
+    const root = (e.info?.root ?? "").replace(/[\\/]+$/, "");
+    const short = (x: Entry) => x.info?.name ?? ((x.info?.root ?? "").replace(/[\\/]+$/, "").split(/[\\/]/).pop() || "project");
+    return this.entries.filter((x) => short(x) === short(e)).length > 1 && root ? root : short(e);
+  }
+
+  /** The project with this root, or with this name when no other has it (D244). */
+  private entryOf(root: string): Entry | undefined {
+    const r = root.replace(/[\\/]+$/, "");
+    return this.entries.find((e) => typeof e.info?.root === "string" && e.info.root.replace(/[\\/]+$/, "") === r) ?? this.entries.find((e) => e.info && this.nameOf(e) === root);
+  }
+
+  readerForProject(root: string): ServerIndex | undefined {
+    return this.entryOf(root)?.index;
+  }
+
+  projectNameOf(root: string): string | undefined {
+    const e = this.entryOf(root);
+    return e && this.nameOf(e);
+  }
+
   projectName(target: string | { uri: string }): string | undefined {
     if (this.entries.length < 2) return undefined;
-    const { name, root } = this.entryFor(target).info ?? { name: null, root: null };
-    return (name !== null && this.entries.filter((e) => e.info?.name === name).length === 1 ? name : root) ?? undefined;
+    return this.nameOf(this.entryFor(target));
   }
 
   /** Every index, to ask each one (a change of a file reaches every model that holds it). */
