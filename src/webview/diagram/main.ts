@@ -8,6 +8,7 @@ import { FONT_FAMILY, FONT_SIZE, SMALL_SIZE, type Measure, type TextStyle } from
 import { layoutDiagram, type ElkLike } from "./layout.js";
 import { layoutSelection } from "./selection-layout.js";
 import { showMenu } from "./menu.js";
+import { renderStrip } from "./path-strip.js";
 import type { VisibilityCommand } from "../../ui-gestures.js";
 import { SvgRenderer, type View } from "./renderer.js";
 import { hopsEnabled, setHopsEnabled } from "./crossings.js";
@@ -36,6 +37,30 @@ let generation: number | undefined;
 /** The last `inside` message of the host (path, markers, Go Up, unsaved); the strip and the markers draw from it. */
 let insideState: Extract<HostToWebview, { type: "inside" }> | undefined;
 
+/** The strip above the canvas: path, Go Up, Open Inside and the unsaved notice. The canvas, toolbar and panels start below it (`--strip-h`). */
+const strip = document.createElement("div");
+strip.className = "drill-strip";
+strip.hidden = true;
+document.body.append(strip);
+let stripKey = "";
+function refreshStrip(): void {
+  if (!insideState) return;
+  const canOpenInside = renderer.singleNode() !== undefined;
+  const key = JSON.stringify([insideState, canOpenInside]);
+  if (key === stripKey) return;
+  stripKey = key;
+  const had = strip.contains(document.activeElement);
+  renderStrip(strip, { state: insideState, canOpenInside }, {
+    openLevel: (index) => post({ type: "openLevel", index }),
+    goUp: () => post({ type: "goUp" }),
+    openInside: () => post({ type: "openInside" }),
+    save: () => post({ type: "saveDiagram" }),
+  });
+  strip.hidden = false;
+  document.documentElement.style.setProperty("--strip-h", `${strip.offsetHeight}px`);
+  if (had && !strip.contains(document.activeElement)) (document.querySelector("svg.diagram") as SVGElement | null)?.focus({ preventScroll: true });
+}
+
 const ctx = document.createElement("canvas").getContext("2d")!;
 const measure: Measure = (text: string, style: TextStyle) => {
   const size = style === "small" ? SMALL_SIZE : FONT_SIZE;
@@ -49,7 +74,9 @@ let lastCrossings: string | undefined;
 const renderer = new SvgRenderer(document.body, measure, {
   onView: (view) => vscode.setState({ ...vscode.getState(), view }),
   onEdit: (edit: DiagramEdit) => post({ type: "edit", edit, ...(generation !== undefined ? { generation } : {}) }),
-  onSelection: (ids) => post({ type: "selection", ids }),
+  onSelection: (ids) => { post({ type: "selection", ids }); refreshStrip(); },
+  onOpenInside: (id) => post({ type: "openInside", ...(id !== undefined ? { id } : {}) }),
+  onGoUp: () => post({ type: "goUp" }),
   onHover: (id) => hoverReport(id),
   onRelink: (id) => post({ type: "relink", id }),
   onNodeCommand: (command, id, ids) => post({ type: "nodeCommand", command, ...(id !== undefined ? { id } : {}), ids }),
@@ -270,17 +297,18 @@ function styledCopy(src: Element): Element {
 function windowSvg(theme: PngTheme): { svg: string; width: number; height: number } {
   const W = window.innerWidth;
   const H = window.innerHeight;
-  const inner = renderer.toSvgString(theme);
+  const inner = renderer.toSvgString(theme, { markers: true });
   const m = /width="(\d+)" height="(\d+)"/.exec(inner);
   const dw = Number(m?.[1] ?? 800);
   const dh = Number(m?.[2] ?? 600);
   const left = 150;
   const right = 270;
-  const top = 64;
+  const stripH = strip.hidden ? 0 : strip.offsetHeight;
+  const top = 64 + stripH;
   const k = Math.min(1, (W - left - right - 20) / dw, (H - top - 10) / dh);
   const nested = inner.replace(/width="\d+" height="\d+"/, `x="${left + 10}" y="${top}" width="${Math.round(dw * k)}" height="${Math.round(dh * k)}"`);
   let panels = "";
-  for (const sel of [".toolbar", ".palette", ".props", ".quick-bar", ".inline-wrap", ".ctx-menu", "[data-testid=tutor-spotlight]", "[data-testid=tutor-callout]"]) {
+  for (const sel of [".drill-strip", ".toolbar", ".palette", ".props", ".quick-bar", ".inline-wrap", ".ctx-menu", "[data-testid=tutor-spotlight]", "[data-testid=tutor-callout]"]) {
     const e = document.querySelector(sel);
     if (!e) continue;
     const r = e.getBoundingClientRect();
@@ -384,11 +412,12 @@ window.addEventListener("message", (ev: MessageEvent<HostToWebview>) => {
       }).catch(fail);
       break;
     case "select":
-      queue = queue.then(() => renderer.select(m.ids, m.reveal === true, m.focus === true)).catch(fail);
+      queue = queue.then(() => { renderer.select(m.ids, m.reveal === true, m.focus === true); refreshStrip(); }).catch(fail);
       break;
     case "inside":
-      // The strip, the markers and the node menu read this (next groups); only kept here.
       insideState = m;
+      renderer.setInside(m.markers, m.canGoUp);
+      refreshStrip();
       break;
     case "typeSuggestionsResult":
       suggestions.get(m.requestId)?.(m.items);

@@ -26,15 +26,15 @@ Files: `src/diagram/commands.ts`, `src/diagram/diagram-editor.ts`, new `src/diag
 
 ## 5. Keys, node menu and marker (webview)
 Files: `src/webview/diagram/{renderer,main,menu}.ts`, `src/webview/diagram/diagram.css`, new `src/webview/diagram/marker.ts` (+ test), `src/diagram/protocol.ts`, `src/diagram/diagram-editor.ts` (new message cases only)
-- [ ] 5.1 Enter and Shift+Enter with the guards of D184
-- [ ] 5.2 Node menu: Open Inside first, Go Up, Shown In…; key labels and disabled items in `menu.ts`
-- [ ] 5.3 Marker in the overlay layer (D187); tests that `toSvgString("light")` and the Markdown preview have none
+- [x] 5.1 Enter and Shift+Enter with the guards of D184
+- [x] 5.2 Node menu: Open Inside first, Go Up, Shown In…; key labels and disabled items in `menu.ts`
+- [x] 5.3 Marker in the overlay layer (D187); tests that `toSvgString("light")` and the Markdown preview have none
 
 ## 6. Strip above the canvas (webview)
 Files: `src/webview/diagram/main.ts`, new `src/webview/diagram/path-strip.ts` (+ test), `src/webview/diagram/diagram.css`, `src/diagram/protocol.ts`, `src/diagram/diagram-editor.ts` (new message cases only)
-- [ ] 6.1 Path as a `nav`, Go Up and Open Inside buttons (D185); the canvas, toolbar and panels start below the strip
-- [ ] 6.2 Unsaved notice with Save (D183)
-- [ ] 6.3 The editor screenshot (`windowSvg`) includes the strip, the notice and the markers; the image exports do not
+- [x] 6.1 Path as a `nav`, Go Up and Open Inside buttons (D185); the canvas, toolbar and panels start below the strip
+- [x] 6.2 Unsaved notice with Save (D183)
+- [x] 6.3 The editor screenshot (`windowSvg`) includes the strip, the notice and the markers; the image exports do not
 
 ## 7. Properties: Inside, Connected to and Flows
 Files: `src/webview/diagram/tools.ts`, `src/diagram/protocol.ts`, `src/diagram/diagram-editor.ts`, new `src/diagram/connections.ts` (+ test; uses `relatedElements` of `src/diagram/related.ts`)

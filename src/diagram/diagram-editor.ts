@@ -248,7 +248,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   /** The diagram files, for what is inside an element (set by the extension): the index and its change event (D187). */
   drillFiles?: { readonly index: DiagramFileIndex; readonly ready: Promise<void>; readonly onDidChange: vscode.Event<void> };
   /** Open Inside and Go Up for a diagram, for the messages of its webview; set where the commands are registered. */
-  drill?: { openInside(doc: SysmlDiagramDocument, nodeId?: string): Promise<void>; goUp(doc: SysmlDiagramDocument): Promise<void>; level(doc: SysmlDiagramDocument, level: PathLevel, next: PathLevel | undefined): Promise<void> };
+  drill?: { openInside(doc: SysmlDiagramDocument, nodeId?: string): Promise<void>; goUp(doc: SysmlDiagramDocument): Promise<void>; shownIn(doc: SysmlDiagramDocument, element: Element): Promise<void>; level(doc: SysmlDiagramDocument, level: PathLevel, next: PathLevel | undefined): Promise<void> };
   private readonly insideTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
   /** What the diagrams read: the server's model. */
@@ -606,6 +606,9 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         break;
       case "goUp":
         void this.drill?.goUp(doc).catch((e) => this.fail("Go Up", e));
+        break;
+      case "saveDiagram":
+        void this.saveCustomDocument(doc).then(() => this.scheduleInside(doc)).catch((e) => this.fail("Save", e));
         break;
       case "openLevel":
         void this.openLevel(doc, p, m.index).catch((e) => this.fail("Open", e));
@@ -1318,6 +1321,11 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         const r = await actions.report(await actions.service.nest(t, owner, origin), "Moved");
         if (!r.ok) this.notice(doc, r.reason);
         this.rerender(doc);
+        return;
+      }
+      case "shownIn": {
+        const t = this.targetOf(doc, intent.id);
+        if (t) await this.drill?.shownIn(doc, t.element);
         return;
       }
       case "goToDefinition": {

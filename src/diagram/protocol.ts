@@ -108,6 +108,8 @@ export type ModelIntent =
   | { kind: "rename"; id: string; name: string }
   | { kind: "setProperties"; id: string; changes: PropertyChanges }
   | { kind: "goToDefinition"; id: string }
+  /** "Shown In…" for node `id`: the same list as in the model tree (D184). */
+  | { kind: "shownIn"; id: string }
   /** Nest by dropping (D33): move the declaration of node `id` into the element of node `targetId` (the diagram's root when absent). */
   | { kind: "nest"; id: string; targetId?: string };
 
@@ -308,6 +310,8 @@ export type WebviewToHost =
    */
   | { type: "openInside"; id?: string }
   | { type: "goUp" }
+  /** The Save button of the unsaved notice: the normal save of this diagram (D183). */
+  | { type: "saveDiagram" }
   | { type: "openLevel"; index: number }
   /** The first drawing is done: layout and render times in ms (webview clock). */
   | { type: "rendered"; layoutMs: number; renderMs: number }

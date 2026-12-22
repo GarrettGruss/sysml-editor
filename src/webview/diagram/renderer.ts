@@ -21,7 +21,8 @@ import type { LayoutResult } from "./layout.js";
 import { checkEdges, crossingPairs } from "./metrics.js";
 import { snapPointsOf } from "./snap.js";
 import type { EdgeSnaps } from "../../shared/diagram-format.js";
-import { compartmentLabel, relatePair, showMenu, type MenuItem } from "./menu.js";
+import { compartmentLabel, drillItems, relatePair, showMenu, type MenuItem } from "./menu.js";
+import { markerAt, markerSvg, type MarkerSpec } from "./marker.js";
 import { labelHit, layoutAt, moveBox, resizeBox, toggleWrap, type LabelLayout } from "./labels.js";
 import { addBend, adjustRoute, staleRoute, moveEndToSnap, dragBend, dragSegment, isHorizontal, routeHandleAt, keepSnapPoints, segmentAt, snapRouteEnds } from "./route-edit.js";
 import { clean, pickEdge, routeFits, type Side } from "./routing.js";
@@ -39,7 +40,7 @@ export interface DiagramRenderer {
   render(viewModel: ViewModel, layout: LayoutResult): void;
   getMetrics(): Metrics;
   /** Standalone SVG in a fixed theme, without editor chrome (`light`), or the editor appearance with selection (`editor-dark`). */
-  toSvgString(theme: PngTheme): string;
+  toSvgString(theme: PngTheme, o?: { markers?: boolean }): string;
 }
 
 import { centreOn, findKeyAction, findMatches, findStatus, stepMatch } from "./find.js";
@@ -60,6 +61,9 @@ export interface RendererCallbacks {
   onModel(intent: ModelIntent): void;
   suggest(id: string, query: string): Promise<Suggestion[]>;
   /** Whether a name is free for a new or renamed element, and the default name of the kind. */
+  /** Open the inside of node `id` (the marker, Enter, the menu); absent: the single selected node. */
+  onOpenInside(id?: string): void;
+  onGoUp(): void;
   checkName(req: { name: string; kind?: string; ownerId?: string; siblingOf?: string; rename?: boolean }): Promise<{ problem?: string; suggested?: string }>;
 }
 
@@ -104,6 +108,10 @@ export class SvgRenderer implements DiagramRenderer {
   /** A line drawn from a handle: its route leaves from this side once the host has written it. */
   private pendingSide?: { source: string; target: string; side: Side };
   private readonly tip: HTMLElement;
+  /** Ids of the nodes that have a diagram of their own and whether Go Up has a parent (the `inside` message, D187). */
+  private markerIds = new Set<string>();
+  private canGoUp = false;
+  private markerK = 1;
   private lastPoint: Pt = { x: 0, y: 0 };
   /** An edge (succession, transition, message) selected by a click on it; edges are not part of the node selection. */
   private selectedEdge?: string;
@@ -695,13 +703,67 @@ export class SvgRenderer implements DiagramRenderer {
 
   private repaintOverlay(): void {
     const { boxes, handles } = this.selectionBoxes();
-    this.overlay.innerHTML = overlaySvg(boxes, handles, this.band, {}, this.view.k) + this.edgeHandles({}) + this.connectOverlay({}) + this.dropFeedbackSvg() + this.dropHighlight() + this.guidesSvg() + this.lassoOverlay() + this.snapPointsSvg() + this.rowOverlay();
+    this.overlay.innerHTML = overlaySvg(boxes, handles, this.band, {}, this.view.k) + this.edgeHandles({}) + this.connectOverlay({}) + this.dropFeedbackSvg() + this.dropHighlight() + this.guidesSvg() + this.lassoOverlay() + this.snapPointsSvg() + this.rowOverlay() + markerSvg(this.markerSpecs(), this.view.k);
     // The drawing's `selected` flags follow the selection.
     for (const g of this.world.querySelectorAll<SVGGElement>("g[data-node]")) {
+      this.markNode(g);
       const on = this.ia.selection.includes(g.getAttribute("data-node") ?? "");
       if (on) { g.setAttribute("data-selected", "true"); g.setAttribute("aria-current", "true"); }
       else { g.removeAttribute("data-selected"); g.removeAttribute("aria-current"); }
     }
+  }
+
+  /**
+   * Enter opens the inside of the one selected node, Shift+Enter goes up (D184). Not while an inline editor, a quick bar, a connection or a palette tool
+   * is active; a held key moves one level only. The key is consumed (VS Code still gets keys after `preventDefault`) only when it acts or is a repeat of one that did.
+   */
+  private drillKey(e: KeyboardEvent): boolean {
+    if (this.editor || this.frameEditor || this.quick || this.cg || this.tool || this.lasso || this.rg) return false;
+    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return false;
+    if (document.querySelector(".ctx-menu")) return false;
+    const act = e.shiftKey ? (this.canGoUp ? () => this.cb.onGoUp() : undefined) : (() => { const id = this.singleNode(); return id !== undefined ? () => this.cb.onOpenInside(id) : undefined; })();
+    if (!act) return false;
+    e.preventDefault();
+    e.stopPropagation();
+    if (!e.repeat) act();
+    return true;
+  }
+
+  /** The nodes that show a marker, with their boxes. */
+  private markerSpecs(): MarkerSpec[] {
+    if (!this.vm || !this.markerIds.size) return [];
+    const out: MarkerSpec[] = [];
+    for (const n of this.vm.nodes) {
+      const box = this.markerIds.has(n.id) && n.shape !== "port" ? this.scene.get(n.id)?.abs : undefined;
+      if (box) out.push({ id: n.id, name: n.props?.name ?? n.label, box });
+    }
+    return out;
+  }
+
+  /** DOM only (exports are built from the view model): the node says it has a diagram, and its pin mark leaves room for the marker. */
+  private markNode(g: SVGGElement): void {
+    const id = g.getAttribute("data-node") ?? "";
+    const has = this.markerIds.has(id);
+    const label = g.getAttribute("aria-label") ?? "";
+    const suffix = ", has a diagram";
+    if (has && !label.endsWith(suffix)) g.setAttribute("aria-label", label + suffix);
+    else if (!has && label.endsWith(suffix)) g.setAttribute("aria-label", label.slice(0, -suffix.length));
+    const pin = g.querySelector<SVGGElement>(":scope > g[data-pinned]");
+    if (pin) { if (has) pin.setAttribute("transform", `translate(${-(20 / this.view.k)} 0)`); else pin.removeAttribute("transform"); }
+  }
+
+  /** The `inside` message: markers and whether Go Up has a parent. The drawing is not redone, only the overlay. */
+  setInside(markers: readonly string[], canGoUp: boolean): void {
+    this.markerIds = new Set(markers);
+    this.markerK = this.view.k;
+    this.canGoUp = canGoUp;
+    this.repaintOverlay();
+  }
+
+  /** The single selected node (not a line, frame part or row), or undefined. */
+  singleNode(): string | undefined {
+    if (this.ia.selection.length !== 1 || this.selectedEdge !== undefined || this.lassoEdges.size || this.selectedFrame !== undefined || this.selectedRow !== undefined) return undefined;
+    return this.ia.selection[0];
   }
 
   /** The snap points of the end nodes of a line whose route is being dragged (D146). */
@@ -811,6 +873,8 @@ export class SvgRenderer implements DiagramRenderer {
     const t = `translate(${x} ${y}) scale(${k})`;
     this.world.setAttribute("transform", t);
     this.overlay.setAttribute("transform", t);
+    // Markers keep their screen size: draw them again when the zoom changed.
+    if (this.markerIds.size && this.markerK !== k) { this.markerK = k; this.repaintOverlay(); }
     this.cull();
     this.placeEditor();
   }
@@ -1063,6 +1127,12 @@ export class SvgRenderer implements DiagramRenderer {
         this.toolClick(this.toInput(e));
         return;
       }
+      const mk = e.button === 0 ? markerAt(this.markerSpecs(), this.toInput(e), this.view.k) : undefined;
+      if (mk !== undefined) {
+        e.stopPropagation();
+        this.cb.onOpenInside(mk);
+        return;
+      }
       const fpart = e.button === 0 ? this.framePartOf(e.target) : undefined;
       if (fpart !== undefined) {
         const t = performance.now(), again = this.lastFramePress && this.lastFramePress.part === fpart && t - this.lastFramePress.t < 500;
@@ -1187,6 +1257,7 @@ export class SvgRenderer implements DiagramRenderer {
       if (e.key === "Escape" && this.cancelLineGesture()) { e.preventDefault(); return; }
       if (e.key === "Escape" && !this.tool && this.selectedEdge !== undefined) { this.selectedEdge = undefined; this.repaint(); this.tools.setSelection(this.vm, this.ia.selection); }
       if (e.key === "Escape" && this.tool) { this.setTool(undefined); e.preventDefault(); return; }
+      if (e.key === "Enter" && !e.ctrlKey && !e.metaKey && !e.altKey && this.drillKey(e)) return;
       if (e.altKey && e.key === "Delete" && !this.editor && !(e.target instanceof HTMLInputElement) && !(e.target instanceof HTMLTextAreaElement)) {
         const ids = this.selectedEdge !== undefined ? [this.selectedEdge] : [...this.ia.selection];
         if (ids.length) this.cb.onModel({ kind: "deleteFromModel", ids, impact: true });
@@ -1288,7 +1359,8 @@ export class SvgRenderer implements DiagramRenderer {
     const editable = n.resolved && n.props !== undefined && n.props.locked === undefined;
     const sel = this.ia.selection;
     const several = sel.length > 1 && sel.includes(id);
-    const items: { label: string; action: MenuAction; checked?: boolean }[] = [
+    const items: MenuItem<MenuAction>[] = [
+      ...drillItems(this.canGoUp, n.resolved),
       ...(editable ? [{ label: "Rename", action: "rename" as const }] : []),
       ...(editable && DOC_SHAPES.has(n.shape) ? [{ label: n.props?.documentation ? "Edit Description" : "Add Description", action: "description" as const }] : []),
       ...(n.resolved ? [{ label: "Go to Definition", action: "goto" as const }] : []),
@@ -1367,7 +1439,10 @@ export class SvgRenderer implements DiagramRenderer {
       this.cb.onNodeCommand(action as NodeCommand, id, this.ia.selection.includes(id) ? [...this.ia.selection] : [id]);
       return;
     }
-    if (action === "rename") this.openEditor(id);
+    if (action === "openInside") this.cb.onOpenInside(id);
+    else if (action === "goUp") { if (this.canGoUp) this.cb.onGoUp(); }
+    else if (action === "shownIn") this.cb.onModel({ kind: "shownIn", id });
+    else if (action === "rename") this.openEditor(id);
     else if (action === "description") this.openDocEditor(id);
     else if (action === "goto") this.cb.onModel({ kind: "goToDefinition", id });
     else if (action === "redefine") this.cb.onModel({ kind: "redefine", id });
@@ -2474,7 +2549,7 @@ export class SvgRenderer implements DiagramRenderer {
     return { ...(ghost ? { ghost } : {}), quickBar: this.quick ? this.quick.items : [], ...this.quickAnchor(), connectHandles: this.overlay.querySelectorAll("[data-connect-handle]").length, reconnectHandles: this.overlay.querySelectorAll("[data-reconnect-handle]").length };
   }
 
-  toSvgString(theme: PngTheme): string {
+  toSvgString(theme: PngTheme, o: { markers?: boolean } = {}): string {
     if (!this.vm) return "";
     const palette = theme === "editor-dark" ? DARK_PALETTE : LIGHT_PALETTE;
     const rel = this.currentRel();
@@ -2483,6 +2558,8 @@ export class SvgRenderer implements DiagramRenderer {
       const { boxes, handles } = this.selectionBoxes();
       r.content += overlaySvg(boxes, handles, undefined, { palette }) + this.edgeHandles({ palette }) + this.connectOverlay({ palette });
     }
+    // The markers are part of what the editor shows, not of the diagram: only the editor screenshot asks for them.
+    if (o.markers) r.content += markerSvg(this.markerSpecs(), 1, palette);
     return wrapStandalone(r, { palette }).svg;
   }
 
@@ -2536,7 +2613,7 @@ const ALIGN_ITEMS: { label: string; action: AlignCommand }[] = [
 ];
 const isAlign = (a: string): a is AlignCommand => a in ALIGN_BY_COMMAND;
 const FREE_DIAGRAMS = new Set(["general", "interconnection", "requirements"]);
-type MenuAction = "resetPosition" | "duplicate" | "redefine" | "addItem" | "setDirection" | "addTransition" | `stateAction:${string}` | "relate" | "remove" | "relink" | "deleteModel" | "rename" | "goto" | "description" | NodeCommand | `compartment:${string}` | AlignCommand;
+type MenuAction = "resetPosition" | "duplicate" | "redefine" | "addItem" | "setDirection" | "addTransition" | `stateAction:${string}` | "relate" | "remove" | "relink" | "deleteModel" | "rename" | "goto" | "openInside" | "goUp" | "shownIn" | "description" | NodeCommand | `compartment:${string}` | AlignCommand;
 
 /** `light`, `dark` or `hc`, from the classes VS Code puts on the webview body. */
 function themeOf(): string {

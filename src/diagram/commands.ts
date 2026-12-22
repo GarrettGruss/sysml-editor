@@ -219,9 +219,9 @@ export async function showInDiagram(deps: DiagramCommandDeps, node?: ModelNode):
  * "Shown In...": the diagrams and requirements tables that show the element; open one, or delete a diagram
  * (after confirming; only the .sysmld file is removed, never the model).
  */
-export async function shownInList(deps: DiagramCommandDeps, node?: ModelNode): Promise<void> {
+export async function shownInList(deps: DiagramCommandDeps, node?: ModelNode, known?: Element): Promise<void> {
   await Promise.all([readReady(deps), deps.files.ready]);
-  const element = node ? resolveNode(readIndex(deps), node) : await pickElement(deps, "Shown In");
+  const element = known ?? (node ? resolveNode(readIndex(deps), node) : await pickElement(deps, "Shown In"));
   if (!element) return;
   const sourceOf = (uri: string) => makeSourceMapper(vscode.workspace.getWorkspaceFolder(vscode.Uri.parse(uri))?.uri.toString());
   const hits = shownIn(readIndex(deps), element, deps.files.index.entries(sourceOf, deps.diagrams.openDocuments()));
@@ -345,6 +345,7 @@ export function registerDiagramCommands(deps: DiagramCommandDeps): vscode.Dispos
   deps.diagrams.drill = {
     openInside: (doc, id) => openInside(deps, undefined, doc, id),
     goUp: (doc) => goUp(deps, doc),
+    shownIn: (_doc, element) => shownInList(deps, undefined, element),
     level: (doc, level, next) => openLevel(deps, doc, level, next),
   };
   deps.diagrams.drillFiles = deps.files;
