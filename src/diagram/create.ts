@@ -1,5 +1,5 @@
 /** Creating diagrams from the model and adding elements to them. No `vscode` import. */
-import { analyze, interactionOf, isActionNode, isActionLike, isStateKind, isStateNode, ownsMessages, syntheticMembers, isVirtualKind, type SharedEnd } from "../shared/model/behavior.js";
+import { analyze, interactionOf, isActionNode, isPerformerKind, isActionLike, isStateKind, isStateNode, ownsMessages, syntheticMembers, isVirtualKind, type SharedEnd } from "../shared/model/behavior.js";
 import { isLibraryUri } from "../shared/model/library-uri.js";
 import { type Element } from "../shared/model/types.js";
 import { type ModelReader } from "../shared/model/reader.js";
@@ -73,6 +73,20 @@ export function rootProblem(kind: DiagramKind, element: Element): string | undef
 }
 
 /** Behaviour views: the root and what it owns, recursively, as nested nodes, then the successions, flows, transitions or messages. */
+/**
+ * The steps the part usages owned by `owner` perform, at any depth of part usages: they belong to the flow of the action (#1009).
+ * A part the owner does not own is not looked at, so its steps stay outside the root (#975). The twin of `performed_steps` in the Rust core.
+ */
+export function performedSteps(owner: Element, depth = 0): Element[] {
+  const out: Element[] = [];
+  if (depth > 8) return out;
+  for (const m of owner.members) {
+    if (!(m.isUsage && isPerformerKind(m.kind) && m.name !== undefined)) continue;
+    out.push(...m.members.filter(isActionNode), ...performedSteps(m, depth + 1));
+  }
+  return out;
+}
+
 function createBehavior(doc0: DiagramDocument, index: ModelReader, root: Element, kind: DiagramKind, sourceOf: SourceMapper, inherited: Inherited = NOTHING_INHERITED): DiagramDocument {
   let doc = doc0;
   const rootId = doc.nodes[0]!.id;
@@ -81,7 +95,8 @@ function createBehavior(doc0: DiagramDocument, index: ModelReader, root: Element
   const addTree = (el: Element, id: string, depth: number): void => {
     containers.push(el);
     const inheritedHere = el === root ? inherited.members.filter(shown) : [];
-    for (const m of [...el.members.filter(shown), ...inheritedHere]) {
+    const performed = kind === "actionFlow" ? performedSteps(el) : [];
+    for (const m of [...el.members.filter(shown), ...performed, ...inheritedHere]) {
       const r = addElement(doc, index, m, id, { sourceOf });
       doc = r.doc;
       if (r.id && depth < 8 && m.members.some(shown)) addTree(m, r.id, depth + 1);
@@ -187,7 +202,8 @@ export function createDiagram(index: ModelReader, rootOrName: string | Element, 
   if (kind === "actionFlow" || kind === "stateTransition") {
     doc = createBehavior(doc, index, root, kind, sourceOf, inherited);
     // Given elements outside the root (a feature of a part definition the root's steps name): placed as an add does.
-    const outside = [...(allow ?? [])].map((q) => index.findByQualifiedName(q)[0]).filter((e): e is Element => !!e && e !== root && !isRelationship(e) && !isLibraryUri(e.uri));
+    const performed = kind === "actionFlow" ? new Set(performedSteps(root)) : new Set<Element>();
+    const outside = [...(allow ?? [])].map((q) => index.findByQualifiedName(q)[0]).filter((e): e is Element => !!e && e !== root && !performed.has(e) && !isRelationship(e) && !isLibraryUri(e.uri));
     return outside.length ? addElements(doc, index, outside, { sourceOf, nest: true, lines: "all" }).doc : doc;
   }
   if (kind === "sequence") return createSequence(doc, index, root, sourceOf);
@@ -477,7 +493,7 @@ export type AddLines = "all" | { extra?: readonly string[] };
 /** The kinds of line a view draws when an element is added to it, besides those it shows already. */
 export function mainLines(kind: DiagramKind): readonly string[] {
   switch (kind) {
-    case "actionFlow": return ["succession", "flow"];
+    case "actionFlow": return ["succession", "flow", "succession-flow"];
     case "stateTransition": return ["transition"];
     case "sequence": return ["message"];
     case "requirements": return ["satisfy", "verify", "derivation"];

@@ -31,6 +31,8 @@ const ACTION_NODE_KINDS = new Set(["action", "perform", "send", "accept", "assig
 export const CONTROL_KINDS = ["fork", "join", "decide", "merge"] as const;
 const OCCURRENCE_PART_KINDS = new Set(["part", "ref part", "item", "ref item", "individual", "event occurrence"]);
 
+/** The kinds of usage that perform actions: the performer of a lane. */
+export const isPerformerKind = (kind: string): boolean => /(^|\s)(part|item|actor|occurrence|individual)$/.test(kind);
 export const isActionNode = (e: Element): boolean => ACTION_NODE_KINDS.has(e.kind) && e.isUsage;
 export const isControlNode = (e: Element): boolean => (CONTROL_KINDS as readonly string[]).includes(e.kind);
 export const isStateKind = (kind: string): boolean => kind === "state" || kind === "state def" || kind.endsWith(" state");
@@ -345,6 +347,17 @@ export function analyze(index: ModelReader, owner: Element): Analysis {
         const name = unq(part);
         cur = cur.members.find((x) => x.name === name && x.kind !== "import") ?? cur.members.find((x) => x.shortName === name);
         if (!cur) return byChain();
+      } else {
+        // A flow end through the parts that perform the steps (`from user.press to host.save`) is the step (#1009).
+        let c: Element = cur;
+        for (const part of segs.slice(1)) {
+          if (!(c.isUsage && isPerformerKind(c.kind))) break;
+          const name = unq(part);
+          const next = c.members.find((x) => x.name === name && x.kind !== "import");
+          if (!next) break;
+          c = next;
+          if (isActionNode(c)) return c;
+        }
       }
       return cur;
     }
@@ -415,15 +428,17 @@ export function analyze(index: ModelReader, owner: Element): Analysis {
       }
       continue;
     }
-    if (m.kind === "flow") {
+    // A message between the steps of an action is drawn as a flow between them (#1009).
+    if (m.kind === "flow" || m.kind === "succession flow" || (m.kind === "message" && isActionLike(owner))) {
       const ends = m.ends;
       if (ends.length >= 2) {
         const f: FlowInfo = { statement: m, sourceText: ends[0]!, targetText: ends[ends.length - 1]! };
         const s = endEl(f.sourceText), t = endEl(f.targetText);
+        if (m.kind === "message" && !(s && t && isActionNode(s) && isActionNode(t))) continue;
         if (s) f.source = s;
         if (t) f.target = t;
-        const ofm = /\bflow\s+(?:[\w']+\s+)?of\s+(?:[\w']+\s*:\s*)?([\w':.]+)/.exec(slice(m));
-        if (ofm) f.item = ofm[1]!;
+        const ofm = /\b(?:flow|message)\s+(?:[\w']+\s+)?of\s+(?:[\w']+\s*:\s*)?([\w':.]+)/.exec(slice(m));
+        if (ofm) f.item = ofm[1]!.replace(/^:+/, "");
         out.flows.push(f);
       }
       continue;

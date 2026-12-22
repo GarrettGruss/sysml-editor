@@ -10,7 +10,7 @@ const SHAPE_LABELS: Record<string, string> = {
 };
 const EDGE_LABELS: Record<EdgeStyle, string> = {
   composition: "Composition", specialization: "Specialization", typing: "Typing", connection: "Connection", satisfy: "Satisfy", verify: "Verify", derivation: "Derivation",
-  generic: "Relationship", succession: "Succession", flow: "Flow", transition: "Transition", message: "Message", include: "Include", association: "Association", dependency: "Dependency",
+  generic: "Relationship", succession: "Succession", flow: "Flow", "succession-flow": "Succession flow", transition: "Transition", message: "Message", include: "Include", association: "Association", dependency: "Dependency",
   interface: "Interface", binding: "Binding", allocation: "Allocation", subsetting: "Subsetting", redefinition: "Redefinition", variant: "Variant", portion: "Time slice or snapshot",
 };
 

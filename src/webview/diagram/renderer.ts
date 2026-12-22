@@ -2837,7 +2837,7 @@ export class SvgRenderer implements DiagramRenderer {
   /** Whether the line has handles at its ends: successions, transitions and item flows of the model, not derived or implied ones. */
   private reconnectable(id: string): boolean {
     const e = this.vm?.edges.find((x) => x.id === id);
-    return !!e && e.resolved && !e.derived && !e.fixed && !e.implied && !e.locked && (e.style === "succession" || e.style === "transition" || e.style === "flow") && (this.drawn.routes.get(id)?.length ?? 0) >= 2;
+    return !!e && e.resolved && !e.derived && !e.fixed && !e.implied && !e.locked && (e.style === "succession" || e.style === "transition" || e.style === "flow" || e.style === "succession-flow") && (this.drawn.routes.get(id)?.length ?? 0) >= 2;
   }
 
   private reconnectEndAt(p: Pt): "source" | "target" | undefined {

@@ -78,9 +78,9 @@ function behaviorOf(index: ModelReader, el: Element): DescribedBehavior | undefi
     const t = analyze(index, owner).transitions.find((x) => x.statement === el);
     return t ? { type: "transition", ...(t.trigger !== undefined ? { trigger: t.trigger } : {}), ...(t.guard !== undefined ? { guard: t.guard } : {}), ...(t.effect !== undefined ? { effect: t.effect } : {}) } : undefined;
   }
-  if (el.kind === "flow") {
+  if (el.kind === "flow" || el.kind === "succession flow") {
     const f = analyze(index, owner).flows.find((x) => x.statement === el);
-    return f ? { type: "flow", ...(f.item !== undefined ? { item: f.item } : {}), from: f.sourceText, to: f.targetText } : undefined;
+    return f ? { type: el.kind === "flow" ? "flow" : "succession flow", ...(f.item !== undefined ? { item: f.item } : {}), from: f.sourceText, to: f.targetText } : undefined;
   }
   if (el.kind === "message") {
     const m = interactionOf(index, owner).messages.find((x) => x.statement === el);

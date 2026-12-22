@@ -324,7 +324,7 @@ function drawEdge(e: VmEdge, pts: Pt[], o: SvgOptions, label: Box | undefined, l
     // An interface usage ends in small filled squares, a binding connector in filled dots.
     case "interface": { const sq = (p: Pt) => `<rect x="${f(p.x - 3)}" y="${f(p.y - 3)}" width="6" height="6"${paint(o, "edge", roleLine)}/>`; g += sq(first) + sq(last); break; }
     case "binding": { const dot = (p: Pt) => `<circle cx="${f(p.x)}" cy="${f(p.y)}" r="3"${paint(o, "edge", roleLine)}/>`; g += dot(first) + dot(last); break; }
-    case "typing": case "dependency": case "satisfy": case "verify": case "derivation": case "succession": case "transition": case "flow": case "include": case "allocation": case "subsetting": case "redefinition": {
+    case "typing": case "dependency": case "satisfy": case "verify": case "derivation": case "succession": case "succession-flow": case "transition": case "flow": case "include": case "allocation": case "subsetting": case "redefinition": {
       const [t, a, b] = headPoints(last, before, 10, 5);
       g += `<polyline points="${f(a.x)},${f(a.y)} ${f(t.x)},${f(t.y)} ${f(b.x)},${f(b.y)}"${paint(o, "none", roleLine)}/>`;
       break;
@@ -815,7 +815,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     // An item flow drawn on a succession's line says so above its item, so the control flow can be told apart (issue 270).
     // Placed with room on each side for rounding and fallback fonts (issue 305); the room is taken off at the end.
     const tagged = (raw: ReturnType<typeof labelSize>): ReturnType<typeof labelSize> & { pad: number } => {
-      const sz = twinOf ? { lines: [SUCCESSION_FLOW, ...raw.lines], w: Math.max(raw.w, Math.ceil(measure(SUCCESSION_FLOW, "small")) + 4), h: Math.max(13, (raw.lines.length + 1) * LABEL_LINE + 1) } : raw;
+      const sz = twinOf || d.e.style === "succession-flow" ? { lines: [SUCCESSION_FLOW, ...raw.lines], w: Math.max(raw.w, Math.ceil(measure(SUCCESSION_FLOW, "small")) + 4), h: Math.max(13, (raw.lines.length + 1) * LABEL_LINE + 1) } : raw;
       const pad = labelPad(sz.w);
       return { ...sz, w: sz.w + 2 * pad, pad };
     };

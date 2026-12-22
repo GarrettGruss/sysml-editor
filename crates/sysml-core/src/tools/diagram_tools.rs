@@ -792,11 +792,11 @@ fn behavior_of(ctx: &ToolContext, n: N) -> Option<Value> {
             }
             Some(o)
         }
-        "flow" => {
+        "flow" | "succession flow" => {
             let a = bm::analyze(p, owner);
             let f = a.flows.iter().find(|f| Some(f.statement) == n.el())?;
             let ends = &p.ws.el(f.statement).ends;
-            let mut o = json!({"type": "flow"});
+            let mut o = json!({"type": bm::kind(p, n)});
             if let Some(i) = &f.item {
                 o["item"] = json!(i);
             }

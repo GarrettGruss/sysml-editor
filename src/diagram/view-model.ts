@@ -26,7 +26,7 @@ export type ShapeKind =
   | "action" | "state" | "start" | "done" | "fork" | "decision"
   /** An oval (General View) and a lifeline column (Sequence View). */
   | "usecase" | "lifeline";
-export type EdgeStyle = "composition" | "specialization" | "typing" | "connection" | "satisfy" | "verify" | "derivation" | "generic" | "succession" | "flow" | "transition" | "message" | "include" | "association" | "dependency"
+export type EdgeStyle = "composition" | "specialization" | "typing" | "connection" | "satisfy" | "verify" | "derivation" | "generic" | "succession" | "flow" | "succession-flow" | "transition" | "message" | "include" | "association" | "dependency"
   /** D113: an interface usage, a binding connector, an allocation, a subsetting and a redefinition each have their own line. */
   | "interface" | "binding" | "allocation" | "subsetting" | "redefinition"
   /** D227, D228: a variant to its variation, a time slice or snapshot to its occurrence. Derived, never stored. */
@@ -339,7 +339,7 @@ function requirementPartCompartments(e: Element, shown: Set<Element>): Compartme
 }
 
 const EDGE_STYLES: Record<string, EdgeStyle> = {
-  succession: "succession", transition: "transition", flow: "flow", message: "message",
+  succession: "succession", transition: "transition", flow: "flow", "succession flow": "succession-flow", message: "message",
   connect: "connection", connection: "connection", satisfy: "satisfy", "satisfy requirement": "satisfy",
   verify: "verify", "verify requirement": "verify", dependency: "dependency", interface: "interface", bind: "binding", allocation: "allocation", allocate: "allocation",
 };
@@ -369,8 +369,8 @@ function behaviorEdge(index: ModelReader, el: Element): Partial<VmEdge> {
     if (!s) return {};
     return { ...(s.guard !== undefined ? { label: `[${s.guard}]` } : {}), ...(s.implied ? { implied: true } : {}) };
   }
-  if (el.kind === "flow") {
-    const f = analyze(index, owner).flows.find((x) => x.statement === el);
+  const f = el.kind === "flow" || el.kind === "succession flow" || el.kind === "message" ? analyze(index, owner).flows.find((x) => x.statement === el) : undefined;
+  if (el.kind === "flow" || el.kind === "succession flow" || f) {
     if (!f) return {};
     const nm = f.statement.name;
     const lbl = f.item !== undefined && nm !== undefined && nm !== f.item ? `${nm} : ${f.item}` : (f.item ?? `${f.sourceText} \u2192 ${f.targetText}`);

@@ -31,7 +31,7 @@ export interface LanePlan {
 const isPseudo = (n: VmNode): boolean => n.shape === "start" || n.shape === "done";
 const isControl = (n: VmNode): boolean => n.shape === "fork" || n.shape === "decision";
 /** The lines that give the order of a flow. */
-export const FLOW_STYLES = new Set(["succession", "flow", "transition"]);
+export const FLOW_STYLES = new Set(["succession", "flow", "succession-flow", "message", "transition"]);
 export const ROOT_LANE = "root";
 
 /** The direction lanes run in: right for `right` and `left`, else down. */

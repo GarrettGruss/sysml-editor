@@ -858,7 +858,7 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
       // into ELK's gap between the containers, which would leave an empty band (#238).
       // An item flow of a top-to-bottom view is labelled beside its line, which the container is made wide enough for: given
       // to ELK, its label would open a band between the layers as tall as the label is wide (issue 270).
-      const label = !(flowsDown(vm) && e.style === "flow") && e.label && s === from && t === to ? { id: `${e.id}:label`, text: e.label, width: labelSize(e.label, measure).w + 8, height: labelSize(e.label, measure).h + 4 } : undefined;
+      const label = !(flowsDown(vm) && (e.style === "flow" || e.style === "succession-flow")) && e.label && s === from && t === to ? { id: `${e.id}:label`, text: e.label, width: labelSize(e.label, measure).w + 8, height: labelSize(e.label, measure).h + 4 } : undefined;
       const had = seen.get(key) ?? seen.get(`${t}\u0000${s}`);
       if (had) {
         if (label) had.labels = [...(had.labels ?? []), label];

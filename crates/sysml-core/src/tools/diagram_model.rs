@@ -154,11 +154,7 @@ pub(super) struct Performer {
     pub type_name: Option<String>,
 }
 
-fn is_performer_kind(kind: &str) -> bool {
-    ["part", "item", "actor", "occurrence", "individual"]
-        .iter()
-        .any(|k| kind == *k || kind.ends_with(&format!(" {k}")))
-}
+use bm::is_performer_kind;
 
 pub(super) fn performer_of(ctx: &ToolContext, e: Eid) -> Option<Performer> {
     let ws = &ctx.project.ws;
@@ -183,6 +179,29 @@ pub(super) fn performer_of(ctx: &ToolContext, e: Eid) -> Option<Performer> {
         path,
         type_name: o.types.first().cloned(),
     })
+}
+
+/// The steps the part usages owned by `owner` perform, at any depth of part usages: in the flow of the action (#1009).
+/// A part the owner does not own is not looked at, so its steps are not the flow's.
+pub(super) fn performed_steps(ctx: &ToolContext, owner: Eid, depth: u32) -> Vec<Eid> {
+    let p = ctx.project;
+    let mut out = Vec::new();
+    if depth > 8 {
+        return out;
+    }
+    for m in bm::members_of(p, owner) {
+        let x = p.ws.el(m);
+        if !(x.is_usage && is_performer_kind(&x.kind) && x.name.is_some()) {
+            continue;
+        }
+        for s in bm::members_of(p, m) {
+            if bm::is_action_node(p, N::El(s)) {
+                out.push(s);
+            }
+        }
+        out.extend(performed_steps(ctx, m, depth + 1));
+    }
+    out
 }
 
 /// The shape of a node of an Action Flow view is `action` (view-model.ts `shapeOf`): not a package, start, done, fork, decision or a state.
@@ -260,7 +279,12 @@ fn lane_items(ctx: &ToolContext, doc: &Value, res: &Resolution) -> LaneItems {
     let lines = vm
         .edges
         .iter()
-        .filter(|e| matches!(e.style.as_str(), "succession" | "flow" | "transition"))
+        .filter(|e| {
+            matches!(
+                e.style.as_str(),
+                "succession" | "flow" | "succession-flow" | "message" | "transition"
+            )
+        })
         .map(|e| (end(&e.source), end(&e.target)))
         .filter(|(a, b)| ids.contains(a.as_str()) && ids.contains(b.as_str()))
         .collect();
@@ -545,8 +569,11 @@ fn relation_uncached(ctx: &ToolContext, n: N) -> Option<Relation> {
     let owner = bm::owner_of(p, n);
     let scope = owner.or(n.el())?;
     let ends = ends_of(ctx, n);
-    if matches!(kind, "succession" | "transition" | "flow") {
-        let chain = kind == "flow"
+    if matches!(
+        kind,
+        "succession" | "transition" | "flow" | "succession flow"
+    ) {
+        let chain = matches!(kind, "flow" | "succession flow")
             && ends.len() >= 2
             && !owner.is_some_and(|o| is_action_like(&p.ws.el(o).kind))
             && ends.iter().any(|x| x.contains('.'));
@@ -569,11 +596,19 @@ fn relation_uncached(ctx: &ToolContext, n: N) -> Option<Relation> {
                 target: el_end(scope, t),
             });
         }
-        if kind != "flow" {
+        if !matches!(kind, "flow" | "succession flow") {
             return None;
         }
     }
     if kind == "message" && ends.len() >= 2 {
+        // A message between the steps of an action is a flow between them.
+        if let Some((s, t)) = behavior_ends(ctx, n) {
+            return Some(Relation {
+                kind: "flow",
+                source: el_end(scope, s),
+                target: el_end(scope, t),
+            });
+        }
         let i = owner.map(|o| bm::interaction_of(p, o));
         let m = i
             .as_ref()
@@ -1309,7 +1344,7 @@ pub(super) enum Lines {
 /// The kinds of line a view draws when an element is added to it, besides those it shows already.
 pub(super) fn main_lines(kind: &str) -> &'static [&'static str] {
     match kind {
-        "actionFlow" => &["succession", "flow"],
+        "actionFlow" => &["succession", "flow", "succession-flow"],
         "stateTransition" => &["transition"],
         "sequence" => &["message"],
         "requirements" => &["satisfy", "verify", "derivation"],
@@ -1748,6 +1783,7 @@ fn edge_style_of(kind: &str) -> &'static str {
         "succession" => "succession",
         "transition" => "transition",
         "flow" => "flow",
+        "succession flow" => "succession-flow",
         "message" => "message",
         "connect" | "connection" => "connection",
         "satisfy" | "satisfy requirement" => "satisfy",
@@ -3043,9 +3079,14 @@ pub(super) fn create_diagram_with(
     if kind == "actionFlow" || kind == "stateTransition" {
         doc = create_behavior(ctx, r, uri, doc, root, kind)?;
         // Given elements outside the root (a feature of a part definition the root's steps name): placed as an add does.
+        let performed = if kind == "actionFlow" {
+            performed_steps(ctx, root, 0)
+        } else {
+            Vec::new()
+        };
         let outside: Vec<N> = extra
             .iter()
-            .filter(|&&e| !is_rel(e))
+            .filter(|&&e| !is_rel(e) && !performed.contains(&e))
             .map(|&e| N::El(e))
             .collect();
         if !outside.is_empty() {
@@ -3316,18 +3357,37 @@ fn create_behavior(
         doc: &mut Value,
         containers: &mut Vec<Eid>,
         shown: &dyn Fn(Eid) -> bool,
+        kind: &str,
         el: Eid,
         id: &str,
         depth: u32,
     ) -> Result<(), String> {
         let p = ctx.project;
         containers.push(el);
-        for m in bm::members_of(p, el).into_iter().filter(|&m| shown(m)) {
+        let mut steps: Vec<Eid> = bm::members_of(p, el)
+            .into_iter()
+            .filter(|&m| shown(m))
+            .collect();
+        if kind == "actionFlow" {
+            steps.extend(performed_steps(ctx, el, 0));
+        }
+        for m in steps {
             let a = add_element(ctx, r, uri, doc, N::El(m), Some(id), None)?;
             *doc = a.doc;
             if let Some(mid) = a.id {
                 if depth < 8 && bm::members_of(p, m).into_iter().any(shown) {
-                    add_tree(ctx, r, uri, doc, containers, shown, m, &mid, depth + 1)?;
+                    add_tree(
+                        ctx,
+                        r,
+                        uri,
+                        doc,
+                        containers,
+                        shown,
+                        kind,
+                        m,
+                        &mid,
+                        depth + 1,
+                    )?;
                 } else {
                     containers.push(m);
                 }
@@ -3347,6 +3407,7 @@ fn create_behavior(
         &mut doc,
         &mut containers,
         &shown,
+        kind,
         root,
         &root_id,
         0,

@@ -36,7 +36,7 @@ const listed = (parts: readonly (string | undefined)[]): string => parts.filter(
 
 /** The kind and label of a line, and what is said after its other end: a guard, a trigger, an effect. */
 function lineWords(e: VmEdge): { head: string; name: string; tail: string } {
-  const kind = e.style === "generic" ? e.elementKind ?? "relationship" : e.reply ? "reply" : e.style;
+  const kind = e.style === "generic" ? e.elementKind ?? "relationship" : e.reply ? "reply" : e.style === "succession-flow" ? "succession flow" : e.style;
   let name = e.label ?? e.name ?? "", tail = "";
   if (e.style === "transition" && e.transition) {
     const { trigger, guard, effect } = e.transition;
@@ -129,7 +129,7 @@ class Builder {
   inFlowOrder(list: readonly VmNode[]): VmNode[] {
     const left = new Map(list.map((n) => [n.id, 0])), next = new Map<string, Set<string>>();
     for (const e of this.vm.edges) {
-      if ((e.style !== "succession" && e.style !== "transition") || e.source === e.target || !left.has(e.source) || !left.has(e.target)) continue;
+      if ((e.style !== "succession" && e.style !== "succession-flow" && e.style !== "transition") || e.source === e.target || !left.has(e.source) || !left.has(e.target)) continue;
       const to = next.get(e.source) ?? next.set(e.source, new Set()).get(e.source)!;
       if (!to.has(e.target)) { to.add(e.target); left.set(e.target, left.get(e.target)! + 1); }
     }

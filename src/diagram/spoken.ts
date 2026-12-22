@@ -29,7 +29,7 @@ export function shortNode(n: VmNode): string {
 export function edgeName(e: VmEdge, nodes: readonly VmNode[] | ReadonlyMap<string, VmNode>): string {
   const find = (id: string) => (nodes instanceof Map ? nodes.get(id) : (nodes as readonly VmNode[]).find((n) => n.id === id)) as VmNode | undefined;
   const end = (id: string) => { const n = find(id); return n ? n.props?.name || n.label || nodeName(n) : "an element that is not shown"; };
-  const kind = e.style === "generic" ? e.elementKind ?? "relationship" : e.style;
+  const kind = e.style === "generic" ? e.elementKind ?? "relationship" : e.style === "succession-flow" ? "succession flow" : e.style;
   const label = e.label ?? e.name;
   return `${kind}${label ? ` ${label}` : ""} from ${end(e.source)} to ${end(e.target)}`;
 }
