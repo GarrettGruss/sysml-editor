@@ -49,13 +49,13 @@ export class ProjectsHost extends FakeHost {
     );
     (this as { index: unknown }).index = this.readers;
     const planner = new ServerPlanner((m, p) => session.request(m, p), this.versions);
-    this.serverPlan = async (intent, diagrams, project) => planner.plan(intent, project === undefined ? diagrams : [...diagrams, ...this.openElsewhere(project)], project);
+    this.serverPlan = async (intent, diagrams, project) => planner.plan(intent, project === undefined ? diagrams : [...diagrams, ...this.openFiles()], project);
     this.serverPreview = (params) => planner.preview(params);
   }
 
-  /** As `VsCodeModelHost.otherProjectsDiagrams`. */
-  private openElsewhere(project: string): LoadedDiagram[] {
-    return [...this.diagramMemory.keys()].filter((u) => this.readers.projectOf(u) !== project).map((uri) => ({ uri, text: this.diagramDisk.get(uri)! }));
+  /** As `VsCodeModelHost.openDiagramFiles`. */
+  private openFiles(): LoadedDiagram[] {
+    return [...this.diagramMemory.keys()].map((uri) => ({ uri, text: this.diagramDisk.get(uri)! }));
   }
 
   uri(name: string): string {

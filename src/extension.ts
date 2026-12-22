@@ -151,7 +151,6 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   diagrams.serverDiagramMs = async (uri) => (await rustClient.requests.raw<{ server_ms: number }>("model/diagram", { uri })).server_ms;
   // The Rust server plans the model edits (D133); the apply, save and undo path stays this one.
   modelHost.dependencyFolders = () => rustClient.dependencyFolders();
-  modelHost.projectOfUri = (u) => serverIndex.projectOf(u);
   modelHost.planner = new ServerPlanner((m, p) => rustClient.requests.raw(m, p), () => Object.fromEntries(vscode.workspace.textDocuments.filter((d) => !d.isClosed && d.uri.scheme === "file" && /\.(sysml|kerml)$/i.test(d.uri.path)).map((d) => [d.uri.toString(), d.version])));
   // A server plan is checked against the text the server planned from, not against a local index.
   modelHost.serverText = (u) => serverIndex.textOf(u);
