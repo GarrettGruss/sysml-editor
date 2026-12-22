@@ -3,7 +3,8 @@
  * happen in the webview (design D7); this file only owns documents, messages and files.
  */
 import { crossingStore } from "./crossing-store.js";
-import { commandDone, edgeName, elementName, itemsName, lastNames, propertiesDone, shortNode } from "./spoken.js";
+import { commandDone, edgeName, elementName, itemsName, propertiesDone, shortNode } from "./spoken.js";
+import { lastNames } from "../shared/model/names.js";
 import { badConnectIntent } from "./intent-check.js";
 import { looksLikeShorthand } from "../shared/edit/shorthand.js";
 import { relationshipKinds } from "../shared/edit/relationship-kinds.js";

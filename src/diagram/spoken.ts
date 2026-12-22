@@ -116,8 +116,3 @@ export function commandDone(label: string, who: string): string {
   if (past !== undefined) return `${who}${/^(content|style) /.test(past) ? "," : ""} ${past}`;
   return ON_DIAGRAM[label] ?? `${label} done`;
 }
-
-/** Qualified names as a listener wants them: only the last name. */
-export function lastNames(text: string): string {
-  return text.replace(/(?:(?:'[^']*'|[\p{L}\p{N}_$]+)::)+(?=['\p{L}\p{N}_$])/gu, "");
-}

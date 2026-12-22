@@ -3,7 +3,7 @@
  * Questions to the user and navigation are interfaces (`RequirementsUi`, `Navigation`), so this is testable without
  * VS Code. No `vscode`, no DOM.
  */
-import { lastNames } from "../diagram/spoken.js";
+import { lastNames } from "../shared/model/names.js";
 import { findVariationPoint, variantName, variantsOf } from "../shared/model/variability.js";
 import { type Element } from "../shared/model/types.js";
 import { type ModelReader } from "../shared/model/reader.js";

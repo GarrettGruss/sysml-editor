@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import type { DiagramEdit } from "./protocol.js";
-import { commandDone, edgeName, editWords, itemsName, lastNames, nodeName, propertiesDone } from "./spoken.js";
+import { commandDone, edgeName, editWords, itemsName, nodeName, propertiesDone } from "./spoken.js";
+import { lastNames } from "../shared/model/names.js";
 import type { ViewModel, VmEdge, VmNode } from "./view-model.js";
 
 const node = (id: string, name: string, more: Partial<VmNode> = {}): VmNode => ({ id, label: `${name} : T`, keyword: "«part»", shape: "usage", resolved: true, props: { kind: "part", name, isUsage: true }, ...more });

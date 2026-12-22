@@ -2096,6 +2096,9 @@ package Allocations {
     allocation a_e_vya4rmcwwfs3_5086df6c {
         @Allocation { source = "e_vya4rmcwwfs3"; target = "e_qrvpmpae0w1w"; targetPath = "src/webview/diagram/view-input.ts"; targetSymbol = "src/webview/diagram/view-input"; }
     }
+    allocation a_e_vya4rmcwwfs3_ca953920 {
+        @Allocation { source = "e_vya4rmcwwfs3"; target = "e_rs75gr03r37y"; targetPath = "src/diagram/spoken.ts"; targetSymbol = "src/diagram/spoken"; }
+    }
     allocation a_e_vya4rmcwwfs3_ea14826a {
         @Allocation { source = "e_vya4rmcwwfs3"; target = "e_t20bmch6bgmc"; targetPath = "src/webview/diagram/reveal.ts"; targetSymbol = "src/webview/diagram/reveal"; }
     }
