@@ -124,7 +124,7 @@ fn minimal_edit(uri: &str, old: &str, new: &str) -> TextEdit {
 }
 
 fn is_diagram(uri: &str) -> bool {
-    uri.ends_with(".sysmld")
+    uri.ends_with(".sysmld") || crate::diagram_list::is_list(uri)
 }
 
 struct State {

@@ -10,7 +10,7 @@ import type { Box, Pt } from "./geometry.js";
 export type BarCode = "crossings" | "line-through-node" | "node-overlap" | "label-over-node" | "outside" | "unresolved";
 /** `count`: how many there are; `items` names the first 10. */
 export interface BarProblem { code: BarCode; count: number; items: string[]; message: string }
-export interface BarResult { meetsBar: boolean; problems: BarProblem[]; crossings: number; /** The area the nodes cover, for choosing between layouts (D216). */ width: number; height: number }
+export interface BarResult { meetsBar: boolean; problems: BarProblem[]; crossings: number; /** The first 10 crossings, also when there are few enough: another limit can judge them (`judgeBar`). */ crossingItems: string[]; /** The area the nodes cover, for choosing between layouts (D216). */ width: number; height: number }
 export interface BarOptions { maxCrossings?: number; sequence?: boolean }
 
 const MARGIN = 40, SLACK = 5, MAX_ITEMS = 10;
@@ -46,7 +46,8 @@ export function barProblems(vm: ViewModel, abs: ReadonlyMap<string, Box>, routes
   add("unresolved", [...vm.nodes, ...vm.edges].filter((x) => !x.resolved).map((x) => ("source" in x ? edgeName(x.id) : nodeName.get(x.id)!)), "nodes or lines that do not resolve to a model element");
 
   const crossing = drawnCrossings(routes as Map<string, Pt[]>, vm.edges.map((e) => e.id));
-  if (crossing.length > max) add("crossings", crossing.map((c) => `${edgeName(c.under)} x ${edgeName(c.over)}`), `${crossing.length} line crossings, at most ${max} allowed`);
+  const crossingNames = crossing.map((c) => `${edgeName(c.under)} x ${edgeName(c.over)}`);
+  if (crossing.length > max) add("crossings", crossingNames, `${crossing.length} line crossings, at most ${max} allowed`);
 
   const bodies = vm.nodes.filter((n) => n.attachedTo === undefined && abs.has(n.id));
   const all = [...abs.values()];
@@ -75,5 +76,5 @@ export function barProblems(vm: ViewModel, abs: ReadonlyMap<string, Box>, routes
   add("outside", outside, `lines that run, or whose label lies, more than ${MARGIN} px outside the nodes`);
   const width = all.length ? Math.round(Math.max(...all.map((q) => q.x + q.w)) - Math.min(...all.map((q) => q.x))) : 0;
   const height = all.length ? Math.round(Math.max(...all.map((q) => q.y + q.h)) - Math.min(...all.map((q) => q.y))) : 0;
-  return { meetsBar: problems.length === 0, problems, crossings: crossing.length, width, height };
+  return { meetsBar: problems.length === 0, problems, crossings: crossing.length, crossingItems: crossingNames.slice(0, MAX_ITEMS), width, height };
 }

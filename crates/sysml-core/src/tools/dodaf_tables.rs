@@ -7,7 +7,7 @@ use super::ToolContext;
 use crate::edit::behavior_model as bm;
 use crate::edit::Project;
 use crate::model::Element;
-use crate::resolve::Resolver;
+use crate::tools::diagram_model::Reader;
 use crate::workspace::Eid;
 use serde_json::{json, Map, Value};
 use std::cell::RefCell;
@@ -57,7 +57,7 @@ fn cols(c: &[&str]) -> Vec<String> {
 pub(super) struct Dx<'a> {
     pub ctx: &'a ToolContext<'a>,
     pub p: &'a Project,
-    pub r: Resolver<'a>,
+    pub r: Reader<'a>,
     names: RefCell<HashMap<Eid, Vec<String>>>,
     selected: RefCell<HashMap<(String, bool), Vec<Eid>>>,
 }
@@ -246,7 +246,7 @@ impl<'a> Dx<'a> {
         Dx {
             ctx,
             p: ctx.project,
-            r: Resolver::new(&ctx.project.ws),
+            r: Reader::new(ctx),
             names: RefCell::default(),
             selected: RefCell::default(),
         }
