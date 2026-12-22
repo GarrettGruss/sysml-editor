@@ -477,6 +477,8 @@ export function mergeCandidates(vm: ViewModel, overrides?: BuildExtras["override
 /** How far a computed route may leave the union of its end containers (issue 292). */
 const ROUTE_BOUND = 40;
 const unionBox = (a: Box, b: Box): Box => { const x = Math.min(a.x, b.x), y = Math.min(a.y, b.y); return { x, y, w: Math.max(a.x + a.w, b.x + b.w) - x, h: Math.max(a.y + a.h, b.y + b.h) - y }; };
+/** Whether two boxes meet; one without width (the bounds of a straight line) can. */
+const meets = (a: Box, b: Box): boolean => a.x <= b.x + b.w && b.x <= a.x + a.w && a.y <= b.y + b.h && b.y <= a.y + a.h;
 const grownBox = (b: Box, m: number): Box => ({ x: b.x - m, y: b.y - m, w: b.w + 2 * m, h: b.h + 2 * m });
 
 export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: Measure, o0: SvgOptions = {}, extras: BuildExtras = {}): SvgResult {
@@ -818,7 +820,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     laidOut.add(d.e.id);
   }
   let headZones: Box[] | undefined;
-  const routeBounds = new Map<readonly Pt[], Box>();
+  const routeBounds = new Map<readonly Pt[], Box>(), labelSizes = new Map<string, ReturnType<typeof labelSize>>();
   const lifeX = vm.nodes.filter((n) => n.shape === "lifeline" && abs.has(n.id)).map((n) => abs.get(n.id)!.x + abs.get(n.id)!.w / 2);
   const placedHere: (typeof drawn)[number][] = [], costs = new Map<string, number>();
   for (const d of drawn) {
@@ -860,15 +862,18 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   // A label that found only a bad place may have come after one that had others: it is placed first, then the labels near its line again;
   // kept when that is better for all of them together (#1014).
   // Not without limit: a drawing full of lines has no room to win.
-  let budget = 60;
+  let budget = 60, changes = 0;
+  const tried = new Map<string, number>();
   const worstFirst = (ds: typeof placedHere) => [...ds].sort((a, b) => costs.get(b.e.id)! - costs.get(a.e.id)!);
   for (const d of [...worstFirst(placedHere), ...worstFirst(placedHere)]) {
-    if (costs.get(d.e.id)! < COVER.line || budget <= 0) continue;
+    if (costs.get(d.e.id)! < COVER.line || budget <= 0 || tried.get(d.e.id) === changes) continue;
     const reach = grownBox(boundsOf(d.pts.map((q) => ({ x: q.x, y: q.y, w: 0, h: 0 })), 0), labels.get(d.e.id)!.w);
     const again = [d, ...worstFirst(placedHere.filter((x) => x !== d && rectsOverlap(labels.get(x.e.id)!, reach))).slice(0, 12)], ids = new Set(again.map((x) => x.e.id));
     const placed = [...labels].filter(([id]) => !ids.has(id)).map(([, b]) => b), next = new Map<string, LabelPlace>();
     let left = again.reduce((n, x) => n + costs.get(x.e.id)!, 0);
     for (const x of again) { budget--; const r = placeOnLine(x, placed); left -= r.cost; if (left <= 0) break; next.set(x.e.id, r); placed.push(r.box); }
+    if (left > 0) changes++;
+    tried.set(d.e.id, changes);
     if (left > 0) for (const [id, r] of next) { labels.set(id, r.box); labelLines.set(id, r.lines); costs.set(id, r.cost); }
   }
   // A label stacked edge to edge against a later line's label reads as one block with it (issue 302): placed again, now
@@ -879,11 +884,18 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     const r = placeOnLine(d, rest);
     if (!crowdsLabels(r.box, rest) && r.cost <= costs.get(d.e.id)!) { labels.set(d.e.id, r.box); labelLines.set(d.e.id, r.lines); }
   }
-  /** The bounds of a drawn line, with some width so that a straight one is a box too: a line whose bounds are far away is not nearer. */
+  /** The bounds of a drawn line, worked out once: a line whose bounds are far away is not nearer. */
   function boundsOfRoute(r: readonly Pt[]): Box {
     let b = routeBounds.get(r);
-    if (!b) routeBounds.set(r, b = grownBox(boundsOf(r.map((q) => ({ x: q.x, y: q.y, w: 0, h: 0 })), 0), 1));
+    if (!b) routeBounds.set(r, b = boundsOf(r.map((q) => ({ x: q.x, y: q.y, w: 0, h: 0 })), 0));
     return b;
+  }
+  /** The size of a label's text, wrapped; each once. */
+  function sizeOfLabel(s: string, wrapW?: number): ReturnType<typeof labelSize> {
+    const key = `${wrapW}\u0000${s}`;
+    let z = labelSizes.get(key);
+    if (!z) labelSizes.set(key, z = labelSize(s, measure, wrapW));
+    return z;
   }
   // The label of a graph line beside its line, keeping off `placed` (the labels already laid out).
   function placeOnLine(d: (typeof drawn)[number], placed: Box[]): LabelPlace {
@@ -893,9 +905,9 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     // A line between nested nodes is labelled inside its end containers (issue 292).
     const nestedEnds = outermostId(d.e.source) !== d.e.source && outermostId(d.e.target) !== d.e.target;
     const within = nestedEnds ? unionBox(outermost(d.e.source), outermost(d.e.target)) : undefined;
-    const ctx = { nodes: allNodes, containers, frame, routes: others, labels: placed, towardEnd: d.e.style === "composition", ...(byId.get(d.e.source)?.shape === "decision" && d.e.style !== "composition" ? { towardStart: true } : {}), ...(within ? { within } : {}) };
+    const ctx = { nodes: allNodes, containers, frame, routes: others, labels: placed, bounds: boundsOfRoute, towardEnd: d.e.style === "composition", ...(byId.get(d.e.source)?.shape === "decision" && d.e.style !== "composition" ? { towardStart: true } : {}), ...(within ? { within } : {}) };
     if (settled.has(d.e.id) && !twinOf) {
-      const sz = labelSize(d.e.label ?? "", measure), at = clearLabelSpot(d.pts, sz.w, sz.h, { nodes: allNodes, containers, labels: placed, others, frame });
+      const sz = sizeOfLabel(d.e.label ?? ""), at = clearLabelSpot(d.pts, sz.w, sz.h, { nodes: allNodes, containers, labels: placed, others, frame });
       if (at) return { box: at, lines: sz.lines, cost: 0 };
     }
     // The line of an item flow drawn on a succession (a succession flow) is told apart by its style and its tooltip, not by a keyword
@@ -904,7 +916,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
       const pad = labelPad(raw.w);
       return { ...raw, w: raw.w + 2 * pad, pad };
     };
-    let size = tagged(labelSize(d.e.label ?? "", measure));
+    let size = tagged(sizeOfLabel(d.e.label ?? ""));
     let box = placeLabelNear(d.pts, size.w, size.h, d.ends, { ...ctx, pad: size.pad });
     // A label that finds no room next to its line on one row, across a container's border or on a node, is wrapped narrower
     // (at the colon of `name : Type`) before it is put further away (issues 248, 258, 1011).
@@ -913,7 +925,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     const onNode = (b: Box | undefined, pad: number, across = false): boolean => b !== undefined && allNodes.some((n) => !containers.includes(n) && !(across && n.w === 0 && n.h > 0) && rectsOverlap({ x: b.x + pad, y: b.y, w: b.w - 2 * pad, h: b.h }, n));
     for (const frac of [0.6, 0.4, 0]) {
       if (box && !onNode(box, size.pad) && !containers.some((c) => straddles(box!, c)) && (!within || contains(within, box))) break;
-      const narrow = tagged(labelSize(d.e.label ?? "", measure, frac === 0 ? 1 : full * frac));
+      const narrow = tagged(sizeOfLabel(d.e.label ?? "", frac === 0 ? 1 : full * frac));
       if (narrow.lines.length < 2) continue;
       const b = placeLabelNear(d.pts, narrow.w, narrow.h, d.ends, { ...ctx, pad: narrow.pad });
       if (b && (!box || onNode(box, size.pad) || (!containers.some((c) => straddles(b, c)) && (!within || contains(within, b) || !contains(within, box))))) { box = b; size = narrow; }
@@ -924,7 +936,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
       const across = { ...ctx, nodes: allNodes.filter((n) => !(n.w === 0 && n.h > 0)) };
       // Standing across another line is better than standing on a node: lines of other edges are let go last.
       for (const room of [across, { ...across, routes: [] }]) {
-        for (const sz of [size, ...[0.6, 0.4, 0].map((frac) => tagged(labelSize(d.e.label ?? "", measure, frac === 0 ? 1 : full * frac)))]) {
+        for (const sz of [size, ...[0.6, 0.4, 0].map((frac) => tagged(sizeOfLabel(d.e.label ?? "", frac === 0 ? 1 : full * frac)))]) {
           const b = placeLabelNear(d.pts, sz.w, sz.h, d.ends, { ...room, pad: sz.pad });
           if (b && !onNode(b, sz.pad, true)) { box = b; size = sz; break; }
         }
@@ -933,7 +945,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     }
     // No spot near the line, or one across a container's border: a spot further from the line, still nearer to it than to any other line (issue 305).
     if (box && containers.some((c) => straddles(box!, c))) {
-      for (const sz of [size, ...[0.6, 0.4].map((frac) => tagged(labelSize(d.e.label ?? "", measure, full * frac)))]) {
+      for (const sz of [size, ...[0.6, 0.4].map((frac) => tagged(sizeOfLabel(d.e.label ?? "", full * frac)))]) {
         const b = placeLabelNear(d.pts, sz.w, sz.h, d.ends, { ...ctx, pad: sz.pad, reach: 3 * LABEL_REACH });
         if (b && !containers.some((c) => straddles(b, c)) && !allNodes.some((n) => !containers.includes(n) && rectsOverlap(b, n))) { box = b; size = sz; break; }
       }
@@ -947,19 +959,22 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     const text = (b: Box, pad: number): Box => ({ x: b.x + pad, y: b.y, w: b.w - 2 * pad, h: b.h });
     const inRoom = (t: Box): boolean => contains(frame, t) && (!within || contains(within, t));
     const offNodes = (t: Box): boolean => !allNodes.some((n) => !containers.includes(n) && rectsOverlap(t, n)) && !containers.some((c) => straddles(t, c) || (rectsOverlap(t, c) && !d.ends.some((e) => contains(c, e))));
-    const nearest = (t: Box, margin: number): boolean => { const own = boxRouteDist(t, d.pts); return own > 0 && inRoom(t) && offNodes(t) && others.every((r) => !rectsOverlap(boundsOfRoute(r), grownBox(t, own + margin)) || boxRouteDist(t, r) >= own + margin); };
+    const nearest = (t: Box, margin: number): boolean => { const own = boxRouteDist(t, d.pts); return own > 0 && inRoom(t) && offNodes(t) && others.every((r) => !meets(boundsOfRoute(r), grownBox(t, own + margin)) || boxRouteDist(t, r) >= own + margin); };
     if (box && nearest(text(box, size.pad), LABEL_MARGIN)) return { box: text(box, size.pad), lines: size.lines, cost: 0 };
     const heads = (headZones ??= drawn.filter((x) => !mergedInto.has(x.e.id) && x.pts.length > 1).flatMap((x) => endZones(x.e, x.pts)));
-    const sizes = [labelSize(d.e.label ?? "", measure), ...[0.6, 0.4, 0].map((frac) => labelSize(d.e.label ?? "", measure, frac === 0 ? 1 : full * frac))].filter((z, i, all) => i === 0 || (z.lines.length > 1 && z.w !== all[i - 1]!.w));
-    const room = { others, labels: placed, heads };
+    const sizes = [sizeOfLabel(d.e.label ?? ""), ...[0.6, 0.4, 0].map((frac) => sizeOfLabel(d.e.label ?? "", frac === 0 ? 1 : full * frac))].filter((z, i, all) => i === 0 || (z.lines.length > 1 && z.w !== all[i - 1]!.w));
+    const along = grownBox(boundsOfRoute(d.pts), Math.max(...sizes.map((z) => Math.max(z.w, z.h))) + 2 * LABEL_REACH);
+    const leaves = allNodes.filter((n) => meets(n, along) && !containers.includes(n)), holders = containers.filter((c) => meets(c, along)), away = holders.filter((c) => !d.ends.some((e) => contains(c, e)));
+    const offNear = (t: Box): boolean => !leaves.some((n) => rectsOverlap(t, n)) && !holders.some((c) => straddles(t, c)) && !away.some((c) => rectsOverlap(t, c));
+    const room = { others, labels: placed, heads, bounds: boundsOfRoute };
     // With the room on each side for fallback fonts, as beside the line (issue 305).
     const padded = (t: Box): Box => { const p = labelPad(t.w); return { ...t, x: t.x - p, w: t.w + 2 * p }; };
-    const on = labelOnOwnLine(d.pts, sizes, { ...room, ok: (t) => inRoom(padded(t)) && offNodes(padded(t)) });
+    const on = labelOnOwnLine(d.pts, sizes, { ...room, ok: (t) => { const p = padded(t); return inRoom(p) && offNear(p); } });
     if (on?.cost === 0) return on;
     // Beside its line and nearer to it than to any other, though not by the margin: better than on it over other lines.
     if (box && nearest(text(box, size.pad), 1)) return { box: text(box, size.pad), lines: size.lines, cost: 0.4 };
     // No room inside the drawing: a line along its border.
-    const last = on ?? labelOnOwnLine(d.pts, sizes, { ...room, ok: offNodes });
+    const last = on ?? labelOnOwnLine(d.pts, sizes, { ...room, ok: offNear });
     if (last) return last;
     const at = box ?? placeLabel(d.pts, size.w, size.h, d.ends, { ...ctx, pad: size.pad });
     return { box: { ...at, x: at.x + size.pad, w: at.w - 2 * size.pad }, lines: size.lines, cost: 2 * COVER.label };

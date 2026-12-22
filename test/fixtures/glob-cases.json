@@ -12,9 +12,9 @@
   { "pattern": "x.{a,b{c,d}}", "path": "x.bd", "match": true },
   { "pattern": "x.{a,b{c,d}}", "path": "x.b", "match": false },
   { "pattern": "a{b", "path": "a{b", "match": true },
-  { "pattern": "src/edit/**;!src/edit/related.ts", "path": "src/edit/a.ts", "match": true },
-  { "pattern": "src/edit/**;!src/edit/related.ts", "path": "src/edit/related.ts", "match": false },
-  { "pattern": "src/edit/**;!src/edit/related.ts", "path": "src/x.ts", "match": false },
+  { "pattern": "src/plan/**;!src/plan/related.ts", "path": "src/plan/a.ts", "match": true },
+  { "pattern": "src/plan/**;!src/plan/related.ts", "path": "src/plan/related.ts", "match": false },
+  { "pattern": "src/plan/**;!src/plan/related.ts", "path": "src/x.ts", "match": false },
   { "pattern": "src/{a,b}/**;!src/{b,c}/x.rs", "path": "src/b/x.rs", "match": false },
   { "pattern": "src/{a,b}/**;!src/{b,c}/x.rs", "path": "src/a/x.rs", "match": true },
   { "pattern": "!src/a.rs", "path": "src/b.rs", "match": false }
