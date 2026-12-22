@@ -38,6 +38,11 @@ import { defaultNameFor } from "./naming.js";
 import { directedKind } from "./authoring.js";
 import { listElements, relinkCandidates } from "./new-diagram.js";
 import { NavHistory } from "./nav-history.js";
+import { followRenames, originAfterGoUp, Origins } from "./origins.js";
+import { drillContext, insideCandidates, insideOf, openedNode, parentOf, pathOf, type Origin, type PathLevel } from "./inside.js";
+import type { DiagramFileIndex } from "./diagram-index.js";
+import type { InsideState, RelationsState } from "./protocol.js";
+import { connectionsOf, insideLine } from "./connections.js";
 import type { DiagramCommand, DiagramEdit, HostToWebview, ModelIntent, NodeCommand, PngTheme, TestGesture, WebviewToHost } from "./protocol.js";
 import type { DragReport } from "../ui-gestures.js";
 import { applyUpdates, relink, type ReferenceUpdate } from "./reconcile.js";
@@ -108,6 +113,8 @@ export class SysmlDiagramDocument implements vscode.CustomDocument {
   selection: string[] = [];
   /** Correlation id of the diagram session, set when its editor is resolved. */
   logId?: string;
+  /** Kind and root at the last render, to notice a change that concerns the other open diagrams (D187). */
+  insideRoot?: string;
   /** Ids to select once the next render has reached the webview. */
   pendingSelect?: string[];
   /** Resolvers of callers waiting for the webview's answer to an Auto-layout command. */
@@ -150,6 +157,8 @@ interface Panel {
   lastHash?: string;
   /** Node or edge id under the pointer, as last reported by this panel's webview. */
   hover?: string;
+  /** The levels of the path last sent in `inside`, for `openLevel`. */
+  levels?: PathLevel[];
   /** Correlation id of this diagram session; on every log line from it. */
   logId: string;
   /** Measures the open from resolveCustomEditor; undefined once `rendered` was logged. */
@@ -162,7 +171,18 @@ interface Panel {
   modelReady?: boolean;
   /** Ids selected in this panel, as last reported. */
   selection: string[];
+  /** The page finished its first drawing: `inside` is not sent before that (D187). */
+  drawn?: boolean;
+  /** The last `inside` sent, to leave out one that says the same. */
+  lastInside?: string;
+  /** The last `relations` sent, likewise. */
+  lastRelations?: string;
+  /** What to select, reveal and focus once this panel has its first render (D186). */
+  pendingShow?: Shown;
 }
+
+/** How a tab that Open Inside or Go Up opened is shown: this tab only, never another tab of the same diagram. */
+interface Shown { ids: string[]; reveal?: boolean; focus?: boolean }
 
 interface Pending {
   resolve(m: WebviewToHost): void;
@@ -190,6 +210,12 @@ export interface DiagramTestApi {
   selectionKey(): number;
   /** The diagram editor that is active now. */
   activeUri(): string | undefined;
+  /** Open Inside, Go Up or a path level is still running (a chooser waiting for its answer counts). */
+  drilling(): boolean;
+  /** How many such steps were started; a gesture that started one did so before its result arrived. */
+  drillCount(): number;
+  /** The drill-down state the page of this diagram last got (path, Go Up, markers, unsaved), when it has one. */
+  inside(uri: vscode.Uri): InsideState | undefined;
   /** The id the panel's webview last reported under the pointer. */
   hoverOf(uri: vscode.Uri): string | undefined;
   /** Writes the in-memory document in canonical form, as Save would. */
@@ -235,6 +261,21 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   /** Model edits (palette, connection tool, delete from model, rename, properties); set by the extension. */
   modelActions?: ModelActions;
 
+  /** Where Open Inside came from, by tab (D185). */
+  private readonly origins = new Origins();
+  /** The diagram files, for what is inside an element (set by the extension): the index and its change event (D187). */
+  drillFiles?: { readonly index: DiagramFileIndex; readonly ready: Promise<void>; readonly onDidChange: vscode.Event<void> };
+  /** Open Inside and Go Up for a diagram, for the messages of its webview; set where the commands are registered. */
+  drill?: {
+    openInside(doc: SysmlDiagramDocument, nodeId: string | undefined, column: vscode.ViewColumn): Promise<void>;
+    goUp(doc: SysmlDiagramDocument, column: vscode.ViewColumn): Promise<void>;
+    shownIn(doc: SysmlDiagramDocument, element: Element): Promise<void>;
+    level(doc: SysmlDiagramDocument, level: PathLevel, next: PathLevel | undefined, column: vscode.ViewColumn): Promise<void>;
+    /** A row of Connected to or Flows: open a diagram that shows the element (else the part it lies in), selected and in view (D188). */
+    showRelation(doc: SysmlDiagramDocument, qualifiedNames: readonly string[], column: vscode.ViewColumn): Promise<void>;
+  };
+  private readonly insideTimers = new Map<string, ReturnType<typeof setTimeout>>();
+
   /** What the diagrams read: the server's model. */
   private get readIndex(): ModelReader { return this.reader.index; }
   private get readReady(): Promise<void> { return this.reader.ready; }
@@ -248,7 +289,39 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     this.subs.push(vscode.window.tabGroups.onDidChangeTabs(sync), vscode.window.tabGroups.onDidChangeTabGroups(sync));
     // A tab group with no tab left (closed, or emptied) forgets its Back and Forward entries.
     this.subs.push(vscode.window.tabGroups.onDidChangeTabs(() => this.history.retain(vscode.window.tabGroups.all.filter((g) => g.tabs.length > 0).map((g) => String(g.viewColumn)))));
+    // A diagram the user came from is still that diagram after a rename or move of its file or folder (D185).
+    this.subs.push(vscode.workspace.onDidRenameFiles((e) => this.moveOrigins((uri) => {
+      for (const f of e.files) {
+        const old = f.oldUri.toString();
+        if (uri === old || uri.startsWith(old + "/")) return f.newUri.toString() + uri.slice(old.length);
+      }
+      return undefined;
+    })));
     sync();
+  }
+
+  /** The column of the active editor group: where a command without a panel of its own works. */
+  activeColumn(): vscode.ViewColumn {
+    return vscode.window.tabGroups.activeTabGroup.viewColumn;
+  }
+
+  /** The tab of a diagram in one editor group. The same diagram can be open in several groups, each with its own origin. */
+  private panelAt(uri: string, column: vscode.ViewColumn): Panel | undefined {
+    return [...(this.panels.get(uri) ?? [])].find((p) => p.panel.viewColumn === column);
+  }
+
+  /** Where the user came from in the tab of `uri` in `column` (D185). */
+  originAt(uri: string, column: vscode.ViewColumn): Origin | undefined {
+    const p = this.panelAt(uri, column);
+    return p && this.origins.get(p);
+  }
+
+  private moveOrigins(renamed: (uri: string) => string | undefined): void {
+    for (const set of this.panels.values()) for (const p of set) {
+      const origin = this.origins.get(p);
+      if (origin) this.origins.set(p, followRenames(origin, renamed));
+    }
+    this.refreshInside();
   }
 
   /** The in-memory content of the diagrams that are open, for finding which diagrams show an element. */
@@ -287,6 +360,8 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
 
   dispose(): void {
     clearTimeout(this.timer);
+    for (const t of this.insideTimers.values()) clearTimeout(t);
+    this.insideTimers.clear();
     for (const s of this.subs) s.dispose();
   }
 
@@ -297,6 +372,21 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     this.newDocs.set(uri.toString(), text);
     logEvent(this.logger, "debug", "editor.open", { cause: "new diagram", file: this.rel(uri.toString()) });
     await vscode.commands.executeCommand("vscode.openWith", uri, VIEW_TYPE);
+  }
+
+  /**
+   * The new diagram Open Inside makes: as `openNew`, with its origin, the canvas focused, and the tab marked unsaved from the start, so that
+   * closing it asks and a reload of the window brings it back.
+   */
+  async openNewInside(uri: vscode.Uri, text: string, column: vscode.ViewColumn, origin: Origin | undefined): Promise<void> {
+    this.newDocs.set(uri.toString(), text);
+    logEvent(this.logger, "debug", "editor.open", { cause: "open inside", file: this.rel(uri.toString()) });
+    const { doc, p } = await this.openTab(uri, column, origin);
+    if (doc.pending && !doc.state.dirty) {
+      doc.state.touch();
+      this._onDidChange.fire({ document: doc });
+    }
+    this.show(doc, p, { ids: [...doc.selection], focus: true });
   }
 
   async openCustomDocument(uri: vscode.Uri, ctx: vscode.CustomDocumentOpenContext): Promise<SysmlDiagramDocument> {
@@ -351,7 +441,13 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     };
     doc.onDispose(watcher, watcher.onDidChange(() => void onDisk()), watcher.onDidCreate(() => void onDisk()), {
       // A document closed a moment ago must not unregister the one opened in its place.
-      dispose: () => { if (this.docs.get(uri.toString()) === doc) this.docs.delete(uri.toString()); },
+      dispose: () => {
+        if (this.docs.get(uri.toString()) !== doc) return;
+        this.docs.delete(uri.toString());
+        clearTimeout(this.insideTimers.get(doc.key));
+        this.insideTimers.delete(doc.key);
+        this.refreshInside(); // an unsaved diagram that closed is no longer inside anything
+      },
     });
     // The file may have been written (by a model edit, as a closed file) after it was read above and before the watcher existed.
     void onDisk();
@@ -397,7 +493,11 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     if (dest.toString() === doc.uri.toString()) {
       doc.pending = false;
       doc.initialText = "";
+      this.scheduleInside(doc);
     } else {
+      // The new tab is the same diagram: it keeps where the user came from, and so do the diagrams opened from it.
+      for (const p of this.panels.get(doc.key) ?? []) if (p.panel.viewColumn !== undefined) this.origins.expect(String(p.panel.viewColumn), dest.toString(), this.origins.get(p));
+      this.moveOrigins((u) => (u === doc.uri.toString() ? dest.toString() : undefined));
       // Saved under another name: that file is the diagram now. Open it, and close this tab (it is clean) so no editor stays on the old path.
       this.logger.debug(`open ${dest.path.split("/").pop()} (save diagram as)`);
       await vscode.commands.executeCommand("vscode.openWith", dest, VIEW_TYPE);
@@ -481,6 +581,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     const file = this.rel(doc.uri.toString());
     logEvent(this.logger, "debug", "diagram.open start", { file, visible: webviewPanel.visible }, logId);
     this.panels.set(key, (this.panels.get(key) ?? new Set()).add(p));
+    if (webviewPanel.viewColumn !== undefined) this.origins.arrived(p, String(webviewPanel.viewColumn), doc.uri.toString());
     webviewPanel.onDidDispose(() => {
       logEvent(this.logger, "debug", "diagram.close", { file }, logId);
       const set = this.panels.get(key);
@@ -574,10 +675,34 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       case "ready":
         p.ready = true;
         p.lastHash = undefined;
+        p.drawn = false;
+        p.lastInside = undefined;
+        p.lastRelations = undefined;
         if (p.phases) { const fields = p.phases.fields(); logEvent(this.logger, "debug", "diagram.open webview-ready", { file: this.rel(doc.uri.toString()), ...fields, visible: p.panel.visible }, p.logId); this.openTimings.set(doc.uri.toString(), { ready: fields as Record<string, number> }); p.sinceOpen = p.phases; p.phases = undefined; }
         this.rerender(doc);
         break;
+      case "openInside":
+        this.drilling(this.drill?.openInside(doc, m.id, p.panel.viewColumn ?? this.activeColumn()), "Open Inside");
+        break;
+      case "goUp":
+        this.drilling(this.drill?.goUp(doc, p.panel.viewColumn ?? this.activeColumn()), "Go Up");
+        break;
+      case "saveDiagram":
+        // VS Code's own save, not `saveCustomDocument`: only then does the tab lose its unsaved mark. It saves the active editor and shows its own errors.
+        if (!p.panel.active) p.panel.reveal();
+        // One from New Diagram is not marked unsaved until it is edited; marked, so that VS Code has something to save.
+        if (doc.pending && !doc.state.dirty) { doc.state.touch(); this._onDidChange.fire({ document: doc }); }
+        void Promise.resolve(vscode.commands.executeCommand("workbench.action.files.save")).then(() => this.scheduleInside(doc)).catch((e) => this.fail("Save", e));
+        break;
+      case "openRelation":
+        if (typeof m.qualifiedName === "string") this.drilling(this.drill?.showRelation(doc, [m.qualifiedName, ...(typeof m.within === "string" ? [m.within] : [])], p.panel.viewColumn ?? this.activeColumn()), "Open");
+        break;
+      case "openLevel":
+        this.drilling(this.openLevel(doc, p, m.index), "Open");
+        break;
       case "rendered":
+        p.drawn = true;
+        this.scheduleInside(doc);
         // The first drawing finished in the webview: its own layout and render time, measured from the open request.
         if (p.sinceOpen) { logEvent(this.logger, "debug", "diagram.open rendered", { file: this.rel(doc.uri.toString()), layout_ms: m.layoutMs, render_ms: m.renderMs, total_ms: p.sinceOpen.elapsed() }, p.logId); const t = this.openTimings.get(doc.uri.toString()); if (t) t.rendered = { layout_ms: m.layoutMs, render_ms: m.renderMs, total_ms: p.sinceOpen.elapsed() }; p.sinceOpen = undefined; }
         break;
@@ -608,6 +733,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         this.syncSelectionKey();
         this.logSelect(doc, p);
         this.followSelection(doc, p.logId);
+        this.scheduleRelations(doc, p);
         this.onUserEvent?.("selection", doc.selection[0]);
         if (p.panel.active) this.onUserSelection?.();
         break;
@@ -1286,6 +1412,11 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         this.rerender(doc);
         return;
       }
+      case "shownIn": {
+        const t = this.targetOf(doc, intent.id);
+        if (t) await this.drill?.shownIn(doc, t.element);
+        return;
+      }
       case "goToDefinition": {
         const t = this.targetOf(doc, intent.id);
         if (!t) return;
@@ -1396,6 +1527,18 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       if (p.ready && p.lastHash !== undefined) { this.post(p, { type: "select", ids }); sent = true; }
     }
     doc.pendingSelect = sent ? undefined : ids;
+  }
+
+  /** Select, reveal and focus in one tab (D186); at once, or after its first render. No ids with `reveal`: nothing is selected and the drawing is fitted. */
+  private show(doc: SysmlDiagramDocument, p: Panel, view: Shown): void {
+    doc.selection = view.ids;
+    doc.pendingSelect = undefined;
+    this.syncSelectionKey();
+    if (!p.ready || p.lastHash === undefined) { p.pendingShow = view; return; }
+    p.pendingShow = undefined;
+    p.selection = view.ids;
+    this.scheduleRelations(doc, p);
+    this.post(p, { type: "select", ids: view.ids, ...(view.reveal ? { reveal: true } : {}), ...(view.focus ? { focus: true } : {}) });
   }
 
   /** diagram.select: the selected element's qualified name and the file it resolved from. */
@@ -1510,8 +1653,9 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     const col = [...(doc ? this.panels.get(doc.key) ?? [] : [])].find((p) => p.panel.active)?.panel.viewColumn;
     if (!doc || col === undefined) { this.ui.notify("Open a diagram first."); return undefined; }
     const key = String(col);
-    const gone = async (u: string) => vscode.workspace.fs.stat(vscode.Uri.parse(u)).then(() => true, () => false);
-    const to = await this.history.step(key, dir, (u) => gone(u));
+    // A diagram that is open and unsaved has no file yet and still exists (D186).
+    const exists = async (u: string) => this.docs.get(u)?.pending === true || vscode.workspace.fs.stat(vscode.Uri.parse(u)).then(() => true, () => false);
+    const to = await this.history.step(key, dir, exists);
     if (!to) { this.ui.notify(dir < 0 ? "There is no earlier diagram." : "There is no later diagram."); await this.updateNavContext(col); return undefined; }
     this.navigating = true;
     try {
@@ -1673,16 +1817,170 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     return true;
   }
 
-  /** Open a diagram (if it is not open) and select an item in it. */
+  /** Open a diagram (if it is not open) and select an item in it. The tab forgets where the user came from (D185). */
   async openAndSelect(uri: vscode.Uri, ids: string[]): Promise<void> {
     this.logger.debug(`open ${uri.path.split("/").pop()} (openAndSelect, ${ids.length} id(s))`);
-    await vscode.commands.executeCommand("vscode.openWith", uri, VIEW_TYPE);
-    const end = performance.now() + 60_000;
-    while (!this.docs.has(uri.toString()) || ![...(this.panels.get(uri.toString()) ?? [])].some((p) => p.ready)) {
-      if (performance.now() > end) throw new Error(`The diagram ${uri.path.split("/").pop()} did not open${this.errorSuffix()}`);
-      await new Promise((r) => setTimeout(r, 50));
+    const { doc } = await this.openTab(uri, this.activeColumn(), undefined);
+    this.selectIds(doc, ids);
+  }
+
+  /** Open Inside reached a diagram that exists: the tab remembers `origin`, what is selected in it stays selected, and the canvas has focus. */
+  async openInsideTab(uri: vscode.Uri, column: vscode.ViewColumn, origin: Origin | undefined): Promise<void> {
+    const { doc, p } = await this.openTab(uri, column, origin);
+    this.show(doc, p, { ids: [...doc.selection], focus: true });
+  }
+
+  /** Shows the diagram in the editor group `column` and waits for its webview. `origin`: what the tab remembers ("keep": what it did). */
+  private async openTab(uri: vscode.Uri, column: vscode.ViewColumn, origin: Origin | undefined | "keep"): Promise<{ doc: SysmlDiagramDocument; p: Panel }> {
+    const key = uri.toString();
+    const open = this.panelAt(key, column);
+    // Set before the tab opens, so that its first `inside` message already knows where the user came from.
+    if (origin !== "keep") {
+      if (open) this.origins.set(open, origin);
+      else this.origins.expect(String(column), key, origin);
     }
-    this.selectIds(this.docs.get(uri.toString())!, ids);
+    try {
+      await vscode.commands.executeCommand("vscode.openWith", uri, VIEW_TYPE, column);
+      const start = performance.now();
+      for (;;) {
+        const doc = this.docs.get(key);
+        // A tab VS Code put into another group after all is taken once it has had time to appear in the one asked for.
+        const p = this.panelAt(key, column) ?? (performance.now() > start + 3_000 ? [...(this.panels.get(key) ?? [])].find((x) => x.panel.active) : undefined);
+        if (doc && p?.ready) {
+          if (origin !== "keep") this.origins.set(p, origin);
+          this.scheduleInside(doc);
+          return { doc, p };
+        }
+        if (performance.now() > start + 60_000) throw new Error(`The diagram ${uri.path.split("/").pop()} did not open${this.errorSuffix()}`);
+        await new Promise((r) => setTimeout(r, 50));
+      }
+    } finally {
+      this.origins.expect(String(column), key, undefined);
+    }
+  }
+
+  // ---- drill-down state (D185 to D187) ---------------------------------------------------------
+
+  /** The context for the questions of one moment: the model, the diagram files and the open diagrams as they are now. */
+  drillContext(): ReturnType<typeof drillContext> | undefined {
+    const files = this.drillFiles;
+    return files && drillContext(files.index, this.readIndex, (uri) => makeSourceMapper(vscode.workspace.getWorkspaceFolder(vscode.Uri.parse(uri))?.uri.toString()), this.openDocuments());
+  }
+
+  /** Go Up or a path level reached `to` from `from`: the origin follows (D185). */
+  async goUpTo(from: vscode.Uri, to: vscode.Uri, nodeId: string | undefined, column: vscode.ViewColumn): Promise<void> {
+    const { doc, p } = await this.openTab(to, column, originAfterGoUp(this.originAt(from.toString(), column), to.toString()));
+    this.show(doc, p, { ids: nodeId !== undefined ? [nodeId] : [], reveal: true, focus: true });
+  }
+
+  /** Drill-down steps that are running and that were ever started, so that an agent waits for the diagram that opens (D189). */
+  private drillSteps = 0;
+  private drillStarted = 0;
+
+  private drilling(step: Promise<void> | undefined, what: string): void {
+    if (!step) return;
+    this.drillSteps++;
+    this.drillStarted++;
+    void step.catch((e) => this.fail(what, e)).finally(() => { this.drillSteps--; });
+  }
+
+  /** The drill-down state each open diagram last sent to its page: path, whether Go Up has a parent, markers, unsaved (D189). */
+  insideStates(): { uri: string; active: boolean; state: InsideState }[] {
+    const out: { uri: string; active: boolean; state: InsideState }[] = [];
+    for (const [key, panels] of this.panels) {
+      const ps = [...panels].filter((p) => p.lastInside !== undefined);
+      const p = ps.find((x) => x.panel.active) ?? ps[0];
+      if (p?.lastInside !== undefined) out.push({ uri: key, active: p.panel.active, state: JSON.parse(p.lastInside) as InsideState });
+    }
+    return out;
+  }
+
+  private async openLevel(doc: SysmlDiagramDocument, p: Panel, index: number): Promise<void> {
+    const level = p.levels?.[index];
+    if (level && this.drill) await this.drill.level(doc, level, p.levels?.[index + 1], p.panel.viewColumn ?? this.activeColumn());
+  }
+
+  /** Tells the panels of `doc` the markers, path, parent and unsaved state, a moment after what they depend on changed. */
+  private scheduleInside(doc: SysmlDiagramDocument): void {
+    if (doc.renderOnly) return;
+    clearTimeout(this.insideTimers.get(doc.key));
+    this.insideTimers.set(doc.key, setTimeout(() => { this.insideTimers.delete(doc.key); for (const p of this.panels.get(doc.key) ?? []) this.scheduleRelations(doc, p); void this.sendInside(doc).catch((e) => this.log(`diagram: the drill-down state could not be read: ${e instanceof Error ? e.message : String(e)}`)); }, 50));
+  }
+
+  private readonly relationTimers = new WeakMap<Panel, ReturnType<typeof setTimeout>>();
+
+  /** Properties lists Inside, Connected to and Flows for the selection of `p`, a moment after the selection settled (D188). */
+  private scheduleRelations(doc: SysmlDiagramDocument, p: Panel): void {
+    if (doc.renderOnly) return;
+    clearTimeout(this.relationTimers.get(p));
+    this.relationTimers.set(p, setTimeout(() => { void this.sendRelations(doc, p).catch((e) => this.log(`diagram: the relations could not be read: ${e instanceof Error ? e.message : String(e)}`)); }, 80));
+  }
+
+  private async sendRelations(doc: SysmlDiagramDocument, p: Panel): Promise<void> {
+    const files = this.drillFiles;
+    if (!files || !p.ready || !p.drawn || p.selection.length > 1) return;
+    await Promise.all([files.ready, this.readReady]);
+    const ctx = this.drillContext();
+    const d = ctx?.diagram(doc.uri.toString());
+    if (!ctx || !d) return;
+    const shown = new Map<string, string>();
+    for (const n of d.doc.nodes) {
+      const qn = d.elementOf(n.id)?.qualifiedName;
+      if (qn !== undefined && !shown.has(qn)) shown.set(qn, n.id);
+    }
+    const onDiagram = (e: Element) => (e.qualifiedName === undefined ? undefined : shown.get(e.qualifiedName));
+    const node = p.selection[0];
+    let state: RelationsState;
+    if (node === undefined) {
+      const origin = this.origins.get(p);
+      const opened = origin ? openedNode(ctx, d.root, origin)?.element : undefined;
+      const el = opened ?? d.root;
+      state = { groups: el ? connectionsOf(ctx.index, el, onDiagram, true) : [] };
+    } else {
+      if (!d.doc.nodes.some((n) => n.id === node)) return; // a line: its panel lists no relations
+      const el = d.elementOf(node);
+      state = el
+        ? { node, inside: insideLine(insideOf(ctx.index, el, ctx.rootedAt), (uri) => vscode.workspace.asRelativePath(vscode.Uri.parse(uri)), doc.uri.toString()), groups: connectionsOf(ctx.index, el, onDiagram) }
+        : { node, groups: [] };
+    }
+    const text = JSON.stringify(state);
+    if (text === p.lastRelations) return;
+    p.lastRelations = text;
+    this.post(p, { type: "relations", ...state });
+  }
+
+  /** Every open diagram again: diagram files, open diagrams or the model changed. */
+  refreshInside(): void {
+    for (const d of this.docs.values()) this.scheduleInside(d);
+  }
+
+  private async sendInside(doc: SysmlDiagramDocument): Promise<void> {
+    const files = this.drillFiles;
+    if (!files || !doc.state.doc) return;
+    await Promise.all([files.ready, this.readReady]);
+    for (const p of this.panels.get(doc.key) ?? []) {
+      if (!p.ready || !p.drawn) continue; // `rendered` asks again
+      const ctx = this.drillContext();
+      const d = ctx?.diagram(doc.uri.toString());
+      if (!ctx || !d) continue;
+      const origin = this.origins.get(p);
+      const levels = pathOf(ctx, d.root, origin);
+      p.levels = levels;
+      const markers = d.doc.nodes.filter((n) => {
+        const el = d.elementOf(n.id);
+        return el !== undefined && el !== d.root && insideCandidates(ctx.index, el, ctx.rootedAt).some((c) => c.uri !== doc.uri.toString());
+      }).map((n) => n.id);
+      const state: InsideState = {
+        markers,
+        path: levels.map((l, i) => ({ label: l.label, button: i < levels.length - 1 && (l.uri !== undefined || l.choose !== undefined), ...(l.qualifiedName !== undefined ? { qualifiedName: l.qualifiedName } : {}) })),
+        canGoUp: parentOf(ctx, d.root, origin) !== undefined,
+        unsaved: doc.pending,
+      };
+      const text = JSON.stringify(state);
+      if (text === p.lastInside) continue;
+      p.lastInside = text;
+      this.post(p, { type: "inside", ...state });
+    }
   }
 
   // ---- model refresh ---------------------------------------------------------------------
@@ -1758,6 +2056,14 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       doc.pendingSelect = undefined;
       for (const p of this.panels.get(doc.key) ?? []) if (p.ready && p.lastHash !== undefined) this.post(p, { type: "select", ids });
     }
+    for (const p of this.panels.get(doc.key) ?? []) if (p.pendingShow && p.ready && p.lastHash !== undefined) this.show(doc, p, p.pendingShow);
+    // Another root (or a diagram that just opened) changes what is inside elements on the other open diagrams too.
+    const root = `${doc.state.doc?.kind}:${doc.state.doc?.root}`;
+    if (!doc.renderOnly && doc.insideRoot !== root) {
+      doc.insideRoot = root;
+      this.refreshInside();
+    }
+    this.scheduleInside(doc);
   }
 
   /** An open diagram whose root does not fit its kind (an Interconnection View of a package): say why and offer to fix it (D27). */
@@ -2115,11 +2421,16 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       // A gesture made on a stale render is dropped by the generation check: let the webview catch up first.
       const d = this.docs.get(uri.toString());
       if (d) await this.waitUntil(() => [...(this.panels.get(d.key) ?? [])].every((p) => !p.ready || p.lastHash?.startsWith(`${d.state.generation}:`)), 10_000, "the diagram to be drawn at its latest generation", d.key);
+      // Go Up, the path and the markers come a moment after the first drawing: a user can only use them once they are there.
+      if (["goUp", "breadcrumb", "marker"].includes(gesture.kind)) for (let i = 0; i < 100 && this.testApi.inside(uri) === undefined; i++) await new Promise((r) => setTimeout(r, 50));
       return await runGestureReportingDrops(gesture.kind, () => d?.droppedModelEdits ?? 0, () => this.request<"gestureResult">(uri, (requestId) => ({ type: "testGesture", requestId, gesture })));
     },
     setUi: (ui) => { this.ui = ui ? { ...defaultUi, ...ui } : defaultUi; },
     selectionKey: () => this.selectionKey,
     activeUri: () => this.activeDocument()?.uri.toString(),
+    drilling: () => this.drillSteps > 0,
+    drillCount: () => this.drillStarted,
+    inside: (uri) => this.insideStates().find((x) => x.uri === uri.toString())?.state,
     hoverOf: (uri) => [...(this.panels.get(uri.toString()) ?? [])].map((x) => x.hover).find((h) => h !== undefined),
     edit: (uri, moves) => {
       const d = this.docs.get(uri.toString());

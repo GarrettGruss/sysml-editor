@@ -107,6 +107,14 @@ describe("unknownCommandMessage", () => {
   });
 });
 
+describe("drill-down state for agents (D189)", () => {
+  it("marks the last level of the path as the current one and keeps the buttons", async () => {
+    const { breadcrumbOf } = await import("./ui-support.js");
+    const d = breadcrumbOf("a.sysmld", { markers: ["n1"], path: [{ label: "Fleet", button: true }, { label: "Ship", button: true }, { label: "engine", button: false }], canGoUp: true, unsaved: true });
+    expect(d).toEqual({ path: "a.sysmld", breadcrumb: [{ label: "Fleet", button: true, current: false }, { label: "Ship", button: true, current: false }, { label: "engine", button: false, current: true }], canGoUp: true, unsaved: true });
+  });
+});
+
 describe("VS Code modal dialogs (#892)", () => {
   it("refuses a close that would ask to save, and lets a clean one run", () => {
     expect(modalRefusal("workbench.action.closeAllEditors", ["a.sysml"], undefined)).toContain("a.sysml");
