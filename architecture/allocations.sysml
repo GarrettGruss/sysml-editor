@@ -599,6 +599,9 @@ package Allocations {
     allocation a_e_6wpgka5yztx6_8449bc24 {
         @Allocation { source = "e_6wpgka5yztx6"; target = "e_1dywg0a354g2"; targetPath = "src/webview/diagram/layout-groups.ts"; targetSymbol = "src/webview/diagram/layout-groups"; }
     }
+    allocation a_e_6wpgka5yztx6_3f06299c {
+        @Allocation { source = "e_6wpgka5yztx6"; target = "e_2cxzdhqks3k3"; targetPath = "src/webview/diagram/group-placement.ts"; targetSymbol = "src/webview/diagram/group-placement"; }
+    }
     allocation a_e_6wpgka5yztx6_7200af24 {
         @Allocation { source = "e_6wpgka5yztx6"; target = "e_35f8zn06p8pk"; targetPath = "src/webview/diagram/geometry.ts"; targetSymbol = "src/webview/diagram/geometry"; }
     }

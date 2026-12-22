@@ -75,7 +75,7 @@ export function editWords(vm: ViewModel, edit: DiagramEdit, selected: readonly s
       const who = itemsName(vm, selected);
       const plural = selected.length > 1;
       switch (edit.label) {
-        case "Group for Layout": return words(who, "grouped for layout", plural);
+        case "Group for Layout": return words(who, "grouped in a row", plural);
         case "Add to Group": return words(who, "added to the group", plural);
         case "Remove from Group": return words(who, "removed from the group", plural);
         case "Ungroup": return words("group", "dissolved");
@@ -117,7 +117,7 @@ export function propertiesDone(who: string, changes: PropertyChanges): string {
 const ON_ITEMS: Record<string, string> = {
   Hide: "hidden", Fade: "faded", Unfade: "no longer faded", Pin: "pinned", Unpin: "unpinned", "Hide All Content": "content hidden", "Reset Content": "content reset",
   "Show Valued Content": "content without a value hidden", "Node Style": "style changed", "Re-link": "linked again",
-  "Group for Layout": "grouped for layout", "Add to Group": "added to the group", "Remove from Group": "removed from the group",
+  "Group for Layout": "grouped in a row", "Add to Group": "added to the group", "Remove from Group": "removed from the group",
   Show: "shown", Collapse: "collapsed", Expand: "expanded",
 };
 const ON_DIAGRAM: Record<string, string> = {

@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import type { DiagramDocument } from "../shared/diagram-format.js";
 import type { DiagramGroup } from "../shared/diagram-groups.js";
 import { GROUP_COMMANDS, groupCommand, type GroupChange, type GroupHost } from "./group-commands.js";
-import { addToGroup, applyGroups, chainOf, describeGroup, groupSelection, groupSentence, removeFromGroup, renameGroup, setGroupLayout, ungroup, unitsOf } from "./groups.js";
+import { addToGroup, applyGroups, chainOf, groupName, groupSelection, groupSentence, removeFromGroup, renameGroup, setGroupLayout, ungroup, unitsOf } from "./groups.js";
 import { commandDone, editWords } from "./spoken.js";
 import type { ViewModel } from "./view-model.js";
 
@@ -80,8 +80,7 @@ describe("add, remove, ungroup", () => {
     expect(unitsOf(nested, ["n1", "n2", "n5"])).toEqual(["o"]);
     expect(unitsOf(nested, ["n1", "n5"])).toEqual(["n1", "n5"]);
     expect(chainOf(nested, "n1").map((x) => x.id)).toEqual(["a", "o"]);
-    expect(describeGroup(nested, "n1")).toMatchObject({ chain: ["o", "Core"], arrangement: "Grid", order: "given", direction: "right", outline: true });
-    expect(groupSentence(nested, "n1")).toBe("in group Core, grid, in the order given, direction right");
+    expect(groupSentence(nested, "n1")).toBe("in group Core of o");
     expect(groupSentence(nested, "zz")).toBeUndefined();
   });
 });
@@ -131,16 +130,19 @@ describe("the commands", () => {
     };
     return { h, changes, notes };
   };
-  test("Group for Layout asks title, arrangement, order and makes one change", async () => {
-    const { h, changes } = host(doc(), ["n1", "n2", "n3"], ["Top", 4, 0]);
+  test("Group for Layout asks nothing: a row in the order selected", async () => {
+    const { h, changes } = host(doc(), ["n3", "n1", "n2"], []);
+    h.ui.input = h.ui.pick = async () => { throw new Error("asked"); };
     await groupCommand(h, "groupLayout");
-    expect(changes).toEqual([{ label: "Group for Layout", groups: [{ id: "g1", title: "Top", members: ["n1", "n2", "n3"], layout: { algorithm: "layered", order: "given" } }], select: ["n1", "n2", "n3"] }]);
+    expect(changes).toEqual([{ label: "Group for Layout", groups: [{ id: "g1", members: ["n3", "n1", "n2"], layout: { algorithm: "row" } }], select: ["n3", "n1", "n2"] }]);
+    expect(groupName(changes[0]!.groups![0]!)).toBe("Group 1");
   });
-  test("cancelling any question changes nothing", async () => {
-    for (const answers of [[undefined], ["", undefined], ["", 0, undefined]]) {
-      const { h, changes } = host(doc(), ["n1", "n2"], answers);
+  test("a sequence diagram and one with swimlanes say why there are no groups", async () => {
+    for (const d of [{ ...doc(), kind: "sequence" as const }, doc(undefined, { swimlanes: true })]) {
+      const { h, changes, notes } = host(d, ["n1", "n2"], []);
       await groupCommand(h, "groupLayout");
       expect(changes).toEqual([]);
+      expect(notes).toHaveLength(1);
     }
   });
   test("a selection that is too small is said, not an error", async () => {
@@ -197,10 +199,10 @@ describe("what is said", () => {
   const vm = { kind: "general", root: "R", nodes: [{ id: "n1", label: "a : T", keyword: "«part»", shape: "usage", resolved: true }, { id: "n2", label: "b : T", keyword: "«part»", shape: "usage", resolved: true }], edges: [] } as unknown as ViewModel;
   const edit = (label: GroupChange["label"]) => ({ kind: "groups" as const, label, groups: null, boxes: [], edges: [] });
   test("the edit and the undo label", () => {
-    expect(editWords(vm, edit("Group for Layout"), ["n1", "n2"]).done).toBe("2 elements grouped for layout");
+    expect(editWords(vm, edit("Group for Layout"), ["n1", "n2"]).done).toBe("2 elements grouped in a row");
     expect(editWords(vm, edit("Ungroup"), []).done).toBe("group dissolved");
     expect(editWords(vm, edit("Set Group Layout"), []).done).toBe("group layout set");
-    expect(commandDone("Group for Layout", "part a")).toBe("part a grouped for layout");
+    expect(commandDone("Group for Layout", "part a")).toBe("part a grouped in a row");
     expect(commandDone("Rename Group", "part a")).toBe("group renamed");
   });
 });

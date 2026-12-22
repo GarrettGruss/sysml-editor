@@ -14,13 +14,15 @@ export const ARRANGEMENTS: readonly { algorithm: GroupAlgorithm; label: string; 
   { algorithm: "row", label: "Row", order: "given" },
   { algorithm: "column", label: "Column", order: "given" },
   { algorithm: "grid", label: "Grid", order: "given" },
+  { algorithm: "columns", label: "Several columns, along the lines", order: "auto" },
   { algorithm: "tree", label: "Tree", order: "auto" },
-  { algorithm: "layered", label: "Layered", order: "auto" },
+  { algorithm: "layered", label: "Layers, along the lines", order: "auto" },
+  { algorithm: "radial", label: "Rings round a centre", order: "auto" },
+  { algorithm: "stress", label: "Free, joined nodes close together", order: "auto" },
 ];
 /** Strategies a user may store in `style.layoutStrategy` (D216); `auto` clears it. */
 export const STRATEGY_CHOICES: readonly string[] = ["auto", "layered", "tree", "two-sided", "hub"];
 
-const algorithmName = (a: GroupAlgorithm) => ARRANGEMENTS.find((x) => x.algorithm === a)?.label ?? a;
 export const defaultOrder = (a: GroupAlgorithm | undefined): GroupOrder => (a === "row" || a === "column" || a === "grid" ? "given" : "auto");
 
 /** The group that lists `id` as a member. */
@@ -48,8 +50,8 @@ export function commonGroup(groups: readonly DiagramGroup[], ids: readonly strin
   return chainOf(groups, first!).find((g) => rest.every((i) => chainOf(groups, i).includes(g)));
 }
 
-/** A word for what the group holds, for the title when it has none. */
-export const groupName = (g: DiagramGroup): string => g.title ?? g.id;
+/** What a group is called: its title, or `Group 1` for a group the editor made (`g1`) that has none. */
+export const groupName = (g: DiagramGroup): string => g.title ?? (/^g\d+$/.test(g.id) ? `Group ${g.id.slice(1)}` : g.id);
 
 /** The id of a new group: the first `g1`, `g2`, ... that no group or node has. */
 export function newGroupId(groups: readonly DiagramGroup[], taken: Iterable<string> = []): string {
@@ -180,19 +182,10 @@ export function setGroupLayout(groups: readonly DiagramGroup[], gid: string, pat
   };
 }
 
-/** What the Properties view says about the group of a node: the title, the arrangement as words, and whether the outline is always drawn. */
-export function describeGroup(groups: readonly DiagramGroup[], id: string): { group: DiagramGroup; chain: string[]; arrangement: string; order: GroupOrder; direction: GroupDirection | undefined; outline: boolean } | undefined {
-  const [group, ...outer] = chainOf(groups, id);
-  if (!group) return undefined;
-  const algorithm = group.layout?.algorithm;
-  return { group, chain: [group, ...outer].map(groupName).reverse(), arrangement: algorithm ? algorithmName(algorithm) : "Automatic", order: group.layout?.order ?? defaultOrder(algorithm), direction: group.layout?.direction, outline: group.hull === "dashed" };
-}
-
-/** The same in one sentence for a screen reader. */
+/** The groups a node is in, for a screen reader: `in group Intake of System`. */
 export function groupSentence(groups: readonly DiagramGroup[], id: string): string | undefined {
-  const d = describeGroup(groups, id);
-  if (!d) return undefined;
-  return `in group ${groupName(d.group)}, ${d.arrangement.toLowerCase()}, ${d.order === "given" ? "in the order given" : "automatic order"}${d.direction ? `, direction ${d.direction}` : ""}`;
+  const names = chainOf(groups, id).map(groupName);
+  return names.length ? `in group ${names.join(" of ")}` : undefined;
 }
 
 /**

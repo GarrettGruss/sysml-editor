@@ -990,7 +990,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         break;
       case "groups": {
         const grouped = Array.isArray(edit.boxes) && Array.isArray(edit.edges) ? applyGroups(cur, edit.groups, edit.strategy) : undefined;
-        next = grouped ? applyAutoLayout(grouped, edit.boxes, edit.edges, strings(edit.replaced)) ?? grouped : undefined;
+        next = grouped ? (edit.boxes.length ? applyAutoLayout(grouped, edit.boxes, edit.edges, strings(edit.replaced)) : undefined) ?? grouped : undefined;
         label = typeof edit.label === "string" ? edit.label : "Group for Layout";
         break;
       }
@@ -1649,7 +1649,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   private clipboard?: DiagramClip;
 
   /**
-   * A change of the layout groups (D217): the webview lays the diagram out with the new groups and answers with one `groups` edit, so
+   * A change of the layout groups (D217): the webview lays out the changed groups and answers with one `groups` edit, so
    * the change and its layout are one undo step. With no ready panel the groups alone are stored.
    */
   private applyGroupChange(doc: SysmlDiagramDocument, change: GroupChange): void {

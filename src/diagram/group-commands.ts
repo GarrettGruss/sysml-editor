@@ -1,7 +1,7 @@
 /**
  * The layout group commands (add-layout-groups D217): Group for Layout, Add to Group, Remove from Group, Ungroup, Rename Group,
- * Set Group Layout and Set Layout Strategy. Each asks what it needs, plans the new groups (`groups.ts`) and hands one change to
- * the editor, which lays the diagram out with it and records both as one undo step. Layout edits only. No `vscode` import.
+ * Set Group Layout and Set Layout Strategy. Group for Layout asks nothing; the others ask what they need. Each plans the new groups (`groups.ts`) and hands one
+ * change to the editor, which lays the changed groups out and records both as one undo step. Layout edits only. No `vscode` import.
  */
 import type { NodeCommand } from "../ui-gestures.js";
 import type { DiagramDocument } from "../shared/diagram-format.js";
@@ -29,7 +29,7 @@ export interface GroupHost {
   apply(change: GroupChange): void;
 }
 
-const ORDER_ITEMS: readonly { label: string; value: GroupOrder }[] = [{ label: "In the order given", value: "given" }, { label: "Automatic order", value: "auto" }];
+const ORDER_ITEMS: readonly { label: string; value: GroupOrder }[] = [{ label: "In the order the nodes were selected", value: "given" }, { label: "Automatic, so that fewer lines cross", value: "auto" }];
 const DIRECTION_ITEMS: readonly { label: string; value: GroupDirection | null }[] = [{ label: "Same as the diagram", value: null }, ...GROUP_DIRECTIONS.map((d) => ({ label: d[0]!.toUpperCase() + d.slice(1), value: d as GroupDirection | null }))];
 
 export async function groupCommand(h: GroupHost, command: NodeCommand, arg?: GroupArg): Promise<void> {
@@ -40,17 +40,12 @@ export async function groupCommand(h: GroupHost, command: NodeCommand, arg?: Gro
     h.apply({ label, groups: r.groups.length ? r.groups : null, ...(select ? { select } : {}) });
   };
   const live = (): readonly DiagramGroup[] => (h.now() ?? cur).groups ?? [];
+  if (command !== "setLayoutStrategy" && (cur.kind === "sequence" || cur.style?.swimlanes === true)) { h.ui.notify(cur.kind === "sequence" ? "A sequence diagram has no layout groups." : "Layout groups are not used while swimlanes are drawn: hide the swimlanes first."); return; }
   switch (command) {
     case "groupLayout": {
       if (h.selected.length < 2) { h.ui.notify("Select two or more nodes to group them for layout."); return; }
-      const title = await h.ui.input({ title: "Group for Layout", prompt: "Title of the group (optional; drawn with its outline)" });
-      if (title === undefined) return;
-      const shape = await h.ui.pick(ARRANGEMENTS.map((a) => ({ label: a.label, description: a.order === "given" ? "in the order selected" : "ordered to cross fewer lines", value: a })), { title: "Group for Layout", placeHolder: "How are the nodes arranged?" });
-      if (!shape) return;
-      const order = await h.ui.pick(ORDER_ITEMS.map((o) => ({ ...o, description: o.value === shape.value.order ? "default" : "" })), { title: "Group for Layout", placeHolder: "In which order?" });
-      if (!order) return;
-      const now = h.now() ?? cur;
-      finish("Group for Layout", groupSelection(now.groups ?? [], h.selected, { title, algorithm: shape.value.algorithm, order: order.value, nodeIds: now.nodes.map((n) => n.id) }), h.selected);
+      // No question: a row in the order selected, which Properties (or Rename Group and Set Group Layout) changes afterwards.
+      finish("Group for Layout", groupSelection(groups, h.selected, { nodeIds: cur.nodes.map((n) => n.id) }), h.selected);
       return;
     }
     case "addToGroup": {

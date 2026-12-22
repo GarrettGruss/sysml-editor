@@ -145,6 +145,49 @@ export function interactionTests(c: Ctx): Test[] {
       assert.notStrictEqual(JSON.stringify(doc(f)), before);
     })],
 
+    ["a layout group: Ctrl+G asks nothing and leaves the rest where it is; undo, redo, save and reopen keep it (#775)", withCopy("ports-general.sysmld", "tmp-group.sysmld", async () => {
+      const f = "tmp-group.sysmld";
+      type Grouped = DiagramDoc & { groups?: { id: string; members: string[]; layout?: { algorithm?: string } }[] };
+      const groups = () => (doc(f) as Grouped).groups;
+      const asked: string[] = [];
+      api.diagram.setUi({ pick: async () => { asked.push("pick"); return undefined; }, input: async () => { asked.push("input"); return undefined; } });
+      try {
+        // Two free nodes, and one placed by hand far from them.
+        const a = "n1", b = "n2", far = "n4";
+        await gesture(f, { kind: "drag", id: far, dx: 800, dy: 640 });
+        await waitFor(() => dirty(f), 5000, "the move by hand");
+        await api.diagram.save(uriOf(f));
+        await waitFor(() => !dirty(f), 5000, "saved");
+        await settled(f);
+        const before = JSON.stringify(doc(f)), place = node(f, far);
+        await gesture(f, { kind: "select", id: b });
+        await gesture(f, { kind: "select", id: a, shift: true });
+        await gesture(f, { kind: "key", key: "g", ctrl: true });
+        await waitFor(() => groups() !== undefined, 10000, "the group is stored");
+        assert.deepStrictEqual(asked, [], "no question");
+        assert.deepStrictEqual(groups(), [{ id: "g1", members: [b, a], layout: { algorithm: "row" } }]);
+        assert.ok(node(f, a).x! > node(f, b).x! && node(f, a).y === node(f, b).y, "a row in the order selected");
+        assert.deepStrictEqual([node(f, far).x, node(f, far).y], [place.x, place.y], "a node placed by hand stays");
+        await settled(f);
+        assert.strictEqual((await metrics(f)).overlaps, 0);
+        const grouped = JSON.stringify(doc(f));
+        await isUndone(f, before);
+        await vscode.commands.executeCommand("redo");
+        await waitFor(() => JSON.stringify(doc(f)) === grouped && dirty(f), 5000, "redo brings the group and its layout back");
+        await api.diagram.save(uriOf(f));
+        await close();
+        await api.diagram.open(uriOf(f));
+        await c.eventually(async () => assert.strictEqual(nodeOf(await metrics(f), a).x, node(f, a).x), "the row after reopening");
+        assert.deepStrictEqual((JSON.parse(readFileSync(uriOf(f).fsPath, "utf8")) as Grouped).groups, groups());
+        await gesture(f, { kind: "select", id: a });
+        await vscode.commands.executeCommand("sysml.diagram.ungroup");
+        await waitFor(() => groups() === undefined, 10000, "Ungroup removes it");
+        assert.deepStrictEqual([node(f, a).x, node(f, a).y], [JSON.parse(grouped).nodes.find((n: { id: string }) => n.id === a).x, node(f, b).y], "and moves nothing");
+      } finally {
+        api.diagram.setUi(undefined);
+      }
+    })],
+
     ["resizing a node persists its size after save and reopen and changes no .sysml file", withCopy("ports-general.sysmld", "tmp-resize.sysmld", async () => {
       const f = "tmp-resize.sysmld";
       const m0 = await metrics(f);

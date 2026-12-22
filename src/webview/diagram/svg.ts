@@ -20,7 +20,7 @@ import { SEQ_CTX_HEAD, sequenceContext, sequenceFrames } from "./sequence-layout
 import { labelSize, loopSidesFor, planSelfLoops, type SelfLoop } from "./loops.js";
 import { repairRoute, routeHandles } from "./route-edit.js";
 import { legendEntries } from "./legend.js";
-import { groupHulls } from "./group-hulls.js";
+import { groupHulls, hullTitle } from "./group-hulls.js";
 import { laneBorders, laneFrames, planLanes } from "./swimlanes.js";
 
 export type Role = "bg" | "node" | "line" | "text" | "subtext" | "warn" | "edge" | "sel" | "inherited";
@@ -469,11 +469,8 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   });
   // Layout groups (add-layout-groups D217): an outline always when the file asks, else faint while a member is selected.
   const hulls = groupHulls(vm, abs, selected);
-  for (const h of hulls) {
-    const b = h.box;
-    out += `<g data-group="${esc(h.id)}"${h.always ? "" : ' data-faint="true" opacity="0.6"'} pointer-events="none" role="img" aria-label="${esc(`group ${h.title || h.id}`)}"><rect x="${f(b.x)}" y="${f(b.y)}" width="${f(b.w)}" height="${f(b.h)}" rx="6" stroke-dasharray="6 4"${paint(o, "none", "edge")}/>`
-      + (h.title ? text(o, b.x + 8, b.y + 12, h.title, "small", "subtext") : "") + "</g>";
-  }
+  // They stand under the nodes, but their titles are placed when the lines and labels are known (below).
+  const hullsAt = out.length;
   // Lanes stand under the nodes, but over the frame of a root drawn as a container.
   if (lanePlan?.frame === undefined) out += laneSvg;
   for (const n of order) if (n.shape !== "port") { out += drawNode(n, abs.get(n.id)!, o, measure, selected.has(n.id)); if (n.id === lanePlan?.frame) out += laneSvg; }
@@ -881,6 +878,19 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     out += text(o, place.x, place.y, label, "small", "text", place.anchor);
   }
   for (const d of drawn) out += drawEdgeLabel(d.e, o, labels.get(d.e.id), labelLines.get(d.e.id) ?? [], d.pts);
+  if (hulls.length) {
+    const containers = new Set(vm.nodes.map((n) => n.parent));
+    const taken = [...order.map((n) => (containers.has(n.id) ? headerBand(n) : abs.get(n.id)!)), ...labels.values(), ...portLabels];
+    const drawnRoutes = [...routes.values()];
+    let hullSvg = "";
+    for (const h of hulls) {
+      const b = h.box, t = hullTitle(h, measure, { boxes: taken, routes: drawnRoutes });
+      if (t) taken.push(t.box);
+      hullSvg += `<g data-group="${esc(h.id)}"${h.always ? "" : ' data-faint="true"'} pointer-events="none" role="img" aria-label="${esc(`group ${h.title}`)}"><rect x="${f(b.x)}" y="${f(b.y)}" width="${f(b.w)}" height="${f(b.h)}" rx="6" stroke-dasharray="6 4"${h.always ? "" : ' opacity="0.6"'}${paint(o, "none", "edge")}/>`
+        + (t ? text(o, t.x, t.y, t.text, "small", "subtext") : "") + "</g>";
+    }
+    out = out.slice(0, hullsAt) + hullSvg + out.slice(hullsAt);
+  }
   const shapes = [...abs.values(), ...lanes.map((l) => l.box), ...hulls.filter((h) => h.always).map((h) => h.box), ...labels.values(), ...portLabels, ...(seqCtx ? [{ x: seqCtx.x, y: seqCtx.y, w: seqCtx.w, h: seqCtx.h }] : [])];
   if (vm.legend) {
     // Right of the drawing, level with its top; part of the content so exports carry it (D49).
@@ -997,7 +1007,7 @@ export function edgeHandlesSvg(route: readonly Pt[] | undefined, label: Box | un
   if (route) {
     for (const h of routeHandles(route)) {
       if (h.kind === "bend") g += `<rect data-route-handle="bend" x="${f(h.at.x - s / 2)}" y="${f(h.at.y - s / 2)}" width="${f(s)}" height="${f(s)}"${fill}${edge}/>`;
-      else g += `<circle data-route-handle="segment" cx="${f(h.at.x)}" cy="${f(h.at.y)}" r="${f(s / 2)}" fill-opacity="0.6"${fill}${edge}/>`;
+      else g += `<circle data-route-handle="segment" cx="${f(h.at.x)}" cy="${f(h.at.y)}" r="${f(s / 2)}" fill-opacity="0.45"${fill}${edge}/>`;
     }
   }
   return g;

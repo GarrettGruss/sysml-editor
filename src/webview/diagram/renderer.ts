@@ -201,7 +201,7 @@ export class SvgRenderer implements DiagramRenderer {
     };
     this.ia = new Interaction(ihost);
     this.scene = this.ia.scene;
-    this.tools = new Tools(host, { onModel: (i) => cb.onModel(i), suggest: (id, q) => cb.suggest(id, q), chooseTool: (t) => { const was = this.tool; this.setTool(t); if (t) this.sayTool(); else if (was) this.say(keySays.toolOff(this.toolName(was))); }, toggleDescriptions: (show) => cb.onEdit({ kind: "style", descriptions: show }), toggleLegend: (show) => cb.onEdit({ kind: "style", legend: show }), toggleContainment: (show) => cb.onEdit({ kind: "style", containment: show }), toggleQuickHandles: (show) => cb.onEdit({ kind: "style", quickHandles: show }), toggleSequenceContext: (show) => cb.onEdit({ kind: "style", sequenceContext: show }), onFrameText: (part, text) => cb.onEdit({ kind: "frameText", part, text }), onGroup: (command, id, arg) => cb.onNodeCommand(command, id, [id], arg), onRelation: (row) => cb.onRelation(row) });
+    this.tools = new Tools(host, { onModel: (i) => cb.onModel(i), suggest: (id, q) => cb.suggest(id, q), chooseTool: (t) => { const was = this.tool; this.setTool(t); if (t) this.sayTool(); else if (was) this.say(keySays.toolOff(this.toolName(was))); }, toggleDescriptions: (show) => cb.onEdit({ kind: "style", descriptions: show }), toggleLegend: (show) => cb.onEdit({ kind: "style", legend: show }), toggleContainment: (show) => cb.onEdit({ kind: "style", containment: show }), toggleQuickHandles: (show) => cb.onEdit({ kind: "style", quickHandles: show }), toggleSequenceContext: (show) => cb.onEdit({ kind: "style", sequenceContext: show }), onFrameText: (part, text) => cb.onEdit({ kind: "frameText", part, text }), onGroup: (command, ids, arg) => cb.onNodeCommand(command, ids[0], [...ids], arg), onRelation: (row) => cb.onRelation(row) });
     this.wire();
   }
 
@@ -1646,7 +1646,7 @@ export class SvgRenderer implements DiagramRenderer {
         const k = e.key.toLowerCase();
         if (k === "c" && this.ia.selection.length) { this.cb.onNodeCommand("copy", undefined, [...this.ia.selection]); e.preventDefault(); return; }
         if (k === "v") { this.cb.onNodeCommand("paste", undefined, []); e.preventDefault(); return; }
-        if (k === "g" && this.ia.selection.length && this.vm?.kind !== "sequence") { this.cb.onNodeCommand(e.shiftKey ? "ungroup" : "groupLayout", undefined, [...this.ia.selection]); e.preventDefault(); e.stopPropagation(); return; }
+        if (k === "g") { this.cb.onNodeCommand(e.shiftKey ? "ungroup" : "groupLayout", undefined, [...this.ia.selection]); e.preventDefault(); e.stopPropagation(); return; }
         if (k === "d" && this.ia.selection.length) { this.cb.onModel({ kind: "duplicate", ids: [...this.ia.selection] }); e.preventDefault(); return; }
       }
       // With nothing selected the arrow keys pan the view; with a selection they nudge it (below). Not while a text field has focus.
@@ -2131,16 +2131,17 @@ export class SvgRenderer implements DiagramRenderer {
   }
 
   /** The layout group items of a node menu (add-layout-groups D217): Group for Layout needs two nodes, the others need a group. */
-  private groupItems(id: string, sel: readonly string[]): { label: string; action: MenuAction }[] {
+  private groupItems(id: string, sel: readonly string[]): { label: string; action: MenuAction; key?: string }[] {
     const vm = this.vm;
-    if (!vm || vm.kind === "sequence") return [];
+    if (!vm || vm.kind === "sequence" || vm.swimlanes) return [];
     const ids = sel.includes(id) ? sel : [id];
     const groups = vm.groups ?? [];
+    const ctrl = /Mac/.test(navigator.platform) ? "Cmd" : "Ctrl";
     const inGroup = ids.some((i) => groups.some((g) => g.members.includes(i)));
     return [
-      ...(ids.length > 1 ? [{ label: "Group for Layout\u2026", action: "groupLayout" as const }] : []),
+      ...(ids.length > 1 ? [{ label: "Group for Layout", action: "groupLayout" as const, key: `${ctrl}+G` }] : []),
       ...(groups.length ? [{ label: "Add to Group\u2026", action: "addToGroup" as const }] : []),
-      ...(inGroup ? [{ label: "Remove from Group", action: "removeFromGroup" as const }, { label: "Ungroup", action: "ungroup" as const }, { label: "Rename Group\u2026", action: "renameGroup" as const }, { label: "Set Group Layout\u2026", action: "setGroupLayout" as const }] : []),
+      ...(inGroup ? [{ label: "Remove from Group", action: "removeFromGroup" as const }, { label: "Ungroup", action: "ungroup" as const, key: `${ctrl}+Shift+G` }, { label: "Rename Group\u2026", action: "renameGroup" as const }, { label: "Set Group Layout\u2026", action: "setGroupLayout" as const }] : []),
     ];
   }
 

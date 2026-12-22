@@ -9,7 +9,7 @@ import { renderRelations } from "./relations.js";
 import type { ViewModel, VmEdge, VmNode } from "../../diagram/view-model.js";
 import type { GroupCommand } from "../../ui-gestures.js";
 import type { DiagramGroup } from "../../shared/diagram-groups.js";
-import { ARRANGEMENTS, defaultOrder, describeGroup, type GroupLayoutPatch } from "../../diagram/groups.js";
+import { ARRANGEMENTS, chainOf, commonGroup, defaultOrder, groupName, nodesOf, type GroupLayoutPatch } from "../../diagram/groups.js";
 
 type Relation = ConnectRelation;
 const isConnect = (kind: string): boolean => CONNECT_TOOLS.has(kind);
@@ -38,8 +38,8 @@ export interface ToolsHost {
   onFrameText(part: "title" | "kind" | "legend" | "banner", text: string): void;
   /** A row of Connected to or Flows was activated (D188). */
   onRelation(row: RelationRow): void;
-  /** The arrangement of the group of node `id` changed in Properties; the diagram is laid out at once (add-layout-groups D217). */
-  onGroup(command: GroupCommand, id: string, arg: GroupLayoutPatch): void;
+  /** The title or arrangement of the group of the selected nodes changed in Properties; the group is laid out at once (add-layout-groups D217). */
+  onGroup(command: GroupCommand, ids: readonly string[], arg: GroupLayoutPatch & { group: string; title?: string }): void;
 }
 
 export interface PropertiesState {
@@ -378,13 +378,14 @@ export class Tools {
     this.shownEdge = undefined;
     const keepFocus = this.props.contains(document.activeElement) && ids.length === 1 && this.shown?.id === ids[0];
     if (vm && ids.length === 0) return this.showDiagram(vm);
+    if (vm && ids.length > 1) return this.showSeveral(vm, ids);
     if (!vm || ids.length !== 1) return this.showNothing(ids.length > 1 ? "Select a single element to edit its properties." : "Select one element to edit its properties.");
     // A Sequence View's context box is the root element, not a node (#833).
     const ctx = vm.context?.id === ids[0] ? vm.context : undefined;
     const node: VmNode | undefined = ctx ? { id: ctx.id, shape: "definition", label: ctx.label, resolved: true, ...(ctx.props ? { props: ctx.props } : {}) } : vm.nodes.find((n) => n.id === ids[0]);
     if (!node) return this.showNothing("Select one element to edit its properties.");
-    const groups = vm.kind === "sequence" ? [] : vm.groups ?? [];
-    const sig = JSON.stringify(describeGroup(groups, node.id)?.group ?? null);
+    const groups = vm.kind === "sequence" || vm.swimlanes ? [] : vm.groups ?? [];
+    const sig = JSON.stringify(chainOf(groups, node.id));
     if (keepFocus && this.shown && JSON.stringify(this.shown.props) === JSON.stringify(node.props) && sig === this.groupSig) {
       this.shown = node;
       return;
@@ -392,17 +393,47 @@ export class Tools {
     this.shown = node;
     this.groups = groups;
     this.groupSig = sig;
+    const focused = this.focusedGroupField();
     this.build(node);
+    this.focusGroupField(focused);
   }
 
   private groups: readonly DiagramGroup[] = [];
   private groupSig = "";
 
-  /** The Layout group section of a node's Properties (D217): the group, and its arrangement, order, direction and outline. */
-  private groupRows(node: VmNode): HTMLElement[] {
-    const d = describeGroup(this.groups, node.id);
-    const row = (label: string, control: HTMLElement) => { const r = el("div", "props-row"); r.append(el("label", undefined, label), control); return r; };
-    if (!d) return [el("h3", "props-section", "Layout group"), row("Group", el("div", "props-ro props-group", "None"))];
+  /** Several nodes selected: their layout group, when one holds them all (D217); right after Group for Layout this is where it is changed. */
+  private showSeveral(vm: ViewModel, ids: readonly string[]): void {
+    const focused = this.focusedGroupField();
+    this.showNothing("Select a single element to edit its properties.");
+    this.groups = vm.kind === "sequence" || vm.swimlanes ? [] : vm.groups ?? [];
+    const group = commonGroup(this.groups, ids);
+    if (!group) return;
+    this.body.append(...this.groupRows(group, ids));
+    this.focusGroupField(focused);
+  }
+
+  /** The group field with the keyboard focus: a change draws the section again, and the focus stays on it. */
+  private focusedGroupField(): string | undefined { return (this.body.querySelector(":focus") as HTMLElement | null)?.dataset?.groupField; }
+  private focusGroupField(field: string | undefined): void { if (field !== undefined) this.body.querySelector<HTMLElement>(`[data-group-field="${field}"]`)?.focus({ preventScroll: true }); }
+
+  /** The Layout group section (D217): the title of the group, its arrangement, order, direction and outline. */
+  private groupRows(group: DiagramGroup | undefined, ids: readonly string[]): HTMLElement[] {
+    const row = (label: string, control: HTMLElement) => { const r = el("div", "props-row"), l = el("label", undefined, label); if (control.id) l.htmlFor = control.id; r.append(l, control); return r; };
+    const heading = el("h3", "props-section", "Layout group");
+    if (!group) return [heading, row("Group", el("div", "props-ro props-group", "None"))];
+    const leaf = nodesOf(this.groups, group.id)[0] ?? ids[0]!, whole = chainOf(this.groups, leaf);
+    const outer = whole.slice(whole.findIndex((g) => g.id === group.id) + 1).map(groupName).reverse();
+    const algorithm = group.layout?.algorithm, order = group.layout?.order ?? defaultOrder(algorithm);
+    const send = (command: GroupCommand, arg: GroupLayoutPatch & { title?: string }) => this.cb.onGroup(command, ids, { group: group.id, ...arg });
+    const title = el("input");
+    title.type = "text";
+    title.id = "prop-group-title";
+    title.dataset.groupField = "title";
+    title.value = group.title ?? "";
+    title.placeholder = groupName({ ...group, title: undefined } as unknown as DiagramGroup);
+    title.addEventListener("keydown", (e) => { if (e.key === "Escape") { title.value = group.title ?? ""; title.blur(); } else if (e.key === "Enter" && title.value !== (group.title ?? "")) title.dispatchEvent(new Event("change")); e.stopPropagation(); });
+    let sent = group.title ?? "";
+    title.addEventListener("change", () => { if (title.value !== sent) { sent = title.value; send("renameGroup", { title: title.value }); } });
     const select = (field: string, label: string, options: readonly { value: string; label: string }[], value: string, onChange: (v: string) => void) => {
       const s = el("select");
       s.id = `prop-group-${field}`;
@@ -411,27 +442,28 @@ export class Tools {
       s.value = value;
       s.addEventListener("change", () => onChange(s.value));
       s.addEventListener("keydown", (e) => e.stopPropagation());
-      const r = row(label, s);
-      r.querySelector("label")!.htmlFor = s.id;
-      return r;
+      return row(label, s);
     };
-    const algorithms = [...ARRANGEMENTS.map((a) => ({ value: a.algorithm, label: a.label })), ...(d.group.layout?.algorithm && !ARRANGEMENTS.some((a) => a.algorithm === d.group.layout?.algorithm) ? [{ value: d.group.layout.algorithm, label: d.group.layout.algorithm }] : []), ...(d.group.layout?.algorithm ? [] : [{ value: "", label: "Automatic" }])];
     const outline = el("input");
     outline.type = "checkbox";
     outline.id = "prop-group-outline";
     outline.dataset.groupField = "outline";
-    outline.checked = d.outline;
-    outline.addEventListener("change", () => this.cb.onGroup("setGroupLayout", node.id, { hull: outline.checked ? "dashed" : "none" }));
+    outline.checked = group.hull === "dashed";
+    outline.addEventListener("change", () => send("setGroupLayout", { hull: outline.checked ? "dashed" : "none" }));
     const outlineRow = el("label", "props-row props-check");
     outlineRow.htmlFor = outline.id;
     outlineRow.title = "Draw the outline of the group always, also in exports; otherwise it is drawn only while a member is selected.";
     outlineRow.append(outline, document.createTextNode(" Always draw the outline"));
+    // A row only runs right or left, a column down or up.
+    const ways = algorithm === "row" ? ["right", "left"] : algorithm === "column" ? ["down", "up"] : ["down", "right", "left", "up"];
+    if (group.layout?.direction && !ways.includes(group.layout.direction)) ways.push(group.layout.direction);
     return [
-      el("h3", "props-section", "Layout group"),
-      row("Group", el("div", "props-ro props-group", d.chain.join(" \u203a "))),
-      select("algorithm", "Arrangement", algorithms, d.group.layout?.algorithm ?? "", (v) => { if (v) this.cb.onGroup("setGroupLayout", node.id, { algorithm: v as GroupLayoutPatch["algorithm"] & string, order: defaultOrder(v as never) === d.order ? null : d.order }); }),
-      select("order", "Order", [{ value: "given", label: "In the order given" }, { value: "auto", label: "Automatic" }], d.order, (v) => this.cb.onGroup("setGroupLayout", node.id, { order: v as "given" | "auto" })),
-      select("direction", "Direction", [{ value: "", label: "Same as the diagram" }, ...(["down", "right", "left", "up"] as const).map((x) => ({ value: x, label: x[0]!.toUpperCase() + x.slice(1) }))], d.direction ?? "", (v) => this.cb.onGroup("setGroupLayout", node.id, { direction: v === "" ? null : (v as "down") })),
+      heading,
+      row("Title", title),
+      ...(outer.length ? [row("Inside", el("div", "props-ro props-group", outer.join(" \u203a ")))] : []),
+      select("algorithm", "Arrangement", [...ARRANGEMENTS.map((a) => ({ value: a.algorithm as string, label: a.label })), ...(algorithm ? [] : [{ value: "", label: "Automatic" }])], algorithm ?? "", (v) => { if (v) send("setGroupLayout", { algorithm: v as NonNullable<GroupLayoutPatch["algorithm"]>, order: null }); }),
+      select("order", "Order", [{ value: "given", label: "As selected" }, { value: "auto", label: "Automatic (fewer crossings)" }], order, (v) => send("setGroupLayout", { order: v as "given" | "auto" })),
+      select("direction", "Direction", [{ value: "", label: algorithm === "row" || algorithm === "column" ? "Default" : "Same as the diagram" }, ...ways.map((x) => ({ value: x, label: x[0]!.toUpperCase() + x.slice(1) }))], group.layout?.direction ?? "", (v) => send("setGroupLayout", { direction: v === "" ? null : (v as "down") })),
       outlineRow,
     ];
   }
@@ -492,7 +524,7 @@ export class Tools {
       rows.push(row);
     }
     rows.push(ro("Qualified name", p?.qualifiedName ?? "", "props-qn"));
-    if (node.resolved && this.groups.length) rows.push(...this.groupRows(node));
+    if (node.resolved && this.groups.length) rows.push(...this.groupRows(chainOf(this.groups, node.id)[0], [node.id]));
     if (reason) {
       const note = el("p", "props-reason", reason);
       note.setAttribute("role", "note");

@@ -65,8 +65,8 @@ export type DiagramEdit =
   | { kind: "remove"; ids: string[] }
   /** The frame title, kind or legend, or the banner, edited on the canvas or in Properties (#790); empty text removes the part (`frame`: the whole frame). Layout only. */
   | { kind: "frameText"; part: "frame" | "title" | "kind" | "legend" | "banner"; text: string }
-  /** A change of the layout groups (add-layout-groups D217) with the layout it caused, as one undo step. `groups` null: none left; `strategy` null: automatic; absent: unchanged. Layout only. */
-  | { kind: "groups"; label: "Group for Layout" | "Add to Group" | "Remove from Group" | "Ungroup" | "Rename Group" | "Set Group Layout" | "Set Layout Strategy"; groups: DiagramGroup[] | null; strategy?: string | null; boxes: NodeBox[]; edges: EdgePoints[]; bar?: BarSummary; replaced?: string[] };
+  /** A change of the layout groups (add-layout-groups D217) with the layout it caused, as one undo step. No `boxes`: nothing moved (a title, a group dissolved). `groups` null: none left; `strategy` null: automatic; absent: unchanged. Layout only. */
+  | { kind: "groups"; label: "Group for Layout" | "Add to Group" | "Remove from Group" | "Ungroup" | "Rename Group" | "Set Group Layout" | "Set Layout Strategy"; groups: DiagramGroup[] | null; strategy?: string | null; boxes: NodeBox[]; edges: EdgePoints[]; replaced?: string[] };
 
 /** What the properties panel edits; `null` removes a value. */
 export interface PropertyChanges {
@@ -140,7 +140,7 @@ export type HostToWebview =
   /** `whole`: Auto-layout lays out the whole diagram even when nodes are selected (the agent tool). */
   | { type: "command"; name: DiagramCommand; whole?: boolean; /** With `whole`: nodes placed by hand keep their box (D217). */ keepPlaced?: boolean }
   /** The host cleared its hover state: the webview reports its next hover even when it is unchanged. */
-  /** Lay the diagram out with `groups` (and `strategy`) in place of the stored ones and answer with one `groups` edit (add-layout-groups D217). */
+  /** Lay out the groups that differ from the stored ones, leaving the rest of the diagram where it is, and answer with one `groups` edit (add-layout-groups D217). */
   | { type: "layoutGroups"; label: Extract<DiagramEdit, { kind: "groups" }>["label"]; groups: DiagramGroup[] | null; strategy?: string | null }
   | { type: "resetHover" }
   /**

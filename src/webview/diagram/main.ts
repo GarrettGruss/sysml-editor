@@ -8,6 +8,7 @@ import type { ViewModel } from "../../diagram/view-model.js";
 import { FONT_FAMILY, FONT_SIZE, SMALL_SIZE, type Measure, type TextStyle } from "./geometry.js";
 import { layoutDiagram, type ElkLike } from "./layout.js";
 import { wholeLayout } from "./auto-layout.js";
+import { placeGroups } from "./group-placement.js";
 import { drawnSelectionEdges } from "./drawn-routes.js";
 import { layoutSelection } from "./selection-layout.js";
 import { showMenu } from "./menu.js";
@@ -221,16 +222,15 @@ async function autoLayout(whole = false, keepPlaced = false): Promise<void> {
   sendEdit({ kind: "autoLayout", boxes, edges, bar, replaced: vm.nodes.filter((n) => n.placed && !keep.has(n.id)).map((n) => n.id) }, gen, whole);
 }
 
-/** A change of the layout groups (D217): the whole diagram is laid out with the new groups, and both are sent as one edit. */
+/** A change of the layout groups (D217): only the changed groups are laid out, where they stand (`group-placement.ts`), sent with the groups as one edit. */
 async function layoutGroups(m: Extract<HostToWebview, { type: "layoutGroups" }>): Promise<void> {
   const vm = current;
   if (!vm) return;
   const gen = generation;
   const { groups: _old, ...rest } = vm;
   const next: ViewModel = { ...rest, ...(m.groups?.length ? { groups: m.groups } : {}) };
-  const pinned = new Set(vm.nodes.filter((n) => n.pinned).map((n) => n.id).filter((id) => lastBoxes.has(id)));
-  const { boxes, edges, bar } = await wholeLayout(next, lastBoxes, pinned, elk, measure);
-  sendEdit({ kind: "groups", label: m.label, groups: m.groups, ...(m.strategy !== undefined ? { strategy: m.strategy } : {}), boxes, edges, bar, replaced: vm.nodes.filter((n) => n.placed && !pinned.has(n.id)).map((n) => n.id) }, gen);
+  const { boxes, edges, replaced } = await placeGroups(vm.groups, next, lastBoxes, elk, measure);
+  sendEdit({ kind: "groups", label: m.label, groups: m.groups, ...(m.strategy !== undefined ? { strategy: m.strategy } : {}), boxes, edges, replaced }, gen);
 }
 
 function toolbar(): void {

@@ -263,12 +263,6 @@
         "enablement": "sysml.diagramActive"
       },
       {
-        "command": "sysml.diagram.setLayoutStrategy",
-        "title": "Set Layout Strategy",
-        "category": "SysML",
-        "enablement": "sysml.diagramActive"
-      },
-      {
         "command": "sysml.diagram.pinNodes",
         "title": "Pin Nodes",
         "category": "SysML",
@@ -946,10 +940,6 @@
         },
         {
           "command": "sysml.diagram.setGroupLayout",
-          "when": "sysml.diagramActive"
-        },
-        {
-          "command": "sysml.diagram.setLayoutStrategy",
           "when": "sysml.diagramActive"
         },
         {
