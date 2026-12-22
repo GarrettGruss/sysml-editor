@@ -1971,3 +1971,255 @@ fn project_format_works_in_a_folder_without_a_manifest() {
     assert_eq!(e["newText"], "package A {\n    part def X;\n}\n");
     c.stop();
 }
+
+// ---- Requests, tools and the CLI across projects (add-project-servers, group 4) ----
+
+fn two_projects(tag: &str) -> (std::path::PathBuf, std::path::PathBuf) {
+    let dir = tmp(tag);
+    let (a, b) = (dir.join("a"), dir.join("b"));
+    named_manifest(&a, "pa", "");
+    named_manifest(&b, "pb", "");
+    write(&a.join("a.sysml"), "package Pa { part def Car; }");
+    write(&b.join("b.sysml"), "package Pb { part def Truck; }");
+    (a, b)
+}
+
+fn tool(c: &mut Client, name: &str, args: Value, extra: Value) -> Result<Value, Value> {
+    let mut p = json!({"name": name, "arguments": args, "trusted": true});
+    for (k, v) in extra.as_object().unwrap() {
+        p[k] = v.clone();
+    }
+    c.try_request("sysml/tool", p)
+}
+
+#[test]
+fn a_call_that_names_a_file_or_an_element_runs_in_its_project() {
+    let (a, b) = two_projects("rq-names");
+    let mut c = Client::start_folders(&[&a, &b], json!({"projects": true}));
+    let r = tool(
+        &mut c,
+        "sysml_get_element",
+        json!({"qualifiedName": "Pb::Truck"}),
+        json!({}),
+    )
+    .unwrap();
+    assert_eq!(r["isError"], false, "{r}");
+    assert_eq!(r["project"]["name"], "pb", "{r}");
+    let r = tool(
+        &mut c,
+        "sysml_validate",
+        json!({"file": "a.sysml"}),
+        json!({}),
+    )
+    .unwrap();
+    assert_eq!(r["project"]["name"], "pa", "{r}");
+    c.stop();
+}
+
+#[test]
+fn an_unnamed_call_is_refused_with_the_projects_and_changes_nothing() {
+    let (a, b) = two_projects("rq-ambiguous");
+    let mut c = Client::start_folders(&[&a, &b], json!({"projects": true}));
+    let before = (
+        std::fs::read_to_string(a.join("a.sysml")).unwrap(),
+        std::fs::read_to_string(b.join("b.sysml")).unwrap(),
+    );
+    // a write that names nothing, a read of the model, and a plan
+    let e = tool(
+        &mut c,
+        "sysml_create_element",
+        json!({"kind": "part def", "name": "X"}),
+        json!({}),
+    )
+    .unwrap_err();
+    assert!(e.to_string().contains("project-ambiguous"), "{e}");
+    assert!(
+        e.to_string().contains("pa") && e.to_string().contains("pb"),
+        "{e}"
+    );
+    let e = c.try_request("model/tree", json!({})).unwrap_err();
+    assert!(e.to_string().contains("project-ambiguous"), "{e}");
+    c.stop();
+    assert_eq!(
+        before,
+        (
+            std::fs::read_to_string(a.join("a.sysml")).unwrap(),
+            std::fs::read_to_string(b.join("b.sysml")).unwrap()
+        )
+    );
+}
+
+#[test]
+fn a_listing_tool_answers_for_every_project_with_its_project() {
+    let (a, b) = two_projects("rq-list");
+    let mut c = Client::start_folders(&[&a, &b], json!({"projects": true}));
+    let r = tool(&mut c, "sysml_list_files", json!({}), json!({})).unwrap();
+    let list = r["structured"]["projects"].as_array().unwrap();
+    assert_eq!(list.len(), 2, "{r}");
+    let names: Vec<_> = list
+        .iter()
+        .map(|p| p["project"]["name"].as_str().unwrap())
+        .collect();
+    assert_eq!(names, ["pa", "pb"]);
+    assert_eq!(list[1]["result"]["files"][0]["path"], "b.sysml", "{r}");
+    // naming a project, a file or an element narrows it
+    let r = tool(
+        &mut c,
+        "sysml_list_files",
+        json!({}),
+        json!({"project": "pa"}),
+    )
+    .unwrap();
+    assert_eq!(r["project"]["name"], "pa", "{r}");
+    assert!(r["structured"]["projects"].is_null());
+    let r = tool(
+        &mut c,
+        "sysml_get_element_tree",
+        json!({"root": "Pb"}),
+        json!({}),
+    )
+    .unwrap();
+    assert_eq!(r["project"]["name"], "pb", "{r}");
+    c.stop();
+}
+
+#[test]
+fn one_project_has_no_project_field_and_needs_no_argument() {
+    let dir = tmp("rq-one");
+    named_manifest(&dir, "solo", "");
+    write(&dir.join("m.sysml"), "package S { part def X; }");
+    let mut c = Client::start_folders(&[&dir], json!({"projects": true}));
+    let r = tool(&mut c, "sysml_list_files", json!({}), json!({})).unwrap();
+    assert!(r.get("project").is_none(), "{r}");
+    assert!(r["structured"]["files"].is_array(), "{r}");
+    let r = c.request("model/tree", json!({}));
+    assert!(r.get("project").is_none(), "{r}");
+    c.stop();
+}
+
+#[test]
+fn items_of_two_projects_in_one_call_are_refused_naming_both() {
+    let (a, b) = two_projects("rq-cross");
+    let mut c = Client::start_folders(&[&a, &b], json!({"projects": true}));
+    for (name, args) in [
+        (
+            "sysml_duplicate_element",
+            json!({"element": "Pa::Car", "owner": "Pb"}),
+        ),
+        (
+            "sysml_create_relationship",
+            json!({"kind": "specialization", "source": "Pa::Car", "target": "Pb::Truck"}),
+        ),
+    ] {
+        let e = tool(&mut c, name, args, json!({})).unwrap_err().to_string();
+        assert!(
+            e.contains("project-ambiguous") && e.contains("pa") && e.contains("pb"),
+            "{e}"
+        );
+    }
+    // a move in the planner
+    let e = c
+        .try_request(
+            "model/plan",
+            json!({"intent": {"op": "nest", "id": {"$el": "Pa::Car"}, "owner": {"$el": "Pb"}}}),
+        )
+        .unwrap_err()
+        .to_string();
+    assert!(
+        e.contains("project-ambiguous") && e.contains("pa") && e.contains("pb"),
+        "{e}"
+    );
+    assert_eq!(
+        std::fs::read_to_string(b.join("b.sysml")).unwrap(),
+        "package Pb { part def Truck; }"
+    );
+    c.stop();
+}
+
+#[test]
+fn a_folder_inside_a_project_names_the_project() {
+    let (a, b) = two_projects("rq-folder");
+    std::fs::create_dir_all(b.join("deep/er")).unwrap();
+    let mut c = Client::start_folders(&[&a, &b], json!({"projects": true}));
+    let r = tool(
+        &mut c,
+        "sysml_list_files",
+        json!({}),
+        json!({"project": b.join("deep/er").to_string_lossy()}),
+    )
+    .unwrap();
+    assert_eq!(r["project"]["name"], "pb", "{r}");
+    c.stop();
+}
+
+#[test]
+fn a_move_reports_the_references_it_leaves_unresolved_in_dependents() {
+    let dir = tmp("rq-move");
+    let (lib, app) = (dir.join("lib"), dir.join("app"));
+    named_manifest(&lib, "lib", "");
+    write(
+        &lib.join("l.sysml"),
+        "package Lib {\n    part def W;\n    part def Garage;\n    part def Car {\n        part body : W;\n    }\n}\n",
+    );
+    named_manifest(&app, "app", "[dependencies]\nlib = { path = \"../lib\" }\n");
+    write(
+        &app.join("a.sysml"),
+        "package App { part def Q1 :> Lib::Car::body; part def Q2 :> Lib::Car::body; }",
+    );
+    let mut c = Client::start_folders(&[&lib, &app], json!({"projects": true}));
+    let intent =
+        json!({"op": "nest", "id": {"$el": "Lib::Car::body"}, "owner": {"$el": "Lib::Garage"}});
+    for _ in 0..2 {
+        // twice: the dependents' texts are put back each time
+        let r = c.request(
+            "model/plan",
+            json!({"project": lib.to_string_lossy(), "intent": intent}),
+        );
+        assert!(r.get("refused").is_none(), "{r}");
+        assert_eq!(r["unresolvedInDependents"][0]["unresolved"], 2, "{r}");
+        assert_eq!(
+            r["unresolvedInDependents"][0]["project"]["name"], "app",
+            "{r}"
+        );
+    }
+    let ua = furi(&app.join("a.sysml"));
+    c.open(
+        &ua,
+        "package App { part def Q1 :> Lib::Car::body; part def Q2 :> Lib::Car::body; }",
+    );
+    let d = c.diags(&ua);
+    assert!(d.is_empty(), "{d:?}");
+    c.stop();
+}
+
+#[test]
+fn discovery_records_are_written_for_each_project_root() {
+    let (a, _b) = two_projects("rq-records");
+    let (server, conn) = Connection::memory();
+    let seen = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+    let s2 = seen.clone();
+    let handle = std::thread::spawn(move || {
+        let on: sysml_ls::OnListen = Box::new(move |roots, _| {
+            *s2.lock().unwrap() = roots.to_vec();
+            Vec::new()
+        });
+        sysml_ls::run_with(&server, Some(on)).unwrap();
+    });
+    let mut c = Client {
+        conn,
+        handle: Some(handle),
+        next: 1,
+        announced: Vec::new(),
+    };
+    c.request(
+        "initialize",
+        json!({"capabilities": {}, "workspaceFolders": [{"uri": furi(a.parent().unwrap()), "name": "w"}], "initializationOptions": {"projects": true}}),
+    );
+    c.notify("initialized", json!({}));
+    c.stop();
+    let roots = seen.lock().unwrap().clone();
+    assert!(
+        roots.iter().any(|r| r.ends_with("a")) && roots.iter().any(|r| r.ends_with("b")),
+        "{roots:?}"
+    );
+}
