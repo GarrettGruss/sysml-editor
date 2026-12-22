@@ -34,8 +34,12 @@ describe("project options", () => {
     expect(dependencyFolders({ ...reply, models: [{ name: "app", root: "/w/app" }, { name: "lib", root: "/w/lib" }] })).toEqual(["/ext/x"]);
   });
   it("asks for several projects only when told to, in one place", () => {
-    expect(severalProjects({})).toBe(false);
-    expect(severalProjects({ SYSML_PROJECTS: "1" })).toBe(true);
+    const has = (f: string) => f !== "/w/plain";
+    expect(severalProjects(true, ["/w/a", "/w/b"], has)).toBe(true);
+    expect(severalProjects(true, ["/w/a"], has)).toBe(false);
+    expect(severalProjects(true, ["/w/a", "/w/plain"], has)).toBe(false);
+    expect(severalProjects(true, [], has)).toBe(false);
+    expect(severalProjects(false, ["/w/a", "/w/b"], has)).toBe(false);
     const base = { exclude: [], libraryPaths: [], ignoreManifest: false };
     expect(initializationOptions(base, { reverseRequests: true, trusted: true }, "/e", undefined, () => false)).not.toHaveProperty("projects");
     expect(initializationOptions({ ...base, projects: true }, { reverseRequests: true, trusted: true }, "/e", undefined, () => false)).toMatchObject({ projects: true });

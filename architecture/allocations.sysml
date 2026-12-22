@@ -641,6 +641,9 @@ package Allocations {
     allocation a_e_791n34yw77ef_fc1af07e {
         @Allocation { source = "e_791n34yw77ef"; targetGlob = "src/client/sync-open-documents**"; }
     }
+    allocation a_e_791n34yw77ef_603e1024 {
+        @Allocation { source = "e_791n34yw77ef"; target = "e_7d3hw4qn6xnq"; targetPath = "src/client/project-gate.ts"; targetSymbol = "src/client/project-gate"; }
+    }
     allocation a_e_791n34yw77ef_95f2e2b0 {
         @Allocation { source = "e_791n34yw77ef"; target = "e_dnbv3zvswre5"; targetPath = "src/client/tool-routing.ts"; targetSymbol = "src/client/tool-routing"; }
     }

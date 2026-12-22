@@ -1244,6 +1244,11 @@
           "default": false,
           "description": "Ignore sysml.toml project manifests: every .sysml file in the workspace folders is indexed, as in a folder without a manifest. Changing it restarts the language server."
         },
+        "sysml.project.separateModels": {
+          "type": "boolean",
+          "default": true,
+          "description": "When several workspace folders have a sysml.toml, keep each project's model apart, so equal names in two projects do not clash; turn it off to read all folders as one model, as before version 0.14.0 (replaces the environment variable SYSML_PROJECTS). Changing it needs a window reload."
+        },
         "sysml.diagram.imageTheme": {
           "type": "string",
           "enum": [

@@ -6,6 +6,8 @@
  */
 import contract from "../../schemas/mcp-tools.schema.json";
 import type { ToolResult } from "../agent-tools/index.js";
+import { gateProject, tagResult, type Gate, type GateEnv } from "./project-gate.js";
+import type { ProjectModelInfo } from "./model-readers.js";
 import type { ApplyPlanResult, ServerPlan } from "./reverse-requests.js";
 
 /** The answer of `sysml/tool` (the plan with UTF-16 offsets is `tsPlan`). */
@@ -51,6 +53,10 @@ export interface ToolRouter {
   openDiagrams?(): readonly string[];
   /** The diagrams open in editors with the content they hold now (unsaved layout included), sent with every model tool call. */
   openContents?(): { uri: string; text: string }[];
+  /** The projects of a divided workspace and the project of a tool path (D244); absent or empty with one project. */
+  projects?(): GateEnv;
+  /** The project the editor the user works in belongs to, to say which one a UI answer is about; only with several projects. */
+  activeProject?(): ProjectModelInfo | undefined;
 }
 
 const tools = (contract as { tools: Record<string, { readOnly?: boolean }> }).tools;
@@ -133,7 +139,18 @@ export async function routeTool(name: string, input: object, r: ToolRouter): Pro
     if (report?.refused) return { isError: true, text: report.refused };
   }
   const warning = conflictWarning(report);
-  if (isLocalTool(name, input) || needsOpenEditor(name, input, r.openDiagrams?.() ?? [])) return withWarning(await r.local(name, input), warning);
+  if (isLocalTool(name, input) || needsOpenEditor(name, input, r.openDiagrams?.() ?? [])) {
+    const env = r.projects?.();
+    // UI tools and the editor context act on the editor as it is: they name its project. The others need to know it (D244).
+    if (name.startsWith("sysml_ui_") || name === "sysml_get_editor_context") {
+      const res = withWarning(await r.local(name, input), warning);
+      return env && env.projects.length > 1 && !res.isError ? tagResult(res, r.activeProject?.()) : res;
+    }
+    const gate: Gate = env ? gateProject(input, env) : { ok: true, input };
+    if (!gate.ok) return { isError: true, text: gate.text, structured: gate.structured };
+    const res = withWarning(await r.local(name, gate.input), warning);
+    return res.isError ? res : tagResult(res, gate.project);
+  }
   // A plan that went stale before it was applied (an edit or a diagram follow-up landed meanwhile) is made once more.
   for (let attempt = 0; ; attempt++) {
     const out = await planAndApply(name, input, r, attempt === 0, report?.conflicts ?? []);

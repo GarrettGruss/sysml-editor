@@ -43,6 +43,7 @@ import { runUiTool } from "./client/reverse-requests.js";
 import { refusePlan, type ServerToolReply, type SyncReport } from "./client/tool-routing.js";
 import { startRustClient, warnDeprecatedCore, type RustClient } from "./client/index.js";
 import { isDependencyUri } from "./client/project-options.js";
+import { toolPathToFsPath } from "./agent-paths.js";
 import { ModelReaders } from "./client/model-readers.js";
 import { projectOf, readerFor, type ModelReader } from "./shared/model/reader.js";
 
@@ -232,6 +233,21 @@ export function activate(context: vscode.ExtensionContext): TestApi {
       syncDocuments,
       openDiagrams: () => { const s = diagramService.editorState(); return s.active ? [...s.open, s.active.path] : s.open; },
       openContents: () => diagrams.openContents(),
+      // Several projects: tools that run here name their project like those in the server (D244), and UI answers say which one they act on.
+      projects: () => {
+        const folders = (vscode.workspace.workspaceFolders ?? []).map((f) => ({ name: f.name, fsPath: f.uri.fsPath }));
+        return {
+          projects: serverIndex.projects(),
+          projectOfPath: (p) => { const fs = toolPathToFsPath(folders, p); return fs === undefined ? undefined : serverIndex.projectOf(uriKey(vscode.Uri.file(fs))); },
+        };
+      },
+      activeProject: () => {
+        const folders = (vscode.workspace.workspaceFolders ?? []).map((f) => ({ name: f.name, fsPath: f.uri.fsPath }));
+        const active = diagramService.editorState().active?.path;
+        const fs = active !== undefined ? toolPathToFsPath(folders, active) : vscode.window.activeTextEditor?.document.uri.fsPath;
+        const root = fs === undefined ? undefined : serverIndex.projectOf(uriKey(vscode.Uri.file(fs)));
+        return serverIndex.projects().find((p) => p.root === root);
+      },
     });
   if (rustClient)
     rustClient.reverse = {
