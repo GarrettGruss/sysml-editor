@@ -145,7 +145,7 @@ export function buildDiagramsTests(c: Ctx): Test[] {
       await modelSees("Ports::Drivetrain::spare", true);
       const changed = await build();
       assert.strictEqual(changed.ok, true, changed.lines.join("\n"));
-      assert.match(changed.summary, /^6 diagrams: 6 ok \(.*1 laid out.*5 unchanged\), 0 FAIL$/);
+      assert.match(changed.summary, /^6 diagrams: 6 ok \(5 unchanged, 1 updated\), 0 FAIL$/);
       const now = snapshot();
       for (const f of FILES) {
         if (f === "tmp-build-ic.sysmld") assert.notStrictEqual(now[f], first[f], "the affected diagram changed");
@@ -153,6 +153,10 @@ export function buildDiagramsTests(c: Ctx): Test[] {
       }
       assert.ok(doc("tmp-build-ic.sysmld").nodes.some((n) => n.ref?.endsWith("::spare")), "the new part is drawn");
       assert.ok(doc("tmp-build-ic.sysmld").nodes.every((n) => Number.isFinite(n.x)), "and placed");
+      // The layout met the bar with the new part beside the others, so they stay where they were (D218 step 3).
+      const inside = (t: string) => Object.fromEntries((JSON.parse(t) as FileDoc).nodes.filter((n) => /::(battery|motor)$/.test(n.ref ?? "")).map((n) => [n.ref, [n.x, n.y]]));
+      assert.strictEqual(Object.keys(inside(now["tmp-build-ic.sysmld"]!)).length, 2);
+      assert.deepStrictEqual(inside(now["tmp-build-ic.sysmld"]!), inside(first["tmp-build-ic.sysmld"]!), "the other parts did not move");
     })],
 
     ["Build: a diagram open with unsaved changes is skipped and named, the others are built, a failure in one does not stop the rest", run(async () => {
