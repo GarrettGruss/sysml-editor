@@ -99,26 +99,9 @@ fn extract(ws: &Path, opts: ExtractOptions) -> Outcome {
         Err(e) => return io_error(e),
     };
     let mut text = lines(&r.findings);
-    for x in &r.reused {
-        text.push(format!(
-            "{} kept its ID ({}): {} -> {}",
-            x["change"].as_str().unwrap_or(""),
-            x["id"].as_str().unwrap_or(""),
-            x["from"]["symbol"].as_str().unwrap_or(""),
-            x["to"]["symbol"].as_str().unwrap_or("")
-        ));
-    }
-    for x in &r.removed {
-        text.push(format!(
-            "removed: {} in {} ({}); allocations to it are now errors",
-            x["symbol"].as_str().unwrap_or(""),
-            x["path"].as_str().unwrap_or(""),
-            x["id"].as_str().unwrap_or("")
-        ));
-    }
-    if check {
-        text.extend(r.structural.iter().map(|l| format!("  {l}")));
-    }
+    // With `--check` the notes are part of the structural differences.
+    let details = if check { &r.structural } else { &r.notes };
+    text.extend(details.iter().map(|l| format!("  {l}")));
     let verb = match (check, r.changed) {
         (true, true) => "differs structurally",
         (true, false) => "up to date",

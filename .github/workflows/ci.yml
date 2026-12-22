@@ -33,7 +33,10 @@ jobs:
           # Regenerate in memory from the repository sources (`source = ".."` in
           # architecture/sysml.toml is the repository root); fails on structural drift only,
           # not on changed symbol hashes (#779). Writes nothing.
-          target/debug/sysml physical extract --check --project architecture
+          target/debug/sysml physical extract --check --project architecture || {
+            echo "run 'sysml physical extract --project architecture', review the listed IDs and allocations, then commit"
+            exit 1
+          }
           # The logical model itself: 0 errors, 0 warnings. `check` also assigns IDs to new
           # elements, so an element added without running it shows up in the diff below.
           target/debug/sysml check --strict --project architecture

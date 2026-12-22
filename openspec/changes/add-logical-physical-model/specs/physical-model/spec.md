@@ -18,6 +18,10 @@ The extractor SHALL reuse an element's `e_` ID when its symbol only moved or was
 - **WHEN** a function is renamed without other change and extraction reruns
 - **THEN** the element keeps its ID and its allocations
 
+#### Scenario: Rename or move with a stale hash
+- **WHEN** a function body changed without regeneration and the function is then renamed or moved
+- **THEN** the element keeps its ID only if exactly one new element fits by structure, and the output says that it was matched by structure and lists its allocations; otherwise it gets no ID from the old element, and the output lists the removed element, its candidates and the affected allocations
+
 ### Requirement: Structural drift check
 `sysml physical extract --check` SHALL regenerate the model in memory, write nothing, and exit 1 only on structural differences (elements added, removed, renamed or moved, `@CodeRef` changes, call edges, IDs of existing elements), listing them. Differences in symbol hashes alone SHALL pass, with one summary line giving their count. CI SHALL use this command instead of a diff of the regenerated files.
 
