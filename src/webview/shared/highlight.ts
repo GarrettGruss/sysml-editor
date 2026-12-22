@@ -44,7 +44,8 @@ export class Highlighter {
   private readonly mine = new WeakSet<object>();
   private spec: HighlightSpec | undefined;
   private text = "";
-  constructor(private readonly env: OverlayEnv) {}
+  /** `say` receives the callout text when it appears, so a screen reader says it (D195). */
+  constructor(private readonly env: OverlayEnv, private readonly say?: (text: string) => void) {}
 
   get target(): HighlightSpec | undefined { return this.spec; }
 
@@ -68,6 +69,7 @@ export class Highlighter {
     this.spec = spec;
     this.text = truncateText(text);
     this.draw(box);
+    this.say?.(this.text);
     return undefined;
   }
 
@@ -84,6 +86,7 @@ export class Highlighter {
     const callout = create("div");
     callout.setAttribute("data-testid", "tutor-callout");
     callout.setAttribute("role", "dialog");
+    callout.setAttribute("aria-label", "Tutor hint");
     Object.assign(callout.style, {
       position: "fixed", left: `${pos.left}px`, top: `${pos.top}px`, maxWidth: "280px", padding: "8px 28px 8px 10px", background: "#fffbe6", color: "#1b1b1b",
       border: "1px solid #ffb000", borderRadius: "4px", font: "13px sans-serif", zIndex: "2147483001", boxSizing: "border-box",
