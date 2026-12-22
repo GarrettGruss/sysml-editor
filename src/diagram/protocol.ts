@@ -144,6 +144,8 @@ export type HostToWebview =
    * Not part of `render`: finding it reads every diagram file once and the drawing must not wait for that.
    */
   | ({ type: "inside" } & InsideState)
+  /** What Properties lists for the selection `node` (absent: nothing selected, the diagram itself); the groups are left out when empty (D188). */
+  | ({ type: "relations" } & RelationsState)
   | { type: "testGesture"; requestId: number; gesture: TestGesture }
   /** The tutor: spotlight a node (id) or a selector with a callout; answered with a `gestureResult` (error when the target is missing). `text` is plain text. */
   | { type: "highlight"; requestId: number; node?: string; selector?: string; text: string }
@@ -235,7 +237,7 @@ export interface DiagramMetrics {
   /** The text in the palette search field (the palette lists only the tools that match it). */
   paletteSearch: string;
   tool?: string;
-  properties: { visible: boolean; id?: string; kind?: string; qualifiedName?: string; fields: Record<string, { value: string; disabled: boolean }>; note?: string };
+  properties: { visible: boolean; id?: string; kind?: string; qualifiedName?: string; fields: Record<string, { value: string; disabled: boolean }>; note?: string; /** Inside, Connected to and Flows as listed now: the group title and the text of each row (D188). */ relations?: { title: string; rows: string[] }[] };
   /** Lines selected with a modifier click or a lasso, besides the one a plain click selects (which is in `selected`). */
   selectedLines?: string[];
   /** An inline name editor is open. */
@@ -293,6 +295,29 @@ export interface InsideState {
   unsaved: boolean;
 }
 
+/** One row of Connected to or Flows: the other end, the connector or flow, and where the other end is. */
+export interface RelationRow {
+  name: string;
+  qualifiedName: string;
+  /** The connector or flow, by name. */
+  via?: string;
+  /** The other end is not on the diagram. */
+  outside: boolean;
+  /** The node of the other end when it is on the diagram. */
+  id?: string;
+}
+
+export interface RelationGroup { kind: "connection" | "flow"; title: string; rows: RelationRow[] }
+
+/** What Properties lists under Inside, Connected to and Flows (D188). */
+export interface RelationsState {
+  /** The selected node; absent for the diagram itself. */
+  node?: string;
+  /** What Open Inside would do, for a selected node. */
+  inside?: string;
+  groups: RelationGroup[];
+}
+
 /** One level of the path. `button`: activating it sends `openLevel` with its index in `path`. */
 export interface PathLevelState {
   label: string;
@@ -313,6 +338,8 @@ export type WebviewToHost =
   /** The Save button of the unsaved notice: the normal save of this diagram (D183). */
   | { type: "saveDiagram" }
   | { type: "openLevel"; index: number }
+  /** A row of Connected to or Flows whose other end is not on the diagram: open a diagram that shows it, selected (D188). */
+  | { type: "openRelation"; qualifiedName: string }
   /** The first drawing is done: layout and render times in ms (webview clock). */
   | { type: "rendered"; layoutMs: number; renderMs: number }
   /** Positions the webview computed for nodes that had none (relative to the parent node), and routes for edges. */

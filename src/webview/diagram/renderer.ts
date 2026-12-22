@@ -4,7 +4,7 @@
  * with the interaction logic in `interaction.ts` and the drawing in `svg.ts`.
  */
 import type { VisibilityCommand } from "../../ui-gestures.js";
-import { ELEMENT_MIME, type ConnectRelation, type DiagramEdit, type EdgePatch, type DiagramMetrics, type IntentFailureReport, type AlignCommand, type ModelIntent, type NodeCommand, type PngTheme, type TestGesture } from "../../diagram/protocol.js";
+import { ELEMENT_MIME, type ConnectRelation, type DiagramEdit, type EdgePatch, type DiagramMetrics, type IntentFailureReport, type AlignCommand, type ModelIntent, type NodeCommand, type PngTheme, type RelationRow, type TestGesture } from "../../diagram/protocol.js";
 import type { ViewModel, VmNode } from "../../diagram/view-model.js";
 import { CULL_MIN_NODES, culledIds } from "./cull.js";
 import { absoluteBoxes, boundsOf, countOutsideParent, countOverCompartments, countOverlaps, describeBox, partRows, type Box, type Measure, type Pt } from "./geometry.js";
@@ -22,7 +22,7 @@ import { checkEdges, crossingPairs } from "./metrics.js";
 import { snapPointsOf } from "./snap.js";
 import type { EdgeSnaps } from "../../shared/diagram-format.js";
 import { compartmentLabel, drillItems, relatePair, showMenu, type MenuItem } from "./menu.js";
-import { markerAt, markerSvg, type MarkerSpec } from "./marker.js";
+import { markerAt, markerHit, markerSvg, type MarkerSpec } from "./marker.js";
 import { labelHit, layoutAt, moveBox, resizeBox, toggleWrap, type LabelLayout } from "./labels.js";
 import { addBend, adjustRoute, staleRoute, moveEndToSnap, dragBend, dragSegment, isHorizontal, routeHandleAt, keepSnapPoints, segmentAt, snapRouteEnds } from "./route-edit.js";
 import { clean, pickEdge, routeFits, type Side } from "./routing.js";
@@ -64,6 +64,8 @@ export interface RendererCallbacks {
   /** Open the inside of node `id` (the marker, Enter, the menu); absent: the single selected node. */
   onOpenInside(id?: string): void;
   onGoUp(): void;
+  /** A row of Connected to or Flows in Properties (D188). */
+  onRelation(row: RelationRow): void;
   checkName(req: { name: string; kind?: string; ownerId?: string; siblingOf?: string; rename?: boolean }): Promise<{ problem?: string; suggested?: string }>;
 }
 
@@ -177,7 +179,7 @@ export class SvgRenderer implements DiagramRenderer {
     };
     this.ia = new Interaction(ihost);
     this.scene = this.ia.scene;
-    this.tools = new Tools(host, { onModel: (i) => cb.onModel(i), suggest: (id, q) => cb.suggest(id, q), chooseTool: (t) => this.setTool(t), toggleDescriptions: (show) => cb.onEdit({ kind: "style", descriptions: show }), toggleLegend: (show) => cb.onEdit({ kind: "style", legend: show }), toggleContainment: (show) => cb.onEdit({ kind: "style", containment: show }), toggleQuickHandles: (show) => cb.onEdit({ kind: "style", quickHandles: show }), toggleSequenceContext: (show) => cb.onEdit({ kind: "style", sequenceContext: show }), onFrameText: (part, text) => cb.onEdit({ kind: "frameText", part, text }) });
+    this.tools = new Tools(host, { onModel: (i) => cb.onModel(i), suggest: (id, q) => cb.suggest(id, q), chooseTool: (t) => this.setTool(t), toggleDescriptions: (show) => cb.onEdit({ kind: "style", descriptions: show }), toggleLegend: (show) => cb.onEdit({ kind: "style", legend: show }), toggleContainment: (show) => cb.onEdit({ kind: "style", containment: show }), toggleQuickHandles: (show) => cb.onEdit({ kind: "style", quickHandles: show }), toggleSequenceContext: (show) => cb.onEdit({ kind: "style", sequenceContext: show }), onFrameText: (part, text) => cb.onEdit({ kind: "frameText", part, text }), onRelation: (row) => cb.onRelation(row) });
     this.wire();
   }
 
@@ -2236,6 +2238,23 @@ export class SvgRenderer implements DiagramRenderer {
         break;
       }
       case "rubber": this.dragFrom({ x: g.x0, y: g.y0 }, g.x1 - g.x0, g.y1 - g.y0, 4, true); break;
+      case "openInside":
+        if (!this.scene.get(g.id)) throw new Error(`no node ${g.id}`);
+        this.cb.onOpenInside(g.id);
+        break;
+      case "goUp":
+        if (!this.canGoUp) throw new Error("there is no parent diagram to go up to");
+        this.cb.onGoUp();
+        break;
+      case "marker": {
+        const spec = this.markerSpecs().find((m) => m.id === g.id);
+        if (!spec) throw new Error(`no marker on ${g.id}`);
+        const h = markerHit(spec.box, this.view.k);
+        this.click({ x: h.x + h.w / 2, y: h.y + h.h / 2 });
+        break;
+      }
+      case "breadcrumb":
+        throw new Error("a path level is activated in the page, not in the canvas");
       case "key":
         this.svg.dispatchEvent(new KeyboardEvent("keydown", { key: g.key, shiftKey: !!g.shift, ctrlKey: !!g.ctrl, metaKey: !!g.meta, altKey: !!g.alt, bubbles: true, cancelable: true }));
         break;

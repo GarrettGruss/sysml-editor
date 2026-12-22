@@ -38,11 +38,11 @@ Files: `src/webview/diagram/main.ts`, new `src/webview/diagram/path-strip.ts` (+
 
 ## 7. Properties: Inside, Connected to and Flows
 Files: `src/webview/diagram/tools.ts`, `src/diagram/protocol.ts`, `src/diagram/diagram-editor.ts`, new `src/diagram/connections.ts` (+ test; uses `relatedElements` of `src/diagram/related.ts`)
-- [ ] 7.1 The host answers a selection with a `relations` message; groups Inside, Connected to, Flows (D188)
-- [ ] 7.2 Rows as buttons; with nothing selected, the outside connections of the diagram's element or of the remembered usage
+- [x] 7.1 The host answers a selection with a `relations` message; groups Inside, Connected to, Flows (D188)
+- [x] 7.2 Rows as buttons; with nothing selected, the outside connections of the diagram's element or of the remembered usage
 
 ## 8. Agent surface, integration test and docs
 Files: `src/ui-gestures.ts`, `src/agent-tools/ui-tools.ts`, `src/agent-tools/ui-driver.ts`, `src/agent-ui-driver.ts`, `package.json` (tool descriptions), `src/skills/sysml-ui-testing/SKILL.md`, `src/skills/bundle.generated.ts` (generated), `test/integration/`, `docs/`
-- [ ] 8.1 Gestures openInside, goUp, breadcrumb, marker; result and state fields (D189)
-- [ ] 8.2 Integration test: inside, further inside, up twice; new unsaved diagram closed without a file; chooser; preview without marker (D190)
-- [ ] 8.3 User docs for Open Inside and Go Up
+- [x] 8.1 Gestures openInside, goUp, breadcrumb, marker; result and state fields (D189)
+- [x] 8.2 Integration test: inside, further inside, up twice; new unsaved diagram closed without a file; chooser; preview without marker (D190)
+- [x] 8.3 User docs for Open Inside and Go Up

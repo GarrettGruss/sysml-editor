@@ -8,7 +8,7 @@ import {
   type AnswerOutcome, type CommandOutcome, type DiagramGesture, type DiagramObservation, type RequirementsAction, type RequirementsObservation, type RequirementsScopeArg,
   type HighlightOutcome, type HighlightTarget, type ScreenshotTarget, type UserEvent, type TreeNodeInfo, type TreeOutcome, type UiAnswer, type UiDriver, type UiGate, type UiPrompt, type UiState,
 } from "./agent-tools/ui-driver.js";
-import { MessageLog, PromptBroker, UserEventQueue, ActionGrace, isDiagramPath, resolveInWorkspace, saveAnswerAllowed, runUntilPromptOrDone, type PromptResult } from "./agent-tools/ui-support.js";
+import { DRILL_GESTURES, breadcrumbOf, MessageLog, PromptBroker, UserEventQueue, ActionGrace, isDiagramPath, resolveInWorkspace, saveAnswerAllowed, runUntilPromptOrDone, type PromptResult } from "./agent-tools/ui-support.js";
 import type { DiagramEditorProvider, DiagramUi } from "./diagram/diagram-editor.js";
 import { VIEW_TYPE as DIAGRAM_VIEW_TYPE } from "./diagram/diagram-editor.js";
 import type { RequirementsEditor } from "./requirements/editor.js";
@@ -341,6 +341,7 @@ export class VsCodeUiDriver implements UiDriver, vscode.Disposable {
       messages: this.messages.drain(),
       prompts: this.prompts(),
       navigation: this.deps.requirements.testApi.navigation(),
+      diagrams: this.deps.diagrams.insideStates().map((d) => breadcrumbOf(rel(vscode.Uri.parse(d.uri)), d.state)),
       clipboard,
     };
   }
@@ -357,17 +358,26 @@ export class VsCodeUiDriver implements UiDriver, vscode.Disposable {
     const api = this.deps.diagrams.testApi;
     await api.open(uri);
     const outcome = await api.gesture(uri, gesture);
+    // Open Inside, Go Up and a path level open a diagram, maybe a new tab: observe the one that is active now (D189).
+    let seen = uri;
+    if (DRILL_GESTURES.has(gesture.kind)) seen = await this.afterDrill(uri);
     // A gesture that edits redraws a moment later: read until the boxes stop changing.
-    let m = await api.metrics(uri);
+    let m = await api.metrics(seen);
     for (let i = 0; i < 6; i++) {
       await new Promise((r) => setTimeout(r, 100));
-      const next = await api.metrics(uri);
+      const next = await api.metrics(seen);
       const same = JSON.stringify(next.nodes) === JSON.stringify(m.nodes) && next.selected.join() === m.selected.join();
       m = next;
       if (same) break;
     }
+    const inside = api.inside(seen);
+    const drill = inside ? breadcrumbOf("", inside) : undefined;
     return {
       path: vscode.workspace.asRelativePath(uri, false),
+      opened: vscode.workspace.asRelativePath(seen, false),
+      unsaved: inside?.unsaved ?? api.state(seen).pending,
+      ...(drill ? { breadcrumb: drill.breadcrumb, markers: inside!.markers } : {}),
+      prompts: this.prompts(),
       selected: m.selected,
       menu: m.menu,
       nodes: m.nodes.slice(0, 300).map((n) => ({ id: n.id, x: Math.round(n.x), y: Math.round(n.y), w: Math.round(n.w), h: Math.round(n.h) })),
@@ -388,6 +398,20 @@ export class VsCodeUiDriver implements UiDriver, vscode.Disposable {
       zoom: m.zoom,
       clipboard: this.deps.diagrams.lastCopy ?? "none",
     };
+  }
+
+  /** Waits until the drill-down step the gesture started is done (or waits for an answer: a chooser is open), then returns the active diagram. */
+  private async afterDrill(asked: vscode.Uri): Promise<vscode.Uri> {
+    const api = this.deps.diagrams.testApi;
+    const end = Date.now() + 30_000;
+    await new Promise((r) => setTimeout(r, 50));
+    while (api.drilling() && this.prompts().length === 0 && Date.now() < end) await new Promise((r) => setTimeout(r, 50));
+    const active = api.activeUri();
+    const now = active ? vscode.Uri.parse(active) : asked;
+    // The page reports the path a moment after it drew: give it the time that takes.
+    for (let i = 0; i < 40 && this.prompts().length === 0 && api.inside(now) === undefined; i++) await new Promise((r) => setTimeout(r, 50));
+    await new Promise((r) => setTimeout(r, 150));
+    return now;
   }
 
   private scopeOf(s: RequirementsScopeArg): RequirementsScope {

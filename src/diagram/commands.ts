@@ -337,6 +337,27 @@ export async function openLevel(deps: DiagramCommandDeps, doc: { uri: vscode.Uri
   await deps.diagrams.goUpTo(doc.uri, vscode.Uri.parse(uri), nodeId, column);
 }
 
+/**
+ * A row of Connected to or Flows whose other end is not on the diagram (D188): the diagram the user came from when it shows the element,
+ * else a diagram that does (a chooser for several), with the element selected and in view. Nothing opens when no diagram shows it.
+ */
+export async function showRelation(deps: DiagramCommandDeps, doc: { uri: vscode.Uri }, qualifiedName: string, column: vscode.ViewColumn): Promise<void> {
+  await Promise.all([readReady(deps), deps.files.ready]);
+  const index = readIndex(deps);
+  const element = index.findByQualifiedName(qualifiedName)[0];
+  if (!element) return void showInfo(`${qualifiedName} is not in the model.`);
+  const here = doc.uri.toString();
+  const hits = deps.files.index.showing(element, index, diagramSourceOf, deps.diagrams.openDocuments()).filter((h) => h.uri !== here);
+  if (!hits.length) return void showInfo(`No diagram shows ${qualifiedName}.`);
+  const origin = deps.diagrams.originAt(here, column);
+  let hit = hits.find((h) => h.uri === origin?.uri);
+  if (!hit) {
+    const items = hits.map((h) => ({ label: fileName(h.uri), hit: h }));
+    hit = hits.length === 1 ? hits[0] : (await deps.diagrams.ui.pick(items, { title: `Show in Diagram: ${element.name ?? qualifiedName}`, placeHolder: "Choose a diagram" }))?.hit;
+  }
+  if (hit) await deps.diagrams.goUpTo(doc.uri, vscode.Uri.parse(hit.uri), hit.itemId, column);
+}
+
 /** "Add to Diagram": the elements become nodes of the diagram in the active editor. */
 export function addToActiveDiagram(deps: DiagramCommandDeps, clicked?: ModelNode, selected?: readonly ModelNode[]): void {
   const doc = deps.diagrams.activeDocument();
@@ -353,6 +374,7 @@ export function registerDiagramCommands(deps: DiagramCommandDeps): vscode.Dispos
   deps.diagrams.drill = {
     openInside: (doc, id, column) => openInside(deps, undefined, doc, id, column),
     goUp: (doc, column) => goUp(deps, doc, column),
+    showRelation: (doc, qn, column) => showRelation(deps, doc, qn, column),
     shownIn: (_doc, element) => shownInList(deps, undefined, element),
     level: (doc, level, next, column) => openLevel(deps, doc, level, next, column),
   };

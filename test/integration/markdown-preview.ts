@@ -40,6 +40,7 @@ export function markdownPreviewTests(c: Ctx): Test[] {
         const html = String(await vscode.commands.executeCommand("markdown.api.render", await vscode.workspace.openTextDocument(file(files[2]!))));
         assert.ok(/<a [^>]*href="tmp-prev\.sysmld"/.test(html), `the link stays a link: ${html}`);
         assert.ok(html.includes('class="sysml-diagram"') && html.includes("data-sysml-vm="), `the diagram placeholder follows the link: ${html.slice(0, 600)}`);
+        assert.ok(!/class="marker"|data-marker|drill-strip|drill-path/.test(html), "the preview has no marker, path or button of the drill-down");
         assert.ok(/Diagram not shown: tmp-missing\.sysmld was not found/.test(html), "the missing file shows a message under its link");
         assert.ok(html.includes("Still rendered text."), "the rest of the preview renders");
         api.markdownPreview.setReporting(true);

@@ -3,7 +3,8 @@
  * what they report to the test API. The panels only collect user input; the host runs the model edit.
  */
 import { CONNECT_TOOLS, paletteFor, type PaletteItem } from "../../diagram/palette.js";
-import type { ConnectRelation, ModelIntent, PropertyChanges } from "../../diagram/protocol.js";
+import type { ConnectRelation, ModelIntent, PropertyChanges, RelationRow, RelationsState } from "../../diagram/protocol.js";
+import { renderRelations } from "./relations.js";
 import type { ViewModel, VmEdge, VmNode } from "../../diagram/view-model.js";
 
 type Relation = ConnectRelation;
@@ -31,6 +32,8 @@ export interface ToolsHost {
   toggleSequenceContext(show: boolean): void;
   /** The frame title, kind or legend, or the banner, changed in Properties (empty text removes it). */
   onFrameText(part: "title" | "kind" | "legend" | "banner", text: string): void;
+  /** A row of Connected to or Flows was activated (D188). */
+  onRelation(row: RelationRow): void;
 }
 
 export interface PropertiesState {
@@ -41,6 +44,8 @@ export interface PropertiesState {
   qualifiedName?: string;
   fields: Record<string, { value: string; disabled: boolean }>;
   note?: string;
+  /** Inside, Connected to and Flows as listed now. */
+  relations?: { title: string; rows: string[] }[];
 }
 
 const FIELDS: { field: Field; label: string; multiline?: boolean }[] = [
@@ -71,6 +76,10 @@ export class Tools {
   private readonly body = el("div", "props-body");
   private readonly noticeLine = el("div", "props-notice");
   private suggestSeq = 0;
+  /** What the host last said about the selection (D188); drawn only while it is about what the panel shows. */
+  private relations?: RelationsState;
+  /** The panel shows the diagram's own Properties (nothing selected). */
+  private diagramShown = false;
   private buttons: HTMLButtonElement[] = [];
   /** The palette search (D111): filters the tools by name as the user types. */
   private readonly searchInput = el("input", "palette-search");
@@ -204,14 +213,34 @@ export class Tools {
   private showNothing(message: string): void {
     this.shown = undefined;
     this.shownEdge = undefined;
+    this.diagramShown = false;
     this.inputs.clear();
     this.body.replaceChildren(el("p", "props-hint", message));
+  }
+
+  /** The host's answer for a selection: Inside, Connected to and Flows (D188). */
+  setRelations(state: RelationsState): void {
+    this.relations = state;
+    this.showRelations();
+  }
+
+  /** Draws the groups under the rows when they are about what the panel shows now; a stale answer is not drawn. */
+  private showRelations(): void {
+    this.body.querySelectorAll(".props-relations").forEach((n) => n.remove());
+    const r = this.relations;
+    if (!r) return;
+    const current = this.shown ? this.shown.id : this.diagramShown && !this.shownEdge ? undefined : null;
+    if (current === null || r.node !== current) return;
+    const box = renderRelations(r, (row) => this.cb.onRelation(row));
+    if (box) this.body.append(box);
   }
 
   /** Nothing selected: the diagram's own Properties, with its Editing section (issue 680 mockup). */
   showDiagram(vm: ViewModel): void {
     this.showNothing("Select one element to edit its properties.");
+    this.diagramShown = true;
     this.body.append(...this.editingSection(vm));
+    this.showRelations();
   }
 
   /** The Editing section of the diagram's Properties: "Show quick handles" (per diagram, default on; issue 680). */
@@ -232,6 +261,7 @@ export class Tools {
   /** Show an edge: a transition's trigger, guard and effect are text fields; other edges show what they are. */
   setEdgeSelection(edge: VmEdge | undefined): void {
     this.shown = undefined;
+    this.diagramShown = false;
     this.inputs.clear();
     this.shownEdge = edge;
     if (!edge) return this.showNothing("Select one element to edit its properties.");
@@ -401,6 +431,7 @@ export class Tools {
       }
     }
     this.body.replaceChildren(...rows);
+    this.showRelations();
   }
 
   private commit(node: VmNode, field: Field, value: string, original: string): void {
@@ -440,11 +471,15 @@ export class Tools {
     for (const [k, i] of this.inputs) fields[k] = { value: i.value, disabled: i.disabled };
     const note = this.body.querySelector(".props-reason")?.textContent ?? undefined;
     const p = this.shown?.props;
+    const relations = [...this.body.querySelectorAll(".props-relations h3")].map((h) => {
+      const next = h.nextElementSibling;
+      return { title: h.textContent ?? "", rows: next?.tagName === "UL" ? [...next.querySelectorAll("button")].map((b) => b.textContent ?? "") : [next?.textContent ?? ""] };
+    });
     return {
       palette: this.buttons.filter((b) => !b.hidden).map((b) => b.textContent ?? ""),
       paletteSearch: this.searchInput.value,
       tool: this.tool?.kind === "add" ? this.tool.item.kind : this.tool?.kind,
-      properties: { visible: !!this.shown || !!this.shownEdge, ...(this.shown ? { id: this.shown.id } : this.shownEdge ? { id: this.shownEdge.id, kind: this.shownEdge.elementKind ?? this.shownEdge.style } : {}), ...(p ? { kind: p.kind } : {}), ...(p?.qualifiedName !== undefined ? { qualifiedName: p.qualifiedName } : {}), fields, ...(note ? { note } : {}) },
+      properties: { visible: !!this.shown || !!this.shownEdge, ...(this.shown ? { id: this.shown.id } : this.shownEdge ? { id: this.shownEdge.id, kind: this.shownEdge.elementKind ?? this.shownEdge.style } : {}), ...(p ? { kind: p.kind } : {}), ...(p?.qualifiedName !== undefined ? { qualifiedName: p.qualifiedName } : {}), fields, ...(note ? { note } : {}), ...(relations.length ? { relations } : {}) },
     };
   }
 }

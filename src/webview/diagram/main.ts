@@ -77,6 +77,13 @@ const renderer = new SvgRenderer(document.body, measure, {
   onSelection: (ids) => { post({ type: "selection", ids }); refreshStrip(); },
   onOpenInside: (id) => post({ type: "openInside", ...(id !== undefined ? { id } : {}) }),
   onGoUp: () => post({ type: "goUp" }),
+  onRelation: (row) => {
+    if (row.id === undefined) return post({ type: "openRelation", qualifiedName: row.qualifiedName });
+    // The other end is on this diagram: select it, in view, and tell the host as a click would.
+    renderer.select([row.id], true, false);
+    post({ type: "selection", ids: [row.id] });
+    refreshStrip();
+  },
   onHover: (id) => hoverReport(id),
   onRelink: (id) => post({ type: "relink", id }),
   onNodeCommand: (command, id, ids) => post({ type: "nodeCommand", command, ...(id !== undefined ? { id } : {}), ids }),
@@ -414,6 +421,9 @@ window.addEventListener("message", (ev: MessageEvent<HostToWebview>) => {
     case "select":
       queue = queue.then(() => { renderer.select(m.ids, m.reveal === true, m.focus === true); refreshStrip(); }).catch(fail);
       break;
+    case "relations":
+      renderer.tools.setRelations(m);
+      break;
     case "inside":
       insideState = m;
       renderer.setInside(m.markers, m.canGoUp);
@@ -445,7 +455,17 @@ window.addEventListener("message", (ev: MessageEvent<HostToWebview>) => {
       break;
     case "testGesture":
       queue = queue
-        .then(async () => { const report = await renderer.testGesture(m.gesture); post({ type: "gestureResult", requestId: m.requestId, ...(report ? { move: report.move } : {}) }); })
+        .then(async () => {
+          if (m.gesture.kind === "breadcrumb") {
+            const label = m.gesture.label;
+            const b = [...strip.querySelectorAll<HTMLButtonElement>(".drill-level")].find((x) => x.textContent === label);
+            if (!b) throw new Error(`no path level "${label}" that is a button; levels: ${[...strip.querySelectorAll(".drill-level")].map((x) => x.textContent).join(", ") || "none"}`);
+            b.click();
+            post({ type: "gestureResult", requestId: m.requestId });
+            return;
+          }
+          const report = await renderer.testGesture(m.gesture);
+          post({ type: "gestureResult", requestId: m.requestId, ...(report ? { move: report.move } : {}) }); })
         .catch((e) => post({ type: "gestureResult", requestId: m.requestId, error: e instanceof Error ? e.message : String(e) }));
       break;
   }

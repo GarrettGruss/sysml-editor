@@ -98,6 +98,8 @@ export interface TestApi {
     selectionKey(): number;
     activeUri(): string | undefined;
     hoverOf(uri: vscode.Uri): string | undefined;
+    /** The drill-down state the page of this diagram last got (path, Go Up, markers, unsaved). */
+    inside(uri: vscode.Uri): { markers: string[]; path: { label: string; button: boolean }[]; canGoUp: boolean; unsaved: boolean } | undefined;
   };
   dnd: { handleDrag(source: readonly ModelNode[], data: vscode.DataTransfer): void; handleDrop(target: ModelNode | undefined, data: vscode.DataTransfer): Promise<void> };
   requirements: {
@@ -144,7 +146,7 @@ export interface Metrics {
   view: { x: number; y: number; k: number }; canvas: { w: number; h: number }; highlights: number; culled: number; staleDraws: number; focusOutline: boolean; nodeFills: Record<string, string>;
   ghost?: { target?: string; invalid?: string; points: number }; quickBar: string[]; quickAnchor?: { bar: { x: number; y: number }; ghostEnd: { x: number; y: number } }; connectHandles: number; reconnectHandles: number;
   inheritedNodes: number; palette: string[]; paletteSearch: string; snap: boolean; helperLines: boolean; guides: number; dropFeedback?: { valid: string[]; invalid: string[]; hover?: "valid" | "invalid" }; tool?: string; inlineEditor: boolean; inline?: { value: string; error?: string; purpose: string }; paletteGhost?: { kind: string; name: string; placed: boolean }; descriptions: boolean; legend?: string[]; theme: string;
-  properties: { visible: boolean; id?: string; kind?: string; qualifiedName?: string; fields: Record<string, { value: string; disabled: boolean }>; note?: string };
+  properties: { visible: boolean; id?: string; kind?: string; qualifiedName?: string; fields: Record<string, { value: string; disabled: boolean }>; note?: string; relations?: { title: string; rows: string[] }[] };
 }
 
 type Test = [name: string, fn: () => Promise<void>];

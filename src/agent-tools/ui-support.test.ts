@@ -106,3 +106,13 @@ describe("unknownCommandMessage", () => {
     expect(m).toContain("sysml.dodaf.addLibrary");
   });
 });
+
+describe("drill-down state for agents (D189)", () => {
+  it("marks the last level of the path as the current one and keeps the buttons", async () => {
+    const { breadcrumbOf, DRILL_GESTURES } = await import("./ui-support.js");
+    const d = breadcrumbOf("a.sysmld", { markers: ["n1"], path: [{ label: "Fleet", button: true }, { label: "Ship", button: true }, { label: "engine", button: false }], canGoUp: true, unsaved: true });
+    expect(d).toEqual({ path: "a.sysmld", breadcrumb: [{ label: "Fleet", button: true, current: false }, { label: "Ship", button: true, current: false }, { label: "engine", button: false, current: true }], canGoUp: true, unsaved: true });
+    for (const k of ["openInside", "goUp", "breadcrumb", "marker"]) expect(DRILL_GESTURES.has(k)).toBe(true);
+    expect(DRILL_GESTURES.has("drag")).toBe(false);
+  });
+});

@@ -42,11 +42,12 @@ export function drillDownTests(c: Ctx): Test[] {
   };
 
   /** `pkg` with a part `calls` of a definition that has contents, and a saved diagram of the part definition around it. */
-  const scenario = (pkg: string, fn: (s: { model: string; parent: vscode.Uri; calls: string; notes: string[]; fails: Failure[] }) => Promise<void>) => async () => {
+  const BASIC = (pkg: string) => `package ${pkg} {\n  part def CallHandling {\n    part queue;\n    part recorder;\n    connection audio connect queue to recorder;\n  }\n  part def Centre {\n    part calls : CallHandling;\n    part map;\n  }\n}\n`;
+  const scenario = (pkg: string, fn: (s: { model: string; parent: vscode.Uri; calls: string; notes: string[]; fails: Failure[] }) => Promise<void>, text: (pkg: string) => string = BASIC) => async () => {
     const model = `tmp-${pkg.toLowerCase()}.sysml`, parent = uriOf(`tmp-${pkg.toLowerCase()}-parent.sysmld`);
     const before = files();
     const notes: string[] = [], fails: Failure[] = [];
-    writeFileSync(uriOf(model).fsPath, `package ${pkg} {\n  part def CallHandling {\n    part queue;\n    part recorder;\n    connection audio connect queue to recorder;\n  }\n  part def Centre {\n    part calls : CallHandling;\n    part map;\n  }\n}\n`);
+    writeFileSync(uriOf(model).fsPath, text(pkg));
     api.diagram.setUi({ notify: (m: string) => { notes.push(m); }, fail: async (f) => { fails.push(f); }, pick: async () => { throw new Error("no question was expected"); } });
     try {
       await api.model.ready;
@@ -162,5 +163,62 @@ export function drillDownTests(c: Ctx): Test[] {
       for (const f of defs) assert.notStrictEqual(c.tabDirty(uriOf(f)), true, `${f} is not marked changed`);
       assert.strictEqual(c.tabDirty(parent), false);
     })],
+
+    ["The agent steps: open inside, further inside and up twice with the gestures; the path and Go Up in the state; a path level; Properties lists what lies outside and nothing is drawn for it", scenario("DrThree", async ({ parent, calls }) => {
+      const disk = files();
+      const step = async (uri: vscode.Uri, gesture: Parameters<typeof api.diagram.gesture>[1]) => { await api.diagram.gesture(uri, gesture); };
+      const becomes = (uri: vscode.Uri, what: string) => c.eventually(async () => assert.strictEqual(active().toString(), uri.toString(), what), what);
+      const labels = (uri: vscode.Uri) => c.eventually(async () => assert.ok(api.diagram.inside(uri) !== undefined, "the page has the path"), "the path was sent").then(() => api.diagram.inside(uri)!.path.map((l) => l.label));
+
+      // Properties: the selected part lists what it connects to and flows, and says where the other end is.
+      const listed = async (uri: vscode.Uri) => (await api.diagram.metrics(uri)).properties.relations ?? [];
+      await step(parent, { kind: "select", id: calls });
+      await c.eventually(async () => {
+        const groups = await listed(parent);
+        assert.deepStrictEqual(groups.find((g) => g.title === "Connected to")?.rows, ["hq via reportLink"], `Connected to lists hq, which is drawn: ${JSON.stringify(groups)}`);
+        assert.ok(groups.some((g) => g.title === "Inside"), "Properties says what is inside");
+      }, "Properties lists the connection of the selected part");
+
+      await step(parent, { kind: "openInside", id: calls });
+      await c.eventually(async () => assert.notStrictEqual(active().toString(), parent.toString()), "a diagram opened inside calls");
+      const one = active();
+      assert.strictEqual(mem(one).root, "DrThree::Centre::calls");
+      assert.strictEqual(api.diagram.state(one).pending, true, "it is new and unsaved");
+      assert.ok((await labels(one)).length >= 2, "the path names the levels");
+      assert.strictEqual(api.diagram.inside(one)!.canGoUp, true);
+      assert.strictEqual(api.diagram.inside(one)!.unsaved, true);
+      // Nothing selected: what the opened usage connects to outside this diagram, listed and not drawn.
+      await step(one, { kind: "select", id: nodeOf(one, "DrThree::CallHandling::queue") });
+      await step(one, { kind: "key", key: "Escape" });
+      await c.eventually(async () => assert.deepStrictEqual((await listed(one)).find((g) => g.title === "Connected to, outside this diagram")?.rows, ["hq via reportLink (outside this diagram)"], JSON.stringify(await listed(one))), "Properties lists the outside connection of the usage");
+      assert.ok(!(await api.diagram.metrics(one)).nodes.some((n) => n.text?.startsWith("hq")), "no symbol is drawn for it");
+
+      // Further inside: the inherited queue has parts of its own.
+      await c.eventually(async () => assert.ok((await api.diagram.metrics(one)).nodes.length >= 2), "the inside is drawn");
+      await step(one, { kind: "openInside", id: nodeOf(one, "DrThree::CallHandling::queue") });
+      await c.eventually(async () => assert.notStrictEqual(active().toString(), one.toString()), "a diagram opened inside queue");
+      const two = active();
+      assert.strictEqual(mem(two).root, "DrThree::CallHandling::queue");
+      assert.ok((await labels(two)).length >= 3, "the path has one level more");
+
+      // Up twice: each time the element the user came from is selected and in view.
+      await step(two, { kind: "goUp" });
+      await selectedInView(one, nodeOf(one, "DrThree::CallHandling::queue"));
+      await step(one, { kind: "goUp" });
+      await selectedInView(parent, calls);
+
+      // Down again, then straight to the first level through the path.
+      await step(parent, { kind: "openInside", id: calls });
+      await becomes(one, "the same unsaved diagram opens again, not a second one");
+      await step(one, { kind: "openInside", id: nodeOf(one, "DrThree::CallHandling::queue") });
+      await becomes(two, "and the same one inside it");
+      const top = (await labels(two))[0]!;
+      await step(two, { kind: "breadcrumb", label: top });
+      await becomes(parent, "the path level opens the first diagram");
+
+      // Nothing was written, and closing the new diagrams leaves no file.
+      assert.deepStrictEqual(files(), disk, "looking inside wrote no diagram");
+      assert.strictEqual(c.tabDirty(parent), false);
+    }, (pkg) => `package ${pkg} {\n  part def Queue { part slot; }\n  part def CallHandling {\n    part queue : Queue;\n    part recorder;\n  }\n  part def Centre {\n    part calls : CallHandling;\n    part map;\n    part hq;\n    connection reportLink connect calls to hq;\n  }\n}\n`)],
   ];
 }
