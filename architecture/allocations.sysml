@@ -2360,4 +2360,16 @@ package Allocations {
     allocation a_e_zzpf3rnaeg2t_8cc5a3f8 {
         @Allocation { source = "e_zzpf3rnaeg2t"; target = "e_w83xpxepe54m"; targetPath = "src/client/restart-policy.ts"; targetSymbol = "src/client/restart-policy"; }
     }
+    allocation a_e_4aa32se8e28e_viewer01 {
+        @Allocation { source = "e_4aa32se8e28e"; targetGlob = "scripts/gallery-viewer**"; }
+    }
+    allocation a_e_re4bk4gm4xqz_viewer02 {
+        @Allocation { source = "e_re4bk4gm4xqz"; targetGlob = "src/webview/viewer/**"; }
+    }
+    allocation a_e_b0szwfzmncxs_viewer03 {
+        @Allocation { source = "e_b0szwfzmncxs"; targetGlob = "src/client/documents-index**"; }
+    }
+    allocation a_e_48m42xq044zf_viewer04 {
+        @Allocation { source = "e_48m42xq044zf"; targetGlob = "scripts/viewer-data**"; }
+    }
 }

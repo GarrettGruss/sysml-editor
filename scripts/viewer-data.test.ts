@@ -1,0 +1,84 @@
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import * as path from "node:path";
+import { afterAll, describe, expect, it } from "vitest";
+import { binary } from "../test/support/model.js";
+import { viewerData } from "./viewer-data.js";
+
+process.env["SYSML_BIN"] ??= binary;
+
+const tmp = mkdtempSync(path.join(tmpdir(), "viewer-data-"));
+afterAll(() => rmSync(tmp, { recursive: true, force: true }));
+
+const model = `package L { part def Fn; }
+package Ph { part m1; }
+package A { allocation a1 { @Allocation { source = "e_fn"; target = "e_m1"; } } }
+`;
+const sidecar = JSON.stringify({ version: 1, elements: { e_fn: { path: ["e_l", "Fn"] }, e_l: { path: ["L"] }, e_ph: { path: ["Ph"] }, e_m1: { path: ["e_ph", "m1"] } } });
+const v1of = (nodes: object[]) => JSON.stringify({ version: 1, kind: "general", root: "L", sources: ["m.sysml"], nodes, edges: [] });
+
+function run(name: string, diagrams: Record<string, string>): string {
+  const dir = path.join(tmp, name);
+  mkdirSync(path.join(dir, ".sysml"), { recursive: true });
+  writeFileSync(path.join(dir, "m.sysml"), model);
+  writeFileSync(path.join(dir, ".sysml", "ids.json"), sidecar);
+  for (const [f, t] of Object.entries(diagrams)) {
+    mkdirSync(path.dirname(path.join(dir, f)), { recursive: true });
+    writeFileSync(path.join(dir, f), t);
+  }
+  return dir;
+}
+const tree = (d: string): Record<string, string> => {
+  const out: Record<string, string> = {};
+  const go = (p: string): void => { for (const e of readdirSync(p, { withFileTypes: true })) e.isDirectory() ? go(path.join(p, e.name)) : (out[path.relative(d, path.join(p, e.name))] = readFileSync(path.join(p, e.name), "utf8")); };
+  go(d);
+  return out;
+};
+
+const v1 = v1of([{ id: "n0", ref: "L::Fn", x: 0, y: 0 }]);
+const diagrams = {
+  "alloc.sysmld": v1of([{ id: "n0", ref: "L::Fn" }, { id: "n1", ref: "Ph::m1" }]),
+  "old/v1.sysmld": v1,
+};
+
+describe("viewer-data", () => {
+  it("writes manifest, view models and details, with the allocation line and a file with stored positions in a subfolder", async () => {
+    const case1 = path.join(tmp, "case1");
+    const run1 = run("run1", diagrams);
+    await viewerData(run1, case1);
+    expect(readFileSync(path.join(run1, ".sysml", "ids.json"), "utf8")).toBe(sidecar);
+    const files = tree(path.join(case1, "viewer"));
+    expect(Object.keys(files).sort()).toEqual(["details/alloc.json", "details/old/v1.json", "diagrams/alloc.json", "diagrams/old/v1.json", "manifest.json"]);
+    const manifest = JSON.parse(files["manifest.json"]!);
+    expect(manifest).toMatchObject({ formatVersion: 1, case: "case1" });
+    expect(manifest.diagrams.map((d: { id: string }) => d.id)).toEqual(["alloc", "old/v1"]);
+    const vm = JSON.parse(files["diagrams/alloc.json"]!);
+    expect(vm.edges.filter((e: { style: string }) => e.style === "allocation")).toHaveLength(1);
+    const details = JSON.parse(files["details/alloc.json"]!);
+    expect(details["n0"]).toMatchObject({ name: "Fn", qualifiedName: "L::Fn", owner: "L" });
+    expect(details["n0"].relationships.length).toBeGreaterThan(0);
+    expect(JSON.parse(files["diagrams/old/v1.json"]!).nodes).toHaveLength(1);
+  });
+
+  it("gives the same files for two equal runs", async () => {
+    const a = path.join(tmp, "case-a"), b = path.join(tmp, "case-a2");
+    await viewerData(run("run2", diagrams), a);
+    cpSync(run("run3", diagrams), path.join(tmp, "copy"), { recursive: true });
+    await viewerData(path.join(tmp, "copy"), a);
+    await viewerData(run("run4", diagrams), b);
+    const x = tree(path.join(a, "viewer")), y = tree(path.join(b, "viewer"));
+    expect(Object.keys(x)).toEqual(Object.keys(y));
+    expect(JSON.parse(x["manifest.json"]!).diagrams).toEqual(JSON.parse(y["manifest.json"]!).diagrams);
+    for (const k of Object.keys(x).filter((k) => k !== "manifest.json")) expect(x[k]).toBe(y[k]);
+  });
+
+  it("stops and names a version 2 file, which the TypeScript reader does not read yet", async () => {
+    const v2 = JSON.stringify({ version: 2, kind: "general", root: { hint: "L" }, sources: [], nodes: [{ key: "n1", hint: "L" }], edges: [] });
+    await expect(viewerData(run("run6", { "v2.sysmld": v2 }), path.join(tmp, "case6"))).rejects.toThrow(/v2\.sysmld/);
+  });
+
+  it("stops and names a diagram that cannot be built", async () => {
+    const dir = run("run5", { ...diagrams, "bad.sysmld": "{ not json" });
+    await expect(viewerData(dir, path.join(tmp, "case5"))).rejects.toThrow(/bad\.sysmld/);
+  });
+});
