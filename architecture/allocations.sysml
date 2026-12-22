@@ -32,6 +32,9 @@ package Allocations {
     allocation a_e_0mfmqnj2ch7x_96b6e74c {
         @Allocation { source = "e_0mfmqnj2ch7x"; target = "e_hqd6vwzhkfxj"; targetPath = "src/diagram/relations.ts"; targetSymbol = "src/diagram/relations"; }
     }
+    allocation a_e_0mfmqnj2ch7x_08d39486 {
+        @Allocation { source = "e_0mfmqnj2ch7x"; target = "e_ngdtxny49xp8"; targetPath = "src/diagram/type-names.ts"; targetSymbol = "src/diagram/type-names"; }
+    }
     allocation a_e_0mv1a4t0kgjh_a133c8b7 {
         @Allocation { source = "e_0mv1a4t0kgjh"; target = "e_535py3msyq3n"; targetPath = "crates/sysml-physical/src/config.rs"; targetSymbol = "crates::sysml-physical::config"; }
     }

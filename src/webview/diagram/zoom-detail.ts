@@ -155,7 +155,7 @@ interface Attached { children: Map<string, Box[]>; ports: Map<string, Box[]>; ic
 /** The area a node's large name may use (node coordinates): the whole box of a leaf, the strip above its contents of a node that holds others. */
 export function nameArea(n: VmNode, b: Box, measure: Measure, children: readonly Box[] = []): Box | undefined {
   if (n.attachedTo !== undefined || n.shape === "port" || n.shape === "start" || n.shape === "done" || n.shape === "fork" || n.shape === "decision") return undefined;
-  const c = describeBox(n, measure);
+  const c = describeBox(n, measure, b.w);
   if (!c.rows.some((r) => r.kind === "label")) return undefined;
   // An oval: the box inside it that is as wide as a name needs.
   if (n.shape === "usecase") return { x: b.w * 0.1, y: b.h * 0.2, w: b.w * 0.8, h: b.h * 0.6 };

@@ -371,7 +371,7 @@ export function behaviorTests(c: Ctx): Test[] {
       await settled(model, { equals: original }, 15000, "undo removes the action");
     })],
 
-    ["Start and Done from the palette: `first start;` first and `then done;` last, saved at once, one undo each, once only; Add Item on the action writes an in item and the items compartment lists it", scenario("BhPseudo", "actions.sysml", "actionFlow", "deliverOrder", async ({ model, diagram, id, original }) => {
+    ["Start and Done from the palette: `first start;` first and `then done;` last, saved at once, one undo each, once only; Add Item on the action writes an in item, drawn as its pin", scenario("BhPseudo", "actions.sysml", "actionFlow", "deliverOrder", async ({ model, diagram, id, original }) => {
       const root = id("deliverOrder");
       assert.ok(!mem(diagram).nodes.some((n) => (n as { locator?: { kind: string } }).locator?.kind === "start"), "no start node yet");
       await gesture(diagram, { kind: "palette", item: "start", id: root, x: 30, y: 20 });
@@ -395,7 +395,7 @@ export function behaviorTests(c: Ctx): Test[] {
       await gesture(diagram, { kind: "menu", id: root, action: "addItem" });
       await settled(model, { present: [/in item crate;/] }, 15000, "the item is on disk");
       await savedAndClean(model);
-      await c.eventually(async () => assert.ok((await metrics(diagram)).nodes.some((n) => n.text?.includes("crate"))), "the item is listed");
+      await c.eventually(async () => assert.ok((await metrics(diagram)).nodes.some((n) => n.id === `pin:${root}:crate`)), "the item is drawn as a pin of the action");
       await vscode.commands.executeCommand("undo");
       await settled(model, { present: ["then done;"], absent: [/in item crate;/] }, 15000, "undo removes the item");
       await vscode.commands.executeCommand("undo");

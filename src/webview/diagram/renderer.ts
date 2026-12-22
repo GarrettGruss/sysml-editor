@@ -2917,7 +2917,7 @@ export class SvgRenderer implements DiagramRenderer {
     const n = this.vm?.nodes.find((x) => x.id === id);
     const box = this.scene.get(id)?.abs;
     if (!n || !n.doc || !box) return false;
-    const a = describeBox(n, this.measure).docArea;
+    const a = describeBox(n, this.measure, box.w).docArea;
     return !!a && p.x >= box.x && p.x <= box.x + box.w && p.y >= box.y + a.y - 2 && p.y <= box.y + a.y + a.h + 2;
   }
 
@@ -3019,13 +3019,13 @@ export class SvgRenderer implements DiagramRenderer {
     }
     const original = n.props.documentation ?? "";
     this.editing = id;
-    const c = describeBox(n, this.measure);
+    const c = describeBox(n, this.measure, box.w);
     const r = this.svg.getBoundingClientRect();
     const top = c.docArea ? box.y + c.docArea.y - 2 : box.y + c.headerH;
     const k = this.view.k;
     this.editor = new InlineInput({
       left: r.left + this.view.x + (box.x + 4) * k, top: r.top + this.view.y + top * k, width: Math.max(180, (box.w - 8) * k), anchor: { x: box.x + 4, y: top },
-      anchorNow: () => { const b = this.scene.get(id)?.abs; const nn = this.vm?.nodes.find((x) => x.id === id); if (!b || !nn) return undefined; const cc = describeBox(nn, this.measure); return { x: b.x + 4, y: cc.docArea ? b.y + cc.docArea.y - 2 : b.y + cc.headerH }; },
+      anchorNow: () => { const b = this.scene.get(id)?.abs; const nn = this.vm?.nodes.find((x) => x.id === id); if (!b || !nn) return undefined; const cc = describeBox(nn, this.measure, b.w); return { x: b.x + 4, y: cc.docArea ? b.y + cc.docArea.y - 2 : b.y + cc.headerH }; },
       height: Math.max(56, ((c.docArea?.h ?? 0) + 14) * k),
       value: original, multiline: true, purpose: "doc", label: `Description of ${n.props.name ?? n.label}`,
       onCommit: (v) => {
@@ -3248,7 +3248,7 @@ export class SvgRenderer implements DiagramRenderer {
         const n = this.vm?.nodes.find((x) => x.id === g.id);
         const box = this.scene.get(g.id)?.abs;
         if (!n || !box) throw new Error(`no node ${g.id}`);
-        const c = describeBox(n, this.measure);
+        const c = describeBox(n, this.measure, box.w);
         const label = c.rows.find((r) => r.kind === "label");
         const at: Pt = g.area === "doc"
           ? (c.docArea ? { x: box.x + box.w / 2, y: box.y + c.docArea.y + c.docArea.h / 2 } : (() => { throw new Error(`node ${g.id} shows no description`); })())

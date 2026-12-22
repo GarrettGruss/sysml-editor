@@ -89,7 +89,7 @@ class Builder {
 
   nodeLabel(n: VmNode): string {
     const lane = n.pin ? undefined : laneNameOf(this.vm, n.id);
-    const text = n.pin ? `${portName(n)}${n.pin.type ? ` : ${n.pin.type}` : ""}` : `${nodeName(n)}${lane ? ` in ${lane}` : ""}`;
+    const text = n.pin ? `${portName(n)}${n.pin.type ? ` : ${n.pin.shownType ?? n.pin.type}` : ""}${n.props?.multiplicity ? ` ${n.props.multiplicity}` : ""}` : `${nodeName(n)}${lane ? ` in ${lane}` : ""}`;
     return n.faded ? `${text}, faded` : text;
   }
 

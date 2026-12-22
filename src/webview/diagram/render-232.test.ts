@@ -109,7 +109,7 @@ describe.each(views)("run 14 %s as exported (#232)", (view) => {
     const parents = new Set(vm.nodes.map((n) => n.parent));
     for (const n of vm.nodes.filter((m) => parents.has(m.id) && abs.has(m.id))) {
       const b = abs.get(n.id)!;
-      const band = { x: b.x, y: b.y, w: b.w, h: Math.min(b.h, describeBox(n, measure).bodyTop) };
+      const band = { x: b.x, y: b.y, w: b.w, h: Math.min(b.h, describeBox(n, measure, b.w).bodyTop) };
       for (const e of vm.edges) {
         const pts = svg.routes.get(e.id);
         if (pts && e.source !== n.id && e.target !== n.id) expect(routeThroughBox(pts, band), `${e.id} through header of ${n.id}`).toBe(false);
