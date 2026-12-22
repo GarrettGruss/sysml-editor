@@ -17,6 +17,8 @@ export interface OutlineItem {
   label: string;
   /** False for a node or line the model cannot resolve. */
   resolved: boolean;
+  /** Why it does not resolve, when that is known: its element belongs to a project that is not a dependency. */
+  reason?: string;
   /** Lines come first, then the nodes nested in it. */
   children: OutlineItem[];
 }
@@ -156,7 +158,7 @@ export function buildOutline(vm: ViewModel | undefined): OutlineItem[] {
   if (!vm) return [];
   const b = new Builder(vm);
   const items = new Map<string, OutlineItem>();
-  for (const n of vm.nodes) items.set(n.id, { key: n.id, id: n.id, kind: "node", label: b.nodeLabel(n), resolved: n.resolved, children: [] });
+  for (const n of vm.nodes) items.set(n.id, { key: n.id, id: n.id, kind: "node", label: b.nodeLabel(n), resolved: n.resolved, ...(!n.resolved && n.tooltip ? { reason: n.tooltip } : {}), children: [] });
   const line = (e: VmEdge, key: string, label: string): OutlineItem => ({ key, id: e.id, kind: "line", label, resolved: e.resolved, children: [] });
   const numbered = new Set(b.messages);
   for (const e of [...b.messages, ...vm.edges.filter((x) => !numbered.has(x))])

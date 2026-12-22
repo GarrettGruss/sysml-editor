@@ -129,7 +129,7 @@ export function gateProject(input: object, env: GateEnv, name = ""): Gate {
   };
 }
 
-/** Names the project a result is about: a `project` field in a JSON answer, else a closing line. */
+/** Names the project a result is about (for the editor context: of the active editor; other selections carry their own): a `project` field in a JSON answer, else a closing line. */
 export function tagResult<T extends { text: string; structured?: Record<string, unknown> }>(r: T, project: ProjectModelInfo | undefined): T {
   if (!project) return r;
   const tag = { name: project.name, root: project.root };
