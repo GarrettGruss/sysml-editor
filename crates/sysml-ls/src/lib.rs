@@ -1522,12 +1522,28 @@ impl Server {
             }
         };
         let mut writes: Vec<(PathBuf, String)> = Vec::new();
+        // The plan was computed from the server's text; a file that holds other text (written from
+        // outside before the watcher told of it, or unsaved text in a client) is not overwritten.
+        let mut differs: BTreeSet<PathBuf> = BTreeSet::new();
         for (uri, edits) in &by_uri {
             let old = self
                 .text_of(&canonical(uri))
                 .ok_or_else(|| format!("the plan edits {uri}, which is not a workspace file"))?;
             let new = sysml_core::edit::apply_edits(old, edits)?;
-            writes.push((path_of(uri)?, new));
+            let path = path_of(uri)?;
+            if std::fs::read(&path).ok().as_deref() != Some(old.as_bytes()) {
+                differs.insert(path.clone());
+            }
+            writes.push((path, new));
+        }
+        if !differs.is_empty() {
+            let names: Vec<String> = differs.iter().map(|p| p.display().to_string()).collect();
+            // Read them now, so that a repeated call plans from the text on disk.
+            self.watched(conn, differs);
+            return Err(format!(
+                "{} on disk differs from the text the edit was made from (it was changed from outside, or an editor holds unsaved changes), so nothing was changed. Call the tool again; if it is refused again, save or revert the file first.",
+                names.join(", ")
+            ));
         }
         for f in &plan.new_files {
             let path = path_of(&f.uri)?;

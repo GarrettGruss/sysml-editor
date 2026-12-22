@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { diagramToolDefinitions } from "../diagram/agent/diagram-tools.js";
-import { isLocalTool, routeTool, type ServerToolReply, type ToolRouter } from "./tool-routing.js";
+import { isLocalTool, refusePlan, routeTool, type ServerToolReply, type ToolRouter } from "./tool-routing.js";
 
 function fake(reply: Partial<ServerToolReply> = {}, over: Partial<ToolRouter> = {}) {
   const request = vi.fn(async () => ({ text: "{}", isError: false, ...reply }));
@@ -212,5 +212,18 @@ describe("tool routing (sysml.core rust)", () => {
     f.applyPlan.mockResolvedValue({ ok: false, reason: "changed", stale: true } as never);
     expect(await routeTool("sysml_rename_element", {}, f.router)).toEqual({ isError: true, text: "The edit was not applied: changed" });
     expect(f.request).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("refusePlan (a plan for a socket client, #892)", () => {
+  const plan = { description: "x", edits: [{ uri: "file:///w/a.sysml", range: { start: 0, end: 0 }, newText: "x" }] } as never;
+  it("refuses a plan that touches a conflicting file, and only that", async () => {
+    const sync = (uri: string) => async () => ({ conflicts: [{ uri, name: "a.sysml" }] });
+    expect(await refusePlan("t", plan, sync("file:///w/a.sysml"))).toContain("a.sysml has unsaved changes");
+    expect(await refusePlan("t", plan, sync("file:///w/other.sysml"))).toBeUndefined();
+  });
+  it("refuses when the open files could not be brought up to date", async () => {
+    expect(await refusePlan("t", plan, async () => ({ refused: "not reloaded" }))).toBe("not reloaded");
+    expect(await refusePlan("t", plan, async () => { throw new Error("boom"); })).toContain("boom");
   });
 });

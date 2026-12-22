@@ -100,6 +100,27 @@ function withWarning(r: ToolResult, warning: string | undefined): ToolResult {
   return { ...r, text: `${r.text}\nWarning: ${warning}`, structured: { ...(r.structured ?? {}), warning } };
 }
 
+/** The files of an edit are known only from its plan: one with unsaved editor text that also changed on disk is not written. */
+function conflictRefusal(name: string, plan: ServerPlan, conflicts: readonly { uri: string; name: string }[]): string | undefined {
+  const touched = new Set([...(plan.edits ?? []), ...(plan.newFiles ?? [])].map((e) => fileKey(e.uri)));
+  const hit = conflicts.filter((c) => touched.has(fileKey(c.uri)));
+  if (!hit.length) return undefined;
+  return `${name} was not applied: ${names(hit.map((c) => c.name))} unsaved changes in the editor and also changed on disk, so nothing was changed. Resolve it first: keep the editor's text (save it and choose Overwrite) or take the file's (File > Revert File, or close the editor and discard the changes), then repeat the call.`;
+}
+
+/**
+ * Why a plan made for another client (`sysml mcp` or the CLI, over the server's socket) must not be applied: the open documents are
+ * brought up to date with the disk first, and a conflicting file is not edited, as for the editor's own tool calls.
+ */
+export async function refusePlan(name: string, plan: ServerPlan, sync: NonNullable<ToolRouter["syncDocuments"]>): Promise<string | undefined> {
+  try {
+    const report = await sync();
+    return report?.refused ?? conflictRefusal(name, plan, report?.conflicts ?? []);
+  } catch (e) {
+    return `${name} failed while checking the open files against the disk: ${e instanceof Error ? e.message : String(e)}`;
+  }
+}
+
 export async function routeTool(name: string, input: object, r: ToolRouter): Promise<ToolResult> {
   let report: SyncReport | undefined;
   // Files written from outside are picked up before any model tool reads or plans; the UI tools act on the editor as it is.
@@ -158,10 +179,8 @@ async function planAndApply(name: string, input: object, r: ToolRouter, retry: b
   const createdQn = (structured?.created as { qualifiedName?: unknown } | undefined)?.qualifiedName;
   let placed = false;
   if (reply.tsPlan) {
-    // The files of the edit are known only from its plan: one with unsaved editor text that also changed on disk is not written.
-    const touched = new Set((reply.tsPlan.edits ?? []).map((e) => fileKey(e.uri)));
-    const hit = conflicts.filter((c) => touched.has(fileKey(c.uri)));
-    if (hit.length) return { isError: true, text: `${name} was not applied: ${names(hit.map((c) => c.name))} unsaved changes in the editor and also changed on disk, so nothing was changed. Resolve it first: keep the editor's text (save it and choose Overwrite) or take the file's (File > Revert File, or close the editor and discard the changes), then repeat the call.` };
+    const refused = conflictRefusal(name, reply.tsPlan, conflicts);
+    if (refused) return { isError: true, text: refused };
     const applied = openTarget ? await r.applyPlan(reply.tsPlan, { place: place!, ...(typeof createdQn === "string" ? { created: createdQn } : {}) }) : await r.applyPlan(reply.tsPlan);
     if (!applied.ok && applied.stale && retry) return "stale";
     if (!applied.ok) return { isError: true, text: `The edit was not applied: ${applied.reason}` };

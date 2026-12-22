@@ -411,6 +411,25 @@ fn no_editor_attached_refuses_ui_and_writes_to_disk() {
     let r = m.tool("sysml_get_element", json!({ "qualifiedName": "P::Wheel" }));
     assert_ne!(r["isError"], true, "{r}");
     assert!(ed.reverse_seen.lock().unwrap().is_empty());
+    // A file written from outside just before the call: the server's older text never replaces it.
+    let p = ws.0.join("a.sysml");
+    let outside = std::fs::read_to_string(&p)
+        .unwrap()
+        .replace("package P {", "package P {\n    part def Outside;");
+    std::fs::write(&p, &outside).unwrap();
+    let call = json!({ "owner": "P", "kind": "part def", "name": "Hub" });
+    let mut r = m.tool("sysml_create_element", call.clone());
+    if r["isError"] == true {
+        assert!(text(&r).contains("differs from the text"), "{r}");
+        assert_eq!(std::fs::read_to_string(&p).unwrap(), outside);
+        r = m.tool("sysml_create_element", call);
+    }
+    assert_ne!(r["isError"], true, "{r}");
+    let now = std::fs::read_to_string(&p).unwrap();
+    assert!(
+        now.contains("part def Outside;") && now.contains("part def Hub"),
+        "{now}"
+    );
     drop(m);
     ed.stop();
     let ids = std::fs::read_to_string(ws.0.join(".sysml/ids.json")).unwrap();
