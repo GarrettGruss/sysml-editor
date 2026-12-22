@@ -2,7 +2,7 @@
  "context/c0-what-it-is.sysmld": {
   "title": "What the SysML Editor is",
   "kind": "bdd",
-  "legend": "The SysML Editor lets people and AI agents write, check and draw SysML v2 models as text, diagrams and requirements tables, inside VS Code or from a command line. Everything done in a diagram is written to the SysML text at once, so the text and the diagrams never disagree.\nOpen the editor for its parts, the context box for the interfaces and the requirements, the modeler for what the editor does.",
+  "legend": "The SysML Editor lets people and AI agents write, check and draw SysML v2 models as text, diagrams and requirements tables, inside VS Code or from a command line. A change of the model made in a diagram is written to the SysML text at once, so the text and the diagrams never disagree; layout and style are kept when the diagram is saved.\nOpen the editor for its parts, the context box for the interfaces and the requirements, the modeler for what the editor does.",
   "hide": {
    "Context::Modeler": [
     "parts",
