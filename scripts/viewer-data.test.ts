@@ -52,6 +52,7 @@ describe("viewer-data", () => {
     const manifest = JSON.parse(files["manifest.json"]!);
     expect(manifest).toMatchObject({ formatVersion: 1, case: "case1" });
     expect(manifest.diagrams.map((d: { id: string }) => d.id)).toEqual(["alloc", "old/v1"]);
+    expect(manifest.diagrams[0]).toMatchObject({ kind: "general", kindLabel: "General View" });
     const vm = JSON.parse(files["diagrams/alloc.json"]!);
     expect(vm.edges.filter((e: { style: string }) => e.style === "allocation")).toHaveLength(1);
     const details = JSON.parse(files["details/alloc.json"]!);
