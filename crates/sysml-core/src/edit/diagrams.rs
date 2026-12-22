@@ -473,31 +473,37 @@ pub(super) fn attach(plan: &mut Plan, p: &Project, map: Option<Mapping>) {
 
 /// The qualified names a version 2 diagram keeps for elements without an ID (those of a dependency,
 /// D165): `hint` of the root, nodes and edges, and `sources`. A rename of the element rewrites them.
-pub(super) fn attach_v2_hints(plan: &mut Plan, p: &Project, old: &[String], new: &[String]) {
-    fn fix(r: &mut diagram::ElementRef, old: &[String], new: &[String]) -> bool {
+/// `renames` holds the old and new name (as segments) of each.
+pub(super) fn attach_v2_hints(
+    plan: &mut Plan,
+    p: &Project,
+    renames: &[(Vec<String>, Vec<String>)],
+) {
+    let map = |s: &str| renames.iter().find_map(|(o, n)| map_prefix(o, n, s));
+    let fix = |r: &mut diagram::ElementRef| -> bool {
         if r.id.is_some() {
             return false;
         }
-        match r.hint.as_deref().and_then(|h| map_prefix(old, new, h)) {
+        match r.hint.as_deref().and_then(map) {
             Some(n) => {
                 r.hint = Some(n);
                 true
             }
             None => false,
         }
-    }
+    };
     for d in &p.diagrams {
         let Parsed::V2(g) = &d.parsed else { continue };
         let mut g2 = (**g).clone();
-        let mut changed = fix(&mut g2.root, old, new);
+        let mut changed = fix(&mut g2.root);
         for n in &mut g2.nodes {
-            changed |= fix(&mut n.element, old, new);
+            changed |= fix(&mut n.element);
         }
         for e in &mut g2.edges {
-            changed |= fix(&mut e.element, old, new);
+            changed |= fix(&mut e.element);
         }
         for s in &mut g2.sources {
-            if let Some(n) = map_prefix(old, new, s) {
+            if let Some(n) = map(s) {
                 *s = n;
                 changed = true;
             }
@@ -836,6 +842,29 @@ pub(super) fn items_for(
         }
     }
     out
+}
+
+/// The diagrams that show the element `qn` or something below it by name: a version 1 reference, or
+/// in a version 2 file the hint of an element without an ID (one of a dependency, D165).
+pub(super) fn showing(p: &Project, qn: &str) -> Vec<String> {
+    let base = seg_key(qn);
+    let under = |r: Option<&str>| r.is_some_and(|r| under_name(Some(&base), r));
+    let by_hint = |e: &diagram::ElementRef| e.id.is_none() && under(e.hint.as_deref());
+    let shows = |d: &&LoadedDiagram| match &d.parsed {
+        Parsed::V2(g) => {
+            by_hint(&g.root)
+                || g.nodes.iter().any(|n| by_hint(&n.element))
+                || g.edges.iter().any(|e| by_hint(&e.element))
+        }
+        Parsed::V1(v) => ["nodes", "edges"]
+            .iter()
+            .filter_map(|k| v.get(k)?.as_array())
+            .flatten()
+            .any(|x| under(x.get("ref").and_then(Value::as_str))),
+        _ => false,
+    };
+    let shown = p.diagrams.iter().filter(shows);
+    shown.map(|d| d.uri.clone()).collect()
 }
 
 /// The new text of every loaded diagram without the listed nodes and edges, with the old texts as sources.

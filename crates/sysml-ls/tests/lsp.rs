@@ -2729,3 +2729,158 @@ fn an_open_document_of_a_removed_folder_stays_in_the_shared_model() {
     assert!(r["missing"].as_array().unwrap().is_empty(), "{r}");
     c.stop();
 }
+
+#[test]
+fn a_project_folder_that_is_renamed_keeps_its_ids() {
+    let dir = tmp("wf-rename");
+    let (ws, old, new) = (dir.join("ws"), dir.join("ws/one"), dir.join("ws/two"));
+    named_manifest(&old, "one", "");
+    write(&old.join("m.sysml"), "package M { part def Thing; }");
+    write(&ws.join("plain/p.sysml"), "package P;");
+    // A first run writes the IDs.
+    Client::start_folders(&[&ws], json!({"projects": true})).stop();
+    let mut c = Client::start_folders(&[&ws], json!({"projects": true}));
+    let id = tree_ids(&mut c, Some(&old))[0].1.clone();
+    // Only the folders are announced, as for a rename in the explorer; never the manifest.
+    std::fs::rename(&old, &new).unwrap();
+    watched_event(&c, &old, 3);
+    watched_event(&c, &new, 1);
+    let t = tree_ids(&mut c, Some(&new));
+    assert_eq!(t, [("M".to_string(), id.clone())]);
+    let l = tool(&mut c, "sysml_list_files", json!({}), json!({})).unwrap();
+    let projects = l["structured"]["projects"].as_array().unwrap();
+    assert_eq!(projects.len(), 2, "{l}");
+    c.stop();
+    assert!(!old.exists(), "the old folder was made again");
+    assert!(ids_of(&new).elements.contains_key(&id));
+}
+
+#[test]
+fn a_manifest_saved_with_an_error_and_fixed_changes_nothing_in_the_end() {
+    let dir = tmp("wf-broken");
+    let (a, b) = (dir.join("a"), dir.join("b"));
+    named_manifest(&b, "pb", "");
+    named_manifest(&a, "pa", "[dependencies]\npb = { path = \"../b\" }\n");
+    write(&b.join("b.sysml"), "package Pb { part def Truck; }");
+    write(&a.join("a.sysml"), "package Pa { part t : Pb::Truck; }");
+    let mut c = Client::start_folders(&[&a, &b], json!({"projects": true}));
+    let before = (tree_ids(&mut c, Some(&a)), tree_ids(&mut c, Some(&b)));
+    let (ua, um) = (furi(&a.join("a.sysml")), furi(&b.join("sysml.toml")));
+    let good = std::fs::read_to_string(b.join("sysml.toml")).unwrap();
+    std::fs::write(b.join("sysml.toml"), "[project\nname = ").unwrap();
+    watched_event(&c, &b.join("sysml.toml"), 2);
+    assert!(!c.diags(&um).is_empty());
+    assert_eq!(codes(&c.diags(&ua)), ["unresolved-name"]);
+    std::fs::write(b.join("sysml.toml"), good).unwrap();
+    watched_event(&c, &b.join("sysml.toml"), 2);
+    assert!(c.diags(&um).is_empty());
+    assert!(c.diags(&ua).is_empty());
+    let after = (tree_ids(&mut c, Some(&a)), tree_ids(&mut c, Some(&b)));
+    assert_eq!(before, after);
+    c.stop();
+}
+
+#[test]
+fn a_checkout_of_ten_projects_at_once_keeps_every_id() {
+    let dir = tmp("wf-burst");
+    let ws = dir.join("ws");
+    write(&ws.join("top.sysml"), "package Top;");
+    let at = |i: usize| ws.join(format!("p{i}"));
+    for i in 0..10 {
+        write(
+            &at(i).join("m.sysml"),
+            &format!("package M{i} {{ part def T; }}"),
+        );
+    }
+    let mut c = Client::start_folders(&[&ws], json!({"projects": true}));
+    let before: std::collections::BTreeMap<String, String> =
+        tree_ids(&mut c, None).into_iter().collect();
+    assert_eq!(before.len(), 11);
+    let burst = |c: &Client, typ: u32| {
+        for i in 0..10 {
+            watched_event(c, &at(i).join("sysml.toml"), typ);
+        }
+    };
+    for round in 0..2 {
+        for i in 0..10 {
+            named_manifest(&at(i), &format!("p{i}"), "");
+        }
+        burst(&c, 1);
+        for i in 0..10 {
+            let t = tree_ids(&mut c, Some(&at(i)));
+            assert_eq!(t[0].1, before[&format!("M{i}")], "round {round}");
+        }
+        for i in 0..10 {
+            std::fs::remove_file(at(i).join("sysml.toml")).unwrap();
+        }
+        burst(&c, 3);
+        let back = tree_ids(&mut c, None).into_iter().collect();
+        assert_eq!(before, back, "round {round}");
+    }
+    c.stop();
+}
+
+#[test]
+fn a_removed_folder_does_not_come_back() {
+    for options in [json!({"projects": true}), Value::Null] {
+        let dir = tmp("wf-gone");
+        let (a, b) = (dir.join("a"), dir.join("b"));
+        write(&a.join("a.sysml"), "package A;");
+        write(&b.join("b.sysml"), "package B;");
+        write(&b.join("open.sysml"), "package O;");
+        let mut c = Client::start_folders(&[&a, &b], options);
+        let (ub, uo) = (furi(&b.join("b.sysml")), furi(&b.join("open.sysml")));
+        c.open(&uo, BAD);
+        assert!(!c.diags(&uo).is_empty());
+        folders_event(&c, &[], &[&b]);
+        // A tool call compares the files it knows with the disk, and a late event names one.
+        write(&b.join("b.sysml"), "package B { part def New; }");
+        watched_event(&c, &b.join("b.sysml"), 2);
+        tool(&mut c, "sysml_list_files", json!({}), json!({})).unwrap();
+        let t = c.tree();
+        assert!(!has(&t, &ub), "{t:?}");
+        // Its open document goes, with its problems, when it is closed.
+        c.close(&uo);
+        assert!(c.diags(&uo).is_empty());
+        assert!(!has(&c.tree(), &uo));
+        // The folder can be added again.
+        folders_event(&c, &[&b], &[]);
+        assert!(has(&c.tree(), &ub));
+        c.stop();
+    }
+}
+
+#[test]
+fn a_folder_below_another_is_still_watched_when_it_is_removed() {
+    let dir = tmp("wf-nested-watch");
+    let (ws, sub) = (dir.join("ws"), dir.join("ws/sub"));
+    let f = sub.join("s.sysml");
+    write(&f, "package S;");
+    write(&ws.join("w.sysml"), "package W;");
+    let mut c = Client::start_folders(&[&ws, &sub], json!({"projects": true}));
+    c.tree();
+    folders_event(&c, &[], &[&sub]);
+    let uf = furi(&f);
+    assert!(has(&c.tree(), &uf));
+    c.announced.clear();
+    write(&f, "package S { part def New; }");
+    c.until("the change below is seen", |_, seen| seen.contains(&uf));
+    c.stop();
+}
+
+#[test]
+fn ids_that_cannot_be_written_survive_a_folder_change() {
+    let dir = tmp("wf-unwritable");
+    let (a, b) = (dir.join("a"), dir.join("b"));
+    named_manifest(&a, "pa", "");
+    named_manifest(&b, "pb", "");
+    write(&a.join("a.sysml"), "package Pa { part def Car; }");
+    write(&b.join("b.sysml"), "package Pb;");
+    std::fs::write(a.join(".sysml"), "a file, so no folder can be made").unwrap();
+    let mut c = Client::start_folders(&[&a], json!({"projects": true}));
+    let before = tree_ids(&mut c, Some(&a));
+    folders_event(&c, &[&b], &[]);
+    assert_eq!(tree_ids(&mut c, Some(&b))[0].0, "Pb");
+    assert_eq!(tree_ids(&mut c, Some(&a)), before);
+    c.stop();
+}

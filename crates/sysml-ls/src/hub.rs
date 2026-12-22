@@ -32,8 +32,25 @@ use std::collections::HashMap;
 enum Kind {
     /// The tool's own reply, sent once the editor applied the plan; with the sidecar to go back
     /// to when it did not (`sysml/applyOps` adopts the transaction's IDs before it applies).
-    Apply(Value, Option<(usize, sysml_core::ids::Sidecar)>),
+    Apply(Value, Option<Before>),
     Ui,
+}
+
+/// The IDs of a model before a transaction, and the layout of the models it was made in.
+struct Before {
+    model: usize,
+    layout: u64,
+    ids: sysml_core::ids::Sidecar,
+}
+
+impl Before {
+    /// Give the model its IDs back. When the models were rebuilt since (D248) they were reconciled
+    /// with the files as they are, and the model may be another one: nothing is put back then.
+    fn restore(self, server: &mut Server) {
+        if self.layout == server.layout {
+            server.models[self.model].ids.adopt(self.ids);
+        }
+    }
 }
 
 struct Pending {
@@ -298,7 +315,10 @@ impl Hub {
         if !done.followed.is_empty() {
             reply["structured"]["followed"] = json!(done.followed);
         }
-        let not_updated = server.unloaded_dependents(mi);
+        let not_updated = match done.follows {
+            true => server.unloaded_dependents(mi),
+            false => Vec::new(),
+        };
         if !not_updated.is_empty() {
             reply["structured"]["notUpdated"] = json!(not_updated);
         }
@@ -309,7 +329,11 @@ impl Hub {
             reply["plan"] = serde_json::to_value(&done.plan).unwrap_or(Value::Null);
             return Some(reply);
         }
-        let before = (mi, server.models[mi].ids.sidecar().clone());
+        let before = Before {
+            model: mi,
+            layout: server.layout,
+            ids: server.models[mi].ids.sidecar().clone(),
+        };
         server.models[mi].ids.adopt(done.sidecar.clone());
         if server.reverse {
             let text_of = |uri: &str| server.text_of(&crate::canonical(uri)).map(String::as_str);
@@ -325,7 +349,7 @@ impl Hub {
         match server.apply_to_disk(conn, &done.plan) {
             Ok(()) => Some(reply),
             Err(e) => {
-                server.models[before.0].ids.adopt(before.1);
+                before.restore(server);
                 Some(tool_error(format!("The edit was not applied: {e}")))
             }
         }
@@ -340,8 +364,8 @@ impl Hub {
         let result = match resp.response_result {
             Err(e) => match p.kind {
                 Kind::Apply(_, back) => {
-                    if let Some((mi, b)) = back {
-                        server.models[mi].ids.adopt(b);
+                    if let Some(b) = back {
+                        b.restore(server);
                     }
                     tool_error(format!("The edit was not applied: {}", e.message))
                 }
@@ -351,8 +375,8 @@ impl Hub {
                 Kind::Ui => r,
                 Kind::Apply(mut reply, back) => {
                     if r.get("ok").and_then(Value::as_bool) != Some(true) {
-                        if let Some((mi, b)) = back {
-                            server.models[mi].ids.adopt(b);
+                        if let Some(b) = back {
+                            b.restore(server);
                         }
                     }
                     if r.get("ok").and_then(Value::as_bool) == Some(true) {
