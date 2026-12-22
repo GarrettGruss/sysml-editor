@@ -41,6 +41,9 @@
   --vscode-menu-foreground:#1f2328;
   --vscode-menu-selectionBackground:#ddf4ff;
   --vscode-menu-selectionForeground:#1f2328;
+  --vscode-editorInfo-foreground:#0969da;
+  --vscode-textLink-activeForeground:#0969da;
+  --vscode-textLink-foreground:#0969da;
   --vscode-toolbar-hoverBackground:#eaeef2;
   --vscode-widget-shadow:rgba(0,0,0,0.16);
 }
@@ -85,6 +88,9 @@
   --vscode-menu-foreground:#e6edf3;
   --vscode-menu-selectionBackground:#1f3a5f;
   --vscode-menu-selectionForeground:#e6edf3;
+  --vscode-editorInfo-foreground:#4493f8;
+  --vscode-textLink-activeForeground:#4493f8;
+  --vscode-textLink-foreground:#4493f8;
   --vscode-toolbar-hoverBackground:#30363d;
   --vscode-widget-shadow:rgba(0,0,0,0.6);
   }
@@ -129,6 +135,9 @@
   --vscode-menu-foreground:#e6edf3;
   --vscode-menu-selectionBackground:#1f3a5f;
   --vscode-menu-selectionForeground:#e6edf3;
+  --vscode-editorInfo-foreground:#4493f8;
+  --vscode-textLink-activeForeground:#4493f8;
+  --vscode-textLink-foreground:#4493f8;
   --vscode-toolbar-hoverBackground:#30363d;
   --vscode-widget-shadow:rgba(0,0,0,0.6);
 }
@@ -176,6 +185,9 @@
   --vscode-menu-foreground:CanvasText;
   --vscode-menu-selectionBackground:Highlight;
   --vscode-menu-selectionForeground:HighlightText;
+  --vscode-editorInfo-foreground:CanvasText;
+  --vscode-textLink-activeForeground:LinkText;
+  --vscode-textLink-foreground:LinkText;
   --vscode-toolbar-hoverBackground:Highlight;
   --vscode-widget-shadow:transparent;
   }

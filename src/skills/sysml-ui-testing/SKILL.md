@@ -22,10 +22,10 @@ The seven UI tools are off by default. The user must set `sysml.agent.uiControl`
  To select an element in the text editor run `sysml.goToDefinition` with its qualified name as the only argument (args: ["P::Vehicle"]); the context then reports `text` and `lastSurface: text`.
 - `sysml_ui_command`: an allowlisted command (any `sysml.*`, undo, redo, save, save all, back, forward). Returns when it finishes or opens a prompt.
 - `sysml_ui_answer`: answer an open prompt (`pick`, `picks`, `text`, `confirm`, `path`, `cancel`). Delete commands still ask for confirmation; answer it explicitly. Unanswered prompts time out as cancelled.
-- `sysml_ui_diagram`: replay a gesture in a diagram (`path` plus `gesture`: select, drag, key, contextmenu, menuItem, palette, connect, inline, ...). The result lists selection, menu labels, node boxes, legend and clipboard.
+- `sysml_ui_diagram`: replay a gesture in a diagram (`path` plus `gesture`: select, drag, key, contextmenu, menuItem, palette, connect, inline, ...). The result lists selection, menu labels, node boxes, legend and clipboard. `openInside {id}`, `goUp`, `breadcrumb {label}` and `marker {id}` drill down and up; the result then describes the diagram that is open afterwards (`opened`, `unsaved`, `breadcrumb`, `markers`, `prompts`), and a chooser is answered with `sysml_ui_answer`.
 - `sysml_ui_requirements`: open a view (matrix or document; `table` is the old name of matrix; `items` lists its requirements), click (a click on a requirement row or Document item selects it), input, drag, export, observe, by `package` or `file`.
 - `sysml_ui_tree`: list, select one node, collapse all, run the commands a node offers.
-- `sysml_ui_state`: active editor, dirty flag, selections, open menus, undo/redo labels, user messages (drained on read), open prompts, navigation history.
+- `sysml_ui_state`: active editor, dirty flag, selections, open menus, undo/redo labels, user messages (drained on read), open prompts, navigation history of the requirements editor, and `diagrams` (path, breadcrumb, `canGoUp`, `unsaved` of each open diagram).
 - `sysml_ui_screenshot`: PNG of one diagram or requirements webview only.
 
 ## Workflow per scenario
