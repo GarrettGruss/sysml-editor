@@ -606,11 +606,12 @@ export class Interaction {
   }
 
   private commit(plan0: Plan, label: "Move" | "Resize" | "Nudge" | "Align", by: readonly string[], pin?: string[]): void {
-    let plan = plan0;
-    if (this.lanes && label === "Move") {
+    let plan = plan0, returned = false;
+    // By mouse, by the arrow keys and by Align: no way to place a node takes it out of its lane.
+    if (this.lanes && label !== "Resize") {
       const kept = keepInLanes(plan0, this.scene, this.lanes);
-      plan = kept.plan;
-      if (kept.returned) { this.host.onPreview(applyPlan(this.scene, plan), undefined); this.host.onLaneReturn?.(); }
+      ({ plan, returned } = kept);
+      if (returned) this.host.onPreview(applyPlan(this.scene, plan), undefined);
     }
     const boxes: BoxPatch[] = [];
     for (const [id, p] of plan) {
@@ -622,6 +623,7 @@ export class Interaction {
     // The nodes the user placed (D217): not a container that grew round them, nor what a resize carried along.
     const placed = by.filter((id) => boxes.some((b) => b.id === id));
     if (boxes.length) this.host.onEdit({ kind: "layout", label, boxes, placed, ...(pin ? { pin } : {}) });
+    if (returned) this.host.onLaneReturn?.();
   }
 
   /** Align or distribute the selection: one layout edit, so one undo step. */

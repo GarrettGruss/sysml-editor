@@ -4,7 +4,7 @@ import { type Element } from "../shared/model/types.js";
 import { type ModelReader } from "../shared/model/reader.js";
 import type { DiagramDocument, ElementLocator, LabelLayout, Point } from "../shared/diagram-format.js";
 import { routeFits, type Box } from "./route-fit.js";
-import { laneOfNodes, laneReport, type LaneReport } from "./lanes.js";
+import { lanesOf, type LaneReport } from "./lanes.js";
 import { makeSourceMapper, referenceFor, resolveDiagram, statementFingerprint, type Resolution, type ResolveOptions } from "./resolve.js";
 
 export const MAX_DESCRIBED_NODES = 500;
@@ -56,12 +56,12 @@ export interface DiagramDescription {
   kind: string;
   root: string;
   sources: string[];
-  nodes: (DescribedItem & { parent?: string; x?: number; y?: number; w?: number; h?: number; collapsed?: boolean; /** A Sequence View's root, drawn as the context box: selectable, not movable or removable (#833). */ context?: boolean; /** With swimlanes on: the lane of an action, its performer's id or `root`. */ lane?: string })[];
+  nodes: (DescribedItem & { parent?: string; x?: number; y?: number; w?: number; h?: number; collapsed?: boolean; /** A Sequence View's root, drawn as the context box: selectable, not movable or removable (#833). */ context?: boolean; /** With swimlanes drawn: the lane the node stands in, its performer's id or `root`. */ lane?: string })[];
   edges: (DescribedItem & { source: string; target: string; points?: Point[]; /** The stored route no longer joins its end boxes, so the renderer discards (or repairs) it and `points` is not what is drawn. */ routeStale?: boolean; label?: LabelLayout; behavior?: DescribedBehavior })[];
   /** Sequence views: the messages in time order, with the lifelines they run between. Vertical positions are computed, never stored. */
   messages?: { id?: string; name?: string; itemType?: string; from: string; to: string; order: number; unordered: boolean }[];
   unresolved: { id: string; ref?: string; locator?: ElementLocator }[];
-  /** An Action Flow view with swimlanes on: the lanes, each with its performer's id (or `root`) and the ids of its actions (add-action-swimlanes D226). */
+  /** An Action Flow view with swimlanes on: the lanes, in the order they are drawn, each with its performer's id (or `root`) and the ids of its actions in flow order (add-action-swimlanes D226). */
   lanes?: LaneReport[];
   note?: string;
 }
@@ -108,10 +108,11 @@ export function describeDiagram(doc: DiagramDocument, index: ModelReader, opts: 
     }
     return { id, element, resolved: true };
   };
-  const laneOf = doc.style?.swimlanes === true ? laneOfNodes(doc, res) : new Map<string, string>();
+  const swim = lanesOf(doc, res, index);
   const nodes = doc.nodes.slice(0, MAX_DESCRIBED_NODES).map((n) => {
     const out: DiagramDescription["nodes"][number] = { ...describe(n.id) };
-    if (laneOf.has(n.id)) out.lane = laneOf.get(n.id)!;
+    const lane = swim?.laneOf.get(n.id);
+    if (lane !== undefined) out.lane = lane;
     if (n.parent !== undefined) out.parent = n.parent;
     if (doc.kind === "sequence" && n.ref === doc.root && doc.style?.sequenceContext !== false && out.resolved) out.context = true;
     for (const k of ["x", "y", "w", "h", "collapsed"] as const) if (n[k] !== undefined) (out as unknown as Record<string, unknown>)[k] = n[k];
@@ -149,7 +150,7 @@ export function describeDiagram(doc: DiagramDocument, index: ModelReader, opts: 
   const sourceOf = opts.sourceOf ?? makeSourceMapper();
   const live = [...new Set([...res.values()].filter((e): e is Element => !!e && !isSynthetic(e) && !!e.uri).map((e) => sourceOf(e.uri)))].sort();
   const out: DiagramDescription = { kind: doc.kind, root: doc.root, sources: live.length ? live : doc.sources, nodes, edges, unresolved };
-  if (laneOf.size) out.lanes = laneReport(doc, res);
+  if (swim) out.lanes = swim.lanes;
   if (doc.kind === "sequence") {
     const rootEl = res.get(doc.nodes.find((n) => n.ref === doc.root)?.id ?? "") ?? index.findByQualifiedName(doc.root)[0];
     if (rootEl) {

@@ -258,9 +258,12 @@ export class Tools {
   /** Nothing selected: the diagram's own Properties, with its Editing section (issue 680 mockup). */
   showDiagram(vm: ViewModel): void {
     const focused = this.focusedRow();
+    const setting = this.body.querySelector<HTMLElement>("[data-diagram-setting]:focus")?.dataset.diagramSetting;
     this.showNothing("Select one element to edit its properties.");
     this.diagramShown = true;
     this.body.append(...this.editingSection(vm));
+    // The checkbox that caused the redraw keeps the keyboard focus.
+    if (setting !== undefined) this.body.querySelector<HTMLElement>(`[data-diagram-setting="${setting}"]`)?.focus({ preventScroll: true });
     this.showRelations(focused);
   }
 

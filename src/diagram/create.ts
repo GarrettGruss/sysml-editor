@@ -10,7 +10,7 @@ import { endElement, relationOf, type Relation } from "./relations.js";
 import { makeSourceMapper, ownedCandidates, resolveReference, referenceFor, resolveDiagram, type Resolution, type ResolveOptions, type SourceMapper } from "./resolve.js";
 import { referenceKey } from "../shared/reference-key.js";
 import { buildViewModel, edgeStyleOf } from "./view-model.js";
-import { withDefaultLanes } from "./lanes.js";
+import { defaultLanesAfterAdd, withDefaultLanes } from "./lanes.js";
 
 export interface CreateOptions {
   /** Restrict the members shown to these qualified names (the root is always shown). */
@@ -109,7 +109,7 @@ function createBehavior(doc0: DiagramDocument, index: ModelReader, root: Element
     }
   }
   for (const s of inherited.statements) doc = addElement(doc, index, s, undefined, { sourceOf, resolution, standIn }).doc;
-  // A new Action Flow view has lanes with 2 to 6 performers (add-action-swimlanes D226).
+  // A new Action Flow view has lanes with 2 to 6 performers (add-action-swimlanes D226); of a root alone, its first add decides.
   return kind === "actionFlow" ? withDefaultLanes(doc, index, { sourceOf }) : doc;
 }
 
@@ -527,5 +527,7 @@ export function addElements(doc: DiagramDocument, index: ModelReader, elements: 
   if (out.doc.kind === "requirements") draw(requirementStatements(index).flatMap((c): [Element, Relation][] => { const rel = relationOf(c, index); return rel ? [[c, rel]] : []; }));
   // A statement left out at first may be drawn since: named itself, or an end was added later.
   for (const [cand, style] of left) if (!isDrawn(cand)) out.leftOut![style] = (out.leftOut![style] ?? 0) + 1;
+  // The first actions of a new Action Flow view decide whether it has lanes (add-action-swimlanes D226).
+  if (out.added.length) out.doc = defaultLanesAfterAdd(doc, out.doc, index, opts);
   return out;
 }

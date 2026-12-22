@@ -321,7 +321,7 @@ export class VsCodeDiagramService implements DiagramService {
       if (!open || !before) throw new ToolError(`"${path}" is open but is not a valid diagram file, so it cannot be laid out.`);
       const was = JSON.stringify(before);
       const styled = direction || opts.swimlanes !== undefined ? applyDiagramStyle(before, { ...(direction ? { layoutDirection: direction } : {}), ...(opts.swimlanes !== undefined ? { swimlanes: opts.swimlanes } : {}) }) : undefined;
-      if (styled) this.provider.edit(open, styled, opts.swimlanes !== undefined && !direction ? (opts.swimlanes ? "Show Swimlanes (agent)" : "Hide Swimlanes (agent)") : "Layout Direction (agent)");
+      if (styled) this.provider.edit(open, styled, opts.swimlanes !== undefined && !direction ? (opts.swimlanes ? "Show Swimlanes (agent)" : "Hide Swimlanes (agent)") : "Layout Direction (agent)", opts.swimlanes !== undefined);
       // The new layout is compared with the current one before it is applied: a worse one is refused (no edit, nothing unsaved, #769).
       // A new direction always takes the new layout (the old one ran the other way).
       const base = open.state.doc ?? before;

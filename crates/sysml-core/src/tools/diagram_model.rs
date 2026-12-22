@@ -195,89 +195,291 @@ fn is_action_shape(kind: &str) -> bool {
         || kind.ends_with(" state"))
 }
 
-/// The lane of each action node of an Action Flow view: the performer's id, or `root`.
-pub(super) fn lane_of_nodes(
-    ctx: &ToolContext,
-    doc: &Value,
-    res: &Resolution,
-) -> Vec<(String, String)> {
-    if doc["kind"] != "actionFlow" {
-        return Vec::new();
-    }
-    items(doc, "nodes")
+/// A lane of an Action Flow view (lane-plan.ts `Lane`): its performer's id, or `root`, and its nodes in flow order.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(super) struct Lane {
+    pub id: String,
+    pub nodes: Vec<String>,
+}
+
+/// What lane-plan.ts reads of a view model: the nodes that would stand in lanes and the lines between them.
+struct LaneItems {
+    /// Id, element kind (empty for a node the model cannot resolve) and performer, in the order of the diagram.
+    nodes: Vec<(String, String, Option<String>)>,
+    /// From node to node; an end at a pin is at the pin's action.
+    lines: Vec<(String, String)>,
+    /// Actions are nested in actions, other than in the root's frame: such a view has no lanes.
+    nested: bool,
+    /// How many nodes have the shape of an action, the frame included.
+    actions: usize,
+}
+
+/// `laneItems` and the lines of `planLanes` (lane-plan.ts).
+fn lane_items(ctx: &ToolContext, doc: &Value, res: &Resolution) -> LaneItems {
+    let ws = &ctx.project.ws;
+    let vm = view_model(ctx, &Resolver::new(ws), doc, res);
+    let pins: HashMap<String, String> = pin_nodes(ctx, &visible_document(doc), res)
+        .into_iter()
+        .map(|(pid, _, at, _)| (pid, at))
+        .collect();
+    let plain: Vec<&(String, Option<String>, Option<String>)> = vm
+        .nodes
         .iter()
-        .filter_map(|n| {
-            let id = id_of(n);
-            let e = res.get(id).copied().flatten()?.el()?;
-            if !is_action_shape(&ctx.project.ws.el(e).kind) {
-                return None;
+        .filter(|n| !pins.contains_key(&n.0))
+        .collect();
+    let top: Vec<&str> = plain
+        .iter()
+        .filter(|n| n.1.is_none())
+        .map(|n| n.0.as_str())
+        .collect();
+    // The root action drawn as a frame that holds all other nodes: the lanes stand inside it.
+    let frame = (top.len() == 1 && plain.len() > 1)
+        .then(|| top[0])
+        .filter(|f| {
+            plain
+                .iter()
+                .all(|n| n.0 == *f || n.1.as_deref() == Some(*f))
+        });
+    let nested = top.len() != plain.len() && frame.is_none();
+    let nodes: Vec<(String, String, Option<String>)> = plain
+        .iter()
+        .filter(|n| Some(n.0.as_str()) != frame)
+        .map(|n| {
+            let el = res.get(&n.0).copied().flatten();
+            let kind = el.map_or("", |x| bm::kind(ctx.project, x)).to_string();
+            let performer = el
+                .and_then(N::el)
+                .filter(|_| is_action_shape(&kind))
+                .and_then(|e| performer_of(ctx, e))
+                .map(|p| p.id);
+            (n.0.clone(), kind, performer)
+        })
+        .collect();
+    let ids: HashSet<&str> = nodes.iter().map(|n| n.0.as_str()).collect();
+    let end = |id: &String| pins.get(id).unwrap_or(id).clone();
+    let lines = vm
+        .edges
+        .iter()
+        .filter(|e| matches!(e.style.as_str(), "succession" | "flow" | "transition"))
+        .map(|e| (end(&e.source), end(&e.target)))
+        .filter(|(a, b)| ids.contains(a.as_str()) && ids.contains(b.as_str()))
+        .collect();
+    let actions = plain
+        .iter()
+        .filter_map(|n| res.get(&n.0).copied().flatten())
+        .filter(|&x| is_action_shape(bm::kind(ctx.project, x)))
+        .count();
+    LaneItems {
+        nodes,
+        lines,
+        nested,
+        actions,
+    }
+}
+
+/// `flowOrder` (lane-plan.ts, D224.1): the nodes in succession order, and the predecessors and successors of each without the lines that go back.
+fn flow_order(it: &LaneItems) -> (Vec<usize>, Vec<Vec<usize>>, Vec<Vec<usize>>) {
+    let n = it.nodes.len();
+    let at: HashMap<&str, usize> = it
+        .nodes
+        .iter()
+        .enumerate()
+        .map(|(i, x)| (x.0.as_str(), i))
+        .collect();
+    let (mut succ, mut pred) = (vec![Vec::new(); n], vec![Vec::new(); n]);
+    let mut seen = HashSet::new();
+    for (a, b) in &it.lines {
+        let (a, b) = (at[a.as_str()], at[b.as_str()]);
+        if a != b && seen.insert((a, b)) {
+            succ[a].push(b);
+            pred[b].push(a);
+        }
+    }
+    // 0: not seen, 1: on the way, 2: done.
+    let (mut state, mut rank) = (vec![0u8; n], vec![0usize; n]);
+    let mut back: HashSet<(usize, usize)> = HashSet::new();
+    let mut found = 0;
+    let mut visit = |root: usize, state: &mut Vec<u8>| {
+        let mut stack = vec![(root, 0usize)];
+        state[root] = 1;
+        rank[root] = found;
+        found += 1;
+        while let Some(top) = stack.last_mut() {
+            let id = top.0;
+            let Some(&next) = succ[id].get(top.1) else {
+                state[id] = 2;
+                stack.pop();
+                continue;
+            };
+            top.1 += 1;
+            if state[next] == 1 {
+                back.insert((id, next));
+            } else if state[next] == 0 {
+                state[next] = 1;
+                rank[next] = found;
+                found += 1;
+                stack.push((next, 0));
             }
-            let lane = performer_of(ctx, e).map_or_else(|| ROOT_LANE.to_string(), |p| p.id);
-            Some((id.to_string(), lane))
+        }
+    };
+    let first = (0..n).filter(|&i| it.nodes[i].1 == "start");
+    let free = (0..n).filter(|&i| pred[i].is_empty());
+    for i in first.chain(free).chain(0..n) {
+        if state[i] == 0 {
+            visit(i, &mut state);
+        }
+    }
+    for i in 0..n {
+        pred[i].retain(|&p| !back.contains(&(p, i)));
+    }
+    let mut left: Vec<usize> = pred.iter().map(Vec::len).collect();
+    let mut ready: Vec<usize> = (0..n).filter(|&i| left[i] == 0).collect();
+    let mut order = Vec::new();
+    while let Some(k) = (0..ready.len()).min_by_key(|&k| rank[ready[k]]) {
+        let id = ready.remove(k);
+        order.push(id);
+        for &s in &succ[id] {
+            if back.contains(&(id, s)) {
+                continue;
+            }
+            left[s] -= 1;
+            if left[s] == 0 {
+                ready.push(s);
+            }
+        }
+    }
+    // The successors as `planLanes` lists them: by the order of the nodes they lead to.
+    let mut next = vec![Vec::new(); n];
+    for (i, ps) in pred.iter().enumerate() {
+        for &p in ps {
+            next[p].push(i);
+        }
+    }
+    (order, pred, next)
+}
+
+/// `planLanes` (lane-plan.ts): the lanes in the order they are drawn, each with its nodes in flow order. `None`: no lanes are drawn.
+fn plan_lanes(it: &LaneItems) -> Option<Vec<Lane>> {
+    if it.nested || !it.nodes.iter().any(|n| n.2.is_some()) {
+        return None;
+    }
+    let pseudo = |i: usize| matches!(it.nodes[i].1.as_str(), "start" | "done");
+    let control = |i: usize| matches!(it.nodes[i].1.as_str(), "fork" | "join" | "decide" | "merge");
+    let own = |i: usize| it.nodes[i].2.as_deref().unwrap_or(ROOT_LANE);
+    let (order, pred, next) = flow_order(it);
+    // Fork, join, decide and merge: the lane of the action before them, else of the action after them (D223.5).
+    fn settle<'a>(
+        id: usize,
+        to: &[Vec<usize>],
+        seen: &mut HashSet<usize>,
+        lane: &dyn Fn(usize) -> Result<Option<&'a str>, ()>,
+    ) -> Option<&'a str> {
+        if !seen.insert(id) {
+            return None;
+        }
+        to[id].iter().find_map(|&x| match lane(x) {
+            Ok(l) => l,
+            Err(()) => settle(x, to, seen, lane),
+        })
+    }
+    let lane = |x: usize| {
+        if pseudo(x) {
+            Ok(None)
+        } else if control(x) {
+            Err(())
+        } else {
+            Ok(Some(own(x)))
+        }
+    };
+    let lane_of = |i: usize| match lane(i) {
+        Ok(l) => l,
+        Err(()) => settle(i, &pred, &mut HashSet::new(), &lane)
+            .or_else(|| settle(i, &next, &mut HashSet::new(), &lane))
+            .or(Some(ROOT_LANE)),
+    };
+    let mut lanes: Vec<Lane> = Vec::new();
+    for i in order {
+        let Some(l) = lane_of(i) else { continue };
+        let id = it.nodes[i].0.clone();
+        match lanes.iter_mut().find(|x| x.id == l) {
+            Some(x) => x.nodes.push(id),
+            None => lanes.push(Lane {
+                id: l.to_string(),
+                nodes: vec![id],
+            }),
+        }
+    }
+    // The lane for actions nobody performs comes first, the others in the order of their first node (D223.4, D223.6).
+    lanes.sort_by_key(|l| l.id != ROOT_LANE);
+    Some(lanes)
+}
+
+/// `lanesSummary`: the lanes as the tools list them, each with its actions.
+fn lane_report(it: &LaneItems, lanes: &[Lane]) -> Vec<Value> {
+    let actions: HashSet<&str> = it
+        .nodes
+        .iter()
+        .filter(|n| !n.1.is_empty() && is_action_shape(&n.1))
+        .map(|n| n.0.as_str())
+        .collect();
+    lanes
+        .iter()
+        .map(|l| {
+            let of: Vec<&String> = l
+                .nodes
+                .iter()
+                .filter(|n| actions.contains(n.as_str()))
+                .collect();
+            json!({"performer": l.id, "actions": of})
         })
         .collect()
 }
 
-/// The lanes of a diagram as the tools list them: the root's lane first, the others in the order of their first action.
-pub(super) fn lane_report(ctx: &ToolContext, doc: &Value, res: &Resolution) -> Vec<Value> {
-    let mut lanes: Vec<(String, Vec<String>)> = Vec::new();
-    for (id, lane) in lane_of_nodes(ctx, doc, res) {
-        match lanes.iter_mut().find(|l| l.0 == lane) {
-            Some(l) => l.1.push(id),
-            None => lanes.push((lane, vec![id])),
-        }
+/// `lanesOf` (lanes.ts): with swimlanes on, the lanes and the lane of each node that stands in one.
+pub(super) fn lanes_of(
+    ctx: &ToolContext,
+    doc: &Value,
+    res: &Resolution,
+) -> Option<(Vec<Value>, HashMap<String, String>)> {
+    if doc["kind"] != "actionFlow" || doc["style"]["swimlanes"] != true {
+        return None;
     }
-    // No part performs a drawn action: no lanes are drawn (D223).
-    if lanes.iter().all(|l| l.0 == ROOT_LANE) {
-        return Vec::new();
-    }
-    lanes.sort_by_key(|l| l.0 != ROOT_LANE);
-    lanes
-        .into_iter()
-        .map(|(performer, actions)| json!({"performer": performer, "actions": actions}))
-        .collect()
+    let it = lane_items(ctx, doc, res);
+    let lanes = plan_lanes(&it).unwrap_or_default();
+    let of = lanes
+        .iter()
+        .flat_map(|l| l.nodes.iter().map(|n| (n.clone(), l.id.clone())))
+        .collect();
+    Some((lane_report(&it, &lanes), of))
 }
 
-/// How many parts perform the drawn actions.
-pub(super) fn performer_count(ctx: &ToolContext, doc: &Value, res: &Resolution) -> usize {
-    lane_of_nodes(ctx, doc, res)
-        .into_iter()
-        .map(|l| l.1)
-        .filter(|l| l != ROOT_LANE)
+/// How many parts perform the actions that would stand in lanes.
+fn performers_in(it: &LaneItems) -> usize {
+    it.nodes
+        .iter()
+        .filter_map(|n| n.2.as_deref())
         .collect::<HashSet<_>>()
         .len()
 }
 
-/// A new Action Flow view gets `style.swimlanes: true` with 2 to 6 performers, else none (D226).
+/// The setting of a new Action Flow view (D226): on with 2 to 6 performers, off with one or more than 6. A view with fewer than
+/// two actions or without a performer has nothing to decide on, so it has no key.
 pub(super) fn with_default_lanes(ctx: &ToolContext, uri: &str, doc: Value) -> Value {
-    let n = performer_count(ctx, &doc, &resolve_doc(ctx, uri, &doc));
-    if (LANES_MIN..=LANES_MAX).contains(&n) {
-        super::diagram_tools::patch_style(&doc, &[("swimlanes", Some(json!(true)))]).unwrap_or(doc)
-    } else {
-        doc
+    if doc["kind"] != "actionFlow" {
+        return doc;
     }
+    let it = lane_items(ctx, &doc, &resolve_doc(ctx, uri, &doc));
+    let n = performers_in(&it);
+    let on = (n > 0 && it.actions > 1).then(|| json!((LANES_MIN..=LANES_MAX).contains(&n)));
+    super::diagram_tools::patch_style(&doc, &[("swimlanes", on)]).unwrap_or(doc)
 }
 
-fn no_lanes_note(doc: &Value) -> &'static str {
-    let ns = items(doc, "nodes");
-    let tops = ns.iter().filter(|n| n.get("parent").is_none()).count();
-    if ns.iter().any(|n| n.get("parent").is_some()) && tops > 1 {
-        "No lanes are drawn: actions are nested in other actions on this diagram."
-    } else {
-        "No lanes are drawn: no part performs the actions on this diagram."
-    }
-}
-
-/// A flow that gets its first performers by an add gets the default too (D226); one that has the setting, or had performers, keeps it.
-pub(super) fn default_lanes_after_add(
-    ctx: &ToolContext,
-    uri: &str,
-    before: &Value,
-    after: Value,
-) -> Value {
+/// A view that had no more than its root gets its first actions: it gets the default now (D226). Any other diagram keeps what it
+/// has, and a decision, on or off, stays.
+fn default_lanes_after_add(ctx: &ToolContext, uri: &str, before: &Value, after: Value) -> Value {
     if after["kind"] != "actionFlow"
         || !before["style"]["swimlanes"].is_null()
-        || performer_count(ctx, before, &resolve_doc(ctx, uri, before)) > 0
+        || items(before, "nodes").len() > 1
     {
         return after;
     }
@@ -293,13 +495,17 @@ pub(super) fn swimlanes_answer(ctx: &ToolContext, uri: &str, doc: &Value) -> Opt
     if doc["kind"] != "actionFlow" {
         return None;
     }
-    let res = resolve_doc(ctx, uri, doc);
-    let performers = performer_count(ctx, doc, &res);
+    let it = lane_items(ctx, doc, &resolve_doc(ctx, uri, doc));
+    let performers = performers_in(&it);
     if doc["style"]["swimlanes"] == true {
-        let lanes = lane_report(ctx, doc, &res);
-        let mut out = json!({"on": true, "performers": performers, "lanes": lanes});
-        if out["lanes"].as_array().is_some_and(Vec::is_empty) {
-            out["note"] = json!(no_lanes_note(doc));
+        let lanes = plan_lanes(&it);
+        let mut out = json!({"on": true, "performers": performers, "lanes": lane_report(&it, lanes.as_deref().unwrap_or_default())});
+        if lanes.is_none() {
+            out["note"] = json!(if it.nested {
+                "No lanes are drawn: actions are nested in other actions on this diagram."
+            } else {
+                "No lanes are drawn: no part performs the actions on this diagram."
+            });
         }
         return Some(out);
     }
@@ -1413,6 +1619,10 @@ pub(super) fn add_elements(
         if !on_diagram(ctx, &out.doc, n) {
             *out.left_out.entry(style.to_string()).or_default() += 1;
         }
+    }
+    // The first actions of a new Action Flow view decide whether it has lanes (add-action-swimlanes D226).
+    if !out.added.is_empty() {
+        out.doc = default_lanes_after_add(ctx, uri, doc, out.doc);
     }
     Ok(out)
 }

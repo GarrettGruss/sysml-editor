@@ -4,7 +4,7 @@ import { type Element } from "../../shared/model/types.js";
 import { addElements, createDiagram, leftOutAnswer } from "../create.js";
 import { describeDiagram } from "../describe.js";
 import { applyDiagramStyle, removeItems } from "../edits.js";
-import { defaultLanesAfterAdd, swimlanesAnswer } from "../lanes.js";
+import { swimlanesAnswer } from "../lanes.js";
 import { DIAGRAM_KINDS, type DiagramDocument, type DiagramKind } from "../../shared/diagram-format.js";
 import { resolveDiagram, type SourceMapper } from "../resolve.js";
 import { buildViewModel } from "../view-model.js";
@@ -370,6 +370,7 @@ const addToDiagram: ToolDefinition = {
     const els = names.flatMap((q) => (elementNamed(ctx, q) ? [workspaceElement(ctx, q)] : []));
     if (!els.length) throw new ToolError(missingElements(ctx, names));
     let added = 0;
+    let lanesDecided = false;
     let drawn: string[] = [];
     let leftOut: Record<string, number> = {};
     const extra = Array.isArray(input.lines) ? (input.lines as unknown[]).filter((x): x is string => typeof x === "string") : [];
@@ -378,9 +379,11 @@ const addToDiagram: ToolDefinition = {
       added = res.added.length;
       drawn = res.drawn ?? [];
       leftOut = res.leftOut ?? {};
-      return res.added.length ? defaultLanesAfterAdd(doc, res.doc, ctx.index, { sourceOf }) : undefined;
+      lanesDecided = res.doc.style?.swimlanes !== doc.style?.swimlanes;
+      return res.added.length ? res.doc : undefined;
     });
-    return wrote(ctx, r, { added, ...(drawn.length ? { linesDrawn: drawn } : {}), ...(Object.keys(leftOut).length ? { linesLeftOut: leftOutAnswer(leftOut) } : {}), ...(added === 0 ? { alreadyShownOrNotPlaceable: true } : {}), ...(notFound.length ? { notFound } : {}) }, input.full === true);
+    const lanes = lanesDecided ? swimlanesAnswer(r.doc, ctx.index, { sourceOf: r.sourceOf }) : undefined;
+    return wrote(ctx, r, { added, ...(drawn.length ? { linesDrawn: drawn } : {}), ...(Object.keys(leftOut).length ? { linesLeftOut: leftOutAnswer(leftOut) } : {}), ...(added === 0 ? { alreadyShownOrNotPlaceable: true } : {}), ...(notFound.length ? { notFound } : {}), ...(lanes ? { swimlanes: lanes } : {}) }, input.full === true);
   },
 };
 

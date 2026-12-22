@@ -159,3 +159,152 @@ fn layout_checks_its_swimlanes_argument() {
     );
     assert!(out.result.is_error && out.result.text.contains("swimlanes"));
 }
+
+/// The document of the one diagram file that a tool's plan writes.
+fn written(p: &Project, tool: &str, args: Value) -> (Value, Value) {
+    let ctx = ToolContext {
+        project: p,
+        trusted: true,
+    };
+    let out = call(&ctx, tool, &args);
+    assert!(!out.result.is_error, "{}", out.result.text);
+    let plan = out.plan.expect("a plan");
+    let text = plan
+        .new_files
+        .first()
+        .map(|f| &f.text)
+        .or(plan.diagram_updates.first().map(|d| &d.text))
+        .expect("a diagram");
+    (
+        serde_json::from_str(&out.result.text).unwrap(),
+        serde_json::from_str(text).unwrap(),
+    )
+}
+
+fn refs(n: usize) -> Vec<String> {
+    (1..=n).map(|i| format!("P::S::p{i}::a{i}")).collect()
+}
+
+#[test]
+fn a_new_view_of_a_root_alone_is_decided_by_its_first_add() {
+    for (n, on) in [(1, false), (3, true), (7, false)] {
+        let p = project(&model(n), None);
+        let (v, d) = written(
+            &p,
+            "sysml_create_diagram",
+            json!({"root": "P::S::own", "kind": "actionFlow", "path": "a.sysmld"}),
+        );
+        assert!(d.get("style").is_none(), "{d}");
+        assert_eq!(v["swimlanes"], json!({"on": false, "performers": 0}));
+        let p = project(&model(n), Some(&d.to_string()));
+        let (v, d) = written(
+            &p,
+            "sysml_add_to_diagram",
+            json!({"path": "a.sysmld", "elements": refs(n)}),
+        );
+        assert_eq!(d["style"], json!({"swimlanes": on}));
+        assert_eq!(v["swimlanes"]["on"], on);
+        assert_eq!(v["swimlanes"]["performers"], n);
+        assert_eq!(v["swimlanes"].get("note").is_some(), n > 6);
+    }
+}
+
+#[test]
+fn lanes_never_come_on_in_a_diagram_that_has_actions_nor_after_they_were_turned_off() {
+    let old = json!({"version":1,"kind":"actionFlow","root":"P::S::own","sources":["m.sysml"],"nodes":[{"id":"n0","ref":"P::S::own"},{"id":"n1","ref":"P::S::p1::a1"}],"edges":[]});
+    let p = project(&model(3), Some(&old.to_string()));
+    let add = json!({"path": "a.sysmld", "elements": refs(3)});
+    let (v, d) = written(&p, "sysml_add_to_diagram", add.clone());
+    assert!(d.get("style").is_none(), "{d}");
+    assert!(v.get("swimlanes").is_none());
+
+    let p = project(&model(3), Some(&diagram(0, None)));
+    let (_, off) = written(
+        &p,
+        "sysml_diagram_view",
+        json!({"path": "a.sysmld", "swimlanes": false}),
+    );
+    assert_eq!(off["style"], json!({"swimlanes": false}));
+    let p = project(&model(3), Some(&off.to_string()));
+    let (_, d) = written(&p, "sysml_add_to_diagram", add);
+    assert_eq!(d["style"], json!({"swimlanes": false}));
+}
+
+/// A loop that no node starts, lanes and actions listed in another order than the flow's, with a decision and an action nobody performs.
+const FLOW: &str = "package F { action def Act; action def S {
+  part a { perform action a1 : Act; perform action a2 : Act; }
+  part b { perform action b1 : Act; part c { perform action c1 : Act; } }
+  action own; decide d; first a.a1 then b.c.c1; first b.c.c1 then d; first d then b.b1; first b.b1 then own; first own then a.a2; first d then a.a1; } }";
+
+/// What `sysml_read_diagram` says of the flow `text`: the lanes by node name, and the lane of the decision.
+fn lanes_of(text: &str) -> (Vec<(String, Vec<String>)>, String) {
+    let all = ["a::a2", "own", "b::b1", "d", "b::c::c1", "a::a1"].map(|r| format!("F::S::{r}"));
+    let nodes: Vec<Value> = all
+        .iter()
+        .enumerate()
+        .map(|(i, r)| json!({"id": format!("n{i}"), "ref": r}))
+        .collect();
+    let mut d = json!({"version":1,"kind":"actionFlow","root":"F::S::a::a1","sources":["m.sysml"],"nodes":nodes[..5],"edges":[],"style":{"swimlanes":true}});
+    let p = project(text, Some(&d.to_string()));
+    (_, d) = written(
+        &p,
+        "sysml_add_to_diagram",
+        json!({"path": "a.sysmld", "elements": all, "lines": ["succession"]}),
+    );
+    let p = project(text, Some(&d.to_string()));
+    let v = run(&p, "sysml_read_diagram", json!({"path": "a.sysmld"}));
+    let name = |id: &Value| -> String {
+        let n = d["nodes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|n| n["id"] == *id);
+        n.unwrap()["ref"].as_str().unwrap()[6..].to_string()
+    };
+    let lanes = v["lanes"].as_array().unwrap().iter().map(|l| {
+        let of = l["actions"].as_array().unwrap().iter().map(name).collect();
+        (l["performer"].as_str().unwrap().to_string(), of)
+    });
+    let nodes = v["nodes"].as_array().unwrap();
+    let decision = nodes.iter().find(|n| name(&n["id"]) == "d").unwrap();
+    (lanes.collect(), decision["lane"].as_str().unwrap().into())
+}
+
+fn listed(l: &[(&str, &[&str])]) -> Vec<(String, Vec<String>)> {
+    l.iter()
+        .map(|(p, a)| (p.to_string(), a.iter().map(|x| x.to_string()).collect()))
+        .collect()
+}
+
+#[test]
+fn the_lanes_are_listed_as_they_are_drawn() {
+    let (lanes, decision) = lanes_of(FLOW);
+    let want: &[(&str, &[&str])] = &[
+        ("root", &["own"]),
+        ("F::S::b", &["b::b1"]),
+        ("F::S::a", &["a::a2", "a::a1"]),
+        ("F::S::b::c", &["b::c::c1"]),
+    ];
+    assert_eq!(lanes, listed(want));
+    assert_eq!(decision, "F::S::b");
+    // Without the loop the lanes follow the flow from its first action.
+    let (lanes, decision) = lanes_of(&FLOW.replace(" first d then a.a1;", ""));
+    let want: &[(&str, &[&str])] = &[
+        ("root", &["own"]),
+        ("F::S::a", &["a::a1", "a::a2"]),
+        ("F::S::b::c", &["b::c::c1"]),
+        ("F::S::b", &["b::b1"]),
+    ];
+    assert_eq!(lanes, listed(want));
+    assert_eq!(decision, "F::S::b::c");
+}
+
+#[test]
+fn nested_actions_have_no_lanes_and_the_answer_says_so() {
+    let mut d: Value = serde_json::from_str(&diagram(2, Some(true))).unwrap();
+    d["nodes"][1]["parent"] = json!("n0");
+    let p = project(&model(2), Some(&d.to_string()));
+    let v = run(&p, "sysml_read_diagram", json!({"path": "a.sysmld"}));
+    assert_eq!(v["lanes"], json!([]));
+    assert!(v["nodes"][2].get("lane").is_none());
+}

@@ -321,11 +321,8 @@ export function applyDiagramStyle(doc: DiagramDocument, patch: { descriptions?: 
     if (c) style.containment = true;
     else delete style.containment;
   }
-  // Swimlanes default to off: only the on state is stored (add-action-swimlanes D222, D226).
-  if (typeof patch?.swimlanes === "boolean" && doc.kind === "actionFlow" && patch.swimlanes !== (doc.style?.swimlanes === true)) {
-    if (patch.swimlanes) style.swimlanes = true;
-    else delete style.swimlanes;
-  }
+  // On and off are both stored: no key means that nobody decided, so only then a new view's default applies (add-action-swimlanes D226).
+  if (typeof patch?.swimlanes === "boolean" && doc.kind === "actionFlow") style.swimlanes = patch.swimlanes;
   // Both default to on; only the off state is stored, so old files and new files without the key read the same.
   for (const k of ["quickHandles", "sequenceContext"] as const) {
     const v = patch?.[k];

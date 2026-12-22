@@ -50,9 +50,11 @@ import type { BarSummary, DiagramCommand, DiagramEdit, HostToWebview, ModelInten
 import type { DragReport } from "../ui-gestures.js";
 import { applyUpdates, relink, type ReferenceUpdate } from "./reconcile.js";
 import { OpenPhases } from "./open-phases.js";
-import { makeSourceMapper, resolveReference } from "./resolve.js";
+import { noLanesReason } from "./lane-plan.js";
+import { buildViewModel } from "./view-model.js";
+import { makeSourceMapper, resolveDiagram, resolveReference } from "./resolve.js";
 import { referenceKey } from "../shared/reference-key.js";
-import { DiagramState, decideSave, followRename, forceChange, hashViewModel, noteExternalChange, refresh, unforceChange } from "./session.js";
+import { type Edit, DiagramState, decideSave, followRename, forceChange, hashViewModel, noteExternalChange, refresh, unforceChange } from "./session.js";
 import { dropEntriesChange, type DiagramChange } from "../model-service/diagram-changes.js";
 import type { DiagramDocument as FileDoc, DiagramDocument as DiagramFile, DiagramProblem, ElementReference } from "../shared/diagram-format.js";
 import { parseDiagram, serializeDiagram, VERSION_2_MESSAGE } from "../shared/diagram-format.js";
@@ -124,6 +126,8 @@ export class SysmlDiagramDocument implements vscode.CustomDocument {
   pendingSelect?: string[];
   /** Resolvers of callers waiting for the webview's answer to an Auto-layout command. */
   layoutWaiters: Array<() => void> = [];
+  /** The edit that the next Auto-layout belongs to (turning swimlanes on or off). */
+  joinLayout?: Edit;
   /** While an agent layout waits: decides whether the webview's Auto-layout result is applied (false: rejected, nothing changes, #769). */
   layoutGate?: (next: FileDoc, bar?: BarSummary) => boolean;
   /** The bar of the last Auto-layout result (D217). */
@@ -819,10 +823,12 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
 
   /**
    * Apply `next` as one undoable, dirtying edit (user actions and agent tool calls; layout and
-   * rename follow are not edits). Undo and redo do nothing once the document was reloaded.
+   * rename follow are not edits). Undo and redo do nothing once the document was reloaded. With `thenLayout` the Auto-layout that
+   * follows belongs to the edit: one undo takes back both.
    */
-  edit(doc: SysmlDiagramDocument, next: FileDoc, label: string): void {
+  edit(doc: SysmlDiagramDocument, next: FileDoc, label: string, thenLayout = false): void {
     const e = doc.state.apply(next);
+    doc.joinLayout = thenLayout ? e : undefined;
     const redraw = (applied: boolean) => {
       if (!applied) return;
       doc.state.snapshot = undefined; // an undone rename must not be detected again
@@ -995,9 +1001,14 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         break;
       }
     }
-    if (next) this.edit(doc, next, label);
-    // Turning lanes on or off lays the diagram out (add-action-swimlanes D226).
-    if (next && edit.kind === "style" && edit.swimlanes !== undefined) this.runCommand(doc, "autoLayout", true, false);
+    if (edit.kind === "style" && edit.swimlanes !== undefined) {
+      if (next) this.showSwimlanes(doc, next, label);
+      return next !== undefined;
+    }
+    const join = edit.kind === "autoLayout" ? doc.joinLayout : undefined;
+    if (next && join?.amend(next)) this.rerender(doc);
+    else if (next) this.edit(doc, next, label);
+    if (join) doc.joinLayout = undefined;
     return next !== undefined;
   }
 
@@ -1823,8 +1834,16 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     const on = cur.style?.swimlanes === true;
     const next = applyDiagramStyle(cur, { swimlanes: !on });
     if (!next) return;
-    this.edit(doc, next, on ? "Hide Swimlanes" : "Show Swimlanes");
+    this.showSwimlanes(doc, next, on ? "Hide Swimlanes" : "Show Swimlanes");
+    this.sayDone(doc, on ? "swimlanes hidden" : "swimlanes shown");
+  }
+
+  /** The edit that turned lanes on or off, with the layout it asks for in one undo step, and why no lane is drawn when there is none (D223). */
+  private showSwimlanes(doc: SysmlDiagramDocument, next: FileDoc, label: string): void {
+    this.edit(doc, next, label, true);
     this.runCommand(doc, "autoLayout", true, false);
+    const why = noLanesReason(buildViewModel(next, resolveDiagram(next, this.readIndex, this.opts(doc)), this.readIndex));
+    if (why) this.notice(doc, why);
   }
 
   /** Save the nodes drawn now as an aspect, apply or clear one, or delete one (D49); layout edits. */
@@ -1865,7 +1884,10 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     const cur = doc.state.doc;
     if (!cur) throw new Error("This diagram cannot be edited: its file does not parse.");
     const r = addElements(cur, this.readIndex, elements, { ...this.opts(doc), ...(at ? { at } : {}) });
-    if (r.added.length) this.edit(doc, r.doc, elements.length === 1 ? "Add to Diagram" : "Add elements to Diagram");
+    const label = elements.length === 1 ? "Add to Diagram" : "Add elements to Diagram";
+    // The first actions of a new view turned its lanes on: it is laid out in them, in the same undo step (add-action-swimlanes D226).
+    if (r.doc.style?.swimlanes === true && cur.style?.swimlanes !== true) this.showSwimlanes(doc, r.doc, label);
+    else if (r.added.length) this.edit(doc, r.doc, label);
     this.selectIds(doc, r.ids);
     return { ids: r.ids, added: r.added.length };
   }

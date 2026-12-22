@@ -82,6 +82,9 @@ export interface RendererCallbacks {
 
 /** A redraw this soon after the result of the user's own edit was said belongs to that edit. */
 const OWN_EDIT_MS = 1500;
+/** How long the reason of a return to a lane waits for the result of the move. */
+const LANE_REASON_MS = 500;
+
 
 export class SvgRenderer implements DiagramRenderer {
   private vm?: ViewModel;
@@ -195,7 +198,8 @@ export class SvgRenderer implements DiagramRenderer {
       onDropTarget: (t, dragged) => { this.dropTarget = t; this.dropFrom = dragged; this.repaintOverlay(); },
       onDropFeedback: (f) => { this.dropFb = f; this.repaintOverlay(); },
       onGuides: (g) => { this.guides = g; this.repaintOverlay(); },
-      onLaneReturn: () => this.tools.notice("The performer comes from the model, so the action stays in its lane."),
+      // Said together with the result of the move, which would replace it otherwise.
+      onLaneReturn: () => { const why = "The performer comes from the model, so the action stays in its lane."; this.tools.notice(why, true); announcer().settle(why, LANE_REASON_MS); },
       onNest: (id, targetId) => { this.preview = undefined; this.repaint(); cb.onModel({ kind: "nest", id, ...(targetId !== undefined ? { targetId } : {}) }); },
       zoom: () => this.view.k,
       setTimer: (fn, ms) => setTimeout(fn, ms),

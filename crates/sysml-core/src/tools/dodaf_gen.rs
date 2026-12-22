@@ -782,9 +782,7 @@ fn make_diagram(d: &Dx, b: &Build, uri: &str, keep_frame: bool) -> Result<Value,
         doc = drop_package_frame(doc, d.kind(b.root), d.qn(b.root));
     }
     // A new Action Flow view has lanes with 2 to 6 performers (add-action-swimlanes D226).
-    if doc["kind"] == "actionFlow" {
-        doc = super::diagram_model::with_default_lanes(ctx, uri, doc);
-    }
+    doc = super::diagram_model::with_default_lanes(ctx, uri, doc);
     doc["dodaf"] = json!(true);
     Ok(doc)
 }
@@ -1972,6 +1970,8 @@ enum Drawn {
         created: bool,
         flat: Option<String>,
         reader_flat: Option<String>,
+        /// An activity view with more performers than lanes are on for (add-action-swimlanes D226).
+        lanes: Option<String>,
         edges: Option<usize>,
         grouped: Option<bool>,
     },
@@ -2067,6 +2067,7 @@ impl Run<'_, '_> {
                 created: false,
                 flat: None,
                 reader_flat: None,
+                lanes: None,
                 edges: None,
                 grouped: None,
             };
@@ -2095,6 +2096,7 @@ impl Run<'_, '_> {
                         created: !self.req.plan,
                         flat: None,
                         reader_flat: None,
+                        lanes: None,
                         edges: None,
                         grouped: None,
                     }
@@ -2244,11 +2246,15 @@ impl Run<'_, '_> {
                             && parent_of(n).is_some()
                     })
             });
+            let lanes = super::diagram_model::swimlanes_answer(self.d.ctx, &uri, &doc)
+                .filter(|l| l["on"] == false)
+                .and_then(|l| l["note"].as_str().map(str::to_string));
             return Drawn::Made {
                 path,
                 created: !self.req.plan,
                 flat,
                 reader_flat,
+                lanes,
                 edges: Some(es.len()),
                 grouped,
             };
@@ -2771,6 +2777,7 @@ pub(super) fn generate(d: &Dx, req: &Request) -> Result<(Value, Option<Plan>), S
                         created,
                         flat,
                         reader_flat,
+                        lanes,
                         edges,
                         grouped,
                     } => {
@@ -2800,6 +2807,9 @@ pub(super) fn generate(d: &Dx, req: &Request) -> Result<(Value, Option<Plan>), S
                             if let Some(n) = sv10c_note(d, root) {
                                 report.add_note(&n);
                             }
+                        }
+                        if let Some(n) = &lanes {
+                            report.add_note(n);
                         }
                         if let Some(f) = &flat {
                             report.add_note(f);
