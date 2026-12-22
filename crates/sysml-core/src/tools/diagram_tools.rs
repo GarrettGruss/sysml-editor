@@ -9,15 +9,20 @@
 //! What the view model knows (relations, derived lines, adding elements) is in `diagram_model`.
 //! Left out: the image of `sysml_read_diagram` (it needs the diagram editor).
 
+use super::diagram_model::{Relation, Stated};
 use super::{json_out, Handled, Out, ToolContext};
+use crate::alloc_record::AllocRecord;
 
 pub mod check;
 pub mod list;
 use crate::edit::behavior_model::{self as bm, N};
-use crate::edit::{serialize_v1, source_of, DiagramUpdate, NewFile, Plan};
+use crate::edit::{serialize_v1, source_of, DiagramUpdate, NewFile, Plan, Project};
 use crate::workspace::Eid;
 use serde_json::{json, Map, Value};
+use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
+use std::marker::PhantomData;
+use std::rc::Rc;
 
 const FILE_CAP: usize = 500;
 const ELEMENT_CAP: usize = 200;
@@ -32,12 +37,218 @@ pub(super) fn needs_editor(tool: &str) -> String {
     format!("{tool} needs the diagram editor: VS Code must be open on the workspace. The core does not serve it.")
 }
 
+/// A member of an owner with the ends a locator compares.
+pub(super) type Owned = (N, Vec<String>);
+
+/// The unnamed members of an owner by kind and ends (`ends_key`), as a locator finds them.
+type Unnamed = HashMap<(String, String), Vec<N>>;
+
+/// What is computed from the model once for a whole tool call or a whole `sysml diagrams` run
+/// and not again for every diagram, node and line. It belongs to one project, which cannot change
+/// while the guard borrows it.
+#[derive(Default)]
+struct RunCache {
+    /// The project the answers are about (its address, only compared); 0 when no guard is live.
+    project: usize,
+    owned: HashMap<Eid, Rc<Vec<Owned>>>,
+    unnamed: HashMap<Eid, Rc<Unnamed>>,
+    allocations: Option<Rc<Vec<Eid>>>,
+    allocation_ends: Option<Rc<Vec<(Eid, Eid)>>>,
+    records: HashMap<Eid, Option<AllocRecord>>,
+    relations: HashMap<N, Option<Relation>>,
+    stated: HashMap<Eid, Rc<Vec<Stated>>>,
+    first: HashMap<(Eid, String), Option<Eid>>,
+    requirement_stated: Option<Rc<Vec<Stated>>>,
+}
+
+thread_local! {
+    static RUN: RefCell<RunCache> = RefCell::default();
+}
+
+/// Keeps the per-run cache while it lives. A guard inside another shares its cache when it is about
+/// the same project; otherwise it starts an empty one and puts the outer one back when dropped
+/// (after an error or a panic too).
+pub(super) struct RunGuard<'a> {
+    outer: Option<RunCache>,
+    _project: PhantomData<&'a Project>,
+}
+
+impl<'a> RunGuard<'a> {
+    pub(super) fn start(p: &'a Project) -> RunGuard<'a> {
+        let project = std::ptr::from_ref(p) as usize;
+        let outer = RUN.with_borrow_mut(|c| {
+            (c.project != project).then(|| {
+                std::mem::replace(
+                    c,
+                    RunCache {
+                        project,
+                        ..RunCache::default()
+                    },
+                )
+            })
+        });
+        RunGuard {
+            outer,
+            _project: PhantomData,
+        }
+    }
+}
+
+impl Drop for RunGuard<'_> {
+    fn drop(&mut self) {
+        if let Some(outer) = self.outer.take() {
+            RUN.set(outer);
+        }
+    }
+}
+
+/// The answer kept for this run, or `compute` (kept when a guard for this project is live).
+fn cached<T: Clone>(
+    p: &Project,
+    get: impl FnOnce(&RunCache) -> Option<T>,
+    put: impl FnOnce(&mut RunCache, T),
+    compute: impl FnOnce() -> T,
+) -> T {
+    let live = |c: &RunCache| c.project == std::ptr::from_ref(p) as usize;
+    if let Some(v) = RUN.with_borrow(|c| live(c).then(|| get(c)).flatten()) {
+        return v;
+    }
+    // Not borrowed here: `compute` may ask for other answers.
+    let v = compute();
+    RUN.with_borrow_mut(|c| {
+        if live(c) {
+            put(c, v.clone());
+        }
+    });
+    v
+}
+
+/// The relationship an element expresses (`relation_of`).
+pub(super) fn cached_relation(
+    p: &Project,
+    n: N,
+    compute: impl FnOnce() -> Option<Relation>,
+) -> Option<Relation> {
+    cached(
+        p,
+        |c| c.relations.get(&n).cloned(),
+        |c, v| {
+            c.relations.insert(n, v);
+        },
+        compute,
+    )
+}
+
+/// The relationship statements of an owner with the candidates of their ends.
+pub(super) fn cached_stated(
+    p: &Project,
+    owner: Eid,
+    compute: impl FnOnce() -> Vec<Stated>,
+) -> Rc<Vec<Stated>> {
+    cached(
+        p,
+        |c| c.stated.get(&owner).cloned(),
+        |c, v| {
+            c.stated.insert(owner, v);
+        },
+        || Rc::new(compute()),
+    )
+}
+
+/// The satisfy, verify and derivation statements of the workspace with the candidates of their ends.
+pub(super) fn cached_requirement_stated(
+    p: &Project,
+    compute: impl FnOnce() -> Vec<Stated>,
+) -> Rc<Vec<Stated>> {
+    cached(
+        p,
+        |c| c.requirement_stated.clone(),
+        |c, v| c.requirement_stated = Some(v),
+        || Rc::new(compute()),
+    )
+}
+
+/// Every allocation of the workspace's documents.
+pub(super) fn workspace_allocations(p: &Project) -> Rc<Vec<Eid>> {
+    fn walk(p: &Project, e: Eid, out: &mut Vec<Eid>) {
+        if bm::eff_kind(p.ws.el(e)) == "allocation" {
+            out.push(e);
+        }
+        for m in bm::members_of(p, e) {
+            walk(p, m, out);
+        }
+    }
+    cached(
+        p,
+        |c| c.allocations.clone(),
+        |c, v| c.allocations = Some(v),
+        || {
+            let mut all = Vec::new();
+            for d in &p.docs {
+                for root in p.ws.doc_roots(d.slot) {
+                    walk(p, root, &mut all);
+                }
+            }
+            Rc::new(all)
+        },
+    )
+}
+
+/// What the first name of an end means in its scope: the statements of one owner share a few.
+pub(super) fn cached_first(
+    p: &Project,
+    scope: Eid,
+    name: &str,
+    compute: impl FnOnce() -> Option<Eid>,
+) -> Option<Eid> {
+    let key = (scope, name.to_string());
+    cached(
+        p,
+        |c| c.first.get(&key).copied(),
+        |c, v| {
+            c.first.insert(key.clone(), v);
+        },
+        compute,
+    )
+}
+
+/// What the two ends of each allocation name.
+pub(super) fn cached_allocation_ends(
+    p: &Project,
+    compute: impl FnOnce() -> Vec<(Eid, Eid)>,
+) -> Rc<Vec<(Eid, Eid)>> {
+    cached(
+        p,
+        |c| c.allocation_ends.clone(),
+        |c, v| c.allocation_ends = Some(v),
+        || Rc::new(compute()),
+    )
+}
+
+/// The `@Allocation { ... }` record written in the text of an allocation.
+pub(super) fn allocation_record(p: &Project, m: Eid) -> Option<AllocRecord> {
+    cached(
+        p,
+        |c| c.records.get(&m).cloned(),
+        |c, v| {
+            c.records.insert(m, v);
+        },
+        || {
+            let d = p.doc_of(m)?;
+            let sp = &p.ws.el(m).span;
+            crate::alloc_record::record_in(d.text.get(sp.start..sp.end)?)
+        },
+    )
+}
+
 pub(super) fn call(ctx: &ToolContext, name: &str, a: &Value) -> Handled {
+    let _run = RunGuard::start(ctx.project);
     match name {
         "sysml_list_diagrams" => list(ctx),
         "sysml_read_diagram" => read(ctx, a),
         "sysml_remove_from_diagram" => remove(ctx, a),
         "sysml_layout_diagram" => layout(ctx, a),
+        "sysml_build_diagrams" => list::build_tool(ctx, a),
         "sysml_apply_diagram_aspect" => aspect(ctx, a),
         "sysml_diagram_view" => view(ctx, a),
         "sysml_show_hide_diagram_members" => show_hide(ctx, a),
@@ -116,6 +327,7 @@ fn files(ctx: &ToolContext) -> Vec<File> {
         .project
         .diagrams
         .iter()
+        .filter(|d| !crate::diagram_list::is_list(&d.uri))
         .filter_map(|d| {
             let path = match &root {
                 Some(r) => d.uri.strip_prefix(r.as_str())?.to_string(),
@@ -225,7 +437,39 @@ fn prefer(ctx: &ToolContext, cands: Vec<Eid>, sources: &[String], diagram_uri: &
 /// Members of `owner` as the TypeScript model has them (`ownedCandidates`): its synthetic members
 /// (`start`, `done`, successions implied by `then`), then its members, looking through unnamed
 /// members. Each with the ends a locator compares.
-pub(super) fn owned(ctx: &ToolContext, owner: Eid) -> Vec<(N, Vec<String>)> {
+pub(super) fn owned(ctx: &ToolContext, owner: Eid) -> Rc<Vec<Owned>> {
+    cached(
+        ctx.project,
+        |c| c.owned.get(&owner).cloned(),
+        |c, v| {
+            c.owned.insert(owner, v);
+        },
+        || Rc::new(owned_uncached(ctx, owner)),
+    )
+}
+
+/// The unnamed ones of [`owned`], indexed: an owner can hold thousands of statements.
+fn unnamed_of(ctx: &ToolContext, owner: Eid) -> Rc<Unnamed> {
+    cached(
+        ctx.project,
+        |c| c.unnamed.get(&owner).cloned(),
+        |c, v| {
+            c.unnamed.insert(owner, v);
+        },
+        || {
+            let mut out = Unnamed::new();
+            for (n, ends) in owned(ctx, owner).iter() {
+                if qn_of(ctx, *n).is_none() {
+                    let key = (bm::kind(ctx.project, *n).to_string(), ends_key(ends));
+                    out.entry(key).or_default().push(*n);
+                }
+            }
+            Rc::new(out)
+        },
+    )
+}
+
+fn owned_uncached(ctx: &ToolContext, owner: Eid) -> Vec<Owned> {
     let p = ctx.project;
     let mut out = bm::synthetic_members(p, owner);
     fn walk(p: &crate::edit::Project, e: Eid, out: &mut Vec<(N, Vec<String>)>) {
@@ -283,6 +527,14 @@ pub(super) fn strs(v: &Value) -> Vec<String> {
         .unwrap_or_default()
 }
 
+/// The match a locator means: the one its `index` counts, or the only one.
+fn pick(matches: &[N], loc: &Value) -> Option<N> {
+    match loc.get("index").and_then(Value::as_u64) {
+        None => (matches.len() == 1).then(|| matches[0]),
+        Some(i) => matches.get(i as usize).copied(),
+    }
+}
+
 /// `resolveReference` of one node or edge entry.
 pub(super) fn resolve_item(
     ctx: &ToolContext,
@@ -310,10 +562,22 @@ pub(super) fn resolve_item(
         sources,
         diagram_uri,
     );
+    let at = (kind.to_string(), key.clone());
     for owner in owners {
-        let cands: Vec<(N, Vec<String>)> = owned(ctx, owner)
-            .into_iter()
+        // An import is also found by what it imports, below.
+        let exact = (kind != "import")
+            .then(|| unnamed_of(ctx, owner).get(&at).cloned())
+            .flatten();
+        if let Some(matches) = exact {
+            return pick(&matches, loc);
+        }
+        if kind != "import" && loose.is_none() {
+            continue;
+        }
+        let cands: Vec<Owned> = owned(ctx, owner)
+            .iter()
             .filter(|(c, _)| qn_of(ctx, *c).is_none() && bm::kind(p, *c) == kind)
+            .cloned()
             .collect();
         let mut matches: Vec<N> = cands
             .iter()
@@ -340,10 +604,7 @@ pub(super) fn resolve_item(
             }
         }
         if !matches.is_empty() {
-            return match loc.get("index").and_then(Value::as_u64) {
-                None => (matches.len() == 1).then(|| matches[0]),
-                Some(i) => matches.get(i as usize).copied(),
-            };
+            return pick(&matches, loc);
         }
     }
     None
@@ -434,14 +695,10 @@ pub(super) fn locator_of(ctx: &ToolContext, n: N) -> Option<Value> {
     let owner = o?;
     let kind = bm::kind(p, n);
     let my_ends = ends_of(ctx, n);
-    let key = ends_key(&my_ends);
-    let twins: Vec<N> = owned(ctx, owner)
-        .into_iter()
-        .filter(|(c, c_ends)| {
-            qn_of(ctx, *c).is_none() && bm::kind(p, *c) == kind && ends_key(c_ends) == key
-        })
-        .map(|x| x.0)
-        .collect();
+    let unnamed = unnamed_of(ctx, owner);
+    let twins = unnamed
+        .get(&(kind.to_string(), ends_key(&my_ends)))
+        .map_or(&[][..], |v| v);
     let mut loc = json!({"owner": p.ws.el(owner).qualified_name, "kind": kind, "ends": my_ends});
     if twins.len() > 1 {
         loc["index"] = json!(twins.iter().position(|t| *t == n).unwrap_or(0));
@@ -2089,7 +2346,7 @@ fn add(ctx: &ToolContext, a: &Value) -> Handled {
     if els.is_empty() {
         return Err(missing_elements(ctx, &names));
     }
-    let r = crate::resolve::Resolver::new(&p.ws);
+    let r = super::diagram_model::Reader::new(ctx);
     let added = std::cell::Cell::new(0usize);
     let drawn = std::cell::RefCell::new(Vec::<String>::new());
     let left_out = std::cell::RefCell::new(std::collections::BTreeMap::<String, usize>::new());
@@ -2265,5 +2522,66 @@ mod layout_direction_tests {
         assert!(check_direction(None).is_ok());
         let err = check_direction(Some(&json!("sideways"))).unwrap_err();
         assert!(err.contains("\"left\" or \"up\""), "{err}");
+    }
+}
+
+#[cfg(test)]
+mod run_cache_tests {
+    use super::*;
+    use crate::edit::SourceFile;
+
+    fn project(text: &str) -> Project {
+        let file = SourceFile {
+            uri: "file:///m.sysml".into(),
+            file: "m.sysml".into(),
+            text: text.into(),
+        };
+        Project::new(&[file], &Default::default())
+    }
+
+    /// How many members `P` has, through the cache.
+    fn members(p: &Project) -> usize {
+        let ctx = ToolContext {
+            project: p,
+            trusted: true,
+        };
+        owned(&ctx, p.ws.with_qualified_name("P")[0]).len()
+    }
+
+    #[test]
+    fn answers_belong_to_the_project_of_the_guard_and_go_with_it() {
+        let one = project("package P { part a; }");
+        let two = project("package P { part a; part b; }");
+        let live = || RUN.with_borrow(|c| (c.project != 0, c.owned.len()));
+        {
+            let _run = RunGuard::start(&one);
+            assert_eq!(members(&one), 1);
+            // Without a guard of its own another project is computed and not kept.
+            assert_eq!(members(&two), 2);
+            assert_eq!(live(), (true, 1));
+            {
+                let _same = RunGuard::start(&one);
+                assert_eq!(live(), (true, 1));
+            }
+            {
+                let _other = RunGuard::start(&two);
+                assert_eq!(members(&two), 2);
+                assert_eq!(members(&one), 1);
+            }
+            // The outer answers are back, and a panic inside a guard leaves nothing behind.
+            assert_eq!(live(), (true, 1));
+            let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                let _other = RunGuard::start(&two);
+                members(&two);
+                panic!("stop");
+            }));
+            assert!(r.is_err());
+            assert_eq!(members(&one), 1);
+            // Another thread has its own.
+            std::thread::spawn(move || assert!(RUN.with_borrow(|c| c.project == 0)))
+                .join()
+                .unwrap();
+        }
+        assert_eq!(live(), (false, 0));
     }
 }

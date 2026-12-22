@@ -120,7 +120,7 @@ export type { ConnectRelation, NodeCommand };
 
 export type AlignCommand = "alignLeft" | "alignRight" | "alignTop" | "alignBottom" | "alignCenter" | "alignMiddle" | "distributeHorizontal" | "distributeVertical" | "arrangeRow" | "arrangeColumn" | "arrangeGrid" | "sameWidth" | "sameHeight" | "sameSize";
 /** The bar problems of a drawn diagram (webview `bar.ts`), and the area it covers. */
-export interface BarSummary { meetsBar: boolean; crossings: number; problems: { code: string; /** How many there are; `items` names the first 10. */ count: number; items: string[]; message: string }[]; width: number; height: number }
+export interface BarSummary { meetsBar: boolean; crossings: number; /** The first 10 crossings, also when there are few enough. */ crossingItems?: string[]; problems: { code: string; /** How many there are; `items` names the first 10. */ count: number; items: string[]; message: string }[]; width: number; height: number }
 
 export type DiagramCommand = "autoLayout" | "fit" | "zoomIn" | "zoomOut" | "selectAll" | "toggleSnap" | "toggleHelperLines" | "togglePalette" | "toggleProperties" | "showShortcuts" | AlignCommand;
 
@@ -319,9 +319,13 @@ export interface RelationRow {
   id?: string;
   /** Not on the diagram and nested (`hq.desk`): the outer part, which a diagram may show instead. */
   within?: string;
+  /** Shown in: the diagram file that shows the element, with the node that does, or the package of the requirements table. */
+  diagram?: string;
+  itemId?: string;
+  table?: string;
 }
 
-export interface RelationGroup { kind: "connection" | "flow"; title: string; rows: RelationRow[] }
+export interface RelationGroup { kind: "connection" | "flow" | "typed" | "satisfy" | "shown"; title: string; rows: RelationRow[] }
 
 /** What Properties lists under Inside, Connected to and Flows (D188). */
 export interface RelationsState {
@@ -354,6 +358,8 @@ export type WebviewToHost =
   | { type: "openLevel"; index: number }
   /** A row of Connected to or Flows whose other end is not on the diagram: open a diagram that shows it, selected (D188). */
   | { type: "openRelation"; qualifiedName: string; within?: string }
+  /** A row of Shown in: open the diagram with its node `itemId` selected, or the requirements table with `qualifiedName` selected (D198). */
+  | { type: "openShown"; qualifiedName: string; diagram?: string; itemId?: string; table?: string }
   /** The first drawing is done: layout and render times in ms (webview clock). */
   | { type: "rendered"; layoutMs: number; renderMs: number }
   /** Positions the webview computed for nodes that had none (relative to the parent node), and routes for edges. */
