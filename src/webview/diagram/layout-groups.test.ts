@@ -73,14 +73,15 @@ describe("groups as levels", () => {
   });
 
   it("mixed algorithms: a group in columns and a group as a tree, joined by a line", async () => {
-    const nodes = ids(8);
-    const edges = [edge("t1", "n1", "n2", "specialization"), edge("t2", "n1", "n3", "specialization"), edge("t3", "n2", "n4", "specialization"), edge("c1", "n5", "n6"), edge("c2", "n7", "n8"), edge("x1", "n4", "n5")];
-    const vm = diagram(nodes, edges, [{ id: "tree", members: ["n1", "n2", "n3", "n4"], layout: { algorithm: "tree", direction: "down" } }, { id: "cols", members: ["n5", "n6", "n7", "n8"], layout: { algorithm: "columns" } }]);
+    const nodes = ids(9);
+    const edges = [edge("t1", "n2", "n1", "specialization"), edge("t2", "n3", "n1", "specialization"), edge("t3", "n4", "n2", "specialization"), edge("t4", "n9", "n2", "specialization"), edge("c1", "n5", "n6"), edge("c2", "n7", "n8"), edge("x1", "n4", "n5")];
+    const vm = diagram(nodes, edges, [{ id: "tree", members: ["n1", "n2", "n3", "n4", "n9"], layout: { algorithm: "tree", direction: "down" } }, { id: "cols", members: ["n5", "n6", "n7", "n8"], layout: { algorithm: "columns" } }]);
     const r = await layoutDiagram(vm, elk, measure);
     expect(r.groups!.fallbacks).toEqual([]);
     expect(overlaps(vm, r)).toEqual([]);
     expect(disjoint(hull(r, ["n1", "n2", "n3", "n4"]), hull(r, ["n5", "n6", "n7", "n8"]))).toBe(true);
-    // The tree: parent above its children.
+    // The tree: the general above the special ones, also when one of those has more lines than the root.
+    expect(r.boxes.get("n2")!.y).toBeLessThan(r.boxes.get("n4")!.y);
     expect(r.boxes.get("n1")!.y).toBeLessThan(r.boxes.get("n2")!.y);
     // Columns: two sets, sources left of targets.
     expect(r.boxes.get("n5")!.x).toBeLessThan(r.boxes.get("n6")!.x);
@@ -183,5 +184,133 @@ describe("sequence", () => {
     const r = await layoutDiagram(vm, elk, measure);
     expect(r.boxes.get("n3")!.y).toBeLessThan(r.boxes.get("n1")!.y);
     expect(r.boxes.get("n1")!.y).toBeLessThan(r.boxes.get("n2")!.y);
+  });
+});
+
+/** The maintainer's example (#775): group 1 in the given sequence, groups 1 to 3 in a hierarchy, group 2 sorted a third way, a group in a group. */
+describe("the example of issue 775", () => {
+  const names = ["e1", "e2", "e3", "e4", "t1", "t2", "t3", "t4", "t5", "s1", "s2", "s3", "p1", "p2", "p3"];
+  const pairs = [["e1", "e2"], ["e2", "e3"], ["e3", "e4"], ["e1", "e3"], ["t1", "t2"], ["t1", "t3"], ["t2", "t4"], ["t2", "t5"], ["s1", "s2"], ["s1", "s3"], ["p1", "p2"], ["p2", "p3"], ["e2", "t1"], ["e4", "s1"], ["t4", "p1"], ["s3", "p3"]] as const;
+  const groups = (first: string[]): DiagramGroup[] => [
+    { id: "all", members: ["g1", "g2", "g3"], layout: { algorithm: "layered", direction: "down" } },
+    { id: "g1", members: first, layout: { algorithm: "row" } },
+    { id: "g2", members: ["t1", "t2", "t3", "t4", "t5"], layout: { algorithm: "tree", direction: "down" } },
+    { id: "g3", members: ["s1", "s2", "s3", "g4"], layout: { algorithm: "columns", direction: "right" } },
+    { id: "g4", members: ["p3", "p1", "p2"], layout: { algorithm: "column" } },
+  ];
+  it.each([[["e1", "e2", "e3", "e4"]], [["e3", "e1", "e4", "e2"]]])("group 1 as %s", async (first) => {
+    const vm = diagram(names.map((n) => node(n)), pairs.map(([a, b], i) => edge(`l${i}`, a, b)), groups(first));
+    const r = await layoutDiagram(vm, elk, measure);
+    const at = (id: string) => r.boxes.get(id)!;
+    expect(r.groups).toEqual({ lifted: [], ignored: [], fallbacks: [] });
+    expect(overlaps(vm, r)).toEqual([]);
+    // Left to right in the given order, on one line, whatever the lines between them say.
+    expect([...first].sort((a, b) => at(a).x - at(b).x)).toEqual(first);
+    expect(new Set(first.map((id) => at(id).y)).size).toBe(1);
+    // Groups 1, 2 and 3 are layers from top to bottom.
+    const [g1, g2, g3] = [first, ["t1", "t2", "t3", "t4", "t5"], ["s1", "s2", "s3", "p1", "p2", "p3"]].map((m) => hull(r, m)) as [Box, Box, Box];
+    expect(g1.y + g1.h).toBeLessThan(Math.min(g2.y, g3.y));
+    expect(disjoint(g2, g3)).toBe(true);
+    // Group 2 is a tree: t1 over t2 and t3, t2 over t4 and t5.
+    expect(at("t1").y).toBeLessThan(at("t2").y);
+    expect(at("t2").y).toBe(at("t3").y);
+    expect(at("t2").y).toBeLessThan(at("t4").y);
+    // The nested group is a column in its own order, apart from the rest of group 3.
+    expect(["p3", "p1", "p2"].map((id) => at(id).y)).toEqual([...["p3", "p1", "p2"].map((id) => at(id).y)].sort((a, b) => a - b));
+    const g4 = hull(r, ["p1", "p2", "p3"]);
+    for (const s of ["s1", "s2", "s3"]) expect(disjoint(g4, at(s))).toBe(true);
+  });
+});
+
+describe("the order inside a group (D210)", () => {
+  // Two facing columns whose listed orders are opposite: every line crosses every other.
+  const facing = (left: DiagramGroup["layout"], right: DiagramGroup["layout"]) => ({
+    ...diagram([...ids(5, "a"), ...ids(5, "b")], Array.from({ length: 5 }, (_, i) => edge(`e${i}`, `a${i + 1}`, `b${5 - i}`)), [
+      { id: "L", members: ["a1", "a2", "a3", "a4", "a5"], layout: left },
+      { id: "R", members: ["b1", "b2", "b3", "b4", "b5"], layout: right },
+    ]),
+  });
+  const down = (r: LayoutResult, p: string) => [1, 2, 3, 4, 5].map((i) => `${p}${i}`).sort((a, b) => r.boxes.get(a)!.y - r.boxes.get(b)!.y);
+  it("given: the members stay as listed", async () => {
+    const r = await layoutDiagram(facing({ algorithm: "column" }, { algorithm: "column" }), elk, measure);
+    expect(down(r, "a")).toEqual(["a1", "a2", "a3", "a4", "a5"]);
+    expect(down(r, "b")).toEqual(["b1", "b2", "b3", "b4", "b5"]);
+  });
+  it.each([["column", "auto"], ["columns", undefined]] as const)("auto (%s): the partners in the other group decide, no line crosses", async (algorithm, order) => {
+    const auto = { algorithm, ...(order ? { order } : {}) };
+    const r = await layoutDiagram(facing({ algorithm: "column" }, auto), elk, measure);
+    expect(down(r, "a")).toEqual(["a1", "a2", "a3", "a4", "a5"]);
+    expect(down(r, "b")).toEqual(["b5", "b4", "b3", "b2", "b1"]);
+    const both = await layoutDiagram(facing(auto, auto), elk, measure);
+    expect(down(both, "b").map((b) => 6 - Number(b[1]))).toEqual(down(both, "a").map((a) => Number(a[1])));
+  });
+  it("columns with the order given does not sort its two columns", async () => {
+    const mk = (order?: "given") => diagram(ids(6), [edge("e1", "n1", "n6"), edge("e2", "n2", "n5"), edge("e3", "n3", "n4")], [{ id: "g", members: ids(6).map((n) => n.id), layout: { algorithm: "columns", ...(order ? { order } : {}) } }]);
+    const y = async (vm: ViewModel) => { const r = await layoutDiagram(vm, elk, measure); return ["n4", "n5", "n6"].sort((a, b) => r.boxes.get(a)!.y - r.boxes.get(b)!.y); };
+    expect(await y(mk("given"))).toEqual(["n4", "n5", "n6"]);
+    expect(await y(mk())).toEqual(["n6", "n5", "n4"]);
+  });
+});
+
+describe("a group's own direction in a diagram that runs left or up", () => {
+  it.each(["left", "up", "right", "down"] as const)("diagram %s: a row runs right, a column down, a group that says left runs left", async (layoutDirection) => {
+    const vm: ViewModel = { ...diagram(ids(9), [edge("e1", "n1", "n2"), edge("e2", "n4", "n5"), edge("e3", "n7", "n8"), edge("e4", "n8", "n9"), edge("x", "n3", "n4"), edge("y", "n6", "n7")], [
+      { id: "r", members: ["n1", "n2", "n3"], layout: { algorithm: "row" } },
+      { id: "c", members: ["n4", "n5", "n6"], layout: { algorithm: "column" } },
+      { id: "l", members: ["n7", "n8", "n9"], layout: { algorithm: "layered", direction: "left" } },
+    ]), layoutDirection };
+    const r = await layoutDiagram(vm, elk, measure);
+    const x = (id: string) => r.boxes.get(id)!.x, y = (id: string) => r.boxes.get(id)!.y;
+    expect(x("n1") < x("n2") && x("n2") < x("n3")).toBe(true);
+    expect(y("n4") < y("n5") && y("n5") < y("n6")).toBe(true);
+    expect(x("n7") > x("n8") && x("n8") > x("n9")).toBe(true);
+    // A route ELK gave still starts and ends at its nodes.
+    for (const [id, pts] of r.routes) {
+      const e = vm.edges.find((v) => v.id === id)!, on = (p: { x: number; y: number }, b: Box) => p.x >= b.x - 1 && p.x <= b.x + b.w + 1 && p.y >= b.y - 1 && p.y <= b.y + b.h + 1;
+      expect(on(pts[0]!, r.boxes.get(e.source)!) && on(pts.at(-1)!, r.boxes.get(e.target)!), id).toBe(true);
+    }
+  });
+});
+
+describe("groups that do not fit the diagram", () => {
+  it("a port stands for its node; members in two groups, cycles, a group in itself, empty groups and unknown members do no harm", async () => {
+    const nodes = [...ids(6), node("p", { shape: "port", attachedTo: "n1" }), node("in", { parent: "n2" })];
+    const vm = diagram(nodes, [edge("e1", "p", "n2"), edge("e2", "n3", "in")], [
+      { id: "g1", members: ["p", "n2"], layout: { algorithm: "row" } },
+      { id: "twice", members: ["n2", "n3"] },
+      { id: "self", members: ["self", "n3"] },
+      { id: "x", members: ["y"] }, { id: "y", members: ["x"] },
+      { id: "empty", members: [] },
+      { id: "gone", members: ["deleted"] },
+      // Its only member stands for n2, which is in g1: nothing is left of it.
+      { id: "lift", members: ["in", "n1"], layout: { algorithm: "column" } },
+    ]);
+    const r = await layoutDiagram(vm, elk, measure);
+    expect(overlaps(vm, r)).toEqual([]);
+    expect(r.boxes.size).toBe(nodes.length);
+    expect(r.groups!.lifted).toContainEqual({ group: "g1", member: "p", as: "n1" });
+    expect(new Set(r.groups!.ignored.map((i) => i.code))).toEqual(new Set(["group-overlap", "group-cycle", "group-unknown-member"]));
+    expect(r.boxes.get("n1")!.x).toBeLessThan(r.boxes.get("n2")!.x);
+  });
+
+  it("the free members of a group with a node placed by hand do not cover other nodes placed by hand", async () => {
+    const at = (x: number, y: number) => ({ geometry: { x, y } });
+    const vm = diagram([node("a", at(0, 0)), node("b"), node("c"), node("p", at(130, 0)), node("q", at(130, 90)), node("r")], [edge("e", "b", "c")], [{ id: "g", members: ["a", "b", "c"], layout: { algorithm: "layered" } }, { id: "h", members: ["q", "r"], layout: { algorithm: "row" } }]);
+    const r = await layoutDiagram(vm, elk, measure);
+    expect(overlaps(vm, r)).toEqual([]);
+    for (const n of vm.nodes) if (n.geometry) expect(r.boxes.get(n.id)).toMatchObject({ x: n.geometry.x, y: n.geometry.y });
+    const pts = r.routes.get("e");
+    if (pts) expect(pts[0]!.x).toBeCloseTo(r.boxes.get("b")!.x + r.boxes.get("b")!.w, 0);
+  });
+
+  it("180 nodes in nested groups: no overlap, the same twice", async () => {
+    const nodes = ids(180), edges = Array.from({ length: 220 }, (_, i) => edge(`e${i}`, `n${(i * 7) % 180 + 1}`, `n${(i * 13 + 5) % 180 + 1}`));
+    const algorithms = ["columns", "layered", "column", "tree", "stress", "grid", "row", "radial"] as const;
+    const groups: DiagramGroup[] = Array.from({ length: 12 }, (_, g) => ({ id: `g${g}`, members: nodes.slice(g * 15, g * 15 + 15).map((n) => n.id), layout: { algorithm: algorithms[g % 8]!, order: "auto" as const } }));
+    groups.push({ id: "half", members: ["g0", "g1", "g2", "g3", "g4", "g5"] });
+    const vm = diagram(nodes, edges, groups);
+    const a = await layoutDiagram(vm, elk, measure), b = await layoutDiagram(vm, elk, measure);
+    expect(overlaps(vm, a)).toEqual([]);
+    expect([...b.boxes]).toEqual([...a.boxes]);
   });
 });

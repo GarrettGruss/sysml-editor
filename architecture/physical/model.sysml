@@ -7060,19 +7060,39 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_layout_groups {
-        // hash: 60feffa4e76b08cf
+        // hash: 860788d5256cdd5b
         @CodeRef { path = "src/webview/diagram/layout-groups.ts"; symbol = "src/webview/diagram/layout-groups"; 'language' = "typescript"; }
         action columns {
-            // hash: 94c98dc9a35fdf1c
+            // hash: f3707bf303d6e99c
             @CodeRef { path = "src/webview/diagram/layout-groups.ts"; symbol = "src/webview/diagram/layout-groups#columns"; 'language' = "typescript"; }
         }
         action isGroupNode {
             // hash: e7a4fdec9507ae45
             @CodeRef { path = "src/webview/diagram/layout-groups.ts"; symbol = "src/webview/diagram/layout-groups#isGroupNode"; 'language' = "typescript"; }
         }
+        action keepsDirection {
+            // hash: d2c95fa352635deb
+            @CodeRef { path = "src/webview/diagram/layout-groups.ts"; symbol = "src/webview/diagram/layout-groups#keepsDirection"; 'language' = "typescript"; }
+        }
         action layoutByAlgorithm {
-            // hash: 3b97fe1c5ebe98c1
+            // hash: bab8bf5380be9d98
             @CodeRef { path = "src/webview/diagram/layout-groups.ts"; symbol = "src/webview/diagram/layout-groups#layoutByAlgorithm"; 'language' = "typescript"; }
+        }
+        action line {
+            // hash: 7b28154a4209b200
+            @CodeRef { path = "src/webview/diagram/layout-groups.ts"; symbol = "src/webview/diagram/layout-groups#line"; 'language' = "typescript"; }
+        }
+        action mirrorOf {
+            // hash: 9a7bfbe12a026928
+            @CodeRef { path = "src/webview/diagram/layout-groups.ts"; symbol = "src/webview/diagram/layout-groups#mirrorOf"; 'language' = "typescript"; }
+        }
+        action orderedByNear {
+            // hash: 43790581d26db0c1
+            @CodeRef { path = "src/webview/diagram/layout-groups.ts"; symbol = "src/webview/diagram/layout-groups#orderedByNear"; 'language' = "typescript"; }
+        }
+        action outsideOf {
+            // hash: 17dc33204c574545
+            @CodeRef { path = "src/webview/diagram/layout-groups.ts"; symbol = "src/webview/diagram/layout-groups#outsideOf"; 'language' = "typescript"; }
         }
         action specDown {
             // hash: 66dabc654adac914
@@ -7087,7 +7107,7 @@ package PhysicalModel {
             @CodeRef { path = "src/webview/diagram/layout-groups.ts"; symbol = "src/webview/diagram/layout-groups#unwrapGroups"; 'language' = "typescript"; }
         }
         action withGroups {
-            // hash: 20bee15ee604e71c
+            // hash: b5ea3b5e1b28d49e
             @CodeRef { path = "src/webview/diagram/layout-groups.ts"; symbol = "src/webview/diagram/layout-groups#withGroups"; 'language' = "typescript"; }
         }
     }
@@ -7100,14 +7120,14 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_layout {
-        // hash: adc613e5dccb56ba
+        // hash: 9e0525b38b293638
         @CodeRef { path = "src/webview/diagram/layout.ts"; symbol = "src/webview/diagram/layout"; 'language' = "typescript"; }
         action aspectOf {
             // hash: 91fedbd785c9455d
             @CodeRef { path = "src/webview/diagram/layout.ts"; symbol = "src/webview/diagram/layout#aspectOf"; 'language' = "typescript"; }
         }
         action layoutDiagram {
-            // hash: c160d476485f5315
+            // hash: b51db0808d90d420
             @CodeRef { path = "src/webview/diagram/layout.ts"; symbol = "src/webview/diagram/layout#layoutDiagram"; 'language' = "typescript"; }
         }
     }
@@ -15092,6 +15112,14 @@ package PhysicalModel {
     dependency call_src_webview_diagram_lasso_polygonIntersectsRect_to_src_webview_diagram_lasso_pointInPolygon from src_webview_diagram_lasso::polygonIntersectsRect to src_webview_diagram_lasso::pointInPolygon;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_lasso_polygonIntersectsRect_to_src_webview_diagram_lasso_segmentsIntersect from src_webview_diagram_lasso::polygonIntersectsRect to src_webview_diagram_lasso::segmentsIntersect;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_diagram_layout_groups_columns_to_src_webview_diagram_layout_groups_orderedByNear from src_webview_diagram_layout_groups::columns to src_webview_diagram_layout_groups::orderedByNear;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_diagram_layout_groups_keepsDirection_to_src_webview_diagram_layout_groups_specOf from src_webview_diagram_layout_groups::keepsDirection to src_webview_diagram_layout_groups::specOf;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_diagram_layout_groups_layoutByAlgorithm_to_src_webview_diagram_layout_groups_orderedByNear from src_webview_diagram_layout_groups::layoutByAlgorithm to src_webview_diagram_layout_groups::orderedByNear;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_diagram_layout_groups_line_to_src_webview_diagram_layout_groups_orderedByNear from src_webview_diagram_layout_groups::line to src_webview_diagram_layout_groups::orderedByNear;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_layout_groups_withGroups_to_src_shared_diagram_groups_resolveGroups from src_webview_diagram_layout_groups::withGroups to src_shared_diagram_groups::resolveGroups;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */

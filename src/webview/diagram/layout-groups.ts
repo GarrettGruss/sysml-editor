@@ -11,12 +11,13 @@
  *  - `withGroups(vm)` / `unwrapGroups(result, wrapped)`: the two ends of the wrapper;
  *  - `specOf(vm, pid)`: the algorithm and direction of the level `pid` (a group node, a container that one group covers, or
  *    undefined for the canvas), used by `layout.ts`;
- *  - `layoutByAlgorithm(...)`: the algorithms `columns`, `tree`, `radial`, `stress` and `grid`, each returning boxes that do not overlap
+ *  - `outsideOf(...)` with `GroupSpec.near`: how the partners outside a group order its members (`order: "auto"`, D210);
+ *  - `line(...)`, `columns(...)`: `row`, `column` and `columns`; `layoutByAlgorithm(...)`: the algorithms `tree`, `radial`, `stress` and `grid`, each returning boxes that do not overlap
  *    or undefined (the caller then uses `layered` and the answer says so).
  */
 import type { VmNode, ViewModel } from "../../diagram/view-model.js";
-import { resolveGroups, type DiagramGroup, type GroupAlgorithm, type GroupDirection } from "../../shared/diagram-groups.js";
-import type { Box } from "./geometry.js";
+import { resolveGroups, type DiagramGroup, type GroupAlgorithm, type GroupDirection, type GroupOrder } from "../../shared/diagram-groups.js";
+import type { Box, Pt } from "./geometry.js";
 import type { ElkGraph, ElkLike, LayoutResult } from "./layout.js";
 
 const GAP = 40;
@@ -32,6 +33,10 @@ export interface GroupSpec {
   group?: string;
   algorithm?: GroupAlgorithm;
   direction?: GroupDirection;
+  /** Whether the members stand in the listed order (`given`), or the layout may order them (`auto`). */
+  order: GroupOrder;
+  /** Set between two runs of the layout (`order` is `auto`): where the partners outside the group of each unit stand, on average. */
+  near?: ReadonlyMap<string, Pt>;
   /** Space inside the group's border: 0, or `HULL_PAD` with a dashed hull. */
   pad: number;
   /** Set by the layout when the algorithm could not lay the level out and `layered` was used. */
@@ -68,6 +73,23 @@ export function specOf(vm: ViewModel, pid: string | undefined): GroupSpec | unde
   return specsOf.get(vm.nodes)?.get(pid);
 }
 
+/** The orders that hold when a group has none (D210). */
+const defaultOrder = (a: GroupAlgorithm | undefined): GroupOrder => (a === "row" || a === "column" || a === "grid" ? "given" : "auto");
+/**
+ * Whether the level `pid` keeps its left-to-right (top-to-bottom) sense when the whole diagram is mirrored for the direction left or
+ * up: its group says which way it runs, so the diagram's direction does not apply to it.
+ */
+export function keepsDirection(vm: ViewModel, pid: string | undefined): boolean {
+  const s = specOf(vm, pid);
+  return s !== undefined && (s.direction !== undefined || s.algorithm === "row" || s.algorithm === "column");
+}
+/** Whether a level is mirrored for its own group's direction; a row only runs left, a column only up. */
+export const mirrorOf = (s: GroupSpec | undefined): "left" | "up" | undefined => {
+  const d = s?.direction;
+  if ((d !== "left" && d !== "up") || (s!.algorithm === "row" && d === "up") || (s!.algorithm === "column" && d === "left")) return undefined;
+  return d;
+};
+
 const directionIsDown = (d: GroupDirection | undefined): boolean | undefined => (d === undefined ? undefined : d === "down" || d === "up");
 /** Whether a level runs top to bottom by its group's own direction; undefined when the group has none. */
 export const specDown = (s: GroupSpec | undefined): boolean | undefined => directionIsDown(s?.direction);
@@ -83,10 +105,14 @@ export function withGroups(vm: ViewModel): WrappedGroups | undefined {
   const plain = vm.nodes.filter((n) => n.attachedTo === undefined);
   const byId = new Map(plain.map((n) => [n.id, n] as const));
   const parentOf = (id: string): string | undefined => { const p = byId.get(id)?.parent; return p !== undefined && byId.has(p) ? p : undefined; };
-  const resolved = resolveGroups(vm.groups, plain.map((n) => ({ id: n.id, ...(parentOf(n.id) !== undefined ? { parent: parentOf(n.id)! } : {}) })));
+  // A port stands for the node it is on (a deeper member, D212).
+  const ownerOf = new Map(vm.nodes.flatMap((n) => (n.attachedTo !== undefined && byId.has(n.attachedTo) ? [[n.id, n.attachedTo] as const] : [])));
+  const up = (id: string) => ownerOf.get(id) ?? parentOf(id);
+  const resolved = resolveGroups(vm.groups, vm.nodes.map((n) => ({ id: n.id, ...(up(n.id) !== undefined ? { parent: up(n.id)! } : {}) })));
   const report: GroupReport = { lifted: [], ignored: resolved.ignored.map((i) => ({ group: i.group, code: i.code })), fallbacks: [] };
   for (const d of resolved.droppedMembers) report.ignored.push({ group: d.group, member: d.member, code: d.code });
-  const groups = new Map(resolved.groups.map((g) => [g.id, g] as const));
+  for (const g of resolved.groups) for (const m of g.members) if (ownerOf.has(m)) report.lifted.push({ group: g.id, member: m, as: ownerOf.get(m)! });
+  const groups = new Map(resolved.groups.map((g) => [g.id, { ...g, members: [...new Set(g.members.map((m) => ownerOf.get(m) ?? m))] } as DiagramGroup] as const));
   if (!groups.size) return undefined;
   /** The chain of containers above a node, nearest first. */
   const above = (id: string): string[] => { const out: string[] = []; for (let p = parentOf(id); p !== undefined && out.length < 100; p = parentOf(p)) out.push(p); return out; };
@@ -125,6 +151,7 @@ export function withGroups(vm: ViewModel): WrappedGroups | undefined {
       return u;
     };
     for (const m of g.members) {
+      if (groups.has(m) && !units.get(m)!.length) continue; // nothing of that group is left
       if (groups.has(m) && container.get(m) === c && !outerOf.has(m)) { outerOf.set(m, gid); mine.push({ id: m, group: groups.get(m)! }); for (const x of covered.get(m) ?? []) flat.add(x); continue; }
       let u = m;
       if (groups.has(m)) u = lift(m, chainOf(m), "");
@@ -142,21 +169,24 @@ export function withGroups(vm: ViewModel): WrappedGroups | undefined {
   // The level each group sets: its own node, or, when it holds every child of its container, that container (D212 step 5).
   const children = new Map<string | undefined, string[]>();
   for (const n of plain) { const p = parentOf(n.id); children.set(p, [...(children.get(p) ?? []), n.id]); }
-  const inherit = (gid: string): { algorithm?: GroupAlgorithm; direction?: GroupDirection } => {
+  const inherit = (gid: string): { algorithm?: GroupAlgorithm; direction?: GroupDirection; order?: GroupOrder } => {
     // Absent: the parent group's, else the diagram's (D210).
     const own = groups.get(gid)!.layout ?? {};
     const up = outerOf.get(gid);
     const from = up !== undefined ? inherit(up) : {};
-    const algorithm = own.algorithm ?? from.algorithm, direction = own.direction ?? from.direction;
-    return { ...(algorithm ? { algorithm } : {}), ...(direction ? { direction } : {}) };
+    const algorithm = own.algorithm ?? from.algorithm, direction = own.direction ?? from.direction, order = own.order ?? from.order;
+    return { ...(algorithm ? { algorithm } : {}), ...(direction ? { direction } : {}), ...(order ? { order } : {}) };
   };
+  const levelOf = (gid: string) => { const l = inherit(gid); return { ...l, order: l.order ?? defaultOrder(l.algorithm) }; };
   const specs = new Map<string | undefined, GroupSpec>();
   const synthetic = new Map<string, string>(); // group id -> id of its node
   for (const gid of order) {
+    // Every member was taken by another group or lifted into one: nothing to lay out.
+    if (!units.get(gid)!.length) continue;
     const c = container.get(gid);
     const flat = covered.get(gid)!;
     const kids = children.get(c) ?? [];
-    if (!outerOf.has(gid) && flat.size && kids.length && kids.every((k) => flat.has(k)) && !specs.has(c)) specs.set(c, { group: gid, ...inherit(gid), pad: 0 });
+    if (!outerOf.has(gid) && flat.size && kids.length && kids.every((k) => flat.has(k)) && !specs.has(c)) specs.set(c, { group: gid, ...levelOf(gid), pad: 0 });
     else synthetic.set(gid, uniqueId(GROUP_PREFIX + gid, byId));
   }
   if (!synthetic.size && !specs.size) return undefined;
@@ -178,7 +208,7 @@ export function withGroups(vm: ViewModel): WrappedGroups | undefined {
     const v: VmNode = { id: node, shape: "package", label: groups.get(gid)!.title ?? gid, resolved: true, ...(parent !== undefined ? { parent } : {}) };
     groupNodes.add(v);
     nodeOf.set(gid, v);
-    specs.set(node, { group: gid, ...inherit(gid), pad: groups.get(gid)!.hull === "dashed" ? HULL_PAD : 0 });
+    specs.set(node, { group: gid, ...levelOf(gid), pad: groups.get(gid)!.hull === "dashed" ? HULL_PAD : 0 });
   }
   for (const [gid, v] of nodeOf) {
     const mine = geometry.get(v.id);
@@ -271,6 +301,10 @@ export interface LevelInput {
   /** One entry per pair of units joined by lines, in the direction most lines take; `label` is the widest label's width. */
   edges: { id: string; source: string; target: string; label?: number }[];
   down: boolean;
+  /** Keep the units in the given order. */
+  given?: boolean;
+  /** Where the partners outside the group stand, by unit (`GroupSpec.near`). */
+  near?: ReadonlyMap<string, Pt>;
 }
 export type Placed = Map<string, { x: number; y: number }>;
 
@@ -281,6 +315,59 @@ const overlapping = (ids: string[], at: Placed, sizes: LevelInput["sizes"]): boo
   }
   return false;
 };
+
+/** The units sorted by `key`; ties keep their order, and a unit without a key keeps its own place. */
+function sortedBy(ids: readonly string[], key: (id: string) => number | undefined): string[] {
+  const linked = ids.map((id, i) => ({ id, i, k: key(id) })).filter((u): u is { id: string; i: number; k: number } => u.k !== undefined).sort((a, b) => a.k - b.k || a.i - b.i);
+  let next = 0;
+  return ids.map((id) => (key(id) === undefined ? id : linked[next++]!.id));
+}
+
+/** The units of a level in the order their partners outside the group ask for: along x or y. The given order without such partners. */
+export const orderedByNear = (ids: readonly string[], near: ReadonlyMap<string, Pt> | undefined, axis: "x" | "y"): string[] => (near ? sortedBy(ids, (id) => near.get(id)?.[axis]) : [...ids]);
+
+/**
+ * Where the partners outside the level `pid` of each of its units stand, on average, in a layout of the wrapped diagram (`abs`: absolute
+ * boxes). A unit without such a partner has no entry; undefined when none has one.
+ */
+export function outsideOf(vm: ViewModel, pid: string, abs: ReadonlyMap<string, Box>): Map<string, Pt> | undefined {
+  const byId = new Map(vm.nodes.map((n) => [n.id, n] as const));
+  const unitOf = (id: string): string | undefined => {
+    for (let cur: string | undefined = id, i = 0; cur !== undefined && i < 100; i++) {
+      const n = byId.get(cur), up: string | undefined = n?.attachedTo ?? n?.parent;
+      if (up === pid) return cur;
+      cur = up;
+    }
+    return undefined;
+  };
+  const sums = new Map<string, { x: number; y: number; n: number }>();
+  for (const e of vm.edges) {
+    const s = unitOf(e.source), t = unitOf(e.target);
+    const unit = s !== undefined && t === undefined ? s : t !== undefined && s === undefined ? t : undefined;
+    const b = unit === undefined ? undefined : abs.get(unit === s ? e.target : e.source);
+    if (unit === undefined || !b) continue;
+    const at = sums.get(unit) ?? { x: 0, y: 0, n: 0 };
+    sums.set(unit, { x: at.x + b.x + b.w / 2, y: at.y + b.y + b.h / 2, n: at.n + 1 });
+  }
+  return sums.size ? new Map([...sums].map(([id, s]) => [id, { x: s.x / s.n, y: s.y / s.n }] as const)) : undefined;
+}
+
+/** `row` and `column` (D215): every unit in one line, centred on each other, in the given order or the one the partners outside ask for. */
+export function line(inp: LevelInput, row: boolean): Placed {
+  const ids = inp.given ? inp.ids : orderedByNear(inp.ids, inp.near, row ? "x" : "y");
+  const across = Math.max(0, ...ids.map((id) => (row ? inp.sizes.get(id)!.h : inp.sizes.get(id)!.w)));
+  const out: Placed = new Map();
+  let at = 0;
+  ids.forEach((id, i) => {
+    const s = inp.sizes.get(id)!;
+    out.set(id, row ? { x: at, y: Math.round((across - s.h) / 2) } : { x: Math.round((across - s.w) / 2), y: at });
+    // A line between two neighbours keeps room for its label.
+    const next = ids[i + 1];
+    const label = Math.max(0, ...inp.edges.filter((e) => (e.source === id && e.target === next) || (e.target === id && e.source === next)).map((e) => e.label ?? 0));
+    at += (row ? s.w : s.h) + (label ? (row ? Math.max(GAP, label + 24) : COLUMN_GAP) : GAP);
+  });
+  return out;
+}
 
 /** Connected components of the units, each in diagram order, in the order of their first unit. */
 function components(ids: string[], edges: LevelInput["edges"]): string[][] {
@@ -312,11 +399,13 @@ function packed(parts: { ids: string[]; at: Placed }[], sizes: LevelInput["sizes
 /**
  * `columns` (D215): the units split into two sets by breadth-first two-colouring when at least 80% (TBR) of the lines join the two
  * sets, the sources of the lines on the left; otherwise they stand in one column. Four sweeps sort each column by the mean position
- * of its line partners in the column before it; ties keep their order. Columns are centred on each other; the gap holds the widest
+ * of its line partners in the column before it, and of those outside the group; ties keep their order. A single column takes the order
+ * its partners outside ask for. With the order `given` nothing is sorted. Columns are centred on each other; the gap holds the widest
  * label of the lines across it. With `down` the columns are rows.
  */
 export function columns(inp: LevelInput): Placed {
-  const { ids, sizes, edges, down } = inp;
+  const { ids, sizes, edges, down, given } = inp;
+  const axis = down ? "x" : "y";
   const colour = new Map<string, 0 | 1>();
   const adj = new Map<string, string[]>(ids.map((i) => [i, []]));
   for (const e of edges) { adj.get(e.source)?.push(e.target); adj.get(e.target)?.push(e.source); }
@@ -345,20 +434,23 @@ export function columns(inp: LevelInput): Placed {
   const col = new Map<string, number>();
   cols.forEach((c, i) => c.forEach((id) => col.set(id, i)));
   const pos = (id: string) => cols[col.get(id)!]!.indexOf(id);
-  if (cols.length === 2) {
+  // The partners outside a unit, as a place among the units that have such partners: 0 for the first, 1 for the last.
+  const outer = new Map<string, number>();
+  if (!given && inp.near) {
+    const places = [...new Set([...inp.near.values()].map((p) => p[axis]))].sort((a, b) => a - b);
+    for (const [id, p] of inp.near) outer.set(id, places.length > 1 ? places.indexOf(p[axis]) / (places.length - 1) : 0.5);
+  }
+  if (cols.length === 1 && !given) cols[0] = orderedByNear(cols[0]!, inp.near, axis);
+  if (cols.length === 2 && !given) {
     for (let sweep = 0; sweep < 4; sweep++) {
       const from = sweep % 2 === 0 ? 0 : 1, to = 1 - from;
-      const mean = (id: string): number => {
+      const mean = (id: string): number | undefined => {
         const ps = edges.filter((e) => (e.source === id && col.get(e.target) === from) || (e.target === id && col.get(e.source) === from)).map((e) => pos(e.source === id ? e.target : e.source));
-        return ps.length ? ps.reduce((a, b) => a + b, 0) / ps.length : -1;
+        if (outer.has(id)) ps.push(outer.get(id)! * Math.max(0, cols[from]!.length - 1));
+        return ps.length ? ps.reduce((a, b) => a + b, 0) / ps.length : undefined;
       };
-      const keyed = cols[to]!.map((id, i) => ({ id, i, m: mean(id) }));
-      // Units without partners keep their own place in the order.
-      const free = keyed.filter((k) => k.m < 0), linked = keyed.filter((k) => k.m >= 0).sort((a, b) => a.m - b.m || a.i - b.i);
-      const merged: string[] = [];
-      let li = 0;
-      keyed.forEach((k) => merged.push(k.m < 0 ? free.shift()!.id : linked[li++]!.id));
-      cols[to] = merged;
+      const key = new Map(cols[to]!.map((id) => [id, mean(id)] as const));
+      cols[to] = sortedBy(cols[to]!, (id) => key.get(id));
     }
   }
   // Extents: along the column and across it.
@@ -413,21 +505,32 @@ const hubOf = (comp: string[], edges: LevelInput["edges"]): string => {
   return comp.reduce((best, id) => (d.get(id)! > d.get(best)! ? id : best), comp[0]!);
 };
 
+/** The root of a component drawn as a tree: of the units no line enters, the one that reaches the most units; the hub when every unit is entered. */
+const rootOf = (comp: string[], edges: LevelInput["edges"]): string => {
+  const out = new Map<string, string[]>(comp.map((i) => [i, []]));
+  const entered = new Set<string>();
+  for (const e of edges) if (out.has(e.source) && out.has(e.target)) { out.get(e.source)!.push(e.target); entered.add(e.target); }
+  const reach = (id: string): number => { const seen = new Set([id]); for (const q = [id]; q.length;) for (const t of out.get(q.shift()!)!) if (!seen.has(t)) { seen.add(t); q.push(t); } return seen.size; };
+  const tops = comp.filter((id) => !entered.has(id)).map((id) => ({ id, n: reach(id) }));
+  return tops.length ? tops.reduce((best, t) => (t.n > best.n ? t : best)).id : hubOf(comp, edges);
+};
+
 /**
  * `tree`, `radial`, `stress` and `grid` through ELK, one connected component at a time, the components then packed (D215). The
  * conditions found with the bundled elkjs: `radial` gets only the spanning tree from the unit with the most lines, all lines outward
  * (on 12 lines into the centre it put 13 boxes on 3 places, and it throws on a cycle); `stress` ignores box sizes, so it gets an edge
- * length of the mean box width plus 70 px and `sporeOverlap` runs after it; `tree` gets the spanning forest. The other lines are only
+ * length of the mean box width plus 70 px and `sporeOverlap` runs after it; `tree` gets the spanning forest from the unit no line enters. The other lines are only
  * routed by the renderer. Undefined when ELK fails or boxes still overlap: the caller then uses `layered` and says so.
  */
-export async function layoutByAlgorithm(algorithm: Exclude<GroupAlgorithm, "layered" | "columns">, inp: LevelInput, elk: ElkLike): Promise<{ at: Placed } | { reason: string }> {
+export async function layoutByAlgorithm(algorithm: Exclude<GroupAlgorithm, "layered" | "row" | "column" | "columns">, inp: LevelInput, elk: ElkLike): Promise<{ at: Placed } | { reason: string }> {
   try {
     const parts: { ids: string[]; at: Placed }[] = [];
     const dir = inp.down ? "DOWN" : "RIGHT";
     const comps = algorithm === "grid" ? [inp.ids] : components(inp.ids, inp.edges);
     for (const comp of comps) {
       if (algorithm === "grid") {
-        const res = await elk.layout(graphOf(inp, comp, { "elk.algorithm": "rectpacking", "elk.aspectRatio": "1.6", "elk.padding": "[top=0,left=0,bottom=0,right=0]" }, []));
+        const inOrder = inp.given ? comp : orderedByNear(orderedByNear(comp, inp.near, "x"), inp.near, "y");
+        const res = await elk.layout(graphOf(inp, inOrder, { "elk.algorithm": "rectpacking", "elk.aspectRatio": "1.6", "elk.padding": "[top=0,left=0,bottom=0,right=0]" }, []));
         parts.push({ ids: comp, at: positions(res) });
       } else if (comp.length === 1) parts.push({ ids: comp, at: new Map([[comp[0]!, { x: 0, y: 0 }]]) });
       else if (algorithm === "stress") {
@@ -437,7 +540,7 @@ export async function layoutByAlgorithm(algorithm: Exclude<GroupAlgorithm, "laye
         const spread: ElkGraph = { ...graphOf(inp, comp, { "elk.algorithm": "sporeOverlap", "elk.spacing.nodeNode": nodeSpacing }, []), children: (first.children ?? []).map((c) => ({ id: c.id, width: c.width, height: c.height, x: c.x ?? 0, y: c.y ?? 0 })) };
         parts.push({ ids: comp, at: positions(await elk.layout(spread)) });
       } else {
-        const root = hubOf(comp, inp.edges);
+        const root = algorithm === "tree" ? rootOf(comp, inp.edges) : hubOf(comp, inp.edges);
         const tree = spanning(comp, inp.edges, root);
         const opts: Record<string, string> = algorithm === "radial" ? { "elk.algorithm": "radial" } : { "elk.algorithm": "mrtree", "elk.direction": dir };
         const res = await elk.layout(graphOf(inp, comp, opts, tree));

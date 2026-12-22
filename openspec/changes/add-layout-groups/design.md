@@ -94,6 +94,12 @@ Trials with the bundled `elkjs` set these conditions:
 
 `columns`: each set is one column, or one row when the direction is down. The order inside a column starts as the diagram order. Four sweeps, alternating left to right and right to left, sort each column by the mean position of the line partners in the column before it; ties keep their order. Columns are centred on each other. The gap between columns is 70 px plus the widest label of the lines crossing it.
 
+Order `auto` (D210): a group is laid out before the groups round it, so it cannot see where its members' partners stand. When all groups have a place, each group with the order `auto` in turn is sorted by the mean position of the partners outside it and the diagram is laid out again, at most 8 times (TBR). The run with the fewest crossings is kept, then the one with the shortest lines; the first run is among them. Above 150 nodes plus lines (TBR) the crossings are counted between node centres only. Which side of a node a line leaves from, and its channel, is left to the router (D214).
+
+The root of a `tree` is the unit that no line enters and that reaches the most units.
+
+A group's own direction, and a `row` or `column`, hold also in a diagram that runs left or up. A level with its own direction is not turned or wrapped into a grid.
+
 `force`, `disco`, `box` and `random` are not offered: `stress` and `layered` do the same with fewer overlaps or more control.
 
 ### D216: The automatic layout
