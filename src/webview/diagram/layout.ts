@@ -8,6 +8,7 @@ import { layoutSequence } from "./sequence-layout.js";
 import { routedCrossings } from "./layout-score.js";
 import { labelSize, loopExtent, loopSidesFor, type LoopExtent } from "./loops.js";
 import { PAD, PORT_SIZE, absoluteBoxes, describeBox, type Box, type BoxContent, type Measure, type Pt } from "./geometry.js";
+import { estimateSides, realSides, sizeNeed } from "./layout-size.js";
 import { columns, isGroupNode, layoutByAlgorithm, specDown, specOf, unwrapGroups, withGroups, type GroupReport, type LevelInput } from "./layout-groups.js";
 
 /** The part of ELK's API used here (the `elkjs` default export satisfies it). */
@@ -381,6 +382,28 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
       sizes.set(k.id, sizeOf(k, inner.w, inner.h));
       mins.set(k.id, sizeOf(k, inner.w, inner.h, false));
     }
+    // Line ends on each node of this level (D220, #898): a node grows so that the ends on one side keep their pitch.
+    const partnersOf = new Map<string, string[]>();
+    for (const e of vm.edges) {
+      const s = liftTo(e.source, pid), t = liftTo(e.target, pid);
+      if (s === undefined || t === undefined || s === t || !sizes.has(s) || !sizes.has(t)) continue;
+      (partnersOf.get(s) ?? partnersOf.set(s, []).get(s)!).push(t);
+      (partnersOf.get(t) ?? partnersOf.set(t, []).get(t)!).push(s);
+    }
+    const growTo = (k: VmNode, need: { w: number; h: number }) => {
+      const cur = sizes.get(k.id)!;
+      const userW = k.geometry?.w ?? 0, userH = k.geometry?.h ?? 0;
+      // A size the user set is never made smaller; a computed size only grows.
+      const next = { w: Math.max(cur.w, need.w, userW), h: Math.max(cur.h, need.h, userH) };
+      if (next.w === cur.w && next.h === cur.h) return false;
+      sizes.set(k.id, next);
+      return true;
+    };
+    const downHere = downAt(pid);
+    for (const k of kids) {
+      const n = partnersOf.get(k.id)?.length ?? 0;
+      if (n) growTo(k, sizeNeed(estimateSides(n, downHere), mins.get(k.id)!));
+    }
     const fixed = kids.filter(hasPos);
     const loose = kids.filter((k) => !hasPos(k));
     for (const k of fixed) {
@@ -391,7 +414,19 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
       boxes.set(k.id, { x: pid === undefined || groupPad !== undefined ? x : Math.max(x, PAD), y: pid === undefined || groupPad !== undefined ? y : Math.max(y, originY), ...s });
     }
     if (loose.length) {
-      const { pos, routes } = await place(pid, loose, sizes);
+      let placement = await place(pid, loose, sizes);
+      // After placement the real sides are known: when one is too short, the level is laid out once more.
+      let grew = false;
+      for (const k of loose) {
+        const ps = partnersOf.get(k.id);
+        const self = placement.pos.get(k.id);
+        if (!ps?.length || !self) continue;
+        const a = { ...self, ...sizes.get(k.id)! };
+        const others = ps.map((id) => { const p = placement.pos.get(id); return p ? { ...p, ...sizes.get(id)! } : undefined; }).filter((b): b is NonNullable<typeof b> => b !== undefined);
+        if (growTo(k, sizeNeed(realSides(a, others), mins.get(k.id)!))) grew = true;
+      }
+      if (grew) placement = await place(pid, loose, sizes);
+      const { pos, routes } = placement;
       let x0 = originX, y0 = originY;
       if (fixed.length) {
         x0 = Math.max(...fixed.map((k) => boxes.get(k.id)!.x + boxes.get(k.id)!.w)) + GAP;

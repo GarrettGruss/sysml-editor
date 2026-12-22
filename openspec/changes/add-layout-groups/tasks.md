@@ -48,9 +48,9 @@ Touches: `src/webview/diagram/layout.ts`, `layout-groups.ts` (new), tests.
 - [x] 6.4 Tests: nested groups, mixed algorithms, deep members, same result twice, no overlap for each algorithm on a star, a cycle and two components
 
 ## 7. Lines across groups, and node size (webview)
-Touches: `src/webview/diagram/routing.ts`, `layout-size.ts` (new), `layout.ts` (`sizeOf`), tests.
-- [ ] 7.1 Parallel channels between two groups; no line follows a dashed hull (D214)
-- [ ] 7.2 Node size from line count, with a hub of 28 lines (D220, #898)
+Touches: `src/webview/diagram/routing.ts`, `routing-intents.ts`, `svg.ts`, `group-lines.ts` (new), `layout-size.ts` (new), `layout.ts`, tests.
+- [x] 7.1 Parallel channels between two groups; no line follows a dashed hull (D214)
+- [x] 7.2 Node size from line count, with a hub of 28 lines (D220, #898)
 
 ## 8. Automatic strategies
 Touches: `src/webview/diagram/layout-strategies.ts` (new), `main.ts`, `src/diagram/agent/diagram-tools.ts`, `crates/sysml-core/src/tools/diagram_tools.rs` (schema), parity goldens, tests.
