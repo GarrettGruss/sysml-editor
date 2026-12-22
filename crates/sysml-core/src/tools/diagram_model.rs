@@ -3094,7 +3094,13 @@ pub(super) fn not_placed(
         let reason = if p.ws.is_library(e) {
             "it is in a library".to_string()
         } else if relation_of(ctx, n).is_some() {
-            "its ends are not both on the diagram".to_string()
+            let shared = p.ws.owner(e).map(|o| bm::analyze(p, o).shared);
+            shared
+                .and_then(|s| s.into_iter().find(|s| s.statement == n && shown.contains(&N::El(s.feature))))
+                .map_or_else(
+                    || "its ends are not both on the diagram".to_string(),
+                    |s| shared_reason(p, &s),
+                )
         } else {
             format!(
                 "a {} diagram has no place for a {}",
@@ -3105,6 +3111,18 @@ pub(super) fn not_placed(
         out.push(json!({"element": q, "reason": reason}));
     }
     out
+}
+
+/// Why the line of a [`bm::SharedEnd`] is not drawn.
+fn shared_reason(p: &Project, s: &bm::SharedEnd) -> String {
+    let name = |e: Eid| p.ws.el(e).name.clone().unwrap_or_default();
+    format!(
+        "{} and {} are the same element {}::{}, and its one node cannot say which part is meant",
+        s.text,
+        s.other,
+        name(s.definition),
+        name(s.feature)
+    )
 }
 
 /// The lines of the shown elements that are not drawn because one end is a chain through a part that
@@ -3136,11 +3154,10 @@ pub(super) fn shared_lines(ctx: &ToolContext, uri: &str, doc: &Value) -> Vec<Val
                 .and_then(|d| d.text.get(a..b))
                 .map(|t| t.split_whitespace().collect::<Vec<_>>().join(" "))
                 .unwrap_or_default();
-            let def = p.ws.el(s.definition).name.clone().unwrap_or_default();
             out.push(json!({
                 "line": line,
                 "end": s.text,
-                "reason": format!("several parts are typed by {def}, and one node stands for all of them"),
+                "reason": shared_reason(p, &s),
             }));
         }
     }

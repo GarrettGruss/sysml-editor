@@ -292,7 +292,7 @@ const createDiagramTool: ToolDefinition = {
     "or sequence (root: an occurrence, part or interaction that owns `message` usages; lifelines and the messages between them in time order). A root that does not fit the kind is refused with the reason. " +
     "`elements` optionally restricts the members shown to those qualified names. `path` is workspace-relative and must end in .sysmld; by default the file is created beside the root's source file under the element's name, " +
     "and an existing file is never overwritten (a numbered name is used, or an explicit existing path is rejected). The new diagram has no stored positions; the editor lays it out when it is opened. " +
-    "Changes the diagram file only, never the model. Not available in an untrusted workspace. The answer names in `notPlaced` each given element it could not place, with the reason, and in `linesNotDrawn` a line it did not draw because its end is a chain through a part that other parts share the definition of (once per definition).",
+    "Changes the diagram file only, never the model. Not available in an untrusted workspace. The answer names in `notPlaced` each given element it could not place, with the reason, and in `linesNotDrawn` a line it did not draw because its end is a chain (`host1.open`) to an element that another part has too (once per definition).",
   inputSchema: {
     type: "object",
     properties: {

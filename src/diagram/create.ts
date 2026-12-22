@@ -1,5 +1,5 @@
 /** Creating diagrams from the model and adding elements to them. No `vscode` import. */
-import { analyze, interactionOf, isActionNode, isActionLike, isStateKind, isStateNode, ownsMessages, syntheticMembers, isVirtualKind } from "../shared/model/behavior.js";
+import { analyze, interactionOf, isActionNode, isActionLike, isStateKind, isStateNode, ownsMessages, syntheticMembers, isVirtualKind, type SharedEnd } from "../shared/model/behavior.js";
 import { isLibraryUri } from "../shared/model/library-uri.js";
 import { type Element } from "../shared/model/types.js";
 import { type ModelReader } from "../shared/model/reader.js";
@@ -239,6 +239,9 @@ export function createDiagram(index: ModelReader, rootOrName: string | Element, 
   return doc;
 }
 
+/** Why the line of a `SharedEnd` is not drawn. */
+const sharedReason = (s: SharedEnd): string => `${s.text} and ${s.other} are the same element ${s.definition.name ?? ""}::${s.feature.name ?? ""}, and its one node cannot say which part is meant`;
+
 /**
  * What a create or add left out of the elements it was given, each with the reason: an element that is not on the diagram after the call
  * (a line whose ends are not both drawn, or a node the view has no place for). The twin of `not_placed` in the Rust core.
@@ -246,10 +249,14 @@ export function createDiagram(index: ModelReader, rootOrName: string | Element, 
 export function notPlaced(doc: DiagramDocument, index: ModelReader, names: readonly string[], sourceOf: SourceMapper): { element: string; reason: string }[] {
   const shown = new Set([...resolveDiagram(doc, index, { sourceOf }).values()].filter((e): e is Element => !!e));
   const out: { element: string; reason: string }[] = [];
+  const shared = (e: Element): string | undefined => {
+    const s = e.owner && analyze(index, e.owner).shared.find((x) => x.statement === e && shown.has(x.feature));
+    return s && sharedReason(s);
+  };
   for (const q of names) {
     const e = index.findByQualifiedName(q)[0];
     if (!e || shown.has(e)) continue;
-    const reason = isLibraryUri(e.uri) ? "it is in a library" : relationOf(e, index) ? "its ends are not both on the diagram" : `a ${doc.kind} diagram has no place for a ${e.kind}`;
+    const reason = isLibraryUri(e.uri) ? "it is in a library" : relationOf(e, index) ? (shared(e) ?? "its ends are not both on the diagram") : `a ${doc.kind} diagram has no place for a ${e.kind}`;
     out.push({ element: q, reason });
   }
   return out;
@@ -271,7 +278,7 @@ export function sharedLines(doc: DiagramDocument, index: ModelReader, sourceOf: 
       seen.add(s.definition);
       const text = index.getDocument(o.uri);
       const line = text && "text" in text && typeof text.text === "string" ? text.text.slice(s.statement.range.start.offset, s.statement.range.end.offset).split(/\s+/).filter(Boolean).join(" ") : "";
-      out.push({ line, end: s.text, reason: `several parts are typed by ${s.definition.name ?? ""}, and one node stands for all of them` });
+      out.push({ line, end: s.text, reason: sharedReason(s) });
     }
   }
   return out;

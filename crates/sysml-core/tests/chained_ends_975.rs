@@ -145,3 +145,116 @@ fn a_definition_shared_by_several_parts_gets_no_line_said_once() {
     assert!(l[0]["reason"].as_str().unwrap().contains("Host"));
     assert!(l[0]["line"].as_str().unwrap().contains("host1.open"));
 }
+
+/// A system with these parts whose flow is `a`, then `to`, `from`, then `unit.go`; the ends drawn and the ends named
+/// in `linesNotDrawn`. The same table is in chained-ends.test.ts.
+#[test]
+fn a_line_is_drawn_only_when_one_part_can_be_meant() {
+    let cases: [(&str, &str, &str, &str, &str); 10] = [
+        ("Base", "part unused : Unit2;", "host.open", "host.open", ""),
+        (
+            "Base",
+            "part other : Host;",
+            "host.open",
+            "host.open",
+            "other.open",
+        ),
+        (
+            "Base",
+            "part :>> host : Special;",
+            "host.open",
+            "host.open",
+            "",
+        ),
+        ("Base", "part :>> host;", "host.open", "host.open", ""),
+        (
+            "None",
+            "part h1 : Host; part h2 : Special;",
+            "h1.open",
+            "h1.open",
+            "h2.open",
+        ),
+        (
+            "None",
+            "part sub : Sub;",
+            "sub.host.open",
+            "sub.host.open",
+            "",
+        ),
+        (
+            "None",
+            "part s1 : Sub; part s2 : Sub;",
+            "s1.host.open",
+            "s1.host.open",
+            "s2.host.open",
+        ),
+        (
+            "None",
+            "part sub : Sub; part host : Host;",
+            "sub.host.open",
+            "host.open",
+            "host.open",
+        ),
+        (
+            "None",
+            "part 'my host' : Host;",
+            "'my host'.open",
+            "'my host'.open",
+            "",
+        ),
+        (
+            "None",
+            "part 'my host' : Host; part 'h 2' : Host;",
+            "'my host'.open",
+            "'my host'.open",
+            "'h 2'.open",
+        ),
+    ];
+    for (base, parts, to, from, other) in cases {
+        let text = format!(
+            "package P {{
+    action def Receive; action def Drive;
+    part def Host {{ perform action open : Receive; }}
+    part def Special :> Host;
+    part def Sub {{ part host : Host; }}
+    part def Unit {{ perform action go : Drive; }}
+    part def Unit2;
+    part def None;
+    part def Base {{ part host : Host; }}
+    part def System :> {base} {{
+        {parts}
+        part unit : Unit;
+        action w {{
+            action a : Receive;
+            first a then {to};
+            first {from} then unit.go;
+        }}
+    }}
+    part def Elsewhere {{ part host : Host; }}
+}}
+"
+        );
+        let elements = json!(["P::System::w::a", "P::Host::open", "P::Unit::go"]);
+        let c = answer(&run(&text, &[create(elements)]), 0);
+        let lines = if other.is_empty() { 2 } else { 0 };
+        assert_eq!(c["diagram"]["edgeCount"], lines, "{parts}");
+        assert_eq!(c["diagram"]["nodeCount"], 4, "{parts}");
+        let reason = c["linesNotDrawn"][0]["reason"].as_str().unwrap_or_default();
+        let want = if other.is_empty() {
+            String::new()
+        } else {
+            format!("{to} and {other} are the same element Host::open, and its one node cannot say which part is meant")
+        };
+        assert_eq!(reason, want, "{parts}");
+    }
+}
+
+#[test]
+fn a_listed_line_with_a_shared_end_says_why_it_is_not_placed() {
+    let text = two().replace("first b then", "succession s first b then");
+    let mut l = listed();
+    l.as_array_mut().unwrap().push(json!("P::System::w::s"));
+    let c = answer(&run(&text, &[create(l)]), 0);
+    let reason = "host1.open and host2.open are the same element Host::open, and its one node cannot say which part is meant";
+    assert_eq!(c["notPlaced"], json!([{"element": "P::System::w::s", "reason": reason}]));
+}
