@@ -134,24 +134,48 @@ fn a_part_is_not_guessed_into_one_of_several_usages_typed_by_its_definition() {
     );
 }
 
-#[test]
-fn a_use_case_subject_that_is_not_a_node_joins_the_use_case_to_its_type() {
+/// The `association` lines of `P::Report` as `(source, target)`, with the given extra nodes on the diagram.
+fn use_case_lines(body: &str, extra: &str) -> Vec<(String, String)> {
     let files = vec![SourceFile {
         uri: "file:///w/m.sysml".into(),
         file: "m.sysml".into(),
-        text: "package P { part def Sys; use case def Report { subject s : Sys; } }\n".into(),
+        text: format!("package P {{ part def Sys; use case def Report {{ {body} }} }}\n"),
     }];
-    let d = "{\"version\":1,\"kind\":\"general\",\"root\":\"P::Report\",\"sources\":[\"m.sysml\"],\"nodes\":[{\"id\":\"n1\",\"ref\":\"P::Report\"},{\"id\":\"n2\",\"ref\":\"P::Sys\"}],\"edges\":[]}";
+    let d = format!("{{\"version\":1,\"kind\":\"general\",\"root\":\"P::Report\",\"sources\":[\"m.sysml\"],\"nodes\":[{{\"id\":\"n1\",\"ref\":\"P::Report\"}},{{\"id\":\"n2\",\"ref\":\"P::Sys\"}}{extra}],\"edges\":[]}}");
     let a = run_ops(
         "file:///w/",
         files,
         vec![],
-        vec![("file:///w/d.sysmld".to_string(), d.to_string())],
+        vec![("file:///w/d.sysmld".to_string(), d)],
         &Sidecar::default(),
         &[op("sysml_read_diagram", json!({"path": "d.sysmld"}))],
         true,
     )
     .unwrap_or_else(|f| panic!("op {}: {}", f.index, f.error));
-    let r = a.results[0].output.to_string();
-    assert!(r.contains("association"), "{r}");
+    let out = &a.results[0].output;
+    out["edges"]
+        .as_array()
+        .unwrap_or_else(|| panic!("{out}"))
+        .iter()
+        .filter(|e| e["style"] == "association")
+        .map(|e| {
+            let s = |k: &str| e[k].as_str().unwrap_or_default().to_string();
+            (s("source"), s("target"))
+        })
+        .collect()
+}
+
+#[test]
+fn a_use_case_subject_that_is_not_a_node_joins_the_use_case_to_its_type() {
+    let lines = use_case_lines("subject s : Sys;", "");
+    assert_eq!(lines, [("n1".to_string(), "n2".to_string())]);
+}
+
+#[test]
+fn a_use_case_subject_drawn_as_a_node_has_one_line() {
+    let lines = use_case_lines(
+        "subject s : Sys;",
+        ",{\"id\":\"n3\",\"ref\":\"P::Report::s\"}",
+    );
+    assert_eq!(lines, [("n1".to_string(), "n3".to_string())]);
 }

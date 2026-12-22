@@ -710,8 +710,9 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
       if (USE_CASE_KINDS.has(el.kind) || el.kind === "use case") {
         // `include use case x : X;`, `include x;`: the included use case is the typed definition, or the usage named.
         // D72: an `actor` usage that is not a node stands for its definition, shared by every use case that has the actor.
-        for (const m of el.members) {
-          if ((m.kind !== "actor" && m.kind !== "subject") || !m.isUsage || nodeOfElement.has(m)) continue;
+        // The subject first: when an actor has the same type, the one line between the two keeps its label.
+        for (const m of [...el.members.filter((x) => x.kind === "subject"), ...el.members.filter((x) => x.kind === "actor")]) {
+          if (!m.isUsage || nodeOfElement.has(m)) continue;
           for (const ty of m.typeNames) {
             const t = index.resolve(ty, m);
             const tid = t ? nodeOfElement.get(t) : undefined;
