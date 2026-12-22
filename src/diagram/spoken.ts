@@ -15,6 +15,11 @@ export function nodeName(n: VmNode): string {
   return `${kind} ${n.label}`.trim();
 }
 
+/** The box around a Sequence View's lifelines, which is the element that owns them. */
+export function contextName(c: NonNullable<ViewModel["context"]>): string {
+  return `${c.keyword.replace(/[«»]/g, "")} ${c.label}`.trim();
+}
+
 /** The kind and the name alone, without the type and multiplicity that the drawing shows. */
 export function shortNode(n: VmNode): string {
   return n.props?.name ? `${n.props.kind} ${n.props.name}` : nodeName(n);
