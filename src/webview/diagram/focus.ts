@@ -5,7 +5,7 @@
 import type { ViewModel } from "../../diagram/view-model.js";
 import { laneIdOf, planLanes } from "./swimlanes.js";
 
-export interface Kept { nodes: Set<string>; edges: Set<string>; lanes: Set<string>; context: boolean }
+export interface Kept { nodes: Set<string>; edges: Set<string>; lanes: Set<string>; /** Parents whose shared arrow head ends a kept line. */ heads: Set<string>; context: boolean }
 
 /** What stays undimmed for the selected (or current) ids; undefined with nothing to focus on. */
 export function focusKept(vm: ViewModel, ids: ReadonlySet<string>): Kept | undefined {
@@ -29,6 +29,11 @@ export function focusKept(vm: ViewModel, ids: ReadonlySet<string>): Kept | undef
   }
   for (const e of vm.edges) if (seedNodes.has(e.source) || seedNodes.has(e.target)) keepEdge(e.id);
   for (const id of seedNodes) nodes.add(id);
+  // What a selected node holds is part of it, with the lines that stay inside; the lines that leave its parts are not its own.
+  const held = new Set<string>();
+  const holds = (id: string | undefined): boolean => { for (let up = id, guard = 0; up !== undefined && guard < 200; guard++) { if (seedNodes.has(up) && byId.get(up)?.attachedTo === undefined) return true; const n = byId.get(up); up = n?.attachedTo ?? n?.parent; } return false; };
+  for (const n of vm.nodes) if (holds(n.id)) { held.add(n.id); nodes.add(n.id); }
+  for (const e of vm.edges) if (held.has(e.source) && held.has(e.target)) edges.add(e.id);
   // A pin stays with its holder, and every kept node with its owners up to the frame.
   for (const id of [...nodes]) {
     const n = byId.get(id);
@@ -39,7 +44,8 @@ export function focusKept(vm: ViewModel, ids: ReadonlySet<string>): Kept | undef
   const lanes = new Set<string>();
   const plan = vm.swimlanes ? planLanes(vm) : undefined;
   if (plan) { const of = laneIdOf(plan); for (const id of nodes) { const l = of.get(id); if (l !== undefined) lanes.add(l); } }
-  return { nodes, edges, lanes, context: context || (vm.kind === "sequence" && nodes.size > 0) };
+  const heads = new Set(vm.edges.filter((e) => edges.has(e.id)).map((e) => e.target));
+  return { nodes, edges, lanes, heads, context: context || (vm.kind === "sequence" && nodes.size > 0) };
 }
 
 /** The slice of the DOM the application below needs, so that a test can stand in for it. */
@@ -58,6 +64,8 @@ export function applyFocusClasses(world: FocusRoot, kept: Kept | undefined): voi
   mark("g[data-node]", "data-node", kept?.nodes);
   mark("g[data-edge]", "data-edge", kept?.edges);
   mark("g[data-edge-label]", "data-edge-label", kept?.edges);
+  mark("text[data-port-label]", "data-port-label", kept?.nodes);
+  mark("polygon[data-tree-head]", "data-tree-head", kept?.heads);
   mark("g[data-lane]", "data-lane", kept?.lanes);
   for (const el of world.querySelectorAll("g[data-context]")) { el.classList.toggle("fc-keep", kept?.context === true); el.classList.toggle("fc-dim", kept !== undefined && !kept.context); }
 }

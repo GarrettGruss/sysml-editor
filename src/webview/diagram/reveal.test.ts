@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { freeArea, panToReveal } from "./reveal.js";
+import { fitIn, freeArea, panToReveal } from "./reveal.js";
 
 const free = { left: 0, top: 0, right: 800, bottom: 600 };
 const box = (left: number, top: number, w: number, h: number) => ({ left, top, right: left + w, bottom: top + h });
@@ -33,5 +33,16 @@ describe("freeArea", () => {
   });
   test("panels that leave almost nothing are ignored", () => {
     expect(freeArea({ left: 0, top: 0, right: 300, bottom: 500 }, [box(8, 8, 128, 300), box(100, 8, 250, 400)])).toEqual({ left: 0, top: 0, right: 300, bottom: 500 });
+  });
+});
+
+describe("fitIn", () => {
+  test("shows all of the drawing between the panels, in the middle, and never enlarges it", () => {
+    const free = { left: 150, top: 40, right: 850, bottom: 640 };
+    const v = fitIn({ x: 100, y: -50, w: 2000, h: 400 }, free);
+    expect(100 * v.k + v.x).toBeCloseTo(170);
+    expect(2100 * v.k + v.x).toBeCloseTo(830);
+    expect((150 * v.k + v.y)).toBeCloseTo(340);
+    expect(fitIn({ x: 0, y: 0, w: 10, h: 10 }, free).k).toBe(1);
   });
 });

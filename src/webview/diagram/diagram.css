@@ -189,11 +189,13 @@ svg, svg * { -webkit-user-select: none; user-select: none; }
 .diagram .zd-big { display: none; }
 .diagram.zd-low .zd-big { display: inline; }
 .diagram.zd-low [data-zd="d"], .diagram.zd-low [data-edge-label], .diagram.zd-low [data-zd-on] [data-zd="n"] { display: none; }
-.diagram.zd-low [data-zd="t"] text { font-size: var(--zd-title, 12px); }
 .zd-tip { position: fixed; z-index: 11; pointer-events: none; padding: 2px 6px; max-width: 40vw; background: var(--vscode-editorHoverWidget-background, var(--vscode-editorWidget-background)); color: var(--vscode-editorHoverWidget-foreground, var(--vscode-editor-foreground)); border: 1px solid var(--vscode-editorHoverWidget-border, var(--vscode-contrastBorder, transparent)); font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); }
 /* Focus on the selected element: the rest is dimmed to 0.6 (text stays above 3:1 in the light and dark themes), a faded node keeps its own 0.35. */
 .diagram.focus-on .fc-dim { opacity: 0.6; }
 .diagram.focus-on .fc-dim[data-faded] { opacity: 0.35; }
+/* The paler text colours would fall below 3:1 when dimmed, so dimmed text has the text colour. */
+.diagram.focus-on .fc-dim text:is(.f-subtext, .f-warn) { fill: var(--vscode-editor-foreground, #1f2328); }
+@media (forced-colors: active) { .diagram.focus-on .fc-dim { opacity: 1; } .diagram.focus-on .fc-dim[data-faded] { opacity: 0.35; } .diagram.focus-on g[data-node].fc-keep > :is(rect, ellipse, polygon), .diagram.focus-on g[data-edge].fc-keep > :is(polyline, path) { stroke-width: 4; } }
 /* The high contrast themes dim nothing: what is kept gets a thicker outline instead. */
 .vscode-high-contrast .diagram.focus-on .fc-dim, .vscode-high-contrast-light .diagram.focus-on .fc-dim { opacity: 1; }
 .vscode-high-contrast .diagram.focus-on .fc-dim[data-faded], .vscode-high-contrast-light .diagram.focus-on .fc-dim[data-faded] { opacity: 0.35; }

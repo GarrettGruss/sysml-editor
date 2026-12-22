@@ -168,6 +168,7 @@ const panels = new Panels({ palette: renderer.tools.palette, props: renderer.too
     for (const [side, b] of panelButtons) b.setAttribute("aria-pressed", String(!panels.hidden(side)));
     renderer.tools.dockNotice();
     refreshEmpty();
+    renderer.panelsChanged();
   },
   focusCanvas: () => renderer.svg.focus({ preventScroll: true }),
 });

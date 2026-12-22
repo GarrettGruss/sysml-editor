@@ -29,6 +29,14 @@ describe("focus on the selected element (#884)", () => {
     expect(k.edges.has("pc")).toBe(true);
     expect(k.nodes.has("c")).toBe(true);
   });
+  it("a selected node keeps what it holds, with the lines inside it; the lines that leave its parts are not its own", () => {
+    const nested: ViewModel = { ...vm, nodes: [...vm.nodes, n("a1", { parent: "a" }), n("a2", { parent: "a" })], edges: [...vm.edges, e("in", "a1", "a2"), e("out", "a1", "d")] };
+    const k = focusKept(nested, new Set(["a"]))!;
+    expect(k.nodes.has("a1") && k.nodes.has("a2") && k.edges.has("in")).toBe(true);
+    expect(k.edges.has("out") || k.nodes.has("d")).toBe(false);
+    // A part inside it keeps its owners, not its neighbours in them.
+    expect([...focusKept(nested, new Set(["a2"]))!.nodes].sort()).toEqual(["a", "a1", "a2", "frame"]);
+  });
   it("a sequence keeps the lifeline with its messages, their other ends and the context box", () => {
     const seq: ViewModel = { kind: "sequence", root: "I", descriptions: true, context: { id: "ctx", keyword: "«part»", label: "ctx" }, nodes: [n("l1", { shape: "lifeline" }), n("l2", { shape: "lifeline" }), n("l3", { shape: "lifeline" })], edges: [e("m1", "l1", "l2"), e("m2", "l2", "l3")] };
     const k = focusKept(seq, new Set(["l1"]))!;

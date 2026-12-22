@@ -10,7 +10,7 @@ import { centreOn, findKeyAction, findMatches, findStatus, stepMatch } from "../
 import { layoutDiagram, type ElkLike } from "../diagram/layout.js";
 import { applyNodeStyles, buildSvg, esc } from "../diagram/svg.js";
 import { applyFocusClasses, focusKept } from "../diagram/focus.js";
-import { isLowDetail, nameOverlays, titleSize, zoomBucket } from "../diagram/zoom-detail.js";
+import { clearDetail, drawDetail, isLowDetail, zoomBucket } from "../diagram/zoom-detail.js";
 import type { Details, Manifest } from "./data.js";
 import { markOutline, renderOutline } from "./outline.js";
 import { renderDetails } from "./details.js";
@@ -71,21 +71,11 @@ let detailOn = true, detailLow = false, detailBucket = NaN, focusOn = false;
 function updateDetail(): void {
   if (!drawing) return;
   const low = detailOn && isLowDetail(view.k, detailLow);
-  if (low !== detailLow) { detailLow = low; drawing.svg.classList.toggle("zd-low", low); detailBucket = NaN; if (!low) for (const g of drawing.svg.querySelectorAll(".zd-big")) g.remove(); }
+  if (low !== detailLow) { detailLow = low; drawing.svg.classList.toggle("zd-low", low); detailBucket = NaN; if (!low) clearDetail(drawing.svg); }
   if (!low || zoomBucket(view.k) === detailBucket) return;
   detailBucket = zoomBucket(view.k);
-  for (const g of drawing.svg.querySelectorAll(".zd-big")) g.remove();
-  const overlays = nameOverlays(drawing.vm, drawing.abs, view.k, measure);
-  for (const g of drawing.svg.querySelectorAll<SVGGElement>("g[data-node]")) {
-    const o = overlays.get(g.getAttribute("data-node") ?? "");
-    if (o) {
-      g.setAttribute("data-zd-on", "true");
-      // Parsed, not assigned as markup (the names are escaped by nameOverlay): as in renderMarkers.
-      const doc = new DOMParser().parseFromString(`<svg>${o}</svg>`, "text/html");
-      g.append(...[...(doc.querySelector("svg")?.childNodes ?? [])].map((n) => document.importNode(n, true)));
-    } else g.removeAttribute("data-zd-on");
-  }
-  drawing.svg.style.setProperty("--zd-title", `${titleSize(view.k).toFixed(1)}px`);
+  drawDetail(drawing.svg, drawing.vm, drawing.abs, view.k, measure, { marked: new Set(markers.map((m) => m.id)) });
+  if (!forced()) applyNodeStyles(drawing.svg);
 }
 
 function updateFocus(): void {
