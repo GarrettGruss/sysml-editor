@@ -208,7 +208,7 @@ package FlowRequirementsAndBehaviour {
         flow plan of InterfacesL1::CoreResult from core.planTransition to server.sendPlan { @Via { interfaceName = "serverCoreCalls"; } }
         flow planAnswer of InterfacesL1::LspReply from server.sendPlan to host.saveText { @Via { interfaceName = "languageServerProtocol"; } }
         first host.saveText then host.readBehaviour;
-        flow viewModel of InterfacesL1::DiagramViewModel from host.readBehaviour to page.placeLoops { @Via { interfaceName = "diagramPageMessages"; } }
+        flow viewModel of InterfacesL1::DiagramToDraw from host.readBehaviour to page.placeLoops { @Via { interfaceName = "diagramPageMessages"; } }
         first page.placeLoops then page.drawStates;
         first page.drawStates then done;
     }
@@ -249,7 +249,7 @@ package FlowRequirementsAndBehaviour {
         flow planAnswer of InterfacesL1::LspReply from server.sendPlan to host.saveText { @Via { interfaceName = "languageServerProtocol"; } }
         first host.saveText then host.readBehaviour;
         first host.readBehaviour then host.planLanes;
-        flow viewModel of InterfacesL1::DiagramViewModel from host.planLanes to page.drawLanes { @Via { interfaceName = "diagramPageMessages"; } }
+        flow viewModel of InterfacesL1::DiagramToDraw from host.planLanes to page.drawLanes { @Via { interfaceName = "diagramPageMessages"; } }
         first page.drawLanes then done;
     }
     #OperationalActivity use case def EditSequenceDiagram {
@@ -288,7 +288,7 @@ package FlowRequirementsAndBehaviour {
         flow plan of InterfacesL1::CoreResult from core.planMessage to server.sendPlan { @Via { interfaceName = "serverCoreCalls"; } }
         flow planAnswer of InterfacesL1::LspReply from server.sendPlan to host.saveText { @Via { interfaceName = "languageServerProtocol"; } }
         first host.saveText then host.readBehaviour;
-        flow viewModel of InterfacesL1::DiagramViewModel from host.readBehaviour to page.layOutSequence { @Via { interfaceName = "diagramPageMessages"; } }
+        flow viewModel of InterfacesL1::DiagramToDraw from host.readBehaviour to page.layOutSequence { @Via { interfaceName = "diagramPageMessages"; } }
         first page.layOutSequence then page.drawDiagram;
         first page.drawDiagram then done;
     }

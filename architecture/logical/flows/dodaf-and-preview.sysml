@@ -144,7 +144,7 @@ package FlowDodafAndPreview {
         flow diagramLink of InterfacesL1::DiagramLink from preview.resolveLink to host.buildView { @Via { interfaceName = "previewDiagramResolution"; } }
         flow resolvedDiagram of InterfacesL1::ResolvedDiagram from host.buildView to preview.keepResolved { @Via { interfaceName = "previewDiagramResolution"; } }
         first preview.keepResolved then preview.drawPreview;
-        flow viewModel of InterfacesL1::DiagramViewModel from preview.drawPreview to page.layOutNodes { @Via { interfaceName = "previewDrawing"; } }
+        flow viewModel of InterfacesL1::DiagramToDraw from preview.drawPreview to page.layOutNodes { @Via { interfaceName = "previewDrawing"; } }
         first page.layOutNodes then page.drawNodes;
         flow drawnDiagram of InterfacesL1::DrawnDiagram from page.drawNodes to preview.listAsText { @Via { interfaceName = "previewDrawing"; } }
         first preview.listAsText then done;

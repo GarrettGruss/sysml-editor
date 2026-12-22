@@ -43,7 +43,7 @@ package FlowDiagramAuthoring {
         first host.chooseRoot then host.makeDocument;
         first host.makeDocument then host.openEditor;
         first host.openEditor then host.buildView;
-        flow viewModel of InterfacesL1::DiagramViewModel from host.buildView to page.layOut {
+        flow viewModel of InterfacesL1::DiagramToDraw from host.buildView to page.layOut {
             @Via { interfaceName = "diagramPageMessages"; }
         }
         first page.layOut then page.draw;
@@ -99,10 +99,10 @@ package FlowDiagramAuthoring {
         if userOverwrites then host.serialise;
         else host.revertToDisk;
         first host.serialise then host.writeFile;
-        flow savedState of InterfacesL1::DiagramViewModel from host.writeFile to page.showSaved {
+        flow savedState of InterfacesL1::DiagramToDraw from host.writeFile to page.showSaved {
             @Via { interfaceName = "diagramPageMessages"; }
         }
-        flow reloadedState of InterfacesL1::DiagramViewModel from host.revertToDisk to page.showSaved {
+        flow reloadedState of InterfacesL1::DiagramToDraw from host.revertToDisk to page.showSaved {
             @Via { interfaceName = "diagramPageMessages"; }
         }
         first page.showSaved then done;
@@ -156,7 +156,7 @@ package FlowDiagramAuthoring {
         first host.applyLayout then host.recordUndo;
         first host.recordUndo then host.buildView;
         first host.dropStale then host.buildView;
-        flow viewModel of InterfacesL1::DiagramViewModel from host.buildView to page.drawDiagram {
+        flow viewModel of InterfacesL1::DiagramToDraw from host.buildView to page.drawDiagram {
             @Via { interfaceName = "diagramPageMessages"; }
         }
         first page.drawDiagram then done;
@@ -234,7 +234,7 @@ package FlowDiagramAuthoring {
         flow planAnswer of InterfacesL1::LspReply from server.sendPlan to host.saveText {
             @Via { interfaceName = "languageServerProtocol"; }
         }
-        flow viewModel of InterfacesL1::DiagramViewModel from host.saveText to page.drawDiagram {
+        flow viewModel of InterfacesL1::DiagramToDraw from host.saveText to page.drawDiagram {
             @Via { interfaceName = "diagramPageMessages"; }
         }
         first page.drawDiagram then done;
@@ -260,7 +260,7 @@ package FlowDiagramAuthoring {
         message planAnswer of InterfacesL1::LspReply from server to host {
             @Via { interfaceName = "languageServerProtocol"; }
         }
-        message viewModel of InterfacesL1::DiagramViewModel from host to page {
+        message viewModel of InterfacesL1::DiagramToDraw from host to page {
             @Via { interfaceName = "diagramPageMessages"; }
         }
     }
@@ -368,7 +368,7 @@ package FlowDiagramAuthoring {
         first start then host.manageGroups;
         first host.manageGroups then host.editGroups;
         first host.editGroups then host.buildView;
-        flow viewModel of InterfacesL1::DiagramViewModel from host.buildView to page.redraw {
+        flow viewModel of InterfacesL1::DiagramToDraw from host.buildView to page.redraw {
             @Via { interfaceName = "diagramPageMessages"; }
         }
         first page.redraw then page.replaceGroups;
@@ -430,7 +430,7 @@ package FlowDiagramAuthoring {
         else done;
         first host.makeDiagram then host.openDiagram;
         first host.openDiagram then host.sendPath;
-        flow pathAndMarks of InterfacesL1::DiagramViewModel from host.sendPath to page.showPath {
+        flow pathAndMarks of InterfacesL1::DiagramToDraw from host.sendPath to page.showPath {
             @Via { interfaceName = "diagramPageMessages"; }
         }
         first page.showPath then done;
@@ -508,7 +508,7 @@ package FlowDiagramAuthoring {
         decide diagramHasUnsavedEdits;
         if editorHasUnsavedChanges then host.showSummary;
         else page.layOut;
-        flow viewModel of InterfacesL1::DiagramViewModel from host.writeFiles to page.layOut {
+        flow viewModel of InterfacesL1::DiagramToDraw from host.writeFiles to page.layOut {
             @Via { interfaceName = "diagramPageMessages"; }
         }
         flow layoutResult of InterfacesL1::DiagramIntent from page.layOut to host.saveDiagram {
@@ -542,7 +542,7 @@ package FlowDiagramAuthoring {
         message buildPlan of InterfacesL1::LspReply from server to host {
             @Via { interfaceName = "languageServerProtocol"; }
         }
-        message viewModel of InterfacesL1::DiagramViewModel from host to page {
+        message viewModel of InterfacesL1::DiagramToDraw from host to page {
             @Via { interfaceName = "diagramPageMessages"; }
         }
         message layoutResult of InterfacesL1::DiagramIntent from page to host {
@@ -602,7 +602,7 @@ package FlowDiagramAuthoring {
         }
         first host.editModel then host.sayResult;
         first host.editLayout then host.sayResult;
-        flow announcement of InterfacesL1::DiagramViewModel from host.sayResult to page.speak {
+        flow announcement of InterfacesL1::DiagramToDraw from host.sayResult to page.speak {
             @Via { interfaceName = "diagramPageMessages"; }
         }
         first page.speak then done;
