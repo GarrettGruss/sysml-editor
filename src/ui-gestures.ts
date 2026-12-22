@@ -117,6 +117,14 @@ export type DiagramGesture =
   | { kind: "focusCanvas"; mouse: boolean }
   /** Type `query` into the find box (opened if needed; a query already there is kept, so the position continues) and press Enter `presses` times (default 0). */
   | { kind: "find"; query: string; presses?: number }
+  /**
+   * Drill-down (D189), as the user does it: Open Inside the node `id` (the menu item), Go Up (the button), a level of the path above the canvas by
+   * its label, the marker of the node `id`. The host does the rest; what is open afterwards is in the result.
+   */
+  | { kind: "openInside"; id: string }
+  | { kind: "goUp" }
+  | { kind: "breadcrumb"; label: string }
+  | { kind: "marker"; id: string }
   | { kind: "flush" };
 
 /** Gestures in the requirements editor, replayed as DOM events. */

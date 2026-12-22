@@ -83,9 +83,10 @@ Each write tool call is one edit, applied without an approval prompt:
   The tab shows as modified, the editor updates at once, and the user can undo it (Ctrl+Z) or save it. `sysml_read_diagram` of an
   open diagram describes the in-memory content, including unsaved changes (`open` and `unsaved` in the result say so).
   `sysml_layout_diagram` runs the same code path as the Auto-layout command.
-- **The diagram is not open**: the change is written to the `.sysmld` file. `sysml_layout_diagram` cannot compute a layout
-  without the editor, so for a closed diagram it clears the stored positions and routes in the file; the layout is
-  computed the next time the diagram is opened or rendered. Without VS Code (the `sysml` CLI or `sysml mcp` alone) there is
+- **The diagram is not open**: the change is written to the `.sysmld` file. `sysml_layout_diagram` lays the
+  diagram out in a temporary panel, by the same rules as an open one, and saves positions, sizes and routes. The better of the
+  saved and the new layout is kept (`force` takes the new one). The editor cannot undo that write; version control has the
+  earlier file. It is the only call that saves a layout: a model edit never does. Without VS Code (the `sysml` CLI or `sysml mcp` alone) there is
   no layout engine, so `sysml_layout_diagram` refuses with a message saying so and changes nothing.
 - `sysml_create_diagram` always writes a new file. Without `path` it goes beside the root's source file under the root's name
   (a library element or a source outside the workspace uses the first workspace folder) and never overwrites: a taken name gets a number.
@@ -176,8 +177,8 @@ off, every UI tool refuses and says which setting to change, and `sysml_ui_state
 | --- | --- |
 | `sysml_ui_command` | Run an allowlisted command: any `sysml.*` command, undo, redo, save, save all, back, forward. Returns when it finishes or opens a prompt. |
 | `sysml_ui_answer` | Answer an open prompt (pick, picks, text, confirm, save path, cancel). Unanswered prompts time out as cancelled. |
-| `sysml_ui_state` | Active editor and dirty flag, diagram selections, open menus, undo and redo labels, user messages (drained on read), open prompts, navigation history, clipboard kind. |
-| `sysml_ui_diagram` | Replay a gesture in a diagram (the node menu action `nodeStyle`, and the commands `sysml.diagram.setFrame`, `sysml.diagram.setBanner` and `sysml.diagram.styleNodes` run through `sysml_ui_command`; select, drag, keys, context menu and click by label, palette and palette search, legend, snap and helper-line toggles, drag with drop feedback, connect, inline edit, ...) and observe nodes, menu, legend, palette, drop feedback, clipboard. |
+| `sysml_ui_state` | Active editor and dirty flag, diagram selections, open menus, undo and redo labels, user messages (drained on read), open prompts, navigation history of the requirements editor, the path, Go Up and unsaved state of each open diagram, clipboard kind. |
+| `sysml_ui_diagram` | Replay a gesture in a diagram (`openInside`, `goUp`, `breadcrumb` and `marker` drill down and up: the result names the diagram that is open afterwards, its path, whether it is unsaved, the nodes with a marker and any open chooser; the node menu action `nodeStyle`, and the commands `sysml.diagram.setFrame`, `sysml.diagram.setBanner` and `sysml.diagram.styleNodes` run through `sysml_ui_command`; select, drag, keys, context menu and click by label, palette and palette search, legend, snap and helper-line toggles, drag with drop feedback, connect, inline edit, ...) and observe nodes, menu, legend, palette, drop feedback, clipboard. |
 | `sysml_ui_requirements` | Open a view (table, matrix, document), click, type, drag a section in the contents, export the matrix, observe. |
 | `sysml_ui_tree` | List, select one node, collapse all, and run the tree commands a node offers. Selecting several nodes is refused (the tree API cannot). |
 | `sysml_ui_screenshot` | A PNG of a diagram or requirements webview (only that webview, never the screen). |

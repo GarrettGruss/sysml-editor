@@ -53,8 +53,8 @@ export interface EdgePoints {
 /** User edits from the webview. Each one is a single undoable edit of the diagram file only. */
 export type DiagramEdit =
   /** `routes` and `drop`: the stored routes of lines at the moved or resized nodes, adjusted by the webview (or to be removed), in the same edit. */
-  | { kind: "layout"; label: "Move" | "Resize" | "Nudge" | "Align"; boxes: BoxPatch[]; routes?: EdgePoints[]; drop?: string[]; /** Nodes pinned in the same edit (a Ctrl drag, D144). */ pin?: string[] }
-  | { kind: "autoLayout"; boxes: NodeBox[]; edges: EdgePoints[] }
+  | { kind: "layout"; label: "Move" | "Resize" | "Nudge" | "Align"; boxes: BoxPatch[]; routes?: EdgePoints[]; drop?: string[]; /** Nodes pinned in the same edit (a Ctrl drag, D144). */ pin?: string[]; /** Of `boxes`, the nodes the user placed (D217); the others only followed (a container that grew). */ placed?: string[] }
+  | { kind: "autoLayout"; boxes: NodeBox[]; edges: EdgePoints[]; /** The bar of the layout as drawn (D217). */ bar?: BarSummary; /** Nodes placed by hand that this layout placed anew: they lose their mark (D217). */ replaced?: string[] }
   /** The per-diagram style (D35): show or hide the descriptions (first `doc`) on the nodes. Layout only; the `.sysml` text is untouched. */
   | { kind: "style"; descriptions?: boolean; /** The legend of the kinds drawn (D49). */ legend?: boolean; containment?: boolean; /** Layout direction (D71). */ layoutDirection?: "down" | "right" | "left" | "up"; /** Quick handles on or off (#680). */ quickHandles?: boolean; /** Draw the owner of a Sequence View as its context (#788). */ sequenceContext?: boolean }
   /** Show or hide compartments of one node (D49); `hidden` lists the titles that are hidden. Diagram style only. */
@@ -108,6 +108,8 @@ export type ModelIntent =
   | { kind: "rename"; id: string; name: string }
   | { kind: "setProperties"; id: string; changes: PropertyChanges }
   | { kind: "goToDefinition"; id: string }
+  /** "Shown In…" for node `id`: the same list as in the model tree (D184). */
+  | { kind: "shownIn"; id: string }
   /** Nest by dropping (D33): move the declaration of node `id` into the element of node `targetId` (the diagram's root when absent). */
   | { kind: "nest"; id: string; targetId?: string };
 
@@ -117,9 +119,13 @@ export type { ConnectRelation, NodeCommand };
 
 
 export type AlignCommand = "alignLeft" | "alignRight" | "alignTop" | "alignBottom" | "alignCenter" | "alignMiddle" | "distributeHorizontal" | "distributeVertical" | "arrangeRow" | "arrangeColumn" | "arrangeGrid" | "sameWidth" | "sameHeight" | "sameSize";
+/** The bar problems of a drawn diagram (webview `bar.ts`), and the area it covers. */
+export interface BarSummary { meetsBar: boolean; crossings: number; problems: { code: string; /** How many there are; `items` names the first 10. */ count: number; items: string[]; message: string }[]; width: number; height: number }
+
 export type DiagramCommand = "autoLayout" | "fit" | "zoomIn" | "zoomOut" | "selectAll" | "toggleSnap" | "toggleHelperLines" | AlignCommand;
 
-export type TestGesture = DiagramGesture;
+/** `relationRow`: click the row of Connected to or Flows in Properties with this text (integration tests only). */
+export type TestGesture = DiagramGesture | { kind: "relationRow"; text: string };
 
 export type HostToWebview =
   /** `generation` is the document generation (bumped by every load); the webview echoes it in its edits so stale ones can be dropped. */
@@ -129,10 +135,21 @@ export type HostToWebview =
   | { type: "exportPng"; requestId: number; theme: PngTheme; /** The SVG text of the whole diagram instead of a PNG (`pngResult.svg`). */ svg?: boolean; /** Cap on the image width in px (default 1600). */ maxWidth?: number; /** Test artifact: the editor window with the palette and properties panel drawn from the live DOM, in the editor's own theme. */ panels?: boolean }
   | { type: "getMetrics"; requestId: number }
   /** `whole`: Auto-layout lays out the whole diagram even when nodes are selected (the agent tool). */
-  | { type: "command"; name: DiagramCommand; whole?: boolean }
+  | { type: "command"; name: DiagramCommand; whole?: boolean; /** With `whole`: nodes placed by hand keep their box (D217). */ keepPlaced?: boolean }
   /** The host cleared its hover state: the webview reports its next hover even when it is unchanged. */
   | { type: "resetHover" }
-  | { type: "select"; ids: string[] }
+  /**
+   * Select nodes. `reveal`: scroll them into view with the smallest pan (no edit, nothing becomes dirty); with no `ids` the whole drawing is
+   * fitted instead (Go Up when the node is no longer shown, D186). `focus`: the canvas gets keyboard focus afterwards.
+   */
+  | { type: "select"; ids: string[]; reveal?: boolean; focus?: boolean }
+  /**
+   * Drill-down state of this panel (D185, D187), sent after the first drawing and whenever diagram files, open diagrams or the model change.
+   * Not part of `render`: finding it reads every diagram file once and the drawing must not wait for that.
+   */
+  | ({ type: "inside" } & InsideState)
+  /** What Properties lists for the selection `node` (absent: nothing selected, the diagram itself); the groups are left out when empty (D188). */
+  | ({ type: "relations" } & RelationsState)
   | { type: "testGesture"; requestId: number; gesture: TestGesture }
   /** The tutor: spotlight a node (id) or a selector with a callout; answered with a `gestureResult` (error when the target is missing). `text` is plain text. */
   | { type: "highlight"; requestId: number; node?: string; selector?: string; text: string }
@@ -224,7 +241,7 @@ export interface DiagramMetrics {
   /** The text in the palette search field (the palette lists only the tools that match it). */
   paletteSearch: string;
   tool?: string;
-  properties: { visible: boolean; id?: string; kind?: string; qualifiedName?: string; fields: Record<string, { value: string; disabled: boolean }>; note?: string };
+  properties: { visible: boolean; id?: string; kind?: string; qualifiedName?: string; fields: Record<string, { value: string; disabled: boolean }>; note?: string; /** Inside, Connected to and Flows as listed now: the group title and the text of each row (D188). */ relations?: { title: string; rows: string[] }[] };
   /** Lines selected with a modifier click or a lasso, besides the one a plain click selects (which is in `selected`). */
   selectedLines?: string[];
   /** An inline name editor is open. */
@@ -270,14 +287,71 @@ export interface DiagramMetrics {
   nodeFills: Record<string, string>;
 }
 
+/** What the strip, the markers and the node menu need to know (D185, D187). Sent per panel, as the origin belongs to the editor group. */
+export interface InsideState {
+  /** Ids of the nodes whose element has a diagram of its own or its definition's (Open Inside opens one): they get a marker. */
+  markers: string[];
+  /** The path above the canvas, outermost first; the last level is the open diagram (never a button). */
+  path: PathLevelState[];
+  /** Whether Go Up has a parent diagram. */
+  canGoUp: boolean;
+  /** The diagram has never been saved (D183): show the notice with Save. */
+  unsaved: boolean;
+}
+
+/** One row of Connected to or Flows: the other end, the connector or flow, and where the other end is. */
+export interface RelationRow {
+  name: string;
+  qualifiedName: string;
+  /** The connector or flow, by name. */
+  via?: string;
+  /** The other end is not on the diagram. */
+  outside: boolean;
+  /** The node of the other end when it is on the diagram. */
+  id?: string;
+  /** Not on the diagram and nested (`hq.desk`): the outer part, which a diagram may show instead. */
+  within?: string;
+}
+
+export interface RelationGroup { kind: "connection" | "flow"; title: string; rows: RelationRow[] }
+
+/** What Properties lists under Inside, Connected to and Flows (D188). */
+export interface RelationsState {
+  /** The selected node; absent for the diagram itself. */
+  node?: string;
+  /** What Open Inside would do, for a selected node. */
+  inside?: string;
+  groups: RelationGroup[];
+}
+
+/** One level of the path. `button`: activating it sends `openLevel` with its index in `path`. */
+export interface PathLevelState {
+  label: string;
+  button: boolean;
+  /** Qualified name of the level's element, when it has one. */
+  qualifiedName?: string;
+}
+
 export type WebviewToHost =
   | { type: "ready" }
+  /**
+   * Open Inside for the node `id` (absent: the single selected node), as Enter, the node menu, the strip button and the marker do (D184).
+   * Go Up does what Shift+Enter does. `openLevel` activates level `index` of the last `inside.path`. The host does the same as the commands
+   * `sysml.diagram.openInside` and `sysml.diagram.goUp`; the webview applies the guards of D184 (focus, selection, repeat) before sending.
+   */
+  | { type: "openInside"; id?: string }
+  | { type: "goUp" }
+  /** The Save button of the unsaved notice: the normal save of this diagram (D183). */
+  | { type: "saveDiagram" }
+  | { type: "openLevel"; index: number }
+  /** A row of Connected to or Flows whose other end is not on the diagram: open a diagram that shows it, selected (D188). */
+  | { type: "openRelation"; qualifiedName: string; within?: string }
   /** The first drawing is done: layout and render times in ms (webview clock). */
   | { type: "rendered"; layoutMs: number; renderMs: number }
   /** Positions the webview computed for nodes that had none (relative to the parent node), and routes for edges. */
   | { type: "layoutChanged"; nodes: NodeBox[]; edges: EdgePoints[] }
   /** The line crossings of the drawing after a layout or render (D148): the lint reads them; the host routes nothing. */
-  | { type: "crossings"; edgeCrossings: number; pairs: CrossingPair[]; intents?: IntentFailureReport[] }
+  | { type: "crossings"; edgeCrossings: number; pairs: CrossingPair[]; intents?: IntentFailureReport[]; /** The bar of the drawing (D217). */ bar?: BarSummary }
   /** `generation` is that of the last render the edit was made on. */
   | { type: "edit"; edit: DiagramEdit; generation?: number }
   | { type: "selection"; ids: string[] }

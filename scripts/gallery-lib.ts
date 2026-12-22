@@ -41,6 +41,7 @@ async function copyTo(from: string, to: string): Promise<void> {
 export async function galleryAdd(version: string, caseName: string, runDir: string, reportPath: string, root = GALLERY_ROOT): Promise<string> {
   if (!/^v?\d+\.\d+\.\d+$/.test(version)) throw new Error(`version must look like 0.9.0 or v0.9.0, got ${version}`);
   if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(caseName)) throw new Error(`invalid case name ${caseName}`);
+  if (caseName === "viewer") throw new Error("a case cannot be called viewer: <version>/viewer/ holds the diagram viewer");
   if (!existsSync(reportPath)) throw new Error(`report not found: ${reportPath}`);
   const docDir = join(runDir, "docs", "dodaf");
   const docName = existsSync(docDir) ? (await readdir(docDir)).filter((n) => n.endsWith(".md")).sort()[0] : undefined;

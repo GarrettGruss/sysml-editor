@@ -3,7 +3,8 @@
  * what they report to the test API. The panels only collect user input; the host runs the model edit.
  */
 import { CONNECT_TOOLS, paletteFor, type PaletteItem } from "../../diagram/palette.js";
-import type { ConnectRelation, ModelIntent, PropertyChanges } from "../../diagram/protocol.js";
+import type { ConnectRelation, ModelIntent, PropertyChanges, RelationRow, RelationsState } from "../../diagram/protocol.js";
+import { renderRelations } from "./relations.js";
 import type { ViewModel, VmEdge, VmNode } from "../../diagram/view-model.js";
 
 type Relation = ConnectRelation;
@@ -31,6 +32,8 @@ export interface ToolsHost {
   toggleSequenceContext(show: boolean): void;
   /** The frame title, kind or legend, or the banner, changed in Properties (empty text removes it). */
   onFrameText(part: "title" | "kind" | "legend" | "banner", text: string): void;
+  /** A row of Connected to or Flows was activated (D188). */
+  onRelation(row: RelationRow): void;
 }
 
 export interface PropertiesState {
@@ -41,6 +44,8 @@ export interface PropertiesState {
   qualifiedName?: string;
   fields: Record<string, { value: string; disabled: boolean }>;
   note?: string;
+  /** Inside, Connected to and Flows as listed now. */
+  relations?: { title: string; rows: string[] }[];
 }
 
 const FIELDS: { field: Field; label: string; multiline?: boolean }[] = [
@@ -58,6 +63,16 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
   return e;
 }
 
+/** Why an element cannot be edited from this diagram. `definitionOf`: an inherited node, whose refusal offers "Go to Definition". */
+export function refusal(n: VmNode | undefined, what: string, none: string): { text: string; definitionOf?: string } {
+  if (!n?.resolved) return { text: `An unresolved item cannot be ${what}.` };
+  const l = n.props?.locked;
+  if (l === "inherited") return { text: `'${n.props?.name ?? n.label}' is inherited from ${n.inherited?.from ?? "its definition"} and cannot be ${what} here. Change it in the definition.`, definitionOf: n.id };
+  if (l === "library") return { text: "Standard library content is read-only." };
+  if (l === "readonly") return { text: n.props?.lockedReason ?? "This element's file cannot be edited." };
+  return { text: none };
+}
+
 export class Tools {
   readonly palette = el("div", "palette");
   readonly props = el("div", "props");
@@ -71,6 +86,10 @@ export class Tools {
   private readonly body = el("div", "props-body");
   private readonly noticeLine = el("div", "props-notice");
   private suggestSeq = 0;
+  /** What the host last said about the selection (D188); drawn only while it is about what the panel shows. */
+  private relations?: RelationsState;
+  /** The panel shows the diagram's own Properties (nothing selected). */
+  private diagramShown = false;
   private buttons: HTMLButtonElement[] = [];
   /** The palette search (D111): filters the tools by name as the user types. */
   private readonly searchInput = el("input", "palette-search");
@@ -204,14 +223,42 @@ export class Tools {
   private showNothing(message: string): void {
     this.shown = undefined;
     this.shownEdge = undefined;
+    this.diagramShown = false;
     this.inputs.clear();
     this.body.replaceChildren(el("p", "props-hint", message));
   }
 
+  /** The host's answer for a selection: Inside, Connected to and Flows (D188). */
+  setRelations(state: RelationsState): void {
+    this.relations = state;
+    this.showRelations();
+  }
+
+  /** The row the keyboard focus is on: a new drawing or answer for the same selection (the model changed) keeps it there. */
+  private focusedRow(): string | undefined {
+    return this.body.querySelector(".props-relations :focus")?.textContent ?? undefined;
+  }
+
+  /** Draws the groups under the rows when they are about what the panel shows now; a stale answer is not drawn. */
+  private showRelations(focused = this.focusedRow()): void {
+    this.body.querySelectorAll(".props-relations").forEach((n) => n.remove());
+    const r = this.relations;
+    if (!r) return;
+    const current = this.shown ? this.shown.id : this.diagramShown && !this.shownEdge ? undefined : null;
+    if (current === null || r.node !== current) return;
+    const box = renderRelations(r, (row) => this.cb.onRelation(row));
+    if (!box) return;
+    this.body.append(box);
+    if (focused !== undefined) [...box.querySelectorAll("button")].find((b) => b.textContent === focused)?.focus({ preventScroll: true });
+  }
+
   /** Nothing selected: the diagram's own Properties, with its Editing section (issue 680 mockup). */
   showDiagram(vm: ViewModel): void {
+    const focused = this.focusedRow();
     this.showNothing("Select one element to edit its properties.");
+    this.diagramShown = true;
     this.body.append(...this.editingSection(vm));
+    this.showRelations(focused);
   }
 
   /** The Editing section of the diagram's Properties: "Show quick handles" (per diagram, default on; issue 680). */
@@ -232,6 +279,7 @@ export class Tools {
   /** Show an edge: a transition's trigger, guard and effect are text fields; other edges show what they are. */
   setEdgeSelection(edge: VmEdge | undefined): void {
     this.shown = undefined;
+    this.diagramShown = false;
     this.inputs.clear();
     this.shownEdge = edge;
     if (!edge) return this.showNothing("Select one element to edit its properties.");
@@ -283,6 +331,7 @@ export class Tools {
   /** Show the fields of the selected frame, legend or banner. */
   setFrameSelection(vm: ViewModel, part: FramePart): void {
     this.shown = undefined;
+    this.diagramShown = false;
     this.shownEdge = undefined;
     this.inputs.clear();
     const rows: HTMLElement[] = [];
@@ -323,7 +372,9 @@ export class Tools {
     const keepFocus = this.props.contains(document.activeElement) && ids.length === 1 && this.shown?.id === ids[0];
     if (vm && ids.length === 0) return this.showDiagram(vm);
     if (!vm || ids.length !== 1) return this.showNothing(ids.length > 1 ? "Select a single element to edit its properties." : "Select one element to edit its properties.");
-    const node = vm.nodes.find((n) => n.id === ids[0]);
+    // A Sequence View's context box is the root element, not a node (#833).
+    const ctx = vm.context?.id === ids[0] ? vm.context : undefined;
+    const node: VmNode | undefined = ctx ? { id: ctx.id, shape: "definition", label: ctx.label, resolved: true, ...(ctx.props ? { props: ctx.props } : {}) } : vm.nodes.find((n) => n.id === ids[0]);
     if (!node) return this.showNothing("Select one element to edit its properties.");
     if (keepFocus && this.shown && JSON.stringify(this.shown.props) === JSON.stringify(node.props)) {
       this.shown = node;
@@ -401,6 +452,7 @@ export class Tools {
       }
     }
     this.body.replaceChildren(...rows);
+    this.showRelations();
   }
 
   private commit(node: VmNode, field: Field, value: string, original: string): void {
@@ -425,6 +477,17 @@ export class Tools {
     this.noticeLine.hidden = message === "";
   }
 
+  /** A refused edit, with "Go to Definition" for an inherited element, as a refused delete offers it. */
+  refuse(r: { text: string; definitionOf?: string }): void {
+    this.notice(r.text);
+    const id = r.definitionOf;
+    if (id === undefined) return;
+    const b = el("button", "props-goto", "Go to Definition");
+    b.type = "button";
+    b.addEventListener("click", () => this.cb.onModel({ kind: "goToDefinition", id }));
+    this.noticeLine.append(" ", b);
+  }
+
   // ---- test API ----------------------------------------------------------------------------
 
   setField(field: Field | TransitionField | "title" | "kind" | "legend" | "banner", value: string): void {
@@ -440,11 +503,15 @@ export class Tools {
     for (const [k, i] of this.inputs) fields[k] = { value: i.value, disabled: i.disabled };
     const note = this.body.querySelector(".props-reason")?.textContent ?? undefined;
     const p = this.shown?.props;
+    const relations = [...this.body.querySelectorAll(".props-relations h3")].map((h) => {
+      const next = h.nextElementSibling;
+      return { title: h.textContent ?? "", rows: next?.tagName === "UL" ? [...next.querySelectorAll("button")].map((b) => b.textContent ?? "") : [next?.textContent ?? ""] };
+    });
     return {
       palette: this.buttons.filter((b) => !b.hidden).map((b) => b.textContent ?? ""),
       paletteSearch: this.searchInput.value,
       tool: this.tool?.kind === "add" ? this.tool.item.kind : this.tool?.kind,
-      properties: { visible: !!this.shown || !!this.shownEdge, ...(this.shown ? { id: this.shown.id } : this.shownEdge ? { id: this.shownEdge.id, kind: this.shownEdge.elementKind ?? this.shownEdge.style } : {}), ...(p ? { kind: p.kind } : {}), ...(p?.qualifiedName !== undefined ? { qualifiedName: p.qualifiedName } : {}), fields, ...(note ? { note } : {}) },
+      properties: { visible: !!this.shown || !!this.shownEdge, ...(this.shown ? { id: this.shown.id } : this.shownEdge ? { id: this.shownEdge.id, kind: this.shownEdge.elementKind ?? this.shownEdge.style } : {}), ...(p ? { kind: p.kind } : {}), ...(p?.qualifiedName !== undefined ? { qualifiedName: p.qualifiedName } : {}), fields, ...(note ? { note } : {}), ...(relations.length ? { relations } : {}) },
     };
   }
 }

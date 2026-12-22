@@ -103,11 +103,14 @@ export function drillContext(files: DiagramFileIndex, index: ModelReader, source
       const doc = open.get(uri) ?? files.get(uri);
       if (!doc) return undefined;
       const opts = { sourceOf: sourceOf(uri), diagramUri: uri };
+      // The markers ask for every node of a large diagram: found by id, not by a search each.
+      let byId: Map<string, DiagramDocument["nodes"][number]> | undefined;
       return {
         doc,
         root: resolveReference({ ref: doc.root }, doc, index, opts),
         elementOf: (id) => {
-          const node = doc.nodes.find((n) => n.id === id);
+          byId ??= new Map(doc.nodes.map((n) => [n.id, n]));
+          const node = byId.get(id);
           return node && resolveReference(node, doc, index, opts);
         },
       };

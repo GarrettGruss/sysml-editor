@@ -15,6 +15,7 @@ package StructureCore {
         port fromCli : ~ModelPort;
         port fromEditPlanner : ~ModelPort;
         port fromModelIndex : ~ModelPort;
+        port fromSourceFormatter : ~ModelPort;
         port fromSyntaxTreeParser : ~ModelPort;
     }
     #System part def SyntaxTreeParser {
@@ -26,17 +27,20 @@ package StructureCore {
         port fromEditPlanner : ~ModelPort;
         port fromModelIndex : ~ModelPort;
         port fromPhysicalModeler : ~ModelPort;
+        port fromSourceFormatter : ~ModelPort;
         port toLexer : ModelPort;
     }
     #System part def SourceFormatter {
-        doc /* Crate root of sysml-core with the shared Position, Severity and Diagnostic types and the placeholder formatter format_stub, which returns its input unchanged; sysml format calls it.
-            Code: crates/sysml-core/src/lib.rs. */
+        doc /* Crate root of sysml-core with the shared Position, Severity and Diagnostic types and the formatter format_text (layout rules, comments, safety check) and the placeholder format_stub, which sysml format still calls.
+            Code: crates/sysml-core/src/lib.rs; crates/sysml-core/src/format/*.rs. */
         perform action format : FormatSource;
         port fromCli : ~ModelPort;
         port fromLanguageServer : ~ModelPort;
         port fromPhysicalModeler : ~ModelPort;
+        port toLexer : ModelPort;
         port toManifestLoader : ModelPort;
         port toProjectArchive : ModelPort;
+        port toSyntaxTreeParser : ModelPort;
         port toWorkspaceEngine : ModelPort;
     }
 

@@ -6,7 +6,7 @@ import type { Element } from "./types.js";
 import type { ModelReader } from "./reader.js";
 import { inheritedMembers, supertypesOf } from "./inherited.js";
 
-const PREFIX = /^(?:(?:public|private|protected|abstract|variation|variant|ref|readonly|derived|end|individual|in|out|inout)\s+)*/;
+const PREFIX = /^(?:(?:public|private|protected|abstract|variation|variant|ref|readonly|derived|end|individual|timeslice|snapshot|in|out|inout)\s+)*/;
 
 /** The modifier words written before the declaration's kind (`variation`, `variant`, `abstract`, ...). */
 export function leadingWords(index: ModelReader, el: Element): string[] {
@@ -14,7 +14,7 @@ export function leadingWords(index: ModelReader, el: Element): string[] {
   if (text === undefined) return [];
   const s = el.range.start.offset;
   // `variant` (and `abstract`) may be written before the element's own range starts.
-  const before = /(?:\b(?:variant|variation|abstract)\s+)+$/.exec(text.slice(Math.max(0, s - 60), s));
+  const before = /(?:\b(?:variant|variation|abstract|individual|timeslice|snapshot)\s+)+$/.exec(text.slice(Math.max(0, s - 60), s));
   const m = PREFIX.exec(text.slice(s, s + 200));
   return [before?.[0], m?.[0]].flatMap((x) => (x && x.trim() !== "" ? x.trim().split(/\s+/) : []));
 }
@@ -27,6 +27,14 @@ export const variantName = (el: Element): string | undefined => el.name ?? (el.k
 
 /** A `variant part a;` or `variant a;` member of a variation. */
 export const isVariant = (index: ModelReader, el: Element): boolean => el.kind === "variant" || leadingWords(index, el).includes("variant");
+
+/** `timeslice` or `snapshot` for a portion of an occurrence: `timeslice t;` has that kind, `timeslice part t;` has the kind `part`. */
+export const portionOf = (index: ModelReader, el: Element): "timeslice" | "snapshot" | undefined => {
+  if (el.kind === "timeslice" || el.kind === "snapshot") return el.kind;
+  if (!el.isUsage) return undefined;
+  const words = leadingWords(index, el);
+  return words.includes("timeslice") ? "timeslice" : words.includes("snapshot") ? "snapshot" : undefined;
+};
 
 /** The variants a variation point offers: its own `variant` members, or those of the variation definition that types it. */
 export function variantsOf(index: ModelReader, variation: Element, seen = new Set<Element>()): Element[] {

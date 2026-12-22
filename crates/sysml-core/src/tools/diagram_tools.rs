@@ -291,6 +291,10 @@ pub(super) fn diagram_paths(ctx: &ToolContext) -> Vec<String> {
     files(ctx).into_iter().map(|f| f.path).collect()
 }
 
+/// Said of a version 2 file (written by `sysml diagram migrate`): the editor reads version 1 only.
+/// The same words as `parseDiagram` in `src/shared/diagram-format.ts`.
+const VERSION_2_MESSAGE: &str = "Version 2 diagram (written by `sysml diagram migrate`): the editor cannot open it yet. Run `sysml diagram migrate --to 1 FILE` to write version 1 again, or restore the .v1.bak file next to it.";
+
 /// Why a file is not a readable diagram, as `$.path message`.
 fn problem_of(text: &str) -> String {
     let t = text.strip_prefix('\u{feff}').unwrap_or(text);
@@ -298,6 +302,7 @@ fn problem_of(text: &str) -> String {
         Err(e) => format!("$ Not valid JSON: {e}"),
         Ok(v) => match v.get("version") {
             None => "$.version Missing required field".into(),
+            Some(x) if x.as_u64() == Some(2) => format!("$.version {VERSION_2_MESSAGE}"),
             Some(x) if x.as_u64() != Some(1) => {
                 format!("$.version Unsupported version {x} (expected 1)")
             }
@@ -1030,6 +1035,19 @@ fn read(ctx: &ToolContext, a: &Value) -> Handled {
     let lines = line_ids(ctx, &f.uri, &doc);
     let derived = super::diagram_model::derived_edges(ctx, &f.uri, &doc, &known);
     let pins = super::diagram_model::pin_nodes(ctx, &doc, &resolve_diagram(ctx, &f, &doc));
+    // A Sequence View's root node is drawn as the context box: selectable, not a node to move or remove (#833).
+    let context = (doc["kind"] == "sequence")
+        .then(|| {
+            let res = resolve_diagram(ctx, &f, &doc);
+            let rv = crate::resolve::Resolver::new(&ctx.project.ws);
+            super::diagram_model::view_model(ctx, &rv, &doc, &res).context
+        })
+        .flatten();
+    if let (Some(c), Some(Value::Array(nodes))) = (context, out.get_mut("nodes")) {
+        if let Some(Value::Object(o)) = nodes.iter_mut().find(|n| n["id"].as_str() == Some(&c)) {
+            o.insert("context".into(), json!(true));
+        }
+    }
     if let Some(Value::Array(nodes)) = out.get_mut("nodes") {
         for (id, derived, attached, el) in pins {
             if derived {
@@ -1103,10 +1121,11 @@ fn saved_crossings(doc: &Value, lines: &HashSet<String>) -> Value {
         .filter_map(|e| Some((e["id"].as_str()?.to_string(), pts(e))))
         .filter(|(_, p)| p.len() >= 2)
         .collect();
+    // A saved route of a line the model no longer derives is not drawn, so it crosses nothing.
     if let Some(de) = doc.get("derivedEdges").and_then(Value::as_object) {
         for (id, l) in de {
             let p = pts(l);
-            if p.len() >= 2 {
+            if p.len() >= 2 && lines.contains(id) {
                 routes.push((id.clone(), p));
             }
         }

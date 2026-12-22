@@ -152,6 +152,25 @@ pub struct Library {
     pub standard: bool,
 }
 
+/// How `sysml check` reports files whose layout differs from `sysml fmt` (D239).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum FormatCheck {
+    /// A hint, which changes no exit code (the default).
+    #[default]
+    Hint,
+    Warn,
+    Error,
+    Off,
+}
+
+/// The optional `[format]` table (D237, D239).
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct FormatConfig {
+    /// One indent level: `"\t"` or 1 to 8 spaces. `None`: the unit the file already uses.
+    pub indent: Option<String>,
+    pub check: FormatCheck,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Manifest {
     pub project: ProjectInfo,
@@ -159,6 +178,7 @@ pub struct Manifest {
     /// In file order.
     pub dependencies: Vec<Dependency>,
     pub library: Library,
+    pub format: FormatConfig,
 }
 
 /// Result of parsing: the manifest when valid, plus all diagnostics (errors and warnings).
@@ -229,7 +249,14 @@ pub fn is_valid_project_name(name: &str) -> bool {
         && cs.all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || matches!(c, '.' | '_' | '-'))
 }
 
-const TOP_KEYS: &[&str] = &["project", "scope", "dependencies", "library", "physical"];
+const TOP_KEYS: &[&str] = &[
+    "project",
+    "scope",
+    "dependencies",
+    "library",
+    "physical",
+    "format",
+];
 const PROJECT_KEYS: &[&str] = &[
     "name",
     "version",
@@ -242,6 +269,7 @@ const PROJECT_KEYS: &[&str] = &[
 const SCOPE_KEYS: &[&str] = &["include", "exclude"];
 const DEP_KEYS: &[&str] = &["version", "path"];
 const LIBRARY_KEYS: &[&str] = &["standard"];
+const FORMAT_KEYS: &[&str] = &["indent", "check"];
 
 struct Ctx<'a> {
     lines: &'a Lines,
@@ -449,6 +477,36 @@ pub fn parse_manifest(text: &str) -> ManifestParse {
         }
     }
 
+    // [format]
+    let mut format = FormatConfig::default();
+    if let Some(t) = cx.table(root, "format") {
+        cx.unknown_keys(t, FORMAT_KEYS, "format");
+        if let Some(item) = t.get("indent") {
+            match (item.as_integer(), item.as_str()) {
+                (Some(n), _) if (1..=8).contains(&n) => {
+                    format.indent = Some(" ".repeat(n as usize))
+                }
+                (_, Some("tab")) => format.indent = Some("\t".into()),
+                _ => cx.error(
+                    item.span(),
+                    "`indent` in [format] must be a number from 1 to 8 or \"tab\"".into(),
+                ),
+            }
+        }
+        if let Some(item) = t.get("check") {
+            match item.as_str() {
+                Some("hint") => {}
+                Some("warn") => format.check = FormatCheck::Warn,
+                Some("error") => format.check = FormatCheck::Error,
+                Some("off") => format.check = FormatCheck::Off,
+                _ => cx.error(
+                    item.span(),
+                    "`check` in [format] must be \"hint\", \"warn\", \"error\" or \"off\"".into(),
+                ),
+            }
+        }
+    }
+
     // [dependencies]
     let mut dependencies = Vec::new();
     if let Some(t) = cx.table(root, "dependencies") {
@@ -534,6 +592,7 @@ pub fn parse_manifest(text: &str) -> ManifestParse {
         scope,
         dependencies,
         library,
+        format,
     });
     ManifestParse {
         manifest,
@@ -589,6 +648,35 @@ standard = true
             .iter()
             .filter(|d| d.severity == Severity::Error)
             .collect()
+    }
+
+    #[test]
+    fn format_table() {
+        let base = "[project]\nname = \"a\"\nversion = \"1.0.0\"\n";
+        let m = parse_manifest(base).manifest.unwrap();
+        assert_eq!(m.format, FormatConfig::default());
+        let m = parse_manifest(&format!("{base}[format]\nindent = 2\ncheck = \"warn\"\n"));
+        assert!(m.diagnostics.is_empty(), "{:?}", m.diagnostics);
+        let f = m.manifest.unwrap().format;
+        assert_eq!(f.indent.as_deref(), Some("  "));
+        assert_eq!(f.check, FormatCheck::Warn);
+        let m = parse_manifest(&format!(
+            "{base}[format]\nindent = \"tab\"\ncheck = \"off\"\n"
+        ));
+        let f = m.manifest.unwrap().format;
+        assert_eq!(f.indent.as_deref(), Some("\t"));
+        assert_eq!(f.check, FormatCheck::Off);
+        for bad in [
+            "indent = 0",
+            "indent = 9",
+            "indent = \"x\"",
+            "check = \"loud\"",
+        ] {
+            let p = parse_manifest(&format!("{base}[format]\n{bad}\n"));
+            assert!(p.manifest.is_none(), "{bad}");
+        }
+        let p = parse_manifest(&format!("{base}[format]\nwidth = 80\n"));
+        assert!(p.manifest.is_some() && !p.diagnostics.is_empty());
     }
 
     #[test]
