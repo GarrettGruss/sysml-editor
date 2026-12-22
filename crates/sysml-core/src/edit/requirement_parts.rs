@@ -49,7 +49,7 @@ fn insert(
     let text = match body {
         None => text,
         Some(b) => {
-            let inner = format!(" {{ {b} }}").replace("{  }", "{ }");
+            let inner = format!(" {{ {b} }}").replace("{  }", "{}");
             format!("{}{inner}", text.strip_suffix(';').unwrap_or(&text))
         }
     };
@@ -144,7 +144,7 @@ fn blank_strings(s: &str, q: char) -> String {
 }
 
 /// `require constraint name { expression }` or the `assume` form in a requirement; the
-/// expression may be empty (`{ }`).
+/// expression may be empty (`{}`).
 pub(super) fn plan_add_requirement_constraint(
     p: &Project,
     requirement: Eid,

@@ -3,6 +3,7 @@
  * this class so the drawing technology can be replaced. This implementation is hand-built SVG,
  * with the interaction logic in `interaction.ts` and the drawing in `svg.ts`.
  */
+import { barProblems, type BarResult } from "./bar.js";
 import type { VisibilityCommand } from "../../ui-gestures.js";
 import { ELEMENT_MIME, type ConnectRelation, type DiagramEdit, type EdgePatch, type DiagramMetrics, type IntentFailureReport, type AlignCommand, type ModelIntent, type NodeCommand, type PngTheme, type RelationRow, type TestGesture } from "../../diagram/protocol.js";
 import type { ViewModel, VmNode } from "../../diagram/view-model.js";
@@ -44,6 +45,7 @@ export interface DiagramRenderer {
 }
 
 import { centreOn, findKeyAction, findMatches, findStatus, stepMatch } from "./find.js";
+import { SEQ_CTX_HEAD, sequenceContext, type SeqContext } from "./sequence-layout.js";
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 /** Pan and zoom state. */
@@ -158,7 +160,7 @@ export class SvgRenderer implements DiagramRenderer {
     this.tip.setAttribute("role", "tooltip");
     host.append(this.tip);
     const ihost: InteractionHost = {
-      onSelection: (ids) => { this.selectedEdge = undefined; this.selectedFrame = undefined; this.selectedRow = undefined; this.lassoEdges.clear(); this.repaint(); this.tools.setSelection(this.vm, ids); cb.onSelection(ids); },
+      onSelection: (ids) => { this.selectedContext = false; this.selectedEdge = undefined; this.selectedFrame = undefined; this.selectedRow = undefined; this.lassoEdges.clear(); this.repaint(); this.tools.setSelection(this.vm, ids); cb.onSelection(ids); },
       onPreview: (boxes, band) => { this.preview = boxes; this.band = band; this.repaint(); },
       onEdit: (edit) => cb.onEdit(this.withRoutes(edit)),
       onPan: (dx, dy) => {
@@ -209,6 +211,7 @@ export class SvgRenderer implements DiagramRenderer {
     if (ed && (ed.purpose === "add" || ed.purpose === "quick" ? false : !(this.editing !== undefined && viewModel.nodes.some((n) => n.id === this.editing)))) this.closeEditor();
     const edge = this.selectedEdge !== undefined ? viewModel.edges.find((e) => e.id === this.selectedEdge) : undefined;
     if (!edge) this.selectedEdge = undefined;
+    if (!viewModel.context) this.selectedContext = false;
     for (const id of [...this.lassoEdges]) if (!viewModel.edges.some((e) => e.id === id)) this.lassoEdges.delete(id);
     if (this.selectedFrame !== undefined && !this.framePartExists(viewModel, this.selectedFrame)) { this.selectedFrame = undefined; this.closeFrameEditor(); }
     this.repaint();
@@ -217,7 +220,7 @@ export class SvgRenderer implements DiagramRenderer {
     if (this.selectedFrame !== undefined) this.tools.setFrameSelection(viewModel, this.selectedFrame);
     else if (rowSel && this.selectedRow) this.tools.setRowSelection(this.selectedRow.node, rowSel);
     else if (edge) this.tools.setEdgeSelection(edge);
-    else this.tools.setSelection(viewModel, this.ia.selection);
+    else this.tools.setSelection(viewModel, this.selectedContext && viewModel.context ? [viewModel.context.id] : this.ia.selection);
     this.routeFromHandle(known);
     this.followNewNode(knownNodes);
   }
@@ -285,6 +288,49 @@ export class SvgRenderer implements DiagramRenderer {
   private selectedFrame?: FramePart;
   /** A selected row of a parts compartment (issue 681): it stands for a part usage, and its node stays selected. */
   private selectedRow?: { node: string; ref: string };
+  /** A Sequence View's context box is selected (issue 833): the root element, shown in Properties; never moved, removed or deleted. */
+  private selectedContext = false;
+
+  selectContext(): void {
+    const id = this.vm?.context?.id;
+    if (id === undefined) return;
+    this.closeEditor();
+    this.ia.setSelection([], false);
+    this.lassoEdges.clear();
+    this.selectedEdge = undefined;
+    this.selectedFrame = undefined;
+    this.selectedRow = undefined;
+    this.selectedContext = true;
+    this.repaint();
+    this.tools.setSelection(this.vm, [id]);
+    this.cb.onSelection([id]);
+  }
+  /** The context box is no longer selected, as a user's press or key did it: the host is told. */
+  private leaveContext(): void {
+    if (!this.selectedContext) return;
+    this.selectedContext = false;
+    this.repaint();
+    this.tools.setSelection(this.vm, this.ia.selection);
+    this.cb.onSelection([...this.ia.selection]);
+  }
+
+  private contextBox(): SeqContext | undefined {
+    return this.vm?.kind === "sequence" ? sequenceContext(this.vm, absoluteBoxes(this.vm, this.currentRel()), this.measure) : undefined;
+  }
+
+  /** The header band of the context box selects the root: it holds no lifeline or message, and the rest of the box still pans. */
+  private onContextHeader(p: Pt): boolean {
+    const b = this.contextBox();
+    return b !== undefined && p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + SEQ_CTX_HEAD;
+  }
+
+  /** The menu of the context box: the root is not edited from here, only shown. */
+  private openContextMenu(cx: number, cy: number): void {
+    const id = this.vm?.context?.id;
+    if (id === undefined) return;
+    this.selectContext();
+    showMenu(document.body, cx, cy, [{ label: "Go to Definition", action: "goto" as MenuAction }], (a) => this.invoke(a, id), () => this.svg.focus({ preventScroll: true }));
+  }
   private rowPress?: { sx: number; sy: number; node: string; ref: string };
 
   /** The row of a parts compartment under a point, if the node it belongs to is the one picked there. */
@@ -298,6 +344,7 @@ export class SvgRenderer implements DiagramRenderer {
   }
 
   selectRow(node: string, ref: string): void {
+    this.selectedContext = false;
     const n = this.vm?.nodes.find((x) => x.id === node);
     const row = n?.compartments?.flatMap((c) => Object.values(c.rows ?? {})).find((x) => x.qualifiedName === ref);
     if (!n || !row) return;
@@ -342,6 +389,7 @@ export class SvgRenderer implements DiagramRenderer {
   }
 
   selectFramePart(part: FramePart): void {
+    this.selectedContext = false;
     if (!this.vm || !this.framePartExists(this.vm, part)) return;
     this.closeEditor();
     this.ia.setSelection([], false);
@@ -397,7 +445,7 @@ export class SvgRenderer implements DiagramRenderer {
   }
 
   private selectedSet(): Set<string> {
-    return new Set([...this.ia.selection, ...this.lassoEdges, ...(this.selectedEdge !== undefined ? [this.selectedEdge] : [])]);
+    return new Set([...this.ia.selection, ...this.lassoEdges, ...(this.selectedEdge !== undefined ? [this.selectedEdge] : []), ...(this.selectedContext && this.vm?.context ? [this.vm.context.id] : [])]);
   }
 
   /** Distance from `p` to the nearest edge route within reach, if any. */
@@ -415,6 +463,7 @@ export class SvgRenderer implements DiagramRenderer {
   }
 
   selectEdge(id: string): void {
+    this.selectedContext = false;
     this.selectedFrame = undefined;
     this.selectedRow = undefined;
     this.ia.setSelection([], false);
@@ -872,7 +921,10 @@ export class SvgRenderer implements DiagramRenderer {
 
   fit(): void {
     if (!this.vm) return;
-    const abs = [...absoluteBoxes(this.vm, this.rel).values(), ...this.drawn.labels.values()];
+    const boxes = absoluteBoxes(this.vm, this.rel);
+    // The context box of a Sequence View is larger than its lifelines: its header, which selects it, must be in view (#833).
+    const ctx = this.contextBox();
+    const abs = [...boxes.values(), ...this.drawn.labels.values(), ...(ctx ? [ctx] : [])];
     const { w, h } = this.canvasSize();
     if (!abs.length) return;
     const b = boundsOf(abs);
@@ -969,6 +1021,11 @@ export class SvgRenderer implements DiagramRenderer {
       this.selectEdge(ids[0]!);
       return;
     }
+    if (ids.length === 1 && this.vm?.context?.id === ids[0]) {
+      this.selectContext();
+      return;
+    }
+    this.selectedContext = false;
     // As after a click, but without telling the host, which asked for it: a line, frame part or row is no longer selected, and Properties shows the node.
     this.selectedEdge = undefined;
     this.selectedFrame = undefined;
@@ -1189,6 +1246,14 @@ export class SvgRenderer implements DiagramRenderer {
         if (again) this.openFrameEditor(fpart);
         return;
       }
+      // Space and Alt (or the lasso tool) start a pan and a lasso from the header too.
+      if (e.button === 0 && !(e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) && !this.space && !this.lassoMode && this.onContextHeader(this.toInput(e))) {
+        e.preventDefault();
+        this.selectContext();
+        return;
+      }
+      // Panning (middle button, Space) and the menu button leave it selected.
+      if (e.button === 0 && !this.space) this.leaveContext();
       this.rowPress = undefined;
       if (e.button === 0 && !(e.shiftKey || e.ctrlKey || e.metaKey)) {
         const pin = this.toInput(e), row = this.rowAt(pin);
@@ -1269,7 +1334,7 @@ export class SvgRenderer implements DiagramRenderer {
         return;
       }
       const id = hit(this.scene, p);
-      if (id === undefined) return;
+      if (id === undefined) { if (this.onContextHeader(p)) this.openContextMenu(e.clientX, e.clientY); return; }
       if (!this.ia.selection.includes(id)) this.ia.setSelection([id]);
       this.openMenu(id, e.clientX, e.clientY);
     });
@@ -1302,6 +1367,7 @@ export class SvgRenderer implements DiagramRenderer {
       if (e.key === "Escape" && (this.cg || this.quick)) { this.cancelConnect(); e.preventDefault(); return; }
       if (e.key === "Escape" && this.cancelLineGesture()) { e.preventDefault(); return; }
       if (e.key === "Escape" && !this.tool && this.selectedEdge !== undefined) { this.selectedEdge = undefined; this.repaint(); this.tools.setSelection(this.vm, this.ia.selection); }
+      if (e.key === "Escape" && !this.tool && this.selectedContext) { this.leaveContext(); e.preventDefault(); return; }
       if (e.key === "Escape" && this.tool) { this.setTool(undefined); e.preventDefault(); return; }
       if (e.key === "Enter" && !e.ctrlKey && !e.metaKey && !e.altKey && this.drillKey(e)) return;
       if (e.altKey && e.key === "Delete" && !this.editor && !(e.target instanceof HTMLInputElement) && !(e.target instanceof HTMLTextAreaElement)) {
@@ -1346,6 +1412,12 @@ export class SvgRenderer implements DiagramRenderer {
           e.preventDefault();
           return;
         }
+      }
+      if (this.selectedContext && (e.key === "ContextMenu" || (e.key === "F10" && e.shiftKey))) {
+        const c = this.toClient(this.pointOn(this.vm!.context!.id));
+        this.openContextMenu(c.clientX, c.clientY);
+        e.preventDefault();
+        return;
       }
       if (e.key === " ") { this.space = true; e.preventDefault(); return; }
       if (this.ia.keyDown({ key: e.key, shift: e.shiftKey, mod: e.ctrlKey || e.metaKey })) { e.preventDefault(); this.repaintOverlay(); }
@@ -2155,6 +2227,8 @@ export class SvgRenderer implements DiagramRenderer {
 
   /** A point of the node that hits the node itself (not a nested node or port on top of it). */
   private pointOn(id: string): Pt {
+    const ctx = this.vm?.context?.id === id ? this.contextBox() : undefined;
+    if (ctx) return { x: ctx.x + ctx.w / 2, y: ctx.y + SEQ_CTX_HEAD / 2 };
     const b = this.scene.get(id)?.abs;
     if (!b) throw new Error(`no node ${id}`);
     const c = { x: b.x + b.w / 2, y: b.y + b.h / 2 };
@@ -2534,6 +2608,9 @@ export class SvgRenderer implements DiagramRenderer {
 
   /** The route of a line as it is on the screen, after every drawing pass (issue 873). */
   drawnRoute(id: string): readonly Pt[] | undefined { return this.drawn.routes.get(id); }
+
+  /** The bar problems of the drawing as it is on the screen (D217): counted on the drawn routes, with no second draw. */
+  drawnBar(): BarResult | undefined { return this.vm ? barProblems(this.vm, absoluteBoxes(this.vm, this.rel), this.drawn.routes, this.drawn.labels, { sequence: this.vm.kind === "sequence" }) : undefined; }
 
   /** The line crossings of the current drawing, for the lint (D148). */
   /** The routing intents the auto-routed lines fail, named by their labels (issue 682). */

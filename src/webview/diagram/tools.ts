@@ -372,7 +372,9 @@ export class Tools {
     const keepFocus = this.props.contains(document.activeElement) && ids.length === 1 && this.shown?.id === ids[0];
     if (vm && ids.length === 0) return this.showDiagram(vm);
     if (!vm || ids.length !== 1) return this.showNothing(ids.length > 1 ? "Select a single element to edit its properties." : "Select one element to edit its properties.");
-    const node = vm.nodes.find((n) => n.id === ids[0]);
+    // A Sequence View's context box is the root element, not a node (#833).
+    const ctx = vm.context?.id === ids[0] ? vm.context : undefined;
+    const node: VmNode | undefined = ctx ? { id: ctx.id, shape: "definition", label: ctx.label, resolved: true, ...(ctx.props ? { props: ctx.props } : {}) } : vm.nodes.find((n) => n.id === ids[0]);
     if (!node) return this.showNothing("Select one element to edit its properties.");
     if (keepFocus && this.shown && JSON.stringify(this.shown.props) === JSON.stringify(node.props)) {
       this.shown = node;

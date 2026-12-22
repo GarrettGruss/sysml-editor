@@ -230,6 +230,136 @@ fn file_migration_writes_backup_once() {
 }
 
 #[test]
+fn downgrade_writes_version_1_from_the_ids() {
+    let (d, l) = model_dir("down");
+    let p = d.join("x.sysmld");
+    std::fs::write(&p, V1).unwrap();
+    let dir = l.directory();
+    migrate_file(&p, &dir, true);
+    let o = downgrade_file(&p, &dir, true);
+    assert_eq!(o.from_version, 2);
+    // the two references of V1 that never resolved come back from their hints, and are named
+    assert_eq!(o.report.unresolved.len(), 2);
+    assert_eq!(o.status, FileStatus::Unresolved);
+    let text = std::fs::read_to_string(&p).unwrap();
+    let Ok(Versioned::V1(v1)) = read(&text) else {
+        panic!("not version 1: {text}");
+    };
+    let orig: V1Diagram = serde_json::from_str(V1).unwrap();
+    assert_eq!(v1.root, orig.root);
+    assert_eq!(v1.nodes.len(), orig.nodes.len());
+    for (a, b) in v1.nodes.iter().zip(&orig.nodes) {
+        assert_eq!(
+            (&a.id, &a.reference, &a.locator),
+            (&b.id, &b.reference, &b.locator)
+        );
+    }
+    assert!(d.join("x.sysmld.v2.bak").exists());
+    // a version 1 file is left alone
+    assert_eq!(downgrade_file(&p, &dir, true).status, FileStatus::Unchanged);
+}
+
+#[test]
+fn downgrade_follows_a_renamed_element_by_id() {
+    let (d, l) = model_dir("down-rename");
+    let p = d.join("x.sysmld");
+    let v1 = r#"{"version":1,"kind":"general","root":"P","sources":["model.sysml"],"nodes":[{"id":"n1","ref":"P::a"}],"edges":[]}"#;
+    std::fs::write(&p, v1).unwrap();
+    let dir = l.directory();
+    let (mut v2, _) = upgrade(&serde_json::from_str(v1).unwrap(), &dir);
+    // the file stored the old name; the ID says what it is now
+    v2.nodes[0].element.hint = Some("P::old".into());
+    assert!(v2.nodes[0].element.id.is_some());
+    let (back, rep) = downgrade(&v2, &dir);
+    assert!(rep.unresolved.is_empty(), "{:?}", rep.unresolved);
+    assert_eq!(back.nodes[0].reference.as_deref(), Some("P::a"));
+}
+
+const RICH_MODEL: &str = "package 'My Pkg' { part def A { port p; } part 'the a' : A; part b : A; connect 'the a'.p to b.p; connect 'the a'.p to b.p; action act { first start; then action s1; then done; } }";
+
+const RICH: &str = r##"{
+  "version": 1, "kind": "general", "root": "'My Pkg'", "sources": ["model.sysml"],
+  "nodes": [
+    {"id": "n1", "ref": "'My Pkg'::'the a'", "x": 1.25, "y": -2, "w": 100, "h": 50, "style": {"fill": "#fff", "z": [1, {"b": 1, "a": 2}]}},
+    {"id": "n2", "ref": "'My Pkg'::b", "collapsed": false, "key": "mine", "hint": 3},
+    {"id": "n3", "ref": "'My Pkg'::act"},
+    {"id": "n4", "locator": {"owner": "'My Pkg'::act", "kind": "start", "ends": []}, "parent": "n3"},
+    {"id": "n5", "locator": {"owner": "'My Pkg'::act", "kind": "done", "ends": []}, "parent": "n3"},
+    {"id": "n6", "ref": "ScalarValues::Real"},
+    {"id": "pin:n1:p", "ref": "'My Pkg'::A::p", "pin": true, "parent": "n1"}
+  ],
+  "edges": [
+    {"id": "e1", "locator": {"owner": "'My Pkg'", "kind": "connect", "ends": ["'the a'.p", "b.p"], "index": 1}, "source": "n1", "target": "n2",
+     "points": [{"x": 1, "y": 2}, {"x": 1.5, "y": 2}], "label": {"dx": 1, "dy": 2, "wrap": false}, "snap": {"src": {"side": "L", "index": 2}}}
+  ],
+  "derivedEdges": {"d:composition:n1:n2": {"points": [{"x": 0, "y": 1}], "label": {"dx": 3, "dy": 4}}},
+  "banner": "X", "frame": {"title": "T"},
+  "style": {"theme": "dark"}
+}"##;
+
+/// #912: version 1 to 2 and back in separate runs (each loads the workspace again) is the same
+/// diagram, also for the references whose ID is derived (`start`, `done`, library elements).
+#[test]
+fn round_trip_in_two_runs_gives_the_same_diagram() {
+    let d = tmp("round");
+    std::fs::write(d.join("model.sysml"), RICH_MODEL).unwrap();
+    let p = d.join("x.sysmld");
+    std::fs::write(&p, RICH).unwrap();
+    let l = Loaded::load(&d, 0).unwrap();
+    let o = migrate_file(&p, &l.directory(), true);
+    assert_eq!(o.status, FileStatus::Migrated, "{:?}", o.report);
+    l.save_sidecar(&d).unwrap();
+    let o = downgrade_file(&p, &Loaded::load(&d, 1).unwrap().directory(), true);
+    assert_eq!(o.status, FileStatus::Migrated, "{:?}", o.report);
+    let back: Value = serde_json::from_str(&std::fs::read_to_string(&p).unwrap()).unwrap();
+    assert_eq!(back, serde_json::from_str::<Value>(RICH).unwrap());
+}
+
+/// #912: a rename between the two runs is followed by ID, below a renamed owner too.
+#[test]
+fn round_trip_follows_a_rename_in_between() {
+    let d = tmp("round-rename");
+    std::fs::write(d.join("model.sysml"), RICH_MODEL).unwrap();
+    let p = d.join("x.sysmld");
+    std::fs::write(&p, RICH).unwrap();
+    let l = Loaded::load(&d, 0).unwrap();
+    migrate_file(&p, &l.directory(), true);
+    l.save_sidecar(&d).unwrap();
+    let renamed = RICH_MODEL
+        .replace("action act ", "action run ")
+        .replace("part b :", "part 'new b' :")
+        .replace("to b.p", "to 'new b'.p");
+    std::fs::write(d.join("model.sysml"), renamed).unwrap();
+    let o = downgrade_file(&p, &Loaded::load(&d, 1).unwrap().directory(), true);
+    assert_eq!(o.status, FileStatus::Migrated, "{:?}", o.report);
+    let Ok(Versioned::V1(v1)) = read(&std::fs::read_to_string(&p).unwrap()) else {
+        panic!()
+    };
+    assert_eq!(v1.nodes[1].reference.as_deref(), Some("'My Pkg'::'new b'"));
+    assert_eq!(v1.nodes[3].locator.as_ref().unwrap().owner, "'My Pkg'::run");
+}
+
+/// #912: no backup is lost when a file is migrated again after an edit.
+#[test]
+fn an_older_backup_is_kept_and_the_newest_has_the_plain_name() {
+    let (d, l) = model_dir("backups");
+    let dir = l.directory();
+    let p = d.join("x.sysmld");
+    let second = V1.replace("\"x\": 1, \"y\": 2.5", "\"x\": 77, \"y\": 2.5");
+    for text in [V1, V1, second.as_str()] {
+        std::fs::write(&p, text).unwrap();
+        migrate_file(&p, &dir, true);
+        downgrade_file(&p, &dir, true);
+    }
+    let get = |n: &str| std::fs::read_to_string(d.join(n)).unwrap();
+    assert_eq!(get("x.sysmld.v1.bak"), second);
+    assert_eq!(get("x.sysmld.v1.bak.1"), V1);
+    assert!(!d.join("x.sysmld.v1.bak.2").exists());
+    assert!(get("x.sysmld.v2.bak").contains("77"));
+    assert!(d.join("x.sysmld.v2.bak.1").exists());
+}
+
+#[test]
 fn bad_files_are_errors() {
     let (d, l) = model_dir("bad");
     let p = d.join("bad.sysmld");

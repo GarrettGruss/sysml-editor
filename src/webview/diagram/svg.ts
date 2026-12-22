@@ -267,6 +267,26 @@ const DASHED = new Set(["typing", "satisfy", "verify", "derivation", "flow", "in
 /** The dash pattern of the lines that are not plain dashed or solid: subsetting is dotted, redefinition dash-dot, binding a short dash (D113). */
 const PATTERNS: Readonly<Record<string, string>> = { subsetting: "2 4", redefinition: "10 3 2 3", binding: "3 3" };
 
+/**
+ * The symbol at the owner's end `tip` of a line that comes from `from`, as in the images of the standard
+ * (`owned-membership.svg` and `portion-relationship.svg` in fixtures/sysml-v2-release/bnf/images): a circled plus whose
+ * arms reach the circle, or a filled disc with a notch that opens toward the line, 54 degrees to each side, down to the centre.
+ */
+function ownerSymbol(style: "variant" | "portion", tip: Pt, from: Pt, o: SvgOptions, role: Role): string {
+  const len = Math.hypot(from.x - tip.x, from.y - tip.y) || 1;
+  const d = { x: (from.x - tip.x) / len, y: (from.y - tip.y) / len };
+  const r = 7;
+  const c = { x: tip.x + d.x * r, y: tip.y + d.y * r };
+  /** The point of the circle at `a` radians from the direction of the line. */
+  const at = (a: number) => `${f(c.x + r * (d.x * Math.cos(a) - d.y * Math.sin(a)))},${f(c.y + r * (d.y * Math.cos(a) + d.x * Math.sin(a)))}`;
+  if (style === "variant") {
+    const arm = (a: number) => `<polyline points="${at(a)} ${at(a + Math.PI)}"${paint(o, "none", role)}/>`;
+    return `<circle cx="${f(c.x)}" cy="${f(c.y)}" r="${r}"${paint(o, "bg", role)}/>${arm(0)}${arm(Math.PI / 2)}`;
+  }
+  const notch = 0.3 * Math.PI;
+  return `<path d="M ${at(notch)} A ${r} ${r} 0 1 1 ${at(-notch)} L ${f(c.x)},${f(c.y)} Z"${paint(o, "edge", role)}/>`;
+}
+
 function drawEdge(e: VmEdge, pts: Pt[], o: SvgOptions, label: Box | undefined, lines: string[], selected = false, merged = false, headless = false, hl: Pt[] = pts, hops: readonly Crossing[] = []): string {
   const first = pts[0]!;
   const second = pts[1] ?? first;
@@ -283,6 +303,8 @@ function drawEdge(e: VmEdge, pts: Pt[], o: SvgOptions, label: Box | undefined, l
     // A generalization tree draws its one head itself.
     case "specialization": if (!headless) g += poly(headPoints(last, before, 14, 7), "bg"); break;
     case "message": g += poly(headPoints(last, before, 10, 4), "edge"); break;
+    // D227: a circled plus at the variation. D228: a disc with a notch at the occurrence, the notch toward the line.
+    case "variant": case "portion": g += ownerSymbol(e.style, last, before, o, roleLine); break;
     // An interface usage ends in small filled squares, a binding connector in filled dots.
     case "interface": { const sq = (p: Pt) => `<rect x="${f(p.x - 3)}" y="${f(p.y - 3)}" width="6" height="6"${paint(o, "edge", roleLine)}/>`; g += sq(first) + sq(last); break; }
     case "binding": { const dot = (p: Pt) => `<circle cx="${f(p.x)}" cy="${f(p.y)}" r="3"${paint(o, "edge", roleLine)}/>`; g += dot(first) + dot(last); break; }
@@ -416,9 +438,12 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   // The owner of a Sequence View's lifelines, drawn behind them as the box they sit in (issue 788).
   const seqCtx = vm.kind === "sequence" ? sequenceContext(vm, abs, measure) : undefined;
   if (seqCtx) {
-    out += `<g data-context="${esc(seqCtx.id)}" role="img" aria-label="${esc(`${seqCtx.keyword} ${seqCtx.label}`)}"><rect x="${f(seqCtx.x)}" y="${f(seqCtx.y)}" width="${f(seqCtx.w)}" height="${f(seqCtx.h)}"${paint(o, "none", "edge")}/>`
+    const ctxSel = selected.has(seqCtx.id);
+    out += `<g data-context="${esc(seqCtx.id)}"${ctxSel ? ' data-selected="true"' : ""} role="img" aria-label="${esc(`${seqCtx.keyword} ${seqCtx.label}`)}"><rect x="${f(seqCtx.x)}" y="${f(seqCtx.y)}" width="${f(seqCtx.w)}" height="${f(seqCtx.h)}"${paint(o, "none", "edge")}/>`
       + `<line x1="${f(seqCtx.x)}" y1="${f(seqCtx.y + SEQ_CTX_HEAD)}" x2="${f(seqCtx.x + seqCtx.w)}" y2="${f(seqCtx.y + SEQ_CTX_HEAD)}"${paint(o, "none", "edge")}/>`
-      + text(o, seqCtx.x + seqCtx.w / 2, seqCtx.y + 12, seqCtx.keyword, "small", "subtext", "middle") + text(o, seqCtx.x + seqCtx.w / 2, seqCtx.y + 25, seqCtx.label, "bold", "text", "middle") + "</g>";
+      + text(o, seqCtx.x + seqCtx.w / 2, seqCtx.y + 12, seqCtx.keyword, "small", "subtext", "middle") + text(o, seqCtx.x + seqCtx.w / 2, seqCtx.y + 25, seqCtx.label, "bold", "text", "middle")
+      + (ctxSel ? `<rect data-highlight="true" x="${f(seqCtx.x)}" y="${f(seqCtx.y)}" width="${f(seqCtx.w)}" height="${f(seqCtx.h)}" stroke-width="3" pointer-events="none"${paint(o, "none", "sel")}/>` : "")
+      + "</g>";
   }
   for (const n of order) if (n.shape !== "port") out += drawNode(n, abs.get(n.id)!, o, measure, selected.has(n.id));
   const parentIds = new Set(vm.nodes.map((n) => n.parent).filter((x): x is string => x !== undefined));
@@ -557,7 +582,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   // Two lines whose middle legs cross in one gap trade those legs (issue 299).
   uncrossLegs(movable.map((d) => ({ pts: d.pts, ok: okFor(d) })));
   // A bend right next to an end leaves no room for its diamond or head, and a line hugging the node it ends at (issue 248).
-  const stub = (style: string, start: boolean) => (style === "composition" && start ? 24 : style === "specialization" && !start ? 22 : SETBACK);
+  const stub = (style: string, start: boolean) => (style === "composition" && start ? 24 : (style === "specialization" || style === "variant" || style === "portion") && !start ? 22 : SETBACK);
   lengthenStubs(movable.map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, minStart: stub(d.e.style, true), minEnd: stub(d.e.style, false), ok: okFor(d) })));
   // An end on a compartment divider seems to attach to the compartment: it moves off it, into the header where it can (issue 253).
   const dividerEnd = (id: string) => {

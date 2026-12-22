@@ -1385,6 +1385,186 @@ fn one_project_with_the_option_is_one_model() {
     c.stop();
 }
 
+// ---- ID files per project and the migration of a shared one (add-project-servers, group 3) ----
+
+fn ids_of(root: &std::path::Path) -> sysml_core::ids::Sidecar {
+    sysml_core::ids::Sidecar::load(&sysml_core::ids::Sidecar::path_for(root), root)
+        .unwrap()
+        .0
+}
+
+fn tree_ids(c: &mut Client, project: Option<&std::path::Path>) -> Vec<(String, String)> {
+    let params = match project {
+        Some(p) => json!({"project": p.to_string_lossy()}),
+        None => json!({}),
+    };
+    let r = c.request("model/tree", params);
+    r["nodes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|n| {
+            (
+                n["label"].as_str().unwrap().to_string(),
+                n["id"].as_str().unwrap().to_string(),
+            )
+        })
+        .collect()
+}
+
+/// Two projects whose IDs the old server kept in one file at the first root.
+fn shared_ids_workspace(
+    tag: &str,
+) -> (
+    std::path::PathBuf,
+    std::path::PathBuf,
+    Vec<(String, String)>,
+) {
+    let dir = tmp(tag);
+    let (a, b) = (dir.join("a"), dir.join("b"));
+    named_manifest(&a, "pa", "");
+    named_manifest(&b, "pb", "");
+    write(&a.join("a.sysml"), "package Va { part def Car; }");
+    write(&b.join("b.sysml"), "package Vb { part def Truck; }");
+    // the old way: one model, one ID file at the first root
+    let mut c = Client::start_folders(&[&a, &b], Value::Null);
+    let before = tree_ids(&mut c, None);
+    assert_eq!(before.len(), 2);
+    c.stop();
+    let old = ids_of(&a);
+    assert!(
+        old.elements.values().any(|e| e.file.starts_with("file:")),
+        "{old:?}"
+    );
+    assert!(!b.join(".sysml/ids.json").exists());
+    (a, b, before)
+}
+
+#[test]
+fn a_shared_id_file_is_divided_with_the_ids_kept() {
+    let (a, b, before) = shared_ids_workspace("ids-divide");
+    let old = ids_of(&a);
+    let mut c = Client::start_folders(&[&a, &b], json!({"projects": true}));
+    assert_eq!(tree_ids(&mut c, Some(&a)), [before[0].clone()]);
+    assert_eq!(tree_ids(&mut c, Some(&b)), [before[1].clone()]);
+    c.stop();
+    let (ia, ib) = (ids_of(&a), ids_of(&b));
+    assert!(ia
+        .elements
+        .values()
+        .all(|e| !e.file.starts_with("file:") && !e.file.contains("b.sysml")));
+    assert!(ib.elements.values().all(|e| e.file == "b.sysml"), "{ib:?}");
+    for (id, e) in &old.elements {
+        let there = if e.file.contains("b.sysml") { &ib } else { &ia };
+        assert!(there.elements.contains_key(id), "{id} lost");
+    }
+    assert!(a.join(".sysml/ids.json.bak").exists());
+}
+
+#[test]
+fn a_second_start_changes_no_id_file() {
+    let (a, b, _) = shared_ids_workspace("ids-twice");
+    Client::start_folders(&[&a, &b], json!({"projects": true})).stop();
+    let (ta, tb) = (ids_of(&a), ids_of(&b));
+    let (ma, mb) = (
+        std::fs::read_to_string(a.join(".sysml/ids.json")).unwrap(),
+        std::fs::read_to_string(b.join(".sysml/ids.json")).unwrap(),
+    );
+    Client::start_folders(&[&a, &b], json!({"projects": true})).stop();
+    assert_eq!((ids_of(&a), ids_of(&b)), (ta, tb));
+    assert_eq!(
+        std::fs::read_to_string(a.join(".sysml/ids.json")).unwrap(),
+        ma
+    );
+    assert_eq!(
+        std::fs::read_to_string(b.join(".sysml/ids.json")).unwrap(),
+        mb
+    );
+}
+
+#[test]
+fn the_projects_own_id_file_wins_over_the_shared_one() {
+    let (a, b, before) = shared_ids_workspace("ids-own");
+    // b already has its own ID file, with other IDs for the same file
+    let mut own = ids_of(&a);
+    own.elements.retain(|_, e| e.file.starts_with("file:"));
+    let elements: std::collections::BTreeMap<_, _> = own
+        .elements
+        .into_iter()
+        .map(|(k, mut e)| {
+            e.file = "b.sysml".into();
+            let last = if k.ends_with('z') { 'y' } else { 'z' };
+            (format!("{}{last}", &k[..k.len() - 1]), e)
+        })
+        .collect();
+    let own = sysml_core::ids::Sidecar {
+        elements,
+        tombstones: Default::default(),
+    };
+    own.save(&b.join(".sysml/ids.json")).unwrap();
+    let mut c = Client::start_folders(&[&a, &b], json!({"projects": true}));
+    let got = tree_ids(&mut c, Some(&b));
+    assert_ne!(got[0].1, before[1].1);
+    assert!(own.elements.contains_key(&got[0].1), "{got:?}");
+    c.stop();
+    assert_eq!(
+        ids_of(&b).elements.keys().collect::<Vec<_>>(),
+        own.elements.keys().collect::<Vec<_>>()
+    );
+}
+
+#[test]
+fn an_unwritable_target_keeps_the_entries_in_the_old_file() {
+    let (a, b, _) = shared_ids_workspace("ids-ro");
+    let old = ids_of(&a);
+    std::fs::write(b.join(".sysml"), "a file where the folder should be").unwrap();
+    let mut c = Client::start_folders(&[&a, &b], json!({"projects": true}));
+    c.request("model/tree", json!({"project": b.to_string_lossy()}));
+    c.stop();
+    for (id, e) in &old.elements {
+        assert_eq!(ids_of(&a).elements.get(id), Some(e), "{id}");
+    }
+}
+
+#[test]
+fn entries_of_a_folder_that_is_not_open_stay_unchanged() {
+    let (a, b, _) = shared_ids_workspace("ids-closed");
+    let mut old = ids_of(&a);
+    let closed = sysml_core::ids::Entry {
+        file: "file:///not-open/z.sysml".into(),
+        path: vec!["Z".into()],
+        kind: "package".into(),
+        ordinal: 0,
+        content_hash: "h".into(),
+    };
+    old.elements.insert("e_zzzzzzzzzzzz".into(), closed.clone());
+    old.save(&a.join(".sysml/ids.json")).unwrap();
+    Client::start_folders(&[&a, &b], json!({"projects": true})).stop();
+    let after = ids_of(&a);
+    assert_eq!(after.elements.get("e_zzzzzzzzzzzz"), Some(&closed));
+    assert!(after.tombstones.is_empty());
+}
+
+#[test]
+fn a_change_in_one_project_writes_only_its_id_file() {
+    let (a, b, _) = shared_ids_workspace("ids-one");
+    Client::start_folders(&[&a, &b], json!({"projects": true})).stop();
+    let before = std::fs::read_to_string(a.join(".sysml/ids.json")).unwrap();
+    let mut c = Client::start_folders(&[&a, &b], json!({"projects": true}));
+    let ub = furi(&b.join("b.sysml"));
+    c.open(&ub, "package Vb { part def Truck; part def Van; }");
+    c.request("model/tree", json!({"project": b.to_string_lossy()}));
+    c.stop();
+    assert_eq!(
+        std::fs::read_to_string(a.join(".sysml/ids.json")).unwrap(),
+        before
+    );
+    assert!(ids_of(&b)
+        .elements
+        .values()
+        .any(|e| e.path.last().map(String::as_str) == Some("Van")));
+}
+
 #[test]
 fn a_manifest_change_reaches_a_dependent_of_an_open_project() {
     let dir = tmp("pm-manifest");
@@ -1610,5 +1790,184 @@ fn problems_of_a_shared_dependency_are_published_once() {
     for f in &folders[..3] {
         assert_eq!(count(&t, &furi(&f.join("m.sysml"))), 1, "{t:?}");
     }
+    c.stop();
+}
+
+#[test]
+fn formatting_uses_the_open_buffer_and_range_filters_lines() {
+    let disk = "package P {\n    part def A;\n}\n";
+    let dir = tmp("fmt");
+    let f = dir.join("a.sysml");
+    std::fs::write(&f, disk).unwrap();
+    let mut c = Client::start(&dir);
+    let u = furi(&f);
+    // The buffer differs from the disk: its text is formatted, not the file's.
+    c.open(&u, "package P{\n part def A;\n  part def  B :>A;\n}\n");
+    let opts = json!({"tabSize": 2, "insertSpaces": true});
+    let all = c.request(
+        "textDocument/formatting",
+        json!({"textDocument": {"uri": u}, "options": opts}),
+    );
+    let edits = all.as_array().unwrap();
+    assert!(!edits.is_empty(), "{all}");
+    let new: String = edits
+        .iter()
+        .map(|e| e["newText"].as_str().unwrap())
+        .collect();
+    assert!(new.contains("package P {"), "{new}");
+    assert!(new.contains("  part def B :> A;"), "{new}");
+    // Range: only the last member line; the other edits are dropped, whole lines only.
+    let part = c.request(
+        "textDocument/rangeFormatting",
+        json!({"textDocument": {"uri": u}, "options": opts,
+               "range": {"start": {"line": 2, "character": 5}, "end": {"line": 2, "character": 9}}}),
+    );
+    let p = part.as_array().unwrap();
+    assert_eq!(p.len(), 1, "{part}");
+    assert_eq!(p[0]["range"]["start"], json!({"line": 2, "character": 0}));
+    assert_eq!(p[0]["range"]["end"], json!({"line": 3, "character": 0}));
+    assert_eq!(p[0]["newText"], "  part def B :> A;\n");
+    // A file with a syntax error gets no edits.
+    c.change(&u, "package P { part def A");
+    let none = c.request(
+        "textDocument/formatting",
+        json!({"textDocument": {"uri": u}, "options": opts}),
+    );
+    assert!(none.as_array().unwrap().is_empty(), "{none}");
+    c.stop();
+}
+
+#[test]
+fn formatting_ignores_files_outside_the_project_and_project_request_reports() {
+    let dir = tmp("fmt-proj");
+    std::fs::write(dir.join("sysml.toml"), "[project]\nname = \"p\"\nversion = \"0.1.0\"\n\n[scope]\ninclude = [\"src/**/*.sysml\"]\n\n[format]\nindent = 2\n").unwrap();
+    std::fs::create_dir_all(dir.join("src")).unwrap();
+    std::fs::create_dir_all(dir.join("other")).unwrap();
+    std::fs::write(dir.join("src/a.sysml"), "package A{ part def X; }\n").unwrap();
+    std::fs::write(dir.join("src/bad.sysml"), "package B { part def A\n").unwrap();
+    std::fs::write(dir.join("other/o.sysml"), "package O{ part def X; }\n").unwrap();
+    let mut c = Client::start(&dir);
+    let out = furi(&dir.join("other/o.sysml"));
+    c.open(&out, "package O{ part def X; }\n");
+    let none = c.request(
+        "textDocument/formatting",
+        json!({"textDocument": {"uri": out}, "options": {"tabSize": 8, "insertSpaces": false}}),
+    );
+    assert!(none.as_array().unwrap().is_empty(), "{none}");
+    // Project indent wins over the editor's tab settings.
+    let ina = furi(&dir.join("src/a.sysml"));
+    let e = c.request(
+        "textDocument/formatting",
+        json!({"textDocument": {"uri": ina}, "options": {"tabSize": 8, "insertSpaces": false}}),
+    );
+    let text = e[0]["newText"].as_str().unwrap();
+    assert!(text.contains("\n  part def X;\n"), "{text:?}");
+    let r = c.request("sysml/format", json!({"root": furi(&dir)}));
+    let files = r["files"].as_array().unwrap();
+    assert_eq!(files.len(), 1, "{r}");
+    assert_eq!(files[0]["file"], "src/a.sysml");
+    let skipped = r["skipped"].as_array().unwrap();
+    assert_eq!(skipped.len(), 1, "{r}");
+    assert_eq!(skipped[0]["file"], "src/bad.sysml");
+    assert_eq!(r["checked"], 2);
+    assert_eq!(files[0]["version"], Value::Null);
+    assert!(skipped[0]["error"].as_str().unwrap().contains(':'));
+    c.stop();
+}
+
+#[test]
+fn formatting_tells_once_why_a_file_was_refused() {
+    let dir = tmp("fmt-why");
+    let f = dir.join("a.sysml");
+    std::fs::write(&f, "package P {\n}\n").unwrap();
+    let mut c = Client::start(&dir);
+    let u = furi(&f);
+    c.open(&u, "package P { part def A");
+    // Requests are answered in order, so everything told is received before the answer to the last.
+    let told = |c: &mut Client| {
+        for id in ["f1", "f2"] {
+            c.conn
+                .sender
+                .send(Message::Request(Request::new(
+                    id.to_string().into(),
+                    "textDocument/formatting".into(),
+                    json!({"textDocument": {"uri": u}, "options": {"tabSize": 4, "insertSpaces": true}}),
+                )))
+                .unwrap();
+        }
+        c.notify("$/none", json!({}));
+        let mut out = Vec::new();
+        loop {
+            match c
+                .conn
+                .receiver
+                .recv_timeout(Duration::from_secs(20))
+                .unwrap()
+            {
+                Message::Notification(n) if n.method == "window/showMessage" => {
+                    out.push(n.params["message"].as_str().unwrap().to_string());
+                }
+                Message::Response(r) if r.id == "f2".to_string().into() => return out,
+                _ => {}
+            }
+        }
+    };
+    let first = told(&mut c);
+    assert_eq!(first.len(), 1, "{first:?}");
+    assert!(
+        first[0].starts_with("a.sysml was not formatted: 1:"),
+        "{first:?}"
+    );
+    assert!(told(&mut c).is_empty());
+    // Formatted again in between: the next refusal is told.
+    c.change(&u, "package P { part def A; }");
+    assert!(told(&mut c).is_empty());
+    c.change(&u, "package P { part def A");
+    assert_eq!(told(&mut c).len(), 1);
+    c.stop();
+}
+
+#[test]
+fn formatting_leaves_nested_projects_and_dependencies_alone() {
+    let dir = tmp("fmt-nested");
+    let toml =
+        |n: &str, more: &str| format!("[project]\nname = \"{n}\"\nversion = \"0.1.0\"\n{more}");
+    std::fs::create_dir_all(dir.join("libs/l")).unwrap();
+    std::fs::write(
+        dir.join("sysml.toml"),
+        toml("p", "\n[dependencies]\nl = { path = \"libs/l\" }\n"),
+    )
+    .unwrap();
+    std::fs::write(dir.join("libs/l/sysml.toml"), toml("l", "")).unwrap();
+    std::fs::write(dir.join("libs/l/x.sysml"), "package L{part def X;}\n").unwrap();
+    std::fs::write(dir.join("a.sysml"), "package A{part def X;}\n").unwrap();
+    let mut c = Client::start(&dir);
+    let l = furi(&dir.join("libs/l/x.sysml"));
+    c.open(&l, "package L{part def X;}\n");
+    let e = c.request(
+        "textDocument/formatting",
+        json!({"textDocument": {"uri": l}, "options": {"tabSize": 4, "insertSpaces": true}}),
+    );
+    assert!(e.as_array().unwrap().is_empty(), "{e}");
+    // A closed file changed on disk is formatted from its new text.
+    std::fs::write(dir.join("a.sysml"), "package A{part def Changed;}\n").unwrap();
+    let r = c.request("sysml/format", json!({"root": furi(&dir)}));
+    assert_eq!(r["checked"], 1, "{r}");
+    let text = r["files"][0]["edits"][0]["newText"].as_str().unwrap();
+    assert!(text.contains("part def Changed;"), "{text}");
+    c.stop();
+}
+
+#[test]
+fn project_format_works_in_a_folder_without_a_manifest() {
+    let dir = tmp("fmt-nomanifest");
+    // A byte order mark is not part of the text an editor holds.
+    std::fs::write(dir.join("a.sysml"), "\u{feff}package A{part def X;}").unwrap();
+    let mut c = Client::start(&dir);
+    let r = c.request("sysml/format", json!({"root": furi(&dir)}));
+    assert_eq!(r["files"].as_array().unwrap().len(), 1, "{r}");
+    let e = &r["files"][0]["edits"][0];
+    assert_eq!(e["range"]["end"], json!({"line": 0, "character": 22}));
+    assert_eq!(e["newText"], "package A {\n    part def X;\n}\n");
     c.stop();
 }

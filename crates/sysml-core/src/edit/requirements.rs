@@ -543,9 +543,7 @@ pub(super) fn plan_verify(p: &Project, requirement: Eid, to: &VerifyTo) -> PlanR
             req.kind
         ));
     }
-    let doc0 = p.check_element(requirement)?;
-    let eol = detect_eol(&doc0.text);
-    let unit = detect_indent_unit(&doc0.text);
+    p.check_element(requirement)?;
     match to {
         VerifyTo::Create { name, owner } => {
             let name = name.trim();
@@ -559,6 +557,11 @@ pub(super) fn plan_verify(p: &Project, requirement: Eid, to: &VerifyTo) -> PlanR
                 return refuse(clash);
             }
             let r = inner_reference(p, requirement, owner)?;
+            let owner_doc = p.check_element(owner)?;
+            let (eol, unit) = (
+                detect_eol(&owner_doc.text),
+                detect_indent_unit(&owner_doc.text),
+            );
             let decl = [
                 format!("verification {} {{", quote_name(name)),
                 format!("{unit}objective {{"),
@@ -614,7 +617,11 @@ pub(super) fn plan_verify(p: &Project, requirement: Eid, to: &VerifyTo) -> PlanR
                     p.el(case).kind
                 ));
             }
-            p.check_element(case)?;
+            let case_doc = p.check_element(case)?;
+            let (eol, unit) = (
+                detect_eol(&case_doc.text),
+                detect_indent_unit(&case_doc.text),
+            );
             let objective = p.ws.members(case).find(|&m| p.el(m).kind == "objective");
             let scope = objective.unwrap_or(case);
             let existing = objective.is_some_and(|o| {

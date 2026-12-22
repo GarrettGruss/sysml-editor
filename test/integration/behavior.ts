@@ -271,6 +271,24 @@ export function behaviorTests(c: Ctx): Test[] {
       png("diagram-sequence.png", await api.diagram.png(uriOf(f)));
     })],
 
+    ["Sequence: the context box selects the root (#833): the agent sees it, Go to Definition opens it, and it is not removed or deleted", withFixtureDiagram("ordering-sequence.sysmld", async (f) => {
+      await c.eventually(async () => assert.ok((await metrics(f)).edges.length === 3), "rendered");
+      const model = onDisk("interaction.sysml");
+      const root = "Ordering::OrderInteraction";
+      await gesture(f, { kind: "select", id: "n1" });
+      const selected = async () => (JSON.parse((await viaMcp(api, "sysml_get_editor_context", {})).text) as { selected: { id: string; element?: { qualifiedName?: string } }[] }).selected;
+      await c.eventually(async () => assert.deepStrictEqual((await selected()).map((s) => [s.id, s.element?.qualifiedName]), [["n1", root]]), "the root is the selected element");
+      await gesture(f, { kind: "key", key: "Delete" });
+      await vscode.commands.executeCommand("sysml.diagram.deleteFromModel");
+      await sleep(300);
+      assert.strictEqual(dirty(f), false, "nothing was removed from the diagram");
+      assert.strictEqual(onDisk("interaction.sysml"), model, "nothing was deleted from the model");
+      await gesture(f, { kind: "menu", id: "n1", action: "goto" });
+      await waitFor(() => vscode.window.activeTextEditor?.document.uri.fsPath === uriOf("interaction.sysml").fsPath, 5000, "the text editor opens");
+      const ed = vscode.window.activeTextEditor!;
+      assert.strictEqual(ed.document.getText(ed.selection), "OrderInteraction", "the root's name is selected");
+    })],
+
     ["Sequence: Time order is not editable by dragging; dragging a lifeline reorders the columns (a layout edit, saved only on save)", withFixtureDiagram("ordering-sequence.sysmld", async (f) => {
       await c.eventually(async () => assert.ok((await metrics(f)).edges.length === 3), "rendered");
       const model = new Map(["interaction.sysml"].map((n) => [n, readFileSync(uriOf(n).fsPath)] as const));

@@ -55,7 +55,7 @@ export interface DiagramDescription {
   kind: string;
   root: string;
   sources: string[];
-  nodes: (DescribedItem & { parent?: string; x?: number; y?: number; w?: number; h?: number; collapsed?: boolean })[];
+  nodes: (DescribedItem & { parent?: string; x?: number; y?: number; w?: number; h?: number; collapsed?: boolean; /** A Sequence View's root, drawn as the context box: selectable, not movable or removable (#833). */ context?: boolean })[];
   edges: (DescribedItem & { source: string; target: string; points?: Point[]; /** The stored route no longer joins its end boxes, so the renderer discards (or repairs) it and `points` is not what is drawn. */ routeStale?: boolean; label?: LabelLayout; behavior?: DescribedBehavior })[];
   /** Sequence views: the messages in time order, with the lifelines they run between. Vertical positions are computed, never stored. */
   messages?: { id?: string; name?: string; itemType?: string; from: string; to: string; order: number; unordered: boolean }[];
@@ -108,6 +108,7 @@ export function describeDiagram(doc: DiagramDocument, index: ModelReader, opts: 
   const nodes = doc.nodes.slice(0, MAX_DESCRIBED_NODES).map((n) => {
     const out: DiagramDescription["nodes"][number] = { ...describe(n.id) };
     if (n.parent !== undefined) out.parent = n.parent;
+    if (doc.kind === "sequence" && n.ref === doc.root && doc.style?.sequenceContext !== false && out.resolved) out.context = true;
     for (const k of ["x", "y", "w", "h", "collapsed"] as const) if (n[k] !== undefined) (out as unknown as Record<string, unknown>)[k] = n[k];
     return out;
   });

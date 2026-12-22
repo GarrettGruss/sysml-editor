@@ -83,6 +83,7 @@ pub fn run(ws: &Path, paths: &[PathBuf], strict: bool) -> Outcome {
         match p.severity {
             Severity::Error => errors += 1,
             Severity::Warning => warnings += 1,
+            Severity::Hint => {}
         }
         let item = p
             .item

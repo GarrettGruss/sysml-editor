@@ -52,6 +52,8 @@ const rank = (n: VmNode): number => (n.variant === "start" ? 0 : n.variant === "
 const hasPos = (n: VmNode) => n.geometry?.x !== undefined || n.geometry?.y !== undefined;
 
 /** Action Flow and State Transition views flow from top to bottom (design D17); the others from left to right. */
+/** Lines that run from a part to its owner (a variant, a time slice or snapshot): laid out like a composition, the owner first. */
+const OWNER_LAST: ReadonlySet<string> = new Set(["variant", "portion"]);
 const flowsDown = (vm: ViewModel): boolean => { const d = vm.layoutDirection ?? (vm.kind === "actionFlow" || vm.kind === "stateTransition" ? "down" : "right"); return d === "down" || d === "up"; };
 
 /** Whether the directed edges (between ids) contain a cycle. */
@@ -325,7 +327,7 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
   {
     const out = new Map<string, string[]>(), indeg = new Map<string, number>();
     for (const e of vm.edges) {
-      if (e.source === e.target || !byId.has(e.source) || !byId.has(e.target) || e.style === "specialization" || e.style === "composition") continue;
+      if (e.source === e.target || !byId.has(e.source) || !byId.has(e.target) || e.style === "specialization" || e.style === "composition" || OWNER_LAST.has(e.style)) continue;
       out.set(e.source, [...(out.get(e.source) ?? []), e.target]);
       indeg.set(e.target, (indeg.get(e.target) ?? 0) + 1);
       if (!indeg.has(e.source)) indeg.set(e.source, 0);
@@ -575,9 +577,11 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
     // ELK edges that stand for a line between nested nodes, lifted onto their containers: ELK's route joins the containers,
     // not the line's own ends, so the renderer routes such a line itself (issue 286).
     const liftedIds = new Set<string>();
+    const flipped = new Set<string>();
     for (const e of vm.edges) {
-      const s = liftTo(e.source, pid);
-      const t = liftTo(e.target, pid);
+      const ownerLast = OWNER_LAST.has(e.style), from = ownerLast ? e.target : e.source, to = ownerLast ? e.source : e.target;
+      const s = liftTo(from, pid);
+      const t = liftTo(to, pid);
       if (s === undefined || t === undefined || s === t || !ids.has(s) || !ids.has(t)) continue;
       const key = `${s}\u0000${t}`;
       // Every label of the lines between the two (either direction) is given to ELK on the one edge it lays out, so the
@@ -586,7 +590,7 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
       // into ELK's gap between the containers, which would leave an empty band (#238).
       // An item flow of a top-to-bottom view is labelled beside its line, which the container is made wide enough for: given
       // to ELK, its label would open a band between the layers as tall as the label is wide (issue 270).
-      const label = !(flowsDown(vm) && e.style === "flow") && e.label && s === e.source && t === e.target ? { id: `${e.id}:label`, text: e.label, width: labelSize(e.label, measure).w + 8, height: labelSize(e.label, measure).h + 4 } : undefined;
+      const label = !(flowsDown(vm) && e.style === "flow") && e.label && s === from && t === to ? { id: `${e.id}:label`, text: e.label, width: labelSize(e.label, measure).w + 8, height: labelSize(e.label, measure).h + 4 } : undefined;
       const had = seen.get(key) ?? seen.get(`${t}\u0000${s}`);
       if (had) {
         if (label) had.labels = [...(had.labels ?? []), label];
@@ -596,16 +600,17 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
         continue;
       }
       const edge = { id: e.id, sources: [s], targets: [t], ...(label ? { labels: [label] } : {}) };
-      if (s !== e.source || t !== e.target) liftedIds.add(e.id);
+      if (s !== from || t !== to) liftedIds.add(e.id);
+      if (ownerLast) flipped.add(e.id);
       seen.set(key, edge);
       net.set(edge, 1);
       edges.push(edge);
     }
-    const flipped = new Set<string>();
-    for (const [edge, n] of net) if (n < 0) { [edge.sources, edge.targets] = [edge.targets, edge.sources]; flipped.add(edge.id); }
+    const flip = (edge: NonNullable<ElkGraph["edges"]>[number]) => { [edge.sources, edge.targets] = [edge.targets, edge.sources]; if (flipped.has(edge.id)) flipped.delete(edge.id); else flipped.add(edge.id); };
+    for (const [edge, n] of net) if (n < 0) flip(edge);
     // A level of nothing but specialisations is a generalization tree: it runs down with each parent above its children (issue 258).
     const tree = !flowsDown(vm) && edges.length > 0 && edges.every((ed) => vm.edges.find((v) => v.id === ed.id)?.style === "specialization");
-    if (tree) for (const edge of edges) { [edge.sources, edge.targets] = [edge.targets, edge.sources]; if (flipped.has(edge.id)) flipped.delete(edge.id); else flipped.add(edge.id); }
+    if (tree) for (const edge of edges) flip(edge);
     // The nodes of a container that lines join to other containers keep the diagram's flow order (issue 298): ELK sees only
     // the lines inside the container, so a node reached from outside stood first. Unseen edges between nodes of successive
     // flow ranks hold the order; they are not drawn.
@@ -615,8 +620,7 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
       for (const ed of edges) {
         const rs = flowRank.get(ed.sources[0]!), rt = flowRank.get(ed.targets[0]!);
         if (rs === undefined || rt === undefined || rs <= rt) continue;
-        [ed.sources, ed.targets] = [ed.targets, ed.sources];
-        if (flipped.has(ed.id)) flipped.delete(ed.id); else flipped.add(ed.id);
+        flip(ed);
       }
       const ranks = [...new Set(loose.flatMap((k) => (flowRank.has(k.id) ? [flowRank.get(k.id)!] : [])))].sort((a, b) => a - b);
       const at = (r: number) => loose.filter((k) => flowRank.get(k.id) === r).map((k) => k.id);
@@ -637,8 +641,8 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
     for (const ed of edges) {
       // A row of a definition's compartment gives a composition line (a part) or an association (a reference): both order the blocks (#473, D149).
       const style = vm.edges.find((x) => x.id === ed.id)?.style;
-      if (flowsDown(vm) || tree || (style !== "composition" && style !== "association")) continue;
-      const f = flipped.has(ed.id), whole = f ? ed.targets[0]! : ed.sources[0]!, part = f ? ed.sources[0]! : ed.targets[0]!;
+      if (flowsDown(vm) || tree || (style !== "composition" && style !== "association" && !OWNER_LAST.has(style ?? ""))) continue;
+      const f = flipped.has(ed.id) !== OWNER_LAST.has(style ?? ""), whole = f ? ed.targets[0]! : ed.sources[0]!, part = f ? ed.sources[0]! : ed.targets[0]!;
       partsOf.set(whole, [...(partsOf.get(whole) ?? []), part]);
     }
     const groups = [...partsOf.values()].filter((g) => g.length > 1);
