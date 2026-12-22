@@ -135,3 +135,9 @@ svg, svg * { -webkit-user-select: none; user-select: none; }
 .diagram:not(.tool-active) .marker { pointer-events: all; cursor: pointer; }
 .ctx-menu button[data-key]::after { content: attr(data-key); float: right; margin-left: 24px; opacity: 0.7; }
 .ctx-menu button[aria-disabled="true"] { opacity: 0.55; cursor: default; }
+
+/* The current item while moving without selecting, and the choice in a keyboard mode (D193, D194). */
+.cur-ring { stroke: var(--vscode-focusBorder, #0078d4); }
+.vscode-high-contrast .cur-ring, .vscode-high-contrast-light .cur-ring { stroke: var(--vscode-contrastActiveBorder, var(--vscode-focusBorder, #f38518)); }
+.mode-hint { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 12; max-width: min(640px, calc(100vw - 24px)); padding: 6px 10px; pointer-events: none; background: var(--vscode-editorWidget-background, var(--vscode-editor-background)); color: var(--vscode-editorWidget-foreground, var(--vscode-editor-foreground)); border: 1px solid var(--vscode-focusBorder, var(--vscode-contrastBorder, transparent)); box-shadow: 0 2px 6px var(--vscode-widget-shadow, transparent); font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); }
+.mode-hint[hidden] { display: none; }

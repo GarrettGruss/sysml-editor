@@ -227,6 +227,7 @@ export interface DiagramMetrics {
   /** Labels the user placed: touching a node, or outside the canvas. */
   userLabelsOverNodes: number;
   userLabelsOffCanvas: number;
+  /** Ids of the selected nodes and lines, however they were selected. */
   selected: string[];
   /** The tutor callout text while a highlight is shown. */
   highlight?: string;
@@ -249,7 +250,7 @@ export interface DiagramMetrics {
   paletteSearch: string;
   tool?: string;
   properties: { visible: boolean; id?: string; kind?: string; qualifiedName?: string; fields: Record<string, { value: string; disabled: boolean }>; note?: string; /** Inside, Connected to and Flows as listed now: the group title and the text of each row (D188). */ relations?: { title: string; rows: string[] }[] };
-  /** Lines selected with a modifier click or a lasso, besides the one a plain click selects (which is in `selected`). */
+  /** The lines among `selected` that were selected with a modifier click, a lasso or Shift+Space (not the one a plain click selects). */
   selectedLines?: string[];
   /** An inline name editor is open. */
   inlineEditor: boolean;

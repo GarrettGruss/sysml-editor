@@ -19,7 +19,10 @@ automated accessibility check runs in CI.
 | 1 | This record | Exceptions below; the screen reader sheet is written, nobody has run it (1.3 open) |
 | 2 | Live region, selection, edit results, refusals, notices, tutor callout, `sysml_ui_state` | Done |
 | 3 | Key map, lines in the Tab order, Home and End, zoom keys, selection kept in view | Done |
-| 4 to 12 | Add to the selection by key, place and connect by Enter, modes in place of dragging, outline, relationships in Properties, panels, loading and shortcut list, exports and preview, axe | Not done: the gaps below stay open |
+| 4 | Shift+Space, Add to Selection and Remove from Selection | Done |
+| 5 | Enter places with a palette tool and connects with a connection tool | Done |
+| 6 | Modes in place of dragging: Reconnect Source, Reconnect Target, Nest Into, Resize, Bend, Move Label, Resize Label | Done |
+| 7 to 12 | Outline, relationships in Properties, panels, loading and shortcut list, exports and preview, axe | Not done: the gaps below stay open |
 
 ## What is built (groups 2 and 3)
 
@@ -51,6 +54,18 @@ automated accessibility check runs in CI.
 - The canvas is named "SysML diagram" with the name of what it shows, and described by its main keys. Lines are named in the page only (not in exported
   SVG; that comes with group 11). `sysml_ui_state` reports the last announcement of each open editor as `announcements`.
 
+## What is built (groups 4 to 6)
+
+- Shift+Space starts moving without selecting: a solid ring shows the current item, Tab, Home and End move it, Shift+Space adds or removes it.
+  Escape ends it and keeps the selection. "Add to Selection" and "Remove from Selection" are in the menus. Delete removes the selected nodes and lines.
+- With a palette tool, Enter places the element in the selected element, or on the diagram with nothing selected, at the first free place on
+  screen, and then asks for the name. With a connection tool, Enter chooses the source and then the target; a refused target leaves the line waiting.
+- The modes start from the menu (Shift+F10). Each sends the edit that the same drag sends, as one undo step. Enter applies. Escape, a pointer press, a
+  redraw and the loss of focus leave without a change, and that is said.
+- Add Bend in the menu of a line does what a double-click on it does; a straight line has no segment to bend before that.
+- Each tool and mode says its keys and the way out when it starts, and shows them at the bottom of the canvas (a tool chosen with the mouse only says them).
+- A Sequence View offers no Nest Into, Bend, Reconnect or label mode; a lifeline can be made wider, not higher.
+
 ## Known exceptions and open gaps (1.1)
 
 An entry is an exception when it has a reason and an alternative. An entry marked **gap** is planned in a later group of the
@@ -61,9 +76,9 @@ change; until that group is done, the criterion is not met.
 | 1.4.10 Reflow | Drawn diagram canvas | A diagram is a two-dimensional drawing | The diagram outline and the Properties panel give every fact as text (groups 7 and 8) | Exception; alternative is a **gap** |
 | 2.1.4 Character key shortcuts | `+`, `-`, `0`, `1`, `?` | Single-character keys | They act only while the canvas has focus; toolbar buttons and commands do the same | Exception (allowed by 2.1.4 for keys that act only on focus) |
 | 2.5.7 Dragging movements | Choosing a snap point of a line by pointer | It changes only the drawing | Bend and Reset Position in the menu | Exception |
-| 2.5.7 Dragging movements | Move, nest, resize, reconnect, bend, move label | Need modes | Arrow keys nudge today; Nest Into, Resize, Reconnect, Bend modes come in group 6 | **Gap** |
-| 2.1.1 Keyboard | Add to the selection, place with a tool, connect with a tool | Not yet by key | Shift+Space, Enter with a tool (groups 4 and 5) | **Gap** |
-| 2.5.8 Target size (minimum) | 8 px resize handles and ports | Handles keep their drawn size | Menu commands and Tab selection (groups 6 and 9) | Exception once group 6 exists; **gap** now |
+| 2.5.7 Dragging movements | Move, nest, resize, reconnect, bend, move label | A drag needs a pointer | Arrow keys move; Nest Into, Resize, Reconnect Source and Target, Bend, Move Label and Resize Label in the menu | Met |
+| 2.1.1 Keyboard | Add to the selection, place with a tool, connect with a tool | | Shift+Space or the menu; Enter with a tool | Met |
+| 2.5.8 Target size (minimum) | 8 px resize handles and ports | Handles keep their drawn size | Menu commands and Tab selection | Exception |
 | 1.4.3, 1.4.11 Contrast | Items the user has faded | Faded items are meant to recede | Unfade in the menu | Exception |
 | 1.4.3, 1.4.11 Contrast | Diagram editor | Checked once by hand, see below | axe-core in the integration suite (group 12) | **Gap**: no regular check |
 | 1.4.3, 1.4.11 Contrast | Requirements editor, Properties view, Markdown preview | Not yet checked by a tool | axe-core in the integration suite (group 12) | **Gap** (not measured) |
@@ -74,7 +89,7 @@ change; until that group is done, the criterion is not met.
 | 2.5.7 Dragging | Nest and un-nest in the Document view | Drag only | Group 11 | **Gap** |
 | Shortcut list | `?` and the command | Not built | Group 10 | **Gap** |
 
-Not checked at all: whether Shift+Space (planned) reaches the page with Korean and some Chinese and Japanese input methods
+Not checked at all: whether Shift+Space reaches the page with Korean and some Chinese and Japanese input methods
 (D193, conflict 6), and whether Alt+Shift switches the input language on Windows at the moment of release (conflict 10).
 Both are **TBR**.
 

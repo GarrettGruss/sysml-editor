@@ -2135,6 +2135,9 @@ package Allocations {
     allocation a_e_vya4rmcwwfs3_6f1c0240 {
         @Allocation { source = "e_vya4rmcwwfs3"; target = "e_pypfcrgvr7wj"; targetPath = "src/webview/diagram/lasso.ts"; targetSymbol = "src/webview/diagram/lasso"; }
     }
+    allocation a_e_vya4rmcwwfs3_c74a7a10 {
+        @Allocation { source = "e_vya4rmcwwfs3"; target = "e_qg6qk2qjqhtk"; targetPath = "src/webview/diagram/key-modes.ts"; targetSymbol = "src/webview/diagram/key-modes"; }
+    }
     allocation a_e_vya4rmcwwfs3_5086df6c {
         @Allocation { source = "e_vya4rmcwwfs3"; target = "e_qrvpmpae0w1w"; targetPath = "src/webview/diagram/view-input.ts"; targetSymbol = "src/webview/diagram/view-input"; }
     }
