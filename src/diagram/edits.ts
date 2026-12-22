@@ -289,7 +289,8 @@ export function materializePins(doc: DiagramDocument, patches: readonly BoxPatch
     const pin = vm?.nodes.find((n) => n.id === p.id);
     const qn = pin?.pin?.qualifiedName;
     const el = qn !== undefined ? index.findByQualifiedName(qn)[0] : undefined;
-    if (!pin || !el || pin.attachedTo === undefined || !cur.nodes.some((n) => n.id === pin.attachedTo)) continue;
+    // The file names a feature by its qualified name, which finds the first of an `in` and an `out` of one name: the other cannot be stored, and moving it must not move the first (#956).
+    if (!pin || !el || el.direction !== pin.pin?.direction || pin.attachedTo === undefined || !cur.nodes.some((n) => n.id === pin.attachedTo)) continue;
     const r = addElement(cur, index, el, pin.attachedTo, sourceOf ? { sourceOf } : {});
     if (!r.id) continue;
     cur = r.doc;
