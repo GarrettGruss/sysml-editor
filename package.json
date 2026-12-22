@@ -95,6 +95,12 @@
           "initialSize": 12
         },
         {
+          "id": "sysmlDiagramOutline",
+          "name": "Diagram Outline",
+          "initialSize": 8,
+          "when": "sysml.diagramVisible"
+        },
+        {
           "type": "webview",
           "id": "sysmlProperties",
           "name": "Properties",
@@ -176,13 +182,13 @@
         "command": "sysml.diagram.showHideParts",
         "title": "Show/Hide Parts and Ports…",
         "category": "SysML",
-        "enablement": "sysml.diagramActive"
+        "enablement": "sysml.diagramActive || view == sysmlDiagramOutline"
       },
       {
         "command": "sysml.diagram.displayRelated",
         "title": "Display Related Elements…",
         "category": "SysML",
-        "enablement": "sysml.diagramActive"
+        "enablement": "sysml.diagramActive || view == sysmlDiagramOutline"
       },
       {
         "command": "sysml.diagram.styleNodes",
@@ -212,31 +218,31 @@
         "command": "sysml.diagram.hideNodes",
         "title": "Hide Nodes",
         "category": "SysML",
-        "enablement": "sysml.diagramActive"
+        "enablement": "sysml.diagramActive || view == sysmlDiagramOutline"
       },
       {
         "command": "sysml.diagram.fadeNodes",
         "title": "Fade Nodes",
         "category": "SysML",
-        "enablement": "sysml.diagramActive"
+        "enablement": "sysml.diagramActive || view == sysmlDiagramOutline"
       },
       {
         "command": "sysml.diagram.unfadeNodes",
         "title": "Unfade Nodes",
         "category": "SysML",
-        "enablement": "sysml.diagramActive"
+        "enablement": "sysml.diagramActive || view == sysmlDiagramOutline"
       },
       {
         "command": "sysml.diagram.pinNodes",
         "title": "Pin Nodes",
         "category": "SysML",
-        "enablement": "sysml.diagramActive"
+        "enablement": "sysml.diagramActive || view == sysmlDiagramOutline"
       },
       {
         "command": "sysml.diagram.unpinNodes",
         "title": "Unpin Nodes",
         "category": "SysML",
-        "enablement": "sysml.diagramActive"
+        "enablement": "sysml.diagramActive || view == sysmlDiagramOutline"
       },
       {
         "command": "sysml.diagram.showHiddenNodes",
@@ -296,25 +302,25 @@
         "command": "sysml.diagram.selectSameKind",
         "title": "Select Nodes of the Same Kind",
         "category": "SysML",
-        "enablement": "sysml.diagramActive"
+        "enablement": "sysml.diagramActive || view == sysmlDiagramOutline"
       },
       {
         "command": "sysml.diagram.selectSameOwner",
         "title": "Select Nodes of the Same Owner",
         "category": "SysML",
-        "enablement": "sysml.diagramActive"
+        "enablement": "sysml.diagramActive || view == sysmlDiagramOutline"
       },
       {
         "command": "sysml.diagram.copyNodes",
         "title": "Copy Nodes",
         "category": "SysML",
-        "enablement": "sysml.diagramActive"
+        "enablement": "sysml.diagramActive || view == sysmlDiagramOutline"
       },
       {
         "command": "sysml.diagram.pasteNodes",
         "title": "Paste Nodes",
         "category": "SysML",
-        "enablement": "sysml.diagramActive"
+        "enablement": "sysml.diagramActive || view == sysmlDiagramOutline"
       },
       {
         "command": "sysml.tree.addChild",
@@ -668,6 +674,61 @@
         }
       ],
       "view/item/context": [
+        {
+          "command": "sysml.diagram.showHideParts",
+          "when": "view == sysmlDiagramOutline && viewItem == sysmlOutlineNode",
+          "group": "1_diagram@0"
+        },
+        {
+          "command": "sysml.diagram.displayRelated",
+          "when": "view == sysmlDiagramOutline && viewItem == sysmlOutlineNode",
+          "group": "1_diagram@1"
+        },
+        {
+          "command": "sysml.diagram.hideNodes",
+          "when": "view == sysmlDiagramOutline && viewItem == sysmlOutlineNode",
+          "group": "1_diagram@2"
+        },
+        {
+          "command": "sysml.diagram.fadeNodes",
+          "when": "view == sysmlDiagramOutline && viewItem == sysmlOutlineNode",
+          "group": "1_diagram@3"
+        },
+        {
+          "command": "sysml.diagram.unfadeNodes",
+          "when": "view == sysmlDiagramOutline && viewItem == sysmlOutlineNode",
+          "group": "1_diagram@4"
+        },
+        {
+          "command": "sysml.diagram.pinNodes",
+          "when": "view == sysmlDiagramOutline && viewItem == sysmlOutlineNode",
+          "group": "1_diagram@5"
+        },
+        {
+          "command": "sysml.diagram.unpinNodes",
+          "when": "view == sysmlDiagramOutline && viewItem == sysmlOutlineNode",
+          "group": "1_diagram@6"
+        },
+        {
+          "command": "sysml.diagram.selectSameKind",
+          "when": "view == sysmlDiagramOutline && viewItem == sysmlOutlineNode",
+          "group": "2_select@7"
+        },
+        {
+          "command": "sysml.diagram.selectSameOwner",
+          "when": "view == sysmlDiagramOutline && viewItem == sysmlOutlineNode",
+          "group": "2_select@8"
+        },
+        {
+          "command": "sysml.diagram.copyNodes",
+          "when": "view == sysmlDiagramOutline && viewItem == sysmlOutlineNode",
+          "group": "3_clipboard@9"
+        },
+        {
+          "command": "sysml.diagram.pasteNodes",
+          "when": "view == sysmlDiagramOutline && viewItem == sysmlOutlineNode",
+          "group": "3_clipboard@10"
+        },
         {
           "command": "sysml.goToDefinition",
           "when": "view == sysmlModel && viewItem =~ /^sysmlElement/",
@@ -4659,6 +4720,7 @@
     "build": "npm run generate:skills && node esbuild.mjs",
     "pretest": "cargo build -q -p sysml-cli --profile test-bin",
     "test": "vitest run",
+    "test:page": "vitest run --config vitest.page.config.mts",
     "test:integration": "npm run build && tsc -p tsconfig.integration.json && node out/test/integration/runTest.js",
     "generate:parser-reference": "antlr-ng -Dlanguage=TypeScript -v -o tools/parser-reference/generated --lib vendor/sysml-v2-grammar vendor/sysml-v2-grammar/SysMLv2Lexer.g4 vendor/sysml-v2-grammar/SysMLv2Parser.g4",
     "gate:parser:rust": "npm run generate:parser-reference && cargo build --release -p sysml-cli && tsx tools/parser-reference/gate.ts",
@@ -4678,7 +4740,9 @@
     "ajv": "^8.20.0",
     "antlr-ng": "^1.0.10",
     "antlr4ng": "^3.0.16",
+    "axe-core": "^4.14.1",
     "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
     "tsx": "^4.23.15",
     "turndown": "^7.2.5",
     "typescript": "^7.0.2",
