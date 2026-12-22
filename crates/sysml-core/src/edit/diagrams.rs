@@ -624,7 +624,9 @@ fn canonical_groups(v: &Value) -> Out {
                         &["id", "title", "members", "layout", "hull"],
                         &|k, x| match (k, x) {
                             ("layout", Value::Object(l)) => {
-                                ordered(l, &["algorithm", "direction"], &|_, y| canonical_value(y))
+                                ordered(l, &["algorithm", "direction", "order"], &|_, y| {
+                                    canonical_value(y)
+                                })
                             }
                             _ => canonical_value(x),
                         },

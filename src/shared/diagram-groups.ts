@@ -5,10 +5,12 @@
  * `crates/sysml-core/src/diagram/groups.rs`; both have the same cases in their tests.
  */
 
-export const GROUP_ALGORITHMS = ["layered", "columns", "tree", "radial", "stress", "grid"] as const;
+export const GROUP_ALGORITHMS = ["layered", "row", "column", "columns", "tree", "radial", "stress", "grid"] as const;
 export type GroupAlgorithm = (typeof GROUP_ALGORITHMS)[number];
 export const GROUP_DIRECTIONS = ["down", "right", "left", "up"] as const;
 export type GroupDirection = (typeof GROUP_DIRECTIONS)[number];
+export const GROUP_ORDERS = ["given", "auto"] as const;
+export type GroupOrder = (typeof GROUP_ORDERS)[number];
 export const GROUP_HULLS = ["none", "dashed"] as const;
 export type GroupHull = (typeof GROUP_HULLS)[number];
 
@@ -17,8 +19,11 @@ export interface DiagramGroup {
   id: string;
   title?: string;
   members: string[];
-  /** Absent: the parent group's, else the diagram's. */
-  layout?: { algorithm?: GroupAlgorithm; direction?: GroupDirection };
+  /**
+   * Absent: the parent group's, else the diagram's. `order` `given` keeps the members in the listed order, `auto` lets the layout
+   * order them so that fewer lines cross; absent it is `given` for `row`, `column` and `grid`, else `auto`.
+   */
+  layout?: { algorithm?: GroupAlgorithm; direction?: GroupDirection; order?: GroupOrder };
   /** `dashed` draws a dashed border with the title; default `none`. */
   hull?: GroupHull;
 }
@@ -39,7 +44,7 @@ export function readGroups(raw: unknown): DiagramGroup[] {
   for (const g of raw) {
     if (!isObj(g) || typeof g.id !== "string" || g.id === "" || !Array.isArray(g.members)) continue;
     const l = isObj(g.layout) ? g.layout : {};
-    const layout = { ...(oneOf(GROUP_ALGORITHMS, l.algorithm) ? { algorithm: l.algorithm } : {}), ...(oneOf(GROUP_DIRECTIONS, l.direction) ? { direction: l.direction } : {}) };
+    const layout = { ...(oneOf(GROUP_ALGORITHMS, l.algorithm) ? { algorithm: l.algorithm } : {}), ...(oneOf(GROUP_DIRECTIONS, l.direction) ? { direction: l.direction } : {}), ...(oneOf(GROUP_ORDERS, l.order) ? { order: l.order } : {}) };
     out.push({ id: g.id, ...(typeof g.title === "string" ? { title: g.title } : {}), members: g.members.filter((m): m is string => typeof m === "string"), ...(Object.keys(layout).length ? { layout } : {}), ...(oneOf(GROUP_HULLS, g.hull) ? { hull: g.hull } : {}) });
   }
   return out;
@@ -78,7 +83,7 @@ export function resolveGroups(rawGroups: unknown, nodes: readonly GroupNode[], s
     if (!Array.isArray((g as Record<string, unknown>).members)) { warn(id, "group-invalid", `Group ${id} has no members list.`); continue; }
     if (byId.has(id) || parent.has(id)) { warn(id, "group-invalid", `Group id ${id} is used twice (by a group or a node); the later one is ignored.`); continue; }
     const l = isObj(g.layout) ? g.layout : {};
-    for (const [what, v, ok] of [["layout.algorithm", l.algorithm, GROUP_ALGORITHMS], ["layout.direction", l.direction, GROUP_DIRECTIONS], ["hull", g.hull, GROUP_HULLS]] as const)
+    for (const [what, v, ok] of [["layout.algorithm", l.algorithm, GROUP_ALGORITHMS], ["layout.direction", l.direction, GROUP_DIRECTIONS], ["layout.order", l.order, GROUP_ORDERS], ["hull", g.hull, GROUP_HULLS]] as const)
       if (v !== undefined && !oneOf(ok, v)) warn(id, "group-invalid", `Group ${id}: ${what} is not one of ${ok.join(", ")}.`);
     const [read] = readGroups([g]);
     ids.push(id);
@@ -134,22 +139,72 @@ export function resolveGroups(rawGroups: unknown, nodes: readonly GroupNode[], s
   return { groups, ignored: [...ignored].map(([group, code]) => ({ group, code })), droppedMembers, problems };
 }
 
+type StoredGroup = { id?: unknown; members?: unknown };
+const membersOf = (g: StoredGroup): unknown[] => (isObj(g) && Array.isArray(g.members) ? g.members : []);
+
 /**
- * The stored groups without the nodes in `gone` (D211): they leave their group, a group left empty is removed and leaves the
- * group that held it. Entries are kept as stored (also what this version does not know). Returns the same array when nothing
- * changes; undefined when no group is left. Rename and a model delete never call this: members are node ids.
+ * The stored groups without the nodes in `gone` (D211): they leave their group, a group that this empties is removed and leaves
+ * the group that held it. Everything else stays as stored (also a group that was empty before, and what this version does not
+ * know). Returns the same array when nothing changes; undefined when no group is left. A rename never calls this: members are
+ * node ids.
  */
-export function groupsWithout<T extends { id?: unknown; members?: unknown }>(groups: readonly T[] | undefined, gone: ReadonlySet<string>): T[] | undefined {
-  if (!groups) return undefined;
-  const members = (g: T): unknown[] | undefined => (Array.isArray(g.members) ? g.members : undefined);
-  let list: T[] = groups.map((g) => (members(g)?.some((m) => typeof m === "string" && gone.has(m)) ? { ...g, members: members(g)!.filter((m) => !(typeof m === "string" && gone.has(m))) } : g));
-  for (;;) {
-    const empty = new Set(list.filter((g) => members(g)?.length === 0 && typeof g.id === "string").map((g) => g.id as string));
-    if (!empty.size) break;
-    list = list.filter((g) => !(typeof g.id === "string" && empty.has(g.id))).map((g) => (members(g)?.some((m) => typeof m === "string" && empty.has(m)) ? { ...g, members: members(g)!.filter((m) => !(typeof m === "string" && empty.has(m))) } : g));
+export function groupsWithout<T extends StoredGroup>(groups: readonly T[] | undefined, gone: ReadonlySet<string>): T[] | undefined {
+  if (!Array.isArray(groups)) return groups as T[] | undefined;
+  let list = groups as T[];
+  for (let out: ReadonlySet<unknown> = gone; out.size; ) {
+    const emptied = new Set<unknown>();
+    if (!list.some((g) => membersOf(g).some((m) => out.has(m)))) break;
+    const next: T[] = [];
+    for (const g of list) {
+      const members = membersOf(g).filter((m) => !out.has(m));
+      if (members.length === membersOf(g).length) next.push(g);
+      else if (members.length) next.push({ ...g, members });
+      else emptied.add(g.id);
+    }
+    // A repeated id still names the other group that has it.
+    for (const g of next) emptied.delete(isObj(g) ? g.id : undefined);
+    list = next;
+    out = emptied;
   }
-  if (list.length === groups.length && list.every((g, i) => g === groups[i])) return groups.length ? (groups as T[]) : undefined;
   return list.length ? list : undefined;
+}
+
+/**
+ * Undo of `withoutGroupMembers` for the nodes in `back` (they are in `doc` again): each takes its old place in the group it had in
+ * `before`, and a group that was removed with its last member comes back. What changed since then stays: a node that is in a group
+ * now is left there.
+ */
+export function withGroupMembers<D extends { groups?: DiagramGroup[] }>(doc: D, before: readonly DiagramGroup[] | undefined, back: ReadonlySet<string>): D {
+  if (!Array.isArray(before) || !back.size) return doc;
+  const list: DiagramGroup[] = Array.isArray(doc.groups) ? [...doc.groups] : [];
+  const owned = new Set(list.flatMap((g) => membersOf(g)));
+  const has = (id: unknown) => list.some((g) => isObj(g) && g.id === id);
+  let returned: ReadonlySet<unknown> = back;
+  for (let i = 0; returned.size && i < 100; i++) {
+    const again = new Set<unknown>();
+    for (const g of before) {
+      const old = membersOf(g);
+      const add = old.filter((m) => returned.has(m) && !owned.has(m)) as string[];
+      if (!add.length) continue;
+      for (const m of add) owned.add(m);
+      if (!has(g.id)) {
+        const at = before.slice(0, before.indexOf(g)).reduceRight((r, p) => (r ? r : list.findIndex((x) => isObj(x) && x.id === p.id) + 1), 0);
+        list.splice(at, 0, { ...g, members: add });
+        again.add(g.id);
+        continue;
+      }
+      const k = list.findIndex((x) => isObj(x) && x.id === g.id);
+      const members = [...(membersOf(list[k]!) as string[])];
+      for (const m of add) {
+        // After the nearest member that stood before it.
+        const at = old.slice(0, old.indexOf(m)).reduceRight<number>((r, p) => (r ? r : members.indexOf(p as string) + 1), 0);
+        members.splice(at, 0, m);
+      }
+      list[k] = { ...list[k]!, members };
+    }
+    returned = again;
+  }
+  return list.length ? { ...doc, groups: list } : doc;
 }
 
 /** The document with the nodes in `gone` taken out of its groups (D211); the document itself when it has no groups. */

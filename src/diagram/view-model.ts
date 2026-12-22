@@ -330,7 +330,7 @@ const EDGE_STYLES: Record<string, EdgeStyle> = {
   verify: "verify", "verify requirement": "verify", dependency: "dependency", interface: "interface", bind: "binding", allocation: "allocation", allocate: "allocation",
 };
 
-function edgeStyleOf(kind: string): EdgeStyle {
+export function edgeStyleOf(kind: string): EdgeStyle {
   return EDGE_STYLES[kind] ?? (kind.includes("connection") ? "connection" : "generic");
 }
 

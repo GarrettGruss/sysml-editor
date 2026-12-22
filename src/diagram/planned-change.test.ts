@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { DiagramDocument } from "../shared/diagram-format.js";
 import { DiagramState, forceChange } from "./session.js";
+import { dropEntriesChange } from "../model-service/diagram-changes.js";
+import { referenceKey } from "../shared/reference-key.js";
 import { structuralChange } from "./planned-change.js";
 
 const doc = (nodes: DiagramDocument["nodes"], edges: DiagramDocument["edges"] = []): DiagramDocument => ({ version: 1, kind: "general", root: "P", sources: [], nodes, edges });
@@ -28,6 +30,18 @@ describe("structuralChange (open diagram follows a planned update)", () => {
     expect(next.nodes.map((n) => n.id)).toEqual(["n1"]);
     expect(next.edges).toEqual([]);
     expect(c.revert(next, ctx).nodes.map((n) => n.id).sort()).toEqual(["n1", "n2"]);
+  });
+
+  it("undo of a delete puts the node back in its layout group (D211)", () => {
+    const grouped: DiagramDocument = { ...cur, groups: [{ id: "g1", members: ["g2", "n1"] }, { id: "g2", title: "T", members: ["n2"] }] };
+    const c = structuralChange(grouped, doc([cur.nodes[0]!]), "u")!;
+    const next = c.apply(grouped, ctx);
+    expect(next.groups).toEqual([{ id: "g1", members: ["n1"] }]);
+    expect(c.revert(next, ctx).groups).toEqual(grouped.groups);
+    const d = dropEntriesChange([referenceKey({ ref: "P::B" })], "drop");
+    const dropped = d.apply(grouped, ctx);
+    expect(dropped.groups).toEqual([{ id: "g1", members: ["n1"] }]);
+    expect(d.revert(dropped, ctx).groups).toEqual(grouped.groups);
   });
 
   it("applies to an open state without making it dirty", () => {

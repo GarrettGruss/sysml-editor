@@ -8,6 +8,7 @@ import { perDiagramChange, type DiagramChange } from "../model-service/diagram-c
 export { perDiagramChange };
 import type { ElementReference } from "../shared/diagram-format.js";
 import { parseDiagram, type DiagramDocument } from "../shared/diagram-format.js";
+import { withGroupMembers } from "../shared/diagram-groups.js";
 import { applyUpdates, removeItem, type ReferenceUpdate } from "./reconcile.js";
 
 const refOf = (i: { ref?: string; locator?: unknown }): ElementReference => (i.ref !== undefined ? { ref: i.ref } : { locator: i.locator }) as ElementReference;
@@ -50,7 +51,7 @@ export function structuralChange(cur: DiagramDocument, planned: DiagramDocument,
       const ids = new Set([...d.nodes, ...d.edges].map((i) => i.id));
       const nodes = removedNodes.filter((n) => !ids.has(n.id));
       const edges = removedEdges.filter((e) => !ids.has(e.id));
-      return nodes.length || edges.length ? { ...d, nodes: [...d.nodes, ...nodes], edges: [...d.edges, ...edges] } : d;
+      return nodes.length || edges.length ? withGroupMembers({ ...d, nodes: [...d.nodes, ...nodes], edges: [...d.edges, ...edges] }, cur.groups, new Set(nodes.map((n) => n.id))) : d;
     },
   };
 }

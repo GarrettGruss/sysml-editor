@@ -173,6 +173,8 @@ export type Gesture = RequirementsGesture;
 export type HostToWebview =
   | { type: "render"; state: RequirementsState; scope: RequirementsScope; view?: ViewMode; generation: number }
   | { type: "notice"; level: "info" | "error"; message: string }
+  /** The edit the user made in this editor is done: `text` says it for a screen reader (D195). */
+  | { type: "editDone"; text: string }
   | { type: "getMetrics"; requestId: number }
   | { type: "exportPng"; requestId: number }
   | { type: "testGesture"; requestId: number; gesture: Gesture }
@@ -192,6 +194,8 @@ export interface RequirementsMetrics {
   scopeName: string;
   /** The tutor callout text while a highlight is shown. */
   highlight?: string;
+  /** The last text the live region said (D195). */
+  announcement?: string;
   table: {
     rows: { qn: string; cells: { id: string; name: string; text: string; owner: string; satisfy: string; verify: string }; selected: boolean; unsatisfied: boolean; unverified: boolean }[];
     selected?: string;
@@ -240,6 +244,8 @@ export interface RequirementsMetrics {
 
 export type WebviewToHost =
   | { type: "ready" }
+  /** The live region said this (D195); the host keeps the last one for `sysml_ui_state`. */
+  | { type: "announced"; text: string }
   | { type: "selected"; qn?: string }
   | { type: "intent"; intent: Intent }
   | { type: "viewChanged"; view: ViewMode }

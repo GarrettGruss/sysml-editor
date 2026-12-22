@@ -10,8 +10,11 @@
 use serde_json::Value;
 use std::collections::{HashMap, HashSet};
 
-pub const ALGORITHMS: [&str; 6] = ["layered", "columns", "tree", "radial", "stress", "grid"];
+pub const ALGORITHMS: [&str; 8] = [
+    "layered", "row", "column", "columns", "tree", "radial", "stress", "grid",
+];
 pub const DIRECTIONS: [&str; 4] = ["down", "right", "left", "up"];
+pub const ORDERS: [&str; 2] = ["given", "auto"];
 pub const HULLS: [&str; 2] = ["none", "dashed"];
 
 pub const INVALID: &str = "group-invalid";
@@ -84,7 +87,11 @@ pub fn problems(doc: &Value) -> Vec<GroupProblem> {
     let mut ids: Vec<&str> = Vec::new();
     let mut by_id: HashMap<&str, &Value> = HashMap::new();
     for g in list {
-        let Some(id) = g.get("id").and_then(Value::as_str) else {
+        let Some(id) = g
+            .get("id")
+            .and_then(Value::as_str)
+            .filter(|i| !i.is_empty())
+        else {
             warn(None, INVALID, "A group has no id.".to_string());
             continue;
         };
@@ -122,6 +129,7 @@ pub fn problems(doc: &Value) -> Vec<GroupProblem> {
                 layout.and_then(|l| l.get("direction")),
                 &DIRECTIONS,
             ),
+            bad("layout.order", layout.and_then(|l| l.get("order")), &ORDERS),
             bad("hull", g.get("hull"), &HULLS),
         ]
         .into_iter()
@@ -225,44 +233,42 @@ pub fn problems(doc: &Value) -> Vec<GroupProblem> {
     out
 }
 
-/// The document without the nodes in `gone`: they leave their group, a group left empty is
+/// The document without the nodes in `gone`: they leave their group, a group that this empties is
 /// removed (also from the group that held it), and an emptied `groups` key is dropped (D211).
-/// Rename and a model delete never call this: members are node keys.
+/// Everything else in `groups` stays as stored, also a group that was empty before. A rename never
+/// calls this: members are node keys.
 pub fn without_nodes(doc: &mut Value, gone: &HashSet<String>) {
     let Some(list) = doc.get("groups").and_then(Value::as_array).cloned() else {
         return;
     };
     let mut list: Vec<Value> = list;
-    let mut removed: HashSet<String> = HashSet::new();
-    loop {
-        let mut changed = false;
-        for g in &mut list {
-            if let Some(m) = g.get_mut("members").and_then(Value::as_array_mut) {
-                let before = m.len();
-                m.retain(|x| {
-                    x.as_str()
-                        .is_none_or(|s| !gone.contains(s) && !removed.contains(s))
-                });
-                changed |= m.len() != before;
+    let mut out: HashSet<String> = gone.clone();
+    let mut touched = false;
+    while !out.is_empty() {
+        let mut emptied: HashSet<String> = HashSet::new();
+        list.retain_mut(|g| {
+            let id = g.get("id").and_then(Value::as_str).map(str::to_string);
+            let Some(m) = g.get_mut("members").and_then(Value::as_array_mut) else {
+                return true;
+            };
+            let before = m.len();
+            m.retain(|x| !x.as_str().is_some_and(|s| out.contains(s)));
+            if m.len() == before {
+                return true;
             }
-        }
-        let empty: Vec<String> = list
-            .iter()
-            .filter(|g| members(g).is_empty() && g.get("members").is_some_and(Value::is_array))
-            .filter_map(|g| g.get("id").and_then(Value::as_str).map(str::to_string))
-            .collect();
-        if !empty.is_empty() {
-            list.retain(|g| {
-                !g.get("id")
-                    .and_then(Value::as_str)
-                    .is_some_and(|i| empty.iter().any(|e| e == i))
-            });
-            removed.extend(empty);
-            changed = true;
-        }
-        if !changed {
-            break;
-        }
+            touched = true;
+            if m.is_empty() {
+                emptied.extend(id);
+                return false;
+            }
+            true
+        });
+        // A repeated id still names the other group that has it.
+        emptied.retain(|e| !list.iter().any(|g| g["id"] == e.as_str()));
+        out = emptied;
+    }
+    if !touched {
+        return;
     }
     let Some(top) = doc.as_object_mut() else {
         return;
@@ -320,6 +326,12 @@ mod tests {
                            {"members":["b"]}, {"id":"g3"}, {"id":"g1","members":["d"]}]),
         );
         assert_eq!(codes(&d), vec![INVALID; 5]);
+        let d = doc(
+            json!([{"id":"g1","members":["a"],"layout":{"algorithm":"row","order":"best"}},
+                           {"id":"","members":["b"]},
+                           {"id":"g2","members":["d"],"layout":{"algorithm":"column","order":"auto"}}]),
+        );
+        assert_eq!(codes(&d), vec![INVALID; 2]);
         assert_eq!(codes(&json!({"groups":"x"})), vec![INVALID]);
         assert_eq!(codes(&json!({"style":{"layoutStrategy":3}})), vec![INVALID]);
     }
@@ -349,5 +361,12 @@ mod tests {
         let before = same.clone();
         without_nodes(&mut same, &HashSet::new());
         assert_eq!(same, before);
+        // Removing another node leaves a group that was empty already, and an invalid entry, alone.
+        let mut d = doc(json!([{"id":"g0","members":[]},{"id":"g1","members":["a","d"]},"x"]));
+        without_nodes(&mut d, &["a".to_string()].into());
+        assert_eq!(
+            d["groups"],
+            json!([{"id":"g0","members":[]},{"id":"g1","members":["d"]},"x"])
+        );
     }
 }
