@@ -143,9 +143,10 @@ package ReqLanguageServer {
     satisfy LanguageServerCapability::LanguageFeaturesOverLSP by LanguageServerStructure::ServerLoop;
     satisfy LanguageServerCapability::LanguageFeaturesOverLSP by RustCoreStructure::Assist;
     satisfy LanguageServerCapability::LanguageFeaturesOverLSP by RustCoreStructure::Navigation;
+    satisfy LanguageServerCapability::LanguageFeaturesOverLSP by LanguageServerStructure::FormatService;
     satisfy LanguageServerCapability::CustomModelRequests by LanguageServerStructure::ServerLoop;
     satisfy LanguageServerCapability::CustomModelRequests by LanguageServerStructure::PlanService;
-    satisfy LanguageServerCapability::CustomModelRequests by LanguageServerStructure::DocumentsSnapshot;
+    satisfy LanguageServerCapability::CustomModelRequests by RustCoreEditStructure::ModelApi;
     satisfy LanguageServerCapability::EditPlannerReturnsTextEdits by LanguageServerStructure::PlanService;
     satisfy LanguageServerCapability::EditPlannerReturnsTextEdits by RustCoreEditStructure::PlanCore;
     satisfy LanguageServerCapability::StableElementIDs by RustCoreStructure::ElementIds;

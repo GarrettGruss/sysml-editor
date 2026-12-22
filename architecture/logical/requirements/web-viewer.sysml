@@ -177,7 +177,7 @@ package ReqWebViewer {
         requirement <'WVW-19'> SizeLimit {
             doc /* The viewer's script SHALL be at most 2 MB, and at most 600 KB when compressed with gzip. */
             @SpecRef { spec = "openspec/specs/web-viewer/spec.md"; title = "Size limit"; }
-            @Status { value = "implemented with deviation"; reason = "The size limit is checked only by scripts/gallery-viewer.test.ts; the build (scripts/gallery-viewer.ts) minifies the bundle but does not enforce the limit."; }
+            @Status { value = "implemented |"; }
             requirement <'WVW-19.1'> LimitExceeded {
                 doc /* WHEN a change makes the script larger than the limit THEN a test fails */
                 @SpecRef { spec = "openspec/specs/web-viewer/spec.md"; title = "Size limit: Limit exceeded"; }
@@ -197,6 +197,8 @@ package ReqWebViewer {
     satisfy WebViewerCapability::ReadOnlyViewer by BuildReleaseStructure::Bundling;
     satisfy WebViewerCapability::SameDrawingAsTheEditor by WebViewerStructure::ViewerPage;
     satisfy WebViewerCapability::SameDrawingAsTheEditor by MarkdownPreviewStructure::PreviewScript;
+    satisfy WebViewerCapability::SameDrawingAsTheEditor by DiagramWebviewStructure::AutoLayout;
+    satisfy WebViewerCapability::SameDrawingAsTheEditor by DiagramWebviewStructure::Renderer;
     satisfy WebViewerCapability::NavigationInADiagram by WebViewerStructure::ViewerPage;
     satisfy WebViewerCapability::NavigationInADiagram by DiagramWebviewStructure::Renderer;
     satisfy WebViewerCapability::SelectionAndDetails by WebViewerStructure::ViewerPage;
@@ -223,6 +225,7 @@ package ReqWebViewer {
     satisfy WebViewerCapability::ViewerKeptWithItsRelease by BuildReleaseStructure::Bundling;
     satisfy WebViewerCapability::ViewerKeptWithItsRelease by BuildReleaseStructure::Workflows;
     satisfy WebViewerCapability::GalleriesWithoutViewerData by WebViewerStructure::GalleryBuild;
+    // Proved by scripts/gallery-viewer.test.ts (size of the built bundle); the build only minifies, the check is in that test, outside the model.
     satisfy WebViewerCapability::SizeLimit by BuildReleaseStructure::Bundling;
     satisfy WebViewerCapability::NoOtherSites by WebViewerStructure::ViewerPage;
 }

@@ -178,7 +178,7 @@ package ReqModelTreeView {
         requirement <'MTV-12'> TreeDragIsTestedEndToEnd {
             doc /* Dragging a tree element onto a diagram SHALL work for every diagram kind and SHALL drop at the pointer position. An integration test SHALL cover it. */
             @SpecRef { spec = "openspec/specs/model-tree-view/spec.md"; title = "Tree drag is tested end to end"; }
-            @Status { value = "implemented with deviation"; reason = "The drop onto a diagram is implemented; the duty of an integration test that covers it is outside this model."; }
+            @Status { value = "implemented |"; }
             requirement <'MTV-12.1'> DropPosition {
                 doc /* WHEN the user drags an element onto a point of a State Transition diagram THEN the node is placed at that point */
                 @SpecRef { spec = "openspec/specs/model-tree-view/spec.md"; title = "Tree drag is tested end to end: Drop position"; }
@@ -360,6 +360,7 @@ package ReqModelTreeView {
     satisfy ModelTreeViewCapability::DiagramActionsFromTree by ExtensionHostDiagramStructure::DiagramEditorPanel;
     satisfy ModelTreeViewCapability::TreeActionsEditTheModel by ExtensionHostStructure::ModelEditHost;
     satisfy ModelTreeViewCapability::TreeActionsEditTheModel by ExtensionHostStructure::ModelService;
+    // Proved by the integration test test/integration/projects-views.ts (drag from the tree onto a diagram); that test is outside the model.
     satisfy ModelTreeViewCapability::TreeDragIsTestedEndToEnd by ExtensionHostStructure::ModelTreeView;
     satisfy ModelTreeViewCapability::TreeDragIsTestedEndToEnd by DiagramWebviewStructure::Renderer;
     satisfy ModelTreeViewCapability::NewDiagramOnAFile by ExtensionHostDiagramStructure::DiagramCommands;
@@ -380,6 +381,7 @@ package ReqModelTreeView {
     satisfy ModelTreeViewCapability::TreeFiltersAndLibraries by ExtensionHostStructure::ModelTreeView;
     satisfy ModelTreeViewCapability::DragAndDropMove by ExtensionHostStructure::ModelTreeView;
     satisfy ModelTreeViewCapability::DragAndDropMove by RustCoreEditStructure::RenameMove;
+    satisfy ModelTreeViewCapability::DragAndDropMove by ExtensionHostStructure::ModelService;
     satisfy ModelTreeViewCapability::InheritanceAndStructureTrees by ExtensionHostStructure::ModelTreeView;
     satisfy ModelTreeViewCapability::TreeOptions by ExtensionHostStructure::ModelTreeView;
     satisfy ModelTreeViewCapability::ExpressionsInTheTree by ExtensionHostStructure::ModelTreeView;

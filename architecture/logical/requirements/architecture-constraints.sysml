@@ -114,6 +114,11 @@ package ReqArchitectureConstraints {
             @SpecRef { spec = "CLAUDE.md"; title = "Cheapest agents"; }
             @Status { value = "out of scope"; reason = "Process rule: how agents and models are chosen; no shipped code."; }
         }
+        requirement <'ARC-23'> OrderOfChanges {
+            doc /* Do not start a later change before the earlier one is done. */
+            @SpecRef { spec = "CLAUDE.md"; title = "Order of changes"; }
+            @Status { value = "out of scope"; reason = "Process rule: the order in which planned changes are started; no shipped code."; }
+        }
     }
     satisfy ArchitectureConstraintsCapability::NodeToolchain by BuildReleaseStructure::Bundling;
     // The rule covers extension, tests and scripts alike; the build files and scripts are where the toolchain is chosen.

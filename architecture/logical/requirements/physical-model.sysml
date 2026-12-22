@@ -85,7 +85,6 @@ package ReqPhysicalModel {
     }
     satisfy PhysicalModelCapability::GeneratedPhysicalModel by SysmlPhysicalStructure::SourceExtraction;
     satisfy PhysicalModelCapability::GeneratedPhysicalModel by SysmlPhysicalStructure::PhysicalRun;
-    satisfy PhysicalModelCapability::GeneratedPhysicalModel by SysmlPhysicalStructure::PhysicalConfig;
     satisfy PhysicalModelCapability::StableIDsAcrossMovesAndRenames by SysmlPhysicalStructure::PhysicalIds;
     satisfy PhysicalModelCapability::StructuralDriftCheck by SysmlPhysicalStructure::PhysicalRun;
     satisfy PhysicalModelCapability::StructuralDriftCheck by CliStructure::PhysicalCommands;

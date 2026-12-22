@@ -644,7 +644,9 @@ package ReqAgentIntegration {
     satisfy AgentIntegrationCapability::ReadRequirementsDocument by RustCoreEditStructure::RequirementsTools;
     satisfy AgentIntegrationCapability::EditRequirements by RustCoreEditStructure::RequirementsTools;
     satisfy AgentIntegrationCapability::EditRequirements by RustCoreEditStructure::RequirementEdits;
+    satisfy AgentIntegrationCapability::EditRequirements by RustCoreEditStructure::RelationEdits;
     satisfy AgentIntegrationCapability::AgentToolsCoverBehaviourDiagrams by RustCoreEditStructure::DiagramTools;
+    satisfy AgentIntegrationCapability::AgentToolsCoverBehaviourDiagrams by ExtensionHostDiagramStructure::DiagramAgentService;
     satisfy AgentIntegrationCapability::AgentToolsEditBehaviour by RustCoreEditStructure::ModelEditTools;
     satisfy AgentIntegrationCapability::AgentToolsEditBehaviour by RustCoreEditStructure::BehaviourEdits;
     satisfy AgentIntegrationCapability::FeatureDirectionInReadTools by RustCoreEditStructure::ToolDispatch;

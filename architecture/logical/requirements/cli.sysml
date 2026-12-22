@@ -175,6 +175,7 @@ package ReqCli {
     }
     // The requirement lists every command of the program, which are split over eight leaves of the Cli subsystem; the subsystem is the honest unit.
     satisfy CliCapability::CLICommands by CliStructure::Cli;
+    satisfy CliCapability::CLICommands by LanguageServerStructure::DocumentsSnapshot;
     satisfy CliCapability::MachineReadableOutput by CliStructure::Dispatch;
     satisfy CliCapability::DiagnosticObject by CliStructure::Dispatch;
     satisfy CliCapability::DiagnosticObject by RustCoreEditStructure::Facade;

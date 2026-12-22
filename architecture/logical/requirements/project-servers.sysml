@@ -197,7 +197,7 @@ package ReqProjectServers {
         requirement <'PSV-19'> AddingAndRemovingFolders {
             doc /* Adding or removing a workspace folder SHALL add or remove its project without a restart of the server and without a change to other projects. */
             @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Adding and removing folders"; }
-            @Status { value = "implemented"; }
+            @Status { value = "implemented with deviation"; reason = "Without a restart among several projects; going from one project to several, or back, makes the editor ask for a reload of the window (src/client/index.ts reloadIfChanged), and a created sysml.toml does not start that check."; }
             requirement <'PSV-19.1'> RemoveAFolder {
                 doc /* WHEN a workspace folder is removed THEN its problems disappear, its element IDs are saved, and other projects are unchanged */
                 @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Adding and removing folders: Remove a folder"; }
@@ -206,7 +206,7 @@ package ReqProjectServers {
         requirement <'PSV-20'> ManifestsCreatedAndDeleted {
             doc /* Creating or deleting a `sysml.toml` SHALL move the files below it to the project they now belong to, keeping their element IDs and open buffers. */
             @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Manifests created and deleted"; }
-            @Status { value = "implemented"; }
+            @Status { value = "implemented with deviation"; reason = "Files move to the project they now belong to with IDs and buffers kept; when the number of projects changes between one and several, the editor asks to reload the window (src/client/index.ts reloadIfChanged)."; }
             requirement <'PSV-20.1'> NewManifest {
                 doc /* WHEN a `sysml.toml` is created in a subfolder of a workspace folder that has no manifest THEN the files below it form a project of their own and their element IDs are unchanged */
                 @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Manifests created and deleted: New manifest"; }
@@ -242,7 +242,6 @@ package ReqProjectServers {
     satisfy ProjectServersCapability::ProjectOfACall by ExtensionHostStructure::ServerLink;
     satisfy ProjectServersCapability::CallsThatList by LanguageServerStructure::ProjectState;
     satisfy ProjectServersCapability::CommandLineInAnOpenWorkspace by CliStructure::HeadlessAccess;
-    satisfy ProjectServersCapability::CommandLineInAnOpenWorkspace by CliStructure::Dispatch;
     satisfy ProjectServersCapability::IDFilePerProject by RustCoreStructure::ElementIds;
     satisfy ProjectServersCapability::IDFilePerProject by LanguageServerStructure::ProjectState;
     satisfy ProjectServersCapability::MigrationOfASharedIDFile by RustCoreStructure::ElementIds;

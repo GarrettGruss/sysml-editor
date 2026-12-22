@@ -137,6 +137,8 @@ requirement <'LSP'> LanguageServerCapability {
 satisfy LanguageServerCapability::ServerStartsOnStdio by LanguageServerStructure::ServerLoop;
 ```
 
+Code that no requirement names is listed in `logical/requirements/code-without-requirement.sysml` (package `CodeWithoutRequirement`): one comment about the leaf, beginning "requirement missing" (a feature a user sees) or "internal" (a part with no feature of its own).
+
 ## 11 Size limits for later diagrams
 At most 20 elements in a view, one level of the decomposition in it: a part definition has about 12 direct parts; a flow about 12 steps and 6 performers; an inventory container 20 entries; requirement trees are split by requirement group. Interfaces are shown through the parts that they join, not by package.
 

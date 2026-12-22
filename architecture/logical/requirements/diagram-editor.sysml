@@ -352,7 +352,7 @@ package ReqDiagramEditor {
         requirement <'DED-30'> DirectedFeatures {
             doc /* The model SHALL record the direction of `in`, `out`, and `inout` features. Compartments SHALL show them as "parameters" with the direction. */
             @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Directed features"; }
-            @Status { value = "implemented with deviation"; reason = "The code draws directed features of an action as pins on its border (view-model.ts, svg.ts), not as a \"parameters\" compartment; the spec is to be corrected to \"Directed features SHALL be drawn as pins\" (final text to follow)."; }
+            @Status { value = "implemented |"; }
             requirement <'DED-30.1'> DirectedFeatureCompartment {
                 doc /* WHEN a part definition has `in scanCommand : ShipCommand;` THEN its "parameters" compartment shows `in scanCommand : ShipCommand` */
                 @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Directed features: Directed feature compartment"; }
@@ -1470,7 +1470,9 @@ package ReqDiagramEditor {
     satisfy DiagramEditorCapability::LabelsDoNotOverlapAfterAutoLayout by DiagramWebviewStructure::AutoLayout;
     satisfy DiagramEditorCapability::LabelsDoNotOverlapAfterAutoLayout by DiagramWebviewStructure::EdgeRouting;
     satisfy DiagramEditorCapability::TransitionsBetweenNestedStates by RustCoreEditStructure::BehaviourEdits;
+    // The compartment named "parameters" is made in compartmentsOf (view-model.ts, title = kind + "s"); the pin on the border is another requirement (DED-45).
     satisfy DiagramEditorCapability::DirectedFeatures by RustCoreStructure::ElementModel;
+    satisfy DiagramEditorCapability::DirectedFeatures by ExtensionHostDiagramStructure::DiagramViewModel;
     satisfy DiagramEditorCapability::DiagramRootRules by ExtensionHostDiagramStructure::DiagramCommands;
     satisfy DiagramEditorCapability::DiagramRootRules by ExtensionHostDiagramStructure::DiagramState;
     satisfy DiagramEditorCapability::FitOnFirstOpen by DiagramWebviewStructure::Renderer;
@@ -1502,11 +1504,11 @@ package ReqDiagramEditor {
     satisfy DiagramEditorCapability::ShowAndHidePartsAndPorts by ExtensionHostDiagramStructure::DiagramState;
     satisfy DiagramEditorCapability::ShowAndHidePartsAndPorts by DiagramWebviewStructure::Keyboard;
     satisfy DiagramEditorCapability::DisplayRelatedElements by ExtensionHostDiagramStructure::DiagramState;
-    satisfy DiagramEditorCapability::DisplayRelatedElements by DiagramWebviewStructure::Keyboard;
+    satisfy DiagramEditorCapability::DisplayRelatedElements by DiagramWebviewStructure::Renderer;
     satisfy DiagramEditorCapability::CopyAndPasteNodes by ExtensionHostDiagramStructure::DiagramLayoutCommands;
     satisfy DiagramEditorCapability::AlignAndDistribute by DiagramWebviewStructure::Gestures;
     satisfy DiagramEditorCapability::CompartmentVisibility by ExtensionHostDiagramStructure::DiagramState;
-    satisfy DiagramEditorCapability::CompartmentVisibility by ExtensionHostDiagramStructure::DiagramLayoutCommands;
+    satisfy DiagramEditorCapability::CompartmentVisibility by ExtensionHostDiagramStructure::DiagramEditorPanel;
     satisfy DiagramEditorCapability::Legend by DiagramWebviewStructure::Renderer;
     satisfy DiagramEditorCapability::Legend by ExtensionHostDiagramStructure::DiagramCommands;
     satisfy DiagramEditorCapability::Aspects by ExtensionHostDiagramStructure::DiagramState;
@@ -1571,7 +1573,6 @@ package ReqDiagramEditor {
     satisfy DiagramEditorCapability::LineHops by DiagramWebviewStructure::Renderer;
     satisfy DiagramEditorCapability::LayoutOrdersTargetsByCompartmentRows by DiagramWebviewStructure::AutoLayout;
     satisfy DiagramEditorCapability::DiagramOpenTime by ExtensionHostDiagramStructure::DiagramEditorPanel;
-    satisfy DiagramEditorCapability::DiagramOpenTime by DiagramWebviewStructure::Renderer;
     satisfy DiagramEditorCapability::OpenInside by ExtensionHostDiagramStructure::DiagramState;
     satisfy DiagramEditorCapability::OpenInside by ExtensionHostDiagramStructure::DiagramEditorPanel;
     satisfy DiagramEditorCapability::ChooseBetweenSeveralDiagrams by ExtensionHostDiagramStructure::DiagramState;

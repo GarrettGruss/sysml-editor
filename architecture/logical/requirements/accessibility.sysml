@@ -553,6 +553,7 @@ package ReqAccessibility {
     satisfy AccessibilityCapability::Contrast by RequirementsWebviewStructure::RequirementsPage;
     satisfy AccessibilityCapability::TargetSize by DiagramWebviewStructure::PageEntry;
     satisfy AccessibilityCapability::TargetSize by DiagramWebviewStructure::PaletteAndProperties;
+    satisfy AccessibilityCapability::TargetSize by RequirementsWebviewStructure::RequirementsPage;
     satisfy AccessibilityCapability::NestRequirementsWithoutDragging by RequirementsWebviewStructure::RequirementsPage;
     satisfy AccessibilityCapability::NestRequirementsWithoutDragging by RustCoreEditStructure::RenameMove;
     satisfy AccessibilityCapability::FocusableDragHandle by RequirementsWebviewStructure::RequirementsPage;
