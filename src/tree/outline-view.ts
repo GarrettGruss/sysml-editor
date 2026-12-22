@@ -26,6 +26,8 @@ export class DiagramOutlineProvider implements vscode.TreeDataProvider<Row>, vsc
   private docKey: string | undefined;
   private drawn: ViewModel | undefined;
   private view: vscode.TreeView<Row> | undefined;
+  /** The row the view selected itself for the canvas selection: its event is not the user's choice. */
+  private echo: string | undefined;
   private readonly subs: vscode.Disposable[] = [];
 
   constructor(private readonly source: OutlineSource) {
@@ -102,11 +104,15 @@ export class DiagramOutlineProvider implements vscode.TreeDataProvider<Row>, vsc
     if (same.size === ids.length && ids.every((i) => same.has(i))) return;
     const row = this.byId.get(ids[ids.length - 1]!);
     if (!row) return;
+    this.echo = row.item.id;
     try { await view.reveal(row, { select: true, focus: false, expand: true }); } catch { /* the rows were rebuilt meanwhile */ }
   }
 
   /** The user chose rows: select those items in the diagram. */
   private fromView(rows: readonly Row[]): void {
+    const echo = this.echo;
+    this.echo = undefined;
+    if (rows.length === 1 && rows[0]!.item.id === echo) return;
     if (!rows.length || rows[0]!.docKey !== this.docKey) return;
     const ids = [...new Set(rows.map((r) => r.item.id))];
     const now = this.source.outlineState()?.selection ?? [];
