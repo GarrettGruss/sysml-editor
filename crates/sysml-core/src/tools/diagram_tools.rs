@@ -865,6 +865,7 @@ fn read(ctx: &ToolContext, a: &Value) -> Handled {
                 .collect()
         })
         .unwrap_or_default();
+    let lines = line_ids(ctx, &f.uri, &doc);
     let derived = super::diagram_model::derived_edges(ctx, &f.uri, &doc, &known);
     let pins = super::diagram_model::pin_nodes(ctx, &doc, &resolve_diagram(ctx, &f, &doc));
     if let Some(Value::Array(nodes)) = out.get_mut("nodes") {
@@ -882,14 +883,49 @@ fn read(ctx: &ToolContext, a: &Value) -> Handled {
     if let Some(Value::Array(edges)) = out.get_mut("edges") {
         edges.extend(derived);
     }
-    out.insert("crossings".into(), saved_crossings(&doc));
+    out.insert("crossings".into(), saved_crossings(&doc, &lines));
     json_out(Value::Object(out))
+}
+
+/// How many of the lines `ids` have a stored route, which crossings can be counted from (#896).
+fn routed_lines(doc: &Value, ids: &HashSet<String>) -> usize {
+    let has_route = |v: &Value| v["points"].as_array().is_some_and(|a| a.len() >= 2);
+    let derived = &doc["derivedEdges"];
+    let stored: HashSet<&str> = items(doc, "edges")
+        .iter()
+        .filter(|e| has_route(e))
+        .filter_map(|e| e["id"].as_str())
+        .collect();
+    ids.iter()
+        .filter(|id| stored.contains(id.as_str()) || has_route(&derived[id.as_str()]))
+        .count()
+}
+
+/// The ids of the lines of a diagram: the stored ones and those derived from the model.
+fn line_ids(ctx: &ToolContext, uri: &str, doc: &Value) -> HashSet<String> {
+    let mut ids: HashSet<String> = items(doc, "edges")
+        .iter()
+        .filter_map(|e| e["id"].as_str().map(str::to_string))
+        .collect();
+    let derived = super::diagram_model::derived_edges(ctx, uri, doc, &ids);
+    ids.extend(
+        derived
+            .iter()
+            .filter_map(|e| e["id"].as_str().map(str::to_string)),
+    );
+    ids
 }
 
 /// The crossings of the saved routes (stored lines and the saved routes of derived lines), as the
 /// editor counts them. `measuredWhileOpen` is false: the editor's own measurement is current only
-/// while the diagram is open. Always present, 0 for a diagram without routes (#759).
-fn saved_crossings(doc: &Value) -> Value {
+/// while the diagram is open. A diagram without lines has 0; one whose lines have no stored route
+/// is not measured (`count` null); with routes for only some, the count covers those and says so.
+fn saved_crossings(doc: &Value, lines: &HashSet<String>) -> Value {
+    let routed = routed_lines(doc, lines);
+    if routed == 0 && !lines.is_empty() {
+        return json!({"count": null, "measured": false, "lines": [], "measuredWhileOpen": false, "source": "saved routes",
+            "note": "not measured: the diagram stores no route for its lines. Open it in the editor to measure its crossings."});
+    }
     fn pts(v: &Value) -> Vec<(f64, f64)> {
         v["points"]
             .as_array()
@@ -914,12 +950,16 @@ fn saved_crossings(doc: &Value) -> Value {
         }
     }
     let pairs = crate::diagram::check::crossing_pairs(&routes);
-    let lines: Vec<Value> = pairs
+    let listed: Vec<Value> = pairs
         .iter()
         .take(200)
         .map(|(a, b)| json!({"a": a, "b": b, "aId": a, "bId": b}))
         .collect();
-    json!({"count": pairs.len(), "lines": lines, "measuredWhileOpen": false, "source": "saved routes"})
+    let mut out = json!({"count": pairs.len(), "lines": listed, "measuredWhileOpen": false, "source": "saved routes"});
+    if routed < lines.len() {
+        out["note"] = json!(format!("partly measured: only {routed} of {} lines have a stored route, and the count covers those alone. Open the diagram in the editor to measure all its crossings.", lines.len()));
+    }
+    out
 }
 
 fn shown_in(ctx: &ToolContext, a: &Value) -> Handled {
@@ -1955,6 +1995,54 @@ fn canonical_qn(ctx: &ToolContext, q: &str) -> String {
     q.to_string()
 }
 
+/// The refusal for names that match nothing. A name that is the end of longer names (written
+/// without the root package) says so and lists those, a few for each name (#889).
+fn missing_elements(ctx: &ToolContext, names: &[String]) -> String {
+    const PER_NAME: usize = 3;
+    const ALL: usize = 10;
+    let ws = &ctx.project.ws;
+    let mut msg = format!(
+        "None of the elements exist: {}. Use sysml_get_element_tree to find qualified names.",
+        names.join(", ")
+    );
+    let mut hints: Vec<&str> = Vec::new();
+    for n in names {
+        if hints.len() >= ALL {
+            break;
+        }
+        for q in ws.qualified_names_ending(&dots_to_colons(n), PER_NAME) {
+            if !hints.contains(&q) {
+                hints.push(q);
+            }
+        }
+    }
+    hints.truncate(ALL);
+    if !hints.is_empty() {
+        msg.push_str(&format!(
+            " Names start at the root package. Did you mean: {}?",
+            hints.join(", ")
+        ));
+    }
+    msg
+}
+
+/// A path written with dots (`unit.radio`) as a qualified name; a dot inside quotes stays.
+fn dots_to_colons(name: &str) -> String {
+    let mut out = String::new();
+    let (mut quoted, mut escaped) = (false, false);
+    for c in name.chars() {
+        match c {
+            '.' if !quoted => out.push_str("::"),
+            _ => out.push(c),
+        }
+        if c == '\'' && !escaped {
+            quoted = !quoted;
+        }
+        escaped = c == '\\' && !escaped;
+    }
+    out
+}
+
 fn add(ctx: &ToolContext, a: &Value) -> Handled {
     writable(ctx)?;
     let path = checked_path(a)?;
@@ -1980,15 +2068,7 @@ fn add(ctx: &ToolContext, a: &Value) -> Handled {
         els.push(N::El(workspace_element(ctx, q)?));
     }
     if els.is_empty() {
-        return Err(format!(
-            "None of the elements exist: {}. Use sysml_get_element_tree to find qualified names.",
-            names
-                .iter()
-                .take(10)
-                .cloned()
-                .collect::<Vec<_>>()
-                .join(", ")
-        ));
+        return Err(missing_elements(ctx, &names));
     }
     let r = crate::resolve::Resolver::new(&p.ws);
     let added = std::cell::Cell::new(0usize);
@@ -2046,16 +2126,37 @@ mod frame_tests {
     }
 
     #[test]
-    fn saved_crossings_is_always_a_count() {
-        let none = json!({"nodes": [], "edges": []});
-        assert_eq!(saved_crossings(&none)["count"], 0);
+    fn saved_crossings_says_what_was_measured() {
+        let ids = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<HashSet<_>>();
+        // No lines: 0, measured.
+        let none = saved_crossings(&json!({"nodes": [], "edges": []}), &ids(&[]));
+        assert_eq!(none["count"], 0);
+        assert!(none.get("note").is_none() && none.get("measured").is_none());
+        // Lines (stored or derived) without a route: not measured.
+        for doc in [json!({"edges": [{"id": "e1"}]}), json!({"edges": []})] {
+            let c = saved_crossings(&doc, &ids(&["e1"]));
+            assert!(c["count"].is_null());
+            assert_eq!(c["measured"], false);
+            assert!(c["note"].as_str().unwrap().starts_with("not measured"));
+        }
         let two = json!({"edges": [
             {"id": "e1", "points": [{"x": 0, "y": 5}, {"x": 10, "y": 5}]},
             {"id": "e2", "points": [{"x": 5, "y": 0}, {"x": 5, "y": 10}]}
         ]});
-        let c = saved_crossings(&two);
-        assert_eq!(c["count"], 1);
-        assert_eq!(c["measuredWhileOpen"], false);
+        let all = saved_crossings(&two, &ids(&["e1", "e2"]));
+        assert_eq!(all["count"], 1);
+        assert_eq!(all["measuredWhileOpen"], false);
+        assert!(all.get("note").is_none());
+        // Some lines have a route: the count says which it covers.
+        let some = saved_crossings(&two, &ids(&["e1", "e2", "d:x"]));
+        assert_eq!(some["count"], 1);
+        assert!(some["note"].as_str().unwrap().contains("only 2 of 3 lines"));
+    }
+
+    #[test]
+    fn dots_outside_quotes_separate_names() {
+        assert_eq!(super::dots_to_colons("a.'b.c'.d"), "a::'b.c'::d");
+        assert_eq!(super::dots_to_colons("a::b"), "a::b");
     }
 
     #[test]

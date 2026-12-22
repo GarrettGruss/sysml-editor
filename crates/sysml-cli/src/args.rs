@@ -425,7 +425,7 @@ pub enum PhysicalAction {
         /// Name of the generated package
         #[arg(long, value_name = "NAME", default_value = "PhysicalModel")]
         package: String,
-        /// Write nothing; exit 1 when the files would change
+        /// Write nothing; exit 1 when the model differs structurally (elements, renames, moves, @CodeRef, call edges); symbol-hash-only differences pass
         #[arg(long)]
         check: bool,
     },

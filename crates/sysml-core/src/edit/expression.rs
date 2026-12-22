@@ -344,6 +344,7 @@ fn resolve_check(
                     &scratch.ws,
                     &r,
                     &sdoc.text,
+                    from,
                     head,
                     x.span.end,
                 ) {
