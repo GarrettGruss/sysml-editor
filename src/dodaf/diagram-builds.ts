@@ -1,4 +1,5 @@
 /** Which element and content each DoDAF diagram view is drawn from when the architecture root is a package (#137, #138). No `vscode` import. */
+import { withDefaultLanes } from "../diagram/lanes.js";
 import { createDiagram, addElement, addElements, isStructure, rootProblem } from "../diagram/create.js";
 import type { DiagramDocument, DiagramEdge, DiagramKind } from "../shared/diagram-format.js";
 import { nodesWithMessages } from "../diagram/lint.js";
@@ -236,6 +237,7 @@ function buildDiagram(index: ModelReader, b: DiagramBuild, sourceOf: SourceMappe
   if (b.dropRefItems) doc = dropRefItemNodes(doc, index, sourceOf);
   doc = dropContainerAllocations(doc, index, sourceOf);
   doc = dropStrayEdges(doc, b.root);
+  doc = withDefaultLanes(doc, index, { sourceOf });
   return keepFrame ? doc : dropPackageFrame(doc, b.root);
 }
 

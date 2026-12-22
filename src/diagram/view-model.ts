@@ -226,7 +226,7 @@ function isPackage(e: Element): boolean {
 
 const USE_CASE_KINDS = new Set(["use case", "use case def", "include use case"]);
 
-function shapeOf(e: Element, kind: DiagramKind): ShapeKind {
+export function shapeOf(e: Element, kind: DiagramKind): ShapeKind {
   if (isPackage(e)) return "package";
   if (kind === "actionFlow" || kind === "stateTransition") {
     if (e.kind === "start" || e.kind === "done") return e.kind;

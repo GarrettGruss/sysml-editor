@@ -543,7 +543,10 @@ pub(super) fn plan_verify(p: &Project, requirement: Eid, to: &VerifyTo) -> PlanR
             req.kind
         ));
     }
-    p.check_element(requirement)?;
+    // A requirement of a dependency is only referred to; the place the statement goes is checked below.
+    if p.ws.is_library(requirement) || p.doc_of(requirement).is_some() {
+        p.check_element(requirement)?;
+    }
     match to {
         VerifyTo::Create { name, owner } => {
             let name = name.trim();

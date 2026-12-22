@@ -5,6 +5,7 @@
  */
 import { lastNames } from "../../shared/model/names.js";
 import { nodeName } from "../../diagram/spoken.js";
+import { laneNameOf } from "../../diagram/lane-plan.js";
 import type { ViewModel } from "../../diagram/view-model.js";
 
 /** How many names the description gives. */
@@ -34,7 +35,7 @@ export function diagramDescription(vm: ViewModel): string {
   });
   let nodes = inside(undefined);
   for (let next; nodes.length === 1 && (next = inside(nodes[0]!.id)).length;) nodes = next;
-  const outer = nodes.map(nodeName);
+  const outer = nodes.map((n) => { const lane = laneNameOf(vm, n.id); return `${nodeName(n)}${lane ? ` in ${lane}` : ""}`; });
   const more = outer.length - NAMED;
   return outer.length ? `${head} It shows ${outer.slice(0, NAMED).join(", ")}${more > 0 ? ` and ${more} more` : ""}.` : head;
 }

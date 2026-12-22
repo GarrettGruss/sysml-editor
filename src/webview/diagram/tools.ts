@@ -31,6 +31,8 @@ export interface ToolsHost {
   toggleQuickHandles(show: boolean): void;
   /** A Sequence View draws its owner as the context round the lifelines (issue 788). */
   toggleSequenceContext(show: boolean): void;
+  /** An Action Flow view draws one lane per performer (add-action-swimlanes D226). */
+  toggleSwimlanes(show: boolean): void;
   /** The frame title, kind or legend, or the banner, changed in Properties (empty text removes it). */
   onFrameText(part: "title" | "kind" | "legend" | "banner", text: string): void;
   /** A row of Connected to or Flows was activated (D188). */
@@ -256,9 +258,12 @@ export class Tools {
   /** Nothing selected: the diagram's own Properties, with its Editing section (issue 680 mockup). */
   showDiagram(vm: ViewModel): void {
     const focused = this.focusedRow();
+    const setting = this.body.querySelector<HTMLElement>("[data-diagram-setting]:focus")?.dataset.diagramSetting;
     this.showNothing("Select one element to edit its properties.");
     this.diagramShown = true;
     this.body.append(...this.editingSection(vm));
+    // The checkbox that caused the redraw keeps the keyboard focus.
+    if (setting !== undefined) this.body.querySelector<HTMLElement>(`[data-diagram-setting="${setting}"]`)?.focus({ preventScroll: true });
     this.showRelations(focused);
   }
 
@@ -274,7 +279,21 @@ export class Tools {
     row.htmlFor = box.id;
     row.title = this.quickHandlesRow.title;
     row.append(box, document.createTextNode(" Show quick handles"));
-    return [el("h3", "props-section", "Editing"), row];
+    const out = [el("h3", "props-section", "Editing"), row];
+    if (vm.kind === "actionFlow") {
+      const lanes = document.createElement("input");
+      lanes.type = "checkbox";
+      lanes.id = "prop-swimlanes";
+      lanes.dataset.diagramSetting = "swimlanes";
+      lanes.checked = vm.swimlanes === true;
+      lanes.addEventListener("change", () => this.cb.toggleSwimlanes(lanes.checked));
+      const laneRow = el("label", "props-row props-check");
+      laneRow.htmlFor = lanes.id;
+      laneRow.title = "Draw one lane for each part that performs an action. The performer comes from the model; dragging an action to another lane does not change it. Saved with the diagram layout; turning it on or off lays the diagram out.";
+      laneRow.append(lanes, document.createTextNode(" Show swimlanes"));
+      out.push(laneRow);
+    }
+    return out;
   }
 
   /** Show an edge: a transition's trigger, guard and effect are text fields; other edges show what they are. */

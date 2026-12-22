@@ -281,6 +281,17 @@ describe("Interaction", () => {
     expect(t.ia.selection).toEqual([]);
   });
 
+  it("the arrow keys do not take a node out of its lane either (add-action-swimlanes D225)", () => {
+    const t = setup();
+    const free = t.ia.scene.get("free")!.abs;
+    t.ia.lanes = { of: new Map([["free", { x: free.x - 10, y: free.y - 10, w: free.w + 20, h: 900 }]]), down: true };
+    t.ia.setSelection(["free"]);
+    for (let i = 0; i < 40; i++) t.ia.keyDown({ key: "ArrowRight", shift: true, mod: false });
+    t.ia.keyDown({ key: "ArrowDown", shift: true, mod: false });
+    t.ia.flushNudge();
+    expect(t.edits).toMatchObject([{ kind: "layout", label: "Nudge", boxes: [{ id: "free", x: free.x }] }]);
+  });
+
   it("pans with space-drag even over a node", () => {
     const t = setup();
     t.ia.pointerDown(t.ptr(600, 120, { space: true })); t.ia.pointerMove(t.ptr(620, 120, { space: true })); t.ia.pointerUp(t.ptr(620, 120));
@@ -512,5 +523,20 @@ describe("parent frame growth (issue 728)", () => {
     const plan = planMove(scene(), ["kid"], -500, -500, false);
     expect(plan.get("kid")!.x).toBeGreaterThanOrEqual(0);
     expect(plan.has("box")).toBe(false);
+  });
+});
+
+describe("a drop in another lane (add-action-swimlanes D225)", () => {
+  it("goes back to its own lane across the flow, inside it", async () => {
+    const { keepInLanes, Scene } = await import("./interaction.js");
+    const box = (x: number, y: number, w: number, h: number) => ({ x, y, w, h });
+    const scene = new Scene([{ id: "a", rel: box(10, 10, 40, 20), abs: box(10, 10, 40, 20), min: { w: 10, h: 10 }, headerH: 10 }]);
+    const lanes = { of: new Map([["a", box(0, 0, 100, 200)]]), down: true };
+    const inside = keepInLanes(new Map([["a", { x: 30, y: 80 }]]), scene, lanes);
+    expect(inside.returned).toBe(false);
+    expect(inside.plan.get("a")).toEqual({ x: 30, y: 80 });
+    const out = keepInLanes(new Map([["a", { x: 150, y: 80 }]]), scene, lanes);
+    expect(out.returned).toBe(true);
+    expect(out.plan.get("a")).toEqual({ x: 50, y: 80 });
   });
 });
