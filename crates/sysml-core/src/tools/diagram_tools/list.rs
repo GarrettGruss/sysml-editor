@@ -568,6 +568,17 @@ fn sync(
             (grown, turned) = (true, true);
         }
     }
+    // Lanes on or off change the layout like a new direction (add-action-swimlanes D226).
+    // A file that draws what the list asks for is left as it is.
+    if let Some(on) = e
+        .swimlanes
+        .filter(|&on| doc["kind"] == "actionFlow" && (doc["style"]["swimlanes"] == true) != on)
+    {
+        if let Some(next) = patch_style(&doc, &[("swimlanes", Some(json!(on)))]) {
+            doc = next;
+            (grown, turned) = (true, true);
+        }
+    }
     notes.extend(diff_problems(
         "kept",
         "kept, not in the list (add it to `elements`, or build with --remove-surplus)",
@@ -846,6 +857,18 @@ pub fn list_check(
                     ));
                 }
             }
+            if let Some(on) = e.swimlanes.filter(|_| doc["kind"] == "actionFlow") {
+                if (doc["style"]["swimlanes"] == true) != on {
+                    problems.push((
+                        "swimlanes".into(),
+                        format!(
+                            "swimlanes are {}, but the list asks for them {}.",
+                            if on { "off" } else { "on" },
+                            if on { "on" } else { "off" }
+                        ),
+                    ));
+                }
+            }
             let (crossings, bar) = bar_of(ctx, rv, f, doc, list.max_crossings_of(e));
             problems.extend(bar);
             let mut warnings = size_warning(list, e, doc);
@@ -997,6 +1020,12 @@ fn build_one(
             if let Some(d) = &e.direction {
                 doc = patch_style(&doc, &[("layoutDirection", Some(json!(d)))]).unwrap_or(doc);
             }
+            if let Some(on) = e.swimlanes.filter(|_| doc["kind"] == "actionFlow") {
+                doc = patch_style(&doc, &[("swimlanes", Some(json!(on)))]).unwrap_or(doc);
+            }
+            if e.swimlanes.is_none() {
+                doc = super::super::diagram_model::with_default_lanes(ctx, &uri, doc);
+            }
             (Done::Created, doc, true, false, Problems::new())
         }
         Some(cur) => {
@@ -1059,6 +1088,15 @@ fn build_one(
     }
     warnings.extend(size_warning(list, e, counted));
     warnings.extend(derived_note(ctx, rv, &f.uri, counted, e));
+    // A new view with more performers than lanes are on for: what to do about it (D226).
+    if done == Done::Created && e.swimlanes.is_none() {
+        if let Some(n) = super::super::diagram_model::swimlanes_answer(ctx, &f.uri, counted)
+            .filter(|a| a["on"] == false)
+            .and_then(|a| a["note"].as_str().map(str::to_string))
+        {
+            warnings.push(("many-performers".into(), n));
+        }
+    }
     Ok((
         DiagramReport {
             path: e.path.clone(),

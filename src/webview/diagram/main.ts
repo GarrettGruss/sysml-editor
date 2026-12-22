@@ -283,8 +283,9 @@ function toolbar(): void {
 function viewMenu(bar: HTMLElement): void {
   const r = bar.querySelector<HTMLElement>('button[aria-label^="View options"]')?.getBoundingClientRect();
   const vm = current;
-  const items: { label: string; action: VisibilityCommand | "toggleHops"; checked?: boolean }[] = [
+  const items: { label: string; action: VisibilityCommand | "toggleHops" | "toggleSwimlanes"; checked?: boolean }[] = [
     { label: "Icons", action: "toggleIcons", checked: vm?.icons === true },
+    ...(vm?.kind === "actionFlow" ? [{ label: "Swimlanes", action: "toggleSwimlanes" as const, checked: vm.swimlanes === true }] : []),
     { label: "Line hops", action: "toggleHops", checked: hopsEnabled() },
     { label: "Inherited Members", action: "toggleInherited", checked: vm?.hideInherited !== true },
     { label: "Filter\u2026", action: "filter" },
@@ -294,6 +295,7 @@ function viewMenu(bar: HTMLElement): void {
   showMenu(document.body, r?.left ?? 0, (r?.bottom ?? 0) + 2, items, (a) => {
     // View state of this webview, kept with the view and never with the model or the diagram file (D147).
     if (a === "toggleHops") { setHopsEnabled(!hopsEnabled()); vscode.setState({ ...vscode.getState(), hops: hopsEnabled() }); renderer.redraw(); return; }
+    if (a === "toggleSwimlanes") { sendEdit({ kind: "style", swimlanes: vm?.swimlanes !== true }); return; }
     post({ type: "nodeCommand", command: a, ids: [...renderer.ia.selection] });
   }, () => renderer.svg.focus({ preventScroll: true }));
 }

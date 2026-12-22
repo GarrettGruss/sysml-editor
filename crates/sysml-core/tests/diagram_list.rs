@@ -604,3 +604,49 @@ fn the_build_tool_says_when_the_list_is_missing() {
     assert!(out.result.text.contains("diagrams.toml not found"));
     std::fs::remove_dir_all(dir).ok();
 }
+
+/// A flow of `n` parts with one action each, and the list entry of its view (add-action-swimlanes D226).
+fn lanes_case(n: usize, extra: &str) -> (String, DiagramList) {
+    let parts: String = (1..=n)
+        .map(|i| format!("part p{i} {{ perform action a{i} : Act; }} "))
+        .collect();
+    let model = format!("package P {{ action def Act; action def S {{ {parts} }} }}");
+    let els: Vec<String> = (1..=n).map(|i| format!("\"P::S::p{i}::a{i}\"")).collect();
+    let l = DiagramList::parse(&format!("[[diagram]]\npath = \"d.sysmld\"\nkind = \"actionFlow\"\nroot = \"P::S::p1::a1\"\nelements = [{}]\n{extra}", els.join(", "))).unwrap();
+    (model, l)
+}
+
+#[test]
+fn a_built_flow_gets_the_default_of_its_lanes_and_an_existing_one_keeps_what_it_has() {
+    let o = BuildOptions::default();
+    for (n, on) in [
+        (1, None),
+        (2, Some(true)),
+        (6, Some(true)),
+        (7, Some(false)),
+    ] {
+        let (model, l) = lanes_case(n, "");
+        let run = build_with(&model, &vec![], &l, &o);
+        let mut files = apply(vec![], &run.plan);
+        assert_eq!(doc(&files)["style"]["swimlanes"].as_bool(), on, "{n}");
+        assert_eq!(has(&run.reports[0].warnings, "many-performers"), n > 6);
+
+        // The same file as an earlier version wrote it, laid out: the build leaves it alone.
+        let mut old = doc(&files);
+        old.as_object_mut().unwrap().remove("style");
+        files[0].1 = old.to_string();
+        place(&mut files);
+        let again = build_with(&model, &files, &l, &o);
+        assert!(again.plan.is_none(), "{n}: {:?}", again.reports);
+        assert!(!has(&again.reports[0].warnings, "many-performers"));
+
+        // A list that asks for no lanes agrees with it as well; one that asks for lanes turns them on.
+        let (_, off) = lanes_case(n, "swimlanes = false\n");
+        assert!(build_with(&model, &files, &off, &o).plan.is_none());
+        let (_, lanes) = lanes_case(n, "swimlanes = true\n");
+        let next = apply(files.clone(), &build_with(&model, &files, &lanes, &o).plan);
+        assert_eq!(doc(&next)["style"]["swimlanes"], true);
+        let back = apply(next.clone(), &build_with(&model, &next, &off, &o).plan);
+        assert_eq!(doc(&back)["style"]["swimlanes"], false);
+    }
+}
