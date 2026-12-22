@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drill-down: Open Inside, Go Up, breadcrumb</title>
+<style>
+body{font:14px system-ui,"Segoe UI",sans-serif;background:#1e1e1e;color:#d4d4d4;margin:0;padding:16px;line-height:1.45}
+h1{font-size:18px;color:#fff}h2{font-size:15px;margin:24px 0 8px;color:#fff}
+a{color:#4daafc}
+.note{background:#252526;border-left:3px solid #007acc;padding:8px 12px;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+figure{margin:0;background:#252526;border:1px solid #3c3c3c;padding:6px;width:380px}
+figcaption{font-size:12px;padding:6px 2px}
+svg{display:block;background:#1e1e1e}
+.crumb{font-size:11px;fill:#a6a6a6}.crumbl{font-size:11px;fill:#4daafc;text-decoration:underline}.crumbh{font-size:11px;fill:#fff;font-weight:600}
+.frame{fill:none;stroke:#9aa0a6;stroke-width:1.5}.n{fill:#2a2d2e;stroke:#9aa0a6;stroke-width:1.5}
+.sel{fill:#2a2d2e;stroke:#4daafc;stroke-width:3}.t{fill:#fff;font-size:11px;text-anchor:middle}.s{fill:#bdbdbd;font-size:9px;text-anchor:middle}
+.l{stroke:#9aa0a6;stroke-width:1.5;fill:none}.mk{fill:none;stroke:#4daafc;stroke-width:1.2}.mkf{fill:none;stroke:#4daafc;stroke-width:1.2}
+.p{fill:#1e1e1e;stroke:#d4d4d4;stroke-width:1.2}.bar{fill:#252526}.warn{fill:#3a3216}.wt{font-size:10px;fill:#f0dca8}
+.menu{fill:#2d2d2d;stroke:#5a5a5a}.mi{font-size:11px;fill:#d4d4d4}.mis{font-size:11px;fill:#fff}.mk2{font-size:10px;fill:#bdbdbd}.hi{fill:#04528a}
+table{border-collapse:collapse;margin-top:8px}td,th{border:1px solid #3c3c3c;padding:6px 10px;text-align:left;vertical-align:top}th{background:#252526;color:#fff}
+</style></head><body>
+<h1>Drill-down: look inside an element, then go back up</h1>
+<div class="note">Spec: change <code>add-diagram-drill-down</code> (diagram-editor). Approved by the maintainer on 2026-12-21 (#877). Static illustration; shapes and spacing are indicative. The marker (small square inside a square, top right of a node) is editor chrome and is left out of exports. <a href="index.html">All mockups</a></div>
+
+<h2>1. Enter opens the inside; Shift+Enter goes up</h2>
+<div class="row">
+<figure><svg width="368" height="210" viewBox="0 0 368 210" role="img" aria-label="Level one diagram, centre selected with a marker">
+<rect class="bar" x="0" y="0" width="368" height="22"/><text class="crumb" x="8" y="15">EmergencyDispatch /</text><text class="crumbh" x="108" y="15">dispatchSystem</text>
+<rect class="frame" x="8" y="30" width="352" height="172"/><text class="t" x="110" y="46">«part» dispatchSystem : DispatchSystem</text>
+<rect class="n" x="20" y="70" width="90" height="46" rx="8"/><text class="s" x="65" y="86">«part»</text><text class="t" x="65" y="99">calls</text><text class="s" x="65" y="110">: CallHandlingSystem</text>
+<rect class="sel" x="140" y="70" width="90" height="46" rx="8"/><text class="s" x="185" y="86">«part»</text><text class="t" x="185" y="99">centre</text><text class="s" x="185" y="110">: DispatchCentre</text>
+<rect class="mk" x="212" y="74" width="12" height="12" rx="2"/><rect class="mkf" x="218" y="80" width="4" height="4"/>
+<rect class="n" x="260" y="70" width="90" height="46" rx="8"/><text class="s" x="305" y="86">«part»</text><text class="t" x="305" y="99">units [1..*]</text><text class="s" x="305" y="110">: ResponderUnit</text>
+<rect class="mk" x="332" y="74" width="12" height="12" rx="2"/><rect class="mkf" x="338" y="80" width="4" height="4"/>
+<path class="l" d="M110 93H140M230 93H260"/><rect class="n" x="140" y="140" width="90" height="40" rx="8"/><text class="t" x="185" y="164">map</text><path class="l" d="M185 116V140"/></svg>
+<figcaption>Level 1. <b>centre</b> is selected and has a diagram of its own, so it carries the marker. <b>calls</b> has none: no marker. <b>units</b> shows the marker because its definition has a diagram. Press <b>Enter</b>.</figcaption></figure>
+<figure><svg width="368" height="210" viewBox="0 0 368 210" role="img" aria-label="Level two diagram with breadcrumb">
+<rect class="bar" x="0" y="0" width="368" height="22"/><text class="crumb" x="8" y="15">EmergencyDispatch /</text><text class="crumbl" x="108" y="15">dispatchSystem</text><text class="crumb" x="182" y="15">/</text><text class="crumbh" x="190" y="15" >centre</text>
+<rect class="frame" x="8" y="30" width="352" height="172"/><text class="t" x="95" y="46">«part» centre : DispatchCentre</text>
+<rect class="n" x="30" y="70" width="90" height="46" rx="8"/><text class="t" x="75" y="97">intake</text>
+<rect class="n" x="220" y="70" width="90" height="46" rx="8"/><text class="t" x="265" y="94">console</text><rect class="mk" x="292" y="74" width="12" height="12" rx="2"/><rect class="mkf" x="298" y="80" width="4" height="4"/>
+<rect class="n" x="30" y="140" width="90" height="40" rx="8"/><text class="t" x="75" y="164">log</text>
+<path class="l" d="M120 93H220M75 116V140"/><path class="l" d="M8 93H30M310 93H360"/><rect class="p" x="2" y="87" width="12" height="12"/><rect class="p" x="354" y="87" width="12" height="12"/></svg>
+<figcaption>Level 2: the inside of <b>centre</b>. The path above the canvas lists the owners; <b>dispatchSystem</b> is a button, the current level is plain text marked as the current page. Ports sit on the frame in standard notation.</figcaption></figure>
+<figure><svg width="368" height="210" viewBox="0 0 368 210" role="img" aria-label="Back at level one with centre selected">
+<rect class="bar" x="0" y="0" width="368" height="22"/><text class="crumb" x="8" y="15">EmergencyDispatch /</text><text class="crumbh" x="108" y="15">dispatchSystem</text>
+<rect class="frame" x="8" y="30" width="352" height="172"/><text class="t" x="110" y="46">«part» dispatchSystem : DispatchSystem</text>
+<rect class="n" x="20" y="70" width="90" height="46" rx="8"/><text class="t" x="65" y="97">calls</text>
+<rect class="sel" x="140" y="70" width="90" height="46" rx="8"/><text class="t" x="185" y="97">centre</text><rect class="mk" x="212" y="74" width="12" height="12" rx="2"/><rect class="mkf" x="218" y="80" width="4" height="4"/>
+<rect class="n" x="260" y="70" width="90" height="46" rx="8"/><text class="t" x="305" y="97">units</text><path class="l" d="M110 93H140M230 93H260"/></svg>
+<figcaption>Go Up (<b>Shift+Enter</b> or the breadcrumb): the parent diagram opens with <b>centre</b>, the element you came from, selected and in view.</figcaption></figure>
+</div>
+
+<h2>2. Ways in: node menu and chooser</h2>
+<div class="row">
+<figure><svg width="368" height="160" viewBox="0 0 368 160" role="img" aria-label="Node context menu">
+<rect class="sel" x="20" y="20" width="110" height="56" rx="8"/><text class="t" x="75" y="52">centre</text><rect class="mk" x="108" y="26" width="14" height="14" rx="2"/><rect class="mkf" x="115" y="33" width="5" height="5"/>
+<rect class="menu" x="140" y="40" width="200" height="108" rx="5"/>
+<rect class="hi" x="146" y="46" width="188" height="22" rx="3"/><text class="mis" x="156" y="61">Open Inside</text><text class="mk2" x="290" y="61">Enter</text>
+<text class="mi" x="156" y="85">Go Up</text><text class="mk2" x="262" y="85">Shift+Enter</text>
+<text class="mi" x="156" y="107">Shown In…</text><text class="mi" x="156" y="129">Rename</text><text class="mk2" x="302" y="129">F2</text></svg>
+<figcaption>Open Inside is the first item of the node menu (menu key or Shift+F10). Clicking the marker does the same. Double-click stays rename.</figcaption></figure>
+<figure><svg width="368" height="160" viewBox="0 0 368 160" role="img" aria-label="Chooser for several diagrams">
+<rect class="menu" x="20" y="10" width="328" height="140" rx="5"/><text class="mk2" x="32" y="30">Open the inside of centre</text>
+<rect class="hi" x="26" y="38" width="316" height="34" rx="3"/><text class="mis" x="36" y="53">DispatchCentre.sysmld</text><text class="mk2" x="36" y="66">Interconnection view</text>
+<text class="mi" x="36" y="92">DispatchCentre-states.sysmld</text><text class="mk2" x="36" y="105">State transition view</text>
+<text class="mi" x="36" y="128">New diagram…</text><text class="mk2" x="36" y="141">Opens unsaved</text></svg>
+<figcaption>Several diagrams: a chooser shows each one's kind; the last row starts a new, unsaved one.</figcaption></figure>
+<figure><svg width="368" height="160" viewBox="0 0 368 160" role="img" aria-label="New unsaved diagram">
+<rect class="bar" x="0" y="0" width="368" height="22"/><text class="crumb" x="8" y="15">EmergencyDispatch /</text><text class="crumbl" x="108" y="15">dispatchSystem</text><text class="crumb" x="182" y="15">/</text><text class="crumbh" x="190" y="15">calls</text>
+<rect class="warn" x="12" y="30" width="344" height="24" rx="3"/><text class="wt" x="20" y="46">New diagram, not saved. Looking inside wrote no file.</text>
+<rect class="n" x="30" y="76" width="90" height="46" rx="8"/><text class="t" x="75" y="103">queue</text><rect class="n" x="230" y="76" width="90" height="46" rx="8"/><text class="t" x="275" y="103">recorder</text><path class="l" d="M120 99H230"/></svg>
+<figcaption>No diagram exists for <b>calls</b>: a new one opens with a suitable kind, marked unsaved. A file is written only when the user saves.</figcaption></figure>
+</div>
+
+<h2>3. Buttons above the canvas, and Properties</h2>
+<div class="row">
+<figure style="width:560px"><svg width="548" height="210" viewBox="0 0 548 210" role="img" aria-label="Inside of centre with the path, the Go Up and Open Inside buttons, and Properties listing outside connections">
+<rect class="bar" x="0" y="0" width="548" height="30"/><text class="crumb" x="8" y="19">EmergencyDispatch /</text><text class="crumbl" x="108" y="19">dispatchSystem</text><text class="crumb" x="184" y="19">/</text><text class="crumbh" x="192" y="19">centre</text>
+<rect class="menu" x="300" y="5" width="118" height="20" rx="3"/><text class="mi" x="308" y="19">Go Up</text><text class="mk2" x="354" y="19">Shift+Enter</text>
+<rect class="menu" x="426" y="5" width="114" height="20" rx="3"/><text class="mi" x="434" y="19">Open Inside</text><text class="mk2" x="506" y="19">Enter</text>
+<rect class="frame" x="8" y="40" width="330" height="160"/><text class="t" x="95" y="56">«part» centre : DispatchCentre</text>
+<rect class="n" x="30" y="90" width="90" height="46" rx="8"/><text class="t" x="75" y="117">intake</text><rect class="n" x="220" y="90" width="90" height="46" rx="8"/><text class="t" x="265" y="117">console</text><path class="l" d="M120 113H220M8 113H30M310 113H338"/>
+<rect class="p" x="2" y="107" width="12" height="12"/><rect class="p" x="332" y="107" width="12" height="12"/>
+<rect class="menu" x="352" y="40" width="188" height="160" rx="3"/><text class="mis" x="362" y="58">centre : DispatchCentre</text><text class="mk2" x="362" y="72">This diagram</text>
+<text class="mk2" x="362" y="94">Connected to, outside this diagram</text><text class="crumbl" x="362" y="114">calls</text><text class="mk2" x="400" y="114">via reportLink</text><text class="crumbl" x="362" y="134">units</text><text class="mk2" x="400" y="134">via radioLink</text><text class="crumbl" x="362" y="154">map</text><text class="mk2" x="400" y="154">via mapFeed</text></svg>
+<figcaption>The path and both buttons sit above the canvas. With nothing selected, Properties lists what the element connects to outside; each row is a button. With a part selected it says what is inside (the file, "a new, unsaved one" or "nothing inside") and lists what that part is connected to. The unsaved notice has a <b>Save</b> button.</figcaption></figure>
+</div>
+
+<h2>4. What opens</h2>
+<table><tr><th>Case</th><th>Result</th></tr>
+<tr><td>The element has one diagram</td><td>That diagram opens.</td></tr>
+<tr><td>Only its definition has one (a usage)</td><td>The definition's diagram opens. The path still shows the usage you came from.</td></tr>
+<tr><td>Several</td><td>A chooser lists them with their kind, and a New diagram entry.</td></tr>
+<tr><td>None</td><td>A new, unsaved diagram of a suitable kind opens, of the element itself. A usage shows its inherited members, which can be changed only in the definition. No file is written until you save.</td></tr>
+<tr><td>Nothing is inside the element</td><td>It stays selected and the editor says so.</td></tr>
+<tr><td>Go Up</td><td>The element you came from is selected and in view.</td></tr>
+<tr><td>Export an image</td><td>The marker and the path are left out. They are not SysML notation.</td></tr>
+<tr><td>Connections that lie outside</td><td>Ports stay on the frame in standard notation. What they connect to is listed in the Properties panel, each row a button.</td></tr></table>
+</body></html>
