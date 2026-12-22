@@ -194,7 +194,7 @@ package SysMLEditorFunctions {
 
     /* ---- Core ---- */
     #SystemFunction action def FormatSource {
-        doc /* Rewrite source text in the canonical layout, keeping comments; today a placeholder that returns its input unchanged (sysml-core lib.rs format_stub, called by sysml format). Performed by SourceFormatter; code: crates/sysml-core/src/lib.rs. */
+        doc /* Rewrite source text in the canonical layout, keeping comments; used by sysml fmt, the language server's Format Document and Format Selection, and the project formatting commands of VS Code. Performed by SourceFormatter; code: crates/sysml-core/src/format/. */
         in text : SysmlText;
         out formatted : SysmlText;
     }
