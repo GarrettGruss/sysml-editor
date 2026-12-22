@@ -2521,6 +2521,6 @@ package Allocations {
         @Allocation { source = "e_ahex6dpghzd2"; target = "e_6pdkrxvbmj8s"; targetPath = "src/tree/project-roots.ts"; targetSymbol = "src/tree/project-roots"; }
     }
     allocation a_e_b0szwfzmncxs_87445e00 {
-        @Allocation { source = "e_b0szwfzmncxs"; target = "e_nr45vmj8ttyw"; targetPath = "src/client/model-readers.ts"; targetSymbol = "src/client/model-readers"; }
+        @Allocation { source = "e_b0szwfzmncxs"; target = "e_3epe0q1mwqw2"; targetPath = "src/client/model-readers.ts"; targetSymbol = "src/client/model-readers"; }
     }
 }
