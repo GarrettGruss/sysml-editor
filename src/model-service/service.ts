@@ -22,7 +22,7 @@ import { type DuplicateOptions } from "../shared/edit/duplicate.js";
 import { type FindReplaceOptions, type FindReplaceResult } from "../shared/edit/find-replace.js";
 import { type FollowedProject, type PlanOk, type PlanResult, type PlanSource, type RemainingReferences, type TextEdit, type UnjudgedReferences } from "../shared/edit/types.js";
 import { type LoadedDiagram } from "../shared/edit/rename.js";
-import { libraryRefusal } from "../tree/filters.js";
+import { inLibraryFolder, libraryRefusal } from "../tree/filters.js";
 import { projectName, projectOf, readerFor, type ModelReader } from "../shared/model/reader.js";
 import { inheritedVia, locate } from "../shared/model/inherited.js";
 import { isLibraryUri } from "../shared/model/library-uri.js";
@@ -158,6 +158,8 @@ export interface ModelHost {
   editBlocker?(uri: string): string | undefined;
   /** URIs of the user library folders (setting `sysml.libraries.folders`, D118); files below them are read-only. */
   libraryFolders?(): string[];
+  /** URIs of the folders of the dependencies of the open projects (a part of `libraryFolders`): read-only, but not because of the setting. */
+  dependencyFolderUris?(): string[];
   /** Show the user a warning, with an optional action (a VS Code command). */
   warn?(message: string, action?: { label: string; command: string }): void;
   /**
@@ -385,10 +387,16 @@ export class ModelService {
   blockedReason(uri: string): string | undefined {
     const n = nameOfUri(uri);
     if (isLibraryUri(uri)) return `${n} is standard library content, which is read-only.`;
+    if (inLibraryFolder(uri, this.host.dependencyFolderUris?.() ?? []) && !inLibraryFolder(uri, this.configuredFolders())) return `${n} belongs to a dependency of this project, which is read-only here. Change it in its own project.`;
     const lib = libraryRefusal(uri, this.host.libraryFolders?.() ?? [], n);
     if (lib) return lib;
     if (!uri.startsWith("file:")) return `${n} is not a file on disk, so it cannot be edited.`;
     return this.host.editBlocker?.(uri);
+  }
+
+  private configuredFolders(): string[] {
+    const deps = new Set(this.host.dependencyFolderUris?.() ?? []);
+    return (this.host.libraryFolders?.() ?? []).filter((f) => !deps.has(f));
   }
 
   private guard(uris: readonly string[], writing = false): OpFailure | undefined {

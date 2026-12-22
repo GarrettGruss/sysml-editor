@@ -10,10 +10,12 @@ import type { DiagramDocument, ElementLocator, ElementReference } from "../share
 export type SourceMapper = ((uri: string) => string) & { diagramUri?: string };
 
 /** Maps document URIs to workspace-relative paths (when `rootUri` is given and contains the file). */
-export function makeSourceMapper(rootUri?: string, diagramUri?: string): SourceMapper {
+export function makeSourceMapper(rootUri?: string, diagramUri?: string, others: readonly { uri: string; name: string }[] = []): SourceMapper {
   const root = rootUri ? rootUri.replace(/\/+$/, "") + "/" : undefined;
   const map: SourceMapper = (uri) => {
-    const s = root && uri.startsWith(root) ? uri.slice(root.length) : uri.replace(/^file:\/\//, "");
+    // A file of another project folder is named `<project>/<path in it>`, the same on every machine (#996).
+    const other = !(root && uri.startsWith(root)) ? others.find((o) => uri.startsWith(o.uri.replace(/\/+$/, "") + "/")) : undefined;
+    const s = root && uri.startsWith(root) ? uri.slice(root.length) : other ? `${other.name}/${uri.slice(other.uri.replace(/\/+$/, "").length + 1)}` : uri.replace(/^file:\/\//, "");
     try {
       return decodeURIComponent(s);
     } catch {
@@ -152,4 +154,23 @@ export function referenceFor(element: Element, index?: ModelReader): ElementRefe
 export function statementFingerprint(index: ModelReader, element: Element, ordinal: number): string {
   const text = index.getDocument(element.uri)?.text.slice(element.range.start.offset, element.range.end.offset) ?? "";
   return createHash("sha1").update(`${text.replace(/\s+/g, " ").trim()}\u0000${ordinal}`).digest("hex").slice(0, 12);
+}
+
+/**
+ * The refusal when a diagram would draw another element than the one chosen: a node holds only the qualified name, so a dependency
+ * element whose name the diagram's own project declares too would show the project's own element. Undefined when nothing clashes.
+ */
+export function shadowedBy(doc: Pick<DiagramDocument, "sources">, index: ModelReader, elements: readonly Element[], opts: ResolveOptions = {}): string | undefined {
+  const sourceOf = opts.sourceOf ?? makeSourceMapper();
+  const file = (u: string) => decodeURIComponent(u.split("/").pop() ?? u);
+  for (const e of elements) {
+    if (e.qualifiedName === undefined || !e.uri) continue;
+    const src = sourceOf(e.uri);
+    const sources = doc.sources.includes(src) ? doc.sources : [...doc.sources, src];
+    const first = preferSources(index.findByQualifiedName(e.qualifiedName), sources, sourceOf, opts.diagramUri ?? sourceOf.diagramUri)[0];
+    if (first && first !== e && first.uri !== e.uri) {
+      return `${e.qualifiedName} is declared in ${file(e.uri)} and also in ${file(first.uri)} of this diagram's project; the diagram would show the latter, so ${e.qualifiedName} from ${file(e.uri)} is not added. Rename one of them first.`;
+    }
+  }
+  return undefined;
 }

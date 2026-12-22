@@ -830,7 +830,16 @@ pub(super) fn next_id(doc: &Value, prefix: char) -> String {
 /// The workspace-relative file of an element (`sourceOf(element.uri)`).
 pub(super) fn source_file(ctx: &ToolContext, n: N) -> String {
     let at = n.el().or_else(|| bm::owner_of(ctx.project, n));
-    at.and_then(|e| ctx.project.doc_of(e))
+    let Some(e) = at else { return String::new() };
+    if let Some(d) = ctx.project.doc_of(e) {
+        return d.file.clone();
+    }
+    // An element of a dependency is named by the dependency (`<project>/<path in it>`), never by a path of this machine.
+    let uri = ctx.project.ws.uri(e.doc);
+    ctx.project
+        .dependencies
+        .iter()
+        .find(|d| d.uri == uri)
         .map(|d| d.file.clone())
         .unwrap_or_default()
 }
@@ -1000,6 +1009,16 @@ pub(super) fn add_element(
     }
     let src = source_file(ctx, n);
     let mut sources = strs(&doc["sources"]);
+    // An empty entry was written for an element of a dependency in older files: the dependency's name replaces it.
+    if !src.is_empty() {
+        // ... and so does the path of this machine that older files hold for the same file.
+        let legacy = n
+            .el()
+            .or_else(|| bm::owner_of(ctx.project, n))
+            .map(|e| super::decode_path(ctx.project.ws.uri(e.doc).trim_start_matches("file://")))
+            .unwrap_or_default();
+        sources.retain(|s| !s.is_empty() && (*s == src || *s != legacy));
+    }
     if !sources.contains(&src) {
         sources.push(src);
         sources.sort();

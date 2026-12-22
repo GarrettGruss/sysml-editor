@@ -440,7 +440,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     search.setText("");
   });
   // A file the extension just created reaches the server through its file watcher; model/changed refreshes the tree.
-  const uiDriver = new VsCodeUiDriver({ diagrams, requirements, newEntry: () => newEntry.testApi, tree: { provider, view }, noteTreeSelection: (nodes) => noteTreeSelection(nodes, false), log: (m) => log.info(m), ownCommands: ((context.extension.packageJSON as { contributes?: { commands?: { command: string }[] } }).contributes?.commands ?? []).map((c) => c.command) });
+  const uiDriver = new VsCodeUiDriver({ reader: diagramReader, diagrams, requirements, newEntry: () => newEntry.testApi, tree: { provider, view }, noteTreeSelection: (nodes) => noteTreeSelection(nodes, false), log: (m) => log.info(m), ownCommands: ((context.extension.packageJSON as { contributes?: { commands?: { command: string }[] } }).contributes?.commands ?? []).map((c) => c.command) });
   agent.ui = uiDriver;
   const search = new SearchViewProvider(context.extensionUri, (text) => provider.setQuery(text), () => provider.query);
 

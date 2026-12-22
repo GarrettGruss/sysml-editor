@@ -355,7 +355,11 @@ export function addElement(doc: DiagramDocument, index: ModelReader, element: El
 
   const sourceOf = opts.sourceOf ?? makeSourceMapper();
   const src = sourceOf(element.uri);
-  const sources = doc.sources.includes(src) ? doc.sources : [...doc.sources, src].sort();
+  // Old files hold a path of the machine, or an empty string, for an element of a dependency: the stable name replaces them (#996).
+  const legacy = makeSourceMapper()(element.uri);
+  const stale = (s: string) => s === "" || (src !== legacy && s === legacy);
+  const kept = doc.sources.filter((s) => !stale(s) || s === src);
+  const sources = kept.includes(src) ? kept : [...kept, src].sort();
 
   const rel = relationOf(element, index);
   if (rel) {

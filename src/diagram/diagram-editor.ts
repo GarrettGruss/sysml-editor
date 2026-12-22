@@ -54,7 +54,8 @@ import { applyUpdates, relink, type ReferenceUpdate } from "./reconcile.js";
 import { OpenPhases } from "./open-phases.js";
 import { noLanesReason } from "./lane-plan.js";
 import { type ViewModel, buildViewModel } from "./view-model.js";
-import { makeSourceMapper, resolveDiagram, resolveReference } from "./resolve.js";
+import { workspaceSourceMapper } from "./source-mapper.js";
+import { makeSourceMapper, resolveDiagram, resolveReference, shadowedBy } from "./resolve.js";
 import { referenceKey } from "../shared/reference-key.js";
 import { type Edit, DiagramState, decideSave, followRename, forceChange, hashViewModel, noteExternalChange, refresh, unforceChange } from "./session.js";
 import { dropEntriesChange, type DiagramChange } from "../model-service/diagram-changes.js";
@@ -1977,6 +1978,8 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     const index = this.ix(doc);
     // The diagram's project has its own copy of an element of a dependency.
     const own = elements.flatMap((e) => elementFor(this.readIndex, doc.uri.toString(), e) ?? []);
+    const shadow = shadowedBy(cur, index, own, this.opts(doc));
+    if (shadow) throw new Error(shadow);
     const r = addElements(cur, index, own, { ...this.opts(doc), ...(at ? { at } : {}) });
     const label = elements.length === 1 ? "Add to Diagram" : "Add elements to Diagram";
     // The first actions of a new view turned its lanes on: it is laid out in them, in the same undo step (add-action-swimlanes D226).
@@ -1995,10 +1998,11 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       const name = typeof d === "string" ? d : d.name;
       const el = index.findByQualifiedName(name).find((e) => !isLibraryUri(e.uri) && (typeof d === "string" || e.uri === d.uri));
       if (el) els.push(el);
-      else if (typeof d === "string") why ??= index.explainMissing?.(name);
       else {
-        const other = this.readIndex.findByQualifiedName(name).find((e) => e.uri === d.uri);
-        why ??= other && missingFrom(this.readIndex, doc.uri.toString(), other);
+        const other = this.readIndex.findByQualifiedName(name).find((e) => !isLibraryUri(e.uri) && (typeof d === "string" || e.uri === d.uri));
+        why ??= (typeof d === "string" ? index.explainMissing?.(name) : undefined) ?? (other && missingFrom(this.readIndex, doc.uri.toString(), other));
+        // Never a drop that does nothing without a word.
+        why ??= `${name} is not in this diagram's project, so it was not added.`;
       }
     }
     // Nothing of a drop with an element of an unrelated project is added: a part of it would look like all of it.
@@ -2248,8 +2252,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   }
 
   private opts(doc: SysmlDiagramDocument) {
-    const folder = vscode.workspace.getWorkspaceFolder(doc.uri);
-    return { sourceOf: makeSourceMapper(folder?.uri.toString()), diagramUri: doc.uri.toString() };
+    return { sourceOf: workspaceSourceMapper(doc.uri), diagramUri: doc.uri.toString() };
   }
 
   /** Re-resolve, write detected renames to the file, and send the view model to every ready panel. */
