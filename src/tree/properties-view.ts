@@ -6,7 +6,7 @@ import type { Element } from "../shared/model/types.js";
 import type { ModelReader } from "../shared/model/reader.js";
 import { nodeAtOffset, nodeForElement, resolveNode, type ModelNode } from "./tree-model.js";
 import { uriKey } from "../uri-key.js";
-import { PropertiesModel, handlePropertiesMessage, parsePropertiesMessage, type PropertiesEdits, type PropertiesState } from "../model-service/properties.js";
+import { PropertiesModel, handlePropertiesMessage, parsePropertiesMessage, type PropertiesEdits, type PropertiesState, type ShownPlaces } from "../model-service/properties.js";
 
 export const PROPERTIES_VIEW_ID = "sysmlProperties";
 
@@ -69,6 +69,7 @@ export interface PropertiesWiring {
   provider: PropertiesViewProvider;
   treeView: vscode.TreeView<ModelNode>;
   blocker: (uri: string) => string | undefined;
+  shown: ShownPlaces;
   logger: Logger;
 }
 
@@ -79,6 +80,7 @@ export interface PropertiesWiring {
 export function wirePropertiesView(w: PropertiesWiring): { model: PropertiesModel; selectElement: (el: Element) => void; disposable: vscode.Disposable } {
   const model = new PropertiesModel(w.index, (s) => w.provider.post(s), {
     blocker: w.blocker,
+    shown: w.shown,
     log: (source, state) => logEvent(w.logger, "debug", "properties.refresh", () => ({ source, state: state.kind })),
   });
   w.provider.model = model;

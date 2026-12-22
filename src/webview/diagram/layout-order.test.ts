@@ -1,9 +1,11 @@
 import ELK from "elkjs/lib/elk.bundled.js";
 import { describe, expect, it } from "vitest";
 import type { VmEdge, VmNode, ViewModel } from "../../diagram/view-model.js";
+import { drawnCrossings } from "./crossings.js";
 import { routedCrossings } from "./layout-score.js";
 import { absoluteBoxes, type Measure } from "./geometry.js";
 import { layoutDiagram, type ElkLike, type LayoutResult } from "./layout.js";
+import { buildSvg } from "./svg.js";
 
 const measure: Measure = (t, s) => t.length * (s === "small" ? 5.5 : 6.5);
 const elk = new ELK() as unknown as ElkLike;
@@ -53,7 +55,9 @@ describe("auto layout ordering", () => {
   it("lays a hub with many interfaces out with few crossings (#760)", async () => {
     const vm = hub(10);
     const r = await layoutDiagram(vm, elk, measure);
-    expect(crossingsOf(vm, r)).toBeLessThanOrEqual(10); // 38 before
+    // As drawn: the hub grew and its lines were routed together (#898), which a count of lines routed one by one does not see.
+    const drawn = drawnCrossings(buildSvg(vm, r.boxes, measure, {}, { routes: r.routes }).routes, vm.edges.map((e) => e.id)).length;
+    expect(drawn).toBeLessThanOrEqual(20); // 24 with the hub at the size of its text
   });
   it("lays a state machine out with few crossings (#773)", async () => {
     const vm = machine();

@@ -9,6 +9,7 @@ import type { Element } from "../shared/model/types.js";
 import { addElement } from "../diagram/create.js";
 import { removeItems } from "../diagram/edits.js";
 import type { DiagramDocument, DiagramEdge, DiagramNode } from "../shared/diagram-format.js";
+import { withGroupMembers, type DiagramGroup } from "../shared/diagram-groups.js";
 import { referenceFor, type SourceMapper } from "../diagram/resolve.js";
 import { referenceKey } from "../shared/reference-key.js";
 import type { ElementLocator, ElementReference } from "../shared/diagram-format.js";
@@ -88,8 +89,11 @@ function under(ref: string, qn: string): boolean {
   return ref === qn || ref.startsWith(qn + "::");
 }
 
+/** Items a change took out of a diagram; `groups` are the layout groups as they were, so undo puts the nodes back in theirs. */
+interface RemovedItems { nodes: DiagramNode[]; edges: DiagramEdge[]; groups?: DiagramGroup[] }
+
 /** Remove every node and edge that refers to one of the qualified names or to something below it. */
-export function removeReferencesTo(doc: DiagramDocument, qns: readonly string[]): { doc: DiagramDocument; removed: { nodes: DiagramNode[]; edges: DiagramEdge[] } } {
+export function removeReferencesTo(doc: DiagramDocument, qns: readonly string[]): { doc: DiagramDocument; removed: RemovedItems } {
   const hit = (i: { ref?: string; locator?: { owner: string } }) => qns.some((q) => (i.ref !== undefined && under(i.ref, q)) || (i.locator !== undefined && under(i.locator.owner, q)));
   const ids = [...doc.nodes, ...doc.edges].filter(hit).map((i) => i.id);
   if (!ids.length) return { doc, removed: { nodes: [], edges: [] } };
@@ -99,12 +103,12 @@ export function removeReferencesTo(doc: DiagramDocument, qns: readonly string[])
 }
 
 /** Put removed items back (those whose id is free and whose parent node exists). */
-export function restoreItems(doc: DiagramDocument, items: { nodes: DiagramNode[]; edges: DiagramEdge[] }): DiagramDocument {
+export function restoreItems(doc: DiagramDocument, items: RemovedItems): DiagramDocument {
   const have = new Set([...doc.nodes, ...doc.edges].map((i) => i.id));
   const nodes = [...doc.nodes, ...items.nodes.filter((n) => !have.has(n.id))];
   const nodeIds = new Set(nodes.map((n) => n.id));
   const edges = [...doc.edges, ...items.edges.filter((e) => !have.has(e.id) && nodeIds.has(e.source) && nodeIds.has(e.target))];
-  return nodes.length === doc.nodes.length && edges.length === doc.edges.length ? doc : { ...doc, nodes, edges };
+  return nodes.length === doc.nodes.length && edges.length === doc.edges.length ? doc : withGroupMembers({ ...doc, nodes, edges }, items.groups, new Set(items.nodes.filter((n) => !have.has(n.id)).map((n) => n.id)));
 }
 
 /**
@@ -184,7 +188,7 @@ export function addStatementChange(index: ModelReader, created: () => Element | 
 
 /** Delete from Model: the entries for the deleted element and everything below it go from every diagram. */
 export function removeEntriesChange(qns: string[], label: string, keys: readonly string[] = []): DiagramChange {
-  const removed = new Map<string, { nodes: DiagramNode[]; edges: DiagramEdge[] }>();
+  const removed = new Map<string, RemovedItems>();
   const was = new Map<string, ElementLocator>();
   return {
     target: "all",
@@ -198,7 +202,7 @@ export function removeEntriesChange(qns: string[], label: string, keys: readonly
         const extra = { nodes: doc.nodes.filter((n) => !kept.has(n.id) && !r.removed.nodes.some((x) => x.id === n.id)), edges: doc.edges.filter((e) => !kept.has(e.id) && !r.removed.edges.some((x) => x.id === e.id)) };
         r.removed = { nodes: [...r.removed.nodes, ...extra.nodes], edges: [...r.removed.edges, ...extra.edges] };
       }
-      if (r.removed.nodes.length || r.removed.edges.length) removed.set(ctx.uri, r.removed);
+      if (r.removed.nodes.length || r.removed.edges.length) removed.set(ctx.uri, { ...r.removed, ...(doc.groups ? { groups: doc.groups } : {}) });
       return reindexTwins(r.doc, keys, (id, loc) => was.set(ctx.uri + "\0" + id, loc));
     },
     revert(doc, ctx) {
@@ -219,7 +223,7 @@ export function removeEntriesChange(qns: string[], label: string, keys: readonly
  */
 export function dropEntriesChange(keys: readonly string[], label: string): DiagramChange {
   const set = new Set(keys);
-  const removed = new Map<string, { nodes: DiagramNode[]; edges: DiagramEdge[] }>();
+  const removed = new Map<string, RemovedItems>();
   return {
     target: "all",
     label,
@@ -228,7 +232,7 @@ export function dropEntriesChange(keys: readonly string[], label: string): Diagr
       if (!ids.length) return doc;
       const next = removeItems(doc, ids);
       const kept = new Set([...next.nodes, ...next.edges].map((i) => i.id));
-      removed.set(ctx.uri, { nodes: doc.nodes.filter((n) => !kept.has(n.id)), edges: doc.edges.filter((e) => !kept.has(e.id)) });
+      removed.set(ctx.uri, { nodes: doc.nodes.filter((n) => !kept.has(n.id)), edges: doc.edges.filter((e) => !kept.has(e.id)), ...(doc.groups ? { groups: doc.groups } : {}) });
       return next;
     },
     revert(doc, ctx) {

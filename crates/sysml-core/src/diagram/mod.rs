@@ -11,6 +11,7 @@
 //! This module has no LSP or VS Code dependency.
 
 pub mod check;
+pub mod groups;
 mod migrate;
 #[cfg(test)]
 mod tests;

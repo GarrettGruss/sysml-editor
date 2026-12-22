@@ -46,6 +46,7 @@ A new optional top-level key `groups`:
 ```
 - `members` lists node keys (version 2 `key`, version 1 `id`) and group ids. A group id as a member is nesting. A node or group is a member of at most one group.
 - `layout.algorithm` is one of D215; `direction` takes the values of `style.layoutDirection`. Absent: the parent group's, else the diagram's.
+- `layout.order` is `given` (members stand in the listed order) or `auto` (the layout orders them so that fewer lines cross). #775 asks for both. Absent: the parent group's, else `given` for `row`, `column` and `grid` and `auto` for the others.
 - `hull`: `none` (default, nothing drawn) or `dashed` (a dashed border with the title).
 - `style.layoutStrategy` names a strategy of D216 when an agent or user chose one. Absent: automatic.
 - The format version stays. An older editor draws the diagram without groups and keeps the key; a test in each language pins this.
@@ -69,8 +70,12 @@ A group is a region inside one container.
 - `elk.randomSeed` is 1 and nodes are given in diagram order, so the same input gives the same layout.
 
 ### D214: Lines across group borders, and counting what is drawn
-- A line whose ends are in different groups has no ELK route. The router draws it between the real ends, as it does for containers today. A group without a hull is no obstacle. A dashed hull may be crossed but not followed: running along it for more than 12 px (TBR) counts as following.
-- Lines between the same two groups run in parallel channels (`separateChannels`).
+- In a diagram with groups the layout routes all lines together (`channel-router.ts`, called by `layout-lines.ts`), after all nodes have a place. The renderer draws these routes as they are, and also the saved lines of a diagram with groups. Routing them one by one, and then moving them with the passes of `buildSvg`, left crossings and lines outside the frame.
+- Lines stay out of nodes and inside the container that holds both ends. On the canvas they run at most 16 px outside the nodes, and that costs extra. A crossing costs 600 px of detour (TBR). A group without a hull is no obstacle; the border of a container or a dashed hull may be crossed but not followed.
+- Lines between the same two nodes, in either direction, are one bundle and run side by side, 16 px apart. Every line is taken out and routed again among the others, and crossing lines are tried in another order, while the sum of the costs falls. The work is limited by a number of steps, not by time.
+- A label gets a place where its own line is at least 6 px (TBR) nearer than any other line; the other lines keep off it.
+- A group's level does not see the lines that cross its border, so it leaves them no room. When a line still crosses another or runs outside, or a label is unclear, the layout also tries groups without inner lines as columns side by side (only groups that name no algorithm), and 24 and 48 px (TBR) more space round every node and inside the frame. The result with the fewest such problems is kept. Above 150 nodes plus lines only the first is made.
+- Not routed this way: a line with a saved or hand-made route, a message, a self-transition, a line between a node and what stands in it, a flow drawn on its succession, and specializations that share a trunk.
 - The layout answer, the choice between candidates and the rule that keeps the previous layout all use the routes as drawn: the webview runs `buildSvg` on each candidate and counts with `drawnCrossings`. `routedCrossings` stays only for the search inside a level.
 - The layout edit saves the drawn route of every line, stored lines in `edges` and derived lines in `derivedEdges`. A saved file can then be checked without the editor, and it opens as it was graded.
 
@@ -79,6 +84,7 @@ A group is a region inside one container.
 | Name | How | For |
 |---|---|---|
 | `layered` | ELK `layered`, as today with its search | flows, hierarchies, most diagrams |
+| `row`, `column` | own code: all members in one row (left to right) or one column | a sequence in the given order |
 | `columns` | own code | many lines between a few sets: allocation, satisfaction, hubs |
 | `tree` | ELK `mrtree` | specialization and composition trees |
 | `radial` | ELK `radial` | one node with neighbours all round |
@@ -91,6 +97,12 @@ Trials with the bundled `elkjs` set these conditions:
 - An algorithm that fails or leaves overlaps falls back to `layered`, and the answer says so.
 
 `columns`: each set is one column, or one row when the direction is down. The order inside a column starts as the diagram order. Four sweeps, alternating left to right and right to left, sort each column by the mean position of the line partners in the column before it; ties keep their order. Columns are centred on each other. The gap between columns is 70 px plus the widest label of the lines crossing it.
+
+Order `auto` (D210): a group is laid out before the groups round it, so it cannot see where its members' partners stand. When all groups have a place, each group with the order `auto` in turn is sorted by the mean position of the partners outside it and the diagram is laid out again, at most 8 times (TBR). The run with the fewest crossings is kept, then the one with the shortest lines; the first run is among them. Above 150 nodes plus lines (TBR) the crossings are counted between node centres only. Which side of a node a line leaves from, and its channel, is left to the router (D214).
+
+The root of a `tree` is the unit that no line enters and that reaches the most units.
+
+A group's own direction, and a `row` or `column`, hold also in a diagram that runs left or up. A level with its own direction is not turned or wrapped into a grid.
 
 `force`, `disco`, `box` and `random` are not offered: `stress` and `layered` do the same with fewer overlaps or more control.
 
@@ -166,7 +178,9 @@ Where it runs: the list, the node sets, `check` and `init` are Rust in `sysml-co
 The limit is the existing setting `sysml.diagram.maxElements`, default 20 (TBR), counted as the existing lint counts it; `max-elements` in the list overrides it for listed diagrams. There is no second setting. `size` in the layout answer is `{ elements, max, over, split }`. `split` lists up to 5 containers or groups with at least 5 elements (TBR) that could become a detail diagram (`add-diagram-drill-down`, #877). Nothing is split automatically and the layout is always applied.
 
 ### D220: Node size from line count (#898)
-The least length of a side is `ends * 16 + 16` px, where `ends` is the number of line ends on that side. Before placement the sides are not known: half the lines (rounded up) are counted on each of the two sides facing the flow. After placement the real sides are counted and the level is laid out once more if a side is too short. A size the user set is never made smaller. The computed length is capped at 2.5 times the content size (TBR); above the cap the ends are closer together. The code is a new function `edgeNeed` in `layout-size.ts`, used by `sizeOf`.
+A side with more line ends than fit at 16 px (`(ends - 1) * 16` is more than the content needs) gets a length of `ends * 16 + 16` px; a node with few lines keeps its size. Only lines that end on the node itself count, not those of its ports or of nodes inside it. Before placement the sides are not known: half the lines (rounded up) are counted on each of the two sides facing the flow. After placement the real sides are counted and the level is laid out once more if a side is too short; a side that is full passes the other ends to the second side facing the partner. A node that already has a place keeps its size, and a size the user set is never made smaller. The computed length is capped at 2.5 times the larger side of the content (TBR): with the shorter side as the measure, a hub with 28 lines got only 8 px between its ends. Above the cap the ends are closer together. The code is in `layout-size.ts`.
+
+In a diagram without groups, the lines of a node that grew are also routed together (D214), so its ends stand in the order of the partners and opposite flows are neighbours. The result is used only when it has fewer crossings, unclear labels and lines outside than the usual routes. Where the partners stand does not change: putting them on two or four sides of the hub is the strategy `hub` (D216).
 
 ### D221: Benchmark
 `test/benchmark/layout/` holds 30 of the 178 architecture diagrams at a fixed commit, eight model edits as one patch, the bar, two prompts, a grading script and a recording script. `README.md` there is the procedure. It uses only what v0.13.0 has.

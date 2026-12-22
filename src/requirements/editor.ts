@@ -53,6 +53,8 @@ interface Panel {
   lastHash?: string;
   /** The requirement or section selected in this panel. */
   selected?: string;
+  /** A requirement to select once the page has drawn. */
+  reveal?: string;
   /** What the page's live region last said (D195). */
   lastAnnouncement?: string;
 }
@@ -168,19 +170,27 @@ export class RequirementsEditor implements vscode.Disposable {
 
   // ---- panels --------------------------------------------------------------------------------
 
-  /** Open (or reveal) the editor for a scope. */
-  async open(scope: RequirementsScope, view: ViewMode = "document"): Promise<void> {
+  /** Open (or reveal) the editor for a scope; `select` is a requirement to select and bring into view. */
+  async open(scope: RequirementsScope, view: ViewMode = "document", select?: string): Promise<void> {
     const key = scopeKey(scope);
     const existing = this.panels.get(key);
     if (existing) {
       this.logger.debug(`reveal requirements panel ${key} (open)`);
       existing.panel.reveal();
+      if (select !== undefined) this.reveal(existing, select);
       return;
     }
     const root = vscode.Uri.joinPath(this.extensionUri, "dist", "webview");
     this.logger.debug(`createWebviewPanel requirements ${key} (open)`);
     const panel = vscode.window.createWebviewPanel(REQUIREMENTS_VIEW_TYPE, titleOf(scope), vscode.ViewColumn.Active, { enableScripts: true, localResourceRoots: [root], retainContextWhenHidden: true });
     this.attach(panel, scope, view);
+    if (select !== undefined) this.reveal(this.panels.get(key)!, select);
+  }
+
+  /** Select a requirement in the page: at once, or after the first drawing. */
+  private reveal(p: Panel, qn: string): void {
+    if (p.ready && p.generation > 0) this.post(p, { type: "reveal", qn });
+    else p.reveal = qn;
   }
 
   private attach(panel: vscode.WebviewPanel, scope: RequirementsScope, view: ViewMode): void {
@@ -223,6 +233,10 @@ export class RequirementsEditor implements vscode.Disposable {
     p.lastHash = hash;
     p.generation++;
     this.post(p, { type: "render", state, scope: p.scope, view: p.view, generation: p.generation });
+    if (p.reveal !== undefined) {
+      this.post(p, { type: "reveal", qn: p.reveal });
+      delete p.reveal;
+    }
   }
 
   /**

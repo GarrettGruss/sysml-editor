@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import type { DiagramEdit } from "./protocol.js";
-import { commandDone, edgeName, editWords, itemsName, nodeName, propertiesDone } from "./spoken.js";
+import { MODE_NAMES, commandDone, describeOffset, edgeName, editWords, itemsName, keySays, modeHint, nodeName, propertiesDone, toggleAnnouncement, type ModeKind } from "./spoken.js";
 import { lastNames } from "../shared/model/names.js";
 import type { ViewModel, VmEdge, VmNode } from "./view-model.js";
 
@@ -63,5 +63,36 @@ describe("results from the host", () => {
     expect(commandDone("Node Style", itemsName(vm, ["n1"]))).toBe("part centre, style changed");
     expect(commandDone("Paste", "")).toBe("elements pasted");
     expect(commandDone("Filter: Hide", "part centre")).toBe("matching elements hidden");
+  });
+});
+
+describe("modeHint", () => {
+  test("every mode says its name, which keys work and how to leave", () => {
+    for (const k of Object.keys(MODE_NAMES) as ModeKind[]) {
+      const h = modeHint(k);
+      expect(h.startsWith(MODE_NAMES[k])).toBe(true);
+      expect(h).toMatch(/Escape leaves/);
+      if (k !== "browse") expect(h).toMatch(/Enter applies/);
+    }
+  });
+});
+
+
+describe("keyboard texts", () => {
+  test("an offset is described in words", () => {
+    expect(describeOffset(8, -16)).toBe("8 right, 16 up");
+    expect(describeOffset(0, 0)).toBe("no change");
+  });
+  test("toggling and the segment text", () => {
+    expect(toggleAnnouncement("part x", true, 2)).toBe("Added part x, 2 selected");
+    expect(keySays.segment(1, 3, true, "Bend.")).toBe("Bend. Segment 2 of 3, horizontal, moves up and down");
+    expect(keySays.container("part a", "part a cannot contain part b")).toContain("cannot contain");
+  });
+  test("a tool says what its keys do and how to leave it", () => {
+    for (const t of [keySays.addTool("Part"), keySays.connectTool("Connection"), keySays.naming("part", "part def System"), keySays.connectHint, keySays.connecting("part a"), keySays.chooseSource]) expect(t).toMatch(/Escape cancels/);
+    expect(keySays.naming("part")).toMatch(/^New part on the diagram\./);
+  });
+  test("moving out names the container left, since it goes one level up and not to the top", () => {
+    expect(keySays.outOf("part def System")).toBe("Out of part def System, one level up, Enter moves it out");
   });
 });

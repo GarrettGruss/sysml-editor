@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { LEGEND, gutterCells, matrixMenuItems, menuItems, statusClass } from "./doc-menu.js";
+import { LEGEND, gutterCells, matrixMenuItems, menuItems, nestHow, statusClass } from "./doc-menu.js";
 
 const ctx = { editable: true, hasChildren: true, childrenHidden: false, canMoveUp: true, canMoveDown: true, hasSubject: false };
 
@@ -8,7 +8,7 @@ describe("requirement action palette (D168)", () => {
     expect(menuItems(ctx).map((m) => m.label)).toEqual([
       "Child requirement", "Sibling requirement", "Assume constraint", "Require constraint", "Subject", "Attribute", "Stakeholder", "Framed concern",
       "Satisfied by…", "Verified by…", "Derive from…",
-      "Hide children", "Show children", "Move up", "Move down", "Rename", "Reveal in Model view", "Delete",
+      "Hide children", "Show children", "Move up", "Move down", "Nest", "Un-nest", "Rename", "Reveal in Model view", "Delete",
     ]);
     expect(menuItems(ctx).filter((m) => m.group === "Add")).toHaveLength(8);
     expect(menuItems(ctx).filter((m) => m.group === "Trace")).toHaveLength(3);
@@ -63,5 +63,22 @@ describe("matrix row palette (#795)", () => {
     const off = matrixMenuItems({ editable: false }).filter((m) => m.disabled).map((m) => m.action);
     expect(off).toEqual(["add-sub", "satisfied-by", "verified-by", "derive-from", "delete"]);
     expect(matrixMenuItems({ editable: true }).some((m) => m.disabled)).toBe(false);
+  });
+});
+
+describe("Nest and Un-nest (D202)", () => {
+  const off = (c: object, a: string) => menuItems({ ...ctx, ...c }).find((m) => m.action === a)!.disabled;
+  test("Nest needs a requirement before, Un-nest a requirement around, both an editable one", () => {
+    expect([off({}, "nest"), off({}, "unnest")]).toEqual([true, true]);
+    expect([off({ canNest: true }, "nest"), off({ canUnnest: true }, "unnest")]).toEqual([false, false]);
+    expect(off({ canNest: true, editable: false }, "nest")).toBe(true);
+    expect(menuItems(ctx).find((m) => m.action === "nest")!.key).toBe("Alt+Shift+Right");
+  });
+  test("Nest moves into the requirement before; Un-nest moves next to the parent, after it", () => {
+    expect(nestHow({ prevQn: "P::a" }, "nest")).toEqual({ ownerQn: "P::a" });
+    expect(nestHow({}, "nest")).toBeUndefined();
+    expect(nestHow({ parent: { qn: "P::a", ownerQn: "P", nextQn: "P::b" } }, "unnest")).toEqual({ ownerQn: "P", beforeQn: "P::b" });
+    expect(nestHow({ parent: { qn: "P::a", ownerQn: "P" } }, "unnest")).toEqual({ ownerQn: "P" });
+    expect(nestHow({ prevQn: "P::a" }, "unnest")).toBeUndefined();
   });
 });

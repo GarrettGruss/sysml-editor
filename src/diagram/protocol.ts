@@ -227,6 +227,7 @@ export interface DiagramMetrics {
   /** Labels the user placed: touching a node, or outside the canvas. */
   userLabelsOverNodes: number;
   userLabelsOffCanvas: number;
+  /** Ids of the selected nodes and lines, however they were selected. */
   selected: string[];
   /** The tutor callout text while a highlight is shown. */
   highlight?: string;
@@ -249,7 +250,7 @@ export interface DiagramMetrics {
   paletteSearch: string;
   tool?: string;
   properties: { visible: boolean; id?: string; kind?: string; qualifiedName?: string; fields: Record<string, { value: string; disabled: boolean }>; note?: string; /** Inside, Connected to and Flows as listed now: the group title and the text of each row (D188). */ relations?: { title: string; rows: string[] }[] };
-  /** Lines selected with a modifier click or a lasso, besides the one a plain click selects (which is in `selected`). */
+  /** The lines among `selected` that were selected with a modifier click, a lasso or Shift+Space (not the one a plain click selects). */
   selectedLines?: string[];
   /** An inline name editor is open. */
   inlineEditor: boolean;
@@ -318,9 +319,13 @@ export interface RelationRow {
   id?: string;
   /** Not on the diagram and nested (`hq.desk`): the outer part, which a diagram may show instead. */
   within?: string;
+  /** Shown in: the diagram file that shows the element, with the node that does, or the package of the requirements table. */
+  diagram?: string;
+  itemId?: string;
+  table?: string;
 }
 
-export interface RelationGroup { kind: "connection" | "flow"; title: string; rows: RelationRow[] }
+export interface RelationGroup { kind: "connection" | "flow" | "typed" | "satisfy" | "shown"; title: string; rows: RelationRow[] }
 
 /** What Properties lists under Inside, Connected to and Flows (D188). */
 export interface RelationsState {
@@ -353,6 +358,8 @@ export type WebviewToHost =
   | { type: "openLevel"; index: number }
   /** A row of Connected to or Flows whose other end is not on the diagram: open a diagram that shows it, selected (D188). */
   | { type: "openRelation"; qualifiedName: string; within?: string }
+  /** A row of Shown in: open the diagram with its node `itemId` selected, or the requirements table with `qualifiedName` selected (D198). */
+  | { type: "openShown"; qualifiedName: string; diagram?: string; itemId?: string; table?: string }
   /** The first drawing is done: layout and render times in ms (webview clock). */
   | { type: "rendered"; layoutMs: number; renderMs: number }
   /** Positions the webview computed for nodes that had none (relative to the parent node), and routes for edges. */
