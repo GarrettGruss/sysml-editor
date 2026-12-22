@@ -89,7 +89,7 @@ export async function run(): Promise<void> {
   await api.diagram.intent(uri("lib/d.sysmld"), { kind: "deleteFromModel", ids: ["n1"] });
   await until("the confirmation", () => asked.length === 1);
   assert.match(asked[0]!, /Other projects use it: app \(1 use/);
-  assert.ok(!asked[0]!.includes("other"), `the copy is not counted: ${asked[0]}`);
+  assert.ok(!/\bother \(\d/.test(asked[0]!), `the copy (the project "other") is not counted: ${asked[0]}`);
   assert.strictEqual(disk("lib/lib.sysml"), start.lib, "declined: nothing is deleted");
   answer = true;
   await api.diagram.intent(uri("lib/d.sysmld"), { kind: "deleteFromModel", ids: ["n1"] });
@@ -141,10 +141,10 @@ export async function run(): Promise<void> {
     assert.ok(r.isError && r.text.includes("project-ambiguous"), `${name} ${JSON.stringify(input)} is refused: ${r.text.slice(0, 300)}`);
   };
   // An element of a dependency in a diagram: `sources` names it by its project, never by a path of this machine (#996).
-  await call("sysml_create_element", { owner: "Vehicle", kind: "part def", name: "Axle", project: "lib" });
+  await call("sysml_create_element", { owner: "Vehicle", kind: "part def", name: "Brake", project: "lib" });
   await api.serverIndex.settled();
-  await call("sysml_add_to_diagram", { path: "app/d.sysmld", elements: ["Vehicle::Axle"], project: "app" });
-  await until("the node on the diagram of app", () => refs("app/d.sysmld").includes("Vehicle::Axle"), () => disk("app/d.sysmld"));
+  await call("sysml_add_to_diagram", { path: "app/d.sysmld", elements: ["Vehicle::Brake"], project: "app" });
+  await until("the node on the diagram of app", () => refs("app/d.sysmld").includes("Vehicle::Brake"), () => disk("app/d.sysmld"));
   const sources = (JSON.parse(disk("app/d.sysmld")) as { sources: string[] }).sources;
   assert.ok(sources.includes("lib/lib.sysml"), `the dependency is named by its project: ${sources.join(", ")}`);
   assert.ok(sources.every((x) => x !== "" && !path.isAbsolute(x) && !x.includes(folder)), `no path of this machine: ${sources.join(", ")}`);
