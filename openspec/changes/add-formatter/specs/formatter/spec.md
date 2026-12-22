@@ -159,6 +159,20 @@ Format Document, Format Selection and `editor.formatOnSave` SHALL work for the p
 - **WHEN** Format Selection runs on three lines of a file
 - **THEN** no other line of the file changes
 
+### Requirement: Format a whole project in the editor
+The extension SHALL offer a command that formats every file of the current project that differs, as one edit that can be undone, saves them, and reports how many files changed and how many were skipped for syntax errors.
+
+#### Scenario: Some files differ
+- **WHEN** a user runs the command in a project with twelve files, three of them unformatted
+- **THEN** the three are formatted and saved, and the message gives the numbers three and twelve
+
+### Requirement: List files to format in the editor
+The extension SHALL offer a command that lists the files of the current project that formatting would change, and the files skipped for syntax errors, and changes nothing.
+
+#### Scenario: List
+- **WHEN** a user runs the command in the same project
+- **THEN** the three files are listed, each can be opened, and no file is changed
+
 ### Requirement: Indent unit
 The indent unit SHALL be `[format] indent` of `sysml.toml` when set. Otherwise the editor SHALL use its own tab size and spaces setting, and the CLI SHALL use the unit the file already uses, or four spaces when it has none.
 

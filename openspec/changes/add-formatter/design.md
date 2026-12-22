@@ -110,7 +110,12 @@ Format on save stays VS Code's `editor.formatOnSave`. The extension ships no def
 - `sysml format` stays as a hidden alias and accepts `--write` without effect, so that existing scripts run. It changed no file before, so writing by default breaks nothing.
 - The JSON envelope (`--format json`) has `command: "fmt"` and `data: { checked, changed: [file], skipped: [{ file, error }] }`; `schemas/cli.schema.json` is updated.
 - The command writes to disk also while VS Code is open, as a user's own edit would. The editor reloads clean documents.
-Every formatting result is also reachable in the extension through Format Document and Format Selection.
+
+CLAUDE.md requires every feature to be reachable from the extension, so two commands do the same for a whole project:
+- `sysml.formatProject` ("SysML: Format Project") formats every file of the current project's own files and reports "Formatted M of N files", with the number of files skipped for syntax errors.
+- `sysml.listUnformattedFiles` ("SysML: List Files to Format") lists the files that would change and the skipped ones in a quick pick that opens the chosen file, and changes nothing. With nothing to list it says so.
+
+The current project is the one of the active editor's file, else the only one, else the user picks. Both call a server request `sysml/format` that takes the project root and returns the edits per file, computed from the open buffers, and the skipped files with their first error. The client applies the edits as one workspace edit and saves the files, except those that had unsaved edits before, as a rename with F2 does (`src/client/rename-save.ts`).
 
 ### D239: Drift report in `sysml check`
 `sysml check` reports `format-drift` on line 1 of each file `sysml fmt` would change: "layout differs from `sysml fmt`; run `sysml fmt FILE`". The default level is a hint, which changes no exit code and is not counted as a warning, also with `--strict`, so no existing CI breaks. `[format] check = "warn"` or `"error"` in `sysml.toml` makes it count; `"off"` skips it. This needs a `Hint` severity in the core, the envelope schema (`Severity`) and the summary (`hints`), and `--strict` must look at errors and warnings only. A file with syntax errors has no drift report. `sysml apply` and the editor's diagnostics do not report drift: the editor offers Format Document, and formatting every file at each change would cost a parse each time.

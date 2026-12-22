@@ -8,11 +8,11 @@ The language server SHALL keep a separate model for each project of the workspac
 - **THEN** each resolves and lists its own `Vehicle`, and renaming one changes no file of the other
 
 ### Requirement: Folders without a manifest
-Each workspace folder that has no `sysml.toml` at or above it SHALL be a project of its own.
+Workspace folders that have no `sysml.toml` at or above them SHALL share one model, in which names resolve between the folders.
 
 #### Scenario: Two plain folders
 - **WHEN** a workspace has two folders without a manifest and a file in one names a package of the other
-- **THEN** the name is reported as unresolved
+- **THEN** the name resolves
 
 #### Scenario: Repository with one project in a subfolder
 - **WHEN** the opened folder has no manifest and no model file outside one nested project
@@ -26,9 +26,9 @@ A file SHALL belong to the project with the nearest root above it.
 - **THEN** it belongs to the nested project only
 
 ### Requirement: Documents outside every project
-An open document that belongs to no project SHALL be checked against the standard library and the other such documents only, and SHALL NOT appear in any project.
+An open document that belongs to no project and to no dependency of one SHALL belong to the model of the folders without a manifest, and SHALL NOT appear in any project.
 
-#### Scenario: Loose file
+#### Scenario: File from elsewhere
 - **WHEN** a user opens a file outside every workspace folder that declares a package of the same name as a project's
 - **THEN** the project's names and diagnostics do not change
 
@@ -98,29 +98,54 @@ An entry SHALL be removed from the old ID file only after it was written to its 
 - **THEN** they are unchanged after loading
 
 ### Requirement: Dependencies between open projects
-A `path` dependency that is also a project of the workspace SHALL be read-only in the project that depends on it, SHALL include unsaved edits, and SHALL update the dependent's diagnostics when it changes. Problems in a file SHALL be shown once.
+The model of a project SHALL contain its `path` dependencies that are also open, with their unsaved edits, and SHALL update its diagnostics when they change. Problems in a file SHALL be shown once.
 
 #### Scenario: Dependency change
 - **WHEN** a declaration in project B is deleted in the editor and project A refers to it
 - **THEN** A's references show as unresolved without a restart
 
-#### Scenario: Edit through the dependent
-- **WHEN** a user edits an element of B from A's part of the tree
-- **THEN** the edit is refused and names project B
+### Requirement: Editing an open dependency
+An edit of an element of an open dependency, made from the dependent project, SHALL be made in the element's own project. Elements of dependencies that are not open SHALL be read-only.
 
-### Requirement: Edits stay in one project
-An edit SHALL change files of one project only. An edit that would touch another project SHALL be refused with that project's name.
+#### Scenario: Edit from a diagram
+- **WHEN** a user changes the multiplicity of B's part on a diagram of project A, with both open
+- **THEN** B's file is changed and saved
+
+### Requirement: Rename across open projects
+Renaming an element SHALL update its references in the files and diagrams of every open project that depends on its project, directly or through other projects, in one edit that one undo reverses.
+
+#### Scenario: Rename in a dependency
+- **WHEN** an element of B with two references and one diagram node in project A is renamed
+- **THEN** B and A are changed and saved, nothing in A becomes unresolved, and one undo restores both
+
+#### Scenario: Rename from a reference
+- **WHEN** a user presses F2 on a reference in A to an element of B
+- **THEN** the result is the same
+
+#### Scenario: Dependent cannot follow
+- **WHEN** the new name would make a name in A resolve to another element
+- **THEN** the rename is refused, names project A, and changes nothing
+
+### Requirement: Delete across open projects
+Deleting an element SHALL list its uses in every open project that depends on its project, with the project of each, before the user confirms and in the result.
+
+#### Scenario: Element used in a dependent
+- **WHEN** a user deletes an element of B that A uses twice
+- **THEN** the confirmation lists the two uses and names project A
+
+### Requirement: Dependents that are not open
+The result of a rename or delete SHALL name each project inside the workspace folders that is not loaded and depends on the changed project, as not updated.
+
+#### Scenario: Project below another project
+- **WHEN** an element of B is renamed and a folder inside project A holds a manifest with a dependency on B that is not loaded
+- **THEN** the result names that project as not updated
+
+### Requirement: Other edits stay in one project
+An edit that would move or copy content from one project to another SHALL be refused with the names of both. The result of a move inside a project SHALL say how many references in which open dependents no longer resolve.
 
 #### Scenario: Move between projects
 - **WHEN** a user drags an element from one project to a package of another
 - **THEN** the move is refused and nothing changes
-
-### Requirement: References left in dependent projects
-The result of renaming, moving or deleting an element SHALL say how many references in which open dependent projects no longer resolve.
-
-#### Scenario: Rename in a dependency
-- **WHEN** an element of B with two references in project A is renamed
-- **THEN** B changes, A does not, and the result names A with two references
 
 ### Requirement: Undo with several projects
 Undo of a model edit SHALL restore the files of that edit, whichever project was edited since.

@@ -24,3 +24,7 @@ The acceptance gallery on GitHub Pages shows diagrams as static images. Readers 
 - The shared drawing modules and the editor's behaviour do not change.
 - Depends on `add-diagram-drill-down` and `add-accessibility-requirements` for levels and outline; the other parts can be built before them.
 - Decisions D251 to D259. Milestone v0.14.0. Fixes #593.
+
+## For the maintainer
+
+CLAUDE.md says "The VS Code extension is the only user interface." The published viewer page is a second place where a person looks at diagrams. Proposed sentence to add after it: "The one exception is the read-only diagram viewer in the published acceptance gallery, which reuses the webview's layout and drawing code and offers nothing the extension does not." This change does not edit CLAUDE.md.
