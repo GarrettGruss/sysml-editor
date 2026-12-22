@@ -163,7 +163,7 @@ export class SvgRenderer implements DiagramRenderer {
     this.svg.setAttribute("tabindex", "0");
     this.svg.setAttribute("role", "application");
     this.svg.setAttribute("aria-label", "SysML diagram");
-    this.svg.setAttribute("aria-description", "Tab and Shift+Tab move between elements and their lines, Home and End go to the first and last. Enter opens the inside of the selected element. Arrow keys move it, Delete removes it from the diagram. Shift+Space adds more elements to the selection. Shift+F10 opens the menu of the selection. Plus, minus, 0 and 1 zoom.");
+    this.svg.setAttribute("aria-description", "Tab and Shift+Tab move between elements and their lines, Home and End go to the first and last. Enter opens the inside of the selected element. Arrow keys move it, Delete removes it from the diagram. Shift+Space adds more elements to the selection. Shift+F10 opens the menu of the selection. Plus, minus, 0 and 1 zoom. ? shows all keys.");
     this.world = document.createElementNS(SVG_NS, "g");
     this.world.setAttribute("class", "world");
     this.overlay = document.createElementNS(SVG_NS, "g");
@@ -1677,6 +1677,7 @@ export class SvgRenderer implements DiagramRenderer {
           return;
         }
       }
+      if (e.altKey && e.key.startsWith("Arrow")) return; // not a nudge as well: VS Code navigates with it
       if (this.selectedContext && (e.key === "ContextMenu" || (e.key === "F10" && e.shiftKey))) {
         const c = this.toClient(this.pointOn(this.vm!.context!.id));
         this.openContextMenu(c.clientX, c.clientY);
@@ -1686,6 +1687,9 @@ export class SvgRenderer implements DiagramRenderer {
       if (e.key === " ") { this.space = true; e.preventDefault(); return; }
       if (this.ia.keyDown({ key: e.key, shift: e.shiftKey, mod: e.ctrlKey || e.metaKey })) { e.preventDefault(); this.repaintOverlay(); }
     });
+    // VS Code runs its own keybindings for each key that reaches the window, also after `preventDefault` (Alt+Left would navigate back, Alt+Delete
+    // would delete twice), so a key that acted stops here. Escape goes on: a tutor callout listens for it on the window.
+    svg.addEventListener("keydown", (e) => { if (e.defaultPrevented && e.key !== "Escape") e.stopPropagation(); });
     svg.addEventListener("keyup", (e) => { if (e.key === " ") this.space = false; });
     svg.addEventListener("blur", (e) => {
       this.space = false;

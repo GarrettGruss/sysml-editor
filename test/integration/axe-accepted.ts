@@ -3,7 +3,7 @@
  * A finding that is not listed fails the integration test. No `vscode`, so a unit test can read it.
  */
 
-export const SURFACES = ["diagram", "requirements", "properties"] as const;
+export const SURFACES = ["diagram", "requirements", "properties", "preview"] as const;
 export type Surface = (typeof SURFACES)[number];
 
 export interface Accepted { rule: string; surfaces: string[]; reason: string }

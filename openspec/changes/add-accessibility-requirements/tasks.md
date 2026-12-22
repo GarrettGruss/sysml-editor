@@ -66,3 +66,4 @@ Files: `package.json` and `package-lock.json` (devDependency `axe-core`), new `t
 - [x] 12.1 axe-core as a development dependency, licence recorded (D203)
 - [x] 12.2 Checker in each webview and theme kind (D204)
 - [x] 12.3 Keyboard-only scenario (D204)
+- [x] 12.4 The scenarios of the spec that need focus, a layout or time, in a headless browser (`test/page/diagram.page.test.ts`, `test/page/requirements.page.test.ts`)

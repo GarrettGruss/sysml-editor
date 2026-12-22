@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import axe from "axe-core";
 import { describe, expect, it } from "vitest";
 import { parseAccepted, SURFACES, unaccepted } from "./integration/axe-accepted.js";
 
@@ -22,6 +23,9 @@ describe("accepted axe findings", () => {
     expect(rows.length).toBeGreaterThan(0);
     const pairs = rows.flatMap((r) => r.surfaces.map((x) => `${r.rule}/${x}`));
     expect(new Set(pairs).size).toBe(pairs.length);
+    // A rule of WCAG is a defect to fix, never an accepted finding (#881): only best practices may be listed.
+    const best = new Set(axe.getRules(["best-practice"]).map((r) => r.ruleId));
+    for (const r of rows) expect(best.has(r.rule), `${r.rule} is a WCAG rule`).toBe(true);
     for (const r of rows) {
       expect(r.reason.length, r.rule).toBeGreaterThan(10);
       for (const s of r.surfaces) expect(["all", ...SURFACES], `${r.rule}: ${s}`).toContain(s);

@@ -222,7 +222,7 @@ table.matrix td[data-cell=requirement] .num { margin-right: 2px; }
 .doc-layout > .document { flex: 1 1 auto; min-width: 0; }
 .item { margin: 0; }
 .item-head { border-bottom: none; padding-bottom: 0; margin-bottom: 0; gap: 6px; align-items: baseline; }
-.item-head input.id { width: 7em; flex: 0 0 7em; font-size: 12px; font-family: var(--vscode-editor-font-family, monospace); }
+.item-head input.id { width: 7em; flex: 0 0 7em; min-height: 24px; box-sizing: border-box; font-size: 12px; font-family: var(--vscode-editor-font-family, monospace); }
 .item-head input.name { font-size: 13px; padding-left: 4px; padding-right: 4px; }
 .item-head .kind { margin-left: 6px; }
 .hidden-count { color: var(--muted); font-size: 11px; white-space: nowrap; }

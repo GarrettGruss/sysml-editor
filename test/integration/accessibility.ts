@@ -2,6 +2,7 @@ import * as assert from "node:assert";
 import { copyFileSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import * as path from "node:path";
 import * as vscode from "vscode";
+import { viaLm } from "./diagram-agent.js";
 import type { Ctx } from "./diagram-interaction.js";
 import type { ReqScope } from "./index.js";
 import { parseAccepted, unaccepted, type Surface } from "./axe-accepted.js";
@@ -21,7 +22,7 @@ const THEMES: { kind: string; theme: string; is(c: DOMTokenList): boolean }[] = 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/** Accessibility checks in the real webviews (D203, D204): axe-core in the diagram editor, the requirements editor and the Properties view, in each theme kind, and one scenario by keyboard alone. */
+/** Accessibility checks in the real webviews (D203, D204): axe-core in the diagram editor, the requirements editor, the Properties view and the Markdown preview, in each theme kind, and scenarios by keyboard alone. */
 export function accessibilityTests(c: Ctx): Test[] {
   const { api, folder } = c;
   const root = path.resolve(__dirname, "../../..");
@@ -78,7 +79,7 @@ export function accessibilityTests(c: Ctx): Test[] {
   }]);
 
   return timed([
-    ["accessibility (axe-core): the diagram editor, plain and with the shortcut list open, in the four theme kinds, has no finding that docs/accessibility.md does not accept", async () => {
+    ["accessibility (axe-core): the diagram editor, plain, with the shortcut list and with the menu of a selected node open, in the four theme kinds, has no finding that docs/accessibility.md does not accept", async () => {
       await withDiagram("tmp-axe-diagram.sysmld", async (page) => {
         const src = axeSource();
         const bad = await inThemes("diagram", page, async () => {
@@ -89,7 +90,14 @@ export function accessibilityTests(c: Ctx): Test[] {
           const dialog = await page.axe(src, TAGS);
           await page.key("Escape");
           await c.eventually(async () => assert.ok(await page.eval<boolean>("!document.querySelector('[role=dialog]')")), "the shortcut list closed");
-          return [["plain", plain], ["shortcuts", dialog]];
+          // A selected node (Properties filled) with its menu open.
+          await page.key("Home");
+          await page.key("F10", ["shift"]);
+          await c.eventually(async () => assert.ok(await page.eval<boolean>("!!document.querySelector('.ctx-menu')")), "the menu opened");
+          const menu = await page.axe(src, TAGS);
+          await page.key("Escape");
+          await page.key("Escape");
+          return [["plain", plain], ["shortcuts", dialog], ["menu", menu]];
         });
         assert.deepStrictEqual(bad, [], `axe findings that are not accepted:\n${bad.join("\n")}`);
       });
@@ -125,6 +133,12 @@ export function accessibilityTests(c: Ctx): Test[] {
             await c.eventually(async () => assert.strictEqual((await api.requirements.metrics(scope)).view, view), `${view} shown`, 30000);
             await sleep(200);
             out.push([view, await page!.axe(src, TAGS)]);
+            // A requirement selected, with its menu open.
+            await page!.eval(`(() => { const e = document.querySelector(${JSON.stringify(view === "document" ? ".item .drag-handle" : "tr[data-kind=requirement]")}); (e.closest(".item") ?? e).click(); (e.tabIndex >= 0 ? e : e.querySelector("button, a, input, [tabindex]")).focus(); })()`);
+            await page!.key("F10", ["shift"]);
+            await c.eventually(async () => assert.ok(await page!.eval<boolean>("!!document.querySelector('.item-menu')")), `the menu opened in the ${view}`);
+            out.push([`${view} menu`, await page!.axe(src, TAGS)]);
+            await page!.key("Escape");
           }
           return out;
         });
@@ -147,10 +161,39 @@ export function accessibilityTests(c: Ctx): Test[] {
       const page = await Page.connect("#root > *");
       try {
         const src = axeSource();
+        // The view is transparent over the side bar, whose colour axe cannot see: it would judge against white.
+        await page.eval("document.documentElement.style.background = 'var(--vscode-sideBar-background)'");
         const bad = await inThemes("properties", page, async () => [["element", await page.axe(src, TAGS)]]);
         assert.deepStrictEqual(bad, [], `axe findings that are not accepted:\n${bad.join("\n")}`);
       } finally {
         page.close();
+      }
+    }],
+
+    ["accessibility (axe-core): the Markdown preview with a diagram and its text summary, in the four theme kinds, has no finding that docs/accessibility.md does not accept", async () => {
+      const files = { "tmp-axe-prev.sysml": "package AxePrev {\n  part def Sys {\n    part a;\n    part b;\n    connection link connect a to b;\n  }\n}\n",
+        "tmp-axe-prev.sysmld": JSON.stringify({ version: 1, kind: "interconnection", root: "AxePrev::Sys", sources: ["tmp-axe-prev.sysml"], nodes: [{ id: "n1", ref: "AxePrev::Sys::a" }, { id: "n2", ref: "AxePrev::Sys::b" }], edges: [{ id: "e1", ref: "AxePrev::Sys::link", source: "n1", target: "n2" }] }),
+        "tmp-axe-prev.md": "# Notes\n\n[The system](tmp-axe-prev.sysmld)\n\nMore text.\n" };
+      for (const [f, t] of Object.entries(files)) writeFileSync(uriOf(f).fsPath, t);
+      let page: Page | undefined;
+      try {
+        await c.eventually(async () => assert.ok(api.model.index.findByQualifiedName("AxePrev::Sys::link").length > 0), "AxePrev is in the model", 60000);
+        await vscode.commands.executeCommand("markdown.showPreview", uriOf("tmp-axe-prev.md"));
+        await c.eventually(async () => { page ??= await Page.connect(".sysml-diagram-summary"); }, "the preview draws the diagram", 30000);
+        const src = axeSource();
+        const bad = await inThemes("preview", page!, async () => {
+          // The preview is drawn again with a theme: wait for the summary, and open it.
+          await c.eventually(async () => assert.ok(await page!.eval<boolean>("!!document.querySelector('.sysml-diagram-summary')")), "the summary is there");
+          await page!.eval("document.querySelector('.sysml-diagram-summary').open = true");
+          return [["diagram", await page!.axe(src, TAGS)]];
+        });
+        assert.deepStrictEqual(bad, [], `axe findings that are not accepted:\n${bad.join("\n")}`);
+        const text = await page!.eval<string>("document.querySelector('.sysml-diagram-summary').textContent");
+        assert.ok(["part a", "part b", "connection link to b"].every((t) => text.includes(t)), `the summary names the nodes and the connection: ${text}`);
+      } finally {
+        page?.close();
+        await vscode.commands.executeCommand("workbench.action.closeAllEditors");
+        for (const f of Object.keys(files)) rmSync(uriOf(f).fsPath, { force: true });
       }
     }],
 
@@ -186,6 +229,83 @@ export function accessibilityTests(c: Ctx): Test[] {
         await page.key("Enter");
         await c.eventually(async () => assert.ok((await m()).nodes.find((q) => q.id === id)?.text?.includes("AxeKeys"), "the node shows the new name"), "the rename was applied", 30000);
       });
+    }],
+
+    ["accessibility: keyboard alone, a diagram from start to end: a node and a line are selected, a part is placed, two parts are connected, the inside is opened and left", async () => {
+      const pkg = "AxeKb", model = "tmp-axe-kb.sysml", file = uriOf("tmp-axe-kb.sysmld");
+      const read = () => readFileSync(uriOf(model).fsPath, "utf8");
+      writeFileSync(uriOf(model).fsPath, `package ${pkg} {\n  part def Handling {\n    part queue;\n  }\n  part def Centre {\n    part calls : Handling;\n    part map;\n    connection feed connect map to calls;\n  }\n}\n`);
+      let page: Page | undefined;
+      try {
+        await c.eventually(async () => assert.ok(api.model.index.findByQualifiedName(`${pkg}::Centre::feed`).length > 0), `${pkg} is in the model`, 60000);
+        const made = await viaLm("sysml_create_diagram", { root: `${pkg}::Centre`, kind: "interconnection", path: "tmp-axe-kb.sysmld" });
+        assert.ok(JSON.parse(made.text).created, made.text);
+        await api.diagram.open(file);
+        await c.eventually(async () => assert.ok((await api.diagram.metrics(file)).edges.length === 1), "the diagram is drawn");
+        page = await Page.connect("svg.diagram");
+        const p = page, m = () => api.diagram.metrics(file);
+        const nodeId = async (name: string) => (await m()).nodes.find((n) => n.text?.includes(name))?.id;
+        await p.eval("document.querySelector('svg.diagram').focus()"); // as Tab from the editor tab does for a person
+        /** Tab to the node whose text has `name`, from the first item on. */
+        const tabToNode = async (name: string) => {
+          const id = await nodeId(name);
+          assert.ok(id, `a node ${name}`);
+          await p.key("Home");
+          for (let i = 0; i < 12 && (await m()).selected.join() !== id; i++) await p.key("Tab");
+          assert.deepStrictEqual((await m()).selected, [id], `Tab selects ${name}`);
+        };
+        /** Leave the canvas past its last item, Tab to a tool of the palette and choose it with Enter. */
+        const tool = async (kind: string) => {
+          await p.key("End");
+          for (let i = 0; i < 25; i++) { await p.key("Tab"); if (await p.eval<boolean>(`document.activeElement.dataset.kind === ${JSON.stringify(kind)}`)) break; }
+          assert.ok(await p.eval<boolean>(`document.activeElement.dataset.kind === ${JSON.stringify(kind)}`), `Tab reaches the tool ${kind}`);
+          await p.key("Enter");
+          await c.eventually(async () => assert.ok(await p.eval<boolean>("document.activeElement === document.querySelector('svg.diagram')")), "the canvas has the focus with the tool");
+        };
+        // A node, then a line.
+        await tabToNode("map");
+        await p.key("Tab");
+        await c.eventually(async () => {
+          const said = (JSON.parse((await viaLm("sysml_ui_state", {})).text) as { announcements: { name: string; text: string }[] }).announcements.find((x) => x.name.endsWith("tmp-axe-kb.sysmld"))?.text;
+          assert.match(said ?? "", /^connection feed from map to calls/);
+        }, "the line of map is next, and sysml_ui_state reports what was said");
+        // Place a part.
+        await tool("part");
+        await p.key("Home");
+        await p.key("Enter");
+        await c.eventually(async () => assert.ok(await p.eval<boolean>("document.activeElement.matches('input, textarea')")), "the name field has the focus");
+        await p.eval("document.activeElement.select()");
+        await p.type("logger");
+        await p.key("Enter");
+        await c.eventually(async () => assert.match(read(), /part logger;/), "the part is written", 30000);
+        await c.eventually(async () => assert.ok(await nodeId("logger")), "and drawn", 30000);
+        // Connect map to it.
+        await tool("connection");
+        await tabToNode("map");
+        await p.key("Enter");
+        await tabToNode("logger");
+        await p.key("Enter");
+        await c.eventually(async () => assert.match(read(), /connect map to logger/), "the connection is written", 30000);
+        await p.key("Escape"); // the tool, when it is still active
+        // Open the inside, and go up from there.
+        await tabToNode("calls");
+        await p.key("Enter");
+        await c.eventually(async () => assert.notStrictEqual(api.diagram.activeUri(), file.toString()), "the inside is open", 30000);
+        const inside = vscode.Uri.parse(api.diagram.activeUri()!);
+        await c.eventually(async () => assert.ok((await api.diagram.metrics(inside)).nodes.length > 0), "the inside is drawn", 30000);
+        let q: Page | undefined;
+        await c.eventually(async () => { q ??= await Page.connect("svg.diagram g[data-node]", "document.hasFocus()"); }, "the inside has the focus", 20000);
+        await q!.key("Enter", ["shift"]);
+        await c.eventually(async () => assert.strictEqual(api.diagram.activeUri(), file.toString()), "Shift+Enter goes up", 30000);
+        q!.close();
+        assert.deepStrictEqual(api.diagram.errors(), [], "no webview errors");
+      } finally {
+        page?.close();
+        for (let i = 0; i < 10 && vscode.window.tabGroups.all.some((g) => g.tabs.length); i++) await vscode.commands.executeCommand("workbench.action.revertAndCloseActiveEditor");
+        await vscode.commands.executeCommand("workbench.action.closeAllEditors");
+        rmSync(file.fsPath, { force: true });
+        rmSync(uriOf(model).fsPath, { force: true });
+      }
     }],
   ]);
 }

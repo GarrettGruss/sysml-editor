@@ -171,8 +171,8 @@ export interface AxeViolation { id: string; impact: string | null; help: string;
 export class Page {
   private constructor(private readonly cdp: Cdp, private readonly contextId: number) {}
 
-  /** The default execution context, in any frame of any target, whose document has an element matching `selector`. Throws when none does. */
-  static async connect(selector: string): Promise<Page> {
+  /** The default execution context, in any frame of any target, whose document has an element matching `selector` and where `and` holds. Throws when none does. */
+  static async connect(selector: string, and = "true"): Promise<Page> {
     const port = debugPort();
     const list = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()) as { type: string; url: string; webSocketDebuggerUrl?: string }[];
     const seen: string[] = [];
@@ -188,7 +188,7 @@ export class Page {
         await sleep(150);
         for (const id of contexts) {
           try {
-            const r = await c.send<{ result: { value?: boolean } }>("Runtime.evaluate", { contextId: id, returnByValue: true, expression: `!!document.querySelector(${JSON.stringify(selector)})` });
+            const r = await c.send<{ result: { value?: boolean } }>("Runtime.evaluate", { contextId: id, returnByValue: true, expression: `!!document.querySelector(${JSON.stringify(selector)}) && (${and})` });
             if (r.result.value) return new Page(c, id);
           } catch { /* the context went away */ }
         }
