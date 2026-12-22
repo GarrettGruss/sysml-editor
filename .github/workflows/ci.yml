@@ -30,14 +30,18 @@ jobs:
             exit 0
           fi
           cargo build -p sysml-cli
-          # Regenerate from the repository sources (`source = ".."` in architecture/sysml.toml is the
-          # repository root); the committed files must not change.
-          target/debug/sysml physical extract --project architecture
+          # Regenerate in memory from the repository sources (`source = ".."` in
+          # architecture/sysml.toml is the repository root); fails on structural drift only,
+          # not on changed symbol hashes (#779). Writes nothing.
+          target/debug/sysml physical extract --check --project architecture || {
+            echo "run 'sysml physical extract --project architecture', review the listed IDs and allocations, then commit"
+            exit 1
+          }
           # The logical model itself: 0 errors, 0 warnings. `check` also assigns IDs to new
           # elements, so an element added without running it shows up in the diff below.
           target/debug/sysml check --strict --project architecture
           if [ -n "$(git status --porcelain -- architecture)" ]; then
-            echo "architecture/ differs after regeneration: run 'sysml physical extract --project architecture' and 'sysml check --project architecture', then commit"
+            echo "architecture/ differs after check: run 'sysml check --project architecture' (and 'sysml physical extract --project architecture' if extract --check listed differences), then commit"
             git status --short -- architecture
             git diff -- architecture | head -200
             exit 1

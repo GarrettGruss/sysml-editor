@@ -361,3 +361,166 @@ fn allocate_verb_and_tool_write_the_allocation_file() {
     assert_eq!(code, 0, "{v}");
     assert_eq!(v["data"]["removed"].as_array().unwrap().len(), 1);
 }
+
+fn model_ids(dir: &Path) -> String {
+    let v: Value =
+        serde_json::from_str(&fs::read_to_string(dir.join(".sysml/ids.json")).unwrap()).unwrap();
+    let mut ids: Vec<String> = v["elements"]
+        .as_object()
+        .unwrap()
+        .iter()
+        .filter(|(_, e)| e["file"] == "physical/model.sysml")
+        .map(|(k, _)| k.clone())
+        .collect();
+    ids.sort();
+    ids.join(",")
+}
+
+/// #779: `extract --check` ignores symbol-hash-only differences, lists renames, and a stale
+/// committed hash does not lose IDs on the next full regeneration (matching is by @CodeRef
+/// first).
+#[test]
+fn extract_check_ignores_hash_only_changes() {
+    let t = project("hashonly");
+    run(&t.0, &["physical", "extract"]);
+    let before = fs::read_to_string(t.0.join("physical/model.sysml")).unwrap();
+    let ids = model_ids(&t.0);
+    // Body-only change: passes, one summary line, nothing written.
+    fs::write(
+        t.0.join("src/util.rs"),
+        "pub fn helper(x: i32) -> i32 { x + 100 }\n",
+    )
+    .unwrap();
+    let (code, v) = run(&t.0, &["physical", "extract", "--check"]);
+    assert_eq!(code, 0, "{v}");
+    assert_eq!(v["data"]["changed"], false);
+    assert!(v["data"]["hashOnly"].as_u64().unwrap() >= 1, "{v}");
+    let (code, out) = text(&t.0, &["physical", "extract", "--check"]);
+    assert_eq!(code, 0, "{out}");
+    assert!(out.contains("hash-only differences ignored"), "{out}");
+    assert_eq!(
+        fs::read_to_string(t.0.join("physical/model.sysml")).unwrap(),
+        before
+    );
+    // IDs and the model survive the next full regeneration.
+    run(&t.0, &["physical", "extract"]);
+    assert_eq!(model_ids(&t.0), ids);
+    // Converted line endings and a reordered source are no drift.
+    for f in ["physical/model.sysml", "physical/Physical.sysml"] {
+        let crlf = fs::read_to_string(t.0.join(f))
+            .unwrap()
+            .replace("\r\n", "\n")
+            .replace('\n', "\r\n");
+        fs::write(t.0.join(f), crlf).unwrap();
+    }
+    let (code, out) = text(&t.0, &["physical", "extract", "--check"]);
+    assert_eq!(code, 0, "{out}");
+}
+
+#[test]
+fn extract_check_fails_on_library_and_id_drift() {
+    let t = project("sidecar");
+    run(&t.0, &["physical", "extract"]);
+    let lib = t.0.join("physical/Physical.sysml");
+    let lib_text = fs::read_to_string(&lib).unwrap();
+    fs::write(&lib, format!("{lib_text}// edited\n")).unwrap();
+    let (code, out) = text(&t.0, &["physical", "extract", "--check"]);
+    assert_eq!(code, 1, "{out}");
+    assert!(
+        out.contains("library file physical/Physical.sysml"),
+        "{out}"
+    );
+    fs::write(&lib, lib_text).unwrap();
+    // The entry of one function is gone from the sidecar: it would get a new ID.
+    let helper = id_of(&t.0, "physical/model.sysml", "action", "helper");
+    let ids = t.0.join(".sysml/ids.json");
+    let mut v: Value = serde_json::from_str(&fs::read_to_string(&ids).unwrap()).unwrap();
+    v["elements"].as_object_mut().unwrap().remove(&helper);
+    fs::write(&ids, v.to_string()).unwrap();
+    let (code, out) = text(&t.0, &["physical", "extract", "--check"]);
+    assert_eq!(code, 1, "{out}");
+    assert!(out.contains(".sysml/ids.json does not match"), "{out}");
+}
+
+/// A project whose committed hash of `helper` is stale, with an allocation to `helper`.
+fn stale_helper(tag: &str) -> (Tmp, String) {
+    let t = project(tag);
+    run(&t.0, &["check"]);
+    run(&t.0, &["physical", "extract"]);
+    let helper = id_of(&t.0, "physical/model.sysml", "action", "helper");
+    let (code, v) = run(
+        &t.0,
+        &["physical", "allocate", "Logical::engine::compute", &helper],
+    );
+    assert_eq!(code, 0, "{v}");
+    (t, helper)
+}
+
+fn rename_caller(t: &Tmp) {
+    let lib = fs::read_to_string(t.0.join("src/lib.rs")).unwrap();
+    fs::write(t.0.join("src/lib.rs"), lib.replace("helper", "assist")).unwrap();
+}
+
+#[test]
+fn stale_hash_rename_keeps_the_id_and_says_so() {
+    let (t, helper) = stale_helper("stale-rename");
+    let body = "pub fn assist(x: i32) -> i32 { x + 200 }\n";
+    fs::write(t.0.join("src/util.rs"), body).unwrap();
+    rename_caller(&t);
+    let (code, out) = text(&t.0, &["physical", "extract", "--check"]);
+    assert_eq!(code, 1, "{out}");
+    assert!(out.contains("Matched by structure"), "{out}");
+    let (code, v) = run(&t.0, &["physical", "extract"]);
+    assert_eq!(code, 0, "{v}");
+    let r = &v["data"]["reused"][0];
+    assert_eq!(r["matchedBy"], "structure", "{v}");
+    assert_eq!(r["allocations"][0]["name"], "compute", "{v}");
+    assert_eq!(
+        id_of(&t.0, "physical/model.sysml", "action", "assist"),
+        helper
+    );
+}
+
+#[test]
+fn stale_hash_ambiguous_rename_names_the_allocations() {
+    let (t, helper) = stale_helper("stale-ambiguous");
+    let body =
+        "pub fn assist(x: i32) -> i32 { x + 200 }\npub fn other(x: i32) -> i32 { x + 300 }\n";
+    fs::write(t.0.join("src/util.rs"), body).unwrap();
+    rename_caller(&t);
+    let (code, out) = text(&t.0, &["physical", "extract"]);
+    assert_eq!(code, 0, "{out}");
+    let line = out.lines().find(|l| l.contains("removed:")).unwrap();
+    for part in [
+        "helper",
+        "util::assist",
+        "util::other",
+        "compute (e_",
+        "allocations.sysml:",
+    ] {
+        assert!(line.contains(part), "{part}: {line}");
+    }
+    assert!(!model_ids(&t.0).contains(&helper));
+}
+
+#[test]
+fn extract_check_lists_a_rename() {
+    let t = project("renamed");
+    run(&t.0, &["physical", "extract"]);
+    let helper = id_of(&t.0, "physical/model.sysml", "action", "helper");
+    fs::write(
+        t.0.join("src/util.rs"),
+        "pub fn assist(x: i32) -> i32 { x }\n",
+    )
+    .unwrap();
+    let (code, out) = text(&t.0, &["physical", "extract", "--check"]);
+    assert_eq!(code, 1, "{out}");
+    assert!(out.contains("renamed (ID e_"), "{out}");
+    assert!(out.contains("assist"), "{out}");
+    // Regenerating keeps the ID of the renamed function.
+    run(&t.0, &["physical", "extract"]);
+    assert_eq!(
+        id_of(&t.0, "physical/model.sysml", "action", "assist"),
+        helper
+    );
+}
