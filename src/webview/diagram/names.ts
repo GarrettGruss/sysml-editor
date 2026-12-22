@@ -1,5 +1,6 @@
 /** Announcements of the selection (D195). Pure: no DOM, no `vscode`. */
 import { contextName, countItems, edgeName, nodeName } from "../../diagram/spoken.js";
+import { laneNameOf } from "../../diagram/lane-plan.js";
 import type { ViewModel } from "../../diagram/view-model.js";
 
 /** The lines that start or end at a node. */
@@ -9,12 +10,13 @@ export function lineCount(vm: ViewModel, id: string): number {
 
 const lines = (k: number): string => (k === 0 ? "no lines" : k === 1 ? "1 line" : `${k} lines`);
 
-/** What is said when one item is reached or selected: its name, "n of total" in the Tab order and, for a node, its number of lines. */
+/** What is said when one item is reached or selected: its name, for a node its lane, "n of total" in the Tab order and, for a node, its number of lines. */
 export function itemAnnouncement(vm: ViewModel, order: readonly string[], id: string): string {
   const at = order.indexOf(id);
   const pos = at >= 0 ? `, ${at + 1} of ${order.length}` : "";
   const node = vm.nodes.find((n) => n.id === id);
-  if (node) return `${nodeName(node)}${node.inherited ? ", inherited" : ""}${pos}, ${lines(lineCount(vm, id))}`;
+  const lane = node && laneNameOf(vm, id);
+  if (node) return `${nodeName(node)}${lane ? ` in ${lane}` : ""}${node.inherited ? ", inherited" : ""}${pos}, ${lines(lineCount(vm, id))}`;
   const edge = vm.edges.find((e) => e.id === id);
   if (edge) return `${edgeName(edge, vm.nodes)}${pos}`;
   return vm.context?.id === id ? `${contextName(vm.context)}, the owner of this sequence` : "";

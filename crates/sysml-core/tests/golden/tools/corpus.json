@@ -7332,6 +7332,10 @@
      ],
      "edges": [],
      "unresolved": []
+    },
+    "swimlanes": {
+     "on": false,
+     "performers": 0
     }
    },
    "texts": {
@@ -15292,6 +15296,10 @@
       }
      ],
      "unresolved": []
+    },
+    "swimlanes": {
+     "on": false,
+     "performers": 0
     }
    },
    "texts": {
@@ -34806,6 +34814,10 @@
      ],
      "edges": [],
      "unresolved": []
+    },
+    "swimlanes": {
+     "on": false,
+     "performers": 0
     }
    },
    "texts": {
@@ -42338,6 +42350,10 @@
      ],
      "edges": [],
      "unresolved": []
+    },
+    "swimlanes": {
+     "on": false,
+     "performers": 0
     }
    },
    "texts": {
@@ -62162,6 +62178,10 @@
      ],
      "edges": [],
      "unresolved": []
+    },
+    "swimlanes": {
+     "on": false,
+     "performers": 0
     }
    },
    "texts": {
@@ -83656,6 +83676,10 @@
      ],
      "edges": [],
      "unresolved": []
+    },
+    "swimlanes": {
+     "on": false,
+     "performers": 0
     }
    },
    "texts": {
@@ -98071,6 +98095,10 @@
      ],
      "edges": [],
      "unresolved": []
+    },
+    "swimlanes": {
+     "on": false,
+     "performers": 0
     }
    },
    "texts": {
@@ -106958,6 +106986,10 @@
      ],
      "edges": [],
      "unresolved": []
+    },
+    "swimlanes": {
+     "on": false,
+     "performers": 1
     }
    },
    "texts": {
@@ -131612,6 +131644,10 @@
       }
      ],
      "unresolved": []
+    },
+    "swimlanes": {
+     "on": false,
+     "performers": 0
     }
    },
    "texts": {
@@ -143135,6 +143171,10 @@
      ],
      "edges": [],
      "unresolved": []
+    },
+    "swimlanes": {
+     "on": false,
+     "performers": 0
     }
    },
    "texts": {
@@ -144418,7 +144458,7 @@
     "path": "test/fixtures/run12/Model-OV-2.sysmld"
    },
    "ok": false,
-   "error": "Give at least one change: hide, show, fade, unfade, pin, unpin, showAllHidden, icons, inheritedMembers, expose, stopExposing, frame, banner or style."
+   "error": "Give at least one change: hide, show, fade, unfade, pin, unpin, showAllHidden, icons, inheritedMembers, expose, stopExposing, frame, banner, swimlanes or style."
   },
   {
    "workspace": "test/fixtures/run12",
@@ -147167,7 +147207,7 @@
     "path": "test/fixtures/run12/Model-OV-5b.sysmld"
    },
    "ok": false,
-   "error": "Give at least one change: hide, show, fade, unfade, pin, unpin, showAllHidden, icons, inheritedMembers, expose, stopExposing, frame, banner or style."
+   "error": "Give at least one change: hide, show, fade, unfade, pin, unpin, showAllHidden, icons, inheritedMembers, expose, stopExposing, frame, banner, swimlanes or style."
   },
   {
    "workspace": "test/fixtures/run12",
@@ -148537,7 +148577,7 @@
     "path": "test/fixtures/run12/Model-SV-4.sysmld"
    },
    "ok": false,
-   "error": "Give at least one change: hide, show, fade, unfade, pin, unpin, showAllHidden, icons, inheritedMembers, expose, stopExposing, frame, banner or style."
+   "error": "Give at least one change: hide, show, fade, unfade, pin, unpin, showAllHidden, icons, inheritedMembers, expose, stopExposing, frame, banner, swimlanes or style."
   },
   {
    "workspace": "test/fixtures/run12",
@@ -161053,6 +161093,10 @@
      ],
      "edges": [],
      "unresolved": []
+    },
+    "swimlanes": {
+     "on": false,
+     "performers": 0
     }
    },
    "texts": {
@@ -161976,7 +162020,7 @@
     "path": "test/fixtures/run13/Model-CV-2.sysmld"
    },
    "ok": false,
-   "error": "Give at least one change: hide, show, fade, unfade, pin, unpin, showAllHidden, icons, inheritedMembers, expose, stopExposing, frame, banner or style."
+   "error": "Give at least one change: hide, show, fade, unfade, pin, unpin, showAllHidden, icons, inheritedMembers, expose, stopExposing, frame, banner, swimlanes or style."
   },
   {
    "workspace": "test/fixtures/run13",
@@ -164024,7 +164068,7 @@
     "path": "test/fixtures/run13/Model-OV-2.sysmld"
    },
    "ok": false,
-   "error": "Give at least one change: hide, show, fade, unfade, pin, unpin, showAllHidden, icons, inheritedMembers, expose, stopExposing, frame, banner or style."
+   "error": "Give at least one change: hide, show, fade, unfade, pin, unpin, showAllHidden, icons, inheritedMembers, expose, stopExposing, frame, banner, swimlanes or style."
   },
   {
    "workspace": "test/fixtures/run13",
@@ -165729,7 +165773,7 @@
     "path": "test/fixtures/run13/Model-OV-5b.sysmld"
    },
    "ok": false,
-   "error": "Give at least one change: hide, show, fade, unfade, pin, unpin, showAllHidden, icons, inheritedMembers, expose, stopExposing, frame, banner or style."
+   "error": "Give at least one change: hide, show, fade, unfade, pin, unpin, showAllHidden, icons, inheritedMembers, expose, stopExposing, frame, banner, swimlanes or style."
   },
   {
    "workspace": "test/fixtures/run13",
@@ -167839,7 +167883,7 @@
     "path": "test/fixtures/run13/Model-SV-1-Structure.sysmld"
    },
    "ok": false,
-   "error": "Give at least one change: hide, show, fade, unfade, pin, unpin, showAllHidden, icons, inheritedMembers, expose, stopExposing, frame, banner or style."
+   "error": "Give at least one change: hide, show, fade, unfade, pin, unpin, showAllHidden, icons, inheritedMembers, expose, stopExposing, frame, banner, swimlanes or style."
   },
   {
    "workspace": "test/fixtures/run13",
@@ -168900,7 +168944,7 @@
     "path": "test/fixtures/run13/Model-SV-2.sysmld"
    },
    "ok": false,
-   "error": "Give at least one change: hide, show, fade, unfade, pin, unpin, showAllHidden, icons, inheritedMembers, expose, stopExposing, frame, banner or style."
+   "error": "Give at least one change: hide, show, fade, unfade, pin, unpin, showAllHidden, icons, inheritedMembers, expose, stopExposing, frame, banner, swimlanes or style."
   },
   {
    "workspace": "test/fixtures/run13",
@@ -171258,7 +171302,7 @@
     "path": "test/fixtures/run13/Model-SV-4.sysmld"
    },
    "ok": false,
-   "error": "Give at least one change: hide, show, fade, unfade, pin, unpin, showAllHidden, icons, inheritedMembers, expose, stopExposing, frame, banner or style."
+   "error": "Give at least one change: hide, show, fade, unfade, pin, unpin, showAllHidden, icons, inheritedMembers, expose, stopExposing, frame, banner, swimlanes or style."
   },
   {
    "workspace": "test/fixtures/run13",
@@ -180390,6 +180434,10 @@
       }
      ],
      "unresolved": []
+    },
+    "swimlanes": {
+     "on": false,
+     "performers": 0
     }
    },
    "texts": {
@@ -196891,6 +196939,10 @@
      ],
      "edges": [],
      "unresolved": []
+    },
+    "swimlanes": {
+     "on": false,
+     "performers": 0
     }
    },
    "texts": {
@@ -204992,6 +205044,10 @@
      ],
      "edges": [],
      "unresolved": []
+    },
+    "swimlanes": {
+     "on": false,
+     "performers": 0
     }
    },
    "texts": {
@@ -206383,7 +206439,7 @@
     "path": "test/fixtures/workspace-basic/delivery-action-flow.sysmld"
    },
    "ok": false,
-   "error": "Give at least one change: hide, show, fade, unfade, pin, unpin, showAllHidden, icons, inheritedMembers, expose, stopExposing, frame, banner or style."
+   "error": "Give at least one change: hide, show, fade, unfade, pin, unpin, showAllHidden, icons, inheritedMembers, expose, stopExposing, frame, banner, swimlanes or style."
   },
   {
    "workspace": "test/fixtures/workspace-basic",
@@ -207937,7 +207993,7 @@
     "path": "test/fixtures/workspace-basic/drivetrain-interconnection.sysmld"
    },
    "ok": false,
-   "error": "Give at least one change: hide, show, fade, unfade, pin, unpin, showAllHidden, icons, inheritedMembers, expose, stopExposing, frame, banner or style."
+   "error": "Give at least one change: hide, show, fade, unfade, pin, unpin, showAllHidden, icons, inheritedMembers, expose, stopExposing, frame, banner, swimlanes or style."
   },
   {
    "workspace": "test/fixtures/workspace-basic",
@@ -209387,7 +209443,7 @@
     "path": "test/fixtures/workspace-basic/lamp-state-transition.sysmld"
    },
    "ok": false,
-   "error": "Give at least one change: hide, show, fade, unfade, pin, unpin, showAllHidden, icons, inheritedMembers, expose, stopExposing, frame, banner or style."
+   "error": "Give at least one change: hide, show, fade, unfade, pin, unpin, showAllHidden, icons, inheritedMembers, expose, stopExposing, frame, banner, swimlanes or style."
   },
   {
    "workspace": "test/fixtures/workspace-basic",
@@ -210627,7 +210683,7 @@
     "path": "test/fixtures/workspace-basic/mobility-use-case.sysmld"
    },
    "ok": false,
-   "error": "Give at least one change: hide, show, fade, unfade, pin, unpin, showAllHidden, icons, inheritedMembers, expose, stopExposing, frame, banner or style."
+   "error": "Give at least one change: hide, show, fade, unfade, pin, unpin, showAllHidden, icons, inheritedMembers, expose, stopExposing, frame, banner, swimlanes or style."
   },
   {
    "workspace": "test/fixtures/workspace-basic",
@@ -211806,7 +211862,7 @@
     "path": "test/fixtures/workspace-basic/ordering-sequence.sysmld"
    },
    "ok": false,
-   "error": "Give at least one change: hide, show, fade, unfade, pin, unpin, showAllHidden, icons, inheritedMembers, expose, stopExposing, frame, banner or style."
+   "error": "Give at least one change: hide, show, fade, unfade, pin, unpin, showAllHidden, icons, inheritedMembers, expose, stopExposing, frame, banner, swimlanes or style."
   },
   {
    "workspace": "test/fixtures/workspace-basic",
@@ -213051,7 +213107,7 @@
     "path": "test/fixtures/workspace-basic/ports-general-auto.sysmld"
    },
    "ok": false,
-   "error": "Give at least one change: hide, show, fade, unfade, pin, unpin, showAllHidden, icons, inheritedMembers, expose, stopExposing, frame, banner or style."
+   "error": "Give at least one change: hide, show, fade, unfade, pin, unpin, showAllHidden, icons, inheritedMembers, expose, stopExposing, frame, banner, swimlanes or style."
   },
   {
    "workspace": "test/fixtures/workspace-basic",
@@ -214205,7 +214261,7 @@
     "path": "test/fixtures/workspace-basic/ports-general.sysmld"
    },
    "ok": false,
-   "error": "Give at least one change: hide, show, fade, unfade, pin, unpin, showAllHidden, icons, inheritedMembers, expose, stopExposing, frame, banner or style."
+   "error": "Give at least one change: hide, show, fade, unfade, pin, unpin, showAllHidden, icons, inheritedMembers, expose, stopExposing, frame, banner, swimlanes or style."
   },
   {
    "workspace": "test/fixtures/workspace-basic",
@@ -215614,7 +215670,7 @@
     "path": "test/fixtures/workspace-basic/requirements.sysmld"
    },
    "ok": false,
-   "error": "Give at least one change: hide, show, fade, unfade, pin, unpin, showAllHidden, icons, inheritedMembers, expose, stopExposing, frame, banner or style."
+   "error": "Give at least one change: hide, show, fade, unfade, pin, unpin, showAllHidden, icons, inheritedMembers, expose, stopExposing, frame, banner, swimlanes or style."
   },
   {
    "workspace": "test/fixtures/workspace-basic",

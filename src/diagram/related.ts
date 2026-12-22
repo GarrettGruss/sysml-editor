@@ -9,6 +9,7 @@ import { type Element } from "../shared/model/types.js";
 import { type ModelReader } from "../shared/model/reader.js";
 import type { DiagramDocument, DiagramNode } from "../shared/diagram-format.js";
 import { addElement } from "./create.js";
+import { defaultLanesAfterAdd } from "./lanes.js";
 import { removeItems } from "./edits.js";
 import { endElement, relationOf } from "./relations.js";
 import { ownedCandidates, referenceFor, resolveDiagram, resolveReference, type ResolveOptions } from "./resolve.js";
@@ -229,5 +230,5 @@ export function displayRelated(doc: DiagramDocument, index: ModelReader, nodeId:
   // The statements that relate them come with them, and the lines of what the new nodes own.
   for (const it of items) if (it.relation) cur = addElement(cur, index, it.relation, undefined, opts).doc;
   cur = addLinesAround(cur, index, [el, ...items.map((i) => i.element)], opts).doc;
-  return { doc: cur, added };
+  return { doc: defaultLanesAfterAdd(doc, cur, index, opts), added };
 }

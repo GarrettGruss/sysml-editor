@@ -872,3 +872,14 @@ fn deleting_an_end_feature_removes_the_end_keyword() {
     .unwrap();
     assert!(v.contains("\t\tprivate end port p1: P;"));
 }
+
+#[test]
+fn rename_refuses_one_of_two_members_with_the_same_name() {
+    let src = "package T {\n\tpart def A {\n\t\tpart x;\n\t\tpart x;\n\t}\n}\n";
+    let err = text_after(src, |p| Op::Rename {
+        id: id_of(p, "T::A::x"),
+        new_name: "y".into(),
+    })
+    .unwrap_err();
+    assert!(err.contains("a.sysml:3, a.sysml:4"), "{err}");
+}
