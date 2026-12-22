@@ -237,7 +237,7 @@ fn doc_and_textual_bodies() {
         "part def A {\n    doc /* text */\n    comment c about A /* note */\n}\n"
     );
     let rep = "action def A {\n    language \"alf\" /*  x := 1  ;\n  y   */\n}\n";
-    let _ = fmt(rep);
+    assert_eq!(fmt(rep), rep);
     assert_eq!(
         fmt("action def A { rep inl language \"alf\" /*  x   :=  1;  */\n}\n"),
         "action def A {\n    rep inl language \"alf\" /*  x   :=  1;  */\n}\n"

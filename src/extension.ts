@@ -2,6 +2,7 @@ import { OpenDocumentSync, type OpenText } from "./client/sync-open-documents.js
 import { stat as statFile, readFile as readFileBytes } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { registerFormatCommands } from "./client/format-host.js";
 import { registerProjectCommands } from "./client/project-commands.js";
 import { registerDodafCommands } from "./dodaf/commands.js";
 import * as vscode from "vscode";
@@ -385,6 +386,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     }),
     registerDodafCommands(context.extensionUri, agent, () => treeIndex, treeReady),
     registerProjectCommands(rustClient),
+    registerFormatCommands(rustClient, async () => { const r = await syncDocuments(); return r.refused ? { refused: r.refused } : {}; }),
     registerCommand("sysml.tree.openRelated", (node?: ModelNode) => goToDefinition(treeIndex, node, logger, "sysml.tree.openRelated command")),
     registerCommand("sysml.goToDefinition", (arg?: ModelNode | string) => goToDefinition(treeIndex, goToTarget(treeIndex, arg), logger, "sysml.goToDefinition command")),
     registerCommand("sysml.tree.changeView", async (arg?: unknown) => {

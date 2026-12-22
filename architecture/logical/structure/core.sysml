@@ -31,7 +31,7 @@ package StructureCore {
         port toLexer : ModelPort;
     }
     #System part def SourceFormatter {
-        doc /* Crate root of sysml-core with the shared Position, Severity and Diagnostic types and the formatter format_text (layout rules, comments, safety check) and the placeholder format_stub, which sysml format still calls.
+        doc /* Crate root of sysml-core with the shared Position, Severity and Diagnostic types and the formatter format_text (layout rules, comments, safety check) (the module format/).
             Code: crates/sysml-core/src/lib.rs; crates/sysml-core/src/format/*.rs. */
         perform action format : FormatSource;
         port fromCli : ~ModelPort;
