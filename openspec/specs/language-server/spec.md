@@ -21,7 +21,7 @@ The extension SHALL start one language server per workspace over stdio, and SHAL
 - **THEN** the client stops restarting and shows an error with Open log and Restart actions
 
 ### Requirement: Language features over LSP
-The server SHALL answer diagnostics, definition, references, rename, document symbols, workspace symbols, hover and completion from the unsaved text of open documents.
+The server SHALL answer diagnostics, definition, references, rename, document symbols, workspace symbols, hover, completion, inlay hints, semantic tokens and formatting from the unsaved text of open documents.
 
 #### Scenario: Unsaved text
 - **WHEN** a document has unsaved edits that add an error
@@ -33,10 +33,10 @@ The server SHALL answer diagnostics, definition, references, rename, document sy
 
 #### Scenario: Rename
 - **WHEN** the user renames an element
-- **THEN** the server returns edits for every reference in the workspace and the diagram files update through stable IDs
+- **THEN** the server returns edits for every reference in the workspace and the diagram files that name the element are updated to its new qualified name
 
 ### Requirement: Custom model requests
-The server SHALL provide the requests `model/tree`, `model/element`, `model/diagram`, `model/validate`, `model/plan` and `sysml/tool`, and SHALL notify `model/changed` with the affected element IDs after each re-parse.
+The server SHALL provide the requests `model/tree`, `model/element`, `model/diagram`, `model/validate`, `model/documents`, `model/plan`, `model/preview`, `sysml/tool`, `sysml/applyOps`, `sysml/projects` and `sysml/format`, and SHALL notify `model/changed` with the model revision, the changed documents and the affected documents after each re-parse.
 
 #### Scenario: Tree
 - **WHEN** the tree view requests `model/tree` for a root
@@ -44,7 +44,7 @@ The server SHALL provide the requests `model/tree`, `model/element`, `model/diag
 
 #### Scenario: Change notification
 - **WHEN** a file changes on disk
-- **THEN** the server re-parses it and sends `model/changed` with the affected IDs
+- **THEN** the server re-parses it and sends `model/changed` naming that file and the documents affected by it
 
 ### Requirement: Edit planner returns text edits
 `model/plan` SHALL return a WorkspaceEdit for an intent, validated by re-parsing the edited text, or a refusal with a reason, and SHALL NOT change any file itself.
@@ -66,7 +66,7 @@ The server SHALL give every element a stable ID kept in `.sysml/ids.json`, and S
 
 #### Scenario: Rename keeps ID
 - **WHEN** an element is renamed
-- **THEN** its ID is unchanged and a diagram node linked to it still resolves
+- **THEN** its ID is unchanged, and diagram nodes that name it follow by the new qualified name
 
 #### Scenario: Outside edit
 - **WHEN** a file is changed by git or another tool
@@ -74,14 +74,14 @@ The server SHALL give every element a stable ID kept in `.sysml/ids.json`, and S
 
 #### Scenario: Missing sidecar
 - **WHEN** `.sysml/ids.json` is absent
-- **THEN** IDs are minted again and diagram nodes resolve through their qualified-name hint
+- **THEN** IDs are minted again and diagram nodes still resolve, because diagram files refer to elements by qualified name
 
 ### Requirement: Parser conformance
 The Rust parser SHALL accept every file the reference ANTLR grammar accepts, reject every file in the negative corpus, and produce the same element tree, as measured by `npm run gate:parser:rust`.
 
 #### Scenario: Gate
 - **WHEN** the gate runs over the release, library and community corpora
-- **THEN** each group's acceptance is at least the recorded baseline and no tree differs
+- **THEN** every file the reference accepts is accepted, and no element tree differs except for the entries listed with a reason in `tools/parser-reference/allow.json`
 
 ### Requirement: Performance budget
 The server SHALL index a 10 MB, 150,000-element workspace in under 3 seconds cold and 500 ms warm, and SHALL update diagnostics for a single-file edit within 100 ms.
@@ -106,7 +106,7 @@ The extension SHALL ship the server binary for linux-x64, linux-arm64, darwin-x6
 - **THEN** the extension reports the mismatch and does not start it
 
 ### Requirement: Discovery record
-Each server SHALL write a discovery record (`.sysml/server.json`, or a per-user entry) holding pid, socket, extension version, server version, start time and an Extension Development Host flag, with user-only permissions. Clients SHALL ignore records whose process is dead and delete them.
+Each server SHALL write a discovery record (`.sysml/server.json`, or `.sysml/server.PID.json` while another live server holds that file) holding pid, socket, extension version, server version, start time and an Extension Development Host flag, with user-only permissions. Clients SHALL ignore records whose process is dead and delete them.
 
 #### Scenario: Record fields
 - **WHEN** a server starts under an Extension Development Host

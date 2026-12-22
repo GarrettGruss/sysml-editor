@@ -6,7 +6,7 @@ The `sysml` command line: parse, validate, edit, query and tool commands that wo
 ## Requirements
 
 ### Requirement: CLI commands
-The `sysml` CLI SHALL provide `parse`, `validate`, `create`, `format`, `index`, `query`, `rename`, `delete`, `set`, `relate`, `tool`, `diagram migrate`, `server`, `mcp` and `skills`, built on the same core as the language server, and SHALL run without VS Code.
+The `sysml` CLI SHALL provide `parse`, `validate`, `check`, `apply`, `create`, `fmt` (alias `format`), `index`, `query`, `rename`, `delete`, `set`, `relate`, `tool`, `diagram check`, `diagram migrate`, `diagrams`, `physical`, `model`, `server`, `mcp`, `skills` and the project commands `init`, `add`, `remove`, `lock`, `sync`, `tree`, `export`, `import` and `project check`, built on the same core as the language server, and SHALL run without VS Code.
 
 #### Scenario: Validate in CI
 - **WHEN** `sysml validate --format json` runs on a workspace with an error
@@ -32,7 +32,7 @@ Every diagnostic SHALL carry file, range, severity, code and message, with 0-bas
 
 #### Scenario: Syntax error
 - **WHEN** a file has a syntax error
-- **THEN** the diagnostic has severity `error`, a `syntax` code and the range of the offending token
+- **THEN** the diagnostic has severity `error`, the code `syntax-error` and the range of the offending token
 
 ### Requirement: Exit codes
 The CLI SHALL exit 0 on success, 1 when diagnostics reach the `--fail-on` severity, 2 on a usage error, 3 on an IO or internal error and 4 when a required server is unavailable.
@@ -45,12 +45,12 @@ The CLI SHALL exit 0 on success, 1 when diagnostics reach the `--fail-on` severi
 - **WHEN** only warnings exist and `--fail-on error` is in effect
 - **THEN** the exit status is 0
 
-### Requirement: Existing commands kept
-`sysml mcp` and `sysml skills` SHALL keep their current options and behavior.
+### Requirement: MCP and skills commands
+`sysml mcp` SHALL run the MCP server on stdio, `sysml mcp install` SHALL register it with the agent configuration and `sysml mcp status` SHALL list the live servers. `sysml skills` SHALL install the bundled skills into `~/.claude/skills`, into `./.claude/skills` with `-p` (`--local`) or into the folder of `-d`, and SHALL overwrite a skill that differs only with `-f`.
 
 #### Scenario: Skills install
 - **WHEN** `sysml skills -p` runs
-- **THEN** the skills are installed into `./.claude/skills` as before
+- **THEN** the skills are installed into `./.claude/skills`
 
 ### Requirement: CLI as the agent interface for model work
 Every model tool in `schemas/mcp-tools.schema.json` SHALL be reachable from the CLI, through a named verb or `sysml tool NAME`, going to the running workspace server when one exists and otherwise running headless on disk. Tools that need the live session SHALL NOT be offered by the CLI.
@@ -124,7 +124,7 @@ Every command and subcommand's `-h`/`--help` output SHALL end with an `Examples`
 - **THEN** every example in every help text is parsed against the command's flags and fails the build if it uses an unknown command or flag
 
 ### Requirement: Check command
-The `sysml` CLI SHALL provide `check [files...] [--dodaf] [--format json|text]` that parses, resolves and runs the semantic rules, prints one problem list with file:line:col, code, message and fix hint, and exits 0 with no errors, 1 with errors, 2 on a usage error, 3 on an I/O error.
+The `sysml` CLI SHALL provide `check [files...] [--dodaf] [--strict] [--format json|text]` that parses, resolves and runs the semantic rules, prints one problem list with file:line:col, code, message and fix hint, and exits 0 with no errors, 1 with errors (with `--strict` also with warnings), 2 on a usage error, 3 on an I/O error.
 
 #### Scenario: Inherited feature changed
 - **WHEN** a usage changes a feature it inherits from its definition

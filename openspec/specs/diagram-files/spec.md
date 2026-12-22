@@ -24,23 +24,30 @@ Diagram files SHALL be UTF-8 JSON with a declared format `version`, deterministi
 - **THEN** the file bytes are unchanged
 
 ### Requirement: Linking to model elements
-Each diagram file SHALL declare its linked context, and each node and edge SHALL reference its SysML element by stable ID with a qualified-name hint. Version 1 files that use qualified names or structural locators SHALL still open and SHALL be converted when the user saves the diagram.
+Each diagram file SHALL declare its linked context (`root` and `sources`), and each node and edge SHALL reference its SysML element by qualified name, or by a structural locator (owner, kind, ends and, among identical statements, a position) when the element has no name.
 
 #### Scenario: Reference by qualified name
 - **WHEN** a diagram shows `part engine` owned by `Vehicle`
-- **THEN** the node stores the element's stable ID and the hint `VehicleModel::Vehicle::engine`
+- **THEN** the node stores the reference `VehicleModel::Vehicle::engine`
 
 #### Scenario: Survives rename
-- **WHEN** `engine` is renamed in the text
-- **THEN** the node still resolves and the hint is updated on the next save
-
-#### Scenario: Migrating version 1
-- **WHEN** a version 1 diagram is opened and then saved
-- **THEN** a `.sysmld.v1.bak` copy is written and the file holds version 2 with IDs
+- **WHEN** `engine` is renamed with a rename command or tool
+- **THEN** the stored reference is updated and the node still resolves
 
 #### Scenario: Unnamed connection
 - **WHEN** a diagram shows a `connect` statement
-- **THEN** the edge stores the connection's stable ID and still resolves after unrelated statements are added
+- **THEN** the edge stores a locator with the owner, the kind and the ends of the connection and still resolves after unrelated statements are added
+
+### Requirement: Format version
+The editor, the Markdown preview and the web viewer SHALL read format version 1 only, and the editor SHALL write version 1. A version 2 file (stable IDs, written by `sysml diagram migrate --allow-version-2`) SHALL be refused with a message that names `sysml diagram migrate --to 1`.
+
+#### Scenario: Version 2 file
+- **WHEN** the user opens a version 2 diagram
+- **THEN** it is not drawn, and the message says how to turn it back into version 1
+
+#### Scenario: Migration without the flag
+- **WHEN** `sysml diagram migrate vehicle.sysmld` runs without `--allow-version-2`
+- **THEN** nothing is written and the exit status is 2
 
 ### Requirement: Unresolved references
 When a diagram reference cannot be resolved to a model element (e.g. the element was deleted or renamed by an external text edit), the diagram SHALL keep the stored view state, render the item as an "unresolved" placeholder, and offer to remove it or re-link it to an existing element. Unresolved items SHALL NOT be silently dropped from the file.
@@ -61,11 +68,11 @@ The diagram file format SHALL be published as a JSON Schema. Node position and s
 - **THEN** the editor displays the nodes laid out automatically, and saving writes their computed positions
 
 ### Requirement: Diagram creation
-The user SHALL be able to create a new diagram file from a selected model element (via tree or command palette), choosing a diagram kind; the new diagram is pre-populated with the element and its direct owned members.
+The user SHALL be able to create a new diagram from a selected model element (via tree or command palette), choosing a diagram kind; the new diagram is pre-populated with the element and its direct owned members.
 
 #### Scenario: New diagram from tree
 - **WHEN** the user picks "New Diagram…" on part def `Vehicle` and chooses "General View"
-- **THEN** a new `.sysmld` file is created and opened showing `Vehicle` and its direct members
+- **THEN** a new unsaved diagram opens showing `Vehicle` and its direct members
 
 ### Requirement: Reference maintenance on rename and move
 When an element is renamed or moved through the extension (tree, diagram, or rename command), all diagram files referencing it SHALL be updated to the new qualified name.
@@ -115,11 +122,11 @@ The diagram file SHALL store the legend toggle, per-node hidden compartments, an
 Commands SHALL save the open diagram as PNG or SVG to a path the user picks, and copy it to the clipboard as PNG. The image shows the whole diagram in the chosen theme (light, or the editor theme), including the legend, and is independent of zoom. A write failure SHALL show an error.
 
 #### Scenario: Save SVG
-- **WHEN** the user runs Save as Image and picks `ship.svg`
+- **WHEN** the user runs Save Diagram as Image and picks `ship.svg`
 - **THEN** `ship.svg` is a valid SVG of the whole diagram
 
 #### Scenario: Copy
-- **WHEN** the user runs Copy as Image
+- **WHEN** the user runs Copy Diagram as Image
 - **THEN** the clipboard holds a PNG of the diagram
 
 ### Requirement: Stored view state

@@ -50,7 +50,7 @@ The system SHALL report `manifest-parse`, `dependency-unresolved`, `dependency-v
 - **THEN** `dependency-conflict` names both requesters
 
 ### Requirement: Project initialisation
-`sysml init [DIR]` SHALL create `sysml.toml` (name from the folder, version `0.1.0`), a starter `model.sysml` if the folder has no `.sysml` file, and a `.gitignore` entry for the local cache if needed, and SHALL refuse to overwrite an existing manifest. `--from-folder` SHALL infer `[scope].include` globs from the existing `.sysml` files. `--lib` SHALL mark the project as a library.
+`sysml init [DIR]` SHALL create `sysml.toml` (name from the folder, version `0.1.0`), and a starter `model.sysml` if the folder has no `.sysml` file, and SHALL refuse to overwrite an existing manifest. `--from-folder` SHALL infer `[scope].include` globs from the existing `.sysml` and `.kerml` files. `--lib` SHALL mark the project as a library.
 
 #### Scenario: New project
 - **WHEN** `sysml init --name demo` runs in an empty folder
@@ -76,15 +76,18 @@ The system SHALL report `manifest-parse`, `dependency-unresolved`, `dependency-v
 - **THEN** the entry and its lock entry are gone
 
 ### Requirement: Lock file and sync
-`sysml lock` SHALL write `sysml.lock` with each resolved package's name, version, source and content hash. `sysml sync` SHALL resolve and verify the dependencies and write `sysml.lock`, and SHALL NOT fill a cache. The package hash SHALL be SHA-256, and the bundled standard library version SHALL be pinned in the lock. With `--locked`, a command SHALL fail with `lock-stale` if the lock would change; with `--frozen`, it SHALL also refuse to resolve anything not in the lock.
-
-#### Scenario: Stale lock in CI
-- **WHEN** `sysml check --locked` runs after `sysml.toml` changed a dependency range without `sysml lock`
-- **THEN** it fails with `lock-stale`
+`sysml lock` SHALL write `sysml.lock` with each resolved package's name, version and source, and its content hash, or for a bundled package the extension version. `sysml sync` SHALL resolve and verify the dependencies and write `sysml.lock`, and SHALL NOT fill a cache. The package hash SHALL be SHA-256, and the bundled standard library version SHALL be pinned in the lock.
 
 #### Scenario: Sync writes no cache
 - **WHEN** `sysml sync` runs in a project with a path dependency
 - **THEN** `sysml.lock` is written and no cache folder is created
+
+### Requirement: Locked and frozen runs
+With `--locked`, `sysml lock` and `sysml sync` SHALL fail with `lock-stale` if the lock would change. With `--frozen`, they SHALL also refuse to resolve anything not in the lock.
+
+#### Scenario: Stale lock in CI
+- **WHEN** `sysml lock --locked` runs after `sysml.toml` changed a dependency range without the lock being updated
+- **THEN** it fails with `lock-stale`
 
 #### Scenario: Changed content
 - **WHEN** a path dependency's files change and `sysml sync --locked` runs
@@ -109,7 +112,7 @@ Commands SHALL find the nearest `sysml.toml` upward from the current directory. 
 - **THEN** the manifest found upward from `../other` is used
 
 ### Requirement: Editor project support
-The editor SHALL offer "Initialise SysML Project", running the same logic as `sysml init`. Changes to `sysml.toml` or `sysml.lock` SHALL reload the language server's project scope without reloading the window.
+The editor SHALL offer "SysML: Initialise Project…", running the same logic as `sysml init`. Changes to `sysml.toml` or `sysml.lock` SHALL reload the language server's project scope without reloading the window.
 
 #### Scenario: Scope reload
 - **WHEN** a glob is added to `[scope].exclude` in `sysml.toml` and saved
@@ -123,18 +126,18 @@ The editor SHALL offer "Initialise SysML Project", running the same logic as `sy
 - **THEN** ids are read from and written to the project root's `.sysml/ids.json`
 
 ### Requirement: KerML project interchange export
-`sysml export --kpar` SHALL write a ZIP archive with the project's `.sysml` files, a `.project.json` mapped from `sysml.toml` (name, version, description, license, website, maintainer, topic, usage with resource and versionConstraint) and a `.meta.json` with `index`, `created` and SHA-256 `checksum` values. `.sysmld` diagrams and `.sysml/ids.json` SHALL be left out unless `--with-diagrams` is given.
+`sysml export --kpar` SHALL write a ZIP archive with the project's `.sysml` and `.kerml` files, a `.project.json` mapped from `sysml.toml` (name, version, description, license, website, maintainer, topic, usage with resource and versionConstraint) and a `.meta.json` with `index`, `created` and SHA-256 `checksum` values. `.sysmld` diagrams and `.sysml/ids.json` SHALL be left out unless `--with-diagrams` is given.
 
 #### Scenario: Export
 - **WHEN** `sysml export --kpar` runs in a project with one dependency
-- **THEN** `.project.json` has one `usage` entry and `.meta.json` indexes each root namespace to its file
+- **THEN** `.project.json` has one `usage` entry for the dependency besides those of the standard library, and `.meta.json` indexes each root namespace to its file
 
 #### Scenario: Diagrams opt in
 - **WHEN** `sysml export --kpar --with-diagrams` runs in a project with a `.sysmld` file
 - **THEN** the archive contains the diagram and `.sysml/ids.json`, and without the flag it does not
 
 ### Requirement: KerML project interchange import
-`sysml import FILE.kpar` SHALL create a folder with the archive's `.sysml` files and a `sysml.toml` converted from `.project.json`, and SHALL report what could not be mapped. Only `.sysml` and `.kerml` model files SHALL be imported; `.json` and `.xmi` SHALL be reported unsupported.
+`sysml import FILE.kpar` SHALL create a folder with the archive's `.sysml` and `.kerml` files and a `sysml.toml` converted from `.project.json`, and SHALL report what could not be mapped. Only `.sysml` and `.kerml` model files SHALL be imported; `.json` and `.xmi` SHALL be reported unsupported.
 
 #### Scenario: Import
 - **WHEN** a `.kpar` with a `usage` entry is imported
