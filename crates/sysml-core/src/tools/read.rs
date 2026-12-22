@@ -3,6 +3,7 @@
 //! `impact-tools.ts` and `query-tools.ts`).
 
 use super::{json_out, rel_path, Handled, ToolContext};
+use crate::edit::behavior_model::guard_of;
 use crate::edit::refscan::walk_references;
 use crate::edit::{expression_text, format_delete_impact, relationship_kinds, Project};
 use crate::model::names::split_qualified;
@@ -429,6 +430,16 @@ fn metadata_type(s: &str) -> Option<String> {
     (n > 0).then(|| s[..n].to_string())
 }
 
+/// `variation: true` on a variation, `variant: true` on a variant (#896).
+fn mark_variability(p: &Project, e: Eid, o: &mut Map<String, Value>) {
+    if crate::edit::is_variation(p, e) {
+        o.insert("variation".into(), json!(true));
+    }
+    if crate::edit::is_variant(p, e) {
+        o.insert("variant".into(), json!(true));
+    }
+}
+
 fn describe_element(ctx: &ToolContext, e: Eid) -> Value {
     let p = ctx.project;
     let el = p.el(e);
@@ -478,7 +489,12 @@ fn describe_element(ctx: &ToolContext, e: Eid) -> Value {
         .doc_of(e)
         .and_then(|d| documentation(&d.tree, &d.text, e.el as usize));
     m.insert("documentation".into(), json!(doc_text));
-    set(&mut m, "expression", expression_text(p, e));
+    set(
+        &mut m,
+        "expression",
+        expression_text(p, e).or_else(|| guard_of(p, e)),
+    );
+    mark_variability(p, e, &mut m);
     if let Some(d) = el.direction {
         m.insert("direction".into(), json!(d.as_str()));
     }
@@ -505,6 +521,7 @@ fn describe_element(ctx: &ToolContext, e: Eid) -> Value {
         if ce.is_reference {
             o.insert("ref".into(), json!(true));
         }
+        mark_variability(p, c, &mut o);
         set(&mut o, "type", type_of(ce));
         Value::Object(o)
     };
@@ -533,6 +550,7 @@ fn describe_element(ctx: &ToolContext, e: Eid) -> Value {
                 if let Some(d) = ie.direction {
                     o.insert("direction".into(), json!(d.as_str()));
                 }
+                mark_variability(p, i.member, &mut o);
                 set(&mut o, "type", type_of(ie));
                 o.insert(
                     "declaredIn".into(),
@@ -549,7 +567,11 @@ fn describe_element(ctx: &ToolContext, e: Eid) -> Value {
         .map(|r| {
             let re = p.el(*r);
             let (s, en) = lines(re);
-            json!({"kind": re.kind, "name": re.name, "ends": re.ends, "startLine": s, "endLine": en})
+            let mut o = json!({"kind": re.kind, "name": re.name, "ends": re.ends, "startLine": s, "endLine": en});
+            if let Some(g) = guard_of(p, *r) {
+                o["expression"] = json!(g);
+            }
+            o
         })
         .collect();
     m.insert("relationships".into(), Value::Array(rel_json));

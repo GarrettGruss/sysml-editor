@@ -9,6 +9,7 @@ import type { ModelReader } from "../shared/model/reader.js";
 import { DiagramState, refresh } from "../diagram/session.js";
 import { makeSourceMapper } from "../diagram/resolve.js";
 import { diagramPath, type LinkedDiagram } from "./plugin.js";
+import type { IdResolver } from "../diagram/allocation-lines.js";
 
 export interface LinkContext {
   /** The Markdown file's path on disk. */
@@ -24,6 +25,8 @@ export interface LinkContext {
   readFile(file: string): string | undefined;
   /** URI string of a file path. */
   toUri(file: string): string;
+  /** Resolves an `e_` ID of `.sysml/ids.json`, so `@Allocation` lines are drawn (the gallery viewer data script). */
+  elementOfId?: IdResolver;
 }
 
 /** The absolute path a link points to: relative links resolve from the Markdown file's folder, a leading `/` from the workspace folder (VS Code convention). */
@@ -50,7 +53,7 @@ export function resolveLinkedDiagram(href: string, ctx: LinkContext): LinkedDiag
   const state = new DiagramState(text);
   if (!state.doc) return { ok: false, message: `Diagram not shown: ${name} is not a valid diagram file.` };
   if (!ctx.modelReady) return { ok: false, message: `Diagram not shown yet: the model is still loading.` };
-  const r = refresh(state, ctx.index, { sourceOf: makeSourceMapper(ctx.rootUri), diagramUri: ctx.toUri(target) });
+  const r = refresh(state, ctx.index, { sourceOf: makeSourceMapper(ctx.rootUri), diagramUri: ctx.toUri(target) }, undefined, ctx.elementOfId);
   if (!r) return { ok: false, message: `Diagram not shown: ${name} could not be read.` };
   // The files the diagram names count too: a file that fails to parse may leave nothing resolved.
   const named = ctx.index.uris().filter((u) => state.doc!.sources.some((src) => u.endsWith("/" + src.replace(/^\.?\//, ""))));

@@ -18,6 +18,12 @@ export interface ServerToolReply {
   needsEditor?: boolean;
 }
 
+export interface SyncReport {
+  refused?: string;
+  conflicts?: { uri: string; name: string }[];
+  notComparable?: string[];
+}
+
 export interface ToolRouter {
   /** The `sysml/tool` request. */
   request(params: { name: string; arguments: unknown; trusted: boolean; diagrams?: { uri: string; text: string }[] }): Promise<ServerToolReply>;
@@ -35,10 +41,12 @@ export interface ToolRouter {
    */
   settled?(): Promise<void>;
   /**
-   * Brings open clean documents up to date with the disk before a tool reads or plans (#874). A reason string means the call is
-   * refused (an open document with unsaved edits was also changed on disk) and nothing is changed.
+   * Brings open clean documents up to date with the disk before a tool reads or plans (#874). `refused` means the call is refused
+   * and nothing is changed (VS Code did not reload a file). `conflicts` are open documents with unsaved edits that were also changed
+   * on disk: a read carries a warning, an edit that touches one is refused (#892). `notComparable`: unsaved files that are not UTF-8
+   * and cannot be compared with the disk.
    */
-  syncDocuments?(): Promise<string | undefined>;
+  syncDocuments?(): Promise<SyncReport | undefined>;
   /** Workspace-relative paths of the diagrams open in an editor (their state in memory is the extension's, not the server's). */
   openDiagrams?(): readonly string[];
   /** The diagrams open in editors with the content they hold now (unsaved layout included), sent with every model tool call. */
@@ -71,26 +79,69 @@ export function needsOpenEditor(name: string, input: object, open: readonly stri
   return name === "sysml_read_diagram" && open.includes(String((input as { path?: unknown }).path ?? ""));
 }
 
-export async function routeTool(name: string, input: object, r: ToolRouter): Promise<ToolResult> {
-  // Files written from outside are picked up before any model tool reads or plans; the UI tools act on the editor as it is.
-  if (!name.startsWith("sysml_ui_") && r.syncDocuments) {
-    let refused: string | undefined;
-    try {
-      refused = await r.syncDocuments();
-    } catch (e) {
-      refused = `${name} failed while checking the open files against the disk: ${e instanceof Error ? e.message : String(e)}`;
-    }
-    if (refused) return { isError: true, text: refused };
-  }
-  if (isLocalTool(name, input) || needsOpenEditor(name, input, r.openDiagrams?.() ?? [])) return r.local(name, input);
-  // A plan that went stale before it was applied (an edit or a diagram follow-up landed meanwhile) is made once more.
-  for (let attempt = 0; ; attempt++) {
-    const out = await planAndApply(name, input, r, attempt === 0);
-    if (out !== "stale") return out;
+const fileKey = (uri: string): string => decodeURIComponent(uri).replace(/^file:\/\/\/([a-z]):/i, (_m, d: string) => `file:///${d.toLowerCase()}:`);
+
+function names(list: readonly string[]): string {
+  return `${list.join(", ")} ${list.length === 1 ? "has" : "have"}`;
+}
+
+/** The warning a read carries when unsaved editor text and the disk disagree. */
+function conflictWarning(report: SyncReport | undefined): string | undefined {
+  const parts: string[] = [];
+  const c = report?.conflicts ?? [];
+  if (c.length) parts.push(`${names(c.map((x) => x.name))} unsaved changes in the editor and also changed on disk. This answer reflects the editor's text. An edit that touches ${c.length === 1 ? "it" : "them"} is refused until it is resolved (save and choose Overwrite, or File > Revert File).`);
+  const n = report?.notComparable ?? [];
+  if (n.length) parts.push(`${names(n)} unsaved changes and ${n.length === 1 ? "is" : "are"} not UTF-8 text, so ${n.length === 1 ? "it" : "they"} could not be compared with the disk.`);
+  return parts.length ? parts.join(" ") : undefined;
+}
+
+function withWarning(r: ToolResult, warning: string | undefined): ToolResult {
+  if (!warning || r.isError) return r;
+  return { ...r, text: `${r.text}\nWarning: ${warning}`, structured: { ...(r.structured ?? {}), warning } };
+}
+
+/** The files of an edit are known only from its plan: one with unsaved editor text that also changed on disk is not written. */
+function conflictRefusal(name: string, plan: ServerPlan, conflicts: readonly { uri: string; name: string }[]): string | undefined {
+  const touched = new Set([...(plan.edits ?? []), ...(plan.newFiles ?? [])].map((e) => fileKey(e.uri)));
+  const hit = conflicts.filter((c) => touched.has(fileKey(c.uri)));
+  if (!hit.length) return undefined;
+  return `${name} was not applied: ${names(hit.map((c) => c.name))} unsaved changes in the editor and also changed on disk, so nothing was changed. Resolve it first: keep the editor's text (save it and choose Overwrite) or take the file's (File > Revert File, or close the editor and discard the changes), then repeat the call.`;
+}
+
+/**
+ * Why a plan made for another client (`sysml mcp` or the CLI, over the server's socket) must not be applied: the open documents are
+ * brought up to date with the disk first, and a conflicting file is not edited, as for the editor's own tool calls.
+ */
+export async function refusePlan(name: string, plan: ServerPlan, sync: NonNullable<ToolRouter["syncDocuments"]>): Promise<string | undefined> {
+  try {
+    const report = await sync();
+    return report?.refused ?? conflictRefusal(name, plan, report?.conflicts ?? []);
+  } catch (e) {
+    return `${name} failed while checking the open files against the disk: ${e instanceof Error ? e.message : String(e)}`;
   }
 }
 
-async function planAndApply(name: string, input: object, r: ToolRouter, retry: boolean): Promise<ToolResult | "stale"> {
+export async function routeTool(name: string, input: object, r: ToolRouter): Promise<ToolResult> {
+  let report: SyncReport | undefined;
+  // Files written from outside are picked up before any model tool reads or plans; the UI tools act on the editor as it is.
+  if (!name.startsWith("sysml_ui_") && r.syncDocuments) {
+    try {
+      report = await r.syncDocuments();
+    } catch (e) {
+      report = { refused: `${name} failed while checking the open files against the disk: ${e instanceof Error ? e.message : String(e)}` };
+    }
+    if (report?.refused) return { isError: true, text: report.refused };
+  }
+  const warning = conflictWarning(report);
+  if (isLocalTool(name, input) || needsOpenEditor(name, input, r.openDiagrams?.() ?? [])) return withWarning(await r.local(name, input), warning);
+  // A plan that went stale before it was applied (an edit or a diagram follow-up landed meanwhile) is made once more.
+  for (let attempt = 0; ; attempt++) {
+    const out = await planAndApply(name, input, r, attempt === 0, report?.conflicts ?? []);
+    if (out !== "stale") return withWarning(out, warning);
+  }
+}
+
+async function planAndApply(name: string, input: object, r: ToolRouter, retry: boolean, conflicts: readonly { uri: string; name: string }[]): Promise<ToolResult | "stale"> {
   let reply: ServerToolReply;
   try {
     await r.settled?.();
@@ -128,6 +179,8 @@ async function planAndApply(name: string, input: object, r: ToolRouter, retry: b
   const createdQn = (structured?.created as { qualifiedName?: unknown } | undefined)?.qualifiedName;
   let placed = false;
   if (reply.tsPlan) {
+    const refused = conflictRefusal(name, reply.tsPlan, conflicts);
+    if (refused) return { isError: true, text: refused };
     const applied = openTarget ? await r.applyPlan(reply.tsPlan, { place: place!, ...(typeof createdQn === "string" ? { created: createdQn } : {}) }) : await r.applyPlan(reply.tsPlan);
     if (!applied.ok && applied.stale && retry) return "stale";
     if (!applied.ok) return { isError: true, text: `The edit was not applied: ${applied.reason}` };

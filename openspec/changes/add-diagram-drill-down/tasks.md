@@ -4,13 +4,13 @@ Do the groups in this order, one PR each; each starts after the previous one is 
 
 ## 1. Which diagrams are inside an element (no `vscode` import)
 Files: `src/diagram/diagram-index.ts`, `src/diagram/lazy-index.test.ts`, new `src/diagram/inside.ts`, new `src/diagram/inside.test.ts`
-- [ ] 1.1 `DiagramFileIndex.rootedAt`: the diagrams whose root resolves to an element, with the open documents replacing the files (D182). Tests: two files that declare the same qualified name; an unsaved open diagram; an unparsed file
-- [ ] 1.2 `insideOf(element)`: candidates with their kinds, own before the definition's; kind of a new diagram; nothing inside (D183). Tests: every row of the D183 tables
-- [ ] 1.3 Path and parent as pure functions of the root, the remembered origin and `rootedAt` (D185, D186)
+- [x] 1.1 `DiagramFileIndex.rootedAt`: the diagrams whose root resolves to an element, with the open documents replacing the files (D182). Tests: two files that declare the same qualified name; an unsaved open diagram; an unparsed file
+- [x] 1.2 `insideOf(element)`: candidates with their kinds, own before the definition's; kind of a new diagram; nothing inside (D183). Tests: every row of the D183 tables
+- [x] 1.3 Path and parent as pure functions of the root, the remembered origin and `rootedAt` (D185, D186)
 
 ## 2. Inherited members in a new diagram (no `vscode` import)
 Files: `src/diagram/create.ts`, `src/diagram/inherited-view.test.ts`, `src/diagram/behavior.test.ts`
-- [ ] 2.1 Option `inherited` of `createDiagram` for General, Interconnection, Action Flow and State Transition Views (D183). Tests: usage with nothing of its own, with own members, with a redefinition, typed by a library definition; without the option the result is unchanged
+- [x] 2.1 Option `inherited` of `createDiagram` for General, Interconnection, Action Flow and State Transition Views (D183). Tests: usage with nothing of its own, with own members, with a redefinition, typed by a library definition; without the option the result is unchanged
 
 ## 3. Open Inside command (extension host)
 Files: `src/diagram/commands.ts`, `src/agent-tools/ui-support.ts` (`TREE_NODE_COMMANDS`), `package.json` (command, tree menu)

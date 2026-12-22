@@ -37,7 +37,7 @@ import { RustTreeProvider } from "./client/model-tree.js";
 import { RustModelTree, type TreeNodeDto } from "./client/model-requests.js";
 import { ServerPlanner } from "./client/plan-requests.js";
 import { runUiTool } from "./client/reverse-requests.js";
-import type { ServerToolReply } from "./client/tool-routing.js";
+import { refusePlan, type ServerToolReply, type SyncReport } from "./client/tool-routing.js";
 import { startRustClient, warnDeprecatedCore, type RustClient } from "./client/index.js";
 import { isDependencyUri } from "./client/project-options.js";
 import { ServerIndex } from "./client/server-index.js";
@@ -188,16 +188,21 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     documents: () => vscode.workspace.textDocuments.filter((d) => !d.isClosed && isSysmlFile(d)).map(openText),
     stat: async (p) => { try { const s = await statFile(p); return { mtimeMs: s.mtimeMs, ctimeMs: s.ctimeMs, size: s.size }; } catch { return undefined; } },
     readFile: async (p) => { try { return new TextDecoder("utf-8", { fatal: true }).decode(await readFileBytes(p)); } catch { return undefined; } },
+    hashFile: async (p) => { try { return createHash("sha256").update(await readFileBytes(p)).digest("hex"); } catch { return undefined; } },
     idle: () => edit.idle(),
     settle: () => serverIndex.settled(),
   });
   context.subscriptions.push(
     vscode.workspace.onDidOpenTextDocument((d) => { if (isSysmlFile(d)) void docSync.noteOpened(openText(d)); }),
-    vscode.workspace.onDidSaveTextDocument((d) => { if (isSysmlFile(d)) void docSync.noteSaved(openText(d)); }),
+    vscode.workspace.onDidSaveTextDocument((d) => { if (isSysmlFile(d)) { void docSync.noteSaved(openText(d)); void edit.followSavedText(uriKey(d.uri)).catch((e: unknown) => log.warn(`following a saved undo failed: ${String(e)}`)); } }),
     vscode.workspace.onDidChangeTextDocument((e) => { if (!e.document.isDirty && isSysmlFile(e.document)) void docSync.noteChanged(openText(e.document)); }),
     vscode.workspace.onDidCloseTextDocument((d) => docSync.noteClosed(d.uri.toString())),
   );
   vscode.workspace.textDocuments.filter(isSysmlFile).forEach((d) => void docSync.noteOpened(openText(d)));
+  const syncDocuments = async (): Promise<SyncReport> => {
+    const r = await docSync.sync();
+    return r.ok ? { conflicts: (r.conflicts ?? []).map((c) => ({ uri: uriKey(vscode.Uri.parse(c.uri)), name: c.path.replace(/\\/g, "/").split("/").pop() ?? c.path })), notComparable: r.notComparable ?? [] } : { refused: r.reason };
+  };
   // The agent channels (Language Model Tools and the MCP server, so the bridge too) send model tools to the server.
   agent.useServer({
       request: (p) => rustClient.requests.raw<ServerToolReply>("sysml/tool", p),
@@ -209,14 +214,16 @@ export function activate(context: vscode.ExtensionContext): TestApi {
       trusted: () => vscode.workspace.isTrusted,
       // Edits queued before (and the open diagrams they change) finish first; then the server must hold the editors' text.
       settled: async () => { await edit.idle(); await serverIndex.settled(); },
-      syncDocuments: async () => { const r = await docSync.sync(); return r.ok ? undefined : r.reason; },
+      syncDocuments,
       openDiagrams: () => { const s = diagramService.editorState(); return s.active ? [...s.open, s.active.path] : s.open; },
       openContents: () => diagrams.openContents(),
     });
   if (rustClient)
     rustClient.reverse = {
       // The same apply path as every model edit (`model/plan` plans included): staleness, new files, saved edit, diagrams.
-      applyPlan: async ({ plan }) => {
+      applyPlan: async ({ tool, plan }) => {
+        const refused = await refusePlan(tool, plan, syncDocuments);
+        if (refused) return { ok: false, reason: refused };
         const r = await edit.applyExternalPlan({ ...plan, ok: true });
         return r.ok ? { ok: true, ...(r.saveError?.unsaved.length ? { unsaved: r.saveError.unsaved } : {}) } : { ok: false, reason: r.reason };
       },

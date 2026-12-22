@@ -647,8 +647,93 @@ pub(super) struct AddedAll {
     pub added: Vec<String>,
 }
 
-/// `addElements`: add elements as the user does (inside the node of the owner on an
-/// interconnection view), each with the relationship lines around it whose ends are both drawn.
+/// The views whose nodes nest by ownership; a behaviour view lays out steps, states or lifelines.
+fn is_structure_view(doc: &Value) -> bool {
+    matches!(
+        doc["kind"].as_str(),
+        Some("general" | "interconnection" | "requirements")
+    )
+}
+
+/// How many owners an element has above it.
+fn depth_of(ctx: &ToolContext, n: N) -> usize {
+    let ws = &ctx.project.ws;
+    std::iter::successors(bm::owner_of(ctx.project, n), |&o| ws.owner(o)).count()
+}
+
+/// The node an element without a more specific place goes inside (#826): that of its nearest owner
+/// on the diagram, the root's frame included. A use case root is an oval, so nothing goes inside
+/// it. In a requirements view only packages hold nodes: a nested requirement is drawn beside its
+/// owner, with a line.
+fn nearest_owner_node(ctx: &ToolContext, doc: &Value, res: &Resolution, n: N) -> Option<String> {
+    let ws = &ctx.project.ws;
+    let kind = doc["kind"].as_str().unwrap_or_default();
+    if !is_structure_view(doc) {
+        return None;
+    }
+    let root = doc["root"].as_str();
+    std::iter::successors(bm::owner_of(ctx.project, n), |&o| ws.owner(o)).find_map(|o| {
+        let x = ws.el(o);
+        let package = is_package(&x.kind);
+        let oval_root = matches!(x.kind.as_str(), "use case" | "use case def")
+            && x.qualified_name.as_deref() == root;
+        if oval_root || (kind == "requirements" && !package) {
+            return None;
+        }
+        items(doc, "nodes")
+            .iter()
+            .find(|i| {
+                let shown = res.get(id_of(i)).copied().flatten();
+                // A package declared in several files is one node.
+                shown == Some(N::El(o))
+                    || (package
+                        && x.qualified_name.is_some()
+                        && shown.and_then(|s| qn_of(ctx, s)) == x.qualified_name.as_deref())
+            })
+            .map(|i| id_of(i).to_string())
+    })
+}
+
+/// The node a port sits on: its owner's, which is added (inside its own nearest shown owner) when
+/// it is not shown (#889). None for a port owned by a package or by library content.
+fn port_owner_node(
+    ctx: &ToolContext,
+    r: &Resolver,
+    uri: &str,
+    out: &mut AddedAll,
+    owner: Option<Eid>,
+) -> Result<Option<String>, String> {
+    let ws = &ctx.project.ws;
+    let Some(o) = owner.filter(|&o| {
+        !ws.is_library(o) && relation_of(ctx, N::El(o)).is_none() && !is_package(&ws.el(o).kind)
+    }) else {
+        return Ok(None);
+    };
+    let res = resolve_doc(ctx, uri, &out.doc);
+    let shown = items(&out.doc, "nodes")
+        .iter()
+        .find(|n| res.get(id_of(n)).copied().flatten() == Some(N::El(o)))
+        .map(|n| id_of(n).to_string());
+    if shown.is_some() {
+        return Ok(shown);
+    }
+    let mut parent = None;
+    if bm::kind(ctx.project, N::El(o)) == "port" {
+        parent = port_owner_node(ctx, r, uri, out, ws.owner(o))?;
+    }
+    if parent.is_none() {
+        parent = nearest_owner_node(ctx, &out.doc, &res, N::El(o));
+    }
+    let a = add_element(ctx, r, uri, &out.doc, N::El(o), parent.as_deref(), None)?;
+    out.doc = a.doc;
+    if let (true, Some(id)) = (a.added, &a.id) {
+        out.added.push(id.clone());
+    }
+    Ok(a.id)
+}
+
+/// `addElements`: add elements as the user does, each inside the node of its nearest shown owner
+/// (a port on its owner) and with the relationship lines around it whose ends are both drawn.
 pub(super) fn add_elements(
     ctx: &ToolContext,
     r: &Resolver,
@@ -662,7 +747,11 @@ pub(super) fn add_elements(
         ids: Vec::new(),
         added: Vec::new(),
     };
-    for &el in elements {
+    // Owners before what they own, so a nested element lands inside its owner's node whatever the
+    // order given (#826); lines last, when their ends are drawn.
+    let mut elements = elements.to_vec();
+    elements.sort_by_cached_key(|&n| (relation_of(ctx, n).is_some(), depth_of(ctx, n)));
+    for el in elements {
         if relation_of(ctx, el).is_some() {
             let a = add_element(ctx, r, uri, &out.doc, el, None, None)?;
             out.doc = a.doc;
@@ -711,6 +800,12 @@ pub(super) fn add_elements(
                 }
             }
         }
+        if parent.is_none() && bm::kind(p, el) == "port" && is_structure_view(&out.doc) {
+            parent = port_owner_node(ctx, r, uri, &mut out, el_owner)?;
+        }
+        if parent.is_none() {
+            parent = nearest_owner_node(ctx, &out.doc, &res0, el);
+        }
         let a = add_element(ctx, r, uri, &out.doc, el, parent.as_deref(), None)?;
         out.doc = a.doc;
         let Some(id) = a.id else { continue };
@@ -742,13 +837,15 @@ pub(super) fn add_elements(
                 owners.push(o);
             }
         }
+        // Lines do not change which nodes exist: resolve once for all of them.
+        let res1 = resolve_doc(ctx, uri, &out.doc);
         for o in owners {
             let Some(oe) = o.el() else { continue };
             for (cand, _) in owned(ctx, oe) {
                 if relation_of(ctx, cand).is_none() {
                     continue;
                 }
-                let e = add_element(ctx, r, uri, &out.doc, cand, None, None)?;
+                let e = add_element(ctx, r, uri, &out.doc, cand, None, Some(&res1))?;
                 out.doc = e.doc;
                 if let (true, Some(id)) = (e.added, e.id) {
                     out.added.push(id);
@@ -1272,7 +1369,10 @@ pub(super) fn view_model(ctx: &ToolContext, r: &Resolver, full: &Value, res: &Re
                 if USE_CASE_KINDS.contains(&k.as_str()) {
                     for m in p.ws.members(e) {
                         let mx = p.ws.el(m);
-                        if mx.kind != "actor" || !mx.is_usage || node_of.contains_key(&N::El(m)) {
+                        if (mx.kind != "actor" && mx.kind != "subject")
+                            || !mx.is_usage
+                            || node_of.contains_key(&N::El(m))
+                        {
                             continue;
                         }
                         for ty in &mx.type_names {
@@ -1298,11 +1398,15 @@ pub(super) fn view_model(ctx: &ToolContext, r: &Resolver, full: &Value, res: &Re
                             let first = flat.split('.').next().unwrap_or("");
                             targets.push(r.resolve(first, inc).map(N::El));
                         }
-                        targets.push(node_of.contains_key(&N::El(inc)).then_some(N::El(inc)));
-                        for t in targets.into_iter().flatten() {
-                            if let Some(tid) = node_of.get(&t).cloned() {
-                                add(&mut vm.edges, "include", id, &tid);
-                            }
+                        // One line per include: to the included use case when it is drawn, else to
+                        // the include usage's own node (#896).
+                        targets.push(Some(N::El(inc)));
+                        if let Some(tid) = targets
+                            .into_iter()
+                            .flatten()
+                            .find_map(|t| node_of.get(&t).cloned())
+                        {
+                            add(&mut vm.edges, "include", id, &tid);
                         }
                     }
                 }

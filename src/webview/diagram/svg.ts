@@ -12,7 +12,7 @@ import { HANDLES, handleBoxes } from "./interaction.js";
 import { laidOutLabel, labelHandleBoxes, LABEL_LINE, type LabelLayout } from "./labels.js";
 import { drawnCrossings, hopsEnabled, hopsOf, hoppedPath, type Crossing } from "./crossings.js";
 import { endOnSnap, hasFixedSnaps, middleSnap, planSnapSides, putEnd } from "./snap.js";
-import { contains, edgeRoute, generalizationTree, separateHeads, lengthenStubs, moveOffDividers, overlapsWith, runsOnTop, crowdsLabels, placeLabel, placeLabelNear, rectsOverlap, LABEL_REACH, labelPad, boxRouteDist, routeFits, routeThroughBox, separateChannels, spreadEnds, uncrossLegs, fanColumns, routeIntentFailures } from "./routing.js";
+import { clean, contains, edgeRoute, endsAlongSide, separateEndLegs, squareEnds, generalizationTree, separateHeads, lengthenStubs, moveOffDividers, overlapsWith, runsOnTop, crowdsLabels, placeLabel, placeLabelNear, rectsOverlap, labelOnRoute, LABEL_REACH, labelPad, boxRouteDist, routeFits, routeThroughBox, separateChannels, spreadEnds, uncrossLegs, fanColumns, routeIntentFailures } from "./routing.js";
 import { SETBACK, type IntentFailure } from "./routing-intents.js";
 import { SEQ_CTX_HEAD, sequenceContext, sequenceFrames } from "./sequence-layout.js";
 import { labelSize, loopSidesFor, planSelfLoops, type SelfLoop } from "./loops.js";
@@ -209,10 +209,36 @@ function drawSpecial(n: VmNode, b: Box, c: Content, o: SvgOptions, fill: Role, s
   }
 }
 
-function drawPortLabel(n: VmNode, b: Box, owner: Box, o: SvgOptions): string {
-  const left = b.x + b.w / 2 < owner.x + owner.w / 2;
-  const x = left ? b.x + b.w + 4 : b.x - 4;
-  return text(o, x, b.y + b.h / 2 + 3, n.inherited ? "^" + n.label : n.label, "small", "text", left ? "start" : "end");
+const PORT_LABEL_H = 12;
+export interface PortLabelPlace { x: number; y: number; anchor: "start" | "end"; box: Box }
+/**
+ * Where a port's or pin's label goes (issue 873): beside the port inside its owner, else outside it, else inside just above or below the
+ * port's height (off a line that runs straight in). A line through the label or any of `taken` (other nodes, the owner's text, labels)
+ * counts against a spot; the least covered one is used, the first of equals.
+ */
+export function portLabelPlace(b: Box, owner: Box, width: number, routes: readonly (readonly Pt[])[] = [], taken: readonly Box[] = []): PortLabelPlace {
+  const inLeft = b.x + b.w / 2 < owner.x + owner.w / 2;
+  const at = (toRight: boolean, dy = 0): PortLabelPlace => {
+    const x = toRight ? b.x + b.w + 4 : b.x - 4, y = b.y + b.h / 2 + 3 + dy;
+    return { x, y, anchor: toRight ? "start" : "end", box: { x: toRight ? x : x - width, y: y - 10, w: width, h: PORT_LABEL_H } };
+  };
+  const hits = (c: PortLabelPlace) => routes.filter((r) => labelOnRoute(c.box, r)).length + taken.filter((t) => rectsOverlap(c.box, t)).length;
+  let best: PortLabelPlace | undefined, least = Infinity;
+  for (const c of [at(inLeft), at(!inLeft), at(inLeft, -8), at(inLeft, 10)]) {
+    const n = hits(c);
+    if (n < least) { least = n; best = c; }
+    if (n === 0) break;
+  }
+  return best!;
+}
+
+/** The boxes of a node's left-aligned text rows (its description and compartments), which a pin's label must not overprint. */
+function rowBoxes(n: VmNode, b: Box, measure: Measure): Box[] {
+  if (n.shape === "usecase" || n.shape === "lifeline") return [];
+  return describeBox(n, measure).rows.filter((r) => !r.tab).map((r) => {
+    const w = measure(r.text, r.style), left = r.kind === "cline" || r.kind === "icline" || r.kind === "ctitle" || r.kind === "doc";
+    return { x: left ? b.x + PAD_LEFT : b.x + b.w / 2 - w / 2, y: b.y + r.y - 10, w, h: 13 };
+  });
 }
 
 /** Offsets a route by `n` fan steps: every segment moves sideways by the same amount; ends stay on their boxes and every segment stays orthogonal. */
@@ -520,7 +546,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   const okFor = (d: { ends: Box[] }) => {
     const [s, t] = d.ends as [Box, Box];
     const mine = allObstacles.filter((o) => !(contains(o, s) || contains(o, t) || contains(s, o) || contains(t, o)));
-    return (pts: Pt[]) => routeFits(pts, s, t) && !mine.some((o) => routeThroughBox(pts, o));
+    return (pts: Pt[]) => routeFits(pts, s, t) && !endsAlongSide(pts, s, t) && !mine.some((o) => routeThroughBox(pts, o));
   };
   const movable = drawn.filter((d) => !d.e.fixed && d.e.source !== d.e.target && !extras.overrides?.get(d.e.id)?.points);
   spreadEnds(movable.map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, locked: !!byId.get(d.e.source)?.attachedTo || !!byId.get(d.e.target)?.attachedTo || keptBases.has(d.e.id), ok: okFor(d) })));
@@ -574,7 +600,8 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     const dir = other.x + other.w / 2 >= wb.x + wb.w / 2 ? 1 : -1;
     const sx = dir > 0 ? wb.x + wb.w : wb.x, mx = sx + dir * 32;
     const rest = d.pts.slice(1);
-    const next = [{ x: sx, y }, { x: mx, y }, ...(Math.abs(rest[0]!.y - y) >= 1 ? [{ x: mx, y: rest[0]!.y }] : []), ...rest];
+    // Cleaned: the old route may run back over the new leg, which would leave a spur into empty space (issue 873).
+    const next = clean([{ x: sx, y }, { x: mx, y }, ...(Math.abs(rest[0]!.y - y) >= 1 ? [{ x: mx, y: rest[0]!.y }] : []), ...rest]);
     // A straight line ended on the other box's top or bottom: the new last leg must not run along that edge, it enters it square.
     const last = next[next.length - 1]!, prev = next[next.length - 2]!;
     const onEdge = Math.abs(last.y - other.y) < 1 || Math.abs(last.y - other.y - other.h) < 1;
@@ -605,6 +632,8 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
       if (okFor(d)(next)) d.pts.splice(0, d.pts.length, ...next);
     }
   }
+  // Rows that face each other at one height start their lines on top of each other: one bends before the other begins (issue 873).
+  separateEndLegs(movable.map((d) => ({ pts: d.pts, locked: d.e.style === "specialization" || !!d.e.points?.length, ok: okFor(d) })));
   // Specialisations into one parent share a trunk and one head (issue 258); a user's own route keeps out of the tree.
   const treeTails = new Set<string>();
   const treeHeads: { parent: string; end: Pt; join: Pt }[] = [];
@@ -637,6 +666,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
       if (okFor(d)(next)) d.pts.splice(0, d.pts.length, ...next);
     }
   }
+  squareEnds(movable.filter((d) => !treeTails.has(d.e.id)).map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, ok: okFor(d) })));
   for (const d of drawn) routes.set(d.e.id, d.pts);
   // Then the labels, which keep off every node, every other edge and every other label.
   const allNodes = [...order.map((n) => abs.get(n.id)!), ...vm.nodes.filter((n) => parentIds.has(n.id) && n.shape !== "port" && abs.has(n.id)).map((n) => headerBand(n))];
@@ -753,15 +783,29 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   const hops = hopsEnabled() && !extras.preview ? hopsOf(drawnCrossings(routes, drawn.map((d) => d.e.id)), routes, [...labels.values()]) : new Map<string, Crossing[]>();
   for (const d of drawn) out += drawEdge(d.e, d.pts, o, labels.get(d.e.id), labelLines.get(d.e.id) ?? [], selected.has(d.e.id), mergedInto.has(d.e.id), treeTails.has(d.e.id), branches.get(d.e.id), hops.get(d.e.id));
   for (const h of treeHeads) out += `<polygon data-tree-head="${esc(h.parent)}" pointer-events="none" points="${headPoints(h.end, h.join, 14, 7).map((p) => `${f(p.x)},${f(p.y)}`).join(" ")}"${paint(o, "bg", "edge")}/>`;
+  const portLabels: Box[] = [];
   for (const n of order) {
     if (n.shape !== "port") continue;
     const b = abs.get(n.id)!;
     out += drawNode(n, b, o, measure, selected.has(n.id));
-    const owner = n.attachedTo !== undefined && byId.has(n.attachedTo) ? abs.get(n.attachedTo) : undefined;
-    if (owner) out += drawPortLabel(n, b, owner, o);
+    const holder = n.attachedTo !== undefined ? byId.get(n.attachedTo) : undefined, owner = holder && abs.get(holder.id);
+    if (!holder || !owner) continue;
+    const label = n.inherited ? "^" + n.label : n.label;
+    // The nodes that hold the owner may be drawn over (their text and border may not); every other node, port and label may not.
+    const holders: VmNode[] = [holder];
+    for (let up = holder.parent; up !== undefined && holders.length < 100; ) { const p = byId.get(up); if (!p) break; holders.push(p); up = p.parent; }
+    const taken = [
+      ...order.filter((x) => x !== n && !holders.includes(x)).map((x) => abs.get(x.id)!),
+      ...holders.flatMap((x) => { const q = abs.get(x.id); return q ? rowBoxes(x, q, measure) : []; }),
+      ...holders.slice(1).flatMap((x) => { const q = abs.get(x.id); return q ? [{ x: q.x, y: q.y, w: 0, h: q.h }, { x: q.x + q.w, y: q.y, w: 0, h: q.h }] : []; }),
+      ...labels.values(), ...portLabels,
+    ];
+    const place = portLabelPlace(b, owner, measure(label, "small"), [...routes.values()], taken);
+    portLabels.push(place.box);
+    out += text(o, place.x, place.y, label, "small", "text", place.anchor);
   }
   for (const d of drawn) out += drawEdgeLabel(d.e, o, labels.get(d.e.id), labelLines.get(d.e.id) ?? [], d.pts);
-  const shapes = [...abs.values(), ...labels.values(), ...(seqCtx ? [{ x: seqCtx.x, y: seqCtx.y, w: seqCtx.w, h: seqCtx.h }] : [])];
+  const shapes = [...abs.values(), ...labels.values(), ...portLabels, ...(seqCtx ? [{ x: seqCtx.x, y: seqCtx.y, w: seqCtx.w, h: seqCtx.h }] : [])];
   if (vm.legend) {
     // Right of the drawing, level with its top; part of the content so exports carry it (D49).
     const b = boundsOf(shapes, 0);
