@@ -48,7 +48,7 @@ export interface LayoutOptions {
 /** What `sysml_build_diagrams` needs from the layer that owns the editor (D218). */
 export interface DiagramBuildHost {
   /** The file steps (create, add and remove nodes and lines, leave an unchanged diagram alone): the files to write and the diagrams that need a layout. */
-  plan(input: { paths?: string[]; force?: boolean; removeSurplus?: boolean; unsaved: string[] }): Promise<BuildPlan>;
+  plan(input: { paths?: string[]; force?: boolean; removeSurplus?: boolean; unsaved: string[]; /** The root of the project to build, when several are open. */ project?: string }): Promise<BuildPlan>;
   /** Runs `run` with a progress display that the user can cancel (`cancelled()`), and `report` for each diagram done. */
   withProgress<T>(run: (report: (done: number, total: number, path: string) => void, cancelled: () => boolean) => Promise<T>): Promise<T>;
 }

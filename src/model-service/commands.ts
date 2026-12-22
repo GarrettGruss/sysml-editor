@@ -99,7 +99,7 @@ export function registerModelCommands(deps: { reader: { ready: Promise<void>; in
       if (!dir) return void showInfo("Open a folder first.");
       const why = deps.blockedReason?.(uriKey(dir));
       if (why) return void showWarning(`New from Template: ${why}`);
-      const chosen = await deps.actions.chooseTemplate();
+      const chosen = await deps.actions.chooseTemplate(`${uriKey(dir)}/new.sysml`);
       if (!chosen) return;
       const uri = vscode.Uri.joinPath(dir, chosen.name);
       try {

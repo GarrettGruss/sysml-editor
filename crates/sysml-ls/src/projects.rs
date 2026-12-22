@@ -6,7 +6,7 @@
 //! with `sysml.toml`) and one shared model for the folders without a manifest (D243); without it
 //! there is one model for the whole workspace, as before.
 
-use std::collections::{BTreeSet, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
@@ -546,9 +546,49 @@ impl Server {
         }
     }
 
+    /// Give the arguments of a tool the editor runs the root of the project it is for (D244).
+    pub(crate) fn name_project(&self, mi: usize, args: &mut Value) {
+        if !self.tags_replies() {
+            return;
+        }
+        if let (Some(root), Value::Object(a)) = (&self.models[mi].root, args) {
+            a.insert("project".into(), root.to_string_lossy().into());
+        }
+    }
+
     /// Whether replies carry their project: only when several projects are open (D250).
     pub(crate) fn tags_replies(&self) -> bool {
         self.divided && self.counted().len() > 1
+    }
+
+    /// Say of a name that does not resolve that another open project has it (D243): without that, a
+    /// workspace that was one model before shows only that the name is gone.
+    pub(crate) fn name_other_projects(
+        &self,
+        key: &str,
+        diags: &mut [sysml_core::validate::Diagnostic],
+    ) {
+        if !self.divided {
+            return;
+        }
+        let mine = self.publisher(key);
+        for d in diags
+            .iter_mut()
+            .filter(|d| d.code == sysml_core::validate::UNRESOLVED_CODE)
+        {
+            let Some(name) = d.message.split('\'').nth(1) else {
+                continue;
+            };
+            let owners = self.owners_of_element(name);
+            let [other] = owners.as_slice() else { continue };
+            if *other == mine {
+                continue;
+            }
+            d.message.push_str(&format!(
+                " ({name} is in project {}, which is not a dependency of this one)",
+                self.project_label(*other)
+            ));
+        }
     }
 
     /// The files a call names, in `params` or in its `arguments`.
@@ -865,6 +905,105 @@ impl Server {
         self.models[mi].ids.keep(disk);
     }
 
+    /// The elements the file at `p` holds in model `mi`, each as its owners' names and its own.
+    fn names_in(&self, mi: usize, p: &Path) -> sysml_core::ids::Names {
+        let ws = &self.models[mi].engine.ws;
+        let key = url::Url::from_file_path(p)
+            .ok()
+            .and_then(|u| key_of_uri(u.as_str()));
+        let Some(slot) = key.and_then(|k| ws.slot_of(&k)) else {
+            return Default::default();
+        };
+        let els = &ws.tree(slot).elements;
+        (0..els.len())
+            .map(|i| {
+                let mut chain = Vec::new();
+                let mut at = Some(i);
+                while let Some(e) = at {
+                    chain.push(els[e].name.clone().unwrap_or_default());
+                    at = els[e].owner;
+                }
+                chain.reverse();
+                chain
+            })
+            .collect()
+    }
+
+    /// Without the option (or with no manifest): the ID files of the other projects of the
+    /// workspace are read too, so no element loses the ID the divided server gave it. Their paths
+    /// are stored as the one model stores them. The first folder's file wins for a file it has
+    /// entries for, completed with what the project's own file knows since (an element another
+    /// machine added or renamed); an ID already used is not taken twice (the later copy of a project
+    /// gets new ones, which stay in this model and are logged). Nothing is written to those files,
+    /// and nothing is read when there is only one project (the common case costs no file access).
+    pub(crate) fn adopt_other_projects_ids(&mut self, mi: usize) {
+        if self.divided || mi != 0 {
+            return;
+        }
+        let Some(first) = self.models[0].root.clone() else {
+            return;
+        };
+        let mut roots: Vec<PathBuf> = Vec::new();
+        for r in self
+            .roots
+            .iter()
+            .skip(1)
+            .chain(self.projects.iter().map(|p| &p.root))
+        {
+            if !same_path(r, &first) && !roots.iter().any(|x| same_path(x, r)) {
+                roots.push(r.clone());
+            }
+        }
+        let mut all = self.models[0].ids.sidecar().clone();
+        let mut duplicates = 0;
+        let mut found = false;
+        for root in roots {
+            let path = sysml_core::ids::Sidecar::path_for(&root);
+            if !path.is_file() {
+                continue;
+            }
+            let Ok((mut sc, _)) = sysml_core::ids::Sidecar::load(&path, &root) else {
+                continue;
+            };
+            let mut files: HashMap<String, (String, PathBuf)> = HashMap::new();
+            for e in sc.elements.values_mut() {
+                if !files.contains_key(&e.file) {
+                    let Some(p) = Self::stored_path(&e.file, &root) else {
+                        continue;
+                    };
+                    let f = self.stored_file(&p, &first);
+                    files.insert(e.file.clone(), (f, p));
+                }
+                e.file = files[&e.file].0.clone();
+            }
+            let have: HashSet<String> = all.elements.values().map(|e| e.file.clone()).collect();
+            for (file, p) in files.values() {
+                if have.contains(file) {
+                    let now = self.names_in(0, p);
+                    found |= !sysml_core::ids::complete(&mut all, file, &sc, file, &now).is_empty();
+                    continue;
+                }
+                for (id, e) in sc.elements.iter().filter(|(_, e)| &e.file == file) {
+                    if all.elements.contains_key(id) {
+                        duplicates += 1;
+                    } else {
+                        all.tombstones.remove(id);
+                        all.elements.insert(id.clone(), e.clone());
+                        found = true;
+                    }
+                }
+            }
+        }
+        if duplicates > 0 {
+            self.id_messages.push((4, format!(
+                "{duplicates} element IDs of another project are already used by an element of the first folder (a copy of a project): those elements get new IDs in this model; the ID files are not changed."
+            )));
+        }
+        if found {
+            self.models[0].ids = sysml_core::ids::IdTable::new(all);
+        }
+    }
+
     /// Divide an ID file that holds entries of other open projects among them (D245). Run before
     /// the ID files are loaded. A failure leaves the entries where they are; the next load tries again.
     /// Returns the entries that could not be written, by model, which that model uses all the same.
@@ -915,6 +1054,7 @@ impl Server {
             Some(Route {
                 target,
                 file: self.stored_file(&p, &others[target]),
+                now: self.names_in(o, &p),
             })
         };
         let out = migrate(&root, &others, &route, &mut |_: Step| false);
@@ -930,7 +1070,7 @@ impl Server {
                         ),
                     };
                     self.id_messages.push((3, format!(
-                        "Each project now keeps its element IDs in its own .sysml/ids.json. {} IDs were moved out of {file}.{kept} A copy of the old file is at {}.",
+                        "Each project now keeps its element IDs in its own .sysml/ids.json. {} IDs were moved out of {file}.{kept} A copy of the old file is at {}. To read all folders as one model again, turn off the setting sysml.project.separateModels; the IDs are kept.",
                         o.moved,
                         bak.display()
                     )));

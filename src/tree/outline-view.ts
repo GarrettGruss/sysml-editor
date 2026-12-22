@@ -163,7 +163,8 @@ export class DiagramOutlineProvider implements vscode.TreeDataProvider<Row>, vsc
     t.contextValue = item.kind === "line" ? "sysmlOutlineLine" : item.id === this.drawn?.context?.id ? "sysmlOutlineContext" : "sysmlOutlineNode";
     t.iconPath = new vscode.ThemeIcon(!item.resolved ? "warning" : item.kind === "node" ? "symbol-field" : "arrow-right");
     if (!item.resolved) t.description = "unresolved";
-    t.accessibilityInformation = { label: item.resolved ? item.label : `${item.label}, unresolved`, role: "treeitem" };
+    if (item.reason) t.tooltip = item.reason;
+    t.accessibilityInformation = { label: item.resolved ? item.label : `${item.label}, unresolved${item.reason ? `: ${item.reason}` : ""}`, role: "treeitem" };
     t.command = { command: ACTIVATE, title: "Select in Diagram", arguments: [row] };
     return t;
   }

@@ -11,13 +11,16 @@ import { VIEW_TYPE } from "./diagram-editor.js";
 
 const SHOW = "Show Failed", DETAILS = "Show Details", CREATE = "Create List";
 
-export function registerBuildCommand(agent: AgentIntegration, diagramUri: (path: string) => Promise<string>, cli: () => { command: string; folder: string } | undefined): vscode.Disposable {
+export function registerBuildCommand(agent: AgentIntegration, diagramUri: (path: string) => Promise<string>, cli: (project?: string) => { command: string; folder: string } | undefined, choose: () => Promise<{ project: string | undefined } | undefined>): vscode.Disposable {
   let channel: vscode.OutputChannel | undefined;
   const command = registerCommand("sysml.diagrams.build", async () => {
-    const r = await agent.call("sysml_build_diagrams", {});
+    // With several projects: that of the editor in use, else the one the user picks.
+    const at = await choose();
+    if (!at) return { ok: false, text: "cancelled" };
+    const r = await agent.call("sysml_build_diagrams", at.project === undefined ? {} : { project: at.project });
     if (r.isError) {
-      const at = r.text.includes("diagrams.toml not found") ? cli() : undefined;
-      if (at) void offerList(at);
+      const init = r.text.includes("diagrams.toml not found") ? cli(at.project) : undefined;
+      if (init) void offerList(init);
       else void showWarning(r.text);
       return { ok: false, text: r.text };
     }

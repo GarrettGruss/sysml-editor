@@ -19,7 +19,9 @@ describe("tool output schemas", () => {
     const validate = toolDefinitions.find((t) => t.name === "sysml_validate")!;
     expect(validateSchema({ problems: [] }, validate.outputSchema)).toEqual([]);
     expect(validateSchema({ problems: "none" }, validate.outputSchema)).not.toEqual([]);
-    expect(validateSchema({}, validate.outputSchema)).not.toEqual([]);
+    // The lists have no required field: with several projects the answer is `projects` instead.
+    expect(validateSchema({ projects: [{ result: {} }] }, validate.outputSchema)).not.toEqual([]);
+    expect(validateSchema({}, toolDefinitions.find((t) => t.name === "sysml_get_element")!.outputSchema)).not.toEqual([]);
   });
   it("the validator handles type unions and null", () => {
     const s = { type: ["object", "null"] as ("object" | "null")[] };

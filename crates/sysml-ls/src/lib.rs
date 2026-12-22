@@ -964,6 +964,7 @@ impl Server {
                 for (_, more) in undivided.extract_if(.., |u| u.0 == mi) {
                     s.models[mi].ids.keep(more);
                 }
+                s.adopt_other_projects_ids(mi);
             }
             s.models[mi].touch = s.owned_keys(mi).into_iter().collect();
         }
@@ -1855,6 +1856,7 @@ impl Server {
                 for (_, more) in pending.extract_if(.., |u| u.0 == mi) {
                     self.models[mi].ids.keep(more);
                 }
+                self.adopt_other_projects_ids(mi);
             }
             self.models[mi].touch = self.owned_keys(mi).into_iter().collect();
         }
@@ -3054,10 +3056,11 @@ impl Server {
                 results.extend(m.engine.diagnostics(own));
             }
         }
-        for (uri, diags) in results {
+        for (uri, mut diags) in results {
             if self.virtual_docs.contains(&uri) {
                 continue;
             }
+            self.name_other_projects(&uri, &mut diags);
             let diags: Vec<Diagnostic> = diags.into_iter().map(to_lsp).collect();
             let unchanged = match self.published.get(&uri) {
                 Some(prev) => *prev == diags,

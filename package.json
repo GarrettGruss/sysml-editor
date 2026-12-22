@@ -1435,6 +1435,11 @@
           "default": false,
           "description": "Ignore sysml.toml project manifests: every .sysml file in the workspace folders is indexed, as in a folder without a manifest. Changing it restarts the language server."
         },
+        "sysml.project.separateModels": {
+          "type": "boolean",
+          "default": true,
+          "description": "When two or more projects (folders with a sysml.toml) are open, keep a separate model for each: equal names do not clash, and a project sees another one only as a dependency in its sysml.toml. Turn it off to read all folders as one model, as before version 0.14.0. Changing it needs a window reload; element IDs are kept both ways."
+        },
         "sysml.diagram.imageTheme": {
           "type": "string",
           "enum": [
@@ -2168,6 +2173,10 @@
                 "minLength": 1
               },
               "description": "Set by the editor: the diagrams it holds with unsaved changes, which are left alone. Leave out."
+            },
+            "project": {
+              "type": "string",
+              "description": "Project root or name, if several are open."
             }
           },
           "additionalProperties": false

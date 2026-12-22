@@ -41,9 +41,9 @@ Each numbered group is one agent PR and names the files it touches. Do them in t
 - [x] 9.2 Requirements editor, DoDAF generation and their commands
 
 ## 10. Client: agent tools, and turning it on (`src/agent-tools/`, `src/mcp/`, `src/agent-integration.ts`, `src/client/tool-routing.ts`, `src/client/project-options.ts`, `crates/sysml-ls/src/lib.rs`)
-- [ ] 10.1 Agent tools and routing pass and return `project`; `sysml_get_editor_context` reports it
-- [ ] 10.2 The extension asks for several projects; the option `projects` is removed
+- [x] 10.1 Agent tools and routing pass and return `project`; `sysml_get_editor_context` reports it
+- [x] 10.2 The extension asks for several projects (setting `sysml.project.separateModels`); `SYSML_PROJECTS` is removed
 
 ## 11. Tests and docs (`test/integration/`, `README.md`, `src/skills/`, `CHANGELOG.md`)
-- [ ] 11.1 Integration test of a workspace with two projects of equal package names (CI runs it): tree, rename, diagram, agent call refused as ambiguous; and one of a rename that follows into a dependent, with undo
-- [ ] 11.2 README section on several projects, `src/skills/sysml-modeling/SKILL.md` (`project` argument) with `src/skills/bundle.generated.ts`, CHANGELOG entry with the change for a folder without a manifest beside a project (D243)
+- [x] 11.1 Integration test of a workspace with two projects of equal package names (CI runs it): tree, rename, diagram, agent call refused as ambiguous; and one of a rename that follows into a dependent, with undo
+- [x] 11.2 README section on several projects, `src/skills/sysml-modeling/SKILL.md` (`project` argument) with `src/skills/bundle.generated.ts`, CHANGELOG entry with the change for a folder without a manifest beside a project (D243)

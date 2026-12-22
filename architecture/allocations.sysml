@@ -2555,4 +2555,7 @@ package Allocations {
     allocation a_e_ahex6dpghzd2_7bb15830 {
         @Allocation { source = "e_ahex6dpghzd2"; target = "e_4k25jp7rb4e3"; targetPath = "src/tree/project-roots.ts"; targetSymbol = "src/tree/project-roots"; }
     }
+    allocation a_e_791n34yw77ef_603e1024 {
+        @Allocation { source = "e_791n34yw77ef"; target = "e_7aqkjzfkrf6w"; targetPath = "src/client/project-gate.ts"; targetSymbol = "src/client/project-gate"; }
+    }
 }
