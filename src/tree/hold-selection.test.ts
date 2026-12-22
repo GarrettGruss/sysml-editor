@@ -81,4 +81,36 @@ describe("holdSelection", () => {
     expect(s.now()).toBeLessThanOrEqual(10100);
     expect(s.reveals()).toBeLessThanOrEqual(34);
   });
+  it("refreshes once when reveals resolve without ever selecting, then reveals again", async () => {
+    let t = 0;
+    let stale = true;
+    let selected = false;
+    let recovers = 0;
+    const ok = await holdSelection({
+      cancelled: () => false, moved: () => false, canShow: () => true, changedAt: () => 0,
+      isSelected: () => selected,
+      reveal: async () => { if (!stale) selected = true; },
+      recover: () => { recovers++; stale = false; },
+      now: () => t, sleep: async (ms) => { t += ms; },
+    });
+    expect(ok).toBe(true);
+    expect(recovers).toBe(1);
+  });
+  it("does not refresh when the selection arrives, and never loops", async () => {
+    const a = sim({ dropFirst: 1, refreshUntil: 0 });
+    let recovers = 0;
+    expect(await holdSelection({ ...a.deps, recover: () => { recovers++; } })).toBe(true);
+    expect(recovers).toBe(0);
+    const b = sim({ dropFirst: 100000, refreshUntil: 0 });
+    expect(await holdSelection({ ...b.deps, recover: () => { recovers++; }, maxMs: 5000 })).toBe(false);
+    expect(recovers).toBe(1);
+  });
+  it("does not refresh after the user moved or the hold was cancelled", async () => {
+    const s = sim({ dropFirst: 100000, refreshUntil: 0 });
+    let recovers = 0;
+    const p = holdSelection({ ...s.deps, recover: () => { recovers++; }, maxMs: 5000 });
+    s.moveUser();
+    expect(await p).toBe(false);
+    expect(recovers).toBe(0);
+  });
 });
