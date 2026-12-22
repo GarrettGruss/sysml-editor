@@ -2499,11 +2499,11 @@ package PhysicalModel {
         }
     }
     part crates__sysml_ls__hub {
-        // hash: daf72fc541edb1fb
+        // hash: f9b27919f594f6bb
         @CodeRef { path = "crates/sysml-ls/src/hub.rs"; symbol = "crates::sysml-ls::hub"; 'language' = "rust"; }
     }
     part crates__sysml_ls {
-        // hash: 0238e64515e53ad7
+        // hash: 3978c8db4702374d
         @CodeRef { path = "crates/sysml-ls/src/lib.rs"; symbol = "crates::sysml-ls"; 'language' = "rust"; }
         action contained {
             // hash: 21d977eb6999a037
@@ -2535,12 +2535,16 @@ package PhysicalModel {
         }
     }
     part crates__sysml_ls__plan {
-        // hash: bf78bfea7cd514ee
+        // hash: 617c6eecf6b163ab
         @CodeRef { path = "crates/sysml-ls/src/plan.rs"; symbol = "crates::sysml-ls::plan"; 'language' = "rust"; }
         action ts_plan {
             // hash: c7b7d7a700aaa820
             @CodeRef { path = "crates/sysml-ls/src/plan.rs"; symbol = "crates::sysml-ls::plan::ts_plan"; 'language' = "rust"; }
         }
+    }
+    part crates__sysml_ls__projects {
+        // hash: b98c46707e7f991c
+        @CodeRef { path = "crates/sysml-ls/src/projects.rs"; symbol = "crates::sysml-ls::projects"; 'language' = "rust"; }
     }
     part crates__sysml_ls__socket {
         // hash: 650500eebf682f6d
@@ -8630,6 +8634,10 @@ package PhysicalModel {
     dependency import_crates__sysml_ls__plan_to_crates__sysml_core__workspace from crates__sysml_ls__plan to crates__sysml_core__workspace;
     /* import edge */
     dependency import_crates__sysml_ls__plan_to_crates__sysml_ls from crates__sysml_ls__plan to crates__sysml_ls;
+    /* import edge */
+    dependency import_crates__sysml_ls__projects_to_crates__sysml_core__engine from crates__sysml_ls__projects to crates__sysml_core__engine;
+    /* import edge */
+    dependency import_crates__sysml_ls__projects_to_crates__sysml_core__ids from crates__sysml_ls__projects to crates__sysml_core__ids;
     /* import edge */
     dependency import_crates__sysml_ls_to_crates__sysml_core from crates__sysml_ls to crates__sysml_core;
     /* import edge */
