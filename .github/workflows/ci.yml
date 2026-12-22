@@ -132,9 +132,10 @@ jobs:
       - name: No reference to the removed TypeScript core (#514)
         # Exclusions: openspec/changes (plans and decisions record the removal), docs/gallery (frozen snapshots),
         # CHANGELOG* (release history), crates (Rust modules src/edit and the Rust ModelIndex), architecture (the
-        # logical model names the Rust ModelIndex component), this file (it holds the pattern).
+        # logical model names the Rust ModelIndex component), test/benchmark JSON (lists elements of that model), this
+        # file (it holds the pattern).
         run: |
-          if git grep -nE "(^|[^a-z/-])src/(parser|edit|workspace)/|ModelIndex|TypeScript core" -- . ':!openspec/changes' ':!docs/gallery' ':!CHANGELOG*' ':!crates' ':!architecture' ':!.github/workflows/ci.yml'; then
+          if git grep -nE "(^|[^a-z/-])src/(parser|edit|workspace)/|ModelIndex|TypeScript core" -- . ':!openspec/changes' ':!docs/gallery' ':!CHANGELOG*' ':!crates' ':!architecture' ':!test/benchmark/**/*.json' ':!.github/workflows/ci.yml'; then
             echo "References to the removed TypeScript core found"; exit 1
           fi
       - run: npm run build
