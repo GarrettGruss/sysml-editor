@@ -185,6 +185,9 @@ package Allocations {
     allocation a_e_2jzmfeg9mjdy_ed3defb4 {
         @Allocation { source = "e_2jzmfeg9mjdy"; target = "e_4p5xc65db7e1"; targetPath = "src/diagram/diagram-index.ts"; targetSymbol = "src/diagram/diagram-index"; }
     }
+    allocation a_e_2jzmfeg9mjdy_1a69b454 {
+        @Allocation { source = "e_2jzmfeg9mjdy"; target = "e_c8hj7kngacp2"; targetPath = "src/diagram/inside.ts"; targetSymbol = "src/diagram/inside"; }
+    }
     allocation a_e_2jzmfeg9mjdy_d69f578e {
         @Allocation { source = "e_2jzmfeg9mjdy"; target = "e_ehc2tsh9w5t5"; targetPath = "src/diagram/shown-in.ts"; targetSymbol = "src/diagram/shown-in"; }
     }
@@ -599,7 +602,7 @@ package Allocations {
     allocation a_e_78m97vga0xha_57019d4c {
         @Allocation { source = "e_78m97vga0xha"; target = "e_hp9r4ad2ayhb"; targetPath = "crates/sysml-core/src/tools/diagram_model.rs"; targetSymbol = "crates::sysml-core::tools::diagram_model"; }
     }
-    allocation a_e_791n34yw77ef_syncdocs {
+    allocation a_e_791n34yw77ef_fc1af07e {
         @Allocation { source = "e_791n34yw77ef"; targetGlob = "src/client/sync-open-documents**"; }
     }
     allocation a_e_791n34yw77ef_95f2e2b0 {

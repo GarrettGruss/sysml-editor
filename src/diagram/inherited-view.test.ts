@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { createDiagram } from "./create.js";
 import { modelOf } from "../../test/support/model.js";
 import type { ServerIndex } from "../client/server-index.js";
 import type { DiagramDocument } from "../shared/diagram-format.js";
@@ -93,5 +94,68 @@ describe("elements in documents that cannot be edited", () => {
     expect(n.props?.locked).toBe("readonly");
     expect(n.props?.lockedReason).toMatch(/excluded/);
     expect(buildViewModel(doc, resolveDiagram(doc, ix), ix).nodes[0]!.props?.locked).toBeUndefined();
+  });
+});
+
+describe("createDiagram with the inherited option (D183)", () => {
+  const SRC = `package M {
+  part def CallHandling {
+    part queue;
+    part recorder;
+    connection audio connect queue to recorder;
+    action def Flow;
+  }
+  part calls : CallHandling;
+  part own : CallHandling { part extra; }
+  part redef : CallHandling { part queue; }
+  action def Chain { action a; action b; first a then b; }
+  action doIt : Chain;
+  state def S { state idle; state busy; transition t first idle then busy; }
+  state st : S;
+  part lib : ScalarValues::Real;
+}`;
+  const make = async (root: string, kind: Parameters<typeof createDiagram>[2], inherited?: boolean) => {
+    const ix = await modelOf({ ["file:///w/m.sysml"]: SRC });
+    const doc = createDiagram(ix, root, kind, inherited ? { inherited } : {});
+    const vmodel = buildViewModel(doc, resolveDiagram(doc, ix), ix);
+    return { doc, vmodel };
+  };
+  const refs = (d: DiagramDocument) => d.nodes.map((n) => n.ref);
+
+  it("a usage with nothing of its own shows the inherited parts as inherited nodes and the line between them", async () => {
+    const { doc, vmodel } = await make("M::calls", "interconnection", true);
+    expect(refs(doc)).toEqual(expect.arrayContaining(["M::calls", "M::CallHandling::queue", "M::CallHandling::recorder"]));
+    expect(doc.edges).toHaveLength(1);
+    expect(vmodel.nodes.filter((n) => n.inherited).map((n) => n.id).length).toBe(2);
+  });
+  it("own members stand beside the inherited ones", async () => {
+    const { doc } = await make("M::own", "interconnection", true);
+    expect(refs(doc)).toEqual(expect.arrayContaining(["M::own::extra", "M::CallHandling::queue"]));
+  });
+  it("a redefinition hides the inherited member of that name", async () => {
+    const { doc } = await make("M::redef", "general", true);
+    expect(refs(doc)).toContain("M::redef::queue");
+    expect(refs(doc)).not.toContain("M::CallHandling::queue");
+    expect(refs(doc)).toContain("M::CallHandling::recorder");
+  });
+  it("members inherited from a library definition are left out", async () => {
+    const { doc } = await make("M::lib", "general", true);
+    expect(refs(doc)).toEqual(["M::lib"]);
+  });
+  it("an Action Flow View of a usage shows the inherited steps and the succession", async () => {
+    const { doc } = await make("M::doIt", "actionFlow", true);
+    expect(refs(doc)).toEqual(expect.arrayContaining(["M::Chain::a", "M::Chain::b"]));
+    expect(doc.edges.length).toBeGreaterThanOrEqual(1);
+  });
+  it("a State Transition View of a usage shows the inherited states and the transition", async () => {
+    const { doc } = await make("M::st", "stateTransition", true);
+    expect(refs(doc)).toEqual(expect.arrayContaining(["M::S::idle", "M::S::busy"]));
+    expect(doc.edges.length).toBeGreaterThanOrEqual(1);
+  });
+  it("without the option the result is unchanged", async () => {
+    const plain = await make("M::calls", "interconnection");
+    expect(refs(plain.doc)).toEqual(["M::calls"]);
+    const off = await make("M::doIt", "actionFlow");
+    expect(refs(off.doc).some((r) => r!.startsWith("M::Chain"))).toBe(false);
   });
 });

@@ -5,7 +5,8 @@
 import type { Element } from "../shared/model/types.js";
 import type { ModelReader } from "../shared/model/reader.js";
 import { parseDiagram, type DiagramDocument } from "../shared/diagram-format.js";
-import { resolveDiagram, type SourceMapper } from "./resolve.js";
+import type { DiagramKind } from "../shared/diagram-format.js";
+import { resolveDiagram, resolveReference, type SourceMapper } from "./resolve.js";
 import type { DiagramEntry } from "./shown-in.js";
 
 export interface DiagramHit {
@@ -13,6 +14,13 @@ export interface DiagramHit {
   uri: string;
   /** The node (or edge) that shows the element. */
   itemId: string;
+}
+
+/** A diagram whose root is a given element. */
+export interface RootedDiagram {
+  /** URI string of the diagram file (or of the unsaved document). */
+  uri: string;
+  kind: DiagramKind;
 }
 
 export class DiagramFileIndex {
@@ -111,6 +119,25 @@ export class DiagramFileIndex {
       const res = resolveDiagram(doc, index, { sourceOf: sourceOf(uri) });
       const hit = doc.nodes.find((n) => res.get(n.id) === element);
       if (hit) out.push({ uri, itemId: hit.id });
+    }
+    return out;
+  }
+
+  /**
+   * The diagrams whose root resolves to `element` (D182), sorted by URI. The root is resolved the way nodes are, with the diagram's
+   * own `sources`, because several files may declare the same qualified name. `overrides` hold the content of open diagrams, unsaved
+   * ones included; they replace the file of the same URI. A file that does not parse, or whose root does not resolve, is no candidate.
+   */
+  rootedAt(element: Element, index: ModelReader, sourceOf: (diagramUri: string) => SourceMapper, overrides: ReadonlyMap<string, DiagramDocument> = new Map()): RootedDiagram[] {
+    const out: RootedDiagram[] = [];
+    this.settle();
+    const name = element.name;
+    const uris = new Set([...this.docs.keys(), ...overrides.keys()]);
+    for (const uri of [...uris].sort()) {
+      const doc = overrides.get(uri) ?? this.docs.get(uri);
+      // Cheap narrowing before resolving: the root's text names the element.
+      if (!doc || (name !== undefined && !doc.root.includes(name))) continue;
+      if (resolveReference({ ref: doc.root }, doc, index, { sourceOf: sourceOf(uri) }) === element) out.push({ uri, kind: doc.kind });
     }
     return out;
   }
