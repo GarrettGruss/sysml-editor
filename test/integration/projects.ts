@@ -89,7 +89,7 @@ export async function run(): Promise<void> {
   await api.diagram.intent(uri("lib/d.sysmld"), { kind: "deleteFromModel", ids: ["n1"] });
   await until("the confirmation", () => asked.length === 1);
   assert.match(asked[0]!, /Other projects use it: app \(1 use/);
-  assert.ok(!asked[0]!.includes("other"), `the copy is not counted: ${asked[0]}`);
+  assert.ok(!/\bother \(\d/.test(asked[0]!), `the copy (the project "other") is not counted: ${asked[0]}`);
   assert.strictEqual(disk("lib/lib.sysml"), start.lib, "declined: nothing is deleted");
   answer = true;
   await api.diagram.intent(uri("lib/d.sysmld"), { kind: "deleteFromModel", ids: ["n1"] });
