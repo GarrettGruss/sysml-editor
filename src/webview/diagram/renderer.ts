@@ -4,7 +4,7 @@
  * with the interaction logic in `interaction.ts` and the drawing in `svg.ts`.
  */
 import { barProblems, type BarResult } from "./bar.js";
-import type { VisibilityCommand } from "../../ui-gestures.js";
+import type { GroupCommand, VisibilityCommand } from "../../ui-gestures.js";
 import { ELEMENT_MIME, draggedOf, type ConnectRelation, type DiagramEdit, type Dragged, type EdgePatch, type DiagramMetrics, type IntentFailureReport, type AlignCommand, type ModelIntent, type NodeCommand, type PngTheme, type RelationRow, type TestGesture } from "../../diagram/protocol.js";
 import type { ViewModel, VmNode } from "../../diagram/view-model.js";
 import { CULL_MIN_NODES, culledIds } from "./cull.js";
@@ -34,12 +34,14 @@ import { buildScene } from "./scene.js";
 import { looksLikeShorthand, parseShorthand } from "../../shared/shorthand-parse.js";
 import { arrowPan, wheelFactor } from "./view-input.js";
 import { announcer } from "../shared/announce.js";
+import { clearDetail, drawDetail, fullName, isLowDetail, zoomBucket } from "./zoom-detail.js";
+import { applyFocusClasses, focusKept } from "./focus.js";
 import { MODE_NAMES, describeOffset, edgeName, keySays, modeHint, nodeName, toggleAnnouncement, type ModeKind } from "../../diagram/spoken.js";
 import { lastNames } from "../../shared/model/names.js";
 import { itemAnnouncement, selectionAnnouncement, selectionChange } from "./names.js";
 import { acrossStep, arrowStep, movedSegment, pickStep, placeSpot, toggled } from "./key-modes.js";
 import { keyAction } from "./keymap.js";
-import { freeArea, panToReveal, type Rect } from "./reveal.js";
+import { fitIn, freeArea, panToReveal, type Rect } from "./reveal.js";
 import { refusal, Tools, type FramePart, type Suggestion, type Tool } from "./tools.js";
 import { DARK_PALETTE, LIGHT_PALETTE, applyNodeStyles, buildSvg, edgeHandlesSvg, esc, contextHighlightSvg, highlightSvg, overlaySvg, wrapStandalone } from "./svg.js";
 
@@ -67,7 +69,7 @@ export interface RendererCallbacks {
   /** The node or edge id under the pointer; undefined when it left the diagram. Called only on a change. */
   onHover(id: string | undefined): void;
   onRelink(id: string): void;
-  onNodeCommand(command: NodeCommand, id: string | undefined, ids: string[]): void;
+  onNodeCommand(command: NodeCommand, id: string | undefined, ids: string[], arg?: unknown): void;
   onDrop(names: Dragged[], at?: { x: number; y: number }): void;
   onModel(intent: ModelIntent): void;
   suggest(id: string, query: string): Promise<Suggestion[]>;
@@ -94,7 +96,7 @@ export class SvgRenderer implements DiagramRenderer {
   private scene: Scene;
   private preview?: Map<string, Box>;
   private band?: Box;
-  private drawn = { routes: new Map<string, Pt[]>(), labels: new Map<string, Box>(), labelLines: new Map<string, string[]>(), laidOut: new Set<string>(), hitRoutes: new Map<string, Pt[]>(), intentFailures: [] as { edge: string; failed: { intent: string; shortfall: number }[] }[] };
+  private drawn = { routes: new Map<string, Pt[]>(), labels: new Map<string, Box>(), labelLines: new Map<string, string[]>(), laidOut: new Set<string>(), hitRoutes: new Map<string, Pt[]>(), intentFailures: [] as { edge: string; failed: { intent: string; shortfall: number }[] }[], bounds: undefined as Box | undefined };
   /** A route or label gesture in progress, and what it draws instead of the stored layout. */
   private rg?: LineGesture;
   /** Alt is held: a dragged line end is not snapped to a snap point of a rectangle (D146). */
@@ -148,6 +150,8 @@ export class SvgRenderer implements DiagramRenderer {
   private lasso?: { pts: Pt[]; add: boolean; baseNodes: string[]; baseEdges: string[] };
   /** The view is still the automatic fit of the first open: a resize fits again, the first pan or zoom by the user ends it. */
   private autoFit = false;
+  /** Zooming out stops here: 10%, or the zoom at which a very large drawing fits. */
+  private minZoom = 0.1;
   /** Routes released by the user and drawn until the host confirms; a drawing that differs from them counts as a stale draw (a test measure). */
   private readonly pendingRoutes = new Map<string, Pt[]>();
   private staleDraws = 0;
@@ -207,7 +211,7 @@ export class SvgRenderer implements DiagramRenderer {
     };
     this.ia = new Interaction(ihost);
     this.scene = this.ia.scene;
-    this.tools = new Tools(host, { onModel: (i) => cb.onModel(i), suggest: (id, q) => cb.suggest(id, q), chooseTool: (t) => { const was = this.tool; this.setTool(t); if (t) this.sayTool(); else if (was) this.say(keySays.toolOff(this.toolName(was))); }, toggleDescriptions: (show) => cb.onEdit({ kind: "style", descriptions: show }), toggleLegend: (show) => cb.onEdit({ kind: "style", legend: show }), toggleContainment: (show) => cb.onEdit({ kind: "style", containment: show }), toggleQuickHandles: (show) => cb.onEdit({ kind: "style", quickHandles: show }), toggleSequenceContext: (show) => cb.onEdit({ kind: "style", sequenceContext: show }), toggleSwimlanes: (show) => cb.onEdit({ kind: "style", swimlanes: show }), onFrameText: (part, text) => cb.onEdit({ kind: "frameText", part, text }), onRelation: (row) => cb.onRelation(row) });
+    this.tools = new Tools(host, { onModel: (i) => cb.onModel(i), suggest: (id, q) => cb.suggest(id, q), chooseTool: (t) => { const was = this.tool; this.setTool(t); if (t) this.sayTool(); else if (was) this.say(keySays.toolOff(this.toolName(was))); }, toggleDescriptions: (show) => cb.onEdit({ kind: "style", descriptions: show }), toggleLegend: (show) => cb.onEdit({ kind: "style", legend: show }), toggleContainment: (show) => cb.onEdit({ kind: "style", containment: show }), toggleQuickHandles: (show) => cb.onEdit({ kind: "style", quickHandles: show }), toggleSequenceContext: (show) => cb.onEdit({ kind: "style", sequenceContext: show }), toggleSwimlanes: (show) => cb.onEdit({ kind: "style", swimlanes: show }), onFrameText: (part, text) => cb.onEdit({ kind: "frameText", part, text }), onStrategy: (strategy) => cb.onNodeCommand("setLayoutStrategy", undefined, [], { strategy }), onGroup: (command, ids, arg) => cb.onNodeCommand(command, ids[0], [...ids], arg), onRelation: (row) => cb.onRelation(row) });
     this.wire();
   }
 
@@ -291,9 +295,9 @@ export class SvgRenderer implements DiagramRenderer {
     return m;
   }
 
-  private viewMetrics(): Pick<Metrics, "view" | "canvas" | "highlights" | "culled" | "staleDraws" | "focusOutline" | "nodeFills"> {
+  private viewMetrics(): Pick<Metrics, "view" | "canvas" | "freeCanvas" | "highlights" | "culled" | "staleDraws" | "focusOutline" | "nodeFills"> {
     return {
-      view: { ...this.view }, canvas: this.canvasSize(), highlights: this.world.querySelectorAll("[data-highlight]").length, culled: this.hiddenNodes.size, staleDraws: this.staleDraws,
+      view: { ...this.view }, freeCanvas: { left: this.freeRect().left, right: this.freeRect().right }, canvas: this.canvasSize(), highlights: this.world.querySelectorAll("[data-highlight]").length, culled: this.hiddenNodes.size, staleDraws: this.staleDraws,
       focusOutline: document.activeElement === this.svg && getComputedStyle(this.svg).outlineStyle !== "none",
       nodeFills: this.nodeFills(),
     };
@@ -353,8 +357,8 @@ export class SvgRenderer implements DiagramRenderer {
     }
     this.built = plain ? { vm: this.vm, rel: this.rel, routes: this.layoutRoutes } : undefined;
     const rel = this.currentRel();
-    const r = buildSvg(this.vm, rel, this.measure, {}, { routes: this.layoutRoutes, selected: this.selectedSet(), overrides: this.overrides, ...(this.preview ? { preview: true } : {}) });
-    this.drawn = { routes: r.routes, labels: r.labels, labelLines: r.labelLines, laidOut: r.laidOut, hitRoutes: r.hitRoutes, intentFailures: r.intentFailures };
+    const r = buildSvg(this.vm, rel, this.measure, { screen: true }, { routes: this.layoutRoutes, selected: this.selectedSet(), overrides: this.overrides, ...(this.preview ? { preview: true } : {}) });
+    this.drawn = { routes: r.routes, labels: r.labels, labelLines: r.labelLines, laidOut: r.laidOut, hitRoutes: r.hitRoutes, intentFailures: r.intentFailures, bounds: r.bounds };
     this.countStale(r.routes);
     this.world.innerHTML = r.content;
     this.markFramePart();
@@ -362,8 +366,90 @@ export class SvgRenderer implements DiagramRenderer {
     applyNodeStyles(this.world, document.body.className.includes("vscode-high-contrast"));
     this.nodeEls = undefined;
     this.hiddenNodes = new Set();
+    this.zdBucket = NaN;
+    this.focusSig = undefined;
     this.applyView();
     this.repaintOverlay();
+  }
+
+  // ---- view only: less detail when zoomed out (#883) and focus on the selected element (#884) ----------------------------
+  // Both are classes on the root and on the drawn elements: nothing is stored, laid out, saved or exported, and neither takes part in undo.
+
+  private zdOn = true;
+  private zdLow = false;
+  private zdBucket = NaN;
+  private zdTip?: HTMLDivElement;
+  private focusOn = false;
+  private focusSig: string | undefined;
+
+  get zoomDetail(): boolean { return this.zdOn; }
+  get focusSelected(): boolean { return this.focusOn; }
+  /** Whether the diagram is drawn with less detail now (it is zoomed out far enough). */
+  get lowDetail(): boolean { return this.zdLow; }
+
+  setZoomDetail(on: boolean): void { this.zdOn = on; this.zdBucket = NaN; this.updateDetail(); }
+  setFocusSelected(on: boolean): void { this.focusOn = on; this.focusSig = undefined; this.applyFocus(); }
+
+  private updateDetail(): void {
+    const low = this.zdOn && this.vm !== undefined && isLowDetail(this.view.k, this.zdLow);
+    if (low !== this.zdLow) { this.zdLow = low; this.svg.classList.toggle("zd-low", low); this.zdBucket = NaN; if (!low) { clearDetail(this.world); this.repaintOverlay(); } }
+    if (low && this.vm) {
+      const b = zoomBucket(this.view.k);
+      if (b !== this.zdBucket) {
+        this.zdBucket = b;
+        drawDetail(this.world, this.vm, absoluteBoxes(this.vm, this.currentRel()), this.view.k, this.measure, { marked: this.markerIds });
+        applyNodeStyles(this.world, document.body.className.includes("vscode-high-contrast"));
+      }
+    }
+    this.placeDetailTip();
+  }
+
+  /** The full name of the one selected or keyboard-current node, beside it, while its name is cut or still small (the pointer's tooltip is the node's own title). */
+  private placeDetailTip(): void {
+    const ids = this.zdLow ? this.focusIds() : undefined, id = ids?.size === 1 ? [...ids][0] : undefined;
+    const n = id !== undefined ? this.vm?.nodes.find((x) => x.id === id) : undefined, b = n && this.screenBox(n.id);
+    const { w, h } = b ? this.canvasSize() : { w: 0, h: 0 };
+    const g = b && this.nodeElement(n!.id);
+    // A name that is drawn whole and readable needs no second one; off the canvas there is nothing to stand beside.
+    if (!n || !b || !g || (g.hasAttribute("data-zd-on") && !g.querySelector(":scope > .zd-name")) || b.right < 0 || b.bottom < 0 || b.left > w || b.top > h) { if (this.zdTip) this.zdTip.hidden = true; return; }
+    if (!this.zdTip) {
+      this.zdTip = document.createElement("div");
+      this.zdTip.className = "zd-tip";
+      this.zdTip.setAttribute("role", "tooltip");
+      this.zdTip.setAttribute("aria-hidden", "true");
+      document.body.append(this.zdTip);
+    }
+    const c = this.svg.getBoundingClientRect();
+    this.zdTip.textContent = fullName(n);
+    this.zdTip.hidden = false;
+    this.zdTip.style.left = `${Math.max(4, c.left + b.left)}px`;
+    this.zdTip.style.top = `${Math.min(window.innerHeight - 24, c.top + b.bottom + 4)}px`;
+  }
+
+  private nodeElement(id: string): Element | null { return this.world.querySelector(`g[data-node="${CSS.escape(id)}"]`); }
+
+  /** The items the focus follows: the keyboard's current item while browsing with Tab, else the selected nodes and lines. */
+  private focusIds(): Set<string> {
+    return this.browse ? new Set([this.browse.cur]) : this.selectedSet();
+  }
+
+  private viewOptionMetrics(): NonNullable<Metrics["viewOptions"]> {
+    const shown = (sel: string) => [...this.world.querySelectorAll(sel)].filter((e) => getComputedStyle(e).display !== "none").length;
+    return {
+      zoomDetail: this.zdOn, lowDetail: this.zdLow, bigNames: shown(".zd-big"), detailHidden: this.world.querySelectorAll('[data-zd="d"], [data-edge-label]').length - shown('[data-zd="d"], [data-edge-label]'),
+      focus: this.focusOn, kept: this.world.querySelectorAll(".fc-keep").length, dimmed: this.world.querySelectorAll(".fc-dim").length,
+    };
+  }
+
+  private applyFocus(): void {
+    if (!this.vm) return;
+    const ids = this.focusOn ? this.focusIds() : new Set<string>();
+    const sig = this.focusOn ? [...ids].sort().join("\u0001") : "";
+    if (sig === this.focusSig) return;
+    this.focusSig = sig;
+    const kept = this.focusOn ? focusKept(this.vm, ids) : undefined;
+    this.svg.classList.toggle("focus-on", kept !== undefined);
+    applyFocusClasses(this.world, kept);
   }
 
   // ---- the frame title, legend and banner (#790) ----------------------------------------------
@@ -967,6 +1053,8 @@ export class SvgRenderer implements DiagramRenderer {
       else { g.removeAttribute("data-selected"); g.removeAttribute("aria-current"); }
     }
     this.markLines();
+    this.applyFocus();
+    this.placeDetailTip();
   }
 
   /** DOM only (exports are built from the view model): each line says what it is (D194). Done when the drawing is rebuilt. */
@@ -1043,6 +1131,7 @@ export class SvgRenderer implements DiagramRenderer {
   private makeRoom(g: SVGGElement, id: string, has: boolean): void {
     const box = this.scene.get(id)?.abs, key = has ? String(pinShift(this.view.k)) : null;
     if (!box || g.getAttribute("data-marker-room") === key) return;
+    if (this.zdLow && key !== null) return; // these texts are not shown now; `updateDetail` comes back here when they are
     for (const t of g.querySelectorAll<SVGTextElement>(":scope > text[data-moved]")) { t.removeAttribute("transform"); t.removeAttribute("data-moved"); }
     if (key === null) { g.removeAttribute("data-marker-room"); return; }
     const m = markerRect({ x: 0, y: 0, w: box.w, h: box.h }, this.view.k), left = g.querySelector(":scope > g[data-icon]") ? 18 : 1;
@@ -1065,6 +1154,9 @@ export class SvgRenderer implements DiagramRenderer {
     this.markerK = this.view.k;
     this.canGoUp = canGoUp;
     this.repaintOverlay();
+    // The large names keep clear of the markers.
+    this.zdBucket = NaN;
+    this.updateDetail();
   }
 
   /** The single selected node (not a line, frame part or row), or undefined. */
@@ -1153,13 +1245,24 @@ export class SvgRenderer implements DiagramRenderer {
     // The context box of a Sequence View is larger than its lifelines: its header, which selects it, must be in view (#833).
     const ctx = this.contextBox();
     const abs = [...boxes.values(), ...this.drawn.labels.values(), ...(ctx ? [ctx] : [])];
-    const { w, h } = this.canvasSize();
     if (!abs.length) return;
-    const b = boundsOf(abs);
-    const k = Math.min(1, (w - 40) / b.w, (h - 40) / b.h);
-    this.setView({ k, x: (w - b.w * k) / 2 - b.x * k, y: (h - b.h * k) / 2 - b.y * k });
+    // What is drawn round the nodes counts too: lane headers, the frame, the legend, and lines that go round.
+    if (this.drawn.bounds) abs.push(this.drawn.bounds);
+    for (const r of this.drawn.routes.values()) for (const p of r) abs.push({ ...p, w: 0, h: 0 });
+    const v = fitIn(boundsOf(abs), this.fitRect());
+    this.minZoom = Math.min(0.1, v.k);
+    this.setView(v);
     this.cb.onView(this.getView());
   }
+
+  /** Where a fitted drawing goes: the part of the canvas that no panel covers (D196), below the toolbar. */
+  private fitRect(): Rect {
+    const free = this.freeRect(), bar = document.querySelector(".toolbar")?.getBoundingClientRect(), top = bar ? bar.bottom - this.svg.getBoundingClientRect().top : 0;
+    return top > 0 && top < (free.bottom - free.top) / 3 ? { ...free, top } : free;
+  }
+
+  /** A panel was shown, hidden or resized: a drawing that is still fitted is fitted again. */
+  panelsChanged(): void { if (this.autoFit) this.fit(); }
 
   /** Fit the first time the diagram is opened, and again while the canvas is still getting its size, until the user pans or zooms. */
   fitOnOpen(): void {
@@ -1177,7 +1280,7 @@ export class SvgRenderer implements DiagramRenderer {
 
   private zoomAt(mx: number, my: number, factor: number): void {
     this.autoFit = false;
-    const k = Math.min(4, Math.max(0.1, this.view.k * factor));
+    const k = Math.min(4, Math.max(this.minZoom, this.view.k * factor));
     const s = k / this.view.k;
     this.view = { k, x: mx - (mx - this.view.x) * s, y: my - (my - this.view.y) * s };
     this.applyView();
@@ -1193,6 +1296,7 @@ export class SvgRenderer implements DiagramRenderer {
     // From 100% zoom markers keep their screen size: draw them again when the zoom changed.
     if (this.markerIds.size && this.markerK !== k) { this.markerK = k; this.repaintOverlay(); }
     this.cull();
+    this.updateDetail();
     this.placeEditor();
   }
 
@@ -1667,6 +1771,7 @@ export class SvgRenderer implements DiagramRenderer {
         const k = e.key.toLowerCase();
         if (k === "c" && this.ia.selection.length) { this.cb.onNodeCommand("copy", undefined, [...this.ia.selection]); e.preventDefault(); return; }
         if (k === "v") { this.cb.onNodeCommand("paste", undefined, []); e.preventDefault(); return; }
+        if (k === "g") { this.cb.onNodeCommand(e.shiftKey ? "ungroup" : "groupLayout", undefined, [...this.ia.selection]); e.preventDefault(); e.stopPropagation(); return; }
         if (k === "d" && this.ia.selection.length) { this.cb.onModel({ kind: "duplicate", ids: [...this.ia.selection] }); e.preventDefault(); return; }
       }
       // With nothing selected the arrow keys pan the view; with a selection they nudge it (below). Not while a text field has focus.
@@ -2153,6 +2258,21 @@ export class SvgRenderer implements DiagramRenderer {
     return out;
   }
 
+  /** The layout group items of a node menu (add-layout-groups D217): Group for Layout needs two nodes, the others need a group. */
+  private groupItems(id: string, sel: readonly string[]): { label: string; action: MenuAction; key?: string }[] {
+    const vm = this.vm;
+    if (!vm || vm.kind === "sequence" || vm.swimlanes) return [];
+    const ids = sel.includes(id) ? sel : [id];
+    const groups = vm.groups ?? [];
+    const ctrl = /Mac/.test(navigator.platform) ? "Cmd" : "Ctrl";
+    const inGroup = ids.some((i) => groups.some((g) => g.members.includes(i)));
+    return [
+      ...(ids.length > 1 ? [{ label: "Group for Layout", action: "groupLayout" as const, key: `${ctrl}+G` }] : []),
+      ...(groups.length ? [{ label: "Add to Group\u2026", action: "addToGroup" as const }] : []),
+      ...(inGroup ? [{ label: "Remove from Group", action: "removeFromGroup" as const }, { label: "Ungroup", action: "ungroup" as const, key: `${ctrl}+Shift+G` }, { label: "Rename Group\u2026", action: "renameGroup" as const }, { label: "Set Group Layout\u2026", action: "setGroupLayout" as const }] : []),
+    ];
+  }
+
   private openMenu(id: string, cx?: number, cy?: number): void {
     const n = this.vm?.nodes.find((x) => x.id === id);
     if (!n) return;
@@ -2174,6 +2294,7 @@ export class SvgRenderer implements DiagramRenderer {
       ...(n.resolved && FREE_DIAGRAMS.has(this.vm!.kind) ? [{ label: "Show/Hide Parts and Ports\u2026", action: "showHideMembers" as const }, { label: "Display Related Elements\u2026", action: "displayRelated" as const }] : []),
       ...(n.resolved ? (n.compartmentTitles ?? []) : []).map((t) => ({ label: compartmentLabel(t, !(n.hiddenCompartments ?? []).includes(t)), action: `compartment:${t}` as const, checked: !(n.hiddenCompartments ?? []).includes(t) })),
       ...(relatePair(sel, id, (x) => this.vm?.nodes.find((v) => v.id === x)?.resolved === true) ? [{ label: "Create Relationship\u2026", action: "relate" as const }] : []),
+      ...this.groupItems(id, sel),
       ...(several ? ALIGN_ITEMS.filter((a) => sel.length >= 3 || !a.action.startsWith("distribute")) : []),
       ...(n.resolved ? [{ label: "Copy", action: "copy" as const }] : []),
       ...(editable ? [{ label: "Duplicate", action: "duplicate" as const }] : []),
@@ -2259,7 +2380,7 @@ export class SvgRenderer implements DiagramRenderer {
       if (pair) this.cb.onModel({ kind: "relate", ...pair });
       return;
     }
-    if (action === "showHideMembers" || action === "displayRelated" || action === "copy" || action === "paste" || action === "nodeStyle" || VISIBILITY.has(action)) {
+    if (action === "showHideMembers" || action === "displayRelated" || action === "copy" || action === "paste" || action === "nodeStyle" || VISIBILITY.has(action) || GROUPING.has(action)) {
       this.cb.onNodeCommand(action as NodeCommand, id, this.ia.selection.includes(id) ? [...this.ia.selection] : [id]);
       return;
     }
@@ -3358,7 +3479,7 @@ export class SvgRenderer implements DiagramRenderer {
       nodes, edges, overlaps: countOverlaps(vm, abs), overflows, outsideParent: countOutsideParent(vm, abs), nodesOverCompartments: countOverCompartments(vm, abs, this.measure),
       ...checkEdges(vm, abs, this.drawn.routes, this.drawn.labels, this.drawn.laidOut),
       selected, selectedLines: [...this.lassoEdges], menu: [...document.querySelectorAll(".ctx-menu button")].map((b) => b.textContent ?? ""), selectedNamed: named, handles: this.overlay.querySelectorAll("[data-handle]").length, routeHandles: this.overlay.querySelectorAll("[data-route-handle]").length, labelHandles: this.overlay.querySelectorAll("[data-label-handle]").length, inheritedNodes: this.world.querySelectorAll('g[data-inherited="true"]').length,
-      focusable: this.svg.tabIndex >= 0, zoom: this.view.k, ...this.viewMetrics(), ...this.tools.state(), ...this.connectMetrics(), inlineEditor: this.editor !== undefined, ...this.inlineMetrics(), snap: this.ia.snapping, helperLines: this.ia.helperLines, guides: this.overlay.querySelectorAll("[data-guide]").length, ...this.dropMetrics(), descriptions: this.vm?.descriptions !== false, ...(this.vm?.legend ? { legend: legendEntries(this.vm).nodes.map((n) => n.label).concat(legendEntries(this.vm).edges.map((e) => e.label)) } : {}), theme: themeOf(),
+      focusable: this.svg.tabIndex >= 0, zoom: this.view.k, viewOptions: this.viewOptionMetrics(), ...this.viewMetrics(), ...this.tools.state(), ...this.connectMetrics(), inlineEditor: this.editor !== undefined, ...this.inlineMetrics(), snap: this.ia.snapping, helperLines: this.ia.helperLines, guides: this.overlay.querySelectorAll("[data-guide]").length, ...this.dropMetrics(), descriptions: this.vm?.descriptions !== false, ...(this.vm?.legend ? { legend: legendEntries(this.vm).nodes.map((n) => n.label).concat(legendEntries(this.vm).edges.map((e) => e.label)) } : {}), theme: themeOf(),
     };
   }
 
@@ -3448,6 +3569,7 @@ const ALIGN_BY_COMMAND: Record<AlignCommand, { align?: AlignMode; distribute?: D
   arrangeRow: { arrange: "row" }, arrangeColumn: { arrange: "column" }, arrangeGrid: { arrange: "grid" },
   sameWidth: { size: "width" }, sameHeight: { size: "height" }, sameSize: { size: "both" },
 };
+const GROUPING: ReadonlySet<string> = new Set<GroupCommand>(["groupLayout", "addToGroup", "removeFromGroup", "ungroup", "renameGroup", "setGroupLayout", "setLayoutStrategy"]);
 const VISIBILITY: ReadonlySet<string> = new Set<VisibilityCommand>(["hide", "fade", "unfade", "pin", "unpin", "showHidden", "hideContent", "showValuedContent", "resetContent", "filter", "expose", "displayPaths", "toggleIcons", "toggleInherited", "selectSameKind", "selectSameOwner"]);
 
 const ALIGN_ITEMS: { label: string; action: AlignCommand }[] = [

@@ -24,15 +24,23 @@ Diagram files SHALL be UTF-8 JSON with a declared format `version`, deterministi
 - **THEN** the file bytes are unchanged
 
 ### Requirement: Linking to model elements
-Each diagram file SHALL declare its linked context (a root element, by qualified name, and the `.sysml` file(s) it belongs to). Each diagram node and edge SHALL reference its SysML element by fully qualified name when the element has a name. Elements without a name, such as `connect`, `bind`, and `satisfy` statements, SHALL be referenced by a structural locator: the owner's qualified name, the element kind, and its endpoints.
+Each diagram file SHALL declare its linked context, and each node and edge SHALL reference its SysML element by stable ID with a qualified-name hint. Version 1 files that use qualified names or structural locators SHALL still open and SHALL be converted when the user saves the diagram.
 
 #### Scenario: Reference by qualified name
-- **WHEN** a diagram shows `part engine` owned by `Vehicle` in package `VehicleModel`
-- **THEN** the node references `VehicleModel::Vehicle::engine`
+- **WHEN** a diagram shows `part engine` owned by `Vehicle`
+- **THEN** the node stores the element's stable ID and the hint `VehicleModel::Vehicle::engine`
+
+#### Scenario: Survives rename
+- **WHEN** `engine` is renamed in the text
+- **THEN** the node still resolves and the hint is updated on the next save
+
+#### Scenario: Migrating version 1
+- **WHEN** a version 1 diagram is opened and then saved
+- **THEN** a `.sysmld.v1.bak` copy is written and the file holds version 2 with IDs
 
 #### Scenario: Unnamed connection
-- **WHEN** a diagram shows `connect engine.drive to transmission.input;` owned by `Vehicle`
-- **THEN** the edge references owner `VehicleModel::Vehicle`, kind connection, and the two endpoints, and still resolves after unrelated statements are added to `Vehicle`
+- **WHEN** a diagram shows a `connect` statement
+- **THEN** the edge stores the connection's stable ID and still resolves after unrelated statements are added
 
 ### Requirement: Unresolved references
 When a diagram reference cannot be resolved to a model element (e.g. the element was deleted or renamed by an external text edit), the diagram SHALL keep the stored view state, render the item as an "unresolved" placeholder, and offer to remove it or re-link it to an existing element. Unresolved items SHALL NOT be silently dropped from the file.

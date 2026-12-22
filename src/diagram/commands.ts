@@ -449,6 +449,15 @@ export function registerDiagramCommands(deps: DiagramCommandDeps): vscode.Dispos
     registerCommand("sysml.diagram.toggleHelperLines", () => {
       if (!deps.diagrams.runCommand(active(), "toggleHelperLines")) void showInfo("Open a diagram first.");
     }),
+    registerCommand("sysml.diagram.toggleFocus", () => {
+      if (!deps.diagrams.runCommand(active(), "toggleFocus")) void showInfo("Open a diagram first.");
+    }),
+    registerCommand("sysml.diagram.toggleZoomDetail", () => {
+      if (!deps.diagrams.runCommand(active(), "toggleZoomDetail")) void showInfo("Open a diagram first.");
+    }),
+    vscode.workspace.onDidChangeConfiguration((e) => {
+      if (e.affectsConfiguration("sysml.diagram.zoomDetail") || e.affectsConfiguration("sysml.diagram.focusSelected")) deps.diagrams.sendViewSettings();
+    }),
     registerCommand("sysml.diagram.togglePalette", () => {
       if (!deps.diagrams.runCommand(active(), "togglePalette")) void showInfo("Open a diagram first.");
     }),
@@ -522,6 +531,13 @@ const NODE_COMMANDS: readonly (readonly [string, NodeCommand])[] = [
   ["selectSameOwner", "selectSameOwner"],
   ["copyNodes", "copy"],
   ["pasteNodes", "paste"],
+  ["groupForLayout", "groupLayout"],
+  ["addToGroup", "addToGroup"],
+  ["removeFromGroup", "removeFromGroup"],
+  ["ungroup", "ungroup"],
+  ["renameGroup", "renameGroup"],
+  ["setGroupLayout", "setGroupLayout"],
+  ["setLayoutStrategy", "setLayoutStrategy"],
 ];
 
 const ALIGN_COMMANDS: readonly (readonly [string, AlignCommand])[] = [

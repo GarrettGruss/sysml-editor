@@ -30,6 +30,7 @@ export const KEYMAP: readonly KeyRow[] = [
   { keys: "Enter", does: "One node selected: Open Inside. Palette tool active: place the element in the selected container or the diagram. Connection tool active: choose the source, then the target", status: "new" },
   { keys: "Shift+Enter", does: "Go Up", status: "new" },
   { keys: "Shift+F10, Menu key", does: "Context menu of the selected node or line; with several selected, of the first one", action: "menu", status: "new" },
+  { keys: "Ctrl/Cmd+G, Ctrl/Cmd+Shift+G", does: "Group the selected nodes for layout in a row in the order selected, dissolve their group; Properties changes the title, arrangement and order. The canvas keeps these keys: VS Code's Go to Line (Ctrl+G) works in text editors and wherever the canvas has no focus", status: "new" },
   { keys: "Ctrl/Cmd+C, V, D", does: "Copy, paste, duplicate", status: "existing" },
   { keys: "Ctrl/Cmd+F", does: "Find; from anywhere in the page except a text field", status: "existing" },
   { keys: "Alt+Arrow, Alt+Shift+Arrow", does: "Create the successor, open the picker", status: "existing" },

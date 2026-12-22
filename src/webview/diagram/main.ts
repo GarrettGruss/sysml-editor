@@ -8,6 +8,7 @@ import type { ViewModel } from "../../diagram/view-model.js";
 import { FONT_FAMILY, FONT_SIZE, SMALL_SIZE, type Measure, type TextStyle } from "./geometry.js";
 import { layoutDiagram, type ElkLike } from "./layout.js";
 import { wholeLayout } from "./auto-layout.js";
+import { placeGroups } from "./group-placement.js";
 import { drawnSelectionEdges } from "./drawn-routes.js";
 import { layoutSelection } from "./selection-layout.js";
 import { showMenu } from "./menu.js";
@@ -26,7 +27,7 @@ interface VsCodeApi {
   setState(s: PanelState): void;
 }
 /** What the panel keeps with the open diagram view: the pan and zoom, the snap and helper-line toggles (D111) and the visibility and width of the palette and Properties (D199). */
-interface PanelState extends PanelView { view?: View; snap?: boolean; helpers?: boolean; hops?: boolean }
+interface PanelState extends PanelView { view?: View; snap?: boolean; helpers?: boolean; hops?: boolean; zoomDetail?: boolean; focus?: boolean }
 declare function acquireVsCodeApi(): VsCodeApi;
 
 const vscode = acquireVsCodeApi();
@@ -109,7 +110,7 @@ const renderer = new SvgRenderer(document.body, measure, {
   },
   onHover: (id) => hoverReport(id),
   onRelink: (id) => post({ type: "relink", id }),
-  onNodeCommand: (command, id, ids) => post({ type: "nodeCommand", command, ...(id !== undefined ? { id } : {}), ids }),
+  onNodeCommand: (command, id, ids, arg) => post({ type: "nodeCommand", command, ...(id !== undefined ? { id } : {}), ids, ...(arg !== undefined ? { arg } : {}) }),
   onDrop: (names, at) => post({ type: "dropElements", names, ...(at ? { x: at.x, y: at.y } : {}) }),
   onModel: (intent) => post({ type: "model", intent, ...(generation !== undefined ? { generation } : {}) }),
   suggest: (id, query) => new Promise((resolve) => {
@@ -168,6 +169,7 @@ const panels = new Panels({ palette: renderer.tools.palette, props: renderer.too
     for (const [side, b] of panelButtons) b.setAttribute("aria-pressed", String(!panels.hidden(side)));
     renderer.tools.dockNotice();
     refreshEmpty();
+    renderer.panelsChanged();
   },
   focusCanvas: () => renderer.svg.focus({ preventScroll: true }),
 });
@@ -277,6 +279,25 @@ async function autoLayout(whole = false, keepPlaced = false, turn = false): Prom
   sendEdit({ kind: "autoLayout", boxes, edges, bar: { ...bar, strategy, candidates }, ...(direction ? { direction } : {}), replaced: vm.nodes.filter((n) => n.placed && !keep.has(n.id)).map((n) => n.id) }, gen, whole);
 }
 
+/** A change of the layout groups (D217): only the changed groups are laid out, where they stand (`group-placement.ts`), sent with the groups as one edit. */
+async function layoutGroups(m: Extract<HostToWebview, { type: "layoutGroups" }>): Promise<void> {
+  const vm = current;
+  if (!vm) return;
+  const gen = generation;
+  const { groups: _old, ...rest } = vm;
+  const next: ViewModel = { ...rest, ...(m.groups?.length ? { groups: m.groups } : {}) };
+  // The arrangement of the whole diagram was chosen: everything but pinned nodes is laid out, as the toolbar's Auto-layout does.
+  if (m.label === "Set Layout Strategy") {
+    const { layoutStrategy: _s, ...plain } = next;
+    const keep = new Set(vm.nodes.filter((n) => n.pinned && lastBoxes.has(n.id)).map((n) => n.id));
+    const { boxes, edges, direction } = await wholeLayout({ ...plain, ...(m.strategy ? { layoutStrategy: m.strategy } : {}) }, lastBoxes, keep, elk, measure);
+    sendEdit({ kind: "groups", label: m.label, groups: m.groups, strategy: m.strategy ?? null, boxes, edges, ...(direction ? { direction } : {}), replaced: vm.nodes.filter((n) => n.placed && !keep.has(n.id)).map((n) => n.id) }, gen);
+    return;
+  }
+  const { boxes, edges, replaced } = await placeGroups(vm.groups, next, lastBoxes, elk, measure);
+  sendEdit({ kind: "groups", label: m.label, groups: m.groups, ...(m.strategy !== undefined ? { strategy: m.strategy } : {}), boxes, edges, replaced }, gen);
+}
+
 function toolbar(): void {
   const bar = document.createElement("div");
   bar.className = "toolbar";
@@ -361,13 +382,16 @@ function toolbar(): void {
 function viewMenu(bar: HTMLElement): void {
   const r = bar.querySelector<HTMLElement>('button[aria-label^="View options"]')?.getBoundingClientRect();
   const vm = current;
-  const items: { label: string; action: VisibilityCommand | "toggleHops" | "toggleSwimlanes" | "togglePalette" | "toggleProperties"; checked?: boolean }[] = [
+  const items: { label: string; action: VisibilityCommand | "setLayoutStrategy" | "toggleHops" | "toggleSwimlanes" | "toggleZoomDetail" | "toggleFocus" | "togglePalette" | "toggleProperties"; checked?: boolean }[] = [
     { label: "Palette", action: "togglePalette", checked: !panels.hidden("palette") },
     { label: "Properties", action: "toggleProperties", checked: !panels.hidden("props") },
     { label: "Icons", action: "toggleIcons", checked: vm?.icons === true },
     ...(vm?.kind === "actionFlow" ? [{ label: "Swimlanes", action: "toggleSwimlanes" as const, checked: vm.swimlanes === true }] : []),
     { label: "Line hops", action: "toggleHops", checked: hopsEnabled() },
+    { label: "Less detail when zoomed out", action: "toggleZoomDetail", checked: renderer.zoomDetail },
+    { label: "Focus on Selected Element", action: "toggleFocus", checked: renderer.focusSelected },
     { label: "Inherited Members", action: "toggleInherited", checked: vm?.hideInherited !== true },
+    ...(vm?.kind !== "sequence" ? [{ label: "Set Layout Strategy\u2026", action: "setLayoutStrategy" as const }] : []),
     { label: "Filter\u2026", action: "filter" },
     { label: "Expose Package\u2026", action: "expose" },
     { label: vm?.hiddenCount ? `Show Hidden Nodes (${vm.hiddenCount})` : "Show Hidden Nodes", action: "showHidden" },
@@ -375,11 +399,29 @@ function viewMenu(bar: HTMLElement): void {
   showMenu(document.body, r?.left ?? 0, (r?.bottom ?? 0) + 2, items, (a) => {
     // View state of this webview, kept with the view and never with the model or the diagram file (D147).
     if (a === "togglePalette" || a === "toggleProperties") { panels.toggle(a === "togglePalette" ? "palette" : "props"); renderer.svg.focus({ preventScroll: true }); return; }
+    if (a === "toggleZoomDetail") { setZoomDetail(!renderer.zoomDetail); return; }
+    if (a === "toggleFocus") { setFocus(!renderer.focusSelected); return; }
     if (a === "toggleHops") { setHopsEnabled(!hopsEnabled()); vscode.setState({ ...vscode.getState(), hops: hopsEnabled() }); renderer.redraw(); return; }
     if (a === "toggleSwimlanes") { sendEdit({ kind: "style", swimlanes: vm?.swimlanes !== true }); return; }
     post({ type: "nodeCommand", command: a, ids: [...renderer.ia.selection] });
   }, () => renderer.svg.focus({ preventScroll: true }));
 }
+/** The defaults of the settings `sysml.diagram.zoomDetail` and `sysml.diagram.focusSelected`; the choice made in this view (kept with it) wins. */
+const viewDefaults = { zoomDetail: true, focus: false };
+function setZoomDetail(on: boolean): void {
+  renderer.setZoomDetail(on);
+  vscode.setState({ ...vscode.getState(), zoomDetail: on });
+  live.say(on ? "Less detail when zoomed out on" : "Less detail when zoomed out off");
+  renderer.svg.focus({ preventScroll: true });
+}
+function setFocus(on: boolean): void {
+  renderer.setFocusSelected(on);
+  vscode.setState({ ...vscode.getState(), focus: on });
+  live.say(on ? "Focus on selected element on" : "Focus on selected element off");
+  renderer.svg.focus({ preventScroll: true });
+}
+renderer.setZoomDetail(saved?.zoomDetail ?? viewDefaults.zoomDetail);
+renderer.setFocusSelected(saved?.focus ?? viewDefaults.focus);
 setHopsEnabled(saved?.hops !== false);
 renderer.setSnap(saved?.snap !== false);
 renderer.setHelperLines(saved?.helpers === true);
@@ -511,6 +553,12 @@ window.addEventListener("message", (ev: MessageEvent<HostToWebview>) => {
     case "render":
       queue = queue.then(() => render(m.viewModel, m.generation)).catch(fail);
       break;
+    case "viewSettings":
+      viewDefaults.zoomDetail = m.zoomDetail;
+      viewDefaults.focus = m.focusSelected;
+      if (vscode.getState()?.zoomDetail === undefined) renderer.setZoomDetail(m.zoomDetail);
+      if (vscode.getState()?.focus === undefined) renderer.setFocusSelected(m.focusSelected);
+      break;
     case "panels":
       panels.adopt(m.view);
       break;
@@ -531,6 +579,9 @@ window.addEventListener("message", (ev: MessageEvent<HostToWebview>) => {
         .then(async () => post(m.svg === true ? { type: "pngResult", requestId: m.requestId, base64: "", svg: renderer.toSvgString(m.theme) } : { type: "pngResult", requestId: m.requestId, base64: await exportPng(m.theme, m.maxWidth, m.panels === true) }))
         .catch((e) => post({ type: "pngResult", requestId: m.requestId, base64: "", error: e instanceof Error ? e.message : String(e) }));
       break;
+    case "layoutGroups":
+      queue = queue.then(() => layoutGroups(m)).catch(fail);
+      break;
     case "resetHover":
       renderer.resetHover();
       break;
@@ -544,6 +595,8 @@ window.addEventListener("message", (ev: MessageEvent<HostToWebview>) => {
         else if (m.name === "togglePalette") panels.toggle("palette");
         else if (m.name === "toggleProperties") panels.toggle("props");
         else if (m.name === "showShortcuts") openShortcuts();
+        else if (m.name === "toggleFocus") setFocus(!renderer.focusSelected);
+        else if (m.name === "toggleZoomDetail") setZoomDetail(!renderer.zoomDetail);
         else if (m.name === "toggleSnap") toggleButton("snap");
         else if (m.name === "toggleHelperLines") toggleButton("helpers");
         else renderer.align(m.name);

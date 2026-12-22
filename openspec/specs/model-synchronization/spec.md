@@ -138,3 +138,17 @@ The editor SHALL stay usable on a generated model of about 10 MB and 150,000 ele
 #### Scenario: Many diagrams
 - **WHEN** 2,000 diagram files are listed
 - **THEN** listing completes without parsing each file
+
+### Requirement: Deprecated core setting
+The `sysml.core` setting SHALL be accepted without an effect: the Rust server is the only core, and any other value SHALL be ignored with a warning in the log.
+
+#### Scenario: Old value in the settings
+- **WHEN** a workspace still sets `sysml.core` to `typescript`
+- **THEN** the extension uses the Rust server and logs that the value is ignored
+
+### Requirement: Edits flow through the server
+A GUI edit SHALL be planned by the server as text edits, applied by the client as one undoable step and saved at once, after which tree and diagram refresh from the re-parsed text.
+
+#### Scenario: Diagram edit
+- **WHEN** the user adds a part in a diagram
+- **THEN** one text edit is applied, one undo reverts it and the tree shows the new part

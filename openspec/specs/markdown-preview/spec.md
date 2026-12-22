@@ -1,7 +1,7 @@
 # markdown-preview Specification
 
 ## Purpose
-TBD - created by archiving change add-syson-parity. Update Purpose after archive.
+Diagrams in the Markdown preview: linked diagram blocks and inline error display.
 
 ## Requirements
 
