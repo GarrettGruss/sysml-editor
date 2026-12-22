@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { quickBarItems } from "../../diagram/palette.js";
 import type { ViewModel, VmNode } from "../../diagram/view-model.js";
-import { endProblem, freeRoute, facingSide, ghostRoute, handleBoxesOf, handleOwner, handleRelation, hasHandles, inHandleZone, sideAt, sidePoint } from "./connect.js";
+import { endProblem, freeRoute, facingSide, ghostRoute, handleBoxesOf, handleOwner, handleRelation, hasHandles, inHandleZone, lineRelation, sideAt, sidePoint } from "./connect.js";
 import { isOrthogonal } from "./routing.js";
 
 const node = (id: string, shape: VmNode["shape"], extra: Partial<VmNode> = {}): VmNode => ({ id, shape, label: id, resolved: true, ...extra });
@@ -32,6 +32,13 @@ describe("what may be connected", () => {
     const m = vm("actionFlow", [node("f", "fork"), node("p", "usage")]);
     expect(endProblem(m, "flow", "p", "f")).toMatch(/features, not control nodes/);
     expect(endProblem(m, "flow", "f", "p")).toBeUndefined();
+  });
+  test("the end of a succession flow moves by the rules of a flow (#1009)", () => {
+    const m = vm("actionFlow", [node("a", "action"), node("f", "fork"), node("s", "start")]);
+    expect(endProblem(m, lineRelation("succession-flow"), "a", "f")).toMatch(/features, not control nodes/);
+    expect(endProblem(m, lineRelation("succession-flow"), "a", "s")).toMatch(/features, not control nodes/);
+    expect(endProblem(m, lineRelation("succession-flow"), "f", "a")).toBeUndefined();
+    expect(lineRelation("succession")).toBe("succession");
   });
   test("successions accept control nodes and refuse start as a target and themselves", () => {
     const m = vm("actionFlow", [node("a", "action"), node("f", "fork"), node("s", "start")]);

@@ -114,6 +114,13 @@ pub(crate) fn name_of(p: &Project, n: N) -> Option<&str> {
     n.el().and_then(|e| p.el(e).name.as_deref())
 }
 
+/// The kinds of usage that perform actions: the performer of a lane (view-model.ts `performerOf`).
+pub(crate) fn is_performer_kind(kind: &str) -> bool {
+    ["part", "item", "actor", "occurrence", "individual"]
+        .iter()
+        .any(|k| kind == *k || kind.ends_with(&format!(" {k}")))
+}
+
 pub(crate) fn is_action_node(p: &Project, n: N) -> bool {
     n.el().is_some_and(|e| {
         let x = p.el(e);
@@ -685,6 +692,34 @@ pub(crate) fn analyze(p: &Project, owner: Eid) -> Analysis {
                     }
                 }
             }
+            // A flow end through the parts that perform the steps (`from user.press to host.save`) is the step (#1009).
+            if !strict {
+                let mut c = cur;
+                for part in segs.iter().skip(1) {
+                    let x = p.el(c);
+                    if !(x.is_usage && is_performer_kind(&x.kind)) {
+                        break;
+                    }
+                    let name = unquote_name(part);
+                    match members_of(p, c).into_iter().find(|&y| {
+                        p.el(y).name.as_deref() == Some(&name) && p.el(y).kind != "import"
+                    }) {
+                        Some(y) => c = y,
+                        None => break,
+                    }
+                    if is_action_node(p, N::El(c)) {
+                        return Some(N::El(c));
+                    }
+                }
+                // The step is declared in the definition of the part: the chain through the part.
+                if segs.len() > 1 && p.el(cur).is_usage && is_performer_kind(&p.el(cur).kind) {
+                    if let Some(via) = by_chain() {
+                        if is_action_node(p, via) {
+                            return Some(via);
+                        }
+                    }
+                }
+            }
             return Some(N::El(cur));
         }
         if strict && segs.len() > 1 {
@@ -797,7 +832,15 @@ pub(crate) fn analyze(p: &Project, owner: Eid) -> Analysis {
             }
             continue;
         }
-        if me.kind == "flow" {
+        // A message between the steps of an action is drawn as a flow between them (#1009).
+        if me.kind == "flow"
+            || me.kind == "succession flow"
+            || (me.kind == "message"
+                && matches!(
+                    p.el(owner).kind.as_str(),
+                    "action" | "action def" | "perform" | "perform action"
+                ))
+        {
             if me.ends.len() >= 2 {
                 let s = end_el(Some(&me.ends[0]), false, &mut used_start, &mut used_done);
                 let t = end_el(
@@ -806,6 +849,14 @@ pub(crate) fn analyze(p: &Project, owner: Eid) -> Analysis {
                     &mut used_start,
                     &mut used_done,
                 );
+                if me.kind == "message"
+                    && !(s.is_some_and(|x| is_action_node(p, x))
+                        && t.is_some_and(|x| is_action_node(p, x)))
+                {
+                    hits.borrow_mut().clear();
+                    continue;
+                }
+                chains.extend(hits.borrow_mut().drain(..).map(|(t, c)| (m, t, c)));
                 out.flows.push(FlowInfo {
                     statement: m,
                     source: s,
@@ -851,6 +902,18 @@ pub(crate) fn analyze(p: &Project, owner: Eid) -> Analysis {
                 .retain(|s| s.source != feature && s.target != feature);
             out.transitions
                 .retain(|t| t.source != feature && t.target != feature);
+            // A flow keeps its statement and ends at the part, as one whose chain leads to two parts at once: it is not drawn.
+            if let Some(&part) = c.path.first() {
+                for end in out
+                    .flows
+                    .iter_mut()
+                    .flat_map(|f| [&mut f.source, &mut f.target])
+                {
+                    if *end == Some(feature) {
+                        *end = Some(N::El(part));
+                    }
+                }
+            }
             out.shared.push(SharedEnd {
                 statement: N::El(*statement),
                 text: text.clone(),
@@ -879,11 +942,16 @@ pub(crate) fn analyze(p: &Project, owner: Eid) -> Analysis {
     out
 }
 
+/// An item written `of ::T` or `of :T` is named `T`.
+fn trim_colons(s: String) -> String {
+    s.trim_start_matches(':').to_string()
+}
+
 fn is_word(c: char) -> bool {
     c.is_ascii_alphanumeric() || c == '_'
 }
 
-/// `/\bflow\s+(?:[\w']+\s+)?of\s+(?:[\w']+\s*:\s*)?([\w':.]+)/` (first match anywhere).
+/// `/\b(?:flow|message)\s+(?:[\w']+\s+)?of\s+(?:[\w']+\s*:\s*)?([\w':.]+)/` (first match anywhere).
 fn flow_item(s: &str) -> Option<String> {
     let b: Vec<char> = s.chars().collect();
     let ws = |i: usize| b.get(i).is_some_and(|c| c.is_whitespace());
@@ -902,13 +970,16 @@ fn flow_item(s: &str) -> Option<String> {
     let wq = |c: char| is_word(c) || c == '\'';
     let cap = |c: char| is_word(c) || matches!(c, '\'' | ':' | '.');
     let mut at = 0;
-    while at + 4 <= b.len() {
-        let hit = b[at..at + 4] == ['f', 'l', 'o', 'w'] && (at == 0 || !is_word(b[at - 1]));
+    while at < b.len() {
+        // `flow` or `message`, as a word of its own.
+        let kw = ["flow", "message"].into_iter().find(|k| {
+            at + k.len() <= b.len()
+                && b[at..at + k.len()].iter().copied().eq(k.chars())
+                && (at == 0 || !is_word(b[at - 1]))
+        });
         at += 1;
-        if !hit {
-            continue;
-        }
-        let i = at - 1 + 4;
+        let Some(kw) = kw else { continue };
+        let i = at - 1 + kw.len();
         let j = skip_ws(i);
         if j == i {
             continue;
@@ -931,13 +1002,13 @@ fn flow_item(s: &str) -> Option<String> {
                         let n = skip_ws(c + 1);
                         let e = run(n, &cap);
                         if e > n {
-                            return Some(b[n..e].iter().collect());
+                            return Some(trim_colons(b[n..e].iter().collect()));
                         }
                     }
                 }
                 let e = run(m, &cap);
                 if e > m {
-                    return Some(b[m..e].iter().collect());
+                    return Some(trim_colons(b[m..e].iter().collect()));
                 }
             }
         }

@@ -166,6 +166,40 @@ The editor SHALL support an Action Flow View that shows the actions nested in an
 - **WHEN** the action contains a `decide` node with guarded successions
 - **THEN** the decision node is shown with one outgoing edge per branch, labeled with its guard
 
+### Requirement: Steps performed by parts of the action
+A new Action Flow View SHALL hold, besides the actions that its root owns, the actions that part usages owned by the root perform, at any depth of part usages, and SHALL place them in the frame of the root with its control nodes, start and done. The same SHALL hold for each action shown in the view that has steps of its own. The performers may be parts, items, actors or occurrences, also as references. Actions performed by a part that the root does not own, and actions that are declared in the definition of a part, SHALL NOT be added by default, and SHALL stand outside the frame of the root when they are listed. An Action Flow View that the editor makes with inherited members SHALL also hold the actions that inherited part usages perform. Diagrams that are stored SHALL NOT get these actions by themselves.
+
+#### Scenario: Performers inside the action
+- **WHEN** an Action Flow View is created for an action that owns `part user { perform action press; }` and `part host { perform action save; }`
+- **THEN** `press` and `save` stand in the frame of the action, and each is in the lane of its part
+
+#### Scenario: Part in a part
+- **WHEN** a part usage inside a part usage of the action performs `scan`
+- **THEN** `scan` stands in the frame of the action
+
+#### Scenario: Part beside the action
+- **WHEN** a step `open` of a part that the owner of the action holds is listed for the view
+- **THEN** `open` stands outside the frame of the action
+
+### Requirement: Flows between steps
+An Action Flow View SHALL draw a `flow`, a `succession flow` and a `message` whose ends are steps of the action, or features of these steps, from step to step or from pin to pin, with the item as label. An end that goes through the part usages of the action to an action they own (`user.press`) SHALL be read as that step. A `succession flow` SHALL be a line kind of its own, `succession-flow`: a solid line with an open arrow and the label `«succession flow»` above the item. `lines` and `exclude-lines` of a diagram list SHALL treat `flow` and `succession-flow` as two kinds. A `flow` or a `succession flow` between the same two steps as a succession SHALL be drawn on the line of the succession, unless the user routed it. The ends of a `succession flow` SHALL be movable by the same rules as those of a flow.
+
+#### Scenario: Flow between performed steps
+- **WHEN** the action holds `flow click of Click from user.press to host.save;`
+- **THEN** a dashed line labelled `click : Click` runs from `press` to `save`
+
+#### Scenario: Succession and succession flow of one pair
+- **WHEN** the action holds `first a then b;` and `succession flow of Item from a to b;`
+- **THEN** one line is drawn from `a` to `b`, labelled `«succession flow»` and `Item`
+
+#### Scenario: Plain flows left out
+- **WHEN** a diagram list has `exclude-lines = ["flow"]` for the view
+- **THEN** its flows are left out and its succession flows are drawn
+
+#### Scenario: Move the end of a succession flow
+- **WHEN** the user drags the end of a succession flow onto a fork
+- **THEN** the move is refused, because flows connect features and not control nodes
+
 ### Requirement: State Transition View
 The editor SHALL support a State Transition View that shows the states nested in a state, their entry, do, and exit actions, and the transitions between them labeled with trigger, guard, and effect.
 
@@ -1185,3 +1219,39 @@ The Markdown preview SHALL show no marker and no path, and SHALL NOT act on Ente
 #### Scenario: Preview
 - **WHEN** a Markdown preview draws a diagram whose nodes have diagrams
 - **THEN** no marker is drawn, and the link still opens the diagram editor
+
+### Requirement: Labels of lines keep off boxes and their text
+
+No label of a line SHALL lie on a node or its text, or on another label. The gap between two swimlanes SHALL be wide enough for the labels of the lines that stand in it (a long label breaks after the colon of `name : Type`); where it is not, the label SHALL go to a free piece of its line. The text of a label SHALL stand on a ground in the colour of what lies behind it, so that no line or border runs through its letters; the ground SHALL NOT cover a node or an arrow head and SHALL take no pointer events. As in the graphical notation (SysML 2.1 beta 2, page 222), a flow SHALL be a solid line and a succession flow a dashed line, both with a filled head; an item flow drawn on the line of a succession is drawn as a succession flow. A succession flow SHALL carry no keyword on its line: its style, its tooltip and the legend say what it is. Stored diagrams keep their nodes, places, routes and lines; only text and the widths that follow from it change, and a box whose width a user has set keeps it.
+
+#### Scenario: A label between two lanes
+- **WHEN** a line with the label `saveCommand : UserAction` joins an action of one lane to an action of the next
+- **THEN** the label stands in the gap between the two boxes, or wrapped after the colon, and touches neither box
+
+#### Scenario: A succession flow
+- **WHEN** an item flows on a succession
+- **THEN** the label is the item (`name : Type`) without `«succession flow»`, the tooltip of the line says succession flow and the legend lists Succession flow
+
+### Requirement: A parameter is drawn once
+
+An Action Flow view SHALL draw each parameter of an action as a pin and SHALL NOT list it again in the `items` compartment; the list stays for parameters that have no pin. The label of a pin SHALL NOT lie on other text of the box.
+
+#### Scenario: Two inputs, two outputs and a description
+- **WHEN** an action with two `in` and two `out` items and a description is drawn
+- **THEN** four pins are drawn, no `items` compartment lists them, and no pin label lies on another text
+
+### Requirement: A diagram shows the last name of a type
+
+Titles, compartments, lane headers, pins and labels of lines SHALL show a type by its last name (`saveDiagram : SaveDiagram`). Where two different types in one diagram have the same last name, each SHALL be shown with the owner before it (`DiagramEditing::SaveDiagram`), but never with more than the model writes. Only types are shortened: names, guards, effects and other expressions SHALL stay as written. Find in the diagram SHALL still find a node by the whole path of its type. A quoted name that contains `::` SHALL stay whole. The tooltip, Properties, the inline editor of the type and the model text SHALL keep what is written; the answers of agent tools keep qualified names.
+
+#### Scenario: A qualified type
+- **WHEN** an action is typed by `FnExtensionHostDiagram::DiagramEditing::SaveDiagram`
+- **THEN** its title is `saveDiagram : SaveDiagram` and its Properties show the whole name
+
+### Requirement: A description uses the width of its box
+
+The description in a frame or box SHALL use the width of the box, at most three lines, with an ellipsis only when more follows.
+
+#### Scenario: A wide frame
+- **WHEN** a frame is much wider than 250 px and holds a description that fits in two lines of that width
+- **THEN** the description is two lines, without an ellipsis

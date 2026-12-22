@@ -150,7 +150,7 @@ function iconOf(n: VmNode, o: SvgOptions): string {
 }
 
 function drawNodeBody(n: VmNode, b: Box, o: SvgOptions, measure: Measure, selected: boolean): string {
-  const c = describeBox(n, measure);
+  const c = describeBox(n, measure, b.w);
   const warn = n.shape === "unresolved";
   const inh = n.inherited !== undefined;
   const stroke: Role = warn ? "warn" : "line";
@@ -241,7 +241,7 @@ export function portLabelPlace(b: Box, owner: Box, width: number, routes: readon
 /** The boxes of a node's left-aligned text rows (its description and compartments), which a pin's label must not overprint. */
 function rowBoxes(n: VmNode, b: Box, measure: Measure): Box[] {
   if (n.shape === "usecase" || n.shape === "lifeline") return [];
-  return describeBox(n, measure).rows.filter((r) => !r.tab).map((r) => {
+  return describeBox(n, measure, b.w).rows.filter((r) => !r.tab).map((r) => {
     const w = measure(r.text, r.style), left = r.kind === "cline" || r.kind === "icline" || r.kind === "ctitle" || r.kind === "doc";
     return { x: left ? b.x + PAD_LEFT : b.x + b.w / 2 - w / 2, y: b.y + r.y - 10, w, h: 13 };
   });
@@ -279,7 +279,11 @@ export function highlightSvg(pts: readonly Pt[], o: SvgOptions): string {
 
 /** The least gap between the parallel risers of compositions from one whole (issue 275). */
 const RISER_GAP = 16;
-const DASHED = new Set(["typing", "satisfy", "verify", "derivation", "flow", "include", "dependency", "allocation"]);
+/**
+ * A flow is solid and a succession flow dashed, both with a filled head, as the graphical notation draws them (SysML 2.1 beta 2, 8.2.3.16,
+ * page 222, and the figures on pages 81, 82 and 99).
+ */
+const DASHED = new Set(["typing", "satisfy", "verify", "derivation", "succession-flow", "include", "dependency", "allocation"]);
 /** The dash pattern of the lines that are not plain dashed or solid: subsetting is dotted, redefinition dash-dot, binding a short dash (D113). */
 const PATTERNS: Readonly<Record<string, string>> = { subsetting: "2 4", redefinition: "10 3 2 3", binding: "3 3" };
 
@@ -303,28 +307,28 @@ function ownerSymbol(style: "variant" | "portion", tip: Pt, from: Pt, o: SvgOpti
   return `<path d="M ${at(notch)} A ${r} ${r} 0 1 1 ${at(-notch)} L ${f(c.x)},${f(c.y)} Z"${paint(o, "edge", role)}/>`;
 }
 
-function drawEdge(e: VmEdge, pts: Pt[], o: SvgOptions, label: Box | undefined, lines: string[], selected = false, merged = false, headless = false, hl: Pt[] = pts, hops: readonly Crossing[] = []): string {
+function drawEdge(e: VmEdge, pts: Pt[], o: SvgOptions, label: Box | undefined, lines: string[], selected = false, merged = false, headless = false, hl: Pt[] = pts, hops: readonly Crossing[] = [], drawAs: VmEdge["style"] = e.style): string {
   const first = pts[0]!;
   const second = pts[1] ?? first;
   const last = pts[pts.length - 1]!;
   const before = pts[pts.length - 2] ?? first;
-  const dashed = DASHED.has(e.style) || e.style in PATTERNS || !e.resolved || e.reply === true;
+  const dashed = DASHED.has(drawAs) || drawAs in PATTERNS || !e.resolved || e.reply === true;
   const roleLine: Role = e.resolved ? "edge" : "warn";
-  let g = `<g data-edge="${esc(e.id)}" data-style="${e.style}"${e.order !== undefined ? ` data-order="${e.order}"` : ""}${e.unordered ? ' data-unordered="true"' : ""}${e.reply ? ' data-reply="true"' : ""}${selected ? ' data-selected="true"' : ""}${merged ? ' data-merged="true"' : ""}>${selected ? highlightSvg(hl, o) : ""}${hops.length ? `<path data-hops="${hops.length}" d="${hoppedPath(pts, hops)}"` : `<polyline points="${pts.map((p) => `${f(p.x)},${f(p.y)}`).join(" ")}"`}${dashed ? ` stroke-dasharray="${PATTERNS[e.style] ?? "6 4"}"` : ""}${paint(o, "none", roleLine)}/>`;
+  let g = `<g data-edge="${esc(e.id)}" data-style="${e.style}"${e.order !== undefined ? ` data-order="${e.order}"` : ""}${e.unordered ? ' data-unordered="true"' : ""}${e.reply ? ' data-reply="true"' : ""}${selected ? ' data-selected="true"' : ""}${merged ? ' data-merged="true"' : ""}>${selected ? highlightSvg(hl, o) : ""}${hops.length ? `<path data-hops="${hops.length}" d="${hoppedPath(pts, hops)}"` : `<polyline points="${pts.map((p) => `${f(p.x)},${f(p.y)}`).join(" ")}"`}${dashed ? ` stroke-dasharray="${PATTERNS[drawAs] ?? "6 4"}"` : ""}${paint(o, "none", roleLine)}/>`;
   // Drawn on the line it is merged with: only its selection highlight is its own.
   if (merged) return g.slice(0, Math.max(g.lastIndexOf("<polyline points="), g.lastIndexOf("<path data-hops="))) + "</g>";
   const poly = (ps: Pt[], fill: Role | "none") => `<polygon points="${ps.map((p) => `${f(p.x)},${f(p.y)}`).join(" ")}"${paint(o, fill, roleLine)}/>`;
-  switch (e.style) {
+  switch (drawAs) {
     case "composition": g += poly(diamondPoints(first, second, 16, 5), "edge"); break;
     // A generalization tree draws its one head itself.
     case "specialization": if (!headless) g += poly(headPoints(last, before, 14, 7), "bg"); break;
-    case "message": g += poly(headPoints(last, before, 10, 4), "edge"); break;
+    case "message": case "flow": case "succession-flow": g += poly(headPoints(last, before, 10, 4), "edge"); break;
     // D227: a circled plus at the variation. D228: a disc with a notch at the occurrence, the notch toward the line.
-    case "variant": case "portion": g += ownerSymbol(e.style, last, before, o, roleLine); break;
+    case "variant": case "portion": g += ownerSymbol(drawAs, last, before, o, roleLine); break;
     // An interface usage ends in small filled squares, a binding connector in filled dots.
     case "interface": { const sq = (p: Pt) => `<rect x="${f(p.x - 3)}" y="${f(p.y - 3)}" width="6" height="6"${paint(o, "edge", roleLine)}/>`; g += sq(first) + sq(last); break; }
     case "binding": { const dot = (p: Pt) => `<circle cx="${f(p.x)}" cy="${f(p.y)}" r="3"${paint(o, "edge", roleLine)}/>`; g += dot(first) + dot(last); break; }
-    case "typing": case "dependency": case "satisfy": case "verify": case "derivation": case "succession": case "transition": case "flow": case "include": case "allocation": case "subsetting": case "redefinition": {
+    case "typing": case "dependency": case "satisfy": case "verify": case "derivation": case "succession": case "transition": case "include": case "allocation": case "subsetting": case "redefinition": {
       const [t, a, b] = headPoints(last, before, 10, 5);
       g += `<polyline points="${f(a.x)},${f(a.y)} ${f(t.x)},${f(t.y)} ${f(b.x)},${f(b.y)}"${paint(o, "none", roleLine)}/>`;
       break;
@@ -353,9 +357,32 @@ function labelAnchorSide(label: Box, pts: readonly Pt[]): "start" | "middle" | "
   return "middle";
 }
 
-function drawEdgeLabel(e: VmEdge, o: SvgOptions, label: Box | undefined, lines: string[], pts: readonly Pt[]): string {
+/** The boxes of the rows of a label's text, where `drawEdgeLabel` writes them, with 2 px beside the letters. */
+function labelRows(e: VmEdge, label: Box, lines: readonly string[], pts: readonly Pt[], measure: Measure): Box[] {
+  const anchor = labelAnchorSide(label, pts);
+  return lines.map((l, i) => {
+    const w = measure((i === 0 && e.unordered ? "\u2248 " : "") + l, "small");
+    const x = anchor === "start" ? label.x + 2 : anchor === "end" ? label.x + label.w - 2 - w : label.x + label.w / 2 - w / 2;
+    return { x: x - 2, y: label.y + 1 + i * LABEL_LINE, w: w + 4, h: LABEL_LINE };
+  });
+}
+
+/** Where a line has the symbols of its ends (arrow heads, diamonds): the length of the symbol and half its height, with 1 px round it. */
+function endZones(e: VmEdge, pts: readonly Pt[]): Box[] {
+  const zone = (tip: Pt, from: Pt, size: number, half: number): Box => {
+    const len = Math.hypot(from.x - tip.x, from.y - tip.y) || 1, k = Math.min(size, len) / len;
+    const x = tip.x + (from.x - tip.x) * k, y = tip.y + (from.y - tip.y) * k, flat = Math.abs(from.y - tip.y) < Math.abs(from.x - tip.x);
+    const mx = flat ? 0 : half, my = flat ? half : 0;
+    return { x: Math.min(x, tip.x) - mx, y: Math.min(y, tip.y) - my, w: Math.abs(x - tip.x) + 2 * mx, h: Math.abs(y - tip.y) + 2 * my };
+  };
+  const wide = e.style === "specialization" || e.style === "variant" || e.style === "portion";
+  const last = zone(pts.at(-1)!, pts.at(-2)!, wide ? 15 : 11, wide ? 8 : 6);
+  return e.style === "composition" || e.style === "interface" || e.style === "binding" ? [zone(pts[0]!, pts[1]!, 17, 6), last] : [last];
+}
+
+function drawEdgeLabel(e: VmEdge, o: SvgOptions, label: Box | undefined, lines: string[], pts: readonly Pt[], tip?: string): string {
   if (!e.label || !label) return "";
-  let g = `<g data-edge-label="${esc(e.id)}">`;
+  let g = `<g data-edge-label="${esc(e.id)}">${tip ? `<title>${esc(tip)}</title>` : ""}`;
   const anchor = labelAnchorSide(label, pts), x = anchor === "start" ? label.x + 2 : anchor === "end" ? label.x + label.w - 2 : label.x + label.w / 2;
   lines.forEach((l, i) => { g += text(o, x, label.y + 10 + i * LABEL_LINE, (i === 0 && e.unordered ? "\u2248 " : "") + l, "small", e.resolved ? "subtext" : "warn", anchor); });
   return g + "</g>";
@@ -384,6 +411,8 @@ const LEGEND_SYMBOL = 30;
 /** The legend box with its top-left at (x, y): a symbol and a name for each node kind and line kind drawn. */
 function drawLegend(vm: ViewModel, x: number, y: number, o: SvgOptions, measure: Measure): { svg: string; box: Box } | undefined {
   const { nodes, edges } = legendEntries(vm);
+  // An item flow drawn on a succession's line is a succession flow; its line carries no keyword, the legend names it.
+  if (!edges.some((e) => e.style === "succession-flow") && mergeCandidates(vm).size > 0) edges.push({ label: "Succession flow", style: "succession-flow" });
   const rows = nodes.length + edges.length;
   if (!rows) return undefined;
   const textW = Math.max(measure("Legend", "bold"), ...nodes.map((n) => measure(n.label, "normal")), ...edges.map((e) => measure(e.label, "normal")));
@@ -416,18 +445,18 @@ function straddles(l: Box, b: Box): boolean {
 
 const samePts = (a: readonly Pt[], b: readonly Pt[]) => a.length === b.length && a.every((p, i) => Math.abs(p.x - b[i]!.x) < 0.5 && Math.abs(p.y - b[i]!.y) < 0.5);
 
-/**
- * Item flows that may be drawn on the line of a succession between the same two steps, flow id -> succession id
- * (issue 248). Not a flow the user routed: its stored route must be absent or the succession's own.
- */
-/** The first label line of an item flow drawn on a succession's line (SysML v2 `succession flow`). */
-export const SUCCESSION_FLOW = "\u00absuccession flow\u00bb";
+/** What a succession flow's line says when pointed at (the line carries no keyword; the legend names the style). */
+export const SUCCESSION_FLOW_TIP = "succession flow: an item flows when the source action ends and before the target starts";
 
+/**
+ * Item flows and succession flows that may be drawn on the line of a succession between the same two steps, flow id ->
+ * succession id (issues 248, 1009). Not a flow the user routed: its stored route must be absent or the succession's own.
+ */
 export function mergeCandidates(vm: ViewModel, overrides?: BuildExtras["overrides"]): Map<string, string> {
   const out = new Map<string, string>();
   const taken = new Set<string>();
   for (const e of vm.edges) {
-    if (e.style !== "flow" || e.fixed || e.source === e.target || overrides?.get(e.id)?.points) continue;
+    if ((e.style !== "flow" && e.style !== "succession-flow") || e.fixed || e.source === e.target || overrides?.get(e.id)?.points) continue;
     const s = vm.edges.find((x) => x.style === "succession" && x.source === e.source && x.target === e.target && !taken.has(x.id));
     if (!s) continue;
     const sp = overrides?.get(s.id)?.points ?? s.points;
@@ -483,7 +512,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   if (lanePlan?.frame === undefined) out += laneSvg;
   for (const n of order) if (n.shape !== "port") { out += drawNode(n, abs.get(n.id)!, o, measure, selected.has(n.id)); if (n.id === lanePlan?.frame) out += laneSvg; }
   const parentIds = new Set(vm.nodes.map((n) => n.parent).filter((x): x is string => x !== undefined));
-  const headerBand = (n: VmNode): Box => { const b = abs.get(n.id)!; return { x: b.x, y: b.y, w: b.w, h: Math.min(b.h, describeBox(n, measure).bodyTop) }; };
+  const headerBand = (n: VmNode): Box => { const b = abs.get(n.id)!; return { x: b.x, y: b.y, w: b.w, h: Math.min(b.h, describeBox(n, measure, b.w).bodyTop) }; };
   const routes = new Map<string, Pt[]>();
   const labels = new Map<string, Box>();
   const labelLines = new Map<string, string[]>();
@@ -496,7 +525,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     const ref = key !== undefined ? (key.endsWith(":s") ? edgeById.get(key.slice(0, -2))?.snap?.src : edgeById.get(key.slice(0, -2))?.snap?.tgt) : undefined;
     const box = abs.get(id)!;
     const owner = n?.attachedTo !== undefined ? abs.get(n.attachedTo) : undefined;
-    const headerH = n && !owner && n.compartments?.length ? describeBox(n, measure).headerH : undefined;
+    const headerH = n && !owner && n.compartments?.length ? describeBox(n, measure, box.w).headerH : undefined;
     return { box, ...(owner ? { owner } : {}), ...(headerH !== undefined ? { headerH } : {}), ...(side && n ? { side, snapShape: n.shape } : {}), ...(ref ? { snapped: true } : {}) };
   };
   // Route every edge first, in document order: a later edge keeps off the lines of the earlier ones.
@@ -635,7 +664,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   const dividerEnd = (id: string) => {
     const n = byId.get(id);
     if (!n || n.attachedTo !== undefined || n.shape === "port" || hasFixedSnaps(n.shape)) return undefined;
-    const c = describeBox(n, measure);
+    const c = describeBox(n, measure, abs.get(id)?.w);
     return c.dividers.length ? { box: abs.get(id)!, dividers: c.dividers, headerH: c.headerH } : undefined;
   };
   moveOffDividers(movable.map((d) => ({ pts: d.pts, src: dividerEnd(d.e.source), tgt: dividerEnd(d.e.target), ok: okFor(d) })));
@@ -647,7 +676,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     if (!whole || whole.attachedTo !== undefined || whole.shape === "port") continue;
     // A line whose end the user placed on a snap point keeps it.
     if (d.e.snap?.src !== undefined) continue;
-    const rows = describeBox(whole, measure).rows;
+    const rows = describeBox(whole, measure, abs.get(whole.id)!.w).rows;
     const row = (d.e.ownerRow !== undefined ? rows.find((r) => r.ref === d.e.ownerRow) : undefined) ?? rows.find((r) => r.kind === "cline" && (r.text === d.e.label || r.text.startsWith(`${d.e.label} :`)));
     const wb = abs.get(whole.id)!, p = d.pts[0]!, q = d.pts[1]!;
     if (!row) continue;
@@ -812,24 +841,38 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
       const sz = labelSize(d.e.label ?? "", measure), at = clearLabelSpot(d.pts, sz.w, sz.h, { nodes: allNodes, containers, labels: placed, others, frame });
       if (at) return { box: at, lines: sz.lines };
     }
-    // An item flow drawn on a succession's line says so above its item, so the control flow can be told apart (issue 270).
-    // Placed with room on each side for rounding and fallback fonts (issue 305); the room is taken off at the end.
+    // The line of an item flow drawn on a succession (a succession flow) is told apart by its style and its tooltip, not by a keyword
+    // on the line. Placed with room on each side for rounding and fallback fonts (issue 305); the room is taken off at the end.
     const tagged = (raw: ReturnType<typeof labelSize>): ReturnType<typeof labelSize> & { pad: number } => {
-      const sz = twinOf ? { lines: [SUCCESSION_FLOW, ...raw.lines], w: Math.max(raw.w, Math.ceil(measure(SUCCESSION_FLOW, "small")) + 4), h: Math.max(13, (raw.lines.length + 1) * LABEL_LINE + 1) } : raw;
-      const pad = labelPad(sz.w);
-      return { ...sz, w: sz.w + 2 * pad, pad };
+      const pad = labelPad(raw.w);
+      return { ...raw, w: raw.w + 2 * pad, pad };
     };
     let size = tagged(labelSize(d.e.label ?? "", measure));
     let box = placeLabelNear(d.pts, size.w, size.h, d.ends, { ...ctx, pad: size.pad });
-    // A label that finds no room next to its line on one row, or only across a container's border, is wrapped narrower
-    // before it is put further away (issues 248, 258).
+    // A label that finds no room next to its line on one row, across a container's border or on a node, is wrapped narrower
+    // (at the colon of `name : Type`) before it is put further away (issues 248, 258, 1011).
     const full = size.w - 2 * size.pad;
-    for (const frac of [0.6, 0.4]) {
-      if (box && !containers.some((c) => straddles(box!, c)) && (!within || contains(within, box))) break;
-      const narrow = tagged(labelSize(d.e.label ?? "", measure, full * frac));
+    // `across`: the dashed side borders of the lanes do not count (a label may stand across one).
+    const onNode = (b: Box | undefined, pad: number, across = false): boolean => b !== undefined && allNodes.some((n) => !containers.includes(n) && !(across && n.w === 0 && n.h > 0) && rectsOverlap({ x: b.x + pad, y: b.y, w: b.w - 2 * pad, h: b.h }, n));
+    for (const frac of [0.6, 0.4, 0]) {
+      if (box && !onNode(box, size.pad) && !containers.some((c) => straddles(box!, c)) && (!within || contains(within, box))) break;
+      const narrow = tagged(labelSize(d.e.label ?? "", measure, frac === 0 ? 1 : full * frac));
       if (narrow.lines.length < 2) continue;
       const b = placeLabelNear(d.pts, narrow.w, narrow.h, d.ends, { ...ctx, pad: narrow.pad });
-      if (b && (!box || (!containers.some((c) => straddles(b, c)) && (!within || contains(within, b) || !contains(within, box))))) { box = b; size = narrow; }
+      if (b && (!box || onNode(box, size.pad) || (!containers.some((c) => straddles(b, c)) && (!within || contains(within, b) || !contains(within, box))))) { box = b; size = narrow; }
+    }
+    // A label that fits in no free spot on one side of a lane's border stands in the gap between two lanes, across the dashed border
+    // (the gap is wide enough for it: `gapNeeds` in swimlanes.ts), never on a node.
+    if (laneEdges.length && (!box || onNode(box, size.pad, true))) {
+      const across = { ...ctx, nodes: allNodes.filter((n) => !(n.w === 0 && n.h > 0)) };
+      // Standing across another line is better than standing on a node: lines of other edges are let go last.
+      for (const room of [across, { ...across, routes: [] }]) {
+        for (const sz of [size, ...[0.6, 0.4, 0].map((frac) => tagged(labelSize(d.e.label ?? "", measure, frac === 0 ? 1 : full * frac)))]) {
+          const b = placeLabelNear(d.pts, sz.w, sz.h, d.ends, { ...room, pad: sz.pad });
+          if (b && !onNode(b, sz.pad, true)) { box = b; size = sz; break; }
+        }
+        if (box && !onNode(box, size.pad, true)) break;
+      }
     }
     // No spot near the line, or one across a container's border: a spot further from the line, still nearer to it than to any other line (issue 305).
     if (box && containers.some((c) => straddles(box!, c))) {
@@ -846,6 +889,40 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     const at = box ?? placeLabel(d.pts, size.w, size.h, d.ends, { ...ctx, pad: size.pad });
     return { box: { ...at, x: at.x + size.pad, w: at.w - 2 * size.pad }, lines: size.lines };
   }
+  /**
+   * The ground of each label's text, in the colour of what lies behind it (the canvas, or the boxes that hold it), so that no line or
+   * border runs through its letters. Over the lines and under ports, heads of trees and text. None where it would cover a node or
+   * an arrow head. It takes no pointer events.
+   */
+  function labelGrounds(): string {
+    // Of a lifeline only its head is a box; a label over its dashed line has a ground.
+    const solid = order.filter((n) => !parents.has(n.id)).map((n) => { const b = abs.get(n.id)!; return n.shape === "lifeline" ? { ...b, h: describeBox(n, measure, b.w).headerH } : b; }), holders = order.filter((n) => parents.has(n.id));
+    const heads = drawn.filter((d) => !mergedInto.has(d.e.id) && d.pts.length > 1).flatMap((d) => endZones(d.e, d.pts));
+    let g = "";
+    for (const d of drawn) {
+      const box = labels.get(d.e.id), lines = labelLines.get(d.e.id);
+      if (!d.e.label || !box || !lines) continue;
+      const rows = labelRows(d.e, box, lines, d.pts, measure);
+      if (rows.some((r) => solid.some((b) => rectsOverlap(r, b)) || heads.some((h) => rectsOverlap(r, h)))) continue;
+      const rects = rows.map((r) => {
+        const at = { x: r.x + r.w / 2, y: r.y + r.h / 2 };
+        const behind = holders.filter((n) => { const b = abs.get(n.id)!; return at.x > b.x && at.x < b.x + b.w && at.y > b.y && at.y < b.y + b.h; });
+        // Only the innermost opaque box shows; what is seen through a faded or inherited box is drawn under it.
+        const clear = (n: VmNode | undefined): boolean => n === undefined || n.faded === true || n.inherited !== undefined;
+        let from = Math.max(behind.length - 1, 0);
+        while (from > 0 && clear(behind[from])) from--;
+        const layer = (attrs: string): string => `<rect x="${f(r.x)}" y="${f(r.y)}" width="${f(r.w)}" height="${f(r.h)}"${attrs}/>`;
+        let out = clear(behind[from]) ? layer(paint(o, "bg", "none")) : "";
+        for (const n of behind.slice(from)) {
+          nodeStyle = n.style;
+          try { out += layer(paint(o, n.inherited !== undefined ? "inherited" : "node", "none") + (n.faded ? ' opacity="0.35"' : "")); } finally { nodeStyle = undefined; }
+        }
+        return out;
+      });
+      g += `<g data-label-ground="${esc(d.e.id)}" pointer-events="none">${rects.join("")}</g>`;
+    }
+    return g;
+  }
   // Alternatives of a sequence view: a frame under the messages, an `alt` tab, guards, and dashed `else` dividers (D75).
   for (const fr of sequenceFrames(vm, routes)) {
     out += `<g data-fragment="${fr.kind}"><rect x="${f(fr.x)}" y="${f(fr.y)}" width="${f(fr.w)}" height="${f(fr.h)}"${paint(o, "none", "edge")}/>`;
@@ -858,7 +935,10 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   }
   // Where two lines cross at an angle, the one drawn later hops over the other (D147); only drawn, never stored.
   const hops = hopsEnabled() && !extras.preview ? hopsOf(drawnCrossings(routes, drawn.map((d) => d.e.id)), routes, [...labels.values()]) : new Map<string, Crossing[]>();
-  for (const d of drawn) out += drawEdge(d.e, d.pts, o, labels.get(d.e.id), labelLines.get(d.e.id) ?? [], selected.has(d.e.id), mergedInto.has(d.e.id), treeTails.has(d.e.id), branches.get(d.e.id), hops.get(d.e.id));
+  // The one line that a succession and an item flow share is a succession flow's, and looks like one.
+  const carriers = new Set(mergedInto.values());
+  for (const d of drawn) out += drawEdge(d.e, d.pts, o, labels.get(d.e.id), labelLines.get(d.e.id) ?? [], selected.has(d.e.id), mergedInto.has(d.e.id), treeTails.has(d.e.id), branches.get(d.e.id), hops.get(d.e.id), carriers.has(d.e.id) ? "succession-flow" : d.e.style);
+  out += labelGrounds();
   for (const h of treeHeads) out += `<polygon data-tree-head="${esc(h.parent)}" pointer-events="none" points="${headPoints(h.end, h.join, 14, 7).map((p) => `${f(p.x)},${f(p.y)}`).join(" ")}"${paint(o, "bg", "edge")}/>`;
   const portLabels: Box[] = [];
   for (const n of order) {
@@ -883,7 +963,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     // Its pin is named, so that the focus (#884) dims the label with it.
     out += o.screen ? drawnLabel.replace(/^<text /, `<text data-port-label="${esc(n.id)}" `) : drawnLabel;
   }
-  for (const d of drawn) out += drawEdgeLabel(d.e, o, labels.get(d.e.id), labelLines.get(d.e.id) ?? [], d.pts);
+  for (const d of drawn) out += drawEdgeLabel(d.e, o, labels.get(d.e.id), labelLines.get(d.e.id) ?? [], d.pts, d.e.style === "succession-flow" || mergedInto.has(d.e.id) || carriers.has(d.e.id) ? SUCCESSION_FLOW_TIP : undefined);
   if (hulls.length) {
     const containers = new Set(vm.nodes.map((n) => n.parent));
     const taken = [...order.map((n) => (containers.has(n.id) ? headerBand(n) : abs.get(n.id)!)), ...labels.values(), ...portLabels];
