@@ -40,4 +40,22 @@ describe("parameter pins in the tools (#676)", () => {
     expect(c.selected[0]).toMatchObject({ resolved: true, derived: true, attachedTo: "n1" });
     expect(c.selected[1]).toMatchObject({ id: "n2", resolved: true });
   });
+  it("an in and an out of one name get an id each; a unique name keeps its id (#956)", async () => {
+    const index = await modelOf({ "file:///w/m.sysml": "package P { action def Handle { in item md : Text; out item md : Text; in item other : Text; } }" });
+    const diagrams = new FakeDiagrams();
+    diagrams.files.set("a.sysmld", { version: 1, kind: "actionFlow", root: "P::Handle", sources: [], nodes: [{ id: "n1", ref: "P::Handle" }], edges: [] } as unknown as DiagramDocument);
+    diagrams.open.add("a.sysmld");
+    const ctx: ToolContext = { index, uriToPath: (u) => (u.startsWith("file:///w/") ? u.slice(10) : undefined), pathToUri: () => undefined, diagrams };
+    const d = await json(ctx, "sysml_read_diagram", { path: "a.sysmld" });
+    expect(d.nodes.map((n: { id: string }) => n.id).filter((i: string) => i.startsWith("pin:"))).toEqual(["pin:n1:in:md", "pin:n1:out:md", "pin:n1:other"]);
+  });
+  it("two supertypes with the same parameter give one pin with the plain id (#956)", async () => {
+    const index = await modelOf({ "file:///w/m.sysml": "package P { action def A { in item md; } action def B { in item md; } action def C :> A, B; }" });
+    const diagrams = new FakeDiagrams();
+    diagrams.files.set("a.sysmld", { version: 1, kind: "actionFlow", root: "P::C", sources: [], nodes: [{ id: "n1", ref: "P::C" }], edges: [] } as unknown as DiagramDocument);
+    diagrams.open.add("a.sysmld");
+    const ctx: ToolContext = { index, uriToPath: (u) => (u.startsWith("file:///w/") ? u.slice(10) : undefined), pathToUri: () => undefined, diagrams };
+    const d = await json(ctx, "sysml_read_diagram", { path: "a.sysmld" });
+    expect(d.nodes.map((n: { id: string }) => n.id).filter((i: string) => i.startsWith("pin:"))).toEqual(["pin:n1:md"]);
+  });
 });

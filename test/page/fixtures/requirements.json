@@ -1,0 +1,583 @@
+{
+ "scopeName": "Spec",
+ "scopeQn": "Spec",
+ "table": {
+  "rows": [
+   {
+    "qn": "Spec::Calls::Alpha",
+    "kind": "requirement",
+    "id": "C1",
+    "name": "Alpha",
+    "text": "The system shall alpha.",
+    "owner": "Spec::Calls",
+    "satisfy": 1,
+    "verify": 0,
+    "satisfiedBy": [
+     {
+      "key": "file:///w/spec.sysml#775",
+      "label": "centre"
+     }
+    ],
+    "notSatisfiedBy": [],
+    "verifiedBy": [],
+    "derivedFrom": [],
+    "derives": [],
+    "editable": true
+   },
+   {
+    "qn": "Spec::Calls::Beta",
+    "kind": "requirement",
+    "id": "C2",
+    "name": "Beta",
+    "text": "The system shall beta.",
+    "owner": "Spec::Calls",
+    "satisfy": 0,
+    "verify": 0,
+    "satisfiedBy": [],
+    "notSatisfiedBy": [],
+    "verifiedBy": [],
+    "derivedFrom": [],
+    "derives": [],
+    "editable": true
+   },
+   {
+    "qn": "Spec::Calls::Delta",
+    "kind": "requirement",
+    "id": "C3",
+    "name": "Delta",
+    "text": "The system shall delta.",
+    "owner": "Spec::Calls",
+    "satisfy": 0,
+    "verify": 0,
+    "satisfiedBy": [],
+    "notSatisfiedBy": [],
+    "verifiedBy": [],
+    "derivedFrom": [],
+    "derives": [],
+    "editable": true
+   },
+   {
+    "qn": "Spec::Units::TrackUnits",
+    "kind": "requirement",
+    "id": "U1",
+    "name": "TrackUnits",
+    "text": "The system shall trackunits.",
+    "owner": "Spec::Units",
+    "satisfy": 1,
+    "verify": 1,
+    "satisfiedBy": [
+     {
+      "key": "file:///w/spec.sysml#807",
+      "label": "centre"
+     }
+    ],
+    "notSatisfiedBy": [],
+    "verifiedBy": [
+     {
+      "key": "file:///w/spec.sysml#893",
+      "label": "Spec::TestTrack"
+     }
+    ],
+    "derivedFrom": [],
+    "derives": [],
+    "editable": true
+   },
+   {
+    "qn": "Spec::Units::answerEveryIncomingEmergencyCallWithinTheTimeAgreedWithTheRegionalAuthorityEvenDuringAPeakOfDemand",
+    "kind": "requirement",
+    "id": "U2",
+    "name": "answerEveryIncomingEmergencyCallWithinTheTimeAgreedWithTheRegionalAuthorityEvenDuringAPeakOfDemand",
+    "text": "The system shall answereveryincomingemergencycallwithinthetimeagreedwiththeregionalauthorityevenduringapeakofdemand.",
+    "owner": "Spec::Units",
+    "satisfy": 0,
+    "verify": 0,
+    "satisfiedBy": [],
+    "notSatisfiedBy": [],
+    "verifiedBy": [],
+    "derivedFrom": [],
+    "derives": [],
+    "editable": true
+   }
+  ]
+ },
+ "matrix": {
+  "rows": [
+   {
+    "kind": "section",
+    "number": "1",
+    "depth": 0,
+    "qn": "Spec::Calls",
+    "id": "",
+    "name": "Calls",
+    "satisfiedBy": [],
+    "methods": [],
+    "verifiedBy": [],
+    "editable": true
+   },
+   {
+    "kind": "requirement",
+    "number": "1.1",
+    "depth": 1,
+    "qn": "Spec::Calls::Alpha",
+    "id": "C1",
+    "name": "Alpha",
+    "satisfiedBy": [
+     {
+      "label": "centre",
+      "qn": "Spec::centre",
+      "statementKey": "file:///w/spec.sysml#775"
+     }
+    ],
+    "methods": [],
+    "verifiedBy": [],
+    "status": "no verification",
+    "editable": true,
+    "text": "The system shall alpha."
+   },
+   {
+    "kind": "requirement",
+    "number": "1.1.1",
+    "depth": 2,
+    "qn": "Spec::Calls::Alpha::Child",
+    "id": "C1.1",
+    "name": "Child",
+    "satisfiedBy": [
+     {
+      "label": "centre",
+      "qn": "Spec::centre",
+      "via": "C1 Alpha"
+     }
+    ],
+    "methods": [],
+    "verifiedBy": [],
+    "status": "no verification",
+    "editable": true
+   },
+   {
+    "kind": "requirement",
+    "number": "1.2",
+    "depth": 1,
+    "qn": "Spec::Calls::Beta",
+    "id": "C2",
+    "name": "Beta",
+    "satisfiedBy": [],
+    "methods": [],
+    "verifiedBy": [],
+    "status": "not satisfied",
+    "editable": true,
+    "text": "The system shall beta."
+   },
+   {
+    "kind": "requirement",
+    "number": "1.2.1",
+    "depth": 2,
+    "qn": "Spec::Calls::Beta::Gamma",
+    "id": "C2.1",
+    "name": "Gamma",
+    "satisfiedBy": [],
+    "methods": [],
+    "verifiedBy": [],
+    "status": "not satisfied",
+    "editable": true
+   },
+   {
+    "kind": "requirement",
+    "number": "1.3",
+    "depth": 1,
+    "qn": "Spec::Calls::Delta",
+    "id": "C3",
+    "name": "Delta",
+    "satisfiedBy": [],
+    "methods": [],
+    "verifiedBy": [],
+    "status": "not satisfied",
+    "editable": true,
+    "text": "The system shall delta."
+   },
+   {
+    "kind": "section",
+    "number": "2",
+    "depth": 0,
+    "qn": "Spec::Units",
+    "id": "",
+    "name": "Units",
+    "satisfiedBy": [],
+    "methods": [],
+    "verifiedBy": [],
+    "editable": true
+   },
+   {
+    "kind": "requirement",
+    "number": "2.1",
+    "depth": 1,
+    "qn": "Spec::Units::TrackUnits",
+    "id": "U1",
+    "name": "TrackUnits",
+    "satisfiedBy": [
+     {
+      "label": "centre",
+      "qn": "Spec::centre",
+      "statementKey": "file:///w/spec.sysml#807"
+     }
+    ],
+    "methods": [],
+    "verifiedBy": [
+     {
+      "label": "TestTrack",
+      "qn": "Spec::TestTrack",
+      "statementKey": "file:///w/spec.sysml#893"
+     }
+    ],
+    "status": "covered",
+    "editable": true,
+    "text": "The system shall trackunits."
+   },
+   {
+    "kind": "requirement",
+    "number": "2.2",
+    "depth": 1,
+    "qn": "Spec::Units::answerEveryIncomingEmergencyCallWithinTheTimeAgreedWithTheRegionalAuthorityEvenDuringAPeakOfDemand",
+    "id": "U2",
+    "name": "answerEveryIncomingEmergencyCallWithinTheTimeAgreedWithTheRegionalAuthorityEvenDuringAPeakOfDemand",
+    "satisfiedBy": [],
+    "methods": [],
+    "verifiedBy": [],
+    "status": "not satisfied",
+    "editable": true,
+    "text": "The system shall answereveryincomingemergencycallwithinthetimeagreedwiththeregionalauthorityevenduringapeakofdemand."
+   }
+  ],
+  "summary": {
+   "total": 7,
+   "covered": 1,
+   "noVerification": 2,
+   "notSatisfied": 4,
+   "partlySatisfied": 0,
+   "percentCovered": 14
+  }
+ },
+ "document": {
+  "rootQn": "Spec",
+  "rootKind": "package",
+  "title": "Spec",
+  "annotated": false,
+  "blocks": [
+   {
+    "kind": "elements",
+    "items": [
+     {
+      "kind": "part def",
+      "name": "Centre"
+     },
+     {
+      "kind": "part",
+      "name": "centre"
+     },
+     {
+      "kind": "verification def",
+      "name": "TestTrack"
+     }
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "qn": "Spec::Calls",
+    "heading": "Calls",
+    "level": 1,
+    "number": "1",
+    "appendix": false,
+    "blocks": [
+     {
+      "kind": "paragraph",
+      "key": "file:///w/spec.sysml|Spec::Calls|doc|0",
+      "source": "doc",
+      "text": "Requirements for calls.",
+      "editable": true
+     },
+     {
+      "kind": "item",
+      "qn": "Spec::Calls::Alpha",
+      "defKind": "requirement",
+      "id": "C1",
+      "name": "Alpha",
+      "text": "The system shall alpha.",
+      "summary": {
+       "satisfiedBy": [
+        "centre"
+       ],
+       "verifiedBy": [],
+       "derivedFrom": [],
+       "derives": []
+      },
+      "editable": true,
+      "number": "1.1",
+      "ownerQn": "Spec::Calls",
+      "children": [
+       {
+        "kind": "item",
+        "qn": "Spec::Calls::Alpha::Child",
+        "defKind": "requirement",
+        "id": "C1.1",
+        "name": "Child",
+        "text": "The system shall child.",
+        "summary": {
+         "satisfiedBy": [],
+         "verifiedBy": [],
+         "derivedFrom": [],
+         "derives": []
+        },
+        "editable": true,
+        "number": "1.1.1",
+        "ownerQn": "Spec::Calls::Alpha",
+        "children": [],
+        "canMoveUp": false,
+        "canMoveDown": false,
+        "hasSubject": false,
+        "trace": "Satisfied by: centre (via C1 Alpha) · Not verified yet",
+        "status": "no verification",
+        "parts": []
+       }
+      ],
+      "canMoveUp": false,
+      "canMoveDown": true,
+      "hasSubject": false,
+      "trace": "Satisfied by: centre · Not verified yet",
+      "status": "no verification",
+      "parts": []
+     },
+     {
+      "kind": "item",
+      "qn": "Spec::Calls::Beta",
+      "defKind": "requirement",
+      "id": "C2",
+      "name": "Beta",
+      "text": "The system shall beta.",
+      "summary": {
+       "satisfiedBy": [],
+       "verifiedBy": [],
+       "derivedFrom": [],
+       "derives": []
+      },
+      "editable": true,
+      "number": "1.2",
+      "ownerQn": "Spec::Calls",
+      "children": [
+       {
+        "kind": "item",
+        "qn": "Spec::Calls::Beta::Gamma",
+        "defKind": "requirement",
+        "id": "C2.1",
+        "name": "Gamma",
+        "text": "The system shall gamma.",
+        "summary": {
+         "satisfiedBy": [],
+         "verifiedBy": [],
+         "derivedFrom": [],
+         "derives": []
+        },
+        "editable": true,
+        "number": "1.2.1",
+        "ownerQn": "Spec::Calls::Beta",
+        "children": [],
+        "canMoveUp": false,
+        "canMoveDown": false,
+        "hasSubject": false,
+        "trace": "Not satisfied yet · Not verified yet",
+        "status": "not satisfied",
+        "parts": []
+       }
+      ],
+      "canMoveUp": true,
+      "canMoveDown": true,
+      "hasSubject": false,
+      "trace": "Not satisfied yet · Not verified yet",
+      "status": "not satisfied",
+      "parts": []
+     },
+     {
+      "kind": "item",
+      "qn": "Spec::Calls::Delta",
+      "defKind": "requirement",
+      "id": "C3",
+      "name": "Delta",
+      "text": "The system shall delta.",
+      "summary": {
+       "satisfiedBy": [],
+       "verifiedBy": [],
+       "derivedFrom": [],
+       "derives": []
+      },
+      "editable": true,
+      "number": "1.3",
+      "ownerQn": "Spec::Calls",
+      "children": [],
+      "canMoveUp": true,
+      "canMoveDown": false,
+      "hasSubject": false,
+      "trace": "Not satisfied yet · Not verified yet",
+      "status": "not satisfied",
+      "parts": []
+     }
+    ],
+    "children": [],
+    "canMoveUp": false,
+    "canMoveDown": true,
+    "contains": {
+     "paragraphs": 1,
+     "requirements": 5,
+     "sections": 0,
+     "elements": 0
+    },
+    "editable": true
+   },
+   {
+    "qn": "Spec::Units",
+    "heading": "Units",
+    "level": 1,
+    "number": "2",
+    "appendix": false,
+    "blocks": [
+     {
+      "kind": "item",
+      "qn": "Spec::Units::TrackUnits",
+      "defKind": "requirement",
+      "id": "U1",
+      "name": "TrackUnits",
+      "text": "The system shall trackunits.",
+      "summary": {
+       "satisfiedBy": [
+        "centre"
+       ],
+       "verifiedBy": [
+        "TestTrack"
+       ],
+       "derivedFrom": [],
+       "derives": []
+      },
+      "editable": true,
+      "number": "2.1",
+      "ownerQn": "Spec::Units",
+      "children": [],
+      "canMoveUp": false,
+      "canMoveDown": true,
+      "hasSubject": false,
+      "trace": "Satisfied by: centre · Verified by: TestTrack",
+      "status": "covered",
+      "parts": []
+     },
+     {
+      "kind": "item",
+      "qn": "Spec::Units::answerEveryIncomingEmergencyCallWithinTheTimeAgreedWithTheRegionalAuthorityEvenDuringAPeakOfDemand",
+      "defKind": "requirement",
+      "id": "U2",
+      "name": "answerEveryIncomingEmergencyCallWithinTheTimeAgreedWithTheRegionalAuthorityEvenDuringAPeakOfDemand",
+      "text": "The system shall answereveryincomingemergencycallwithinthetimeagreedwiththeregionalauthorityevenduringapeakofdemand.",
+      "summary": {
+       "satisfiedBy": [],
+       "verifiedBy": [],
+       "derivedFrom": [],
+       "derives": []
+      },
+      "editable": true,
+      "number": "2.2",
+      "ownerQn": "Spec::Units",
+      "children": [],
+      "canMoveUp": true,
+      "canMoveDown": false,
+      "hasSubject": false,
+      "trace": "Not satisfied yet · Not verified yet",
+      "status": "not satisfied",
+      "parts": []
+     }
+    ],
+    "children": [],
+    "canMoveUp": true,
+    "canMoveDown": false,
+    "contains": {
+     "paragraphs": 0,
+     "requirements": 2,
+     "sections": 0,
+     "elements": 0
+    },
+    "editable": true
+   }
+  ],
+  "appendices": [],
+  "toc": [
+   {
+    "kind": "section",
+    "qualifiedName": "Spec::Calls",
+    "number": "1",
+    "heading": "Calls",
+    "level": 1,
+    "appendix": false
+   },
+   {
+    "kind": "requirement",
+    "qualifiedName": "Spec::Calls::Alpha",
+    "number": "1.1",
+    "heading": "C1 : Alpha",
+    "level": 2,
+    "appendix": false
+   },
+   {
+    "kind": "requirement",
+    "qualifiedName": "Spec::Calls::Alpha::Child",
+    "number": "1.1.1",
+    "heading": "C1.1 : Child",
+    "level": 3,
+    "appendix": false
+   },
+   {
+    "kind": "requirement",
+    "qualifiedName": "Spec::Calls::Beta",
+    "number": "1.2",
+    "heading": "C2 : Beta",
+    "level": 2,
+    "appendix": false
+   },
+   {
+    "kind": "requirement",
+    "qualifiedName": "Spec::Calls::Beta::Gamma",
+    "number": "1.2.1",
+    "heading": "C2.1 : Gamma",
+    "level": 3,
+    "appendix": false
+   },
+   {
+    "kind": "requirement",
+    "qualifiedName": "Spec::Calls::Delta",
+    "number": "1.3",
+    "heading": "C3 : Delta",
+    "level": 2,
+    "appendix": false
+   },
+   {
+    "kind": "section",
+    "qualifiedName": "Spec::Units",
+    "number": "2",
+    "heading": "Units",
+    "level": 1,
+    "appendix": false
+   },
+   {
+    "kind": "requirement",
+    "qualifiedName": "Spec::Units::TrackUnits",
+    "number": "2.1",
+    "heading": "U1 : TrackUnits",
+    "level": 2,
+    "appendix": false
+   },
+   {
+    "kind": "requirement",
+    "qualifiedName": "Spec::Units::answerEveryIncomingEmergencyCallWithinTheTimeAgreedWithTheRegionalAuthorityEvenDuringAPeakOfDemand",
+    "number": "2.2",
+    "heading": "U2 : answerEveryIncomingEmergencyCallWithinTheTimeAgreedWithTheRegionalAuthorityEvenDuringAPeakOfDemand",
+    "level": 2,
+    "appendix": false
+   }
+  ],
+  "editable": true
+ }
+}

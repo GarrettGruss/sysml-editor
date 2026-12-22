@@ -8,7 +8,9 @@ use crate::ids::Sidecar;
 use crate::model::Visibility;
 use crate::resolve::Resolver;
 use crate::tools::{self, ToolContext};
-use crate::validate::{validate_document_with, Severity, SYNTAX_CODE, UNRESOLVED_CODE};
+use crate::validate::{
+    validate_document_with, Severity, DUPLICATE_CODE, SYNTAX_CODE, UNRESOLVED_CODE,
+};
 use crate::workspace::Eid;
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
@@ -68,6 +70,7 @@ fn hint_for(code: &str) -> &'static str {
     match code {
         SYNTAX_CODE => "fix the syntax at this position (a missing ';', '}' or keyword is the usual cause); other problems of this file show once it parses",
         UNRESOLVED_CODE => "declare the name, import its package (`import Pkg::*;`) or correct the spelling; `sysml query --name '<pattern>'` finds elements",
+        DUPLICATE_CODE => "rename or remove one of the two in the text; one parameter that is both `in` and `out` is written `inout`",
         "validateMultiplicityBounds" => "write the lower bound at or below the upper bound",
         "validateFeatureTypingType" => "type a feature by a definition of its kind (an attribute by an attribute def or data type, a part by a part def)",
         "validateFeatureDirectionConjugation" => "drop the `~` or type the port by a port definition",
@@ -208,42 +211,6 @@ fn walk_inherited(p: &Project, r: &Resolver, d: &Doc, el: Eid, out: &mut Vec<Pro
     }
 }
 
-/// Two definitions (or packages) of one package with the same name: later references resolve to
-/// one of them silently (SysML v2 requires owned member names to be distinguishable).
-fn walk_duplicates(p: &Project, d: &Doc, el: Eid, out: &mut Vec<Problem>) {
-    let mut first: std::collections::HashMap<String, Eid> = std::collections::HashMap::new();
-    let owner_is_package = p.el(el).kind.ends_with("package");
-    for m in p.ws.members(el) {
-        let me = p.el(m);
-        if owner_is_package && (me.is_definition || me.kind.ends_with("package")) {
-            if let Some(n) = &me.name {
-                if let Some(&f) = first.get(n) {
-                    let fe = p.el(f);
-                    let s = me.name_span.unwrap_or(me.span);
-                    out.push(Problem {
-                        file: d.file.clone(),
-                        line: s.start_pos.line,
-                        column: s.start_pos.column,
-                        end_line: s.end_pos.line,
-                        end_column: s.end_pos.column,
-                        severity: Severity::Warning,
-                        code: "duplicate-name".into(),
-                        message: format!(
-                            "'{n}' is already defined in '{}' at line {}; references to the name resolve to only one of them",
-                            p.el(el).qualified_name.clone().unwrap_or_default(),
-                            fe.span.start_pos.line + 1
-                        ),
-                        hint: "rename or remove one of the definitions".into(),
-                    });
-                } else {
-                    first.insert(n.clone(), m);
-                }
-            }
-        }
-        walk_duplicates(p, d, m, out);
-    }
-}
-
 /// The problems of the files `only` (workspace-relative paths; all files when `None`), checked in
 /// the context of the whole project. The list is sorted by file and position.
 pub fn check_project(p: &Project, only: Option<&[String]>, dodaf: bool) -> Vec<Problem> {
@@ -280,7 +247,6 @@ pub fn check_project(p: &Project, only: Option<&[String]>, dodaf: bool) -> Vec<P
         }
         for root in p.ws.doc_roots(d.slot) {
             walk_inherited(p, &r, d, root, &mut out);
-            walk_duplicates(p, d, root, &mut out);
         }
     }
     split_duplicates(p, only, &mut out);
@@ -295,7 +261,7 @@ pub fn check_project(p: &Project, only: Option<&[String]>, dodaf: bool) -> Vec<P
 }
 
 /// A definition with the name of a definition of the same package in another file (packages are
-/// often split across files; within one file `walk_duplicates` reports it).
+/// often split across files; within one file the validator reports it).
 fn split_duplicates(p: &Project, only: Option<&[String]>, out: &mut Vec<Problem>) {
     let mut docs: Vec<&Doc> = p.docs.iter().collect();
     docs.sort_by(|a, b| a.file.cmp(&b.file));
@@ -332,7 +298,7 @@ fn split_duplicates(p: &Project, only: Option<&[String]>, out: &mut Vec<Problem>
                                 end_line: s.end_pos.line,
                                 end_column: s.end_pos.column,
                                 severity: Severity::Warning,
-                                code: "duplicate-name".into(),
+                                code: DUPLICATE_CODE.into(),
                                 message: format!(
                                     "'{n}' is already defined in '{pkg}' in {f} at line {}; references to the name resolve to only one of them",
                                     line + 1

@@ -1,3 +1,4 @@
+import { DiagramOutlineProvider } from "./tree/outline-view.js";
 import { OpenDocumentSync, type OpenText } from "./client/sync-open-documents.js";
 import { stat as statFile, readFile as readFileBytes } from "node:fs/promises";
 import { createHash } from "node:crypto";
@@ -10,7 +11,8 @@ import * as vscode from "vscode";
 import { logEvent, relPath, type Logger, type LogLevel } from "./logger.js";
 import { registerCommand } from "./command-events.js";
 import { DiagramDrivenGuard, ignoreRestoredSelection, PendingFollow, selectionForOpenDiagrams, shouldFollowInTree } from "./diagram/selection-follow.js";
-import { ModelTreeDragAndDrop, ModelTreeProvider, type TreeFilter, VIEW_ID, goToDefinition, goToTarget, registerCursorSync, keepSelectionAcrossRefresh } from "./tree/tree-provider.js";
+import { treeRoots } from "./tree/project-roots.js";
+import { ModelTreeDragAndDrop, ModelTreeProvider, workspaceFolderEnv, type TreeFilter, VIEW_ID, goToDefinition, goToTarget, registerCursorSync, keepSelectionAcrossRefresh } from "./tree/tree-provider.js";
 import { NewEntryFlow, type NewEntryTestApi } from "./tree/new-entry-flow.js";
 import { newEntryTarget } from "./tree/new-entry.js";
 import { SEARCH_VIEW_ID, SearchViewProvider } from "./tree/search-view.js";
@@ -43,7 +45,7 @@ import { runUiTool } from "./client/reverse-requests.js";
 import { refusePlan, type ServerToolReply, type SyncReport } from "./client/tool-routing.js";
 import { startRustClient, warnDeprecatedCore, type RustClient } from "./client/index.js";
 import { isDependencyUri } from "./client/project-options.js";
-import { ServerIndex } from "./client/server-index.js";
+import { ModelReaders } from "./client/model-readers.js";
 import type { ModelReader } from "./shared/model/reader.js";
 
 /** Returned from `activate` so integration tests can reach the internals. */
@@ -52,12 +54,14 @@ export interface TestApi {
   /** The Model view's provider (the server's `model/tree`). */
   rustTree: RustTreeProvider | undefined;
   /** The client's mirror of the server's model: what the Model and Properties views read. */
-  serverIndex: ServerIndex | undefined;
+  serverIndex: ModelReaders | undefined;
   model: WorkspaceFiles;
   provider: Pick<ModelTreeProvider, "getParent" | "filter" | "setFilter" | "getTreeItem" | "isHanded" | "viewKnows" | "onDidChangeTreeData" | "ioCalls" | "pendingFolderRescans" | "diagramUris" | "diagramLog" | "query" | "setExpanded"> & { getChildren: ModelTreeProvider["getChildren"]; viewGetChildren: ModelTreeProvider["getChildren"]; /** The product reveal (an explicit one, held through refreshes). */ reveal(n: ModelNode): Promise<void> };
   view: vscode.TreeView<ModelNode>;
   agent: AgentIntegration;
   diagram: DiagramTestApi;
+  /** The Diagram Outline view. */
+  outline: DiagramOutlineProvider["testApi"];
   /** How many model/plan requests the Rust planner has sent (rust core only). */
   planCount(): number;
   dnd: ModelTreeDragAndDrop;
@@ -88,9 +92,12 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   // No sysml binary: the extension cannot run (the error with the install link is shown), there is no fallback (D4).
   const rustClient = startRustClient(context, (m) => log.info(m));
   if (!rustClient) throw new Error("SysML: no sysml binary was found. Set sysml.server.path or install the platform build of the extension.");
-  // Every consumer reads the server's model through ServerIndex.
+  // Every consumer reads the server's model through ModelReaders (one ServerIndex per project).
   const model = new WorkspaceFiles();
-  const serverIndex = new ServerIndex({ request: (m, p) => rustClient.requests.raw(m, p), onChanged: (l) => rustClient.requests.onChanged(l) }, {
+  const serverIndex = new ModelReaders({ request: (m, p) => rustClient.requests.raw(m, p), onChanged: (l) => rustClient.requests.onChanged(l) }, {
+      // Several projects only when the option is on: one reader, no `project` sent otherwise (D250).
+      ...(rustClient.projects ? { listProjects: async () => (await rustClient.listProjects()).models } : {}),
+      rootKey: (root) => uriKey(vscode.Uri.file(root)),
       key: (u) => uriKey(vscode.Uri.parse(u)),
       include: (k) => { const u = vscode.Uri.parse(k); return model.indexable(u) || isDependencyUri(k, !!vscode.workspace.getWorkspaceFolder(u)); },
       dependency: (k) => isDependencyUri(k, !!vscode.workspace.getWorkspaceFolder(vscode.Uri.parse(k))),
@@ -104,11 +111,31 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     const note = (u: vscode.Uri) => serverIndex.changedOnDisk(uriKey(u));
     context.subscriptions.push(w, w.onDidChange(note), w.onDidCreate(note));
   }
+  if (rustClient.projects) {
+    // Folders and manifests change while the server runs (D248): the readers ask for the projects again.
+    const manifests = vscode.workspace.createFileSystemWatcher("**/sysml.toml");
+    const again = () => void serverIndex.refreshProjects();
+    context.subscriptions.push(manifests, manifests.onDidCreate(again), manifests.onDidDelete(again), vscode.workspace.onDidChangeWorkspaceFolders(again));
+  }
   /** What the Model view, the Properties view and the element details read. */
   const treeIndex: ModelReader = serverIndex;
   const treeReady = (): Promise<void> => serverIndex.ready;
-  const provider = new ModelTreeProvider(treeIndex, undefined, context.workspaceState, model.onDidChangeFolders);
+  const files = new DiagramFiles();
+  const outside = (folder: string, projects: readonly string[]): boolean =>
+    [...serverIndex.uris(), ...files.index.allUris()].some((u) => u.startsWith(folder + "/") && !projects.some((p) => u.startsWith(p + "/")));
+  const shownRoots = (folders: { name: string; uri: string }[]) => treeRoots(folders, serverIndex.projects(), (r) => uriKey(vscode.Uri.file(r)), outside);
+  const provider = new ModelTreeProvider(treeIndex, workspaceFolderEnv(shownRoots), context.workspaceState, model.onDidChangeFolders);
   provider.logger = logger;
+  // The projects are known once the server answers: the Model view then shows one node for each (D249).
+  if (rustClient.projects) {
+    let shown = "";
+    const check = () => {
+      const now = serverIndex.projectCount > 1 || shown ? provider.roots.map((r) => `${r.name}\n${r.uri}`).join("\n\n") : "";
+      if (now !== shown) { shown = now; provider.refreshTree(); }
+    };
+    void serverIndex.whenReady().then(check);
+    context.subscriptions.push(serverIndex.onDidChange(check), files.onDidChange(check));
+  }
   const dnd = new ModelTreeDragAndDrop(treeIndex);
   // The Model view is still the one presentation (folders, filters, sorting, diagrams, drag and drop,
   // context actions live in ModelTreeProvider), over the server's model (treeIndex, #536). rustTree is the lazy `model/tree`
@@ -119,7 +146,12 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   // Diagrams read the server's model (#618), so opening one needs no local index.
   const diagramReader = { get ready() { return serverIndex.ready; }, index: serverIndex };
   const diagrams = new DiagramEditorProvider(context.extensionUri, (m) => log.warn(m), logger, diagramReader);
-  const files = new DiagramFiles();
+  diagrams.panelViews = {
+    get: () => context.globalState.get("sysml.diagram.panels", {}),
+    save: (v) => void context.globalState.update("sysml.diagram.panels", v),
+  };
+  const outline = new DiagramOutlineProvider(diagrams);
+  context.subscriptions.push(outline, outline.attach());
   const diagramDeps = { reader: diagramReader, diagrams, files };
   const modelHost = new VsCodeModelHost(diagrams, files, (m) => log.warn(m), logger, treeIndex);
   const edit = new ModelService(modelHost, logger);
@@ -141,8 +173,8 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   diagrams.modelActions = actions;
   const requirements = new RequirementsEditor(context.extensionUri, edit, actions, () => diagrams.ui, logger, diagramReader);
   if (rustClient)
-    requirements.exportDocumentText = async (pkg) => {
-      const r = await rustClient.requests.raw<ServerToolReply>("sysml/tool", { name: "sysml_read_requirements_document", arguments: { package: pkg, export: true }, trusted: vscode.workspace.isTrusted });
+    requirements.exportDocumentText = async (pkg, project) => {
+      const r = await rustClient.requests.raw<ServerToolReply>("sysml/tool", { name: "sysml_read_requirements_document", arguments: { package: pkg, export: true, ...(project !== undefined ? { project } : {}) }, trusted: vscode.workspace.isTrusted });
       if (r.isError) throw new Error(r.text);
       return r.text;
     };
@@ -343,7 +375,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
       navigate: (node) => goToDefinition(treeIndex, node, logger, "properties panel"),
       openShown: async (el, place) => {
         const hit = shownPlaces(diagramDeps, el).find((h) => placeKey(h) === place);
-        if (hit) await openShownPlace(diagramDeps, hit, el.qualifiedName);
+        if (hit) await openShownPlace(diagramDeps, hit, el);
         else void showError("The element is no longer shown there.");
       },
       gone: () => void showError("The element is no longer in the model."),
@@ -473,7 +505,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   context.subscriptions.push(markdown);
   // With the server's model the tests read it through `model.index` and `model.ready`.
   const testModel = new Proxy(model, { get: (t, p) => (p === "index" ? serverIndex : p === "ready" ? serverIndex.ready : Reflect.get(t, p, t) as unknown) });
-  return { rustClient, rustTree, serverIndex, planCount: () => modelHost.planner?.count ?? 0, extendMarkdownIt: (md) => markdown.extendMarkdownIt(md), markdownPreview: markdown, model: testModel, provider: testProvider, view, agent, diagram: diagrams.testApi, dnd, edit, requirements: requirements.testApi, search: { post: (m) => search.handle(m), query: () => provider.query }, properties: { post: (m) => propertiesView.handle(m), state: () => propertiesView.lastState, select: (n) => properties.model.select(n, "tree") }, newEntry: newEntry.testApi, ui: uiDriver, surfaces: { noteTree: (nodes) => noteTreeSelection(nodes, false), noteText: noteTextSelection } };
+  return { rustClient, rustTree, serverIndex, planCount: () => modelHost.planner?.count ?? 0, extendMarkdownIt: (md) => markdown.extendMarkdownIt(md), markdownPreview: markdown, model: testModel, provider: testProvider, view, agent, diagram: diagrams.testApi, outline: outline.testApi, dnd, edit, requirements: requirements.testApi, search: { post: (m) => search.handle(m), query: () => provider.query }, properties: { post: (m) => propertiesView.handle(m), state: () => propertiesView.lastState, select: (n) => properties.model.select(n, "tree") }, newEntry: newEntry.testApi, ui: uiDriver, surfaces: { noteTree: (nodes) => noteTreeSelection(nodes, false), noteText: noteTextSelection } };
 }
 
 export function deactivate(): void {}

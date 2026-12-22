@@ -21,7 +21,10 @@
 <button type="button" id="zoom-in" aria-label="Zoom in" title="Zoom in (+)">+</button>
 <button type="button" id="zoom-out" aria-label="Zoom out" title="Zoom out (-)">&minus;</button>
 <button type="button" id="fit" aria-label="Fit to window" title="Fit (0)">Fit</button>
-<button type="button" id="theme" aria-label="Switch between light and dark colours" title="Light or dark">Theme</button>
+<button type="button" id="detail" aria-pressed="true" title="Less detail when zoomed out: hide compartments and labels and draw names larger (view only)">Less detail</button>
+<button type="button" id="focus" aria-pressed="false" title="Focus on the selected element: dim everything but it, its lines and their other ends (view only)">Focus</button>
+<button type="button" id="outline-toggle" aria-controls="outline" aria-pressed="true" title="Show or hide the outline">Outline</button>
+<button type="button" id="theme" aria-label="Theme: switch between light and dark colours" title="Light or dark">Theme</button>
 </div>
 </header>
 <div id="strip" class="drill-strip" hidden></div>
@@ -33,6 +36,7 @@
 <p id="needs-http">This page needs a web server: open it from the published gallery, or serve the folder over HTTP. Browsers block the files of a page opened from disk.</p>
 <div id="note"><p id="status" role="status" tabindex="-1"></p></div>
 <div class="panes">
+<div class="side">
 <nav id="diagrams" aria-label="Diagrams of this case" hidden>
 <a id="case-page" href="../../index.html">Case page</a>
 <details id="list" open>
@@ -40,6 +44,14 @@
 <ul id="diagram-links"></ul>
 </details>
 </nav>
+<details id="outline" open>
+<summary><h2>Outline</h2></summary>
+<div role="region" aria-label="Outline of the diagram">
+<p id="outline-summary"></p>
+<div id="outline-list"></div>
+</div>
+</details>
+</div>
 <main id="stage" class="stage"></main>
 <aside id="details" aria-label="Details"></aside>
 </div>

@@ -6,7 +6,10 @@
 export type ConnectRelation = "specialization" | "dependency" | "satisfy" | "verify" | "derivation" | "succession" | "transition" | "message" | "flow" | "interface" | "binding" | "include";
 
 /** Commands on the selected nodes that need the host (pickers, the shared clipboard). */
-export type NodeCommand = "showHideMembers" | "displayRelated" | "copy" | "paste" | VisibilityCommand | StyleCommand;
+export type NodeCommand = "showHideMembers" | "displayRelated" | "copy" | "paste" | VisibilityCommand | StyleCommand | GroupCommand;
+
+/** Layout groups (add-layout-groups D217): layout edits of the diagram file, never of the model; a changed group is laid out as part of the same edit, the rest of the diagram stays. */
+export type GroupCommand = "groupLayout" | "addToGroup" | "removeFromGroup" | "ungroup" | "renameGroup" | "setGroupLayout" | "setLayoutStrategy";
 
 /** Visibility controls (D111): layout edits of the diagram file, never of the model. */
 export type VisibilityCommand =
@@ -53,7 +56,7 @@ export type DiagramGesture =
   | { kind: "menu"; id: string; action: "relate" | "redefine" | "addItem" | "setDirection" | "addTransition" | `stateAction:${"add" | "set" | "remove"}:${"entry" | "do" | "exit"}` | "remove" | "relink" | "deleteModel" | "rename" | "goto" | "description" | NodeCommand | `compartment:${string}` }
   /** Open the context menu on a node, as a right click does. */
   | { kind: "contextmenu"; id: string }
-  | { kind: "drop"; names: string[]; x?: number; y?: number }
+  | { kind: "drop"; names: (string | { name: string; uri: string })[]; x?: number; y?: number }
   /** Choose a palette item, then click a node (or the canvas, with `id` absent) at a point relative to that node. */
   | { kind: "palette"; item: string; id?: string; x?: number; y?: number; /** Type this name into the inline input and press Enter. Absent: Enter with the default name. */ name?: string; /** Leave the inline input open with the default name (or `name`) typed. */ hold?: boolean }
   /** The pointer moves over the canvas with a palette tool chosen (the ghost follows it). */

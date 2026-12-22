@@ -3,7 +3,7 @@
  * are parsed once and kept; the VS Code adapter keeps it current with a file watcher. No `vscode` import.
  */
 import type { Element } from "../shared/model/types.js";
-import type { ModelReader } from "../shared/model/reader.js";
+import { elementFor, readerFor, type ModelReader } from "../shared/model/reader.js";
 import { parseDiagram, type DiagramDocument } from "../shared/diagram-format.js";
 import type { DiagramKind } from "../shared/diagram-format.js";
 import { resolveDiagram, resolveReference, type SourceMapper } from "./resolve.js";
@@ -118,7 +118,8 @@ export class DiagramFileIndex {
 
   /**
    * The diagrams in which `element` appears, found by resolving every file against the model.
-   * `overrides` hold the in-memory content of diagrams that are open.
+   * `overrides` hold the in-memory content of diagrams that are open. With several projects `index` is the reader of all of them:
+   * each diagram is resolved in its own project (D243).
    */
   showing(element: Element, index: ModelReader, sourceOf: (diagramUri: string) => SourceMapper, overrides: ReadonlyMap<string, DiagramDocument> = new Map()): DiagramHit[] {
     const out: DiagramHit[] = [];
@@ -127,8 +128,11 @@ export class DiagramFileIndex {
     for (const uri of [...uris].sort()) {
       const doc = overrides.get(uri) ?? this.docs.get(uri);
       if (!doc) continue;
-      const res = resolveDiagram(doc, index, { sourceOf: sourceOf(uri) });
-      const hit = doc.nodes.find((n) => res.get(n.id) === element);
+      const own = readerFor(index, uri);
+      const el = elementFor(index, uri, element);
+      if (!el) continue;
+      const res = resolveDiagram(doc, own, { sourceOf: sourceOf(uri) });
+      const hit = doc.nodes.find((n) => res.get(n.id) === el);
       if (hit) out.push({ uri, itemId: hit.id });
     }
     return out;
@@ -152,7 +156,9 @@ export class DiagramFileIndex {
     return uris.sort().flatMap((uri) => {
       const doc = overrides.get(uri) ?? this.docs.get(uri)!;
       // `diagramUri` as in the editor: of several files that declare the name, the one nearest to the diagram counts.
-      return resolveReference({ ref: doc.root }, doc, index, { sourceOf: sourceOf(uri), diagramUri: uri }) === element ? [{ uri, kind: doc.kind }] : [];
+      const own = readerFor(index, uri);
+      const el = elementFor(index, uri, element);
+      return el && resolveReference({ ref: doc.root }, doc, own, { sourceOf: sourceOf(uri), diagramUri: uri }) === el ? [{ uri, kind: doc.kind }] : [];
     });
   }
 }

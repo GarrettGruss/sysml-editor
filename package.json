@@ -95,6 +95,12 @@
           "initialSize": 12
         },
         {
+          "id": "sysmlDiagramOutline",
+          "name": "Diagram Outline",
+          "initialSize": 8,
+          "when": "sysml.diagramVisible"
+        },
+        {
           "type": "webview",
           "id": "sysmlProperties",
           "name": "Properties",
@@ -176,13 +182,13 @@
         "command": "sysml.diagram.showHideParts",
         "title": "Show/Hide Parts and Ports…",
         "category": "SysML",
-        "enablement": "sysml.diagramActive"
+        "enablement": "sysml.diagramActive || view == sysmlDiagramOutline"
       },
       {
         "command": "sysml.diagram.displayRelated",
         "title": "Display Related Elements…",
         "category": "SysML",
-        "enablement": "sysml.diagramActive"
+        "enablement": "sysml.diagramActive || view == sysmlDiagramOutline"
       },
       {
         "command": "sysml.diagram.styleNodes",
@@ -212,17 +218,59 @@
         "command": "sysml.diagram.hideNodes",
         "title": "Hide Nodes",
         "category": "SysML",
-        "enablement": "sysml.diagramActive"
+        "enablement": "sysml.diagramActive || view == sysmlDiagramOutline"
       },
       {
         "command": "sysml.diagram.fadeNodes",
         "title": "Fade Nodes",
         "category": "SysML",
-        "enablement": "sysml.diagramActive"
+        "enablement": "sysml.diagramActive || view == sysmlDiagramOutline"
       },
       {
         "command": "sysml.diagram.unfadeNodes",
         "title": "Unfade Nodes",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive || view == sysmlDiagramOutline"
+      },
+      {
+        "command": "sysml.diagram.groupForLayout",
+        "title": "Group for Layout",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
+        "command": "sysml.diagram.addToGroup",
+        "title": "Add to Group",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
+        "command": "sysml.diagram.removeFromGroup",
+        "title": "Remove from Group",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
+        "command": "sysml.diagram.ungroup",
+        "title": "Ungroup",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
+        "command": "sysml.diagram.renameGroup",
+        "title": "Rename Group",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
+        "command": "sysml.diagram.setGroupLayout",
+        "title": "Set Group Layout",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
+        "command": "sysml.diagram.setLayoutStrategy",
+        "title": "Set Layout Strategy",
         "category": "SysML",
         "enablement": "sysml.diagramActive"
       },
@@ -230,13 +278,13 @@
         "command": "sysml.diagram.pinNodes",
         "title": "Pin Nodes",
         "category": "SysML",
-        "enablement": "sysml.diagramActive"
+        "enablement": "sysml.diagramActive || view == sysmlDiagramOutline"
       },
       {
         "command": "sysml.diagram.unpinNodes",
         "title": "Unpin Nodes",
         "category": "SysML",
-        "enablement": "sysml.diagramActive"
+        "enablement": "sysml.diagramActive || view == sysmlDiagramOutline"
       },
       {
         "command": "sysml.diagram.showHiddenNodes",
@@ -296,25 +344,25 @@
         "command": "sysml.diagram.selectSameKind",
         "title": "Select Nodes of the Same Kind",
         "category": "SysML",
-        "enablement": "sysml.diagramActive"
+        "enablement": "sysml.diagramActive || view == sysmlDiagramOutline"
       },
       {
         "command": "sysml.diagram.selectSameOwner",
         "title": "Select Nodes of the Same Owner",
         "category": "SysML",
-        "enablement": "sysml.diagramActive"
+        "enablement": "sysml.diagramActive || view == sysmlDiagramOutline"
       },
       {
         "command": "sysml.diagram.copyNodes",
         "title": "Copy Nodes",
         "category": "SysML",
-        "enablement": "sysml.diagramActive"
+        "enablement": "sysml.diagramActive || view == sysmlDiagramOutline"
       },
       {
         "command": "sysml.diagram.pasteNodes",
         "title": "Paste Nodes",
         "category": "SysML",
-        "enablement": "sysml.diagramActive"
+        "enablement": "sysml.diagramActive || view == sysmlDiagramOutline"
       },
       {
         "command": "sysml.tree.addChild",
@@ -593,8 +641,44 @@
         "enablement": "sysml.diagramActive"
       },
       {
+        "command": "sysml.diagram.toggleFocus",
+        "title": "Diagram: Toggle Focus on Selected Element",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
+        "command": "sysml.diagram.toggleZoomDetail",
+        "title": "Diagram: Toggle Less Detail When Zoomed Out",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
+        "command": "sysml.diagram.togglePalette",
+        "title": "Diagram: Toggle Palette",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
+        "command": "sysml.diagram.toggleProperties",
+        "title": "Diagram: Toggle Properties",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
+        "command": "sysml.diagram.showShortcuts",
+        "title": "Diagram: Keyboard Shortcuts",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
         "command": "sysml.diagram.toggleLegend",
         "title": "Toggle Legend",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
+        "command": "sysml.diagram.toggleSwimlanes",
+        "title": "Toggle Swimlanes",
         "category": "SysML",
         "enablement": "sysml.diagramActive"
       },
@@ -668,6 +752,61 @@
         }
       ],
       "view/item/context": [
+        {
+          "command": "sysml.diagram.showHideParts",
+          "when": "view == sysmlDiagramOutline && viewItem == sysmlOutlineNode",
+          "group": "1_diagram@0"
+        },
+        {
+          "command": "sysml.diagram.displayRelated",
+          "when": "view == sysmlDiagramOutline && viewItem == sysmlOutlineNode",
+          "group": "1_diagram@1"
+        },
+        {
+          "command": "sysml.diagram.hideNodes",
+          "when": "view == sysmlDiagramOutline && viewItem == sysmlOutlineNode",
+          "group": "1_diagram@2"
+        },
+        {
+          "command": "sysml.diagram.fadeNodes",
+          "when": "view == sysmlDiagramOutline && viewItem == sysmlOutlineNode",
+          "group": "1_diagram@3"
+        },
+        {
+          "command": "sysml.diagram.unfadeNodes",
+          "when": "view == sysmlDiagramOutline && viewItem == sysmlOutlineNode",
+          "group": "1_diagram@4"
+        },
+        {
+          "command": "sysml.diagram.pinNodes",
+          "when": "view == sysmlDiagramOutline && viewItem == sysmlOutlineNode",
+          "group": "1_diagram@5"
+        },
+        {
+          "command": "sysml.diagram.unpinNodes",
+          "when": "view == sysmlDiagramOutline && viewItem == sysmlOutlineNode",
+          "group": "1_diagram@6"
+        },
+        {
+          "command": "sysml.diagram.selectSameKind",
+          "when": "view == sysmlDiagramOutline && viewItem == sysmlOutlineNode",
+          "group": "2_select@7"
+        },
+        {
+          "command": "sysml.diagram.selectSameOwner",
+          "when": "view == sysmlDiagramOutline && viewItem == sysmlOutlineNode",
+          "group": "2_select@8"
+        },
+        {
+          "command": "sysml.diagram.copyNodes",
+          "when": "view == sysmlDiagramOutline && viewItem == sysmlOutlineNode",
+          "group": "3_clipboard@9"
+        },
+        {
+          "command": "sysml.diagram.pasteNodes",
+          "when": "view == sysmlDiagramOutline && viewItem == sysmlOutlineNode",
+          "group": "3_clipboard@10"
+        },
         {
           "command": "sysml.goToDefinition",
           "when": "view == sysmlModel && viewItem =~ /^sysmlElement/",
@@ -883,6 +1022,34 @@
           "when": "sysml.diagramActive"
         },
         {
+          "command": "sysml.diagram.groupForLayout",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.addToGroup",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.removeFromGroup",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.ungroup",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.renameGroup",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.setGroupLayout",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.setLayoutStrategy",
+          "when": "sysml.diagramActive"
+        },
+        {
           "command": "sysml.diagram.pinNodes",
           "when": "sysml.diagramActive"
         },
@@ -1075,7 +1242,31 @@
           "when": "sysml.diagramActive"
         },
         {
+          "command": "sysml.diagram.toggleFocus",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.toggleZoomDetail",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.togglePalette",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.toggleProperties",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.showShortcuts",
+          "when": "sysml.diagramActive"
+        },
+        {
           "command": "sysml.diagram.toggleLegend",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.toggleSwimlanes",
           "when": "sysml.diagramActive"
         },
         {
@@ -1257,6 +1448,16 @@
           "type": "boolean",
           "default": true,
           "description": "Whether a new diagram shows the quick handles that start a line from an element. Each diagram keeps its own choice (\"Show quick handles\" in its palette); the right-click menu offers every add and connect command either way."
+        },
+        "sysml.diagram.zoomDetail": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether a diagram zoomed out so far that names would be smaller than about 7 px hides compartments, descriptions and labels and draws the names larger inside the same boxes. View only: the file, the layout and exported images do not change. A choice made in a diagram's View menu is kept with that view."
+        },
+        "sysml.diagram.focusSelected": {
+          "type": "boolean",
+          "default": false,
+          "description": "Whether a diagram opens with Focus on Selected Element on: the selected elements, their lines and the other ends stay as drawn and the rest is dimmed (not in the high contrast themes). View only: separate from the saved Fade style. A choice made in a diagram's View menu is kept with that view."
         },
         "sysml.diagram.maxElements": {
           "type": "number",
@@ -1630,7 +1831,7 @@
       {
         "name": "sysml_create_diagram",
         "displayName": "SysML: Create Diagram",
-        "modelDescription": "Create a new diagram file for a model element and return its path and description. For more than two diagrams use sysml_build_diagrams. `root` is the qualified name of the element shown as the diagram's root (for example Vehicle::Car); the diagram is pre-populated with the root and its direct members (for a requirements view, the requirements and what the relationships tie them to). `kind` is general (definitions and usages with specialization, composition and typing; use cases with their actors and includes), interconnection (parts nested in a part, with ports and connections), requirements, actionFlow (root: an action, an action def, or a part or part def that performs actions; its actions, start/done, fork/join/decide/merge nodes, successions with guards and flows), stateTransition (root: a state or state def; its states, entry/do/exit actions and transitions with trigger, guard and effect) or sequence (root: an occurrence, part or interaction that owns `message` usages; lifelines and the messages between them in time order). A root that does not fit the kind is refused with the reason. `elements` optionally restricts the members shown to those qualified names; a nested element is placed inside the node of its nearest shown owner or the root's frame, whatever the order listed (in a requirements view inside the package, beside its owner), and a port on its owner, which is added when it is not shown. `path` is workspace-relative and must end in .sysmld; by default the file is created beside the root's source file under the element's name, and an existing file is never overwritten (a numbered name is used, or an explicit existing path is rejected). The new diagram has no stored positions; the editor lays it out when it is opened. Changes the diagram file only, never the model. Not available in an untrusted workspace.",
+        "modelDescription": "Create a new diagram file for a model element and return its path and description. For more than two diagrams use sysml_build_diagrams. `root` is the qualified name of the element shown as the diagram's root (for example Vehicle::Car); the diagram is pre-populated with the root and its direct members (for a requirements view, the requirements and what the relationships tie them to). `kind` is general (definitions and usages with specialization, composition and typing; use cases with their actors and includes), interconnection (parts nested in a part, with ports and connections), requirements, actionFlow (root: an action, an action def, or a part or part def that performs actions; its actions, start/done, fork/join/decide/merge nodes, successions with guards and flows), stateTransition (root: a state or state def; its states, entry/do/exit actions and transitions with trigger, guard and effect) or sequence (root: an occurrence, part or interaction that owns `message` usages; lifelines and the messages between them in time order). A root that does not fit the kind is refused with the reason. `elements` optionally restricts the members shown to those qualified names. `path` is workspace-relative and must end in .sysmld; by default the file is created beside the root's source file under the element's name, and an existing file is never overwritten (a numbered name is used, or an explicit existing path is rejected). The new diagram has no stored positions; the editor lays it out when it is opened. Changes the diagram file only, never the model. When everything is on it, one call of sysml_layout_diagram without options places the nodes, measures the result and tells whether it is done. Not available in an untrusted workspace.",
         "toolReferenceName": "sysmlCreateDiagram",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",
@@ -1689,7 +1890,7 @@
       {
         "name": "sysml_add_to_diagram",
         "displayName": "SysML: Add To Diagram",
-        "modelDescription": "Add model elements to an existing diagram as nodes (relationship statements such as satisfy or connect become edges when both ends are on the diagram). `elements` are qualified names. They start at the root package; when none exists, the refusal lists them and suggests full names that end with what was given. A nested element is placed inside the node of its nearest shown owner, a port on its owner, which is added when it is not shown (as sysml_create_diagram does with `elements`). Lines: adding a node draws the relationship lines between that node and the nodes shown, of a kind the diagram shows already or draws as its main lines (Action Flow View: succession and flow; State Transition View: transition; Sequence View: message; Requirements View: satisfy, verify, derivation; Interconnection View: connection, interface, binding, flow; General View: allocation, connection, interface, binding, flow, succession, transition, message, satisfy, verify, derivation), and never a line between two nodes that were both on the diagram before. `lines` names more kinds (for example dependency) to draw among all shown nodes, also when the elements are on the diagram already. The answer lists the lines drawn in `linesDrawn` and, in `linesLeftOut`, how many it did not draw by kind and how to add them. Elements already on the diagram are left where they are. Changes the diagram only, never the model, as one edit: if the diagram is open in an editor the change is applied to the open document as an undoable, unsaved edit (the tab shows it as modified); if it is not open the file is written. Returns JSON with `applied` (editor, file or none), what was added and the diagram as it is now. Not available in an untrusted workspace.",
+        "modelDescription": "Add model elements to an existing diagram as nodes (relationship statements such as satisfy or connect become edges when both ends are on the diagram). `elements` are qualified names. Elements already on the diagram are left alone. Adding a node draws the lines between that node and the nodes shown, of a kind the diagram shows already or draws as its main lines (Action Flow View: succession and flow; State Transition View: transition; Sequence View: message; Requirements View: satisfy, verify, derivation; Interconnection View: connection, interface, binding, flow; General View: allocation, connection, interface, binding, flow, succession, transition, message, satisfy, verify, derivation), and never a line between two nodes that were both on the diagram before; `lines` names more kinds (for example dependency) to draw among all shown nodes, also when the elements are on the diagram already. The answer lists the lines drawn in `linesDrawn` and, in `linesLeftOut`, how many it did not draw by kind and how to add them. Changes the diagram only, never the model, as one edit: if the diagram is open in an editor the change is applied to the open document as an undoable, unsaved edit (the tab shows it as modified); if it is not open the file is written. Returns JSON with `applied` (editor, file or none), what was added and the diagram as it is now. When everything is on it, one call of sysml_layout_diagram without options places the nodes, measures the result and tells whether it is done. Not available in an untrusted workspace.",
         "toolReferenceName": "sysmlAddToDiagram",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",
@@ -1729,6 +1930,11 @@
             "project": {
               "type": "string",
               "description": "Project root or name, if several are open."
+            },
+            "group": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Id of a layout group of the diagram that the new nodes join (refused when there is no such group). Default: the group that holds all the line partners of a new node, if there is one; else none."
             }
           },
           "required": [
@@ -1789,7 +1995,7 @@
       {
         "name": "sysml_layout_diagram",
         "displayName": "SysML: Layout Diagram",
-        "modelDescription": "Arrange the nodes and edges of a diagram again (automatic layout). For more than two diagrams use sysml_build_diagrams. Pinned nodes and nodes the user placed by hand keep their position and size unless `replacePlaced` is true. If the diagram is open in an editor this runs the editor's Auto-layout command: the new layout is shown at once as an undoable, unsaved edit. If it is not open, no editor tab is opened: a temporary panel lays it out by the same rules and the file is saved with the positions, sizes and routes; the editor cannot undo that write, so commit the file first if you may want it back. Without VS Code (the `sysml` CLI or `sysml mcp` alone) there is no layout engine and the call is refused, changing nothing. Returns JSON with `applied` (editor, file or none), the diagram as it is now and `layout` { crossingsBefore, crossingsAfter, kept, note, meetsBar, problems, line, size, placedKept }: `line` is `ok` or exactly what is wrong with the elements concerned (codes crossings, line-through-node, node-overlap, label-over-node, outside, unresolved), counted on the lines as drawn; `problems` lists them with the items concerned; `size` is { elements, max, over, split }. When the new layout is worse than the current one (fewest problems other than crossings, then fewest crossings, then smallest area) it is not applied (`kept: true`) unless `force` is true; a new `direction` always takes the new layout. Only the diagram changes. Not available in an untrusted workspace.",
+        "modelDescription": "Arrange the nodes and edges of a diagram again (automatic layout). For more than two diagrams use sysml_build_diagrams. Without options it chooses the arrangement and, when nothing else meets the bar, the direction itself; one call is enough when `line` is `ok`. `strategy` and `groups` are only for a diagram that still misses the bar. Pinned nodes and nodes the user placed by hand keep their position and size unless `replacePlaced` is true. If the diagram is open in an editor this runs the editor's Auto-layout command: the new layout is shown at once as an undoable, unsaved edit. If it is not open, no editor tab is opened: a temporary panel lays it out by the same rules and the file is saved with the positions, sizes and routes; the editor cannot undo that write, so commit the file first if you may want it back. Without VS Code (the `sysml` CLI or `sysml mcp` alone) there is no layout engine and the call is refused, changing nothing. Returns JSON with `applied` (editor, file or none), the diagram as it is now and `layout` { crossingsBefore, crossingsAfter, kept, note, meetsBar, problems, line, size, placedKept, strategy, candidates }: `line` is `ok` or exactly what is wrong with the elements concerned (codes crossings, line-through-node, node-overlap, label-over-node, outside, unresolved), counted on the lines as drawn; `problems` lists them with the items concerned; `size` is { elements, max, over, split }; `strategy` names the arrangement that was kept (`layered` is the layout without one; it is told, not stored, unless you passed `strategy`) and `candidates` every arrangement that was tried with its crossings, other problems and size. When the new layout is worse than the current one (fewest problems other than crossings, then fewest crossings, then smallest area) it is not applied (`kept: true`) unless `force` is true; a new `direction` always takes the new layout. Only the diagram changes. Not available in an untrusted workspace.",
         "toolReferenceName": "sysmlLayoutDiagram",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",
@@ -1817,7 +2023,7 @@
                 "left",
                 "up"
               ],
-              "description": "Optional layout direction, stored in the diagram's style like the toolbar Direction button: down (top to bottom), right (left to right), left (right to left) or up (bottom to top). Omit to keep the current direction."
+              "description": "Optional layout direction, stored in the diagram's style like the toolbar Direction button: down (top to bottom), right (left to right), left (right to left) or up (bottom to top). Omit to keep the current direction, unless only the other one meets the bar (the note says so)."
             },
             "force": {
               "type": "boolean",
@@ -1827,9 +2033,88 @@
               "type": "boolean",
               "description": "Also lay out the nodes the user placed by hand (default false: they keep their position and size, as pinned nodes do; the answer's `placedKept` counts them)."
             },
+            "swimlanes": {
+              "type": "boolean",
+              "description": "Action Flow views: draw the flow with one lane for each performer (true) or without lanes (false), stored in the diagram's style, and lay it out that way. Omit to keep the setting. The answer lists `swimlanes.lanes`; above 6 performers a new view has no lanes and the answer suggests splitting the flow."
+            },
             "project": {
               "type": "string",
               "description": "Project root or name, if several are open."
+            },
+            "strategy": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Rarely needed. The arrangement to use and store: `tree`, `two-sided` (two facing columns), `hub` (one node with its partners around it), `layered`, `row`, `column`, `columns`, `radial`, `stress` or `grid`; its layout is always taken. `auto` clears a stored one: the layout then tries those that fit and keeps the best, as it does by default. Refused when the diagram has groups."
+            },
+            "groups": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "members": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "layout": {
+                    "type": "object",
+                    "properties": {
+                      "algorithm": {
+                        "type": "string",
+                        "enum": [
+                          "layered",
+                          "row",
+                          "column",
+                          "columns",
+                          "tree",
+                          "radial",
+                          "stress",
+                          "grid"
+                        ]
+                      },
+                      "direction": {
+                        "type": "string",
+                        "enum": [
+                          "down",
+                          "right",
+                          "left",
+                          "up"
+                        ]
+                      },
+                      "order": {
+                        "type": "string",
+                        "enum": [
+                          "given",
+                          "auto"
+                        ]
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "hull": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "dashed"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "members"
+                ],
+                "additionalProperties": false
+              },
+              "description": "Replaces the layout groups of the diagram (stored in the file; `[]` removes them) and always takes the new layout: each `{ id, members, title?, layout?: { algorithm?, direction?, order? }, hull?: \"none\" | \"dashed\" }`. `members` are node ids (from sysml_read_diagram) and group ids (nesting); a node is in at most one group. A group is laid out as its own level; `order: given` keeps the members in the listed order, `hull: dashed` draws a dashed border with the title."
             }
           },
           "required": [
@@ -2159,6 +2444,10 @@
                 "nodes"
               ],
               "additionalProperties": false
+            },
+            "swimlanes": {
+              "type": "boolean",
+              "description": "Action Flow views: draw (true) or do not draw (false) one lane for each part that performs an action. The lanes come from the model; only this setting is stored. Run sysml_layout_diagram afterwards to place the nodes in lanes (or pass `swimlanes` to it). The answer lists `swimlanes.lanes` ({ performer, actions })."
             },
             "project": {
               "type": "string",
@@ -4579,6 +4868,7 @@
     "build": "npm run generate:skills && node esbuild.mjs",
     "pretest": "cargo build -q -p sysml-cli --profile test-bin",
     "test": "vitest run",
+    "test:page": "vitest run --config vitest.page.config.mts",
     "test:integration": "npm run build && tsc -p tsconfig.integration.json && node out/test/integration/runTest.js",
     "generate:parser-reference": "antlr-ng -Dlanguage=TypeScript -v -o tools/parser-reference/generated --lib vendor/sysml-v2-grammar vendor/sysml-v2-grammar/SysMLv2Lexer.g4 vendor/sysml-v2-grammar/SysMLv2Parser.g4",
     "gate:parser:rust": "npm run generate:parser-reference && cargo build --release -p sysml-cli && tsx tools/parser-reference/gate.ts",
@@ -4598,7 +4888,9 @@
     "ajv": "^8.20.0",
     "antlr-ng": "^1.0.10",
     "antlr4ng": "^3.0.16",
+    "axe-core": "^4.14.1",
     "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
     "tsx": "^4.23.15",
     "turndown": "^7.2.5",
     "typescript": "^7.0.2",

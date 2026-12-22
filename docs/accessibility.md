@@ -1,7 +1,7 @@
 # Accessibility
 
 The conformance record of the SysML Editor, and the sheet a person uses to test it with a screen reader. The change is
-`openspec/changes/add-accessibility-requirements/` (decisions D192 to D205). Statements about what a screen reader says are
+`openspec/changes/archive/2026-12-22-add-accessibility-requirements/` (decisions D192 to D205). Statements about what a screen reader says are
 inferred from markup and are marked **TBR** (to be reviewed) until the sheet below has been run with a real screen reader
 (D205). Nothing here is a claim of conformance.
 
@@ -9,22 +9,24 @@ inferred from markup and are marked **TBR** (to be reviewed) until the sheet bel
 
 WCAG 2.2 level A and AA for desktop use in VS Code, on the diagram editor, the requirements editor (Document and Matrix
 views), the Properties view in the sidebar and the Markdown preview. The model tree and the diagram outline are native VS
-Code trees and out of scope. The checker (axe-core) comes with a later group of the change (D203, D204); until then no
-automated accessibility check runs in CI.
+Code trees and out of scope. The web viewer has its own check (`npm run test:page`). The checker (axe-core) runs in the integration suite (see Automated checks).
 
 ## Status of the change
 
 | Group | What | State |
 |---|---|---|
-| 1 | This record | Exceptions below; the screen reader sheet is written, nobody has run it (1.3 open) |
+| 1 | This record | Exceptions below; the screen reader sheet is written, nobody has run it (1.3 open, for a person) |
 | 2 | Live region, selection, edit results, refusals, notices, tutor callout, `sysml_ui_state` | Done |
 | 3 | Key map, lines in the Tab order, Home and End, zoom keys, selection kept in view | Done |
 | 4 | Shift+Space, Add to Selection and Remove from Selection | Done |
 | 5 | Enter places with a palette tool and connects with a connection tool | Done |
 | 6 | Modes in place of dragging: Reconnect Source, Reconnect Target, Nest Into, Resize, Bend, Move Label, Resize Label | Done |
+| 7 | Diagram Outline view | Done |
 | 8 | Typed by, Satisfies and Shown in in both Properties views | Done |
+| 9 | Panels: hide, show, resize; 24 px targets; pressed state in high contrast; reduced motion | Done |
+| 10 | "Laying out…", the empty message, the shortcut list (`?`, the Keys button, the command) | Done |
 | 11 | Exported SVG, Markdown preview, requirements editor | Done |
-| 7, 9, 10, 12 | Outline, panels, loading and shortcut list, axe in CI | Not done: the gaps below stay open |
+| 12 | axe-core in the integration suite, and one keyboard-only scenario | Done (see Automated checks) |
 
 ## What is built (groups 2 and 3)
 
@@ -48,7 +50,7 @@ automated accessibility check runs in CI.
   zoom, `0` fits, `1` shows 100%; Shift+F10 or the Menu key opens the menu of the selected node or line, of the first node
   when several are selected. Each key works only while the canvas itself has focus (not in the find box, an inline editor, the
   palette search or a menu), is left alone with Ctrl, Cmd or Alt and while an input method composes, works with Shift where a layout needs it (digits on a French keyboard), and stops propagation when it acts, because VS Code still
-  forwards a key to its own keybindings after `preventDefault`. Tab past the last item and Shift+Tab before the first are not
+  forwards a key to its own keybindings after `preventDefault`. This holds for every key that acts on the canvas (Alt+Left, Alt+Delete), except Escape, which also closes a tutor callout. Tab past the last item and Shift+Tab before the first are not
   used, so focus leaves the canvas. Enter and Shift+Enter belong to drill-down.
 - The selected item is brought into view with the smallest pan, with a margin of one grid step, clear of the palette and
   the Properties panel. An item that is wholly visible does not move the view. A node larger than the free area shows its top
@@ -64,7 +66,8 @@ automated accessibility check runs in CI.
   requirements editor, selected and with the focus; otherwise a message says that no diagram shows it.
 - An exported SVG has `role="img"`, a `<title>` ("DispatchSystem (interconnection view)") and a `<desc>` (kind, number of elements and lines, the
   outermost elements). They have no ids, so several pictures can be inline on one page.
-- The Markdown preview names each picture and has a closed "Text summary" under it: the elements as a nested list and the lines with their ends.
+- The Markdown preview names each picture and has a closed "Text summary" under it with the content of the Diagram Outline: the elements as a nested list,
+  each with its lines and their other end (at most 200 rows; the rest is counted).
 - Requirements editor: the page is drawn again after every change, and the focus returns to the same control, also when the requirement moved to
   another owner. Nest and Un-nest are in the menu of a requirement and on Alt+Shift+Right and Alt+Shift+Left (on macOS from the drag handle only,
   because these keys select a word in a text field). The result, or the reason why it is not possible, is said once. The filter of the Matrix says
@@ -85,24 +88,24 @@ automated accessibility check runs in CI.
 - Each tool and mode says its keys and the way out when it starts, and shows them at the bottom of the canvas (a tool chosen with the mouse only says them).
 - A Sequence View offers no Nest Into, Bend, Reconnect or label mode; a lifeline can be made wider, not higher.
 
-## Known exceptions and open gaps (1.1)
+## Known exceptions (1.1)
 
-An entry is an exception when it has a reason and an alternative. An entry marked **gap** is planned in a later group of the
-change; until that group is done, the criterion is not met.
+An entry is an exception when it has a reason and an alternative. There is no open gap.
 
 | Criterion | Surface | Reason | Alternative | Kind |
 |---|---|---|---|---|
-| 1.4.10 Reflow | Drawn diagram canvas | A diagram is a two-dimensional drawing | The diagram outline and the Properties panel give every fact as text (groups 7 and 8) | Exception; alternative is a **gap** |
+| 1.4.10 Reflow | Drawn diagram canvas | A diagram is a two-dimensional drawing | The Diagram Outline and the Properties panel give every fact as text | Exception |
 | 2.1.4 Character key shortcuts | `+`, `-`, `0`, `1`, `?` | Single-character keys | They act only while the canvas has focus; toolbar buttons and commands do the same | Exception (allowed by 2.1.4 for keys that act only on focus) |
 | 2.5.7 Dragging movements | Choosing a snap point of a line by pointer | It changes only the drawing | Bend and Reset Position in the menu | Exception |
 | 2.5.7 Dragging movements | Move, nest, resize, reconnect, bend, move label | A drag needs a pointer | Arrow keys move; Nest Into, Resize, Reconnect Source and Target, Bend, Move Label and Resize Label in the menu | Met |
 | 2.1.1 Keyboard | Add to the selection, place with a tool, connect with a tool | | Shift+Space or the menu; Enter with a tool | Met |
 | 2.5.8 Target size (minimum) | 8 px resize handles and ports | Handles keep their drawn size | Menu commands and Tab selection | Exception |
+| 2.5.8 Target size (minimum) | Toolbar, palette, menu, find and strip buttons | At least 24 px high and wide (group 9) | | Met |
 | 1.4.3, 1.4.11 Contrast | Items the user has faded | Faded items are meant to recede | Unfade in the menu | Exception |
-| 1.4.3, 1.4.11 Contrast | Diagram editor | Checked once by hand, see below | axe-core in the integration suite (group 12) | **Gap**: no regular check |
-| 1.4.3, 1.4.11 Contrast | Requirements editor, Properties view, Markdown preview | Checked once by hand, see below | axe-core in the integration suite (group 12) | **Gap**: no regular check |
-| 2.4.11 Focus not obscured | Item under a panel | Panels float over the canvas | Selection in view clears the panels (group 3, done); panels can be hidden (group 9) | Met for selection; **gap** for hiding |
-| Shortcut list | `?` and the command | Not built | Group 10 | **Gap** |
+| 1.4.3, 1.4.11 Contrast | Diagram editor | Checked by axe-core in CI in four theme kinds (group 12); drawn text is not covered by axe | Calculated once, see below | Met for the page; the drawing is checked by calculation |
+| 1.4.3, 1.4.11 Contrast | Requirements editor, Properties view, Markdown preview | Checked by axe-core in CI in four theme kinds (group 12) | | Met |
+| 2.4.11 Focus not obscured | Item under a panel | Panels float over the canvas | Selection in view clears the panels (group 3); panels can be hidden (group 9) | Met |
+| Shortcut list | `?`, the Keys button and the command | Built (group 10); the page is `docs/diagram-keyboard.md` | | Met |
 
 Not checked at all: whether Shift+Space reaches the page with Korean and some Chinese and Japanese input methods
 (D193, conflict 6), and whether Alt+Shift switches the input language on Windows at the moment of release (conflict 10).
@@ -187,7 +190,7 @@ not mistakes of yours. In every row also note whether something was said **twice
 | A1 | Press Shift+Tab, then Tab, so that the focus comes back to the drawing | "SysML diagram System", "application", and maybe a list of keys | | |
 | A2 | NVDA only: did it click and change to focus mode by itself? | Yes | | |
 | B1 | Press Home | "part def System, 1 of 6, no lines" (the numbers may differ) | | |
-| B2 | Press Tab, wait for the end, and again, until a line is said | "part calls : Handling, ..." then "connection from calls to centre, ..." | | |
+| B2 | Press Tab, wait for the end, and again, until a line is said | "part calls : Handling, ..." then "connection reportLink from calls to centre, ..." | | |
 | B3 | Press End, then Tab | The last item, "6 of 6"; then the name of something outside the drawing | | |
 | B4 | Click the drawing, press Home, hold Tab for two seconds | One item, after you let go | | |
 | B5 | Press Ctrl+A, then Escape | "4 elements selected"; "nothing selected" | | |
@@ -231,5 +234,48 @@ your way? A maintainer adds the result to the record at the end of this page.
 | | Orca | Linux | | | | Not tested (**TBR**) |
 
 Until a row is filled in, every statement above about what NVDA or Orca says is **TBR**.
+
+## What is built (groups 7, 9 and 10)
+
+- Diagram Outline (a view beside the Model view, built by `src/diagram/outline.ts`): the nodes of the active diagram nested as drawn, each with its lines and their other
+  end; an unresolved one says so. It follows the diagram without a refresh. A row selects its node or line in the diagram and brings it into view.
+- Palette and Properties: a toolbar button each (pressed = shown), the commands Diagram: Toggle Palette and Diagram: Toggle Properties (no default key; bind one in
+  Keyboard Shortcuts), and two items in the View menu. A hidden panel leaves the canvas free; a notice then shows over the canvas, below the toolbar.
+- The inner edge of each panel is a focusable separator (`role="separator"`, `aria-valuenow`): Left and Right arrows resize by 16 px, with Shift by 64 px, Home and End go to the
+  limits; a drag does the same.
+- Widths and hidden panels are kept per user: they hold for every diagram, open or not, and after a restart. They are never in the diagram file and do not mark it changed.
+- Properties, then the palette, are hidden while less than 400 px (TBR) of canvas would be left, at opening and after a resize or zoom; that is not kept as a choice. A panel shown
+  in such a window stays for that view only. When both do not fit side by side, showing one hides the other.
+- In a narrow window the toolbar takes several rows, in a low one (400% zoom) it is one row that scrolls; the panels start below it and scroll.
+- A pressed palette tool or toolbar toggle has a bar under it in every theme and a border in the two high contrast themes. Buttons are at least 24 px. Reduced motion switches off every transition.
+- "Laying out…" shows (and is announced) when nothing is drawn 160 ms (TBR) after the page loaded. An empty diagram says how to add elements by mouse and by keyboard.
+- `?`, the Keys button or Diagram: Keyboard Shortcuts show every key in a dialog: canvas, modes, menus and fields, Model view and outline, sidebar, requirements editor. The arrow keys scroll it,
+  Escape closes it and the focus goes back to where it was. `docs/diagram-keyboard.md` holds the same tables, and what each pointer action is without a pointer. Tests compare the page with the
+  tables, the tables with the keys the handlers use, and the pointer table with the menu items and commands it names.
+
+## Automated checks (group 12, D203, D204)
+
+- axe-core (a development dependency, MPL-2.0, never bundled; see `THIRD-PARTY-NOTICES.md`) is run in the real webviews during the integration suite
+  (`test/integration/accessibility.ts`), over the DevTools connection that the pointer tests use, so the content security policy and the shipped code do not change.
+  It runs in the diagram editor (plain, with the shortcut list, and with the menu of a selected node), the requirements editor (Document and Matrix, each plain and with the menu of a requirement),
+  the Properties view and the diagrams in the Markdown preview (the page around them is VS Code's own), each in the four theme kinds (Default Dark Modern, Default Light Modern, Default High Contrast, Default High Contrast Light). The rules are
+  WCAG 2.0 to 2.2 level A and AA and axe's best practices. The Properties view is transparent, so the test puts the colour of the side bar behind it; axe would judge against white.
+- Every finding is printed in the log. A finding whose rule is not in the table below, for that surface, fails the test and is named with its element. An unlisted finding is a defect to fix.
+  `test/axe-accepted.test.ts` checks that no WCAG rule is accepted and that each row has a known surface and a reason.
+- Two scenarios use keys only (real key events through the same connection, so VS Code's own key handling takes part). The first: Tab selects, Shift+F10 opens the menu, `?` shows the shortcut list,
+  Escape goes back to the canvas, F2 renames. The second: select a node and a line, place a part and connect two parts with tools reached by Tab, open the inside of a part and go up.
+  The only step that is not a key is putting the focus into the page, as Tab from the editor tab does for a person.
+- axe cannot judge the drawn canvas. Names and announcements have unit tests, and the scenarios of the `accessibility` spec that need focus, a layout or time (keys, selection, placing, connecting,
+  the modes, the panels in small windows, the messages, the shortcut list, the Document and Matrix views) run in the real pages in a headless browser: `test/page/`, `npm run test:page`, also in CI.
+
+## Accepted axe findings
+
+Surfaces: `diagram`, `requirements`, `properties`, `preview`, or `all`. Only best practices that do not apply to a panel are here; no WCAG rule is. A defect is fixed, not listed.
+
+| Rule | Surfaces | Reason |
+|---|---|---|
+| `region` | all | The page is a panel inside VS Code, not a document; the toolbar, palette and panels are named regions of their own (`role="toolbar"`, `role="region"`). No WCAG criterion fails (best practice only) |
+| `landmark-one-main` | all | The same: VS Code supplies the window around a webview, which has no page-level `main` landmark (best practice only) |
+| `page-has-heading-one` | all | The same: a panel has no page title of its own (best practice only) |
 
 See also [the comparison with another project](accessibility-comparison.md) (study for #797).

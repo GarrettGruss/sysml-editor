@@ -5,7 +5,7 @@
  */
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { ModelReader } from "../shared/model/reader.js";
+import { readerFor, type ModelReader } from "../shared/model/reader.js";
 import { DiagramState, refresh } from "../diagram/session.js";
 import { makeSourceMapper } from "../diagram/resolve.js";
 import { VERSION_2_MESSAGE } from "../shared/diagram-format.js";
@@ -57,11 +57,13 @@ export function resolveLinkedDiagram(href: string, ctx: LinkContext): LinkedDiag
     return { ok: false, message: v2 ? `Diagram not shown: ${name}: ${VERSION_2_MESSAGE}` : `Diagram not shown: ${name} is not a valid diagram file.` };
   }
   if (!ctx.modelReady) return { ok: false, message: `Diagram not shown yet: the model is still loading.` };
-  const r = refresh(state, ctx.index, { sourceOf: makeSourceMapper(ctx.rootUri), diagramUri: ctx.toUri(target) }, undefined, ctx.elementOfId);
+  // The diagram resolves in the project of its folder (D243).
+  const index = readerFor(ctx.index, ctx.toUri(target));
+  const r = refresh(state, index, { sourceOf: makeSourceMapper(ctx.rootUri), diagramUri: ctx.toUri(target) }, undefined, ctx.elementOfId);
   if (!r) return { ok: false, message: `Diagram not shown: ${name} could not be read.` };
   // The files the diagram names count too: a file that fails to parse may leave nothing resolved.
-  const named = ctx.index.uris().filter((u) => state.doc!.sources.some((src) => u.endsWith("/" + src.replace(/^\.?\//, ""))));
-  const broken = [...new Set([...(r.sourceUris?.() ?? []), ...named])].filter((u) => (ctx.index.getDocument(u)?.errors.length ?? 0) > 0);
+  const named = index.uris().filter((u) => state.doc!.sources.some((src) => u.endsWith("/" + src.replace(/^\.?\//, ""))));
+  const broken = [...new Set([...(r.sourceUris?.() ?? []), ...named])].filter((u) => (index.getDocument(u)?.errors.length ?? 0) > 0);
   if (broken.length) return { ok: false, message: `Diagram not shown: the model has errors in ${[...new Set(broken.map((u) => decodeURIComponent(u.split("/").pop() ?? u)))].join(", ")}.` };
   return { ok: true, viewModel: r.viewModel };
 }

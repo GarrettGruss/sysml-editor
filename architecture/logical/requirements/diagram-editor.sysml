@@ -1035,7 +1035,7 @@ package SysMLEditorRequirements {
             requirement <'DGE-88'> openBudgetThroughTheServer : SpecRequirement {
                 doc /* A diagram of up to 100 nodes whose model is parsed SHALL open within 500 ms including the server round trip, and the open log SHALL report `server_ms` with the existing phases. */
                 :>> status = SpecStatus::implemented;
-                @OpenSpecSource { spec = "openspec/changes/rewrite-language-server/specs/diagram-editor/spec.md"; title = "Open budget through the server"; change = "rewrite-language-server"; delta = "ADDED"; }
+                @OpenSpecSource { spec = "openspec/changes/archive/2026-12-22-rewrite-language-server/specs/diagram-editor/spec.md"; title = "Open budget through the server"; change = "rewrite-language-server"; delta = "ADDED"; }
                 /* Status implemented (rewrite-language-server shipped in v0.9.0 (default sysml.core = rust in package.json); its tasks.md was not ticked, so the status comes from the code); code: test/integration/open-budget.ts, server_ms in src/client/plan-requests.ts */
                 requirement <'DGE-88.1'> r100NodeDiagram : AcceptanceCriterion {
                     doc /* WHEN a diagram with 100 nodes is opened on the Rust core THEN `diagram.open webview-ready` is within 500 ms of start and `server_ms` is under 80 ms */
@@ -1045,7 +1045,7 @@ package SysMLEditorRequirements {
             requirement <'DGE-89'> diagramOpenTime : SpecRequirement {
                 doc /* A diagram of up to 100 nodes whose model is already parsed SHALL open, from the open request to the webview reporting ready, within 500 ms. The debug log SHALL report the time of each phase of the open. */
                 :>> status = SpecStatus::implemented;
-                @OpenSpecSource { spec = "openspec/changes/add-diagram-open-budget/specs/diagram-editor/spec.md"; title = "Diagram open time"; change = "add-diagram-open-budget"; delta = "ADDED"; }
+                @OpenSpecSource { spec = "openspec/changes/archive/2026-12-22-add-diagram-open-budget/specs/diagram-editor/spec.md"; title = "Diagram open time"; change = "add-diagram-open-budget"; delta = "ADDED"; }
                 /* Status implemented (add-diagram-open-budget: all 6 tasks done); code: test/integration/open-budget.ts, phase timer log on diagram.open webview-ready */
                 requirement <'DGE-89.1'> r20NodeDiagramWithNoStoredPositions : AcceptanceCriterion {
                     doc /* WHEN a diagram of 20 nodes with no stored positions is opened and its model is already parsed THEN it is laid out and the webview reports ready within 500 ms of the open request */

@@ -172,13 +172,13 @@ package SysMLEditorRequirements {
             requirement <'SYNC-15'> coreSelectionAndParity : SpecRequirement {
                 doc /* The Rust core SHALL be the only core: the `sysml.core` setting is deprecated and ignored (removed in v0.14.0), and the extension SHALL show an error with the install link when no `sysml` binary is found. */
                 :>> status = SpecStatus::implemented;
-                @OpenSpecSource { spec = "openspec/changes/rewrite-language-server/specs/model-synchronization/spec.md"; title = "Core selection and parity"; change = "rewrite-language-server"; delta = "ADDED"; }
+                @OpenSpecSource { spec = "openspec/changes/archive/2026-12-22-rewrite-language-server/specs/model-synchronization/spec.md"; title = "Core selection and parity"; change = "rewrite-language-server"; delta = "ADDED"; }
                 /* Status implemented (rewrite-language-server shipped in v0.9.0 (default sysml.core = rust in package.json); its tasks.md was not ticked, so the status comes from the code); code: sysml.core in package.json, src/client/core-setting.ts; compare mode and the TypeScript fallback were removed by #514 (v0.13.0) */
             }
             requirement <'SYNC-16'> editsFlowThroughTheServer : SpecRequirement {
                 doc /* A GUI edit SHALL be planned by the server as text edits, applied by the client as one undoable step and saved at once, after which tree and diagram refresh from the re-parsed text. */
                 :>> status = SpecStatus::implemented;
-                @OpenSpecSource { spec = "openspec/changes/rewrite-language-server/specs/model-synchronization/spec.md"; title = "Edits flow through the server"; change = "rewrite-language-server"; delta = "ADDED"; }
+                @OpenSpecSource { spec = "openspec/changes/archive/2026-12-22-rewrite-language-server/specs/model-synchronization/spec.md"; title = "Edits flow through the server"; change = "rewrite-language-server"; delta = "ADDED"; }
                 /* Status implemented (rewrite-language-server shipped in v0.9.0 (default sysml.core = rust in package.json); its tasks.md was not ticked, so the status comes from the code); code: src/client/plan-requests.ts, crates/sysml-ls/src/plan.rs */
                 requirement <'SYNC-16.1'> diagramEdit : AcceptanceCriterion {
                     doc /* WHEN the user adds a part in a diagram THEN one text edit is applied, one undo reverts it and the tree shows the new part */

@@ -1,9 +1,10 @@
 /** The questions and messages around model edits, shared by the tree commands and the diagram editor. */
 import * as vscode from "vscode";
 import type { Element } from "../shared/model/types.js";
-import type { ModelReader } from "../shared/model/reader.js";
+import { projectNames } from "../tree/project-roots.js";
+import { projectOf, readerFor, type ModelReader } from "../shared/model/reader.js";
 import type { DiagramUi } from "../diagram/diagram-editor.js";
-import { ADD_KINDS, confirmationText, definitionKindFor, impactFromReport, kindLabel, nameProblem, needsConfirmation, spot } from "./support.js";
+import { ADD_KINDS, confirmationText, definitionKindFor, dependentsMessage, impactFromReport, kindLabel, nameProblem, needsConfirmation, spot } from "./support.js";
 import { allowedChildKinds, kindProblem } from "./kinds.js";
 import { convertTargets } from "../shared/edit/repair.js";
 import { duplicateOwnerProblem } from "../shared/edit/duplicate.js";
@@ -36,6 +37,9 @@ export class ModelActions {
       void Promise.resolve(this.ui().fail(r)).catch((e) => void showWarning(e instanceof Error ? e.message : String(e)));
       return r;
     }
+    // What the edit did in other projects (D247). Only something left to look at is a warning.
+    const others = dependentsMessage(r.followed ?? [], r.notUpdated ?? []);
+    if (others) void (others.warn ? showWarning : showInfo)(`${what}. ${others.text}`);
     if (r.skippedDiagrams?.length) {
       const n = r.skippedDiagrams.length;
       void showWarning(`${what}. ${n} diagram file${n === 1 ? "" : "s"} could not be read and ${n === 1 ? "was" : "were"} not updated; ${n === 1 ? "it" : "they"} may refer to the old name.`);
@@ -167,7 +171,8 @@ export class ModelActions {
         if (e.qualifiedName !== undefined && e !== same && elements.every((x) => duplicateOwnerProblem(x, e) === undefined)) candidates.push(e);
         for (const m of e.members) walk(m);
       };
-      for (const uri of this.index.uris()) if (!this.index.isReadOnly(uri)) for (const r of this.index.getDocument(uri)?.model.roots ?? []) walk(r);
+      const home = projectOf(this.index, elements[0]!);
+      for (const uri of this.index.uris()) if (!this.index.isReadOnly(uri) && projectOf(this.index, uri) === home) for (const r of this.index.getDocument(uri)?.model.roots ?? []) walk(r);
       const items = [
         ...(same ? [{ label: `Same owner (${same.qualifiedName ?? same.name ?? same.kind})`, description: "default", target: same as Element | undefined }] : []),
         ...candidates.map((c) => ({ label: c.qualifiedName!, description: c.kind, target: c as Element | undefined })),
@@ -220,9 +225,11 @@ export class ModelActions {
   /** Import Package…: choose a package from another file; `private import <it>::*;` is added to `owner`. */
   async importPackage(owner: Element): Promise<OpResult | undefined> {
     const items: { label: string; description: string; target: Element }[] = [];
-    for (const uri of this.index.uris()) {
-      if (uri === owner.uri || this.index.isReadOnly(uri)) continue;
-      for (const r of this.index.getDocument(uri)?.model.roots ?? []) {
+    // What the owner's project can refer to: its own packages and those of its dependencies.
+    const ix = readerFor(this.index, owner);
+    for (const uri of ix.uris()) {
+      if (uri === owner.uri || ix.isReadOnly(uri)) continue;
+      for (const r of ix.getDocument(uri)?.model.roots ?? []) {
         if (r.kind === "package" && r.qualifiedName !== undefined) items.push({ label: r.qualifiedName, description: decodeURIComponent(uri.split("/").pop() ?? ""), target: r });
       }
     }
@@ -376,9 +383,18 @@ export class ModelActions {
     if (!picked) return undefined;
     const has = (k: string) => picked.some((p) => p.key === k);
     const o: FindReplaceOptions = { find, replace, scope: has("documentation") ? "both" : "names", matchCase: has("matchCase"), wholeWord: has("wholeWord") };
+    // With several projects the replacement runs in one of them: the one named here (D244).
+    let project: string | undefined;
+    const list = (this.index as { projects?(): { name: string | null; root: string | null }[] }).projects?.() ?? [];
+    if (list.length > 1) {
+      const names = projectNames(list);
+      const pick = await this.ui().pick(list.map((p, i) => ({ label: names[i]!, description: p.root ?? "", root: p.root ?? undefined })), { title: "Find and Replace: project", placeHolder: "Choose the project to change" });
+      if (!pick) return undefined;
+      project = pick.root;
+    }
     let shown: FindReplaceItem[] | undefined;
     for (;;) {
-      const pre = await this.service.previewFindReplace(o);
+      const pre = await this.service.previewFindReplace(o, project);
       if (!pre.ok) return this.report({ ok: false, reason: pre.clashes?.length ? `${pre.reason} ${pre.clashes.slice(0, 5).join(" ")}` : pre.reason }, "");
       if (pre.items.length === 0) {
         void showInfo(`Nothing to replace: '${find}' was not found${pre.skippedReadOnly ? ` outside library files (${pre.skippedReadOnly} match${pre.skippedReadOnly === 1 ? "" : "es"} in read-only library files are never changed)` : ""}.`);
@@ -397,9 +413,9 @@ export class ModelActions {
       const skipped = pre.skippedReadOnly ? `; ${pre.skippedReadOnly} in read-only files skipped` : "";
       const chosen = await this.ui().pickMany(rows, { title: `Find and Replace: ${rows.length} change${rows.length === 1 ? "" : "s"}${skipped}`, placeHolder: "Untick what to keep, Enter to apply the rest", matchOnDescription: true, matchOnDetail: true });
       if (!chosen || chosen.length === 0) return undefined;
-      const now = await this.service.previewFindReplace(o);
+      const now = await this.service.previewFindReplace(o, project);
       if (!now.ok || key(now.items) !== key(shown)) continue;
-      const r = await this.service.findReplace(o, new Set(chosen.map((c) => c.item.id)));
+      const r = await this.service.findReplace(o, new Set(chosen.map((c) => c.item.id)), undefined, project);
       const out = await this.report(r, r.ok ? r.description : "");
       if (out.ok) void showInfo(`${out.description}. Undo with Ctrl+Z.`);
       return out;

@@ -6,7 +6,7 @@ import { CloseAction, ErrorAction, LanguageClient, State, type LanguageClientOpt
 import { coreSettingWarning, serverCandidates, serverEnv, staleBinaryWarning } from "./core-setting.js";
 import { ModelRequests, type ModelChanged } from "./model-requests.js";
 import type { ApplyPlanResult, ServerPlan, UiToolReply } from "./reverse-requests.js";
-import { affectsServerOptions, dependencyFolders, initializationOptions, type ProjectsReply } from "./project-options.js";
+import { affectsServerOptions, dependencyFolders, initializationOptions, severalProjects, type ProjectsReply } from "./project-options.js";
 import { cleanBefore, saveRenamed } from "./rename-save.js";
 import { versionMatches } from "./restart-policy.js";
 import { Supervisor, type ServerHandle, type SupState } from "./supervisor.js";
@@ -35,6 +35,10 @@ export interface RustClient extends vscode.Disposable {
   readonly command: string;
   /** Folders of the dependencies of the open projects, read-only like library content (D161). Refreshed after each model change. */
   dependencyFolders(): string[];
+  /** Whether the server was asked to divide the workspace into projects (`severalProjects`). */
+  readonly projects: boolean;
+  /** The server's projects (`sysml/projects`). */
+  listProjects(): Promise<ProjectsReply>;
   /** The model requests (`model/tree`, `model/element`, `model/validate`) and `model/changed`. */
   readonly requests: ModelRequests;
   /** Handlers of the server's reverse requests `sysml/applyPlan` and `sysml/uiTool` (D128), set once the editors exist. */
@@ -125,6 +129,7 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
       // the check is advisory only
     }
   }
+  const several = severalProjects(process.env);
   const icons = { starting: "$(sync~spin)", running: "$(check)", restarting: "$(sync~spin)", failed: "$(error)", stopped: "$(circle-slash)" };
   const changedListeners = new Set<(e: ModelChanged) => void>();
   let depFolders: string[] = [];
@@ -184,6 +189,7 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
           exclude: cfg.get<string[]>("exclude", ["**/node_modules/**"]),
           libraryPaths: cfg.get<string[]>("libraryPaths", []),
           ignoreManifest: cfg.get<boolean>("project.ignoreManifest", false),
+          projects: several,
           inlayHints: {
             inheritedTypes: cfg.get<boolean>("inlayHints.inheritedTypes", true),
             implicitSpecializations: cfg.get<boolean>("inlayHints.implicitSpecializations", true),
@@ -256,6 +262,8 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
     },
     command,
     dependencyFolders: () => depFolders,
+    projects: several,
+    listProjects: () => requests.raw<ProjectsReply>("sysml/projects", {}),
     ready: () => sup.ready(),
     pid: () => pid,
     state: () => sup.state,

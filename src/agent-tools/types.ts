@@ -39,6 +39,10 @@ export interface LayoutOptions {
   maxCrossings?: number;
   /** Keep the layout there is, with new nodes placed beside the others, when it meets the bar as drawn. */
   keepGood?: boolean;
+  /** The stored direction was asked for: the layout does not run another way. */
+  keepDirection?: boolean;
+  /** Action Flow views: turn swimlanes on or off before the layout (stored in the style), as `sysml_layout_diagram` `swimlanes` (add-action-swimlanes D226). */
+  swimlanes?: boolean;
 }
 
 /** What `sysml_build_diagrams` needs from the layer that owns the editor (D218). */
@@ -65,6 +69,8 @@ export interface BuildReport {
   unmeasured?: boolean;
   /** The entry changed the direction: the old layout is not worth keeping. */
   turned?: boolean;
+  /** The entry gives the direction, so the layout keeps it. */
+  directed?: boolean;
 }
 
 export interface BuildPlan {
@@ -101,6 +107,8 @@ export interface EditContext {
 export interface DiagramFileInfo {
   /** Workspace-relative path. */
   path: string;
+  /** URI of the file: tells the project of the diagram. */
+  uri?: string;
   /** The diagram is open in an editor (its in-memory content is shown). */
   open: boolean;
   /** Open with changes not saved yet. */
@@ -142,6 +150,9 @@ export interface DiagramWriteResult {
     size?: { elements: number; max: number; over: boolean; split: string[] };
     /** Nodes kept where the user placed them by hand (D217). */
     placedKept?: number;
+    /** The arrangement that was kept (`layered` is the layout without a strategy) and every one that was tried (D216, D217). Told, not stored. */
+    strategy?: string;
+    candidates?: { strategy: string; crossings: number; problems: number; width: number; height: number }[];
   };
 }
 

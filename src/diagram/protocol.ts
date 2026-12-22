@@ -1,6 +1,7 @@
 /** Messages between the extension host and the diagram webview. No `vscode` import, no DOM. */
 import type { EdgeSnaps, LabelLayout } from "../shared/diagram-format.js";
 import type { ViewModel } from "./view-model.js";
+import type { DiagramGroup } from "../shared/diagram-groups.js";
 
 /** `light`: the fixed export theme. `editor-dark`: the editor appearance (selection handles included) in a fixed dark palette, for test artifacts. */
 export type PngTheme = "light" | "editor-dark" | "editor-light";
@@ -54,16 +55,18 @@ export interface EdgePoints {
 export type DiagramEdit =
   /** `routes` and `drop`: the stored routes of lines at the moved or resized nodes, adjusted by the webview (or to be removed), in the same edit. */
   | { kind: "layout"; label: "Move" | "Resize" | "Nudge" | "Align"; boxes: BoxPatch[]; routes?: EdgePoints[]; drop?: string[]; /** Nodes pinned in the same edit (a Ctrl drag, D144). */ pin?: string[]; /** Of `boxes`, the nodes the user placed (D217); the others only followed (a container that grew). */ placed?: string[] }
-  | { kind: "autoLayout"; boxes: NodeBox[]; edges: EdgePoints[]; /** The bar of the layout as drawn (D217). */ bar?: BarSummary; /** Nodes placed by hand that this layout placed anew: they lose their mark (D217). */ replaced?: string[] }
+  | { kind: "autoLayout"; boxes: NodeBox[]; edges: EdgePoints[]; /** The bar of the layout as drawn (D217). */ bar?: BarSummary; /** The direction the layout runs in, when it is not the one the diagram had: stored with it (D216). */ direction?: "down" | "right" | "left" | "up"; /** Nodes placed by hand that this layout placed anew: they lose their mark (D217). */ replaced?: string[] }
   /** The per-diagram style (D35): show or hide the descriptions (first `doc`) on the nodes. Layout only; the `.sysml` text is untouched. */
-  | { kind: "style"; descriptions?: boolean; /** The legend of the kinds drawn (D49). */ legend?: boolean; containment?: boolean; /** Layout direction (D71). */ layoutDirection?: "down" | "right" | "left" | "up"; /** Quick handles on or off (#680). */ quickHandles?: boolean; /** Draw the owner of a Sequence View as its context (#788). */ sequenceContext?: boolean }
+  | { kind: "style"; descriptions?: boolean; /** The legend of the kinds drawn (D49). */ legend?: boolean; containment?: boolean; /** Layout direction (D71). */ layoutDirection?: "down" | "right" | "left" | "up"; /** Quick handles on or off (#680). */ quickHandles?: boolean; /** Draw the owner of a Sequence View as its context (#788). */ sequenceContext?: boolean; /** Draw an Action Flow view with one lane per performer (D226); the host lays the diagram out. */ swimlanes?: boolean }
   /** Show or hide compartments of one node (D49); `hidden` lists the titles that are hidden. Diagram style only. */
   | { kind: "compartments"; id: string; hidden: string[] }
   /** A hand-edited route or label layout of lines. */
   | { kind: "edgeLayout"; label: "Route" | "Label" | "Reset"; edges: EdgePatch[] }
   | { kind: "remove"; ids: string[] }
   /** The frame title, kind or legend, or the banner, edited on the canvas or in Properties (#790); empty text removes the part (`frame`: the whole frame). Layout only. */
-  | { kind: "frameText"; part: "frame" | "title" | "kind" | "legend" | "banner"; text: string };
+  | { kind: "frameText"; part: "frame" | "title" | "kind" | "legend" | "banner"; text: string }
+  /** A change of the layout groups (add-layout-groups D217) with the layout it caused, as one undo step. No `boxes`: nothing moved (a title, a group dissolved). `groups` null: none left; `strategy` null: automatic; absent: unchanged. Layout only. */
+  | { kind: "groups"; label: "Group for Layout" | "Add to Group" | "Remove from Group" | "Ungroup" | "Rename Group" | "Set Group Layout" | "Set Layout Strategy"; groups: DiagramGroup[] | null; strategy?: string | null; boxes: NodeBox[]; edges: EdgePoints[]; replaced?: string[]; /** As in `autoLayout`. */ direction?: "down" | "right" | "left" | "up" };
 
 /** What the properties panel edits; `null` removes a value. */
 export interface PropertyChanges {
@@ -120,14 +123,23 @@ export type { ConnectRelation, NodeCommand };
 
 export type AlignCommand = "alignLeft" | "alignRight" | "alignTop" | "alignBottom" | "alignCenter" | "alignMiddle" | "distributeHorizontal" | "distributeVertical" | "arrangeRow" | "arrangeColumn" | "arrangeGrid" | "sameWidth" | "sameHeight" | "sameSize";
 /** The bar problems of a drawn diagram (webview `bar.ts`), and the area it covers. */
-export interface BarSummary { meetsBar: boolean; crossings: number; /** The first 10 crossings, also when there are few enough. */ crossingItems?: string[]; problems: { code: string; /** How many there are; `items` names the first 10. */ count: number; items: string[]; message: string }[]; width: number; height: number }
+/** One layout the automatic layout tried (D217). */
+export interface LayoutCandidateReport { strategy: string; crossings: number; problems: number; width: number; height: number }
+export interface BarSummary { meetsBar: boolean; crossings: number; /** The first 10 crossings, also when there are few enough. */ crossingItems?: string[]; problems: { code: string; /** How many there are; `items` names the first 10. */ count: number; items: string[]; message: string }[]; width: number; height: number; /** The strategy of the layout that was drawn (`layered` is the layout without one) and every layout that was tried (D216, D217). Not stored. */ strategy?: string; candidates?: LayoutCandidateReport[] }
 
-export type DiagramCommand = "autoLayout" | "fit" | "zoomIn" | "zoomOut" | "selectAll" | "toggleSnap" | "toggleHelperLines" | AlignCommand;
+export type DiagramCommand = "autoLayout" | "fit" | "zoomIn" | "zoomOut" | "selectAll" | "toggleSnap" | "toggleHelperLines" | "togglePalette" | "toggleProperties" | "toggleFocus" | "toggleZoomDetail" | "showShortcuts" | AlignCommand;
 
 /** `relationRow`: click the row of Connected to or Flows in Properties with this text (integration tests only). */
 export type TestGesture = DiagramGesture | { kind: "relationRow"; text: string };
 
+/** The choices about the palette and the Properties panel (D199). A panel hidden for lack of room is not a choice. */
+export interface PanelView { paletteHidden?: boolean; propsHidden?: boolean; paletteW?: number; propsW?: number }
+
 export type HostToWebview =
+  /** The defaults of the view settings `sysml.diagram.zoomDetail` and `sysml.diagram.focusSelected`: sent on `ready` and when a setting changes. A choice made in the view wins. */
+  | { type: "viewSettings"; zoomDetail: boolean; focusSelected: boolean }
+  /** The user's panel choices: sent on `ready`, and when they change in another diagram. */
+  | { type: "panels"; view: PanelView }
   /** `generation` is the document generation (bumped by every load); the webview echoes it in its edits so stale ones can be dropped. */
   | { type: "render"; viewModel: ViewModel; generation: number }
   /** Copy the whole diagram to the clipboard as a PNG; the webview answers with `copyResult`. */
@@ -135,8 +147,10 @@ export type HostToWebview =
   | { type: "exportPng"; requestId: number; theme: PngTheme; /** The SVG text of the whole diagram instead of a PNG (`pngResult.svg`). */ svg?: boolean; /** Cap on the image width in px (default 1600). */ maxWidth?: number; /** Test artifact: the editor window with the palette and properties panel drawn from the live DOM, in the editor's own theme. */ panels?: boolean }
   | { type: "getMetrics"; requestId: number }
   /** `whole`: Auto-layout lays out the whole diagram even when nodes are selected (the agent tool). */
-  | { type: "command"; name: DiagramCommand; whole?: boolean; /** With `whole`: nodes placed by hand keep their box (D217). */ keepPlaced?: boolean }
+  | { type: "command"; name: DiagramCommand; whole?: boolean; /** With `whole`: nodes placed by hand keep their box (D217). */ keepPlaced?: boolean; /** The layout may run in another direction than the stored one when nothing meets the bar in it (D216). */ turn?: boolean }
   /** The host cleared its hover state: the webview reports its next hover even when it is unchanged. */
+  /** Lay out the groups that differ from the stored ones, leaving the rest of the diagram where it is, and answer with one `groups` edit (add-layout-groups D217). */
+  | { type: "layoutGroups"; label: Extract<DiagramEdit, { kind: "groups" }>["label"]; groups: DiagramGroup[] | null; strategy?: string | null }
   | { type: "resetHover" }
   /**
    * Select nodes. `reveal`: scroll them into view with the smallest pan (no edit, nothing becomes dirty); with no `ids` the whole drawing is
@@ -273,9 +287,13 @@ export interface DiagramMetrics {
   focusable: boolean;
   /** Zoom factor. */
   zoom: number;
+  /** The view options #883 and #884 (view only): whether each is on, whether the low-detail drawing applies now, and what it marks. */
+  viewOptions?: { zoomDetail: boolean; lowDetail: boolean; bigNames: number; detailHidden: number; focus: boolean; kept: number; dimmed: number };
   /** The pan and zoom, and the size of the canvas in px. */
   view: { x: number; y: number; k: number };
   canvas: { w: number; h: number };
+  /** The part of the canvas that the palette and Properties leave free (canvas px): where a drawing is fitted. */
+  freeCanvas: { left: number; right: number };
   /** Selected-line highlight strokes drawn. */
   highlights: number;
   /** Nodes not drawn because they are outside the visible area (diagrams of 300 nodes or more). */
@@ -346,6 +364,8 @@ export interface PathLevelState {
 
 export type WebviewToHost =
   | { type: "ready" }
+  /** The user hid, showed or resized a panel: kept for all diagrams, never in a file (D199). */
+  | { type: "panels"; view: PanelView }
   /**
    * Open Inside for the node `id` (absent: the single selected node), as Enter, the node menu, the strip button and the marker do (D184).
    * Go Up does what Shift+Enter does. `openLevel` activates level `index` of the last `inside.path`. The host does the same as the commands
@@ -375,7 +395,7 @@ export type WebviewToHost =
   | { type: "hover"; id?: string }
   | { type: "relink"; id: string }
   /** `id`: the node the command was chosen on (absent: the selection). */
-  | { type: "nodeCommand"; command: NodeCommand; id?: string; /** The ids selected, for copy. */ ids?: string[] }
+  | { type: "nodeCommand"; command: NodeCommand; id?: string; /** The ids selected, for copy. */ ids?: string[]; /** A value from the Properties view (a change of a group's arrangement or title). */ arg?: unknown }
   | { type: "model"; intent: ModelIntent; generation?: number }
   /**
    * Is `name` free? For a new element of `kind` in the element of node `ownerId` (the diagram's root when absent), or, with `siblingOf`,
@@ -385,7 +405,7 @@ export type WebviewToHost =
   /** Completion for the type field of the properties panel. */
   | { type: "typeSuggestions"; requestId: number; id: string; query: string }
   /** Qualified names dropped from the tree onto the diagram. */
-  | { type: "dropElements"; names: string[]; x?: number; y?: number }
+  | { type: "dropElements"; names: Dragged[]; x?: number; y?: number }
   | { type: "pngResult"; requestId: number; base64: string; svg?: string; error?: string }
   /** `base64` is the PNG that was produced; `copied` says whether the clipboard took it (`error` when not). */
   | { type: "copyResult"; requestId: number; base64: string; copied: boolean; error?: string }
@@ -394,5 +414,18 @@ export type WebviewToHost =
   | { type: "openAsText" }
   | { type: "error"; message: string };
 
-/** MIME type the tree puts its dragged element references under. The payload is a JSON array of qualified names. */
+/** A dragged element: its qualified name; with several projects also its file, because their names repeat. */
+export type Dragged = string | { name: string; uri: string };
+
+/** The dragged elements in a payload or message, which can come from outside the extension. */
+export function draggedOf(v: unknown): Dragged[] {
+  if (!Array.isArray(v)) return [];
+  return v.flatMap((x: unknown): Dragged[] => {
+    if (typeof x === "string") return [x];
+    const o = x as { name?: unknown; uri?: unknown } | null;
+    return o && typeof o === "object" && typeof o.name === "string" && typeof o.uri === "string" ? [{ name: o.name, uri: o.uri }] : [];
+  });
+}
+
+/** MIME type the tree puts its dragged element references under. The payload is a JSON array of `Dragged`. */
 export const ELEMENT_MIME = "application/vnd.sysml-editor.elements";

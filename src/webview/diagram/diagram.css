@@ -9,7 +9,7 @@ html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: 
 .diagram .sel-fill { fill: var(--vscode-focusBorder, var(--vscode-editor-foreground)); }
 .diagram .band { fill: var(--vscode-focusBorder, var(--vscode-editor-foreground)); stroke: var(--vscode-focusBorder, var(--vscode-editor-foreground)); }
 .diagram .overlay { pointer-events: none; }
-.toolbar { position: fixed; top: calc(8px + var(--strip-h, 0px)); left: 8px; display: flex; gap: 4px; z-index: 2; }
+.toolbar { position: fixed; top: calc(8px + var(--strip-h, 0px)); left: 8px; display: flex; flex-wrap: wrap; gap: 4px; max-width: calc(100vw - 16px); z-index: 2; }
 .toolbar button { background: var(--vscode-button-secondaryBackground, var(--vscode-editorWidget-background)); color: var(--vscode-button-secondaryForeground, var(--vscode-editor-foreground)); border: 1px solid var(--vscode-contrastBorder, var(--vscode-button-border, transparent)); padding: 3px 9px; cursor: pointer; font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); }
 .toolbar button[aria-pressed="true"] { background: var(--vscode-button-background, var(--vscode-focusBorder)); color: var(--vscode-button-foreground, var(--vscode-editor-background)); }
 .toolbar button:hover { background: var(--vscode-button-secondaryHoverBackground, var(--vscode-toolbar-hoverBackground)); }
@@ -38,14 +38,14 @@ html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: 
 .error-page code { font-family: var(--vscode-editor-font-family); }
 .error-page button { background: var(--vscode-button-background); color: var(--vscode-button-foreground); border: 1px solid var(--vscode-button-border, transparent); padding: 6px 14px; cursor: pointer; }
 .error-page li { margin: 4px 0; }
-.palette { position: fixed; top: calc(44px + var(--strip-h, 0px)); left: 8px; z-index: 2; display: flex; flex-direction: column; gap: 3px; width: 128px; padding: 6px; background: var(--vscode-editorWidget-background, var(--vscode-editor-background)); color: var(--vscode-editorWidget-foreground, var(--vscode-editor-foreground)); border: 1px solid var(--vscode-editorWidget-border, var(--vscode-contrastBorder, transparent)); box-shadow: 0 2px 6px var(--vscode-widget-shadow, transparent); font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); }
+.palette { position: fixed; top: calc(18px + var(--toolbar-h, 26px) + var(--strip-h, 0px)); left: 8px; z-index: 2; display: flex; flex-direction: column; gap: 3px; width: var(--palette-w, 142px); max-height: calc(100vh - 26px - var(--toolbar-h, 26px) - var(--strip-h, 0px)); overflow: auto; box-sizing: border-box; padding: 6px; background: var(--vscode-editorWidget-background, var(--vscode-editor-background)); color: var(--vscode-editorWidget-foreground, var(--vscode-editor-foreground)); border: 1px solid var(--vscode-editorWidget-border, var(--vscode-contrastBorder, transparent)); box-shadow: 0 2px 6px var(--vscode-widget-shadow, transparent); font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); }
 .panel-title, .props-title { margin: 0 0 4px; font-size: 0.85em; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--vscode-descriptionForeground, inherit); }
 .palette-item { text-align: left; background: var(--vscode-button-secondaryBackground, transparent); color: var(--vscode-button-secondaryForeground, inherit); border: 1px solid var(--vscode-button-border, var(--vscode-contrastBorder, transparent)); padding: 2px 8px; cursor: pointer; font-family: inherit; font-size: inherit; }
 .palette-item:hover { background: var(--vscode-button-secondaryHoverBackground, var(--vscode-toolbar-hoverBackground)); }
 .palette-item.active, .palette-item[aria-pressed="true"] { background: var(--vscode-button-background); color: var(--vscode-button-foreground); }
 .palette-item:focus-visible, .props input:focus-visible, .props textarea:focus-visible, .props button:focus-visible { outline: 1px solid var(--vscode-focusBorder, var(--vscode-editor-foreground)); outline-offset: 1px; }
 .diagram.tool-active { cursor: crosshair; }
-.props { position: fixed; top: calc(8px + var(--strip-h, 0px)); right: 8px; z-index: 2; width: 250px; max-height: calc(100vh - 16px - var(--strip-h, 0px)); overflow: auto; box-sizing: border-box; padding: 8px; background: var(--vscode-editorWidget-background, var(--vscode-editor-background)); color: var(--vscode-editorWidget-foreground, var(--vscode-editor-foreground)); border: 1px solid var(--vscode-editorWidget-border, var(--vscode-contrastBorder, transparent)); box-shadow: 0 2px 6px var(--vscode-widget-shadow, transparent); font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); }
+.props { position: fixed; top: calc(8px + var(--props-below, 0px) + var(--strip-h, 0px)); right: 8px; z-index: 2; width: var(--props-w, 250px); max-height: calc(100vh - 16px - var(--props-below, 0px) - var(--strip-h, 0px)); overflow: auto; box-sizing: border-box; padding: 8px; background: var(--vscode-editorWidget-background, var(--vscode-editor-background)); color: var(--vscode-editorWidget-foreground, var(--vscode-editor-foreground)); border: 1px solid var(--vscode-editorWidget-border, var(--vscode-contrastBorder, transparent)); box-shadow: 0 2px 6px var(--vscode-widget-shadow, transparent); font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); }
 .props-row { display: flex; flex-direction: column; gap: 2px; margin-bottom: 6px; }
 .props-row label { font-size: 0.85em; color: var(--vscode-descriptionForeground, inherit); }
 .props input, .props textarea { box-sizing: border-box; width: 100%; background: var(--vscode-input-background); color: var(--vscode-input-foreground); border: 1px solid var(--vscode-input-border, var(--vscode-contrastBorder, transparent)); padding: 2px 4px; font-family: inherit; font-size: inherit; }
@@ -139,5 +139,68 @@ svg, svg * { -webkit-user-select: none; user-select: none; }
 /* The current item while moving without selecting, and the choice in a keyboard mode (D193, D194). */
 .cur-ring { stroke: var(--vscode-focusBorder, #0078d4); }
 .vscode-high-contrast .cur-ring, .vscode-high-contrast-light .cur-ring { stroke: var(--vscode-contrastActiveBorder, var(--vscode-focusBorder, #f38518)); }
-.mode-hint { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 12; max-width: min(640px, calc(100vw - 24px)); padding: 6px 10px; pointer-events: none; background: var(--vscode-editorWidget-background, var(--vscode-editor-background)); color: var(--vscode-editorWidget-foreground, var(--vscode-editor-foreground)); border: 1px solid var(--vscode-focusBorder, var(--vscode-contrastBorder, transparent)); box-shadow: 0 2px 6px var(--vscode-widget-shadow, transparent); font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); }
+.mode-hint { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 12; width: max-content; max-width: min(640px, calc(100vw - 24px)); box-sizing: border-box; padding: 6px 10px; pointer-events: none; background: var(--vscode-editorWidget-background, var(--vscode-editor-background)); color: var(--vscode-editorWidget-foreground, var(--vscode-editor-foreground)); border: 1px solid var(--vscode-focusBorder, var(--vscode-contrastBorder, transparent)); box-shadow: 0 2px 6px var(--vscode-widget-shadow, transparent); font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); }
 .mode-hint[hidden] { display: none; }
+
+/* In a narrow window or at a high zoom the toolbar takes several rows, and in a low one it stays one row that scrolls. */
+.toolbar button { flex: none; white-space: nowrap; }
+.palette > * { flex: none; }
+@media (max-height: 400px) { .toolbar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; } }
+
+/* Panels (D199): hidden by the `hidden` attribute (their own display would win over it), resized by the separator on the inner edge. */
+.palette[hidden], .props[hidden], .panel-sep[hidden], .canvas-status[hidden], .canvas-notice[hidden] { display: none; }
+.panel-sep { position: fixed; z-index: 3; width: 24px; box-sizing: border-box; cursor: ew-resize; touch-action: none; }
+.panel-sep-palette::before { left: 3px; }
+.panel-sep-props::before { left: 19px; }
+.panel-sep::before { content: ""; position: absolute; top: 0; bottom: 0; width: 2px; background: transparent; }
+.panel-sep:hover::before, .panel-sep:focus-visible::before { background: var(--vscode-focusBorder, var(--vscode-editor-foreground)); }
+.panel-sep:focus-visible { outline: 1px solid var(--vscode-focusBorder, var(--vscode-editor-foreground)); outline-offset: -1px; }
+/* With Properties hidden its notice is shown over the canvas, below the toolbar: the hint of a mode has the bottom. */
+.canvas-notice { position: fixed; left: 50%; top: calc(16px + var(--toolbar-h, 26px) + var(--strip-h, 0px)); max-height: calc(100vh - 28px - var(--toolbar-h, 26px) - var(--strip-h, 0px)); overflow: auto; transform: translateX(-50%); z-index: 12; width: max-content; max-width: min(640px, calc(100vw - 24px)); box-sizing: border-box; margin: 0; padding: 6px 10px; background: var(--vscode-editorWidget-background, var(--vscode-editor-background)); color: var(--vscode-editorWidget-foreground, var(--vscode-editor-foreground)); border: 1px solid var(--vscode-editorWidget-border, var(--vscode-contrastBorder, transparent)); border-left: 3px solid var(--vscode-errorForeground, currentColor); }
+/* Loading and empty (D201). */
+.canvas-status { position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%); z-index: 1; width: max-content; max-width: min(420px, calc(100vw - 48px)); box-sizing: border-box; padding: 8px 12px; text-align: center; pointer-events: none; color: var(--vscode-editor-foreground, #1f2328); background: var(--vscode-editor-background, #ffffff); }
+.shortcuts-back { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: transparent; }
+.shortcuts { display: flex; flex-direction: column; box-sizing: border-box; width: min(720px, calc(100vw - 24px)); max-height: calc(100vh - 24px); padding: 12px 16px; background: var(--vscode-editorWidget-background, var(--vscode-editor-background)); color: var(--vscode-editorWidget-foreground, var(--vscode-editor-foreground)); border: 1px solid var(--vscode-editorWidget-border, var(--vscode-contrastBorder, var(--vscode-focusBorder))); box-shadow: 0 2px 8px var(--vscode-widget-shadow, transparent); font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); }
+@media (max-height: 320px) { .shortcuts { display: block; overflow: auto; } }
+.shortcuts h2 { margin: 0 0 8px; font-size: 1.1em; }
+.shortcuts-scroll { overflow: auto; min-height: 0; }
+.shortcuts-scroll:focus-visible, .shortcuts-close:focus-visible { outline: 1px solid var(--vscode-focusBorder, var(--vscode-editor-foreground)); outline-offset: 1px; }
+.shortcuts table { border-collapse: collapse; width: 100%; }
+.shortcuts th, .shortcuts td { text-align: left; vertical-align: top; padding: 3px 8px; border-bottom: 1px solid var(--vscode-editorWidget-border, var(--vscode-contrastBorder, transparent)); }
+.shortcuts th[scope="row"] { width: 34%; font-weight: 600; }
+.shortcuts h3 { margin: 12px 0 4px; font-size: 1em; }
+.shortcuts h3:first-child { margin-top: 0; }
+.shortcuts-close { align-self: flex-end; margin-top: 8px; background: var(--vscode-button-background); color: var(--vscode-button-foreground); border: 1px solid var(--vscode-button-border, var(--vscode-contrastBorder, transparent)); padding: 3px 14px; cursor: pointer; font: inherit; }
+
+/* Targets are at least 24 px (2.5.8, D200). */
+.toolbar button, .palette-item, .ctx-menu button, .quick-bar button, .find-box button, .drill-btn, .drill-level, .props-goto, .props-link, .palette-search-clear, .shortcuts-close { min-height: 24px; min-width: 24px; box-sizing: border-box; }
+.ctx-menu button { display: flex; align-items: center; }
+.palette-search { min-height: 24px; }
+
+/* A pressed button must show it without colour alone: a bar under it, and in the high contrast themes a border (the button colours are the same as the unpressed ones there). */
+.toolbar button[aria-pressed="true"], .palette-item.active, .palette-item[aria-pressed="true"] { box-shadow: inset 0 -3px 0 currentColor; font-weight: 600; }
+.vscode-high-contrast .toolbar button[aria-pressed="true"], .vscode-high-contrast .palette-item.active, .vscode-high-contrast .palette-item[aria-pressed="true"],
+.vscode-high-contrast-light .toolbar button[aria-pressed="true"], .vscode-high-contrast-light .palette-item.active, .vscode-high-contrast-light .palette-item[aria-pressed="true"] { outline: 2px solid var(--vscode-contrastActiveBorder, var(--vscode-focusBorder, currentColor)); outline-offset: -2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+/* Less detail when zoomed out: view only. The detail goes, the large name (drawn by zoom-detail.ts) comes; boxes and lines stay. */
+.diagram .zd-big { display: none; }
+.diagram.zd-low .zd-big { display: inline; }
+.diagram.zd-low [data-zd="d"], .diagram.zd-low [data-edge-label], .diagram.zd-low [data-zd-on] [data-zd="n"] { display: none; }
+.zd-tip { position: fixed; z-index: 11; pointer-events: none; padding: 2px 6px; max-width: 40vw; background: var(--vscode-editorHoverWidget-background, var(--vscode-editorWidget-background)); color: var(--vscode-editorHoverWidget-foreground, var(--vscode-editor-foreground)); border: 1px solid var(--vscode-editorHoverWidget-border, var(--vscode-contrastBorder, transparent)); font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); }
+/* Focus on the selected element: the rest is dimmed to 0.6 (text stays above 3:1 in the light and dark themes), a faded node keeps its own 0.35. */
+.diagram.focus-on .fc-dim { opacity: 0.6; }
+.diagram.focus-on .fc-dim[data-faded] { opacity: 0.35; }
+/* The paler text colours would fall below 3:1 when dimmed, so dimmed text has the text colour. */
+.diagram.focus-on .fc-dim text:is(.f-subtext, .f-warn) { fill: var(--vscode-editor-foreground, #1f2328); }
+@media (forced-colors: active) { .diagram.focus-on .fc-dim { opacity: 1; } .diagram.focus-on .fc-dim[data-faded] { opacity: 0.35; } .diagram.focus-on g[data-node].fc-keep > :is(rect, ellipse, polygon), .diagram.focus-on g[data-edge].fc-keep > :is(polyline, path) { stroke-width: 4; } }
+/* The high contrast themes dim nothing: what is kept gets a thicker outline instead. */
+.vscode-high-contrast .diagram.focus-on .fc-dim, .vscode-high-contrast-light .diagram.focus-on .fc-dim { opacity: 1; }
+.vscode-high-contrast .diagram.focus-on .fc-dim[data-faded], .vscode-high-contrast-light .diagram.focus-on .fc-dim[data-faded] { opacity: 0.35; }
+.vscode-high-contrast .diagram.focus-on g[data-node].fc-keep > rect, .vscode-high-contrast-light .diagram.focus-on g[data-node].fc-keep > rect,
+.vscode-high-contrast .diagram.focus-on g[data-node].fc-keep > ellipse, .vscode-high-contrast-light .diagram.focus-on g[data-node].fc-keep > ellipse,
+.vscode-high-contrast .diagram.focus-on g[data-node].fc-keep > polygon, .vscode-high-contrast-light .diagram.focus-on g[data-node].fc-keep > polygon { stroke-width: 4; }
+.vscode-high-contrast .diagram.focus-on g[data-edge].fc-keep > polyline, .vscode-high-contrast-light .diagram.focus-on g[data-edge].fc-keep > polyline,
+.vscode-high-contrast .diagram.focus-on g[data-edge].fc-keep > path, .vscode-high-contrast-light .diagram.focus-on g[data-edge].fc-keep > path { stroke-width: 4; }

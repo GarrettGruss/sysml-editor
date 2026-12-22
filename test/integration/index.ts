@@ -14,6 +14,8 @@ import { interactionTests } from "./diagram-interaction.js";
 import { architectureTests } from "./architecture-tools.js";
 import { foldersTests } from "./folders.js";
 import { drillDownTests } from "./drill-down.js";
+import { viewOptionTests } from "./view-options.js";
+import { outlineTests } from "./outline.js";
 import { projectManifestTests } from "./project-manifest.js";
 import { dodafTests } from "./dodaf.js";
 import { editingTests } from "./editing.js";
@@ -23,6 +25,7 @@ import { requirementPartTests } from "./requirement-parts.js";
 import { occurrencesTests } from "./occurrences.js";
 import { useCaseTests } from "./use-case.js";
 import { markdownPreviewTests } from "./markdown-preview.js";
+import { accessibilityTests } from "./accessibility.js";
 import { elementRoots } from "./tree-util.js";
 import type { RequirementsGesture as ReqGesture } from "../../src/ui-gestures.js";
 import type { TestGesture as Gesture } from "../../src/diagram/protocol.js";
@@ -82,6 +85,15 @@ export interface TestApi {
     mcpEndpoint(): { url: string; port: number; token: string } | undefined;
     testCallToolOverMcp(name: string, input: object): Promise<{ text: string; isError: boolean; images: { mimeType: string; base64: string }[] }>;
   };
+  outline: {
+    rows(): { key: string; id: string; kind: "node" | "line"; label: string; resolved: boolean; children: unknown[] }[];
+    selected(): string[];
+    message(): string | undefined;
+    choose(id: string): Promise<void>;
+    activate(id: string): Promise<void>;
+    menu(command: string, id: string): Promise<void>;
+    visible(): boolean;
+  };
   diagram: {
     open(uri: vscode.Uri): Promise<void>;
     openTiming(uri: vscode.Uri): { ready: Record<string, number>; rendered?: { layout_ms: number; render_ms: number; total_ms: number } } | undefined;
@@ -140,6 +152,8 @@ export interface DiagramDoc {
 }
 export interface MNode { id: string; x: number; y: number; w: number; h: number; parent?: string; attachedTo?: string; shape?: string; text?: string; inherited?: boolean; tooltip?: string }
 export interface Metrics {
+  freeCanvas: { left: number; right: number };
+  viewOptions?: { zoomDetail: boolean; lowDetail: boolean; bigNames: number; detailHidden: number; focus: boolean; kept: number; dimmed: number };
   highlight?: string;
   nodes: MNode[]; edges: { id: string; source: string; target: string; points: { x: number; y: number }[]; style?: string; label?: string; order?: number; unordered?: boolean; labelBox?: { x: number; y: number; w: number; h: number }; labelLines?: string[]; labelLaidOut?: boolean }[];
   overlaps: number; overflows: number; outsideParent: number; nodesOverCompartments: number; diagonalSegments: number; edgesThroughEndNodes: number; labelsOverEndNodes: number; labelsOnOwnEdge: number; portsOffBorder: number; labelsOverNodes: number; labelsOverLabels: number; edgeOverlaps: number; userLabelsOverNodes: number; userLabelsOffCanvas: number;
@@ -760,6 +774,8 @@ export async function run(): Promise<void> {
     ...diagramTests(),
     ...interactionTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...drillDownTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
+    ...viewOptionTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
+    ...outlineTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...architectureTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...agentTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...editingTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
@@ -772,6 +788,7 @@ export async function run(): Promise<void> {
     ...behaviorTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...pointerSmokeTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...pointerTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
+    ...accessibilityTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...foldersTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...projectManifestTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...dodafTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),

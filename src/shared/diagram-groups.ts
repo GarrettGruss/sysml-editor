@@ -13,6 +13,15 @@ export const GROUP_ORDERS = ["given", "auto"] as const;
 export type GroupOrder = (typeof GROUP_ORDERS)[number];
 export const GROUP_HULLS = ["none", "dashed"] as const;
 export type GroupHull = (typeof GROUP_HULLS)[number];
+/** The strategies of the automatic layout (D216); `style.layoutStrategy` and the `strategy` argument also take an algorithm and `auto`. */
+export const LAYOUT_STRATEGIES = ["tree", "two-sided", "hub"] as const;
+/** Whether `name` is something `style.layoutStrategy` may name: a strategy or an algorithm. */
+export const isLayoutStrategy = (name: string): boolean => (LAYOUT_STRATEGIES as readonly string[]).includes(name) || (GROUP_ALGORITHMS as readonly string[]).includes(name);
+/** The refusal for a strategy name that is none of them; the Rust core has the same words. */
+export const unknownStrategy = (name: string): string => `Unknown strategy "${name}": use auto, ${[...LAYOUT_STRATEGIES, ...GROUP_ALGORITHMS].join(", ")}.`;
+
+/** The refusal for a named strategy on a diagram that has (or gets) layout groups, which would win over it; the Rust core has the same words. */
+export const GROUPS_WIN = "The diagram has layout groups, and they win over a strategy: pass `groups: []` with the strategy to remove them, or leave out `strategy`.";
 
 /** One group as stored. `members` are node ids and group ids (a group id as a member is nesting); a node or group is in at most one group. */
 export interface DiagramGroup {
@@ -213,4 +222,49 @@ export function withoutGroupMembers<D extends { groups?: DiagramGroup[] }>(doc: 
   const { groups, ...rest } = doc;
   const kept = groupsWithout(groups, gone);
   return (kept ? { ...rest, groups: kept } : rest) as D;
+}
+
+/** What `joinGroup` and `readGroupsArgument` refuse with; the Rust core has the same words. */
+export const noSuchGroup = (id: string): string => `There is no group "${id}" on this diagram; groups are set with the \`groups\` argument of sysml_layout_diagram.`;
+
+/**
+ * Nodes that were added to a diagram join a group (D211): the group named by `group` (which must exist), else the innermost group that
+ * holds every line partner of the node, when the partners are all in groups. A node that is in a group already stays there. The document
+ * itself when nothing changes. `ids` are node ids; edges join node ids.
+ */
+export function joinGroup<D extends { groups?: DiagramGroup[]; edges: readonly { source: string; target: string }[] }>(doc: D, ids: readonly string[], group?: string): D {
+  const list = doc.groups;
+  if (!ids.length) return doc;
+  if (group !== undefined && !list?.some((g) => g.id === group)) throw new Error(noSuchGroup(group));
+  if (!list?.length) return doc;
+  const next = list.map((g) => ({ ...g, members: [...g.members] }));
+  const byId = new Map(next.map((g) => [g.id, g] as const));
+  const owner = (m: string): DiagramGroup | undefined => next.find((g) => g.members.includes(m));
+  /** The groups round a node or group, nearest first. */
+  const chain = (m: string): DiagramGroup[] => { const out: DiagramGroup[] = []; for (let g = owner(m); g && !out.includes(g) && out.length < 100; g = owner(g.id)) out.push(g); return out; };
+  let changed = false;
+  for (const id of ids) {
+    if (owner(id)) continue;
+    let target: DiagramGroup | undefined = group !== undefined ? byId.get(group) : undefined;
+    if (!target) {
+      const partners = [...new Set(doc.edges.flatMap((e) => (e.source === id && e.target !== id ? [e.target] : e.target === id && e.source !== id ? [e.source] : [])))];
+      const chains = partners.map(chain);
+      // Every partner is in a group, and one of them holds all.
+      if (partners.length && chains.every((c) => c.length)) target = chains[0]!.find((g) => chains.every((c) => c.includes(g)));
+    }
+    if (!target) continue;
+    target.members.push(id);
+    changed = true;
+  }
+  return changed ? { ...doc, groups: next } : doc;
+}
+
+/** The `groups` argument of sysml_layout_diagram: a list of `{ id, title?, members, layout?, hull? }`; refused with the reason when it is not (an empty list clears the groups). */
+export function readGroupsArgument(raw: unknown): DiagramGroup[] {
+  if (!Array.isArray(raw)) throw new Error("`groups` must be a list of { id, members, title?, layout?, hull? }; [] removes the groups.");
+  const out = readGroups(raw);
+  if (out.length !== raw.length) throw new Error("Every group needs an `id` (text) and `members` (a list of node ids and group ids).");
+  const seen = new Set<string>();
+  for (const g of out) { if (seen.has(g.id)) throw new Error(`Group id "${g.id}" is used twice.`); seen.add(g.id); }
+  return out;
 }

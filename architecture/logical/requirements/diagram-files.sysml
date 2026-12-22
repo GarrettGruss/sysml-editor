@@ -33,7 +33,7 @@ package SysMLEditorRequirements {
             requirement <'DGF-03'> linkingToModelElements : SpecRequirement {
                 doc /* Each diagram file SHALL declare its linked context, and each node and edge SHALL reference its SysML element by stable ID with a qualified-name hint. Version 1 files that use qualified names or structural locators SHALL still open and SHALL be converted when the user saves the diagram. */
                 :>> status = SpecStatus::implemented;
-                @OpenSpecSource { spec = "openspec/changes/rewrite-language-server/specs/diagram-files/spec.md"; title = "Linking to model elements"; change = "rewrite-language-server"; delta = "MODIFIED"; }
+                @OpenSpecSource { spec = "openspec/changes/archive/2026-12-22-rewrite-language-server/specs/diagram-files/spec.md"; title = "Linking to model elements"; change = "rewrite-language-server"; delta = "MODIFIED"; }
                 /* Status implemented (rewrite-language-server shipped in v0.9.0 (default sysml.core = rust in package.json); its tasks.md was not ticked, so the status comes from the code); code: crates/sysml-core/src/diagram/migrate.rs (.sysmld.v1.bak), schemas/sysmld-v2.schema.json */
                 requirement <'DGF-03.1'> referenceByQualifiedName : AcceptanceCriterion {
                     doc /* WHEN a diagram shows `part engine` owned by `Vehicle` THEN the node stores the element's stable ID and the hint `VehicleModel::Vehicle::engine` */

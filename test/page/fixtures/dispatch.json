@@ -1,0 +1,152 @@
+{
+ "vm": {
+  "kind": "interconnection",
+  "root": "EmergencyDispatch::DispatchSystem",
+  "nodes": [
+   {
+    "id": "n1",
+    "shape": "definition",
+    "label": "DispatchSystem",
+    "resolved": true,
+    "keyword": "«part def»",
+    "nest": {
+     "family": "part",
+     "movable": false
+    },
+    "props": {
+     "kind": "part def",
+     "isUsage": false,
+     "qualifiedName": "EmergencyDispatch::DispatchSystem",
+     "name": "DispatchSystem"
+    }
+   },
+   {
+    "id": "n2",
+    "shape": "usage",
+    "label": "calls : CallHandlingSystem",
+    "resolved": true,
+    "keyword": "«part»",
+    "nest": {
+     "family": "part",
+     "movable": true
+    },
+    "props": {
+     "kind": "part",
+     "isUsage": true,
+     "qualifiedName": "EmergencyDispatch::DispatchSystem::calls",
+     "name": "calls",
+     "type": "CallHandlingSystem"
+    },
+    "parent": "n1"
+   },
+   {
+    "id": "n3",
+    "shape": "usage",
+    "label": "centre : DispatchCentre",
+    "resolved": true,
+    "keyword": "«part»",
+    "nest": {
+     "family": "part",
+     "movable": true
+    },
+    "props": {
+     "kind": "part",
+     "isUsage": true,
+     "qualifiedName": "EmergencyDispatch::DispatchSystem::centre",
+     "name": "centre",
+     "type": "DispatchCentre"
+    },
+    "parent": "n1"
+   },
+   {
+    "id": "n4",
+    "shape": "usage",
+    "label": "units : ResponderUnit [1..*]",
+    "resolved": true,
+    "keyword": "«part»",
+    "nest": {
+     "family": "part",
+     "movable": true
+    },
+    "props": {
+     "kind": "part",
+     "isUsage": true,
+     "qualifiedName": "EmergencyDispatch::DispatchSystem::units",
+     "name": "units",
+     "type": "ResponderUnit",
+     "multiplicity": "[1..*]"
+    },
+    "parent": "n1"
+   },
+   {
+    "id": "n5",
+    "shape": "usage",
+    "label": "map",
+    "resolved": true,
+    "keyword": "«part»",
+    "nest": {
+     "family": "part",
+     "movable": true
+    },
+    "props": {
+     "kind": "part",
+     "isUsage": true,
+     "qualifiedName": "EmergencyDispatch::DispatchSystem::map",
+     "name": "map"
+    },
+    "parent": "n1"
+   }
+  ],
+  "edges": [
+   {
+    "id": "e1",
+    "source": "n2",
+    "target": "n3",
+    "style": "connection",
+    "derived": false,
+    "resolved": true,
+    "elementKind": "connection"
+   },
+   {
+    "id": "e2",
+    "source": "n3",
+    "target": "n4",
+    "style": "connection",
+    "derived": false,
+    "resolved": true,
+    "elementKind": "connection"
+   },
+   {
+    "id": "e3",
+    "source": "n5",
+    "target": "n3",
+    "style": "connection",
+    "derived": false,
+    "resolved": true,
+    "elementKind": "connection"
+   }
+  ],
+  "descriptions": true
+ },
+ "inside": {
+  "type": "inside",
+  "unsaved": false,
+  "canGoUp": true,
+  "path": [
+   {
+    "label": "EmergencyDispatch",
+    "button": true,
+    "qualifiedName": "EmergencyDispatch"
+   },
+   {
+    "label": "DispatchSystem",
+    "button": false,
+    "qualifiedName": "EmergencyDispatch::DispatchSystem"
+   }
+  ],
+  "markers": [
+   "n3",
+   "n4"
+  ]
+ }
+}

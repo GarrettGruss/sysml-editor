@@ -23,9 +23,34 @@ import type { ElkGraph, ElkLike, LayoutResult } from "./layout.js";
 const GAP = 40;
 /** Space a dashed hull keeps round its members (TBR). */
 export const HULL_PAD = 12;
+/** The line a drawn hull keeps free above its members for its title, on top of `HULL_PAD` (TBR). */
+export const HULL_TITLE = 16;
 /** Space between two columns, before the widest label of the lines across it is added (D215). */
 const COLUMN_GAP = 70;
 const GROUP_PREFIX = "group:";
+
+/**
+ * The outline of each group that `drawn` names: round the boxes of its members and the outlines of the groups in it, `HULL_PAD` away and
+ * with a line for its title on top. So every nesting level has its own padding and title line.
+ */
+export function outlineBoxes(groups: readonly DiagramGroup[], abs: ReadonlyMap<string, Box>, drawn: (g: DiagramGroup) => boolean): Map<string, Box> {
+  const byId = new Map(groups.map((g) => [g.id, g] as const));
+  const out = new Map<string, Box>(), done = new Map<string, Box | undefined>();
+  const extent = (g: DiagramGroup): Box | undefined => {
+    if (done.has(g.id)) return done.get(g.id);
+    done.set(g.id, undefined); // a group that holds itself
+    const bs = g.members.flatMap((m) => { const inner = byId.get(m), b = inner ? extent(inner) : abs.get(m); return b ? [b] : []; });
+    if (!bs.length) return undefined;
+    const pad = drawn(g) ? HULL_PAD : 0, top = drawn(g) ? HULL_PAD + HULL_TITLE : 0;
+    const x = Math.min(...bs.map((b) => b.x)) - pad, y = Math.min(...bs.map((b) => b.y)) - top;
+    const box = { x, y, w: Math.max(...bs.map((b) => b.x + b.w)) + pad - x, h: Math.max(...bs.map((b) => b.y + b.h)) + pad - y };
+    done.set(g.id, box);
+    if (drawn(g)) out.set(g.id, box);
+    return box;
+  };
+  for (const g of groups) extent(g);
+  return out;
+}
 
 /** What the layout needs to know about one group level. */
 export interface GroupSpec {
@@ -39,6 +64,8 @@ export interface GroupSpec {
   near?: ReadonlyMap<string, Pt>;
   /** Space inside the group's border: 0, or `HULL_PAD` with a dashed hull. */
   pad: number;
+  /** More space at the top, for the title of a dashed hull. */
+  title?: number;
   /** Set by the layout when the algorithm could not lay the level out and `layered` was used. */
   fallback?: string;
 }
@@ -179,6 +206,7 @@ export function withGroups(vm: ViewModel): WrappedGroups | undefined {
   };
   const levelOf = (gid: string) => { const l = inherit(gid); return { ...l, order: l.order ?? defaultOrder(l.algorithm) }; };
   const specs = new Map<string | undefined, GroupSpec>();
+  const roomFor = (gid: string) => (groups.get(gid)!.hull === "dashed" ? { pad: HULL_PAD, title: HULL_TITLE } : { pad: 0 });
   const synthetic = new Map<string, string>(); // group id -> id of its node
   for (const gid of order) {
     // Every member was taken by another group or lifted into one: nothing to lay out.
@@ -186,7 +214,7 @@ export function withGroups(vm: ViewModel): WrappedGroups | undefined {
     const c = container.get(gid);
     const flat = covered.get(gid)!;
     const kids = children.get(c) ?? [];
-    if (!outerOf.has(gid) && flat.size && kids.length && kids.every((k) => flat.has(k)) && !specs.has(c)) specs.set(c, { group: gid, ...levelOf(gid), pad: 0 });
+    if (!outerOf.has(gid) && flat.size && kids.length && kids.every((k) => flat.has(k)) && !specs.has(c)) specs.set(c, { group: gid, ...levelOf(gid), ...roomFor(gid) });
     else synthetic.set(gid, uniqueId(GROUP_PREFIX + gid, byId));
   }
   if (!synthetic.size && !specs.size) return undefined;
@@ -208,7 +236,7 @@ export function withGroups(vm: ViewModel): WrappedGroups | undefined {
     const v: VmNode = { id: node, shape: "package", label: groups.get(gid)!.title ?? gid, resolved: true, ...(parent !== undefined ? { parent } : {}) };
     groupNodes.add(v);
     nodeOf.set(gid, v);
-    specs.set(node, { group: gid, ...levelOf(gid), pad: groups.get(gid)!.hull === "dashed" ? HULL_PAD : 0 });
+    specs.set(node, { group: gid, ...levelOf(gid), ...roomFor(gid) });
   }
   for (const [gid, v] of nodeOf) {
     const mine = geometry.get(v.id);
