@@ -6,7 +6,7 @@ import * as vscode from "vscode";
 import { registerCommand } from "../command-events.js";
 import { reportMessage, showInfo, showWarning } from "../ui-messages.js";
 import type { AgentIntegration } from "../agent-integration.js";
-import { failedDiagrams } from "./build-diagrams.js";
+import { failedDiagrams, NO_FURTHER_CHECK } from "./build-diagrams.js";
 import { VIEW_TYPE } from "./diagram-editor.js";
 
 const SHOW = "Show Failed", DETAILS = "Show Details", CREATE = "Create List";
@@ -37,7 +37,7 @@ export function registerBuildCommand(agent: AgentIntegration, diagramUri: (path:
         if (pick === DETAILS) channel?.show(true);
         if (pick === SHOW) void openFailed(failed, diagramUri);
       });
-    } else if (lines.length > 1) {
+    } else if (lines.some((l) => l !== text && l !== NO_FURTHER_CHECK)) {
       reportMessage("information", text);
       void vscode.window.showInformationMessage(text, DETAILS).then((pick) => {
         if (pick === DETAILS) channel?.show(true);

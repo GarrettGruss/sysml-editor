@@ -151,7 +151,7 @@ pub fn crossings_problem(pairs: &[(String, String)]) -> Option<DiagramProblem> {
         severity: Severity::Warning,
         code: CROSSINGS,
         message: format!(
-            "{} line crossing{}: {shown}{more}; rearrange nodes or run auto layout. Measured from the saved routes.",
+            "{} line crossing{} (saved routes; the editor may draw a different number): {shown}{more}; rearrange nodes or run auto layout.",
             pairs.len(),
             if pairs.len() == 1 { "" } else { "s" }
         ),

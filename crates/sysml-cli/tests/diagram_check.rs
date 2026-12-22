@@ -136,6 +136,15 @@ fn warnings_and_strict() {
     assert_eq!(v["data"]["files"], 2, "the run recursed into sub/deep");
     let (code, _) = run(&w, &["--strict"]);
     assert_eq!(code, 1);
+    // A diagram of the list may have the crossings its entry allows; another one is told.
+    let toml = |max: usize| {
+        format!("[[diagram]]\npath = \"sub/deep/x.sysmld\"\nkind = \"general\"\nroot = \"P\"\nmax-crossings = {max}\n")
+    };
+    std::fs::write(w.join("diagrams.toml"), toml(1)).unwrap();
+    assert!(!codes(&run(&w, &[]).1).contains(&"edge-crossings".to_string()));
+    std::fs::write(w.join("diagrams.toml"), toml(0)).unwrap();
+    assert!(codes(&run(&w, &[]).1).contains(&"edge-crossings".to_string()));
+    std::fs::remove_file(w.join("diagrams.toml")).unwrap();
     // A path limits the run.
     let (code, v) = run(&w, &["sub", "--strict"]);
     assert_eq!((code, v["data"]["files"].clone()), (1, json!(1)));
