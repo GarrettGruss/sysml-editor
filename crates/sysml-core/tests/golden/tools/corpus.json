@@ -43268,6 +43268,14 @@
         "kind": "ref"
        }
       ],
+      "inheritedFeatures": [
+       {
+        "name": "serialNumber",
+        "kind": "attribute",
+        "type": "String",
+        "declaredIn": "VehicleMasses::CarPart"
+       }
+      ],
       "relationships": [],
       "file": "fixtures/sysml-v2-release/sysml/src/examples/Mass Roll-up Example/Vehicles.sysml",
       "startLine": 27,
@@ -43334,6 +43342,14 @@
        {
         "name": "mass",
         "kind": "ref"
+       }
+      ],
+      "inheritedFeatures": [
+       {
+        "name": "serialNumber",
+        "kind": "attribute",
+        "type": "String",
+        "declaredIn": "VehicleMasses::CarPart"
        }
       ],
       "relationships": [],
@@ -107360,15 +107376,6 @@
       "message": "Incomplete redefinition: 'axleAssembly1_t0' redefines 'frontAxleAssembly', but no feature with that name exists. Complete the redefinition or remove it [validateRedefinitionComplete]",
       "rule": "validateRedefinitionComplete",
       "element": "VehicleIndividuals::IndividualConfigurations::vehicle1_C2::vehicle1_C2_t0::axleAssembly1_t0"
-     },
-     {
-      "file": "fixtures/sysml-v2-release/sysml/src/examples/Vehicle Example/VehicleIndividuals.sysml",
-      "line": 103,
-      "column": 19,
-      "severity": "error",
-      "message": "Incomplete redefinition: 'axleAssembly1_t1' redefines 'frontAxleAssembly', but no feature with that name exists. Complete the redefinition or remove it [validateRedefinitionComplete]",
-      "rule": "validateRedefinitionComplete",
-      "element": "VehicleIndividuals::IndividualConfigurations::vehicle1_C2::vehicle1_C2_t1::axleAssembly1_t1"
      }
     ]
    }
@@ -107432,15 +107439,6 @@
       "message": "Incomplete redefinition: 'axleAssembly1_t0' redefines 'frontAxleAssembly', but no feature with that name exists. Complete the redefinition or remove it [validateRedefinitionComplete]",
       "rule": "validateRedefinitionComplete",
       "element": "VehicleIndividuals::IndividualConfigurations::vehicle1_C2::vehicle1_C2_t0::axleAssembly1_t0"
-     },
-     {
-      "file": "fixtures/sysml-v2-release/sysml/src/examples/Vehicle Example/VehicleIndividuals.sysml",
-      "line": 103,
-      "column": 19,
-      "severity": "error",
-      "message": "Incomplete redefinition: 'axleAssembly1_t1' redefines 'frontAxleAssembly', but no feature with that name exists. Complete the redefinition or remove it [validateRedefinitionComplete]",
-      "rule": "validateRedefinitionComplete",
-      "element": "VehicleIndividuals::IndividualConfigurations::vehicle1_C2::vehicle1_C2_t1::axleAssembly1_t1"
      }
     ]
    }

@@ -100,6 +100,112 @@ fn inherited_members_resolve_through_specialization() {
     assert_eq!(messages(src), Vec::<String>::new());
 }
 
+/// #909: `part :>> e;` and `part x :>> e;` inherit the members of the redefined feature (its
+/// type), and a member they redefine hides the inherited one, as in the editor (`inheritedMembers`).
+#[test]
+fn untyped_redefinition_inherits_from_the_redefined_feature() {
+    let src = "package P {
+  part def Eng { part cyl; part pwr; }
+  part def Car { part e : Eng; }
+  part c1 : Car { part :>> e; }
+  part c2 : Car { part x :>> e; }
+  part c3 : Car { part :>> e { part :>> pwr; } }
+}";
+    let ws = workspace(src);
+    let r = Resolver::new(&ws);
+    let find = |qn: &str| ws.with_qualified_name(qn)[0];
+    let redef = |qn: &str| {
+        ws.members(find(qn))
+            .into_iter()
+            .find(|m| !ws.el(*m).redefines.is_empty())
+            .unwrap()
+    };
+    let names = |id| -> Vec<String> {
+        r.inherited_members(id)
+            .into_iter()
+            .filter_map(|m| ws.el(m.member).name.clone())
+            .collect()
+    };
+    assert_eq!(names(redef("P::c1")), ["cyl", "pwr"]);
+    assert_eq!(names(redef("P::c2")), ["cyl", "pwr"]);
+    // a member the usage redefines hides the inherited one
+    assert_eq!(names(redef("P::c3")), ["cyl"]);
+    assert_eq!(r.supertypes_of(find("P::Car::e")), vec![find("P::Eng")]);
+}
+
+/// #909: a redefinition is a specialization also when the feature writes a type or a subsetting.
+/// The same model as `redefinition with its own type or subsetting` in `inherited-redefines.test.ts`.
+#[test]
+fn redefinition_with_its_own_type_or_subsetting_inherits_too() {
+    let src = "package P {
+  part def Eng { part cyl; }
+  part def Turbo { part fan; }
+  part def Car { part e : Eng { part mount; } part f : Turbo; part g : Eng; }
+  part c1 : Car { part x : Turbo :>> e; }
+  part c2 : Car { part y :>> e :> f; }
+  part c3 : Car { part z :>> e, f; }
+  part c4 : Car { part w :>> e { part e; } }
+  part def Loop1 { part l :>> l; }
+  part def A :> B { part p :>> q; }
+  part def B :> A { part q :>> p; }
+}";
+    let ws = workspace(src);
+    let r = Resolver::new(&ws);
+    let names = |qn: &str| -> Vec<String> {
+        r.inherited_members(ws.with_qualified_name(qn)[0])
+            .into_iter()
+            .filter_map(|m| ws.el(m.member).name.clone())
+            .collect()
+    };
+    assert_eq!(names("P::c1::x"), ["fan", "mount", "cyl"]);
+    assert_eq!(names("P::c2::y"), ["mount", "fan", "cyl"]);
+    assert_eq!(names("P::c3::z"), ["mount", "cyl", "fan"]);
+    // a member called like the redefined feature is not taken for it
+    assert_eq!(names("P::c4::w"), ["mount", "cyl"]);
+    // cycles end
+    names("P::Loop1::l");
+    names("P::A::p");
+    let bad: Vec<String> = messages(src)
+        .into_iter()
+        .filter(|m| m.contains("P::c") || m.contains("Unresolved"))
+        .collect();
+    assert_eq!(bad, Vec::<String>::new());
+}
+
+/// #909: name lookup finds what a typed redefinition inherits from the redefined feature, and the
+/// rules see it across files.
+#[test]
+fn members_of_the_redefined_feature_resolve_across_files() {
+    let mut ws = Workspace::with_embedded_library();
+    let lib = "package L { part def Eng { part cyl; } part def Turbo; part def Car { part e : Eng; part big; } }";
+    let use_ = "package U { private import L::*; part c : Car { part x : Turbo :>> e { part mine :> cyl; } } }";
+    for (u, t) in [("file:///l.sysml", lib), ("file:///u.sysml", use_)] {
+        ws.set_document(u, ElementTree::build(&parse_with(t, Dialect::SysML).cst));
+    }
+    let r = Resolver::new(&ws);
+    let x = ws.with_qualified_name("U::c::x")[0];
+    assert_eq!(
+        r.resolve("cyl", x),
+        Some(ws.with_qualified_name("L::Eng::cyl")[0])
+    );
+    let got: Vec<_> = r.inherited_members(x).iter().map(|m| m.member).collect();
+    assert_eq!(got, vec![ws.with_qualified_name("L::Eng::cyl")[0]]);
+}
+
+/// #909: an untyped redefinition of a conjugated port still has the conjugated direction rules
+/// (`Vehicle Analysis Demo.sysml` of the release examples).
+#[test]
+fn untyped_redefinition_of_a_conjugated_port_flips_directions() {
+    let m = messages(
+        "package P {
+  port def FP { out item fuel; }
+  part def V { port fin : ~FP; }
+  part v : V { port :>> fin { in item :>> fuel; } }
+}",
+    );
+    assert_eq!(m, Vec::<String>::new());
+}
+
 #[test]
 fn resolves_via_resolver_api() {
     let ws = workspace("package P { part def A; package Q { part def B :> A; } }");
@@ -213,7 +319,9 @@ fn release_examples_validate_without_panics() {
     // Was 3: the TypeScript validator also reports `:>> 'user data field'` in PacketUsage.sysml as an
     // incomplete redefinition (it doubles the quotes); an unnamed redefinition of a quoted name now
     // takes that name here, so Rust does not.
-    assert_eq!(errors, 2, "specification errors in the release examples");
+    // Was 2: `axleAssembly1_t1` in VehicleIndividuals.sysml sits below a feature that redefines `done`
+    // of an unresolved type, so what it inherits is not fully known and nothing is reported (#909).
+    assert_eq!(errors, 1, "specification errors in the release examples");
 }
 
 /// Dense mutual wildcard imports must not make resolution exponential.

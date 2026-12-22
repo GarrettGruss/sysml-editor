@@ -143,6 +143,10 @@ pub(super) fn diagram_paths(ctx: &ToolContext) -> Vec<String> {
     files(ctx).into_iter().map(|f| f.path).collect()
 }
 
+/// Said of a version 2 file (written by `sysml diagram migrate`): the editor reads version 1 only.
+/// The same words as `parseDiagram` in `src/shared/diagram-format.ts`.
+const VERSION_2_MESSAGE: &str = "Version 2 diagram (written by `sysml diagram migrate`): the editor cannot open it yet. Run `sysml diagram migrate --to 1 FILE` to write version 1 again, or restore the .v1.bak file next to it.";
+
 /// Why a file is not a readable diagram, as `$.path message`.
 fn problem_of(text: &str) -> String {
     let t = text.strip_prefix('\u{feff}').unwrap_or(text);
@@ -150,6 +154,7 @@ fn problem_of(text: &str) -> String {
         Err(e) => format!("$ Not valid JSON: {e}"),
         Ok(v) => match v.get("version") {
             None => "$.version Missing required field".into(),
+            Some(x) if x.as_u64() == Some(2) => format!("$.version {VERSION_2_MESSAGE}"),
             Some(x) if x.as_u64() != Some(1) => {
                 format!("$.version Unsupported version {x} (expected 1)")
             }

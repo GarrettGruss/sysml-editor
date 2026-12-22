@@ -80,6 +80,7 @@ fn diagram_migrate_writes_v2_and_backup() {
             "diagram",
             "migrate",
             "x.sysmld",
+            "--allow-version-2",
             "--format",
             "json",
             "--workspace",
@@ -99,6 +100,62 @@ fn diagram_migrate_writes_v2_and_backup() {
         .unwrap()
         .contains("\"version\": 2"));
     assert!(d.join(".sysml/ids.json").exists());
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+fn run_in(d: &std::path::Path, args: &[&str]) -> (Option<i32>, serde_json::Value, String) {
+    let out = Command::cargo_bin("sysml")
+        .unwrap()
+        .args(args)
+        .args(["--format", "json", "--workspace"])
+        .arg(d)
+        .output()
+        .unwrap();
+    let v = serde_json::from_slice(&out.stdout).unwrap_or(serde_json::Value::Null);
+    (
+        out.status.code(),
+        v,
+        String::from_utf8_lossy(&out.stderr).into(),
+    )
+}
+
+#[test]
+fn diagram_migrate_refuses_without_the_flag_and_goes_back_with_to_1() {
+    let d = std::env::temp_dir().join(format!("sysml-cli-mig2-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).unwrap();
+    std::fs::write(d.join("m.sysml"), "package P { part def A; part a : A; }").unwrap();
+    let v1 = r#"{"version":1,"kind":"general","root":"P","sources":["m.sysml"],"nodes":[{"id":"n1","ref":"P::a"}],"edges":[]}"#;
+    std::fs::write(d.join("x.sysmld"), v1).unwrap();
+    // no flag: a usage error, nothing written (no file changed, no backup, no ID sidecar)
+    let (code, v, _) = run_in(&d, &["diagram", "migrate", "x.sysmld"]);
+    assert_eq!(code, Some(2));
+    assert!(v["error"].as_str().unwrap().contains("--allow-version-2"));
+    assert_eq!(std::fs::read_to_string(d.join("x.sysmld")).unwrap(), v1);
+    assert!(!d.join("x.sysmld.v1.bak").exists());
+    assert!(!d.join(".sysml/ids.json").exists());
+    // with the flag it writes version 2
+    let (code, _, _) = run_in(&d, &["diagram", "migrate", "x.sysmld", "--allow-version-2"]);
+    assert_eq!(code, Some(0));
+    assert!(std::fs::read_to_string(d.join("x.sysmld"))
+        .unwrap()
+        .contains("\"version\": 2"));
+    // diagram check names the file as unreadable by the editor
+    let (code, v, _) = run_in(&d, &["diagram", "check"]);
+    assert_eq!(code, Some(1));
+    let msg = v["diagnostics"][0]["message"].as_str().unwrap();
+    assert!(msg.contains("editor cannot open"), "{msg}");
+    assert!(msg.contains("--to 1"), "{msg}");
+    // the way back
+    let (code, v, _) = run_in(&d, &["diagram", "migrate", "x.sysmld", "--to", "1"]);
+    assert_eq!(code, Some(0), "{v}");
+    let back: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(d.join("x.sysmld")).unwrap()).unwrap();
+    assert_eq!(back["version"], 1);
+    assert_eq!(back["nodes"][0]["ref"], "P::a");
+    assert!(d.join("x.sysmld.v2.bak").exists());
+    let (code, _, _) = run_in(&d, &["diagram", "check"]);
+    assert_eq!(code, Some(0));
     let _ = std::fs::remove_dir_all(&d);
 }
 
