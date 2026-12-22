@@ -2799,22 +2799,22 @@ package PhysicalModel {
         @CodeRef { path = "scripts/gallery-add.ts"; symbol = "scripts/gallery-add"; 'language' = "typescript"; }
     }
     part scripts_gallery_build {
-        // hash: b18cfdcbe43fb58b
+        // hash: 8ce54e64fb3c8c72
         @CodeRef { path = "scripts/gallery-build.ts"; symbol = "scripts/gallery-build"; 'language' = "typescript"; }
         action galleryBuild {
-            // hash: c6583b40d70c25cd
+            // hash: 3228e4a5d4111ffb
             @CodeRef { path = "scripts/gallery-build.ts"; symbol = "scripts/gallery-build#galleryBuild"; 'language' = "typescript"; }
         }
     }
     part scripts_gallery_lib {
-        // hash: 4d6555c1fb987c99
+        // hash: c2e1d12b165f68c7
         @CodeRef { path = "scripts/gallery-lib.ts"; symbol = "scripts/gallery-lib"; 'language' = "typescript"; }
         action esc {
             // hash: a5318adddf74f117
             @CodeRef { path = "scripts/gallery-lib.ts"; symbol = "scripts/gallery-lib#esc"; 'language' = "typescript"; }
         }
         action galleryAdd {
-            // hash: 3dbc3fdb0af6ecf4
+            // hash: d4fec006837e505a
             @CodeRef { path = "scripts/gallery-lib.ts"; symbol = "scripts/gallery-lib#galleryAdd"; 'language' = "typescript"; }
         }
         action imageLinks {
@@ -2872,7 +2872,7 @@ package PhysicalModel {
         @Infrastructure;
     }
     part scripts_viewer_data {
-        // hash: c565d53bded56d6e
+        // hash: c605fe5c1b757a62
         @CodeRef { path = "scripts/viewer-data.ts"; symbol = "scripts/viewer-data"; 'language' = "typescript"; }
         action stableJson {
             // hash: 8fc84daeea23a6ff
@@ -7428,7 +7428,7 @@ package PhysicalModel {
         }
     }
     part src_webview_viewer_data {
-        // hash: 2fbc661bee91e4ed
+        // hash: ae5f76884f820d78
         @CodeRef { path = "src/webview/viewer/data.ts"; symbol = "src/webview/viewer/data"; 'language' = "typescript"; }
         action detailsOf {
             // hash: 467d7fc941fee1eb
@@ -7439,8 +7439,24 @@ package PhysicalModel {
             @CodeRef { path = "src/webview/viewer/data.ts"; symbol = "src/webview/viewer/data#ownerOfQualified"; 'language' = "typescript"; }
         }
     }
+    part src_webview_viewer_details {
+        // hash: 7ca4ddb7a52cd534
+        @CodeRef { path = "src/webview/viewer/details.ts"; symbol = "src/webview/viewer/details"; 'language' = "typescript"; }
+        action detailRows {
+            // hash: bbc2507bae6aedbd
+            @CodeRef { path = "src/webview/viewer/details.ts"; symbol = "src/webview/viewer/details#detailRows"; 'language' = "typescript"; }
+        }
+        action relationshipText {
+            // hash: 7b00c6746ff901d1
+            @CodeRef { path = "src/webview/viewer/details.ts"; symbol = "src/webview/viewer/details#relationshipText"; 'language' = "typescript"; }
+        }
+        action renderDetails {
+            // hash: 2ce88ea423ee9b61
+            @CodeRef { path = "src/webview/viewer/details.ts"; symbol = "src/webview/viewer/details#renderDetails"; 'language' = "typescript"; }
+        }
+    }
     part src_webview_viewer_load {
-        // hash: d28d8a7afdcc8e24
+        // hash: 09d048e0c4fac376
         @CodeRef { path = "src/webview/viewer/load.ts"; symbol = "src/webview/viewer/load"; 'language' = "typescript"; }
         action detailsUrl {
             // hash: 0c37f2815c4c2b00
@@ -7459,21 +7475,77 @@ package PhysicalModel {
             @CodeRef { path = "src/webview/viewer/load.ts"; symbol = "src/webview/viewer/load#loadDiagram"; 'language' = "typescript"; }
         }
         action loadManifest {
-            // hash: 01c7428ca8ae2b6c
+            // hash: d6cdfadec0100ef5
             @CodeRef { path = "src/webview/viewer/load.ts"; symbol = "src/webview/viewer/load#loadManifest"; 'language' = "typescript"; }
         }
         action manifestUrl {
             // hash: 5a3c3b256c45a50e
             @CodeRef { path = "src/webview/viewer/load.ts"; symbol = "src/webview/viewer/load#manifestUrl"; 'language' = "typescript"; }
         }
-        action parseHash {
-            // hash: f90248ddc4ec4dce
-            @CodeRef { path = "src/webview/viewer/load.ts"; symbol = "src/webview/viewer/load#parseHash"; 'language' = "typescript"; }
-        }
     }
     part src_webview_viewer_main {
-        // hash: 7a266d608f20c5be
+        // hash: 2e12f487085361c9
         @CodeRef { path = "src/webview/viewer/main.ts"; symbol = "src/webview/viewer/main"; 'language' = "typescript"; }
+    }
+    part src_webview_viewer_router {
+        // hash: 273b6321d861606e
+        @CodeRef { path = "src/webview/viewer/router.ts"; symbol = "src/webview/viewer/router"; 'language' = "typescript"; }
+        action documentTitle {
+            // hash: a7033bc034238299
+            @CodeRef { path = "src/webview/viewer/router.ts"; symbol = "src/webview/viewer/router#documentTitle"; 'language' = "typescript"; }
+        }
+        action formatHash {
+            // hash: 8b8adce92d7dabfa
+            @CodeRef { path = "src/webview/viewer/router.ts"; symbol = "src/webview/viewer/router#formatHash"; 'language' = "typescript"; }
+        }
+        action parseHash {
+            // hash: 13490def0c73546f
+            @CodeRef { path = "src/webview/viewer/router.ts"; symbol = "src/webview/viewer/router#parseHash"; 'language' = "typescript"; }
+        }
+        action readTheme {
+            // hash: 1a71b4f8ee09b0a9
+            @CodeRef { path = "src/webview/viewer/router.ts"; symbol = "src/webview/viewer/router#readTheme"; 'language' = "typescript"; }
+        }
+        action resolveTarget {
+            // hash: 146cf28166ebb774
+            @CodeRef { path = "src/webview/viewer/router.ts"; symbol = "src/webview/viewer/router#resolveTarget"; 'language' = "typescript"; }
+        }
+        action selectItem {
+            // hash: f9ed1146584e4344
+            @CodeRef { path = "src/webview/viewer/router.ts"; symbol = "src/webview/viewer/router#selectItem"; 'language' = "typescript"; }
+        }
+        action unknownItemMessage {
+            // hash: bd63edaa54c685ec
+            @CodeRef { path = "src/webview/viewer/router.ts"; symbol = "src/webview/viewer/router#unknownItemMessage"; 'language' = "typescript"; }
+        }
+        action writeTheme {
+            // hash: 2c0c91ca2dd05798
+            @CodeRef { path = "src/webview/viewer/router.ts"; symbol = "src/webview/viewer/router#writeTheme"; 'language' = "typescript"; }
+        }
+    }
+    part src_webview_viewer_select {
+        // hash: b47ec2d195d4d3f2
+        @CodeRef { path = "src/webview/viewer/select.ts"; symbol = "src/webview/viewer/select"; 'language' = "typescript"; }
+        action edgeName {
+            // hash: ad4fbf101f7b303b
+            @CodeRef { path = "src/webview/viewer/select.ts"; symbol = "src/webview/viewer/select#edgeName"; 'language' = "typescript"; }
+        }
+        action isClick {
+            // hash: e4eebe827625f33a
+            @CodeRef { path = "src/webview/viewer/select.ts"; symbol = "src/webview/viewer/select#isClick"; 'language' = "typescript"; }
+        }
+        action isInView {
+            // hash: ac8d71866db6f5f3
+            @CodeRef { path = "src/webview/viewer/select.ts"; symbol = "src/webview/viewer/select#isInView"; 'language' = "typescript"; }
+        }
+        action itemBox {
+            // hash: 49487df47037fefd
+            @CodeRef { path = "src/webview/viewer/select.ts"; symbol = "src/webview/viewer/select#itemBox"; 'language' = "typescript"; }
+        }
+        action itemKeyAction {
+            // hash: 51393ed606ade1ce
+            @CodeRef { path = "src/webview/viewer/select.ts"; symbol = "src/webview/viewer/select#itemKeyAction"; 'language' = "typescript"; }
+        }
     }
     part src_webview_viewer_view {
         // hash: 38a103175cbc61b2
@@ -8844,6 +8916,8 @@ package PhysicalModel {
     dependency import_scripts_viewer_data_to_src_client_server_index from scripts_viewer_data to src_client_server_index;
     /* import edge */
     dependency import_scripts_viewer_data_to_src_diagram_allocation_lines from scripts_viewer_data to src_diagram_allocation_lines;
+    /* import edge */
+    dependency import_scripts_viewer_data_to_src_diagram_new_diagram from scripts_viewer_data to src_diagram_new_diagram;
     /* import edge */
     dependency import_scripts_viewer_data_to_src_markdown_resolve from scripts_viewer_data to src_markdown_resolve;
     /* import edge */
@@ -10845,11 +10919,17 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_webview_viewer_data_to_src_diagram_view_model from src_webview_viewer_data to src_diagram_view_model;
     /* import edge */
+    dependency import_src_webview_viewer_details_to_src_webview_viewer_data from src_webview_viewer_details to src_webview_viewer_data;
+    /* import edge */
     dependency import_src_webview_viewer_load_to_src_diagram_view_model from src_webview_viewer_load to src_diagram_view_model;
     /* import edge */
     dependency import_src_webview_viewer_load_to_src_webview_viewer_data from src_webview_viewer_load to src_webview_viewer_data;
     /* import edge */
+    dependency import_src_webview_viewer_load_to_src_webview_viewer_router from src_webview_viewer_load to src_webview_viewer_router;
+    /* import edge */
     dependency import_src_webview_viewer_main_to_src_diagram_view_model from src_webview_viewer_main to src_diagram_view_model;
+    /* import edge */
+    dependency import_src_webview_viewer_main_to_src_webview_diagram_find from src_webview_viewer_main to src_webview_diagram_find;
     /* import edge */
     dependency import_src_webview_viewer_main_to_src_webview_diagram_geometry from src_webview_viewer_main to src_webview_diagram_geometry;
     /* import edge */
@@ -10859,9 +10939,21 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_webview_viewer_main_to_src_webview_viewer_data from src_webview_viewer_main to src_webview_viewer_data;
     /* import edge */
+    dependency import_src_webview_viewer_main_to_src_webview_viewer_details from src_webview_viewer_main to src_webview_viewer_details;
+    /* import edge */
     dependency import_src_webview_viewer_main_to_src_webview_viewer_load from src_webview_viewer_main to src_webview_viewer_load;
     /* import edge */
+    dependency import_src_webview_viewer_main_to_src_webview_viewer_router from src_webview_viewer_main to src_webview_viewer_router;
+    /* import edge */
+    dependency import_src_webview_viewer_main_to_src_webview_viewer_select from src_webview_viewer_main to src_webview_viewer_select;
+    /* import edge */
     dependency import_src_webview_viewer_main_to_src_webview_viewer_view from src_webview_viewer_main to src_webview_viewer_view;
+    /* import edge */
+    dependency import_src_webview_viewer_router_to_src_webview_viewer_data from src_webview_viewer_router to src_webview_viewer_data;
+    /* import edge */
+    dependency import_src_webview_viewer_select_to_src_diagram_view_model from src_webview_viewer_select to src_diagram_view_model;
+    /* import edge */
+    dependency import_src_webview_viewer_select_to_src_webview_diagram_geometry from src_webview_viewer_select to src_webview_diagram_geometry;
     /* import edge */
     dependency import_src_webview_viewer_view_to_src_webview_diagram_geometry from src_webview_viewer_view to src_webview_diagram_geometry;
     /* import edge */
@@ -14611,11 +14703,19 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_viewer_data_detailsOf_to_src_webview_viewer_data_ownerOfQualified from src_webview_viewer_data::detailsOf to src_webview_viewer_data::ownerOfQualified;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_viewer_details_renderDetails_to_src_webview_viewer_details_detailRows from src_webview_viewer_details::renderDetails to src_webview_viewer_details::detailRows;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_viewer_details_renderDetails_to_src_webview_viewer_details_relationshipText from src_webview_viewer_details::renderDetails to src_webview_viewer_details::relationshipText;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_viewer_load_loadDetails_to_src_webview_viewer_load_detailsUrl from src_webview_viewer_load::loadDetails to src_webview_viewer_load::detailsUrl;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_viewer_load_loadDiagram_to_src_webview_viewer_load_diagramUrl from src_webview_viewer_load::loadDiagram to src_webview_viewer_load::diagramUrl;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_viewer_load_loadManifest_to_src_webview_viewer_load_manifestUrl from src_webview_viewer_load::loadManifest to src_webview_viewer_load::manifestUrl;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_viewer_router_selectItem_to_src_webview_viewer_router_formatHash from src_webview_viewer_router::selectItem to src_webview_viewer_router::formatHash;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_viewer_select_itemBox_to_src_webview_diagram_geometry_boundsOf from src_webview_viewer_select::itemBox to src_webview_diagram_geometry::boundsOf;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_viewer_view_applyAction_to_src_webview_viewer_view_fitView from src_webview_viewer_view::applyAction to src_webview_viewer_view::fitView;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
