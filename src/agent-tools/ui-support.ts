@@ -5,7 +5,8 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
-import type { AnswerOutcome, ChromeTargetName, MessageLevel, PromptKind, UiAnswer, UiGate, UiMessage, UiPrompt, UserEvent } from "./ui-driver.js";
+import type { InsideState } from "../diagram/protocol.js";
+import type { AnswerOutcome, ChromeTargetName, DiagramDrill, MessageLevel, PromptKind, UiAnswer, UiGate, UiMessage, UiPrompt, UserEvent } from "./ui-driver.js";
 
 // ---- the allowlist (D54) ---------------------------------------------------------------------------
 
@@ -352,6 +353,7 @@ export const TREE_NODE_COMMANDS: readonly { command: string; contextValue: RegEx
   { command: "sysml.goToDefinition", contextValue: /^sysmlElement/ },
   { command: "sysml.newDiagram", contextValue: /^sysmlElement/ },
   { command: "sysml.newDiagram", contextValue: /^sysml(Library)?File$/ },
+  { command: "sysml.diagram.openInside", contextValue: /^sysmlElement/ },
   { command: "sysml.showInDiagram", contextValue: /^sysmlElement/ },
   { command: "sysml.shownIn", contextValue: /^sysmlElement/ },
   { command: "sysml.searchUnder", contextValue: /^sysmlElement/ },
@@ -473,6 +475,18 @@ export class ActionGrace {
 /** Whether a path names a `.sysmld` diagram file. */
 export function isDiagramPath(p: string): boolean {
   return p.toLowerCase().endsWith(".sysmld");
+}
+
+// ---- drill-down (D189) ---------------------------------------------------------------------------------
+
+/** What an open diagram reports about its place in the model: its path (the last level is the current one), Go Up and the unsaved flag. */
+export function breadcrumbOf(path: string, state: InsideState): DiagramDrill {
+  return {
+    path,
+    breadcrumb: state.path.map((l, i) => ({ label: l.label, button: l.button, current: i === state.path.length - 1 })),
+    canGoUp: state.canGoUp,
+    unsaved: state.unsaved,
+  };
 }
 
 const CLOSE_ALL = /^workbench\.action\.(closeAllEditors|closeAllGroups|closeOtherEditors|closeEditorsInGroup|closeEditorsInOtherGroups|closeUnmodifiedEditors)$/;
