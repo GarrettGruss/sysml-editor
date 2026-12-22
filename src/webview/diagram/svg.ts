@@ -21,6 +21,7 @@ import { labelSize, loopSidesFor, planSelfLoops, type SelfLoop } from "./loops.j
 import { repairRoute, routeHandles } from "./route-edit.js";
 import { legendEntries } from "./legend.js";
 import { laneBorders, laneFrames, planLanes } from "./swimlanes.js";
+import { laneWords } from "../../diagram/lane-plan.js";
 
 export type Role = "bg" | "node" | "line" | "text" | "subtext" | "warn" | "edge" | "sel" | "inherited";
 export type Palette = Record<Role, string>;
@@ -464,7 +465,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
       : `<path d="${down ? `M${f(b.x)} ${f(b.y)}H${f(b.x + b.w)}V${f(b.y + b.h)}H${f(b.x)}` : `M${f(b.x)} ${f(b.y)}V${f(b.y + b.h)}H${f(b.x + b.w)}V${f(b.y)}`}" stroke-dasharray="6 4"${paint(o, "none", "edge")}/>`;
     const cx = h.x + h.w / 2, line = down ? `<line x1="${f(h.x)}" y1="${f(h.y + h.h)}" x2="${f(h.x + h.w)}" y2="${f(h.y + h.h)}" stroke-dasharray="6 4"${paint(o, "none", "edge")}/>` : `<line x1="${f(h.x + h.w)}" y1="${f(h.y)}" x2="${f(h.x + h.w)}" y2="${f(h.y + h.h)}" stroke-dasharray="6 4"${paint(o, "none", "edge")}/>`;
     const cy = h.y + h.h / 2, kw = l.lane.keyword;
-    laneSvg += `<g data-lane="${esc(l.lane.id)}" pointer-events="none" role="img" aria-label="${esc(`${kw ? kw + " " : ""}${l.lane.title}`)}">${border}${line}`
+    laneSvg += `<g data-lane="${esc(l.lane.id)}" pointer-events="none" role="img" aria-label="${esc(`lane ${laneWords(l.lane)}`)}">${border}${line}`
       + (kw ? text(o, cx, cy - 2 - (down ? 4 : 0), kw, "small", "subtext", "middle") : "") + text(o, cx, cy + (kw ? 14 : 5) - (down ? 4 : 0), l.lane.title, "bold", "text", "middle") + "</g>";
   });
   // Lanes stand under the nodes, but over the frame of a root drawn as a container.
@@ -849,12 +850,8 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   for (const d of drawn) out += drawEdge(d.e, d.pts, o, labels.get(d.e.id), labelLines.get(d.e.id) ?? [], selected.has(d.e.id), mergedInto.has(d.e.id), treeTails.has(d.e.id), branches.get(d.e.id), hops.get(d.e.id));
   for (const h of treeHeads) out += `<polygon data-tree-head="${esc(h.parent)}" pointer-events="none" points="${headPoints(h.end, h.join, 14, 7).map((p) => `${f(p.x)},${f(p.y)}`).join(" ")}"${paint(o, "bg", "edge")}/>`;
   const portLabels: Box[] = [];
-  const pinsDrawn = new Set<string>();
   for (const n of order) {
     if (n.shape !== "port") continue;
-    // An `in` and an `out` parameter of one name have one pin id and one place: with lanes the second label would be pushed over a border.
-    if (lanes.length && pinsDrawn.has(n.id)) continue;
-    pinsDrawn.add(n.id);
     const b = abs.get(n.id)!;
     out += drawNode(n, b, o, measure, selected.has(n.id));
     const holder = n.attachedTo !== undefined ? byId.get(n.attachedTo) : undefined, owner = holder && abs.get(holder.id);
