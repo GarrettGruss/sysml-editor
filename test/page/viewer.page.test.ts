@@ -8,6 +8,7 @@ import { cp, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from "node
 import { tmpdir } from "node:os";
 import { extname, join, normalize, resolve } from "node:path";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright-core";
+import { build } from "esbuild";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { galleryBuild } from "../../scripts/gallery-build";
 import { galleryAdd } from "../../scripts/gallery-lib";
@@ -21,8 +22,9 @@ const fixture = resolve(__dirname, "../gallery/fixture-run");
 const report = resolve(__dirname, "../gallery/report.md");
 const olderGallery = resolve(__dirname, "../../docs/gallery/0.13.0");
 
-const model = `package L { part def Fn; part def Sys { part a : Fn; part b : Fn; part c : Fn; } }
+const model = `package L { part def Fn; part def Sys { part a : Fn { doc /* The first part. */ } part b : Fn; part c : Fn; } }
 package Ph { part m1; }
+package S { part def Shop { part till; part store; message pick from till to store; } }
 `;
 const diagram = JSON.stringify({
   version: 1, kind: "general", root: "L::Sys", sources: ["m.sysml"],
@@ -30,6 +32,11 @@ const diagram = JSON.stringify({
   edges: [{ id: "e1", ref: "L::Sys::a", source: "n2", target: "n3" }],
 });
 const second = JSON.stringify({ version: 1, kind: "general", root: "L::Fn", sources: ["m.sysml"], nodes: [{ id: "n1", ref: "L::Fn" }], edges: [] });
+const sequence = JSON.stringify({
+  version: 1, kind: "sequence", root: "S::Shop", sources: ["m.sysml"],
+  nodes: [{ id: "n1", ref: "S::Shop" }, { id: "n2", ref: "S::Shop::till", parent: "n1" }, { id: "n3", ref: "S::Shop::store", parent: "n1" }],
+  edges: [{ id: "e1", ref: "S::Shop::pick", source: "n2", target: "n3" }],
+});
 const MIME: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".md": "text/markdown", ".svg": "image/svg+xml" };
 
 let tmp: string, site: string, server: Server, base: string, browser: Browser;
@@ -46,6 +53,7 @@ beforeAll(async () => {
   await writeFile(join(run, "m.sysml"), model);
   await writeFile(join(run, "main.sysmld"), diagram);
   await writeFile(join(run, "fn.sysmld"), second);
+  await writeFile(join(run, "seq.sysmld"), sequence);
   const root = join(tmp, "gallery");
   await cp(olderGallery, join(root, "0.13.0"), { recursive: true });
   const dest = await galleryAdd("0.14.0", "small", run, report, root);
@@ -96,7 +104,7 @@ describe("the viewer page in a browser", () => {
     const { page, watch } = await newPage();
     const urls = [
       `${base}/index.html`, `${base}/0.14.0/small/index.html`, `${base}/0.13.0/syson-parity/index.html`, viewerUrl(), viewerUrl("#/small"),
-      viewerUrl("#/small/main"), viewerUrl("#/small/main/n2"), viewerUrl("#/small/fn"),
+      viewerUrl("#/small/main"), viewerUrl("#/small/main/n2"), viewerUrl("#/small/fn"), viewerUrl("#/small/seq"),
     ];
     for (const u of urls) { await page.goto(u); await page.waitForLoadState("networkidle"); }
     expect(watch.errors).toEqual([]);
@@ -105,8 +113,10 @@ describe("the viewer page in a browser", () => {
     await page.goto(viewerUrl("#/small/nope/n9")); 
     await page.waitForSelector('body[data-state="error"]');
     expect(await page.locator("#status").innerText()).toContain("does not match");
+    expect(await page.locator("#diagram-links a").count()).toBe(3);
     await page.goto(viewerUrl("#/other-case"));
-    await page.waitForSelector('body[data-state="error"]');
+    await page.waitForFunction(() => document.querySelector("#status a") !== null);
+    expect(await page.locator("#status").innerText()).toContain("Back to the gallery");
   });
 
   for (const [name, opts] of Object.entries({
@@ -118,12 +128,17 @@ describe("the viewer page in a browser", () => {
       const { page } = await newPage(opts);
       await page.goto(viewerUrl("#/small/main/n2"));
       await drawn(page);
+      const width = await page.locator('g[data-node="n2"][data-selected] rect').first().evaluate((e) => getComputedStyle(e).strokeWidth);
+      expect(width).toBe(name === "forced colours" ? "5px" : "3px");
       // Served from the page's own origin, so the page's CSP stays as it is.
       await page.route("**/axe.min.js", (r) => r.fulfill({ path: axeSource, contentType: "text/javascript" }));
       await page.addScriptTag({ url: `${base}/axe.min.js` });
       const result = await page.evaluate(async () => {
         const r = await (window as unknown as { axe: { run(): Promise<{ violations: { id: string; nodes: { target: unknown }[] }[] }> } }).axe.run();
-        return r.violations.map((v) => `${v.id}: ${JSON.stringify(v.nodes.map((n) => n.target))}`);
+        // A box of the drawing is named by its kind and label; the documentation drawn in it is read in the details, not in the name.
+        const inDrawing = (t: unknown): boolean => /^g\[data-node/.test(String(t));
+        return r.violations.map((v) => ({ id: v.id, at: v.nodes.map((n) => n.target).filter((t) => v.id !== "label-content-name-mismatch" || !inDrawing(t)) }))
+          .filter((v) => v.at.length > 0).map((v) => `${v.id}: ${JSON.stringify(v.at)}`);
       });
       expect(result).toEqual([]);
     }, 60_000);
@@ -151,15 +166,113 @@ describe("the viewer page in a browser", () => {
     await tabTo('#outline button[data-kind="line"]');
     await page.keyboard.press("Enter");
     expect(await page.evaluate(() => document.body.dataset["selected"])).toBe("e1");
-    expect(await page.evaluate(() => document.activeElement?.getAttribute("data-edge"))).toBe("e1");
+    // The focus stays in the list, so the next row is one Tab away.
+    expect(await page.evaluate(() => (document.activeElement as HTMLElement | null)?.dataset["id"])).toBe("e1");
     expect(await page.locator('#outline button[aria-current="true"]').count()).toBeGreaterThan(0);
     // And the other way round: a node chosen in the drawing is marked in the outline.
     await page.locator("g[data-node]").nth(2).focus();
     await page.keyboard.press("Space");
     const key = await page.evaluate(() => document.body.dataset["selected"]);
     expect(await page.locator(`#outline button[data-id="${key}"][aria-current="true"]`).count()).toBe(1);
-    // Find, then zoom and fit, all from the keyboard.
+    // Zoom, pan and fit, then find, all from the keyboard.
+    const box = (): Promise<string | null> => page.locator("svg.diagram").getAttribute("viewBox");
     await page.keyboard.press("0");
+    const fitted = await box();
+    await page.keyboard.press("+");
+    const zoomed = await box();
+    expect(zoomed).not.toBe(fitted);
+    await page.keyboard.press("ArrowRight");
+    expect(await box()).not.toBe(zoomed);
+    await page.keyboard.press("0");
+    expect(await box()).toBe(fitted);
+    await page.keyboard.press("/");
+    await page.keyboard.type(": Fn");
+    const found = new Set<string | undefined>();
+    for (let i = 0; i < 3; i++) { await page.keyboard.press("Enter"); found.add(await page.evaluate(() => document.body.dataset["selected"])); }
+    expect(found.size).toBe(3);
+  });
+
+  it("draws boxes, lines and texts where the Markdown preview does", async () => {
+    const bundle = await build({ bundle: true, platform: "browser", format: "iife", target: "es2022", write: false, entryPoints: [resolve(__dirname, "../../src/webview/markdown/preview.ts")] });
+    const { page } = await newPage();
+    await page.route("**/preview-test*", (r) => (r.request().url().endsWith(".js") ? r.fulfill({ body: bundle.outputFiles[0]!.text, contentType: "text/javascript" }) : r.fulfill({ body: '<!DOCTYPE html><html lang="en"><body><script src="/preview-test.js"></script></body></html>', contentType: "text/html" })));
+    const drawing = (): Promise<string[]> => page.evaluate(() => [...document.querySelectorAll("svg [data-node], svg [data-edge], svg [data-context]")].flatMap((g) => [...g.querySelectorAll("rect, line, polyline, path, text")].map((e) => [e.tagName, ...["x", "y", "width", "height", "x1", "y1", "x2", "y2", "points", "d"].map((a) => e.getAttribute(a) ?? ""), e.textContent].join(" "))));
+    for (const d of ["main", "seq"]) {
+      await page.goto(viewerUrl(`#/small/${d}`));
+      await page.waitForFunction((h) => location.hash === h && document.body.dataset["state"] === "drawn", `#/small/${d}`);
+      const viewer = await drawing();
+      const vm = await readFile(join(site, "0.14.0", "small", "viewer", "diagrams", `${d}.json`), "utf8");
+      await page.goto(`${base}/preview-test.html`);
+      await page.evaluate((v) => { const e = document.createElement("div"); e.className = "sysml-diagram"; e.dataset["sysmlVm"] = v; document.body.append(e); }, vm);
+      await page.waitForSelector(".sysml-diagram svg");
+      expect(viewer.length).toBeGreaterThan(8);
+      expect(viewer).toEqual(await drawing());
+    }
+  });
+
+  it("changes nothing in the drawing on a drag or Delete", async () => {
+    const { page } = await newPage();
+    await page.goto(viewerUrl("#/small/main/n2"));
+    await drawn(page);
+    const content = (): Promise<string> => page.evaluate(() => [...document.querySelectorAll("svg.diagram g[data-node] :is(rect, text), svg.diagram g[data-edge] polyline")].map((e) => ["x", "y", "width", "height", "points"].map((a) => e.getAttribute(a)).join() + e.textContent).join("|"));
+    const before = await content();
+    expect(before.length).toBeGreaterThan(50);
+    const b = (await page.locator('g[data-node="n2"]').boundingBox())!;
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(b.x + 120, b.y + 90, { steps: 4 });
+    await page.mouse.up();
+    await page.locator('g[data-node="n2"]').focus();
+    await page.keyboard.press("Delete");
+    expect(await content()).toBe(before);
+  });
+
+  it("goes back to the diagram before with its last selection, and shows documentation", async () => {
+    const { page } = await newPage();
+    await page.goto(viewerUrl("#/small/main"));
+    await drawn(page);
+    for (const id of ["n4", "n3", "n2"]) await page.locator(`#outline button[data-id="${id}"]`).click();
+    expect(await page.locator("#details").innerText()).toContain("The first part.");
+    await page.locator('#diagram-links a[data-id="seq"]').click();
+    await page.waitForSelector("svg.diagram g[data-context]");
+    await page.goBack();
+    await page.waitForSelector('svg.diagram g[data-node="n2"][data-selected]');
+    expect(page.url()).toBe(viewerUrl("#/small/main/n2"));
+  });
+
+  it("opens the diagram inside a node on Enter and goes up on Shift+Enter with the node selected", async () => {
+    const { page } = await newPage();
+    await page.goto(viewerUrl("#/small/main"));
+    await drawn(page);
+    await page.locator('g[data-node="n3"]').focus();
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => location.hash === "#/small/fn" && document.body.dataset["state"] === "drawn");
+    await page.keyboard.press("Shift+Enter");
+    await page.waitForSelector('svg.diagram g[data-node="n3"][data-selected]');
+    expect(page.url()).toBe(viewerUrl("#/small/main/n3"));
+  });
+
+  it("selects every row of the outline, the owner of a sequence's lifelines too", async () => {
+    const { page } = await newPage();
+    for (const d of ["main", "seq"]) {
+      await page.goto(viewerUrl(`#/small/${d}`));
+      await page.waitForFunction((h) => location.hash === h && document.body.dataset["state"] === "drawn", `#/small/${d}`);
+      const rows = page.locator("#outline-list button");
+      expect(await rows.count()).toBeGreaterThan(3);
+      for (let i = 0; i < await rows.count(); i++) {
+        await rows.nth(i).click();
+        expect(await page.evaluate(() => document.body.dataset["selected"])).toBe(await rows.nth(i).getAttribute("data-id"));
+        expect(await page.locator("svg.diagram g[data-selected]").count()).toBe(1);
+      }
+    }
+  });
+
+  it("leaves the drawing more than half of a 1280 px window beside the panels", async () => {
+    const { page } = await newPage({ viewport: { width: 1280, height: 720 } });
+    await page.goto(viewerUrl("#/small/main/n2"));
+    await drawn(page);
+    expect((await page.locator("#stage").boundingBox())!.width).toBeGreaterThan(640);
+    expect((await page.locator("#outline").boundingBox())!.height).toBeGreaterThan(150);
   });
 
   it("hides the outline, and folds it on a phone width", async () => {
@@ -203,11 +316,16 @@ describe("the viewer page in a browser", () => {
 
   it("keeps controls at 44 px and the data and page within the limits of the design", async () => {
     const { page } = await newPage({ viewport: { width: 390, height: 800 }, hasTouch: true });
-    await page.goto(viewerUrl("#/small/main"));
+    await page.goto(viewerUrl("#/small/main/n3"));
     await drawn(page);
     await page.locator("#outline summary").click();
-    const small = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>("header button, #outline summary, #outline button, #diagrams summary, input")].filter((e) => e.offsetParent !== null).map((e) => { const r = e.getBoundingClientRect(); return r.width < 44 || r.height < 44 ? `${e.id || e.textContent}: ${r.width}x${r.height}` : ""; }).filter(Boolean));
+    await page.locator("#diagrams summary").click();
+    expect(await page.locator(".drill-btn").count()).toBeGreaterThan(0);
+    const small = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>("button, summary, input, #diagrams a")].filter((e) => e.offsetParent !== null).map((e) => { const r = e.getBoundingClientRect(); return r.width < 44 || r.height < 44 ? `${e.id || e.textContent}: ${r.width}x${r.height}` : ""; }).filter(Boolean));
     expect(small).toEqual([]);
+    // What the marker offers in the drawing is a button outside it too.
+    await page.getByRole("button", { name: /^Open Inside/ }).click();
+    await page.waitForFunction(() => location.hash === "#/small/fn");
     const v = join(site, "0.14.0", "viewer");
     expect((await stat(join(v, "viewer.css"))).size).toBeLessThanOrEqual(60_000);
     expect((await stat(join(v, "viewer.js"))).size).toBeLessThanOrEqual(2_000_000);

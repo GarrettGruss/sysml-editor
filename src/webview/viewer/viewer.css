@@ -14,7 +14,10 @@ body { display: flex; flex-direction: column; font-family: var(--vscode-font-fam
 #skip:focus { top: 4px; }
 :is(a, button, input, summary, #status):focus-visible { outline: 2px solid var(--vscode-focusBorder); outline-offset: -2px; }
 .panes { flex: 1 1 auto; min-height: 0; display: flex; }
-#diagrams { flex: 0 0 14rem; overflow: auto; border-right: 1px solid var(--vscode-editorWidget-border, transparent); }
+/* The list of diagrams and the outline share one column, so the drawing keeps more than half of a 1280 px window; each scrolls by itself. */
+.side { flex: 0 0 16rem; box-sizing: border-box; min-height: 0; display: flex; flex-direction: column; border-right: 1px solid var(--vscode-editorWidget-border, transparent); }
+#diagrams { flex: 1 1 0; min-height: 0; overflow: auto; }
+#diagrams:has(#list:not([open])) { flex: 0 0 auto; }
 #diagrams summary { min-height: 44px; box-sizing: border-box; padding: 11px 8px; cursor: pointer; }
 #diagrams h2 { display: inline; margin: 0; font-size: 1.05em; }
 #diagrams ul { list-style: none; margin: 0; padding: 0; }
@@ -33,7 +36,7 @@ body { display: flex; flex-direction: column; font-family: var(--vscode-font-fam
 #status a { margin-left: 8px; }
 .stage .diagram g[data-node], .stage .diagram g[data-edge] { cursor: pointer; }
 .stage .diagram g[data-node]:focus-visible, .stage .diagram g[data-edge]:focus-visible { outline: 2px dashed var(--vscode-focusBorder); outline-offset: 2px; }
-.stage .diagram g[data-selected] :is(rect, path, polygon, ellipse, polyline) { stroke: var(--vscode-focusBorder); stroke-width: 3; }
+.stage .diagram :is(g[data-selected] :is(rect, path, polygon, ellipse, polyline), g[data-context][data-selected] > line) { stroke: var(--vscode-focusBorder); stroke-width: 3; }
 .drill-strip { position: static; }
 .drill-strip[hidden] { display: none; }
 .drill-strip .drill-btn, .drill-strip .drill-level { min-height: 44px; min-width: 44px; }
@@ -55,7 +58,7 @@ body { display: flex; flex-direction: column; font-family: var(--vscode-font-fam
 /* A message about the open diagram lies over the drawing, so nothing moves. */
 @media (min-width: 50.01rem) {
   #note { position: relative; }
-  body[data-state="drawn"] #status:not(:empty) { position: absolute; z-index: 2; top: 0; left: calc(14rem + 1px); right: calc(18rem + 17px); background: var(--vscode-editorWidget-background); border-bottom: 1px solid var(--vscode-editorWidget-border, currentColor); }
+  body[data-state="drawn"] #status:not(:empty) { position: absolute; z-index: 2; top: 0; left: 16rem; right: calc(18rem + 17px); background: var(--vscode-editorWidget-background); border-bottom: 1px solid var(--vscode-editorWidget-border, currentColor); }
 }
 @media (max-width: 50rem) {
   #chooser { left: 8px !important; right: 8px; top: auto !important; bottom: 8px; width: auto; max-width: none; max-height: 70vh; }
@@ -63,7 +66,7 @@ body { display: flex; flex-direction: column; font-family: var(--vscode-font-fam
   .drill-path { flex: 1 0 100%; }
   .drill-strip .drill-btn { flex: 1; }
   .panes { flex-direction: column; overflow: auto; }
-  #diagrams { flex: 0 0 auto; max-height: 60%; border-right: 0; border-bottom: 1px solid var(--vscode-editorWidget-border, transparent); }
+  #diagrams { flex: 0 0 auto; max-height: 60%; border-bottom: 1px solid var(--vscode-editorWidget-border, transparent); }
   #diagrams:not([hidden]) { display: flex; align-items: flex-start; }
   #list { flex: 1 1 auto; }
   .stage { flex: 1 0 max(50%, 15rem); }
@@ -79,7 +82,8 @@ body { display: flex; flex-direction: column; font-family: var(--vscode-font-fam
   #diagrams a[aria-current="page"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
   #diagrams a[aria-current="page"]:focus-visible { outline-color: HighlightText; outline-offset: -4px; }
 }
-#outline { flex: 0 0 16rem; overflow: auto; border-right: 1px solid var(--vscode-editorWidget-border, transparent); }
+#outline { flex: 1 1 0; min-height: 0; overflow: auto; border-top: 1px solid var(--vscode-editorWidget-border, transparent); }
+#outline:not([open]) { flex: 0 0 auto; }
 #outline[hidden] { display: none; }
 #outline summary { min-height: 44px; box-sizing: border-box; padding: 11px 8px; cursor: pointer; }
 #outline h2 { display: inline; margin: 0; font-size: 1.05em; }
@@ -91,5 +95,5 @@ body { display: flex; flex-direction: column; font-family: var(--vscode-font-fam
 #outline button[data-unresolved] { font-style: italic; }
 #outline button[aria-current="true"] { font-weight: bold; background: var(--vscode-list-activeSelectionBackground); color: var(--vscode-list-activeSelectionForeground); }
 #outline-toggle[aria-pressed="false"] { text-decoration: line-through; }
-@media (max-width: 50rem) { #outline { flex: 0 0 auto; max-height: 40%; order: 1; border-right: 0; border-top: 1px solid var(--vscode-editorWidget-border, transparent); } .stage { order: 0; } #details { order: 2; } #diagrams { order: -1; } }
+@media (max-width: 50rem) { .side { display: contents; } #outline, #outline:not([open]) { flex: 0 0 auto; max-height: 40%; order: 1; } .stage { order: 0; } #details { order: 2; } #diagrams { order: -1; } }
 @media (forced-colors: active) { #outline button[aria-current="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; } }
