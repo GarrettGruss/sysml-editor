@@ -16,6 +16,8 @@ export type Side = "L" | "R" | "U" | "D";
 
 /** Distance between the lines of one bundle, and the least distance wanted between any two parallel lines. */
 export const LINE_PITCH = 16;
+/** An end this near to the middle of a pin seems to be a flow from (or to) that pin: half the pin, half an arrowhead and a gap (TBR). */
+const PIN_CLEAR = 16;
 /** Lines keep this far from nodes. */
 const NODE_CLEAR = 8;
 /** Another line nearer than this to a label, compared with the label's own line, makes it unclear which line the label names (TBR). */
@@ -32,7 +34,7 @@ const ROUNDS = 5;
 const OUTSIDE_MAX = 16;
 
 /** Where a line may meet a node: each side with the range its end may take, or the exact places. */
-export interface EndSide { side: Side; lo: number; hi: number; at?: readonly number[] }
+export interface EndSide { side: Side; lo: number; hi: number; at?: readonly number[]; /** Places an end keeps `PIN_CLEAR` off: the pins on this side. */ off?: readonly number[] }
 export interface RouterEnd { id: string; box: Box; sides: readonly EndSide[]; /** Heights an end keeps off (compartment dividers). */ avoid?: readonly number[] }
 export interface RouterLine {
   id: string;
@@ -49,6 +51,8 @@ export interface RouterInput {
   lines: readonly RouterLine[];
   /** Borders a line may cross but not follow: frames of containers, dashed hulls. */
   borders: readonly Box[];
+  /** What labels keep off and lines may cross: the borders of swimlanes. */
+  labelsOff?: readonly Box[];
   /** Lines that stay as they are. */
   fixed: readonly (readonly Pt[])[];
   /** The drawing: running outside it costs extra. */
@@ -219,6 +223,7 @@ export function routeChannels(inp: RouterInput): Map<string, Pt[]> {
         const v = along[a]!;
         if (s.at && !s.at.some((x) => Math.abs(x - v) < 0.6)) continue;
         if (!s.at && hz && e.avoid?.some((y) => Math.abs(y - v) < 4 + b.hw) && Math.abs(v - mid) > 0.6) continue;
+        if (s.off?.some((y) => Math.abs(y - v) < PIN_CLEAR + b.hw)) continue;
         const at = (d: number) => (outward > 0 ? lower(across, edge + d - 0.01) : lower(across, edge - d + 0.01) - 1);
         const cellAt = (x: number) => (hz ? a * W + x : x * W + a);
         let x = at(SETBACK + b.hw), extra = 0;
@@ -302,6 +307,7 @@ export function routeChannels(inp: RouterInput): Map<string, Pt[]> {
       for (let i = lower(along, lo - 0.6); i < along.length && along[i]! <= hi + 0.6; i++) {
         const v = along[i]!;
         if ((s.at && !s.at.some((x) => Math.abs(x - v) < 0.6)) || (g.at && !g.at.some((x) => Math.abs(x - v) < 0.6))) continue;
+        if ([s, g].some((e) => e.off?.some((y) => Math.abs(y - v) < PIN_CLEAR + b.hw))) continue;
         if (hz && [l.src, l.tgt].some((e) => e.avoid?.some((y) => Math.abs(y - v) < 4 + b.hw))) continue;
         if (inp.obstacles.some((o, n) => !l.free.has(n) && (hz ? v > o.y - m && v < o.y + o.h + m && o.x < to && o.x + o.w > from : v > o.x - m && v < o.x + o.w + m && o.y < to && o.y + o.h > from) && !same(o, a) && !same(o, t))) continue;
         let cost = 10 * (to - from + (s.at ? 0 : OFF_CENTRE * Math.abs(v - m0)) + (g.at ? 0 : OFF_CENTRE * Math.abs(v - m1)));
@@ -353,7 +359,7 @@ export function routeChannels(inp: RouterInput): Map<string, Pt[]> {
       const placed = [...lineLabels(), ...res];
       const clear = (s: Box, among: readonly (readonly Pt[])[]) => { const d = boxRouteDist(s, own) + LABEL_MARGIN; return among.every((r) => boxRouteDist(s, r) >= d); };
       const spots = labelSpots(own, l.label.w, l.label.h).filter((s) => inside(l.within ?? inp.extent, s) && !inp.obstacles.some((o, n) => !l.free.has(n) && meets(o, s, 4)) && !meets(l.src.box, s, 4) && !meets(l.tgt.box, s, 4)
-        && !placed.some((o) => meets(o, s, 6)) && boxRouteDist(s, own) > 0 && clear(s, mates) && clear(s, inp.fixed));
+        && !inp.labelsOff?.some((o) => meets(o, s, 4)) && !placed.some((o) => meets(o, s, 6)) && boxRouteDist(s, own) > 0 && clear(s, mates) && clear(s, inp.fixed));
       const spot = spots.find((s) => clear(s, movable));
       if (!spot) b.unclear = true;
       if (spot ?? spots[0]) res.push(spot ?? spots[0]!);
