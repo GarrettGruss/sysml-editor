@@ -81,6 +81,8 @@ export interface OpOk {
   followed?: FollowedProject[];
   /** Projects inside the workspace folders that depend on the edited one and were not loaded, so were not changed. */
   notUpdated?: string[];
+  /** `diagrams.toml` names the edit could not follow; the user changes them by hand. */
+  diagramListNotes?: string[];
   /** What the operation did to the text, for undo and redo. */
   record: EditRecord;
   /** What it forced on diagram files, if anything. */
@@ -133,6 +135,8 @@ export interface ModelHost {
   applyAndSave(edits: readonly TextEdit[], sources: readonly PlanSource[]): Promise<ApplyOutcome>;
   /** Saved state of the diagram files that are not open in an editor (open ones follow renames themselves). */
   closedDiagrams(): Promise<LoadedDiagram[]>;
+  /** The project's `diagrams.toml` files (current text, unsaved changes included); sent with every plan that changes names. */
+  diagramLists?(): Promise<LoadedDiagram[]>;
   /** In-memory state (unsaved changes included) of the diagrams open in editors; used by read-only reports. */
   openDiagrams?(): Promise<LoadedDiagram[]>;
   /**
@@ -602,6 +606,7 @@ export class ModelService {
         ...(p.skippedDiagrams?.length ? { skippedDiagrams: p.skippedDiagrams } : {}),
         ...(p.followed?.length ? { followed: p.followed } : {}),
         ...(p.notUpdated?.length ? { notUpdated: p.notUpdated } : {}),
+        ...(p.diagramListNotes?.length ? { diagramListNotes: p.diagramListNotes } : {}),
         record,
         ...(change ? { diagramChange: change } : {}),
         diagramFiles,
@@ -618,7 +623,7 @@ export class ModelService {
         this.warn(`${p.description}: ${names.length} diagram file${names.length === 1 ? "" : "s"} could not be updated (${names.join(", ")}); ${names.length === 1 ? "it" : "they"} may not match the model.`);
       }
       if (changedMeanwhile.length) {
-        this.warn(`${p.description}: ${changedMeanwhile.map(nameOfUri).join(", ")} changed on disk while the edit was being made and ${changedMeanwhile.length === 1 ? "was" : "were"} not updated; ${changedMeanwhile.length === 1 ? "it" : "they"} may refer to the old name.`);
+        this.warn(`${p.description}: ${changedMeanwhile.map(nameOfUri).join(", ")} changed on disk while the edit was being made (or has unsaved changes) and ${changedMeanwhile.length === 1 ? "was" : "were"} not updated; ${changedMeanwhile.length === 1 ? "it" : "they"} may refer to the old name.`);
       }
       return result;
     }
@@ -774,7 +779,7 @@ export class ModelService {
       // Unnamed statements (successions, transitions, messages) are found in diagrams by their locators.
       const keys: string[] = [];
       return this.run(
-        () => {
+        async () => {
           const el = this.fresh(t.element);
           if (!el) return fail(gone("The element", t.element));
           keys.length = 0;
@@ -785,7 +790,7 @@ export class ModelService {
           // Start, done and implied successions come from the client's behaviour analysis, not the server: refused as the planner does.
           const implied = isSynthetic(el) || (el.kind === "succession" && el.owner !== undefined && analyze(this.index, el.owner).successions.some((x) => x.statement === el && x.implied));
           if (implied) return fail("A start, done or implied succession is derived from the model's behaviour, not written; nothing was changed.");
-          return this.srv({ op: "deleteBehavior", id: ref(el) });
+          return this.srv({ op: "deleteBehavior", id: ref(el) }, (await this.host.diagramLists?.()) ?? []);
         },
         () => ({ ...(top.length || keys.length ? { change: () => removeEntriesChange(top, `Delete ${t.element.name ?? t.element.kind}`, keys) } : {}) }),
         origin,
@@ -1695,7 +1700,7 @@ export class ModelService {
           const ow = this.fresh(owner);
           if (!el) return fail(gone("The element", t.element));
           if (!ow) return fail(gone("The target", owner));
-          const r = await this.srv({ op: "nest", id: ref(el), owner: ref(ow) });
+          const r = await this.srv({ op: "nest", id: ref(el), owner: ref(ow) }, (await this.host.diagramLists?.()) ?? []);
           if (r.ok && r.nest?.newQn) nested = { oldQn: r.nest.oldQn, newQn: r.nest.newQn, ends: r.nest.endsChanges };
           return r;
         },

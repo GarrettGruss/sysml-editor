@@ -89,6 +89,8 @@ export interface PlanOk {
   remainingReferences?: RemainingReferences;
   /** Rename: diagram files that could not be parsed and were therefore not updated. */
   skippedDiagrams?: string[];
+  /** `diagrams.toml` names a plan could not follow (a pattern that stops matching, a deleted root): the user changes them by hand. */
+  diagramListNotes?: string[];
   /** Server plans: the nodes and lines of a loaded diagram that show an element the plan deletes (the open ones are dropped in memory). */
   diagramItems?: { uri: string; nodes: string[]; edges: string[] }[];
   /**

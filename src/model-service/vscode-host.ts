@@ -22,6 +22,8 @@ import { reportMessage } from "../ui-messages.js";
 import { isInside } from "../client/reverse-requests.js";
 import type { ServerPlanner } from "../client/plan-requests.js";
 
+/** Whether a URI names a project's list of diagrams. */
+const isDiagramList = (uri: string): boolean => uri.endsWith("/diagrams.toml");
 const decoder = new TextDecoder();
 /** Keeps a byte order mark, so a diagram file is compared and restored exactly (the server reads it the same way). */
 const exactDecoder = new TextDecoder("utf-8", { ignoreBOM: true });
@@ -82,14 +84,14 @@ export class VsCodeModelHost implements ModelHost {
   async currentText(uri: string): Promise<string | undefined> {
     const u = vscode.Uri.parse(uri);
     const open = vscode.workspace.textDocuments.find((d) => uriKey(d.uri) === uri && !d.isClosed);
-    // A diagram file open as text can lag behind the disk (the watcher reloads it): its file counts unless it has unsaved text.
-    if (open && (open.isDirty || !u.path.endsWith(".sysmld"))) return open.getText();
+    // A diagram file or list open as text can lag behind the disk (the watcher reloads it): its file counts unless it has unsaved text.
+    if (open && (open.isDirty || !(u.path.endsWith(".sysmld") || isDiagramList(uri)))) return open.getText();
     return this.savedText(uri);
   }
 
   async savedText(uri: string): Promise<string | undefined> {
     try {
-      return (uri.endsWith(".sysmld") ? exactDecoder : decoder).decode(await vscode.workspace.fs.readFile(vscode.Uri.parse(uri)));
+      return (uri.endsWith(".sysmld") || isDiagramList(uri) ? exactDecoder : decoder).decode(await vscode.workspace.fs.readFile(vscode.Uri.parse(uri)));
     } catch {
       return undefined;
     }
@@ -203,6 +205,7 @@ export class VsCodeModelHost implements ModelHost {
   async closedDiagrams(): Promise<LoadedDiagram[]> {
     await this.files.ready;
     const out: LoadedDiagram[] = [];
+    out.push(...(await this.diagramLists()));
     for (const uri of this.files.index.allUris()) {
       if (this.diagrams.openDocument(vscode.Uri.parse(uri))) continue;
       try {
@@ -212,6 +215,17 @@ export class VsCodeModelHost implements ModelHost {
       } catch {
         /* gone */
       }
+    }
+    return out;
+  }
+
+  /** Every `diagrams.toml` of the workspace (a project can lie in a subfolder), as it is now: the text of an editor with unsaved changes, else the file. */
+  async diagramLists(): Promise<LoadedDiagram[]> {
+    const out: LoadedDiagram[] = [];
+    for (const u of await this.files.lists()) {
+      const uri = uriKey(u);
+      const text = await this.currentText(uri);
+      if (text !== undefined) out.push({ uri, text });
     }
     return out;
   }
@@ -230,6 +244,8 @@ export class VsCodeModelHost implements ModelHost {
 
   async writeClosedDiagram(uri: string, expect: string, text: string): Promise<ClosedWrite> {
     const u = vscode.Uri.parse(uri);
+    // A list that is open with unsaved changes is the user's to save: it is not written over.
+    if (isDiagramList(uri) && vscode.workspace.textDocuments.some((d) => uriKey(d.uri) === uri && !d.isClosed && d.isDirty)) return "changed";
     const now = await this.currentText(uri);
     // Asked last, with nothing awaited before the write: an editor may have opened the file while it was read.
     if (this.diagrams.openDocument(u)) return "open";
@@ -238,7 +254,8 @@ export class VsCodeModelHost implements ModelHost {
       if (now !== expect) return "changed";
       await writeDiagramFile(u, encoder.encode(text));
     }
-    this.files.index.set(uri, text);
+    // The index holds diagrams; a list is not one.
+    if (!isDiagramList(uri)) this.files.index.set(uri, text);
     return "written";
   }
 
