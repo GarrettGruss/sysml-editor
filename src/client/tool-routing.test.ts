@@ -10,7 +10,7 @@ function fake(reply: Partial<ServerToolReply> = {}, over: Partial<ToolRouter> = 
   return { router, request, applyPlan, local };
 }
 
-describe("tool routing (sysml.core rust)", () => {
+describe("tool routing", () => {
   it("classifies the local tools", () => {
     expect(isLocalTool("sysml_ui_state", {})).toBe(true);
     expect(isLocalTool("sysml_get_editor_context", {})).toBe(true);

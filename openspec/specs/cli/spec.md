@@ -61,7 +61,15 @@ Every model tool in `schemas/mcp-tools.schema.json` SHALL be reachable from the 
 
 #### Scenario: Unsaved buffer
 - **WHEN** a server is running with an unsaved edit and `sysml query --format json` runs
-- **THEN** the result includes the unsaved element
+- **THEN** the result includes the unsaved element, and `data.unsaved` lists the files read from the editor
+
+#### Scenario: Nothing unsaved
+- **WHEN** a server is running with no unsaved edit and `sysml query` or `sysml validate` runs
+- **THEN** the output and the exit code are those of the same command with no server
+
+#### Scenario: Server does not answer
+- **WHEN** `sysml query` or `sysml validate` gets no answer from the live server within 10 seconds
+- **THEN** it exits 4 and says so
 
 #### Scenario: No server
 - **WHEN** no server is running and `sysml create` runs

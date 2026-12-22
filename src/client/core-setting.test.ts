@@ -1,14 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { join } from "node:path";
-import { coreSettingWarning, serverCandidates, serverEnv } from "./core-setting.js";
+import { serverCandidates, serverEnv } from "./core-setting.js";
 
 describe("core setting", () => {
-  it("warns about a deprecated sysml.core value other than rust", () => {
-    expect(coreSettingWarning(undefined)).toBeUndefined();
-    expect(coreSettingWarning("rust")).toBeUndefined();
-    expect(coreSettingWarning("typescript")).toMatch(/deprecated and ignored.*"typescript"/);
-    expect(coreSettingWarning("compare")).toMatch(/v0\.14\.0/);
-  });
   it("orders the setting before dev builds", () => {
     expect(serverCandidates(" /x/sysml ", "/ext", join)).toEqual(["/x/sysml", "/ext/bin/sysml", "/ext/target/release/sysml", "/ext/target/debug/sysml"]);
     expect(serverCandidates("", "/ext", join)).toHaveLength(3);

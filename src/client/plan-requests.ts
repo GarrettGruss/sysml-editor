@@ -1,5 +1,5 @@
 /**
- * The edit planner of the Rust server as the edit path of the extension (`sysml.core` rust, D133): intents become `model/plan`
+ * The edit planner of the Rust server as the edit path of the extension (D133): intents become `model/plan`
  * requests, the answer becomes the plan the existing apply path takes (one workspace edit, saved at once, one undo step).
  * Pure: no `vscode` import, so it runs under Vitest.
  */

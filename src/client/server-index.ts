@@ -1,5 +1,5 @@
 /**
- * `ServerIndex`: the client's mirror of the Rust server's element model, for `sysml.core: rust` (#536).
+ * `ServerIndex`: the client's mirror of the Rust server's element model (#536).
  *
  * The Model view, the Properties view and the element-detail consumers (inherited members, related groups, expression
  * labels, cursor sync, selection restore) read the model synchronously, many times per refresh, through the read side of

@@ -320,7 +320,7 @@ package SysMLEditorRequirements {
                 :>> status = SpecStatus::implemented;
                 @OpenSpecSource { spec = "openspec/specs/agent-integration/spec.md"; title = "Allowlisted editor commands"; }
                 requirement <'AGT-23.1'> allowedCommand : AcceptanceCriterion {
-                    doc /* WHEN an agent runs `sysml.createDiagram` with a package argument THEN the command runs and the result lists any prompt now open */
+                    doc /* WHEN an agent runs `sysml.newDiagram` with a package argument THEN the command runs and the result lists any prompt now open */
                     :>> status = SpecStatus::implemented;
                 }
                 requirement <'AGT-23.2'> deleteConfirmation : AcceptanceCriterion {

@@ -1,5 +1,5 @@
 /**
- * Agent tool routing for `sysml.core` rust: every model tool call goes to the Rust server's `sysml/tool` request; the UI and
+ * Agent tool routing: every model tool call goes to the Rust server's `sysml/tool` request; the UI and
  * live-session tools (`sysml_ui_*`, editor context, diagram images) stay in the extension, as does any tool the server answers with
  * "VS Code must be open" (it needs the diagram editor). A write tool's plan is applied through the editor's own apply path
  * (`ModelService.applyExternalPlan`). Free of `vscode`.

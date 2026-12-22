@@ -44,7 +44,7 @@ export interface DeleteImpact {
   notUpdated?: string[];
 }
 
-/** The same summary from the server's delete-impact report (`sysml.core` rust): nothing is read from a TypeScript index. */
+/** The same summary from the server's delete-impact report. */
 export function impactFromReport(report: DeleteImpactReport, el: Element, index: ModelReader): DeleteImpact {
   let label: string | undefined;
   const text = el.name === undefined ? index.getDocument(el.uri)?.text.slice(el.range.start.offset, el.range.end.offset).replace(/\s+/g, " ").trim() : undefined;

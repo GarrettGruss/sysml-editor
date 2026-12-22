@@ -153,6 +153,16 @@ fn serve_with(
                             r["plan"] = plan.clone().unwrap_or(Value::Null);
                         }
                         r
+                    } else if m["method"] == "sysml/unsaved" {
+                        let _ = tx.send(m["params"].clone());
+                        if hang_up {
+                            std::thread::sleep(std::time::Duration::from_secs(60));
+                        }
+                        let b = json!({"jsonrpc":"2.0","id":id,
+                            "error":{"code":-32601,"message":"unhandled"}})
+                        .to_string();
+                        let _ = write!(w, "Content-Length: {}\r\n\r\n{b}", b.len());
+                        continue;
                     } else {
                         json!({"capabilities": {}})
                     };
@@ -358,4 +368,89 @@ fn a_pipe_served_by_another_process_is_not_used() {
     assert_eq!(c, 0, "{v}");
     assert_ne!(v["data"]["via"], "server", "{v}");
     assert!(ws.model().contains("Car"));
+}
+
+/// `query` of a server that is too old for `sysml/unsaved`, has no socket or never answers.
+#[test]
+fn query_with_a_server_that_cannot_tell_reads_the_disk_and_a_silent_one_exits_4_soon() {
+    let ws = Ws::new("oldserver");
+    let sock = ws.sock("s");
+    let rx = serve(&sock);
+    record(&ws, std::process::id(), sock.to_str().unwrap());
+    let (c, v) = ws.run(&["query", "--name", "Vehicle"]);
+    assert_eq!(
+        (c, v["data"]["matches"][0]["name"].as_str()),
+        (0, Some("Vehicle")),
+        "{v}"
+    );
+    assert!(v["data"].get("unsaved").is_none(), "{v}");
+    assert!(rx.recv().unwrap()["folder"].is_string());
+    assert!(!ws.0.join(".sysml/ids.json").exists());
+
+    record(&ws, std::process::id(), "");
+    assert_eq!(ws.run(&["validate"]).0, 0);
+
+    let quiet = ws.sock("quiet");
+    let _rx = serve_with(&quiet, None, true);
+    record(&ws, std::process::id(), quiet.to_str().unwrap());
+    let t = std::time::Instant::now();
+    let (c, v) = ws.run(&["validate"]);
+    assert_eq!(c, 4, "{v}");
+    assert!(v["error"].to_string().contains("did not answer"), "{v}");
+    assert!(t.elapsed().as_secs() < 30);
+}
+
+/// A folder the server of an outer workspace does not read (a worktree in `.claude/`) is not its.
+#[test]
+fn a_hidden_folder_below_an_open_workspace_does_not_use_its_server() {
+    let ws = Ws::new("hidden");
+    let sock = ws.sock("s");
+    let rx = serve(&sock);
+    record(&ws, std::process::id(), sock.to_str().unwrap());
+    let sub = ws.0.join(".claude/worktrees/w");
+    std::fs::create_dir_all(&sub).unwrap();
+    std::fs::write(sub.join("m.sysml"), MODEL).unwrap();
+    let (c, v) = ws.run_in(&sub, &["query", "--name", "Vehicle"]);
+    assert_eq!(c, 0, "{v}");
+    let (c, v) = ws.run_in(&sub, &RENAME);
+    assert_eq!(c, 0, "{v}");
+    assert_ne!(v["data"]["via"], "server", "{v}");
+    assert!(rx.try_recv().is_err());
+}
+
+#[test]
+fn query_and_validate_without_a_server_read_the_disk() {
+    let ws = Ws::new("readdisk");
+    let (c, v) = ws.run(&["query", "--name", "Unsaved"]);
+    assert_eq!(
+        (c, v["data"]["matches"].as_array().map(Vec::len)),
+        (0, Some(0))
+    );
+    assert_eq!(ws.run(&["validate"]).0, 0);
+}
+
+#[test]
+fn query_and_validate_follow_pid_and_exit_4() {
+    let ws = Ws::new("readpid");
+    let (c, v) = ws.run(&["query", "--name", "*", "--pid", "999999999"]);
+    assert_eq!(c, 4, "{v}");
+    assert_eq!(ws.run(&["validate", "--pid", "999999999"]).0, 4);
+    let sock = ws.sock("s");
+    std::mem::forget(serve(&sock));
+    record(&ws, std::process::id(), sock.to_str().unwrap());
+    assert_eq!(ws.run(&["query", "--name", "*", "--pid", "999999999"]).0, 4);
+}
+
+#[cfg_attr(windows, ignore)]
+#[test]
+fn query_with_two_servers_and_no_choice_exits_4() {
+    let (ws, mut child, other) = two_servers("readtwo");
+    let (c, v) = ws.run(&["query", "--name", "*"]);
+    let pid = other.to_string();
+    let (c2, _) = ws.run(&["query", "--name", "Vehicle", "--prefer-dev"]);
+    let (c3, v3) = ws.run(&["validate", "--pid", &pid]);
+    let _ = child.kill();
+    assert_eq!(c, 4, "{v}");
+    assert_eq!(c2, 0);
+    assert_eq!(c3, 0, "{v3}");
 }

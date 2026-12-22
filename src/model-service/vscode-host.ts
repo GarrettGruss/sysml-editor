@@ -33,11 +33,11 @@ const nameOf = (uri: string) => decodeURIComponent(uri.split(/[?#]/, 1)[0]!.spli
 export class VsCodeModelHost implements ModelHost {
   /** Set by the extension once the service exists (undo entries call back into it). */
   service?: ModelService;
-  /** With `sysml.core` rust: the server's edit planner (`model/plan`); the plans it returns are applied by `applyAndSave`. */
+  /** The server's edit planner (`model/plan`); the plans it returns are applied by `applyAndSave`. */
   planner?: ServerPlanner;
   /** Folders of the dependencies of the open `sysml.toml` projects: read-only like library folders (D161). */
   dependencyFolders?: () => string[];
-  /** With `sysml.core` rust: the server's text of a document (the client's mirror of its model). */
+  /** The server's text of a document (the client's mirror of its model). */
   serverText?: (uri: string) => string | undefined;
   planText(uri: string): string | undefined {
     return this.planner ? this.serverText?.(uri) : undefined;

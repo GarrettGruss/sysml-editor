@@ -284,6 +284,75 @@ pub(crate) fn call_once(
     Ok((reply, plan))
 }
 
+/// What the live server holds that the disk does not (`sysml/unsaved`), for `sysml query` and
+/// `sysml validate`.
+#[derive(Default)]
+pub(crate) struct Unsaved {
+    /// Path and text of the open documents with unsaved edits.
+    pub(crate) texts: Vec<(PathBuf, String)>,
+    /// The folder whose `.sysml/ids.json` holds the IDs of the asked folder.
+    pub(crate) ids_root: Option<PathBuf>,
+}
+
+/// How long a read command waits for the server (it may be busy with loading a large workspace).
+const READ_WAIT: std::time::Duration = std::time::Duration::from_secs(10);
+
+/// The unsaved documents of the server `rec`; `Ok(None)` when it is too old to tell. A server
+/// that does not answer within [`READ_WAIT`] is unreachable.
+pub(crate) fn unsaved_once(
+    rec: &discovery::Record,
+    ws: &Path,
+    folder: &Path,
+) -> Result<Option<Unsaved>, CallError> {
+    let pid = rec.pid;
+    let (rec, ws, folder) = (rec.clone(), ws.to_path_buf(), folder_arg(folder));
+    let (tx, rx) = std::sync::mpsc::channel();
+    // On a thread of its own: a named pipe has no read timeout.
+    std::thread::spawn(move || {
+        let _ = tx.send(ask_unsaved(&rec, &ws, &folder));
+    });
+    rx.recv_timeout(READ_WAIT).unwrap_or_else(|_| {
+        Err(CallError::Unreachable(format!(
+            "SysML server (pid {pid}) did not answer within {} s; try again, or restart the SysML extension",
+            READ_WAIT.as_secs()
+        )))
+    })
+}
+
+fn ask_unsaved(
+    rec: &discovery::Record,
+    ws: &Path,
+    folder: &str,
+) -> Result<Option<Unsaved>, CallError> {
+    let mut link = Link::open(rec, ws).map_err(|e| {
+        CallError::Unreachable(format!(
+            "SysML server (pid {}) not reachable from the CLI: {e}",
+            rec.pid
+        ))
+    })?;
+    let r = match link.request_typed("sysml/unsaved", json!({ "folder": folder })) {
+        Ok(r) => r,
+        Err(LinkError::Rpc { code: -32601, .. }) => return Ok(None),
+        Err(LinkError::Rpc { message, .. }) => return Err(CallError::Server(message)),
+        Err(LinkError::Lost(m)) => return Err(CallError::Unreachable(m)),
+    };
+    let texts = r["documents"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|d| {
+            Some((
+                crate::headless::path_of(d["uri"].as_str()?),
+                d["text"].as_str()?.to_string(),
+            ))
+        })
+        .collect();
+    Ok(Some(Unsaved {
+        texts,
+        ids_root: r["idsRoot"].as_str().map(PathBuf::from),
+    }))
+}
+
 /// One `sysml/applyOps` call to the workspace server `rec`: the operations run as one transaction
 /// on the server's model and are applied once (by the editor, else to disk).
 pub(crate) fn apply_ops_once(

@@ -47,6 +47,11 @@ pub(crate) fn refused(reason: String) -> Outcome {
 pub(crate) fn server_root(ws: &Path) -> PathBuf {
     let ws = crate::headless::canon(ws).unwrap_or_else(|_| ws.to_path_buf());
     for dir in ws.ancestors() {
+        // A server does not read hidden, `node_modules` and `target` folders (a worktree in
+        // `.claude/`, say), so it does not serve a folder in one.
+        if ws.strip_prefix(dir).is_ok_and(headless::excluded) {
+            break;
+        }
         if !discovery::live_records(dir).is_empty() {
             return dir.to_path_buf();
         }
@@ -112,6 +117,49 @@ pub(crate) fn pick_server(
         Selection::One(r) => Ok(Some((r, root))),
         Selection::Unavailable(msg) => Err(fail(EXIT_SERVER, msg)),
     }
+}
+
+/// The unsaved text of the live server for a read command (`query`, `validate`): `Ok(None)` with
+/// no server, the exit-4 outcome when several match or the server does not answer. A server that
+/// cannot tell (no socket, or an older version) leaves the disk to be read, with a note.
+pub(crate) fn unsaved(ws: &Path, sel: &ServerSel) -> Result<Option<mcp::Unsaved>, Outcome> {
+    let root = server_root(ws);
+    let rec = match discovery::select(discovery::live_records(&root), sel.pid, sel.prefer_dev) {
+        Selection::None => return Ok(None),
+        Selection::One(r) => r,
+        Selection::Unavailable(msg) => return Err(fail(EXIT_SERVER, msg)),
+    };
+    let answer = match rec.socket {
+        Some(_) => mcp::unsaved_once(&rec, &root, ws),
+        None => Ok(None),
+    };
+    match answer {
+        Ok(Some(u)) => Ok(Some(u)),
+        Ok(None) => {
+            eprintln!(
+                "note: the running SysML server (pid {}, version {}) cannot report unsaved text; the files on disk were read.",
+                rec.pid, rec.server_version
+            );
+            Ok(Some(mcp::Unsaved::default()))
+        }
+        Err(CallError::Unreachable(m) | CallError::OutcomeUnknown(m)) => Err(fail(EXIT_SERVER, m)),
+        Err(CallError::InvalidInput(m)) => Err(fail(EXIT_USAGE, m)),
+        Err(CallError::Server(m)) => Err(refused(m)),
+    }
+}
+
+/// Say that the answer comes from text in the editor: `data.unsaved` lists the files, and a note
+/// goes to stderr. Nothing is added when the files on disk were read.
+pub(crate) fn note_unsaved(data: &mut Value, mut files: Vec<String>) {
+    if files.is_empty() {
+        return;
+    }
+    files.sort();
+    eprintln!(
+        "note: read the unsaved text in the editor, not the file on disk (line numbers are those of the editor): {}",
+        files.join(", ")
+    );
+    data["unsaved"] = json!(files);
 }
 
 fn via_server(
