@@ -41,6 +41,24 @@ The final step of a version's acceptance copies the median run into `docs/galler
 
 It copies `report.md`, the model (`.sysml`, `.sysmld`) and the generated document with its `images/*.svg` (from `<runDir>/docs/dodaf`). It refuses a document with no SVG images (the headless CLI cannot draw them; use a VS Code run) or one that links missing images. The raw per-run records stay on the `acceptance/<case>-<date>` branches.
 
+For a version with a diagram viewer (v0.14.0 on), the same PR also adds the viewer and the data it reads. The release job has no `sysml` binary and no `npm ci`, so all of it is prepared and committed here, after `gallery-add` and from the repository root (`<version>` without the `v`, `<runDir>` the same folder as above):
+
+    npm ci
+    cargo build -p sysml-cli
+    npx tsx scripts/viewer-data.ts <runDir> docs/gallery/<version>/<case>
+    npx tsx scripts/gallery-viewer.ts <version>
+
+`viewer-data` writes `<case>/viewer/` (manifest, view models, details) from the run folder with its `.sysml/ids.json`; it stops and names the file when a diagram cannot be built. Without that ID file the allocation lines are missing, so do not run it on the copy in `docs/gallery`. `gallery-viewer` writes `<version>/viewer/` (`index.html`, `viewer.js`, `viewer.css`). Then build the gallery as the release job does and look at it over HTTP:
+
+    npx tsx scripts/gallery-build.ts /tmp/gallery-site
+    python3 -m http.server --directory /tmp/gallery-site 8000
+
+Open `http://localhost:8000/`, the case, and a diagram from its list. Commit `docs/gallery/<version>/` whole (`git status --ignored docs/gallery` must list nothing as ignored). `gallery-build` copies the viewer and adds a "Diagrams" list to each case page that has data, and stops with an error when a case has data but its version has no viewer, or when a file named in the manifest is missing; `npm test` builds the gallery too, so CI finds this in the PR and not at the release. Earlier versions have no viewer data and are never given any: their pages stay byte for byte as they were. A published viewer and its data are never rebuilt.
+
+Links into the viewer are `<version>/viewer/index.html#/<case>/<diagram>/<item>`. `<diagram>` is the path of the `.sysmld` file and `<item>` a key inside that file (such as `n2`), not an element ID. If a case is built again from another run, a diagram may be gone and a key may mean another element, and nothing warns the reader about the second. This is why a released version stays as it is; before the release, do not share links to items.
+
+Size: the v0.12.0 architecture case (194 diagrams) gives 4.8 MB of viewer data, and the viewer itself is about 1.6 MB. GitHub Pages allows 1 GB for the whole site, which holds all versions.
+
 On the `v*` tag, the Release workflow runs `npx tsx scripts/gallery-build.ts <outDir>` and deploys the static site to GitHub Pages (release index, one page per case with the rendered document, report and downloads, and a score trend across releases). An empty `docs/gallery/` builds and deploys nothing. Pages must be enabled with source "GitHub Actions" in the repository settings.
 
 Expected `report.md` format for the trend: a Markdown table whose header's first cell is `Metric` (first such table wins), one row per metric, a numeric `Median` column (else the last numeric cell of the row is used):

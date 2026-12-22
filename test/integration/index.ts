@@ -13,6 +13,7 @@ import { pointerTests } from "./pointer-tests.js";
 import { interactionTests } from "./diagram-interaction.js";
 import { architectureTests } from "./architecture-tools.js";
 import { foldersTests } from "./folders.js";
+import { drillDownTests } from "./drill-down.js";
 import { projectManifestTests } from "./project-manifest.js";
 import { dodafTests } from "./dodaf.js";
 import { editingTests } from "./editing.js";
@@ -23,7 +24,8 @@ import { occurrencesTests } from "./occurrences.js";
 import { useCaseTests } from "./use-case.js";
 import { markdownPreviewTests } from "./markdown-preview.js";
 import { elementRoots } from "./tree-util.js";
-import type { DiagramGesture as Gesture, RequirementsGesture as ReqGesture } from "../../src/ui-gestures.js";
+import type { RequirementsGesture as ReqGesture } from "../../src/ui-gestures.js";
+import type { TestGesture as Gesture } from "../../src/diagram/protocol.js";
 export type { Gesture, ReqGesture };
 
 // Structural copies of the extension's test API (importing src/ would pull the whole bundle into this compile).
@@ -97,6 +99,8 @@ export interface TestApi {
     selectionKey(): number;
     activeUri(): string | undefined;
     hoverOf(uri: vscode.Uri): string | undefined;
+    /** The drill-down state the page of this diagram last got (path, Go Up, markers, unsaved). */
+    inside(uri: vscode.Uri): { markers: string[]; path: { label: string; button: boolean }[]; canGoUp: boolean; unsaved: boolean } | undefined;
   };
   dnd: { handleDrag(source: readonly ModelNode[], data: vscode.DataTransfer): void; handleDrop(target: ModelNode | undefined, data: vscode.DataTransfer): Promise<void> };
   requirements: {
@@ -143,7 +147,7 @@ export interface Metrics {
   view: { x: number; y: number; k: number }; canvas: { w: number; h: number }; highlights: number; culled: number; staleDraws: number; focusOutline: boolean; nodeFills: Record<string, string>;
   ghost?: { target?: string; invalid?: string; points: number }; quickBar: string[]; quickAnchor?: { bar: { x: number; y: number }; ghostEnd: { x: number; y: number } }; connectHandles: number; reconnectHandles: number;
   inheritedNodes: number; palette: string[]; paletteSearch: string; snap: boolean; helperLines: boolean; guides: number; dropFeedback?: { valid: string[]; invalid: string[]; hover?: "valid" | "invalid" }; tool?: string; inlineEditor: boolean; inline?: { value: string; error?: string; purpose: string }; paletteGhost?: { kind: string; name: string; placed: boolean }; descriptions: boolean; legend?: string[]; theme: string;
-  properties: { visible: boolean; id?: string; kind?: string; qualifiedName?: string; fields: Record<string, { value: string; disabled: boolean }>; note?: string };
+  properties: { visible: boolean; id?: string; kind?: string; qualifiedName?: string; fields: Record<string, { value: string; disabled: boolean }>; note?: string; relations?: { title: string; rows: string[] }[] };
 }
 
 type Test = [name: string, fn: () => Promise<void>];
@@ -755,6 +759,7 @@ export async function run(): Promise<void> {
     ...openBudgetTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...diagramTests(),
     ...interactionTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
+    ...drillDownTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...architectureTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...agentTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...editingTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
