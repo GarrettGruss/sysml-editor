@@ -16,7 +16,7 @@ import type { VisibilityCommand } from "../../ui-gestures.js";
 import { SvgRenderer, type View } from "./renderer.js";
 import { hopsEnabled, setHopsEnabled } from "./crossings.js";
 import { exportBackground, mergeCandidates } from "./svg.js";
-import { Panels, type PanelSide, type PanelView } from "./panels.js";
+import { Panels, userView, type PanelSide, type PanelView } from "./panels.js";
 import { showShortcuts } from "./shortcuts.js";
 import { editWords, type EditWords } from "../../diagram/spoken.js";
 
@@ -159,7 +159,11 @@ function refreshEmpty(): void {
 const panelButtons = new Map<PanelSide, HTMLButtonElement>();
 const panels = new Panels({ palette: renderer.tools.palette, props: renderer.tools.props }, document.body, {
   get: () => vscode.getState() ?? {},
-  save: (patch) => vscode.setState({ ...vscode.getState(), ...patch }),
+  save: (view, fromUser) => {
+    const { paletteHidden: _a, propsHidden: _b, paletteW: _c, propsW: _d, ...rest } = vscode.getState() ?? {};
+    vscode.setState({ ...rest, ...view });
+    if (!fromUser) post({ type: "panels", view: userView(view) });
+  },
   changed: () => {
     for (const [side, b] of panelButtons) b.setAttribute("aria-pressed", String(!panels.hidden(side)));
     renderer.tools.dockNotice();
@@ -170,7 +174,7 @@ const panels = new Panels({ palette: renderer.tools.palette, props: renderer.too
 let closeShortcuts: (() => void) | undefined;
 function openShortcuts(): void {
   closeShortcuts?.();
-  closeShortcuts = showShortcuts(document.body, () => { closeShortcuts = undefined; renderer.svg.focus({ preventScroll: true }); });
+  closeShortcuts = showShortcuts(document.body, (back) => { closeShortcuts = undefined; (back ?? renderer.svg).focus({ preventScroll: true }); });
 }
 renderer.onShortcuts = openShortcuts;
 const nameChecks = new Map<number, (r: { problem?: string; suggested?: string }) => void>();
@@ -350,6 +354,7 @@ function toolbar(): void {
   toggle("Guides", "Guides: show helper lines that align the dragged element with its neighbours (kept with this diagram view)", "helpers", saved?.helpers === true, (v) => renderer.setHelperLines(v));
   bar.append(keys);
   document.body.append(bar);
+  panels.clearOf(bar);
 }
 
 /** The View menu of the toolbar (D111): the diagram-wide visibility controls. Each item is a host command. */
@@ -503,6 +508,9 @@ window.addEventListener("message", (ev: MessageEvent<HostToWebview>) => {
   switch (m.type) {
     case "render":
       queue = queue.then(() => render(m.viewModel, m.generation)).catch(fail);
+      break;
+    case "panels":
+      panels.adopt(m.view);
       break;
     case "getMetrics":
       queue = queue.then(() => post({ type: "metricsResult", requestId: m.requestId, ...renderer.getMetrics(), ...(highlighter.shownText !== undefined ? { highlight: highlighter.shownText } : {}), ...(live.last ? { announcement: live.last } : {}) })).catch(fail);

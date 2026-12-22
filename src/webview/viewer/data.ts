@@ -103,6 +103,12 @@ export function detailsOf(vm: ViewModel): Record<string, Details> {
       relationships: (rels.get(n.id) ?? []).sort((a, b) => order(a.kind, b.kind) || order(a.other, b.other) || order(a.direction, b.direction)),
     });
   }
+  // The element that owns the lifelines of a Sequence View is drawn as a box and is no node, but has a row in the outline.
+  const c = vm.context;
+  if (c) out[c.id] = clean<Details>({
+    name: c.props?.name ?? c.label, kind: c.props?.kind ?? strip(c.keyword), qualifiedName: c.qualifiedName, type: c.props?.type, multiplicity: c.props?.multiplicity,
+    documentation: c.props?.documentation, owner: c.qualifiedName === undefined ? undefined : ownerOfQualified(c.qualifiedName),
+  });
   for (const e of vm.edges) {
     out[e.id] = clean<Details>({
       name: e.label,

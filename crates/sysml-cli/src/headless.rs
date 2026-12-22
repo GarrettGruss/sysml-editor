@@ -32,6 +32,27 @@ pub fn dependency_files(ws: &Path) -> Vec<SourceFile> {
     sysml_core::dependencies::dependency_sources(&root, &m, lib)
 }
 
+/// Without a server a call works on the project at `ws` only: refuse one that names another
+/// (`project`), so its edit does not land here.
+pub fn check_project(ws: &Path, args: &Value) -> Result<(), String> {
+    let Some(p) = args.get("project").and_then(Value::as_str) else {
+        return Ok(());
+    };
+    let root = canon(ws).unwrap_or_else(|_| ws.to_path_buf());
+    let name = sysml_core::project::load_project(&root)
+        .and_then(|p| p.manifest)
+        .map(|m| m.project.name)
+        .or_else(|| Some(root.file_name()?.to_string_lossy().into_owned()));
+    let here = |q: &Path| q.is_absolute() && canon(q).is_ok_and(|q| q == root);
+    if name.as_deref() == Some(p) || here(Path::new(p)) {
+        return Ok(());
+    }
+    Err(format!(
+        "No SysML server is running, so only the project at {} can be used, not \"{p}\". Leave out `project`, or start in that project's folder.",
+        root.display()
+    ))
+}
+
 pub struct Headless {
     pub root: PathBuf,
     pub project: Project,

@@ -104,6 +104,15 @@ struct Editor {
 
 impl Editor {
     fn start(ws: &Ws, reverse: bool, buffer: Option<&str>) -> Editor {
+        let opts = if reverse {
+            json!({ "reverseRequests": true, "trusted": true })
+        } else {
+            json!({})
+        };
+        Editor::start_with(ws, opts, buffer)
+    }
+
+    fn start_with(ws: &Ws, opts: Value, buffer: Option<&str>) -> Editor {
         let mut child = Command::new(env!("CARGO_BIN_EXE_sysml"))
             .args(["server", "--stdio"])
             .current_dir(&ws.0)
@@ -124,6 +133,12 @@ impl Editor {
             let seen = seen.clone();
             let path = ws.0.join("a.sysml");
             let uri = ws.uri();
+            let drop_manifests: Vec<PathBuf> = opts["testDropManifests"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .map(|m| PathBuf::from(m.as_str().unwrap()))
+                .collect();
             std::thread::spawn(move || {
                 while let Some(m) = frame(&mut out) {
                     let (Some(method), Some(id)) = (m["method"].as_str(), m.get("id")) else {
@@ -134,6 +149,21 @@ impl Editor {
                     };
                     seen.lock().unwrap().push(m.clone());
                     let result = match method {
+                        // The manifests go away while the plan is with the editor, which refuses it.
+                        "sysml/applyPlan" if !drop_manifests.is_empty() => {
+                            let mut changes = Vec::new();
+                            for m in &drop_manifests {
+                                std::fs::remove_file(m).unwrap();
+                                changes.push(json!({ "uri": file_uri(m), "type": 3 }));
+                            }
+                            send(
+                                &mut *stdin.lock().unwrap(),
+                                &json!({ "jsonrpc": "2.0",
+                                    "method": "workspace/didChangeWatchedFiles",
+                                    "params": { "changes": changes } }),
+                            );
+                            json!({ "ok": false, "reason": "not now" })
+                        }
                         "sysml/applyPlan" => {
                             let edits = m["params"]["plan"]["edits"].as_array().unwrap().clone();
                             let mut b = buf.lock().unwrap();
@@ -180,11 +210,6 @@ impl Editor {
             responses: rx,
             reverse_seen: seen,
             next: 0,
-        };
-        let opts = if reverse {
-            json!({ "reverseRequests": true, "trusted": true })
-        } else {
-            json!({})
         };
         e.request(
             "initialize",
@@ -584,6 +609,121 @@ fn apply_with_two_servers_and_no_choice_exits_4() {
     assert_eq!(c, 4);
     a.stop();
     b.stop();
+}
+
+/// Two projects `a` and `b` with the same names below the workspace folder, and a server that
+/// keeps them apart.
+fn two_projects(tag: &str) -> (Ws, Editor, impl Fn(&str) -> String) {
+    let ws = Ws::new(tag);
+    std::fs::remove_file(ws.0.join("a.sysml")).unwrap();
+    for n in ["a", "b"] {
+        let d = ws.0.join(n);
+        std::fs::create_dir_all(&d).unwrap();
+        let toml = format!("[project]\nname = \"p{n}\"\nversion = \"0.1.0\"\n");
+        std::fs::write(d.join("sysml.toml"), toml).unwrap();
+        let text = format!("package Same {{ part def X; }}\npackage P{n} {{ part def Y; }}\n");
+        std::fs::write(d.join("m.sysml"), text).unwrap();
+    }
+    let (ed, model) = open_projects(&ws, json!({ "projects": true }));
+    (ws, ed, model)
+}
+
+fn open_projects(ws: &Ws, opts: Value) -> (Editor, impl Fn(&str) -> String) {
+    let ed = Editor::start_with(ws, opts, None);
+    wait_record(&ws.0, ed.pid());
+    let root = ws.0.clone();
+    let model = move |n: &str| std::fs::read_to_string(root.join(n).join("m.sysml")).unwrap();
+    (ed, model)
+}
+
+#[test]
+fn mcp_writes_land_in_the_project_the_agent_names() {
+    let (ws, ed, model) = two_projects("mcp-projects");
+    let in_a = Ws(ws.0.join("a"));
+    let mut m = Mcp::start(&in_a);
+    let new = |name: &str| json!({ "owner": "Same", "kind": "part def", "name": name });
+    // The agent's `project` wins over the folder `sysml mcp` was started in.
+    let mut args = new("ToB");
+    args["project"] = json!("pb");
+    let r = m.tool("sysml_create_element", args);
+    assert!(text(&r).contains("Project: pb"), "{r}");
+    assert!(model("b").contains("ToB") && !model("a").contains("ToB"));
+    let r = m.tool("sysml_create_element", new("ToA"));
+    assert_ne!(r["isError"], true, "{r}");
+    assert!(model("a").contains("ToA") && !model("b").contains("ToA"));
+    drop(m);
+    // Started in the parent folder nothing decides between equal names.
+    let (a, b) = (model("a"), model("b"));
+    let mut m = Mcp::start(&ws);
+    let r = m.tool("sysml_create_element", new("Lost"));
+    assert_eq!(r["isError"], true, "{r}");
+    assert!(text(&r).contains("project-ambiguous"), "{r}");
+    assert_eq!((a, b), (model("a"), model("b")));
+    drop(m);
+    ed.stop();
+    std::mem::forget(in_a);
+}
+
+#[test]
+fn apply_is_one_transaction_in_one_project() {
+    let (ws, ed, model) = two_projects("apply-projects");
+    let op = |owner: &str, project: Option<&str>| {
+        let mut args = json!({ "owner": owner, "kind": "part def", "name": "N" });
+        if let Some(p) = project {
+            args["project"] = json!(p);
+        }
+        json!({ "tool": "sysml_create_element", "args": args })
+    };
+    let before = (model("a"), model("b"));
+    for ops in [
+        json!([op("Pa", None), op("Pb", None)]),
+        json!([op("Same", Some("pa")), op("Same", Some("pb"))]),
+        json!([op("Same", None)]),
+    ] {
+        let (code, v) = cli_apply(&ws, &ops);
+        assert_ne!(code, 0, "{v}");
+        assert!(v.to_string().contains("project-ambiguous"), "{v}");
+        assert_eq!((model("a"), model("b")), before);
+    }
+    let (code, v) = cli_apply(&ws, &json!([op("Pb", None), op("Same", None)]));
+    assert_eq!(code, 0, "{v}");
+    assert_eq!(model("a"), before.0);
+    assert_eq!(model("b").matches("part def N").count(), 2);
+    // In the folder of a project, an operation that gives another project is not run here.
+    let in_a = Ws(ws.0.join("a"));
+    let ops = json!([op("Same", None), op("Same", Some("pb"))]);
+    let (code, v) = cli_apply(&in_a, &ops);
+    assert_ne!(code, 0, "{v}");
+    assert_eq!(model("a"), before.0);
+    ed.stop();
+    // Without a server only the project here can be used.
+    let (code, v) = cli_apply(&in_a, &json!([op("Same", Some("pb"))]));
+    assert_ne!(code, 0, "{v}");
+    assert!(v.to_string().contains("No SysML server"), "{v}");
+    assert_eq!(model("a"), before.0);
+    std::mem::forget(in_a);
+}
+
+#[test]
+fn projects_that_go_away_while_an_edit_is_with_the_editor_do_no_harm() {
+    let (ws, ed, _) = two_projects("inflight");
+    ed.stop();
+    let gone: Vec<PathBuf> = ["a", "b"].map(|n| ws.0.join(n).join("sysml.toml")).into();
+    let (mut ed, model) = open_projects(
+        &ws,
+        json!({ "projects": true, "reverseRequests": true, "trusted": true, "testDropManifests": gone }),
+    );
+    let before = (model("a"), model("b"));
+    let op = json!([{ "tool": "sysml_create_element",
+        "args": { "owner": "Pb", "kind": "part def", "name": "N", "project": "pb" } }]);
+    let (code, v) = cli_apply(&ws, &op);
+    assert_eq!(code, 1, "{v}");
+    assert!(v.to_string().contains("not now"), "{v}");
+    assert_eq!(before, (model("a"), model("b")));
+    // The server lives on with one model, which has the files of both.
+    let r = ed.request("model/tree", json!({}));
+    assert_eq!(r["result"]["nodes"].as_array().unwrap().len(), 4, "{r}");
+    ed.stop();
 }
 
 fn cli_build(ws: &Ws, extra: &[&str]) -> (i32, Value) {

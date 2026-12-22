@@ -26,6 +26,7 @@ pub(crate) use expression::expression_text;
 pub(crate) use requirement_parts::requirement_part_kind;
 pub(crate) use variability::{is_portion, is_variant, is_variation, variant_name, variants_of};
 mod find_replace;
+mod follow;
 mod insert;
 mod kinds;
 mod list_names;
@@ -49,6 +50,8 @@ mod tests;
 mod tests_behavior;
 #[cfg(test)]
 mod tests_diagrams;
+#[cfg(test)]
+mod tests_follow;
 #[cfg(test)]
 mod tests_format;
 #[cfg(test)]
@@ -75,6 +78,7 @@ pub use diagrams::{
     LoadedDiagram, PlanSource,
 };
 pub use find_replace::{FindReplaceItem, FindReplaceOptions, FindReplacePreview, Scope};
+pub use follow::{DependentInput, Dependents, FollowReport, Followed};
 pub use kinds::{relationship_kinds, KindEntry};
 pub use shorthand::{looks_like_shorthand, parse_shorthand, Shorthand, ShorthandError};
 pub use tagging::{MetadataSpec, MetadataValue};
@@ -118,6 +122,26 @@ pub struct Remaining {
     /// Where the first 50 remaining references are (0-based line, UTF-16 column), for the warning after a delete.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub locations: Vec<delete_impact::Location>,
+}
+
+/// What an open dependent project must follow when a plan is applied to the project it depends on
+/// (design D247). Offsets are byte offsets in the text of `uri` before the plan.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Followable {
+    /// The element whose name starts at `name_start` is renamed to `new_name`.
+    Rename {
+        uri: String,
+        name_start: usize,
+        new_name: String,
+        /// The edits of the rename alone (a plan of several steps holds more).
+        edits: Vec<TextEdit>,
+    },
+    /// The element that spans `start..end` is deleted.
+    Delete {
+        uri: String,
+        start: usize,
+        end: usize,
+    },
 }
 
 /// A successful plan. Never applied by the core.
@@ -179,6 +203,9 @@ pub struct Plan {
     /// Documents the plan read without editing them (they become sources).
     #[serde(skip)]
     pub reads: Vec<String>,
+    /// What the projects that depend on this one follow (rename, delete).
+    #[serde(skip)]
+    pub follows: Vec<Followable>,
 }
 
 /// A file a plan creates.
@@ -827,10 +854,19 @@ impl Project {
                     .unwrap_or_else(|| d.text.clone()),
             })
             .collect();
-        // Texts for URIs the project does not hold yet are new files.
+        // Texts for URIs of a dependency replace its text; other URIs the project does not hold are new files.
+        let mut deps = self.dependencies.clone();
+        for f in &mut deps {
+            if let Some(t) = changes.get(&f.uri) {
+                f.text = t.clone();
+            }
+        }
         let mut added: Vec<(&String, &String)> = changes
             .iter()
-            .filter(|(u, _)| !self.docs.iter().any(|d| &d.uri == *u))
+            .filter(|(u, _)| {
+                !self.docs.iter().any(|d| &d.uri == *u)
+                    && !self.dependencies.iter().any(|d| &d.uri == *u)
+            })
             .collect();
         added.sort();
         for (uri, text) in added {
@@ -840,7 +876,7 @@ impl Project {
                 text: text.clone(),
             });
         }
-        Project::new(&files, &self.sidecar).with_dependencies(self.dependencies.clone())
+        Project::new(&files, &self.sidecar).with_dependencies(deps)
     }
 
     pub fn doc_by_uri(&self, uri: &str) -> Option<&Doc> {
@@ -917,7 +953,9 @@ impl Project {
                 plan.sources.extend(srcs);
                 plan.skipped_diagrams = diagrams::skipped(&self.diagrams);
                 if let Some(qn) = qn.as_deref() {
-                    diagrams::attach_list_delete(plan, self, &ids, qn);
+                    let gone =
+                        |e: crate::workspace::Eid| self.id_of(e).is_some_and(|i| ids.contains(i));
+                    diagrams::attach_list_delete(plan, self, &gone, qn);
                 }
             }
         }

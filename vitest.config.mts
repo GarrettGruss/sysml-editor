@@ -7,6 +7,6 @@ export default defineConfig({
     // the 5 s default timed out run6, run8 and dispatch2 on CI.
     testTimeout: 30_000,
     setupFiles: ["src/agent-tools/validate-outputs.setup.ts"],
-    exclude: [...configDefaults.exclude, ".claude/**", "test/integration/**"],
+    exclude: [...configDefaults.exclude, ".claude/**", "test/integration/**", "test/page/**"],
   },
 });

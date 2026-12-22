@@ -1,16 +1,15 @@
 /**
  * The palette and the Properties panel float over the canvas. Each can be hidden and shown, and resized by its inner edge (D199): a focusable
- * separator that moves with the arrow keys and with a drag. The choices are view state of the webview (`PanelView`); they are never written to
- * the diagram file and never mark it changed. No `vscode`.
+ * separator that moves with the arrow keys and with a drag. The choices are kept per user (`userView`, by the host) and with the open view
+ * (`PanelView`, webview state); they are never written to the diagram file and never mark it changed. No `vscode`.
  */
+import type { PanelView } from "../../diagram/protocol.js";
+export type { PanelView };
 
 export type PanelSide = "palette" | "props";
 
-/** What the webview keeps of the panels: the user's choices only. A panel hidden for lack of room is not a choice. */
-export interface PanelView { paletteHidden?: boolean; propsHidden?: boolean; paletteW?: number; propsW?: number }
-
-export const DEFAULT_WIDTH: Record<PanelSide, number> = { palette: 128, props: 250 };
-export const MIN_WIDTH: Record<PanelSide, number> = { palette: 96, props: 200 };
+export const DEFAULT_WIDTH: Record<PanelSide, number> = { palette: 142, props: 250 };
+export const MIN_WIDTH: Record<PanelSide, number> = { palette: 110, props: 200 };
 export const MAX_WIDTH: Record<PanelSide, number> = { palette: 320, props: 480 };
 /** Canvas width that panels leave free when a diagram is opened (TBR, D199). */
 export const MIN_CANVAS = 400;
@@ -51,6 +50,11 @@ export function dragWidth(side: PanelSide, start: number, dx: number, viewport: 
   return clampWidth(side, side === "palette" ? start + dx : start - dx, viewport);
 }
 
+/** The two panels fit side by side (they do not at 400% zoom). */
+export function bothFit(view: PanelView, viewport: number): boolean {
+  return widthOf(view, "palette", viewport) + widthOf(view, "props", viewport) + 3 * MARGIN <= viewport;
+}
+
 /**
  * Which panels are hidden when a diagram is opened. A choice of the user stands. Without one, Properties and then the palette are hidden
  * while they would leave the canvas less than `MIN_CANVAS` px. That is not a choice and is not kept.
@@ -60,7 +64,23 @@ export function initialHidden(view: PanelView, viewport: number): { palette: boo
   const free = () => viewport - 2 * MARGIN - (palette ? 0 : widthOf(view, "palette", viewport) + MARGIN) - (props ? 0 : widthOf(view, "props", viewport) + MARGIN);
   if (view.propsHidden === undefined && free() < MIN_CANVAS) props = true;
   if (view.paletteHidden === undefined && free() < MIN_CANVAS) palette = true;
+  if (!palette && !props && !bothFit(view, viewport)) props = true; // both chosen, in a window that cannot hold them side by side
   return { palette, props };
+}
+
+/** What holds for every diagram of the user: the widths and the hidden panels. That a panel is shown in a window too narrow for it is a choice for that view only. */
+export function userView(view: PanelView): PanelView {
+  return {
+    ...(view.paletteHidden ? { paletteHidden: true } : {}), ...(view.propsHidden ? { propsHidden: true } : {}),
+    ...(view.paletteW !== undefined ? { paletteW: view.paletteW } : {}), ...(view.propsW !== undefined ? { propsW: view.propsW } : {}),
+  };
+}
+
+/** The choices of this view after those of the user arrived: the user's hold, and a panel this view shows on purpose stays shown. */
+export function mergeUser(local: PanelView, user: PanelView): PanelView {
+  const hidden = (l: boolean | undefined, u: boolean | undefined) => (u ? true : l === false ? false : undefined);
+  const palette = hidden(local.paletteHidden, user.paletteHidden), props = hidden(local.propsHidden, user.propsHidden);
+  return { ...userView({ paletteW: user.paletteW, propsW: user.propsW }), ...(palette !== undefined ? { paletteHidden: palette } : {}), ...(props !== undefined ? { propsHidden: props } : {}) };
 }
 
 const NAMES: Record<PanelSide, string> = { palette: "palette", props: "Properties" };
@@ -68,8 +88,8 @@ const NAMES: Record<PanelSide, string> = { palette: "palette", props: "Propertie
 export interface PanelsHost {
   /** The user's choices as kept now. */
   get(): PanelView;
-  /** Keep a choice (the webview state). */
-  save(patch: PanelView): void;
+  /** Keep the choices: with this view, and for the user unless they came from there. */
+  save(view: PanelView, fromUser?: boolean): void;
   /** Visibility or width changed: buttons and the canvas follow. */
   changed(): void;
   /** Hide a panel that holds the focus: the canvas takes it. */
@@ -80,6 +100,8 @@ export class Panels {
   private readonly hiddenNow: Record<PanelSide, boolean>;
   private readonly seps: Record<PanelSide, HTMLElement>;
   private readonly width: Record<PanelSide, number>;
+  private bar?: HTMLElement;
+  private readonly sizes = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(() => this.place());
 
   constructor(private readonly els: Record<PanelSide, HTMLElement>, root: HTMLElement, private readonly cb: PanelsHost) {
     const h = initialHidden(cb.get(), window.innerWidth);
@@ -88,12 +110,16 @@ export class Panels {
     this.seps = { palette: this.separator("palette"), props: this.separator("props") };
     root.append(this.seps.palette, this.seps.props);
     this.apply();
-    window.addEventListener("resize", () => { this.refit(); this.place(); });
-    if (typeof ResizeObserver !== "undefined") {
-      const ro = new ResizeObserver(() => this.place());
-      ro.observe(els.palette);
-      ro.observe(els.props);
-    }
+    window.addEventListener("resize", () => { this.refit(); });
+    this.sizes?.observe(els.palette);
+    this.sizes?.observe(els.props);
+  }
+
+  /** The toolbar the panels keep clear of. */
+  clearOf(bar: HTMLElement): void {
+    this.bar = bar;
+    this.sizes?.observe(bar);
+    this.place();
   }
 
   hidden(side: PanelSide): boolean { return this.hiddenNow[side]; }
@@ -102,23 +128,41 @@ export class Panels {
   toggle(side: PanelSide, show = this.hiddenNow[side]): void {
     if (this.hiddenNow[side] === !show) return;
     this.hiddenNow[side] = !show;
-    this.cb.save(side === "palette" ? { paletteHidden: !show } : { propsHidden: !show });
+    const other = side === "palette" ? "props" : "palette";
+    if (show && !this.hiddenNow[other] && !bothFit(this.cb.get(), window.innerWidth)) this.hiddenNow[other] = true; // for lack of room, so not kept as a choice
+    this.cb.save({ ...this.cb.get(), ...(side === "palette" ? { paletteHidden: !show } : { propsHidden: !show }) });
     if (!show && this.els[side].contains(document.activeElement)) this.cb.focusCanvas();
     this.apply();
   }
 
-  setWidth(side: PanelSide, w: number): void {
+  /** `keep` false: a step of a drag, kept when the drag ends. */
+  setWidth(side: PanelSide, w: number, keep = true): void {
     const next = clampWidth(side, w, window.innerWidth);
     if (next === this.width[side]) return;
     this.width[side] = next;
-    this.cb.save(side === "palette" ? { paletteW: next } : { propsW: next });
+    if (keep) this.keepWidth(side);
     this.apply();
   }
 
-  /** A narrower window may no longer hold the widths that were chosen. */
+  private keepWidth(side: PanelSide): void {
+    const next = this.width[side];
+    this.cb.save({ ...this.cb.get(), ...(side === "palette" ? { paletteW: next } : { propsW: next }) });
+  }
+
+  /** The user's choices, from the host: when the page starts and when they change in another diagram. */
+  adopt(user: PanelView): void {
+    this.cb.save(mergeUser(this.cb.get(), user), true);
+    this.refit();
+  }
+
+  /** The widths and the room rule for the window as it is now (also after a zoom). A panel that holds the focus stays. */
   private refit(): void {
-    for (const side of ["palette", "props"] as const) this.width[side] = clampWidth(side, this.width[side], window.innerWidth);
-    this.apply(false);
+    const view = this.cb.get(), h = initialHidden(view, window.innerWidth);
+    for (const side of ["palette", "props"] as const) {
+      this.width[side] = widthOf(view, side, window.innerWidth);
+      if (!h[side] || !this.els[side].contains(document.activeElement)) this.hiddenNow[side] = h[side];
+    }
+    this.apply();
   }
 
   private apply(notify = true): void {
@@ -139,6 +183,12 @@ export class Panels {
 
   /** The separators sit on the inner edge of their panel, as tall as the panel. */
   private place(): void {
+    // The palette starts below the toolbar, which wraps in a narrow window; Properties too when the toolbar reaches it.
+    const bar = this.bar?.getBoundingClientRect(), root = document.documentElement.style;
+    if (bar) {
+      root.setProperty("--toolbar-h", `${bar.height}px`);
+      root.setProperty("--props-below", bar.right + MARGIN > window.innerWidth - MARGIN - this.width.props ? `${bar.height + MARGIN}px` : "0px");
+    }
     for (const side of ["palette", "props"] as const) {
       const p = this.els[side];
       if (p.hidden) continue;
@@ -146,7 +196,7 @@ export class Panels {
       const s = this.seps[side];
       s.style.top = `${r.top}px`;
       s.style.height = `${Math.max(24, r.height)}px`;
-      s.style.left = `${(side === "palette" ? r.right : r.left) - 12}px`;
+      s.style.left = `${(side === "palette" ? r.right : r.left) + (side === "palette" ? -4 : -20)}px`; // mostly outside: the scroll bar and the content of the panel stay free
     }
   }
 
@@ -173,8 +223,8 @@ export class Panels {
       s.setPointerCapture(e.pointerId);
       s.focus({ preventScroll: true });
       const x0 = e.clientX, w0 = this.width[side];
-      const move = (m: PointerEvent) => this.setWidth(side, dragWidth(side, w0, m.clientX - x0, window.innerWidth));
-      const up = () => { s.removeEventListener("pointermove", move); s.removeEventListener("pointerup", up); s.removeEventListener("pointercancel", up); };
+      const move = (m: PointerEvent) => this.setWidth(side, dragWidth(side, w0, m.clientX - x0, window.innerWidth), false);
+      const up = () => { s.removeEventListener("pointermove", move); s.removeEventListener("pointerup", up); s.removeEventListener("pointercancel", up); if (this.width[side] !== w0) this.keepWidth(side); };
       s.addEventListener("pointermove", move);
       s.addEventListener("pointerup", up);
       s.addEventListener("pointercancel", up);
