@@ -36,7 +36,7 @@ package StructureCli {
         perform action root : SysMLEditorCli::'sysml';
         perform action parse : SysMLEditorCli::'sysml parse';
         perform action validate : SysMLEditorCli::'sysml validate';
-        perform action format : SysMLEditorCli::'sysml format';
+        perform action format : SysMLEditorCli::'sysml fmt';
         perform action diagram : SysMLEditorCli::'sysml diagram';
         perform action diagramMigrate : SysMLEditorCli::'sysml diagram migrate';
         port fromArgumentParser : ~CallPort;
