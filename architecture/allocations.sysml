@@ -572,6 +572,9 @@ package Allocations {
     allocation a_e_6n854gxfggbx_e84a7af8 {
         @Allocation { source = "e_6n854gxfggbx"; target = "e_2t34a2s46f7h"; targetPath = "src/webview/diagram/path-strip.ts"; targetSymbol = "src/webview/diagram/path-strip"; }
     }
+    allocation a_e_6n854gxfggbx_6a44af7a {
+        @Allocation { source = "e_6n854gxfggbx"; target = "e_5kkhjm02y5y6"; targetPath = "src/webview/diagram/panels.ts"; targetSymbol = "src/webview/diagram/panels"; }
+    }
     allocation a_e_6n854gxfggbx_6a053320 {
         @Allocation { source = "e_6n854gxfggbx"; target = "e_6zwadhaj61de"; targetPath = "src/webview/diagram/tools.ts"; targetSymbol = "src/webview/diagram/tools"; }
     }
@@ -589,9 +592,6 @@ package Allocations {
     }
     allocation a_e_6n854gxfggbx_e1c38b6e {
         @Allocation { source = "e_6n854gxfggbx"; target = "e_kw7ja2tsr7e4"; targetPath = "src/webview/diagram/find.ts"; targetSymbol = "src/webview/diagram/find#findStatus"; }
-    }
-    allocation a_e_6n854gxfggbx_6a44af7a {
-        @Allocation { source = "e_6n854gxfggbx"; target = "e_mnqw6b306gb6"; targetPath = "src/webview/diagram/panels.ts"; targetSymbol = "src/webview/diagram/panels"; }
     }
     allocation a_e_6n854gxfggbx_e20d5b05 {
         @Allocation { source = "e_6n854gxfggbx"; target = "e_rsje02v1h0gb"; targetPath = "src/webview/diagram/find.ts"; targetSymbol = "src/webview/diagram/find#centreOn"; }
@@ -2162,9 +2162,6 @@ package Allocations {
     allocation a_e_vwpc758wrhfg_83c058c2 {
         @Allocation { source = "e_vwpc758wrhfg"; target = "e_x2nehzczfbtc"; targetPath = "crates/sysml-ls/src/lib.rs"; targetSymbol = "crates::sysml-ls"; }
     }
-    allocation a_e_vya4rmcwwfs3_66dc5854 {
-        @Allocation { source = "e_vya4rmcwwfs3"; target = "e_6g9907dx0yak"; targetPath = "src/webview/diagram/shortcuts.ts"; targetSymbol = "src/webview/diagram/shortcuts"; }
-    }
     allocation a_e_vya4rmcwwfs3_5bc46b00 {
         @Allocation { source = "e_vya4rmcwwfs3"; target = "e_8x6wceq43zjf"; targetPath = "src/diagram/outline.ts"; targetSymbol = "src/diagram/outline"; }
     }
@@ -2182,6 +2179,9 @@ package Allocations {
     }
     allocation a_e_vya4rmcwwfs3_c9a63be8 {
         @Allocation { source = "e_vya4rmcwwfs3"; target = "e_h19vyapfha1y"; targetPath = "src/webview/diagram/snap.ts"; targetSymbol = "src/webview/diagram/snap"; }
+    }
+    allocation a_e_vya4rmcwwfs3_66dc5854 {
+        @Allocation { source = "e_vya4rmcwwfs3"; target = "e_jvfb7herafnp"; targetPath = "src/webview/diagram/shortcuts.ts"; targetSymbol = "src/webview/diagram/shortcuts"; }
     }
     allocation a_e_vya4rmcwwfs3_c74a7a10 {
         @Allocation { source = "e_vya4rmcwwfs3"; target = "e_kt92wf0zytep"; targetPath = "src/webview/diagram/key-modes.ts"; targetSymbol = "src/webview/diagram/key-modes"; }
