@@ -31,6 +31,8 @@ import { exportWithinLimit, IMAGE_TOO_LARGE, MAX_IMAGE_BYTES, RenderQueue } from
 import { addElement, addElements, rootProblem } from "./create.js";
 import { copyNodes, pasteNodes, type DiagramClip } from "./clipboard.js";
 import { RELATED_LABELS, displayRelated, memberChoices, missingRelated, setMembers, FREE_KINDS, type RelatedKind } from "./related.js";
+import { GROUP_COMMANDS, groupCommand, type GroupChange } from "./group-commands.js";
+import { applyGroups } from "./groups.js";
 import { applyAutoLayout, applyBoxPatches, applyDiagramStyle, applyEdgeLayout, materializePins, removeItems } from "./edits.js";
 import { STYLE_COMMANDS, styleCommand } from "./style-commands.js";
 import { setNodeFlag } from "./visibility.js";
@@ -792,7 +794,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         break;
       }
       case "nodeCommand":
-        void this.sayCommand(doc, p, m.id !== undefined && !m.ids?.length ? [m.id] : (m.ids ?? doc.selection), () => this.nodeCommand(doc, m.command, m.id, m.ids)).catch((e) => this.fail("Diagram command", e));
+        void this.sayCommand(doc, p, m.id !== undefined && !m.ids?.length ? [m.id] : (m.ids ?? doc.selection), () => this.nodeCommand(doc, m.command, m.id, m.ids, m.arg)).catch((e) => this.fail("Diagram command", e));
         break;
       case "relink":
         void this.sayCommand(doc, p, [m.id], () => this.relinkInteractive(doc, m.id)).catch((e) => this.fail("Re-link", e));
@@ -986,6 +988,12 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         next = typeof edit.text === "string" && ["frame", "title", "kind", "legend", "banner"].includes(edit.part) ? applyFramePart(cur, edit.part, edit.text) : undefined;
         label = edit.part === "banner" ? (edit.text.trim() ? "Set Banner" : "Remove Banner") : edit.text.trim() ? "Set Frame" : "Remove Frame";
         break;
+      case "groups": {
+        const grouped = Array.isArray(edit.boxes) && Array.isArray(edit.edges) ? applyGroups(cur, edit.groups, edit.strategy) : undefined;
+        next = grouped ? applyAutoLayout(grouped, edit.boxes, edit.edges, strings(edit.replaced)) ?? grouped : undefined;
+        label = typeof edit.label === "string" ? edit.label : "Group for Layout";
+        break;
+      }
       case "remove": {
         const ids = Array.isArray(edit.ids) ? edit.ids.filter((i) => typeof i === "string" && i !== doc.state.viewModel?.context?.id) : [];
         const removed = removeItems(cur, ids, doc.state.viewModel);
@@ -1640,8 +1648,20 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   /** References copied from a diagram, shared by all open diagrams (D47). */
   private clipboard?: DiagramClip;
 
+  /**
+   * A change of the layout groups (D217): the webview lays the diagram out with the new groups and answers with one `groups` edit, so
+   * the change and its layout are one undo step. With no ready panel the groups alone are stored.
+   */
+  private applyGroupChange(doc: SysmlDiagramDocument, change: GroupChange): void {
+    const p = [...(this.panels.get(doc.key) ?? [])].find((x) => x.ready);
+    if (p) { this.post(p, { type: "layoutGroups", label: change.label, groups: change.groups, ...(change.strategy !== undefined ? { strategy: change.strategy } : {}) }); return; }
+    const cur = this.activeDoc(doc) ?? doc.state.doc;
+    const next = cur ? applyGroups(cur, change.groups, change.strategy) : undefined;
+    if (next) this.edit(doc, next, change.label);
+  }
+
   /** The node commands: Show/Hide Parts and Ports, Display Related Elements, Copy and Paste. All are layout edits. */
-  async nodeCommand(doc: SysmlDiagramDocument, command: NodeCommand, id?: string, ids?: string[]): Promise<void> {
+  async nodeCommand(doc: SysmlDiagramDocument, command: NodeCommand, id?: string, ids?: string[], arg?: unknown): Promise<void> {
     const cur = doc.state.doc;
     if (!cur) { this.ui.notify("This diagram cannot be edited: its file does not parse."); return; }
     const index = this.readIndex;
@@ -1654,6 +1674,10 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     }
     if ((STYLE_COMMANDS as readonly string[]).includes(command)) {
       await styleCommand({ ui: this.ui, doc: cur, selected, now: () => this.activeDoc(doc), edit: (d, label) => this.edit(doc, d, label) }, command as never);
+      return;
+    }
+    if ((GROUP_COMMANDS as readonly string[]).includes(command)) {
+      await groupCommand({ ui: this.ui, doc: cur, selected, now: () => this.activeDoc(doc), apply: (change) => this.applyGroupChange(doc, change) }, command, arg && typeof arg === "object" ? arg : undefined);
       return;
     }
     if (command === "copy") {

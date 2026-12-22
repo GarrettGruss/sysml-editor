@@ -162,7 +162,7 @@ export interface ViewModel {
   layoutDirection?: "down" | "right" | "left" | "up";
   /** Action Flow view drawn with one lane per performer (`style.swimlanes`, D222). Off unless set. Lanes are computed from the nodes' `performer`; nothing about them is stored. */
   swimlanes?: true;
-  /** Layout groups of the diagram file (D210), as stored; the layout resolves them (`resolveGroups`). View data: they change nothing about what is drawn. */
+  /** Layout groups of the diagram file (D210), as stored; the layout resolves them (`resolveGroups`). View data: they change no node or line; the renderer draws their outline (`group-hulls.ts`). */
   groups?: DiagramGroup[];
   /** Sequence views: alternatives over message rows (D75). */
   fragments?: SeqFragment[];

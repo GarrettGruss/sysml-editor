@@ -107,7 +107,7 @@ const renderer = new SvgRenderer(document.body, measure, {
   },
   onHover: (id) => hoverReport(id),
   onRelink: (id) => post({ type: "relink", id }),
-  onNodeCommand: (command, id, ids) => post({ type: "nodeCommand", command, ...(id !== undefined ? { id } : {}), ids }),
+  onNodeCommand: (command, id, ids, arg) => post({ type: "nodeCommand", command, ...(id !== undefined ? { id } : {}), ids, ...(arg !== undefined ? { arg } : {}) }),
   onDrop: (names, at) => post({ type: "dropElements", names, ...(at ? { x: at.x, y: at.y } : {}) }),
   onModel: (intent) => post({ type: "model", intent, ...(generation !== undefined ? { generation } : {}) }),
   suggest: (id, query) => new Promise((resolve) => {
@@ -219,6 +219,18 @@ async function autoLayout(whole = false, keepPlaced = false): Promise<void> {
   const keep = new Set([...pinned].filter((id) => lastBoxes.has(id)));
   const { boxes, edges, bar } = await wholeLayout(vm, lastBoxes, keep, elk, measure);
   sendEdit({ kind: "autoLayout", boxes, edges, bar, replaced: vm.nodes.filter((n) => n.placed && !keep.has(n.id)).map((n) => n.id) }, gen, whole);
+}
+
+/** A change of the layout groups (D217): the whole diagram is laid out with the new groups, and both are sent as one edit. */
+async function layoutGroups(m: Extract<HostToWebview, { type: "layoutGroups" }>): Promise<void> {
+  const vm = current;
+  if (!vm) return;
+  const gen = generation;
+  const { groups: _old, ...rest } = vm;
+  const next: ViewModel = { ...rest, ...(m.groups?.length ? { groups: m.groups } : {}) };
+  const pinned = new Set(vm.nodes.filter((n) => n.pinned).map((n) => n.id).filter((id) => lastBoxes.has(id)));
+  const { boxes, edges, bar } = await wholeLayout(next, lastBoxes, pinned, elk, measure);
+  sendEdit({ kind: "groups", label: m.label, groups: m.groups, ...(m.strategy !== undefined ? { strategy: m.strategy } : {}), boxes, edges, bar, replaced: vm.nodes.filter((n) => n.placed && !pinned.has(n.id)).map((n) => n.id) }, gen);
 }
 
 function toolbar(): void {
@@ -444,6 +456,9 @@ window.addEventListener("message", (ev: MessageEvent<HostToWebview>) => {
       queue = queue
         .then(async () => post(m.svg === true ? { type: "pngResult", requestId: m.requestId, base64: "", svg: renderer.toSvgString(m.theme) } : { type: "pngResult", requestId: m.requestId, base64: await exportPng(m.theme, m.maxWidth, m.panels === true) }))
         .catch((e) => post({ type: "pngResult", requestId: m.requestId, base64: "", error: e instanceof Error ? e.message : String(e) }));
+      break;
+    case "layoutGroups":
+      queue = queue.then(() => layoutGroups(m)).catch(fail);
       break;
     case "resetHover":
       renderer.resetHover();

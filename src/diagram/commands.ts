@@ -492,6 +492,13 @@ const NODE_COMMANDS: readonly (readonly [string, NodeCommand])[] = [
   ["selectSameOwner", "selectSameOwner"],
   ["copyNodes", "copy"],
   ["pasteNodes", "paste"],
+  ["groupForLayout", "groupLayout"],
+  ["addToGroup", "addToGroup"],
+  ["removeFromGroup", "removeFromGroup"],
+  ["ungroup", "ungroup"],
+  ["renameGroup", "renameGroup"],
+  ["setGroupLayout", "setGroupLayout"],
+  ["setLayoutStrategy", "setLayoutStrategy"],
 ];
 
 const ALIGN_COMMANDS: readonly (readonly [string, AlignCommand])[] = [

@@ -4,7 +4,7 @@
  * with the interaction logic in `interaction.ts` and the drawing in `svg.ts`.
  */
 import { barProblems, type BarResult } from "./bar.js";
-import type { VisibilityCommand } from "../../ui-gestures.js";
+import type { GroupCommand, VisibilityCommand } from "../../ui-gestures.js";
 import { ELEMENT_MIME, type ConnectRelation, type DiagramEdit, type EdgePatch, type DiagramMetrics, type IntentFailureReport, type AlignCommand, type ModelIntent, type NodeCommand, type PngTheme, type RelationRow, type TestGesture } from "../../diagram/protocol.js";
 import type { ViewModel, VmNode } from "../../diagram/view-model.js";
 import { CULL_MIN_NODES, culledIds } from "./cull.js";
@@ -66,7 +66,7 @@ export interface RendererCallbacks {
   /** The node or edge id under the pointer; undefined when it left the diagram. Called only on a change. */
   onHover(id: string | undefined): void;
   onRelink(id: string): void;
-  onNodeCommand(command: NodeCommand, id: string | undefined, ids: string[]): void;
+  onNodeCommand(command: NodeCommand, id: string | undefined, ids: string[], arg?: unknown): void;
   onDrop(names: string[], at?: { x: number; y: number }): void;
   onModel(intent: ModelIntent): void;
   suggest(id: string, query: string): Promise<Suggestion[]>;
@@ -201,7 +201,7 @@ export class SvgRenderer implements DiagramRenderer {
     };
     this.ia = new Interaction(ihost);
     this.scene = this.ia.scene;
-    this.tools = new Tools(host, { onModel: (i) => cb.onModel(i), suggest: (id, q) => cb.suggest(id, q), chooseTool: (t) => { const was = this.tool; this.setTool(t); if (t) this.sayTool(); else if (was) this.say(keySays.toolOff(this.toolName(was))); }, toggleDescriptions: (show) => cb.onEdit({ kind: "style", descriptions: show }), toggleLegend: (show) => cb.onEdit({ kind: "style", legend: show }), toggleContainment: (show) => cb.onEdit({ kind: "style", containment: show }), toggleQuickHandles: (show) => cb.onEdit({ kind: "style", quickHandles: show }), toggleSequenceContext: (show) => cb.onEdit({ kind: "style", sequenceContext: show }), onFrameText: (part, text) => cb.onEdit({ kind: "frameText", part, text }), onRelation: (row) => cb.onRelation(row) });
+    this.tools = new Tools(host, { onModel: (i) => cb.onModel(i), suggest: (id, q) => cb.suggest(id, q), chooseTool: (t) => { const was = this.tool; this.setTool(t); if (t) this.sayTool(); else if (was) this.say(keySays.toolOff(this.toolName(was))); }, toggleDescriptions: (show) => cb.onEdit({ kind: "style", descriptions: show }), toggleLegend: (show) => cb.onEdit({ kind: "style", legend: show }), toggleContainment: (show) => cb.onEdit({ kind: "style", containment: show }), toggleQuickHandles: (show) => cb.onEdit({ kind: "style", quickHandles: show }), toggleSequenceContext: (show) => cb.onEdit({ kind: "style", sequenceContext: show }), onFrameText: (part, text) => cb.onEdit({ kind: "frameText", part, text }), onGroup: (command, id, arg) => cb.onNodeCommand(command, id, [id], arg), onRelation: (row) => cb.onRelation(row) });
     this.wire();
   }
 
@@ -1646,6 +1646,7 @@ export class SvgRenderer implements DiagramRenderer {
         const k = e.key.toLowerCase();
         if (k === "c" && this.ia.selection.length) { this.cb.onNodeCommand("copy", undefined, [...this.ia.selection]); e.preventDefault(); return; }
         if (k === "v") { this.cb.onNodeCommand("paste", undefined, []); e.preventDefault(); return; }
+        if (k === "g" && this.ia.selection.length && this.vm?.kind !== "sequence") { this.cb.onNodeCommand(e.shiftKey ? "ungroup" : "groupLayout", undefined, [...this.ia.selection]); e.preventDefault(); e.stopPropagation(); return; }
         if (k === "d" && this.ia.selection.length) { this.cb.onModel({ kind: "duplicate", ids: [...this.ia.selection] }); e.preventDefault(); return; }
       }
       // With nothing selected the arrow keys pan the view; with a selection they nudge it (below). Not while a text field has focus.
@@ -2129,6 +2130,20 @@ export class SvgRenderer implements DiagramRenderer {
     return out;
   }
 
+  /** The layout group items of a node menu (add-layout-groups D217): Group for Layout needs two nodes, the others need a group. */
+  private groupItems(id: string, sel: readonly string[]): { label: string; action: MenuAction }[] {
+    const vm = this.vm;
+    if (!vm || vm.kind === "sequence") return [];
+    const ids = sel.includes(id) ? sel : [id];
+    const groups = vm.groups ?? [];
+    const inGroup = ids.some((i) => groups.some((g) => g.members.includes(i)));
+    return [
+      ...(ids.length > 1 ? [{ label: "Group for Layout\u2026", action: "groupLayout" as const }] : []),
+      ...(groups.length ? [{ label: "Add to Group\u2026", action: "addToGroup" as const }] : []),
+      ...(inGroup ? [{ label: "Remove from Group", action: "removeFromGroup" as const }, { label: "Ungroup", action: "ungroup" as const }, { label: "Rename Group\u2026", action: "renameGroup" as const }, { label: "Set Group Layout\u2026", action: "setGroupLayout" as const }] : []),
+    ];
+  }
+
   private openMenu(id: string, cx?: number, cy?: number): void {
     const n = this.vm?.nodes.find((x) => x.id === id);
     if (!n) return;
@@ -2167,6 +2182,7 @@ export class SvgRenderer implements DiagramRenderer {
       { label: "Select Same Kind", action: "selectSameKind" as const },
       { label: "Select Same Owner", action: "selectSameOwner" as const },
       ] : []),
+      ...this.groupItems(id, sel),
       { label: "Remove from Diagram", action: "remove" as const },
       ...(n.resolved ? [{ label: "Delete from Model…", action: "deleteModel" as const }] : []),
       ...(n.shape === "unresolved" ? [{ label: "Re-link…", action: "relink" as const }] : []),
@@ -2235,7 +2251,7 @@ export class SvgRenderer implements DiagramRenderer {
       if (pair) this.cb.onModel({ kind: "relate", ...pair });
       return;
     }
-    if (action === "showHideMembers" || action === "displayRelated" || action === "copy" || action === "paste" || action === "nodeStyle" || VISIBILITY.has(action)) {
+    if (action === "showHideMembers" || action === "displayRelated" || action === "copy" || action === "paste" || action === "nodeStyle" || VISIBILITY.has(action) || GROUPING.has(action)) {
       this.cb.onNodeCommand(action as NodeCommand, id, this.ia.selection.includes(id) ? [...this.ia.selection] : [id]);
       return;
     }
@@ -3424,6 +3440,7 @@ const ALIGN_BY_COMMAND: Record<AlignCommand, { align?: AlignMode; distribute?: D
   arrangeRow: { arrange: "row" }, arrangeColumn: { arrange: "column" }, arrangeGrid: { arrange: "grid" },
   sameWidth: { size: "width" }, sameHeight: { size: "height" }, sameSize: { size: "both" },
 };
+const GROUPING: ReadonlySet<string> = new Set<GroupCommand>(["groupLayout", "addToGroup", "removeFromGroup", "ungroup", "renameGroup", "setGroupLayout", "setLayoutStrategy"]);
 const VISIBILITY: ReadonlySet<string> = new Set<VisibilityCommand>(["hide", "fade", "unfade", "pin", "unpin", "showHidden", "hideContent", "showValuedContent", "resetContent", "filter", "expose", "displayPaths", "toggleIcons", "toggleInherited", "selectSameKind", "selectSameOwner"]);
 
 const ALIGN_ITEMS: { label: string; action: AlignCommand }[] = [

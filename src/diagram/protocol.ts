@@ -1,6 +1,7 @@
 /** Messages between the extension host and the diagram webview. No `vscode` import, no DOM. */
 import type { EdgeSnaps, LabelLayout } from "../shared/diagram-format.js";
 import type { ViewModel } from "./view-model.js";
+import type { DiagramGroup } from "../shared/diagram-groups.js";
 
 /** `light`: the fixed export theme. `editor-dark`: the editor appearance (selection handles included) in a fixed dark palette, for test artifacts. */
 export type PngTheme = "light" | "editor-dark" | "editor-light";
@@ -63,7 +64,9 @@ export type DiagramEdit =
   | { kind: "edgeLayout"; label: "Route" | "Label" | "Reset"; edges: EdgePatch[] }
   | { kind: "remove"; ids: string[] }
   /** The frame title, kind or legend, or the banner, edited on the canvas or in Properties (#790); empty text removes the part (`frame`: the whole frame). Layout only. */
-  | { kind: "frameText"; part: "frame" | "title" | "kind" | "legend" | "banner"; text: string };
+  | { kind: "frameText"; part: "frame" | "title" | "kind" | "legend" | "banner"; text: string }
+  /** A change of the layout groups (add-layout-groups D217) with the layout it caused, as one undo step. `groups` null: none left; `strategy` null: automatic; absent: unchanged. Layout only. */
+  | { kind: "groups"; label: "Group for Layout" | "Add to Group" | "Remove from Group" | "Ungroup" | "Rename Group" | "Set Group Layout" | "Set Layout Strategy"; groups: DiagramGroup[] | null; strategy?: string | null; boxes: NodeBox[]; edges: EdgePoints[]; bar?: BarSummary; replaced?: string[] };
 
 /** What the properties panel edits; `null` removes a value. */
 export interface PropertyChanges {
@@ -137,6 +140,8 @@ export type HostToWebview =
   /** `whole`: Auto-layout lays out the whole diagram even when nodes are selected (the agent tool). */
   | { type: "command"; name: DiagramCommand; whole?: boolean; /** With `whole`: nodes placed by hand keep their box (D217). */ keepPlaced?: boolean }
   /** The host cleared its hover state: the webview reports its next hover even when it is unchanged. */
+  /** Lay the diagram out with `groups` (and `strategy`) in place of the stored ones and answer with one `groups` edit (add-layout-groups D217). */
+  | { type: "layoutGroups"; label: Extract<DiagramEdit, { kind: "groups" }>["label"]; groups: DiagramGroup[] | null; strategy?: string | null }
   | { type: "resetHover" }
   /**
    * Select nodes. `reveal`: scroll them into view with the smallest pan (no edit, nothing becomes dirty); with no `ids` the whole drawing is
@@ -375,7 +380,7 @@ export type WebviewToHost =
   | { type: "hover"; id?: string }
   | { type: "relink"; id: string }
   /** `id`: the node the command was chosen on (absent: the selection). */
-  | { type: "nodeCommand"; command: NodeCommand; id?: string; /** The ids selected, for copy. */ ids?: string[] }
+  | { type: "nodeCommand"; command: NodeCommand; id?: string; /** The ids selected, for copy. */ ids?: string[]; /** A value from the Properties view (a change of a group's arrangement or title). */ arg?: unknown }
   | { type: "model"; intent: ModelIntent; generation?: number }
   /**
    * Is `name` free? For a new element of `kind` in the element of node `ownerId` (the diagram's root when absent), or, with `siblingOf`,

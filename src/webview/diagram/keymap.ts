@@ -31,6 +31,7 @@ export const KEYMAP: readonly KeyRow[] = [
   { keys: "Tab, Shift+Tab, arrows, Enter, Escape in a mode", does: "A mode (Reconnect Source, Reconnect Target, Nest Into, Resize, Bend, Move Label, Resize Label, from the menu): Tab chooses, arrows move, Enter applies as one edit, Escape leaves without a change", status: "new" },
   { keys: "Shift+Enter", does: "Go Up", status: "new" },
   { keys: "Shift+F10, Menu key", does: "Context menu of the selected node or line; with several selected, of the first one", action: "menu", status: "new" },
+  { keys: "Ctrl/Cmd+G, Ctrl/Cmd+Shift+G", does: "Group the selected nodes for layout (asks for a title, an arrangement and an order), dissolve their group. The context menu also adds to, removes from, renames and sets the layout of a group", status: "new" },
   { keys: "Ctrl/Cmd+C, V, D", does: "Copy, paste, duplicate", status: "existing" },
   { keys: "Ctrl/Cmd+F", does: "Find; from anywhere in the page except a text field", status: "existing" },
   { keys: "Alt+Arrow, Alt+Shift+Arrow", does: "Create the successor, open the picker", status: "existing" },

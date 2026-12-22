@@ -64,8 +64,8 @@ Touches: `src/webview/diagram/layout-strategies.ts` (new), `main.ts`, `src/diagr
 
 ## 9. Groups in the editor
 Touches: `src/diagram/commands.ts`, `package.json`, `src/webview/diagram/renderer.ts`, `interaction.ts`, Properties view, tests.
-- [ ] 9.1 Group Selected Nodes, Ungroup, Set Group Layout, Set Layout Strategy (D217)
-- [ ] 9.2 Draw the dashed hull and title; show the group in Properties
+- [x] 9.1 Group Selected Nodes, Ungroup, Set Group Layout, Set Layout Strategy (D217)
+- [x] 9.2 Draw the dashed hull and title; show the group in Properties
 
 ## 10. Result
 Touches: `test/benchmark/layout/result.json`.
