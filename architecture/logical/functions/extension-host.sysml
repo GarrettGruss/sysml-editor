@@ -634,6 +634,13 @@ package FnExtensionHost {
             @Code { glob = "src/requirements/editor.ts"; place = "private schedule(): void"; }
             out item requirementsViewModel : RequirementsViewModel;
         }
+        #SystemFunction action def KeepRequirementsPanelState {
+            doc /* Keep what the page reports about itself: the view it shows (Table, Document or Matrix), used when the panel is drawn again or opened again; the last announcement it spoke, which the UI tools read; and its errors, which are quoted when a request to the page runs out of time. */
+            @Code { glob = "src/requirements/editor.ts"; place = "viewChanged"; }
+            @Code { glob = "src/requirements/editor.ts"; place = "announced"; }
+            @Code { glob = "src/requirements/editor.ts"; place = "announcements(): { name: string"; }
+            in item requirementsIntent : RequirementsIntent;
+        }
         #SystemFunction action def GuardRequirementsMessage {
             doc /* Check the shape and size of every message from the page before it is acted on. */
             @Code { glob = "src/requirements/intent-guard.ts"; }

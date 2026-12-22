@@ -521,6 +521,7 @@ package ExtensionHostStructure {
         perform action openRequirementsEditor : Editor::OpenRequirementsEditor;
         perform action openConfigurationsTable : Editor::OpenConfigurationsTable;
         perform action publishRequirementsState : Editor::PublishRequirementsState;
+        perform action keepRequirementsPanelState : Editor::KeepRequirementsPanelState;
         perform action guardRequirementsMessage : Editor::GuardRequirementsMessage;
         perform action applyRequirementIntent : Editor::ApplyRequirementIntent;
         perform action askForTraceTarget : Editor::AskForTraceTarget;

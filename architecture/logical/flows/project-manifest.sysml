@@ -20,6 +20,17 @@ package FlowProjectManifest {
     #UserFlow action def SetUpProjectFlow {
         doc /* The command SysML: Initialise Project runs sysml init. Later the modeler types sysml add in a terminal (VS Code has no command for it): the dependency is put into the manifest text in memory, resolved, and only when it resolves are sysml.toml and sysml.lock written; otherwise nothing is changed. */
         attribute dependenciesResolve : Boolean;
+        part modeler : Context::Modeler {
+            perform action chooseInitialise {
+                doc /* The modeler picks SysML: Initialise Project, chooses the folder and types the project name. */
+            }
+            perform action typeAddCommand {
+                doc /* Later the modeler types sysml add and the name of a library in a terminal. */
+            }
+            perform action readOutcome {
+                doc /* The modeler reads what the command printed. */
+            }
+        }
         part extensionHost : ExtensionHost {
             perform action initialiseProject : FnExtensionHost::Server::InitialiseProjectCommand {
                 doc /* The command asks for the folder and the project name and starts sysml init of the bundled program. */
@@ -53,11 +64,17 @@ package FlowProjectManifest {
                 doc /* The core writes sysml.lock with the version, source and content hash of each package, and leaves the file as it is when nothing changed. */
             }
         }
-        first start then extensionHost.initialiseProject;
+        first start then modeler.chooseInitialise;
+        flow pickCommand of ContextInterfaces::UserAction from modeler.chooseInitialise to extensionHost.initialiseProject {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
         flow runInit of CommandArguments from extensionHost.initialiseProject to cli.createManifest {
             @Via { interfaceName = "commandLineInvocation"; }
         }
-        first cli.createManifest then cli.addDependency;
+        first cli.createManifest then modeler.typeAddCommand;
+        flow typedAdd of CommandArguments from modeler.typeAddCommand to cli.addDependency {
+            @Via { interfaceName = "modelerCommandLine"; }
+        }
         flow askManifest of CoreRequest from cli.addDependency to rustCore.readManifest {
             @Via { interfaceName = "cliCoreCalls"; }
         }
@@ -76,8 +93,13 @@ package FlowProjectManifest {
         flow problemsFound of CoreResult from rustCore.findDependency to cli.refuseDependency {
             @Via { interfaceName = "cliCoreCalls"; }
         }
-        first cli.printResult then done;
-        first cli.refuseDependency then done;
+        flow printedResult of Envelope from cli.printResult to modeler.readOutcome {
+            @Via { interfaceName = "modelerCommandLine"; }
+        }
+        flow printedProblems of Envelope from cli.refuseDependency to modeler.readOutcome {
+            @Via { interfaceName = "modelerCommandLine"; }
+        }
+        first modeler.readOutcome then done;
     }
 
     #OperationalActivity use case def LockDependencies {
@@ -92,6 +114,14 @@ package FlowProjectManifest {
         attribute dependenciesResolve : Boolean;
         attribute onlyVerify : Boolean;
         attribute lockIsCurrent : Boolean;
+        part modeler : Context::Modeler {
+            perform action typeLockCommand {
+                doc /* The modeler, or a pipeline script, types sysml lock or sysml sync, with --locked or --frozen to only verify. */
+            }
+            perform action readOutcome {
+                doc /* The reader of the output sees the result and the exit code. */
+            }
+        }
         part cli : Cli {
             perform action lockDependencies : FnCli::Manifests::LockDependenciesCommand {
                 doc /* The command starts sysml lock, sysml sync, or either of them with --locked or --frozen. */
@@ -123,7 +153,10 @@ package FlowProjectManifest {
                 doc /* The core compares the lock file with the manifest, the content of each package and the standard library of this build. */
             }
         }
-        first start then cli.lockDependencies;
+        first start then modeler.typeLockCommand;
+        flow typedLock of CommandArguments from modeler.typeLockCommand to cli.lockDependencies {
+            @Via { interfaceName = "modelerCommandLine"; }
+        }
         flow askManifest of CoreRequest from cli.lockDependencies to rustCore.readManifest {
             @Via { interfaceName = "cliCoreCalls"; }
         }
@@ -152,9 +185,16 @@ package FlowProjectManifest {
         flow lockStale of CoreResult from rustCore.compareLock to cli.reportStaleLock {
             @Via { interfaceName = "cliCoreCalls"; }
         }
-        first cli.printLockResult then done;
-        first cli.reportProblems then done;
-        first cli.reportStaleLock then done;
+        flow lockOutput of Envelope from cli.printLockResult to modeler.readOutcome {
+            @Via { interfaceName = "modelerCommandLine"; }
+        }
+        flow problemOutput of Envelope from cli.reportProblems to modeler.readOutcome {
+            @Via { interfaceName = "modelerCommandLine"; }
+        }
+        flow staleOutput of Envelope from cli.reportStaleLock to modeler.readOutcome {
+            @Via { interfaceName = "modelerCommandLine"; }
+        }
+        first modeler.readOutcome then done;
     }
 
     #OperationalActivity use case def ShareProjectAsArchive {
@@ -166,6 +206,17 @@ package FlowProjectManifest {
     #UserFlow action def ShareProjectAsArchiveFlow {
         doc /* sysml export --kpar collects the model files of the project into an archive with checksums; sysml import checks every entry and checksum and writes the project into an empty folder, all or nothing. */
         attribute archiveIsValid : Boolean;
+        part modeler : Context::Modeler {
+            perform action typeExportCommand {
+                doc /* The modeler types sysml export --kpar in the project folder. */
+            }
+            perform action typeImportCommand {
+                doc /* The modeler, or the person who received the file, types sysml import with the archive. */
+            }
+            perform action readOutcome {
+                doc /* The modeler reads what the import printed. */
+            }
+        }
         part cli : Cli {
             perform action packArchive : FnCli::Manifests::ExportKparCommand {
                 doc /* sysml export --kpar reads the manifest and asks the core for the archive. */
@@ -197,7 +248,10 @@ package FlowProjectManifest {
                 doc /* The core checks every entry, path and checksum of the archive and returns the files to write. */
             }
         }
-        first start then cli.packArchive;
+        first start then modeler.typeExportCommand;
+        flow typedExport of CommandArguments from modeler.typeExportCommand to cli.packArchive {
+            @Via { interfaceName = "modelerCommandLine"; }
+        }
         flow askManifest of CoreRequest from cli.packArchive to rustCore.readManifest {
             @Via { interfaceName = "cliCoreCalls"; }
         }
@@ -206,7 +260,10 @@ package FlowProjectManifest {
         flow archiveBytes of CoreResult from rustCore.writeArchive to cli.saveArchive {
             @Via { interfaceName = "cliCoreCalls"; }
         }
-        first cli.saveArchive then cli.unpackArchive;
+        first cli.saveArchive then modeler.typeImportCommand;
+        flow typedImport of CommandArguments from modeler.typeImportCommand to cli.unpackArchive {
+            @Via { interfaceName = "modelerCommandLine"; }
+        }
         flow askArchive of CoreRequest from cli.unpackArchive to rustCore.readArchive {
             @Via { interfaceName = "cliCoreCalls"; }
         }
@@ -220,8 +277,13 @@ package FlowProjectManifest {
         flow archiveRefused of CoreResult from rustCore.readArchive to cli.refuseArchive {
             @Via { interfaceName = "cliCoreCalls"; }
         }
-        first cli.printImported then done;
-        first cli.refuseArchive then done;
+        flow importOutput of Envelope from cli.printImported to modeler.readOutcome {
+            @Via { interfaceName = "modelerCommandLine"; }
+        }
+        flow refusalOutput of Envelope from cli.refuseArchive to modeler.readOutcome {
+            @Via { interfaceName = "modelerCommandLine"; }
+        }
+        first modeler.readOutcome then done;
     }
 
     #OperationalActivity use case def OpenSeveralProjects {
@@ -232,6 +294,14 @@ package FlowProjectManifest {
     }
     #UserFlow action def OpenSeveralProjectsFlow {
         doc /* The extension asks the server for one model per project, the server finds each project root and its dependencies, and the extension keeps one index for each project and draws one tree. */
+        part modeler : Context::Modeler {
+            perform action openWindow {
+                doc /* The modeler opens a window on two folders that each have a sysml.toml. */
+            }
+            perform action seeTree {
+                doc /* The modeler sees one root in the Model view for each project. */
+            }
+        }
         part extensionHost : ExtensionHost {
             perform action askForSeparateModels : FnExtensionHost::Server::PassServerOptions {
                 doc /* The extension tells the server at its start to keep one model for each project, unless the setting sysml.project.separateModels is off. */
@@ -265,7 +335,10 @@ package FlowProjectManifest {
                 doc /* The core loads and indexes the files of each project. */
             }
         }
-        first start then extensionHost.askForSeparateModels;
+        first start then modeler.openWindow;
+        flow openedFolders of ContextInterfaces::UserAction from modeler.openWindow to extensionHost.askForSeparateModels {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
         flow sendOptions of LspMessage from extensionHost.askForSeparateModels to languageServer.startOneModelPerProject {
             @Via { interfaceName = "languageServerProtocol"; }
         }
@@ -282,7 +355,10 @@ package FlowProjectManifest {
         }
         first extensionHost.readProjects then extensionHost.keepIndexPerProject;
         first extensionHost.keepIndexPerProject then extensionHost.drawTree;
-        first extensionHost.drawTree then done;
+        flow treeShown of ContextInterfaces::ScreenUpdate from extensionHost.drawTree to modeler.seeTree {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        first modeler.seeTree then done;
     }
     part def OpenSeveralProjectsSequence {
         doc /* The order of the messages when a window opens on several projects. */
@@ -304,6 +380,14 @@ package FlowProjectManifest {
     #UserFlow action def RenameAcrossProjectsFlow {
         doc /* The rename is planned in the project that declares the element and then followed into each open project that depends on it; if one of them cannot follow, nothing changes and the error names that project, which VS Code shows to the modeler. */
         attribute dependentsCanFollow : Boolean;
+        part modeler : Context::Modeler {
+            perform action pressF2 {
+                doc /* The modeler presses F2 on a name in a text editor and types the new name. */
+            }
+            perform action seeResult {
+                doc /* The modeler sees the new name in all files, or the message that names the project that cannot follow. */
+            }
+        }
         part extensionHost : ExtensionHost {
             perform action sendRename : FnExtensionHost::Server::StartLanguageClient {
                 doc /* The language client sends the rename request that VS Code made for the name under the cursor. */
@@ -331,9 +415,6 @@ package FlowProjectManifest {
             perform action refuseRename : FnLanguageServer::Serving::RenameSymbol {
                 doc /* The server answers an error that names the project that cannot follow. */
             }
-            perform action publishNewProblems : FnLanguageServer::Serving::PublishDiagnostics {
-                doc /* After the edit is applied the server checks the changed files and sends their problems. */
-            }
         }
         part rustCore : RustCore {
             perform action planRename : FnRustCoreEdit::Refactoring::PlanRename {
@@ -343,7 +424,10 @@ package FlowProjectManifest {
                 doc /* The core plans the same rename in each dependent project, in order of dependency, and refuses the whole change naming the project that cannot follow. */
             }
         }
-        first start then extensionHost.sendRename;
+        first start then modeler.pressF2;
+        flow typedName of ContextInterfaces::UserAction from modeler.pressF2 to extensionHost.sendRename {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
         flow askRename of LspMessage from extensionHost.sendRename to languageServer.renameSymbol {
             @Via { interfaceName = "languageServerProtocol"; }
         }
@@ -371,9 +455,13 @@ package FlowProjectManifest {
         flow refusalNamesProject of LspReply from languageServer.refuseRename to extensionHost.showRefusal {
             @Via { interfaceName = "languageServerProtocol"; }
         }
-        first extensionHost.saveChangedFiles then languageServer.publishNewProblems;
-        first languageServer.publishNewProblems then done;
-        first extensionHost.showRefusal then done;
+        flow renamedEverywhere of ContextInterfaces::ScreenUpdate from extensionHost.saveChangedFiles to modeler.seeResult {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        flow messageShown of ContextInterfaces::ScreenUpdate from extensionHost.showRefusal to modeler.seeResult {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        first modeler.seeResult then done;
     }
     part def RenameAcrossProjectsSequence {
         doc /* The order of the messages when a rename is planned in one project and followed into its dependents. */

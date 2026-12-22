@@ -2,12 +2,13 @@
 """Which interfaces the code needs, by level, and which exist.
 For every code dependency between two leaf components the tool finds the lowest common ancestor and the two children of it that the edge crosses;
 an interface between those two children (or between components below them) is needed. Output is a to-do list per owner of a level.
-Usage: needs.py [--project DIR] [--under QUALIFIED_NAME_OF_A_PART_DEF] [--missing] [--json]"""
+Usage: needs.py [--project DIR] [--under QUALIFIED_NAME_OF_A_PART_DEF] [--missing] [--json] [--ports [--apply]]
+--ports: every leaf with a code edge to a leaf in another part carries a port of the interface that joins the two (see needsports.py)."""
 import sys,os,re,collections,argparse,json
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from archlib import *
 from physdata import load
-ap=argparse.ArgumentParser(); ap.add_argument('--project',default=W+'/architecture'); ap.add_argument('--under'); ap.add_argument('--missing',action='store_true'); ap.add_argument('--json',action='store_true')
+ap=argparse.ArgumentParser(); ap.add_argument('--project',default=W+'/architecture'); ap.add_argument('--under'); ap.add_argument('--missing',action='store_true'); ap.add_argument('--json',action='store_true'); ap.add_argument('--ports',action='store_true',help='leaves with a code edge must carry the port of the interface that joins their parts'); ap.add_argument('--apply',action='store_true',help='with --ports: write the missing ports and binds into the files of structure/')
 a=ap.parse_args()
 m=Model(a.project)
 parts,edges=load(a.project+'/physical/model.sysml')
@@ -87,6 +88,10 @@ def covered(key):
         return s
     s1,s2=sub(c1),sub(c2)
     return any((x in s1 and y in s2) or (x in s2 and y in s1) for x,y,q,p in ifaces)
+if a.ports:
+    import needsports
+    needsports.run(m,pd,leaf_globs,mod_owner,edges,kids,a.apply,a.under)
+    sys.exit(0)
 rows=[]
 for key,cnt in need.items():
     lca,c1,c2=key
