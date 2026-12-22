@@ -362,10 +362,11 @@ function toolbar(): void {
 function viewMenu(bar: HTMLElement): void {
   const r = bar.querySelector<HTMLElement>('button[aria-label^="View options"]')?.getBoundingClientRect();
   const vm = current;
-  const items: { label: string; action: VisibilityCommand | "toggleHops" | "toggleZoomDetail" | "toggleFocus" | "togglePalette" | "toggleProperties"; checked?: boolean }[] = [
+  const items: { label: string; action: VisibilityCommand | "toggleHops" | "toggleSwimlanes" | "toggleZoomDetail" | "toggleFocus" | "togglePalette" | "toggleProperties"; checked?: boolean }[] = [
     { label: "Palette", action: "togglePalette", checked: !panels.hidden("palette") },
     { label: "Properties", action: "toggleProperties", checked: !panels.hidden("props") },
     { label: "Icons", action: "toggleIcons", checked: vm?.icons === true },
+    ...(vm?.kind === "actionFlow" ? [{ label: "Swimlanes", action: "toggleSwimlanes" as const, checked: vm.swimlanes === true }] : []),
     { label: "Line hops", action: "toggleHops", checked: hopsEnabled() },
     { label: "Less detail when zoomed out", action: "toggleZoomDetail", checked: renderer.zoomDetail },
     { label: "Focus on Selected Element", action: "toggleFocus", checked: renderer.focusSelected },
@@ -380,6 +381,7 @@ function viewMenu(bar: HTMLElement): void {
     if (a === "toggleZoomDetail") { setZoomDetail(!renderer.zoomDetail); return; }
     if (a === "toggleFocus") { setFocus(!renderer.focusSelected); return; }
     if (a === "toggleHops") { setHopsEnabled(!hopsEnabled()); vscode.setState({ ...vscode.getState(), hops: hopsEnabled() }); renderer.redraw(); return; }
+    if (a === "toggleSwimlanes") { sendEdit({ kind: "style", swimlanes: vm?.swimlanes !== true }); return; }
     post({ type: "nodeCommand", command: a, ids: [...renderer.ia.selection] });
   }, () => renderer.svg.focus({ preventScroll: true }));
 }

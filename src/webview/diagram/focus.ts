@@ -3,7 +3,7 @@
  * with their owners up to the frame; the rest is dimmed (CSS classes, never in the high contrast themes). Pure functions, no DOM.
  */
 import type { ViewModel } from "../../diagram/view-model.js";
-import { laneIdOf, planLanes } from "./swimlanes.js";
+import { laneIdOf, planLanes } from "../../diagram/lane-plan.js";
 
 export interface Kept { nodes: Set<string>; edges: Set<string>; lanes: Set<string>; /** Parents whose shared arrow head ends a kept line. */ heads: Set<string>; context: boolean }
 

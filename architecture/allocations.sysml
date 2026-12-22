@@ -602,6 +602,10 @@ package Allocations {
     allocation a_e_6wpgka5yztx6_8449bc24 {
         @Allocation { source = "e_6wpgka5yztx6"; target = "e_1dywg0a354g2"; targetPath = "src/webview/diagram/layout-groups.ts"; targetSymbol = "src/webview/diagram/layout-groups"; }
     }
+    allocation a_e_6wpgka5yztx6_983121b4 {
+        @Allocation { source = "e_6wpgka5yztx6"; target = "e_n41qnswtmchj"; targetPath = "src/diagram/lane-plan.ts"; targetSymbol = "src/diagram/lane-plan"; }
+        @Allocation { source = "e_6wpgka5yztx6"; target = "e_1jwy3aatta2a"; targetPath = "src/diagram/lanes.ts"; targetSymbol = "src/diagram/lanes"; }
+    }
     allocation a_e_6wpgka5yztx6_7200af24 {
         @Allocation { source = "e_6wpgka5yztx6"; target = "e_35f8zn06p8pk"; targetPath = "src/webview/diagram/geometry.ts"; targetSymbol = "src/webview/diagram/geometry"; }
     }
@@ -618,7 +622,7 @@ package Allocations {
         @Allocation { source = "e_6wpgka5yztx6"; target = "e_nhkh3wn98ky8"; targetPath = "src/webview/diagram/layout-score.ts"; targetSymbol = "src/webview/diagram/layout-score"; }
     }
     allocation a_e_6wpgka5yztx6_ded58fc8 {
-        @Allocation { source = "e_6wpgka5yztx6"; target = "e_wtvdge5vkz0b"; targetPath = "src/webview/diagram/layout-size.ts"; targetSymbol = "src/webview/diagram/layout-size"; }
+        @Allocation { source = "e_6wpgka5yztx6"; target = "e_fr5dhq4jzw74"; targetPath = "src/webview/diagram/layout-size.ts"; targetSymbol = "src/webview/diagram/layout-size"; }
     }
     allocation a_e_6x56nc4r7b5z_2f4fd6b2 {
         @Allocation { source = "e_6x56nc4r7b5z"; target = "e_ssy7jpvww6nr"; targetPath = "crates/sysml-core/src/tools/requirements_tools.rs"; targetSymbol = "crates::sysml-core::tools::requirements_tools::call"; }
@@ -669,7 +673,7 @@ package Allocations {
         @Allocation { source = "e_7b5e2gszdb23"; target = "e_02dsaec0zabr"; targetPath = "src/webview/requirements/doc-menu.ts"; targetSymbol = "src/webview/requirements/doc-menu"; }
     }
     allocation a_e_7b5e2gszdb23_0bf9b9b2 {
-        @Allocation { source = "e_7b5e2gszdb23"; target = "e_1bqvcy58atc6"; targetPath = "src/webview/requirements/focus.ts"; targetSymbol = "src/webview/requirements/focus"; }
+        @Allocation { source = "e_7b5e2gszdb23"; target = "e_11ztwy098322"; targetPath = "src/webview/requirements/focus.ts"; targetSymbol = "src/webview/requirements/focus"; }
     }
     allocation a_e_7b5e2gszdb23_ef8763de {
         @Allocation { source = "e_7b5e2gszdb23"; target = "e_anhepvaaxpz0"; targetPath = "src/webview/requirements/selection.ts"; targetSymbol = "src/webview/requirements/selection"; }
@@ -946,6 +950,9 @@ package Allocations {
     }
     allocation a_e_b0szwfzmncxs_ed1dd434 {
         @Allocation { source = "e_b0szwfzmncxs"; target = "e_gth4rraqk639"; targetPath = "src/client/server-index.ts"; targetSymbol = "src/client/server-index"; }
+    }
+    allocation a_e_b0szwfzmncxs_model_readers {
+        @Allocation { source = "e_b0szwfzmncxs"; target = "e_nr45vmj8ttyw"; targetPath = "src/client/model-readers.ts"; targetSymbol = "src/client/model-readers"; }
     }
     allocation a_e_b1fsxq7qzd9q_ee331058 {
         @Allocation { source = "e_b1fsxq7qzd9q"; target = "e_hnn10c9456z9"; targetPath = "scripts/gallery-add.ts"; targetSymbol = "scripts/gallery-add"; }
@@ -1395,7 +1402,7 @@ package Allocations {
         @Allocation { source = "e_hw5fvgxs5aae"; target = "e_rnzervqdjytf"; targetPath = "src/webview/diagram/crossings.ts"; targetSymbol = "src/webview/diagram/crossings"; }
     }
     allocation a_e_hw5fvgxs5aae_d9ab0bda {
-        @Allocation { source = "e_hw5fvgxs5aae"; target = "e_vg7fzv7a6h2v"; targetPath = "src/webview/diagram/channel-router.ts"; targetSymbol = "src/webview/diagram/channel-router"; }
+        @Allocation { source = "e_hw5fvgxs5aae"; target = "e_f6vd4q00qpt1"; targetPath = "src/webview/diagram/channel-router.ts"; targetSymbol = "src/webview/diagram/channel-router"; }
     }
     allocation a_e_hw5fvgxs5aae_d3261c78 {
         @Allocation { source = "e_hw5fvgxs5aae"; target = "e_vyt355ve1bre"; targetPath = "src/webview/diagram/loops.ts"; targetSymbol = "src/webview/diagram/loops"; }

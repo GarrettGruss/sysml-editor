@@ -142,8 +142,25 @@ export class VsCodeModelHost implements ModelHost {
   }
 
   /** Plans on the server, naming the version of every open document so a plan made against older text is rejected. */
-  serverPlan: ModelHost["serverPlan"] = async (intent, diagrams) =>
-    this.planner ? this.planner.plan(intent, diagrams) : { ok: false, reason: "The SysML server is not running, so nothing was changed." };
+  serverPlan: ModelHost["serverPlan"] = async (intent, diagrams, project) => {
+    if (!this.planner) return { ok: false, reason: "The SysML server is not running, so nothing was changed." };
+    return this.planner.plan(intent, project === undefined ? diagrams : [...diagrams, ...(await this.openDiagramFiles(diagrams))], project);
+  };
+
+  /**
+   * The diagrams that are open in an editor, as saved: the closed ones are already sent. With several projects a rename follows
+   * into those of this project and of its dependents by the plan (D247), and an open one takes the change in memory. It cannot
+   * find out by itself: a copy of the project still has an element of the old name.
+   */
+  private async openDiagramFiles(sent: readonly LoadedDiagram[]): Promise<LoadedDiagram[]> {
+    const out: LoadedDiagram[] = [];
+    for (const d of this.diagrams.openContents()) {
+      if (sent.some((s) => s.uri === d.uri)) continue;
+      const text = await this.savedText(d.uri);
+      if (text !== undefined) out.push({ uri: d.uri, text });
+    }
+    return out;
+  }
 
   serverPreview: ModelHost["serverPreview"] = async (params) => {
     if (!this.planner) throw new Error("The SysML server is not running.");
