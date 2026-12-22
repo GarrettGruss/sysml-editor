@@ -510,7 +510,14 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   const hullsAt = out.length;
   // Lanes stand under the nodes, but over the frame of a root drawn as a container.
   if (lanePlan?.frame === undefined) out += laneSvg;
-  for (const n of order) if (n.shape !== "port") { out += drawNode(n, abs.get(n.id)!, o, measure, selected.has(n.id)); if (n.id === lanePlan?.frame) out += laneSvg; }
+  // Where the nodes of each depth begin: an outline stands above the fill of every box its members lie in, and under the members.
+  const levelAt: number[] = [];
+  for (const n of order) {
+    if (n.shape === "port") continue;
+    while (levelAt.length <= d.get(n.id)!) levelAt.push(out.length);
+    out += drawNode(n, abs.get(n.id)!, o, measure, selected.has(n.id));
+    if (n.id === lanePlan?.frame) out += laneSvg;
+  }
   const parentIds = new Set(vm.nodes.map((n) => n.parent).filter((x): x is string => x !== undefined));
   const headerBand = (n: VmNode): Box => { const b = abs.get(n.id)!; return { x: b.x, y: b.y, w: b.w, h: Math.min(b.h, describeBox(n, measure, b.w).bodyTop) }; };
   const routes = new Map<string, Pt[]>();
@@ -968,14 +975,15 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     const containers = new Set(vm.nodes.map((n) => n.parent));
     const taken = [...order.map((n) => (containers.has(n.id) ? headerBand(n) : abs.get(n.id)!)), ...labels.values(), ...portLabels];
     const drawnRoutes = [...routes.values()];
-    let hullSvg = "";
+    const inserts = new Map<number, string>();
     for (const h of hulls) {
       const b = h.box, t = hullTitle(h, measure, { boxes: taken, routes: drawnRoutes });
       if (t) taken.push(t.box);
-      hullSvg += `<g data-group="${esc(h.id)}"${h.always ? "" : ' data-faint="true"'} pointer-events="none" role="img" aria-label="${esc(`group ${h.title}`)}"><rect x="${f(b.x)}" y="${f(b.y)}" width="${f(b.w)}" height="${f(b.h)}" rx="6" stroke-dasharray="6 4"${h.always ? "" : ' opacity="0.6"'}${paint(o, "none", "edge")}/>`
-        + (t ? text(o, t.x, t.y, t.text, "small", "subtext") : "") + "</g>";
+      const level = h.members.reduce((m, id) => Math.min(m, d.get(id) ?? m), Infinity), at = level > 0 ? (levelAt[level] ?? hullsAt) : hullsAt;
+      inserts.set(at, (inserts.get(at) ?? "") + `<g data-group="${esc(h.id)}"${h.always ? "" : ' data-faint="true"'} pointer-events="none" role="img" aria-label="${esc(`group ${h.title}`)}"><rect x="${f(b.x)}" y="${f(b.y)}" width="${f(b.w)}" height="${f(b.h)}" rx="6" stroke-dasharray="6 4"${h.always ? "" : ' opacity="0.6"'}${paint(o, "none", "edge")}/>`
+        + (t ? text(o, t.x, t.y, t.text, "small", "subtext") : "") + "</g>");
     }
-    out = out.slice(0, hullsAt) + hullSvg + out.slice(hullsAt);
+    for (const [at, svg] of [...inserts].sort((a, b) => b[0] - a[0])) out = out.slice(0, at) + svg + out.slice(at);
   }
   const shapes = [...abs.values(), ...lanes.map((l) => l.box), ...hulls.filter((h) => h.always).map((h) => h.box), ...labels.values(), ...portLabels, ...(seqCtx ? [{ x: seqCtx.x, y: seqCtx.y, w: seqCtx.w, h: seqCtx.h }] : [])];
   if (vm.legend) {

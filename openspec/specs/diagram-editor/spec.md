@@ -1274,3 +1274,10 @@ A state machine SHALL NOT list in the `transitions` compartment of a state the t
 #### Scenario: One transition not drawn
 - **WHEN** the line of one transition is not in the diagram
 - **THEN** the compartment lists that transition alone
+
+### Requirement: The outline of a group is seen inside a box
+The outline of a layout group that lies inside a box SHALL be drawn above the fill of the boxes its members lie in and below the members of the group and the lines, in the editor, in exports, in the Markdown preview and in the web viewer, in every theme. Hit test and selection of the outline SHALL stay as they are.
+
+#### Scenario: Group inside a part definition
+- **WHEN** an Interconnection view shows a part definition as a frame with two groups of parts inside it
+- **THEN** the dashed outline of each group is visible on the fill of the frame, and the parts stand above it

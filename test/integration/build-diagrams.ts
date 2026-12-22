@@ -198,6 +198,20 @@ export function buildDiagramsTests(c: Ctx): Test[] {
       assert.strictEqual(api.diagram.state(uri).dirty, false, "nothing is left unsaved");
     })],
 
+    ["Build: a file deleted while its editor is open is written again, and tools say nothing of it meanwhile", run(async () => {
+      await build();
+      const file = "tmp-build-ic.sysmld", uri = vscode.Uri.file(at(file));
+      await api.diagram.open(uri);
+      await c.eventually(async () => assert.ok(api.diagram.state(uri).doc), "it opens");
+      rmSync(at(file));
+      const r = await viaMcp(api, "sysml_read_diagram", { path: file });
+      assert.ok(r.isError && /No diagram file/.test(r.text), r.text);
+      const a = await build();
+      assert.strictEqual(a.ok, true, a.lines.join("\n"));
+      assert.match(a.summary, /1 created/);
+      assert.ok(existsSync(at(file)), "the file is back");
+    })],
+
     ["Build: `sysml diagrams build` in a shell reaches the open editor, prints the same short answer and exits 0", run(async () => {
       const out = await promisify(execFile)(exe, ["diagrams", "build", "--workspace", folder.fsPath]);
       const lines = out.stdout.trim().split("\n");
