@@ -35,6 +35,7 @@
         "code": { "type": "string", "minLength": 1 },
         "message": { "type": "string" },
         "elementId": { "$ref": "#/$defs/ElementId" },
+        "project": { "type": "string", "description": "Present only when the files named on the command line are in several projects: the project folder `file` is relative to." },
         "hint": { "type": "string", "description": "How to fix the problem; set by `check` and `apply`." }
       },
       "examples": [
@@ -228,6 +229,13 @@
         "filesWritten": { "type": "array", "description": "`apply` only.", "items": { "type": "string" } }
       },
       "examples": [{ "files": 3, "summary": { "errors": 0, "warnings": 1 }, "ids": { "kept": 40, "added": 6, "orphaned": 0, "probableRenames": [] } }]
+    },
+    "ProjectsResult": {
+      "description": "data of `check`, `validate`, `fmt` and `diagram check` when the current folder is in no project and the files named on the command line are in several: the command's own data once per project, with the project folder. With files of one project the data is the command's own.",
+      "type": "object",
+      "required": ["projects"],
+      "additionalProperties": false,
+      "properties": { "projects": { "type": "array", "items": { "type": "object", "required": ["project"], "properties": { "project": { "type": "string" } } } } }
     },
     "ApplyFailure": {
       "description": "data of `apply` when an operation failed (nothing was written, exit 1, also the `apply.failed` diagnostic), when the server refused the transaction (exit 1), or when writing or the work after it failed (exit 3, `error` set: `written` is true when some file may have been changed, then `filesWritten` lists them).",

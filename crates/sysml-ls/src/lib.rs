@@ -1199,6 +1199,7 @@ impl Server {
                     rel,
                     tree: engine.ws.tree(slot),
                     source: engine.text(k)?,
+                    broken: !engine.errors(k).is_empty(),
                 })
             })
             .collect();

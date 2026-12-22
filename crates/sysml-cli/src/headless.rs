@@ -7,7 +7,7 @@ use std::collections::{BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
 use sysml_core::edit::LoadedDiagram;
 use sysml_core::edit::{apply_edits, Plan, Project, SourceFile, TextEdit};
-use sysml_core::ids::{reconcile, Ambiguity, FileInput, Sidecar};
+use sysml_core::ids::{reconcile_broken, Ambiguity, FileInput, Sidecar};
 use sysml_core::model::ElementTree;
 use sysml_core::parser::{parse_with, Dialect};
 
@@ -282,6 +282,21 @@ fn now() -> u64 {
     sysml_core::ids::live::now_secs()
 }
 
+/// Save the sidecar when it changed. A project whose files all have syntax errors and that has no
+/// IDs yet gets no empty ID file.
+pub fn save_sidecar(root: &Path, sc: &Sidecar, broken: &[String]) -> Result<(), String> {
+    let path = Sidecar::path_for(root);
+    let same = match std::fs::read_to_string(&path) {
+        Ok(t) => t == sc.to_text(),
+        Err(_) => !path.exists() && !broken.is_empty() && sc.elements.is_empty(),
+    };
+    if same {
+        return Ok(());
+    }
+    sc.save(&path)
+        .map_err(|e| format!("{}: {e}", path.display()))
+}
+
 /// Load the workspace. `fresh` ignores the stored sidecar (all IDs minted again). With `write`
 /// the reconciled sidecar is saved when it changed.
 pub fn load(ws: &Path, fresh: bool, write: bool) -> Result<Headless, String> {
@@ -322,7 +337,7 @@ fn load_texts(
         };
         let dialect = Dialect::from_extension(p.extension().and_then(|e| e.to_str()).unwrap_or(""));
         let parsed = parse_with(&text, dialect);
-        if !parsed.errors.is_empty() || parsed.error_node_count() > 0 {
+        if !parsed.is_clean() {
             broken.push(rel(&root, p));
         }
         trees.push(ElementTree::build(&parsed.cst));
@@ -335,47 +350,30 @@ fn load_texts(
     let sc_path = Sidecar::path_for(&root);
     let (prev, _warnings) = Sidecar::load(&sc_path, &root)?;
     let basis = if fresh {
-        Sidecar::default()
+        // A file with syntax errors keeps its IDs also when the others get new ones.
+        let mut kept = Sidecar {
+            elements: prev.elements.clone(),
+            ..Default::default()
+        };
+        kept.elements.retain(|_, e| broken.contains(&e.file));
+        kept
     } else {
         basis.unwrap_or_else(|| prev.clone())
     };
-    // A file with syntax errors has a partial element tree: reconciling it would orphan its IDs.
-    // The files that parse are reconciled; the entries of the others stay as they are.
-    let mut basis = basis;
-    let mut kept_entries = Vec::new();
-    if !broken.is_empty() {
-        let ids: Vec<String> = basis
-            .elements
-            .iter()
-            .filter(|(_, e)| broken.contains(&e.file))
-            .map(|(id, _)| id.clone())
-            .collect();
-        for id in ids {
-            if let Some(e) = basis.elements.remove(&id) {
-                kept_entries.push((id, e));
-            }
-        }
-    }
     let inputs: Vec<FileInput> = files
         .iter()
         .zip(&trees)
-        .filter(|(f, _)| !broken.contains(&f.file))
         .map(|(f, t)| FileInput {
             file: &f.file,
             tree: t,
             source: &f.text,
         })
         .collect();
-    let mut r = reconcile(&basis, &inputs, now())?;
+    let is_broken: Vec<bool> = files.iter().map(|f| broken.contains(&f.file)).collect();
+    let r = reconcile_broken(&basis, &inputs, &is_broken, now())?;
     drop(inputs);
-    for (id, e) in kept_entries {
-        r.sidecar.tombstones.remove(&id);
-        r.sidecar.elements.insert(id, e);
-    }
-    if write && (!sc_path.exists() || r.sidecar.to_text() != prev.to_text()) {
-        r.sidecar
-            .save(&sc_path)
-            .map_err(|e| format!("{}: {e}", sc_path.display()))?;
+    if write {
+        save_sidecar(&root, &r.sidecar, &broken)?;
     }
     let mut diagrams = Vec::new();
     let mut dpaths = Vec::new();

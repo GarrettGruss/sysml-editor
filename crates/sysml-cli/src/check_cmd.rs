@@ -33,19 +33,6 @@ pub fn io_error(msg: String) -> Outcome {
     }
 }
 
-/// Save the reconciled sidecar when it changed. A file with syntax errors keeps its entries as
-/// they were (see `headless::load`), so the other files still get their IDs.
-pub fn save_sidecar_if_clean(h: &Headless) -> Result<(), String> {
-    let path = Sidecar::path_for(&h.root);
-    let same = std::fs::read_to_string(&path).is_ok_and(|t| t == h.sidecar.to_text());
-    if !same {
-        h.sidecar
-            .save(&path)
-            .map_err(|e| format!("{}: {e}", path.display()))?;
-    }
-    Ok(())
-}
-
 /// Problems (with probable renames) and the ID report of a loaded workspace.
 pub fn analyse(
     h: &Headless,
@@ -186,8 +173,10 @@ pub fn run(ws: &Path, files: &[PathBuf], dodaf: bool, strict: bool) -> Outcome {
                 .unwrap_or_else(|_| headless::rel(&h.root, &abs));
             if !h.project.docs.iter().any(|d| d.file == rel) {
                 return usage(format!(
-                    "{} is not a .sysml or .kerml file of the workspace.",
-                    f.display()
+                    "{} is not a .sysml or .kerml file of the project at {}.{}",
+                    f.display(),
+                    h.root.display(),
+                    crate::commands::project_hint(&abs, &h.root)
                 ));
             }
             v.push(rel);
@@ -204,7 +193,7 @@ pub fn run(ws: &Path, files: &[PathBuf], dodaf: bool, strict: bool) -> Outcome {
     problems.sort_by(|a, b| {
         (&a.file, a.line, a.column, &a.code).cmp(&(&b.file, b.line, b.column, &b.code))
     });
-    if let Err(e) = save_sidecar_if_clean(&h) {
+    if let Err(e) = headless::save_sidecar(&h.root, &h.sidecar, &h.broken) {
         return io_error(e);
     }
     let n = only.as_ref().map_or(h.project.docs.len(), Vec::len);

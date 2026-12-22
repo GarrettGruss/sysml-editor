@@ -64,7 +64,7 @@ pub(crate) mod text;
 mod use_case;
 mod variability;
 
-use crate::ids::{reconcile, FileInput, Sidecar};
+use crate::ids::{reconcile_broken, FileInput, Sidecar};
 use crate::lexer::{lex, Token};
 use crate::model::{Element, ElementId, ElementTree};
 use crate::parser::{parse_with, Dialect};
@@ -789,7 +789,8 @@ impl Project {
                 source: &d.text,
             })
             .collect();
-        let (ids, sidecar) = reconcile(prev, &inputs, 0)
+        let broken: Vec<bool> = docs.iter().map(|d| d.errors > 0).collect();
+        let (ids, sidecar) = reconcile_broken(prev, &inputs, &broken, 0)
             .map(|r| (r.ids, r.sidecar))
             .unwrap_or_default();
         drop(inputs);

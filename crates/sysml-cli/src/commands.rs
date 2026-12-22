@@ -789,42 +789,83 @@ fn file_command(cli: &Cli, ws: &Path, files: &[PathBuf]) -> Option<Outcome> {
     })
 }
 
-/// Files named on the command line that belong to a project below the project found from the
-/// current folder, grouped by that project (nearest `sysml.toml` above the file). `None` when
-/// every file belongs to `ws` or to no project, so the command works as before.
+/// The project of a file or folder named on the command line: the nearest `sysml.toml` above the
+/// file it stands for, else above the link. A file in a downloaded dependency (`.sysml/deps`) has
+/// none: it is not the user's to change.
+pub fn project_of(p: &Path) -> Option<PathBuf> {
+    let find = |p: &Path| {
+        let dir = if p.is_dir() { p } else { p.parent()? };
+        sysml_core::project::find_project_root(dir)
+    };
+    let real = crate::headless::canon(p).ok();
+    let link = p
+        .parent()
+        .and_then(|d| crate::headless::canon(d).ok())
+        .and_then(|d| Some(d.join(p.file_name()?)));
+    [real, link]
+        .into_iter()
+        .flatten()
+        .find_map(|p| find(&p))
+        .filter(|r| !r.components().any(|c| c.as_os_str() == ".sysml"))
+}
+
+/// The files named on the command line by project, when the current folder is in none (a manifest
+/// there, like `--project`, decides for all files). `None` when no file has a project, so the
+/// command works as before. Files without one stay with `ws`.
 fn by_project(ws: &Path, files: &[PathBuf]) -> Option<Vec<(PathBuf, Vec<PathBuf>)>> {
-    let ws_c = std::fs::canonicalize(ws).ok()?;
+    let here = crate::headless::canon(ws).ok()?;
+    if here.join(sysml_core::manifest::MANIFEST_FILE).is_file() {
+        return None;
+    }
     let mut groups: Vec<(PathBuf, Vec<PathBuf>)> = Vec::new();
-    let mut nested = false;
+    let mut found = false;
     for f in files {
-        let abs = if f.is_absolute() {
-            f.clone()
-        } else {
-            ws_c.join(f)
-        };
-        let dir = abs.parent().and_then(|d| std::fs::canonicalize(d).ok());
-        let root = dir
-            .and_then(|d| sysml_core::project::find_project_root(&d))
-            .filter(|r| *r != ws_c && r.starts_with(&ws_c));
-        nested |= root.is_some();
-        let key = root.unwrap_or_else(|| ws.to_path_buf());
+        let abs = here.join(f);
+        let root = project_of(&abs);
+        found |= root.is_some();
+        let key = root.unwrap_or_else(|| here.clone());
         match groups.iter_mut().find(|g| g.0 == key) {
             Some(g) => g.1.push(abs),
             None => groups.push((key, vec![abs])),
         }
     }
-    nested.then_some(groups)
+    found.then_some(groups)
+}
+
+/// For a file that is not handled: its project and the option that takes it.
+pub fn project_hint(p: &Path, root: &Path) -> String {
+    match project_of(p) {
+        Some(r) if r != root => format!(
+            " It belongs to the project at {}: use `--project {}`.",
+            r.display(),
+            if r.to_string_lossy().contains(' ') {
+                format!("\"{}\"", r.display())
+            } else {
+                r.display().to_string()
+            }
+        ),
+        _ => String::new(),
+    }
 }
 
 /// One run per project; one summary per project when there are several.
 fn run_grouped(cli: &Cli, groups: Vec<(PathBuf, Vec<PathBuf>)>) -> Outcome {
+    // `fmt` writes nothing when one of the files is refused, whatever project it is in.
+    if matches!(cli.command, Command::Fmt { .. }) {
+        for (root, files) in &groups {
+            if let Err(o) = crate::fmt_cmd::select(root, files) {
+                return o;
+            }
+        }
+    }
+    let one = groups.len() == 1;
     let mut outs = Vec::new();
     for (root, files) in groups {
         let o = file_command(cli, &root, &files)
             .unwrap_or_else(|| io_error("not a file command".into()));
         outs.push((root, o));
     }
-    if outs.len() == 1 {
+    if one {
         return outs.remove(0).1;
     }
     let mut exit = 0;
@@ -835,7 +876,11 @@ fn run_grouped(cli: &Cli, groups: Vec<(PathBuf, Vec<PathBuf>)>) -> Outcome {
     for (root, o) in outs {
         exit = exit.max(o.exit);
         text.push(format!("project {}:\n{}", root.display(), o.text));
-        diagnostics.extend(o.diagnostics);
+        // File names are relative to their project, so each says which one.
+        diagnostics.extend(o.diagnostics.into_iter().map(|mut d| {
+            d["project"] = json!(root.to_string_lossy());
+            d
+        }));
         if let Some(e) = o.error {
             errors.push(format!("{}: {e}", root.display()));
         }

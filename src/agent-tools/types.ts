@@ -59,6 +59,8 @@ export interface BuildReport {
   path: string;
   nodes: number;
   crossings: number;
+  /** `crossings` was counted on the lines as drawn, not on the saved routes. */
+  drawn?: boolean;
   done: string;
   problems: { code: string; message: string }[];
   warnings: { code: string; message: string }[];

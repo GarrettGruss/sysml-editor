@@ -133,21 +133,14 @@ fn run_stdin(ws: &Path, json_out: bool) -> Outcome {
     }
 }
 
-pub fn run(ws: &Path, paths: &[PathBuf], check: bool, stdin: bool, json_out: bool) -> Outcome {
-    if stdin {
-        if !paths.is_empty() {
-            return usage("--stdin takes no path.".into());
-        }
-        return run_stdin(ws, json_out);
-    }
-    let root = match headless::canon(ws) {
-        Ok(r) => r,
-        Err(e) => return io_error(format!("{}: {e}", ws.display())),
-    };
-    let Own { files: own, format } = match own_files(&root) {
-        Ok(o) => o,
-        Err(e) => return io_error(e),
-    };
+/// The project root (canonical), the files a run on `paths` formats, and the `[format]` table; a
+/// path that is not the project's own is refused.
+pub fn select(
+    ws: &Path,
+    paths: &[PathBuf],
+) -> Result<(PathBuf, Vec<PathBuf>, FormatConfig), Outcome> {
+    let root = headless::canon(ws).map_err(|e| io_error(format!("{}: {e}", ws.display())))?;
+    let Own { files: own, format } = own_files(&root).map_err(io_error)?;
     let mut list: Vec<PathBuf> = Vec::new();
     if paths.is_empty() {
         list = own.into_iter().map(|(p, _)| p).collect();
@@ -159,7 +152,7 @@ pub fn run(ws: &Path, paths: &[PathBuf], check: bool, stdin: bool, json_out: boo
                 ws.join(p)
             };
             let Ok(c) = headless::canon(&abs) else {
-                return usage(format!("{} does not exist.", p.display()));
+                return Err(usage(format!("{} does not exist.", p.display())));
             };
             if c.is_dir() && c.starts_with(&root) {
                 list.extend(
@@ -170,16 +163,31 @@ pub fn run(ws: &Path, paths: &[PathBuf], check: bool, stdin: bool, json_out: boo
             } else if let Some((f, _)) = own.iter().find(|(_, f)| *f == c) {
                 list.push(f.clone());
             } else {
-                return usage(format!(
-                    "{} is not one of the own files of the project at {} (outside it, in a dependency or another project, or left out by [scope]). Nothing was formatted.",
+                return Err(usage(format!(
+                    "{} is not one of the own files of the project at {} (outside it, in a dependency or another project, or left out by [scope]). Nothing was formatted.{}",
                     p.display(),
-                    root.display()
-                ));
+                    root.display(),
+                    crate::commands::project_hint(&c, &root)
+                )));
             }
         }
         list.sort();
         list.dedup();
     }
+    Ok((root, list, format))
+}
+
+pub fn run(ws: &Path, paths: &[PathBuf], check: bool, stdin: bool, json_out: bool) -> Outcome {
+    if stdin {
+        if !paths.is_empty() {
+            return usage("--stdin takes no path.".into());
+        }
+        return run_stdin(ws, json_out);
+    }
+    let (root, list, format) = match select(ws, paths) {
+        Ok(s) => s,
+        Err(o) => return o,
+    };
     let opts = FormatOptions::from_config(&format);
     let mut changed: Vec<Changed> = Vec::new();
     let mut skipped: Vec<(String, String)> = Vec::new();
@@ -307,7 +315,11 @@ type Written = (Vec<Changed>, Vec<(String, String)>);
 fn write_with_ids(root: &Path, changed: Vec<Changed>) -> Result<Written, String> {
     let sc_path = Sidecar::path_for(root);
     let save = |t: &mut IdTable| {
-        t.save(&sc_path, now_secs(), true)
+        let sc = t.settled(now_secs());
+        if std::fs::read_to_string(&sc_path).is_ok_and(|text| text == sc.to_text()) {
+            return Ok(());
+        }
+        sc.save(&sc_path)
             .map_err(|e| format!("{}: {e}", sc_path.display()))
     };
     let mut table = None;
@@ -349,29 +361,29 @@ fn write_with_ids(root: &Path, changed: Vec<Changed>) -> Result<Written, String>
     Ok((written, failed))
 }
 
-/// Reconcile the files (relative path, dialect, text) that parse; one with a syntax error keeps
-/// its entries as they are.
+/// Reconcile the files (relative path, dialect, text); one with a syntax error keeps its entries
+/// as they are.
 fn reconcile(
     t: &mut IdTable,
     files: &[(String, Dialect, String)],
     stale: &[String],
 ) -> Result<(), String> {
-    let trees: Vec<(&String, &String, ElementTree)> = files
+    let trees: Vec<(&String, &String, ElementTree, bool)> = files
         .iter()
-        .filter_map(|(rel, dialect, text)| {
+        .map(|(rel, dialect, text)| {
             let parse = parse_with(text, *dialect);
-            parse
-                .is_clean()
-                .then(|| (rel, text, ElementTree::build(&parse.cst)))
+            let broken = !parse.is_clean();
+            (rel, text, ElementTree::build(&parse.cst), broken)
         })
         .collect();
     let inputs: Vec<Input> = trees
         .iter()
-        .map(|(rel, source, tree)| Input {
+        .map(|(rel, source, tree, broken)| Input {
             key: rel,
             rel,
             tree,
             source,
+            broken: *broken,
         })
         .collect();
     t.update(&inputs, &[], stale, now_secs())

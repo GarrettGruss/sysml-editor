@@ -5,7 +5,6 @@ use crate::envelope::{EXIT_FINDINGS, EXIT_IO, EXIT_OK};
 use crate::headless;
 use serde_json::{json, Value};
 use std::path::Path;
-use sysml_core::ids::Sidecar;
 
 fn io(msg: String) -> Outcome {
     Outcome {
@@ -52,9 +51,8 @@ pub fn run(ws: &Path, check: bool, rebuild: bool) -> Outcome {
         }
     }
     if !check {
-        let path = Sidecar::path_for(&h.root);
-        if let Err(e) = h.sidecar.save(&path) {
-            return io(format!("{}: {e}", path.display()));
+        if let Err(e) = headless::save_sidecar(&h.root, &h.sidecar, &h.broken) {
+            return io(e);
         }
     }
     let mut text = format!(

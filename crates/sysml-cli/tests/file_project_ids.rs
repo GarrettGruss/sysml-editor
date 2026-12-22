@@ -103,3 +103,117 @@ fn syntax_error_leaves_only_that_file_as_it_is() {
     );
     assert!(after.contains("logical/c.sysml"), "{after}");
 }
+
+fn err(dir: &Path, args: &[&str]) -> (i32, String) {
+    let out = Command::cargo_bin("sysml")
+        .unwrap()
+        .current_dir(dir)
+        .args(args)
+        .output()
+        .unwrap();
+    (
+        out.status.code().unwrap(),
+        String::from_utf8_lossy(&out.stderr).into_owned(),
+    )
+}
+
+#[test]
+fn a_refused_file_names_its_project_and_nothing_is_written() {
+    let r = repo("hint");
+    let other = r.join("other").canonicalize().unwrap();
+    // The project of the current folder decides, like `--project`.
+    for cmd in ["fmt", "check"] {
+        let (code, e) = err(&r.join("arch"), &[cmd, "../other/b.sysml"]);
+        assert_eq!(code, 2, "{e}");
+        let option = format!("--project {}", other.display());
+        assert!(cfg!(windows) || e.contains(&option), "{e}");
+    }
+    // One refused file stops the run for the files of every project.
+    std::fs::write(r.join("arch/notes.md"), "x").unwrap();
+    let (code, _) = err(&r, &["fmt", "other/b.sysml", "arch/notes.md"]);
+    assert_eq!(code, 2);
+    assert!(std::fs::read_to_string(r.join("other/b.sysml"))
+        .unwrap()
+        .contains("package   B"));
+}
+
+#[test]
+fn a_downloaded_dependency_is_not_a_project_of_its_own() {
+    let r = repo("deps");
+    let dep = r.join("arch/.sysml/deps/lib");
+    std::fs::create_dir_all(&dep).unwrap();
+    std::fs::copy(r.join("other/sysml.toml"), dep.join("sysml.toml")).unwrap();
+    std::fs::write(dep.join("l.sysml"), "package   L {part def Y;}\n").unwrap();
+    for cmd in ["fmt", "check"] {
+        let (code, e) = err(&r, &[cmd, "arch/.sysml/deps/lib/l.sysml"]);
+        assert_eq!(code, 2, "{e}");
+    }
+    assert!(!dep.join(".sysml").exists());
+    assert!(std::fs::read_to_string(dep.join("l.sysml"))
+        .unwrap()
+        .contains("package   L"));
+}
+
+#[test]
+fn from_a_folder_outside_with_an_absolute_path_and_exit_codes_over_projects() {
+    let r = repo("abs");
+    let elsewhere = r.join("elsewhere");
+    std::fs::create_dir_all(&elsewhere).unwrap();
+    let a = r.join("arch/logical/a.sysml");
+    let b = r.join("other/b.sysml");
+    let (a, b) = (a.to_str().unwrap(), b.to_str().unwrap());
+    assert_eq!(sysml(&elsewhere, &["fmt", a]).0, 0);
+    let (code, out) = sysml(&elsewhere, &["fmt", "--check", a, b]);
+    assert_eq!(code, 1, "{out}");
+    assert!(out.find("arch").unwrap() < out.find("other").unwrap());
+    let (_, out) = sysml(&elsewhere, &["check", a, b, "--format", "json"]);
+    let v: Value = serde_json::from_str(&out).unwrap();
+    assert!(v["diagnostics"][0]["project"].is_string(), "{out}");
+    assert!(!elsewhere.join(".sysml").exists());
+}
+
+#[test]
+fn apply_and_fmt_keep_the_entries_of_a_broken_file() {
+    let r = repo("apply").join("arch");
+    std::fs::write(r.join("z.sysml"), "package Q { part def Z { part y; } }\n").unwrap();
+    sysml(&r, &["check"]);
+    let entries = || -> Vec<String> {
+        std::fs::read_to_string(r.join(".sysml/ids.json"))
+            .unwrap()
+            .lines()
+            .filter(|l| l.contains("z.sysml"))
+            .map(|l| l.trim_end_matches(',').to_string())
+            .collect()
+    };
+    let before = entries();
+    std::fs::write(r.join("z.sysml"), "package Q { part (def Z { part y; } }\n").unwrap();
+    std::fs::write(
+        r.join("ops.json"),
+        r#"[{"tool":"sysml_create_element","args":{"owner":"A","kind":"part def","name":"N"}}]"#,
+    )
+    .unwrap();
+    let (_, out) = sysml(&r, &["apply", "--ops", "ops.json"]);
+    assert!(out.contains("N") || out.contains("ids:"), "{out}");
+    assert!(
+        std::fs::read_to_string(r.join("logical/a.sysml"))
+            .unwrap()
+            .contains("part def N"),
+        "{out}"
+    );
+    assert_eq!(entries(), before);
+    sysml(&r, &["fmt", "logical/a.sysml"]);
+    assert_eq!(entries(), before);
+    sysml(&r, &["index", "--rebuild-ids"]);
+    assert_eq!(entries(), before);
+}
+
+#[test]
+fn a_new_project_with_only_a_broken_file_gets_no_id_file() {
+    let r = repo("lone");
+    let a = r.join("arch");
+    std::fs::write(a.join("logical/a.sysml"), "package A { part def\n").unwrap();
+    for cmd in ["check", "index"] {
+        sysml(&a, &[cmd]);
+        assert!(!a.join(".sysml/ids.json").exists(), "{cmd}");
+    }
+}

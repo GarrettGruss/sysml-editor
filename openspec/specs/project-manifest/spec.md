@@ -101,7 +101,7 @@ With `--locked`, `sysml lock` and `sysml sync` SHALL fail with `lock-stale` if t
 - **THEN** both appear nested with name and version
 
 ### Requirement: Project selection in the CLI
-Commands SHALL find the nearest `sysml.toml` upward from the current directory. `--project DIR` SHALL start the search at DIR; `--workspace DIR` SHALL be kept as an alias of `--project`. `--no-project` SHALL ignore manifests. A file named on the command line of `check`, `validate`, `fmt` or `diagram check` that belongs to a project below that one SHALL be handled in its own project (nearest `sysml.toml` above the file), grouped by project with one summary each; `--project` and `--no-project` keep the one project.
+Commands SHALL find the nearest `sysml.toml` upward from the current directory. `--project DIR` SHALL start the search at DIR; `--workspace DIR` SHALL be kept as an alias of `--project`. `--no-project` SHALL ignore manifests. When none of these gives a project, a file named on the command line of `check`, `validate`, `fmt` or `diagram check` SHALL be handled in its own project (nearest `sysml.toml` above the file), files of several projects grouped with one summary each. A file `check` or `fmt` cannot handle SHALL be refused with a message that names its project and `--project`.
 
 #### Scenario: From a subfolder
 - **WHEN** a command runs in a subfolder of a project

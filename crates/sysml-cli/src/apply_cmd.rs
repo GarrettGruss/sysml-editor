@@ -245,7 +245,7 @@ fn headless_run(ws: &Path, list: &[sysml_core::apply::Op]) -> Outcome {
         Err(e) => return after_write(e, true, &written),
     };
     let (problems, ids) = check_cmd::analyse(&after, &prev, None, false, false);
-    if let Err(e) = check_cmd::save_sidecar_if_clean(&after) {
+    if let Err(e) = headless::save_sidecar(&after.root, &after.sidecar, &after.broken) {
         return after_write(e, true, &written);
     }
     success(
