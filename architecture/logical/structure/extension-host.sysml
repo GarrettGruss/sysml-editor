@@ -200,6 +200,8 @@ package ExtensionHostStructure {
         perform action initialiseProjectCommand : Server::InitialiseProjectCommand;
         perform action answerServerRequest : Server::AnswerServerRequest;
         perform action sendToolCallToServer : Server::SendToolCallToServer;
+        perform action relayEditorText : Server::RelayEditorText;
+        perform action forwardEditorRequests : Server::ForwardEditorRequests;
         perform action chooseProjectForCall : Server::ChooseProjectForCall;
     }
 
@@ -232,6 +234,7 @@ package ExtensionHostStructure {
         perform action requestEditPlan : Requests::RequestEditPlan;
         perform action saveRenamedFiles : Requests::SaveRenamedFiles;
         perform action formatProjectCommand : Requests::FormatProjectCommand;
+        perform action applyFormatEdits : Requests::ApplyFormatEdits;
         perform action listUnformattedFiles : Requests::ListUnformattedFiles;
         perform action syncOpenDocuments : Requests::SyncOpenDocuments;
         perform action notifyDiskChange : Requests::NotifyDiskChange;
@@ -520,6 +523,7 @@ package ExtensionHostStructure {
         perform action publishRequirementsState : Editor::PublishRequirementsState;
         perform action guardRequirementsMessage : Editor::GuardRequirementsMessage;
         perform action applyRequirementIntent : Editor::ApplyRequirementIntent;
+        perform action askForTraceTarget : Editor::AskForTraceTarget;
         perform action exportRequirementsMarkdown : Editor::ExportRequirementsMarkdown;
         perform action exportVerificationMatrix : Editor::ExportVerificationMatrix;
         perform action copyDocumentAnnotations : Editor::CopyDocumentAnnotations;

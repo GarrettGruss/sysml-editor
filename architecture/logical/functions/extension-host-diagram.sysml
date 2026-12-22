@@ -98,8 +98,17 @@ package FnExtensionHostDiagram {
             @Code { glob = "src/diagram/naming.ts"; }
         }
         #SystemFunction action def SaveDiagram {
-            doc /* Save the layout and style of a diagram atomically on request; a diagram from New Diagram gets its file at the first save. */
+            doc /* Save the layout and style of a diagram on request: read the file on disk, refuse a diagram that does not parse, write the file in one piece when it is as the editor last saw it, and leave a changed file to the question of what to do. */
             @Code { glob = "src/diagram/diagram-editor.ts"; place = "async saveCustomDocument("; }
+            in item diagramSnapshot : DiagramSnapshot;
+        }
+        #SystemFunction action def ChooseOnSaveConflict {
+            doc /* Ask what to do when the file changed on disk since the diagram was opened or last saved: Overwrite the file with this diagram, Revert to the file on disk and drop the unsaved changes, or dismiss the question, which cancels the save and keeps the changes. */
+            @Code { glob = "src/diagram/diagram-editor.ts"; place = "Revert to file on disk"; }
+            in item diagramSnapshot : DiagramSnapshot;
+        }
+        #SystemFunction action def SaveNewDiagram {
+            doc /* Give a diagram from New Diagram its file at the first save: ask for another name when a file of that name exists, never replace a file made by something else in the meantime, and open the diagram under its new name. */
             @Code { glob = "src/diagram/diagram-editor.ts"; place = "private async saveNew("; }
             in item diagramSnapshot : DiagramSnapshot;
         }

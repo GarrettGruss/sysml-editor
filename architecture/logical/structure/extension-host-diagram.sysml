@@ -147,6 +147,8 @@ package ExtensionHostDiagramStructure {
         perform action relinkUnresolvedEntry : DiagramEditing::RelinkUnresolvedEntry;
         perform action nameNewElement : DiagramEditing::NameNewElement;
         perform action saveDiagram : DiagramEditing::SaveDiagram;
+        perform action chooseOnSaveConflict : DiagramEditing::ChooseOnSaveConflict;
+        perform action saveNewDiagram : DiagramEditing::SaveNewDiagram;
         perform action revertDiagram : DiagramEditing::RevertDiagram;
         perform action backUpDiagram : DiagramEditing::BackUpDiagram;
         perform action recordDiagramUndoStep : DiagramEditing::RecordDiagramUndoStep;

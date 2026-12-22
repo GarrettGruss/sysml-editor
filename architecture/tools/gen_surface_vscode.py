@@ -110,8 +110,8 @@ ve=[]
 for v in views:
     fns,files=VF[v['id']]
     ve.append(Entry(v['id'],'VsCodeView',f"The {v['name']} view in the SysML activity bar.",dict(name=v['name'],type=v.get('type','tree'),container='sysml',initialSize=v.get('initialSize',''),condition=v.get('when','always')),pick(v['id'],fns,files,PROBLEMS)))
-for c in vc: ve.append(Entry(c['id'],'VsCodeView',f"The {c['title']} activity bar container that holds the views.",dict(name=c['title'],type='activity bar container',container='activity bar',initialSize='',condition='always'),pick(c['id'],['DeclareContributions'],['package.json'],PROBLEMS)))
-for w in C['viewsWelcome']: ve.append(Entry('viewsWelcome '+w['view'],'VsCodeView',f"The text shown in the {w['view']} view when {w['when']}.",dict(name=w['view'],type='welcome text',container='sysml',initialSize='',condition=w['when']),pick('viewsWelcome',['DeclareContributions'],['package.json'],PROBLEMS)))
+for c in vc: ve.append(Entry(c['id'],'VsCodeView',f"The {c['title']} activity bar container that holds the views.",dict(name=c['title'],type='activity bar container',container='activity bar',initialSize='',condition='always'),pick(c['id'],['DeclareContributions'],['package.json','src/extension.ts'],PROBLEMS)))
+for w in C['viewsWelcome']: ve.append(Entry('viewsWelcome '+w['view'],'VsCodeView',f"The text shown in the {w['view']} view when {w['when']}.",dict(name=w['view'],type='welcome text',container='sysml',initialSize='',condition=w['when']),pick('viewsWelcome',['DeclareContributions'],['package.json','src/extension.ts'],PROBLEMS)))
 cs.append(Container('VsCodeViews','The views of the SysML activity bar, the container that holds them and the text of an empty view.','vscode',ve))
 ed=[]
 for e in C['customEditors']: ed.append(Entry(e['viewType'],'VsCodeEditor',f"The {e['displayName']} editor opens {', '.join(s['filenamePattern'] for s in e['selector'])} files.",dict(displayName=e['displayName'],selector=', '.join(s['filenamePattern'] for s in e['selector']),priority=e['priority']),pick(e['viewType'],['OpenDiagramEditor'],[D+'diagram-editor.ts'],PROBLEMS)))
@@ -127,7 +127,7 @@ for (loc,g),items in mg.items():
     cmdl='; '.join(f"{it['command']}" + (f" when {it['when']}" if it.get('when') else '') + (f" [{it['group'].split('@')[1]}]" if '@' in it.get('group','') else '') for it in items)
     cond=sorted({it.get('when','always') for it in items})
     nm=f"{loc} {g}"
-    mge.append(Entry(nm,'VsCodeMenuGroup',f"The {g} group of the {loc} menu, with {len(items)} commands.",dict(location=loc,group=g,count=str(len(items)),commands=cmdl,conditions=' | '.join(cond)[:900]),pick(nm,['DeclareContributions'],['package.json'],PROBLEMS)))
+    mge.append(Entry(nm,'VsCodeMenuGroup',f"The {g} group of the {loc} menu, with {len(items)} commands.",dict(location=loc,group=g,count=str(len(items)),commands=cmdl,conditions=' | '.join(cond)[:900]),pick(nm,['DeclareContributions'],['package.json','src/extension.ts'],PROBLEMS)))
 for i in range(0,len(mge),20): cs.append(Container('VsCodeMenuGroups' if len(mge)<=20 else f'VsCodeMenuGroups{i//20+1}','The menu groups the extension adds to VS Code menus, with their commands and conditions.','vscode',mge[i:i+20]))
 # keybindings
 kb=[]
@@ -136,20 +136,20 @@ for k in keys:
 cs.append(Container('VsCodeKeybindings','The keyboard shortcuts of the extension.','vscode',kb))
 # languages, grammars, walkthroughs, other contributions
 lg=[]
-for l in C['languages']: lg.append(Entry('language '+l['id'],'VsCodeLanguage',f"The {l['aliases'][0]} language for {', '.join(l['extensions'])} files.",dict(id=l['id'],aliases=', '.join(l['aliases']),extensions=', '.join(l['extensions']),configuration=l['configuration']),pick(l['id'],['HighlightSyntax','DeclareContributions'],['package.json'],PROBLEMS)))
-for g in C['grammars']: lg.append(Entry('grammar '+g['scopeName'],'VsCodeLanguage',f"The TextMate grammar that colours {g['language']} text.",dict(id=g['language'],aliases=g['scopeName'],extensions='',configuration=g['path']),pick(g['scopeName'],['HighlightSyntax','DeclareContributions'],['package.json'],PROBLEMS)))
+for l in C['languages']: lg.append(Entry('language '+l['id'],'VsCodeLanguage',f"The {l['aliases'][0]} language for {', '.join(l['extensions'])} files.",dict(id=l['id'],aliases=', '.join(l['aliases']),extensions=', '.join(l['extensions']),configuration=l['configuration']),pick(l['id'],['HighlightSyntax','DeclareContributions'],['package.json','src/extension.ts'],PROBLEMS)))
+for g in C['grammars']: lg.append(Entry('grammar '+g['scopeName'],'VsCodeLanguage',f"The TextMate grammar that colours {g['language']} text.",dict(id=g['language'],aliases=g['scopeName'],extensions='',configuration=g['path']),pick(g['scopeName'],['HighlightSyntax','DeclareContributions'],['package.json','src/extension.ts'],PROBLEMS)))
 cs.append(Container('VsCodeLanguages','The languages and syntax grammars of the extension.','vscode',lg))
 wk=[]
 for w in C['walkthroughs']:
-    wk.append(Entry(w['id'],'VsCodeWalkthrough',w['description'],dict(title=w['title'],steps='; '.join(f"{s['id']}: {s['title']}" for s in w['steps']),stepCount=str(len(w['steps']))),pick(w['id'],['OfferWalkthroughs','DeclareContributions'],['package.json','media/walkthroughs/model-tree.md'],PROBLEMS)))
+    wk.append(Entry(w['id'],'VsCodeWalkthrough',w['description'],dict(title=w['title'],steps='; '.join(f"{s['id']}: {s['title']}" for s in w['steps']),stepCount=str(len(w['steps']))),pick(w['id'],['OfferWalkthroughs','DeclareContributions'],['package.json','src/extension.ts','media/walkthroughs/model-tree.md'],PROBLEMS)))
 cs.append(Container('VsCodeWalkthroughs','The guided walkthroughs of the Get Started page.','vscode',wk))
 oth=[]
 mlt=C['languageModelTools']
-oth.append(Entry('languageModelTools',  'VsCodeContribution','The agent tools offered to VS Code language model chat; they are the tools of the MCP surface.',dict(count=str(len(mlt)),names=', '.join(t['name'] for t in mlt),detail='each has a name, a model description, an input schema and a condition on sysml.agent.channels'),pick('languageModelTools',['ServeLanguageModelTools','DeclareContributions'],['src/agent-integration.ts','package.json'],PROBLEMS)))
+oth.append(Entry('languageModelTools',  'VsCodeContribution','The agent tools offered to VS Code language model chat; they are the tools of the MCP surface.',dict(count=str(len(mlt)),names=', '.join(t['name'] for t in mlt),detail='each has a name, a model description, an input schema and a condition on sysml.agent.channels'),pick('languageModelTools',['ServeLanguageModelTools','DeclareContributions'],['src/agent-integration.ts','package.json','src/extension.ts'],PROBLEMS)))
 for m in C['mcpServerDefinitionProviders']: oth.append(Entry('mcpServerDefinitionProviders '+m['id'],'VsCodeContribution',f"Lets VS Code find the SysML Editor MCP server ({m['label']}).",dict(count='1',names=m['id'],detail=m['label']),pick(m['id'],['RegisterHostedMcpServer'],['src/agent-integration.ts'],PROBLEMS)))
 oth.append(Entry('markdown preview','VsCodeContribution','Adds linked diagrams to the built-in Markdown preview.',dict(count='3',names='markdown.markdownItPlugins; markdown.previewScripts; markdown.previewStyles',detail=js({'scripts':C['markdown.previewScripts'],'styles':C['markdown.previewStyles']})),pick('markdown preview',['MarkLinkedDiagrams','DeclareContributions'],['src/markdown/plugin.ts'],PROBLEMS)))
-oth.append(Entry('configurationDefaults','VsCodeContribution','Turns on semantic highlighting for SysML and KerML text.',dict(count=str(len(C['configurationDefaults'])),names=', '.join(C['configurationDefaults']),detail=js(C['configurationDefaults'])),pick('configurationDefaults',['HighlightSyntax','DeclareContributions'],['package.json'],PROBLEMS)))
-oth.append(Entry('activationEvents','VsCodeContribution','The events that start the extension.',dict(count=str(len(pkg['activationEvents'])),names='; '.join(pkg['activationEvents']),detail=''),pick('activationEvents',['DeclareContributions'],['package.json'],PROBLEMS)))
+oth.append(Entry('configurationDefaults','VsCodeContribution','Turns on semantic highlighting for SysML and KerML text.',dict(count=str(len(C['configurationDefaults'])),names=', '.join(C['configurationDefaults']),detail=js(C['configurationDefaults'])),pick('configurationDefaults',['HighlightSyntax','DeclareContributions'],['package.json','src/extension.ts'],PROBLEMS)))
+oth.append(Entry('activationEvents','VsCodeContribution','The events that start the extension.',dict(count=str(len(pkg['activationEvents'])),names='; '.join(pkg['activationEvents']),detail=''),pick('activationEvents',['DeclareContributions'],['package.json','src/extension.ts'],PROBLEMS)))
 cs.append(Container('VsCodeOtherContributions','The contribution points that are not commands, settings, views or menus.','vscode',oth))
 rec=[('VsCodeCommand','A command of the extension: its id, title and where VS Code offers it.',['title','category','enablement','menus','keybinding']),
  ('VsCodeSetting','A setting of the extension: its key, type and default.',['type','defaultValue']),

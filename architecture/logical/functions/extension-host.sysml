@@ -126,6 +126,18 @@ package FnExtensionHost {
             in item toolCall : ToolCall;
             out item toolResult : ToolResult;
         }
+        #SystemFunction action def RelayEditorText {
+            doc /* Send the opened, changed, saved and closed text of .sysml and .kerml documents, and the events of the file watcher, to the server as they happen, so that the server holds what the editor shows, saved or not. */
+            @Code { glob = "src/client/index.ts"; place = "synchronize"; }
+            out item lspMessage : LspMessage;
+        }
+        #SystemFunction action def ForwardEditorRequests {
+            doc /* Pass the requests of VS Code (hover, completion, definition, references, rename, formatting, symbols, colours, inlay hints) to the server and bring its answers and the problems it publishes back, which VS Code shows; a rename answer goes through the saving of the renamed files. */
+            @Code { glob = "src/client/index.ts"; place = "documentSelector"; }
+            @Code { glob = "src/client/index.ts"; place = "provideRenameEdits"; }
+            out item lspMessage : LspMessage;
+            in item lspReply : LspReply;
+        }
         #SystemFunction action def SendToolCallToServer {
             doc /* Send an agent tool call to the server as a sysml/tool request over the language client, with the trust of the workspace and the text of unsaved diagrams, and bring back its result and plan. */
             @Code { glob = "src/client/index.ts"; }
@@ -181,6 +193,11 @@ package FnExtensionHost {
             doc /* Format every own file of the project with the edits that the server computes from the open text (SysML: Format Project). */
             @Code { glob = "src/client/format-host.ts"; }
             @Code { glob = "src/client/format-commands.ts"; }
+        }
+        #SystemFunction action def ApplyFormatEdits {
+            doc /* Apply the format edits of all files of the project as one undo step, save the files that had no unsaved edits before, leave the others unsaved, skip read-only files and files that changed while formatting, and tell how many files changed, were already formatted or were skipped. */
+            @Code { glob = "src/client/format-commands.ts"; }
+            @Code { glob = "src/client/format-host.ts"; }
         }
         #SystemFunction action def ListUnformattedFiles {
             doc /* List the files of the project that formatting would change, without changing them (SysML: List Files to Format). */
@@ -627,6 +644,12 @@ package FnExtensionHost {
             @Code { glob = "src/requirements/controller.ts"; place = "async handle(intent: Intent)"; }
             in item requirementsIntent : RequirementsIntent;
             out item modelEditRequest : ModelEditRequest;
+        }
+        #SystemFunction action def AskForTraceTarget {
+            doc /* Ask the user for the other end of a trace link that the page asked for: the element that satisfies, the verification case (or the name of a new one), or the original it derives from; Cancel leaves the model as it is. */
+            @Code { glob = "src/requirements/controller.ts"; place = "addSatisfy"; }
+            @Code { glob = "src/requirements/controller.ts"; place = "addVerify"; }
+            out item requirementsScope : RequirementsScope;
         }
         #SystemFunction action def ExportRequirementsMarkdown {
             doc /* Save the Document view as a Markdown file: the server's requirements document tool writes it with numbers and a table of contents and the host saves the file the user picks. */
