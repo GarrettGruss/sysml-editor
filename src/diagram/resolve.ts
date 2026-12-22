@@ -88,6 +88,15 @@ export function ownedCandidates(owner: Element, index?: ModelReader): Element[] 
   return out;
 }
 
+/**
+ * `ownedCandidates` with what a named objective of `owner` owns: the `verify` statements of a verification case are the case's,
+ * whether its objective has a name or not. The twin of `owned_statements` in the Rust core.
+ */
+export function ownedStatements(owner: Element, index: ModelReader): Element[] {
+  const named = owner.members.filter((m) => m.kind === "objective" && m.qualifiedName !== undefined);
+  return [...ownedCandidates(owner, index), ...named.flatMap((m) => ownedCandidates(m, index))];
+}
+
 /** The nearest named ancestor, which is the locator owner. */
 function namedOwner(e: Element): Element | undefined {
   for (let o = e.owner; o; o = o.owner) if (o.qualifiedName !== undefined) return o;
