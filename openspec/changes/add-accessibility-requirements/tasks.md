@@ -4,22 +4,22 @@
 
 ## 1. Conformance record
 Files: `docs/accessibility.md`
-- [ ] 1.1 Known exceptions to WCAG 2.2 A and AA with reason and alternative (D192)
-- [ ] 1.2 A test sheet for NVDA and Orca: Tab selection, an edit, a refusal, browse mode (D205)
+- [x] 1.1 Known exceptions to WCAG 2.2 A and AA with reason and alternative (D192)
+- [x] 1.2 A test sheet for NVDA and Orca: Tab selection, an edit, a refusal, browse mode (D205)
 - [ ] 1.3 **A person with NVDA or Orca, not an agent:** run the sheet and record the result (D205). Blocks no other group; claims that depend on it stay TBR until then, and the result may change `announce.ts` later
 
 ## 2. Announcements
 Files: new `src/webview/shared/announce.ts` (+ test), `src/webview/shared/highlight.ts`, `src/webview/diagram/{main,renderer,tools}.ts`, `src/webview/requirements/main.ts`, `src/webview/properties/main.ts`, `src/diagram/protocol.ts`, `src/requirements/protocol.ts`, `src/agent-tools/ui-tools.ts`, `src/agent-ui-driver.ts`, `package.json` (tool description)
-- [ ] 2.1 Live region and text rules; selection, edit results, refusals and notices (D195)
-- [ ] 2.2 Tutor callout name and announcement; canvas description
-- [ ] 2.3 Last announcement in `sysml_ui_state`
+- [x] 2.1 Live region and text rules; selection, edit results, refusals and notices (D195)
+- [x] 2.2 Tutor callout name and announcement; canvas description
+- [x] 2.3 Last announcement in `sysml_ui_state`
 
 ## 3. Key map, lines in the Tab order, selection in view
 Files: new `src/webview/diagram/keymap.ts` (+ test), `src/webview/diagram/{interaction,renderer,menu,svg,view-input}.ts` (+ tests and snapshots)
-- [ ] 3.1 Key table in code; one handler that stops propagation of the keys it uses (D193)
-- [ ] 3.2 Lines in `tabOrder`, names of lines, Home and End, menu of a line and of several nodes by key (D194)
-- [ ] 3.3 Zoom and fit keys
-- [ ] 3.4 Selection in view clear of the panels, for Tab, Home, End and the model tree (D196)
+- [x] 3.1 Key table in code; one handler that stops propagation of the keys it uses (D193)
+- [x] 3.2 Lines in `tabOrder`, names of lines, Home and End, menu of a line and of several nodes by key (D194)
+- [x] 3.3 Zoom and fit keys
+- [x] 3.4 Selection in view clear of the panels, for Tab, Home, End and the model tree (D196)
 
 ## 4. Add to the selection by keyboard
 Files: `src/webview/diagram/{interaction,renderer,menu,keymap}.ts` (+ tests), `src/webview/diagram/diagram.css`

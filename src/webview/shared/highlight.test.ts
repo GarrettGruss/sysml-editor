@@ -75,6 +75,25 @@ describe("Highlighter", () => {
   });
 });
 
+describe("callout name and announcement (D195)", () => {
+  it("names the callout and says its text once when it appears", () => {
+    const said: string[] = [];
+    const attached: El[] = [];
+    const env: OverlayEnv = { create: (t) => new El(t), attach: (e) => attached.push(e as El), find: () => ({ left: 1, top: 1, width: 5, height: 5 }), viewport: () => ({ width: 800, height: 600 }) };
+    const h = new Highlighter(env, (t) => said.push(t));
+    expect(h.show({ node: "n" }, "Click here")).toBeUndefined();
+    expect(attached.find((e) => e.attrs["data-testid"] === "tutor-callout")!.attrs["aria-label"]).toBe("Tutor hint");
+    h.refresh();
+    expect(said).toEqual(["Click here"]);
+  });
+  it("says nothing when the target is missing", () => {
+    const said: string[] = [];
+    const env: OverlayEnv = { create: (t) => new El(t), attach: () => undefined, find: () => undefined, viewport: () => ({ width: 8, height: 6 }) };
+    new Highlighter(env, (t) => said.push(t)).show({ node: "n" }, "x");
+    expect(said).toEqual([]);
+  });
+});
+
 describe("overlay mutations", () => {
   it("ignores the overlay's own append and remove but not page changes", () => {
     const { h, attached } = setup();
