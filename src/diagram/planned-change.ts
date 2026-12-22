@@ -71,16 +71,24 @@ export function referenceChange(updates: readonly ReferenceUpdate[], uri: string
 export function plannedFollow(cur: DiagramDocument, next: DiagramDocument, uri: string, base: DiagramDocument = cur): { updates: ReferenceUpdate[]; structure?: DiagramChange; change?: DiagramChange } {
   const baseRef = new Map([...base.nodes, ...base.edges].map((i) => [i.id, refKey(i)] as const));
   const updates: ReferenceUpdate[] = [];
+  // References the open diagram already took by itself (its own rename follow runs when the index changes, possibly before the
+  // plan arrives here): nothing to apply, but part of this edit, so its undo must put them back.
+  const already: ReferenceUpdate[] = [];
   const planned = new Map([...next.nodes, ...next.edges].map((i) => [i.id, i] as const));
   for (const item of [...cur.nodes, ...cur.edges]) {
     const p = planned.get(item.id);
-    if (!p || baseRef.get(item.id) !== refKey(item)) continue;
+    if (!p) continue;
     const from = refOf(item), to = refOf(p);
-    if (JSON.stringify(from) !== JSON.stringify(to)) updates.push({ itemId: item.id, from, to });
+    if (baseRef.get(item.id) === refKey(item)) {
+      if (JSON.stringify(from) !== JSON.stringify(to)) updates.push({ itemId: item.id, from, to });
+    } else if (baseRef.has(item.id) && refKey(item) === refKey(p)) {
+      already.push({ itemId: item.id, from: JSON.parse(baseRef.get(item.id)!) as ElementReference, to });
+    }
   }
   if (next.root !== cur.root && base.root === cur.root) updates.push({ itemId: "$root", from: cur.root, to: next.root });
+  else if (next.root === cur.root && base.root !== cur.root) already.push({ itemId: "$root", from: base.root, to: cur.root });
   const structure = structuralChange(cur, next, uri, base);
-  const change = perDiagramChange([...(updates.length ? [referenceChange(updates, uri)] : []), ...(structure ? [structure] : [])], "Model edit");
+  const change = perDiagramChange([...(updates.length || already.length ? [referenceChange([...updates, ...already], uri)] : []), ...(structure ? [structure] : [])], "Model edit");
   return { updates, ...(structure ? { structure } : {}), ...(change ? { change } : {}) };
 }
 
