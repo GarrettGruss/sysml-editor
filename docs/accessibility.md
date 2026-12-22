@@ -277,3 +277,5 @@ Surfaces: `diagram`, `requirements`, `properties`, `preview`, or `all`. Only bes
 | `region` | all | The page is a panel inside VS Code, not a document; the toolbar, palette and panels are named regions of their own (`role="toolbar"`, `role="region"`). No WCAG criterion fails (best practice only) |
 | `landmark-one-main` | all | The same: VS Code supplies the window around a webview, which has no page-level `main` landmark (best practice only) |
 | `page-has-heading-one` | all | The same: a panel has no page title of its own (best practice only) |
+
+See also [the comparison with another project](accessibility-comparison.md) (study for #797).
