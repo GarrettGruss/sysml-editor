@@ -1,6 +1,6 @@
 /** The VS Code implementation of the diagram service the agent tools use (see `DiagramService`). */
 import * as vscode from "vscode";
-import { entryExists, fsPathToToolPath, resolveToolPath, type FolderInfo } from "../agent-paths.js";
+import { entryExists, entryGone, fsPathToToolPath, resolveToolPath, type FolderInfo } from "../agent-paths.js";
 import { SurfaceTracker, type SurfaceSnapshot } from "../agent-tools/editor-surfaces.js";
 import { barLine, barWords, judgeBar, layoutSize, layoutVerdict, validateDiagramPath } from "./agent/diagram-tools.js";
 import { ToolError, type DiagramContent, type EditorState, type LayoutOptions, type DiagramFileInfo, type DiagramImage, type DiagramService, type DiagramWriteResult } from "../agent-tools/types.js";
@@ -85,9 +85,28 @@ export class VsCodeDiagramService implements DiagramService {
     return a !== undefined && s.active ? { active: { path: a, focused: s.active.focused, ...(s.active.hover !== undefined ? { hover: s.active.hover } : {}), selection: s.active.selection }, open } : { open };
   }
 
-  /** An editor still holds the document of a file that is gone from the disk: tools say nothing about such a file (it does not exist). */
+  /**
+   * An editor still holds the document of a file that is gone from the disk: tools say nothing about such a file (it does not exist).
+   * A diagram of New Diagram that was never saved has no file on purpose, and is a diagram like any other.
+   */
   private async gone(uri: vscode.Uri): Promise<boolean> {
-    return this.provider.openDocument(uri) !== undefined && !(await entryExists(uri.fsPath));
+    const open = this.provider.openDocument(uri);
+    return open !== undefined && !open.pending && uri.scheme === "file" && (await entryGone(uri.fsPath));
+  }
+
+  /**
+   * The open diagrams with the content they hold, without those whose file is gone. With `saved` also without those that were never saved:
+   * a build writes the file of either.
+   */
+  async openContents(saved = false): Promise<{ uri: string; text: string }[]> {
+    const out: { uri: string; text: string }[] = [];
+    for (const d of this.provider.openContents()) {
+      const uri = vscode.Uri.parse(d.uri);
+      if (await this.gone(uri)) continue;
+      if (saved && this.provider.openDocument(uri)?.pending) continue;
+      out.push(d);
+    }
+    return out;
   }
 
   private noFile(path: string, uri: vscode.Uri): ToolError {
@@ -179,11 +198,18 @@ export class VsCodeDiagramService implements DiagramService {
         if (await entryExists(uri.fsPath)) throw new ToolError(`"${request.path}" already exists; existing diagrams are never overwritten. Choose another path, or omit path.`);
         // A file deleted on disk can still be open in an editor, which would keep its old content over the new file (#757): the file is
         // written and the editor reads it again, unless the editor holds changes that would be lost.
-        if (this.provider.openDocument(uri)?.state.dirty) throw new ToolError(`"${request.path}" was deleted on disk but its open editor holds unsaved changes; save the editor to write the file again, or close it and discard them.`);
+        const held = this.provider.openDocument(uri);
+        if (held?.pending) throw new ToolError(`"${request.path}" is open as a new diagram that was not saved yet; save or close it, or choose another path.`);
+        if (held?.state.dirty) throw new ToolError(`"${request.path}" was deleted on disk but its open editor holds unsaved changes; save the editor to write the file again, or close it and discard them.`);
       } else {
         const target = diagramTargetFolder(request.root);
         if (!target) throw new ToolError("No workspace folder is open, so there is nowhere to create a diagram.");
         const taken = new Set((await Promise.resolve(vscode.workspace.fs.readDirectory(target.dir)).then((d) => d, () => [] as [string, vscode.FileType][])).map(([n]) => n));
+        // The name of a diagram that is open without a file (never saved, or its file was deleted) is not free either.
+        for (const u of this.provider.openUris()) {
+          const open = vscode.Uri.parse(u);
+          if (vscode.Uri.joinPath(open, "..").toString() === target.dir.toString()) taken.add(open.path.split("/").pop()!);
+        }
         uri = vscode.Uri.joinPath(target.dir, uniqueFileName(defaultDiagramFileName(request.root.name ?? "diagram"), (n) => taken.has(n)));
       }
       const path = this.toPath(uri);
@@ -197,7 +223,8 @@ export class VsCodeDiagramService implements DiagramService {
       await createDiagramFile(uri, encoder.encode(text));
       this.files.index.set(uri.toString(), text);
       const stale = this.provider.openDocument(uri);
-      if (stale) await this.provider.revertCustomDocument(stale);
+      // An edit made while the file was written is kept; saving then asks which of the two to take.
+      if (stale && !stale.state.dirty) await this.provider.revertCustomDocument(stale);
       return { applied: "file", doc, sourceOf, path };
     });
   }
@@ -255,7 +282,9 @@ export class VsCodeDiagramService implements DiagramService {
     return this.serial(async () => {
       const uri = await this.toUri(path);
       const open = this.provider.openDocument(uri);
+      if (created && (await entryExists(uri.fsPath))) throw new ToolError(`"${path}" appeared in the meantime; it was not overwritten.`);
       if (open) {
+        if (created && open.state.dirty) throw new ToolError(`"${path}" has no file, but its open editor holds unsaved changes; save the editor to write the file, or close it, and build again.`);
         if (open.state.dirty) throw new ToolError(`"${path}" is open with changes that are not saved; save or close it first.`);
         const r = parseDiagram(text);
         if (!r.ok) throw new ToolError(`The new "${path}" is not a valid diagram file.`);
@@ -264,7 +293,6 @@ export class VsCodeDiagramService implements DiagramService {
         return;
       }
       if (created) {
-        if (await entryExists(uri.fsPath)) throw new ToolError(`"${path}" appeared in the meantime; it was not overwritten.`);
         await vscode.workspace.fs.createDirectory(vscode.Uri.joinPath(uri, ".."));
         await createDiagramFile(uri, encoder.encode(text));
       } else {
@@ -294,6 +322,7 @@ export class VsCodeDiagramService implements DiagramService {
       const turn = direction === undefined && opts.keepDirection !== true;
       const uri = await this.toUri(path);
       const sourceOf = sourceMapperFor(uri);
+      if (await this.gone(uri)) throw this.noFile(path, uri);
       /** Told when the layout runs another way than the diagram said. */
       const ranOther = (was: DiagramDocument, now: DiagramDocument): string => { const d = layoutDirectionOf(now); return turn && d && d !== layoutDirectionOf(was) ? ` It now runs ${d} (stored), because no layout met the bar the other way.` : ""; };
       const answer = (doc: DiagramDocument, bar: BarSummary | undefined, v: Verdict | undefined, note: string): NonNullable<DiagramWriteResult["layout"]> => {

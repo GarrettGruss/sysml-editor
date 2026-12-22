@@ -519,7 +519,7 @@ The MCP server instructions SHALL say to write new content as SysML text and run
 - **THEN** the instructions name `sysml check` and list rename, delete, move and redefine as tool tasks
 
 ### Requirement: A deleted diagram file is not reported as existing
-When the file of a diagram is missing on disk, the tools SHALL say nothing about it, even while an editor still holds its document: `sysml_read_diagram` and `sysml_layout_diagram` SHALL answer that there is no such file, and `sysml_build_diagrams` SHALL write a listed file again and report it as created. If the open document has unsaved changes, the answer SHALL say so and the changes SHALL NOT be discarded.
+When the file of a diagram is missing on disk, the tools SHALL treat it as not existing, even while an editor still holds its document: `sysml_read_diagram` and `sysml_layout_diagram` SHALL answer that there is no such file, and `sysml_build_diagrams` SHALL write a listed file again and report it as created. If the open document has unsaved changes, the answer SHALL say so and the changes SHALL NOT be discarded. A new diagram that was never saved has no file yet and SHALL still be listed, read and laid out; its path is not free for `sysml_create_diagram`.
 
 #### Scenario: Deleted while open
 - **WHEN** a diagram file listed in `diagrams.toml` is deleted while its editor is open without unsaved changes, and `sysml_build_diagrams` runs

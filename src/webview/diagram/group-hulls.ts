@@ -16,6 +16,8 @@ export interface Hull {
   box: Box;
   /** Drawn whatever the selection (the file asks for it). */
   always: boolean;
+  /** The nodes in the group, also those of the groups in it. */
+  members: readonly string[];
 }
 
 /** The hulls to draw, outer groups first. */
@@ -23,8 +25,8 @@ export function groupHulls(vm: ViewModel, abs: ReadonlyMap<string, Box>, selecte
   if (!vm.groups?.length || vm.kind === "sequence" || vm.swimlanes) return [];
   const { groups } = resolveGroups(vm.groups, vm.nodes.map((n) => ({ id: n.id, ...((n.attachedTo ?? n.parent) !== undefined ? { parent: (n.attachedTo ?? n.parent)! } : {}) })));
   const boxes = outlineBoxes(groups, abs, (g) => g.hull === "dashed" || nodesOf(groups, g.id).some((n) => selected.has(n)));
-  return groups.flatMap((g) => { const box = boxes.get(g.id); return box ? [{ id: g.id, title: groupName(g), always: g.hull === "dashed", box, size: nodesOf(groups, g.id).length }] : []; })
-    .sort((a, b) => b.box.w * b.box.h - a.box.w * a.box.h || b.size - a.size).map(({ size: _s, ...h }) => h);
+  return groups.flatMap((g) => { const box = boxes.get(g.id); return box ? [{ id: g.id, title: groupName(g), always: g.hull === "dashed", box, members: nodesOf(groups, g.id) }] : []; })
+    .sort((a, b) => b.box.w * b.box.h - a.box.w * a.box.h || b.members.length - a.members.length);
 }
 
 /** What a title keeps off: boxes (nodes, headers, labels, other titles) and lines. */
