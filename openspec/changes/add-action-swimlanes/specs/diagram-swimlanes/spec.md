@@ -1,68 +1,87 @@
 ## ADDED Requirements
 
-### Requirement: Swimlanes in Action Flow views
-An Action Flow view SHALL be able to show one swimlane for each performing part, side by side, each headed with the performer's name (and type when it has one), each holding the actions that performer performs, all lanes touching on vertical edges and aligned along the top and bottom. An action with no performer SHALL be in a lane for the view's root.
+### Requirement: One lane per performer
+An Action Flow view with swimlanes on SHALL draw one lane for each part that performs a drawn action. Each lane SHALL hold the actions of its performer and SHALL have a header with `«performer»` and the performer's name. Lanes SHALL stand side by side, touch each other, and share their top and bottom edge.
 
 #### Scenario: Three performers
 - **WHEN** a flow has actions performed by three parts and swimlanes are on
-- **THEN** three lanes are drawn, each action is in its performer's lane, and the lanes share their top and bottom edge
+- **THEN** three lanes are drawn and each action is inside the lane of its performer
 
-#### Scenario: No performer
-- **WHEN** an action has no performer
-- **THEN** it is in the lane of the view's root
+#### Scenario: Performer inside a performer
+- **WHEN** `part1` of `part0` performs an action
+- **THEN** its lane is headed `part0.part1` and is not drawn inside another lane
+
+### Requirement: Nodes without a performer
+An action that no part performs SHALL be in a lane headed with the name of the view's root. Start and done nodes SHALL stand outside the lanes.
+
+#### Scenario: Action without a performer
+- **WHEN** one of four actions has no performer
+- **THEN** it is in the root's lane and the other three are in their performers' lanes
 
 ### Requirement: Lanes come from the model
-Lane assignment SHALL come from the model each time the diagram is shown. A model edit that renames or changes a performer SHALL change the lanes without any change to the diagram file.
+Lanes SHALL follow the model each time the diagram is drawn. The diagram file SHALL hold only whether swimlanes are on.
 
 #### Scenario: Performer renamed
 - **WHEN** a performing part is renamed
-- **THEN** its lane header shows the new name and no diagram edit is needed
+- **THEN** its lane shows the new name and the diagram file needs no change for the lane
 
-### Requirement: Layout in lanes
-Each action SHALL stay inside its lane. Actions in a lane SHALL be ordered by succession. Lines between lanes SHALL be drawn and counted in the diagram's crossings.
+#### Scenario: Action moved to another performer
+- **WHEN** a `perform action` is moved to another part in the model text
+- **THEN** the action is drawn in the other part's lane
 
-#### Scenario: Stays in lane
-- **WHEN** the diagram is laid out
-- **THEN** the box of every action is inside the box of its lane
+### Requirement: Flow order in lanes
+Laying out a flow with lanes SHALL place an action level with or below the action it follows, except where the flow loops back. Lines between lanes SHALL count as crossings where they cross other lines.
 
-### Requirement: Dragging across lanes
-Dragging an action to another lane SHALL NOT change the model; the action SHALL return to its performer's lane.
+#### Scenario: Four actions, two performers
+- **WHEN** `part1` performs the first and last and `part2` the second and third of four consecutive actions
+- **THEN** the first two actions stand in one row and the last two in the row below
+
+### Requirement: Dragging does not change the performer
+Dropping an action in another lane SHALL NOT change the model. The action SHALL return to its performer's lane and the editor SHALL say why.
 
 #### Scenario: Drop in another lane
-- **WHEN** the user drops an action in a lane of a different performer
-- **THEN** the action returns to its own lane and the model text is unchanged
+- **WHEN** the user drops an action in the lane of another performer
+- **THEN** the action is back in its own lane, a message says that the performer comes from the model, and the model text is unchanged
 
 ### Requirement: Swimlane setting
-A diagram setting SHALL turn swimlanes on and off. It SHALL be set from the editor and from `sysml_diagram_view` and `sysml_layout_diagram`, SHALL be a layout edit that is unsaved until the diagram is saved, and SHALL leave existing saved diagrams unchanged until it is set.
+Each Action Flow diagram SHALL have a setting that turns swimlanes on or off, which a user and an agent can change. The change SHALL be undoable and unsaved until the diagram is saved. Turning swimlanes off SHALL draw the flow without lanes.
 
 #### Scenario: Agent turns lanes on
-- **WHEN** an agent calls `sysml_layout_diagram` with `swimlanes: true`
-- **THEN** the diagram is laid out in lanes and the answer lists each lane's performer and actions
+- **WHEN** an agent turns swimlanes on for an open diagram
+- **THEN** the diagram is laid out in lanes, the answer lists each lane with its actions, and the diagram is marked unsaved
 
-### Requirement: Swimlanes share the group mechanism
-Swimlanes SHALL be stored and laid out as layout groups with a visible header, so that group storage, nesting, and the routing of lines across group borders are the same for swimlanes and other groups.
+### Requirement: Default of the setting
+Swimlanes SHALL be on in a new Action Flow view whose actions have two or more performers, and off in other new views. An existing diagram without the setting SHALL be drawn without lanes.
 
-#### Scenario: Older reader
-- **WHEN** an editor that does not know groups opens a diagram saved with lanes
-- **THEN** the diagram opens and is drawn without lanes, and the saved file keeps the lane data
+#### Scenario: New view
+- **WHEN** a user creates an Action Flow view of a flow with three performers
+- **THEN** it opens with three lanes
 
-### Requirement: Variation and variant notation
-A variation SHALL be drawn with the keyword `«variation»` and a variant with `«variant»`. A variation SHALL show its variants in a variants compartment. When a variant is drawn as a node, a derived line SHALL join it to its variation. The line SHALL NOT be stored.
+#### Scenario: Existing diagram
+- **WHEN** an Action Flow diagram saved by v0.13.0 is opened
+- **THEN** it is drawn without lanes and is not marked unsaved
 
-#### Scenario: Two variants
-- **WHEN** a variation `engine` with variants `engine4cyl` and `engine6cyl` is shown with both variants as nodes
-- **THEN** a line joins each variant to `engine`
+### Requirement: Variants are tied to their variation
+A variation SHALL list the variants that are not drawn as nodes in a `variants` compartment. A variant drawn as a node SHALL be joined to its drawn variation by the variant membership line of the standard: solid, with a circled plus at the variation.
 
-### Requirement: Time slice and snapshot notation
-A time slice and a snapshot SHALL be drawn with `«timeslice»` and `«snapshot»`. An occurrence SHALL be able to list its time slices and snapshots in compartments. A derived portion relationship line SHALL join each drawn time slice or snapshot to its occurrence and SHALL NOT be stored.
+#### Scenario: Variants as nodes
+- **WHEN** a variation `engine` and its variants `engine4cyl` and `engine6cyl` are drawn
+- **THEN** a line with a circled plus at `engine` joins each variant to it
 
-#### Scenario: Time slice
-- **WHEN** an occurrence and one of its time slices are drawn
-- **THEN** a portion line joins them
+#### Scenario: Variants not drawn
+- **WHEN** only `engine` is drawn
+- **THEN** its `variants` compartment lists `engine4cyl` and `engine6cyl`
 
-### Requirement: Open points of the standard are listed
-The change's design SHALL list every choice not given by the standard's text, and the tool and editor documentation SHALL describe the notation drawn.
+### Requirement: Time slices and snapshots are tied to their occurrence
+An occurrence SHALL list the time slices and snapshots that are not drawn as nodes in `timeslices` and `snapshots` compartments. One drawn as a node SHALL be joined to its drawn direct owner by the portion line of the standard: solid, with a notched disc at the owner.
 
-#### Scenario: Documentation
-- **WHEN** a user reads the diagram documentation
-- **THEN** it describes the swimlane, variant and portion notation
+#### Scenario: Snapshot of a time slice
+- **WHEN** an individual, its time slice and a snapshot of that time slice are drawn
+- **THEN** a portion line joins the time slice to the individual and another joins the snapshot to the time slice
+
+### Requirement: Derived lines are reported, not stored
+Reading a diagram with a tool SHALL list the variant and portion lines with their kind. They SHALL NOT be saved in the diagram file as elements of the diagram.
+
+#### Scenario: Agent reads the diagram
+- **WHEN** an agent reads a diagram with a variation and two drawn variants
+- **THEN** the answer has two lines of the kind `variant`, marked as derived

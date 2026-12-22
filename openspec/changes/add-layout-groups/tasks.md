@@ -1,54 +1,70 @@
 # Tasks
 
-Each numbered group is sized for one agent PR and names the files it touches, so groups can run in parallel where the dependency note allows. Group 1 first; 2 to 4 depend on 1; 5 depends on 2 to 4; 6 depends on 1 to 3 and can run beside 4 and 5; 7 has no code dependency and goes first or in parallel; 8 depends on all.
+Each numbered group is one pull request. Do them in this order; a group depends only on groups before it. Groups 2 and 5 can run beside group 1. Groups 1 to 3 carry most of the 80% goal and come first; group 4 measures them before the rest is built.
 
-## 1. Group format and validation (Rust, no layout)
-Touches: `crates/sysml-core/src/diagram/mod.rs`, `diagram/check.rs`, `diagram/tests.rs`, `docs/diagram-format.md`, `src/diagram/` format reader if still present in the extension host.
-- [ ] 1.1 Add `groups` to the v1 and v2 diagram structs; writer key order `... edges, groups, style`; round trip with an older reader (D210)
-- [ ] 1.2 Validation: unknown member key, overlap, cycle, empty group, over-cap size (D211, D212, D219); diagnostics in `sysml check`
-- [ ] 1.3 Drop a removed node's key from groups inside diagram edits (remove from diagram, delete with impact); model edits leave groups unchanged (D211); tests for rename, delete, new element
-- [ ] 1.4 `docs/diagram-format.md`: the `groups` section and the `style.layoutStrategy` key
+## 0. Baseline
+Touches: `test/benchmark/layout/baseline.json`.
+- [ ] 0.1 Run both benchmark tasks three times on v0.13.0 and commit `baseline.json` (D221)
 
-## 2. Layout engine: groups and algorithms (webview)
-Touches: `src/webview/diagram/layout.ts`, new `src/webview/diagram/layout-groups.ts`, `layout-score.ts`, `layout.test.ts`, `layout-groups.test.ts`.
-- [ ] 2.1 Resolve groups to levels: lowest common container lift, overlap rule (D212)
-- [ ] 2.2 ELK compound mapping and `hierarchyHandling` (D213); fixed random seed (D216)
-- [ ] 2.3 Algorithms `tree`, `radial`, `stress`, `grid` through ELK; own `columns` with barycentre ordering (D215)
-- [ ] 2.4 Tests: nested groups, mixed algorithms, members at different levels, determinism
+## 1. Count what is drawn, and say what is wrong (webview, extension host)
+Touches: `src/webview/diagram/bar.ts` (new), `main.ts`, `src/diagram/protocol.ts`, `edits.ts`, `agent-service.ts`, `agent/diagram-tools.ts`, tests.
+- [ ] 1.1 `bar.ts`: the bar problems of a drawn diagram; tests with one diagram per problem (D217)
+- [ ] 1.2 The layout edit saves the drawn route of every line (D214); test: a routed allocation line is in the saved file and is counted
+- [ ] 1.3 `sysml_layout_diagram` answers `meetsBar`, `problems`, `size`; the previous layout is kept by the same measure (D217, D219)
+- [ ] 1.4 A closed diagram is laid out in a render-only panel and written (D217)
 
-## 3. Router for group-crossing lines (webview)
-Touches: `src/webview/diagram/routing.ts`, `crossings.ts`, `routing.test.ts`, `crossings.test.ts`.
-- [ ] 3.1 Lines that cross a group border: gates, obstacles, bundles (D214)
-- [ ] 3.2 Strategies without orthogonal routing use `edgeRoute`/`mazeRoute`; crossings counted across groups
-- [ ] 3.3 Node size from edge count, with a 28-edge hub test (D220, #898); `sizeOf` in `layout.ts` (coordinate with group 2: separate function `edgeNeed` in a new file `layout-size.ts`)
+## 2. Diagram list without the editor (Rust)
+Touches: `crates/sysml-core/src/diagram_list.rs` (new), `diagram/check.rs`, `tools/diagram_tools/check.rs`, `crates/sysml-cli/src/diagrams_cmd.rs` (new), the rename, move and delete plans, tests, `architecture/allocations.sysml`.
+- [ ] 2.1 Read and validate `diagrams.toml`; resolve elements and line kinds (D218)
+- [ ] 2.2 `sysml diagrams init` and `check`; the bar codes for saved files (D217)
+- [ ] 2.3 Build steps 1 and 2: create the file, add and remove nodes and lines, leave an unchanged diagram alone; message and exit code 3 without an editor
+- [ ] 2.4 Rename, move and delete update the list
 
-## 4. Presets, defaults and the tool
-Touches: `src/webview/diagram/layout-presets.ts` (new), `src/diagram/agent/diagram-tools.ts`, `crates/sysml-core/src/tools/diagram_tools.rs`, `src/diagram/` editor host layout call, tests, `crates/sysml-core/tests/tools_parity.rs`.
-- [ ] 4.1 Presets `hub`, `bipartite`, `lanes`, `tree`, `flow`, `states` and the selection rules per kind (D216)
-- [ ] 4.2 `sysml_layout_diagram` arguments `strategy`, `groups`, `maxNodes`; answer with candidates, kept, size (D217, D219)
-- [ ] 4.3 Editor commands: Group Selected Nodes, Ungroup, Set Group Layout, Set Diagram Strategy; Properties shows the group
-- [ ] 4.4 `sysml_diagram_view` and `sysml_read_diagram` describe groups; parity goldens updated by hand and listed in the PR
-- [ ] 4.5 DoDAF generator: generated views get kind defaults on first open; SV-1 crossing test (#586)
+## 3. Build in the editor
+Touches: `src/diagram/build-diagrams.ts` (new), `src/diagram/agent/diagram-tools.ts`, `package.json` (command), `crates/sysml-cli/src/diagrams_cmd.rs`, `crates/sysml-ls/src/hub.rs`, `architecture/diagrams.toml`, `.github/workflows/`, tests.
+- [ ] 3.1 `sysml_build_diagrams` and "SysML: Build Diagrams": build steps 3 and 4 for all requested diagrams in one panel; open and unsaved diagrams (D218)
+- [ ] 3.2 `sysml diagrams build` sends the request to the running editor and prints one line per diagram
+- [ ] 3.3 Integration test: build three listed diagrams, change the model, build again; only the affected file changes
+- [ ] 3.4 `architecture/diagrams.toml` from the existing diagrams; `sysml diagrams check` in CI for it
 
-## 5. Diagram list and commands
-Touches: `crates/sysml-core/src/diagram_list.rs` (new), `crates/sysml-cli/src/diagrams_cmd.rs` (new), `src/extension/` command and `sysml_build_diagrams` tool, `architecture/diagrams.toml`, `architecture/allocations.sysml` if the architecture check asks for it.
-- [ ] 5.1 Parse and validate `diagrams.toml` (D218); resolve `elements` patterns against the model
-- [ ] 5.2 `sysml diagrams check` and the headless part of `build` and `refresh`: create the file, add and drop nodes, report size and saved crossings; exit code
-- [ ] 5.3 Editor part: `sysml_build_diagrams` runs layout per diagram in the open editor, saves, and reports; "Build All Diagrams" command
-- [ ] 5.4 Write `architecture/diagrams.toml` from the existing diagrams
+## 4. Skill, documentation and first measurement
+Touches: `src/skills/sysml-modeling/SKILL.md`, `bundle.generated.ts` (generated), `README.md`, `docs/`, `test/benchmark/layout/`.
+- [ ] 4.1 The skill teaches the short way: list, build, look only at `FAIL` lines
+- [ ] 4.2 Document `diagrams.toml` and the commands
+- [ ] 4.3 One run of each benchmark task; record in the pull request which calls are left and whether groups 5 to 9 can remove them
 
-## 6. Drill-down tie and size report
-Touches: `src/webview/diagram/` size notice, `src/diagram/agent/diagram-tools.ts`, setting in `package.json`.
-- [ ] 6.1 Setting `sysml.diagram.maxNodes` (default 20, TBR); the tool reports `size` and `suggestedSplit` (D219)
-- [ ] 6.2 Coordinate with the #877 change: a group with its own owner is offered as the detail diagram; no code from #877 is duplicated
+## 5. Group format (Rust and TypeScript)
+Touches: `crates/sysml-core/src/diagram/mod.rs`, `diagram/check.rs`, `src/shared/diagram-format.ts`, `src/diagram/edits.ts`, `docs/diagram-format.md`, tests.
+- [ ] 5.1 `groups` and `style.layoutStrategy`: read, validate, write; an older reader keeps them (D210)
+- [ ] 5.2 The warnings of D212
+- [ ] 5.3 Removing a node updates its group; rename and model delete leave groups alone (D211)
 
-## 7. Benchmark
-Touches: `test/benchmark/layout/` only (files already written by this change; the task is to run it).
-- [ ] 7.1 Run both tasks on the v0.13.0 build and commit `baseline.json` (D221)
-- [ ] 7.2 After group 5, run on the v0.14.0 build and commit `result.json`; check the 20% targets
-- [ ] 7.3 If a target is missed, record which kinds missed and open an issue per kind
+## 6. Group levels and algorithms (webview)
+Touches: `src/webview/diagram/layout.ts`, `layout-groups.ts` (new), tests.
+- [ ] 6.1 Groups as levels of the recursion; lifting of deeper members (D212, D213)
+- [ ] 6.2 `columns` (D215)
+- [ ] 6.3 `tree`, `radial` and `stress` with the conditions of D215 and the fallback to `layered`
+- [ ] 6.4 Tests: nested groups, mixed algorithms, deep members, same result twice, no overlap for each algorithm on a star, a cycle and two components
 
-## 8. Docs and skill
-Touches: `src/skills/sysml-modeling/SKILL.md` (and `bundle.generated.ts` by the build), `README.md`, `docs/`.
-- [ ] 8.1 Teach the short path: call `sysml_layout_diagram` with no arguments first; groups only for what it reports
-- [ ] 8.2 Document `diagrams.toml` and `sysml diagrams`
+## 7. Lines across groups, and node size (webview)
+Touches: `src/webview/diagram/routing.ts`, `layout-size.ts` (new), `layout.ts` (`sizeOf`), tests.
+- [ ] 7.1 Parallel channels between two groups; no line follows a dashed hull (D214)
+- [ ] 7.2 Node size from line count, with a hub of 28 lines (D220, #898)
+
+## 8. Automatic strategies
+Touches: `src/webview/diagram/layout-strategies.ts` (new), `main.ts`, `src/diagram/agent/diagram-tools.ts`, `crates/sysml-core/src/tools/diagram_tools.rs` (schema), parity goldens, tests.
+- [ ] 8.1 The rules `tree`, `two-sided` and `hub` per level (D216); one test per rule and one for no match
+- [ ] 8.2 Candidates, their order and the time limit (D216)
+- [ ] 8.3 `strategy` and `groups` arguments; `group` argument of `sysml_add_to_diagram` (D211, D217); goldens updated by hand
+- [ ] 8.4 Test on the 30 benchmark diagrams: from scratch, 30 of 30 meet the bar and none is worse than today
+- [ ] 8.5 A generated SV-1 with a hub meets the bar (#586)
+
+## 9. Groups in the editor
+Touches: `src/diagram/commands.ts`, `package.json`, `src/webview/diagram/renderer.ts`, `interaction.ts`, Properties view, tests.
+- [ ] 9.1 Group Selected Nodes, Ungroup, Set Group Layout, Set Layout Strategy (D217)
+- [ ] 9.2 Draw the dashed hull and title; show the group in Properties
+
+## 10. Result
+Touches: `test/benchmark/layout/result.json`.
+- [ ] 10.1 Run both tasks three times on v0.14.0 and commit `result.json` with the ratios
+- [ ] 10.2 Open an issue for each kind of diagram that misses the target

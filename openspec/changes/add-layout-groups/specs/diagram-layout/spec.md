@@ -1,108 +1,172 @@
 ## ADDED Requirements
 
-### Requirement: Layout groups in the diagram file
-A diagram SHALL be able to hold groups of nodes, each with its own layout (algorithm and direction), and groups SHALL nest. Groups SHALL be stored in the `.sysmld` file as view data under a `groups` key, SHALL be ignored (and preserved) by readers that do not know them, and SHALL NOT change the file format version. A model edit (rename, delete, move, create) SHALL NOT write, add or remove groups.
+### Requirement: Readability bar
+The system SHALL judge a laid-out diagram by one set of rules: every node and line resolves, at most 10 line crossings, no line through a node it does not end on, no overlapping nodes, no label over a node, and no line or label outside the drawing. The crossing limit SHALL be adjustable per project.
 
-#### Scenario: Older reader
-- **WHEN** an editor that does not know groups opens, edits and saves a diagram that has groups
-- **THEN** the diagram is drawn as before and the saved file still holds the groups
+#### Scenario: Diagram that misses the bar
+- **WHEN** a laid-out diagram has 14 crossings and a line that runs through a node
+- **THEN** it is reported as not meeting the bar, with both problems and the lines concerned
 
-#### Scenario: Rename
-- **WHEN** a member element is renamed in the model
-- **THEN** the group still contains that node and the groups are unchanged
+### Requirement: Crossings are counted as drawn
+Line crossings SHALL be counted on every line the diagram draws, including lines derived from the model.
 
-#### Scenario: Delete from the model
-- **WHEN** a member element is deleted from the model
-- **THEN** its node stays in the diagram as unresolved and in its group until the node is removed from the diagram, which also removes it from the group
+#### Scenario: Derived lines cross
+- **WHEN** two allocation lines that are not stored in the diagram file cross in the drawing
+- **THEN** the reported count includes that crossing
 
-#### Scenario: New element
-- **WHEN** an element is added to a diagram with groups and all its lines go to nodes of one group
-- **THEN** it joins that group, otherwise it is laid out beside the groups and the tool answer lists it as ungrouped
+#### Scenario: Saved diagram
+- **WHEN** a diagram is laid out and saved, and then checked without the editor
+- **THEN** the check reports the same number of crossings as the editor
 
-### Requirement: Members at different nesting levels
-When the members of a group sit in different containers, the system SHALL place the group in the lowest common container and SHALL represent a deeper member by its ancestor that is a direct child of that container. It SHALL report each such lift, and SHALL report and ignore a group that overlaps another group or contains itself.
-
-#### Scenario: Deep member
-- **WHEN** a group lists a node and a node nested two levels deeper in another container
-- **THEN** the second node's top container joins the group and the answer lists the lift
-
-### Requirement: Groups as nested layouts
-Each group SHALL be laid out with its own algorithm inside its region, and its size SHALL be taken into account by the level above. Layout SHALL stay in the diagram webview. The same input SHALL give the same layout.
-
-#### Scenario: Mixed algorithms
-- **WHEN** a diagram has a `layered` group and a `columns` group joined by lines
-- **THEN** both groups are laid out by their algorithms, placed without overlap, and every line between them is drawn and counted
-
-### Requirement: Lines across group borders
-The router SHALL draw every line whose ends are in different groups, SHALL cross a group border once per line, SHALL bundle lines of the same pair of groups in parallel runs, and SHALL count them in the crossings of the diagram. A line that cannot be drawn without passing through a node it does not end on SHALL be reported.
-
-#### Scenario: Bundled lines
-- **WHEN** eight lines join two groups
-- **THEN** they cross the border in parallel runs and the crossings between them are counted
-
-### Requirement: Algorithms
-The system SHALL offer the layouts `layered`, `tree`, `radial`, `stress`, `grid` and `columns`. An unknown value SHALL fall back to the diagram's layout and be reported.
-
-#### Scenario: Unknown algorithm
-- **WHEN** a group names an algorithm that does not exist
-- **THEN** the group uses the diagram's algorithm and the answer reports it
-
-### Requirement: Defaults by diagram kind
-A call to `sysml_layout_diagram` with no strategy SHALL choose layout groups and options from the diagram's kind and shape (hub, context, two-sided allocation or satisfaction, state machine, action flow, tree, interconnection). Automatic groups SHALL NOT be written into the file.
+### Requirement: Layout without options
+A layout request that names only the diagram SHALL choose the layout from the diagram's kind and shape and SHALL apply the best of the layouts it tried. The choice SHALL NOT be stored in the diagram.
 
 #### Scenario: Hub
-- **WHEN** an interconnection diagram has a part with at least eight interfaces and the tool is called with no arguments
-- **THEN** the hub is placed in the middle with its neighbours on both sides and the answer names the `hub` strategy
+- **WHEN** an interconnection diagram has a part with ten interfaces to ten other parts and is laid out without options
+- **THEN** the part stands between two columns of its partners and the diagram meets the bar
 
-### Requirement: Candidates and the better result
-The tool SHALL lay the diagram out with up to three candidates, report crossings and size for each, and keep the result with the fewest crossings. When the best result has more crossings than the current layout it SHALL keep the current layout unless forced.
+#### Scenario: Two-sided diagram
+- **WHEN** a diagram of 7 components and 18 code modules joined by allocations is laid out without options
+- **THEN** the components and the modules stand in separate columns and the diagram meets the bar
 
-#### Scenario: Worse layout
-- **WHEN** the best candidate has more crossings than the stored layout
-- **THEN** the stored layout is kept, `kept` is true and the candidates are listed
+#### Scenario: Model changes later
+- **WHEN** the hub loses most of its interfaces and the diagram is laid out again without options
+- **THEN** the layout is chosen again from the new shape
 
-### Requirement: Tool and editor surface
-`sysml_layout_diagram` SHALL accept `strategy`, `groups` and `maxNodes`. The editor SHALL offer commands to group the selected nodes, ungroup, set a group's layout and set the diagram's strategy. All layout edits SHALL be undoable and unsaved until the diagram is saved.
+### Requirement: A worse layout is not applied
+When every new layout is worse than the current one, the system SHALL keep the current layout and say so, unless the request forces the new one.
 
-#### Scenario: Group the selection
-- **WHEN** the user runs Group Selected Nodes on three nodes and sets the group layout to `columns`
-- **THEN** the three nodes are laid out as a column and the diagram is marked unsaved
+#### Scenario: Current layout is better
+- **WHEN** a diagram has 2 crossings and the best new layout has 5
+- **THEN** the diagram is unchanged and the answer says that the layout was kept
 
-### Requirement: Diagram list
-A project SHALL be able to commit a `diagrams.toml` listing diagrams (path, kind, root, elements, optional strategy and groups). `sysml diagrams check` SHALL run without the editor and SHALL fail when a listed file is missing, does not match the resolved elements, has saved crossings above the bar, or is over the size limit.
+### Requirement: Layout of a closed diagram
+With the editor running, a layout request for a diagram that is not open SHALL lay it out and save it. Without an editor the request SHALL be refused and change nothing.
 
-#### Scenario: Missing file
-- **WHEN** a listed diagram file does not exist
-- **THEN** `sysml diagrams check` fails and names it
-
-### Requirement: Build and refresh
-`sysml diagrams build` and `refresh` SHALL update node sets without the editor and SHALL lay out through the open editor; without an editor they SHALL report the diagrams still needing layout and exit non-zero.
+#### Scenario: Closed diagram
+- **WHEN** an agent asks for the layout of a closed diagram
+- **THEN** the file holds the new positions and routes, and no editor tab was opened
 
 #### Scenario: No editor
-- **WHEN** `sysml diagrams build` runs with no editor connected
-- **THEN** node sets are updated, no positions are written and the command reports the diagrams pending layout
+- **WHEN** an agent asks for a layout and no editor is running
+- **THEN** the request is refused and the file is unchanged
 
-#### Scenario: Refresh after a rename
-- **WHEN** a model element is renamed and `sysml diagrams refresh` runs
-- **THEN** diagrams whose nodes and crossings still meet the bar are left unchanged
+### Requirement: Layout answer
+The answer to a layout request SHALL say whether the diagram meets the bar, list its problems, and name the layout used. It SHALL NOT include the lists of nodes and lines unless asked for.
+
+#### Scenario: Diagram meets the bar
+- **WHEN** a diagram with 25 nodes is laid out and meets the bar
+- **THEN** the answer says so without listing the nodes
+
+### Requirement: Diagram list
+A project SHALL be able to keep a list of its diagrams in `diagrams.toml` at the project root, giving for each the file, kind, root, elements and, optionally, the kinds of line to draw. Elements SHALL be given by qualified name or pattern.
+
+#### Scenario: Only some lines
+- **WHEN** an entry asks only for allocation lines and its elements also import each other
+- **THEN** the built diagram shows the allocations and no imports
+
+#### Scenario: Rename
+- **WHEN** a listed element is renamed with the rename tool
+- **THEN** the list holds the new name
+
+#### Scenario: Unknown name
+- **WHEN** an entry names an element that does not exist
+- **THEN** the build and the check report the entry and the name
+
+### Requirement: Build all listed diagrams
+One command SHALL create the missing diagrams of the list, bring the others up to date with the model, lay out those that need it, save them, and report for each whether it meets the bar. It SHALL be available from the command line, as an agent tool and as an editor command.
+
+#### Scenario: First build
+- **WHEN** a list of 30 diagrams is built and none of the files exists
+- **THEN** all 30 files are saved with a layout, and the answer has one line per diagram
+
+#### Scenario: Element pattern gains an element
+- **WHEN** a part that matches an entry's pattern was added to the model and the list is built
+- **THEN** the part is on that diagram
+
+#### Scenario: Open diagram with unsaved changes
+- **WHEN** a listed diagram is open with unsaved changes
+- **THEN** it is left alone and reported as skipped
+
+### Requirement: Build changes only what must change
+A build SHALL leave a diagram file unchanged when its nodes and lines match the model and it meets the bar. When it adds a node to a laid-out diagram it SHALL keep the other nodes in place if the result meets the bar. A pinned node SHALL keep its place.
+
+#### Scenario: Refresh after a model edit
+- **WHEN** a step is added to one flow and the list is built
+- **THEN** only the diagrams that show that flow change
+
+### Requirement: Build without an editor
+Without a running editor the build SHALL update the nodes and lines of the diagrams, SHALL say how many still need a layout and how to finish, and SHALL exit with an error code. It SHALL NOT start VS Code.
+
+#### Scenario: No editor
+- **WHEN** `sysml diagrams build` runs and no editor is open on the project
+- **THEN** it reports the diagrams that need a layout, exits with an error code, and no VS Code window opens
+
+### Requirement: Check without an editor
+`sysml diagrams check` SHALL work without the editor and SHALL fail when a listed diagram is missing, does not match the list, has no saved layout, or misses the bar in a way that can be seen from the saved file.
+
+#### Scenario: Diagram out of date
+- **WHEN** a listed diagram lacks an element of its entry
+- **THEN** the check fails and names the diagram and the element
+
+### Requirement: Layout groups
+A diagram SHALL be able to hold groups of nodes, each with its own algorithm and direction. Groups SHALL be able to contain groups. The same diagram SHALL always get the same layout.
+
+#### Scenario: Two algorithms
+- **WHEN** a diagram has a group in columns and a group laid out as a tree, joined by lines
+- **THEN** each group is laid out its own way, the groups do not overlap, and the lines between them are drawn
+
+#### Scenario: Members in different containers
+- **WHEN** a group lists a part and a port owner nested two levels deeper in another part
+- **THEN** the outer part joins the group and the answer reports it
+
+#### Scenario: Overlapping groups
+- **WHEN** two groups list the same node
+- **THEN** the second group is ignored and reported
+
+### Requirement: Groups are view data
+Groups SHALL be saved in the diagram file and SHALL be kept by an editor version that does not know them. A model edit SHALL NOT change groups. Setting groups SHALL be undoable and unsaved until the diagram is saved.
+
+#### Scenario: Older editor
+- **WHEN** an older editor opens, edits and saves a diagram with groups
+- **THEN** the file still holds the groups
+
+#### Scenario: Member renamed
+- **WHEN** a member's element is renamed
+- **THEN** the node is still in its group
+
+#### Scenario: New node
+- **WHEN** a node is added whose lines all go to nodes of one group
+- **THEN** it joins that group
+
+### Requirement: Choice of algorithm
+A user and an agent SHALL be able to choose the layout of a diagram or a group: `layered`, `columns`, `tree`, `radial`, `stress` or `grid`. No algorithm SHALL leave nodes overlapping. When the chosen algorithm cannot lay out the nodes, the system SHALL use `layered` and say so.
+
+#### Scenario: Lines in a circle
+- **WHEN** a user chooses `radial` for five nodes joined in a circle
+- **THEN** the nodes are laid out without overlap
+
+#### Scenario: Group the selection
+- **WHEN** a user groups three selected nodes and chooses `columns`
+- **THEN** the three nodes stand in a column and the diagram is marked unsaved
 
 ### Requirement: Size limit
-The system SHALL report, for each laid-out diagram, its node count, the limit (default 20 nodes per view (TBR)), and the owners and groups with at least 5 nodes (TBR) that could be shown in a detail diagram. A diagram over the limit SHALL be reported with a warning and SHALL still be laid out.
+The layout answer, the build and the check SHALL warn when a diagram shows more elements than the limit, 20 by default (TBR), and SHALL name containers or groups that could become a diagram of their own. The limit SHALL NOT prevent a layout.
 
 #### Scenario: Over the limit
-- **WHEN** a diagram has 30 nodes
-- **THEN** the answer reports `over: true` with the suggested owners and the layout is applied
+- **WHEN** a diagram with 30 elements, 8 of them in one part, is laid out
+- **THEN** the layout is applied and the answer warns about the size and names that part
 
-### Requirement: Node size follows edges
-Auto layout SHALL make a node larger when it has more line ends so that the ends on one side are at least 16 px apart (TBR), SHALL keep the size of a node with few lines, and SHALL NOT make a node smaller than a size set by the user.
+### Requirement: Node size follows its lines
+Automatic layout SHALL make a node large enough that line ends on one side are at least 16 px apart (TBR), up to 2.5 times the size its content needs (TBR). It SHALL NOT make a node smaller than the size a user gave it.
 
-#### Scenario: Hub with 28 edges
-- **WHEN** a hub has 28 lines
+#### Scenario: Many lines
+- **WHEN** a part whose box is 300 by 200 px has 28 lines, 14 on each of two sides
 - **THEN** the line ends on each side are at least 16 px apart
 
 ### Requirement: Layout benchmark
-The repository SHALL hold a fixed benchmark of 30 diagrams, a fixed set of model edits, a readability bar, exact agent prompts and a record schema under `test/benchmark/layout/`. The benchmark SHALL run unchanged on the v0.13.0 build and on later builds, and SHALL record tool calls, tokens and wall time.
+The repository SHALL hold a benchmark that measures the tool calls, tokens and time an agent needs to build and to refresh 30 fixed diagrams, and grades the result by script. The same files SHALL run on v0.13.0 and on later versions.
 
-#### Scenario: Baseline
-- **WHEN** the benchmark runs on the v0.13.0 build
-- **THEN** a baseline record is committed before v0.14.0 layout work is measured
+#### Scenario: Compare two versions
+- **WHEN** the benchmark has run on v0.13.0 and on v0.14.0
+- **THEN** both records come from the same prompts, diagrams and grading, and the ratio of tool calls and tokens can be read from them
