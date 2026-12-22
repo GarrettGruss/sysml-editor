@@ -535,6 +535,50 @@ fn dodaf_problems(p: &Project, only: Option<&[String]>, out: &mut Vec<Problem>) 
     }
 }
 
+/// Code of the layout drift report (D239).
+pub const FORMAT_DRIFT_CODE: &str = "format-drift";
+
+/// `format-drift` on line 1 of each document `sysml fmt` would change (D239). A document with
+/// syntax errors, or one the formatter refuses, has none. `only` limits the documents.
+pub fn format_drift(
+    p: &Project,
+    only: Option<&[String]>,
+    cfg: &crate::manifest::FormatConfig,
+) -> Vec<Problem> {
+    use crate::manifest::FormatCheck;
+    let severity = match cfg.check {
+        FormatCheck::Off => return Vec::new(),
+        FormatCheck::Hint => Severity::Hint,
+        FormatCheck::Warn => Severity::Warning,
+        FormatCheck::Error => Severity::Error,
+    };
+    let opts = crate::format::FormatOptions::from_config(cfg);
+    let mut out = Vec::new();
+    for d in &p.docs {
+        if d.errors > 0 || only.is_some_and(|o| !o.contains(&d.file)) {
+            continue;
+        }
+        let dialect =
+            crate::parser::Dialect::from_extension(d.uri.rsplit('.').next().unwrap_or(""));
+        if let Ok(new) = crate::format::format_text(&d.text, dialect, &opts) {
+            if new != d.text {
+                out.push(Problem {
+                    file: d.file.clone(),
+                    line: 0,
+                    column: 0,
+                    end_line: 0,
+                    end_column: 0,
+                    severity,
+                    code: FORMAT_DRIFT_CODE.into(),
+                    message: "layout differs from `sysml fmt`".into(),
+                    hint: format!("run `sysml fmt {}`", d.file),
+                });
+            }
+        }
+    }
+    out
+}
+
 /// `true` when any problem is an error.
 pub fn has_errors(problems: &[Problem]) -> bool {
     problems.iter().any(|p| p.severity == Severity::Error)

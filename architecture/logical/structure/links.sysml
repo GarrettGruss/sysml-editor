@@ -796,6 +796,14 @@ package SysMLEditorLinks {
     }
 
 
+    interface def SourceFormatterToSyntaxTreeParser :> ModelLink {
+        doc /* sourceFormatter uses syntaxTreeParser through in-process model access: it parses the text, reads the tree to lay it out and parses the result to check it. Code: crates/sysml-core/src/format/mod.rs -> crates/sysml-core/src/cst.rs. */
+    }
+
+    interface def SourceFormatterToLexer :> ModelLink {
+        doc /* sourceFormatter uses lexer through in-process model access: it reads the token stream and token kinds. Code: crates/sysml-core/src/format/trivia.rs -> crates/sysml-core/src/lexer.rs. */
+    }
+
     interface def SyntaxTreeParserToLexer :> ModelLink {
         doc /* syntaxTreeParser uses lexer through in-process model access. Code: 11 import and call edges from syntaxTreeParser to lexer (syntaxTreeParser -> lexer). For example crates/sysml-core/src/cst.rs -> crates/sysml-core/src/lexer.rs; crates/sysml-core/src/cst.rs -> crates/sysml-core/src/syntax_kind.rs. */
     }

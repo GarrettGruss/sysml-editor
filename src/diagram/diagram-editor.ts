@@ -43,7 +43,7 @@ import { drillContext, insideCandidates, insideOf, openedNode, parentOf, pathOf,
 import type { DiagramFileIndex } from "./diagram-index.js";
 import type { InsideState, RelationsState } from "./protocol.js";
 import { connectionsOf, insideLine } from "./connections.js";
-import type { DiagramCommand, DiagramEdit, HostToWebview, ModelIntent, NodeCommand, PngTheme, TestGesture, WebviewToHost } from "./protocol.js";
+import type { BarSummary, DiagramCommand, DiagramEdit, HostToWebview, ModelIntent, NodeCommand, PngTheme, TestGesture, WebviewToHost } from "./protocol.js";
 import type { DragReport } from "../ui-gestures.js";
 import { applyUpdates, relink, type ReferenceUpdate } from "./reconcile.js";
 import { OpenPhases } from "./open-phases.js";
@@ -52,7 +52,7 @@ import { referenceKey } from "../shared/reference-key.js";
 import { DiagramState, decideSave, followRename, forceChange, hashViewModel, noteExternalChange, refresh, unforceChange } from "./session.js";
 import { dropEntriesChange, type DiagramChange } from "../model-service/diagram-changes.js";
 import type { DiagramDocument as FileDoc, DiagramDocument as DiagramFile, DiagramProblem, ElementReference } from "../shared/diagram-format.js";
-import { parseDiagram, serializeDiagram } from "../shared/diagram-format.js";
+import { parseDiagram, serializeDiagram, VERSION_2_MESSAGE } from "../shared/diagram-format.js";
 import { baseOf, plannedFollow, structuralChange } from "./planned-change.js";
 import { showError, showInfo, showWarning } from "../ui-messages.js";
 import { runGestureReportingDrops } from "./gesture-drop.js";
@@ -62,6 +62,7 @@ const REFRESH_DEBOUNCE_MS = 50;
 const REQUEST_TIMEOUT_MS = 30_000;
 export const MAX_DROPPED_NAMES = 200;
 const RENDER_TIMEOUT_MS = 20_000;
+const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((i): i is string => typeof i === "string") : []);
 
 const decoder = new TextDecoder();
 const encoder = new TextEncoder();
@@ -120,7 +121,11 @@ export class SysmlDiagramDocument implements vscode.CustomDocument {
   /** Resolvers of callers waiting for the webview's answer to an Auto-layout command. */
   layoutWaiters: Array<() => void> = [];
   /** While an agent layout waits: decides whether the webview's Auto-layout result is applied (false: rejected, nothing changes, #769). */
-  layoutGate?: (next: FileDoc) => boolean;
+  layoutGate?: (next: FileDoc, bar?: BarSummary) => boolean;
+  /** The bar of the last Auto-layout result (D217). */
+  layoutBar?: BarSummary;
+  /** The bar of the last drawing in a render-only panel (D217). */
+  drawnBar?: BarSummary;
   /** Whether the root has been checked against the kind since the document was opened. */
   rootChecked = false;
   /** Count of webview model edits dropped for a stale generation; a driven gesture compares it to report the drop. */
@@ -642,8 +647,10 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
 
   private errorBody(doc: SysmlDiagramDocument, nonce: string): string {
     const items = (doc.state.problems ?? []).map((p) => `<li><code>${esc(p.path)}</code> ${esc(p.message)}</li>`).join("");
+    const v2 = (doc.state.problems ?? []).some((p) => p.message === VERSION_2_MESSAGE);
+    const advice = v2 ? "This file uses diagram format version 2, which the editor cannot read yet. The file was not changed. Go back as described below, or open it as text." : "The file was not changed. Fix the problems below, or open it as text.";
     return (
-      `<div class="error-page"><h1>This diagram file cannot be shown</h1><p>The file was not changed. Fix the problems below, or open it as text.</p><ul>${items}</ul>` +
+      `<div class="error-page"><h1>This diagram file cannot be shown</h1><p>${advice}</p><ul>${items}</ul>` +
       `<button id="open-text">Open as text</button></div>` +
       `<script nonce="${nonce}">const vscode = acquireVsCodeApi();document.getElementById("open-text").addEventListener("click", () => vscode.postMessage({ type: "openAsText" }));vscode.postMessage({ type: "ready" });</script>`
     );
@@ -670,7 +677,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
 
   private onMessage(doc: SysmlDiagramDocument, p: Panel, m: WebviewToHost): void {
     logEvent(this.logger, m.type === "hover" || m.type === "layoutChanged" ? "trace" : "debug", "diagram.message", () => ({ msg: describeWebviewMessage(m) }), p.logId);
-    if (doc.renderOnly && !["ready", "layoutChanged", "crossings", "pngResult", "copyResult", "metricsResult", "gestureResult", "error"].includes(m.type)) return;
+    if (doc.renderOnly && !["ready", "layoutChanged", "crossings", "pngResult", "copyResult", "metricsResult", "gestureResult", "error", "edit"].includes(m.type)) return;
     switch (m.type) {
       case "ready":
         p.ready = true;
@@ -707,14 +714,23 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         if (p.sinceOpen) { logEvent(this.logger, "debug", "diagram.open rendered", { file: this.rel(doc.uri.toString()), layout_ms: m.layoutMs, render_ms: m.renderMs, total_ms: p.sinceOpen.elapsed() }, p.logId); const t = this.openTimings.get(doc.uri.toString()); if (t) t.rendered = { layout_ms: m.layoutMs, render_ms: m.renderMs, total_ms: p.sinceOpen.elapsed() }; p.sinceOpen = undefined; }
         break;
       case "crossings":
+        doc.drawnBar = m.bar;
         // Measured by the webview from its routed paths; kept for the lint and the agent tools. Not an edit: nothing is saved.
-        if (typeof m.edgeCrossings === "number" && Array.isArray(m.pairs)) crossingStore.set(doc.uri.toString(), m.edgeCrossings, m.pairs, Array.isArray(m.intents) ? m.intents : []);
+        if (typeof m.edgeCrossings === "number" && Array.isArray(m.pairs)) crossingStore.set(doc.uri.toString(), m.edgeCrossings, m.pairs, Array.isArray(m.intents) ? m.intents : [], m.bar);
         break;
       case "layoutChanged":
         // Held in memory until the next save: automatic layout is not an edit.
         doc.state.mergeLayout(Array.isArray(m.nodes) ? m.nodes : [], Array.isArray(m.edges) ? m.edges : []);
         break;
       case "edit":
+        if (doc.renderOnly) {
+          // Only the layout of a closed diagram (D217): kept in the panel's own document, no undo entry; the caller writes the file.
+          if (m.edit?.kind !== "autoLayout" || !doc.layoutGate) break;
+          if (this.layoutAccepted(doc, m.edit) && doc.state.doc && Array.isArray(m.edit.boxes)) doc.state.doc = applyAutoLayout(doc.state.doc, m.edit.boxes, Array.isArray(m.edit.edges) ? m.edit.edges : [], strings(m.edit.replaced)) ?? doc.state.doc;
+          doc.layoutBar = m.edit.bar;
+          this.layoutDone(doc);
+          break;
+        }
         // An edit made on a render of an earlier load (revert, external change) must not be applied to the document now.
         if (m.generation !== doc.state.generation) {
           this.log(`diagram: dropped an edit from generation ${String(m.generation)} (document is at ${doc.state.generation})`);
@@ -722,7 +738,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         } else if (m.edit?.kind === "autoLayout" && doc.layoutGate && !this.layoutAccepted(doc, m.edit)) {
           this.post(p, { type: "editRejected" });
         } else this.post(p, { type: this.userEdit(doc, m.edit) ? "editApplied" : "editRejected" });
-        if (m.edit?.kind === "autoLayout") this.layoutDone(doc);
+        if (m.edit?.kind === "autoLayout") { doc.layoutBar = m.edit.bar; this.layoutDone(doc); }
         break;
       case "hover":
         p.hover = typeof m.id === "string" && this.inView(doc, m.id) ? m.id : undefined;
@@ -918,19 +934,24 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         // Sliding a pin the diagram does not store yet: the pin's node is added (parent: its action) and takes the position.
         let base = cur;
         let boxes = Array.isArray(edit.boxes) ? edit.boxes : undefined;
+        // Only what the user placed is marked (D217), not a container that grew round it.
+        let placed = edit.placed === undefined ? (boxes ?? []).map((b) => b?.id) : strings(edit.placed);
         if (boxes?.some((b) => typeof b?.id === "string" && b.id.startsWith("pin:"))) {
           const m = materializePins(cur, boxes, doc.state.viewModel, this.readIndex, this.opts(doc).sourceOf);
           base = m.doc;
+          // A pin that was not stored yet has a new id.
+          if (placed.some((i) => i.startsWith("pin:"))) placed = [...placed, ...m.boxes.filter((b) => !cur.nodes.some((n) => n.id === b.id)).map((b) => b.id)];
           boxes = m.boxes;
         }
         edit = { ...edit, boxes: boxes ?? [] };
         next = Array.isArray(edit.boxes) ? applyBoxPatches(base, edit.boxes, { routes: Array.isArray(edit.routes) ? edit.routes : [], drop: Array.isArray(edit.drop) ? edit.drop.filter((i) => typeof i === "string") : [] }, doc.state.viewModel) : undefined;
+        if (next) next = setNodeFlag(next, placed, "placed", true) ?? next;
         if (next && Array.isArray(edit.pin)) next = setNodeFlag(next, edit.pin.filter((i) => typeof i === "string"), "pinned", true) ?? next;
         label = edit.label === "Resize" ? "Resize" : edit.label === "Nudge" ? "Nudge" : edit.label === "Align" ? "Align" : "Move";
         break;
       }
       case "autoLayout":
-        next = Array.isArray(edit.boxes) ? applyAutoLayout(cur, edit.boxes, Array.isArray(edit.edges) ? edit.edges : []) : undefined;
+        next = Array.isArray(edit.boxes) ? applyAutoLayout(cur, edit.boxes, Array.isArray(edit.edges) ? edit.edges : [], strings(edit.replaced)) : undefined;
         label = "Auto-layout";
         break;
       case "style":
@@ -950,7 +971,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         label = edit.part === "banner" ? (edit.text.trim() ? "Set Banner" : "Remove Banner") : edit.text.trim() ? "Set Frame" : "Remove Frame";
         break;
       case "remove": {
-        const ids = Array.isArray(edit.ids) ? edit.ids.filter((i) => typeof i === "string") : [];
+        const ids = Array.isArray(edit.ids) ? edit.ids.filter((i) => typeof i === "string" && i !== doc.state.viewModel?.context?.id) : [];
         const removed = removeItems(cur, ids, doc.state.viewModel);
         next = removed === cur ? undefined : removed;
         label = "Remove from Diagram";
@@ -1498,22 +1519,30 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     if (fresh.length) this.selectIds(doc, [fresh[fresh.length - 1]!]);
   }
 
+  /** The selected ids without a Sequence View's context box: it is the root, selectable but never moved, removed or deleted (#833). */
+  private editableSelection(doc: SysmlDiagramDocument): string[] {
+    const ctx = doc.state.viewModel?.context?.id;
+    return doc.selection.filter((i) => i !== ctx);
+  }
+
   /** "Delete from Model…" on the selected nodes (the command and the context menu). */
   async deleteSelectionFromModel(doc: SysmlDiagramDocument, impact = false): Promise<void> {
-    if (!doc.selection.length) {
-      void showInfo("Select an element in the diagram first.");
+    const ids = this.editableSelection(doc);
+    if (!ids.length) {
+      void showInfo(doc.selection.length ? "The context box is the diagram's root; it cannot be deleted here." : "Select an element in the diagram first.");
       return;
     }
-    await this.onModelIntent(doc, { kind: "deleteFromModel", ids: [...doc.selection], ...(impact ? { impact: true } : {}) });
+    await this.onModelIntent(doc, { kind: "deleteFromModel", ids, ...(impact ? { impact: true } : {}) });
   }
 
   /** "Duplicate" on the selected nodes (the command, the context menu and Ctrl+D). */
   async duplicateSelection(doc: SysmlDiagramDocument): Promise<void> {
-    if (!doc.selection.length) {
-      void showInfo("Select an element in the diagram first.");
+    const ids = this.editableSelection(doc);
+    if (!ids.length) {
+      void showInfo(doc.selection.length ? "The context box is the diagram's root; it cannot be duplicated here." : "Select an element in the diagram first.");
       return;
     }
-    await this.onModelIntent(doc, { kind: "duplicate", ids: [...doc.selection] });
+    await this.onModelIntent(doc, { kind: "duplicate", ids });
   }
 
   // ---- model-aware actions ---------------------------------------------------------------
@@ -1576,7 +1605,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     const index = this.readIndex;
     const opts = this.opts(doc);
     const known = (i: unknown): i is string => typeof i === "string" && cur.nodes.some((n) => n.id === i);
-    const selected = (Array.isArray(ids) ? ids : doc.selection).filter(known);
+    const selected = (Array.isArray(ids) ? ids : this.editableSelection(doc)).filter(known);
     if ((VISIBILITY_COMMANDS as readonly string[]).includes(command)) {
       await visibilityCommand({ ui: this.ui, index, opts, doc: cur, vm: doc.state.viewModel, selected, now: () => this.activeDoc(doc), edit: (d, label) => this.edit(doc, d, label), select: (ids) => this.selectIds(doc, ids) }, command as never, id);
       return;
@@ -1810,10 +1839,10 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   }
 
   /** Ask the active (or given) diagram's webview to run a command. */
-  runCommand(doc: SysmlDiagramDocument | undefined, name: DiagramCommand, whole = false): boolean {
+  runCommand(doc: SysmlDiagramDocument | undefined, name: DiagramCommand, whole = false, keepPlaced = false): boolean {
     const p = [...(this.panels.get(doc?.key ?? "") ?? [])].find((x) => x.ready);
     if (!p) return false;
-    this.post(p, { type: "command", name, ...(whole ? { whole: true } : {}) });
+    this.post(p, { type: "command", name, ...(whole ? { whole: true } : {}), ...(keepPlaced ? { keepPlaced: true } : {}) });
     return true;
   }
 
@@ -2163,7 +2192,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   /** The id names a node or line of the diagram as drawn (cheap: the view model is at hand). */
   private inView(doc: SysmlDiagramDocument, id: string): boolean {
     const vm = doc.state.viewModel;
-    return id.length > 0 && id.length <= 500 && (!vm || vm.nodes.some((n) => n.id === id) || vm.edges.some((e) => e.id === id));
+    return id.length > 0 && id.length <= 500 && (!vm || vm.nodes.some((n) => n.id === id) || vm.edges.some((e) => e.id === id) || vm.context?.id === id);
   }
 
   private post(p: Panel, m: HostToWebview): void {
@@ -2291,7 +2320,30 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     return format === "svg" ? this.exportSvgLimited(key) : this.exportPngLimited(key);
   }
 
-  private async renderTemporarily(uri: vscode.Uri, text: string, format: "png" | "svg" = "png"): Promise<string> {
+  private renderTemporarily(uri: vscode.Uri, text: string, format: "png" | "svg" = "png"): Promise<string> {
+    return this.inTemporaryPanel(uri, text, (key) => this.exportImageLimited(key, format));
+  }
+
+  /**
+   * Lay out a diagram that is not open in an editor (D217), in a temporary panel that is gone when this returns. `text` is the diagram
+   * as it is saved. It is drawn as it is and measured, then laid out as an open one is (`autoLayout`), and `gate` decides with both bars
+   * whether the new layout is taken. Returns the diagram to save (unchanged but for nodes that had no position when the gate refuses)
+   * with the bar of its drawing. Nothing is written here. One panel at a time.
+   */
+  layoutClosed(uri: vscode.Uri, text: string, gate: (base: FileDoc, next: FileDoc, before?: BarSummary, after?: BarSummary) => boolean, keepPlaced: boolean): Promise<{ doc: FileDoc; bar?: BarSummary }> {
+    return this.renderQueue.run(() => this.inTemporaryPanel(uri, text, async (key, doc) => {
+      // The webview answers in order: a flush is answered after the layout and the bar of the drawing before it.
+      const drawn = () => this.request<"gestureResult">(key, (requestId) => ({ type: "testGesture", requestId, gesture: { kind: "flush" } }));
+      await drawn();
+      const base = doc.state.doc!, before = doc.drawnBar;
+      await this.autoLayout(doc, (next, after) => gate(base, next, before, after), keepPlaced);
+      // The saved result is drawn once more, so the answer is the bar of what the file holds.
+      if (doc.state.doc !== base) { this.rerender(doc); await drawn(); }
+      return { doc: doc.state.doc!, ...(doc.drawnBar ? { bar: doc.drawnBar } : {}) };
+    }));
+  }
+
+  private async inTemporaryPanel<T>(uri: vscode.Uri, text: string, use: (key: string, doc: SysmlDiagramDocument) => Promise<T>): Promise<T> {
     await this.readReady.catch(() => undefined);
     const key = `render:${++this.renderCount}:${uri.toString()}`;
     const doc = new SysmlDiagramDocument(uri, new DiagramState(text), key, true);
@@ -2310,7 +2362,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     try {
       this.syncPage(doc, p);
       await this.waitUntil(() => p.ready && p.lastHash !== undefined, RENDER_TIMEOUT_MS, "the temporary diagram panel to render", key);
-      return await this.exportImageLimited(key, format);
+      return await use(key, doc);
     } finally {
       this.panels.delete(key);
       for (const d of subs) d.dispose();
@@ -2323,8 +2375,8 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   private layoutAccepted(doc: SysmlDiagramDocument, edit: DiagramEdit): boolean {
     const cur = doc.state.doc;
     if (!cur || edit.kind !== "autoLayout" || !Array.isArray(edit.boxes)) return true;
-    const next = applyAutoLayout(cur, edit.boxes, Array.isArray(edit.edges) ? edit.edges : []);
-    return !next || doc.layoutGate!(next);
+    const next = applyAutoLayout(cur, edit.boxes, Array.isArray(edit.edges) ? edit.edges : [], strings(edit.replaced));
+    return !next || doc.layoutGate!(next, edit.bar);
   }
 
   private layoutDone(doc: SysmlDiagramDocument): void {
@@ -2337,7 +2389,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
    * Run the Auto-layout command in the open editor, the same code path as the command, and wait until the webview has
    * answered with its edit (or nothing changed). Rejects when the editor does not answer in time.
    */
-  async autoLayout(doc: SysmlDiagramDocument, gate?: (next: FileDoc) => boolean): Promise<void> {
+  async autoLayout(doc: SysmlDiagramDocument, gate?: (next: FileDoc, bar?: BarSummary) => boolean, keepPlaced = false): Promise<BarSummary | undefined> {
     await this.waitUntil(() => this.renderedPanel(doc.key) !== undefined, 10_000, "the diagram editor to render", doc.key);
     let timer: ReturnType<typeof setTimeout> | undefined;
     const done = new Promise<void>((resolve, reject) => {
@@ -2346,8 +2398,10 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     });
     try {
       doc.layoutGate = gate;
-      if (!this.runCommand(doc, "autoLayout", true)) throw new Error("the diagram editor is not ready");
+      doc.layoutBar = undefined;
+      if (!this.runCommand(doc, "autoLayout", true, keepPlaced)) throw new Error("the diagram editor is not ready");
       await done;
+      return doc.layoutBar;
     } finally {
       doc.layoutGate = undefined;
       clearTimeout(timer);

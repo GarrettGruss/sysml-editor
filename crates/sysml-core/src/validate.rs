@@ -14,6 +14,8 @@ use std::collections::HashSet;
 pub enum Severity {
     Error,
     Warning,
+    /// Reported but never counted as a warning (`format-drift`, D239).
+    Hint,
 }
 
 impl Severity {
@@ -21,6 +23,7 @@ impl Severity {
         match self {
             Severity::Error => "error",
             Severity::Warning => "warning",
+            Severity::Hint => "hint",
         }
     }
 }
@@ -912,6 +915,7 @@ impl Validator<'_> {
             .iter()
             .chain(&x.specializes)
             .chain(&x.subsets)
+            .chain(&x.redefines)
             .collect();
         let found = self.r.supertypes_of(e);
         if found.len() < texts.len() {
@@ -922,6 +926,22 @@ impl Validator<'_> {
                 self.closure_visit(s, depth + 1, all, complete);
             }
         }
+    }
+
+    /// Whether `id` is typed by a conjugated port definition (`~P`); a feature that writes no type
+    /// (`port :>> p;`, `port x :> p;`) is, when a feature it redefines or subsets is.
+    fn conjugated(&self, id: Eid, depth: usize) -> bool {
+        let e = self.el(id);
+        if e.type_conjugated.iter().any(|c| *c) {
+            return true;
+        }
+        e.type_names.is_empty()
+            && depth < 8
+            && self
+                .r
+                .supertypes_of(id)
+                .into_iter()
+                .any(|t| self.conjugated(t, depth + 1))
     }
 
     fn target(&self, el: Eid, name: &str) -> Target {
@@ -1066,7 +1086,7 @@ impl Validator<'_> {
                 }
                 if !incomplete {
                     let oe = self.el(owner);
-                    let conjugated_owner = oe.type_conjugated.iter().any(|c| *c);
+                    let conjugated_owner = self.conjugated(owner, 0);
                     let own = mb;
                     let owner_closure = self.closure(owner);
                     let nm = el.name.as_deref();

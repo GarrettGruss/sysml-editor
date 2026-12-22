@@ -4,10 +4,10 @@ Each numbered group is one pull request. Group 1 depends on nothing. Group 2 nee
 
 ## 1. Variant and portion notation (#865)
 Touches: `src/diagram/view-model.ts`, `src/webview/diagram/svg.ts`, `legend.ts`, `crates/sysml-core/src/tools/diagram_model.rs`, parity goldens, tests.
-- [ ] 1.1 `variants`, `timeslices` and `snapshots` compartments (D227, D228)
-- [ ] 1.2 Derived variant and portion lines in the view model and in the Rust description (D229)
-- [ ] 1.3 The two line symbols, compared with the images of the standard; legend entries
-- [ ] 1.4 Tests on the shared models; goldens updated by hand and listed in the pull request
+- [x] 1.1 `variants`, `timeslices` and `snapshots` compartments (D227, D228)
+- [x] 1.2 Derived variant and portion lines in the view model and in the Rust description (D229)
+- [x] 1.3 The two line symbols, compared with the images of the standard; legend entries
+- [x] 1.4 Tests on the shared models; goldens updated by hand and listed in the pull request
 
 ## 2. Lanes: assignment, layout, drawing
 Touches: `src/webview/diagram/swimlanes.ts` (new), `layout.ts`, `svg.ts`, `src/diagram/view-model.ts` (performer of an action), tests.

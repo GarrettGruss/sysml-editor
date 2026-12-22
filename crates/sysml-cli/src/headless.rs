@@ -63,6 +63,13 @@ fn walk(dir: &Path, out: &mut Vec<PathBuf>, exts: &[&str]) -> std::io::Result<()
     Ok(())
 }
 
+/// Every model file below `root`, the ones [`load`] reads.
+pub fn model_files(root: &Path) -> Result<Vec<PathBuf>, String> {
+    let mut paths = Vec::new();
+    walk(root, &mut paths, &["sysml", "kerml"]).map_err(|e| format!("{}: {e}", root.display()))?;
+    Ok(paths)
+}
+
 /// `canonicalize` without the `\\?\` verbatim prefix Windows adds, so paths compare with the
 /// plain ones in file URIs.
 pub fn canon(p: &Path) -> std::io::Result<PathBuf> {
@@ -160,8 +167,7 @@ pub fn load_with(
     basis: Option<Sidecar>,
 ) -> Result<Headless, String> {
     let root = canon(ws).map_err(|e| format!("{}: {e}", ws.display()))?;
-    let mut paths = Vec::new();
-    walk(&root, &mut paths, &["sysml", "kerml"]).map_err(|e| format!("{}: {e}", root.display()))?;
+    let paths = model_files(&root)?;
     let mut files = Vec::new();
     let mut trees = Vec::new();
     for p in &paths {
