@@ -34,16 +34,21 @@ fn the_table_of_cases() {
         if c.get("elements").is_some() {
             args["elements"] = c["elements"].clone();
         }
-        let ops = vec![
-            Op {
-                tool: "sysml_create_diagram".into(),
-                args,
-            },
-            Op {
-                tool: "sysml_read_diagram".into(),
-                args: json!({"path": "d.sysmld"}),
-            },
-        ];
+        let mut ops = vec![Op {
+            tool: "sysml_create_diagram".into(),
+            args,
+        }];
+        // Calls made after the create (a removal and an add of the same steps), as [tool, args] pairs.
+        for t in c["then"].as_array().into_iter().flatten() {
+            ops.push(Op {
+                tool: t[0].as_str().unwrap().into(),
+                args: t[1].clone(),
+            });
+        }
+        ops.push(Op {
+            tool: "sysml_read_diagram".into(),
+            args: json!({"path": "d.sysmld"}),
+        });
         let r = run_ops(
             "file:///w/",
             files,
@@ -55,7 +60,8 @@ fn the_table_of_cases() {
         )
         .unwrap_or_else(|f| panic!("{name}: {}", f.error));
         let made: Value = serde_json::from_str(&r.results[0].output.to_string()).unwrap();
-        let read: Value = serde_json::from_str(&r.results[1].output.to_string()).unwrap();
+        let read: Value =
+            serde_json::from_str(&r.results[ops.len() - 1].output.to_string()).unwrap();
         let nodes = read["nodes"].as_array().unwrap();
         let by_id = |id: &str| nodes.iter().find(|n| n["id"] == id).unwrap();
         let mut got_nodes: Vec<String> = nodes

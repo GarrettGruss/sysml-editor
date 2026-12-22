@@ -10,7 +10,7 @@ import { resolveDiagram } from "../resolve.js";
 import { buildViewModel, type ViewModel } from "../view-model.js";
 
 /** The table of cases of crates/sysml-core/tests/lanes_inside_root_1009.rs (#1009). */
-interface Case { name: string; model: string; root: string; elements?: string[]; expect: { nodes: string[]; edges: string[]; lanes: { performer: string; actions: string[] }[]; linesNotDrawn: number; notPlaced: number } }
+interface Case { name: string; model: string; root: string; elements?: string[]; then?: [string, object][]; expect: { nodes: string[]; edges: string[]; lanes: { performer: string; actions: string[] }[]; linesNotDrawn: number; notPlaced: number } }
 const cases: Case[] = JSON.parse(readFileSync(new URL("../../../test/fixtures/lanes-inside-root-1009.json", import.meta.url), "utf8"));
 
 const key = (n: any): string => n.element.qualifiedName ?? n.element.kind;
@@ -26,6 +26,7 @@ describe("steps performed by parts inside the root action (#1009)", () => {
       return JSON.parse(r.text);
     };
     const made = await run("sysml_create_diagram", { root: c.root, kind: "actionFlow", path: "d.sysmld", ...(c.elements ? { elements: c.elements } : {}) });
+    for (const [tool, args] of c.then ?? []) await run(tool, args);
     const read = await run("sysml_read_diagram", { path: "d.sysmld" });
     const byId = new Map<string, any>(read.nodes.map((n: any) => [n.id, n]));
     const nodes = read.nodes.map((n: any) => `${key(n)} < ${n.parent ? key(byId.get(n.parent)) : "-"}`).sort();

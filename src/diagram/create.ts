@@ -459,6 +459,22 @@ const isPackage = (e: Element): boolean => e.kind === "package" || e.kind.endsWi
  * included. Nothing goes inside a use case root (an oval); in a requirements view only packages hold nodes (a nested
  * requirement is drawn beside its owner, with a line). The twin of `nearest_owner_node` in the Rust core.
  */
+/**
+ * The node a step of the root of an Action Flow view goes into when it is added: the nearest shown action on the way up, else the root's frame (#1009).
+ * The rule of creation: only steps the root owns, directly or through the part usages it owns. The twin of `step_parent` in the Rust core.
+ */
+function stepParent(doc: DiagramDocument, res: Resolution, element: Element): string | undefined {
+  if (doc.kind !== "actionFlow" || !isActionNode(element)) return undefined;
+  const shown = (o: Element): string | undefined => doc.nodes.find((n) => res.get(n.id) === o)?.id;
+  let near: string | undefined;
+  for (let o = element.owner; o; o = o.owner) {
+    if (o.qualifiedName === doc.root) return near ?? shown(o);
+    if (!(o.isUsage && (isPerformerKind(o.kind) || isActionNode(o)))) return undefined;
+    near ??= shown(o);
+  }
+  return undefined;
+}
+
 function nearestOwnerNode(doc: DiagramDocument, res: Resolution, element: Element): string | undefined {
   if (!isStructureView(doc)) return undefined;
   for (const o of ancestors(element)) {
@@ -610,6 +626,7 @@ export function addElements(doc: DiagramDocument, index: ModelReader, elements: 
       if (element.kind === "port" && isStructureView(out.doc)) parent ??= portOwnerNode(out, index, element.owner, opts);
       parent ??= nearestOwnerNode(out.doc, res0, element);
     }
+    parent ??= stepParent(out.doc, res0, element);
     const r = addElement(out.doc, index, element, parent, opts);
     out.doc = r.doc;
     if (!r.id) continue;

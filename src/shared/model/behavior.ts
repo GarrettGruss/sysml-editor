@@ -358,6 +358,11 @@ export function analyze(index: ModelReader, owner: Element): Analysis {
           c = next;
           if (isActionNode(c)) return c;
         }
+        // The step is declared in the definition of the part (`host : H`, `H` performs `save`): the chain through the part.
+        if (segs.length > 1 && cur.isUsage && isPerformerKind(cur.kind)) {
+          const via = byChain();
+          if (via && isActionNode(via)) return via;
+        }
       }
       return cur;
     }
@@ -434,7 +439,8 @@ export function analyze(index: ModelReader, owner: Element): Analysis {
       if (ends.length >= 2) {
         const f: FlowInfo = { statement: m, sourceText: ends[0]!, targetText: ends[ends.length - 1]! };
         const s = endEl(f.sourceText), t = endEl(f.targetText);
-        if (m.kind === "message" && !(s && t && isActionNode(s) && isActionNode(t))) continue;
+        if (m.kind === "message" && !(s && t && isActionNode(s) && isActionNode(t))) { hits = []; continue; }
+        keep(m);
         if (s) f.source = s;
         if (t) f.target = t;
         const ofm = /\b(?:flow|message)\s+(?:[\w']+\s+)?of\s+(?:[\w']+\s*:\s*)?([\w':.]+)/.exec(slice(m));

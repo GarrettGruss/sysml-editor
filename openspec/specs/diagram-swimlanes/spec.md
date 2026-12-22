@@ -113,3 +113,14 @@ Reading a diagram with a tool SHALL list the variant and portion lines with thei
 #### Scenario: Agent reads the diagram
 - **WHEN** an agent reads a diagram with a variation and two drawn variants
 - **THEN** the answer has two lines of the kind `variant`, marked as derived
+
+### Requirement: A step that belongs to the root is added inside the root's frame
+Adding a step to an Action Flow view (the tools, a drop from the tree, Expose) SHALL place it in the node of its nearest shown owning action, else in the root's frame, when the root owns the step directly or through the part usages it owns: the rule by which a new view places it. A step of a part that the root does not own SHALL stay outside the root. Adding SHALL NOT move nodes already on the diagram.
+
+#### Scenario: Step added later
+- **WHEN** a step performed by a part usage the root owns is added to a view that does not show it
+- **THEN** it stands inside the root's frame, in the lane of its performer when lanes are on
+
+#### Scenario: Step of a part outside the root
+- **WHEN** a step of a part that the root does not own is added
+- **THEN** it stands outside the root's frame

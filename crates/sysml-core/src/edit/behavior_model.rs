@@ -711,6 +711,14 @@ pub(crate) fn analyze(p: &Project, owner: Eid) -> Analysis {
                         return Some(N::El(c));
                     }
                 }
+                // The step is declared in the definition of the part: the chain through the part.
+                if segs.len() > 1 && p.el(cur).is_usage && is_performer_kind(&p.el(cur).kind) {
+                    if let Some(via) = by_chain() {
+                        if is_action_node(p, via) {
+                            return Some(via);
+                        }
+                    }
+                }
             }
             return Some(N::El(cur));
         }
@@ -845,8 +853,10 @@ pub(crate) fn analyze(p: &Project, owner: Eid) -> Analysis {
                     && !(s.is_some_and(|x| is_action_node(p, x))
                         && t.is_some_and(|x| is_action_node(p, x)))
                 {
+                    hits.borrow_mut().clear();
                     continue;
                 }
+                chains.extend(hits.borrow_mut().drain(..).map(|(t, c)| (m, t, c)));
                 out.flows.push(FlowInfo {
                     statement: m,
                     source: s,
