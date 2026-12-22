@@ -142,9 +142,10 @@ impl Hub {
         let apply = params.get("apply").and_then(Value::as_bool).unwrap_or(true);
         // The physical-model tools run on the files of the workspace (D179); they plan nothing.
         if sysml_physical::tools::is_physical_tool(name) {
-            let mi = server.model_for(params);
-            let Some(root) = server.models[mi].root.clone() else {
-                return Some(tool_error("No workspace folder is open.".to_string()));
+            let root = match server.physical_root(params) {
+                Ok(Some(r)) => r,
+                Ok(None) => return Some(tool_error("No workspace folder is open.".to_string())),
+                Err(e) => return Some(tool_error(e)),
             };
             return Some(
                 match sysml_physical::tools::call(&root, name, &args, Self::trusted(server)) {
@@ -164,8 +165,14 @@ impl Hub {
         let ui = name.starts_with("sysml_ui_") || draws_images;
         // The diagrams open in the editor, as it holds them now (the tool plans against these, not the files on disk).
         let open = crate::open_diagrams(params);
-        let mi = server.model_for(params);
-        let out = (!ui).then(|| server.tool(mi, name, &args, Self::trusted(server), &open));
+        let out = if ui {
+            None
+        } else {
+            match server.model_for("sysml/tool", params) {
+                Ok(mi) => Some(server.tool(mi, name, &args, Self::trusted(server), &open)),
+                Err(e) => return Some(tool_error(e)),
+            }
+        };
         let editor_only = ui
             || out
                 .as_ref()
@@ -242,7 +249,10 @@ impl Hub {
             Err(e) => return Some(tool_error(e)),
         };
         let apply = params.get("apply").and_then(Value::as_bool).unwrap_or(true);
-        let mi = server.model_for(params);
+        let mi = match server.model_for("sysml/applyOps", params) {
+            Ok(mi) => mi,
+            Err(e) => return Some(tool_error(e)),
+        };
         let done = match server.run_ops(mi, &ops, Self::trusted(server)) {
             Ok(d) => d,
             Err(f) => {
