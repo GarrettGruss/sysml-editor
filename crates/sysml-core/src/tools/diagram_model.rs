@@ -2275,7 +2275,7 @@ pub(super) fn view_model(ctx: &ToolContext, r: &Resolver, full: &Value, res: &Re
                     }
                 } else if let Some(g) = rec.target_glob.as_deref() {
                     for (b, path) in &code_paths {
-                        if crate::glob::glob_match(g, path) {
+                        if crate::glob::spec_match(g, path) {
                             add(&mut vm.edges, "allocation", &a, b);
                         }
                     }

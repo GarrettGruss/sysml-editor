@@ -54,6 +54,8 @@ export interface ToolRouter {
   openDiagrams?(): readonly string[];
   /** The diagrams open in editors with the content they hold now (unsaved layout included), sent with every model tool call. */
   openContents?(): { uri: string; text: string }[];
+  /** `openContents` without the diagrams whose file was deleted: a tool that only reads says nothing of them. `saved`: also without those never saved. */
+  openFiles?(saved?: boolean): Promise<{ uri: string; text: string }[]>;
   /** The projects of a divided workspace, its files and elements (D244); absent or without projects when there is one. */
   projects?(): GateEnv;
   /** The project the editor the user works in belongs to, to say which one a UI answer is about; only with several projects. */
@@ -181,7 +183,8 @@ async function planAndApply(name: string, input: object, r: ToolRouter, retry: b
   let reply: ServerToolReply;
   try {
     await r.settled?.();
-    const diagrams = r.openContents?.() ?? [];
+    // An edit follows into every open diagram, also one whose file is gone.
+    const diagrams = (tools[name]?.readOnly === true ? await r.openFiles?.() : undefined) ?? r.openContents?.() ?? [];
     reply = await r.request({ name, arguments: input, trusted: r.trusted(), ...(diagrams.length ? { diagrams } : {}) });
   } catch (e) {
     return { isError: true, text: `${name} failed: the SysML server did not answer (${e instanceof Error ? e.message : String(e)}).` };

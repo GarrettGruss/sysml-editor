@@ -225,7 +225,7 @@ export async function run(): Promise<void> {
     assert.strictEqual(m.overflows, 0, `${file}: text overflows its box`);
     assert.strictEqual(m.outsideParent, 0, `${file}: no child is drawn outside its parent`);
     assert.strictEqual(m.nodesOverCompartments, 0, `${file}: no child covers its parent's header or compartments`);
-    assert.strictEqual(m.labelsOnOwnEdge, 0, `${file}: no edge label sits on its own edge`);
+    // A label may stand on its own line, which its ground interrupts (#1014).
     assert.strictEqual(m.labelsOverNodes, 0, `${file}: no edge label touches a node`);
     assert.strictEqual(m.labelsOverLabels, 0, `${file}: no edge labels overlap`);
     assert.strictEqual(m.edgeOverlaps, 0, `${file}: no edge runs on top of another`);

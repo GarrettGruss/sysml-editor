@@ -1412,6 +1412,9 @@ package Allocations {
     allocation a_e_hw5fvgxs5aae_620cd300 {
         @Allocation { source = "e_hw5fvgxs5aae"; target = "e_0mhfd9jkvn0z"; targetPath = "src/webview/diagram/routing-intents.ts"; targetSymbol = "src/webview/diagram/routing-intents"; }
     }
+    allocation a_e_hw5fvgxs5aae_22848858 {
+        @Allocation { source = "e_hw5fvgxs5aae"; target = "e_86fs9zp72skg"; targetPath = "src/webview/diagram/line-overlap.ts"; targetSymbol = "src/webview/diagram/line-overlap"; }
+    }
     allocation a_e_hw5fvgxs5aae_c71763ec {
         @Allocation { source = "e_hw5fvgxs5aae"; target = "e_977hektq2r7r"; targetPath = "src/webview/diagram/auto-layout.ts"; targetSymbol = "src/webview/diagram/auto-layout"; }
     }
@@ -1423,6 +1426,9 @@ package Allocations {
     }
     allocation a_e_hw5fvgxs5aae_04c4247a {
         @Allocation { source = "e_hw5fvgxs5aae"; target = "e_g618mkfh0whk"; targetPath = "src/webview/diagram/drawn-routes.ts"; targetSymbol = "src/webview/diagram/drawn-routes"; }
+    }
+    allocation a_e_hw5fvgxs5aae_f8176614 {
+        @Allocation { source = "e_hw5fvgxs5aae"; target = "e_kyz7apjxg7h0"; targetPath = "src/webview/diagram/label-on-line.ts"; targetSymbol = "src/webview/diagram/label-on-line"; }
     }
     allocation a_e_hw5fvgxs5aae_5180f020 {
         @Allocation { source = "e_hw5fvgxs5aae"; target = "e_pd0ayq51afgf"; targetPath = "src/webview/diagram/routing.ts"; targetSymbol = "src/webview/diagram/routing"; }

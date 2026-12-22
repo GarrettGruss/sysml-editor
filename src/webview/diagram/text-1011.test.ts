@@ -75,7 +75,7 @@ describe("text of an action flow with lanes (#1011)", () => {
   it("draws no keyword on a succession flow, and keeps every label off every node and text", async () => {
     const { svg, vm, lay, texts } = await draw("TextFix::Flow1", "actionFlow", true);
     expect(svg.content).not.toContain("«succession flow»");
-    expect(labelsOnNodes(vm, lay.boxes, texts)).toEqual([]);
+    expect(labelsOnNodes(vm, lay.boxes, texts, measure)).toEqual([]);
     expect(textOnText(texts).map(([a, b]) => `${a.text} / ${b.text}`)).toEqual([]);
   });
 });
@@ -107,7 +107,7 @@ describe("description width (#1011)", () => {
 describe("structure with interfaces (#1011)", () => {
   it("keeps labels off nodes and texts off each other", async () => {
     const { vm, lay, texts } = await draw("TextFix::Whole", "interconnection");
-    expect(labelsOnNodes(vm, lay.boxes, texts)).toEqual([]);
+    expect(labelsOnNodes(vm, lay.boxes, texts, measure)).toEqual([]);
     expect(textOnText(texts)).toEqual([]);
   });
 });
