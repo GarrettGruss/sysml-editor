@@ -596,11 +596,17 @@ package Allocations {
     allocation a_e_6wpgka5yztx6_7200af24 {
         @Allocation { source = "e_6wpgka5yztx6"; target = "e_35f8zn06p8pk"; targetPath = "src/webview/diagram/geometry.ts"; targetSymbol = "src/webview/diagram/geometry"; }
     }
+    allocation a_e_6wpgka5yztx6_9f927ac4 {
+        @Allocation { source = "e_6wpgka5yztx6"; target = "e_awyqj44cq8yn"; targetPath = "src/webview/diagram/layout-lines.ts"; targetSymbol = "src/webview/diagram/layout-lines"; }
+    }
     allocation a_e_6wpgka5yztx6_38e4a820 {
         @Allocation { source = "e_6wpgka5yztx6"; target = "e_hyssa7z7yy9w"; targetPath = "src/webview/diagram/layout.ts"; targetSymbol = "src/webview/diagram/layout"; }
     }
     allocation a_e_6wpgka5yztx6_fc9a0582 {
         @Allocation { source = "e_6wpgka5yztx6"; target = "e_nhkh3wn98ky8"; targetPath = "src/webview/diagram/layout-score.ts"; targetSymbol = "src/webview/diagram/layout-score"; }
+    }
+    allocation a_e_6wpgka5yztx6_ded58fc8 {
+        @Allocation { source = "e_6wpgka5yztx6"; target = "e_wtvdge5vkz0b"; targetPath = "src/webview/diagram/layout-size.ts"; targetSymbol = "src/webview/diagram/layout-size"; }
     }
     allocation a_e_6x56nc4r7b5z_2f4fd6b2 {
         @Allocation { source = "e_6x56nc4r7b5z"; target = "e_ssy7jpvww6nr"; targetPath = "crates/sysml-core/src/tools/requirements_tools.rs"; targetSymbol = "crates::sysml-core::tools::requirements_tools::call"; }
@@ -1366,6 +1372,9 @@ package Allocations {
     }
     allocation a_e_hw5fvgxs5aae_ca8e8d08 {
         @Allocation { source = "e_hw5fvgxs5aae"; target = "e_rnzervqdjytf"; targetPath = "src/webview/diagram/crossings.ts"; targetSymbol = "src/webview/diagram/crossings"; }
+    }
+    allocation a_e_hw5fvgxs5aae_d9ab0bda {
+        @Allocation { source = "e_hw5fvgxs5aae"; target = "e_vg7fzv7a6h2v"; targetPath = "src/webview/diagram/channel-router.ts"; targetSymbol = "src/webview/diagram/channel-router"; }
     }
     allocation a_e_hw5fvgxs5aae_d3261c78 {
         @Allocation { source = "e_hw5fvgxs5aae"; target = "e_vyt355ve1bre"; targetPath = "src/webview/diagram/loops.ts"; targetSymbol = "src/webview/diagram/loops"; }

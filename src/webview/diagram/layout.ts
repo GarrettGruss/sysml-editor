@@ -8,7 +8,11 @@ import { layoutSequence } from "./sequence-layout.js";
 import { routedCrossings } from "./layout-score.js";
 import { labelSize, loopExtent, loopSidesFor, type LoopExtent } from "./loops.js";
 import { PAD, PORT_SIZE, absoluteBoxes, describeBox, type Box, type BoxContent, type Measure, type Pt } from "./geometry.js";
-import { columns, isGroupNode, keepsDirection, layoutByAlgorithm, line, mirrorOf, orderedByNear, outsideOf, specDown, specOf, unwrapGroups, withGroups, type GroupReport, type LevelInput, type WrappedGroups } from "./layout-groups.js";
+import { estimateSides, realSides, sizeNeed } from "./layout-size.js";
+import { routeTogether, unclearLabel } from "./layout-lines.js";
+import { drawnCrossings } from "./crossings.js";
+import { buildSvg, mergeCandidates } from "./svg.js";
+import { asColumns, columns, isGroupNode, keepsDirection, layoutByAlgorithm, line, mirrorOf, orderedByNear, outsideOf, specDown, specOf, unwrapGroups, withGroups, type GroupReport, type LevelInput, type WrappedGroups } from "./layout-groups.js";
 
 /** The part of ELK's API used here (the `elkjs` default export satisfies it). */
 export interface ElkLike {
@@ -152,9 +156,52 @@ const routeLevels = new WeakMap<LayoutResult, Map<string, string | undefined>>()
  */
 export async function layoutDiagram(vm: ViewModel, elk0: ElkLike, measure: Measure): Promise<LayoutResult> {
   // A diagram with layout groups is laid out with each group as one more level (D213); one without is laid out as it always was.
-  const wrapped = withGroups(vm);
-  if (!wrapped) return layoutDiagramFlat(vm, elk0, measure);
-  return unwrapGroups(await layoutGroups(wrapped, elk0, measure), wrapped, vm);
+  if (!withGroups(vm)) {
+    const res = await layoutDiagramFlat(vm, elk0, measure);
+    // The lines of a node that grew with their number are routed together, in the order of the nodes they go to (D220), when that is better.
+    const grown = grownNodes.get(res);
+    if (!grown?.size) return res;
+    const lines = withLines(vm, res, measure, (e) => grown.has(e.source) || grown.has(e.target));
+    return lines !== res && lineProblems(vm, lines, measure) < lineProblems(vm, res, measure) ? lines : res;
+  }
+  // The level of a group cannot see the lines that cross its border, so it leaves them no room. When lines still cross, or a label
+  // finds no clear place, the diagram is also laid out with more space round every node, and the best is kept (D214).
+  let best: LayoutResult | undefined, bestN = Infinity;
+  const tries = tooLargeToRoute(vm) ? TRIES.slice(0, 1) : TRIES;
+  for (const { room, columned } of tries) {
+    const w = withGroups(vm)!;
+    if (columned && !asColumns(w)) continue;
+    roomOf.set(w.vm.nodes, room);
+    const res = withLines(vm, unwrapGroups(await layoutGroups(w, elk0, measure), w, vm), measure, () => true);
+    if (tries.length === 1) return res;
+    const n = lineProblems(vm, res, measure);
+    if (n < bestN) { best = res; bestN = n; }
+    if (n === 0 || res.placed.size === 0) break;
+  }
+  return best!;
+}
+
+/** What a diagram with groups is tried with, in this order: extra space round every node (TBR), and groups without lines inside as columns. */
+const TRIES = [{ room: 0, columned: false }, { room: 0, columned: true }, { room: 24, columned: false }, { room: 24, columned: true }, { room: 48, columned: false }];
+/** The extra space of the run in progress, by the node list of the diagram it runs on. */
+const roomOf = new WeakMap<ViewModel["nodes"], number>();
+/** The nodes that a layout made larger because of the number of their lines (D220). */
+const grownNodes = new WeakMap<LayoutResult, ReadonlySet<string>>();
+
+/** The result with the lines that `wanted` names routed together. */
+function withLines(vm: ViewModel, res: LayoutResult, measure: Measure, wanted: (e: ViewModel["edges"][number]) => boolean): LayoutResult {
+  const lines = routeTogether(vm, absoluteBoxes(vm, res.boxes), measure, res.routes, mergeCandidates(vm), wanted);
+  return lines.size ? { ...res, routes: new Map([...res.routes, ...lines]) } : res;
+}
+
+/** What a reader would trip over in the lines as drawn: crossings, labels that could belong to another line, and lines outside the drawing. */
+function lineProblems(vm: ViewModel, res: LayoutResult, measure: Measure): number {
+  const svg = buildSvg(vm, res.boxes, measure, {}, { routes: res.routes });
+  const unclear = [...svg.labels].filter(([id, l]) => svg.routes.has(id) && unclearLabel(l, svg.routes.get(id)!, [...svg.routes].flatMap(([k, r]) => (k === id ? [] : [r])))).length;
+  const all = [...absoluteBoxes(vm, res.boxes).values()];
+  const x0 = Math.min(...all.map((b) => b.x)), y0 = Math.min(...all.map((b) => b.y)), x1 = Math.max(...all.map((b) => b.x + b.w)), y1 = Math.max(...all.map((b) => b.y + b.h));
+  const outside = [...svg.routes.values()].filter((r) => r.some((p) => p.x < x0 || p.y < y0 || p.x > x1 || p.y > y1)).length;
+  return drawnCrossings(svg.routes, vm.edges.map((e) => e.id)).length + unclear + outside;
 }
 
 /** At most this many runs of the layout look for a better order inside the groups (TBR). */
@@ -287,7 +334,9 @@ async function layoutDiagramFlat(vm: ViewModel, elk0: ElkLike, measure: Measure)
     }
     routes.set(id, out);
   }
-  return { ...res, boxes, routes };
+  const out = { ...res, boxes, routes };
+  grownNodes.set(out, grownNodes.get(res) ?? new Set());
+  return out;
 }
 
 async function layoutForward(vm: ViewModel, elk0: ElkLike, measure: Measure): Promise<LayoutResult> {
@@ -355,9 +404,14 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
   for (const e of vm.edges) if (e.source === e.target && !e.fixed) selfLabels.set(e.source, [...(selfLabels.get(e.source) ?? []), e.label]);
   const NO_EXTENT: LoopExtent = { l: 0, r: 0, t: 0, b: 0 };
   const extentOf = (id: string, s: { w: number; h: number }): LoopExtent => {
-    const labels = selfLabels.get(id);
-    return labels ? loopExtent(s.w, s.h, labels, measure, loopSidesFor(vm.kind)) : NO_EXTENT;
+    const labels = selfLabels.get(id), room = isGroupNode(byId.get(id)) ? 0 : (roomOf.get(vm.nodes) ?? 0) / 2;
+    const x = labels ? loopExtent(s.w, s.h, labels, measure, loopSidesFor(vm.kind)) : NO_EXTENT;
+    return room ? { l: x.l + room, r: x.r + room, t: x.t + room, b: x.b + room } : x;
   };
+  /** The other end of every line that ends on a node itself (not on a port of it or on a node inside it). */
+  const linesAt = new Map<string, string[]>();
+  for (const e of vm.edges) if (e.source !== e.target && !e.fixed) for (const [at, other] of [[e.source, e.target], [e.target, e.source]] as const) linesAt.set(at, [...(linesAt.get(at) ?? []), other]);
+  const grown = new Set<string>();
   const boxes = new Map<string, Box>();
   const placed = new Set<string>();
   /** Levels turned into a column or wrapped into columns: their lines run down with the labels beside them (issue 275). */
@@ -438,15 +492,33 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
     const kids = children.get(pid) ?? [];
     // A group has no header and no border: its members start at its corner (inside its padding).
     const groupPad = pid !== undefined && isGroupNode(byId.get(pid)) ? (specOf(vm, pid)?.pad ?? 0) : undefined;
-    const side = pid === undefined ? 0 : groupPad ?? INNER + Math.max(0, ...(ports.get(pid) ?? []).map((p) => measure(p.label, "small") + PORT_SIZE));
+    // A container that holds groups leaves room for the lines that go round them.
+    const lanes = pid !== undefined && kids.some(isGroupNode) ? (roomOf.get(vm.nodes) ?? 0) : 0;
+    const side = pid === undefined ? 0 : groupPad ?? INNER + lanes + Math.max(0, ...(ports.get(pid) ?? []).map((p) => measure(p.label, "small") + PORT_SIZE));
     const originX = side;
     // Nested nodes go BELOW the header and every compartment of their container (a General View definition lists features there).
-    const originY = pid === undefined ? 0 : groupPad ?? contentOf(byId.get(pid)!).bodyTop + PAD;
+    const originY = pid === undefined ? 0 : groupPad ?? contentOf(byId.get(pid)!).bodyTop + PAD + lanes;
     const sizes = new Map<string, { w: number; h: number }>();
     for (const k of kids) {
       const inner = children.has(k.id) ? await level(k.id) : { w: 0, h: 0 };
       sizes.set(k.id, sizeOf(k, inner.w, inner.h));
       mins.set(k.id, sizeOf(k, inner.w, inner.h, false));
+    }
+    // A node grows so that the line ends on one side keep their distance (D220, #898). Only a node the layout places: one that has a
+    // place keeps its size.
+    const partnersOf = new Map<string, (string | undefined)[]>();
+    for (const k of kids) if (!hasPos(k)) partnersOf.set(k.id, (linesAt.get(k.id) ?? []).map((other) => liftTo(other, pid)).filter((p) => p !== k.id));
+    const growTo = (k: VmNode, need: { w: number; h: number }) => {
+      const cur = sizes.get(k.id)!, next = { w: Math.max(cur.w, need.w), h: Math.max(cur.h, need.h) };
+      if (next.w === cur.w && next.h === cur.h) return false;
+      sizes.set(k.id, next);
+      grown.add(k.id);
+      return true;
+    };
+    const downHere = downAt(pid);
+    for (const k of kids) {
+      const n = partnersOf.get(k.id)?.length ?? 0;
+      if (n) growTo(k, sizeNeed(estimateSides(n, downHere), mins.get(k.id)!));
     }
     const fixed = kids.filter(hasPos);
     const loose = kids.filter((k) => !hasPos(k));
@@ -459,7 +531,19 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
     }
     clearLoose(fixed);
     if (loose.length) {
-      const { pos, routes } = await place(pid, loose, sizes);
+      let placement = await place(pid, loose, sizes);
+      // After placement the real sides are known: when one is too short, the level is laid out once more. A partner outside this
+      // level has no place yet: half of those lines are counted on each side facing the flow.
+      let grew = false;
+      for (const k of loose) {
+        const ps = partnersOf.get(k.id)!, self = placement.pos.get(k.id);
+        if (!ps.length || !self) continue;
+        const others = ps.flatMap((id) => { const p = id !== undefined ? placement.pos.get(id) : undefined; return p ? [{ ...p, ...sizes.get(id!)! }] : []; });
+        const real = realSides({ ...self, ...sizes.get(k.id)! }, others, mins.get(k.id)!), away = estimateSides(ps.length - others.length, downHere);
+        if (growTo(k, sizeNeed({ l: real.l + away.l, r: real.r + away.r, t: real.t + away.t, b: real.b + away.b }, mins.get(k.id)!))) grew = true;
+      }
+      if (grew) placement = await place(pid, loose, sizes);
+      const { pos, routes } = placement;
       let x0 = originX, y0 = originY;
       if (fixed.length) {
         x0 = Math.max(...fixed.map((k) => boxes.get(k.id)!.x + boxes.get(k.id)!.w)) + GAP;
@@ -494,7 +578,7 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
       }
     }
     // The extent is measured from the container's top-left; the caller adds the right and bottom padding.
-    return kids.length ? { w: w + side, h: h + (groupPad ?? PAD) } : { w: 0, h: 0 };
+    return kids.length ? { w: w + side, h: h + (groupPad ?? PAD + lanes) } : { w: 0, h: 0 };
   };
 
   /**
@@ -1115,6 +1199,7 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
     routes.set(r.id, r.pts.map((q) => ({ x: q.x + o.x + shift, y: q.y + o.y + shift })));
   }
   const result = { boxes, placed, mins, routes };
+  grownNodes.set(result, grown);
   routeLevels.set(result, new Map(pending.map((r) => [r.id, r.pid] as const)));
   return { result, gridded, wantZig, zigged };
 }

@@ -11,6 +11,7 @@ import {
 import { nodeName } from "../../diagram/spoken.js";
 import { HANDLES, handleBoxes } from "./interaction.js";
 import { laidOutLabel, labelHandleBoxes, LABEL_LINE, type LabelLayout } from "./labels.js";
+import { clearLabelSpot, routedTogether } from "./layout-lines.js";
 import { drawnCrossings, hopsEnabled, hopsOf, hoppedPath, type Crossing } from "./crossings.js";
 import { endOnSnap, hasFixedSnaps, middleSnap, planSnapSides, putEnd } from "./snap.js";
 import { clean, contains, edgeRoute, endsAlongSide, separateEndLegs, squareEnds, generalizationTree, separateHeads, lengthenStubs, moveOffDividers, overlapsWith, runsOnTop, crowdsLabels, placeLabel, placeLabelNear, rectsOverlap, labelOnRoute, LABEL_REACH, labelPad, boxRouteDist, routeFits, routeThroughBox, separateChannels, spreadEnds, uncrossLegs, fanColumns, routeIntentFailures } from "./routing.js";
@@ -495,6 +496,9 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   /** The outermost container of a node (the node itself at the top level). */
   const outermostId = (id: string) => { let cur = id; for (let i = 0; i < 100; i++) { const n = byId.get(cur); const up = n ? (n.attachedTo ?? n.parent) : undefined; if (up === undefined || !abs.has(up)) break; cur = up; } return cur; };
   const outermost = (id: string) => abs.get(outermostId(id))!;
+  // Lines the layout routed together (D214, D220) are drawn as they are, and so are the saved lines of a diagram with groups: the
+  // passes below, made for lines routed one by one, would move them into each other's way.
+  const settled = new Set<string>();
   const routeOrder = [...vm.edges.filter((e) => !candidates.has(e.id)), ...vm.edges.filter((e) => candidates.has(e.id))];
   for (const e of routeOrder) {
     const s = abs.get(e.source);
@@ -534,6 +538,14 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     const portOwners = new Set([e.source, e.target].map((id) => byId.get(id)?.attachedTo).filter((x): x is string => x !== undefined));
     const bands = userRoute ? [] : vm.nodes.filter((n) => parentIds.has(n.id) && n.id !== e.source && n.id !== e.target && !portOwners.has(n.id) && n.shape !== "port" && abs.has(n.id)).map((n) => headerBand(n));
     const obstacles = [...bands, ...vm.nodes.filter((n) => n.shape !== "port" && !skip.has(n.id) && abs.has(n.id)).map((n) => abs.get(n.id)!), ...loopBoxes.filter((b) => b.node !== e.source && b.node !== e.target).map((b) => b.box)];
+    const whole = extras.overrides?.get(e.id)?.points ? undefined : e.points?.length ? (vm.groups?.length ? e.points : undefined) : routedTogether(extras.routes?.get(e.id)) ? extras.routes!.get(e.id)! : undefined;
+    if (whole && routeFits(whole as Pt[], s, t) && !obstacles.some((o) => routeThroughBox(whole as Pt[], o))) {
+      const pts = whole.map((p) => ({ x: p.x, y: p.y }));
+      settled.add(e.id);
+      routes.set(e.id, pts);
+      drawn.push({ e, pts, ends: [s, t] });
+      continue;
+    }
     // A stored route that no longer fits (an end moved or was resized) keeps its interior bends where it can.
     // ELK lays out one edge per pair of nodes; a line with one back the other way is routed here with it, so the two
     // run side by side instead of one going round the other (issue 292).
@@ -578,7 +590,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     const mine = allObstacles.filter((o) => !(contains(o, s) || contains(o, t) || contains(s, o) || contains(t, o)));
     return (pts: Pt[]) => routeFits(pts, s, t) && !endsAlongSide(pts, s, t) && !mine.some((o) => routeThroughBox(pts, o));
   };
-  const movable = drawn.filter((d) => !d.e.fixed && d.e.source !== d.e.target && !extras.overrides?.get(d.e.id)?.points);
+  const movable = drawn.filter((d) => !settled.has(d.e.id) && !d.e.fixed && d.e.source !== d.e.target && !extras.overrides?.get(d.e.id)?.points);
   spreadEnds(movable.map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, locked: !!byId.get(d.e.source)?.attachedTo || !!byId.get(d.e.target)?.attachedTo || keptBases.has(d.e.id), ok: okFor(d) })));
   // Lines fanning out of one node toward a column (or into it) are ordered by where they go so they do not cross (#764).
   fanColumns(movable.map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, locked: !!byId.get(d.e.source)?.attachedTo || !!byId.get(d.e.target)?.attachedTo || keptBases.has(d.e.id), ok: okFor(d) })));
@@ -688,7 +700,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   }
   // A line end at a diamond, ellipse or circle meets one of its snap points exactly (D145): the passes above may have moved it.
   for (const d of drawn) {
-    if (d.e.fixed || d.e.source === d.e.target || mergedInto.has(d.e.id) || extras.overrides?.get(d.e.id)?.points) continue;
+    if (d.e.fixed || settled.has(d.e.id) || d.e.source === d.e.target || mergedInto.has(d.e.id) || extras.overrides?.get(d.e.id)?.points) continue;
     for (const atStart of [true, false]) {
       const id = atStart ? d.e.source : d.e.target, side = snapSides.get(`${d.e.id}:${atStart ? "s" : "t"}`), n = byId.get(id), box = abs.get(id);
       if (!side || !n || !box || endOnSnap(d.pts, atStart, n.shape, box)) continue;
@@ -765,6 +777,10 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     const nestedEnds = outermostId(d.e.source) !== d.e.source && outermostId(d.e.target) !== d.e.target;
     const within = nestedEnds ? unionBox(outermost(d.e.source), outermost(d.e.target)) : undefined;
     const ctx = { nodes: allNodes, containers, frame, routes: others, labels: placed, towardEnd: d.e.style === "composition", ...(byId.get(d.e.source)?.shape === "decision" && d.e.style !== "composition" ? { towardStart: true } : {}), ...(within ? { within } : {}) };
+    if (settled.has(d.e.id) && !twinOf) {
+      const sz = labelSize(d.e.label ?? "", measure), at = clearLabelSpot(d.pts, sz.w, sz.h, { nodes: allNodes, containers, labels: placed, others, frame });
+      if (at) return { box: at, lines: sz.lines };
+    }
     // An item flow drawn on a succession's line says so above its item, so the control flow can be told apart (issue 270).
     // Placed with room on each side for rounding and fallback fonts (issue 305); the room is taken off at the end.
     const tagged = (raw: ReturnType<typeof labelSize>): ReturnType<typeof labelSize> & { pad: number } => {

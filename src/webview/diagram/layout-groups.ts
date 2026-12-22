@@ -22,7 +22,7 @@ import type { ElkGraph, ElkLike, LayoutResult } from "./layout.js";
 
 const GAP = 40;
 /** Space a dashed hull keeps round its members (TBR). */
-const HULL_PAD = 12;
+export const HULL_PAD = 12;
 /** Space between two columns, before the widest label of the lines across it is added (D215). */
 const COLUMN_GAP = 70;
 const GROUP_PREFIX = "group:";
@@ -248,6 +248,28 @@ export function withGroups(vm: ViewModel): WrappedGroups | undefined {
   const wrapped: ViewModel = { ...vm, nodes };
   specsOf.set(nodes, specs);
   return { vm: wrapped, report, nodes: new Set(synthetic.values()), specs };
+}
+
+/**
+ * Let every group that names no algorithm and has no line between its members stand as a column, and the level that holds it run to
+ * the right, unless its group gives a direction. As a grid, the nodes in the middle can only be reached between the others. False when
+ * there is no such group.
+ */
+export function asColumns(w: WrappedGroups): boolean {
+  const { vm } = w, specs = w.specs as Map<string | undefined, GroupSpec>;
+  const byId = new Map(vm.nodes.map((n) => [n.id, n] as const));
+  const inside = (id: string | undefined, pid: string): boolean => { for (let n = id === undefined ? undefined : byId.get(id), i = 0; n && i < 100; i++) { const up: string | undefined = n.attachedTo ?? n.parent; if (up === pid) return true; n = up === undefined ? undefined : byId.get(up); } return false; };
+  let any = false;
+  for (const pid of w.nodes) {
+    const s = specs.get(pid)!;
+    // Three nodes or fewer make no grid.
+    if (s.algorithm !== undefined || vm.nodes.filter((n) => n.parent === pid).length < 4 || vm.edges.some((e) => inside(e.source, pid) && inside(e.target, pid)) || !vm.edges.some((e) => inside(e.source, pid) !== inside(e.target, pid))) continue;
+    s.algorithm = "column";
+    const up = byId.get(pid)!.parent, holder = specs.get(up) ?? { order: "auto" as const, pad: 0 };
+    if (holder.direction === undefined) specs.set(up, { ...holder, direction: "right" });
+    any = true;
+  }
+  return any;
 }
 
 /** The stored top-left corner of a node, when it has a position. */

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { VmEdge, VmNode, ViewModel } from "../../diagram/view-model.js";
 import type { DiagramGroup } from "../../shared/diagram-groups.js";
 import { absoluteBoxes, type Box, type Measure } from "./geometry.js";
+import { routedTogether } from "./layout-lines.js";
 import { layoutDiagram, type ElkLike, type LayoutResult } from "./layout.js";
 
 const measure: Measure = (t, s) => t.length * (s === "small" ? 5.5 : 6.5);
@@ -85,8 +86,8 @@ describe("groups as levels", () => {
     expect(r.boxes.get("n1")!.y).toBeLessThan(r.boxes.get("n2")!.y);
     // Columns: two sets, sources left of targets.
     expect(r.boxes.get("n5")!.x).toBeLessThan(r.boxes.get("n6")!.x);
-    // The line between the groups has no ELK route (the router draws it between the real ends).
-    expect(r.routes.has("x1")).toBe(false);
+    // The line between the groups has no ELK route: it is routed with the others once all nodes have a place (D214).
+    expect(routedTogether(r.routes.get("x1"))).toBe(true);
   });
 
   it("lifts a deeper member to its ancestor in the group's container and says so (D212)", async () => {
@@ -206,7 +207,8 @@ describe("the example of issue 775", () => {
     expect(overlaps(vm, r)).toEqual([]);
     // Left to right in the given order, on one line, whatever the lines between them say.
     expect([...first].sort((a, b) => at(a).x - at(b).x)).toEqual(first);
-    expect(new Set(first.map((id) => at(id).y)).size).toBe(1);
+    // By their middles: a node with three lines on one side is higher (D220).
+    expect(new Set(first.map((id) => at(id).y + at(id).h / 2)).size).toBe(1);
     // Groups 1, 2 and 3 are layers from top to bottom.
     const [g1, g2, g3] = [first, ["t1", "t2", "t3", "t4", "t5"], ["s1", "s2", "s3", "p1", "p2", "p3"]].map((m) => hull(r, m)) as [Box, Box, Box];
     expect(g1.y + g1.h).toBeLessThan(Math.min(g2.y, g3.y));
