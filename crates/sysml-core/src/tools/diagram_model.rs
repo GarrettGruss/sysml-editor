@@ -1498,8 +1498,15 @@ fn is_structure_view(doc: &Value) -> bool {
 }
 
 /// The node a step of the root of an Action Flow view goes into when it is added: the root's frame, or the nearest shown action
-/// on the way up (#1009). The rule of creation: only steps the root owns, directly or through the part usages it owns.
-fn step_parent(ctx: &ToolContext, doc: &Value, res: &Resolution, n: N) -> Option<String> {
+/// on the way up (#1009). The rule of creation: only steps the root owns or inherits, directly or through
+/// part usages.
+fn step_parent(
+    ctx: &ToolContext,
+    r: &Resolver,
+    doc: &Value,
+    res: &Resolution,
+    n: N,
+) -> Option<String> {
     let p = ctx.project;
     if doc["kind"] != "actionFlow" || !bm::is_action_node(p, n) {
         return None;
@@ -1511,12 +1518,26 @@ fn step_parent(ctx: &ToolContext, doc: &Value, res: &Resolution, n: N) -> Option
             .find(|i| res.get(id_of(i)).copied().flatten() == Some(N::El(o)))
             .map(|i| id_of(i).to_string())
     };
+    let (root, root_id) = items(doc, "nodes").iter().find_map(|i| {
+        let e = res.get(id_of(i)).copied().flatten()?.el()?;
+        (p.ws.el(e).qualified_name.as_deref() == Some(root_qn)).then(|| (e, id_of(i).to_string()))
+    })?;
+    let mut from = vec![root];
+    let mut at = 0;
+    while let Some(&e) = from.get(at) {
+        at += 1;
+        for t in r.supertypes(e) {
+            if !from.contains(&t) {
+                from.push(t);
+            }
+        }
+    }
     let mut near: Option<String> = None;
     let mut cur = bm::owner_of(p, n);
     while let Some(o) = cur {
         let x = p.ws.el(o);
-        if x.qualified_name.as_deref() == Some(root_qn) {
-            return near.or_else(|| shown(o));
+        if x.qualified_name.as_deref() == Some(root_qn) || from.contains(&o) {
+            return near.or(Some(root_id));
         }
         if !(x.is_usage && (is_performer_kind(&x.kind) || bm::is_action_node(p, N::El(o)))) {
             return None;
@@ -1689,7 +1710,7 @@ pub(super) fn add_elements(
             parent = nearest_owner_node(ctx, &out.doc, &res0, el);
         }
         if parent.is_none() {
-            parent = step_parent(ctx, &out.doc, &res0, el);
+            parent = step_parent(ctx, r, &out.doc, &res0, el);
         }
         let a = add_element(ctx, r, uri, &out.doc, el, parent.as_deref(), None)?;
         out.doc = a.doc;

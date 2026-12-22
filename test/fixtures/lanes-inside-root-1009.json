@@ -655,5 +655,114 @@
       "linesNotDrawn": 0,
       "notPlaced": 0
     }
+  },
+  {
+    "name": "a step added later that the root inherits",
+    "model": "package P {\n    item def Click; part def User; part def Host; part def H { perform action save; }\n    action def Base { part user : User { perform action press; } action plain; first user.press then plain; }\n    action def Sub :> Base;\n}\n",
+    "root": "P::Sub",
+    "then": [
+      [
+        "sysml_add_to_diagram",
+        {
+          "path": "d.sysmld",
+          "elements": [
+            "P::Base::user::press",
+            "P::Base::plain"
+          ]
+        }
+      ]
+    ],
+    "expect": {
+      "edges": [
+        "P::Base::user::press > P::Base::plain succession"
+      ],
+      "lanes": [],
+      "linesNotDrawn": 0,
+      "nodes": [
+        "P::Base::plain < P::Sub",
+        "P::Base::user::press < P::Sub",
+        "P::Sub < -"
+      ],
+      "notPlaced": 0
+    }
+  },
+  {
+    "name": "flows to a step that two parts share",
+    "model": "package P {\n    item def Click; part def User; part def Host; part def H { perform action save; }\n    action def F2 { part user : User { perform action press; } part h1 : H; part h2 : H; flow of Click from user.press to h1.save; message of Click from h2.save to user.press; }\n}\n",
+    "root": "P::F2",
+    "elements": [
+      "P::H::save"
+    ],
+    "expect": {
+      "edges": [],
+      "lanes": [],
+      "linesNotDrawn": 1,
+      "nodes": [
+        "P::F2 < -",
+        "P::F2::user::press < P::F2",
+        "P::H::save < -"
+      ],
+      "notPlaced": 0
+    }
+  },
+  {
+    "name": "flows to one step through a part and a part in a part",
+    "model": "package P {\n    item def Click; part def User; part def Host; part def H { perform action save; }\n    action def F3 { part user : User { perform action press; } part h : H; part outer : Host { part h : H; } flow of Click from user.press to h.save; flow of Click from outer.h.save to user.press; }\n}\n",
+    "root": "P::F3",
+    "elements": [
+      "P::H::save"
+    ],
+    "expect": {
+      "edges": [],
+      "lanes": [],
+      "linesNotDrawn": 1,
+      "nodes": [
+        "P::F3 < -",
+        "P::F3::user::press < P::F3",
+        "P::H::save < -"
+      ],
+      "notPlaced": 0
+    }
+  },
+  {
+    "name": "a step added later into a nested action",
+    "model": "package P {\n    item def Click; part def User; part def Host; part def H { perform action save; }\n    action def N2 { part user : User { perform action press; } action sub { part a : User { perform action x; } action y; first a.x then y; } first user.press then sub; }\n}\n",
+    "root": "P::N2",
+    "then": [
+      [
+        "sysml_remove_from_diagram",
+        {
+          "path": "d.sysmld",
+          "ids": [
+            "n4"
+          ]
+        }
+      ],
+      [
+        "sysml_add_to_diagram",
+        {
+          "path": "d.sysmld",
+          "elements": [
+            "P::N2::sub::a::x"
+          ]
+        }
+      ]
+    ],
+    "expect": {
+      "edges": [
+        "P::N2::sub::a::x > P::N2::sub::y succession",
+        "P::N2::user::press > P::N2::sub succession"
+      ],
+      "lanes": [],
+      "linesNotDrawn": 0,
+      "nodes": [
+        "P::N2 < -",
+        "P::N2::sub < P::N2",
+        "P::N2::sub::a::x < P::N2::sub",
+        "P::N2::sub::y < P::N2::sub",
+        "P::N2::user::press < P::N2"
+      ],
+      "notPlaced": 0
+    }
   }
 ]
