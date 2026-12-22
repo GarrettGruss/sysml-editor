@@ -32,7 +32,8 @@ export class ModelActions {
   /** Show a refusal (with its actions) or the warnings of a success. Returns the result. */
   async report(r: OpResult, what: string): Promise<OpResult> {
     if (!r.ok) {
-      await this.ui().fail(r);
+      // Not waited for: a message with buttons stays open until the user closes it, and the view that asked must show and say the reason now.
+      void Promise.resolve(this.ui().fail(r)).catch((e) => void showWarning(e instanceof Error ? e.message : String(e)));
       return r;
     }
     if (r.skippedDiagrams?.length) {

@@ -282,9 +282,43 @@ export function rubberBand(scene: Scene, rect: Box): string[] {
     .map((i) => i.id);
 }
 
-/** Reading order (top to bottom, then left to right) for Tab navigation. */
-export function tabOrder(scene: Scene): string[] {
-  return [...scene.items].sort((a, b) => a.abs.y - b.abs.y || a.abs.x - b.abs.x || a.id.localeCompare(b.id)).map((i) => i.id);
+/** A line as the Tab order needs it. */
+export interface TabLine { id: string; source: string; target: string }
+
+/**
+ * The Tab order (D194): the outer nodes in reading order (top to bottom, then left to right); after each node the lines that start at it, ordered by
+ * the position of their other end, then its ports, then the nodes inside it, each in the same way, so two containers side by side are not mixed.
+ * A line whose source is not drawn comes last, so no line is out of reach.
+ */
+export function tabOrder(scene: Scene, lines: readonly TabLine[] = []): string[] {
+  const reading = (a: SceneItem, b: SceneItem) => a.abs.y - b.abs.y || a.abs.x - b.abs.x || a.id.localeCompare(b.id);
+  const under = new Map<string | undefined, SceneItem[]>();
+  for (const i of [...scene.items].sort((a, b) => Number(b.owner !== undefined) - Number(a.owner !== undefined) || reading(a, b))) {
+    const up = i.owner ?? i.parent, key = up !== undefined && scene.get(up) ? up : undefined;
+    under.set(key, [...(under.get(key) ?? []), i]);
+  }
+  const at = (id: string) => scene.get(id)?.abs;
+  const cmp = (a: number, b: number) => (a === b ? 0 : a - b);
+  const by = (a: TabLine, b: TabLine) => cmp(at(a.target)?.y ?? Infinity, at(b.target)?.y ?? Infinity) || cmp(at(a.target)?.x ?? Infinity, at(b.target)?.x ?? Infinity) || a.id.localeCompare(b.id);
+  const from = new Map<string | undefined, TabLine[]>();
+  for (const l of [...lines].sort(by)) { const key = scene.get(l.source) ? l.source : undefined; from.set(key, [...(from.get(key) ?? []), l]); }
+  const out: string[] = [], seen = new Set<string>();
+  const visit = (i: SceneItem) => {
+    if (seen.has(i.id)) return;
+    seen.add(i.id);
+    out.push(i.id, ...(from.get(i.id) ?? []).map((l) => l.id));
+    (under.get(i.id) ?? []).forEach(visit);
+  };
+  (under.get(undefined) ?? []).forEach(visit);
+  out.push(...(from.get(undefined) ?? []).sort((a, b) => a.id.localeCompare(b.id)).map((l) => l.id));
+  return out;
+}
+
+/** The item after (`dir` 1) or before (-1) `cur` in `order`; with no current item the first or last; undefined past either end (focus leaves the canvas). */
+export function stepTab(order: readonly string[], cur: string | undefined, dir: 1 | -1): string | undefined {
+  const i = cur === undefined ? -1 : order.indexOf(cur);
+  const next = i < 0 ? (dir === 1 ? 0 : order.length - 1) : i + dir;
+  return order[next];
 }
 
 export function normalizeRect(a: Pt, b: Pt): Box {
