@@ -33,6 +33,11 @@ export interface ModelReader {
   settled(timeoutMs?: number, verifyDisk?: boolean): Promise<void>;
   /** URIs whose error details are still being computed. */
   pendingDetails(): string[];
+  /**
+   * Why a qualified name that does not resolve here does not: it belongs to another open project that this project does not
+   * depend on (D243). Only a reader of one project among several answers.
+   */
+  explainMissing?(qn: string): string | undefined;
 }
 
 /**
@@ -44,6 +49,8 @@ export interface ProjectReaders {
   readerFor(target: string | { uri: string }): ModelReader;
   /** The root of the project a file belongs to; undefined while there is one project (requests then name none). */
   projectOf(target: string | { uri: string }): string | undefined;
+  /** The reader of the project with this root (as `projectOf` names it); undefined when there is none. */
+  readerForProject?(root: string): ModelReader | undefined;
 }
 
 const isProjectReaders = (r: ModelReader): r is ModelReader & ProjectReaders => typeof (r as Partial<ProjectReaders>).readerFor === "function";
@@ -56,4 +63,9 @@ export function readerFor(reader: ModelReader, target: string | { uri: string })
 /** The project of a file or element to name in a request, or undefined when the reader holds one project. */
 export function projectOf(reader: ModelReader, target: string | { uri: string }): string | undefined {
   return isProjectReaders(reader) ? reader.projectOf(target) : undefined;
+}
+
+/** The model of the project with this root, or the reader itself when it holds one project or `root` is not given. */
+export function readerOfProject(reader: ModelReader, root: string | undefined): ModelReader {
+  return root !== undefined && isProjectReaders(reader) ? (reader.readerForProject?.(root) ?? reader) : reader;
 }

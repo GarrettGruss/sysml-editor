@@ -4,7 +4,8 @@ import type { MatrixVM } from "./matrix-shape.js";
 import type { ConfigurationsVM } from "./configurations-shape.js";
 import type { RequirementsGesture } from "../ui-gestures.js";
 
-export type RequirementsScope = { kind: "package"; qualifiedName: string } | { kind: "file"; uri: string } | { kind: "configurations"; qualifiedName: string };
+/** `project` is the root of the project the document shows, set only with several projects (D249): names repeat between projects. */
+export type RequirementsScope = ({ kind: "package"; qualifiedName: string } | { kind: "file"; uri: string } | { kind: "configurations"; qualifiedName: string }) & { project?: string };
 /** "matrix" is the verification matrix, the tabular view; "table" is the older editing table, no longer offered as a tab; "configurations" is the table of a usage or definition's feature paths and variants (D116). */
 export type ViewMode = "table" | "matrix" | "document" | "configurations";
 

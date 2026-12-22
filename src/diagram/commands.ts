@@ -2,7 +2,7 @@
 import * as vscode from "vscode";
 import { registerCommand } from "../command-events.js";
 import type { Element } from "../shared/model/types.js";
-import type { ModelReader } from "../shared/model/reader.js";
+import { readerFor, type ModelReader } from "../shared/model/reader.js";
 import { isLibraryUri } from "../shared/model/library-uri.js";
 import type { ModelNode } from "../tree/tree-model.js";
 import { resolveNode } from "../tree/tree-model.js";
@@ -191,7 +191,7 @@ export async function createAndOpen(deps: DiagramCommandDeps, element: Element, 
   }
   const name = uniqueFileName(defaultDiagramFileName(element.name ?? "diagram"), (n) => taken.has(n));
   const uri = vscode.Uri.joinPath(dir, name);
-  const created: DiagramDocument = createDiagram(readIndex(deps), element, kind, { sourceOf: makeSourceMapper(folder?.uri.toString()), ...(inside ? { inherited: true } : {}) });
+  const created: DiagramDocument = createDiagram(readerFor(readIndex(deps), element), element, kind, { sourceOf: makeSourceMapper(folder?.uri.toString()), ...(inside ? { inherited: true } : {}) });
   // `sysml.diagram.quickHandles` (default on) sets the quick-handle toggle of a new diagram (#680).
   const doc: DiagramDocument = vscode.workspace.getConfiguration("sysml").get<boolean>("diagram.quickHandles", true) === false ? { ...created, style: { ...created.style, quickHandles: false } } : created;
   if (inside) await deps.diagrams.openNewInside(uri, serializeDiagram(doc), inside.column, inside.origin);
@@ -205,7 +205,7 @@ export async function showInDiagram(deps: DiagramCommandDeps, node?: ModelNode):
   const element = node ? resolveNode(readIndex(deps), node) : await pickElement(deps, "Show Element in Diagram");
   if (!element) return;
   const sourceOf = (uri: string) => makeSourceMapper(vscode.workspace.getWorkspaceFolder(vscode.Uri.parse(uri))?.uri.toString());
-  const hits = deps.files.index.showing(element, readIndex(deps), sourceOf, deps.diagrams.openDocuments());
+  const hits = deps.files.index.showing(element, readerFor(readIndex(deps), element), sourceOf, deps.diagrams.openDocuments());
   if (!hits.length) {
     void showInfo(`No diagram shows ${element.qualifiedName ?? element.name ?? "this element"}.`);
     return;
@@ -225,7 +225,7 @@ export async function shownInList(deps: DiagramCommandDeps, node?: ModelNode, kn
   const element = known ?? (node ? resolveNode(readIndex(deps), node) : await pickElement(deps, "Shown In"));
   if (!element) return;
   const sourceOf = (uri: string) => makeSourceMapper(vscode.workspace.getWorkspaceFolder(vscode.Uri.parse(uri))?.uri.toString());
-  const hits = shownIn(readIndex(deps), element, deps.files.index.entries(sourceOf, deps.diagrams.openDocuments()));
+  const hits = shownIn(readerFor(readIndex(deps), element), element, deps.files.index.entries(sourceOf, deps.diagrams.openDocuments()));
   const name = element.qualifiedName ?? element.name ?? "this element";
   if (!hits.length) return void showInfo(`No diagram or table shows ${name}.`);
   const items = hits.map((h) => ({ label: h.kind === "diagram" ? vscode.workspace.asRelativePath(vscode.Uri.parse(h.key)) : `Requirements table of ${h.scope}`, description: h.kind, hit: h }));
@@ -344,7 +344,7 @@ export async function openLevel(deps: DiagramCommandDeps, doc: { uri: vscode.Uri
  */
 export async function showRelation(deps: DiagramCommandDeps, doc: { uri: vscode.Uri }, qualifiedNames: readonly string[], column: vscode.ViewColumn): Promise<void> {
   await Promise.all([readReady(deps), deps.files.ready]);
-  const index = readIndex(deps);
+  const index = readerFor(readIndex(deps), doc.uri.toString());
   const qualifiedName = qualifiedNames[0]!;
   const elements = qualifiedNames.flatMap((qn) => index.findByQualifiedName(qn).slice(0, 1));
   if (!elements.length) return deps.diagrams.ui.notify(`${qualifiedName} is not in the model.`);

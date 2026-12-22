@@ -5,7 +5,7 @@ import * as vscode from "vscode";
 import { describeWebviewMessage, noopLogger, type Logger } from "../logger.js";
 import type { DiagramUi } from "../diagram/diagram-editor.js";
 import type { Element } from "../shared/model/types.js";
-import type { ModelReader } from "../shared/model/reader.js";
+import { projectOf, readerFor, readerOfProject, type ModelReader } from "../shared/model/reader.js";
 import type { ModelActions } from "../model-service/interactive.js";
 import type { ModelService } from "../model-service/service.js";
 import { nodeForElement, resolveNode, type ModelNode } from "../tree/tree-model.js";
@@ -57,7 +57,7 @@ interface Panel {
   lastAnnouncement?: string;
 }
 
-export const scopeKey = (s: RequirementsScope): string => (s.kind === "file" ? `file:${s.uri}` : `${s.kind}:${s.qualifiedName}`);
+export const scopeKey = (s: RequirementsScope): string => (s.kind === "file" ? `file:${s.uri}` : `${s.kind}:${s.qualifiedName}`) + (s.project !== undefined ? `@${s.project}` : "");
 
 function titleOf(s: RequirementsScope): string {
   if (s.kind === "configurations") return `Configurations: ${s.qualifiedName}`;
@@ -103,6 +103,11 @@ export class RequirementsEditor implements vscode.Disposable {
   /** What the views read. */
   private get read(): ModelReader {
     return this.reader.index;
+  }
+
+  /** The model the document of a scope shows: the project of the scope (D249). */
+  private readOf(scope: RequirementsScope): ModelReader {
+    return scope.kind === "file" ? readerFor(this.read, scope.uri) : readerOfProject(this.read, scope.project);
   }
 
   private get readReady(): Promise<void> {
@@ -163,7 +168,7 @@ export class RequirementsEditor implements vscode.Disposable {
   };
 
   private controller(scope: RequirementsScope): RequirementsController {
-    return new RequirementsController(this.service, this.read, this.ui, this.nav, () => scopeRoot(this.read, scope)?.qualifiedName);
+    return new RequirementsController(this.service, this.readOf(scope), this.ui, this.nav, () => scopeRoot(this.readOf(scope), scope)?.qualifiedName);
   }
 
   // ---- panels --------------------------------------------------------------------------------
@@ -216,7 +221,7 @@ export class RequirementsEditor implements vscode.Disposable {
   private async render(p: Panel, force = false): Promise<void> {
     if (!p.ready) return;
     await this.readReady.catch(() => undefined);
-    const state = buildState(this.read, p.scope, (uri) => this.service.blockedReason(uri) === undefined);
+    const state = buildState(this.readOf(p.scope), p.scope, (uri) => this.service.blockedReason(uri) === undefined);
     state.canExportDocument = canExportDocument(p.scope, this.exportDocumentText !== undefined);
     const hash = JSON.stringify(state);
     if (!force && hash === p.lastHash) return;
@@ -337,7 +342,7 @@ export class RequirementsEditor implements vscode.Disposable {
 
   /** Write the matrix as CSV or Markdown to `target`, or to a file the user chooses. */
   private async exportMatrix(p: Panel, format: "csv" | "markdown", target?: string, attributes?: readonly string[]): Promise<ControllerResult & { text?: string }> {
-    const matrix = buildState(this.read, p.scope).matrix;
+    const matrix = buildState(this.readOf(p.scope), p.scope).matrix;
     if (!matrix) return { ok: false, message: "There is no matrix for this scope." };
     // The columns the user chose in the table, else all; a column that no longer exists is dropped.
     const columns = attributes ? attributes.filter((a) => matrix.attributeColumns?.includes(a)) : (matrix.attributeColumns ?? []);
@@ -478,8 +483,10 @@ export class RequirementsEditor implements vscode.Disposable {
   /** The scope a command opens for an element: a package, or the file that holds the element. */
   scopeOf(el: Element | undefined): RequirementsScope | undefined {
     if (!el) return undefined;
-    if ((el.kind === "package" || el.kind === "library package") && el.qualifiedName !== undefined) return { kind: "package", qualifiedName: el.qualifiedName };
-    if (isRequirement(el) && el.qualifiedName !== undefined) return { kind: "package", qualifiedName: el.qualifiedName };
+    const project = projectOf(this.read, el);
+    const at = project !== undefined ? { project } : {};
+    if ((el.kind === "package" || el.kind === "library package") && el.qualifiedName !== undefined) return { kind: "package", qualifiedName: el.qualifiedName, ...at };
+    if (isRequirement(el) && el.qualifiedName !== undefined) return { kind: "package", qualifiedName: el.qualifiedName, ...at };
     return undefined;
   }
 

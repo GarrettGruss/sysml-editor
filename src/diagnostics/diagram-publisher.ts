@@ -3,7 +3,7 @@ import { crossingStore } from "../diagram/crossing-store.js";
 import { parseDiagram, VERSION_2_MESSAGE } from "../shared/diagram-format.js";
 import { DEFAULT_MAX_ELEMENTS, lintDiagram, type CrossingSeverity } from "../diagram/lint.js";
 import { makeSourceMapper } from "../diagram/resolve.js";
-import type { ModelReader } from "../shared/model/reader.js";
+import { readerFor, type ModelReader } from "../shared/model/reader.js";
 
 import { indexUsable, planFileChange, planIndexChange, runBatched } from "./lint-plan.js";
 
@@ -39,7 +39,7 @@ export function registerDiagramDiagnostics(index: ModelReader, ready: () => Prom
       const measured = crossingStore.get(uri.toString());
       const crossings = measured ? { ...measured, open: openDiagrams().includes(uri.toString()) } : undefined;
       const options = { maxElements, crossingsSeverity: lint.get<CrossingSeverity>("crossings", "warning"), crossingsMin: lint.get<number>("crossingsMin", 1), ...(crossings ? { crossings } : {}) };
-      collection.set(uri, lintDiagram(parsed.doc, index, sourceOf, options).map((w) => {
+      collection.set(uri, lintDiagram(parsed.doc, readerFor(index, uri.toString()), sourceOf, options).map((w) => {
         const d = new vscode.Diagnostic(new vscode.Range(0, 0, 0, 1), w.message, w.severity === "info" ? vscode.DiagnosticSeverity.Information : vscode.DiagnosticSeverity.Warning);
         d.source = "sysml";
         d.code = w.code;

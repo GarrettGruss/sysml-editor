@@ -74,6 +74,7 @@ export class ModelReaders implements ModelReader, ProjectReaders {
     const root = info?.root ?? undefined;
     const { listProjects: _l, rootKey: _r, ...rest } = this.opts;
     const index = new ServerIndex(this.source, { ...rest, ...(root !== undefined ? { project: root } : {}), ...(lib ? { libraryFrom: lib } : {}) });
+    if (this.opts.listProjects && info) index.explainMissing = (qn) => this.explain(qn, index);
     this.subs.push(
       index.onDidChange((e) => {
         for (const l of [...this.listeners]) l(e);
@@ -159,6 +160,28 @@ export class ModelReaders implements ModelReader, ProjectReaders {
   projectOf(target: string | { uri: string }): string | undefined {
     if (this.entries.length < 2) return undefined;
     return this.entryFor(target).info?.root ?? undefined;
+  }
+
+  /** Words for a name that does not resolve in `own` but is an element of another project (D243). */
+  private explain(qn: string, own: ServerIndex): string | undefined {
+    if (own.findByQualifiedName(qn).length > 0) return undefined;
+    const me = this.entries.find((e) => e.index === own);
+    for (const e of this.entries) {
+      if (e.index === own || !e.info) continue;
+      if (e.index.findByQualifiedName(qn).some((x) => !isLibraryUri(x.uri) && this.owned(e.index, x.uri)))
+        return `${qn} belongs to project ${this.nameOf(e)}, which is not a dependency of ${me ? this.nameOf(me) : "this project"}`;
+    }
+    return undefined;
+  }
+
+  private nameOf(e: Entry): string {
+    const root = e.info?.root ?? "";
+    return e.info?.name ?? (root.replace(/[\\/]+$/, "").split(/[\\/]/).pop() || "project");
+  }
+
+  readerForProject(root: string): ServerIndex | undefined {
+    const r = root.replace(/[\\/]+$/, "");
+    return this.entries.find((e) => e.info?.root !== undefined && e.info.root !== null && e.info.root.replace(/[\\/]+$/, "") === r)?.index;
   }
 
   /** Every index, to ask each one (a change of a file reaches every model that holds it). */

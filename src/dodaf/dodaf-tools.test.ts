@@ -60,7 +60,7 @@ describe("sysml_dodaf_generate", () => {
   it("reads the server's reader, never the TypeScript index (sysml.core rust)", async () => {
     const { ctx: base, index: ts } = await setup();
     // As `ServerIndex` offers it: only the `ModelReader` members. The context's `index` must not be read at all.
-    const allowed = new Set(["uris", "getDocument", "onDidChange", "resolve", "resolveAll", "findByQualifiedName", "isReadOnly", "settled", "pendingDetails", "revision"]);
+    const allowed = new Set(["uris", "getDocument", "onDidChange", "resolve", "resolveAll", "findByQualifiedName", "isReadOnly", "settled", "pendingDetails", "revision", "readerFor", "readerForProject"]);
     const reader = new Proxy({}, {
       get: (_t, k) => {
         if (typeof k !== "string" || !allowed.has(k)) throw new Error(`the reader has no ${String(k)}`);

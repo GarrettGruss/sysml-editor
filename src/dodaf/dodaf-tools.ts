@@ -1,6 +1,6 @@
 /** The DoDAF generator tool. Transport-free; files and diagrams are reached through the context. */
 import { isLibraryUri } from "../shared/model/library-uri.js";
-import { type ModelReader } from "../shared/model/reader.js";
+import { projectOf, readerFor, readerOfProject, type ModelReader } from "../shared/model/reader.js";
 import { DEFAULT_FOLDER, generateDocument, validateFolder } from "./generate.js";
 import { rootCandidates } from "./command-flow.js";
 import { VIEW_IDS } from "./mapping.js";
@@ -53,7 +53,9 @@ const generate: ToolDefinition = {
     await ctx.readerReady?.();
     // A plan reports the gaps of the files as they are now: wait for the server to hold what is on disk and in the editors.
     await ctx.index.settled(undefined, true);
-    const index: ModelReader = ctx.index;
+    // With several projects the document is made from one: the `project` argument, else the one that has the root (D244).
+    const given = typeof input.project === "string" ? input.project : undefined;
+    let index: ModelReader = readerOfProject(ctx.index, given);
     // Without `root` the workspace's single top-level package is the root (#709).
     let qn = rootGiven ? (input.root as string) : "";
     if (!rootGiven) {
@@ -62,7 +64,11 @@ const generate: ToolDefinition = {
         throw new ToolError(`\`root\` is required unless \`addLibrary\` is true${roots.length ? `: the workspace has ${roots.length} top-level packages (${roots.slice(0, 8).join(", ")}), name one` : " (the workspace has no top-level package)"}.`);
       qn = roots[0]!;
     }
-    const root = index.findByQualifiedName(qn)[0];
+    const found = index.findByQualifiedName(qn);
+    const root = found[0];
+    if (found.length > 1 && given === undefined && new Set(found.map((e) => projectOf(index, e))).size > 1)
+      throw new ToolError(`"${qn}" exists in more than one project (${[...new Set(found.map((e) => projectOf(index, e)))].join(", ")}): pass \`project\`.`);
+    if (root) index = readerFor(index, root);
     if (!root) throw new ToolError(`No element with qualified name "${qn}". Use sysml_get_element_tree to find qualified names.`);
     if (isLibraryUri(root.uri)) throw new ToolError(`"${qn}" is standard library content and cannot be the architecture root.`);
     const views = input.views as string[] | undefined;

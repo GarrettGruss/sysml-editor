@@ -511,6 +511,8 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
     if (Object.keys(geometry).length) out.geometry = geometry;
     if (!el) {
       out.unresolvedRef = referenceText(n);
+      const why = n.ref !== undefined ? index.explainMissing?.(n.ref) : undefined;
+      if (why) out.tooltip = why;
       out.label = n.ref !== undefined ? (n.ref.split("::").pop() ?? n.ref) : (n.locator?.kind ?? "?");
       if (n.parent !== undefined) out.parent = n.parent;
       return out;
