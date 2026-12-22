@@ -126,6 +126,16 @@
         "category": "SysML"
       },
       {
+        "command": "sysml.formatProject",
+        "title": "Format Project",
+        "category": "SysML"
+      },
+      {
+        "command": "sysml.listUnformattedFiles",
+        "title": "List Files to Format",
+        "category": "SysML"
+      },
+      {
         "command": "sysml.showInDiagram",
         "title": "Show in Diagram",
         "category": "SysML"

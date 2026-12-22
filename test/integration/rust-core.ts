@@ -4,6 +4,7 @@ import { promisify } from "node:util";
 import { readFileSync, readlinkSync } from "node:fs";
 import * as path from "node:path";
 import * as vscode from "vscode";
+import { formatTests } from "./format.js";
 
 interface Rc {
   ready(): Promise<void>;
@@ -320,6 +321,8 @@ export async function run(): Promise<void> {
   const seqUri = vscode.Uri.file(path.join(folder, "seq.sysmld"));
   await until("the diagram problem in Problems", () => vscode.languages.getDiagnostics(seqUri).some((d) => d.source === "sysml" && d.code === "lifeline-without-messages"));
   console.log("ok - rust core: a diagram problem reaches Problems");
+
+  await formatTests(folder);
 
   // One crash: the server restarts, the open buffer is re-sent, diagnostics come back.
   kill();

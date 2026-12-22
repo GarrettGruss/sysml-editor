@@ -747,6 +747,20 @@ package SysMLEditorVsCode {
         action implementedBy : InitProject;
     }
 
+    action def 'sysml.formatProject' {
+        doc /* Format Project: format every own file of the current project (the one of the active editor, else the only one, else the user picks) with the server request sysml/format, apply the edits as one undo step per file, save the files that had no unsaved edits, and report how many files changed, were already formatted or were skipped (a syntax error, or a file that changed meanwhile). The handler is registered by `registerFormatCommands` (src/client/format-host.ts); the logic is in src/client/format-commands.ts. */
+        @VsCodeCommand { commandId = "sysml.formatProject"; title = "Format Project"; }
+        out summary : String;
+        action implementedBy : FormatSource;
+    }
+
+    action def 'sysml.listUnformattedFiles' {
+        doc /* List Files to Format: list the own files of the current project that sysml fmt would change, and the skipped ones, in a quick pick that opens the chosen file; nothing is changed. The handler is registered by `registerFormatCommands` (src/client/format-host.ts). */
+        @VsCodeCommand { commandId = "sysml.listUnformattedFiles"; title = "List Files to Format"; }
+        out files : String [0..*];
+        action implementedBy : FormatSource;
+    }
+
     action def 'sysml.libraries.addFolder' {
         doc /* Add Library Folder: record a folder inside the workspace as a read-only user library in the setting sysml.libraries.folders (workspace scope). Menus: view/item/context group library@1; command palette only when workspaceFolderCount > 0. The handler is a closure in `registerLibraryCommands` (src/tree/library-commands.ts); it records the folder in the sysml.libraries.folders setting inline. */
         @VsCodeCommand { commandId = "sysml.libraries.addFolder"; title = "Add Library Folder…"; }
