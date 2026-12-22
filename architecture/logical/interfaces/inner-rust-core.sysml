@@ -417,4 +417,174 @@ package InnerRustCore {
         end provider : ~ProjectApiCallsPort;
         flow of Diagnostics from provider.diagnostics to caller.diagnostics;
     }
+    port def AssistNavigationCallsPort {
+        doc /* The calling end of the interface AssistNavigationCalls: what the caller sends and what it receives. */
+        out item textPosition : TextPosition;
+        in item elementAnswer : ElementAnswer;
+    }
+    interface def AssistNavigationCalls {
+        doc /* Hover, completion and inlay hints ask navigation for the element and the reference at the cursor. */
+        end caller : AssistNavigationCallsPort;
+        end provider : ~AssistNavigationCallsPort;
+        flow of TextPosition from caller.textPosition to provider.textPosition;
+        flow of ElementAnswer from provider.elementAnswer to caller.elementAnswer;
+    }
+    port def CheckReportValidatorCallsPort {
+        doc /* The calling end of the interface CheckReportValidatorCalls: what the caller sends and what it receives. */
+        out item documentsToCheck : DocumentsToCheck;
+        in item diagnostics : Diagnostics;
+    }
+    interface def CheckReportValidatorCalls {
+        doc /* The problem list runs the validator on each file and adds its own checks to what it finds. */
+        end caller : CheckReportValidatorCallsPort;
+        end provider : ~CheckReportValidatorCallsPort;
+        flow of DocumentsToCheck from caller.documentsToCheck to provider.documentsToCheck;
+        flow of Diagnostics from provider.diagnostics to caller.diagnostics;
+    }
+    port def ElementIdsElementModelCallsPort {
+        doc /* The calling end of the interface ElementIdsElementModelCalls: what the caller sends and what it receives. */
+        in item elementTree : ElementTree;
+    }
+    interface def ElementIdsElementModelCalls {
+        doc /* The ID reconciler reads the element tree of a changed file to match its elements to their old IDs. */
+        end caller : ElementIdsElementModelCallsPort;
+        end provider : ~ElementIdsElementModelCallsPort;
+        flow of ElementTree from provider.elementTree to caller.elementTree;
+    }
+    port def LibrarySnapshotElementModelCallsPort {
+        doc /* The calling end of the interface LibrarySnapshotElementModelCalls: what the caller sends and what it receives. */
+        in item elementTree : ElementTree;
+    }
+    interface def LibrarySnapshotElementModelCalls {
+        doc /* The library snapshot and the parse cache store and decode element trees. */
+        end caller : LibrarySnapshotElementModelCallsPort;
+        end provider : ~LibrarySnapshotElementModelCallsPort;
+        flow of ElementTree from provider.elementTree to caller.elementTree;
+    }
+    port def NameResolutionElementModelCallsPort {
+        doc /* The calling end of the interface NameResolutionElementModelCalls: what the caller sends and what it receives. */
+        out item qualifiedName : QualifiedName;
+        in item elementTree : ElementTree;
+    }
+    interface def NameResolutionElementModelCalls {
+        doc /* Name resolution walks the element trees and splits and quotes qualified names with the model's name rules. */
+        end caller : NameResolutionElementModelCallsPort;
+        end provider : ~NameResolutionElementModelCallsPort;
+        flow of QualifiedName from caller.qualifiedName to provider.qualifiedName;
+        flow of ElementTree from provider.elementTree to caller.elementTree;
+    }
+    port def WorkspaceIndexElementModelCallsPort {
+        doc /* The calling end of the interface WorkspaceIndexElementModelCalls: what the caller sends and what it receives. */
+        out item syntaxTree : SyntaxTree;
+        in item elementTree : ElementTree;
+    }
+    interface def WorkspaceIndexElementModelCalls {
+        doc /* The index builds the element tree of each parsed file and reads the names it declares and refers to. */
+        end caller : WorkspaceIndexElementModelCallsPort;
+        end provider : ~WorkspaceIndexElementModelCallsPort;
+        flow of SyntaxTree from caller.syntaxTree to provider.syntaxTree;
+        flow of ElementTree from provider.elementTree to caller.elementTree;
+    }
+    port def NameResolutionWorkspaceIndexCallsPort {
+        doc /* The calling end of the interface NameResolutionWorkspaceIndexCalls: what the caller sends and what it receives. */
+        out item elementQuery : ElementQuery;
+        in item elementAnswer : ElementAnswer;
+    }
+    interface def NameResolutionWorkspaceIndexCalls {
+        doc /* Name resolution looks up root names, qualified names and documents in the index. */
+        end caller : NameResolutionWorkspaceIndexCallsPort;
+        end provider : ~NameResolutionWorkspaceIndexCallsPort;
+        flow of ElementQuery from caller.elementQuery to provider.elementQuery;
+        flow of ElementAnswer from provider.elementAnswer to caller.elementAnswer;
+    }
+    port def WorkspaceIndexLibrarySnapshotCallsPort {
+        doc /* The calling end of the interface WorkspaceIndexLibrarySnapshotCalls: what the caller sends and what it receives. */
+        out item sourceText : SourceText;
+        in item libraryDocuments : LibraryDocuments;
+        in item elementTree : ElementTree;
+    }
+    interface def WorkspaceIndexLibrarySnapshotCalls {
+        doc /* The index takes the standard library documents from the snapshot and reads and stores parse results in the cache. */
+        end caller : WorkspaceIndexLibrarySnapshotCallsPort;
+        end provider : ~WorkspaceIndexLibrarySnapshotCallsPort;
+        flow of SourceText from caller.sourceText to provider.sourceText;
+        flow of LibraryDocuments from provider.libraryDocuments to caller.libraryDocuments;
+        flow of ElementTree from provider.elementTree to caller.elementTree;
+    }
+    port def KparManifestCallsPort {
+        doc /* The calling end of the interface KparManifestCalls: what the caller sends and what it receives. */
+        out item sourceText : SourceText;
+        in item projectManifest : ProjectManifest;
+    }
+    interface def KparManifestCalls {
+        doc /* The archive writer and reader read the manifest and bundled library table and hash content for the checksums. */
+        end caller : KparManifestCallsPort;
+        end provider : ~KparManifestCallsPort;
+        flow of SourceText from caller.sourceText to provider.sourceText;
+        flow of ProjectManifest from provider.projectManifest to caller.projectManifest;
+    }
+    port def ScopeManifestCallsPort {
+        doc /* The calling end of the interface ScopeManifestCalls: what the caller sends and what it receives. */
+        out item projectFileList : ProjectFileList;
+        out item dependencyResolution : DependencyResolution;
+        in item projectManifest : ProjectManifest;
+    }
+    interface def ScopeManifestCalls {
+        doc /* The resolver and file selection read the manifest; the other way, the lock file takes the project files and the resolution from scope. */
+        end caller : ScopeManifestCallsPort;
+        end provider : ~ScopeManifestCallsPort;
+        flow of ProjectFileList from caller.projectFileList to provider.projectFileList;
+        flow of DependencyResolution from caller.dependencyResolution to provider.dependencyResolution;
+        flow of ProjectManifest from provider.projectManifest to caller.projectManifest;
+    }
+    port def KparScopeCallsPort {
+        doc /* The calling end of the interface KparScopeCalls: what the caller sends and what it receives. */
+        out item projectManifest : ProjectManifest;
+        in item projectFileList : ProjectFileList;
+    }
+    interface def KparScopeCalls {
+        doc /* The archive writer asks scope for the files of a project. */
+        end caller : KparScopeCallsPort;
+        end provider : ~KparScopeCallsPort;
+        flow of ProjectManifest from caller.projectManifest to provider.projectManifest;
+        flow of ProjectFileList from provider.projectFileList to caller.projectFileList;
+    }
+    port def FormatterLexerCallsPort {
+        doc /* The calling end of the interface FormatterLexerCalls: what the caller sends and what it receives. */
+        out item sourceText : SourceText;
+        in item syntaxTree : SyntaxTree;
+    }
+    interface def FormatterLexerCalls {
+        doc /* The formatter reads the tokens and nodes of the syntax tree to lay them out. */
+        end caller : FormatterLexerCallsPort;
+        end provider : ~FormatterLexerCallsPort;
+        flow of SourceText from caller.sourceText to provider.sourceText;
+        flow of SyntaxTree from provider.syntaxTree to caller.syntaxTree;
+    }
+    port def ParserLexerCallsPort {
+        doc /* The calling end of the interface ParserLexerCalls: what the caller sends and what it receives. */
+        out item sourceText : SourceText;
+        in item syntaxTree : SyntaxTree;
+    }
+    interface def ParserLexerCalls {
+        doc /* The parser reads tokens from the lexer and builds the syntax tree on its storage. */
+        end caller : ParserLexerCallsPort;
+        end provider : ~ParserLexerCallsPort;
+        flow of SourceText from caller.sourceText to provider.sourceText;
+        flow of SyntaxTree from provider.syntaxTree to caller.syntaxTree;
+    }
+    port def FormatterParserCallsPort {
+        doc /* The calling end of the interface FormatterParserCalls: what the caller sends and what it receives. */
+        out item sourceText : SourceText;
+        in item syntaxTree : SyntaxTree;
+        in item syntaxErrors : SyntaxErrors;
+    }
+    interface def FormatterParserCalls {
+        doc /* The formatter parses the text before and after formatting. */
+        end caller : FormatterParserCallsPort;
+        end provider : ~FormatterParserCallsPort;
+        flow of SourceText from caller.sourceText to provider.sourceText;
+        flow of SyntaxTree from provider.syntaxTree to caller.syntaxTree;
+        flow of SyntaxErrors from provider.syntaxErrors to caller.syntaxErrors;
+    }
 }

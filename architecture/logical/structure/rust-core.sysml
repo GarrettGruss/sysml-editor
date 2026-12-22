@@ -62,11 +62,16 @@ package RustCoreStructure {
         bind diagramsSyntaxCalls = parser.diagramsSyntaxCalls;
         port editPlannerSyntaxCalls : ~EditPlannerSyntaxCallsPort;
         bind editPlannerSyntaxCalls = lexer.editPlannerSyntaxCalls;
+        interface formatterLexerCalls : FormatterLexerCalls connect formatter.formatterLexerCalls to lexer.formatterLexerCalls;
+        interface parserLexerCalls : ParserLexerCalls connect parser.parserLexerCalls to lexer.parserLexerCalls;
+        interface formatterParserCalls : FormatterParserCalls connect formatter.formatterParserCalls to parser.formatterParserCalls;
     }
 
     #Leaf part def Lexer {
         doc /* Splits text into tokens without losing a byte and keeps them in the syntax tree that can rebuild the text exactly. */
         port editPlannerSyntaxCalls : ~EditPlannerSyntaxCallsPort;
+        port formatterLexerCalls : ~FormatterLexerCallsPort;
+        port parserLexerCalls : ~ParserLexerCallsPort;
         @Owns { glob = "crates/sysml-core/src/{lexer,syntax_kind,cst}.rs"; }
         perform action tokenizeSource : Reading::TokenizeSource;
         perform action buildSyntaxTree : Reading::BuildSyntaxTree;
@@ -77,6 +82,8 @@ package RustCoreStructure {
         port modelSyntaxCalls : ~ModelSyntaxCallsPort;
         port analysisSyntaxCalls : ~AnalysisSyntaxCallsPort;
         port diagramsSyntaxCalls : ~DiagramsSyntaxCallsPort;
+        port parserLexerCalls : ParserLexerCallsPort;
+        port formatterParserCalls : ~FormatterParserCallsPort;
         @Owns { glob = "crates/sysml-core/src/parser/**"; }
         perform action parseSource : Reading::ParseSource;
         perform action recoverFromSyntaxErrors : Reading::RecoverFromSyntaxErrors;
@@ -84,6 +91,8 @@ package RustCoreStructure {
 
     #Leaf part def Formatter {
         doc /* Lays out whole SysML or KerML texts in one style (spacing, indent, one member per line) while keeping every token, comment and quoted name; it refuses a text with syntax errors. */
+        port formatterLexerCalls : FormatterLexerCallsPort;
+        port formatterParserCalls : FormatterParserCallsPort;
         @Owns { glob = "crates/sysml-core/src/format/**"; }
         perform action formatDocument : Formatting::FormatDocument;
         perform action verifyFormatResult : Formatting::VerifyFormatResult;
@@ -112,10 +121,20 @@ package RustCoreStructure {
         bind apiModelCalls = elementIds.apiModelCalls;
         port physicalCoreCalls : ~PhysicalCoreCallsPort;
         bind physicalCoreCalls = elementIds.physicalCoreCalls;
+        interface elementIdsElementModelCalls : ElementIdsElementModelCalls connect elementIds.elementIdsElementModelCalls to elementModel.elementIdsElementModelCalls;
+        interface librarySnapshotElementModelCalls : LibrarySnapshotElementModelCalls connect librarySnapshot.librarySnapshotElementModelCalls to elementModel.librarySnapshotElementModelCalls;
+        interface nameResolutionElementModelCalls : NameResolutionElementModelCalls connect nameResolution.nameResolutionElementModelCalls to elementModel.nameResolutionElementModelCalls;
+        interface workspaceIndexElementModelCalls : WorkspaceIndexElementModelCalls connect workspaceIndex.workspaceIndexElementModelCalls to elementModel.workspaceIndexElementModelCalls;
+        interface nameResolutionWorkspaceIndexCalls : NameResolutionWorkspaceIndexCalls connect nameResolution.nameResolutionWorkspaceIndexCalls to workspaceIndex.nameResolutionWorkspaceIndexCalls;
+        interface workspaceIndexLibrarySnapshotCalls : WorkspaceIndexLibrarySnapshotCalls connect workspaceIndex.workspaceIndexLibrarySnapshotCalls to librarySnapshot.workspaceIndexLibrarySnapshotCalls;
     }
 
     #Leaf part def ElementModel {
         doc /* The tree of named elements (kind, names, qualified names, owner, children, unresolved relationship targets) derived from the syntax tree. */
+        port elementIdsElementModelCalls : ~ElementIdsElementModelCallsPort;
+        port librarySnapshotElementModelCalls : ~LibrarySnapshotElementModelCallsPort;
+        port nameResolutionElementModelCalls : ~NameResolutionElementModelCallsPort;
+        port workspaceIndexElementModelCalls : ~WorkspaceIndexElementModelCallsPort;
         @Owns { glob = "crates/sysml-core/src/model/**"; }
         perform action buildElementTree : Elements::BuildElementTree;
         perform action handleQualifiedNames : Elements::HandleQualifiedNames;
@@ -124,6 +143,8 @@ package RustCoreStructure {
 
     #Leaf part def NameResolution {
         doc /* Looks names up the way SysML defines it: outward through scopes, then imports, inherited members and typing. */
+        port nameResolutionElementModelCalls : NameResolutionElementModelCallsPort;
+        port nameResolutionWorkspaceIndexCalls : NameResolutionWorkspaceIndexCallsPort;
         @Owns { glob = "crates/sysml-core/src/resolve.rs"; }
         perform action resolveName : Names::ResolveName;
         perform action findSupertypes : Names::FindSupertypes;
@@ -138,6 +159,9 @@ package RustCoreStructure {
         port projectModelCalls : ~ProjectModelCallsPort;
         port editPlannerModelCalls : ~EditPlannerModelCallsPort;
         port toolHandlersModelCalls : ~ToolHandlersModelCallsPort;
+        port workspaceIndexElementModelCalls : WorkspaceIndexElementModelCallsPort;
+        port nameResolutionWorkspaceIndexCalls : ~NameResolutionWorkspaceIndexCallsPort;
+        port workspaceIndexLibrarySnapshotCalls : WorkspaceIndexLibrarySnapshotCallsPort;
         @Owns { glob = "crates/sysml-core/src/{workspace,engine,pipeline}.rs"; }
         perform action indexWorkspace : Indexing::IndexWorkspace;
         perform action parseFileText : Indexing::ParseFileText;
@@ -150,6 +174,8 @@ package RustCoreStructure {
 
     #Leaf part def LibrarySnapshot {
         doc /* Holds the standard library parsed at build time and a per-file parse cache so that start-up is fast; also owns the crate manifest and build script. */
+        port librarySnapshotElementModelCalls : LibrarySnapshotElementModelCallsPort;
+        port workspaceIndexLibrarySnapshotCalls : ~WorkspaceIndexLibrarySnapshotCallsPort;
         @Owns { glob = "crates/sysml-core/src/{snapshot,snapshot_codec,cache}.rs"; }
         @Owns { glob = "crates/sysml-core/Cargo.toml"; }
         @Owns { glob = "crates/sysml-core/build.rs"; }
@@ -162,6 +188,7 @@ package RustCoreStructure {
         doc /* Gives every element an ID that survives renames and moves and keeps the IDs in the project's ids file. */
         port diagramsModelCalls : ~DiagramsModelCallsPort;
         port apiModelCalls : ~ApiModelCallsPort;
+        port elementIdsElementModelCalls : ElementIdsElementModelCallsPort;
         port physicalCoreCalls : ~PhysicalCoreCallsPort;
         @Owns { glob = "crates/sysml-core/src/ids/**"; }
         perform action mintElementId : Identity::MintElementId;
@@ -191,6 +218,8 @@ package RustCoreStructure {
         bind toolHandlersAnalysisCalls = validator.toolHandlersAnalysisCalls;
         port apiAnalysisCalls : ~ApiAnalysisCallsPort;
         bind apiAnalysisCalls = validator.apiAnalysisCalls;
+        interface assistNavigationCalls : AssistNavigationCalls connect assist.assistNavigationCalls to navigation.assistNavigationCalls;
+        interface checkReportValidatorCalls : CheckReportValidatorCalls connect checkReport.checkReportValidatorCalls to validator.checkReportValidatorCalls;
     }
 
     #Leaf part def Validator {
@@ -199,6 +228,7 @@ package RustCoreStructure {
         port diagramsAnalysisCalls : ~DiagramsAnalysisCallsPort;
         port toolHandlersAnalysisCalls : ~ToolHandlersAnalysisCallsPort;
         port apiAnalysisCalls : ~ApiAnalysisCallsPort;
+        port checkReportValidatorCalls : ~CheckReportValidatorCallsPort;
         @Owns { glob = "crates/sysml-core/src/validate.rs"; }
         perform action validateDocument : Problems::ValidateDocument;
         perform action checkSpecificationRules : Problems::CheckSpecificationRules;
@@ -207,6 +237,7 @@ package RustCoreStructure {
     #Leaf part def CheckReport {
         doc /* Builds the one problem list an author reads after writing text: validation, the rule that a usage must not change an inherited feature, duplicate and shadowed names across files, DoDAF plan gaps, rename hints and layout drift, each problem with a fix hint. */
         port analysisEditPlannerCalls : AnalysisEditPlannerCallsPort;
+        port checkReportValidatorCalls : CheckReportValidatorCallsPort;
         @Owns { glob = "crates/sysml-core/src/check.rs"; }
         perform action checkProject : Problems::CheckProject;
         perform action checkInheritedFeatures : Problems::CheckInheritedFeatures;
@@ -221,6 +252,7 @@ package RustCoreStructure {
     #Leaf part def Navigation {
         doc /* Finds the element and the reference at a text position and answers definition, references, rename edits, symbol searches and semantic tokens. */
         port analysisSyntaxCalls : AnalysisSyntaxCallsPort;
+        port assistNavigationCalls : ~AssistNavigationCallsPort;
         @Owns { glob = "crates/sysml-core/src/nav.rs"; }
         perform action findDefinition : Navigating::FindDefinition;
         perform action findReferences : Navigating::FindReferences;
@@ -232,6 +264,7 @@ package RustCoreStructure {
 
     #Leaf part def Assist {
         doc /* Hover text, completion lists and inlay hints for the text editor. */
+        port assistNavigationCalls : AssistNavigationCallsPort;
         @Owns { glob = "crates/sysml-core/src/{assist,inlay}.rs"; }
         perform action provideHover : Assistance::ProvideHover;
         perform action provideCompletion : Assistance::ProvideCompletion;
@@ -249,11 +282,16 @@ package RustCoreStructure {
         bind projectEditPlannerCalls = scope.projectEditPlannerCalls;
         port projectApiCalls : ProjectApiCallsPort;
         bind projectApiCalls = manifest.projectApiCalls;
+        interface kparManifestCalls : KparManifestCalls connect kpar.kparManifestCalls to manifest.kparManifestCalls;
+        interface scopeManifestCalls : ScopeManifestCalls connect scope.scopeManifestCalls to manifest.scopeManifestCalls;
+        interface kparScopeCalls : KparScopeCalls connect kpar.kparScopeCalls to scope.kparScopeCalls;
     }
 
     #Leaf part def Manifest {
         doc /* Parses and checks sysml.toml and reads and writes sysml.lock with content hashes. */
         port projectApiCalls : ProjectApiCallsPort;
+        port kparManifestCalls : ~KparManifestCallsPort;
+        port scopeManifestCalls : ~ScopeManifestCallsPort;
         @Owns { glob = "crates/sysml-core/src/{manifest,lock}.rs"; }
         perform action parseManifest : Manifests::ParseManifest;
         perform action listBundledLibraries : Manifests::ListBundledLibraries;
@@ -266,6 +304,8 @@ package RustCoreStructure {
     #Leaf part def Scope {
         doc /* Finds the nearest project, selects the files in its scope, resolves dependencies from paths, library folders and bundled projects, and matches globs. */
         port projectEditPlannerCalls : ProjectEditPlannerCallsPort;
+        port scopeManifestCalls : ScopeManifestCallsPort;
+        port kparScopeCalls : ~KparScopeCallsPort;
         @Owns { glob = "crates/sysml-core/src/{project,dependencies,resolver,glob}.rs"; }
         perform action findProjectRoot : Scoping::FindProjectRoot;
         perform action selectProjectFiles : Scoping::SelectProjectFiles;
@@ -277,6 +317,8 @@ package RustCoreStructure {
     #Leaf part def Kpar {
         doc /* Writes a project as a .kpar archive (a ZIP with its model files, project record and checksums) and reads one back into project files with a report of what was kept. */
         port projectModelCalls : ProjectModelCallsPort;
+        port kparManifestCalls : KparManifestCallsPort;
+        port kparScopeCalls : KparScopeCallsPort;
         @Owns { glob = "crates/sysml-core/src/kpar.rs"; }
         perform action exportKparArchive : Archive::ExportKparArchive;
         perform action importKparArchive : Archive::ImportKparArchive;

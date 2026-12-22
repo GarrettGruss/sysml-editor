@@ -267,4 +267,16 @@ package InnerDiagramWebview {
         flow of PanelState from caller.panelState to provider.panelState;
         flow of PanelChange from provider.panelChange to caller.panelChange;
     }
+    port def PageSupportCallsPort {
+        doc /* The calling end of the interface PageSupportCalls: what the caller sends and what it receives. */
+        out item announcementText : InterfacesL1::AnnouncementText;
+        in item dragReport : DragReport;
+    }
+    interface def PageSupportCalls {
+        doc /* The page entry uses the shared helpers of the web pages: it says what happened through the live region, spotlights an element for the tutor and takes the test gesture types. */
+        end caller : PageSupportCallsPort;
+        end provider : ~PageSupportCallsPort;
+        flow of InterfacesL1::AnnouncementText from caller.announcementText to provider.announcementText;
+        flow of DragReport from provider.dragReport to caller.dragReport;
+    }
 }

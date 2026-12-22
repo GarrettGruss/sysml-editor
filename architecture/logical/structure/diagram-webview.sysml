@@ -254,6 +254,7 @@ package DiagramWebviewStructure {
         bind panelAnnouncementCalls = webviewSupport.panelAnnouncementCalls;
         port pagePanelCalls : PagePanelCallsPort;
         bind pagePanelCalls = pageEntry.pagePanelCalls;
+        interface pageSupportCalls : PageSupportCalls connect pageEntry.pageSupportCalls to webviewSupport.pageSupportCalls;
     }
 
     #Leaf part def PageEntry {
@@ -267,6 +268,7 @@ package DiagramWebviewStructure {
         port pageRenderCalls : PageRenderCallsPort;
         port pageMenuCalls : PageMenuCallsPort;
         port pagePanelCalls : PagePanelCallsPort;
+        port pageSupportCalls : PageSupportCallsPort;
         perform action handleHostMessages : Page::HandleHostMessages;
         perform action postIntentToHost : Page::PostIntentToHost;
         perform action reportDrawnMetrics : Page::ReportDrawnMetrics;
@@ -286,6 +288,7 @@ package DiagramWebviewStructure {
         port rendererAnnouncementCalls : ~RendererAnnouncementCallsPort;
         port gestureSupportCalls : ~GestureSupportCallsPort;
         port panelAnnouncementCalls : ~PanelAnnouncementCallsPort;
+        port pageSupportCalls : ~PageSupportCallsPort;
         perform action announceToScreenReader : Support::AnnounceToScreenReader;
         perform action highlightForTutor : Support::HighlightForTutor;
     }
