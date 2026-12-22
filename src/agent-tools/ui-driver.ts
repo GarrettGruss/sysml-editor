@@ -80,6 +80,8 @@ export interface UiState {
   diagrams: DiagramDrill[];
   /** What the clipboard holds, never its content. */
   clipboard: "none" | "text" | "image" | "elements";
+  /** The last text the live region of each open diagram and requirements editor said (D195): what a screen reader user last heard. */
+  announcements?: { editor: "diagram" | "requirements"; name: string; text: string }[];
 }
 
 export type CommandOutcome =

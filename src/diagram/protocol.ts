@@ -158,7 +158,12 @@ export type HostToWebview =
   /** The answer to `nameCheck`: why the name cannot be used (absent: fine), and the default name of the kind. */
   | { type: "nameCheckResult"; requestId: number; problem?: string; suggested?: string }
   /** A model edit was refused or failed; shown in the properties panel as well as in a notification. */
-  | { type: "notice"; message: string }
+  | { type: "notice"; message: string; /** Shown but not spoken: another view of this diagram speaks it. */ quiet?: boolean }
+  /**
+   * What the user just did from this page (a model edit, a command, Undo or Redo) is done: `text` says it for a screen reader (D195). Sent only to the
+   * view the user acted in, never for an edit made elsewhere.
+   */
+  | { type: "editDone"; text: string }
   /** The host did not apply the last diagram edit (stale or refused): the webview draws the committed state again. */
   | { type: "editRejected" }
   /** The host applied the last diagram edit; sent after any render it caused, so a preview is dropped even when the drawing did not change. */
@@ -225,6 +230,8 @@ export interface DiagramMetrics {
   selected: string[];
   /** The tutor callout text while a highlight is shown. */
   highlight?: string;
+  /** The last text the live region said (D195). */
+  announcement?: string;
   /** Labels of the open context menu's items (empty when none is open). */
   menu: string[];
   /** Selected nodes that carry an accessible name (aria-label). */
@@ -355,6 +362,8 @@ export type WebviewToHost =
   /** `generation` is that of the last render the edit was made on. */
   | { type: "edit"; edit: DiagramEdit; generation?: number }
   | { type: "selection"; ids: string[] }
+  /** The live region said this (D195); the host keeps the last one for `sysml_ui_state`. */
+  | { type: "announced"; text: string }
   /** The node or edge id under the pointer; `id` absent when the pointer left the diagram. Throttled by the webview. */
   | { type: "hover"; id?: string }
   | { type: "relink"; id: string }

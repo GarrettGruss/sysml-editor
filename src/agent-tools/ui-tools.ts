@@ -114,7 +114,7 @@ const sysmlUiAnswer: ToolDefinition = {
 const sysmlUiState: ToolDefinition = {
   name: "sysml_ui_state",
   description:
-    "Observe the editor window: whether UI control is enabled, the active editor and its dirty flag, the selection in open diagrams, open context menus and their items, the undo and redo labels of each diagram, the messages shown to the user (information, warning, error) since the last read (each is reported once), open prompts, navigation history of the requirements editor, `diagrams` (for each open diagram its path, `breadcrumb`, `canGoUp` and `unsaved`), and what the clipboard holds (none, text, image or elements; never its content). " +
+    "Observe the editor window: whether UI control is enabled, the active editor and its dirty flag, the selection in open diagrams, open context menus and their items, the undo and redo labels of each diagram, the messages shown to the user (information, warning, error) since the last read (each is reported once), open prompts, navigation history of the requirements editor, `diagrams` (for each open diagram its path, `breadcrumb`, `canGoUp` and `unsaved`), and what the clipboard holds (none, text, image or elements; never its content), and `announcements` (the last text the live region of each open diagram and requirements editor said, which is what a screen reader user last heard). " +
     "When UI control is off or the workspace is untrusted it answers `enabled: false` with the reason instead of failing. Read-only; every call is logged.",
   inputSchema: { type: "object", properties: {}, additionalProperties: false },
   readOnly: true,

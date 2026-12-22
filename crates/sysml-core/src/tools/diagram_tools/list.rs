@@ -23,7 +23,7 @@ use crate::edit::behavior_model::N;
 use crate::edit::{serialize_v1, source_of, DiagramUpdate, NewFile, Plan};
 use crate::tools::diagram_model::{
     add_element, add_elements, create_diagram_with, reference_key, remove_items, resolve_doc,
-    root_problem, view_model, visible_document, Reader, VmEdge,
+    root_problem, view_model, visible_document, Lines, Reader, VmEdge,
 };
 use crate::tools::ToolContext;
 use serde_json::{json, Value};
@@ -400,7 +400,7 @@ fn target_doc(
             .filter_map(|q| resolve_item(ctx, &json!({ "ref": q }), &[], uri))
             .collect();
         if !missing.is_empty() {
-            doc = add_elements(ctx, rv, uri, &doc, &missing)?.doc;
+            doc = add_elements(ctx, rv, uri, &doc, &missing, &Lines::All)?.doc;
         }
     }
     Ok(filter_lines(ctx, rv, uri, doc, e).0)
@@ -536,7 +536,7 @@ fn sync(
     };
     let nodes = missing(&doc, "nodes");
     if !nodes.is_empty() {
-        if let Ok(a) = add_elements(ctx, rv, uri, &doc, &nodes) {
+        if let Ok(a) = add_elements(ctx, rv, uri, &doc, &nodes, &Lines::All) {
             doc = a.doc;
         }
         // Adding a node also draws the lines around it; only those the entry asks for stay.

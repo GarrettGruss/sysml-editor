@@ -69,7 +69,7 @@ Checked against the keys the webview handles today (`renderer.ts`, `interaction.
 | 19 | A held key repeats | Enter, Shift+Enter, Shift+Space and `?` ignore repeats |
 
 ### D194: Lines and keyboard modes
-`tabOrder` returns each node, then the lines whose source it is, ordered by the position of the target. Today it covers scene items only and a selected line lives in the renderer (`selectedEdge`), so the interaction model gets the lines too. A line's name is "<kind> <label> from <source> to <target>".
+`tabOrder` returns each node, then the lines whose source it is, ordered by the position of the target, then its ports and the nodes inside it. Today it covers scene items only and a selected line lives in the renderer (`selectedEdge`), so the interaction model gets the lines too. A line's name is "<kind> <label> from <source> to <target>".
 
 Modes start from the menu only, are named in the announcement and in a hint on the canvas, and end with Enter (one undo step) or Escape (as before):
 
@@ -102,7 +102,7 @@ How each pointer action is reached without a pointer (the shortcut list and the 
 | Marker | Enter |
 
 ### D195: Announcements
-One shared module `src/webview/shared/announce.ts` owns a visually hidden `role="status"` element per webview (diagram, requirements, Properties view). Texts: "<kind> <name>, <n> of <total>, <k> lines" for a node; the name and position for a line; "<n> selected" for several; the edit's result or the refusal reason; the Matrix filter count. A repeated identical text is made distinct so that it is announced again. Selections that the host makes while the webview has no focus are not announced. The announcer listens to the same places that fill `tools.notice` and the requirements notice, so there is one path for visible and spoken notices.
+One shared module `src/webview/shared/announce.ts` owns a visually hidden `role="status"` element per webview (diagram, requirements, Properties view). Texts: "<kind> <name>, <n> of <total>, <k> lines" for a node; the name and position for a line; "<n> elements and <k> lines selected" for several; the edit's result (for a model edit, a command, Undo and Redo the host sends `editDone` to the view the user acted in) or the refusal reason; an edit made elsewhere only when it changes what is selected; the Matrix filter count. A repeated identical text is made distinct so that it is announced again. Selections that the host makes while the webview has no focus are not announced. The announcer listens to the same places that fill `tools.notice` and the requirements notice, so there is one path for visible and spoken notices.
 
 The tutor callout already has `role="dialog"`; it gets a name, and its text goes through the live region. `sysml_ui_state` adds `announcement` per open webview. The canvas label stays short ("SysML diagram <name>") and the keys move to a description.
 
