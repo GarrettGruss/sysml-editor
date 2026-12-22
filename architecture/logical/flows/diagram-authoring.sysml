@@ -143,10 +143,10 @@ package FlowDiagramAuthoring {
         if overwriteChosen then host.serialise;
         if revertChosen then host.revertToDisk;
         else modeler.seeResult;
-        succession flow overwrite of ContextInterfaces::UserAction from modeler.chooseOption to host.serialise {
+        flow overwrite of ContextInterfaces::UserAction from modeler.chooseOption to host.serialise {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        succession flow revert of ContextInterfaces::UserAction from modeler.chooseOption to host.revertToDisk {
+        flow revert of ContextInterfaces::UserAction from modeler.chooseOption to host.revertToDisk {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first host.serialise then host.writeFile;
@@ -400,10 +400,10 @@ package FlowDiagramAuthoring {
         decide textStillFits;
         if textIsUnchanged then editHost.writeFiles;
         else editHost.warnUser;
-        succession flow reverseEdits of InnerExtensionHost::PlanApplication from service.undoEdit to editHost.writeFiles {
+        flow reverseEdits of InnerExtensionHost::PlanApplication from service.undoEdit to editHost.writeFiles {
             @Via { interfaceName = "modelHostCalls"; }
         }
-        succession flow undoRefused of InnerExtensionHost::EditOutcome from service.undoEdit to editHost.warnUser {
+        flow undoRefused of InnerExtensionHost::EditOutcome from service.undoEdit to editHost.warnUser {
             @Via { interfaceName = "modelHostCalls"; }
         }
         first editHost.writeFiles then editHost.followDiagram;
@@ -491,10 +491,10 @@ package FlowDiagramAuthoring {
         decide barIsMet;
         if meetsReadabilityBar then shell.sendResult;
         else layout.pickLayout;
-        succession flow lineMeasures of InnerDiagramWebview::LineMeasures from routing.measureBar to shell.sendResult {
+        flow lineMeasures of InnerDiagramWebview::LineMeasures from routing.measureBar to shell.sendResult {
             @Via { interfaceName = "pageMeasureCalls"; }
         }
-        succession flow candidateRoutes of InnerDiagramWebview::LineRoutes from routing.measureBar to layout.pickLayout {
+        flow candidateRoutes of InnerDiagramWebview::LineRoutes from routing.measureBar to layout.pickLayout {
             @Via { interfaceName = "layoutRoutingCalls"; }
         }
         succession flow layoutResult of InnerDiagramWebview::LayoutResult from layout.pickLayout to shell.sendResult {
@@ -519,7 +519,7 @@ package FlowDiagramAuthoring {
         doc /* The extension changes the groups in the diagram document, which never touches the model, and the page lays out only the groups that changed. */
         part modeler : Context::Modeler {
             perform action chooseGroup {
-                doc /* The modeler selects nodes and runs Group for Layout, then picks the arrangement of the group. */
+                doc /* The modeler selects nodes and runs Group for Layout, which asks nothing and arranges the group as a row; the arrangement is changed by a second command, Set Group Layout, which takes the same route. */
             }
             perform action seeGroup {
                 doc /* The modeler sees the group outlined and arranged; the tab is marked as changed. */
@@ -637,10 +637,10 @@ package FlowDiagramAuthoring {
         if severalDiagrams then modeler.chooseDiagram;
         if oneDiagram then host.openDiagram;
         else host.makeDiagram;
-        succession flow nothingInside of ContextInterfaces::ScreenUpdate from host.findInside to modeler.seeResult {
+        flow nothingInside of ContextInterfaces::ScreenUpdate from host.findInside to modeler.seeResult {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        succession flow diagramList of ContextInterfaces::ScreenUpdate from host.findInside to modeler.chooseDiagram {
+        flow diagramList of ContextInterfaces::ScreenUpdate from host.findInside to modeler.chooseDiagram {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first modeler.chooseDiagram then pickedDiagram;
@@ -648,10 +648,10 @@ package FlowDiagramAuthoring {
         if existingPicked then host.openDiagram;
         if newPicked then host.makeDiagram;
         else modeler.seeResult;
-        succession flow pickExisting of ContextInterfaces::UserAction from modeler.chooseDiagram to host.openDiagram {
+        flow pickExisting of ContextInterfaces::UserAction from modeler.chooseDiagram to host.openDiagram {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        succession flow pickNew of ContextInterfaces::UserAction from modeler.chooseDiagram to host.makeDiagram {
+        flow pickNew of ContextInterfaces::UserAction from modeler.chooseDiagram to host.makeDiagram {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first host.makeDiagram then host.openDiagram;
@@ -674,7 +674,7 @@ package FlowDiagramAuthoring {
         doc /* The page sends Go Up, the extension finds where the tab came from (or the diagram that holds the root element) and opens it with the node selected; the page shows the path again. */
         part modeler : Context::Modeler {
             perform action pressGoUp {
-                doc /* The modeler presses Go Up in the path strip, or runs Go Up. */
+                doc /* The modeler presses Go Up in the path strip, or runs Go Up; with several parents he chooses one in a list. */
             }
             perform action seeResult {
                 doc /* The modeler sees the parent diagram with the node selected, or the message that this diagram has no parent. */
@@ -711,7 +711,7 @@ package FlowDiagramAuthoring {
         decide hasParent;
         if parentKnown then host.openParent;
         else modeler.seeResult;
-        succession flow noParent of ContextInterfaces::ScreenUpdate from host.findParent to modeler.seeResult {
+        flow noParent of ContextInterfaces::ScreenUpdate from host.findParent to modeler.seeResult {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first host.openParent then host.sendPath;
@@ -748,13 +748,10 @@ package FlowDiagramAuthoring {
                 doc /* The extension sends the call to the server as a sysml/tool request over its language client, with the text of the unsaved diagrams. */
             }
             perform action writeFiles : FnExtensionHostDiagram::Agent::BuildDiagramsForAgent {
-                doc /* For each diagram the extension writes its file; a diagram that is open with unsaved changes is skipped and reported. */
+                doc /* For each diagram the extension writes its file; a diagram that is open with unsaved changes is skipped and reported, and the build goes on with the next one, or ends when it was the last. */
             }
             perform action writeLayout : FnExtensionHostDiagram::DiagramEditing::WriteDiagramFile {
-                doc /* The extension writes the laid-out diagram to its file; then it goes on with the next diagram of the list. */
-            }
-            perform action showSummary : FnExtensionHostDiagram::DiagramEditing::BuildDiagramsCommand {
-                doc /* The extension shows the summary, writes the details to its output channel and offers the diagrams that failed. */
+                doc /* The extension writes the laid-out diagram to its file and goes on with the next diagram of the list; after the last one it shows the summary, writes the details to its output channel and offers the diagrams that failed. */
             }
         }
         part mcp : McpServerStructure::McpServer {
@@ -806,9 +803,9 @@ package FlowDiagramAuthoring {
         }
         first host.writeFiles then diagramHasUnsavedEdits;
         decide diagramHasUnsavedEdits;
-        if editorHasUnsavedChanges then host.writeFiles;
+        if editorHasUnsavedChanges then moreDiagrams;
         else page.layOut;
-        succession flow viewModel of InterfacesL1::DiagramToDraw from host.writeFiles to page.layOut {
+        flow viewModel of InterfacesL1::DiagramToDraw from host.writeFiles to page.layOut {
             @Via { interfaceName = "diagramPageMessages"; }
         }
         succession flow layoutResult of InterfacesL1::DiagramIntent from page.layOut to host.writeLayout {
@@ -817,8 +814,8 @@ package FlowDiagramAuthoring {
         first host.writeLayout then moreDiagrams;
         decide moreDiagrams;
         if moreDiagramsInList then host.writeFiles;
-        else host.showSummary;
-        succession flow summary of ContextInterfaces::ScreenUpdate from host.showSummary to modeler.seeSummary {
+        else modeler.seeSummary;
+        flow summary of ContextInterfaces::ScreenUpdate from host.writeLayout to modeler.seeSummary {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first modeler.seeSummary then done;
@@ -911,10 +908,10 @@ package FlowDiagramAuthoring {
         decide changesModel;
         if editChangesTheModel then host.editModel;
         else host.editLayout;
-        succession flow modelIntent of InterfacesL1::DiagramIntent from page.sendEdit to host.editModel {
+        flow modelIntent of InterfacesL1::DiagramIntent from page.sendEdit to host.editModel {
             @Via { interfaceName = "diagramPageMessages"; }
         }
-        succession flow layoutIntent of InterfacesL1::DiagramIntent from page.sendEdit to host.editLayout {
+        flow layoutIntent of InterfacesL1::DiagramIntent from page.sendEdit to host.editLayout {
             @Via { interfaceName = "diagramPageMessages"; }
         }
         first host.editModel then host.sayResult;
@@ -942,14 +939,9 @@ package FlowDiagramAuthoring {
                 doc /* The modeler sees the diagram as the file has it, or his own unsaved diagram with a warning that the file changed. */
             }
         }
-        part commands : ExtensionHostDiagramStructure::DiagramCommands {
-            perform action watchFiles : FnExtensionHostDiagram::DiagramEditing::WatchDiagramFiles {
-                doc /* The extension watches the diagram files and tells the editor and the index when one changes. */
-            }
-        }
         part panel : ExtensionHostDiagramStructure::DiagramEditorPanel {
-            perform action takeChange : FnExtensionHostDiagram::DiagramEditing::ReloadDiagramOnDiskChange {
-                doc /* The editor takes the notice for a file it has open. */
+            perform action watchFile : FnExtensionHostDiagram::DiagramEditing::ReloadDiagramOnDiskChange {
+                doc /* The open editor watches the file of its own diagram and takes the change; the watcher of the diagram list only serves the index. */
             }
             perform action reloadFile : FnExtensionHostDiagram::DiagramEditing::ReloadDiagramOnDiskChange {
                 doc /* A clean diagram is read again from the file. */
@@ -972,21 +964,18 @@ package FlowDiagramAuthoring {
             }
         }
         attribute diagramIsClean : Boolean;
-        first start then commands.watchFiles;
-        succession flow fileChanged of InnerExtensionHostDiagram::PanelRequest from commands.watchFiles to panel.takeChange {
-            @Via { interfaceName = "commandsPanelCalls"; }
-        }
-        succession flow diagramQuery of InnerExtensionHostDiagram::DiagramSnapshot from panel.takeChange to diagramState.checkDirty {
+        first start then panel.watchFile;
+        succession flow diagramQuery of InnerExtensionHostDiagram::DiagramSnapshot from panel.watchFile to diagramState.checkDirty {
             @Via { interfaceName = "panelStateCalls"; }
         }
         first diagramState.checkDirty then hasUnsavedChanges;
         decide hasUnsavedChanges;
         if diagramIsClean then panel.reloadFile;
         else panel.warnUser;
-        succession flow cleanState of InnerExtensionHostDiagram::DiagramSnapshot from diagramState.checkDirty to panel.reloadFile {
+        flow cleanState of InnerExtensionHostDiagram::DiagramSnapshot from diagramState.checkDirty to panel.reloadFile {
             @Via { interfaceName = "panelStateCalls"; }
         }
-        succession flow dirtyState of InnerExtensionHostDiagram::DiagramSnapshot from diagramState.checkDirty to panel.warnUser {
+        flow dirtyState of InnerExtensionHostDiagram::DiagramSnapshot from diagramState.checkDirty to panel.warnUser {
             @Via { interfaceName = "panelStateCalls"; }
         }
         succession flow reloadedText of InnerExtensionHostDiagram::LayoutEdit from panel.reloadFile to diagramState.reconcile {

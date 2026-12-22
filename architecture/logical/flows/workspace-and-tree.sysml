@@ -183,7 +183,7 @@ package FlowWorkspaceAndTree {
         decide confirmed;
         if deleteConfirmed then host.deleteElement;
         else done;
-        succession flow confirm of ContextInterfaces::UserAction from modeler.answerConfirm to host.deleteElement {
+        flow confirm of ContextInterfaces::UserAction from modeler.answerConfirm to host.deleteElement {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         succession flow editIntent of InterfacesL1::LspMessage from host.deleteElement to server.takePlan {
@@ -272,7 +272,7 @@ package FlowWorkspaceAndTree {
         succession flow refusal of ContextInterfaces::ScreenUpdate from host.tellRefusal to modeler.seeResult {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        succession flow editIntent of InterfacesL1::LspMessage from host.checkAllowed to server.takeIntent {
+        flow editIntent of InterfacesL1::LspMessage from host.checkAllowed to server.takeIntent {
             @Via { interfaceName = "languageServerProtocol"; }
         }
         succession flow operation of InterfacesL1::CoreRequest from server.takeIntent to core.planProperties {
@@ -310,7 +310,7 @@ package FlowWorkspaceAndTree {
         }
         part host : ExtensionHostStructure::ExtensionHost {
             perform action askTexts : FnExtensionHost::Applying::FindReplaceCommand {
-                doc /* The extension takes the two texts and asks the server for a preview of every match. */
+                doc /* The extension takes the two texts and asks the server for a preview of every match; the core lists the matches, and the modeler can untick single ones, which asks for the preview again before anything changes. */
             }
             perform action askConfirm : FnExtensionHost::Applying::AskEditQuestion {
                 doc /* The extension shows what would change and asks the modeler to apply it. */
@@ -356,7 +356,7 @@ package FlowWorkspaceAndTree {
         decide confirmed;
         if replaceConfirmed then host.applyReplace;
         else done;
-        succession flow confirm of ContextInterfaces::UserAction from modeler.answerConfirm to host.applyReplace {
+        flow confirm of ContextInterfaces::UserAction from modeler.answerConfirm to host.applyReplace {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         succession flow editIntent of InterfacesL1::LspMessage from host.applyReplace to server.takePlan {

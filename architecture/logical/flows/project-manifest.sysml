@@ -89,7 +89,7 @@ package FlowProjectManifest {
         succession flow lockWritten of CoreResult from rustCore.writeLock to cli.printResult {
             @Via { interfaceName = "cliCoreCalls"; }
         }
-        succession flow problemsFound of CoreResult from rustCore.findDependency to cli.refuseDependency {
+        flow problemsFound of CoreResult from rustCore.findDependency to cli.refuseDependency {
             @Via { interfaceName = "cliCoreCalls"; }
         }
         succession flow printedResult of Envelope from cli.printResult to modeler.readOutcome {
@@ -164,7 +164,7 @@ package FlowProjectManifest {
         decide canResolve;
         first rustCore.resolveDependencies then canResolve;
         first canResolve if not dependenciesResolve then cli.reportProblems;
-        succession flow problemsFound of CoreResult from rustCore.resolveDependencies to cli.reportProblems {
+        flow problemsFound of CoreResult from rustCore.resolveDependencies to cli.reportProblems {
             @Via { interfaceName = "cliCoreCalls"; }
         }
         decide verifyOnly;
@@ -178,10 +178,10 @@ package FlowProjectManifest {
         succession flow lockWritten of CoreResult from rustCore.writeLock to cli.printLockResult {
             @Via { interfaceName = "cliCoreCalls"; }
         }
-        succession flow lockVerified of CoreResult from rustCore.compareLock to cli.printLockResult {
+        flow lockVerified of CoreResult from rustCore.compareLock to cli.printLockResult {
             @Via { interfaceName = "cliCoreCalls"; }
         }
-        succession flow lockStale of CoreResult from rustCore.compareLock to cli.reportStaleLock {
+        flow lockStale of CoreResult from rustCore.compareLock to cli.reportStaleLock {
             @Via { interfaceName = "cliCoreCalls"; }
         }
         succession flow lockOutput of Envelope from cli.printLockResult to modeler.readOutcome {
@@ -270,10 +270,10 @@ package FlowProjectManifest {
         first rustCore.readArchive then archiveCheck;
         first archiveCheck if archiveIsValid then cli.printImported;
         first archiveCheck if not archiveIsValid then cli.refuseArchive;
-        succession flow projectFiles of CoreResult from rustCore.readArchive to cli.printImported {
+        flow projectFiles of CoreResult from rustCore.readArchive to cli.printImported {
             @Via { interfaceName = "cliCoreCalls"; }
         }
-        succession flow archiveRefused of CoreResult from rustCore.readArchive to cli.refuseArchive {
+        flow archiveRefused of CoreResult from rustCore.readArchive to cli.refuseArchive {
             @Via { interfaceName = "cliCoreCalls"; }
         }
         succession flow importOutput of Envelope from cli.printImported to modeler.readOutcome {
@@ -388,13 +388,13 @@ package FlowProjectManifest {
             }
         }
         part extensionHost : ExtensionHost {
-            perform action sendRename : FnExtensionHost::Server::StartLanguageClient {
+            perform action sendRename : FnExtensionHost::Server::ForwardEditorRequests {
                 doc /* The language client sends the rename request that VS Code made for the name under the cursor. */
             }
             perform action saveChangedFiles : FnExtensionHost::Requests::SaveRenamedFiles {
                 doc /* VS Code applies the one workspace edit to all files of all projects, and the extension saves the files that were clean before, so that the rename is saved like every other model edit. */
             }
-            perform action showRefusal : FnExtensionHost::Server::StartLanguageClient {
+            perform action showRefusal : FnExtensionHost::Server::ForwardEditorRequests {
                 doc /* The language client hands the error to VS Code, which shows the message to the modeler; no file is changed. */
             }
         }
@@ -442,10 +442,10 @@ package FlowProjectManifest {
         first rustCore.planInDependents then dependentsCheck;
         first dependentsCheck if dependentsCanFollow then languageServer.answerWithOneEdit;
         first dependentsCheck if not dependentsCanFollow then languageServer.refuseRename;
-        succession flow plannedEverywhere of CoreResult from rustCore.planInDependents to languageServer.answerWithOneEdit {
+        flow plannedEverywhere of CoreResult from rustCore.planInDependents to languageServer.answerWithOneEdit {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        succession flow dependentCannotFollow of CoreResult from rustCore.planInDependents to languageServer.refuseRename {
+        flow dependentCannotFollow of CoreResult from rustCore.planInDependents to languageServer.refuseRename {
             @Via { interfaceName = "serverCoreCalls"; }
         }
         succession flow workspaceEdit of LspReply from languageServer.answerWithOneEdit to extensionHost.saveChangedFiles {

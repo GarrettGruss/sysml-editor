@@ -139,19 +139,19 @@ package FlowRequirementsAndBehaviour {
             perform action sendLink : FnRequirementsWebview::Page::SendRequirementIntent {
                 doc /* The page posts the request with the requirement only; the other end is not known yet. */
             }
-            perform action drawDocument : FnRequirementsWebview::Page::DrawRequirementsDocument {
-                doc /* The page draws each requirement coloured by its trace status. */
-            }
         }
         part host : ExtensionHostStructure::ExtensionHost {
             perform action askTarget : FnExtensionHost::Editor::AskForTraceTarget {
                 doc /* The extension checks the message, then asks for the element that satisfies, the verification case (or the name of a new one) or the original it derives from. */
             }
+            perform action makeLink : FnExtensionHost::Editing::ConnectModelElements {
+                doc /* The model service turns the choice into the edit of a satisfy, verify or derivation link between the two elements and asks the server for the plan. */
+            }
             perform action saveText : FnExtensionHost::Applying::ApplyPlanToWorkspace {
                 doc /* The extension applies the plan and saves the file. */
             }
             perform action publishState : FnExtensionHost::Editor::PublishRequirementsState {
-                doc /* The extension reads the trace relations again and sends the view models with the trace status of each requirement. */
+                doc /* The extension reads the trace relations again and sends the view models with the trace status of each requirement; the page draws each requirement coloured by it. */
             }
         }
         part server : LanguageServerStructure::LanguageServer {
@@ -184,19 +184,22 @@ package FlowRequirementsAndBehaviour {
         }
         first modeler.pickTarget then targetPicked;
         decide targetPicked;
-        if targetChosen then server.takeIntent;
+        if targetChosen then host.makeLink;
         else done;
-        succession flow target of ContextInterfaces::UserAction from modeler.pickTarget to server.takeIntent {
+        flow target of ContextInterfaces::UserAction from modeler.pickTarget to host.makeLink {
             @Via { interfaceName = "modelerWorkbench"; }
+        }
+        succession flow editIntent of InterfacesL1::LspMessage from host.makeLink to server.takeIntent {
+            @Via { interfaceName = "languageServerProtocol"; }
         }
         first server.takeIntent then linkKind;
         decide linkKind;
         if linkIsSatisfy then core.planSatisfy;
         else core.planVerify;
-        succession flow satisfyOperation of InterfacesL1::CoreRequest from server.takeIntent to core.planSatisfy {
+        flow satisfyOperation of InterfacesL1::CoreRequest from server.takeIntent to core.planSatisfy {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        succession flow verifyOperation of InterfacesL1::CoreRequest from server.takeIntent to core.planVerify {
+        flow verifyOperation of InterfacesL1::CoreRequest from server.takeIntent to core.planVerify {
             @Via { interfaceName = "serverCoreCalls"; }
         }
         succession flow satisfyPlan of InterfacesL1::CoreResult from core.planSatisfy to server.sendPlan {
@@ -209,10 +212,7 @@ package FlowRequirementsAndBehaviour {
             @Via { interfaceName = "languageServerProtocol"; }
         }
         first host.saveText then host.publishState;
-        succession flow viewModels of InterfacesL1::RequirementsViewModel from host.publishState to page.drawDocument {
-            @Via { interfaceName = "requirementsPageMessages"; }
-        }
-        succession flow traceStatus of ContextInterfaces::ScreenUpdate from page.drawDocument to modeler.seeStatus {
+        succession flow traceStatus of ContextInterfaces::ScreenUpdate from host.publishState to modeler.seeStatus {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first modeler.seeStatus then done;
@@ -298,13 +298,13 @@ package FlowRequirementsAndBehaviour {
         first modeler.seeMatrix then done;
     }
     #OperationalActivity use case def ExportRequirementsMarkdown {
-        doc /* The modeler exports the requirements of a package as one Markdown document with numbers and a table of contents, for people who do not use the editor, and picks the file. */
+        doc /* The modeler exports the requirements of a package as one Markdown document with numbers and a table of contents, for people who do not use the editor, and picks the file. Cancelling the file dialog asks for nothing and writes nothing. */
         subject editor : SystemStructure::SysMLEditor;
         actor modeler : Context::Modeler;
         perform action steps : ExportRequirementsMarkdownFlow;
     }
     #UserFlow action def ExportRequirementsMarkdownFlow {
-        doc /* The extension asks the server for the package as a specification document, the core writes it with numbers and a table of contents, and the extension saves the text in the file the modeler picks; cancelling the file dialog writes nothing. */
+        doc /* The extension first asks where to save the file; only when one is picked does it ask the server for the package as a specification document, which the core writes with numbers and a table of contents, and the extension saves it. It shows no message of its own when the file is written. */
         part modeler : Context::Modeler {
             perform action pressExport {
                 doc /* The modeler chooses Export Markdown in the Document view. */
@@ -312,8 +312,8 @@ package FlowRequirementsAndBehaviour {
             perform action pickFile {
                 doc /* The modeler picks the file, or cancels the dialog. */
             }
-            perform action seeSaved {
-                doc /* The modeler sees the message that the document was saved and can open it. */
+            perform action seeFile {
+                doc /* The modeler finds the Markdown file at the place he picked; the editor shows no message. */
             }
         }
         part page : RequirementsWebviewStructure::RequirementsWebview {
@@ -325,11 +325,11 @@ package FlowRequirementsAndBehaviour {
             perform action guardMessage : FnExtensionHost::Editor::GuardRequirementsMessage {
                 doc /* The extension checks the message. */
             }
-            perform action askDocument : FnExtensionHost::Editor::ExportRequirementsMarkdown {
-                doc /* The extension asks for the requirements document of the package, with the verification matrix when chosen. */
-            }
             perform action askFile : FnExtensionHost::Editor::ExportRequirementsMarkdown {
                 doc /* The extension asks where to save the Markdown file. */
+            }
+            perform action askDocument : FnExtensionHost::Editor::ExportRequirementsMarkdown {
+                doc /* With a file picked, the extension asks for the requirements document of the package, with the verification matrix when chosen. */
             }
             perform action saveFile : FnExtensionHost::Editor::ExportRequirementsMarkdown {
                 doc /* The extension writes the text to the file. */
@@ -350,13 +350,23 @@ package FlowRequirementsAndBehaviour {
         }
         attribute filePicked : Boolean;
         first start then modeler.pressExport;
-        succession flow exportChoice of ContextInterfaces::UserAction from modeler.pressExport to page.sendExport {
+        succession flow export of ContextInterfaces::UserAction from modeler.pressExport to page.sendExport {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         succession flow exportIntent of InterfacesL1::RequirementsIntent from page.sendExport to host.guardMessage {
             @Via { interfaceName = "requirementsPageMessages"; }
         }
-        first host.guardMessage then host.askDocument;
+        first host.guardMessage then host.askFile;
+        succession flow saveDialog of ContextInterfaces::ScreenUpdate from host.askFile to modeler.pickFile {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        first modeler.pickFile then fileChosen;
+        decide fileChosen;
+        if filePicked then host.askDocument;
+        else done;
+        flow file of ContextInterfaces::UserAction from modeler.pickFile to host.askDocument {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
         succession flow toolCall of InterfacesL1::LspMessage from host.askDocument to server.takeTool {
             @Via { interfaceName = "languageServerProtocol"; }
         }
@@ -366,23 +376,13 @@ package FlowRequirementsAndBehaviour {
         succession flow documentText of InterfacesL1::CoreResult from core.readDocument to server.sendDocument {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        succession flow toolResult of InterfacesL1::LspReply from server.sendDocument to host.askFile {
+        succession flow toolResult of InterfacesL1::LspReply from server.sendDocument to host.saveFile {
             @Via { interfaceName = "languageServerProtocol"; }
         }
-        succession flow saveDialog of ContextInterfaces::ScreenUpdate from host.askFile to modeler.pickFile {
+        succession flow savedFile of ContextInterfaces::ScreenUpdate from host.saveFile to modeler.seeFile {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        first modeler.pickFile then fileChosen;
-        decide fileChosen;
-        if filePicked then host.saveFile;
-        else done;
-        succession flow file of ContextInterfaces::UserAction from modeler.pickFile to host.saveFile {
-            @Via { interfaceName = "modelerWorkbench"; }
-        }
-        succession flow savedFile of ContextInterfaces::ScreenUpdate from host.saveFile to modeler.seeSaved {
-            @Via { interfaceName = "modelerWorkbench"; }
-        }
-        first modeler.seeSaved then done;
+        first modeler.seeFile then done;
     }
     #OperationalActivity use case def EditStateMachineFromDiagram {
         doc /* The modeler draws a transition between two states in a state diagram; a bare transition is written into the state machine text. Trigger, guard and effect are set afterwards by changing the transition. What differs from any model edit is the transition itself and the loops. */
@@ -602,7 +602,7 @@ package FlowRequirementsAndBehaviour {
         decide nameGiven;
         if nameTyped then host.makeMessage;
         else done;
-        succession flow name of ContextInterfaces::UserAction from modeler.typeName to host.makeMessage {
+        flow name of ContextInterfaces::UserAction from modeler.typeName to host.makeMessage {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         succession flow editIntent of InterfacesL1::LspMessage from host.makeMessage to server.takeIntent {

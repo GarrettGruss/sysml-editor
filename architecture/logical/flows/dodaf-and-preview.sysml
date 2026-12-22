@@ -49,10 +49,10 @@ package FlowDodafAndPreview {
         decide libraryIsThere;
         if copyIsMissing then server.takeFileEvent;
         else modeler.seeLibrary;
-        succession flow alreadyThere of ContextInterfaces::ScreenUpdate from host.addLibrary to modeler.seeLibrary {
+        flow alreadyThere of ContextInterfaces::ScreenUpdate from host.addLibrary to modeler.seeLibrary {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        succession flow fileEvent of InterfacesL1::LspMessage from host.addLibrary to server.takeFileEvent {
+        flow fileEvent of InterfacesL1::LspMessage from host.addLibrary to server.takeFileEvent {
             @Via { interfaceName = "languageServerProtocol"; }
         }
         succession flow filesToRead of InterfacesL1::CoreRequest from server.takeFileEvent to core.readNewFiles {
@@ -265,13 +265,13 @@ package FlowDodafAndPreview {
         decide offerAnswer;
         if addChosen then generate.addLibrary;
         else done;
-        succession flow add of ContextInterfaces::UserAction from modeler.answerOffer to generate.addLibrary {
+        flow add of ContextInterfaces::UserAction from modeler.answerOffer to generate.addLibrary {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         succession flow runAgain of InterfacesL1::ToolCall from generate.addLibrary to router.routeCall {
             @Via { interfaceName = "agentToolHosting"; }
         }
-        succession flow viewPlan of InnerExtensionHost::DodafViewPlan from generate.serveTool to plan.planViews {
+        flow viewPlan of InnerExtensionHost::DodafViewPlan from generate.serveTool to plan.planViews {
             @Via { interfaceName = "dodafViewPlanning"; }
         }
         succession flow diagramRequest of InnerExtensionHost::DiagramContentRequest from plan.planViews to images.makeDiagrams {
@@ -310,7 +310,7 @@ package FlowDodafAndPreview {
                 doc /* The preview reads the linked file, checks it lies inside the workspace and resolves it against the model. */
             }
             perform action keepResolved : FnMarkdownPreview::Resolve::KeepResolvedDiagrams {
-                doc /* The preview reuses the resolved diagram until its file or the model changes. */
+                doc /* The preview asks its cache first and reuses the resolved diagram until its file or the model changes. */
             }
             perform action drawPreview : FnMarkdownPreview::Script::DrawPreviewDiagrams {
                 doc /* The preview script draws each placeholder, one pass at a time. */
@@ -337,21 +337,21 @@ package FlowDodafAndPreview {
         succession flow previewCommand of ContextInterfaces::UserAction from modeler.openPreview to preview.markLink {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        first preview.markLink then preview.resolveLink;
+        first preview.markLink then preview.keepResolved;
+        first preview.keepResolved then preview.resolveLink;
         first preview.resolveLink then linkResolves;
         decide linkResolves;
         if fileIsInWorkspace then host.buildView;
         else modeler.seePreview;
-        succession flow reason of ContextInterfaces::ScreenUpdate from preview.resolveLink to modeler.seePreview {
+        flow reason of ContextInterfaces::ScreenUpdate from preview.resolveLink to modeler.seePreview {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        succession flow diagramLink of InterfacesL1::DiagramLink from preview.resolveLink to host.buildView {
+        flow diagramLink of InterfacesL1::DiagramLink from preview.resolveLink to host.buildView {
             @Via { interfaceName = "previewDiagramResolution"; }
         }
-        succession flow resolvedDiagram of InterfacesL1::ResolvedDiagram from host.buildView to preview.keepResolved {
+        succession flow resolvedDiagram of InterfacesL1::ResolvedDiagram from host.buildView to preview.drawPreview {
             @Via { interfaceName = "previewDiagramResolution"; }
         }
-        first preview.keepResolved then preview.drawPreview;
         succession flow viewModel of InterfacesL1::DiagramToDraw from preview.drawPreview to page.layOutNodes {
             @Via { interfaceName = "previewDrawing"; }
         }

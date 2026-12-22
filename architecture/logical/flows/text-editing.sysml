@@ -71,10 +71,10 @@ package FlowTextEditing {
         decide problemsChanged;
         if problemsDiffer then server.publishProblems;
         else server.announceModel;
-        succession flow problems of InterfacesL1::CoreResult from core.findProblems to server.publishProblems {
+        flow problems of InterfacesL1::CoreResult from core.findProblems to server.publishProblems {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        succession flow noNewProblems of InterfacesL1::CoreResult from core.findProblems to server.announceModel {
+        flow noNewProblems of InterfacesL1::CoreResult from core.findProblems to server.announceModel {
             @Via { interfaceName = "serverCoreCalls"; }
         }
         first server.publishProblems then server.announceModel;
@@ -158,7 +158,7 @@ package FlowTextEditing {
                 doc /* The server finds the project of the file and turns the editor position into a position in the text. */
             }
             perform action answerHover : FnLanguageServer::Serving::AnswerHover {
-                doc /* The server adds the relations and multiplicity and answers the hover. */
+                doc /* The server lays out what the core found (kind, relations, multiplicity, documentation) as Markdown and answers the hover. */
             }
             perform action answerCompletion : FnLanguageServer::Serving::AnswerCompletion {
                 doc /* The server turns the offered names into completion items and answers. */
@@ -184,10 +184,10 @@ package FlowTextEditing {
         decide requestKind;
         if isHover then core.readElement;
         else core.listNames;
-        succession flow hoverRequest of InterfacesL1::CoreRequest from server.routeQuery to core.readElement {
+        flow hoverRequest of InterfacesL1::CoreRequest from server.routeQuery to core.readElement {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        succession flow completionRequest of InterfacesL1::CoreRequest from server.routeQuery to core.listNames {
+        flow completionRequest of InterfacesL1::CoreRequest from server.routeQuery to core.listNames {
             @Via { interfaceName = "serverCoreCalls"; }
         }
         succession flow elementFacts of InterfacesL1::CoreResult from core.readElement to server.answerHover {
@@ -254,6 +254,7 @@ package FlowTextEditing {
             }
         }
         attribute referencesStayTheSame : Boolean;
+        attribute editsWereApplied : Boolean;
         first start then modeler.typeNewName;
         succession flow newName of ContextInterfaces::UserAction from modeler.typeNewName to host.askRename {
             @Via { interfaceName = "modelerWorkbench"; }
@@ -269,10 +270,10 @@ package FlowTextEditing {
         decide renameAllowed;
         if referencesStayTheSame then server.sendEdits;
         else server.refuse;
-        succession flow renameEdits of InterfacesL1::CoreResult from core.planEdits to server.sendEdits {
+        flow renameEdits of InterfacesL1::CoreResult from core.planEdits to server.sendEdits {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        succession flow renameRefusal of InterfacesL1::CoreResult from core.planEdits to server.refuse {
+        flow renameRefusal of InterfacesL1::CoreResult from core.planEdits to server.refuse {
             @Via { interfaceName = "serverCoreCalls"; }
         }
         succession flow workspaceEdit of InterfacesL1::LspReply from server.sendEdits to host.bringBack {
@@ -281,7 +282,13 @@ package FlowTextEditing {
         succession flow renameError of InterfacesL1::LspReply from server.refuse to host.bringBack {
             @Via { interfaceName = "languageServerProtocol"; }
         }
-        first host.bringBack then host.saveFiles;
+        first host.bringBack then renameWasDone;
+        decide renameWasDone;
+        if editsWereApplied then host.saveFiles;
+        else modeler.seeResult;
+        flow refusalMessage of ContextInterfaces::ScreenUpdate from host.bringBack to modeler.seeResult {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
         succession flow newNames of ContextInterfaces::ScreenUpdate from host.saveFiles to modeler.seeResult {
             @Via { interfaceName = "modelerWorkbench"; }
         }
@@ -366,7 +373,7 @@ package FlowTextEditing {
         succession flow formattedText of InterfacesL1::CoreResult from core.proveSameTokens to server.sendLineEdits {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        succession flow syntaxErrors of InterfacesL1::CoreResult from core.layOutText to server.refuseFile {
+        flow syntaxErrors of InterfacesL1::CoreResult from core.layOutText to server.refuseFile {
             @Via { interfaceName = "serverCoreCalls"; }
         }
         succession flow lineEdits of InterfacesL1::LspReply from server.sendLineEdits to host.bringBack {
@@ -435,7 +442,7 @@ package FlowTextEditing {
         decide fileParses;
         if fileHasNoSyntaxErrors then core.proveSameTokens;
         else server.sendProjectEdits;
-        succession flow skippedFile of InterfacesL1::CoreResult from core.layOutFiles to server.sendProjectEdits {
+        flow skippedFile of InterfacesL1::CoreResult from core.layOutFiles to server.sendProjectEdits {
             @Via { interfaceName = "serverCoreCalls"; }
         }
         succession flow formattedFiles of InterfacesL1::CoreResult from core.proveSameTokens to server.sendProjectEdits {
@@ -509,10 +516,10 @@ package FlowTextEditing {
         if compareChosen then host.showDifference;
         if useDiskChosen then host.loadDiskText;
         else done;
-        succession flow compare of ContextInterfaces::UserAction from modeler.chooseAction to host.showDifference {
+        flow compare of ContextInterfaces::UserAction from modeler.chooseAction to host.showDifference {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        succession flow useDisk of ContextInterfaces::UserAction from modeler.chooseAction to host.loadDiskText {
+        flow useDisk of ContextInterfaces::UserAction from modeler.chooseAction to host.loadDiskText {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         succession flow fileToRead of InterfacesL1::CoreRequest from server.takeFileEvent to core.readFileAgain {
@@ -524,6 +531,7 @@ package FlowTextEditing {
         succession flow modelChanged of InterfacesL1::LspReply from server.announceModel to host.copyModel {
             @Via { interfaceName = "languageServerProtocol"; }
         }
+        first host.showDifference then host.tellUser;
         first host.copyModel then done;
     }
 }

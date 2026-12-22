@@ -22,6 +22,7 @@ package FlowAgentSessions {
     #UserFlow action def AgentRefactorsWithToolFlow {
         doc /* The agent starts sysml mcp, which sends the tool call to the live language server over its local socket. The core plans the rename. With an editor attached the server hands the plan to it and waits for its answer (EditorAppliesAgentPlan); without one the server writes the files itself. The answer goes back to the agent. */
         attribute editorIsAttached : Boolean;
+        attribute serverIsLive : Boolean;
         part aiAgent : Context::AiAgent {
             perform action callRenameTool {
                 doc /* The agent calls sysml_rename_element with the qualified name and the new name. */
@@ -36,6 +37,9 @@ package FlowAgentSessions {
             }
             perform action sendToLiveServer : FnMcpServer::Bridging::CallLiveServerOnce {
                 doc /* The command finds the live server of the workspace from its discovery record and sends the call over the local socket. */
+            }
+            perform action runOnFiles : FnMcpServer::Bridging::RunToolHeadless {
+                doc /* No live server (the usual case without VS Code): the command runs the tool on the files of the workspace itself, applies the plan to the files and refuses the tools that need the editor. */
             }
             perform action replyToAgent : FnMcpServer::Bridging::ServeMcpOnStdio {
                 doc /* The command writes the answer to the agent on standard output. */
@@ -67,7 +71,11 @@ package FlowAgentSessions {
         succession flow toolCallFromAgent of ToolCall from aiAgent.callRenameTool to mcpServer.takeToolCall {
             @Via { interfaceName = "agentToolBridge"; }
         }
-        first mcpServer.takeToolCall then mcpServer.sendToLiveServer;
+        decide liveCheck;
+        first mcpServer.takeToolCall then liveCheck;
+        first liveCheck if serverIsLive then mcpServer.sendToLiveServer;
+        first liveCheck if not serverIsLive then mcpServer.runOnFiles;
+        first mcpServer.runOnFiles then mcpServer.replyToAgent;
         succession flow toolCall of ToolCall from mcpServer.sendToLiveServer to languageServer.runTool {
             @Via { interfaceName = "localSocketProtocol"; }
         }
@@ -79,10 +87,10 @@ package FlowAgentSessions {
         first rustCore.planRename then editorCheck;
         first editorCheck if editorIsAttached then languageServer.handPlanToEditor;
         first editorCheck if not editorIsAttached then languageServer.writePlanToDisk;
-        succession flow plannedForEditor of CoreResult from rustCore.planRename to languageServer.handPlanToEditor {
+        flow plannedForEditor of CoreResult from rustCore.planRename to languageServer.handPlanToEditor {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        succession flow plannedForDisk of CoreResult from rustCore.planRename to languageServer.writePlanToDisk {
+        flow plannedForDisk of CoreResult from rustCore.planRename to languageServer.writePlanToDisk {
             @Via { interfaceName = "serverCoreCalls"; }
         }
         first languageServer.handPlanToEditor then languageServer.bringBackAnswer;
@@ -151,10 +159,10 @@ package FlowAgentSessions {
         first mcpServer.checkAgainstDisk then diskCheck;
         first diskCheck if noConflictWithDisk then extensionHost.applyExternalPlan;
         first diskCheck if not noConflictWithDisk then extensionHost.answerRefused;
-        succession flow planAllowed of ToolCall from mcpServer.checkAgainstDisk to extensionHost.applyExternalPlan {
+        flow planAllowed of ToolCall from mcpServer.checkAgainstDisk to extensionHost.applyExternalPlan {
             @Via { interfaceName = "agentToolHosting"; }
         }
-        succession flow conflictReason of ToolCall from mcpServer.checkAgainstDisk to extensionHost.answerRefused {
+        flow conflictReason of ToolCall from mcpServer.checkAgainstDisk to extensionHost.answerRefused {
             @Via { interfaceName = "agentToolHosting"; }
         }
         decide staleCheck;

@@ -70,10 +70,10 @@ package FlowCiAndPhysical {
         first cli.printProblems then exitCode;
         first exitCode if modelIsClean then ciPipeline.passTheChange;
         first exitCode if not modelIsClean then ciPipeline.failTheChange;
-        succession flow exitCodeZero of Envelope from cli.printProblems to ciPipeline.passTheChange {
+        flow exitCodeZero of Envelope from cli.printProblems to ciPipeline.passTheChange {
             @Via { interfaceName = "ciCommandLine"; }
         }
-        succession flow exitCodeOne of Envelope from cli.printProblems to ciPipeline.failTheChange {
+        flow exitCodeOne of Envelope from cli.printProblems to ciPipeline.failTheChange {
             @Via { interfaceName = "ciCommandLine"; }
         }
         first ciPipeline.passTheChange then done;
@@ -236,6 +236,7 @@ package FlowCiAndPhysical {
         attribute modelIsClean : Boolean;
         attribute checkChangedNoFile : Boolean;
         attribute noDriftFound : Boolean;
+        attribute diagramsAreFine : Boolean;
         part buildRelease : BuildRelease {
             perform action startArchitectureJob : FnBuildRelease::Pipelines::CheckArchitectureInCi {
                 doc /* The job of the continuous integration workflow starts after the build of the command line program. */
@@ -265,14 +266,8 @@ package FlowCiAndPhysical {
             perform action regenerateInMemory : FnSysmlPhysical::Running::ExtractPhysicalModelToDisk {
                 doc /* The tool extracts the code again and reports only structural differences; it writes nothing. */
             }
-            perform action readFilesOfProject : FnSysmlPhysical::Running::CheckPhysicalProject {
-                doc /* The tool reads the files of the project folder for the drift check. */
-            }
-            perform action findUnallocatedAndUntraced : FnSysmlPhysical::Drift::CheckPhysicalDrift {
-                doc /* The tool lists functions without allocation, code that traces to no function and allocations to symbols that are gone. */
-            }
-            perform action findInterfaceGaps : FnSysmlPhysical::Drift::CheckArchitectureInterfaces {
-                doc /* The tool lists code dependencies that no interface covers and interfaces that no dependency realises. */
+            perform action findDrift : FnCompositeCiAndPhysical::CheckDriftDetail {
+                doc /* The tool reads the files of the project folder, lists functions without allocation, code that traces to no function and allocations to symbols that are gone, and lists code dependencies that no interface covers and interfaces that no dependency realises. */
             }
         }
         part rustCore : RustCore {
@@ -291,7 +286,7 @@ package FlowCiAndPhysical {
         first sysmlPhysical.regenerateInMemory then structureVerdict;
         first structureVerdict if not structureIsCurrent then buildRelease.failTheChange;
         first structureVerdict if structureIsCurrent then cli.checkLogicalModel;
-        succession flow structureReport of PhysicalReport from sysmlPhysical.regenerateInMemory to cli.checkLogicalModel {
+        flow structureReport of PhysicalReport from sysmlPhysical.regenerateInMemory to cli.checkLogicalModel {
             @Via { interfaceName = "cliPhysicalCalls"; }
         }
         succession flow askLogicalProblems of CoreRequest from cli.checkLogicalModel to rustCore.listLogicalProblems {
@@ -308,25 +303,26 @@ package FlowCiAndPhysical {
         first buildRelease.testNoFileChanged then fileVerdict;
         first fileVerdict if not checkChangedNoFile then buildRelease.failTheChange;
         first fileVerdict if checkChangedNoFile then cli.checkDrift;
-        succession flow runDriftCheck of CommandArguments from buildRelease.testNoFileChanged to cli.checkDrift {
+        flow runDriftCheck of CommandArguments from buildRelease.testNoFileChanged to cli.checkDrift {
             @Via { interfaceName = "buildCommandLineInvocation"; }
         }
-        succession flow askDriftCheck of PhysicalRequest from cli.checkDrift to sysmlPhysical.readFilesOfProject {
+        succession flow askDriftCheck of PhysicalRequest from cli.checkDrift to sysmlPhysical.findDrift {
             @Via { interfaceName = "cliPhysicalCalls"; }
         }
-        first sysmlPhysical.readFilesOfProject then sysmlPhysical.findUnallocatedAndUntraced;
-        first sysmlPhysical.findUnallocatedAndUntraced then sysmlPhysical.findInterfaceGaps;
         decide driftVerdict;
-        first sysmlPhysical.findInterfaceGaps then driftVerdict;
+        first sysmlPhysical.findDrift then driftVerdict;
         first driftVerdict if not noDriftFound then buildRelease.failTheChange;
         first driftVerdict if noDriftFound then cli.checkDiagrams;
-        succession flow driftReport of PhysicalReport from sysmlPhysical.findInterfaceGaps to cli.checkDiagrams {
+        flow driftReport of PhysicalReport from sysmlPhysical.findDrift to cli.checkDiagrams {
             @Via { interfaceName = "cliPhysicalCalls"; }
         }
-        succession flow exitCodeOne of Envelope from cli.checkDiagrams to buildRelease.failTheChange {
+        decide diagramVerdict;
+        first cli.checkDiagrams then diagramVerdict;
+        first diagramVerdict if not diagramsAreFine then buildRelease.failTheChange;
+        first diagramVerdict if diagramsAreFine then done;
+        flow exitCodeOne of Envelope from cli.checkDiagrams to buildRelease.failTheChange {
             @Via { interfaceName = "buildCommandLineInvocation"; }
         }
-        first cli.checkDiagrams then done;
         first buildRelease.failTheChange then done;
     }
     part def CheckArchitectureDriftInCiSequence {
@@ -344,5 +340,32 @@ package FlowCiAndPhysical {
         message askDriftCheck of PhysicalRequest from cli to sysmlPhysical;
         message driftReport of PhysicalReport from sysmlPhysical to cli;
         message exitCodeOne of Envelope from cli to buildRelease;
+    }
+}
+package FnCompositeCiAndPhysical {
+    private import Arch::*;
+    private import DoDAF::*;
+    doc /* Composite functions: a step of a flow that is told on a second level, with its own lanes and steps. */
+    #SystemFunction action def CheckDriftDetail {
+        doc /* The drift check of the physical tool, in its two parts: the run reads the files of the project folder, and the drift check compares the logical model, the allocations and the physical model, then the code dependencies and the interfaces. */
+        part physicalRun : SysmlPhysicalStructure::PhysicalRun {
+            perform action readFilesOfProject : FnSysmlPhysical::Running::CheckPhysicalProject {
+                doc /* The tool reads the files of the project folder for the drift check. */
+            }
+        }
+        part driftCheck : SysmlPhysicalStructure::DriftCheck {
+            perform action findUnallocatedAndUntraced : FnSysmlPhysical::Drift::CheckPhysicalDrift {
+                doc /* The tool lists functions without allocation, code that traces to no function and allocations to symbols that are gone. */
+            }
+            perform action findInterfaceGaps : FnSysmlPhysical::Drift::CheckArchitectureInterfaces {
+                doc /* The tool lists code dependencies that no interface covers and interfaces that no dependency realises. */
+            }
+        }
+        first start then physicalRun.readFilesOfProject;
+        succession flow fileTexts of InnerPhysical::PhysicalFileTexts from physicalRun.readFilesOfProject to driftCheck.findUnallocatedAndUntraced {
+            @Via { interfaceName = "physicalMappingCalls"; }
+        }
+        first driftCheck.findUnallocatedAndUntraced then driftCheck.findInterfaceGaps;
+        first driftCheck.findInterfaceGaps then done;
     }
 }

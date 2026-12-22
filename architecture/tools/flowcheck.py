@@ -42,6 +42,26 @@ def pf(k):
 for k,e in funcs.items():
     if len(declared.get(k,()))>1: bad.append(f"{e.qn}: performed by {len(declared[k])} components")
     if not declared.get(k) and len(used.get(k,()))!=1: bad.append(f"{e.qn}: performed by no component" if not used.get(k) else f"{e.qn}: used as a step by {len(used[k])} different components and declared by none")
+
+def decision_pairs(text):
+    """(source, target) of every step that leads to a decision, and every branch of it: a line that carries something from the source to a target behind the decision must be a plain flow."""
+    pairs=set()
+    for dm in re.finditer(r'decide (\w+);',text):
+        d=dm.group(1)
+        srcs=re.findall(r'first ([\w.]+) then '+d+r';',text)
+        tgts=[]
+        rest=text[dm.end():]
+        for lm in re.finditer(r'\s*(?:if \w+ then ([\w.]+);|else ([\w.]+);)',rest):
+            if lm.start()!=len(''.join(tgts)) and False: pass
+        pos=0
+        while True:
+            lm=re.match(r'\s*(?:if \w+ then ([\w.]+);|else ([\w.]+);)',rest[pos:])
+            if not lm: break
+            tgts.append(lm.group(1) or lm.group(2)); pos+=lm.end()
+        for lm in re.finditer(r'first '+d+r' (?:if [^;]*? then ([\w.]+)|else ([\w.]+));',text): tgts.append(lm.group(1) or lm.group(2))
+        for a in srcs:
+            for b in tgts: pairs.add((a,b))
+    return pairs
 ifaces={}
 for e_ in m.els:
     if e_.kind=='interface' and e_.name: ifaces.setdefault(e_.name,[]).append(e_)
@@ -65,7 +85,9 @@ for k,e in flows.items():
         p=pf(ft.key)
         if p is None: continue
         if lt.key not in chain(p): bad.append(f"{st.qn}: lane {lt.qn.split('::')[-1]} does not contain the performer {pd[p].qn.split('::')[-1]} of {ft.qn.split('::')[-1]}")
+    dp=decision_pairs(e.text)
     for x in m.members(e):
+        if x.kind=='succession flow' and len(x.ends)>=2 and (x.ends[0],x.ends[1]) in dp: bad.append(f"{e.qn}: the line {x.name} runs past a decision to {x.ends[1]}; make it a plain flow (the decision orders the steps)")
         if x.kind in('flow','flow connection','succession flow') and len(x.ends)>=2:
             via=[mm for mm in m.members(x) if mm.kind=='metadata' and re.match(r'@\s*Via\b',mm.text)]
             if not via: bad.append(f"{e.qn}: a flow line has no @Via"); continue

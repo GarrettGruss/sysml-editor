@@ -52,7 +52,7 @@ package StateDiagramDocument {
             entry action making : FnExtensionHostDiagram::DiagramEditing::CreateNewDiagram;
         }
         state clean {
-            doc /* The diagram equals its file: just opened, reloaded from disk or reverted, or undone back to the last save. */
+            doc /* The diagram equals its file: just opened, reloaded from disk or reverted. A diagram undone back to the edit count of its last save is shown here too: it is unmarked, even when the file on disk has other text since. */
         }
         state dirty {
             doc /* The diagram has changes that are not in the file. VS Code keeps a backup of them, so that a closed window restores them. */
@@ -64,9 +64,7 @@ package StateDiagramDocument {
             entry action writing : FnExtensionHostDiagram::DiagramEditing::WriteDiagramFile;
         }
         state changedOnDisk {
-            doc /* The file on disk changed while the diagram had unsaved changes (the stale state). The editor keeps both, warns the user once, and asks at the next save: Overwrite, Revert, or dismiss, which cancels the save and keeps this state. */
-            entry action warning : FnExtensionHostDiagram::DiagramEditing::ReloadDiagramOnDiskChange;
-            do action asking : FnExtensionHostDiagram::DiagramEditing::ChooseOnSaveConflict;
+            doc /* The file on disk changed while the diagram had unsaved changes (the stale state). The editor keeps both and warns the user once, on the change itself (not again at each edit); at the next save it asks: Overwrite, Revert, or dismiss, which cancels the save and keeps this state. */
         }
         transition fileOpened first opening accept FileOpened then clean;
         transition backupOpened first opening accept BackupOpened then dirty;
@@ -81,12 +79,12 @@ package StateDiagramDocument {
         transition save first dirty accept SaveRequest then saved;
         transition reloadClean first clean accept DiskChangeWhileClean then clean;
         transition reloadSaved first saved accept DiskChangeWhileClean then clean;
-        transition outsideChange first dirty accept DiskChangeWhileDirty then changedOnDisk;
+        transition outsideChange first dirty accept DiskChangeWhileDirty do action warning : FnExtensionHostDiagram::DiagramEditing::ReloadDiagramOnDiskChange then changedOnDisk;
         transition keepEditing first changedOnDisk accept UserEdit then changedOnDisk;
         transition undoBackToSaved first changedOnDisk accept UndoToSavedPoint then clean;
         transition overwrite first changedOnDisk accept OverwriteChoice then saved;
         transition revert first changedOnDisk accept RevertChoice then clean;
         transition dismissSave first changedOnDisk accept DismissChoice then changedOnDisk;
-        transition askOnSave first changedOnDisk accept SaveRequest then changedOnDisk;
+        transition askOnSave first changedOnDisk accept SaveRequest do action asking : FnExtensionHostDiagram::DiagramEditing::ChooseOnSaveConflict then changedOnDisk;
     }
 }

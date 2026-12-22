@@ -31,6 +31,9 @@ package FlowReleaseAndGallery {
             perform action openPullRequest {
                 doc /* The maintainer opens the pull request of the deploy branch into main. */
             }
+            perform action mergePullRequest {
+                doc /* The check has passed, so the merge button is open: the maintainer merges the pull request into main. Only a person merges; agents never do. */
+            }
         }
         part gitHub : Context::GitHub {
             perform action startCheck {
@@ -54,8 +57,9 @@ package FlowReleaseAndGallery {
         }
         decide branchCheck;
         first workflows.checkBranchName then branchCheck;
-        first branchCheck if branchIsDeploy then done;
+        first branchCheck if branchIsDeploy then maintainer.mergePullRequest;
         first branchCheck if not branchIsDeploy then workflows.blockMerge;
+        first maintainer.mergePullRequest then done;
         first workflows.blockMerge then done;
     }
 
@@ -68,6 +72,7 @@ package FlowReleaseAndGallery {
     #UserFlow action def ReleaseVersionFlow {
         doc /* After the deploy pull request is merged, the maintainer pushes the tag v... The release workflow first builds and signs the binaries (the job binaries); only then does the job release check the tag against package.json, bundle and package the extension for each platform, test the installer and create the GitHub release. A manual run of the workflow does the same but keeps the files and creates no release. The gallery site is built by a third job of the same workflow (PublishGallerySite). */
         attribute versionMatchesTag : Boolean;
+        attribute installerPassed : Boolean;
         part maintainer : Context::Maintainer {
             perform action pushTag {
                 doc /* The maintainer pushes the version tag of the merged commit. */
@@ -89,7 +94,10 @@ package FlowReleaseAndGallery {
                 doc /* The job release checks that the tag matches the version in package.json, before anything is packaged. */
             }
             perform action stopRelease : FnBuildRelease::Pipelines::CheckReleaseVersion {
-                doc /* The tag and the package version differ: the job fails and nothing is published. */
+                doc /* The tag and the package version differ, or the installer test failed: the job fails and nothing is published. */
+            }
+            perform action stageAndTest : FnBuildRelease::Pipelines::PackageReleaseAssets {
+                doc /* The job stages the packages and binaries it has built and runs the installer test against them, before any release exists. */
             }
             perform action createRelease : FnBuildRelease::Pipelines::PublishRelease {
                 doc /* The job collects the packages, binaries, install script and checksums, and creates the GitHub release for the tag. */
@@ -97,10 +105,7 @@ package FlowReleaseAndGallery {
         }
         part bundling : Bundling {
             perform action bundleTheExtension : FnBuildRelease::Packaging::BundleExtension {
-                doc /* The bundler turns the extension host and the bridge into scripts. */
-            }
-            perform action bundlePages : FnBuildRelease::Packaging::BundleWebPages {
-                doc /* The bundler turns each page into one script and one style sheet for a strict content security policy. */
+                doc /* The bundler turns the extension host and the bridge into scripts and each page into one script and one style sheet for a strict content security policy. */
             }
             perform action packageEachPlatform : FnBuildRelease::Packaging::PackagePlatformBuilds {
                 doc /* The packager builds one extension file for each platform, each with the program of that platform. */
@@ -127,19 +132,22 @@ package FlowReleaseAndGallery {
         first workflows.checkVersion then versionCheck;
         first versionCheck if versionMatchesTag then bundling.bundleTheExtension;
         first versionCheck if not versionMatchesTag then workflows.stopRelease;
-        succession flow runBuild of BuildCommand from workflows.checkVersion to bundling.bundleTheExtension {
+        flow runBuild of BuildCommand from workflows.checkVersion to bundling.bundleTheExtension {
             @Via { interfaceName = "pipelineBuildSteps"; }
         }
-        first bundling.bundleTheExtension then bundling.bundlePages;
-        first bundling.bundlePages then bundling.packageEachPlatform;
+        first bundling.bundleTheExtension then bundling.packageEachPlatform;
         first bundling.packageEachPlatform then bundling.checkEachPackage;
-        succession flow packagesChecked of BuildOutput from bundling.checkEachPackage to workflows.createRelease {
+        succession flow packagesChecked of BuildOutput from bundling.checkEachPackage to workflows.stageAndTest {
             @Via { interfaceName = "pipelineBuildSteps"; }
         }
-        succession flow installerRun of InstallerRun from workflows.createRelease to installer.testInstallScript {
+        succession flow installerRun of InstallerRun from workflows.stageAndTest to installer.testInstallScript {
             @Via { interfaceName = "pipelineInstallerChecks"; }
         }
-        succession flow installerVerdict of InstallerVerdict from installer.testInstallScript to workflows.createRelease {
+        decide installerCheck;
+        first installer.testInstallScript then installerCheck;
+        first installerCheck if installerPassed then workflows.createRelease;
+        first installerCheck if not installerPassed then workflows.stopRelease;
+        flow installerVerdict of InstallerVerdict from installer.testInstallScript to workflows.createRelease {
             @Via { interfaceName = "pipelineInstallerChecks"; }
         }
         first workflows.createRelease then done;
@@ -187,7 +195,7 @@ package FlowReleaseAndGallery {
         first webViewer.buildSite then siteCheck;
         first siteCheck if siteWasBuilt then workflows.deployToPages;
         first siteCheck if not siteWasBuilt then done;
-        succession flow galleryPages of GalleryPages from webViewer.buildSite to workflows.deployToPages {
+        flow galleryPages of GalleryPages from webViewer.buildSite to workflows.deployToPages {
             @Via { interfaceName = "galleryPublishing"; }
         }
         succession flow publishedSite of ContextInterfaces::GallerySite from workflows.deployToPages to gitHub.servePages {
@@ -337,7 +345,10 @@ package FlowReleaseAndGallery {
                 doc /* The reader follows a link to a case and a diagram of the gallery. */
             }
             perform action seeAndClickNode {
-                doc /* The reader sees the diagram and clicks a node, or presses Enter on it. */
+                doc /* The reader sees the diagram and clicks a node: a plain click only selects it. */
+            }
+            perform action openMark {
+                doc /* The reader clicks the small mark on the node, or presses Enter on the selected node, to open the diagram inside it. */
             }
             perform action readInsideDiagram {
                 doc /* The reader sees the diagram inside the node, with the path above it. */
@@ -360,10 +371,7 @@ package FlowReleaseAndGallery {
                 doc /* The page reads from the manifest which diagrams lie inside the node, and where the reader came from. */
             }
             perform action openInside : FnWebViewer::Viewer::OpenViewerLevel {
-                doc /* The page opens the diagram inside the node, with a chooser when there are several, and writes the new address into the history. */
-            }
-            perform action showInsideDiagram : FnWebViewer::Viewer::ViewDiagramReadOnly {
-                doc /* The page gives the view model of that diagram to the drawing code. */
+                doc /* The page opens the diagram inside the node, with a chooser when there are several, writes the new address into the history and gives the view model of that diagram to the drawing code. */
             }
         }
         part diagramWebview : DiagramWebview {
@@ -389,13 +397,17 @@ package FlowReleaseAndGallery {
         succession flow clickedNode of ContextInterfaces::UserAction from modeler.seeAndClickNode to webViewer.selectElement {
             @Via { interfaceName = "galleryBrowsing"; }
         }
-        first webViewer.selectElement then webViewer.workOutLevels;
+        succession flow detailsShown of ContextInterfaces::ScreenUpdate from webViewer.selectElement to modeler.openMark {
+            @Via { interfaceName = "galleryBrowsing"; }
+        }
+        succession flow markClicked of ContextInterfaces::UserAction from modeler.openMark to webViewer.workOutLevels {
+            @Via { interfaceName = "galleryBrowsing"; }
+        }
         decide insideCheck;
         first webViewer.workOutLevels then insideCheck;
         first insideCheck if elementHasDiagramInside then webViewer.openInside;
         first insideCheck if not elementHasDiagramInside then done;
-        first webViewer.openInside then webViewer.showInsideDiagram;
-        succession flow drawInsideRequest of DiagramToDraw from webViewer.showInsideDiagram to diagramWebview.drawInsideDiagram {
+        succession flow drawInsideRequest of DiagramToDraw from webViewer.openInside to diagramWebview.drawInsideDiagram {
             @Via { interfaceName = "viewerDrawing"; }
         }
         succession flow screenInside of ContextInterfaces::ScreenUpdate from diagramWebview.drawInsideDiagram to modeler.readInsideDiagram {

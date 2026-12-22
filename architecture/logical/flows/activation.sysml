@@ -94,7 +94,7 @@ package FlowActivation {
         first extensionHost.watchServer then serverCheck;
         first serverCheck if serverStaysUp then modeler.seeStatus;
         first serverCheck if not serverStaysUp then extensionHost.restartWithDelay;
-        succession flow statusShown of ContextInterfaces::ScreenUpdate from extensionHost.watchServer to modeler.seeStatus {
+        flow statusShown of ContextInterfaces::ScreenUpdate from extensionHost.watchServer to modeler.seeStatus {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         succession flow messageShown of ContextInterfaces::ScreenUpdate from extensionHost.refuseProgram to modeler.seeStatus {
@@ -153,13 +153,13 @@ package FlowActivation {
         }
         part nodeBridge : NodeBridge {
             perform action forwardMessages : FnMcpServer::Bridging::BridgeMcpOverStdio {
-                doc /* The bridge reads the agent's messages on standard input and forwards each to the server over HTTP. */
+                doc /* With a live server found, the bridge reads the agent's messages on standard input and forwards each to the server over HTTP. */
             }
             perform action lookForServer : FnMcpServer::Bridging::FindLiveServer {
-                doc /* The bridge reads the records, deletes those of dead processes, and picks the one of the workspace. */
+                doc /* The bridge looks for the server first: it reads the records, deletes those of dead processes, and picks the one of the workspace, before it reads a single message. */
             }
             perform action sayNoEditorIsOpen : FnMcpServer::Bridging::FindLiveServer {
-                doc /* No live record: the bridge answers that VS Code must be open on the workspace, or that several editors are open and --workspace must name one. */
+                doc /* No live record: the bridge prints that VS Code must be open on the workspace, or that several editors are open and --workspace must name one, and exits before it reads a message. */
             }
         }
         first start then integration.startHostedServer;
@@ -169,18 +169,17 @@ package FlowActivation {
         first httpServer.orderStartAndStop then httpServer.listenOnLoopback;
         first httpServer.listenOnLoopback then httpServer.writeRecord;
         first httpServer.writeRecord then aiAgent.startBridge;
-        succession flow startedByAgent of ToolCall from aiAgent.startBridge to nodeBridge.forwardMessages {
+        succession flow startedByAgent of ToolCall from aiAgent.startBridge to nodeBridge.lookForServer {
             @Via { interfaceName = "agentToolBridge"; }
         }
-        first nodeBridge.forwardMessages then nodeBridge.lookForServer;
         succession flow discoveryRecord of McpDiscoveryRecord from httpServer.writeRecord to nodeBridge.lookForServer {
             @Via { interfaceName = "hostedServerLink"; }
         }
         decide recordCheck;
         first nodeBridge.lookForServer then recordCheck;
-        first recordCheck if recordIsLive then httpServer.acceptConnection;
+        first recordCheck if recordIsLive then nodeBridge.forwardMessages;
         first recordCheck if not recordIsLive then nodeBridge.sayNoEditorIsOpen;
-        succession flow openConnection of ToolCall from nodeBridge.lookForServer to httpServer.acceptConnection {
+        succession flow openConnection of ToolCall from nodeBridge.forwardMessages to httpServer.acceptConnection {
             @Via { interfaceName = "hostedServerLink"; }
         }
         first httpServer.acceptConnection then httpServer.sendGuides;
