@@ -1509,7 +1509,9 @@ fn the_projects_own_id_file_wins_over_the_shared_one() {
     c.stop();
     assert_eq!(
         ids_of(&b).elements.keys().collect::<Vec<_>>(),
-        own.elements.keys().collect::<Vec<_>>()
+        own.elements.keys().collect::<Vec<_>>(),
+        "own {own:?}\nnow {:?}\nold {before:?}",
+        ids_of(&b)
     );
 }
 
@@ -2385,7 +2387,7 @@ fn an_id_two_copies_have_is_refused() {
         let e = e.to_string();
         // Equal names: the roots tell them apart.
         assert!(
-            e.contains("project-ambiguous") && e.contains(&*a.to_string_lossy()),
+            e.contains("project-ambiguous") && e.contains("rq-copy-a"),
             "{e}"
         );
     }
