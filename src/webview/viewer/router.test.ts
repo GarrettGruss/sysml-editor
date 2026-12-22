@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Manifest } from "./data.js";
-import { documentTitle, formatHash, MISMATCH, parseHash, readTheme, resolveTarget, selectItem, THEME_KEY, unknownItemMessage, writeTheme } from "./router.js";
+import { pushLevel, documentTitle, formatHash, MISMATCH, parseHash, readTheme, resolveTarget, selectItem, THEME_KEY, unknownItemMessage, writeTheme } from "./router.js";
 
 const m: Manifest = { formatVersion: 1, case: "c", diagrams: [{ id: "a/b", title: "B", kind: "general", kindLabel: "General View", root: "P::B" }, { id: "x", title: "X", kind: "interconnection", kindLabel: "Interconnection View", root: "P::X" }] };
 
@@ -36,6 +36,15 @@ describe("history", () => {
     const calls: string[] = [];
     selectItem({ replaceState: (_s, _t, u) => calls.push(u) }, { case: "c", diagram: "x", item: "n1" });
     expect(calls).toEqual(["#/c/x/n1"]);
+  });
+  it("a selection keeps the state of the step, and opening a level pushes one", () => {
+    const seen: unknown[] = [];
+    selectItem({ state: { origin: 1 }, replaceState: (s) => seen.push(s) }, { case: "c" });
+    expect(seen).toEqual([{ origin: 1 }]);
+    const pushed: string[] = [];
+    expect(pushLevel({ replaceState() {}, pushState: (_s, _t, u) => pushed.push(u) }, { case: "c", diagram: "x" }, null)).toBe(true);
+    expect(pushed).toEqual(["#/c/x"]);
+    expect(pushLevel({ replaceState() {}, pushState: () => { throw new Error("no"); } }, { case: "c", diagram: "x" }, null)).toBe(false);
   });
   it("survives a history that throws", () => {
     expect(() => selectItem({ replaceState: () => { throw new Error("SecurityError"); } }, { case: "c" })).not.toThrow();

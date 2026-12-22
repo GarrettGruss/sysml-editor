@@ -18,9 +18,11 @@ export function isInView(box: Box, v: { x: number; y: number; k: number }, canva
 export const isClick = (down: Pt, up: Pt, slop = 4): boolean => Math.hypot(up.x - down.x, up.y - down.y) <= slop;
 
 /** What a key does on a focused item. */
-export function itemKeyAction(e: { key: string; ctrlKey?: boolean; altKey?: boolean; metaKey?: boolean }): "select" | "clear" | undefined {
+export function itemKeyAction(e: { key: string; shiftKey?: boolean; ctrlKey?: boolean; altKey?: boolean; metaKey?: boolean }): "select" | "open" | "up" | "clear" | undefined {
   if (e.ctrlKey || e.altKey || e.metaKey) return undefined;
-  if (e.key === "Enter" || e.key === " ") return "select";
+  // As in the editor (D184): Enter opens what is inside, Shift+Enter goes up. Space selects.
+  if (e.key === "Enter") return e.shiftKey ? "up" : "open";
+  if (e.key === " ") return "select";
   if (e.key === "Escape") return "clear";
   return undefined;
 }

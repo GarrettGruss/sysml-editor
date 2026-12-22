@@ -1454,6 +1454,7 @@ fn a_shared_id_file_is_divided_with_the_ids_kept() {
         .values()
         .all(|e| !e.file.starts_with("file:") && !e.file.contains("b.sysml")));
     assert!(ib.elements.values().all(|e| e.file == "b.sysml"), "{ib:?}");
+    assert!(ib.tombstones.is_empty(), "{ib:?}");
     for (id, e) in &old.elements {
         let there = if e.file.contains("b.sysml") { &ib } else { &ia };
         assert!(there.elements.contains_key(id), "{id} lost");
@@ -2883,4 +2884,25 @@ fn ids_that_cannot_be_written_survive_a_folder_change() {
     assert_eq!(tree_ids(&mut c, Some(&b))[0].0, "Pb");
     assert_eq!(tree_ids(&mut c, Some(&a)), before);
     c.stop();
+
+#[test]
+fn a_divided_id_file_stores_paths_as_they_are_on_disk() {
+    let dir = tmp("ids-Case");
+    let (a, b) = (dir.join("A"), dir.join("B"));
+    named_manifest(&a, "pa", "");
+    named_manifest(&b, "pb", "");
+    write(&a.join("A.sysml"), "package Va;");
+    // Equal declarations can only be told apart by the entries of their own file.
+    let text = "package Vb { part def P { part x; } part def Q { part x; } }";
+    write(&b.join("Sub/Truck.sysml"), text);
+    Client::start_folders(&[&a, &b], Value::Null).stop();
+    let old = ids_of(&a);
+    Client::start_folders(&[&a, &b], json!({"projects": true})).stop();
+    let (ia, ib) = (ids_of(&a), ids_of(&b));
+    assert_eq!((ia.elements.len(), ib.elements.len()), (1, 5));
+    for (id, e) in &ib.elements {
+        assert_eq!(e.file, "Sub/Truck.sysml");
+        assert_eq!(old.elements[id].path, e.path);
+    }
+    assert!(ia.tombstones.is_empty() && ib.tombstones.is_empty());
 }
