@@ -16,9 +16,9 @@ Each numbered group is one agent PR and names the files it touches. Do them in t
 - [x] 3.2 Migration with backup, order of writes and the four rules of D245; tests for each rule, an unwritable target and a second load
 
 ## 4. Requests, tools and the CLI (`crates/sysml-ls`, `crates/sysml-core/src/tools/`, `crates/sysml-cli`, `schemas/mcp-tools.schema.json`)
-- [x] 4.1 `project` on `model/*`, `sysml/tool` and `sysml/applyOps`; resolution and `project-ambiguous`; tagged lists and `project` in replies (D244)
-- [x] 4.2 Plans of one project; refusal of moves, duplicates and exports between projects; count of references a move leaves unresolved in dependents (D247)
-- [x] 4.3 CLI verbs, `apply` and `sysml mcp` send their project (`verbs.rs`, `apply_cmd.rs`, `mcp.rs`); discovery records per project (`server_cmd.rs`, `discovery.rs`)
+- [ ] 4.1 `project` on `model/*`, `sysml/tool` and `sysml/applyOps`; resolution and `project-ambiguous`; tagged lists and `project` in replies (D244)
+- [ ] 4.2 Plans of one project; refusal of moves, duplicates and exports between projects; count of references a move leaves unresolved in dependents (D247)
+- [ ] 4.3 CLI verbs, `apply` and `sysml mcp` send their project (`verbs.rs`, `apply_cmd.rs`, `mcp.rs`); discovery records per project (`server_cmd.rs`, `discovery.rs`)
 
 ## 5. Rename and delete across projects (`crates/sysml-core/src/edit/`, `crates/sysml-core/src/apply.rs`, `crates/sysml-ls/src/`)
 - [ ] 5.1 Following a rename in a dependent: `rename.rs`, `mod.rs` (dependency texts in the check), `diagrams.rs` (names of dependency elements in version 1 and 2 files); unit tests for an alias, an import, a feature chain, an implicit redefinition, a clash in the dependent (D247)

@@ -165,19 +165,12 @@ impl Hub {
         let ui = name.starts_with("sysml_ui_") || draws_images;
         // The diagrams open in the editor, as it holds them now (the tool plans against these, not the files on disk).
         let open = crate::open_diagrams(params);
-        let mut tool_mi = 0;
         let out = if ui {
             None
         } else {
             match server.model_for("sysml/tool", params) {
-                Ok(_) if server.lists_all(params) => {
-                    Some(server.tool_all(name, &args, Self::trusted(server), &open))
-                }
-                Ok(mi) => {
-                    tool_mi = mi;
-                    Some(server.tool(mi, name, &args, Self::trusted(server), &open))
-                }
-                Err(e) => return Some(server.refusal(e)),
+                Ok(mi) => Some(server.tool(mi, name, &args, Self::trusted(server), &open)),
+                Err(e) => return Some(tool_error(e)),
             }
         };
         let editor_only = ui
@@ -209,20 +202,6 @@ impl Hub {
             "isError": out.result.is_error,
             "structured": out.result.structured(),
         });
-        if !server.lists_all(params) {
-            server.tag_reply(tool_mi, &mut reply);
-            if let Some(p) = out.plan.as_ref().filter(|p| p.nest.is_some()) {
-                let mut probe = json!({
-                    "plan": serde_json::to_value(p).unwrap_or(Value::Null),
-                    "text": reply["text"].clone(),
-                });
-                server.annotate_move(tool_mi, &mut probe);
-                if let Some(u) = probe.get("unresolvedInDependents") {
-                    reply["unresolvedInDependents"] = u.clone();
-                    reply["text"] = probe["text"].clone();
-                }
-            }
-        }
         let Some(plan) = out.plan.filter(|_| !out.result.is_error) else {
             return Some(reply);
         };
@@ -272,7 +251,7 @@ impl Hub {
         let apply = params.get("apply").and_then(Value::as_bool).unwrap_or(true);
         let mi = match server.model_for("sysml/applyOps", params) {
             Ok(mi) => mi,
-            Err(e) => return Some(server.refusal(e)),
+            Err(e) => return Some(tool_error(e)),
         };
         let done = match server.run_ops(mi, &ops, Self::trusted(server)) {
             Ok(d) => d,
@@ -294,7 +273,6 @@ impl Hub {
                 "filesWritten": done.files.iter().map(|f| f.0.clone()).collect::<Vec<_>>(),
             },
         });
-        server.tag_reply(mi, &mut reply);
         if done.files.is_empty() {
             return Some(reply);
         }

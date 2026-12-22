@@ -19,7 +19,6 @@ use sysml_core::pipeline::parse_text;
 use crate::{
     canonical, key_of_uri, path_cmp_key, path_under, same_path, uri_to_path, ProjectState, Server,
 };
-use sysml_core::edit::TextEdit;
 use sysml_core::ids::migrate::{migrate, Route, Step};
 
 /// One model: an engine, the IDs of its elements and the work still to do on them.
@@ -272,19 +271,15 @@ impl Server {
         if let Some(mi) = self.named_model(params)? {
             return Ok(mi);
         }
-        // A tool that lists answers for every project (D244); the caller runs it per project.
-        if method == "sysml/tool" && self.lists_all(params) {
-            return Ok(0);
-        }
-        let needs_project = match method {
+        let writes = match method {
+            "model/plan" | "sysml/applyOps" => true,
             "sysml/tool" => params
                 .get("name")
                 .and_then(Value::as_str)
-                .is_some_and(|n| !n.starts_with("sysml_ui_") && n != "sysml_guide"),
-            "sysml/applyOps" => true,
-            m => m.starts_with("model/"),
+                .is_some_and(sysml_core::tools::is_write_tool),
+            _ => false,
         };
-        if needs_project {
+        if writes {
             return Err(self.ambiguous("The call does not say which project it is about."));
         }
         Ok(0)
@@ -331,290 +326,34 @@ impl Server {
                 self.ambiguous(&format!("\"{p}\" does not name exactly one open project."))
             });
         }
-        // Everything the call names: files and elements. All must belong to one project (D244).
-        let mut seen: Vec<(String, usize)> = Vec::new();
-        for v in [Some(params), args].into_iter().flatten() {
-            for file in Self::named_files(v) {
-                match self.models_of_name(&file).as_slice() {
-                    [] => {}
-                    [mi] => seen.push((file, *mi)),
-                    _ => {
-                        return Err(self.ambiguous(&format!("Several projects have a file {file}.")))
-                    }
-                }
+        let named = |v: &Value| -> Option<String> {
+            v.get("textDocument")
+                .and_then(|t| t.get("uri"))
+                .or_else(|| v.get("uri"))
+                .or_else(|| v.get("file"))
+                .or_else(|| v.get("path"))
+                .or_else(|| v.get("uris").and_then(|u| u.get(0)))
+                .and_then(Value::as_str)
+                .map(str::to_string)
+        };
+        if let Some(s) = named(params).or_else(|| args.and_then(named)) {
+            match self.models_of_name(&s).as_slice() {
+                [] => {}
+                [mi] => return Ok(Some(*mi)),
+                _ => return Err(self.ambiguous(&format!("Several projects have a file {s}."))),
             }
-            for what in Self::named_elements(v) {
-                if let [mi] = self.owners_of_element(&what).as_slice() {
-                    seen.push((what, *mi));
-                }
-            }
-        }
-        if let Some(intent) = params.get("intent") {
-            self.intent_models(intent, &mut seen);
-        }
-        if let Some((first, mi)) = seen.first() {
-            if let Some((second, m2)) = seen.iter().find(|(_, m)| m != mi) {
-                let of = |m: usize| self.project_label(m);
-                return Err(self.ambiguous(&format!(
-                    "`{first}` is in project {} and `{second}` in project {}; one call acts on one project, and a move, copy or export stays in one.",
-                    of(*mi),
-                    of(*m2)
-                )));
-            }
-            return Ok(Some(*mi));
         }
         // The shared model counts only when a workspace folder gives it a file (D243).
-        Ok((self.shared() == 1 && !self.shared_counts()).then_some(0))
-    }
-
-    /// The projects of the elements an edit intent names (`$el` references and IDs).
-    fn intent_models(&self, v: &Value, seen: &mut Vec<(String, usize)>) {
-        match v {
-            Value::Object(o) => {
-                if let Some(r) = o.get("$el").filter(|_| o.len() == 1) {
-                    match r {
-                        Value::String(q) => {
-                            if let [mi] = self.owners_of_element(q).as_slice() {
-                                seen.push((q.clone(), *mi));
-                            }
-                        }
-                        Value::Object(f) => {
-                            if let Some(u) = f.get("uri").and_then(Value::as_str) {
-                                if let [mi] = self.models_of_name(u).as_slice() {
-                                    seen.push((u.to_string(), *mi));
-                                }
-                            }
-                        }
-                        _ => {}
-                    }
-                    return;
-                }
-                for x in o.values() {
-                    self.intent_models(x, seen);
-                }
-                for q in Self::named_elements(v) {
-                    if let [mi] = self.owners_of_element(&q).as_slice() {
-                        seen.push((q, *mi));
-                    }
-                }
-            }
-            Value::Array(a) => a.iter().for_each(|x| self.intent_models(x, seen)),
-            _ => {}
-        }
-    }
-
-    /// Whether the shared model counts as a project: a workspace folder gives it a file (D243).
-    fn shared_counts(&self) -> bool {
-        self.models[self.shared()]
+        let shared = self.shared();
+        let counts = self.models[shared]
             .engine
             .ws
             .workspace_docs()
             .any(|(_, d)| {
                 self.path_of_key(&d.uri)
                     .is_some_and(|p| self.roots.iter().any(|r| path_under(&p, r)))
-            })
-    }
-
-    /// The models that count as projects: each project, and the shared model when it counts.
-    pub(crate) fn counted(&self) -> Vec<usize> {
-        let mut out: Vec<usize> = (0..self.shared()).collect();
-        if !self.divided || self.shared_counts() || out.is_empty() {
-            out.push(self.shared());
-        }
-        out
-    }
-
-    /// Name and root of a project, as the replies and lists tag them.
-    pub(crate) fn project_json(&self, mi: usize) -> Value {
-        let root = self.models[mi]
-            .root
-            .as_ref()
-            .map(|r| r.to_string_lossy().into_owned());
-        let name = self
-            .state_of(mi)
-            .and_then(|p| p.project.manifest.as_ref())
-            .map(|f| f.project.name.clone())
-            .or_else(|| {
-                self.models[mi]
-                    .root
-                    .as_ref()
-                    .and_then(|r| r.file_name())
-                    .map(|n| n.to_string_lossy().into_owned())
             });
-        serde_json::json!({ "name": name, "root": root })
-    }
-
-    fn project_label(&self, mi: usize) -> String {
-        let j = self.project_json(mi);
-        j["name"]
-            .as_str()
-            .or(j["root"].as_str())
-            .unwrap_or("?")
-            .to_string()
-    }
-
-    /// Whether replies carry their project: only when several projects are open (D250).
-    /// The reply of a call that was refused; `project-ambiguous` carries the projects as data.
-    pub(crate) fn refusal(&self, text: String) -> Value {
-        let structured = if text.starts_with("project-ambiguous") {
-            let list: Vec<Value> = self
-                .counted()
-                .into_iter()
-                .map(|mi| self.project_json(mi))
-                .collect();
-            serde_json::json!({ "code": "project-ambiguous", "projects": list })
-        } else {
-            Value::Null
-        };
-        serde_json::json!({ "text": text, "isError": true, "structured": structured })
-    }
-
-    /// Add the project to a reply when several projects are open (D244, D250).
-    pub(crate) fn tag_reply(&self, mi: usize, reply: &mut Value) {
-        if self.tags_replies() {
-            if let Value::Object(o) = reply {
-                o.insert("project".into(), self.project_json(mi));
-            }
-        }
-    }
-
-    pub(crate) fn tags_replies(&self) -> bool {
-        self.divided && self.counted().len() > 1
-    }
-
-    /// The files a call names, in `params` or in its `arguments`.
-    fn named_files(v: &Value) -> Vec<String> {
-        let mut out = Vec::new();
-        let mut push = |x: Option<&Value>| {
-            if let Some(s) = x.and_then(Value::as_str) {
-                out.push(s.to_string());
-            }
-        };
-        push(v.get("textDocument").and_then(|t| t.get("uri")));
-        for k in ["uri", "file", "path", "diagram"] {
-            push(v.get(k));
-        }
-        for k in ["uris", "paths", "files"] {
-            for x in v.get(k).and_then(Value::as_array).into_iter().flatten() {
-                push(Some(x));
-            }
-        }
-        out
-    }
-
-    /// The element IDs and qualified names a call names.
-    fn named_elements(v: &Value) -> Vec<String> {
-        let mut out = Vec::new();
-        for k in [
-            "id",
-            "element",
-            "qualifiedName",
-            "root",
-            "owner",
-            "package",
-            "source",
-            "target",
-            "usage",
-            "state",
-            "requirement",
-            "variation",
-            "parent",
-        ] {
-            if let Some(s) = v.get(k).and_then(Value::as_str) {
-                out.push(s.to_string());
-            }
-        }
-        for k in ["ids", "elements"] {
-            for x in v.get(k).and_then(Value::as_array).into_iter().flatten() {
-                if let Some(s) = x.as_str() {
-                    out.push(s.to_string());
-                }
-            }
-        }
-        out
-    }
-
-    /// The models that have the element (an ID or a qualified name) as one of their own: its
-    /// file belongs to the project. A dependency's element belongs to the dependency only.
-    fn owners_of_element(&self, name: &str) -> Vec<usize> {
-        (0..self.models.len())
-            .filter(|&mi| {
-                let m = &self.models[mi];
-                if sysml_core::ids::is_valid_id(name) {
-                    m.ids
-                        .locate(name)
-                        .is_some_and(|(file, _)| self.owner(file) == mi)
-                } else {
-                    m.engine
-                        .ws
-                        .with_qualified_name(name)
-                        .iter()
-                        .any(|e| self.owner(m.engine.ws.uri(e.doc)) == mi)
-                }
-            })
-            .collect()
-    }
-
-    /// Whether a tool call lists across projects: it is one of the listing tools and names
-    /// nothing that decides a project (D244).
-    pub(crate) fn lists_all(&self, params: &Value) -> bool {
-        if !self.divided {
-            return false;
-        }
-        let Some(name) = params.get("name").and_then(Value::as_str) else {
-            return false;
-        };
-        let args = params.get("arguments").filter(|a| a.is_object());
-        let has = |k: &str| args.and_then(|a| a.get(k)).is_some();
-        let listing = match name {
-            "sysml_list_files" | "sysml_list_diagrams" => true,
-            "sysml_get_element_tree" => !has("root"),
-            "sysml_validate" => !has("file"),
-            "sysml_diagram_check" => !has("paths"),
-            _ => false,
-        };
-        listing && matches!(self.named_model(params), Ok(None))
-    }
-
-    /// Run a listing tool in every project and tag each result with its project.
-    pub(crate) fn tool_all(
-        &self,
-        name: &str,
-        args: &Value,
-        trusted: bool,
-        open: &[(String, String)],
-    ) -> sysml_core::tools::ToolOutcome {
-        let mut results = Vec::new();
-        let mut is_error = true;
-        for mi in self.counted() {
-            let out = self.tool(mi, name, args, trusted, open);
-            is_error &= out.result.is_error;
-            let body = out
-                .result
-                .structured()
-                .unwrap_or_else(|| serde_json::json!({ "error": out.result.text }));
-            results.push(serde_json::json!({ "project": self.project_json(mi), "result": body }));
-        }
-        sysml_core::tools::ToolOutcome {
-            result: sysml_core::tools::ToolResult {
-                text: serde_json::json!({ "projects": results }).to_string(),
-                is_error,
-            },
-            plan: None,
-        }
-    }
-
-    /// The roots that get a discovery record: the workspace folders and every project root (D244).
-    pub(crate) fn record_roots(&self) -> Vec<PathBuf> {
-        let mut out = self.roots.clone();
-        if self.divided {
-            for r in self.models.iter().filter_map(|m| m.root.clone()) {
-                if !out.iter().any(|o| same_path(o, &r)) {
-                    out.push(r);
-                }
-            }
-        }
-        out
+        Ok((shared == 1 && !counts).then_some(0))
     }
 
     /// The refusal of a call that could mean several projects, with their names and roots.
@@ -646,19 +385,7 @@ impl Server {
                 .as_deref()
                 .is_some_and(|r| same_path(r, Path::new(name)))
         });
-        // A folder inside a project (the CLI sends the folder it was started in).
-        let inside = || {
-            let p = Path::new(name);
-            let known = p.is_absolute()
-                && p.is_dir()
-                && (self.roots.iter().any(|r| path_under(p, r))
-                    || self
-                        .models
-                        .iter()
-                        .any(|m| m.root.as_deref().is_some_and(|r| path_under(p, r))));
-            known.then(|| self.owner_of_path(p))
-        };
-        by_root.or_else(inside).or_else(|| {
+        by_root.or_else(|| {
             let mut named = (0..self.shared()).filter(|&mi| {
                 self.state_of(mi)
                     .and_then(|p| p.project.manifest.as_ref())
@@ -777,158 +504,6 @@ impl Server {
                 })
             };
             let _ = migrate(&root, &others, &route, &mut |_: Step| false);
-        }
-    }
-
-    /// Whether the project of model `d` has the project of model `f` as a `path` dependency.
-    fn depends_on_model(&self, d: usize, f: usize) -> bool {
-        let Some(root) = self.models[f].root.as_deref() else {
-            return false;
-        };
-        self.state_of(d).is_some_and(|ps| {
-            ps.resolution
-                .packages
-                .iter()
-                .any(|pkg| pkg.root.as_deref().is_some_and(|r| same_path(r, root)))
-        })
-    }
-
-    /// The open projects that depend on model `mi`, directly or through others (D247).
-    pub(crate) fn dependents_of(&self, mi: usize) -> Vec<usize> {
-        let mut found = vec![mi];
-        loop {
-            let next = (0..self.shared()).find(|&d| {
-                !found.contains(&d) && found.iter().any(|&f| self.depends_on_model(d, f))
-            });
-            match next {
-                Some(d) => found.push(d),
-                None => break,
-            }
-        }
-        found.remove(0);
-        found
-    }
-
-    /// For a move made in model `mi`: how many references in each open dependent stop resolving
-    /// once the edits are applied (D247). The dependents' texts are put back afterwards.
-    pub(crate) fn move_impact(&mut self, mi: usize, edits: &[TextEdit]) -> Vec<Value> {
-        if !self.divided || edits.is_empty() {
-            return Vec::new();
-        }
-        let mut out = Vec::new();
-        for d in self.dependents_of(mi) {
-            let own = self.owned_keys(d);
-            let unresolved = |s: &Server| {
-                s.models[d]
-                    .engine
-                    .diagnostics(&own)
-                    .iter()
-                    .flat_map(|(_, v)| v.iter())
-                    .filter(|x| x.code == sysml_core::validate::UNRESOLVED_CODE)
-                    .count()
-            };
-            let mut saved: Vec<(String, String, String)> = Vec::new();
-            let mut keys: Vec<String> = edits.iter().map(|e| canonical(&e.uri)).collect();
-            keys.sort();
-            keys.dedup();
-            for k in keys {
-                let Some(old) = self.models[d].engine.text(&k).map(str::to_string) else {
-                    continue;
-                };
-                let mine: Vec<&TextEdit> =
-                    edits.iter().filter(|e| canonical(&e.uri) == k).collect();
-                if let Ok(new) = sysml_core::edit::apply_edits(&old, &mine) {
-                    saved.push((k, old, new));
-                }
-            }
-            if saved.is_empty() {
-                continue;
-            }
-            let before = unresolved(self);
-            for (k, _, new) in &saved {
-                self.models[d].engine.set_text(k, new.clone());
-            }
-            let after = unresolved(self);
-            for (k, old, _) in saved {
-                self.models[d].engine.set_text(&k, old);
-            }
-            if after > before {
-                out.push(serde_json::json!({
-                    "project": self.project_json(d),
-                    "unresolved": after - before,
-                }));
-            }
-        }
-        out
-    }
-
-    /// Add `unresolvedInDependents` to the reply of a move (a plan with `nest`).
-    pub(crate) fn annotate_move(&mut self, mi: usize, reply: &mut Value) {
-        let plan = reply.get("tsPlan").or_else(|| reply.get("plan")).cloned();
-        let Some(plan) = plan.filter(|p| p["nest"].is_object()) else {
-            return;
-        };
-        let mut edits = Vec::new();
-        for e in plan["edits"].as_array().into_iter().flatten() {
-            let Some(uri) = e["uri"].as_str() else {
-                continue;
-            };
-            let new_text = e["newText"].as_str().unwrap_or_default().to_string();
-            let (start, end) = if e["range"].is_object() {
-                // UTF-16 offsets of the text the plan was made from.
-                let Some(text) = self.text_of(&canonical(uri)) else {
-                    continue;
-                };
-                let at = |v: &Value| {
-                    let n = v.as_u64().unwrap_or(0) as usize;
-                    let mut u = 0;
-                    for (i, c) in text.char_indices() {
-                        if u >= n {
-                            return i;
-                        }
-                        u += c.len_utf16();
-                    }
-                    text.len()
-                };
-                (at(&e["range"]["start"]), at(&e["range"]["end"]))
-            } else {
-                (
-                    e["start"].as_u64().unwrap_or(0) as usize,
-                    e["end"].as_u64().unwrap_or(0) as usize,
-                )
-            };
-            edits.push(TextEdit {
-                uri: uri.to_string(),
-                start,
-                end,
-                new_text,
-            });
-        }
-        let hit = self.move_impact(mi, &edits);
-        if hit.is_empty() {
-            return;
-        }
-        let note: Vec<String> = hit
-            .iter()
-            .map(|h| {
-                format!(
-                    "{} reference(s) in project {} no longer resolve",
-                    h["unresolved"],
-                    h["project"]["name"].as_str().unwrap_or("?")
-                )
-            })
-            .collect();
-        if let Value::Object(o) = reply {
-            o.insert("unresolvedInDependents".into(), Value::Array(hit));
-            if let Some(t) = o
-                .get_mut("text")
-                .and_then(|t| t.as_str().map(str::to_string))
-            {
-                o.insert(
-                    "text".into(),
-                    Value::String(format!("{t}\n{}", note.join("\n"))),
-                );
-            }
         }
     }
 }

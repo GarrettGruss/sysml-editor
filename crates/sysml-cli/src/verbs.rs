@@ -126,14 +126,7 @@ fn via_server(
         Ok(Some(x)) => x,
         Err(o) => return Some(o),
     };
-    let (r, plan) = match mcp::call_once(
-        &rec,
-        &root,
-        &crate::headless::canon(ws).unwrap_or_else(|_| ws.to_path_buf()),
-        tool,
-        input.clone(),
-        !dry_run,
-    ) {
+    let (r, plan) = match mcp::call_once(&rec, &root, tool, input.clone(), !dry_run) {
         Ok(v) => v,
         Err(CallError::Unreachable(m) | CallError::OutcomeUnknown(m)) => {
             return Some(fail(EXIT_SERVER, m))

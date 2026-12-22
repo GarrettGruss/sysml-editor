@@ -247,7 +247,7 @@ pub fn run_with(conn: &Connection, on_listen: Option<OnListen>) -> Result<i32, B
                     None
                 }
             };
-            records = f(&server.record_roots(), l.as_ref().map(|l| l.path.as_str()));
+            records = f(&roots, l.as_ref().map(|l| l.path.as_str()));
             l
         }
         None => None,
@@ -317,16 +317,8 @@ fn serve_loop(
                         if synced {
                             server.sync_disk(conn);
                         }
-                        let mi_hint = server.model_for(&req.method, &req.params).ok();
                         let resp = match server.request(&req.method, req.params) {
-                            Ok(mut v) => {
-                                if let (Some(mi), "model/plan" | "sysml/tool") =
-                                    (mi_hint, req.method.as_str())
-                                {
-                                    server.annotate_move(mi, &mut v);
-                                }
-                                Response::new_ok(req.id, v)
-                            }
+                            Ok(v) => Response::new_ok(req.id, v),
                             Err((code, msg)) => Response::new_err(req.id, code as i32, msg),
                         };
                         conn.sender.send(Message::Response(resp))?;
@@ -2059,12 +2051,7 @@ impl Server {
             .with_memo(engine.take_memo());
         let result = self.dispatch(mi, &nav, method, params);
         engine.put_memo(nav.into_memo());
-        result.map(|mut v| {
-            if method.starts_with("model/") || method == "sysml/tool" {
-                self.tag_reply(mi, &mut v);
-            }
-            v
-        })
+        result
     }
 
     /// Refuses the rename of an element of a bundled project held in memory: its text cannot be written.
@@ -2209,12 +2196,7 @@ impl Server {
                     .get("trusted")
                     .and_then(Value::as_bool)
                     .unwrap_or(false);
-                let open = open_diagrams(&params);
-                let out = if self.lists_all(&params) {
-                    self.tool_all(name, &args, trusted, &open)
-                } else {
-                    self.tool(mi, name, &args, trusted, &open)
-                };
+                let out = self.tool(mi, name, &args, trusted, &open_diagrams(&params));
                 // `tsPlan`: the same plan with UTF-16 offsets, the shape the editor's apply path
                 // takes (the extension applies it, as `sysml/applyPlan` does for socket clients).
                 let text_of = |uri: &str| self.text_of(&canonical(uri)).map(String::as_str);

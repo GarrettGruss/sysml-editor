@@ -241,7 +241,6 @@ pub(crate) enum CallError {
 pub(crate) fn call_once(
     rec: &discovery::Record,
     ws: &Path,
-    project: &Path,
     name: &str,
     args: Value,
     apply: bool,
@@ -255,7 +254,7 @@ pub(crate) fn call_once(
     let r = link
         .request_typed(
             "sysml/tool",
-            json!({ "name": name, "arguments": args, "apply": apply, "project": project.to_string_lossy() }),
+            json!({ "name": name, "arguments": args, "apply": apply }),
         )
         .map_err(|e| match e {
             LinkError::Lost(m) => CallError::OutcomeUnknown(format!(
@@ -282,7 +281,6 @@ pub(crate) fn call_once(
 pub(crate) fn apply_ops_once(
     rec: &discovery::Record,
     ws: &Path,
-    project: &Path,
     ops: Value,
 ) -> Result<Reply, CallError> {
     let mut link = Link::open(rec, ws).map_err(|e| {
@@ -292,10 +290,7 @@ pub(crate) fn apply_ops_once(
         ))
     })?;
     let r = link
-        .request_typed(
-            "sysml/applyOps",
-            json!({ "ops": ops, "apply": true, "project": project.to_string_lossy() }),
-        )
+        .request_typed("sysml/applyOps", json!({ "ops": ops, "apply": true }))
         .map_err(|e| match e {
             LinkError::Lost(m) => CallError::OutcomeUnknown(format!(
                 "{m}; the outcome is unknown, check the model before retrying"
@@ -368,7 +363,7 @@ impl Bridge {
         }
         // The server routes the plan: to the attached editor (reverse request `sysml/applyPlan`),
         // or to disk when no editor is attached. Trust is the editor's.
-        let params = json!({ "name": name, "arguments": args, "apply": true, "project": self.ws.to_string_lossy() });
+        let params = json!({ "name": name, "arguments": args, "apply": true });
         let link = self.link.as_mut().expect("link was just opened");
         match link.request("sysml/tool", params) {
             Ok(r) => Reply {
