@@ -33,6 +33,8 @@ import { buildScene } from "./scene.js";
 import { looksLikeShorthand, parseShorthand } from "../../shared/shorthand-parse.js";
 import { arrowPan, wheelFactor } from "./view-input.js";
 import { announcer } from "../shared/announce.js";
+import { fullName, isLowDetail, nameOverlays, titleSize, zoomBucket } from "./zoom-detail.js";
+import { applyFocusClasses, focusKept } from "./focus.js";
 import { MODE_NAMES, describeOffset, edgeName, keySays, modeHint, nodeName, toggleAnnouncement, type ModeKind } from "../../diagram/spoken.js";
 import { lastNames } from "../../shared/model/names.js";
 import { itemAnnouncement, selectionAnnouncement, selectionChange } from "./names.js";
@@ -337,7 +339,7 @@ export class SvgRenderer implements DiagramRenderer {
     }
     this.built = plain ? { vm: this.vm, rel: this.rel, routes: this.layoutRoutes } : undefined;
     const rel = this.currentRel();
-    const r = buildSvg(this.vm, rel, this.measure, {}, { routes: this.layoutRoutes, selected: this.selectedSet(), overrides: this.overrides, ...(this.preview ? { preview: true } : {}) });
+    const r = buildSvg(this.vm, rel, this.measure, { screen: true }, { routes: this.layoutRoutes, selected: this.selectedSet(), overrides: this.overrides, ...(this.preview ? { preview: true } : {}) });
     this.drawn = { routes: r.routes, labels: r.labels, labelLines: r.labelLines, laidOut: r.laidOut, hitRoutes: r.hitRoutes, intentFailures: r.intentFailures };
     this.countStale(r.routes);
     this.world.innerHTML = r.content;
@@ -346,8 +348,91 @@ export class SvgRenderer implements DiagramRenderer {
     applyNodeStyles(this.world, document.body.className.includes("vscode-high-contrast"));
     this.nodeEls = undefined;
     this.hiddenNodes = new Set();
+    this.zdBucket = NaN;
+    this.focusSig = undefined;
     this.applyView();
     this.repaintOverlay();
+  }
+
+  // ---- view only: less detail when zoomed out (#883) and focus on the selected element (#884) ----------------------------
+  // Both are classes on the root and on the drawn elements: nothing is stored, laid out, saved or exported, and neither takes part in undo.
+
+  private zdOn = true;
+  private zdLow = false;
+  private zdBucket = NaN;
+  private zdTip?: HTMLDivElement;
+  private focusOn = false;
+  private focusSig: string | undefined;
+
+  get zoomDetail(): boolean { return this.zdOn; }
+  get focusSelected(): boolean { return this.focusOn; }
+  /** Whether the diagram is drawn with less detail now (it is zoomed out far enough). */
+  get lowDetail(): boolean { return this.zdLow; }
+
+  setZoomDetail(on: boolean): void { this.zdOn = on; this.zdBucket = NaN; this.updateDetail(); }
+  setFocusSelected(on: boolean): void { this.focusOn = on; this.focusSig = undefined; this.applyFocus(); }
+
+  private updateDetail(): void {
+    const low = this.zdOn && this.vm !== undefined && isLowDetail(this.view.k, this.zdLow);
+    if (low !== this.zdLow) { this.zdLow = low; this.svg.classList.toggle("zd-low", low); this.zdBucket = NaN; if (!low) for (const g of this.world.querySelectorAll(".zd-big")) g.remove(); }
+    if (low && this.vm) {
+      const b = zoomBucket(this.view.k);
+      if (b !== this.zdBucket) {
+        this.zdBucket = b;
+        for (const g of this.world.querySelectorAll(".zd-big")) g.remove();
+        const overlays = nameOverlays(this.vm, absoluteBoxes(this.vm, this.currentRel()), this.view.k, this.measure);
+        for (const g of this.world.querySelectorAll<SVGGElement>("g[data-node]")) {
+          const o = overlays.get(g.getAttribute("data-node") ?? "");
+          if (o) { g.setAttribute("data-zd-on", "true"); g.insertAdjacentHTML("beforeend", o); } else g.removeAttribute("data-zd-on");
+        }
+        this.world.style.setProperty("--zd-title", `${titleSize(this.view.k).toFixed(1)}px`);
+      }
+    }
+    this.placeDetailTip();
+  }
+
+  /** The full name of the one selected or keyboard-current node, beside it, while its name is drawn in the low-detail form (the pointer's tooltip is the node's own title). */
+  private placeDetailTip(): void {
+    const id = this.zdLow ? this.focusIds().values().next().value as string | undefined : undefined;
+    const n = id !== undefined && this.focusIds().size === 1 ? this.vm?.nodes.find((x) => x.id === id) : undefined;
+    const g = n ? this.world.querySelector<SVGGElement>(`g[data-node="${CSS.escape(n.id)}"]`) : null;
+    if (!n || !g) { if (this.zdTip) this.zdTip.hidden = true; return; }
+    if (!this.zdTip) {
+      this.zdTip = document.createElement("div");
+      this.zdTip.className = "zd-tip";
+      this.zdTip.setAttribute("role", "tooltip");
+      this.zdTip.setAttribute("aria-hidden", "true");
+      document.body.append(this.zdTip);
+    }
+    const r = g.getBoundingClientRect();
+    this.zdTip.textContent = fullName(n);
+    this.zdTip.hidden = false;
+    this.zdTip.style.left = `${Math.max(4, r.left)}px`;
+    this.zdTip.style.top = `${Math.min(window.innerHeight - 24, r.bottom + 4)}px`;
+  }
+
+  /** The items the focus follows: the keyboard's current item while browsing with Tab, else the selected nodes and lines. */
+  private focusIds(): Set<string> {
+    return this.browse ? new Set([this.browse.cur]) : this.selectedSet();
+  }
+
+  private viewOptionMetrics(): NonNullable<Metrics["viewOptions"]> {
+    const shown = (sel: string) => [...this.world.querySelectorAll(sel)].filter((e) => getComputedStyle(e).display !== "none").length;
+    return {
+      zoomDetail: this.zdOn, lowDetail: this.zdLow, bigNames: shown(".zd-big"), detailHidden: this.world.querySelectorAll('[data-zd="d"]').length - shown('[data-zd="d"]'),
+      focus: this.focusOn, kept: this.world.querySelectorAll(".fc-keep").length, dimmed: this.world.querySelectorAll(".fc-dim").length,
+    };
+  }
+
+  private applyFocus(): void {
+    if (!this.vm) return;
+    const ids = this.focusOn ? this.focusIds() : new Set<string>();
+    const sig = this.focusOn ? [...ids].sort().join("\u0001") : "";
+    if (sig === this.focusSig) return;
+    this.focusSig = sig;
+    const kept = this.focusOn ? focusKept(this.vm, ids) : undefined;
+    this.svg.classList.toggle("focus-on", kept !== undefined);
+    applyFocusClasses(this.world, kept);
   }
 
   // ---- the frame title, legend and banner (#790) ----------------------------------------------
@@ -951,6 +1036,8 @@ export class SvgRenderer implements DiagramRenderer {
       else { g.removeAttribute("data-selected"); g.removeAttribute("aria-current"); }
     }
     this.markLines();
+    this.applyFocus();
+    this.placeDetailTip();
   }
 
   /** DOM only (exports are built from the view model): each line says what it is (D194). Done when the drawing is rebuilt. */
@@ -1177,6 +1264,7 @@ export class SvgRenderer implements DiagramRenderer {
     // From 100% zoom markers keep their screen size: draw them again when the zoom changed.
     if (this.markerIds.size && this.markerK !== k) { this.markerK = k; this.repaintOverlay(); }
     this.cull();
+    this.updateDetail();
     this.placeEditor();
   }
 
@@ -3339,7 +3427,7 @@ export class SvgRenderer implements DiagramRenderer {
       nodes, edges, overlaps: countOverlaps(vm, abs), overflows, outsideParent: countOutsideParent(vm, abs), nodesOverCompartments: countOverCompartments(vm, abs, this.measure),
       ...checkEdges(vm, abs, this.drawn.routes, this.drawn.labels, this.drawn.laidOut),
       selected, selectedLines: [...this.lassoEdges], menu: [...document.querySelectorAll(".ctx-menu button")].map((b) => b.textContent ?? ""), selectedNamed: named, handles: this.overlay.querySelectorAll("[data-handle]").length, routeHandles: this.overlay.querySelectorAll("[data-route-handle]").length, labelHandles: this.overlay.querySelectorAll("[data-label-handle]").length, inheritedNodes: this.world.querySelectorAll('g[data-inherited="true"]').length,
-      focusable: this.svg.tabIndex >= 0, zoom: this.view.k, ...this.viewMetrics(), ...this.tools.state(), ...this.connectMetrics(), inlineEditor: this.editor !== undefined, ...this.inlineMetrics(), snap: this.ia.snapping, helperLines: this.ia.helperLines, guides: this.overlay.querySelectorAll("[data-guide]").length, ...this.dropMetrics(), descriptions: this.vm?.descriptions !== false, ...(this.vm?.legend ? { legend: legendEntries(this.vm).nodes.map((n) => n.label).concat(legendEntries(this.vm).edges.map((e) => e.label)) } : {}), theme: themeOf(),
+      focusable: this.svg.tabIndex >= 0, zoom: this.view.k, viewOptions: this.viewOptionMetrics(), ...this.viewMetrics(), ...this.tools.state(), ...this.connectMetrics(), inlineEditor: this.editor !== undefined, ...this.inlineMetrics(), snap: this.ia.snapping, helperLines: this.ia.helperLines, guides: this.overlay.querySelectorAll("[data-guide]").length, ...this.dropMetrics(), descriptions: this.vm?.descriptions !== false, ...(this.vm?.legend ? { legend: legendEntries(this.vm).nodes.map((n) => n.label).concat(legendEntries(this.vm).edges.map((e) => e.label)) } : {}), theme: themeOf(),
     };
   }
 

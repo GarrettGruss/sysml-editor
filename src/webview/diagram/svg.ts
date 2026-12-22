@@ -43,6 +43,8 @@ export interface SvgOptions {
   palette?: Palette;
   /** Draw a SysML icon on each node (the diagram's icon toggle, D111). */
   icons?: boolean;
+  /** Drawn on the screen, not exported: the parts the zoom detail (#883) hides or enlarges carry `data-zd`. An export is the same without it. */
+  screen?: boolean;
 }
 
 export interface SvgResult {
@@ -77,6 +79,8 @@ export interface BuildExtras {
 
 export const esc = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const f = (n: number): string => String(Math.round(n * 100) / 100);
+/** On the screen, mark a text or line as detail ("d"), a node name ("n") or a title ("t") for the zoom detail (#883). */
+const zd = (o: SvgOptions, kind: "d" | "n", s: string): string => (o.screen ? s.replace(/^<(text|line) /, `<$1 data-zd="${kind}" `) : s);
 
 /** The style the user set on the node being drawn (D112): its fill and line colours and its text colour. */
 let nodeStyle: VmNode["style"] | undefined;
@@ -166,12 +170,13 @@ function drawNodeBody(n: VmNode, b: Box, o: SvgOptions, measure: Measure, select
     g += `<rect y="16" width="${f(b.w)}" height="${f(b.h - 16)}"${paint(o, fill, stroke)}/>`;
     g += `<rect width="${f(tabWidth(measure(n.label, "bold"), b.w))}" height="16"${paint(o, fill, stroke)}/>`;
   } else g += `<rect width="${f(b.w)}" height="${f(b.h)}"${rx}${dash}${sw}${paint(o, fill, stroke)}/>`;
-  for (const y of c.dividers) g += `<line x1="0" y1="${f(y)}" x2="${f(b.w)}" y2="${f(y)}"${paint(o, "none", stroke)}/>`;
+  for (const y of c.dividers) g += zd(o, "d", `<line x1="0" y1="${f(y)}" x2="${f(b.w)}" y2="${f(y)}"${paint(o, "none", stroke)}/>`);
   for (const r of c.rows) {
     const role: Role = r.kind === "keyword" || r.kind === "ctitle" || r.kind === "icline" ? "subtext" : r.kind === "warn" ? "warn" : "text";
-    if (r.tab) g += text(o, TAB_PAD, r.y, r.text, r.style, role);
-    else if (r.kind === "cline" || r.kind === "icline" || r.kind === "ctitle" || r.kind === "doc") g += text(o, PAD_LEFT, r.y, r.text, r.style, role);
-    else g += text(o, b.w / 2, r.y, r.text, r.style, role, "middle");
+    const kind = r.kind === "keyword" || r.kind === "label" ? "n" : "d";
+    if (r.tab) g += zd(o, kind, text(o, TAB_PAD, r.y, r.text, r.style, role));
+    else if (r.kind === "cline" || r.kind === "icline" || r.kind === "ctitle" || r.kind === "doc") g += zd(o, kind, text(o, PAD_LEFT, r.y, r.text, r.style, role));
+    else g += zd(o, kind, text(o, b.w / 2, r.y, r.text, r.style, role, "middle"));
   }
   return g + "</g>";
 }
@@ -192,14 +197,14 @@ function drawSpecial(n: VmNode, b: Box, c: Content, o: SvgOptions, fill: Role, s
     case "decision": return `<polygon points="${f(cx)},0 ${f(b.w)},${f(cy)} ${f(cx)},${f(b.h)} 0,${f(cy)}"${paint(o, fill, stroke)}/>`;
     case "usecase": {
       let g = `<ellipse cx="${f(cx)}" cy="${f(cy)}" rx="${f(cx)}" ry="${f(cy)}"${dash}${paint(o, fill, stroke)}/>`;
-      for (const r of c.rows) g += text(o, cx, r.y, r.text, r.style, r.kind === "keyword" ? "subtext" : "text", "middle");
+      for (const r of c.rows) g += zd(o, r.kind === "keyword" || r.kind === "label" ? "n" : "d", text(o, cx, r.y, r.text, r.style, r.kind === "keyword" ? "subtext" : "text", "middle"));
       return g;
     }
     case "lifeline": {
       const head = c.headerH;
       let g = `<rect width="${f(b.w)}" height="${f(head)}"${dash}${paint(o, fill, stroke)}/>`;
       g += `<line x1="${f(cx)}" y1="${f(head)}" x2="${f(cx)}" y2="${f(b.h)}" stroke-dasharray="6 4"${paint(o, "none", stroke)}/>`;
-      for (const r of c.rows) g += text(o, cx, r.y, r.text, r.style, r.kind === "keyword" ? "subtext" : "text", "middle");
+      for (const r of c.rows) g += zd(o, r.kind === "keyword" || r.kind === "label" ? "n" : "d", text(o, cx, r.y, r.text, r.style, r.kind === "keyword" ? "subtext" : "text", "middle"));
       return g;
     }
     default: return undefined;
@@ -463,7 +468,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
       : `<path d="${down ? `M${f(b.x)} ${f(b.y)}H${f(b.x + b.w)}V${f(b.y + b.h)}H${f(b.x)}` : `M${f(b.x)} ${f(b.y)}V${f(b.y + b.h)}H${f(b.x + b.w)}V${f(b.y)}`}" stroke-dasharray="6 4"${paint(o, "none", "edge")}/>`;
     const cx = h.x + h.w / 2, line = down ? `<line x1="${f(h.x)}" y1="${f(h.y + h.h)}" x2="${f(h.x + h.w)}" y2="${f(h.y + h.h)}" stroke-dasharray="6 4"${paint(o, "none", "edge")}/>` : `<line x1="${f(h.x + h.w)}" y1="${f(h.y)}" x2="${f(h.x + h.w)}" y2="${f(h.y + h.h)}" stroke-dasharray="6 4"${paint(o, "none", "edge")}/>`;
     const cy = h.y + h.h / 2, kw = l.lane.keyword;
-    laneSvg += `<g data-lane="${esc(l.lane.id)}" pointer-events="none" role="img" aria-label="${esc(`${kw ? kw + " " : ""}${l.lane.title}`)}">${border}${line}`
+    laneSvg += `<g data-lane="${esc(l.lane.id)}"${o.screen ? ' data-zd="t"' : ""} pointer-events="none" role="img" aria-label="${esc(`${kw ? kw + " " : ""}${l.lane.title}`)}">${border}${line}`
       + (kw ? text(o, cx, cy - 2 - (down ? 4 : 0), kw, "small", "subtext", "middle") : "") + text(o, cx, cy + (kw ? 14 : 5) - (down ? 4 : 0), l.lane.title, "bold", "text", "middle") + "</g>";
   });
   // Lanes stand under the nodes, but over the frame of a root drawn as a container.
@@ -870,7 +875,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     ];
     const place = portLabelPlace(b, owner, measure(label, "small"), [...routes.values()], taken);
     portLabels.push(place.box);
-    out += text(o, place.x, place.y, label, "small", "text", place.anchor);
+    out += zd(o, "d", text(o, place.x, place.y, label, "small", "text", place.anchor));
   }
   for (const d of drawn) out += drawEdgeLabel(d.e, o, labels.get(d.e.id), labelLines.get(d.e.id) ?? [], d.pts);
   const shapes = [...abs.values(), ...lanes.map((l) => l.box), ...labels.values(), ...portLabels, ...(seqCtx ? [{ x: seqCtx.x, y: seqCtx.y, w: seqCtx.w, h: seqCtx.h }] : [])];
@@ -936,7 +941,7 @@ function drawFrameAndBanner(vm: ViewModel, inner: Box, o: SvgOptions, measure: M
     const h = inner.h + 2 * FRAME_PAD + FRAME_HEAD + legendH;
     const tab = Math.min(fw, Math.ceil(measure(label, "bold")) + 2 * TAB_PAD + 8);
     before += `<g data-frame="true"><rect x="${f(x)}" y="${f(y)}" width="${f(fw)}" height="${f(h)}" pointer-events="none"${paint(o, "none", "line")}/>`
-      + `<g data-frame-part="frame"><path d="M${f(x)} ${f(y)}h${f(tab)}v${f(FRAME_HEAD - 8)}l-8 8H${f(x)}z"${paint(o, "node", "line")}/>${text(o, x + TAB_PAD, y + 15, label, "bold", "text")}</g>`;
+      + `<g data-frame-part="frame"${o.screen ? ' data-zd="t"' : ""}><path d="M${f(x)} ${f(y)}h${f(tab)}v${f(FRAME_HEAD - 8)}l-8 8H${f(x)}z"${paint(o, "node", "line")}/>${text(o, x + TAB_PAD, y + 15, label, "bold", "text")}</g>`;
     if (lines.length) {
       const ly = inner.y + inner.h + FRAME_PAD;
       before += `<g data-frame-part="legend" data-legend-box="${f(x + FRAME_PAD)},${f(ly - 4)},${f(fw - 2 * FRAME_PAD)},${f(legendH)}">`

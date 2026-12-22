@@ -14,6 +14,7 @@ import { interactionTests } from "./diagram-interaction.js";
 import { architectureTests } from "./architecture-tools.js";
 import { foldersTests } from "./folders.js";
 import { drillDownTests } from "./drill-down.js";
+import { viewOptionTests } from "./view-options.js";
 import { outlineTests } from "./outline.js";
 import { projectManifestTests } from "./project-manifest.js";
 import { dodafTests } from "./dodaf.js";
@@ -150,6 +151,7 @@ export interface DiagramDoc {
 }
 export interface MNode { id: string; x: number; y: number; w: number; h: number; parent?: string; attachedTo?: string; shape?: string; text?: string; inherited?: boolean; tooltip?: string }
 export interface Metrics {
+  viewOptions?: { zoomDetail: boolean; lowDetail: boolean; bigNames: number; detailHidden: number; focus: boolean; kept: number; dimmed: number };
   highlight?: string;
   nodes: MNode[]; edges: { id: string; source: string; target: string; points: { x: number; y: number }[]; style?: string; label?: string; order?: number; unordered?: boolean; labelBox?: { x: number; y: number; w: number; h: number }; labelLines?: string[]; labelLaidOut?: boolean }[];
   overlaps: number; overflows: number; outsideParent: number; nodesOverCompartments: number; diagonalSegments: number; edgesThroughEndNodes: number; labelsOverEndNodes: number; labelsOnOwnEdge: number; portsOffBorder: number; labelsOverNodes: number; labelsOverLabels: number; edgeOverlaps: number; userLabelsOverNodes: number; userLabelsOffCanvas: number;
@@ -770,6 +772,7 @@ export async function run(): Promise<void> {
     ...diagramTests(),
     ...interactionTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...drillDownTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
+    ...viewOptionTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...outlineTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...architectureTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...agentTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),

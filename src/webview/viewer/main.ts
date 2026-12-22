@@ -9,6 +9,8 @@ import { absoluteBoxes, boundsOf, FONT_FAMILY, FONT_SIZE, SMALL_SIZE, type Box, 
 import { centreOn, findKeyAction, findMatches, findStatus, stepMatch } from "../diagram/find.js";
 import { layoutDiagram, type ElkLike } from "../diagram/layout.js";
 import { applyNodeStyles, buildSvg, esc } from "../diagram/svg.js";
+import { applyFocusClasses, focusKept } from "../diagram/focus.js";
+import { isLowDetail, nameOverlays, titleSize, zoomBucket } from "../diagram/zoom-detail.js";
 import type { Details, Manifest } from "./data.js";
 import { markOutline, renderOutline } from "./outline.js";
 import { renderDetails } from "./details.js";
@@ -60,6 +62,46 @@ function show(): void {
   const { w, h } = canvasSize();
   drawing.svg.setAttribute("viewBox", viewBoxOf(view, { w, h }));
   renderMarkers();
+  updateDetail();
+}
+
+// ---- view options: less detail when zoomed out, and focus on the selected element (the same code as the editor's; view only) ----
+let detailOn = true, detailLow = false, detailBucket = NaN, focusOn = false;
+
+function updateDetail(): void {
+  if (!drawing) return;
+  const low = detailOn && isLowDetail(view.k, detailLow);
+  if (low !== detailLow) { detailLow = low; drawing.svg.classList.toggle("zd-low", low); detailBucket = NaN; if (!low) for (const g of drawing.svg.querySelectorAll(".zd-big")) g.remove(); }
+  if (!low || zoomBucket(view.k) === detailBucket) return;
+  detailBucket = zoomBucket(view.k);
+  for (const g of drawing.svg.querySelectorAll(".zd-big")) g.remove();
+  const overlays = nameOverlays(drawing.vm, drawing.abs, view.k, measure);
+  for (const g of drawing.svg.querySelectorAll<SVGGElement>("g[data-node]")) {
+    const o = overlays.get(g.getAttribute("data-node") ?? "");
+    if (o) {
+      g.setAttribute("data-zd-on", "true");
+      // Parsed, not assigned as markup (the names are escaped by nameOverlay): as in renderMarkers.
+      const doc = new DOMParser().parseFromString(`<svg>${o}</svg>`, "text/html");
+      g.append(...[...(doc.querySelector("svg")?.childNodes ?? [])].map((n) => document.importNode(n, true)));
+    } else g.removeAttribute("data-zd-on");
+  }
+  drawing.svg.style.setProperty("--zd-title", `${titleSize(view.k).toFixed(1)}px`);
+}
+
+function updateFocus(): void {
+  if (!drawing) return;
+  const kept = focusOn && selected !== undefined ? focusKept(drawing.vm, new Set([selected])) : undefined;
+  drawing.svg.classList.toggle("focus-on", kept !== undefined);
+  applyFocusClasses(drawing.svg, kept);
+}
+
+function toggleOption(id: "detail" | "focus"): void {
+  const on = id === "detail" ? (detailOn = !detailOn) : (focusOn = !focusOn);
+  $(id).setAttribute("aria-pressed", String(on));
+  message(`${id === "detail" ? "Less detail when zoomed out" : "Focus on selected element"} ${on ? "on" : "off"}`);
+  detailBucket = NaN;
+  updateDetail();
+  updateFocus();
 }
 
 // ---- levels (D255) ----------------------------------------------------------------------------
@@ -281,6 +323,7 @@ function select(key: string | undefined, o: { record?: boolean; scroll?: boolean
   renderDetails(panel, d);
   if (d) panel.prepend(h);
   document.body.dataset.selected = key ?? "";
+  updateFocus();
   const row = markOutline($("outline-list"), key), outline = $("outline");
   // The marked row is brought into view inside the outline only: the page itself must not move. Not while a row has the focus: the list would jump.
   if (row && !outline.contains(document.activeElement)) {
@@ -329,7 +372,7 @@ function renderList(m: Manifest | undefined, active?: string): void {
 async function draw(vm: ViewModel, id: string, details: Record<string, Details>, current: () => boolean): Promise<void> {
   const layout = await layoutDiagram(vm, elk(), measure);
   if (!current()) return;
-  const r = buildSvg(vm, layout.boxes, measure, {}, { routes: layout.routes, selected: new Set<string>() });
+  const r = buildSvg(vm, layout.boxes, measure, { screen: true }, { routes: layout.routes, selected: new Set<string>() });
   const stage = $("stage");
   const inStage = stage.contains(document.activeElement);
   stage.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="diagram" tabindex="0" role="group" aria-label="Diagram ${esc(vm.root)}" font-family="${FONT_FAMILY.replace(/'/g, "&apos;")}" preserveAspectRatio="xMidYMid meet"><g stroke-width="1" fill="none">${r.content}</g></svg>`;
@@ -349,6 +392,8 @@ async function draw(vm: ViewModel, id: string, details: Record<string, Details>,
   });
   if (inStage) svg.focus();
   selected = undefined;
+  detailLow = false;
+  detailBucket = NaN;
   matches = [];
   matchIndex = -1;
   markers = [];
@@ -438,6 +483,8 @@ function wire(): void {
   $("zoom-in").addEventListener("click", () => run({ type: "zoom", factor: ZOOM_STEP }));
   $("zoom-out").addEventListener("click", () => run({ type: "zoom", factor: 1 / ZOOM_STEP }));
   $("fit").addEventListener("click", () => run({ type: "fit" }));
+  $("detail").addEventListener("click", () => toggleOption("detail"));
+  $("focus").addEventListener("click", () => toggleOption("focus"));
   // The stage also changes size when a panel does, not only with the window.
   new ResizeObserver(show).observe(stage);
   new ResizeObserver(() => fitPath($("strip"))).observe($("strip"));

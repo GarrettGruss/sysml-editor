@@ -3728,7 +3728,7 @@ package PhysicalModel {
         }
     }
     part src_diagram_commands {
-        // hash: 06f896a22b783fb3
+        // hash: 09794832a19316ad
         @CodeRef { path = "src/diagram/commands.ts"; symbol = "src/diagram/commands"; 'language' = "typescript"; }
         action addToActiveDiagram {
             // hash: 69a8f21c396e784e
@@ -3763,7 +3763,7 @@ package PhysicalModel {
             @CodeRef { path = "src/diagram/commands.ts"; symbol = "src/diagram/commands#openShownPlace"; 'language' = "typescript"; }
         }
         action registerDiagramCommands {
-            // hash: f077897a65683788
+            // hash: 47798fce85972326
             @CodeRef { path = "src/diagram/commands.ts"; symbol = "src/diagram/commands#registerDiagramCommands"; 'language' = "typescript"; }
         }
         action showInDiagram {
@@ -3868,7 +3868,7 @@ package PhysicalModel {
         }
     }
     part src_diagram_diagram_editor {
-        // hash: 2c44b4baf5278014
+        // hash: 79961c203adbb7b7
         @CodeRef { path = "src/diagram/diagram-editor.ts"; symbol = "src/diagram/diagram-editor"; 'language' = "typescript"; }
     }
     part src_diagram_diagram_index {
@@ -4110,7 +4110,7 @@ package PhysicalModel {
         }
     }
     part src_diagram_protocol {
-        // hash: c23ee5833781f8d4
+        // hash: 14b2747e98946e0a
         @CodeRef { path = "src/diagram/protocol.ts"; symbol = "src/diagram/protocol"; 'language' = "typescript"; }
     }
     part src_diagram_read_settled {
@@ -7127,6 +7127,18 @@ package PhysicalModel {
             @CodeRef { path = "src/webview/diagram/find.ts"; symbol = "src/webview/diagram/find#stepMatch"; 'language' = "typescript"; }
         }
     }
+    part src_webview_diagram_focus {
+        // hash: f1ba210cf77d9ae8
+        @CodeRef { path = "src/webview/diagram/focus.ts"; symbol = "src/webview/diagram/focus"; 'language' = "typescript"; }
+        action applyFocusClasses {
+            // hash: ed9e6fb845a0588d
+            @CodeRef { path = "src/webview/diagram/focus.ts"; symbol = "src/webview/diagram/focus#applyFocusClasses"; 'language' = "typescript"; }
+        }
+        action focusKept {
+            // hash: f05b7775fe6df631
+            @CodeRef { path = "src/webview/diagram/focus.ts"; symbol = "src/webview/diagram/focus#focusKept"; 'language' = "typescript"; }
+        }
+    }
     part src_webview_diagram_geometry {
         // hash: 63272ad2bf4f3d6a
         @CodeRef { path = "src/webview/diagram/geometry.ts"; symbol = "src/webview/diagram/geometry"; 'language' = "typescript"; }
@@ -7532,7 +7544,7 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_main {
-        // hash: 8ae637dfbbad3e11
+        // hash: 7eca5ba85b5a4bc9
         @CodeRef { path = "src/webview/diagram/main.ts"; symbol = "src/webview/diagram/main"; 'language' = "typescript"; }
     }
     part src_webview_diagram_marker {
@@ -7692,7 +7704,7 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_renderer {
-        // hash: 4fd4dd0be8b54a1c
+        // hash: c34b7799d9a8724a
         @CodeRef { path = "src/webview/diagram/renderer.ts"; symbol = "src/webview/diagram/renderer"; 'language' = "typescript"; }
     }
     part src_webview_diagram_reveal {
@@ -8064,14 +8076,14 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_svg {
-        // hash: 000c15466a3796e4
+        // hash: 2708bc96c10986bf
         @CodeRef { path = "src/webview/diagram/svg.ts"; symbol = "src/webview/diagram/svg"; 'language' = "typescript"; }
         action applyNodeStyles {
             // hash: dce45c925aa9fbef
             @CodeRef { path = "src/webview/diagram/svg.ts"; symbol = "src/webview/diagram/svg#applyNodeStyles"; 'language' = "typescript"; }
         }
         action buildSvg {
-            // hash: 6402079f8ec96184
+            // hash: 999b8948fcd47058
             @CodeRef { path = "src/webview/diagram/svg.ts"; symbol = "src/webview/diagram/svg#buildSvg"; 'language' = "typescript"; }
         }
         action contextHighlightSvg {
@@ -8185,6 +8197,42 @@ package PhysicalModel {
         action wheelFactor {
             // hash: 1e62cae24c137fa6
             @CodeRef { path = "src/webview/diagram/view-input.ts"; symbol = "src/webview/diagram/view-input#wheelFactor"; 'language' = "typescript"; }
+        }
+    }
+    part src_webview_diagram_zoom_detail {
+        // hash: 0ddffa4c0b2a5800
+        @CodeRef { path = "src/webview/diagram/zoom-detail.ts"; symbol = "src/webview/diagram/zoom-detail"; 'language' = "typescript"; }
+        action fitName {
+            // hash: 52d85276ea4ee2fb
+            @CodeRef { path = "src/webview/diagram/zoom-detail.ts"; symbol = "src/webview/diagram/zoom-detail#fitName"; 'language' = "typescript"; }
+        }
+        action fullName {
+            // hash: e47883243b17eef9
+            @CodeRef { path = "src/webview/diagram/zoom-detail.ts"; symbol = "src/webview/diagram/zoom-detail#fullName"; 'language' = "typescript"; }
+        }
+        action isLowDetail {
+            // hash: 69f5049f809725d5
+            @CodeRef { path = "src/webview/diagram/zoom-detail.ts"; symbol = "src/webview/diagram/zoom-detail#isLowDetail"; 'language' = "typescript"; }
+        }
+        action nameArea {
+            // hash: c883609d16d08472
+            @CodeRef { path = "src/webview/diagram/zoom-detail.ts"; symbol = "src/webview/diagram/zoom-detail#nameArea"; 'language' = "typescript"; }
+        }
+        action nameOverlay {
+            // hash: 25623ec990da2c9d
+            @CodeRef { path = "src/webview/diagram/zoom-detail.ts"; symbol = "src/webview/diagram/zoom-detail#nameOverlay"; 'language' = "typescript"; }
+        }
+        action nameOverlays {
+            // hash: d229a082e69822d4
+            @CodeRef { path = "src/webview/diagram/zoom-detail.ts"; symbol = "src/webview/diagram/zoom-detail#nameOverlays"; 'language' = "typescript"; }
+        }
+        action titleSize {
+            // hash: da73c53b0d42732f
+            @CodeRef { path = "src/webview/diagram/zoom-detail.ts"; symbol = "src/webview/diagram/zoom-detail#titleSize"; 'language' = "typescript"; }
+        }
+        action zoomBucket {
+            // hash: 95c05222c71c3766
+            @CodeRef { path = "src/webview/diagram/zoom-detail.ts"; symbol = "src/webview/diagram/zoom-detail#zoomBucket"; 'language' = "typescript"; }
         }
     }
     part src_webview_markdown_preview {
@@ -8428,7 +8476,7 @@ package PhysicalModel {
         }
     }
     part src_webview_viewer_main {
-        // hash: bea14c2fa32ebed8
+        // hash: 8ea82a5b1f70b0c3
         @CodeRef { path = "src/webview/viewer/main.ts"; symbol = "src/webview/viewer/main"; 'language' = "typescript"; }
     }
     part src_webview_viewer_outline {
@@ -11861,6 +11909,10 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_webview_diagram_find_to_src_webview_diagram_geometry from src_webview_diagram_find to src_webview_diagram_geometry;
     /* import edge */
+    dependency import_src_webview_diagram_focus_to_src_diagram_view_model from src_webview_diagram_focus to src_diagram_view_model;
+    /* import edge */
+    dependency import_src_webview_diagram_focus_to_src_webview_diagram_swimlanes from src_webview_diagram_focus to src_webview_diagram_swimlanes;
+    /* import edge */
     dependency import_src_webview_diagram_geometry_to_src_diagram_view_model from src_webview_diagram_geometry to src_diagram_view_model;
     /* import edge */
     dependency import_src_webview_diagram_guides_to_src_webview_diagram_geometry from src_webview_diagram_guides to src_webview_diagram_geometry;
@@ -12033,6 +12085,8 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_webview_diagram_renderer_to_src_webview_diagram_find from src_webview_diagram_renderer to src_webview_diagram_find;
     /* import edge */
+    dependency import_src_webview_diagram_renderer_to_src_webview_diagram_focus from src_webview_diagram_renderer to src_webview_diagram_focus;
+    /* import edge */
     dependency import_src_webview_diagram_renderer_to_src_webview_diagram_geometry from src_webview_diagram_renderer to src_webview_diagram_geometry;
     /* import edge */
     dependency import_src_webview_diagram_renderer_to_src_webview_diagram_guides from src_webview_diagram_renderer to src_webview_diagram_guides;
@@ -12080,6 +12134,8 @@ package PhysicalModel {
     dependency import_src_webview_diagram_renderer_to_src_webview_diagram_tools from src_webview_diagram_renderer to src_webview_diagram_tools;
     /* import edge */
     dependency import_src_webview_diagram_renderer_to_src_webview_diagram_view_input from src_webview_diagram_renderer to src_webview_diagram_view_input;
+    /* import edge */
+    dependency import_src_webview_diagram_renderer_to_src_webview_diagram_zoom_detail from src_webview_diagram_renderer to src_webview_diagram_zoom_detail;
     /* import edge */
     dependency import_src_webview_diagram_renderer_to_src_webview_shared_announce from src_webview_diagram_renderer to src_webview_shared_announce;
     /* import edge */
@@ -12181,6 +12237,10 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_webview_diagram_tools_to_src_webview_shared_announce from src_webview_diagram_tools to src_webview_shared_announce;
     /* import edge */
+    dependency import_src_webview_diagram_zoom_detail_to_src_diagram_view_model from src_webview_diagram_zoom_detail to src_diagram_view_model;
+    /* import edge */
+    dependency import_src_webview_diagram_zoom_detail_to_src_webview_diagram_geometry from src_webview_diagram_zoom_detail to src_webview_diagram_geometry;
+    /* import edge */
     dependency import_src_webview_markdown_preview_to_src_diagram_view_model from src_webview_markdown_preview to src_diagram_view_model;
     /* import edge */
     dependency import_src_webview_markdown_preview_to_src_webview_diagram_geometry from src_webview_markdown_preview to src_webview_diagram_geometry;
@@ -12251,6 +12311,8 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_webview_viewer_main_to_src_webview_diagram_find from src_webview_viewer_main to src_webview_diagram_find;
     /* import edge */
+    dependency import_src_webview_viewer_main_to_src_webview_diagram_focus from src_webview_viewer_main to src_webview_diagram_focus;
+    /* import edge */
     dependency import_src_webview_viewer_main_to_src_webview_diagram_geometry from src_webview_viewer_main to src_webview_diagram_geometry;
     /* import edge */
     dependency import_src_webview_viewer_main_to_src_webview_diagram_layout from src_webview_viewer_main to src_webview_diagram_layout;
@@ -12260,6 +12322,8 @@ package PhysicalModel {
     dependency import_src_webview_viewer_main_to_src_webview_diagram_path_strip from src_webview_viewer_main to src_webview_diagram_path_strip;
     /* import edge */
     dependency import_src_webview_viewer_main_to_src_webview_diagram_svg from src_webview_viewer_main to src_webview_diagram_svg;
+    /* import edge */
+    dependency import_src_webview_viewer_main_to_src_webview_diagram_zoom_detail from src_webview_viewer_main to src_webview_diagram_zoom_detail;
     /* import edge */
     dependency import_src_webview_viewer_main_to_src_webview_viewer_data from src_webview_viewer_main to src_webview_viewer_data;
     /* import edge */
@@ -15963,6 +16027,10 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_export_map_exportHighlight_to_src_webview_shared_highlight_calloutPosition from src_webview_diagram_export_map::exportHighlight to src_webview_shared_highlight::calloutPosition;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_diagram_focus_focusKept_to_src_webview_diagram_swimlanes_laneIdOf from src_webview_diagram_focus::focusKept to src_webview_diagram_swimlanes::laneIdOf;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_diagram_focus_focusKept_to_src_webview_diagram_swimlanes_planLanes from src_webview_diagram_focus::focusKept to src_webview_diagram_swimlanes::planLanes;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_geometry_countOverCompartments_to_src_webview_diagram_geometry_describeBox from src_webview_diagram_geometry::countOverCompartments to src_webview_diagram_geometry::describeBox;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_geometry_describeBox_to_src_webview_diagram_geometry_clipLines from src_webview_diagram_geometry::describeBox to src_webview_diagram_geometry::clipLines;
@@ -16386,6 +16454,14 @@ package PhysicalModel {
     dependency call_src_webview_diagram_swimlanes_planLanes_to_src_webview_diagram_swimlanes_flowOrder from src_webview_diagram_swimlanes::planLanes to src_webview_diagram_swimlanes::flowOrder;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_swimlanes_planLanes_to_src_webview_diagram_swimlanes_laneItems from src_webview_diagram_swimlanes::planLanes to src_webview_diagram_swimlanes::laneItems;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_diagram_zoom_detail_nameArea_to_src_webview_diagram_geometry_describeBox from src_webview_diagram_zoom_detail::nameArea to src_webview_diagram_geometry::describeBox;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_diagram_zoom_detail_nameOverlay_to_src_webview_diagram_zoom_detail_fitName from src_webview_diagram_zoom_detail::nameOverlay to src_webview_diagram_zoom_detail::fitName;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_diagram_zoom_detail_nameOverlay_to_src_webview_diagram_zoom_detail_nameArea from src_webview_diagram_zoom_detail::nameOverlay to src_webview_diagram_zoom_detail::nameArea;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_diagram_zoom_detail_nameOverlays_to_src_webview_diagram_zoom_detail_nameOverlay from src_webview_diagram_zoom_detail::nameOverlays to src_webview_diagram_zoom_detail::nameOverlay;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_requirements_configurations_view_configurationsView_to_src_webview_requirements_configurations_view_configurationsSummary from src_webview_requirements_configurations_view::configurationsView to src_webview_requirements_configurations_view::configurationsSummary;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
