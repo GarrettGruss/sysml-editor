@@ -22,7 +22,10 @@ export function viewOptionTests(c: Ctx): Test[] {
       assert.ok(JSON.parse(made.text).created, made.text);
       await api.diagram.open(diagram);
       await c.eventually(async () => assert.ok((await api.diagram.metrics(diagram)).nodes.length >= 4), "the diagram is drawn", 30000);
-      const before = readFileSync(diagram.fsPath);
+      // The first Save writes the positions that the layout gave the new diagram; what the options do is measured from there.
+      const save = async () => { await vscode.commands.executeCommand("workbench.action.files.save"); await new Promise((r) => setTimeout(r, 500)); };
+      await save();
+      const before = readFileSync(diagram.fsPath, "utf8");
       assert.strictEqual((await opts(diagram)).zoomDetail, true, "less detail is on by default");
       assert.strictEqual((await opts(diagram)).focus, false, "focus is off by default");
 
@@ -48,9 +51,9 @@ export function viewOptionTests(c: Ctx): Test[] {
 
       // Neither option wrote anything or marked the tab; saving leaves the file as it was.
       assert.notStrictEqual(c.tabDirty(diagram), true, "the tab is not marked unsaved");
-      await vscode.commands.executeCommand("workbench.action.files.save");
-      await new Promise((r) => setTimeout(r, 500));
-      assert.deepStrictEqual(readFileSync(diagram.fsPath), before, "the diagram file is byte for byte the same");
+      assert.strictEqual(readFileSync(diagram.fsPath, "utf8"), before, "nothing was written");
+      await save();
+      assert.strictEqual(readFileSync(diagram.fsPath, "utf8"), before, "the diagram file is byte for byte the same");
     }],
   ];
 }
