@@ -61,7 +61,7 @@ label.props-row.props-check { flex-direction: row; align-items: center; font-siz
 .props-links { list-style: none; margin: 0 0 4px; padding: 0; }
 .props-link { overflow-wrap: anywhere; background: none; border: 0; padding: 2px 0; color: var(--vscode-textLink-foreground); cursor: pointer; font-family: inherit; font-size: inherit; text-align: left; text-decoration: underline; }
 .props-link:focus-visible { outline: 2px solid var(--vscode-focusBorder); outline-offset: 1px; }
-.props-inside { margin: 0 0 4px; }
+.props-inside { margin: 0 0 4px; overflow-wrap: anywhere; }
 .inline-wrap { position: fixed; z-index: 11; box-sizing: border-box; }
 .inline-editor { display: block; width: 100%; box-sizing: border-box; height: 22px; background: var(--vscode-input-background); color: var(--vscode-input-foreground); border: 1px solid var(--vscode-focusBorder, var(--vscode-input-border, currentColor)); padding: 1px 4px; font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); font-weight: bold; }
 .inline-wrap.inline-doc .inline-editor { font-weight: normal; height: auto; resize: both; line-height: 1.3; }
@@ -105,7 +105,7 @@ svg, svg * { -webkit-user-select: none; user-select: none; }
 .diagram .snap-point { fill: var(--vscode-focusBorder, #007acc); fill-opacity: 0.8; }
 
 /* The strip above the canvas: path, Go Up, Open Inside and the unsaved notice (D185). */
-.drill-strip { position: fixed; top: 0; left: 0; right: 0; z-index: 3; box-sizing: border-box; background: var(--vscode-editorWidget-background, var(--vscode-editor-background)); color: var(--vscode-editorWidget-foreground, var(--vscode-editor-foreground)); border-bottom: 1px solid var(--vscode-editorWidget-border, var(--vscode-contrastBorder, var(--vscode-panel-border, transparent))); font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); }
+.drill-strip { position: fixed; top: 0; left: 0; right: 0; z-index: 3; box-sizing: border-box; background: var(--vscode-editorWidget-background, var(--vscode-editor-background)); color: var(--vscode-editorWidget-foreground, var(--vscode-editor-foreground)); border-bottom: 1px solid var(--vscode-editorWidget-border, var(--vscode-contrastBorder, transparent)); font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); }
 .drill-bar { display: flex; align-items: center; gap: 6px; padding: 4px 8px; min-width: 0; }
 .drill-path { flex: 1; min-width: 0; overflow: hidden; }
 .drill-path ol { display: flex; align-items: center; flex-wrap: nowrap; margin: 0; padding: 0; list-style: none; white-space: nowrap; }

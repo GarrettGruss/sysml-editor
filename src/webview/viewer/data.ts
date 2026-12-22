@@ -7,6 +7,8 @@ export interface ManifestDiagram {
   id: string;
   title: string;
   kind: string;
+  /** The editor's name of the kind, for example "Action Flow View". */
+  kindLabel: string;
   root: string;
 }
 
