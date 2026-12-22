@@ -81,7 +81,11 @@ A project SHALL be able to keep a list of its diagrams in `diagrams.toml` at the
 
 #### Scenario: Only some lines
 - **WHEN** an entry asks only for allocation lines and its elements also import each other
-- **THEN** the built diagram shows the allocations and no imports
+- **THEN** the built diagram shows the allocations and no imports, also when the file already had them
+
+#### Scenario: Line that cannot be left out
+- **WHEN** an entry leaves out a kind of line that the view derives from the model, and the diagram draws such lines
+- **THEN** the build and the check warn about them
 
 #### Scenario: Rename
 - **WHEN** a listed element is renamed with the rename tool
@@ -113,6 +117,25 @@ A build SHALL leave a diagram file unchanged when its nodes and lines match the 
 - **WHEN** a step is added to one flow and the list is built
 - **THEN** only the diagrams that show that flow change
 
+### Requirement: A build keeps what the user added
+A build SHALL keep nodes and lines that the entry does not list and SHALL name them, unless the caller asks to remove them. It SHALL remove what no longer exists in the model and lines of a kind that the entry leaves out, and SHALL name everything it removes. It SHALL NOT change the frame, the banner or the style of a diagram, except a layout direction given in the entry.
+
+#### Scenario: Node added by hand
+- **WHEN** a user added a node to a listed diagram and the list is built
+- **THEN** the node is still in its place, and the answer names it as not in the list
+
+#### Scenario: Caller asks to remove
+- **WHEN** the list is built again with the request to remove what is not listed
+- **THEN** the node is gone, and the answer names it
+
+#### Scenario: Element deleted from the model
+- **WHEN** an element shown in a listed diagram was deleted from the model and the list is built
+- **THEN** its node and lines are removed and named, and the other nodes keep their places
+
+#### Scenario: Syntax error in the model
+- **WHEN** a model file has a syntax error and the list is built or checked
+- **THEN** no diagram changes, and the answer names the file
+
 ### Requirement: Build without an editor
 Without a running editor the build SHALL update the nodes and lines of the diagrams, SHALL say how many still need a layout and how to finish, and SHALL exit with an error code. It SHALL NOT start VS Code.
 
@@ -125,6 +148,10 @@ Without a running editor the build SHALL update the nodes and lines of the diagr
 
 #### Scenario: Diagram out of date
 - **WHEN** a listed diagram lacks an element of its entry
+- **THEN** the check fails and names the diagram and the element
+
+#### Scenario: Node that is not listed
+- **WHEN** a listed diagram shows an element that its entry does not list
 - **THEN** the check fails and names the diagram and the element
 
 ### Requirement: Layout groups
