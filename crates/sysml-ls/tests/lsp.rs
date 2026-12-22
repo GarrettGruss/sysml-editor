@@ -944,6 +944,35 @@ fn bundled_project_resolves_without_a_client_folder() {
             .contains("DoDAF"),
         "{h}"
     );
+    // Never listed, opened, renamed or announced as a file of the workspace.
+    let at = |needle: &str| json!({"textDocument": {"uri": uri}, "position": pos_of(text, needle)});
+    assert!(c
+        .try_request("textDocument/prepareRename", at("Capability"))
+        .is_err());
+    let mut p = at("Capability");
+    p["newName"] = json!("Ability");
+    assert!(c.try_request("textDocument/rename", p).is_err());
+    assert!(c
+        .request("textDocument/definition", at("Capability"))
+        .is_null());
+    for (m, p) in [
+        ("model/documents", json!({})),
+        ("model/validate", json!({})),
+        ("workspace/symbol", json!({"query": "Capability"})),
+    ] {
+        let r = c.request(m, p);
+        let files = r["documents"]
+            .as_array()
+            .or(r["files"].as_array())
+            .or(r.as_array());
+        assert!(
+            files.is_some_and(|f| !f.iter().any(|d| {
+                let u = d["uri"].as_str().or(d["location"]["uri"].as_str());
+                u.is_none_or(|u| u.contains("sysml-dependency"))
+            })),
+            "{m}: {r}"
+        );
+    }
     // Not a file of the tree, and no sidecar entry for it.
     assert!(!c.tree().iter().any(|(u, _)| u.contains("sysml-dependency")));
     c.stop();

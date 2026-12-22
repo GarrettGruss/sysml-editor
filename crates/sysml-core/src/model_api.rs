@@ -287,10 +287,21 @@ fn diagnostic(d: &Diagnostic) -> Value {
 /// `model/validate`: the diagnostics of one file (`file` is its key) or of the whole workspace.
 /// Files without problems are left out. Same codes and messages as `sysml validate`.
 pub fn validate(engine: &Engine, uri_of: &dyn Fn(&str) -> String, file: Option<&str>) -> Value {
-    let all = match file {
+    validate_without(engine, uri_of, file, &|_| false)
+}
+
+/// `validate` leaving out the files `hidden` accepts (documents held in memory only).
+pub fn validate_without(
+    engine: &Engine,
+    uri_of: &dyn Fn(&str) -> String,
+    file: Option<&str>,
+    hidden: &dyn Fn(&str) -> bool,
+) -> Value {
+    let mut all = match file {
         Some(f) => engine.diagnostics(&[f.to_string()]),
         None => engine.all_diagnostics(),
     };
+    all.retain(|(k, _)| !hidden(k));
     let (mut errors, mut warnings) = (0, 0);
     let mut files = Vec::new();
     for (k, ds) in &all {
@@ -381,12 +392,28 @@ pub fn documents(
     wanted: Option<&[(String, String)]>,
     library: bool,
 ) -> Value {
+    documents_without(engine, uri_of, wanted, library, &|_| false)
+}
+
+/// `documents` whose list of all files leaves out those `hidden` accepts (documents held in
+/// memory only).
+pub fn documents_without(
+    engine: &Engine,
+    uri_of: &dyn Fn(&str) -> String,
+    wanted: Option<&[(String, String)]>,
+    library: bool,
+    hidden: &dyn Fn(&str) -> bool,
+) -> Value {
     use crate::workspace::Eid;
     let ws = &engine.ws;
     let mut slots: Vec<u32> = Vec::new();
     let mut missing: Vec<String> = Vec::new();
     match wanted {
-        None => slots.extend(ws.workspace_docs().map(|(s, _)| s)),
+        None => slots.extend(
+            ws.workspace_docs()
+                .filter(|(_, d)| !hidden(&d.uri))
+                .map(|(s, _)| s),
+        ),
         Some(w) => {
             for (client, key) in w {
                 // A library document is asked for by its `sysml-library:` URI.
