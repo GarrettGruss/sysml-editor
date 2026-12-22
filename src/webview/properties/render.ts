@@ -36,7 +36,7 @@ export function renderProperties(state: PropertiesState): string {
     out.push(`<ul class="rels" data-testid="props-relationships">`);
     state.relationships.forEach((r, i) => {
       const body = `<span class="rk">${esc(r.kind)}</span> <span class="rl">${esc(r.label)}</span>`;
-      out.push(r.target ? `<li><a href="#" data-nav="${i}">${body}</a></li>` : `<li>${body}</li>`);
+      out.push(r.target || r.place !== undefined ? `<li><a href="#" data-nav="${i}">${body}</a></li>` : `<li>${body}</li>`);
     });
     out.push(`</ul>`);
   }

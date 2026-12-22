@@ -53,6 +53,7 @@ export interface DiagramRenderer {
 }
 
 import { centreOn, findKeyAction, findMatches, findCount, findStatus, stepMatch } from "./find.js";
+import { diagramDescription, diagramName } from "./summary.js";
 import { SEQ_CTX_HEAD, sequenceContext, type SeqContext } from "./sequence-layout.js";
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -3390,7 +3391,7 @@ export class SvgRenderer implements DiagramRenderer {
     }
     // The markers are part of what the editor shows, not of the diagram: only the editor screenshot asks for them.
     if (o.markers) r.content += markerSvg(this.markerSpecs(), 1, palette);
-    return wrapStandalone(r, { palette }).svg;
+    return wrapStandalone(r, { palette }, { title: diagramName(this.vm), desc: diagramDescription(this.vm) }).svg;
   }
 
   /** Round a world coordinate onto the grid (for tests and tooling). */

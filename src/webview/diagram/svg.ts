@@ -995,14 +995,19 @@ export function edgeHandlesSvg(route: readonly Pt[] | undefined, label: Box | un
   return g;
 }
 
-/** A standalone SVG document (export mode adds a background rect and a margin). */
-export function wrapStandalone(r: SvgResult, o: SvgOptions & { palette: Palette }, margin = 24): { svg: string; width: number; height: number } {
+/**
+ * A standalone SVG document (export mode adds a background rect and a margin). `text` names and describes the picture (D202): a `title` and
+ * a `desc` as the first children of a root with the image role are its name and description without any id, so several exported pictures
+ * can be put inline on one page.
+ */
+export function wrapStandalone(r: SvgResult, o: SvgOptions & { palette: Palette }, text?: { title: string; desc: string }, margin = 24): { svg: string; width: number; height: number } {
   const x = r.bounds.x - margin;
   const y = r.bounds.y - margin;
   const w = Math.ceil(r.bounds.w + 2 * margin);
   const h = Math.ceil(r.bounds.h + 2 * margin);
+  const named = text ? `<title>${esc(text.title)}</title><desc>${esc(text.desc)}</desc>` : "";
   const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${f(x)} ${f(y)} ${w} ${h}" font-family="${FONT_FAMILY.replace(/'/g, "&apos;")}">` +
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${f(x)} ${f(y)} ${w} ${h}" font-family="${FONT_FAMILY.replace(/'/g, "&apos;")}"${text ? ` role="img"` : ""}>${named}` +
     `<rect x="${f(x)}" y="${f(y)}" width="${w}" height="${h}" fill="${o.palette.bg}"/>` +
     `<g stroke-width="1" fill="none">${r.content}</g></svg>`;
   return { svg, width: w, height: h };
