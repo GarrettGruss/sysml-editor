@@ -52,7 +52,7 @@ import { referenceKey } from "../shared/reference-key.js";
 import { DiagramState, decideSave, followRename, forceChange, hashViewModel, noteExternalChange, refresh, unforceChange } from "./session.js";
 import { dropEntriesChange, type DiagramChange } from "../model-service/diagram-changes.js";
 import type { DiagramDocument as FileDoc, DiagramDocument as DiagramFile, DiagramProblem, ElementReference } from "../shared/diagram-format.js";
-import { parseDiagram, serializeDiagram } from "../shared/diagram-format.js";
+import { parseDiagram, serializeDiagram, VERSION_2_MESSAGE } from "../shared/diagram-format.js";
 import { baseOf, plannedFollow, structuralChange } from "./planned-change.js";
 import { showError, showInfo, showWarning } from "../ui-messages.js";
 import { runGestureReportingDrops } from "./gesture-drop.js";
@@ -647,8 +647,10 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
 
   private errorBody(doc: SysmlDiagramDocument, nonce: string): string {
     const items = (doc.state.problems ?? []).map((p) => `<li><code>${esc(p.path)}</code> ${esc(p.message)}</li>`).join("");
+    const v2 = (doc.state.problems ?? []).some((p) => p.message === VERSION_2_MESSAGE);
+    const advice = v2 ? "This file uses diagram format version 2, which the editor cannot read yet. The file was not changed. Go back as described below, or open it as text." : "The file was not changed. Fix the problems below, or open it as text.";
     return (
-      `<div class="error-page"><h1>This diagram file cannot be shown</h1><p>The file was not changed. Fix the problems below, or open it as text.</p><ul>${items}</ul>` +
+      `<div class="error-page"><h1>This diagram file cannot be shown</h1><p>${advice}</p><ul>${items}</ul>` +
       `<button id="open-text">Open as text</button></div>` +
       `<script nonce="${nonce}">const vscode = acquireVsCodeApi();document.getElementById("open-text").addEventListener("click", () => vscode.postMessage({ type: "openAsText" }));vscode.postMessage({ type: "ready" });</script>`
     );
@@ -969,7 +971,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         label = edit.part === "banner" ? (edit.text.trim() ? "Set Banner" : "Remove Banner") : edit.text.trim() ? "Set Frame" : "Remove Frame";
         break;
       case "remove": {
-        const ids = Array.isArray(edit.ids) ? edit.ids.filter((i) => typeof i === "string") : [];
+        const ids = Array.isArray(edit.ids) ? edit.ids.filter((i) => typeof i === "string" && i !== doc.state.viewModel?.context?.id) : [];
         const removed = removeItems(cur, ids, doc.state.viewModel);
         next = removed === cur ? undefined : removed;
         label = "Remove from Diagram";
@@ -1517,22 +1519,30 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     if (fresh.length) this.selectIds(doc, [fresh[fresh.length - 1]!]);
   }
 
+  /** The selected ids without a Sequence View's context box: it is the root, selectable but never moved, removed or deleted (#833). */
+  private editableSelection(doc: SysmlDiagramDocument): string[] {
+    const ctx = doc.state.viewModel?.context?.id;
+    return doc.selection.filter((i) => i !== ctx);
+  }
+
   /** "Delete from Model…" on the selected nodes (the command and the context menu). */
   async deleteSelectionFromModel(doc: SysmlDiagramDocument, impact = false): Promise<void> {
-    if (!doc.selection.length) {
-      void showInfo("Select an element in the diagram first.");
+    const ids = this.editableSelection(doc);
+    if (!ids.length) {
+      void showInfo(doc.selection.length ? "The context box is the diagram's root; it cannot be deleted here." : "Select an element in the diagram first.");
       return;
     }
-    await this.onModelIntent(doc, { kind: "deleteFromModel", ids: [...doc.selection], ...(impact ? { impact: true } : {}) });
+    await this.onModelIntent(doc, { kind: "deleteFromModel", ids, ...(impact ? { impact: true } : {}) });
   }
 
   /** "Duplicate" on the selected nodes (the command, the context menu and Ctrl+D). */
   async duplicateSelection(doc: SysmlDiagramDocument): Promise<void> {
-    if (!doc.selection.length) {
-      void showInfo("Select an element in the diagram first.");
+    const ids = this.editableSelection(doc);
+    if (!ids.length) {
+      void showInfo(doc.selection.length ? "The context box is the diagram's root; it cannot be duplicated here." : "Select an element in the diagram first.");
       return;
     }
-    await this.onModelIntent(doc, { kind: "duplicate", ids: [...doc.selection] });
+    await this.onModelIntent(doc, { kind: "duplicate", ids });
   }
 
   // ---- model-aware actions ---------------------------------------------------------------
@@ -1595,7 +1605,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     const index = this.readIndex;
     const opts = this.opts(doc);
     const known = (i: unknown): i is string => typeof i === "string" && cur.nodes.some((n) => n.id === i);
-    const selected = (Array.isArray(ids) ? ids : doc.selection).filter(known);
+    const selected = (Array.isArray(ids) ? ids : this.editableSelection(doc)).filter(known);
     if ((VISIBILITY_COMMANDS as readonly string[]).includes(command)) {
       await visibilityCommand({ ui: this.ui, index, opts, doc: cur, vm: doc.state.viewModel, selected, now: () => this.activeDoc(doc), edit: (d, label) => this.edit(doc, d, label), select: (ids) => this.selectIds(doc, ids) }, command as never, id);
       return;
@@ -2182,7 +2192,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   /** The id names a node or line of the diagram as drawn (cheap: the view model is at hand). */
   private inView(doc: SysmlDiagramDocument, id: string): boolean {
     const vm = doc.state.viewModel;
-    return id.length > 0 && id.length <= 500 && (!vm || vm.nodes.some((n) => n.id === id) || vm.edges.some((e) => e.id === id));
+    return id.length > 0 && id.length <= 500 && (!vm || vm.nodes.some((n) => n.id === id) || vm.edges.some((e) => e.id === id) || vm.context?.id === id);
   }
 
   private post(p: Panel, m: HostToWebview): void {

@@ -377,9 +377,29 @@ mod split_move {
     fn add_after_window_gets_new_id() {
         let (mut t, id) = start();
         step(&mut t, &[("a", A_CUT)], 110);
-        step(&mut t, &[("b", B_WHEEL)], 113);
+        step(
+            &mut t,
+            &[("b", B_WHEEL)],
+            110 + super::super::live::PENDING_WINDOW_SECS,
+        );
         assert_ne!(named(&t, "b", B_WHEEL, "Wheel"), id);
         assert!(t.sidecar().tombstones.contains_key(&id));
+    }
+
+    /// The second file's event can come seconds late; a look-alike added that late under the same
+    /// owner with another name is a new element, not a rename.
+    #[test]
+    fn late_move_keeps_id_and_late_look_alike_does_not() {
+        let (mut t, id) = start();
+        step(&mut t, &[("a", A_CUT)], 110);
+        step(&mut t, &[("b", B_WHEEL)], 118);
+        assert_eq!(named(&t, "b", B_WHEEL, "Wheel"), id);
+
+        let (mut t, id) = start();
+        let other = "package A { part def Keep; part def Tyre { attribute r : Real; } }";
+        step(&mut t, &[("a", A_CUT)], 110);
+        step(&mut t, &[("a", other)], 118);
+        assert_ne!(named(&t, "a", other, "Tyre"), id);
     }
 
     #[test]

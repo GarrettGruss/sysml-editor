@@ -32,7 +32,7 @@ pub const KINDS: [&str; 6] = [
     "sequence",
 ];
 /// The kinds of line of the view model that `lines` can name.
-pub const LINE_KINDS: [&str; 20] = [
+pub const LINE_KINDS: [&str; 22] = [
     "allocation",
     "association",
     "binding",
@@ -45,6 +45,7 @@ pub const LINE_KINDS: [&str; 20] = [
     "include",
     "interface",
     "message",
+    "portion",
     "redefinition",
     "satisfy",
     "specialization",
@@ -52,6 +53,7 @@ pub const LINE_KINDS: [&str; 20] = [
     "succession",
     "transition",
     "typing",
+    "variant",
     "verify",
 ];
 pub const DIRECTIONS: [&str; 4] = ["down", "right", "left", "up"];

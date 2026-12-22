@@ -46,6 +46,10 @@ package SysMLEditorComponents {
         bind toWorkspaceEngine = sourceFormatter.toWorkspaceEngine;
         interface syntaxTreeParserToLexer : SyntaxTreeParserToLexer
             connect syntaxTreeParser.toLexer to lexer.fromSyntaxTreeParser;
+        interface sourceFormatterToSyntaxTreeParser : SourceFormatterToSyntaxTreeParser
+            connect sourceFormatter.toSyntaxTreeParser to syntaxTreeParser.fromSourceFormatter;
+        interface sourceFormatterToLexer : SourceFormatterToLexer
+            connect sourceFormatter.toLexer to lexer.fromSourceFormatter;
     }
     #System part def ModelIndex {
         doc /* Name resolution, the element graph, queries, validation rules and navigation helpers.

@@ -3,14 +3,19 @@
 //! sidecar entries of those files, so a rename keeps its ID, and an element removed from one file
 //! and added to another in the same batch keeps it (move, by content hash).
 
-use super::reconcile::{reconcile, FileInput};
+use super::reconcile::{reconcile_live, FileInput};
 use super::sidecar::{Sidecar, Tombstone, TOMBSTONE_TTL_SECS};
 use crate::model::ElementTree;
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 /// How long a removed element stays a pending tombstone: an element added in a later revision
 /// within the window can still match it (a cross-file move whose two writes land in two revisions).
-pub const PENDING_WINDOW_SECS: u64 = 2;
+/// It is measured when the server handles the change, so it must also cover file events that come
+/// late on a busy machine and a user who saves the second file some seconds after the first.
+pub const PENDING_WINDOW_SECS: u64 = 10;
+/// How long a removed element can still be matched as a rename (same owner and content, another
+/// name). Shorter than the window: later, a look-alike added under the same owner is a new element.
+pub const RENAME_WINDOW_SECS: u64 = 2;
 /// Bound on pending tombstones; beyond it the oldest are committed at once.
 pub const MAX_PENDING: usize = 10_000;
 
@@ -160,8 +165,12 @@ impl IdTable {
             }
         }
         // Pending tombstones are match candidates too (a move split over two revisions).
+        let mut no_rename: HashSet<String> = HashSet::new();
         for (id, t) in &self.pending {
             prev.elements.insert(id.clone(), t.entry.clone());
+            if now.saturating_sub(t.deleted_at) > RENAME_WINDOW_SECS {
+                no_rename.insert(id.clone());
+            }
         }
         let inputs: Vec<FileInput> = todo
             .iter()
@@ -171,7 +180,7 @@ impl IdTable {
                 source: f.source,
             })
             .collect();
-        let r = reconcile(&prev, &inputs, now)?;
+        let r = reconcile_live(&prev, &inputs, now, &no_rename)?;
         for rel in &rels {
             for id in self.rel_ids.remove(*rel).into_iter().flatten() {
                 self.sidecar.elements.remove(&id);

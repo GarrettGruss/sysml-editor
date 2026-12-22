@@ -125,10 +125,12 @@ function derivedEdges(ctx: ToolContext, doc: DiagramDocument, sourceOf: SourceMa
 }
 
 /** The crossings of the saved routes, for a diagram the editor has not measured (closed, or not drawn yet). Always a count (#759). */
-export function savedCrossings(doc: DiagramDocument): { count: number; lines: { a: string; b: string; aId: string; bId: string }[]; measuredWhileOpen: false; source: "saved routes" } {
+export function savedCrossings(doc: DiagramDocument, lineIds?: readonly string[]): { count: number; lines: { a: string; b: string; aId: string; bId: string }[]; measuredWhileOpen: false; source: "saved routes" } {
   const routes = new Map<string, { x: number; y: number }[]>();
   for (const e of doc.edges) if (e.points && e.points.length >= 2) routes.set(e.id, e.points.map((p) => ({ x: p.x, y: p.y })));
-  for (const [id, l] of Object.entries(doc.derivedEdges ?? {})) if (l.points && l.points.length >= 2) routes.set(id, l.points.map((p) => ({ x: p.x, y: p.y })));
+  // A saved route of a line the model no longer derives is not drawn, so it crosses nothing.
+  const live = lineIds && new Set(lineIds);
+  for (const [id, l] of Object.entries(doc.derivedEdges ?? {})) if ((!live || live.has(id)) && l.points && l.points.length >= 2) routes.set(id, l.points.map((p) => ({ x: p.x, y: p.y })));
   const found = findCrossings(routes);
   return { count: found.length, lines: found.slice(0, 200).map((c) => ({ a: c.under, b: c.over, aId: c.under, bId: c.over })), measuredWhileOpen: false, source: "saved routes" };
 }
@@ -143,7 +145,7 @@ function reportedCrossings(doc: DiagramDocument, lineIds: readonly string[]): Re
   if (routed === 0 && lineIds.length)
     return { count: null, measured: false, lines: [], measuredWhileOpen: false, source: "saved routes", note: "not measured: the diagram stores no route for its lines. Open it in the editor to measure its crossings." };
   return {
-    ...savedCrossings(doc),
+    ...savedCrossings(doc, lineIds),
     ...(routed < lineIds.length ? { note: `partly measured: only ${routed} of ${lineIds.length} lines have a stored route, and the count covers those alone. Open the diagram in the editor to measure all its crossings.` } : {}),
   };
 }
@@ -726,7 +728,7 @@ const getEditorContext: ToolDefinition = {
 const diagramCheck: ToolDefinition = {
   name: "sysml_diagram_check",
   description:
-    "Check diagram files (.sysmld) against the model, as `sysml diagram check` does. Errors: diagram-unreadable (not valid JSON or an unsupported version), unknown-element (a node or edge refers to an element that no longer exists), edge-missing-end. " +
+    "Check diagram files (.sysmld) against the model, as `sysml diagram check` does. Errors: diagram-unreadable (not valid JSON, an unsupported version, or a version 2 file written by `sysml diagram migrate`, which the editor cannot open yet: the message says how to get back to version 1), unknown-element (a node or edge refers to an element that no longer exists), edge-missing-end. " +
     "Warnings: stale-route (a saved route no longer joins its end boxes), edge-crossings and node-overlap (measured from the saved positions and routes, so they can differ slightly from the editor's drawing), unresolved-pin, unresolved-derived-edge. " +
     "`paths` are workspace-relative .sysmld files (default: every diagram). Returns JSON: files, summary { errors, warnings }, ok (false on errors, or on warnings with `strict`) and diagnostics [{ file, range, severity, code, message }]. Read-only.",
   inputSchema: {
