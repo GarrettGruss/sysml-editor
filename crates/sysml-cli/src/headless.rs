@@ -187,12 +187,33 @@ pub fn load_with(
     write: bool,
     basis: Option<Sidecar>,
 ) -> Result<Headless, String> {
+    load_texts(ws, fresh, write, basis, &[])
+}
+
+/// [`load_with`] where `texts` (path and text, from a live server) replace the files on disk and
+/// add the documents that exist only in the editor.
+pub fn load_texts(
+    ws: &Path,
+    fresh: bool,
+    write: bool,
+    basis: Option<Sidecar>,
+    texts: &[(PathBuf, String)],
+) -> Result<Headless, String> {
     let root = canon(ws).map_err(|e| format!("{}: {e}", ws.display()))?;
-    let paths = model_files(&root)?;
+    let mut paths = model_files(&root)?;
+    for (p, _) in texts {
+        let ext = p.extension().and_then(|e| e.to_str()).unwrap_or("");
+        if p.starts_with(&root) && matches!(ext, "sysml" | "kerml") && !paths.contains(p) {
+            paths.push(p.clone());
+        }
+    }
     let mut files = Vec::new();
     let mut trees = Vec::new();
     for p in &paths {
-        let text = std::fs::read_to_string(p).map_err(|e| format!("{}: {e}", p.display()))?;
+        let text = match texts.iter().find(|(t, _)| t == p) {
+            Some((_, t)) => t.clone(),
+            None => std::fs::read_to_string(p).map_err(|e| format!("{}: {e}", p.display()))?,
+        };
         let dialect = Dialect::from_extension(p.extension().and_then(|e| e.to_str()).unwrap_or(""));
         trees.push(ElementTree::build(&parse_with(&text, dialect).cst));
         files.push(SourceFile {

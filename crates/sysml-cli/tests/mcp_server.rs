@@ -803,3 +803,37 @@ fn diagrams_build_through_a_server_without_an_editor_writes_the_files_and_exits_
     assert!(ed.reverse_seen.lock().unwrap().is_empty());
     ed.stop();
 }
+
+fn cli_read(ws: &Ws, args: &[&str]) -> (i32, Value) {
+    let out = Command::new(env!("CARGO_BIN_EXE_sysml"))
+        .args(args)
+        .args(["--format", "json", "--workspace", ws.path()])
+        .env_remove("SYSML_SERVER_PID")
+        .output()
+        .unwrap();
+    (
+        out.status.code().unwrap(),
+        serde_json::from_slice(&out.stdout).unwrap_or(Value::Null),
+    )
+}
+
+#[test]
+fn query_and_validate_see_the_unsaved_buffer_of_a_real_server() {
+    let ws = Ws::new("readlive");
+    let unsaved = "package P {\n    part def A;\n    part def Unsaved;\n    part def B {\n}\n";
+    let ed = Editor::start(&ws, true, Some(unsaved));
+    wait_record(&ws.0, ed.pid());
+    let (c, v) = cli_read(&ws, &["query", "--name", "Unsaved"]);
+    assert_eq!(c, 0, "{v}");
+    assert_eq!(
+        v["data"]["matches"][0]["qualifiedName"], "P::Unsaved",
+        "{v}"
+    );
+    let (c, v) = cli_read(&ws, &["validate"]);
+    assert_eq!(c, 1, "{v}");
+    assert!(v["diagnostics"].to_string().contains("syntax-error"), "{v}");
+    assert_eq!(std::fs::read_to_string(ws.0.join("a.sysml")).unwrap(), SRC);
+    let (c, v) = cli_read(&ws, &["query", "--name", "A", "--pid", "999999999"]);
+    assert_eq!(c, 4, "{v}");
+    drop(ed);
+}

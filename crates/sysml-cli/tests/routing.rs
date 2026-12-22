@@ -153,6 +153,11 @@ fn serve_with(
                             r["plan"] = plan.clone().unwrap_or(Value::Null);
                         }
                         r
+                    } else if m["method"] == "model/documents" {
+                        let _ = tx.send(m["params"].clone());
+                        let dir = m["params"]["folder"].as_str().unwrap().to_string();
+                        json!({"documents": [{"uri": file_uri(&std::path::Path::new(&dir).join("m.sysml")),
+                            "text": "package P {\n  part def Vehicle;\n  part def Unsaved;\n  part def A {\n}\n"}]})
                     } else {
                         json!({"capabilities": {}})
                     };
@@ -358,4 +363,59 @@ fn a_pipe_served_by_another_process_is_not_used() {
     assert_eq!(c, 0, "{v}");
     assert_ne!(v["data"]["via"], "server", "{v}");
     assert!(ws.model().contains("Car"));
+}
+
+#[test]
+fn query_and_validate_ask_the_live_server_for_unsaved_text() {
+    let ws = Ws::new("readlive");
+    let sock = ws.sock("s");
+    let rx = serve(&sock);
+    record(&ws, std::process::id(), sock.to_str().unwrap());
+    let (c, v) = ws.run(&["query", "--name", "Unsaved"]);
+    assert_eq!(c, 0, "{v}");
+    assert_eq!(v["data"]["matches"][0]["qualifiedName"], "P::Unsaved");
+    assert!(rx.recv().unwrap()["folder"].is_string());
+    let (c, v) = ws.run(&["validate"]);
+    assert_eq!(c, 1, "{v}");
+    assert!(v["diagnostics"].to_string().contains("syntax-error"), "{v}");
+    // Disk holds neither the element nor an id sidecar written by the query.
+    assert_eq!(ws.model(), MODEL);
+    assert!(!ws.0.join(".sysml/ids.json").exists());
+}
+
+#[test]
+fn query_and_validate_without_a_server_read_the_disk() {
+    let ws = Ws::new("readdisk");
+    let (c, v) = ws.run(&["query", "--name", "Unsaved"]);
+    assert_eq!(
+        (c, v["data"]["matches"].as_array().map(Vec::len)),
+        (0, Some(0))
+    );
+    assert_eq!(ws.run(&["validate"]).0, 0);
+}
+
+#[test]
+fn query_and_validate_follow_pid_and_exit_4() {
+    let ws = Ws::new("readpid");
+    let (c, v) = ws.run(&["query", "--name", "*", "--pid", "999999999"]);
+    assert_eq!(c, 4, "{v}");
+    assert_eq!(ws.run(&["validate", "--pid", "999999999"]).0, 4);
+    let sock = ws.sock("s");
+    std::mem::forget(serve(&sock));
+    record(&ws, std::process::id(), sock.to_str().unwrap());
+    assert_eq!(ws.run(&["query", "--name", "*", "--pid", "999999999"]).0, 4);
+}
+
+#[cfg_attr(windows, ignore)]
+#[test]
+fn query_with_two_servers_and_no_choice_exits_4() {
+    let (ws, mut child, other) = two_servers("readtwo");
+    let (c, v) = ws.run(&["query", "--name", "*"]);
+    let pid = other.to_string();
+    let (c2, _) = ws.run(&["query", "--name", "Unsaved", "--prefer-dev"]);
+    let (c3, v3) = ws.run(&["validate", "--pid", &pid]);
+    let _ = child.kill();
+    assert_eq!(c, 4, "{v}");
+    assert_eq!(c2, 0);
+    assert_eq!(c3, 1, "{v3}");
 }

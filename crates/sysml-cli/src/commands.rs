@@ -75,8 +75,9 @@ pub fn run(cli: &Cli) -> i32 {
             fail_on,
             rule,
             max_diagnostics,
+            server,
             ..
-        } => validate(&ws, &rebase(paths), *fail_on, rule, *max_diagnostics),
+        } => validate(&ws, &rebase(paths), *fail_on, rule, *max_diagnostics, server),
         Command::Check {
             files,
             dodaf,
@@ -192,6 +193,7 @@ pub fn run(cli: &Cli) -> i32 {
             id,
             qualified_name,
             limit,
+            server,
             ..
         } => crate::query_cmd::run(
             &ws,
@@ -200,6 +202,7 @@ pub fn run(cli: &Cli) -> i32 {
             id.as_deref(),
             qualified_name.as_deref(),
             *limit,
+            server,
         ),
         other => crate::verbs::run(&ws, other).unwrap_or_else(|| Outcome {
             exit: EXIT_IO,
@@ -551,20 +554,44 @@ fn validate(
     fail_on: FailOn,
     rules: &[String],
     max: Option<usize>,
+    sel: &crate::args::ServerSel,
 ) -> Outcome {
     use sysml_core::model::ElementTree;
     use sysml_core::validate::{validate_document, Severity as Sev};
     use sysml_core::workspace::Workspace;
-    let list = match expand(ws, paths) {
+    // With a live server the unsaved text of its documents is validated instead of the disk.
+    let live = match crate::verbs::live_documents(ws, sel) {
+        Ok(l) => l.unwrap_or_default(),
+        Err(o) => return o,
+    };
+    let mut list = match expand(ws, paths) {
         Ok(l) => l,
         Err(e) => return io_error(e.to_string()),
     };
+    if paths.is_empty() {
+        let root = std::fs::canonicalize(ws).unwrap_or_else(|_| ws.to_path_buf());
+        for (p, _) in &live {
+            let ext = p.extension().and_then(|e| e.to_str()).unwrap_or("");
+            if matches!(ext, "sysml" | "kerml")
+                && (p.starts_with(ws) || p.starts_with(&root))
+                && !list.contains(p)
+            {
+                list.push(p.clone());
+            }
+        }
+    }
     let mut world = Workspace::with_embedded_library();
     let mut docs = Vec::new();
     for f in &list {
-        let text = match std::fs::read_to_string(f) {
-            Ok(t) => t,
-            Err(e) => return io_error(format!("{}: {e}", f.display())),
+        let held = live
+            .iter()
+            .find(|(p, _)| p == f || std::fs::canonicalize(f).is_ok_and(|c| *p == c));
+        let text = match held {
+            Some((_, t)) => t.clone(),
+            None => match std::fs::read_to_string(f) {
+                Ok(t) => t,
+                Err(e) => return io_error(format!("{}: {e}", f.display())),
+            },
         };
         let dialect = sysml_core::parser::Dialect::from_extension(
             f.extension().and_then(|e| e.to_str()).unwrap_or(""),

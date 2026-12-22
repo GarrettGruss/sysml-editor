@@ -41,8 +41,18 @@ pub fn run(
     id: Option<&str>,
     qn: Option<&str>,
     limit: usize,
+    sel: &crate::args::ServerSel,
 ) -> Outcome {
-    let h = match headless::load(ws, false, true) {
+    // With a live server the unsaved text counts and nothing is written to disk.
+    let live = match crate::verbs::live_documents(ws, sel) {
+        Ok(l) => l,
+        Err(o) => return o,
+    };
+    let loaded = match &live {
+        Some(texts) => headless::load_texts(ws, false, false, None, texts),
+        None => headless::load(ws, false, true),
+    };
+    let h = match loaded {
         Ok(h) => h,
         Err(e) => {
             return Outcome {

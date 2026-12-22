@@ -284,6 +284,42 @@ pub(crate) fn call_once(
     Ok((reply, plan))
 }
 
+/// The texts of the workspace documents the live server holds (`model/documents`), unsaved
+/// buffers included, as path and text, for `sysml query` and `sysml validate`.
+pub(crate) fn documents_once(
+    rec: &discovery::Record,
+    ws: &Path,
+    folder: &Path,
+) -> Result<Vec<(PathBuf, String)>, CallError> {
+    let mut link = Link::open(rec, ws).map_err(|e| {
+        CallError::Unreachable(format!(
+            "SysML server (pid {}) not reachable from the CLI: {e}",
+            rec.pid
+        ))
+    })?;
+    let r = link
+        .request_typed("model/documents", json!({ "folder": folder_arg(folder) }))
+        .map_err(|e| match e {
+            LinkError::Lost(m) => CallError::Unreachable(m),
+            LinkError::Rpc {
+                code: -32602,
+                message,
+            } => CallError::InvalidInput(message),
+            LinkError::Rpc { message, .. } => CallError::Server(message),
+        })?;
+    Ok(r["documents"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|d| {
+            Some((
+                crate::headless::path_of(d["uri"].as_str()?),
+                d["text"].as_str()?.to_string(),
+            ))
+        })
+        .collect())
+}
+
 /// One `sysml/applyOps` call to the workspace server `rec`: the operations run as one transaction
 /// on the server's model and are applied once (by the editor, else to disk).
 pub(crate) fn apply_ops_once(

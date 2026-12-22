@@ -114,6 +114,23 @@ pub(crate) fn pick_server(
     }
 }
 
+/// The documents of the live server for a read command (`query`, `validate`): `Ok(None)` with no
+/// server (read the disk), the exit-4 outcome when several match or the server cannot be reached.
+pub(crate) fn live_documents(
+    ws: &Path,
+    sel: &ServerSel,
+) -> Result<Option<Vec<(PathBuf, String)>>, Outcome> {
+    let Some((rec, root)) = pick_server(ws, sel)? else {
+        return Ok(None);
+    };
+    match mcp::documents_once(&rec, &root, ws) {
+        Ok(d) => Ok(Some(d)),
+        Err(CallError::Unreachable(m) | CallError::OutcomeUnknown(m)) => Err(fail(EXIT_SERVER, m)),
+        Err(CallError::InvalidInput(m)) => Err(fail(EXIT_USAGE, m)),
+        Err(CallError::Server(m)) => Err(refused(m)),
+    }
+}
+
 fn via_server(
     ws: &Path,
     sel: &ServerSel,
