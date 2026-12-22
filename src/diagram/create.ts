@@ -72,12 +72,11 @@ export function rootProblem(kind: DiagramKind, element: Element): string | undef
   return undefined;
 }
 
-/** Behaviour views: the root and what it owns, recursively, as nested nodes, then the successions, flows, transitions or messages. */
 /**
  * The steps the part usages owned by `owner` perform, at any depth of part usages: they belong to the flow of the action (#1009).
  * A part the owner does not own is not looked at, so its steps stay outside the root (#975). The twin of `performed_steps` in the Rust core.
  */
-export function performedSteps(owner: Element, depth = 0): Element[] {
+export function performedSteps(owner: Pick<Element, "members">, depth = 0): Element[] {
   const out: Element[] = [];
   if (depth > 8) return out;
   for (const m of owner.members) {
@@ -87,6 +86,7 @@ export function performedSteps(owner: Element, depth = 0): Element[] {
   return out;
 }
 
+/** Behaviour views: the root and what it owns, recursively, as nested nodes, then the successions, flows, transitions or messages. */
 function createBehavior(doc0: DiagramDocument, index: ModelReader, root: Element, kind: DiagramKind, sourceOf: SourceMapper, inherited: Inherited = NOTHING_INHERITED): DiagramDocument {
   let doc = doc0;
   const rootId = doc.nodes[0]!.id;
@@ -94,12 +94,14 @@ function createBehavior(doc0: DiagramDocument, index: ModelReader, root: Element
   const shown = (m: Element) => (kind === "stateTransition" ? isStateNode(m) : isActionNode(m));
   const addTree = (el: Element, id: string, depth: number): void => {
     containers.push(el);
-    const inheritedHere = el === root ? inherited.members.filter(shown) : [];
-    const performed = kind === "actionFlow" ? performedSteps(el) : [];
+    const stepsOf = (e: Pick<Element, "members">) => (kind === "actionFlow" ? performedSteps(e) : []);
+    // The part usages a root inherits perform its steps too.
+    const inheritedHere = el === root ? [...inherited.members.filter(shown), ...stepsOf(inherited)] : [];
+    const performed = stepsOf(el);
     for (const m of [...el.members.filter(shown), ...performed, ...inheritedHere]) {
       const r = addElement(doc, index, m, id, { sourceOf });
       doc = r.doc;
-      if (r.id && depth < 8 && m.members.some(shown)) addTree(m, r.id, depth + 1);
+      if (r.id && depth < 8 && (m.members.some(shown) || stepsOf(m).length)) addTree(m, r.id, depth + 1);
       else if (r.id) containers.push(m);
     }
     for (const v of syntheticMembers(index, el).filter((x) => isVirtualKind(x.kind))) doc = addElement(doc, index, v, id, { sourceOf }).doc;

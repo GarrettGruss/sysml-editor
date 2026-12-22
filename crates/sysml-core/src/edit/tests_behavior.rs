@@ -450,6 +450,24 @@ fn connected_node_and_reconnect() {
     assert!(moved.contains("first a then c;"), "{moved}");
 }
 
+/// The ends of a succession flow move as those of a flow do, also onto a step that a part in the action performs (#1009).
+#[test]
+fn reconnect_a_succession_flow() {
+    let src = "package P { item def I; part def U; action def A { action a; action b; part u : U { perform action c; } succession flow s of I from a to b; } }";
+    let to = |end: &str, qn: &str| {
+        text_after(src, |p| Op::Reconnect {
+            id: id_of(p, "P::A::s"),
+            end: end.into(),
+            node: el(p, qn),
+        })
+        .unwrap()
+    };
+    let t = to("target", "P::A::u::c");
+    assert!(t.contains("succession flow s of I from a to u.c;"), "{t}");
+    let t = to("source", "P::A::u::c");
+    assert!(t.contains("succession flow s of I from u.c to b;"), "{t}");
+}
+
 #[test]
 fn free_node_name_and_queries() {
     let p = project(&[("a.sysml", "package P { action def A { action fork1; } }")]);

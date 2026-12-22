@@ -3375,7 +3375,10 @@ fn create_behavior(
             let a = add_element(ctx, r, uri, doc, N::El(m), Some(id), None)?;
             *doc = a.doc;
             if let Some(mid) = a.id {
-                if depth < 8 && bm::members_of(p, m).into_iter().any(shown) {
+                if depth < 8
+                    && (bm::members_of(p, m).into_iter().any(shown)
+                        || (kind == "actionFlow" && !performed_steps(ctx, m, 0).is_empty()))
+                {
                     add_tree(
                         ctx,
                         r,

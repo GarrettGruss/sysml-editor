@@ -28,7 +28,7 @@ import { markerAt, markerRect, markerSvg, pinShift, type MarkerSpec } from "./ma
 import { labelHit, layoutAt, moveBox, resizeBox, toggleWrap, type LabelLayout } from "./labels.js";
 import { addBend, adjustRoute, staleRoute, moveEndToSnap, dragBend, dragSegment, isHorizontal, routeHandleAt, keepSnapPoints, segmentAt, snapRouteEnds } from "./route-edit.js";
 import { clean, pickEdge, routeFits, type Side } from "./routing.js";
-import { afterIndexOf, landingIndex, lifelineHandle, messageRowYs, ordinalOf, defaultNodeSize, handleOwner, endProblem, ghostRoute, ghostSvg, handleBoxesOf, handleKey, handleKeyActs, handleRelation, handleSides, hasHandles, inHandleZone, nearestLifeline, pickerKey, sideAt, successorPlacement } from "./connect.js";
+import { afterIndexOf, landingIndex, lifelineHandle, messageRowYs, ordinalOf, defaultNodeSize, handleOwner, endProblem, ghostRoute, ghostSvg, handleBoxesOf, handleKey, handleKeyActs, handleRelation, handleSides, hasHandles, inHandleZone, lineRelation, nearestLifeline, pickerKey, sideAt, successorPlacement } from "./connect.js";
 import { handlePickerItems, quickBarItems, type PaletteItem } from "../../diagram/palette.js";
 import { buildScene } from "./scene.js";
 import { looksLikeShorthand, parseShorthand } from "../../shared/shorthand-parse.js";
@@ -2063,7 +2063,7 @@ export class SvgRenderer implements DiagramRenderer {
       const here = end === "source" ? e.source : e.target, other = end === "source" ? e.target : e.source;
       m.list = order.filter((x) => vm.nodes.some((n) => n.id === x) && x !== here && (x !== other || e.style === "transition"));
       const at = end === "source" ? pts[0]! : pts[pts.length - 1]!;
-      this.cg = { kind: "reconnect", source: other, relation: e.style as ConnGesture["relation"], edge: id, end, at, start: at, down: false, moved: true, sticky: false };
+      this.cg = { kind: "reconnect", source: other, relation: lineRelation(e.style), edge: id, end, at, start: at, down: false, moved: true, sticky: false };
     } else if (kind === "nestInto") {
       const fb = this.nestChoices(id);
       if (!it || !fb) return refuse();
@@ -2852,7 +2852,7 @@ export class SvgRenderer implements DiagramRenderer {
   private startReconnect(id: string, end: "source" | "target", p: Pt): void {
     const e = this.vm?.edges.find((x) => x.id === id);
     if (!e) return;
-    this.cg = { kind: "reconnect", source: end === "source" ? e.target : e.source, relation: e.style as ConnGesture["relation"], edge: id, end, at: p, start: p, down: true, moved: false, sticky: false };
+    this.cg = { kind: "reconnect", source: end === "source" ? e.target : e.source, relation: lineRelation(e.style), edge: id, end, at: p, start: p, down: true, moved: false, sticky: false };
     this.moveConnect(p, false);
   }
 

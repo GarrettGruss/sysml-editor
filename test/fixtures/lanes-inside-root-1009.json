@@ -312,5 +312,224 @@
       "linesNotDrawn": 0,
       "notPlaced": 0
     }
+  },
+  {
+    "name": "inherited part usages of the root",
+    "model": "package P {\n    item def Click; item def Answer; action def Save { in x : Click; out y : Answer; } part def User; part def Host; attribute def Flag;\n    action def Base { part user : User { perform action press; } part host : Host { perform action save; } first user.press then host.save; }\n    action def Sub :> Base { action more; first start then more; }\n}\n",
+    "root": "P::Sub",
+    "expect": {
+      "nodes": [
+        "P::Sub < -",
+        "P::Sub::more < P::Sub",
+        "start < P::Sub"
+      ],
+      "edges": [
+        "start > P::Sub::more succession"
+      ],
+      "lanes": [],
+      "linesNotDrawn": 0,
+      "notPlaced": 0
+    }
+  },
+  {
+    "name": "a part usage redefined in a specialized root",
+    "model": "package P {\n    item def Click; item def Answer; action def Save { in x : Click; out y : Answer; } part def User; part def Host; attribute def Flag;\n    action def Base { part user : User { perform action press; } part host : Host { perform action save; } first user.press then host.save; }\n    action def Sub :> Base { part :>> user { perform action look; } part b :>> host { perform action keep; } first user.look then b.keep; first b.keep then done; }\n}\n",
+    "root": "P::Sub",
+    "expect": {
+      "nodes": [
+        "P::Sub < -",
+        "P::Sub::b::keep < P::Sub",
+        "P::Sub::user::look < P::Sub",
+        "done < P::Sub"
+      ],
+      "edges": [
+        "P::Sub::b::keep > done succession",
+        "P::Sub::user::look > P::Sub::b::keep succession"
+      ],
+      "lanes": [
+        {
+          "actions": [
+            "P::Sub::user::look"
+          ],
+          "performer": "P::Sub::user"
+        },
+        {
+          "actions": [
+            "P::Sub::b::keep"
+          ],
+          "performer": "P::Sub::b"
+        }
+      ],
+      "linesNotDrawn": 0,
+      "notPlaced": 0
+    }
+  },
+  {
+    "name": "a ref part and an item perform",
+    "model": "package P {\n    item def Click; item def Answer; action def Save { in x : Click; out y : Answer; } part def User; part def Host; attribute def Flag;\n    action def R { ref part user : User { perform action press; } item host { perform action save; } first user.press then host.save; }\n}\n",
+    "root": "P::R",
+    "expect": {
+      "nodes": [
+        "P::R < -",
+        "P::R::host::save < P::R",
+        "P::R::user::press < P::R"
+      ],
+      "edges": [
+        "P::R::user::press > P::R::host::save succession"
+      ],
+      "lanes": [
+        {
+          "actions": [
+            "P::R::user::press"
+          ],
+          "performer": "P::R::user"
+        },
+        {
+          "actions": [
+            "P::R::host::save"
+          ],
+          "performer": "P::R::host"
+        }
+      ],
+      "linesNotDrawn": 0,
+      "notPlaced": 0
+    }
+  },
+  {
+    "name": "steps of a nested action with performers",
+    "model": "package P {\n    item def Click; item def Answer; action def Save { in x : Click; out y : Answer; } part def User; part def Host; attribute def Flag;\n    action def N { part user : User { perform action press; } action sub { part a : User { perform action x; } part b : Host { perform action y; } first a.x then b.y; } first user.press then sub; }\n}\n",
+    "root": "P::N",
+    "expect": {
+      "nodes": [
+        "P::N < -",
+        "P::N::sub < P::N",
+        "P::N::sub::a::x < P::N::sub",
+        "P::N::sub::b::y < P::N::sub",
+        "P::N::user::press < P::N"
+      ],
+      "edges": [
+        "P::N::sub::a::x > P::N::sub::b::y succession",
+        "P::N::user::press > P::N::sub succession"
+      ],
+      "lanes": [],
+      "linesNotDrawn": 0,
+      "notPlaced": 0
+    }
+  },
+  {
+    "name": "a step whose definition has performers",
+    "model": "package P {\n    item def Click; item def Answer; action def Save { in x : Click; out y : Answer; } part def User; part def Host; attribute def Flag;\n    action def Inner { part a : User { perform action x; } part b : Host { perform action y; } first a.x then b.y; }\n    action def D { action one : Inner; part user : User { perform action two : Inner; } first one then user.two; }\n}\n",
+    "root": "P::D",
+    "expect": {
+      "nodes": [
+        "P::D < -",
+        "P::D::one < P::D",
+        "P::D::user::two < P::D"
+      ],
+      "edges": [
+        "P::D::one > P::D::user::two succession"
+      ],
+      "lanes": [],
+      "linesNotDrawn": 0,
+      "notPlaced": 0
+    }
+  },
+  {
+    "name": "a performed step that holds performers",
+    "model": "package P {\n    item def Click; item def Answer; action def Save { in x : Click; out y : Answer; } part def User; part def Host; attribute def Flag;\n    action def C2 { part user : User { perform action press { part finger : Host { perform action p1; } } } part host : Host { perform action save; } first user.press then host.save; }\n}\n",
+    "root": "P::C2",
+    "expect": {
+      "nodes": [
+        "P::C2 < -",
+        "P::C2::host::save < P::C2",
+        "P::C2::user::press < P::C2",
+        "P::C2::user::press::finger::p1 < P::C2::user::press"
+      ],
+      "edges": [
+        "P::C2::user::press > P::C2::host::save succession"
+      ],
+      "lanes": [],
+      "linesNotDrawn": 0,
+      "notPlaced": 0
+    }
+  },
+  {
+    "name": "a root that is an action usage",
+    "model": "package P {\n    item def Click; item def Answer; action def Save { in x : Click; out y : Answer; } part def User; part def Host; attribute def Flag;\n    action def T { part user : User { perform action press; } } part sys { action u : T { part host : Host { perform action save; } part other : User { perform action see; } flow of Click from host.save to other.see; } }\n}\n",
+    "root": "P::sys::u",
+    "expect": {
+      "nodes": [
+        "P::sys::u < -",
+        "P::sys::u::host::save < P::sys::u",
+        "P::sys::u::other::see < P::sys::u"
+      ],
+      "edges": [
+        "P::sys::u::host::save > P::sys::u::other::see flow"
+      ],
+      "lanes": [
+        {
+          "actions": [
+            "P::sys::u::host::save"
+          ],
+          "performer": "P::sys::u::host"
+        },
+        {
+          "actions": [
+            "P::sys::u::other::see"
+          ],
+          "performer": "P::sys::u::other"
+        }
+      ],
+      "linesNotDrawn": 0,
+      "notPlaced": 0
+    }
+  },
+  {
+    "name": "steps of the definitions of the parts",
+    "model": "package P {\n    item def Click; item def Answer; action def Save { in x : Click; out y : Answer; } part def User; part def Host; attribute def Flag;\n    part def H { perform action save; } part def U { perform action press; } action def I { part user : U; part host : H; first start then user.press; first user.press then host.save; flow of Click from user.press to host.save; }\n}\n",
+    "root": "P::I",
+    "expect": {
+      "nodes": [
+        "P::I < -",
+        "start < P::I"
+      ],
+      "edges": [],
+      "lanes": [],
+      "linesNotDrawn": 0,
+      "notPlaced": 0
+    }
+  },
+  {
+    "name": "a succession and a succession flow for one pair",
+    "model": "package P {\n    item def Click; item def Answer; action def Save { in x : Click; out y : Answer; } part def User; part def Host; attribute def Flag;\n    action def Tw { part user : User { perform action press; } part host : Host { perform action save; } first user.press then host.save; succession flow s of Click from user.press to host.save; flow f of Click from user.press to host.save; }\n}\n",
+    "root": "P::Tw",
+    "expect": {
+      "nodes": [
+        "P::Tw < -",
+        "P::Tw::host::save < P::Tw",
+        "P::Tw::user::press < P::Tw"
+      ],
+      "edges": [
+        "P::Tw::user::press > P::Tw::host::save flow",
+        "P::Tw::user::press > P::Tw::host::save succession",
+        "P::Tw::user::press > P::Tw::host::save succession flow"
+      ],
+      "lanes": [
+        {
+          "actions": [
+            "P::Tw::user::press"
+          ],
+          "performer": "P::Tw::user"
+        },
+        {
+          "actions": [
+            "P::Tw::host::save"
+          ],
+          "performer": "P::Tw::host"
+        }
+      ],
+      "linesNotDrawn": 0,
+      "notPlaced": 0
+    }
   }
 ]
