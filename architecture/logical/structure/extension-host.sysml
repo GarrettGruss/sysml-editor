@@ -51,10 +51,12 @@ package StructureExtensionHost {
         port toServerModelClient : ModelPort;
     }
     #System part def ProjectSupport {
-        doc /* Project support of the extension: the sysml.toml initialization options, dependency folders as read-only library content, and the init and add commands.
-            Code: src/client/{project-options,project-commands}.ts. */
+        doc /* Project support of the extension: the sysml.toml initialization options, dependency folders as read-only library content, and the init, add and format commands.
+            Code: src/client/{project-options,project-commands,format-commands,format-host}.ts. */
         perform action project : SupportProjectManifest;
         perform action initProject : SysMLEditorVsCode::'sysml.initProject';
+        perform action formatProject : SysMLEditorVsCode::'sysml.formatProject';
+        perform action listUnformattedFiles : SysMLEditorVsCode::'sysml.listUnformattedFiles';
         port fromActivation : ~CallPort;
         port toServerSupervisor : CallPort;
         port toUiDriver : CallPort;

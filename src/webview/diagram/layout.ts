@@ -200,7 +200,7 @@ function lineProblems(vm: ViewModel, res: LayoutResult, measure: Measure): numbe
 
 /** At most this many runs of the layout look for a better order inside the groups (TBR). */
 const ORDER_RUNS = 8;
-/** A diagram with groups and more nodes plus lines than this is not routed to compare layouts: with 180 nodes one comparison took 10 s (TBR). */
+/** A diagram with groups and more nodes plus lines than this is not routed to compare layouts: with 180 nodes that took most of the time (TBR). */
 const ROUTE_MAX = 150;
 const tooLargeToRoute = (vm: ViewModel): boolean => vm.nodes.length + vm.edges.length > ROUTE_MAX;
 

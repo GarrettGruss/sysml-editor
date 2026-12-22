@@ -228,12 +228,19 @@ impl Server {
     /// `sysml/format`: the edits of every own file of the project (or workspace folder without a
     /// manifest) at `params.root`, from the open buffers, and the files skipped for a syntax error
     /// (D238). `checked` counts all of them. `version` is that of the open document the edits were
-    /// made from, `null` for a closed file.
+    /// made from, `null` for a closed file. `hash` is `hash_text` of the text the edits belong to
+    /// (line endings as LF), so that the client can refuse edits of a text that is gone. A `root`
+    /// below a manifest (a folder of a project opened alone) stands for that project.
     pub(super) fn format_project(&self, params: &Value) -> Value {
         let root = params["root"]
             .as_str()
             .map(|s| super::uri_to_path(s).unwrap_or_else(|| PathBuf::from(s)))
             .unwrap_or_default();
+        let root = if self.no_project {
+            root
+        } else {
+            sysml_core::project::find_project_root(&root).unwrap_or(root)
+        };
         let (mut files, mut skipped, mut checked) = (Vec::new(), Vec::new(), 0);
         let mut keys: Vec<&String> = self.paths.keys().collect();
         keys.sort();
@@ -265,6 +272,7 @@ impl Server {
                     "file": file,
                     "dirty": self.dirty.contains(key),
                     "version": self.versions.get(key),
+                    "hash": sysml_core::edit::hash_text(&text.replace("\r\n", "\n")),
                     "edits": line_edits(text, &new, None),
                 })),
                 Ok(_) => {}
