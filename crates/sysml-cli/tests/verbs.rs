@@ -507,3 +507,32 @@ fn model_documents_serve_answers_one_line_per_request_like_the_single_call() {
         .iter()
         .any(|d| d["uri"].as_str().unwrap().ends_with("ISQ.sysml")));
 }
+
+#[test]
+fn dry_run_note_says_nothing_was_written() {
+    let ws = Ws::new("dry-note");
+    for args in [
+        vec![
+            "rename",
+            "--qualified-name",
+            "P::Engine",
+            "Motor",
+            "--dry-run",
+        ],
+        vec![
+            "delete",
+            "--qualified-name",
+            "P::Engine",
+            "--force",
+            "--dry-run",
+        ],
+    ] {
+        let (c, v) = ws.json(&args);
+        assert_eq!(c, 0, "{args:?}");
+        assert_eq!(v["data"]["dryRun"], true);
+        let note = v["data"]["note"].as_str().unwrap();
+        assert!(note.contains("nothing was written"), "{note}");
+        assert!(!note.contains("saved"), "{note}");
+        assert_eq!(ws.text(), MODEL);
+    }
+}

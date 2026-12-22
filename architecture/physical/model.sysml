@@ -327,7 +327,7 @@ package PhysicalModel {
         @Infrastructure;
     }
     part crates__sysml_cli__verbs {
-        // hash: a821491924104e0e
+        // hash: 6d7d11f9b23fb818
         @CodeRef { path = "crates/sysml-cli/src/verbs.rs"; symbol = "crates::sysml-cli::verbs"; 'language' = "rust"; }
         action pick_server {
             // hash: 146f39c4b6532660
@@ -2952,7 +2952,7 @@ package PhysicalModel {
         @Infrastructure;
     }
     part src_agent_ui_driver {
-        // hash: 61812b7a0e5fbcf8
+        // hash: ab9e67ed02c40093
         @CodeRef { path = "src/agent-ui-driver.ts"; symbol = "src/agent-ui-driver"; 'language' = "typescript"; }
     }
     part src_client_core_setting {
@@ -4955,7 +4955,7 @@ package PhysicalModel {
         }
     }
     part src_requirements_protocol {
-        // hash: 03a04d1d9dc1f737
+        // hash: aaafb2159cc0234f
         @CodeRef { path = "src/requirements/protocol.ts"; symbol = "src/requirements/protocol"; 'language' = "typescript"; }
         action cellFieldKey {
             // hash: 2b75329aa5f08e1d

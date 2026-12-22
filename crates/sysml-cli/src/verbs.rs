@@ -210,6 +210,7 @@ fn render(structured: Value, has_plan: bool, changes: Vec<Value>, dry_run: bool)
     let mut data = structured;
     if dry_run && has_plan {
         data["dryRun"] = json!(true);
+        data["note"] = json!("Dry run: nothing was written. The .sysml files are unchanged.");
         data["changes"] = json!(changes);
     }
     // A read tool that answers with data (the verification matrix in JSON) prints that data, not "done".

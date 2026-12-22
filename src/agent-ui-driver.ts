@@ -416,7 +416,7 @@ export class VsCodeUiDriver implements UiDriver, vscode.Disposable {
       scopeName: m.scopeName,
       outline: (m.document?.outline ?? []).slice(0, 200).map((o) => ({ number: o.number, heading: o.heading, level: o.level, items: o.items })),
       items: m.view === "matrix"
-        ? (m.matrix?.rows ?? []).filter((r) => r.kind === "requirement").slice(0, 200).map((r) => ({ qn: r.qn, id: r.id, name: r.qn.split("::").pop() ?? r.qn, text: "", number: r.number, selected: r.selected }))
+        ? (m.matrix?.rows ?? []).filter((r) => r.kind === "requirement").slice(0, 200).map((r) => ({ qn: r.qn, id: r.id, name: r.qn.split("::").pop() ?? r.qn, text: (r.text ?? "").length > 300 ? `${(r.text ?? "").slice(0, 300)}...` : r.text ?? "", number: r.number, selected: r.selected }))
         : (m.document?.items ?? []).slice(0, 200).map((i) => ({ ...(i.qn ? { qn: i.qn } : {}), ...(i.selected ? { selected: true } : {}), id: i.id, name: i.name, text: i.text.length > 300 ? `${i.text.slice(0, 300)}...` : i.text, number: i.number })),
       matrixRows: (m.matrix?.rows ?? []).slice(0, 200).map((r) => ({ qn: r.qn, kind: r.kind, number: r.number, id: r.id, satisfiedBy: r.satisfiedBy, verifiedBy: r.verifiedBy, status: r.status })),
       pendingEdits: m.pendingEdits ?? [],
