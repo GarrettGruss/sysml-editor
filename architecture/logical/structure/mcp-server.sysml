@@ -26,6 +26,10 @@ package McpServerStructure {
         port agentToolBridge : ~AgentToolBridgePort;
         port agentToolHttp : ~AgentToolHttpPort;
         port agentToolRegistration : AgentToolRegistrationPort;
+        port fileAccessMcpServer : WorkspaceFileAccessPort;
+        port agentGuideEmbedding : ~AgentGuideEmbeddingPort;
+        bind fileAccessMcpServer = sysmlMcpCommand.fileAccessMcpServer;
+        bind agentGuideEmbedding = agentGuides.agentGuideEmbedding;
         bind bridgeCommandHosting = sysmlMcpCommand.bridgeCommandHosting;
         bind bridgeCoreCalls = sysmlMcpCommand.bridgeCoreCalls;
         bind bridgePhysicalCalls = sysmlMcpCommand.bridgePhysicalCalls;
@@ -80,6 +84,7 @@ package McpServerStructure {
         port bridgePhysicalCalls : BridgePhysicalCallsPort;
         port localSocketProtocol : LocalSocketProtocolPort;
         port agentToolBridge : ~AgentToolBridgePort;
+        port fileAccessMcpServer : WorkspaceFileAccessPort;
         perform action serveMcpOnStdio : Bridging::ServeMcpOnStdio;
         perform action callLiveServerOnce : Bridging::CallLiveServerOnce;
         perform action runToolHeadless : Bridging::RunToolHeadless;
@@ -109,6 +114,7 @@ package McpServerStructure {
         doc /* The guides that agents read: one SKILL.md for each topic (modeling, DoDAF, the DoDAF reference, the tutor, UI testing), the bundle generated from them and the short instructions the MCP server sends to every client. The Rust core embeds the same files for the sysml_guide tool and the sysml skills command installs them. */
         @Owns { glob = "src/skills/**"; }
         port mcpGuideReading : ~McpGuideReadingPort;
+        port agentGuideEmbedding : ~AgentGuideEmbeddingPort;
         perform action provideAgentSkills : Guides::ProvideAgentSkills;
         perform action provideServerInstructions : Guides::ProvideServerInstructions;
     }

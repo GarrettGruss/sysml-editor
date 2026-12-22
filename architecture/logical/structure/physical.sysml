@@ -16,6 +16,8 @@ package SysmlPhysicalStructure {
         port serverPhysicalCalls : ~ServerPhysicalCallsPort;
         port physicalCoreCalls : PhysicalCoreCallsPort;
         port bridgePhysicalCalls : ~BridgePhysicalCallsPort;
+        port fileAccessSysmlPhysical : WorkspaceFileAccessPort;
+        bind fileAccessSysmlPhysical = operations.fileAccessSysmlPhysical;
         bind cliPhysicalCalls = operations.cliPhysicalCalls;
         bind serverPhysicalCalls = operations.serverPhysicalCalls;
         bind physicalCoreCalls = mapping.physicalCoreCalls;
@@ -88,6 +90,8 @@ package SysmlPhysicalStructure {
         port bridgePhysicalCalls : ~BridgePhysicalCallsPort;
         port physicalExtractionCalls : PhysicalExtractionCallsPort;
         port physicalMappingCalls : PhysicalMappingCallsPort;
+        port fileAccessSysmlPhysical : WorkspaceFileAccessPort;
+        bind fileAccessSysmlPhysical = physicalRun.fileAccessSysmlPhysical;
         bind cliPhysicalCalls = physicalRun.cliPhysicalCalls;
         bind serverPhysicalCalls = physicalRun.serverPhysicalCalls;
         bind bridgePhysicalCalls = physicalRun.bridgePhysicalCalls;
@@ -114,6 +118,7 @@ package SysmlPhysicalStructure {
         port physicalExtractionCalls : PhysicalExtractionCallsPort;
         port physicalMappingCalls : PhysicalMappingCallsPort;
         port physicalSettingsReads : PhysicalSettingsReadsPort;
+        port fileAccessSysmlPhysical : WorkspaceFileAccessPort;
         perform action extractPhysicalModelToDisk : Running::ExtractPhysicalModelToDisk;
         perform action checkPhysicalProject : Running::CheckPhysicalProject;
         perform action answerPhysicalTool : Running::AnswerPhysicalTool;

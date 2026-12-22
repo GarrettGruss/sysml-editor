@@ -162,6 +162,8 @@ package RustCoreEditStructure {
         part dodafTools : DodafTools;
         port bridgeCoreCalls : ~BridgeCoreCallsPort;
         bind bridgeCoreCalls = toolDispatch.bridgeCoreCalls;
+        port agentGuideEmbedding : AgentGuideEmbeddingPort;
+        bind agentGuideEmbedding = toolDispatch.agentGuideEmbedding;
         port fileAccessRustCore : WorkspaceFileAccessPort;
         bind fileAccessRustCore = diagramTools.fileAccessRustCore;
         port toolHandlersEditPlannerCalls : ToolHandlersEditPlannerCallsPort;
@@ -193,6 +195,7 @@ package RustCoreEditStructure {
         port toolHandlersAnalysisCalls : ToolHandlersAnalysisCallsPort;
         port toolHandlersModelCalls : ToolHandlersModelCallsPort;
         port toolHandlersApiCalls : ToolHandlersApiCallsPort;
+        port agentGuideEmbedding : AgentGuideEmbeddingPort;
         perform action callTool : Dispatch::CallTool;
         perform action listContractTools : Dispatch::ListContractTools;
         perform action validateToolInput : Dispatch::ValidateToolInput;

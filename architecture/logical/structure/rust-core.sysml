@@ -23,6 +23,8 @@ package RustCoreStructure {
         port serverCoreCalls : ~ServerCoreCallsPort;
         port physicalCoreCalls : ~PhysicalCoreCallsPort;
         port bridgeCoreCalls : ~BridgeCoreCallsPort;
+        port agentGuideEmbedding : AgentGuideEmbeddingPort;
+        bind agentGuideEmbedding = toolHandlers.agentGuideEmbedding;
         bind fileAccessRustCore = model.fileAccessRustCore;
         bind fileAccessRustCore = project.fileAccessRustCore;
         bind fileAccessRustCore = diagrams.fileAccessRustCore;

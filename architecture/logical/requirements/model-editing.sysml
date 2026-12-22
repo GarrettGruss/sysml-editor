@@ -152,6 +152,7 @@ package ReqModelEditing {
     satisfy ModelEditingCapability::LabelShorthand by ExtensionHostStructure::SharedFormat;
     satisfy ModelEditingCapability::VisibilityAndModelBrowser by ExtensionHostStructure::PropertiesState;
     satisfy ModelEditingCapability::VisibilityAndModelBrowser by ExtensionHostStructure::ModelService;
+    satisfy ModelEditingCapability::VisibilityAndModelBrowser by RustCoreEditStructure::PropertyEdits;
     satisfy ModelEditingCapability::NestedRedefinition by RustCoreEditStructure::RelationEdits;
     satisfy ModelEditingCapability::NestedRedefinition by ExtensionHostStructure::ModelService;
     satisfy ModelEditingCapability::EditExpressions by RustCoreEditStructure::RelationEdits;

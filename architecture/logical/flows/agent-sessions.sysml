@@ -55,7 +55,7 @@ package FlowAgentSessions {
         flow planned of CoreResult from rustCore.planRename to languageServer.handPlanToEditor {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        flow applyPlanRequest of LspReply from languageServer.handPlanToEditor to extensionHost.takeServerRequest {
+        flow applyPlanRequest of LspServerMessage from languageServer.handPlanToEditor to extensionHost.takeServerRequest {
             @Via { interfaceName = "languageServerProtocol"; }
         }
         first extensionHost.takeServerRequest then extensionHost.checkPlanAgainstText;
@@ -63,10 +63,10 @@ package FlowAgentSessions {
         first extensionHost.checkPlanAgainstText then stillCurrent;
         first stillCurrent if planIsCurrent then extensionHost.writeAndSaveFiles;
         first stillCurrent if not planIsCurrent then extensionHost.refuseStalePlan;
-        flow applied of LspMessage from extensionHost.writeAndSaveFiles to languageServer.bringBackAnswer {
+        flow applied of LspClientAnswer from extensionHost.writeAndSaveFiles to languageServer.bringBackAnswer {
             @Via { interfaceName = "languageServerProtocol"; }
         }
-        flow refused of LspMessage from extensionHost.refuseStalePlan to languageServer.bringBackAnswer {
+        flow refused of LspClientAnswer from extensionHost.refuseStalePlan to languageServer.bringBackAnswer {
             @Via { interfaceName = "languageServerProtocol"; }
         }
         flow toolResult of ToolResult from languageServer.bringBackAnswer to mcpServer.replyToAgent {
@@ -83,8 +83,8 @@ package FlowAgentSessions {
         message toolCall of ToolCall from mcpServer to languageServer;
         message askTool of CoreRequest from languageServer to rustCore;
         message planned of CoreResult from rustCore to languageServer;
-        message applyPlanRequest of LspReply from languageServer to extensionHost;
-        message applied of LspMessage from extensionHost to languageServer;
+        message applyPlanRequest of LspServerMessage from languageServer to extensionHost;
+        message applied of LspClientAnswer from extensionHost to languageServer;
         message toolResult of ToolResult from languageServer to mcpServer;
     }
 
@@ -109,7 +109,7 @@ package FlowAgentSessions {
             perform action replyToAgent : FnMcpServer::Hosting::ServeMcpTools;
         }
         first start then extensionHost.noteSelection;
-        flow selectionNoted of ToolResult from extensionHost.noteSelection to mcpServer.keepSelection {
+        flow selectionNoted of EditorContext from extensionHost.noteSelection to mcpServer.keepSelection {
             @Via { interfaceName = "agentToolHosting"; }
         }
         first mcpServer.keepSelection then mcpServer.takeToolCall;
@@ -155,7 +155,7 @@ package FlowAgentSessions {
         first cli.findLiveServer then liveServerFound;
         first liveServerFound if serverIsLive then cli.askForUnsavedText;
         first liveServerFound if not serverIsLive then cli.loadFilesAndUnsavedText;
-        flow askUnsaved of CommandArguments from cli.askForUnsavedText to mcpServer.askLiveServer {
+        flow askUnsaved of ToolCall from cli.askForUnsavedText to mcpServer.askLiveServer {
             @Via { interfaceName = "bridgeCommandHosting"; }
         }
         flow unsavedQuestion of ToolCall from mcpServer.askLiveServer to languageServer.listUnsavedDocuments {
@@ -164,7 +164,7 @@ package FlowAgentSessions {
         flow unsavedTexts of ToolResult from languageServer.listUnsavedDocuments to mcpServer.askLiveServer {
             @Via { interfaceName = "localSocketProtocol"; }
         }
-        flow textsBackToCommand of Envelope from mcpServer.askLiveServer to cli.loadFilesAndUnsavedText {
+        flow textsBackToCommand of ToolResult from mcpServer.askLiveServer to cli.loadFilesAndUnsavedText {
             @Via { interfaceName = "bridgeCommandHosting"; }
         }
         flow askIndex of CoreRequest from cli.loadFilesAndUnsavedText to rustCore.indexModel {
@@ -181,10 +181,10 @@ package FlowAgentSessions {
         part mcpServer : McpServer;
         part languageServer : LanguageServer;
         part rustCore : RustCore;
-        message askUnsaved of CommandArguments from cli to mcpServer;
+        message askUnsaved of ToolCall from cli to mcpServer;
         message unsavedQuestion of ToolCall from mcpServer to languageServer;
         message unsavedTexts of ToolResult from languageServer to mcpServer;
-        message textsBackToCommand of Envelope from mcpServer to cli;
+        message textsBackToCommand of ToolResult from mcpServer to cli;
         message askIndex of CoreRequest from cli to rustCore;
         message elements of CoreResult from rustCore to cli;
     }
@@ -222,7 +222,7 @@ package FlowAgentSessions {
             @Via { interfaceName = "serverCoreCalls"; }
         }
         first languageServer.sendProblems then languageServer.announceChange;
-        flow modelChanged of LspReply from languageServer.announceChange to extensionHost.refreshMirror {
+        flow modelChanged of LspServerMessage from languageServer.announceChange to extensionHost.refreshMirror {
             @Via { interfaceName = "languageServerProtocol"; }
         }
         first extensionHost.refreshMirror then extensionHost.refreshTree;
@@ -308,7 +308,7 @@ package FlowAgentSessions {
         flow highlightCall of ToolCall from mcpServer.askForHighlight to extensionHost.sendHighlight {
             @Via { interfaceName = "agentToolHosting"; }
         }
-        flow showHighlight of DiagramViewModel from extensionHost.sendHighlight to diagramWebview.drawHighlight {
+        flow showHighlight of DiagramToDraw from extensionHost.sendHighlight to diagramWebview.drawHighlight {
             @Via { interfaceName = "diagramPageMessages"; }
         }
         first diagramWebview.drawHighlight then diagramWebview.takeUserClick;

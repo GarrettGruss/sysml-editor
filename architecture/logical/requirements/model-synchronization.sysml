@@ -180,6 +180,7 @@ package ReqModelSynchronization {
     satisfy ModelSynchronizationCapability::SysMLTextIsTheSourceOfTruth by RustCoreStructure::WorkspaceIndex;
     satisfy ModelSynchronizationCapability::FullLanguageCoverage by RustCoreStructure::Parser;
     satisfy ModelSynchronizationCapability::FullLanguageCoverage by RustCoreStructure::Scope;
+    satisfy ModelSynchronizationCapability::FullLanguageCoverage by RustCoreStructure::Lexer;
     satisfy ModelSynchronizationCapability::StandardLibraryResolution by RustCoreStructure::LibrarySnapshot;
     satisfy ModelSynchronizationCapability::StandardLibraryResolution by RustCoreStructure::NameResolution;
     satisfy ModelSynchronizationCapability::TextEditsPropagateToViews by LanguageServerStructure::ServerLoop;
@@ -188,6 +189,7 @@ package ReqModelSynchronization {
     satisfy ModelSynchronizationCapability::DisplayWithSyntaxErrors by ExtensionHostStructure::ModelTreeView;
     satisfy ModelSynchronizationCapability::GUIEditsProduceMinimalTextEdits by RustCoreEditStructure::PlanCore;
     satisfy ModelSynchronizationCapability::GUIEditsProduceMinimalTextEdits by ExtensionHostStructure::ModelEditHost;
+    satisfy ModelSynchronizationCapability::GUIEditsProduceMinimalTextEdits by RustCoreEditStructure::PropertyEdits;
     satisfy ModelSynchronizationCapability::GeneratedTextIsValidSysMLV2 by RustCoreEditStructure::PlanCore;
     satisfy ModelSynchronizationCapability::UndoAndRedoAcrossViews by ExtensionHostStructure::ModelService;
     satisfy ModelSynchronizationCapability::UndoAndRedoAcrossViews by ExtensionHostDiagramStructure::DiagramState;

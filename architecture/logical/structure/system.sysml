@@ -111,6 +111,8 @@ package SystemStructure {
         interface physicalCoreCalls : PhysicalCoreCalls connect sysmlPhysical.physicalCoreCalls to rustCore.physicalCoreCalls;
         interface bridgeCoreCalls : BridgeCoreCalls connect mcpServer.bridgeCoreCalls to rustCore.bridgeCoreCalls;
         interface bridgePhysicalCalls : BridgePhysicalCalls connect mcpServer.bridgePhysicalCalls to sysmlPhysical.bridgePhysicalCalls;
+        interface agentGuideEmbeddingCore : AgentGuideEmbedding connect rustCore.agentGuideEmbedding to mcpServer.agentGuideEmbedding;
+        interface agentGuideEmbeddingCli : AgentGuideEmbedding connect cli.agentGuideEmbedding to mcpServer.agentGuideEmbedding;
         interface localSocketProtocol : LocalSocketProtocol connect mcpServer.localSocketProtocol to languageServer.localSocketProtocol;
         interface languageServerProtocol : LanguageServerProtocol connect extensionHost.languageServerProtocol to languageServer.languageServerProtocol;
         interface diagramPageMessages : DiagramPageMessages connect extensionHost.diagramPageMessages to diagramWebview.diagramPageMessages;

@@ -10,7 +10,7 @@ package FnWebViewer {
         #SystemFunction action def ViewDiagramReadOnly {
             doc /* Draw a diagram with the editor's layout and drawing code and let the reader pan, zoom and select. */
             @Code { glob = "src/webview/viewer/main.ts"; }
-            out item diagramViewModel : DiagramViewModel;
+            out item diagramViewModel : DiagramToDraw;
             in item drawnDiagram : DrawnDiagram;
         }
         #SystemFunction action def PanAndZoomViewer {
@@ -24,7 +24,7 @@ package FnWebViewer {
         #SystemFunction action def ShowElementDetails {
             doc /* Show the details of the selected element as text. */
             @Code { glob = "src/webview/viewer/details.ts"; }
-            in item viewerData : ViewerData;
+            in item viewerData : ViewerCaseFiles;
         }
         #SystemFunction action def ListDiagramOutline {
             doc /* List the nodes and lines of the open diagram as buttons beside the drawing, so it can be read and chosen without the picture. */
@@ -37,7 +37,7 @@ package FnWebViewer {
         #SystemFunction action def ListCaseDiagrams {
             doc /* List the diagrams of the open case with their kind and mark the open one. */
             @Code { glob = "src/webview/viewer/main.ts"; }
-            in item viewerData : ViewerData;
+            in item viewerData : ViewerCaseFiles;
         }
         #SystemFunction action def OpenViewerLevel {
             doc /* Open the diagram inside a node, with a chooser when there are several, go up to the diagram above, or open a level of the path strip. */
@@ -56,7 +56,7 @@ package FnWebViewer {
             doc /* Read the manifest, a diagram and its details from the files of a case on the page's own site. */
             @Code { glob = "src/webview/viewer/load.ts"; }
             in item viewerAddress : ViewerAddress;
-            out item viewerData : ViewerData;
+            out item viewerData : ViewerCaseFiles;
         }
         #SystemFunction action def NavigateViewerLevels {
             doc /* Work out what Open Inside, Go Up and the path offer for a diagram from the levels in the manifest and the way the reader came. */
@@ -82,7 +82,7 @@ package FnWebViewer {
             @Code { glob = "scripts/viewer-data.ts"; }
             in item modelDocuments : ModelDocuments;
             in item resolvedDiagram : ResolvedDiagram;
-            out item viewerData : ViewerData;
+            out item viewerData : ViewerCaseFiles;
         }
         #SystemFunction action def BuildGallery {
             doc /* Build the gallery pages of every version and case: the report, downloads, generated document, links to the viewer, an index and a score trend. */

@@ -56,7 +56,7 @@ package FlowActivation {
             @Via { interfaceName = "cliServerCalls"; }
         }
         first languageServer.loadWorkspace then languageServer.openSocket;
-        flow socketListens of ServerStartRequest from languageServer.openSocket to cli.publishRecord {
+        flow socketListens of ServerListening from languageServer.openSocket to cli.publishRecord {
             @Via { interfaceName = "cliServerCalls"; }
         }
         flow serverReady of LspReply from languageServer.openSocket to extensionHost.readProjects {
@@ -78,7 +78,7 @@ package FlowActivation {
         part languageServer : LanguageServer;
         message spawnServer of CommandArguments from extensionHost to cli;
         message runServer of ServerStartRequest from cli to languageServer;
-        message socketListens of ServerStartRequest from languageServer to cli;
+        message socketListens of ServerListening from languageServer to cli;
         message serverReady of LspReply from languageServer to extensionHost;
     }
 
@@ -131,5 +131,14 @@ package FlowActivation {
         }
         first httpServer.acceptBridge then done;
         first nodeBridge.sayNoEditorIsOpen then done;
+    }
+    part def DiscoverMcpBridgeSequence {
+        doc /* The order of the steps: the editor publishes the record before the bridge looks for it, and the bridge connects only to a record that is alive. */
+        part integration : Integration;
+        part httpServer : HttpServer;
+        part nodeBridge : NodeBridge;
+        message hostOptions of McpHostOptions from integration to httpServer;
+        message discoveryRecord of McpDiscoveryRecord from httpServer to nodeBridge;
+        message openConnection of ToolCall from nodeBridge to httpServer;
     }
 }

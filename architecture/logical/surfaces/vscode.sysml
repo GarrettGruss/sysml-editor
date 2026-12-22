@@ -1129,7 +1129,7 @@ package SurfaceVscode {
         item 'sysml.exclude' : VsCodeSetting {
             doc /* Glob patterns (relative to the workspace folder) of .sysml files that are not indexed. */
             :>> type = "array of string";
-            :>> defaultValue = "[\"** /node_modules/**\"]";
+            :>> defaultValue = "[\"**/node_modules/**\"]";
         }
         item 'sysml.libraryPaths' : VsCodeSetting {
             doc /* Folders that hold SysML library projects (each subfolder with a sysml.toml) that a project can list in [dependencies] by name and version. */
@@ -1182,10 +1182,14 @@ package SurfaceVscode {
             :>> type = "boolean";
             :>> defaultValue = "true";
         }
-        dependency from 'sysml.inlayHints.inheritedTypes' to FnLanguageServer::Serving::AnswerLanguageQuery;
-        dependency from 'sysml.inlayHints.implicitSpecializations' to FnLanguageServer::Serving::AnswerLanguageQuery;
-        dependency from 'sysml.inlayHints.defaultMultiplicities' to FnLanguageServer::Serving::AnswerLanguageQuery;
-        dependency from 'sysml.inlayHints.resolvedReferences' to FnLanguageServer::Serving::AnswerLanguageQuery;
+        dependency from 'sysml.inlayHints.inheritedTypes' to FnExtensionHost::Server::PassServerOptions;
+        dependency from 'sysml.inlayHints.inheritedTypes' to FnLanguageServer::Serving::ShowInlayHints;
+        dependency from 'sysml.inlayHints.implicitSpecializations' to FnExtensionHost::Server::PassServerOptions;
+        dependency from 'sysml.inlayHints.implicitSpecializations' to FnLanguageServer::Serving::ShowInlayHints;
+        dependency from 'sysml.inlayHints.defaultMultiplicities' to FnExtensionHost::Server::PassServerOptions;
+        dependency from 'sysml.inlayHints.defaultMultiplicities' to FnLanguageServer::Serving::ShowInlayHints;
+        dependency from 'sysml.inlayHints.resolvedReferences' to FnExtensionHost::Server::PassServerOptions;
+        dependency from 'sysml.inlayHints.resolvedReferences' to FnLanguageServer::Serving::ShowInlayHints;
     }
     item def VsCodeDiagramSettings {
         doc /* Settings of the diagram editor and its lint. */
@@ -1659,7 +1663,7 @@ package SurfaceVscode {
         item 'activationEvents' : VsCodeContribution {
             doc /* The events that start the extension. */
             :>> count = "4";
-            :>> names = "workspaceContains:** /*.sysml; workspaceContains:** /*.kerml; onCustomEditor:sysml.diagram; onWebviewPanel:sysml.requirements";
+            :>> names = "workspaceContains:**/*.sysml; workspaceContains:**/*.kerml; onCustomEditor:sysml.diagram; onWebviewPanel:sysml.requirements";
         }
         dependency from 'languageModelTools' to FnMcpServer::AgentHosting::ServeLanguageModelTools;
         dependency from 'languageModelTools' to FnExtensionHost::Lifecycle::DeclareContributions;

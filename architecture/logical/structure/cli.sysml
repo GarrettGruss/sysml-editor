@@ -22,7 +22,11 @@ package CliStructure {
         port binaryBuild : ~BinaryBuildPort;
         port agentCommandLine : ~CommandLineInterfacePort;
         port ciCommandLine : ~CommandLineInterfacePort;
+        port modelerCommandLine : ~CommandLineInterfacePort;
+        port agentGuideEmbedding : AgentGuideEmbeddingPort;
         port fileAccessCli : WorkspaceFileAccessPort;
+        bind modelerCommandLine = 'frame'.modelerCommandLine;
+        bind agentGuideEmbedding = toolingCommands.agentGuideEmbedding;
         bind cliCoreCalls = 'frame'.cliCoreCalls;
         bind cliServerCalls = toolingCommands.cliServerCalls;
         bind cliPhysicalCalls = toolingCommands.cliPhysicalCalls;
@@ -51,8 +55,10 @@ package CliStructure {
         port binaryBuild : ~BinaryBuildPort;
         port agentCommandLine : ~CommandLineInterfacePort;
         port ciCommandLine : ~CommandLineInterfacePort;
+        port modelerCommandLine : ~CommandLineInterfacePort;
         port fileAccessCli : WorkspaceFileAccessPort;
         port modelCommandRuns : CliCommandRunsPort;
+        bind modelerCommandLine = dispatch.modelerCommandLine;
         port projectCommandRuns : CliCommandRunsPort;
         port diagramCommandRuns : CliCommandRunsPort;
         port toolingCommandRuns : CliCommandRunsPort;
@@ -80,6 +86,7 @@ package CliStructure {
         port binaryBuild : ~BinaryBuildPort;
         port agentCommandLine : ~CommandLineInterfacePort;
         port ciCommandLine : ~CommandLineInterfacePort;
+        port modelerCommandLine : ~CommandLineInterfacePort;
         port modelCommandRuns : CliCommandRunsPort;
         port projectCommandRuns : CliCommandRunsPort;
         port diagramCommandRuns : CliCommandRunsPort;
@@ -182,6 +189,8 @@ package CliStructure {
         port errorOutcomes : CliErrorOutcomesPort;
         port cliServerCalls : CliServerCallsPort;
         port cliPhysicalCalls : CliPhysicalCallsPort;
+        port agentGuideEmbedding : AgentGuideEmbeddingPort;
+        bind agentGuideEmbedding = skillsInstall.agentGuideEmbedding;
         bind commandRuns = physicalCommands.commandRuns;
         bind errorOutcomes = physicalCommands.errorOutcomes;
         bind cliServerCalls = serverCommands.cliServerCalls;
@@ -211,6 +220,7 @@ package CliStructure {
     #Leaf part def SkillsInstall {
         doc /* Installs the agent skills embedded in the binary. */
         @Owns { glob = "crates/sysml-cli/src/skills_cmd.rs"; }
+        port agentGuideEmbedding : AgentGuideEmbeddingPort;
         perform action installSkillsCommand : Skills::InstallSkillsCommand;
     }
 }

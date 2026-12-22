@@ -278,7 +278,7 @@ package FnDiagramWebview {
         #SystemFunction action def HandleHostMessages {
             doc /* Redraw from the view model and apply the selections, settings and test gestures that the host sends. */
             @Code { glob = "src/webview/diagram/main.ts"; }
-            in item diagramViewModel : InterfacesL1::DiagramViewModel;
+            in item diagramViewModel : InterfacesL1::DiagramToDraw;
         }
         #SystemFunction action def PostIntentToHost {
             doc /* Send a model or layout intent, a selection or a navigation request to the host. */

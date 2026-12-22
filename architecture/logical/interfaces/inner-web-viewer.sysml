@@ -16,7 +16,7 @@ package InnerWebViewer {
     port def ViewerDataAccessPort {
         doc /* The calling end of ViewerDataAccess: the page sends an address and receives the data and levels it names. */
         out item viewerAddress : ViewerAddress;
-        in item viewerData : ViewerData;
+        in item viewerData : ViewerCaseFiles;
         in item diagramLevels : DiagramLevels;
     }
     interface def ViewerDataAccess {
@@ -24,20 +24,20 @@ package InnerWebViewer {
         end caller : ViewerDataAccessPort;
         end provider : ~ViewerDataAccessPort;
         flow of ViewerAddress from caller.viewerAddress to provider.viewerAddress;
-        flow of ViewerData from provider.viewerData to caller.viewerData;
+        flow of ViewerCaseFiles from provider.viewerData to caller.viewerData;
         flow of DiagramLevels from provider.diagramLevels to caller.diagramLevels;
     }
 
     port def ViewerDataFilesPort {
         doc /* The calling end of ViewerDataFiles: the gallery scripts write the data files and take the format from the viewer. */
-        out item viewerData : ViewerData;
+        out item viewerData : ViewerCaseFiles;
         in item viewerDataFormat : ViewerDataFormat;
     }
     interface def ViewerDataFiles {
         doc /* The export script writes the files in the format that the viewer's data code states, so the page can read them. */
         end caller : ViewerDataFilesPort;
         end provider : ~ViewerDataFilesPort;
-        flow of ViewerData from caller.viewerData to provider.viewerData;
+        flow of ViewerCaseFiles from caller.viewerData to provider.viewerData;
         flow of ViewerDataFormat from provider.viewerDataFormat to caller.viewerDataFormat;
     }
 }

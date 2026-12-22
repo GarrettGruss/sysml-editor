@@ -16,6 +16,15 @@ package InterfacesL1 {
     item def ServerStartRequest {
         doc /* A request to run the language server inside the sysml program (the command sysml server), with its options. */
     }
+    item def ServerListening {
+        doc /* The language server's announcement, back to the program that started it, that it is listening: the address of its socket and the discovery record that it wrote so that clients can find it. */
+    }
+    item def EditorContext {
+        doc /* What the extension host tells the agent server about the editor: the user's current selection, the file and views that are open, and the diagram or requirements editor in front. */
+    }
+    item def GuideTexts {
+        doc /* The texts of the agent guides (the files of src/skills): how an agent should work with this editor. */
+    }
     item def ModelDocuments {
         doc /* The model of a project folder as a list: every element of every file with its name, kind, owner and relationships. It is what the language server answers to model/documents and what sysml model documents prints. */
     }
@@ -43,7 +52,7 @@ package InterfacesL1 {
     item def LspClientAnswer {
         doc /* The extension host's answer to a request that the language server started, for example whether a plan of edits was applied. */
     }
-    item def DiagramViewModel {
+    item def DiagramToDraw {
         doc /* The plain description of what a diagram page draws: its nodes, lines, lanes and style, with no reference to the model behind them. */
     }
     item def DiagramIntent {
@@ -64,7 +73,7 @@ package InterfacesL1 {
     item def ResolvedDiagram {
         doc /* A diagram file whose names have been matched with the elements of the model, so that it can be laid out and drawn. */
     }
-    item def ViewerData {
+    item def ViewerCaseFiles {
         doc /* The files the gallery viewer reads for one case: the list of its diagrams, each diagram as a view model, and the details of each element. */
     }
     item def DrawnDiagram {
@@ -112,8 +121,9 @@ package InterfacesL1 {
     }
 
     port def CliServerCallsPort {
-        doc /* The command line's end: it starts a call either to run the server or to list the model documents of a folder, and receives the documents. */
+        doc /* The command line's end: it starts a call either to run the server, which tells it when it is listening, or to list the model documents of a folder, and receives the documents. */
         out item serverStartRequest : ServerStartRequest;
+        in item serverListening : ServerListening;
         in item modelDocuments : ModelDocuments;
     }
     interface def CliServerCalls {
@@ -121,6 +131,7 @@ package InterfacesL1 {
         end caller : CliServerCallsPort;
         end provider : ~CliServerCallsPort;
         flow of ServerStartRequest from caller.serverStartRequest to provider.serverStartRequest;
+        flow of ServerListening from provider.serverListening to caller.serverListening;
         flow of ModelDocuments from provider.modelDocuments to caller.modelDocuments;
     }
 
@@ -267,7 +278,7 @@ package InterfacesL1 {
 
     port def DiagramPageMessagesPort {
         doc /* The extension host's end: it sends the view model when a diagram opens or changes and receives the user's intents. */
-        out item diagramViewModel : DiagramViewModel;
+        out item diagramToDraw : DiagramToDraw;
         in item diagramIntent : DiagramIntent;
     }
     interface def DiagramPageMessages {
@@ -275,7 +286,7 @@ package InterfacesL1 {
         @Protocol;
         end caller : DiagramPageMessagesPort;
         end provider : ~DiagramPageMessagesPort;
-        flow of DiagramViewModel from caller.diagramViewModel to provider.diagramViewModel;
+        flow of DiagramToDraw from caller.diagramToDraw to provider.diagramToDraw;
         flow of DiagramIntent from provider.diagramIntent to caller.diagramIntent;
     }
 
@@ -312,7 +323,7 @@ package InterfacesL1 {
         doc /* The gallery script's end: it starts the work by handing over the model documents and receives the index and the diagram view models. */
         out item modelDocuments : ModelDocuments;
         in item modelIndex : ModelIndex;
-        in item diagramViewModel : DiagramViewModel;
+        in item diagramToDraw : DiagramToDraw;
     }
     interface def ViewerModelReading {
         doc /* The gallery scripts turn the model documents of a case into the diagrams and element details that the viewer shows, by reusing the extension host's model index and diagram code; the viewer page imports the shape of the diagram view model from the same code. */
@@ -320,7 +331,7 @@ package InterfacesL1 {
         end provider : ~ViewerModelReadingPort;
         flow of ModelDocuments from caller.modelDocuments to provider.modelDocuments;
         flow of ModelIndex from provider.modelIndex to caller.modelIndex;
-        flow of DiagramViewModel from provider.diagramViewModel to caller.diagramViewModel;
+        flow of DiagramToDraw from provider.diagramToDraw to caller.diagramToDraw;
     }
 
     port def ViewerPreviewResolutionPort {
@@ -338,27 +349,27 @@ package InterfacesL1 {
 
     port def ViewerDrawingPort {
         doc /* The viewer page's end: it calls the drawing code with a view model and receives the drawn diagram. */
-        out item diagramViewModel : DiagramViewModel;
+        out item diagramToDraw : DiagramToDraw;
         in item drawnDiagram : DrawnDiagram;
     }
     interface def ViewerDrawing {
         doc /* The viewer page lays out and draws diagrams with the diagram page's code, in a browser without VS Code. */
         end caller : ViewerDrawingPort;
         end provider : ~ViewerDrawingPort;
-        flow of DiagramViewModel from caller.diagramViewModel to provider.diagramViewModel;
+        flow of DiagramToDraw from caller.diagramToDraw to provider.diagramToDraw;
         flow of DrawnDiagram from provider.drawnDiagram to caller.drawnDiagram;
     }
 
     port def PreviewDrawingPort {
         doc /* The preview script's end: it calls the drawing code with a view model and receives the drawn diagram. */
-        out item diagramViewModel : DiagramViewModel;
+        out item diagramToDraw : DiagramToDraw;
         in item drawnDiagram : DrawnDiagram;
     }
     interface def PreviewDrawing {
         doc /* The preview script in the Markdown preview lays out and draws diagrams with the diagram page's code. */
         end caller : PreviewDrawingPort;
         end provider : ~PreviewDrawingPort;
-        flow of DiagramViewModel from caller.diagramViewModel to provider.diagramViewModel;
+        flow of DiagramToDraw from caller.diagramToDraw to provider.diagramToDraw;
         flow of DrawnDiagram from provider.drawnDiagram to caller.drawnDiagram;
     }
 
@@ -376,20 +387,22 @@ package InterfacesL1 {
     }
 
     port def AgentToolHostingPort {
-        doc /* The tool layer's end: it starts each call with the agent's tool call or test gesture and receives the result from the host's services. */
+        doc /* The tool layer's end: it starts each call with the agent's tool call or test gesture and receives the result from the host's services; it also receives the editor context that the host reports (the user's selection and open views). */
         out item toolCall : ToolCall;
         in item toolResult : ToolResult;
         out item uiGesture : UiGesture;
         in item uiGestureResult : UiGestureResult;
+        in item editorContext : EditorContext;
     }
     interface def AgentToolHosting {
-        doc /* The tool layer and the MCP server that run inside the extension host answer agent tool calls with the host's model service, diagram service, client and editor state; the UI driver also asks the diagram editor and the requirements editor of the host to send a test gesture to their page and gets the page's answer back. */
+        doc /* The tool layer and the MCP server that run inside the extension host answer agent tool calls with the host's model service, diagram service, client and editor state; the UI driver also asks the diagram editor and the requirements editor of the host to send a test gesture to their page and gets the page's answer back, and the host tells the tool layer the user's selection and the open views so that agent tools can read them. */
         end caller : AgentToolHostingPort;
         end provider : ~AgentToolHostingPort;
         flow of ToolCall from caller.toolCall to provider.toolCall;
         flow of ToolResult from provider.toolResult to caller.toolResult;
         flow of UiGesture from caller.uiGesture to provider.uiGesture;
         flow of UiGestureResult from provider.uiGestureResult to caller.uiGestureResult;
+        flow of EditorContext from provider.editorContext to caller.editorContext;
     }
 
     port def UiGestureContractPort {
@@ -416,6 +429,18 @@ package InterfacesL1 {
         end provider : ~RequirementsGestureContractPort;
         flow of UiGesture from caller.uiGesture to provider.uiGesture;
         flow of UiGestureResult from provider.uiGestureResult to caller.uiGestureResult;
+    }
+
+    port def AgentGuideEmbeddingPort {
+        doc /* The embedding end (the core library or the command line): it takes the guide texts when it is compiled; it sends nothing. */
+        in item guideTexts : GuideTexts;
+    }
+    interface def AgentGuideEmbedding {
+        doc /* The agent guides that the McpServer subsystem keeps (the skill files in src/skills) are compiled into the core library, which serves them in the tool sysml_guide, and into the command line, which installs them with sysml skills. No code imports them; the build embeds the files. */
+        @Protocol;
+        end caller : AgentGuideEmbeddingPort;
+        end provider : ~AgentGuideEmbeddingPort;
+        flow of GuideTexts from provider.guideTexts to caller.guideTexts;
     }
 
     port def ToolContractReadingPort {

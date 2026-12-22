@@ -1439,6 +1439,7 @@ package ReqDiagramEditor {
     satisfy DiagramEditorCapability::DeleteFromModel by ExtensionHostStructure::ModelEditHost;
     satisfy DiagramEditorCapability::InlineAndPropertyEditing by DiagramWebviewStructure::Keyboard;
     satisfy DiagramEditorCapability::InlineAndPropertyEditing by DiagramWebviewStructure::PaletteAndProperties;
+    satisfy DiagramEditorCapability::InlineAndPropertyEditing by RustCoreEditStructure::PropertyEdits;
     satisfy DiagramEditorCapability::InheritedFeaturesAreReadOnly by ExtensionHostDiagramStructure::DiagramViewModel;
     satisfy DiagramEditorCapability::InheritedFeaturesAreReadOnly by ExtensionHostStructure::ModelService;
     satisfy DiagramEditorCapability::RequirementRelationshipsOnDiagrams by ExtensionHostDiagramStructure::DiagramViewModel;
@@ -1604,8 +1605,8 @@ package ReqDiagramEditor {
     satisfy DiagramEditorCapability::OutsideConnectionsOfTheWholeDiagram by ExtensionHostDiagramStructure::DiagramState;
     satisfy DiagramEditorCapability::FollowAConnection by ExtensionHostDiagramStructure::DiagramState;
     satisfy DiagramEditorCapability::FollowAConnection by ExtensionHostDiagramStructure::DiagramEditorPanel;
-    satisfy DiagramEditorCapability::WhatIsInsideInProperties by DiagramWebviewStructure::PaletteAndProperties;
     satisfy DiagramEditorCapability::WhatIsInsideInProperties by ExtensionHostDiagramStructure::DiagramState;
+    satisfy DiagramEditorCapability::WhatIsInsideInProperties by DiagramWebviewStructure::PaletteAndProperties;
     satisfy DiagramEditorCapability::DrillDownForAgents by McpServerStructure::AgentTools;
     satisfy DiagramEditorCapability::DrillDownForAgents by McpServerStructure::EditorUiDriver;
     satisfy DiagramEditorCapability::DrillDownStateForAgents by McpServerStructure::EditorUiDriver;

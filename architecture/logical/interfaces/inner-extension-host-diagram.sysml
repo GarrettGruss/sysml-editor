@@ -77,7 +77,7 @@ package InnerExtensionHostDiagram {
     port def PanelViewModelCallsPort {
         doc /* The calling end of the interface PanelViewModelCalls: what the caller sends and what it receives. */
         out item viewModelRequest : ViewModelRequest;
-        in item diagramViewModel : InterfacesL1::DiagramViewModel;
+        in item diagramViewModel : InterfacesL1::DiagramToDraw;
         in item announcementText : InterfacesL1::AnnouncementText;
     }
     interface def PanelViewModelCalls {
@@ -85,7 +85,7 @@ package InnerExtensionHostDiagram {
         end caller : PanelViewModelCallsPort;
         end provider : ~PanelViewModelCallsPort;
         flow of ViewModelRequest from caller.viewModelRequest to provider.viewModelRequest;
-        flow of InterfacesL1::DiagramViewModel from provider.diagramViewModel to caller.diagramViewModel;
+        flow of InterfacesL1::DiagramToDraw from provider.diagramViewModel to caller.diagramViewModel;
         flow of InterfacesL1::AnnouncementText from provider.announcementText to caller.announcementText;
     }
     port def AgentPanelCallsPort {
@@ -173,14 +173,14 @@ package InnerExtensionHostDiagram {
     port def StateViewModelCallsPort {
         doc /* The calling end of the interface StateViewModelCalls: what the caller sends and what it receives. */
         out item viewModelRequest : ViewModelRequest;
-        in item diagramViewModel : InterfacesL1::DiagramViewModel;
+        in item diagramViewModel : InterfacesL1::DiagramToDraw;
     }
     interface def StateViewModelCalls {
         doc /* The state asks for view models, lane plans and node details; the view model in turn reads the resolution, the style and the lines of the state. */
         end caller : StateViewModelCallsPort;
         end provider : ~StateViewModelCallsPort;
         flow of ViewModelRequest from caller.viewModelRequest to provider.viewModelRequest;
-        flow of InterfacesL1::DiagramViewModel from provider.diagramViewModel to caller.diagramViewModel;
+        flow of InterfacesL1::DiagramToDraw from provider.diagramViewModel to caller.diagramViewModel;
     }
     port def LintStateCallsPort {
         doc /* The calling end of the interface LintStateCalls: what the caller sends and what it receives. */
@@ -197,14 +197,14 @@ package InnerExtensionHostDiagram {
     port def AgentViewModelCallsPort {
         doc /* The calling end of the interface AgentViewModelCalls: what the caller sends and what it receives. */
         out item viewModelRequest : ViewModelRequest;
-        in item diagramViewModel : InterfacesL1::DiagramViewModel;
+        in item diagramViewModel : InterfacesL1::DiagramToDraw;
     }
     interface def AgentViewModelCalls {
         doc /* The agent tools build view models of diagrams and take the message types of the page. */
         end caller : AgentViewModelCallsPort;
         end provider : ~AgentViewModelCallsPort;
         flow of ViewModelRequest from caller.viewModelRequest to provider.viewModelRequest;
-        flow of InterfacesL1::DiagramViewModel from provider.diagramViewModel to caller.diagramViewModel;
+        flow of InterfacesL1::DiagramToDraw from provider.diagramViewModel to caller.diagramViewModel;
     }
     port def LintViewModelCallsPort {
         doc /* The calling end of the interface LintViewModelCalls: what the caller sends and what it receives. */
@@ -243,14 +243,14 @@ package InnerExtensionHostDiagram {
     port def LayoutCommandViewModelCallsPort {
         doc /* The calling end of the interface LayoutCommandViewModelCalls: what the caller sends and what it receives. */
         out item viewModelRequest : ViewModelRequest;
-        in item diagramViewModel : InterfacesL1::DiagramViewModel;
+        in item diagramViewModel : InterfacesL1::DiagramToDraw;
     }
     interface def LayoutCommandViewModelCalls {
         doc /* The visibility planners use the kinds of nodes of the view model to filter and to select nodes of the same kind. */
         end caller : LayoutCommandViewModelCallsPort;
         end provider : ~LayoutCommandViewModelCallsPort;
         flow of ViewModelRequest from caller.viewModelRequest to provider.viewModelRequest;
-        flow of InterfacesL1::DiagramViewModel from provider.diagramViewModel to caller.diagramViewModel;
+        flow of InterfacesL1::DiagramToDraw from provider.diagramViewModel to caller.diagramViewModel;
     }
     port def PanelNavigationCallsPort {
         doc /* The calling end of the interface PanelNavigationCalls: what the caller sends and what it receives. */

@@ -396,8 +396,8 @@ package ReqRequirementsEditor {
     satisfy RequirementsEditorCapability::DocumentEditsProduceValidSysMLV2 by RustCoreEditStructure::RequirementEdits;
     satisfy RequirementsEditorCapability::CommentTerminatorInParagraphs by ExtensionHostStructure::SharedFormat;
     satisfy RequirementsEditorCapability::CommentTerminatorInParagraphs by RustCoreEditStructure::PlanCore;
-    satisfy RequirementsEditorCapability::SectionReorderAndDelete by RustCoreEditStructure::RequirementEdits;
     satisfy RequirementsEditorCapability::SectionReorderAndDelete by ExtensionHostStructure::RequirementsHost;
+    satisfy RequirementsEditorCapability::SectionReorderAndDelete by RustCoreEditStructure::RenameMove;
     satisfy RequirementsEditorCapability::ProseFormatting by RequirementsWebviewStructure::RequirementsPage;
     satisfy RequirementsEditorCapability::DocumentLayoutDefault by RequirementsWebviewStructure::RequirementsPage;
     satisfy RequirementsEditorCapability::DocumentLayoutDefault by ExtensionHostStructure::RequirementsHost;
@@ -409,7 +409,7 @@ package ReqRequirementsEditor {
     satisfy RequirementsEditorCapability::ConfirmAPlacedRequirement by RequirementsWebviewStructure::RequirementsPage;
     satisfy RequirementsEditorCapability::ConfirmAPlacedRequirement by ExtensionHostStructure::RequirementsHost;
     satisfy RequirementsEditorCapability::ReorderAndNestByDragging by RequirementsWebviewStructure::RequirementsPage;
-    satisfy RequirementsEditorCapability::ReorderAndNestByDragging by RustCoreEditStructure::RequirementEdits;
+    satisfy RequirementsEditorCapability::ReorderAndNestByDragging by RustCoreEditStructure::RenameMove;
     satisfy RequirementsEditorCapability::VerificationMatrix by ExtensionHostStructure::RequirementsModel;
     satisfy RequirementsEditorCapability::VerificationMatrix by RequirementsWebviewStructure::MatrixTables;
     satisfy RequirementsEditorCapability::MatrixCells by ExtensionHostStructure::RequirementsModel;

@@ -119,7 +119,7 @@ package FnCli {
     package Checking {
         doc /* Functions of CheckAndFormat about checking. */
         #SystemFunction action def RunCheckCommand {
-            doc /* Print the one problem list of the project (syntax, names, rules, format drift, optionally DoDAF plan gaps) and exit 1 on errors, or on warnings with --strict (sysml check). It always reads the files on disk, never the unsaved text of a running server, and it writes .sysml/ids.json when the project has no errors. */
+            doc /* Print the one problem list of the project (syntax, names, rules, format drift, optionally DoDAF plan gaps) and exit 1 on errors, or on warnings with --strict (sysml check). It always reads the files on disk, never the unsaved text of a running server, and it writes the IDs of all files without syntax errors to .sysml/ids.json, also when another file has some. */
             @Code { glob = "crates/sysml-cli/src/check_cmd.rs"; }
             in item commandArguments : CommandArguments;
             out item cliProblemList : CliProblemList;

@@ -38,7 +38,7 @@ package FnMarkdownPreview {
             doc /* Lay out and draw every linked diagram in the preview as a picture, with the same layout and drawing code as the diagram page. */
             @Code { glob = "src/webview/markdown/preview.ts"; }
             in item resolvedDiagram : ResolvedDiagram;
-            out item diagramViewModel : DiagramViewModel;
+            out item diagramViewModel : DiagramToDraw;
             in item drawnDiagram : DrawnDiagram;
         }
         #SystemFunction action def ListPreviewDiagramAsText {

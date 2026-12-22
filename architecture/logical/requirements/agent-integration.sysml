@@ -614,6 +614,7 @@ package ReqAgentIntegration {
     }
     satisfy AgentIntegrationCapability::ExtensionHostedMCPServer by McpServerStructure::SysmlMcpCommand;
     satisfy AgentIntegrationCapability::ExtensionHostedMCPServer by LanguageServerStructure::SocketHub;
+    satisfy AgentIntegrationCapability::ExtensionHostedMCPServer by McpServerStructure::NodeBridge;
     satisfy AgentIntegrationCapability::VSCodeLanguageModelToolsChannel by McpServerStructure::AgentChannelHost;
     satisfy AgentIntegrationCapability::VSCodeLanguageModelToolsChannel by McpServerStructure::AgentTools;
     satisfy AgentIntegrationCapability::ReadModelStructure by RustCoreEditStructure::ToolDispatch;

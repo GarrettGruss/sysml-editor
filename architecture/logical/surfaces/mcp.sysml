@@ -8,6 +8,7 @@ package SurfaceMcp {
         attribute inputs : String;
         attribute outputs : String;
         attribute readOnly : String;
+        attribute runsWhen : String;
     }
     item def McpReadTools {
         doc /* Tools that read the model: files, elements, trees, relations, validation and guides. */
@@ -176,14 +177,14 @@ package SurfaceMcp {
         dependency from 'sysml_set_element_properties' to FnRustCoreEdit::EditTools::SetPropertiesTool;
         dependency from 'sysml_create_relationship' to FnRustCoreEdit::EditTools::CreateRelationshipTool;
         dependency from 'sysml_rename_element' to FnRustCoreEdit::Dispatch::RenameElementTool;
-        dependency from 'sysml_delete_element' to FnRustCoreEdit::Dispatch::RenameElementTool;
+        dependency from 'sysml_delete_element' to FnRustCoreEdit::Dispatch::DeleteElementTool;
         dependency from 'sysml_duplicate_element' to FnRustCoreEdit::EditTools::DuplicateElementTool;
-        dependency from 'sysml_redefine_feature' to FnRustCoreEdit::EditTools::RepairElementTool;
+        dependency from 'sysml_redefine_feature' to FnRustCoreEdit::EditTools::RedefineFeatureTool;
         dependency from 'sysml_repair_element' to FnRustCoreEdit::EditTools::RepairElementTool;
         dependency from 'sysml_set_visibility' to FnRustCoreEdit::Dispatch::SetVisibilityTool;
         dependency from 'sysml_find_replace' to FnRustCoreEdit::EditTools::FindReplaceTool;
         dependency from 'sysml_export_package' to FnRustCoreEdit::EditTools::ExportPackageTool;
-        dependency from 'sysml_set_expression' to FnRustCoreEdit::EditTools::SetPropertiesTool;
+        dependency from 'sysml_set_expression' to FnRustCoreEdit::EditTools::SetExpressionTool;
     }
     item def McpBehaviourTools {
         doc /* Tools that edit states, transitions, cases and variations. */
@@ -224,10 +225,10 @@ package SurfaceMcp {
             :>> readOnly = "false";
         }
         dependency from 'sysml_set_transition' to FnRustCoreEdit::EditTools::SetTransitionTool;
-        dependency from 'sysml_state_action' to FnRustCoreEdit::EditTools::SetTransitionTool;
+        dependency from 'sysml_state_action' to FnRustCoreEdit::EditTools::StateActionTool;
         dependency from 'sysml_add_case_member' to FnRustCoreEdit::EditTools::AddCaseMemberTool;
         dependency from 'sysml_create_variation' to FnRustCoreEdit::EditTools::CreateVariationTool;
-        dependency from 'sysml_set_variant' to FnRustCoreEdit::EditTools::CreateVariationTool;
+        dependency from 'sysml_set_variant' to FnRustCoreEdit::EditTools::SetVariantTool;
     }
     item def McpRequirementsTools {
         doc /* Tools that read and write requirements and their documents. */
@@ -274,6 +275,7 @@ package SurfaceMcp {
             :>> inputs = "project";
             :>> outputs = "diagrams; note; projects";
             :>> readOnly = "true";
+            :>> runsWhen = "always the core function; the extension marks which diagrams are open in the answer (RouteToolCall)";
         }
         item 'sysml_read_diagram' : McpTool {
             doc /* Read one diagram: its kind, root element, and every node and edge with the element it shows (name, qualified name, kind, types, relationship ends), containment (`parent`), stored positions (x, y, w, h, relative to the parent node, when known), edge routes (`points`; `routeStale: true` when the route */
@@ -281,6 +283,7 @@ package SurfaceMcp {
             :>> inputs = "path*; includeImage; format; project";
             :>> outputs = "path*; open; unsaved; kind*; root*; sources; nodes*; edges*; unresolved; crossings; image";
             :>> readOnly = "true";
+            :>> runsWhen = "the core function answers for a diagram that is not open and without an image; the editor function answers when the diagram is open in an editor, or an image is asked";
         }
         item 'sysml_create_diagram' : McpTool {
             doc /* Create a new diagram file for a model element and return its path and description. */
@@ -288,6 +291,7 @@ package SurfaceMcp {
             :>> inputs = "full; root*; kind*; elements; path; project";
             :>> outputs = "path*; applied*; note; diagram*; created; notFound; notPlaced; linesNotDrawn";
             :>> readOnly = "false";
+            :>> runsWhen = "called through VS Code (hosted MCP server, bridge, language model tools) the editor function runs, on an open or a closed diagram; called through the command line (sysml tool, sysml apply) the core function runs on the files";
         }
         item 'sysml_add_to_diagram' : McpTool {
             doc /* Add model elements to an existing diagram as nodes (relationship statements such as satisfy or connect become edges when both ends are on the diagram). */
@@ -295,6 +299,7 @@ package SurfaceMcp {
             :>> inputs = "full; path*; elements*; lines; project; group";
             :>> outputs = "path*; applied*; note; diagram*; added; notFound; alreadyShownOrNotPlaceable; notPlaced; linesNotDrawn";
             :>> readOnly = "false";
+            :>> runsWhen = "called through VS Code (hosted MCP server, bridge, language model tools) the editor function runs, on an open or a closed diagram; called through the command line (sysml tool, sysml apply) the core function runs on the files";
         }
         item 'sysml_remove_from_diagram' : McpTool {
             doc /* Remove nodes or edges from a diagram by their ids (from sysml_read_diagram) or by the qualified names of the elements they show (like sysml_add_to_diagram). */
@@ -302,6 +307,7 @@ package SurfaceMcp {
             :>> inputs = "full; path*; ids*; keepMembers; project";
             :>> outputs = "path*; applied*; note; diagram*; removed; unknownIds";
             :>> readOnly = "false";
+            :>> runsWhen = "called through VS Code (hosted MCP server, bridge, language model tools) the editor function runs, on an open or a closed diagram; called through the command line (sysml tool, sysml apply) the core function runs on the files";
         }
         item 'sysml_layout_diagram' : McpTool {
             doc /* Arrange the nodes and edges of a diagram again (automatic layout). */
@@ -309,6 +315,7 @@ package SurfaceMcp {
             :>> inputs = "full; path*; direction; force; replacePlaced; swimlanes; project; strategy; groups";
             :>> outputs = "path*; applied*; note; diagram*; layout";
             :>> readOnly = "false";
+            :>> runsWhen = "the editor function lays the diagram out (VS Code, the bridge, language model tools); the core function only checks the request and refuses, because only an open editor computes a layout";
         }
         item 'sysml_diagram_view' : McpTool {
             doc /* Change what a diagram shows and how prominently, without touching the model: hide or show nodes, fade or unfade them, pin or unpin them (a pinned node keeps its place on auto layout), turn the node icons and the inherited members on or off, set a frame, a banner and node style (fill, line, font colo */
@@ -316,6 +323,7 @@ package SurfaceMcp {
             :>> inputs = "full; path*; hide; show; fade; unfade; pin; unpin; showAllHidden; icons; inheritedMembers; expose; recursive; stopExposing; frame; banner; style; swimlanes; project";
             :>> outputs = "path*; applied*; note; diagram*; added; edit; layoutNote";
             :>> readOnly = "false";
+            :>> runsWhen = "called through VS Code (hosted MCP server, bridge, language model tools) the editor function runs, on an open or a closed diagram; called through the command line (sysml tool, sysml apply) the core function runs on the files";
         }
         item 'sysml_show_hide_diagram_members' : McpTool {
             doc /* Show or hide the direct parts and ports of one node of a general, interconnection or requirements diagram. */
@@ -323,6 +331,7 @@ package SurfaceMcp {
             :>> inputs = "full; path*; node*; show; hide; project";
             :>> outputs = "path*; applied*; note; diagram*; added; removed; members; edit; layoutNote";
             :>> readOnly = "false";
+            :>> runsWhen = "called through VS Code (hosted MCP server, bridge, language model tools) the editor function runs, on an open or a closed diagram; called through the command line (sysml tool, sysml apply) the core function runs on the files";
         }
         item 'sysml_apply_diagram_aspect' : McpTool {
             doc /* Apply a saved aspect of a diagram (a named subset of its nodes: only those nodes and the lines among them are drawn), or clear the applied aspect so every node is drawn again. */
@@ -330,6 +339,7 @@ package SurfaceMcp {
             :>> inputs = "full; path*; action*; name; project";
             :>> outputs = "path*; applied*; note; diagram*; activeAspect; aspects; edit; layoutNote";
             :>> readOnly = "false";
+            :>> runsWhen = "called through VS Code (hosted MCP server, bridge, language model tools) the editor function runs, on an open or a closed diagram; called through the command line (sysml tool, sysml apply) the core function runs on the files";
         }
         item 'sysml_diagram_check' : McpTool {
             doc /* Check diagram files (.sysmld) against the model, as `sysml diagram check` does. */
@@ -344,27 +354,26 @@ package SurfaceMcp {
             :>> inputs = "paths; force; replacePlaced; removeSurplus; all; unsaved; project";
             :>> outputs = "ok*; summary*; lines*; needsLayout";
             :>> readOnly = "false";
+            :>> runsWhen = "with an editor attached (VS Code, or the command line while VS Code is open) the editor function builds, lays out and saves; without one the core function writes the files and names the diagrams that still need a layout";
         }
         dependency from 'sysml_list_diagrams' to FnRustCoreEdit::DiagramToolCalls::ListDiagrams;
-        dependency from 'sysml_list_diagrams' to FnExtensionHostDiagram::Agent::ListDiagramsForAgent;
         dependency from 'sysml_read_diagram' to FnRustCoreEdit::DiagramToolCalls::ReadDiagram;
         dependency from 'sysml_read_diagram' to FnExtensionHostDiagram::Agent::ReadDiagramForAgent;
         dependency from 'sysml_create_diagram' to FnRustCoreEdit::DiagramToolCalls::CreateDiagram;
         dependency from 'sysml_create_diagram' to FnExtensionHostDiagram::Agent::CreateDiagramForAgent;
         dependency from 'sysml_add_to_diagram' to FnRustCoreEdit::DiagramToolCalls::AddToDiagram;
         dependency from 'sysml_add_to_diagram' to FnExtensionHostDiagram::Agent::ChangeDiagramContentForAgent;
-        dependency from 'sysml_remove_from_diagram' to FnRustCoreEdit::DiagramToolCalls::AddToDiagram;
+        dependency from 'sysml_remove_from_diagram' to FnRustCoreEdit::DiagramToolCalls::RemoveFromDiagram;
         dependency from 'sysml_remove_from_diagram' to FnExtensionHostDiagram::Agent::ChangeDiagramContentForAgent;
         dependency from 'sysml_layout_diagram' to FnRustCoreEdit::DiagramToolCalls::LayoutDiagram;
         dependency from 'sysml_layout_diagram' to FnExtensionHostDiagram::Agent::LayoutDiagramForAgent;
         dependency from 'sysml_diagram_view' to FnRustCoreEdit::DiagramToolCalls::SetDiagramView;
         dependency from 'sysml_diagram_view' to FnExtensionHostDiagram::Agent::ApplyDiagramViewForAgent;
-        dependency from 'sysml_show_hide_diagram_members' to FnRustCoreEdit::DiagramToolCalls::SetDiagramView;
+        dependency from 'sysml_show_hide_diagram_members' to FnRustCoreEdit::DiagramToolCalls::ShowHideDiagramMembersTool;
         dependency from 'sysml_show_hide_diagram_members' to FnExtensionHostDiagram::Agent::ApplyDiagramViewForAgent;
         dependency from 'sysml_apply_diagram_aspect' to FnRustCoreEdit::DiagramToolCalls::ApplyDiagramAspect;
         dependency from 'sysml_apply_diagram_aspect' to FnExtensionHostDiagram::Agent::ApplyDiagramViewForAgent;
         dependency from 'sysml_diagram_check' to FnRustCoreEdit::DiagramToolCalls::CheckDiagramTool;
-        dependency from 'sysml_diagram_check' to FnExtensionHostDiagram::Agent::CheckDiagramForAgent;
         dependency from 'sysml_build_diagrams' to FnRustCoreEdit::DiagramToolCalls::BuildDiagramListTool;
         dependency from 'sysml_build_diagrams' to FnExtensionHostDiagram::Agent::BuildDiagramsForAgent;
     }
@@ -377,6 +386,7 @@ package SurfaceMcp {
             :>> inputs = "root; folder; views; format; overwrite; refresh; addLibrary; title; diagramLinks; plan; project";
             :>> outputs = "library; path; document; planOnly; viewCount; views; gaps; missing; overwriteRefused; gapsTruncated";
             :>> readOnly = "false";
+            :>> runsWhen = "plan and addLibrary run in the core (PlanDodafViewsTool, AddDodafLibraryTool); generating draws images in the editor, so with an editor attached ServeDodafGenerateTool runs, and GenerateDodafTool when none is";
         }
         item 'sysml_physical_extract' : McpTool {
             doc /* Generate the physical SysML model from source code (Python, TypeScript, Rust): a `part` per module and an `action` per public entry point, each with @CodeRef { path; symbol; language; }, plus import and best-effort call dependencies. */
@@ -416,6 +426,7 @@ package SurfaceMcp {
             :>> inputs = "none";
             :>> outputs = "activeDiagram*; hovered*; selected*; openDiagrams*; tree; requirements; text; lastSurface";
             :>> readOnly = "true";
+            :>> runsWhen = "always in the extension: the server does not serve it and hands it over to the editor";
         }
         item 'sysml_ui_state' : McpTool {
             doc /* Observe the editor window: whether UI control is enabled, the active editor and its dirty flag, the selection in open diagrams, open context menus and their items, the undo and redo labels of each diagram, the messages shown to the user (information, warning, error) since the last read (each is repo */
@@ -423,6 +434,7 @@ package SurfaceMcp {
             :>> inputs = "none";
             :>> outputs = "enabled*; reason; clipboard; menus; messages; navigation; prompts; selection; undo";
             :>> readOnly = "true";
+            :>> runsWhen = "always in the extension: the server does not serve it and hands it over to the editor";
         }
         item 'sysml_ui_diagram' : McpTool {
             doc /* Act in an open diagram as a user does, and observe what it shows once the gesture has settled (the diagram is opened when it is not open). */
@@ -430,6 +442,7 @@ package SurfaceMcp {
             :>> inputs = "path*; gesture*";
             :>> outputs = "path*; zoom; descriptions; inlineEditor; clipboard; edgeCount; drag; nodes; selected; menu; quickBar";
             :>> readOnly = "false";
+            :>> runsWhen = "always in the extension: the server does not serve it and hands it over to the editor";
         }
         item 'sysml_ui_requirements' : McpTool {
             doc /* Act in the requirements editor of a package (`package`: qualified name) or a .sysml file (`file`), opening it when needed, and observe it. */
@@ -437,6 +450,7 @@ package SurfaceMcp {
             :>> inputs = "package; file; action*; view; selector; value; event; key; alt; fromQn; ontoQn; position; type; at; dy; format; path";
             :>> outputs = "view*; scopeName; errors; items; matrixRows; outline; pendingEdits";
             :>> readOnly = "false";
+            :>> runsWhen = "always in the extension: the server does not serve it and hands it over to the editor";
         }
         item 'sysml_ui_tree' : McpTool {
             doc /* Use the SysML Model tree. */
@@ -444,6 +458,7 @@ package SurfaceMcp {
             :>> inputs = "op*; parent; depth; limit; nodes; node; command";
             :>> outputs = "nodes; selected; collapsed; command; completed; result; prompts";
             :>> readOnly = "false";
+            :>> runsWhen = "always in the extension: the server does not serve it and hands it over to the editor";
         }
         item 'sysml_ui_screenshot' : McpTool {
             doc /* A PNG of what a webview shows right now, as the user sees it, in the active theme: the selection, open context menu, legend, compartments, palette and properties panel of a diagram (`path`), or the requirements editor of a `package` or `file` (open it first with sysml_ui_requirements). */
@@ -451,6 +466,7 @@ package SurfaceMcp {
             :>> inputs = "path; package; file";
             :>> outputs = "screenshot*; bytes";
             :>> readOnly = "true";
+            :>> runsWhen = "always in the extension: the server does not serve it and hands it over to the editor";
         }
         item 'sysml_ui_command' : McpTool {
             doc /* Run an editor command as the user would from the command palette or a menu: any `sysml.*` command, or core undo, redo, save, save all, back, forward, close editor and close all editors (ids: undo, redo, workbench.action.files.save, workbench.action.files.saveAll, workbench.action.navigateBack, workb */
@@ -458,6 +474,7 @@ package SurfaceMcp {
             :>> inputs = "command*; args";
             :>> outputs = "command*; completed*; result; prompts*; note";
             :>> readOnly = "false";
+            :>> runsWhen = "always in the extension: the server does not serve it and hands it over to the editor";
         }
         item 'sysml_ui_answer' : McpTool {
             doc /* Answer an open prompt (a quick pick, multi-pick, input box, confirmation, choice dialog or save dialog), as listed by sysml_ui_command or sysml_ui_state. */
@@ -465,6 +482,7 @@ package SurfaceMcp {
             :>> inputs = "prompt; pick; picks; text; confirm; path; cancel";
             :>> outputs = "answered*; prompts*";
             :>> readOnly = "false";
+            :>> runsWhen = "always in the extension: the server does not serve it and hands it over to the editor";
         }
         item 'sysml_ui_highlight' : McpTool {
             doc /* Point at something in the UI to teach the user: a spotlight and a callout (plain text, at most 280 characters) in a diagram (`path`, with `node` = a node id, or `selector` = a data-testid/data-qn CSS selector) or in a requirements editor (`package` or `file`, with `selector`), which is brought to th */
@@ -472,6 +490,7 @@ package SurfaceMcp {
             :>> inputs = "text*; path; node; package; file; selector; chrome; command";
             :>> outputs = "highlighted*; description";
             :>> readOnly = "true";
+            :>> runsWhen = "always in the extension: the server does not serve it and hands it over to the editor";
         }
         item 'sysml_ui_wait_for_user' : McpTool {
             doc /* Wait until the user does something in the editor (a gesture in a diagram or requirements editor, a sysml.* command, a selection or editor change), then report what it was as {event: {kind, id?}} (kinds and ids only, never text). */
@@ -479,6 +498,7 @@ package SurfaceMcp {
             :>> inputs = "timeoutSeconds";
             :>> outputs = "event*; timedOut";
             :>> readOnly = "true";
+            :>> runsWhen = "always in the extension: the server does not serve it and hands it over to the editor";
         }
         dependency from 'sysml_get_editor_context' to FnExtensionHostDiagram::Agent::ReadEditorContextTool;
         dependency from 'sysml_ui_state' to FnMcpServer::UiTools::ReadUiState;

@@ -1,7 +1,7 @@
 package SurfaceWebview {
     private import Arch::*;
     private import ScalarValues::*;
-    doc /* The messages between the extension and its pages, in both directions, as defined by the protocol types of each page, each traced to the function that receives it. */
+    doc /* The messages between the extension and its pages, in both directions, as defined by the protocol types of each page, each traced to the function that does what the message asks. */
     item def WebviewMessage {
         doc /* One message type between the extension and a page (a webview), or the input of a page that has no messages. */
         attribute page : String;
@@ -27,19 +27,19 @@ package SurfaceWebview {
             doc /* The render message of the diagram page (host to page). */
             :>> page = "diagram";
             :>> direction = "hostToPage";
-            :>> payload = "viewModel, generation";
+            :>> payload = "viewModel, generation (viewModel = the nodes, lines and lanes to draw; generation = the number of the render the page worked on; a stale one is dropped)";
         }
         item 'diagram command' : WebviewMessage {
             doc /* The command message of the diagram page (host to page). */
             :>> page = "diagram";
             :>> direction = "hostToPage";
-            :>> payload = "name, whole?, keepPlaced?, turn?";
+            :>> payload = "name, whole?, keepPlaced?, turn? (whole = lay out every node, not only the ones without a stored position; keepPlaced = nodes placed by hand keep their box; turn = the layout may run in another direction)";
         }
         item 'diagram layoutGroups' : WebviewMessage {
             doc /* The layoutGroups message of the diagram page (host to page). */
             :>> page = "diagram";
             :>> direction = "hostToPage";
-            :>> payload = "label, groups, strategy?";
+            :>> payload = "label, groups, strategy? (label = the name of the edit as it appears in undo; strategy = the layout strategy, or none for automatic)";
         }
         item 'diagram resetHover' : WebviewMessage {
             doc /* The resetHover message of the diagram page (host to page). */
@@ -51,34 +51,29 @@ package SurfaceWebview {
             doc /* The select message of the diagram page (host to page). */
             :>> page = "diagram";
             :>> direction = "hostToPage";
-            :>> payload = "ids, reveal?, focus?";
+            :>> payload = "ids, reveal?, focus? (reveal = scroll the selection into view; focus = put the keyboard focus on it)";
         }
         item 'diagram inside' : WebviewMessage {
             doc /* The inside message of the diagram page (host to page). */
             :>> page = "diagram";
             :>> direction = "hostToPage";
-            :>> payload = "+InsideState";
+            :>> payload = "InsideState: markers (nodes that have a diagram of their own), path (the levels above the canvas), canGoUp, unsaved";
         }
         item 'diagram relations' : WebviewMessage {
             doc /* The relations message of the diagram page (host to page). */
             :>> page = "diagram";
             :>> direction = "hostToPage";
-            :>> payload = "+RelationsState";
+            :>> payload = "RelationsState: node, inside (what Open Inside would do), groups (rows of Connected to, Flows and Shown in)";
         }
-        dependency from 'diagram viewSettings' to FnDiagramWebview::Page::HandleHostMessages;
-        dependency from 'diagram panels' to FnDiagramWebview::Page::HandleHostMessages;
+        dependency from 'diagram viewSettings' to FnDiagramWebview::Page::KeepViewChoices;
+        dependency from 'diagram panels' to FnDiagramWebview::PanelContent::ResizeAndHidePanels;
         dependency from 'diagram render' to FnDiagramWebview::Drawing::DrawDiagram;
-        dependency from 'diagram render' to FnDiagramWebview::Page::HandleHostMessages;
         dependency from 'diagram command' to FnDiagramWebview::Page::HandleHostMessages;
         dependency from 'diagram layoutGroups' to FnDiagramWebview::Placement::PlaceLayoutGroups;
-        dependency from 'diagram layoutGroups' to FnDiagramWebview::Page::HandleHostMessages;
         dependency from 'diagram resetHover' to FnDiagramWebview::Page::HandleHostMessages;
         dependency from 'diagram select' to FnDiagramWebview::PointerGestures::SelectAndMoveNodes;
-        dependency from 'diagram select' to FnDiagramWebview::Page::HandleHostMessages;
         dependency from 'diagram inside' to FnDiagramWebview::PanelContent::ShowDrillDownPath;
-        dependency from 'diagram inside' to FnDiagramWebview::Page::HandleHostMessages;
         dependency from 'diagram relations' to FnDiagramWebview::PanelContent::ShowNodeProperties;
-        dependency from 'diagram relations' to FnDiagramWebview::Page::HandleHostMessages;
     }
     item def DiagramHostToPageReplyMessages {
         doc /* Messages the extension sends to the diagram page to ask for images, metrics and test gestures, to answer its questions and to tell it the result of an edit. */
@@ -87,31 +82,31 @@ package SurfaceWebview {
             doc /* The copyImage message of the diagram page (host to page). */
             :>> page = "diagram";
             :>> direction = "hostToPage";
-            :>> payload = "requestId, theme";
+            :>> payload = "requestId, theme (requestId = pairs an answer with its request; theme = the colours of the image)";
         }
         item 'diagram exportPng' : WebviewMessage {
             doc /* The exportPng message of the diagram page (host to page). */
             :>> page = "diagram";
             :>> direction = "hostToPage";
-            :>> payload = "requestId, theme, svg?, maxWidth?, panels?";
+            :>> payload = "requestId, theme, svg?, maxWidth?, panels? (requestId = pairs an answer with its request; theme = the colours of the image; svg = answer with the SVG text instead of a PNG)";
         }
         item 'diagram getMetrics' : WebviewMessage {
             doc /* The getMetrics message of the diagram page (host to page). */
             :>> page = "diagram";
             :>> direction = "hostToPage";
-            :>> payload = "requestId";
+            :>> payload = "requestId (requestId = pairs an answer with its request)";
         }
         item 'diagram testGesture' : WebviewMessage {
             doc /* The testGesture message of the diagram page (host to page). */
             :>> page = "diagram";
             :>> direction = "hostToPage";
-            :>> payload = "requestId, gesture";
+            :>> payload = "requestId, gesture (requestId = pairs an answer with its request)";
         }
         item 'diagram highlight' : WebviewMessage {
             doc /* The highlight message of the diagram page (host to page). */
             :>> page = "diagram";
             :>> direction = "hostToPage";
-            :>> payload = "requestId, node?, selector?, text";
+            :>> payload = "requestId, node?, selector?, text (requestId = pairs an answer with its request)";
         }
         item 'diagram clearHighlights' : WebviewMessage {
             doc /* The clearHighlights message of the diagram page (host to page). */
@@ -123,19 +118,19 @@ package SurfaceWebview {
             doc /* The typeSuggestionsResult message of the diagram page (host to page). */
             :>> page = "diagram";
             :>> direction = "hostToPage";
-            :>> payload = "requestId, items";
+            :>> payload = "requestId, items (requestId = pairs an answer with its request)";
         }
         item 'diagram nameCheckResult' : WebviewMessage {
             doc /* The nameCheckResult message of the diagram page (host to page). */
             :>> page = "diagram";
             :>> direction = "hostToPage";
-            :>> payload = "requestId, problem?, suggested?";
+            :>> payload = "requestId, problem?, suggested? (requestId = pairs an answer with its request)";
         }
         item 'diagram notice' : WebviewMessage {
             doc /* The notice message of the diagram page (host to page). */
             :>> page = "diagram";
             :>> direction = "hostToPage";
-            :>> payload = "message, quiet?";
+            :>> payload = "message, quiet? (quiet = show the text but do not speak it)";
         }
         item 'diagram editDone' : WebviewMessage {
             doc /* The editDone message of the diagram page (host to page). */
@@ -155,29 +150,20 @@ package SurfaceWebview {
             :>> direction = "hostToPage";
             :>> payload = "none";
         }
+        dependency from 'diagram copyImage' to FnDiagramWebview::Page::ExportPageAsPng;
         dependency from 'diagram copyImage' to FnDiagramWebview::Drawing::ExportDiagramImage;
-        dependency from 'diagram copyImage' to FnDiagramWebview::Page::HandleHostMessages;
+        dependency from 'diagram exportPng' to FnDiagramWebview::Page::ExportPageAsPng;
         dependency from 'diagram exportPng' to FnDiagramWebview::Drawing::ExportDiagramImage;
-        dependency from 'diagram exportPng' to FnDiagramWebview::Page::HandleHostMessages;
         dependency from 'diagram getMetrics' to FnDiagramWebview::Page::ReportDrawnMetrics;
-        dependency from 'diagram getMetrics' to FnDiagramWebview::Page::HandleHostMessages;
-        dependency from 'diagram testGesture' to FnDiagramWebview::Page::HandleHostMessages;
+        dependency from 'diagram testGesture' to FnDiagramWebview::Page::RunTestGesture;
         dependency from 'diagram highlight' to FnDiagramWebview::Support::HighlightForTutor;
-        dependency from 'diagram highlight' to FnDiagramWebview::Page::HandleHostMessages;
         dependency from 'diagram clearHighlights' to FnDiagramWebview::Support::HighlightForTutor;
-        dependency from 'diagram clearHighlights' to FnDiagramWebview::Page::HandleHostMessages;
         dependency from 'diagram typeSuggestionsResult' to FnDiagramWebview::Keys::EditLabelInline;
-        dependency from 'diagram typeSuggestionsResult' to FnDiagramWebview::Page::HandleHostMessages;
         dependency from 'diagram nameCheckResult' to FnDiagramWebview::Keys::EditLabelInline;
-        dependency from 'diagram nameCheckResult' to FnDiagramWebview::Page::HandleHostMessages;
         dependency from 'diagram notice' to FnDiagramWebview::Support::AnnounceToScreenReader;
-        dependency from 'diagram notice' to FnDiagramWebview::Page::HandleHostMessages;
         dependency from 'diagram editDone' to FnDiagramWebview::Support::AnnounceToScreenReader;
-        dependency from 'diagram editDone' to FnDiagramWebview::Page::HandleHostMessages;
         dependency from 'diagram editRejected' to FnDiagramWebview::Support::AnnounceToScreenReader;
-        dependency from 'diagram editRejected' to FnDiagramWebview::Page::HandleHostMessages;
         dependency from 'diagram editApplied' to FnDiagramWebview::Support::AnnounceToScreenReader;
-        dependency from 'diagram editApplied' to FnDiagramWebview::Page::HandleHostMessages;
     }
     item def DiagramPageToHostReportMessages {
         doc /* Messages the diagram page sends to the extension to open, navigate, save and report what it drew and what the user selected. */
@@ -279,28 +265,17 @@ package SurfaceWebview {
             :>> payload = "message";
         }
         dependency from 'diagram ready' to FnExtensionHostDiagram::DiagramEditing::OpenDiagramEditor;
-        dependency from 'diagram ready' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
         dependency from 'diagram panels' to FnExtensionHostDiagram::DiagramEditing::RememberPanelChoices;
-        dependency from 'diagram panels' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
         dependency from 'diagram openInside' to FnExtensionHostDiagram::DiagramEditing::NavigateDrillDown;
-        dependency from 'diagram openInside' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
         dependency from 'diagram goUp' to FnExtensionHostDiagram::DiagramEditing::NavigateDrillDown;
-        dependency from 'diagram goUp' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
         dependency from 'diagram saveDiagram' to FnExtensionHostDiagram::DiagramEditing::SaveDiagram;
-        dependency from 'diagram saveDiagram' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
         dependency from 'diagram openLevel' to FnExtensionHostDiagram::DiagramEditing::NavigateDrillDown;
-        dependency from 'diagram openLevel' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
         dependency from 'diagram openRelation' to FnExtensionHostDiagram::DiagramEditing::ShowInDiagram;
-        dependency from 'diagram openRelation' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
         dependency from 'diagram openShown' to FnExtensionHostDiagram::DiagramEditing::ShowInDiagram;
-        dependency from 'diagram openShown' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
-        dependency from 'diagram rendered' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
-        dependency from 'diagram layoutChanged' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
+        dependency from 'diagram rendered' to FnExtensionHostDiagram::DiagramEditing::TimeDiagramOpen;
+        dependency from 'diagram layoutChanged' to FnExtensionHostDiagram::State::TrackDiagramDirtyState;
         dependency from 'diagram crossings' to FnExtensionHostDiagram::DiagramEditing::StoreDrawnCrossings;
-        dependency from 'diagram crossings' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
         dependency from 'diagram selection' to FnExtensionHostDiagram::DiagramEditing::FollowSelectionIntoTree;
-        dependency from 'diagram selection' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
-        dependency from 'diagram announced' to FnExtensionHostDiagram::DiagramEditing::AnnounceEditResult;
         dependency from 'diagram announced' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
         dependency from 'diagram hover' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
         dependency from 'diagram openAsText' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
@@ -313,7 +288,7 @@ package SurfaceWebview {
             doc /* The edit message of the diagram page (page to host). */
             :>> page = "diagram";
             :>> direction = "pageToHost";
-            :>> payload = "edit, generation?";
+            :>> payload = "edit, generation? (generation = the number of the render the page worked on; a stale one is dropped)";
         }
         item 'diagram relink' : WebviewMessage {
             doc /* The relink message of the diagram page (page to host). */
@@ -331,19 +306,19 @@ package SurfaceWebview {
             doc /* The model message of the diagram page (page to host). */
             :>> page = "diagram";
             :>> direction = "pageToHost";
-            :>> payload = "intent, generation?";
+            :>> payload = "intent, generation? (generation = the number of the render the page worked on; a stale one is dropped)";
         }
         item 'diagram nameCheck' : WebviewMessage {
             doc /* The nameCheck message of the diagram page (page to host). */
             :>> page = "diagram";
             :>> direction = "pageToHost";
-            :>> payload = "requestId, name, kind?, ownerId?, siblingOf?, rename?";
+            :>> payload = "requestId, name, kind?, ownerId?, siblingOf?, rename? (requestId = pairs an answer with its request)";
         }
         item 'diagram typeSuggestions' : WebviewMessage {
             doc /* The typeSuggestions message of the diagram page (page to host). */
             :>> page = "diagram";
             :>> direction = "pageToHost";
-            :>> payload = "requestId, id, query";
+            :>> payload = "requestId, id, query (requestId = pairs an answer with its request)";
         }
         item 'diagram dropElements' : WebviewMessage {
             doc /* The dropElements message of the diagram page (page to host). */
@@ -355,46 +330,40 @@ package SurfaceWebview {
             doc /* The pngResult message of the diagram page (page to host). */
             :>> page = "diagram";
             :>> direction = "pageToHost";
-            :>> payload = "requestId, base64, svg?, error?";
+            :>> payload = "requestId, base64, svg?, error? (requestId = pairs an answer with its request; svg = answer with the SVG text instead of a PNG)";
         }
         item 'diagram copyResult' : WebviewMessage {
             doc /* The copyResult message of the diagram page (page to host). */
             :>> page = "diagram";
             :>> direction = "pageToHost";
-            :>> payload = "requestId, base64, copied, error?";
+            :>> payload = "requestId, base64, copied, error? (requestId = pairs an answer with its request)";
         }
         item 'diagram metricsResult' : WebviewMessage {
             doc /* The metricsResult message of the diagram page (page to host). */
             :>> page = "diagram";
             :>> direction = "pageToHost";
-            :>> payload = "requestId, +DiagramMetrics";
+            :>> payload = "requestId, DiagramMetrics: the measures of the drawn diagram (nodes, edges, overlaps, overflows, diagonal segments and other counts the tests and the agent read) (requestId = pairs an answer with its request)";
         }
         item 'diagram gestureResult' : WebviewMessage {
             doc /* The gestureResult message of the diagram page (page to host). */
             :>> page = "diagram";
             :>> direction = "pageToHost";
-            :>> payload = "requestId, error?, move?";
+            :>> payload = "requestId, error?, move? (requestId = pairs an answer with its request)";
         }
-        dependency from 'diagram edit' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
+        dependency from 'diagram edit' to FnExtensionHostDiagram::DiagramEditing::RejectStaleEdit;
+        dependency from 'diagram edit' to FnExtensionHostDiagram::State::EditDiagramLayout;
         dependency from 'diagram relink' to FnExtensionHostDiagram::DiagramEditing::RelinkUnresolvedEntry;
-        dependency from 'diagram relink' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
         dependency from 'diagram nodeCommand' to FnExtensionHostDiagram::DiagramEditing::ApplyNodeCommand;
-        dependency from 'diagram nodeCommand' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
+        dependency from 'diagram model' to FnExtensionHostDiagram::DiagramEditing::CheckPageIntent;
         dependency from 'diagram model' to FnExtensionHostDiagram::DiagramEditing::EditModelFromDiagram;
-        dependency from 'diagram model' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
         dependency from 'diagram nameCheck' to FnExtensionHostDiagram::DiagramEditing::NameNewElement;
-        dependency from 'diagram nameCheck' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
-        dependency from 'diagram typeSuggestions' to FnExtensionHostDiagram::DiagramEditing::NameNewElement;
         dependency from 'diagram typeSuggestions' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
-        dependency from 'diagram dropElements' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
+        dependency from 'diagram dropElements' to FnExtensionHostDiagram::DiagramEditing::AddElementsToDiagram;
+        dependency from 'diagram pngResult' to FnExtensionHostDiagram::DiagramEditing::SaveDiagramAsImage;
         dependency from 'diagram pngResult' to FnExtensionHostDiagram::Agent::RenderDiagramImage;
-        dependency from 'diagram pngResult' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
-        dependency from 'diagram copyResult' to FnExtensionHostDiagram::Agent::RenderDiagramImage;
-        dependency from 'diagram copyResult' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
-        dependency from 'diagram metricsResult' to FnExtensionHostDiagram::Agent::RenderDiagramImage;
-        dependency from 'diagram metricsResult' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
+        dependency from 'diagram copyResult' to FnExtensionHostDiagram::DiagramEditing::SaveDiagramAsImage;
+        dependency from 'diagram metricsResult' to FnExtensionHostDiagram::Agent::ServeAgentDiagramCall;
         dependency from 'diagram gestureResult' to FnExtensionHostDiagram::Agent::RunGestureForAgent;
-        dependency from 'diagram gestureResult' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
     }
     item def DiagramEditKinds {
         doc /* The kinds of layout edit a diagram page sends in an edit message; each one changes the diagram file only, never the model. */
@@ -403,7 +372,7 @@ package SurfaceWebview {
             doc /* The edit.layout message of the diagram page (page to host). */
             :>> page = "diagram";
             :>> direction = "pageToHost";
-            :>> payload = "label, boxes, routes?, drop?, pin?, placed?";
+            :>> payload = "label, boxes, routes?, drop?, pin?, placed? (label = the name of the edit as it appears in undo)";
         }
         item 'diagram edit.autoLayout' : WebviewMessage {
             doc /* The edit.autoLayout message of the diagram page (page to host). */
@@ -427,7 +396,7 @@ package SurfaceWebview {
             doc /* The edit.edgeLayout message of the diagram page (page to host). */
             :>> page = "diagram";
             :>> direction = "pageToHost";
-            :>> payload = "label, edges";
+            :>> payload = "label, edges (label = the name of the edit as it appears in undo)";
         }
         item 'diagram edit.remove' : WebviewMessage {
             doc /* The edit.remove message of the diagram page (page to host). */
@@ -445,24 +414,16 @@ package SurfaceWebview {
             doc /* The edit.groups message of the diagram page (page to host). */
             :>> page = "diagram";
             :>> direction = "pageToHost";
-            :>> payload = "label, groups, strategy?, boxes, edges, replaced?, direction?";
+            :>> payload = "label, groups, strategy?, boxes, edges, replaced?, direction? (label = the name of the edit as it appears in undo; strategy = the layout strategy, or none for automatic)";
         }
         dependency from 'diagram edit.layout' to FnExtensionHostDiagram::State::EditDiagramLayout;
-        dependency from 'diagram edit.layout' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
         dependency from 'diagram edit.autoLayout' to FnExtensionHostDiagram::State::EditDiagramLayout;
-        dependency from 'diagram edit.autoLayout' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
         dependency from 'diagram edit.style' to FnExtensionHostDiagram::State::ApplyStyleAndVisibility;
-        dependency from 'diagram edit.style' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
         dependency from 'diagram edit.compartments' to FnExtensionHostDiagram::State::ApplyStyleAndVisibility;
-        dependency from 'diagram edit.compartments' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
         dependency from 'diagram edit.edgeLayout' to FnExtensionHostDiagram::State::EditDiagramLayout;
-        dependency from 'diagram edit.edgeLayout' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
         dependency from 'diagram edit.remove' to FnExtensionHostDiagram::State::EditDiagramLayout;
-        dependency from 'diagram edit.remove' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
         dependency from 'diagram edit.frameText' to FnExtensionHostDiagram::State::ApplyStyleAndVisibility;
-        dependency from 'diagram edit.frameText' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
         dependency from 'diagram edit.groups' to FnExtensionHostDiagram::State::EditLayoutGroups;
-        dependency from 'diagram edit.groups' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
     }
     item def DiagramModelIntentKinds {
         doc /* The kinds of model edit a diagram page asks for in a model message; the host asks for missing values, runs the edit and saves the text at once. */
@@ -489,7 +450,7 @@ package SurfaceWebview {
             doc /* The model.connectNew message of the diagram page (page to host). */
             :>> page = "diagram";
             :>> direction = "pageToHost";
-            :>> payload = "sourceId, relation, paletteKind, x, y, name?, focus?";
+            :>> payload = "sourceId, relation, paletteKind, x, y, name?, focus? (focus = put the keyboard focus on it)";
         }
         item 'diagram model.connectNewLifeline' : WebviewMessage {
             doc /* The model.connectNewLifeline message of the diagram page (page to host). */
@@ -581,25 +542,25 @@ package SurfaceWebview {
             :>> direction = "pageToHost";
             :>> payload = "id, targetId?";
         }
-        dependency from 'diagram model.add' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
-        dependency from 'diagram model.connect' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
-        dependency from 'diagram model.relate' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
-        dependency from 'diagram model.connectNew' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
-        dependency from 'diagram model.connectNewLifeline' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
-        dependency from 'diagram model.reconnect' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
-        dependency from 'diagram model.setTransition' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
-        dependency from 'diagram model.deleteFromModel' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
-        dependency from 'diagram model.duplicate' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
-        dependency from 'diagram model.redefine' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
-        dependency from 'diagram model.addItem' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
-        dependency from 'diagram model.stateAction' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
-        dependency from 'diagram model.addTransition' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
-        dependency from 'diagram model.setDirection' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
-        dependency from 'diagram model.rename' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
-        dependency from 'diagram model.setProperties' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
+        dependency from 'diagram model.add' to FnExtensionHostDiagram::DiagramEditing::EditModelFromDiagram;
+        dependency from 'diagram model.connect' to FnExtensionHostDiagram::DiagramEditing::EditModelFromDiagram;
+        dependency from 'diagram model.relate' to FnExtensionHostDiagram::DiagramEditing::EditModelFromDiagram;
+        dependency from 'diagram model.connectNew' to FnExtensionHostDiagram::DiagramEditing::EditModelFromDiagram;
+        dependency from 'diagram model.connectNewLifeline' to FnExtensionHostDiagram::DiagramEditing::EditModelFromDiagram;
+        dependency from 'diagram model.reconnect' to FnExtensionHostDiagram::DiagramEditing::EditModelFromDiagram;
+        dependency from 'diagram model.setTransition' to FnExtensionHostDiagram::DiagramEditing::EditModelFromDiagram;
+        dependency from 'diagram model.deleteFromModel' to FnExtensionHostDiagram::DiagramEditing::DeleteDiagramSelectionFromModel;
+        dependency from 'diagram model.duplicate' to FnExtensionHostDiagram::DiagramEditing::DuplicateDiagramSelection;
+        dependency from 'diagram model.redefine' to FnExtensionHostDiagram::DiagramEditing::EditModelFromDiagram;
+        dependency from 'diagram model.addItem' to FnExtensionHostDiagram::DiagramEditing::EditModelFromDiagram;
+        dependency from 'diagram model.stateAction' to FnExtensionHostDiagram::DiagramEditing::EditModelFromDiagram;
+        dependency from 'diagram model.addTransition' to FnExtensionHostDiagram::DiagramEditing::EditModelFromDiagram;
+        dependency from 'diagram model.setDirection' to FnExtensionHostDiagram::DiagramEditing::EditModelFromDiagram;
+        dependency from 'diagram model.rename' to FnExtensionHostDiagram::DiagramEditing::EditModelFromDiagram;
+        dependency from 'diagram model.setProperties' to FnExtensionHostDiagram::DiagramEditing::EditModelFromDiagram;
         dependency from 'diagram model.goToDefinition' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
-        dependency from 'diagram model.shownIn' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
-        dependency from 'diagram model.nest' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
+        dependency from 'diagram model.shownIn' to FnExtensionHostDiagram::DiagramEditing::ShowInDiagram;
+        dependency from 'diagram model.nest' to FnExtensionHostDiagram::DiagramEditing::EditModelFromDiagram;
     }
     item def RequirementsHostToPageMessages {
         doc /* Messages the extension sends to the requirements page. */
@@ -608,7 +569,7 @@ package SurfaceWebview {
             doc /* The render message of the requirements page (host to page). */
             :>> page = "requirements";
             :>> direction = "hostToPage";
-            :>> payload = "state, scope, view?, generation";
+            :>> payload = "state, scope, view?, generation (generation = the number of the render the page worked on; a stale one is dropped)";
         }
         item 'requirements notice' : WebviewMessage {
             doc /* The notice message of the requirements page (host to page). */
@@ -632,25 +593,25 @@ package SurfaceWebview {
             doc /* The getMetrics message of the requirements page (host to page). */
             :>> page = "requirements";
             :>> direction = "hostToPage";
-            :>> payload = "requestId";
+            :>> payload = "requestId (requestId = pairs an answer with its request)";
         }
         item 'requirements exportPng' : WebviewMessage {
             doc /* The exportPng message of the requirements page (host to page). */
             :>> page = "requirements";
             :>> direction = "hostToPage";
-            :>> payload = "requestId";
+            :>> payload = "requestId (requestId = pairs an answer with its request)";
         }
         item 'requirements testGesture' : WebviewMessage {
             doc /* The testGesture message of the requirements page (host to page). */
             :>> page = "requirements";
             :>> direction = "hostToPage";
-            :>> payload = "requestId, gesture";
+            :>> payload = "requestId, gesture (requestId = pairs an answer with its request)";
         }
         item 'requirements highlight' : WebviewMessage {
             doc /* The highlight message of the requirements page (host to page). */
             :>> page = "requirements";
             :>> direction = "hostToPage";
-            :>> payload = "requestId, selector, text";
+            :>> payload = "requestId, selector, text (requestId = pairs an answer with its request)";
         }
         item 'requirements clearHighlights' : WebviewMessage {
             doc /* The clearHighlights message of the requirements page (host to page). */
@@ -668,7 +629,7 @@ package SurfaceWebview {
             doc /* The testWidth message of the requirements page (host to page). */
             :>> page = "requirements";
             :>> direction = "hostToPage";
-            :>> payload = "requestId, width";
+            :>> payload = "requestId, width (requestId = pairs an answer with its request)";
         }
         item 'requirements conflict' : WebviewMessage {
             doc /* The conflict message of the requirements page (host to page). */
@@ -677,28 +638,19 @@ package SurfaceWebview {
             :>> payload = "fieldKey, current";
         }
         dependency from 'requirements render' to FnRequirementsWebview::Page::DrawRequirementsDocument;
+        dependency from 'requirements render' to FnRequirementsWebview::Tables::DrawVerificationMatrix;
+        dependency from 'requirements render' to FnRequirementsWebview::Tables::DrawConfigurationsTable;
         dependency from 'requirements notice' to FnRequirementsWebview::Page::AnnounceRequirementsChanges;
-        dependency from 'requirements notice' to FnRequirementsWebview::Page::DrawRequirementsDocument;
         dependency from 'requirements editDone' to FnRequirementsWebview::Page::AnnounceRequirementsChanges;
-        dependency from 'requirements editDone' to FnRequirementsWebview::Page::DrawRequirementsDocument;
         dependency from 'requirements reveal' to FnRequirementsWebview::Page::KeepFocusAcrossRedraws;
-        dependency from 'requirements reveal' to FnRequirementsWebview::Page::DrawRequirementsDocument;
         dependency from 'requirements getMetrics' to FnRequirementsWebview::Page::ReportRequirementsPageMetrics;
-        dependency from 'requirements getMetrics' to FnRequirementsWebview::Page::DrawRequirementsDocument;
         dependency from 'requirements exportPng' to FnRequirementsWebview::Page::ExportRequirementsPagePng;
-        dependency from 'requirements exportPng' to FnRequirementsWebview::Page::DrawRequirementsDocument;
         dependency from 'requirements testGesture' to FnRequirementsWebview::Page::PerformRequirementsPageGesture;
-        dependency from 'requirements testGesture' to FnRequirementsWebview::Page::DrawRequirementsDocument;
         dependency from 'requirements highlight' to FnRequirementsWebview::Page::SpotlightRequirementsElement;
-        dependency from 'requirements highlight' to FnRequirementsWebview::Page::DrawRequirementsDocument;
         dependency from 'requirements clearHighlights' to FnRequirementsWebview::Page::SpotlightRequirementsElement;
-        dependency from 'requirements clearHighlights' to FnRequirementsWebview::Page::DrawRequirementsDocument;
         dependency from 'requirements setView' to FnRequirementsWebview::Page::KeepRequirementsPageState;
-        dependency from 'requirements setView' to FnRequirementsWebview::Page::DrawRequirementsDocument;
         dependency from 'requirements testWidth' to FnRequirementsWebview::Page::PerformRequirementsPageGesture;
-        dependency from 'requirements testWidth' to FnRequirementsWebview::Page::DrawRequirementsDocument;
         dependency from 'requirements conflict' to FnRequirementsWebview::Page::EditRequirementFields;
-        dependency from 'requirements conflict' to FnRequirementsWebview::Page::DrawRequirementsDocument;
     }
     item def RequirementsPageToHostMessages {
         doc /* Messages the requirements page sends to the extension. */
@@ -743,27 +695,26 @@ package SurfaceWebview {
             doc /* The metricsResult message of the requirements page (page to host). */
             :>> page = "requirements";
             :>> direction = "pageToHost";
-            :>> payload = "requestId, metrics";
+            :>> payload = "requestId, metrics (requestId = pairs an answer with its request)";
         }
         item 'requirements pngResult' : WebviewMessage {
             doc /* The pngResult message of the requirements page (page to host). */
             :>> page = "requirements";
             :>> direction = "pageToHost";
-            :>> payload = "requestId, base64?, error?";
+            :>> payload = "requestId, base64?, error? (requestId = pairs an answer with its request)";
         }
         item 'requirements gestureResult' : WebviewMessage {
             doc /* The gestureResult message of the requirements page (page to host). */
             :>> page = "requirements";
             :>> direction = "pageToHost";
-            :>> payload = "requestId, error?";
+            :>> payload = "requestId, error? (requestId = pairs an answer with its request)";
         }
-        dependency from 'requirements ready' to FnExtensionHost::Editor::OpenRequirementsEditor;
+        dependency from 'requirements ready' to FnExtensionHost::Editor::PublishRequirementsState;
         dependency from 'requirements announced' to FnExtensionHost::Editor::OpenRequirementsEditor;
         dependency from 'requirements selected' to FnExtensionHost::Editor::OpenRequirementsEditor;
         dependency from 'requirements intent' to FnExtensionHost::Editor::GuardRequirementsMessage;
         dependency from 'requirements intent' to FnExtensionHost::Editor::ApplyRequirementIntent;
-        dependency from 'requirements intent' to FnExtensionHost::Editor::OpenRequirementsEditor;
-        dependency from 'requirements viewChanged' to FnExtensionHost::Editor::OpenRequirementsEditor;
+        dependency from 'requirements viewChanged' to FnExtensionHost::Editor::PublishRequirementsState;
         dependency from 'requirements error' to FnExtensionHost::Editor::OpenRequirementsEditor;
         dependency from 'requirements metricsResult' to FnExtensionHost::Editor::OpenRequirementsEditor;
         dependency from 'requirements pngResult' to FnExtensionHost::Editor::OpenRequirementsEditor;
@@ -776,13 +727,13 @@ package SurfaceWebview {
             doc /* The intent.setHeading message of the requirements page (page to host). */
             :>> page = "requirements";
             :>> direction = "pageToHost";
-            :>> payload = "qn, value, expected";
+            :>> payload = "qn, value, expected (expected = the text the page last saw; a different one means a conflict)";
         }
         item 'requirements intent.setParagraph' : WebviewMessage {
             doc /* The intent.setParagraph message of the requirements page (page to host). */
             :>> page = "requirements";
             :>> direction = "pageToHost";
-            :>> payload = "key, value, expected";
+            :>> payload = "key, value, expected (expected = the text the page last saw; a different one means a conflict)";
         }
         item 'requirements intent.addSection' : WebviewMessage {
             doc /* The intent.addSection message of the requirements page (page to host). */
@@ -821,7 +772,6 @@ package SurfaceWebview {
         dependency from 'requirements intent.moveSection' to FnExtensionHost::Editor::ApplyRequirementIntent;
         dependency from 'requirements intent.deleteSection' to FnExtensionHost::Editor::ApplyRequirementIntent;
         dependency from 'requirements intent.exportDocument' to FnExtensionHost::Editor::ExportRequirementsMarkdown;
-        dependency from 'requirements intent.exportDocument' to FnExtensionHost::Editor::ApplyRequirementIntent;
     }
     item def RequirementsTableIntentKinds {
         doc /* The kinds of intent a requirements page sends to edit requirements, their relations and parts, and to export the matrix; the host checks each one and changes the model through the model service. */
@@ -830,7 +780,7 @@ package SurfaceWebview {
             doc /* The intent.setCell message of the requirements page (page to host). */
             :>> page = "requirements";
             :>> direction = "pageToHost";
-            :>> payload = "qn, field, value, expected";
+            :>> payload = "qn, field, value, expected (expected = the text the page last saw; a different one means a conflict)";
         }
         item 'requirements intent.addRequirement' : WebviewMessage {
             doc /* The intent.addRequirement message of the requirements page (page to host). */
@@ -945,7 +895,6 @@ package SurfaceWebview {
         dependency from 'requirements intent.removeRequirementPart' to FnExtensionHost::Editor::ApplyRequirementIntent;
         dependency from 'requirements intent.setVariant' to FnExtensionHost::Editor::ApplyRequirementIntent;
         dependency from 'requirements intent.exportMatrix' to FnExtensionHost::Editor::ExportVerificationMatrix;
-        dependency from 'requirements intent.exportMatrix' to FnExtensionHost::Editor::ApplyRequirementIntent;
     }
     item def PropertiesAndSearchMessages {
         doc /* Messages of the Properties panel and the search box of the sidebar, in both directions. */
@@ -1005,17 +954,11 @@ package SurfaceWebview {
             :>> payload = "none";
         }
         dependency from 'properties state' to FnExtensionHost::Properties::BuildPropertiesState;
-        dependency from 'properties state' to FnExtensionHost::Sidebar::ShowPropertiesPanel;
-        dependency from 'properties ready' to FnExtensionHost::Properties::ApplyPropertiesEdit;
         dependency from 'properties ready' to FnExtensionHost::Sidebar::ShowPropertiesPanel;
         dependency from 'properties setProperties' to FnExtensionHost::Properties::ApplyPropertiesEdit;
-        dependency from 'properties setProperties' to FnExtensionHost::Sidebar::ShowPropertiesPanel;
         dependency from 'properties navigate' to FnExtensionHost::Properties::ApplyPropertiesEdit;
-        dependency from 'properties navigate' to FnExtensionHost::Sidebar::ShowPropertiesPanel;
         dependency from 'properties openShown' to FnExtensionHost::Properties::ApplyPropertiesEdit;
-        dependency from 'properties openShown' to FnExtensionHost::Sidebar::ShowPropertiesPanel;
         dependency from 'properties redefine' to FnExtensionHost::Properties::ApplyPropertiesEdit;
-        dependency from 'properties redefine' to FnExtensionHost::Sidebar::ShowPropertiesPanel;
         dependency from 'search set' to FnExtensionHost::Sidebar::SearchTree;
         dependency from 'search query' to FnExtensionHost::Sidebar::SearchTree;
         dependency from 'search ready' to FnExtensionHost::Sidebar::SearchTree;

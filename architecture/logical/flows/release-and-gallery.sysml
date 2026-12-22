@@ -147,7 +147,7 @@ package FlowReleaseAndGallery {
         first webViewer.readAddress then webViewer.loadCase;
         first webViewer.loadCase then webViewer.listDiagrams;
         first webViewer.listDiagrams then webViewer.showDiagram;
-        flow drawRequest of DiagramViewModel from webViewer.showDiagram to diagramWebview.drawDiagram {
+        flow drawRequest of DiagramToDraw from webViewer.showDiagram to diagramWebview.drawDiagram {
             @Via { interfaceName = "viewerDrawing"; }
         }
         flow drawnDiagram of DrawnDiagram from diagramWebview.drawDiagram to webViewer.selectElement {
@@ -160,7 +160,7 @@ package FlowReleaseAndGallery {
         first insideCheck if elementHasDiagramInside then webViewer.openInside;
         first insideCheck if not elementHasDiagramInside then done;
         first webViewer.openInside then webViewer.showInsideDiagram;
-        flow drawInsideRequest of DiagramViewModel from webViewer.showInsideDiagram to diagramWebview.drawInsideDiagram {
+        flow drawInsideRequest of DiagramToDraw from webViewer.showInsideDiagram to diagramWebview.drawInsideDiagram {
             @Via { interfaceName = "viewerDrawing"; }
         }
         flow drawnInside of DrawnDiagram from diagramWebview.drawInsideDiagram to webViewer.writeAddress {

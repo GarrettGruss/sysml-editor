@@ -10,7 +10,7 @@ package FnExtensionHostDiagram {
         #SystemFunction action def OpenDiagramEditor {
             doc /* Open a diagram file in the custom editor: read it, resolve it against the model, and send the page its first view model. */
             @Code { glob = "src/diagram/diagram-editor.ts"; }
-            out item diagramViewModel : InterfacesL1::DiagramViewModel;
+            out item diagramViewModel : InterfacesL1::DiagramToDraw;
         }
         #SystemFunction action def TimeDiagramOpen {
             doc /* Split the time of an open into phases (read, resolved, page ready, drawn) and write them to the log; the server time of the diagram is asked from the server only to be logged. */
@@ -125,7 +125,7 @@ package FnExtensionHostDiagram {
         #SystemFunction action def SendDrillDownState {
             doc /* Tell the page which nodes have a diagram of their own, the path of the open diagram and the rows of the Properties panel for the selection, after each change. */
             @Code { glob = "src/diagram/diagram-editor.ts"; }
-            out item diagramViewModel : InterfacesL1::DiagramViewModel;
+            out item diagramViewModel : InterfacesL1::DiagramToDraw;
         }
         #SystemFunction action def RememberDrillDownOrigin {
             doc /* Remember where each tab came from when Open Inside opened it, so that Go Up returns there, and follow the renames of diagrams. */
@@ -169,7 +169,7 @@ package FnExtensionHostDiagram {
             doc /* Draw the open diagrams again after the model, the settings or the documents change, and drop the entries whose element was deleted. */
             @Code { glob = "src/diagram/diagram-editor.ts"; }
             in item viewModelRequest : ViewModelRequest;
-            out item diagramViewModel : InterfacesL1::DiagramViewModel;
+            out item diagramViewModel : InterfacesL1::DiagramToDraw;
         }
         #SystemFunction action def CreateNewDiagram {
             doc /* Make a diagram for a chosen element and kind (SysML: New Diagram), with a valid file name that is free. */
@@ -299,7 +299,7 @@ package FnExtensionHostDiagram {
             doc /* Compute nodes, lines, compartments and lanes from a diagram document and the model. */
             @Code { glob = "src/diagram/view-model.ts"; }
             in item viewModelRequest : ViewModelRequest;
-            out item diagramViewModel : InterfacesL1::DiagramViewModel;
+            out item diagramViewModel : InterfacesL1::DiagramToDraw;
         }
         #SystemFunction action def PlanSwimlanes {
             doc /* Decide each action's lane and the order of lanes and nodes. */
@@ -309,7 +309,7 @@ package FnExtensionHostDiagram {
         #SystemFunction action def BuildDiagramOutline {
             doc /* Write the diagram as nested text for screen readers and the Diagram Outline view. */
             @Code { glob = "src/diagram/outline.ts"; }
-            in item diagramViewModel : InterfacesL1::DiagramViewModel;
+            in item diagramViewModel : InterfacesL1::DiagramToDraw;
         }
         #SystemFunction action def ListPaletteKinds {
             doc /* Say which element kinds and connection tools a diagram kind can create. */
