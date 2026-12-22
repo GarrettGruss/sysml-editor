@@ -536,6 +536,40 @@ export function interactionTests(c: Ctx): Test[] {
       api.diagram.setUi(undefined);
     })],
 
+    ["a step added by the agent tool or a drop draws the successions its activity owns, in a closed and an open diagram, and one undo removes both (#918)", async () => {
+      const model = "tmp-steps.sysml", f = "tmp-steps.sysmld", step = "TmpS::Manage::manifest::verifyLock";
+      await writeModel(model, "package TmpS {\n  part def Manage {\n    part host { perform action begin; }\n    part manifest { perform action sync; perform action verifyLock; }\n    part project { perform action publish; }\n    first host.begin then manifest.sync;\n    first manifest.sync then manifest.verifyLock;\n    first manifest.verifyLock then project.publish;\n  }\n}\n");
+      const edge = (id: string, ends: string[], source: string, target: string) => ({ id, locator: { owner: "TmpS::Manage", kind: "succession", ends }, source, target });
+      // As the benchmark's diagram: rooted at the first step, with a line whose statement is gone.
+      const text = diagramText({
+        version: 1, kind: "actionFlow", root: "TmpS::Manage::host::begin", sources: [model],
+        nodes: [{ id: "n1", ref: "TmpS::Manage::host::begin", x: 40, y: 40, w: 160, h: 60 }, { id: "n2", ref: "TmpS::Manage::manifest::sync", x: 40, y: 180, w: 160, h: 60 }, { id: "n3", ref: "TmpS::Manage::project::publish", x: 40, y: 320, w: 160, h: 60 }],
+        edges: [edge("e1", ["host.begin", "manifest.sync"], "n1", "n2"), edge("e2", ["manifest.sync", "project.publish"], "n2", "n3")],
+      } as never);
+      const through = (d: DiagramDoc) => {
+        const id = d.nodes.find((n) => n.ref === step)?.id;
+        return id === undefined ? -1 : d.edges.filter((e) => e.source === id || e.target === id).length;
+      };
+      try {
+        await modelHas(step);
+        writeFileSync(uriOf(f).fsPath, text);
+        const r = JSON.parse((await viaMcp(api, "sysml_add_to_diagram", { path: f, elements: [step] })).text) as { applied: string; linesDrawn?: string[] };
+        assert.strictEqual(r.applied, "file");
+        assert.deepStrictEqual([...(r.linesDrawn ?? [])].sort(), [`succession TmpS::Manage::manifest::sync -> ${step}`, `succession ${step} -> TmpS::Manage::project::publish`]);
+        assert.strictEqual(through(JSON.parse(readFileSync(uriOf(f).fsPath, "utf8")) as DiagramDoc), 2, "both lines are in the file");
+        writeFileSync(uriOf(f).fsPath, text);
+        await api.diagram.open(uriOf(f));
+        await waitFor(() => doc(f)?.nodes.length === 3, 10000, "the diagram is open without the step");
+        const before = JSON.stringify(doc(f));
+        await gesture(f, { kind: "drop", names: [step] });
+        await waitFor(() => through(doc(f)) === 2, 10000, "the drop draws both successions");
+        await isUndone(f, before);
+      } finally {
+        await close();
+        rm(f, model);
+      }
+    }],
+
     // ---- tree drag to every diagram kind, at the pointer ---------------------------------
     ...(["ports-general", "drivetrain-interconnection", "lamp-state-transition", "delivery-action-flow", "ordering-sequence", "mobility-use-case", "requirements"] as const).map((base) => [
       `a tree drag onto ${base} adds the node at the drop point`,

@@ -253,50 +253,50 @@ pub(super) fn relation_of(ctx: &ToolContext, n: N) -> Option<Relation> {
     None
 }
 
-/// Satisfy and verify statements anywhere in the workspace, wherever they are owned.
+/// Satisfy, verify and derivation statements anywhere in the workspace, wherever they are owned.
 fn workspace_requirement_statements(ctx: &ToolContext) -> Vec<N> {
     let ws = &ctx.project.ws;
     let mut out = Vec::new();
     for (slot, _) in ws.workspace_docs() {
         for (i, x) in ws.tree(slot).elements.iter().enumerate() {
-            if x.kind.contains("satisfy") || x.kind.contains("verify") {
-                out.push(N::El(ws.eid(slot, i as _)));
+            let n = N::El(ws.eid(slot, i as _));
+            if x.kind.contains("satisfy")
+                || x.kind.contains("verify")
+                || (x.kind == "connection" && derivation(ctx, n).is_some())
+            {
+                out.push(n);
             }
         }
     }
     out
 }
 
-/// Adds the satisfy and verify lines among the shown elements of a requirements diagram.
+/// Adds the satisfy, verify and derivation lines among the shown elements of a new requirements
+/// diagram.
 fn add_requirement_lines(
     ctx: &ToolContext,
     r: &Resolver,
     uri: &str,
     doc: Value,
-    policy: Option<&LinePolicy>,
 ) -> Result<Value, String> {
     if doc["kind"] != "requirements" {
         return Ok(doc);
     }
     // Lines do not change which element a node shows: resolve the nodes once.
     let res = resolve_doc(ctx, uri, &doc);
+    let shown = shown_nodes(&doc, &res);
     let mut cur = doc;
     for cand in workspace_requirement_statements(ctx) {
         let Some(rel) = relation_of(ctx, cand) else {
             continue;
         };
-        if let Some(pol) = policy {
-            let (Some(from), Some(to)) = (
-                end_node(ctx, r, &cur, &rel.source, &res),
-                end_node(ctx, r, &cur, &rel.target, &res),
-            ) else {
-                continue;
-            };
-            if !pol.wants(line_style(ctx, cand, &rel), &from, &to) {
-                continue;
-            }
+        let through = |end: &End| {
+            end_element(ctx, r, end, &|x| shown.contains(&x))
+                .is_some_and(|n| on_the_way(ctx, end, n))
+        };
+        if ends_shown(ctx, r, &rel, &shown) && !through(&rel.source) && !through(&rel.target) {
+            cur = add_element(ctx, r, uri, &cur, cand, None, Some(&res))?.doc;
         }
-        cur = add_element(ctx, r, uri, &cur, cand, None, Some(&res))?.doc;
     }
     Ok(cur)
 }
@@ -482,7 +482,7 @@ pub(super) fn refresh_edges(ctx: &ToolContext, r: &Resolver, uri: &str, doc: Val
         let Some(rel) = relation_of(ctx, n) else {
             continue;
         };
-        if !matches!(rel.kind, "other" | "satisfy" | "verify") {
+        if !matches!(rel.kind, "other" | "satisfy" | "verify" | "derivation") {
             continue;
         }
         let (Some(from), Some(to)) = (
@@ -665,6 +665,52 @@ fn push(doc: &mut Value, key: &str, v: Value) {
     }
 }
 
+/// A relationship statement and the elements each of its two ends can fall on.
+type Stated = (N, [Vec<N>; 2]);
+
+/// The elements an end can fall on, whichever nodes are shown: what `end_element` tests `has` on.
+fn end_candidates(ctx: &ToolContext, r: &Resolver, end: &End) -> Vec<N> {
+    let seen = std::cell::RefCell::new(Vec::new());
+    end_element(ctx, r, end, &|x| {
+        seen.borrow_mut().push(x);
+        false
+    });
+    seen.into_inner()
+}
+
+/// Whether both ends of a relationship are among the shown elements: a quick test before
+/// `add_element`, which looks at the whole document.
+fn ends_shown(ctx: &ToolContext, r: &Resolver, rel: &Relation, shown: &HashSet<N>) -> bool {
+    [&rel.source, &rel.target]
+        .into_iter()
+        .all(|end| end_element(ctx, r, end, &|x| shown.contains(&x)).is_some())
+}
+
+/// Whether an end falls on a package only because its name leads through it (`Reqs::r1` while just
+/// `Reqs` is shown), or because the package owns the verification case that is meant: a line to
+/// that frame would not say what the statement says.
+fn on_the_way(ctx: &ToolContext, end: &End, n: N) -> bool {
+    let Some(e) = n.el().filter(|_| end.element.is_none()) else {
+        return false;
+    };
+    let x = ctx.project.ws.el(e);
+    is_package(&x.kind)
+        && end.text.as_ref().is_none_or(|t| {
+            crate::model::names::split_qualified(t)
+                .last()
+                .map(String::as_str)
+                != x.name.as_deref()
+        })
+}
+
+/// The elements the nodes of `doc` show.
+fn shown_nodes(doc: &Value, res: &Resolution) -> HashSet<N> {
+    items(doc, "nodes")
+        .iter()
+        .filter_map(|n| res.get(id_of(n)).copied().flatten())
+        .collect()
+}
+
 /// The outcome of `addElements`.
 pub(super) struct AddedAll {
     pub doc: Value,
@@ -695,6 +741,8 @@ pub(super) fn main_lines(kind: &str) -> &'static [&'static str] {
         "requirements" => &["satisfy", "verify", "derivation"],
         "interconnection" => &["connection", "interface", "binding", "flow"],
         _ => &[
+            "transition",
+            "message",
             "allocation",
             "connection",
             "interface",
@@ -722,6 +770,8 @@ struct LinePolicy {
     allowed: HashSet<String>,
     extra: HashSet<String>,
     before: HashSet<String>,
+    /// The statements left out so far, with their kind of line.
+    left: Vec<(N, &'static str)>,
 }
 
 impl LinePolicy {
@@ -747,6 +797,7 @@ impl LinePolicy {
         LinePolicy {
             allowed,
             extra: extra.iter().cloned().collect(),
+            left: Vec::new(),
             before: items(doc, "nodes")
                 .iter()
                 .map(|n| id_of(n).to_string())
@@ -759,6 +810,63 @@ impl LinePolicy {
         }
         self.allowed.contains(style) && (!self.before.contains(from) || !self.before.contains(to))
     }
+}
+
+/// Draws one relationship statement whose ends are both shown, if the policy wants its line.
+fn draw_statement(
+    ctx: &ToolContext,
+    r: &Resolver,
+    uri: &str,
+    out: &mut AddedAll,
+    res: &Resolution,
+    cand: N,
+    policy: &mut Option<LinePolicy>,
+) -> Result<(), String> {
+    let mut label = None;
+    if let Some(pol) = policy {
+        let Some(rel) = relation_of(ctx, cand) else {
+            return Ok(());
+        };
+        let (Some(from), Some(to)) = (
+            end_node(ctx, r, &out.doc, &rel.source, res),
+            end_node(ctx, r, &out.doc, &rel.target, res),
+        ) else {
+            return Ok(());
+        };
+        let through = |id: &str, end: &End| {
+            let n = res.get(id).copied().flatten();
+            n.is_some_and(|n| on_the_way(ctx, end, n))
+        };
+        if through(&from, &rel.source)
+            || through(&to, &rel.target)
+            || on_diagram(ctx, &out.doc, cand)
+        {
+            return Ok(());
+        }
+        let style = line_style(ctx, cand, &rel);
+        if !pol.wants(style, &from, &to) {
+            if from != to && !pol.left.iter().any(|(n, _)| *n == cand) {
+                pol.left.push((cand, style));
+            }
+            return Ok(());
+        }
+        let name = |id: &str| {
+            res.get(id)
+                .copied()
+                .flatten()
+                .and_then(|n| qn_of(ctx, n))
+                .unwrap_or(id)
+                .to_string()
+        };
+        label = Some(format!("{style} {} -> {}", name(&from), name(&to)));
+    }
+    let e = add_element(ctx, r, uri, &out.doc, cand, None, Some(res))?;
+    out.doc = e.doc;
+    if let (true, Some(id)) = (e.added, e.id) {
+        out.added.push(id);
+        out.drawn.extend(label);
+    }
+    Ok(())
 }
 
 /// The kind of line a relationship is drawn as.
@@ -873,11 +981,12 @@ pub(super) fn add_elements(
         drawn: Vec::new(),
         left_out: Default::default(),
     };
-    let mut counted: HashSet<N> = HashSet::new();
-    let policy = match lines {
+    let mut policy = match lines {
         Lines::All => None,
         Lines::Added { extra } => Some(LinePolicy::new(ctx, r, uri, doc, extra)),
     };
+    // The relationship statements of an owner are the same for every element added.
+    let mut relations: HashMap<Eid, Vec<Stated>> = HashMap::new();
     // Owners before what they own, so a nested element lands inside its owner's node whatever the
     // order given (#826); lines last, when their ends are drawn.
     let mut elements = elements.to_vec();
@@ -941,10 +1050,13 @@ pub(super) fn add_elements(
         out.doc = a.doc;
         let Some(id) = a.id else { continue };
         out.ids.push(id.clone());
-        if !a.added {
+        if a.added {
+            out.added.push(id);
+        } else if policy.is_none() {
             continue;
         }
-        out.added.push(id);
+        // An element that is shown already gets the kinds `lines` names, so an add can be followed
+        // by a second one that asks for the lines the first left out.
         let sources = strs(&out.doc["sources"]);
         let root_el = out.doc["root"]
             .as_str()
@@ -968,47 +1080,24 @@ pub(super) fn add_elements(
                 owners.push(o);
             }
         }
-        // Lines do not change which nodes exist: resolve once for all of them.
-        let res1 = resolve_doc(ctx, uri, &out.doc);
+        // Lines do not change which element a node shows: resolve the nodes once.
+        let res = resolve_doc(ctx, uri, &out.doc);
+        let shown = shown_nodes(&out.doc, &res);
         for o in owners {
             let Some(oe) = o.el() else { continue };
-            for (cand, _) in owned(ctx, oe) {
-                let Some(rel) = relation_of(ctx, cand) else {
-                    continue;
-                };
-                let mut label = None;
-                if let Some(pol) = &policy {
-                    let ends = (
-                        end_node(ctx, r, &out.doc, &rel.source, &res1),
-                        end_node(ctx, r, &out.doc, &rel.target, &res1),
-                    );
-                    let (Some(from), Some(to)) = ends else {
-                        continue;
-                    };
-                    let style = line_style(ctx, cand, &rel);
-                    if !on_diagram(ctx, &out.doc, cand) {
-                        if !pol.wants(style, &from, &to) {
-                            if from != to && counted.insert(cand) {
-                                *out.left_out.entry(style.to_string()).or_default() += 1;
-                            }
-                            continue;
-                        }
-                        let name = |id: &str| {
-                            res1.get(id)
-                                .copied()
-                                .flatten()
-                                .and_then(|n| super::diagram_tools::qn_of(ctx, n))
-                                .unwrap_or(id)
-                                .to_string()
-                        };
-                        label = Some(format!("{style} {} -> {}", name(&from), name(&to)));
-                    }
-                }
-                let e = add_element(ctx, r, uri, &out.doc, cand, None, Some(&res1))?;
-                out.doc = e.doc;
-                if let (true, Some(id)) = (e.added, e.id) {
-                    out.added.push(id);
-                    out.drawn.extend(label);
+            let stated = relations.entry(oe).or_insert_with(|| {
+                owned(ctx, oe)
+                    .into_iter()
+                    .filter_map(|(c, _)| {
+                        let rel = relation_of(ctx, c)?;
+                        let ends = [&rel.source, &rel.target];
+                        Some((c, ends.map(|e| end_candidates(ctx, r, e))))
+                    })
+                    .collect()
+            });
+            for (cand, ends) in stated.iter() {
+                if ends.iter().all(|e| e.iter().any(|x| shown.contains(x))) {
+                    draw_statement(ctx, r, uri, &mut out, &res, *cand, &mut policy)?;
                 }
             }
         }
@@ -1016,11 +1105,19 @@ pub(super) fn add_elements(
     out.doc = refresh_edges(ctx, r, uri, out.doc);
     // Once for all the elements: the workspace scan is the costly part on a large model.
     if out.doc["kind"] == "requirements" {
-        let before = items(&out.doc, "edges").len();
-        out.doc = add_requirement_lines(ctx, r, uri, out.doc, policy.as_ref())?;
-        let all = items(&out.doc, "edges");
-        out.added
-            .extend(all[before..].iter().map(|e| id_of(e).to_string()));
+        let res = resolve_doc(ctx, uri, &out.doc);
+        let shown = shown_nodes(&out.doc, &res);
+        for cand in workspace_requirement_statements(ctx) {
+            if relation_of(ctx, cand).is_some_and(|rel| ends_shown(ctx, r, &rel, &shown)) {
+                draw_statement(ctx, r, uri, &mut out, &res, cand, &mut policy)?;
+            }
+        }
+    }
+    // A statement left out at first may be drawn since: named itself, or an end was added later.
+    for (n, style) in policy.map(|p| p.left).unwrap_or_default() {
+        if !on_diagram(ctx, &out.doc, n) {
+            *out.left_out.entry(style.to_string()).or_default() += 1;
+        }
     }
     Ok(out)
 }
@@ -1064,7 +1161,7 @@ fn edge_style_of(kind: &str) -> &'static str {
 }
 
 /// `visibleDocument`: the nodes of the applied aspect that are not hidden, and the lines among them.
-fn visible_document(doc: &Value) -> Value {
+pub(super) fn visible_document(doc: &Value) -> Value {
     let name = active_aspect(doc);
     let nodes = items(doc, "nodes");
     if name.is_none() && !nodes.iter().any(|n| flagged(n, "hidden")) {
@@ -2353,6 +2450,7 @@ pub(super) fn create_diagram(
     if allow.is_some() {
         // The lines between the listed elements, wherever their statements are owned.
         let res = resolve_doc(ctx, uri, &doc);
+        let shown = shown_nodes(&doc, &res);
         let mut owners: Vec<Eid> = vec![root];
         for n in res.values().flatten() {
             let Some(e) = n.el() else { continue };
@@ -2364,13 +2462,13 @@ pub(super) fn create_diagram(
         }
         for o in owners {
             for (cand, _) in owned(ctx, o) {
-                if relation_of(ctx, cand).is_some() {
+                if relation_of(ctx, cand).is_some_and(|rel| ends_shown(ctx, &r, &rel, &shown)) {
                     doc = add_element(ctx, &r, uri, &doc, cand, None, Some(&res))?.doc;
                 }
             }
         }
     }
-    add_requirement_lines(ctx, &r, uri, doc, None)
+    add_requirement_lines(ctx, &r, uri, doc)
 }
 
 /// `createBehavior`: the root and what it owns, nested, then the successions, flows or transitions.

@@ -6,7 +6,7 @@ import { type ModelReader } from "../shared/model/reader.js";
 import { isVisible } from "../tree/tree-model.js";
 import { inheritedMembers, ownNames, supertypeLevels } from "../shared/model/inherited.js";
 import type { DiagramDocument, DiagramEdge, DiagramKind, DiagramNode } from "../shared/diagram-format.js";
-import { endElement, relationOf } from "./relations.js";
+import { endElement, relationOf, type Relation } from "./relations.js";
 import { makeSourceMapper, ownedCandidates, resolveReference, referenceFor, resolveDiagram, type Resolution, type ResolveOptions, type SourceMapper } from "./resolve.js";
 import { referenceKey } from "../shared/reference-key.js";
 import { buildViewModel, edgeStyleOf } from "./view-model.js";
@@ -221,14 +221,35 @@ export function createDiagram(index: ModelReader, rootOrName: string | Element, 
   const resolution = resolveDiagram(doc, index, { sourceOf });
   for (const m of members.filter(isRelationship)) doc = addElement(doc, index, m, undefined, { sourceOf, resolution }).doc;
   for (const s of inherited.statements) doc = addElement(doc, index, s, undefined, { sourceOf, resolution, standIn: inherited.standIn }).doc;
-  if (kind === "requirements" && !allow && root.kind.includes("requirement")) {
-    const walk = (e: Element): void => {
-      if ((e.kind.includes("satisfy") || e.kind.includes("verify")) && relationOf(e, index)) doc = addElement(doc, index, e, undefined, { sourceOf, resolution }).doc;
-      for (const m of e.members) walk(m);
-    };
-    for (const uri of index.uris()) if (!isLibraryUri(uri)) for (const r of index.getDocument(uri)?.model.roots ?? []) walk(r);
+  if (kind === "requirements") {
+    const shown = new Set([...resolution.values()].filter((e): e is Element => !!e));
+    const through = (end: Relation["source"]) => onTheWay(end, endElement(index, end, (x) => shown.has(x)));
+    for (const s of requirementStatements(index)) {
+      const rel = relationOf(s, index);
+      if (rel && !through(rel.source) && !through(rel.target)) doc = addElement(doc, index, s, undefined, { sourceOf, resolution }).doc;
+    }
   }
   return doc;
+}
+
+/**
+ * Whether an end falls on a package only because its name leads through it (`Reqs::r1` while just `Reqs` is shown), or because
+ * the package owns the verification case that is meant: a line to that frame would not say what the statement says. The twin of `on_the_way` in the Rust core.
+ */
+function onTheWay(end: Relation["source"], el: Element | undefined): boolean {
+  if (!el || end.element || !isPackage(el)) return false;
+  return end.text === undefined || end.text.split(/\.|::/).pop()?.trim().replace(/^'(.*)'$/, "$1") !== el.name;
+}
+
+/** Satisfy, verify and derivation statements anywhere in the workspace, wherever they are owned (`workspace_requirement_statements` in the Rust core). */
+function requirementStatements(index: ModelReader): Element[] {
+  const out: Element[] = [];
+  const walk = (e: Element): void => {
+    if (e.kind.includes("satisfy") || e.kind.includes("verify") || (e.kind === "connection" && relationOf(e, index)?.kind === "derivation")) out.push(e);
+    for (const m of e.members) walk(m);
+  };
+  for (const uri of index.uris()) if (!isLibraryUri(uri)) for (const r of index.getDocument(uri)?.model.roots ?? []) walk(r);
+  return out;
 }
 
 /** A Requirements View shows the requirements and the elements that relationships tie them to. */
@@ -303,7 +324,7 @@ export function refreshEdges(doc: DiagramDocument, index: ModelReader, opts: Res
   const edges = doc.edges.map((e) => {
     const el = res.get(e.id);
     const rel = el && relationOf(el, index);
-    if (!rel || !(rel.kind === "other" || rel.kind === "satisfy" || rel.kind === "verify")) return e;
+    if (!rel || !(rel.kind === "other" || rel.kind === "satisfy" || rel.kind === "verify" || rel.kind === "derivation")) return e;
     const from = endNode(doc, index, rel.source, { ...opts, resolution: res });
     const to = endNode(doc, index, rel.target, { ...opts, resolution: res });
     if (!from || !to || (from === to && rel.source.text !== rel.target.text)) return e;
@@ -371,7 +392,7 @@ export function mainLines(kind: DiagramKind): readonly string[] {
     case "sequence": return ["message"];
     case "requirements": return ["satisfy", "verify", "derivation"];
     case "interconnection": return ["connection", "interface", "binding", "flow"];
-    default: return ["allocation", "connection", "interface", "binding", "flow", "succession", "satisfy", "verify", "derivation"];
+    default: return ["transition", "message", "allocation", "connection", "interface", "binding", "flow", "succession", "satisfy", "verify", "derivation"];
   }
 }
 
@@ -415,7 +436,43 @@ export interface AddedElements {
 export function addElements(doc: DiagramDocument, index: ModelReader, elements: readonly Element[], opts: ResolveOptions & { at?: { x: number; y: number }; nest?: boolean; lines?: AddLines } = {}): AddedElements {
   const out: AddedElements = { doc, ids: [], added: [], drawn: [], leftOut: {} };
   const policy = opts.lines === "all" ? undefined : linePolicy(doc, index, opts.lines?.extra ?? [], opts);
-  const counted = new Set<Element>();
+  /** The statements left out so far, with their kind of line. */
+  const left = new Map<Element, string>();
+  // The relationship statements of an owner are the same for every element added.
+  const stated = new Map<Element, [Element, Relation][]>();
+  const statedBy = (owner: Element): [Element, Relation][] => {
+    let hit = stated.get(owner);
+    if (!hit) stated.set(owner, (hit = ownedCandidates(owner, index).flatMap((c): [Element, Relation][] => { const rel = relationOf(c, index); return rel ? [[c, rel]] : []; })));
+    return hit;
+  };
+  const isDrawn = (cand: Element): boolean => {
+    const ref = referenceFor(cand, index);
+    if (!ref) return false;
+    const key = referenceKey(ref);
+    return [...out.doc.nodes, ...out.doc.edges].some((i) => referenceKey(i) === key);
+  };
+  /** Draws the statements whose ends are both shown and whose line the policy wants. */
+  const draw = (statements: Iterable<[Element, Relation]>): void => {
+    // Lines do not change which element a node shows: resolve the nodes once.
+    const resolution = resolveDiagram(out.doc, index, opts);
+    const nodeOf = new Map<Element, string>();
+    for (const n of out.doc.nodes) { const el = resolution.get(n.id); if (el && !nodeOf.has(el)) nodeOf.set(el, n.id); }
+    const endOf = (end: Relation["source"]): string | undefined => { const el = endElement(index, end, (x) => nodeOf.has(x)); return el && nodeOf.get(el); };
+    for (const [cand, rel] of statements) {
+      const from = endOf(rel.source), to = from && endOf(rel.target);
+      if (!from || !to) continue;
+      let label: string | undefined;
+      if (policy) {
+        if (onTheWay(rel.source, resolution.get(from)) || onTheWay(rel.target, resolution.get(to)) || isDrawn(cand)) continue;
+        const style = rel.kind === "derivation" ? "derivation" : edgeStyleOf(cand.kind);
+        if (!wantsLine(policy, style, from, to)) { if (from !== to) left.set(cand, style); continue; }
+        label = `${style} ${resolution.get(from)?.qualifiedName ?? from} -> ${resolution.get(to)?.qualifiedName ?? to}`;
+      }
+      const e = addElement(out.doc, index, cand, undefined, { ...opts, resolution });
+      out.doc = e.doc;
+      if (e.added && e.id) { out.added.push(e.id); if (label) out.drawn!.push(label); }
+    }
+  };
   // Owners before what they own, so a nested element lands inside its owner's node whatever the order given; lines last (#826).
   const rank = (e: Element): number => (relationOf(e, index) ? Infinity : ancestors(e).length);
   const ordered = opts.nest ? elements.map((e) => [rank(e), e] as const).sort(([a], [b]) => (a === b ? 0 : a - b)).map(([, e]) => e) : elements;
@@ -449,44 +506,24 @@ export function addElements(doc: DiagramDocument, index: ModelReader, elements: 
     out.doc = r.doc;
     if (!r.id) continue;
     out.ids.push(r.id);
-    if (!r.added) continue;
-    out.added.push(r.id);
+    // An element that is shown already gets the kinds `lines` names, so an add can be followed by one that asks for what it left out.
+    if (r.added) out.added.push(r.id);
+    else if (!policy) continue;
     // A drop puts a top-level node at the pointer (several are staggered); the layout keeps a stored position.
-    if (opts.at && parent === undefined) {
+    if (r.added && opts.at && parent === undefined) {
       const k = out.added.filter((i) => i.startsWith("n")).length - 1;
       out.doc = { ...out.doc, nodes: out.doc.nodes.map((n) => (n.id === r.id ? { ...n, x: Math.round(opts.at!.x + 24 * k), y: Math.round(opts.at!.y + 24 * k) } : n)) };
     }
     const rootEl = resolveReference({ ref: out.doc.root }, out.doc, index, opts);
     const parentEl = parent !== undefined ? res0.get(parent) : undefined;
-    const owners = [...new Set([element, element.owner, parentEl, rootEl, ...(opts.nest ? ancestors(element) : [])].filter((o): o is Element => !!o))];
-    const res1 = policy ? resolveDiagram(out.doc, index, opts) : undefined;
-    for (const owner of owners) {
-      for (const cand of ownedCandidates(owner, index)) {
-        const rel = relationOf(cand, index);
-        if (!rel) continue;
-        let label: string | undefined;
-        if (policy && res1) {
-          const o = { ...opts, resolution: res1 };
-          const from = endNode(out.doc, index, rel.source, o), to = endNode(out.doc, index, rel.target, o);
-          if (!from || !to) continue;
-          const ref = referenceFor(cand, index);
-          const key = ref ? referenceKey(ref) : undefined;
-          if (key === undefined || ![...out.doc.nodes, ...out.doc.edges].some((i) => referenceKey(i) === key)) {
-            const style = rel.kind === "derivation" ? "derivation" : edgeStyleOf(cand.kind);
-            if (!wantsLine(policy, style, from, to)) {
-              if (from !== to && !counted.has(cand)) { counted.add(cand); out.leftOut![style] = (out.leftOut![style] ?? 0) + 1; }
-              continue;
-            }
-            const name = (id: string) => res1.get(id)?.qualifiedName ?? id;
-            label = `${style} ${name(from)} -> ${name(to)}`;
-          }
-        }
-        const e = addElement(out.doc, index, cand, undefined, policy && res1 ? { ...opts, resolution: res1 } : opts);
-        out.doc = e.doc;
-        if (e.added && e.id) { out.added.push(e.id); if (label) out.drawn!.push(label); }
-      }
-    }
+    // Every owner above: `first manifest.stepA then project.stepB` belongs to the action that owns both performers (#918).
+    const owners = [...new Set([element, element.owner, parentEl, rootEl, ...ancestors(element)].filter((o): o is Element => !!o))];
+    for (const owner of owners) draw(statedBy(owner));
   }
   out.doc = refreshEdges(out.doc, index, opts);
+  // A satisfy, verify or derivation statement may be owned anywhere.
+  if (out.doc.kind === "requirements") draw(requirementStatements(index).flatMap((c): [Element, Relation][] => { const rel = relationOf(c, index); return rel ? [[c, rel]] : []; }));
+  // A statement left out at first may be drawn since: named itself, or an end was added later.
+  for (const [cand, style] of left) if (!isDrawn(cand)) out.leftOut![style] = (out.leftOut![style] ?? 0) + 1;
   return out;
 }

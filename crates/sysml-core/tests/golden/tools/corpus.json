@@ -146098,6 +146098,13 @@
      "nodeCount": 5,
      "edgeCount": 7,
      "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
+    },
+    "linesLeftOut": {
+     "byKind": {
+      "message": 4
+     },
+     "count": 4,
+     "toAdd": "Pass `lines` with the kinds to draw them among all shown nodes (for example [\"dependency\"]), or name the relationship in `elements`."
     }
    },
    "texts": {}
@@ -149746,6 +149753,13 @@
      "nodeCount": 10,
      "edgeCount": 4,
      "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
+    },
+    "linesLeftOut": {
+     "byKind": {
+      "allocation": 5
+     },
+     "count": 5,
+     "toAdd": "Pass `lines` with the kinds to draw them among all shown nodes (for example [\"dependency\"]), or name the relationship in `elements`."
     }
    },
    "texts": {}
@@ -164313,9 +164327,9 @@
     },
     "linesLeftOut": {
      "byKind": {
-      "message": 4
+      "message": 3
      },
-     "count": 4,
+     "count": 3,
      "toAdd": "Pass `lines` with the kinds to draw them among all shown nodes (for example [\"dependency\"]), or name the relationship in `elements`."
     },
     "note": "Written to the diagram file (it is not open in an editor).",
@@ -164634,6 +164648,13 @@
      "nodeCount": 5,
      "edgeCount": 7,
      "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
+    },
+    "linesLeftOut": {
+     "byKind": {
+      "message": 4
+     },
+     "count": 4,
+     "toAdd": "Pass `lines` with the kinds to draw them among all shown nodes (for example [\"dependency\"]), or name the relationship in `elements`."
     }
    },
    "texts": {}
@@ -170271,6 +170292,14 @@
      "nodeCount": 4,
      "edgeCount": 3,
      "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
+    },
+    "linesLeftOut": {
+     "byKind": {
+      "connection": 2,
+      "message": 3
+     },
+     "count": 5,
+     "toAdd": "Pass `lines` with the kinds to draw them among all shown nodes (for example [\"dependency\"]), or name the relationship in `elements`."
     }
    },
    "texts": {}
@@ -171621,6 +171650,13 @@
      "nodeCount": 9,
      "edgeCount": 4,
      "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
+    },
+    "linesLeftOut": {
+     "byKind": {
+      "allocation": 5
+     },
+     "count": 5,
+     "toAdd": "Pass `lines` with the kinds to draw them among all shown nodes (for example [\"dependency\"]), or name the relationship in `elements`."
     }
    },
    "texts": {}

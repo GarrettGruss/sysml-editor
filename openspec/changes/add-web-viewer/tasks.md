@@ -11,13 +11,13 @@ Each numbered group is one agent PR and names the files it touches. Do them in t
 - [x] 2.2 `index.html`, `viewer.css`: themes, forced colours, CSP, the static line (D257, D259); tests for the variables, the bundle content and the size
 
 ## 3. Selection, details, find and addresses (`src/webview/viewer/`)
-- [ ] 3.1 `select.ts`, `details.ts`: selection by pointer and keyboard, details panel, find (D252)
-- [ ] 3.2 `router.ts`: addresses, history, unknown links, list of diagrams (D254); tests, also with storage that throws
+- [x] 3.1 `select.ts`, `details.ts`: selection by pointer and keyboard, details panel, find (D252)
+- [x] 3.2 `router.ts`: addresses, history, unknown links, list of diagrams (D254); tests, also with storage that throws
 
 ## 4. Gallery (`scripts/`, `test/gallery/`, `docs/acceptance.md`)
-- [ ] 4.1 `gallery-viewer.ts <version>` writes to `docs/gallery/<version>/viewer/`; `gallery-build.ts` copies the viewer and links it (D258)
-- [ ] 4.2 Tests: pages of versions without viewer data unchanged, error when the bundle is missing, two equal builds
-- [ ] 4.3 Steps for a release in `docs/acceptance.md`
+- [x] 4.1 `gallery-viewer.ts <version>` writes to `docs/gallery/<version>/viewer/`; `gallery-build.ts` copies the viewer and links it (D258)
+- [x] 4.2 Tests: pages of versions without viewer data unchanged, error when the bundle is missing, two equal builds
+- [x] 4.3 Steps for a release in `docs/acceptance.md`
 
 ## 5. Levels (`src/webview/viewer/levels.ts`, `scripts/viewer-data.ts`)
 - [ ] 5.1 Level data in the manifest from `diagramsInside` (D255)

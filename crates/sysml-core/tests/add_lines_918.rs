@@ -15,6 +15,21 @@ const MODEL: &str = "package P {
   dependency d4 from D to A;
   allocate A to B;
   allocate C to D;
+  part def Manage {
+    part host { perform action start1; }
+    part manifest { perform action sync; perform action verifyLock; }
+    part project { perform action export1; }
+    first host.start1 then manifest.sync;
+    first manifest.sync then manifest.verifyLock;
+    first manifest.verifyLock then project.export1;
+  }
+  package Reqs { requirement r1; requirement r2; }
+  package Design { part x; part y; }
+  package Links {
+    satisfy Reqs::r1 by Design::x;
+    satisfy Reqs::r2 by Design::y;
+    #derivation connection { end #original ::> Reqs::r1; end #derive ::> Reqs::r2; }
+  }
 }
 ";
 
@@ -151,4 +166,70 @@ fn a_kind_already_shown_is_drawn_around_a_new_node_only() {
         vec!["dependency P::A -> P::C", "dependency P::B -> P::C"],
         "{v}"
     );
+}
+
+#[test]
+fn a_step_of_a_performer_draws_the_successions_its_activity_owns() {
+    // `stepVerifyLock` of the issue: the statement belongs to the owner of both performers.
+    let a = run(&[
+        create("P::Manage::host::start1", "actionFlow", json!([])),
+        add(
+            json!(["P::Manage::manifest::sync", "P::Manage::project::export1"]),
+            None,
+        ),
+        add(json!(["P::Manage::manifest::verifyLock"]), None),
+    ]);
+    let mut d = drawn(&answer(&a, 2));
+    d.sort();
+    assert_eq!(
+        d,
+        vec![
+            "succession P::Manage::manifest::sync -> P::Manage::manifest::verifyLock",
+            "succession P::Manage::manifest::verifyLock -> P::Manage::project::export1"
+        ]
+    );
+}
+
+#[test]
+fn a_requirements_view_draws_lines_stated_anywhere() {
+    let a = run(&[
+        create("P::Reqs", "requirements", json!(["P::Reqs::r1"])),
+        add(json!(["P::Design::x"]), None),
+        add(json!(["P::Reqs::r2"]), None),
+        add(json!(["P::Design::y"]), None),
+    ]);
+    let d: Vec<_> = (1..4).map(|i| drawn(&answer(&a, i))).collect();
+    assert_eq!(
+        d,
+        vec![
+            vec!["satisfy P::Design::x -> P::Reqs::r1"],
+            vec!["derivation P::Reqs::r2 -> P::Reqs::r1"],
+            vec!["satisfy P::Design::y -> P::Reqs::r2"],
+        ]
+    );
+}
+
+#[test]
+fn the_advice_of_lines_left_out_works_after_the_add() {
+    let a = run(&[
+        create("P", "general", json!(["P::A"])),
+        add(json!(["P::B", "P::C"]), None),
+        add(json!(["P::C"]), Some(json!(["dependency"]))),
+        add(json!(["P::C"]), None),
+    ]);
+    assert_eq!(left_out(&answer(&a, 1)).0, 3);
+    let v = answer(&a, 2);
+    assert_eq!(drawn(&v).len(), 3, "{v}");
+    assert_eq!(left_out(&v).0, 0, "{v}");
+    let again = answer(&a, 3);
+    assert_eq!(again["applied"], json!("none"), "{again}");
+}
+
+#[test]
+fn a_line_named_in_elements_is_not_counted_as_left_out() {
+    let a = run(&[
+        create("P", "general", json!(["P::A"])),
+        add(json!(["P::B", "P::d1"]), None),
+    ]);
+    assert_eq!(left_out(&answer(&a, 1)).0, 0, "{}", answer(&a, 1));
 }
