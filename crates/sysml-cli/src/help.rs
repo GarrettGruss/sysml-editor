@@ -22,7 +22,7 @@ pub fn path(words: &[String]) -> Vec<String> {
             }
         } else if !w.starts_with('-') {
             if let Some(sub) = cmd.find_subcommand(w) {
-                out.push(w.clone());
+                out.push(sub.get_name().to_string());
                 cmd = sub.clone();
             }
         }

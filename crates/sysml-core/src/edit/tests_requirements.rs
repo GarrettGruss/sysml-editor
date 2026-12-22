@@ -48,7 +48,7 @@ fn constraints_get_a_name_and_an_expression() {
         json!({"op": "addRequirementConstraint", "id": id_of(p, "P::mass"), "which": "assume", "name": "dry"})
     })
     .unwrap();
-    assert!(out.contains("assume constraint dry { }"), "{out}");
+    assert!(out.contains("assume constraint dry {}"), "{out}");
 }
 
 #[test]

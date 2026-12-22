@@ -113,14 +113,19 @@ pub enum Command {
         #[command(flatten)]
         server: ServerSel,
     },
-    /// Format files
-    Format {
-        files: Vec<PathBuf>,
-        /// Exit 1 when a file would change
+    /// Format the project's SysML and KerML files (alias: `format`)
+    #[command(alias = "format")]
+    Fmt {
+        /// Files or folders; default: the project's own files
+        paths: Vec<PathBuf>,
+        /// Write nothing; exit 1 when a file would change
         #[arg(long, conflicts_with = "write")]
         check: bool,
-        /// Write changes in place
-        #[arg(long)]
+        /// Read one text from standard input and write the result to standard output
+        #[arg(long, conflicts_with_all = ["check", "write"])]
+        stdin: bool,
+        /// Accepted for scripts written for `sysml format`; files are written by default
+        #[arg(long, hide = true)]
         write: bool,
     },
     /// Create an element in an owner
@@ -524,7 +529,7 @@ impl Command {
             Command::Validate { .. } => "validate",
             Command::Check { .. } => "check",
             Command::Apply { .. } => "apply",
-            Command::Format { .. } => "format",
+            Command::Fmt { .. } => "fmt",
             Command::Create { .. } => "create",
             Command::Index { .. } => "index",
             Command::Query { .. } => "query",

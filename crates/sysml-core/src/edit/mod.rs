@@ -49,12 +49,14 @@ mod tests_behavior;
 #[cfg(test)]
 mod tests_diagrams;
 #[cfg(test)]
+mod tests_format;
+#[cfg(test)]
 mod tests_packages;
 #[cfg(test)]
 mod tests_requirements;
 #[cfg(test)]
 mod tests_structural;
-mod text;
+pub(crate) mod text;
 mod use_case;
 mod variability;
 

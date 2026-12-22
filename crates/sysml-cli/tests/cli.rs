@@ -125,10 +125,7 @@ fn help_ends_with_examples() {
             "parse",
             "sysml parse model/vehicle.sysml --no-libraries --format json",
         ),
-        (
-            "format",
-            "sysml format model/vehicle.sysml model/engine.sysml --write",
-        ),
+        ("fmt", "sysml fmt model/parts model/vehicle.sysml"),
     ] {
         let out = sysml().args([cmd, "-h"]).output().unwrap();
         assert_eq!(out.status.code(), Some(0));
