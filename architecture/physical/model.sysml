@@ -919,14 +919,14 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__edit__expression {
-        // hash: 912acf3add66d6a9
+        // hash: 539aadcce9f05dfe
         @CodeRef { path = "crates/sysml-core/src/edit/expression.rs"; symbol = "crates::sysml-core::edit::expression"; 'language' = "rust"; }
         action expression_text {
             // hash: 36f9a1dacc2daf9f
             @CodeRef { path = "crates/sysml-core/src/edit/expression.rs"; symbol = "crates::sysml-core::edit::expression::expression_text"; 'language' = "rust"; }
         }
         action plan_set_expression {
-            // hash: dd4c21b720b2540c
+            // hash: 2d3703d4894820fb
             @CodeRef { path = "crates/sysml-core/src/edit/expression.rs"; symbol = "crates::sysml-core::edit::expression::plan_set_expression"; 'language' = "rust"; }
         }
     }
@@ -1167,7 +1167,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__edit__requirements {
-        // hash: d54548b7860a823c
+        // hash: fc2cede80bab0cdf
         @CodeRef { path = "crates/sysml-core/src/edit/requirements.rs"; symbol = "crates::sysml-core::edit::requirements"; 'language' = "rust"; }
         action apply_texts {
             // hash: 7127f01b39b6c0c2
@@ -1206,7 +1206,7 @@ package PhysicalModel {
             @CodeRef { path = "crates/sysml-core/src/edit/requirements.rs"; symbol = "crates::sysml-core::edit::requirements::plan_remove_verify"; 'language' = "rust"; }
         }
         action plan_verify {
-            // hash: d4b3583f3cbaefaa
+            // hash: f458285e92d674ab
             @CodeRef { path = "crates/sysml-core/src/edit/requirements.rs"; symbol = "crates::sysml-core::edit::requirements::plan_verify"; 'language' = "rust"; }
         }
         action position_before {
@@ -1263,7 +1263,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__edit__tagging {
-        // hash: 0a5cf9824933d71b
+        // hash: 59c15a3455d9be73
         @CodeRef { path = "crates/sysml-core/src/edit/tagging.rs"; symbol = "crates::sysml-core::edit::tagging"; 'language' = "rust"; }
         action metadata_parts {
             // hash: ac6190799ba2b9f1
@@ -1282,7 +1282,7 @@ package PhysicalModel {
             @CodeRef { path = "crates/sysml-core/src/edit/tagging.rs"; symbol = "crates::sysml-core::edit::tagging::plan_set_value"; 'language' = "rust"; }
         }
         action plan_with_metadata {
-            // hash: 5f78fcb7b31126ee
+            // hash: 6125e398d404d060
             @CodeRef { path = "crates/sysml-core/src/edit/tagging.rs"; symbol = "crates::sysml-core::edit::tagging::plan_with_metadata"; 'language' = "rust"; }
         }
         action value_text {
@@ -1291,18 +1291,18 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__edit__text {
-        // hash: affbf3aa032255cd
+        // hash: af44c2a5ae9dd607
         @CodeRef { path = "crates/sysml-core/src/edit/text.rs"; symbol = "crates::sysml-core::edit::text"; 'language' = "rust"; }
         action apply_edits {
             // hash: c8ebd9dac682bda4
             @CodeRef { path = "crates/sysml-core/src/edit/text.rs"; symbol = "crates::sysml-core::edit::text::apply_edits"; 'language' = "rust"; }
         }
         action detect_eol {
-            // hash: 7b215d75a2f399ac
+            // hash: e27a1fae839eeebe
             @CodeRef { path = "crates/sysml-core/src/edit/text.rs"; symbol = "crates::sysml-core::edit::text::detect_eol"; 'language' = "rust"; }
         }
         action detect_indent_unit {
-            // hash: 30efc975e0272bcc
+            // hash: ad2742883c4f6c28
             @CodeRef { path = "crates/sysml-core/src/edit/text.rs"; symbol = "crates::sysml-core::edit::text::detect_indent_unit"; 'language' = "rust"; }
         }
         action flatten {
@@ -1435,7 +1435,7 @@ package PhysicalModel {
         @CodeRef { path = "crates/sysml-core/src/engine.rs"; symbol = "crates::sysml-core::engine"; 'language' = "rust"; }
     }
     part crates__sysml_core__format {
-        // hash: 8e87945dd22d47cd
+        // hash: 3f5d7d196f1b60ac
         @CodeRef { path = "crates/sysml-core/src/format/mod.rs"; symbol = "crates::sysml-core::format"; 'language' = "rust"; }
         action format_text {
             // hash: d547ba0c30bcf372
@@ -1443,10 +1443,10 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__format__rules {
-        // hash: ec8b1a15199777ac
+        // hash: 3797bb776a548429
         @CodeRef { path = "crates/sysml-core/src/format/rules.rs"; symbol = "crates::sysml-core::format::rules"; 'language' = "rust"; }
         action analyze {
-            // hash: 7cdf8d8c4f34034c
+            // hash: 59a0e02f0a42cba7
             @CodeRef { path = "crates/sysml-core/src/format/rules.rs"; symbol = "crates::sysml-core::format::rules::analyze"; 'language' = "rust"; }
         }
         action is_expr_kind {
@@ -1467,8 +1467,12 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__format__trivia {
-        // hash: b23a1cf5f6159ea8
+        // hash: 820bb554f6f4b5b6
         @CodeRef { path = "crates/sysml-core/src/format/trivia.rs"; symbol = "crates::sysml-core::format::trivia"; 'language' = "rust"; }
+        action trim_comment {
+            // hash: c62e45bd0f2ee621
+            @CodeRef { path = "crates/sysml-core/src/format/trivia.rs"; symbol = "crates::sysml-core::format::trivia::trim_comment"; 'language' = "rust"; }
+        }
     }
     part crates__sysml_core__glob {
         // hash: 875d2d72a7411d2a
@@ -11561,9 +11565,15 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__edit__tagging_plan_with_metadata_to_crates__sysml_core__edit__tagging_metadata_parts from crates__sysml_core__edit__tagging::plan_with_metadata to crates__sysml_core__edit__tagging::metadata_parts;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_core__edit__tagging_plan_with_metadata_to_crates__sysml_core__edit__text_detect_eol from crates__sysml_core__edit__tagging::plan_with_metadata to crates__sysml_core__edit__text::detect_eol;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__edit__tagging_plan_with_metadata_to_crates__sysml_core__edit__text_detect_indent_unit from crates__sysml_core__edit__tagging::plan_with_metadata to crates__sysml_core__edit__text::detect_indent_unit;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__edit__tagging_plan_with_metadata_to_crates__sysml_core__edit_refuse from crates__sysml_core__edit__tagging::plan_with_metadata to crates__sysml_core__edit::refuse;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_core__edit__text_detect_eol_to_crates__sysml_core__lexer_lex from crates__sysml_core__edit__text::detect_eol to crates__sysml_core__lexer::lex;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_core__edit__text_detect_indent_unit_to_crates__sysml_core__lexer_lex from crates__sysml_core__edit__text::detect_indent_unit to crates__sysml_core__lexer::lex;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__edit__text_line_indent_to_crates__sysml_core__edit__text_line_start from crates__sysml_core__edit__text::line_indent to crates__sysml_core__edit__text::line_start;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
