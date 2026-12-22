@@ -116,8 +116,11 @@ fn extract(ws: &Path, opts: ExtractOptions) -> Outcome {
             x["id"].as_str().unwrap_or("")
         ));
     }
+    if check {
+        text.extend(r.structural.iter().map(|l| format!("  {l}")));
+    }
     let verb = match (check, r.changed) {
-        (true, true) => "would change",
+        (true, true) => "differs structurally",
         (true, false) => "up to date",
         (false, true) => "wrote",
         (false, false) => "unchanged",
@@ -126,7 +129,9 @@ fn extract(ws: &Path, opts: ExtractOptions) -> Outcome {
         "{}: {verb} ({} elements){}",
         r.out,
         r.elements,
-        if r.changed && !r.written.is_empty() {
+        if check && r.hash_only > 0 {
+            format!("; {} hash-only differences ignored", r.hash_only)
+        } else if r.changed && !r.written.is_empty() {
             format!(" [{}]", r.written.join(", "))
         } else {
             String::new()

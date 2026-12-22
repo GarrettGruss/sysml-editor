@@ -361,3 +361,88 @@ fn allocate_verb_and_tool_write_the_allocation_file() {
     assert_eq!(code, 0, "{v}");
     assert_eq!(v["data"]["removed"].as_array().unwrap().len(), 1);
 }
+
+fn model_ids(dir: &Path) -> String {
+    let v: Value =
+        serde_json::from_str(&fs::read_to_string(dir.join(".sysml/ids.json")).unwrap()).unwrap();
+    let mut ids: Vec<String> = v["elements"]
+        .as_object()
+        .unwrap()
+        .iter()
+        .filter(|(_, e)| e["file"] == "physical/model.sysml")
+        .map(|(k, _)| k.clone())
+        .collect();
+    ids.sort();
+    ids.join(",")
+}
+
+/// #779: `extract --check` ignores symbol-hash-only differences, lists renames, and a stale
+/// committed hash does not lose IDs on the next full regeneration (matching is by @CodeRef
+/// first). The hard case (body edit, no regeneration, then a rename) loses the ID: `--check`
+/// names the removed element.
+#[test]
+fn extract_check_ignores_hash_only_changes() {
+    let t = project("hashonly");
+    run(&t.0, &["physical", "extract"]);
+    let before = fs::read_to_string(t.0.join("physical/model.sysml")).unwrap();
+    let ids = model_ids(&t.0);
+    // Body-only change: passes, one summary line, nothing written.
+    fs::write(
+        t.0.join("src/util.rs"),
+        "pub fn helper(x: i32) -> i32 { x + 100 }\n",
+    )
+    .unwrap();
+    let (code, v) = run(&t.0, &["physical", "extract", "--check"]);
+    assert_eq!(code, 0, "{v}");
+    assert_eq!(v["data"]["changed"], false);
+    assert!(v["data"]["hashOnly"].as_u64().unwrap() >= 1, "{v}");
+    let (code, out) = text(&t.0, &["physical", "extract", "--check"]);
+    assert_eq!(code, 0, "{out}");
+    assert!(out.contains("hash-only differences ignored"), "{out}");
+    assert_eq!(
+        fs::read_to_string(t.0.join("physical/model.sysml")).unwrap(),
+        before
+    );
+    // IDs and the model survive the next full regeneration.
+    run(&t.0, &["physical", "extract"]);
+    assert_eq!(model_ids(&t.0), ids);
+    // Stale hash, then a rename without regeneration in between.
+    fs::write(
+        t.0.join("src/util.rs"),
+        "pub fn helper(x: i32) -> i32 { x + 200 }\n",
+    )
+    .unwrap();
+    let (code, _) = run(&t.0, &["physical", "extract", "--check"]);
+    assert_eq!(code, 0);
+    fs::write(
+        t.0.join("src/util.rs"),
+        "pub fn assist(x: i32) -> i32 { x + 200 }\n",
+    )
+    .unwrap();
+    let (code, out) = text(&t.0, &["physical", "extract", "--check"]);
+    assert_eq!(code, 1, "{out}");
+    assert!(out.contains("removed:") && out.contains("helper"), "{out}");
+    assert!(out.contains("ID is lost"), "{out}");
+}
+
+#[test]
+fn extract_check_lists_a_rename() {
+    let t = project("renamed");
+    run(&t.0, &["physical", "extract"]);
+    let helper = id_of(&t.0, "physical/model.sysml", "action", "helper");
+    fs::write(
+        t.0.join("src/util.rs"),
+        "pub fn assist(x: i32) -> i32 { x }\n",
+    )
+    .unwrap();
+    let (code, out) = text(&t.0, &["physical", "extract", "--check"]);
+    assert_eq!(code, 1, "{out}");
+    assert!(out.contains("renamed (ID e_"), "{out}");
+    assert!(out.contains("assist"), "{out}");
+    // Regenerating keeps the ID of the renamed function.
+    run(&t.0, &["physical", "extract"]);
+    assert_eq!(
+        id_of(&t.0, "physical/model.sysml", "action", "assist"),
+        helper
+    );
+}

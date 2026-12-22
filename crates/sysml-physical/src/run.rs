@@ -8,6 +8,7 @@ use crate::ids::assign_ids;
 use crate::library::library_file;
 use crate::model::extract;
 use serde_json::{json, Value};
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use sysml_core::ids::Sidecar;
 use sysml_core::manifest::MANIFEST_FILE;
@@ -62,6 +63,61 @@ pub struct ExtractReport {
     pub reused: Vec<Value>,
     pub removed: Vec<Value>,
     pub findings: Vec<Finding>,
+    /// `--check` only: the structural differences, one line each (`+`/`-` lines of the model
+    /// text without hash comments, plus renamed, moved and removed symbols).
+    pub structural: Vec<String>,
+    /// `--check` only: elements whose symbol hash differs and nothing else; they do not count.
+    pub hash_only: usize,
+}
+
+fn is_hash_line(l: &str) -> bool {
+    l.trim_start().starts_with("// hash: ")
+}
+
+/// Lines of `a` that are missing from `b`, as a multiset difference, in order.
+fn missing_lines<'a>(a: &'a [&str], b: &[&str]) -> Vec<&'a str> {
+    let mut left: BTreeMap<&str, i64> = BTreeMap::new();
+    for l in b {
+        *left.entry(l).or_default() += 1;
+    }
+    a.iter()
+        .filter(|l| {
+            let n = left.entry(l).or_default();
+            *n -= 1;
+            *n < 0
+        })
+        .copied()
+        .collect()
+}
+
+/// Structural differences between the committed and regenerated model text, ignoring the
+/// `// hash:` comments, and the number of hash-only differences.
+fn structural_diff(old: Option<&str>, new: &str) -> (Vec<String>, usize) {
+    let Some(old) = old else {
+        return (vec!["no committed model".to_string()], 0);
+    };
+    let ol: Vec<&str> = old.lines().filter(|l| !is_hash_line(l)).collect();
+    let nl: Vec<&str> = new.lines().filter(|l| !is_hash_line(l)).collect();
+    let mut out = Vec::new();
+    if ol != nl {
+        for l in missing_lines(&ol, &nl) {
+            out.push(format!("- {}", l.trim()));
+        }
+        for l in missing_lines(&nl, &ol) {
+            out.push(format!("+ {}", l.trim()));
+        }
+        if out.is_empty() {
+            out.push("order of elements changed".to_string());
+        }
+    }
+    let oh: Vec<&str> = old.lines().filter(|l| is_hash_line(l)).collect();
+    let nh: Vec<&str> = new.lines().filter(|l| is_hash_line(l)).collect();
+    let hash_only = if out.is_empty() {
+        oh.iter().zip(&nh).filter(|(a, b)| a != b).count()
+    } else {
+        0
+    };
+    (out, hash_only)
 }
 
 impl ExtractReport {
@@ -74,6 +130,8 @@ impl ExtractReport {
             "written": self.written,
             "reused": self.reused,
             "removed": self.removed,
+            "structural": self.structural,
+            "hashOnly": self.hash_only,
         })
     }
 }
@@ -145,15 +203,46 @@ pub fn extract_to_disk(root: &Path, o: &ExtractOptions) -> Result<ExtractReport,
         }
     }
     let sc_text = merged.to_text();
+    // `--check` (#779) fails on structural differences only: the symbol hashes in the model
+    // text, and the content hashes that follow them in the sidecar, do not count.
+    let (mut structural, hash_only) = if o.check {
+        structural_diff(old_text.as_deref(), &text)
+    } else {
+        (Vec::new(), 0)
+    };
     let mut changed = Vec::new();
-    if old_text.as_deref() != Some(text.as_str()) {
+    if old_text.as_deref() != Some(text.as_str()) && (!o.check || !structural.is_empty()) {
         changed.push((out_path.clone(), text.clone(), out_rel.clone()));
     }
     if std::fs::read_to_string(&lib_rel).ok().as_deref() != Some(lib_text) {
         changed.push((lib_rel.clone(), lib_text.to_string(), lib_shown.clone()));
     }
-    if std::fs::read_to_string(&sc_path).ok().as_deref() != Some(sc_text.as_str()) {
+    if !o.check && std::fs::read_to_string(&sc_path).ok().as_deref() != Some(sc_text.as_str()) {
         changed.push((sc_path.clone(), sc_text, ".sysml/ids.json".to_string()));
+    }
+    if o.check {
+        for r in &a.reused {
+            structural.push(format!(
+                "{} (ID {} kept): {} in {} -> {} in {}",
+                if r.change == crate::ids::Change::Moved {
+                    "moved"
+                } else {
+                    "renamed"
+                },
+                r.id,
+                r.old_symbol,
+                r.old_path,
+                r.new_symbol,
+                r.new_path
+            ));
+        }
+        for r in &a.removed {
+            structural.push(format!(
+                "removed: {} in {} (ID {}). If it was renamed or moved after its body changed \
+                 and the model was not regenerated, regeneration cannot match it and the ID is lost",
+                r.symbol, r.path, r.id
+            ));
+        }
     }
     if !o.check {
         for (p, t, _) in &changed {
@@ -186,6 +275,8 @@ pub fn extract_to_disk(root: &Path, o: &ExtractOptions) -> Result<ExtractReport,
         reused,
         removed,
         findings,
+        structural,
+        hash_only,
     })
 }
 
