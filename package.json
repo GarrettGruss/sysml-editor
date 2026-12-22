@@ -95,6 +95,12 @@
           "initialSize": 12
         },
         {
+          "id": "sysmlDiagramOutline",
+          "name": "Diagram Outline",
+          "when": "sysml.diagramActive",
+          "initialSize": 8
+        },
+        {
           "type": "webview",
           "id": "sysmlProperties",
           "name": "Properties",
@@ -653,6 +659,61 @@
         }
       ],
       "view/item/context": [
+        {
+          "command": "sysml.diagram.showHideParts",
+          "when": "view == sysmlDiagramOutline && viewItem == sysmlOutlineNode",
+          "group": "1_diagram@0"
+        },
+        {
+          "command": "sysml.diagram.displayRelated",
+          "when": "view == sysmlDiagramOutline && viewItem == sysmlOutlineNode",
+          "group": "1_diagram@1"
+        },
+        {
+          "command": "sysml.diagram.hideNodes",
+          "when": "view == sysmlDiagramOutline && viewItem == sysmlOutlineNode",
+          "group": "1_diagram@2"
+        },
+        {
+          "command": "sysml.diagram.fadeNodes",
+          "when": "view == sysmlDiagramOutline && viewItem == sysmlOutlineNode",
+          "group": "1_diagram@3"
+        },
+        {
+          "command": "sysml.diagram.unfadeNodes",
+          "when": "view == sysmlDiagramOutline && viewItem == sysmlOutlineNode",
+          "group": "1_diagram@4"
+        },
+        {
+          "command": "sysml.diagram.pinNodes",
+          "when": "view == sysmlDiagramOutline && viewItem == sysmlOutlineNode",
+          "group": "1_diagram@5"
+        },
+        {
+          "command": "sysml.diagram.unpinNodes",
+          "when": "view == sysmlDiagramOutline && viewItem == sysmlOutlineNode",
+          "group": "2_select@6"
+        },
+        {
+          "command": "sysml.diagram.selectSameKind",
+          "when": "view == sysmlDiagramOutline && viewItem == sysmlOutlineNode",
+          "group": "2_select@7"
+        },
+        {
+          "command": "sysml.diagram.selectSameOwner",
+          "when": "view == sysmlDiagramOutline && viewItem == sysmlOutlineNode",
+          "group": "2_select@8"
+        },
+        {
+          "command": "sysml.diagram.copyNodes",
+          "when": "view == sysmlDiagramOutline && viewItem == sysmlOutlineNode",
+          "group": "3_clipboard@9"
+        },
+        {
+          "command": "sysml.diagram.pasteNodes",
+          "when": "view == sysmlDiagramOutline && viewItem == sysmlOutlineNode",
+          "group": "3_clipboard@10"
+        },
         {
           "command": "sysml.goToDefinition",
           "when": "view == sysmlModel && viewItem =~ /^sysmlElement/",

@@ -14,6 +14,7 @@ import { interactionTests } from "./diagram-interaction.js";
 import { architectureTests } from "./architecture-tools.js";
 import { foldersTests } from "./folders.js";
 import { drillDownTests } from "./drill-down.js";
+import { outlineTests } from "./outline.js";
 import { projectManifestTests } from "./project-manifest.js";
 import { dodafTests } from "./dodaf.js";
 import { editingTests } from "./editing.js";
@@ -81,6 +82,13 @@ export interface TestApi {
     currentPlan(): { lmTools: boolean; mcpServer: boolean; registerWithVsCode: boolean };
     mcpEndpoint(): { url: string; port: number; token: string } | undefined;
     testCallToolOverMcp(name: string, input: object): Promise<{ text: string; isError: boolean; images: { mimeType: string; base64: string }[] }>;
+  };
+  outline: {
+    rows(): { key: string; id: string; kind: "node" | "line"; label: string; resolved: boolean; children: unknown[] }[];
+    selected(): string[];
+    message(): string | undefined;
+    choose(id: string): Promise<void>;
+    visible(): boolean;
   };
   diagram: {
     open(uri: vscode.Uri): Promise<void>;
@@ -760,6 +768,7 @@ export async function run(): Promise<void> {
     ...diagramTests(),
     ...interactionTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...drillDownTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
+    ...outlineTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...architectureTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...agentTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...editingTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),

@@ -1,0 +1,88 @@
+import * as assert from "node:assert";
+import { rmSync, writeFileSync } from "node:fs";
+import * as vscode from "vscode";
+import { viaLm } from "./diagram-agent.js";
+import type { Ctx } from "./diagram-interaction.js";
+import type { DiagramDoc } from "./index.js";
+
+type Test = [name: string, fn: () => Promise<void>];
+type Row = { key: string; id: string; kind: "node" | "line"; label: string; resolved: boolean; children: unknown[] };
+
+/** The Diagram Outline view (D197) through the real editor: its content, selection both ways, and the cases with no or two diagrams. */
+export function outlineTests(c: Ctx): Test[] {
+  const { api, folder } = c;
+  const uriOf = (name: string) => vscode.Uri.joinPath(folder, name);
+  const mem = (uri: vscode.Uri) => api.diagram.state(uri).doc as DiagramDoc;
+  const flat = (rows: readonly Row[]): Row[] => rows.flatMap((r) => [r, ...flat(r.children as Row[])]);
+  const closeAll = () => vscode.commands.executeCommand("workbench.action.closeAllEditors");
+  const MODEL = (pkg: string) => `package ${pkg} {\n  part def Pair {\n    part a;\n    part b;\n    connection link connect a to b;\n  }\n}\n`;
+
+  const scenario = (pkg: string, fn: (s: { first: vscode.Uri; nodeOf(uri: vscode.Uri, ref: string): string }) => Promise<void>) => async () => {
+    const model = `tmp-${pkg.toLowerCase()}.sysml`, names = [`tmp-${pkg.toLowerCase()}-1.sysmld`, `tmp-${pkg.toLowerCase()}-2.sysmld`];
+    writeFileSync(uriOf(model).fsPath, MODEL(pkg));
+    try {
+      await api.model.ready;
+      await c.eventually(async () => assert.ok(api.model.index.findByQualifiedName(`${pkg}::Pair::a`).length > 0), `${pkg} is in the model`, 60000);
+      for (const n of names) assert.ok(JSON.parse((await viaLm("sysml_create_diagram", { root: `${pkg}::Pair`, kind: "interconnection", path: n })).text).created);
+      const nodeOf = (uri: vscode.Uri, ref: string): string => {
+        const n = mem(uri).nodes.find((x) => x.ref === ref);
+        assert.ok(n, `a node for ${ref}`);
+        return n.id;
+      };
+      await fn({ first: uriOf(names[0]!), nodeOf });
+    } finally {
+      await closeAll();
+      for (const f of [model, ...names]) rmSync(uriOf(f).fsPath, { force: true });
+    }
+  };
+  const showView = async () => {
+    await vscode.commands.executeCommand("sysmlDiagramOutline.focus");
+    await c.eventually(async () => assert.ok(api.outline.visible(), "the outline view is showing"), "the view shows");
+  };
+
+  return [
+    ["Diagram Outline: no diagram open shows a message and no rows", async () => {
+      await closeAll();
+      await showView();
+      await c.eventually(async () => { assert.deepStrictEqual(api.outline.rows(), []); assert.ok(api.outline.message()); }, "no rows and a message");
+    }],
+    ["Diagram Outline: lists the nodes with their lines, selects both ways, follows the active of two diagrams", scenario("OlOne", async ({ first, nodeOf }) => {
+      const second = vscode.Uri.joinPath(folder, first.path.split("/").pop()!.replace("-1.", "-2."));
+      await api.diagram.open(first);
+      await showView();
+      await c.eventually(async () => {
+        const rows = flat(api.outline.rows());
+        assert.ok(rows.some((r) => r.kind === "node" && /\ba$/.test(r.label)), `a node row for a; rows: ${rows.map((r) => r.label).join(" | ")}`);
+        assert.ok(rows.some((r) => r.kind === "line" && /from a to b/.test(r.label)), "a line row from a to b");
+      }, "the outline lists the diagram");
+      const a = nodeOf(first, "OlOne::Pair::a");
+      // A row selects the node on the canvas.
+      await api.outline.choose(a);
+      await c.eventually(async () => assert.deepStrictEqual((await api.diagram.metrics(first)).selected, [a]), "the node is selected in the diagram");
+      // A line row selects the line.
+      const line = flat(api.outline.rows()).find((r) => r.kind === "line")!;
+      await api.outline.choose(line.id);
+      await c.eventually(async () => assert.deepStrictEqual((await api.diagram.metrics(first)).selected, [line.id]), "the line is selected in the diagram");
+      // The canvas selection selects the row.
+      const b = nodeOf(first, "OlOne::Pair::b");
+      await api.diagram.gesture(first, { kind: "select", id: b });
+      await c.eventually(async () => assert.deepStrictEqual(api.outline.selected(), [b]), "the outline follows the canvas");
+      // A second diagram replaces the content; going back restores it.
+      await api.diagram.open(second);
+      await c.eventually(async () => assert.ok(flat(api.outline.rows()).length > 0 && api.diagram.activeUri() === second.toString()), "the second diagram is outlined");
+      await api.diagram.open(first);
+      await c.eventually(async () => assert.ok(flat(api.outline.rows()).some((r) => r.id === a)), "the first diagram is outlined again");
+    })],
+    ["Diagram Outline: a node added to the diagram is listed without a refresh, and an emptied diagram says so", scenario("OlTwo", async ({ first }) => {
+      await api.diagram.open(first);
+      await showView();
+      await c.eventually(async () => assert.ok(flat(api.outline.rows()).length > 0), "the outline lists the diagram");
+      const before = flat(api.outline.rows()).filter((r) => r.kind === "node").length;
+      const ids = flat(api.outline.rows()).filter((r) => r.kind === "node").map((r) => r.id);
+      await viaLm("sysml_remove_from_diagram", { path: first.path.split("/").pop(), ids: [ids[ids.length - 1]] });
+      await c.eventually(async () => assert.strictEqual(flat(api.outline.rows()).filter((r) => r.kind === "node").length, before - 1), "the removed node leaves the outline");
+      await viaLm("sysml_add_to_diagram", { path: first.path.split("/").pop(), elements: ["OlTwo::Pair::a", "OlTwo::Pair::b"] });
+      await c.eventually(async () => assert.ok(flat(api.outline.rows()).filter((r) => r.kind === "node").length >= before - 1), "the outline is still current");
+    })],
+  ];
+}

@@ -52,6 +52,7 @@ import { OpenPhases } from "./open-phases.js";
 import { makeSourceMapper, resolveReference } from "./resolve.js";
 import { referenceKey } from "../shared/reference-key.js";
 import { DiagramState, decideSave, followRename, forceChange, hashViewModel, noteExternalChange, refresh, unforceChange } from "./session.js";
+import type { ViewModel } from "./view-model.js";
 import { dropEntriesChange, type DiagramChange } from "../model-service/diagram-changes.js";
 import type { DiagramDocument as FileDoc, DiagramDocument as DiagramFile, DiagramProblem, ElementReference } from "../shared/diagram-format.js";
 import { parseDiagram, serializeDiagram, VERSION_2_MESSAGE } from "../shared/diagram-format.js";
@@ -242,6 +243,9 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlDiagramDocument>, vscode.Disposable {
   private readonly _onDidChange = new vscode.EventEmitter<vscode.CustomDocumentEditEvent<SysmlDiagramDocument> | vscode.CustomDocumentContentChangeEvent<SysmlDiagramDocument>>();
   readonly onDidChangeCustomDocument = this._onDidChange.event;
+  private readonly _onOutline = new vscode.EventEmitter<void>();
+  /** The active diagram, its drawing or its selection changed: the Diagram Outline follows (D197). */
+  readonly onDidChangeOutline = this._onOutline.event;
   private readonly docs = new Map<string, SysmlDiagramDocument>();
   private readonly panels = new Map<string, Set<Panel>>();
   private readonly pending = new Map<number, Pending>();
@@ -290,10 +294,11 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   private get readReady(): Promise<void> { return this.reader.ready; }
 
   constructor(private readonly extensionUri: vscode.Uri, private readonly log: (m: string) => void = () => {}, private readonly logger: Logger = noopLogger, private readonly reader: { readonly ready: Promise<void>; readonly index: ModelReader }) {
-    this.subs.push(this.readIndex.onDidChange(() => this.scheduleRefresh()), this._onDidChange);
+    this.subs.push(this.readIndex.onDidChange(() => this.scheduleRefresh()), this._onDidChange, this._onOutline);
     const sync = () => {
       void vscode.commands.executeCommand("setContext", "sysml.diagramActive", this.activeDocument() !== undefined);
       this.syncSelectionKey();
+      this._onOutline.fire();
     };
     this.subs.push(vscode.window.tabGroups.onDidChangeTabs(sync), vscode.window.tabGroups.onDidChangeTabGroups(sync));
     // A tab group with no tab left (closed, or emptied) forgets its Back and Forward entries.
@@ -351,6 +356,28 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   selectIfOpen(uri: string, ids: string[]): void {
     const doc = this.docs.get(uri);
     if (doc) this.selectIds(doc, ids);
+  }
+
+  /** What the Diagram Outline shows: the active diagram's drawing and what is selected in it (no diagram: nothing). */
+  outlineState(): { key: string; viewModel: ViewModel; selection: readonly string[] } | undefined {
+    const doc = this.activeDocument(), viewModel = doc?.state.viewModel;
+    return doc && viewModel ? { key: doc.key, viewModel, selection: doc.selection } : undefined;
+  }
+
+  /** A row of the Diagram Outline was chosen: select the items in the active diagram and bring them into view, as a click in the tree does. */
+  selectFromOutline(ids: string[]): void {
+    const doc = this.activeDocument();
+    if (!doc || !ids.length) return;
+    doc.selection = ids;
+    doc.pendingSelect = undefined;
+    this.syncSelectionKey();
+    for (const p of this.panels.get(doc.key) ?? []) {
+      if (!p.ready || p.lastHash === undefined) { p.pendingShow = { ids, reveal: true }; continue; }
+      p.selection = ids;
+      this.scheduleRelations(doc, p);
+      this.post(p, { type: "select", ids, reveal: true });
+    }
+    this.followSelection(doc);
   }
 
   /** The diagram document shown in the active editor group, if any. */
@@ -756,6 +783,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         this.syncSelectionKey();
         this.logSelect(doc, p);
         this.followSelection(doc, p.logId);
+        if (doc === this.activeDocument()) this._onOutline.fire();
         this.scheduleRelations(doc, p);
         this.onUserEvent?.("selection", doc.selection[0]);
         if (p.panel.active) this.onUserSelection?.();
@@ -2124,6 +2152,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       this.post(p, { type: "render", viewModel: r.viewModel, generation: doc.state.generation });
       p.phases?.mark("posted");
     }
+    if (doc === this.activeDocument()) this._onOutline.fire();
     if (doc.pendingSelect) {
       const ids = doc.pendingSelect;
       doc.pendingSelect = undefined;
