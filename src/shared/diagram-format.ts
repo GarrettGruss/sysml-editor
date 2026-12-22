@@ -307,7 +307,7 @@ function ordered(o: Obj, first: readonly string[], special: (k: string, v: unkno
 /** Groups keep their order; each has a fixed key order (`canonical_groups` in `crates/sysml-core/src/edit/diagrams.rs`). */
 function canonicalGroups(v: unknown): unknown {
   if (!Array.isArray(v)) return canonicalValue(v);
-  return v.map((g) => (isObj(g) ? ordered(g, ["id", "title", "members", "layout", "hull"], (k, x) => (k === "layout" && isObj(x) ? ordered(x, ["algorithm", "direction"]) : canonicalValue(x))) : canonicalValue(g)));
+  return v.map((g) => (isObj(g) ? ordered(g, ["id", "title", "members", "layout", "hull"], (k, x) => (k === "layout" && isObj(x) ? ordered(x, ["algorithm", "direction", "order"]) : canonicalValue(x))) : canonicalValue(g)));
 }
 
 const GEOM = new Set(["x", "y", "w", "h"]);

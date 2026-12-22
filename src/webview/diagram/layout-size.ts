@@ -30,14 +30,21 @@ export function estimateSides(ends: number, down: boolean): EndSides {
   return down ? { l: 0, r: 0, t: half, b: half } : { l: half, r: half, t: 0, b: 0 };
 }
 
-/** After placement: the real side of each line end, by where the partner lies. */
+/**
+ * After placement: the side of each line end, by where the partner lies. A partner level with the node, or right above or below it,
+ * is met on the side facing it. One that lies diagonally can be met on either of two sides: the nearest first, each takes the side
+ * with the fewest ends so far, as the router spreads the lines of a hub over its sides.
+ */
 export function realSides(self: { x: number; y: number; w: number; h: number }, partners: readonly { x: number; y: number; w: number; h: number }[]): EndSides {
   const s: EndSides = { l: 0, r: 0, t: 0, b: 0 };
   const cx = self.x + self.w / 2, cy = self.y + self.h / 2;
-  for (const p of partners) {
-    const dx = p.x + p.w / 2 - cx, dy = p.y + p.h / 2 - cy;
-    if (Math.abs(dx) * self.h >= Math.abs(dy) * self.w) dx >= 0 ? s.r++ : s.l++;
-    else dy >= 0 ? s.b++ : s.t++;
+  const at = partners.map((p) => ({ dx: p.x + p.w / 2 - cx, dy: p.y + p.h / 2 - cy }));
+  const level = (p: { dy: number }) => Math.abs(p.dy) <= self.h / 2, inLine = (p: { dx: number }) => Math.abs(p.dx) <= self.w / 2;
+  for (const p of at) if (level(p)) s[p.dx >= 0 ? "r" : "l"]++; else if (inLine(p)) s[p.dy >= 0 ? "b" : "t"]++;
+  const far = (p: { dx: number; dy: number }) => Math.abs(p.dx) + Math.abs(p.dy);
+  for (const p of at.filter((p) => !level(p) && !inLine(p)).sort((a, b) => far(a) - far(b))) {
+    const h = p.dx >= 0 ? "r" : "l", v = p.dy >= 0 ? "b" : "t";
+    s[s[h] < s[v] ? h : v]++;
   }
   return s;
 }

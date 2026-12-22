@@ -22,12 +22,14 @@ const NODE_CLEAR = 8;
 export const LABEL_MARGIN = 6;
 
 // Costs, in px of extra length (TBR).
-const CROSS = 600, BEND = 40, OVERLAP = 60, CLOSE = 5, NEAR = 0.4, BESIDE_NODE = 0.5, ALONG_BORDER = 25, OUTSIDE = 4, THROUGH_LABEL = 12, OFF_CENTRE = 0.25, SHORT_STUB = 60;
+const CROSS = 600, BEND = 40, OVERLAP = 60, CLOSE = 5, NEAR = 0.4, BESIDE_NODE = 0.5, ALONG_BORDER = 25, OUTSIDE = 4, THROUGH_LABEL = 12, OFF_CENTRE = 1, SHORT_STUB = 60;
 /** The most grid points; a larger drawing gets a coarser grid. */
 const MAX_CELLS = 45_000;
 /** Steps the improving rounds may take after every line has a route. */
-const MAX_STEPS = 2_500_000;
+const MAX_STEPS = 400_000;
 const ROUNDS = 5;
+/** A line on the canvas runs at most this far outside the nodes: an exported picture has a margin of 24 px. */
+const OUTSIDE_MAX = 16;
 
 /** Where a line may meet a node: each side with the range its end may take, or the exact places. */
 export interface EndSide { side: Side; lo: number; hi: number; at?: readonly number[] }
@@ -61,6 +63,8 @@ interface Bundle {
   path?: Pt[];
   drawn: Pt[][];
   labels: Box[];
+  /** A label has no clear place yet: it holds one that other lines must leave. */
+  unclear?: boolean;
 }
 /** Cost arrays for bundles of one width: the cost of the step to the next grid point right (`h`) and down (`v`). */
 interface Costs { hw: number; h: Int32Array; v: Int32Array }
@@ -166,7 +170,7 @@ export function routeChannels(inp: RouterInput): Map<string, Pt[]> {
   function mark(r: readonly Pt[], sign: number): void {
     for (const c of classes) for (let m = 1; m < r.length; m++) {
       const p = r[m - 1]!, q = r[m]!;
-      beside(c, p, q, (d) => (d < 6 ? OVERLAP : d < LINE_PITCH - 1.5 ? CLOSE : d < 1.5 * LINE_PITCH ? NEAR : 0), 1.5 * LINE_PITCH, sign);
+      beside(c, p, q, (d) => (d < 6 ? OVERLAP : d < LINE_PITCH - 1.5 ? CLOSE : d < 1.5 * LINE_PITCH ? near : 0), 1.5 * LINE_PITCH, sign);
       if (Math.abs(p.y - q.y) < 0.01) {
         // Steps down through this level stretch.
         const j = lower(ys, p.y) - 1, lo = Math.min(p.x, q.x) - c.hw - 0.5, hi = Math.max(p.x, q.x) + c.hw + 0.5;
@@ -194,7 +198,8 @@ export function routeChannels(inp: RouterInput): Map<string, Pt[]> {
     const fill = (o: Box) => { for (let j = lower(ys, o.y - m); j < H && ys[j]! < o.y + o.h + m; j++) out.fill(1, j * W + lower(xs, o.x - m), j * W + Math.max(lower(xs, o.x - m), lower(xs, o.x + o.w + m))); };
     inp.obstacles.forEach((o, i) => { if (!l.free.has(i)) fill(o); });
     fill(l.src.box); fill(l.tgt.box);
-    if (l.within) for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (xs[i]! < l.within.x + b.hw || xs[i]! > l.within.x + l.within.w - b.hw || ys[j]! < l.within.y + b.hw || ys[j]! > l.within.y + l.within.h - b.hw) out[j * W + i] = 1;
+    const e = inp.extent, f = l.within ?? { x: e.x - OUTSIDE_MAX, y: e.y - OUTSIDE_MAX, w: e.w + 2 * OUTSIDE_MAX, h: e.h + 2 * OUTSIDE_MAX };
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (xs[i]! < f.x + b.hw || xs[i]! > f.x + f.w - b.hw || ys[j]! < f.y + b.hw || ys[j]! > f.y + f.h - b.hw) out[j * W + i] = 1;
     return out;
   }
 
@@ -237,8 +242,12 @@ export function routeChannels(inp: RouterInput): Map<string, Pt[]> {
     run++;
     heap.clear();
     const goalAt = new Map<number, (typeof goals)[number]>();
-    // Arriving at a gate means moving toward the node: against the side's outward direction.
-    for (const g of goals) { const s = g.cell * 4 + (OUT[g.side] ^ 1), had = goalAt.get(s); if (!had || g.cost < had.cost) goalAt.set(s, g); }
+    // The last stretch runs toward the node, against the side's outward direction: a route that comes from the side bends at the gate.
+    for (const g of goals) for (let d = 0; d < 4; d++) {
+      if (d === OUT[g.side]) continue;
+      const s = g.cell * 4 + d, cost = g.cost + (d === (OUT[g.side] ^ 1) ? 0 : 10 * BEND), had = goalAt.get(s);
+      if (!had || cost < had.cost) goalAt.set(s, { ...g, cost });
+    }
     const least = Math.min(...goals.map((g) => g.cost));
     const est = (k: number) => { const x = xs[k % W]!, y = ys[(k / W) | 0]!; return Math.round(10 * Math.max(0, Math.max(t.x - x, 0, x - t.x - t.w) + Math.max(t.y - y, 0, y - t.y - t.h) - 2 * SETBACK - 2 * b.hw - 20)); };
     const seen = (s: number) => stamp[s] === run;
@@ -332,23 +341,28 @@ export function routeChannels(inp: RouterInput): Map<string, Pt[]> {
       return l.src.id === b.lines[0]!.src.id ? r : r.reverse();
     });
   }
-  /** A place for the label of each line of the bundle where it is clearly nearer to its own line than to any other; none when there is no such place. */
+  /**
+   * A place for the label of each line of the bundle where it is clearly nearer to its own line than to any other. When other lines
+   * leave none, the first place free of nodes and labels: the lines there then make way for it.
+   */
   function placeLabels(b: Bundle): Box[] {
     const res: Box[] = [];
+    b.unclear = false;
     b.lines.forEach((l, i) => {
       if (!l.label) return;
-      const others = [...bundles.flatMap((x) => (x === b ? [] : x.drawn)), ...inp.fixed, ...b.drawn.filter((_, k) => k !== i)];
+      const own = b.drawn[i]!, mates = b.drawn.filter((_, k) => k !== i), movable = bundles.flatMap((x) => (x === b ? [] : x.drawn));
       const placed = [...lineLabels(), ...res];
-      const spot = labelSpots(b.drawn[i]!, l.label.w, l.label.h).find((s) => {
-        if (l.within && !inside(l.within, s)) return false;
-        if (inp.obstacles.some((o, n) => !l.free.has(n) && meets(o, s, 4)) || meets(l.src.box, s, 4) || meets(l.tgt.box, s, 4) || placed.some((o) => meets(o, s, 6))) return false;
-        const own = boxRouteDist(s, b.drawn[i]!);
-        return own > 0 && others.every((r) => boxRouteDist(s, r) >= own + LABEL_MARGIN);
-      });
-      if (spot) res.push(spot);
+      const clear = (s: Box, among: readonly (readonly Pt[])[]) => { const d = boxRouteDist(s, own) + LABEL_MARGIN; return among.every((r) => boxRouteDist(s, r) >= d); };
+      const spots = labelSpots(own, l.label.w, l.label.h).filter((s) => inside(l.within ?? inp.extent, s) && !inp.obstacles.some((o, n) => !l.free.has(n) && meets(o, s, 4)) && !meets(l.src.box, s, 4) && !meets(l.tgt.box, s, 4)
+        && !placed.some((o) => meets(o, s, 6)) && boxRouteDist(s, own) > 0 && clear(s, mates) && clear(s, inp.fixed));
+      const spot = spots.find((s) => clear(s, movable));
+      if (!spot) b.unclear = true;
+      if (spot ?? spots[0]) res.push(spot ?? spots[0]!);
     });
     return res;
   }
+  /** Lines first pack tightly, so that all find a place; the last round spreads them where there is room. */
+  let near = 0;
   for (const r of inp.fixed) mark(r, 1);
 
   // The short lines first: they have the fewest ways to go.
@@ -356,8 +370,8 @@ export function routeChannels(inp: RouterInput): Map<string, Pt[]> {
   const order = bundles.map((b, i) => ({ b, i, d: reach(b) })).sort((p, q) => p.d - q.d || p.i - q.i).map((x) => x.b);
   for (const b of order) lay(b, search(b)?.path);
   const limit = steps + MAX_STEPS;
-  const again = (): void => {
-    for (let round = 0, moved = true; round < ROUNDS && moved && steps < limit; round++) {
+  const again = (rounds = ROUNDS): void => {
+    for (let round = 0, moved = true; round < rounds && moved && steps < limit; round++) {
       moved = false;
       for (const b of order) {
         if (!b.path || steps >= limit) continue;
@@ -365,32 +379,44 @@ export function routeChannels(inp: RouterInput): Map<string, Pt[]> {
         lift(b);
         const now = costOf(b, was), next = search(b);
         if (next && next.cost < now - 5) { lay(b, next.path); moved = true; }
-        else { lay(b, was, b.lines.filter((l) => l.label).length > labels.length ? undefined : labels); }
+        else { lay(b, was, b.unclear ? undefined : labels); }
       }
     }
   };
   again();
-  // Two lines that cross: both taken out, and put back in the other order.
-  for (let round = 0, better = true; round < 3 && better && steps < limit; round++) {
+  // A line that crosses others: it is taken out with one of them, or with all of them, and goes first; the others go round it.
+  const crossing = (a: Bundle) => order.filter((b) => b !== a && b.path && a.drawn.some((r) => b.drawn.some((q) => routesCross(r, q))));
+  const retry = (a: Bundle, others: Bundle[]): boolean => {
+    const all = [a, ...others], old = all.map((b) => ({ path: b.path!, labels: b.labels }));
+    for (const b of all) lift(b);
+    // The cost of all of them together: each among those before it.
+    let was = 0;
+    all.forEach((b, i) => { was += costOf(b, old[i]!.path); lay(b, old[i]!.path, old[i]!.labels); });
+    for (const b of all) lift(b);
+    let now = 0;
+    for (const b of all) { const r = now < was ? search(b) : undefined; if (!r) { now = Infinity; break; } now += r.cost; lay(b, r.path); }
+    if (now < was - 5) return true;
+    for (const b of all) if (b.drawn.length) lift(b);
+    all.forEach((b, i) => lay(b, old[i]!.path, old[i]!.labels));
+    return false;
+  };
+  for (let round = 0, better = true; round < 4 && better && steps < limit; round++) {
     better = false;
-    for (let i = 0; i < order.length; i++) for (let j = 0; j < order.length; j++) {
-      const a = order[i]!, b = order[j]!;
-      if (i === j || steps >= limit || !a.path || !b.path || !a.drawn.some((r) => b.drawn.some((q) => routesCross(r, q)))) continue;
-      const pa = a.path, pb = b.path, la = a.labels, lb = b.labels;
-      lift(a); lift(b);
-      let was = costOf(a, pa); lay(a, pa, la); was += costOf(b, pb); lift(a);
-      // First the one, as if the other were not there; then the other round it.
-      const na = search(a);
-      if (na) {
-        lay(a, na.path);
-        const nb = search(b);
-        if (nb && na.cost + nb.cost < was - 5) { lay(b, nb.path); better = true; continue; }
-        lift(a);
-      }
-      lay(a, pa, la); lay(b, pb, lb);
+    for (const a of order) {
+      if (!a.path) continue;
+      const them = crossing(a);
+      if (them.length > 1 && steps < limit && retry(a, them)) { better = true; continue; }
+      for (const b of them) if (steps < limit && retry(a, [b])) { better = true; break; }
     }
     if (better) again();
   }
+  const last = bundles.map((b) => ({ b, path: b.path, labels: b.labels }));
+  for (const b of bundles) lift(b);
+  for (const r of inp.fixed) mark(r, -1);
+  near = NEAR;
+  for (const r of inp.fixed) mark(r, 1);
+  for (const { b, path, labels } of last) lay(b, path, labels);
+  again(2);
   for (const b of bundles) b.drawn.forEach((r, i) => out.set(b.lines[i]!.id, r.map((p) => ({ x: Math.round(p.x * 2) / 2, y: Math.round(p.y * 2) / 2 }))));
   return out;
 }
@@ -411,7 +437,7 @@ export function routesCross(a: readonly Pt[], b: readonly Pt[]): boolean {
 
 /** The grid: evenly spaced lines over the drawing, and one at every place a line end should take (middles of sides, ports, rows). */
 function grid(inp: RouterInput): { xs: number[]; ys: number[] } {
-  const all = [inp.extent, ...inp.lines.flatMap((l) => (l.within ? [l.within] : []))], M = 24;
+  const all = [inp.extent, ...inp.lines.flatMap((l) => (l.within ? [l.within] : []))], M = OUTSIDE_MAX;
   const x0 = Math.min(...all.map((b) => b.x)) - M, y0 = Math.min(...all.map((b) => b.y)) - M, x1 = Math.max(...all.map((b) => b.x + b.w)) + M, y1 = Math.max(...all.map((b) => b.y + b.h)) + M;
   const wantX = new Set<number>(), wantY = new Set<number>();
   for (const l of inp.lines) for (const e of [l.src, l.tgt]) for (const s of e.sides) {
