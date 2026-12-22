@@ -3838,14 +3838,14 @@ package PhysicalModel {
         }
     }
     part src_diagram_planned_change {
-        // hash: b2c414ff6bd64790
+        // hash: e74320d281132c63
         @CodeRef { path = "src/diagram/planned-change.ts"; symbol = "src/diagram/planned-change"; 'language' = "typescript"; }
         action baseOf {
             // hash: fd0aac3d277736e9
             @CodeRef { path = "src/diagram/planned-change.ts"; symbol = "src/diagram/planned-change#baseOf"; 'language' = "typescript"; }
         }
         action plannedFollow {
-            // hash: 690b5bdb24568127
+            // hash: f324ec05547401ae
             @CodeRef { path = "src/diagram/planned-change.ts"; symbol = "src/diagram/planned-change#plannedFollow"; 'language' = "typescript"; }
         }
         action referenceChange {
@@ -7236,7 +7236,7 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_renderer {
-        // hash: 9bb6c9939d51ecd7
+        // hash: 80909fee3b8cce7c
         @CodeRef { path = "src/webview/diagram/renderer.ts"; symbol = "src/webview/diagram/renderer"; 'language' = "typescript"; }
     }
     part src_webview_diagram_reveal {
