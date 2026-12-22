@@ -853,12 +853,8 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   for (const d of drawn) out += drawEdge(d.e, d.pts, o, labels.get(d.e.id), labelLines.get(d.e.id) ?? [], selected.has(d.e.id), mergedInto.has(d.e.id), treeTails.has(d.e.id), branches.get(d.e.id), hops.get(d.e.id));
   for (const h of treeHeads) out += `<polygon data-tree-head="${esc(h.parent)}" pointer-events="none" points="${headPoints(h.end, h.join, 14, 7).map((p) => `${f(p.x)},${f(p.y)}`).join(" ")}"${paint(o, "bg", "edge")}/>`;
   const portLabels: Box[] = [];
-  const pinsDrawn = new Set<string>();
   for (const n of order) {
     if (n.shape !== "port") continue;
-    // An `in` and an `out` parameter of one name have one pin id and one place: with lanes the second label would be pushed over a border.
-    if (lanes.length && pinsDrawn.has(n.id)) continue;
-    pinsDrawn.add(n.id);
     const b = abs.get(n.id)!;
     out += drawNode(n, b, o, measure, selected.has(n.id));
     const holder = n.attachedTo !== undefined ? byId.get(n.attachedTo) : undefined, owner = holder && abs.get(holder.id);
