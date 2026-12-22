@@ -61,6 +61,8 @@ pub struct Headless {
     pub prev_ids: BTreeSet<String>,
     pub prev_tombstones: BTreeSet<String>,
     pub ambiguities: Vec<Ambiguity>,
+    /// Files with syntax errors: their ID entries were left as they are.
+    pub broken: Vec<String>,
 }
 
 fn walk(dir: &Path, out: &mut Vec<PathBuf>, exts: &[&str]) -> std::io::Result<()> {
@@ -312,13 +314,18 @@ fn load_texts(
     let mut used: Vec<String> = held.keys().map(|p| rel(&root, p)).collect();
     let mut files = Vec::new();
     let mut trees = Vec::new();
+    let mut broken: Vec<String> = Vec::new();
     for p in &paths {
         let text = match held.get(p) {
             Some(t) => t.clone(),
             None => std::fs::read_to_string(p).map_err(|e| format!("{}: {e}", p.display()))?,
         };
         let dialect = Dialect::from_extension(p.extension().and_then(|e| e.to_str()).unwrap_or(""));
-        trees.push(ElementTree::build(&parse_with(&text, dialect).cst));
+        let parsed = parse_with(&text, dialect);
+        if !parsed.errors.is_empty() || parsed.error_node_count() > 0 {
+            broken.push(rel(&root, p));
+        }
+        trees.push(ElementTree::build(&parsed.cst));
         files.push(SourceFile {
             uri: uri_of(p),
             file: rel(&root, p),
@@ -332,17 +339,39 @@ fn load_texts(
     } else {
         basis.unwrap_or_else(|| prev.clone())
     };
+    // A file with syntax errors has a partial element tree: reconciling it would orphan its IDs.
+    // The files that parse are reconciled; the entries of the others stay as they are.
+    let mut basis = basis;
+    let mut kept_entries = Vec::new();
+    if !broken.is_empty() {
+        let ids: Vec<String> = basis
+            .elements
+            .iter()
+            .filter(|(_, e)| broken.contains(&e.file))
+            .map(|(id, _)| id.clone())
+            .collect();
+        for id in ids {
+            if let Some(e) = basis.elements.remove(&id) {
+                kept_entries.push((id, e));
+            }
+        }
+    }
     let inputs: Vec<FileInput> = files
         .iter()
         .zip(&trees)
+        .filter(|(f, _)| !broken.contains(&f.file))
         .map(|(f, t)| FileInput {
             file: &f.file,
             tree: t,
             source: &f.text,
         })
         .collect();
-    let r = reconcile(&basis, &inputs, now())?;
+    let mut r = reconcile(&basis, &inputs, now())?;
     drop(inputs);
+    for (id, e) in kept_entries {
+        r.sidecar.tombstones.remove(&id);
+        r.sidecar.elements.insert(id, e);
+    }
     if write && (!sc_path.exists() || r.sidecar.to_text() != prev.to_text()) {
         r.sidecar
             .save(&sc_path)
@@ -379,6 +408,7 @@ fn load_texts(
         prev_tombstones: prev.tombstones.keys().cloned().collect(),
         sidecar: r.sidecar,
         ambiguities: r.ambiguities,
+        broken,
     };
     Ok((h, used))
 }

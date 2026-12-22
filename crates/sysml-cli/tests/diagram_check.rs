@@ -179,7 +179,7 @@ fn server_without_stdio_is_a_usage_error() {
 }
 
 #[test]
-fn check_reports_ids_not_updated_on_syntax_errors() {
+fn check_reports_files_left_as_they_are_on_syntax_errors() {
     let w = ws("ids");
     std::fs::write(w.join("broken.sysml"), "package Q {\n").unwrap();
     let out = Command::cargo_bin("sysml")
@@ -188,8 +188,11 @@ fn check_reports_ids_not_updated_on_syntax_errors() {
         .output()
         .unwrap();
     let text = String::from_utf8_lossy(&out.stdout);
-    assert!(text.contains("ids: not updated (syntax errors)"), "{text}");
-    assert!(!text.contains("0 kept"), "{text}");
+    assert!(
+        text.contains("1 file with syntax errors left as it is"),
+        "{text}"
+    );
+    assert!(text.contains("6 added"), "{text}");
 }
 
 /// Elements the editor resolves are not unknown: library elements, quoted names, an implied

@@ -33,12 +33,9 @@ pub fn io_error(msg: String) -> Outcome {
     }
 }
 
-/// Save the reconciled sidecar when it changed, unless a file has syntax errors (the element
-/// trees of such a file are partial, so reconciling would orphan its IDs).
+/// Save the reconciled sidecar when it changed. A file with syntax errors keeps its entries as
+/// they were (see `headless::load`), so the other files still get their IDs.
 pub fn save_sidecar_if_clean(h: &Headless) -> Result<(), String> {
-    if h.project.docs.iter().any(|d| d.errors > 0) {
-        return Ok(());
-    }
     let path = Sidecar::path_for(&h.root);
     let same = std::fs::read_to_string(&path).is_ok_and(|t| t == h.sidecar.to_text());
     if !same {
@@ -58,13 +55,7 @@ pub fn analyse(
     text_edits: bool,
 ) -> (Vec<Problem>, IdReport) {
     let mut problems = check::check_project(&h.project, only, dodaf);
-    // The ID report is only meaningful when every file parsed.
-    let clean = h.project.docs.iter().all(|d| d.errors == 0);
-    let mut ids = if clean {
-        check::id_report(prev, &h.sidecar)
-    } else {
-        IdReport::default()
-    };
+    let mut ids = check::id_report(prev, &h.sidecar);
     // After tool operations (`apply`) a name change is a rename the tools did, not a text edit.
     if !text_edits {
         ids.probable_renames.clear();
@@ -85,7 +76,7 @@ pub fn render(
     files: usize,
     problems: &[Problem],
     ids: &IdReport,
-    ids_skipped: bool,
+    ids_left: &[String],
     mut data: Value,
 ) -> (i32, Value, Vec<Value>, String) {
     let errors = problems
@@ -103,14 +94,19 @@ pub fn render(
         data["summary"]["hints"] = json!(hints);
     }
     data["ids"] = ids.to_json();
-    let id_line = if ids_skipped {
-        "ids: not updated (syntax errors)".to_string()
-    } else {
-        format!(
-            "ids: {} kept, {} added, {} orphaned",
-            ids.kept, ids.added, ids.orphaned
-        )
-    };
+    let mut id_line = format!(
+        "ids: {} kept, {} added, {} orphaned",
+        ids.kept, ids.added, ids.orphaned
+    );
+    if !ids_left.is_empty() {
+        data["ids"]["leftAsIs"] = json!(ids_left);
+        let n = ids_left.len();
+        id_line.push_str(&format!(
+            ", {n} file{} with syntax errors left as {}",
+            if n == 1 { "" } else { "s" },
+            if n == 1 { "it is" } else { "they are" }
+        ));
+    }
     let mut lines: Vec<String> = problems.iter().map(Problem::to_line).collect();
     let hint_part = if hints > 0 {
         format!(", {hints} hints")
@@ -212,13 +208,7 @@ pub fn run(ws: &Path, files: &[PathBuf], dodaf: bool, strict: bool) -> Outcome {
         return io_error(e);
     }
     let n = only.as_ref().map_or(h.project.docs.len(), Vec::len);
-    let (mut exit, data, diagnostics, text) = render(
-        n,
-        &problems,
-        &ids,
-        !h.project.docs.iter().all(|d| d.errors == 0),
-        json!({}),
-    );
+    let (mut exit, data, diagnostics, text) = render(n, &problems, &ids, &h.broken, json!({}));
     if strict && exit == EXIT_OK && problems.iter().any(|p| p.severity != Severity::Hint) {
         exit = EXIT_FINDINGS;
     }

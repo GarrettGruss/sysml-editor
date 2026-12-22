@@ -6,7 +6,7 @@ package PhysicalModel {
         @CodeRef { path = ".github/workflows/deploy-branch-only.yml"; symbol = ".github/workflows/deploy-branch-only.yml"; 'language' = "file"; }
     }
     part crates__sysml_cli__apply_cmd {
-        // hash: 223f1e4dc22972ff
+        // hash: a4b702cead13ce19
         @CodeRef { path = "crates/sysml-cli/src/apply_cmd.rs"; symbol = "crates::sysml-cli::apply_cmd"; 'language' = "rust"; }
         action run {
             // hash: e20bcb0ba5083b22
@@ -18,10 +18,10 @@ package PhysicalModel {
         @CodeRef { path = "crates/sysml-cli/src/args.rs"; symbol = "crates::sysml-cli::args"; 'language' = "rust"; }
     }
     part crates__sysml_cli__check_cmd {
-        // hash: c75b1394fa1436c9
+        // hash: d7554a737d78ead4
         @CodeRef { path = "crates/sysml-cli/src/check_cmd.rs"; symbol = "crates::sysml-cli::check_cmd"; 'language' = "rust"; }
         action analyse {
-            // hash: 6d32930d57aa587a
+            // hash: b53ce7b567fd9e30
             @CodeRef { path = "crates/sysml-cli/src/check_cmd.rs"; symbol = "crates::sysml-cli::check_cmd::analyse"; 'language' = "rust"; }
         }
         action io_error {
@@ -29,15 +29,15 @@ package PhysicalModel {
             @CodeRef { path = "crates/sysml-cli/src/check_cmd.rs"; symbol = "crates::sysml-cli::check_cmd::io_error"; 'language' = "rust"; }
         }
         action 'render' {
-            // hash: 22169894b4e26043
+            // hash: e5f96805d8fbc48c
             @CodeRef { path = "crates/sysml-cli/src/check_cmd.rs"; symbol = "crates::sysml-cli::check_cmd::render"; 'language' = "rust"; }
         }
         action run {
-            // hash: 82710599e84031b5
+            // hash: 1fcb54584b03dde3
             @CodeRef { path = "crates/sysml-cli/src/check_cmd.rs"; symbol = "crates::sysml-cli::check_cmd::run"; 'language' = "rust"; }
         }
         action save_sidecar_if_clean {
-            // hash: 16fda7601c700a1c
+            // hash: 3d5958d73323d859
             @CodeRef { path = "crates/sysml-cli/src/check_cmd.rs"; symbol = "crates::sysml-cli::check_cmd::save_sidecar_if_clean"; 'language' = "rust"; }
         }
         action usage {
@@ -46,10 +46,10 @@ package PhysicalModel {
         }
     }
     part crates__sysml_cli__commands {
-        // hash: 0434f68a714be921
+        // hash: 65f35e944dd530a5
         @CodeRef { path = "crates/sysml-cli/src/commands.rs"; symbol = "crates::sysml-cli::commands"; 'language' = "rust"; }
         action run {
-            // hash: 48d841d4f50a32e0
+            // hash: 87fd096e8a6cec4e
             @CodeRef { path = "crates/sysml-cli/src/commands.rs"; symbol = "crates::sysml-cli::commands::run"; 'language' = "rust"; }
         }
     }
@@ -114,7 +114,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_cli__headless {
-        // hash: 27ecd16d8ac97ce9
+        // hash: 7fd2b62c2182e83f
         @CodeRef { path = "crates/sysml-cli/src/headless.rs"; symbol = "crates::sysml-cli::headless"; 'language' = "rust"; }
         action apply {
             // hash: b6f13e783e08fc68
@@ -371,7 +371,7 @@ package PhysicalModel {
         @Infrastructure;
     }
     part crates__sysml_cli__verbs {
-        // hash: eea211197aeac8f8
+        // hash: f6a935931808e312
         @CodeRef { path = "crates/sysml-cli/src/verbs.rs"; symbol = "crates::sysml-cli::verbs"; 'language' = "rust"; }
         action note_unsaved {
             // hash: 16fd652bcfc02901
@@ -9120,6 +9120,8 @@ package PhysicalModel {
     dependency import_crates__sysml_cli__commands_to_crates__sysml_core__model from crates__sysml_cli__commands to crates__sysml_core__model;
     /* import edge */
     dependency import_crates__sysml_cli__commands_to_crates__sysml_core__parser from crates__sysml_cli__commands to crates__sysml_core__parser;
+    /* import edge */
+    dependency import_crates__sysml_cli__commands_to_crates__sysml_core__project from crates__sysml_cli__commands to crates__sysml_core__project;
     /* import edge */
     dependency import_crates__sysml_cli__commands_to_crates__sysml_core__validate from crates__sysml_cli__commands to crates__sysml_core__validate;
     /* import edge */

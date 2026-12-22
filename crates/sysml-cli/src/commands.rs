@@ -66,30 +66,21 @@ pub fn run(cli: &Cli) -> i32 {
         );
         return crate::check_cmd::EXIT_USAGE;
     }
+    let grouped = if cli.no_project || cli.workspace.is_some() {
+        None
+    } else {
+        file_args(&cli.command).and_then(|f| by_project(&ws, &rebase(f)))
+    };
     let out = match &cli.command {
+        _ if grouped.is_some() => run_grouped(cli, grouped.unwrap_or_default()),
         Command::Mcp { sub: Some(sub), .. } => crate::mcp::sub_command(&ws, sub),
         Command::Server { sub: Some(_), .. } => crate::server_cmd::status(&ws),
         Command::Parse { files, tree, .. } => parse(&ws, &rebase(files), *tree),
-        Command::Validate {
-            paths,
-            fail_on,
-            rule,
-            max_diagnostics,
-            server,
-            ..
-        } => validate(&ws, &rebase(paths), *fail_on, rule, *max_diagnostics, server),
-        Command::Check {
-            files,
-            dodaf,
-            strict,
-        } => crate::check_cmd::run(&ws, &rebase(files), *dodaf, *strict),
+        Command::Validate { paths, .. } | Command::Check { files: paths, .. } => {
+            file_command(cli, &ws, &rebase(paths)).unwrap()
+        }
         Command::Apply { ops, server } => crate::apply_cmd::run(&ws, ops, server),
-        Command::Fmt {
-            paths,
-            check,
-            stdin,
-            ..
-        } => crate::fmt_cmd::run(&ws, &rebase(paths), *check, *stdin, cli.format == Format::Json),
+        Command::Fmt { paths, .. } => file_command(cli, &ws, &rebase(paths)).unwrap(),
         Command::Diagram {
             action:
                 DiagramAction::Migrate {
@@ -99,8 +90,8 @@ pub fn run(cli: &Cli) -> i32 {
                 },
         } => diagram_migrate(&ws, &rebase(files), *allow_version_2, to.unwrap_or(2)),
         Command::Diagram {
-            action: DiagramAction::Check { paths, strict },
-        } => crate::diagram_check_cmd::run(&ws, &rebase(paths), *strict),
+            action: DiagramAction::Check { paths, .. },
+        } => file_command(cli, &ws, &rebase(paths)).unwrap(),
         Command::Diagrams { action } => crate::diagrams_cmd::run(&ws, action),
         Command::Server { sub: None, .. } => usage(
             "sysml server needs --stdio (or the `status` action); sockets and log levels are not supported."
@@ -761,4 +752,102 @@ fn serve_model_documents() -> i32 {
         }
     }
     EXIT_OK
+}
+
+/// The FILE arguments of the commands that take files and work on their project: `check`,
+/// `validate`, `fmt` (also `format`) and `diagram check`. `query` and `parse` take none (`query`
+/// reads the project only); `fmt --stdin` has no files.
+fn file_args(c: &Command) -> Option<&[PathBuf]> {
+    match c {
+        Command::Validate { paths, .. } | Command::Fmt { paths, .. } => Some(paths),
+        Command::Check { files, .. } => Some(files),
+        Command::Diagram {
+            action: DiagramAction::Check { paths, .. },
+        } => Some(paths),
+        _ => None,
+    }
+}
+
+/// Run `check`, `validate`, `fmt` or `diagram check` on the project at `ws` for `files`.
+fn file_command(cli: &Cli, ws: &Path, files: &[PathBuf]) -> Option<Outcome> {
+    Some(match &cli.command {
+        Command::Validate {
+            fail_on,
+            rule,
+            max_diagnostics,
+            server,
+            ..
+        } => validate(ws, files, *fail_on, rule, *max_diagnostics, server),
+        Command::Check { dodaf, strict, .. } => crate::check_cmd::run(ws, files, *dodaf, *strict),
+        Command::Fmt { check, stdin, .. } => {
+            crate::fmt_cmd::run(ws, files, *check, *stdin, cli.format == Format::Json)
+        }
+        Command::Diagram {
+            action: DiagramAction::Check { strict, .. },
+        } => crate::diagram_check_cmd::run(ws, files, *strict),
+        _ => return None,
+    })
+}
+
+/// Files named on the command line that belong to a project below the project found from the
+/// current folder, grouped by that project (nearest `sysml.toml` above the file). `None` when
+/// every file belongs to `ws` or to no project, so the command works as before.
+fn by_project(ws: &Path, files: &[PathBuf]) -> Option<Vec<(PathBuf, Vec<PathBuf>)>> {
+    let ws_c = std::fs::canonicalize(ws).ok()?;
+    let mut groups: Vec<(PathBuf, Vec<PathBuf>)> = Vec::new();
+    let mut nested = false;
+    for f in files {
+        let abs = if f.is_absolute() {
+            f.clone()
+        } else {
+            ws_c.join(f)
+        };
+        let dir = abs.parent().and_then(|d| std::fs::canonicalize(d).ok());
+        let root = dir
+            .and_then(|d| sysml_core::project::find_project_root(&d))
+            .filter(|r| *r != ws_c && r.starts_with(&ws_c));
+        nested |= root.is_some();
+        let key = root.unwrap_or_else(|| ws.to_path_buf());
+        match groups.iter_mut().find(|g| g.0 == key) {
+            Some(g) => g.1.push(abs),
+            None => groups.push((key, vec![abs])),
+        }
+    }
+    nested.then_some(groups)
+}
+
+/// One run per project; one summary per project when there are several.
+fn run_grouped(cli: &Cli, groups: Vec<(PathBuf, Vec<PathBuf>)>) -> Outcome {
+    let mut outs = Vec::new();
+    for (root, files) in groups {
+        let o = file_command(cli, &root, &files)
+            .unwrap_or_else(|| io_error("not a file command".into()));
+        outs.push((root, o));
+    }
+    if outs.len() == 1 {
+        return outs.remove(0).1;
+    }
+    let mut exit = 0;
+    let mut text = Vec::new();
+    let mut diagnostics = Vec::new();
+    let mut errors = Vec::new();
+    let mut projects = Vec::new();
+    for (root, o) in outs {
+        exit = exit.max(o.exit);
+        text.push(format!("project {}:\n{}", root.display(), o.text));
+        diagnostics.extend(o.diagnostics);
+        if let Some(e) = o.error {
+            errors.push(format!("{}: {e}", root.display()));
+        }
+        let mut d = o.data;
+        d["project"] = json!(root.to_string_lossy());
+        projects.push(d);
+    }
+    Outcome {
+        exit,
+        data: json!({"projects": projects}),
+        diagnostics,
+        error: (!errors.is_empty()).then(|| errors.join("\n")),
+        text: text.join("\n"),
+    }
 }

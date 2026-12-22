@@ -219,6 +219,7 @@
             "kept": { "type": "integer", "minimum": 0 },
             "added": { "type": "integer", "minimum": 0 },
             "orphaned": { "type": "integer", "minimum": 0 },
+            "leftAsIs": { "type": "array", "description": "Present only when files have syntax errors: their ID entries were left as they are; the other files were reconciled.", "items": { "type": "string" } },
             "probableRenames": { "type": "array", "items": { "type": "object", "required": ["file", "from", "to"], "additionalProperties": false, "properties": { "file": { "type": "string" }, "from": { "type": "string" }, "to": { "type": "string" } } } }
           }
         },
