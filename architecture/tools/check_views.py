@@ -81,6 +81,7 @@ def main():
     shutil.copytree(a.project, proj, ignore=shutil.ignore_patterns('diagrams', 'diagrams.toml', 'tools', '__pycache__'))
     table = tomllib.load(open(a.table, 'rb'))
     G.ACRONYMS.update({k.lower(): v for k, v in table.get('words', {}).items()})
+    G.EXPLICIT_ALLOC = True
     g = G.Gen(proj, table).build()
     g.write(os.path.join(proj, 'diagrams.toml'), os.path.join(work, 'diagram-titles.json'))
     lim = table['limits']
@@ -136,16 +137,20 @@ def main():
     allv = [x for v in byf.values() for x in v]
     print(f"  all           {len(allv):4d}   elements {st.median(x[0] for x in allv):5.1f} / {max(x[0] for x in allv):2d}   lines {st.median(x[1] for x in allv):5.1f} / {max(x[1] for x in allv):2d}")
     over = [(p, n, l, c) for p, n, l, c in rows if n is not None and (n > tel or l > tli or (c or 0) > 10)]
+    notes = {i['path']: i['note'] for i in g.info}
     print(f'\nOVER the target ({tel} elements, {tli} lines, 10 crossings): {len(over)}')
     for p, n, l, c in sorted(over, key=lambda x: -x[1]):
-        print(f'  {p}: elements {n}, lines {l}, crossings<= {c}')
+        print(f'  {p}: elements {n}, lines {l}, crossings<= {c}' + (f'  [{notes[p]}]' if p.startswith('flows/') else ''))
     hard = [p for p, n, l, c in rows if n is not None and n > 20]
     # drill-down
     rc2 = reach(g, proj, nodes_of)
+    for w in g.warn:
+        print('WARNING', w)
+    errs = [w for w in g.warn if w.startswith('ERROR')]
     shutil.copy(os.path.join(work, 'diagram-titles.json'), os.path.join(work, 'titles.json')) if False else None
     if not a.keep and not a.work:
         shutil.rmtree(work, ignore_errors=True)
-    return 1 if (hard or bad or rc2) else 0
+    return 1 if (hard or bad or rc2 or errs) else 0
 
 
 def reach(g, proj, nodes_of):
@@ -173,6 +178,23 @@ def reach(g, proj, nodes_of):
                     tgt = set(roots.get(norm(t.qn), []))
             inside[p] |= {x for x in tgt if x != p}
             sharing[p] |= {x for x in shown[q] if x != p}
+    ch = []
+    for p, refs in nodes_of.items():
+        for r in refs:
+            q = norm(r)
+            el = byqn.get(q)
+            if el is None:
+                continue
+            tgt = set(roots.get(q, []))
+            if not tgt and el.kind in ('part', 'item', 'action', 'perform', 'requirement', 'state'):
+                t = m.type_of(el)
+                if t is not None:
+                    tgt = set(roots.get(norm(t.qn), []))
+            if len(tgt) > 1:
+                ch.append((len(tgt), q))
+    ch = sorted(set(ch), reverse=True)
+    print('\nCHOOSER: elements that open more than one diagram (entries, element):', ch[:10])
+    print('  more than 8 entries:', [c for c in ch if c[0] > 8])
     start = [e['path'] for e in g.entries if e['path'].startswith('context/')]
     seen, todo, depth = {p: 0 for p in start}, list(start), {}
     while todo:

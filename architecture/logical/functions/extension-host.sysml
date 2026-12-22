@@ -3,7 +3,7 @@ package FnExtensionHost {
     private import DoDAF::*;
     private import InterfacesL1::*;
     private import InnerExtensionHost::*;
-    doc /* The functions of ExtensionHost (first half: runtime, model editing, model tree, requirements editor, DoDAF generator and shared model), grouped by capability. Each function is performed by exactly one component, which names it in a perform line. */
+    doc /* The functions of ExtensionHost (the runtime, model editing, model tree, requirements editor, DoDAF generator and shared model; the diagram editor's functions are in FnExtensionHostDiagram), grouped by capability. Each function is performed by exactly one component, which names it in a perform line. */
 
     package Lifecycle {
         doc /* Functions of Activation: starting and stopping the extension, declaring what it contributes and connecting its views. */
@@ -715,7 +715,7 @@ package FnExtensionHost {
             out item dodafViewPlan : DodafViewPlan;
         }
         #SystemFunction action def CheckDodafGaps {
-            doc /* Report missing documentation, missing measurable requirements, missing standards, intentionally empty views and weak flows. */
+            doc /* Plan checks beyond the tables: report views that are intentionally empty, a requirement without a measurable target, a missing Standard annotation and weak SV-4 flows. */
             @Code { glob = "src/dodaf/checks.ts"; }
         }
         #SystemFunction action def MapDodafViews {

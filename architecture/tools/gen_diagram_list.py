@@ -30,6 +30,7 @@ def kebab(s):
 
 
 ACRONYMS = {}
+EXPLICIT_ALLOC = False   # check_views: name each allocation line, so that the build proves it is drawn
 
 
 def words(s, cap=True):
@@ -127,12 +128,16 @@ class Gen:
             e['elements'] = elements
         if lines is not None:
             e['lines'] = lines
+        grp = kw.pop('_groups', None)
         e.update(kw)
+        kw['_groups'] = grp
         s.entries.append(e)
         fk = {'interconnection': 'ibd', 'general': 'bdd', 'requirements': 'req', 'actionFlow': 'act',
               'stateTransition': 'stm', 'sequence': 'sd'}[kind]
         leg = 'Question: ' + question + ('\n' + legend if legend else '')
         s.titles[path] = {'title': name, 'kind': fk, 'legend': leg}
+        if kw.get('_groups'):
+            s.titles[path]['groups'] = kw.pop('_groups')
         n = len(elements) if elements is not None else None
         s.info.append({'family': family, 'path': path, 'kind': kind, 'name': name, 'question': question,
                        'elements': n, 'note': note})
@@ -200,10 +205,13 @@ class Gen:
         for v in s.t['system']:
             s.interconnection('system', f"system/{v['id']}.sysmld", s.sysdef, v['name'], v['question'], v['parts'],
                               v.get('lines'), note=v.get('note', ''))
+            if v.get('groups'):
+                s.titles[f"system/{v['id']}.sysmld"]['groups'] = [{'title': g['title'], 'members': [s.part_qn(s.sysdef, x) for x in g['parts']]} for g in v['groups']]
 
     def structure(s):
         splits = {x['def']: x for x in s.t.get('split', [])}
         s.struct_cover = {}
+        s.skipped_structure = []
         for d in s.m.els:
             if d.kind != 'part def' or d.qn == SYS or d.doc.get('library'):
                 continue
@@ -216,6 +224,9 @@ class Gen:
             sub = s.sub_of[d.qn]
             subk = kebab(sub.name)
             is_sub = d.qn == sub.qn
+            if not is_sub and len(ps) < int(s.lim.get('structure-min-parts', 3)) and d.name not in splits:
+                s.skipped_structure.append(d.qn)
+                continue
             base = f'structure/{subk}' if is_sub else f'structure/{subk}/{kebab(d.name)}'
             names = [unq(p.name) for p in ps]
             wh = f"{words(d.name)}" if is_sub else f"{words(d.name)} ({words(sub.name)})"
@@ -306,14 +317,17 @@ class Gen:
 
     def flow_view(s, e, path, name, fam, base):
         m = s.m
-        els, steps, lanes = [], 0, 0
+        els, steps, lanes, per = [], 0, 0, []
         for x in m.members(e):
             if x.kind == 'part':
                 lanes += 1
+                k = 0
                 for y in m.members(x):
                     if y.kind == 'perform':
                         els.append(y.qn)
                         steps += 1
+                        k += 1
+                per.append(f'{words(x.name)} {k}')
             elif x.kind in ('decide', 'merge', 'fork', 'join') and x.name:
                 els.append(x.qn)
         els += [f'start of {e.qn}', f'done of {e.qn}']
@@ -321,12 +335,13 @@ class Gen:
              else f'What happens inside the step "{words(base)}", and who does each part of it?')
         s.add('flows' if fam == 'flow' else 'details', path, 'actionFlow', e.qn, name, q,
               els if s.lim.get('flow-element-list', 'explicit') == 'explicit' else None,
-              legend=first_sentence(s.doc(e), 400), note=f'{steps} steps, {lanes} lanes',
+              legend=first_sentence(s.doc(e), 400), note=f'{steps} steps, {lanes} lanes (' + ', '.join(per) + ')', **{'exclude-lines': ['flow']},
               )
         s.flow_size[path] = steps + (len(els) - steps) + 1
 
     def topic_index(s):
         s.index_of = {}
+        s.direct_items = []
         groups = s.t.get('topic', {})
         for topic, items in sorted(s.topic_items.items()):
             pkg = s.byqn['Flow' + topic] if ('Flow' + topic) in s.byqn else None
@@ -338,6 +353,9 @@ class Gen:
             items = sorted(items, key=lambda x: (order[x[0]], x[2]))
             lim = int(s.lim['target-elements']) - 2
             g = groups.get('Flow' + topic)
+            if len(items) <= int(s.lim.get('index-min', 3)) and g is None:
+                s.direct_items += [it[1].qn for it in items]
+                continue
             if g is None and len(items) <= lim:
                 parts = [(None, items)]
             elif g is None:
@@ -386,26 +404,114 @@ class Gen:
                 out += re.findall(r'glob\s*=\s*"([^"]*)"', x.text)
         return out
 
-    def allocation(s):
-        """One view for each subsystem: its components and direct leaves as boxes; the legend says which code each leaf owns."""
+    def physical(s):
+        """The code modules of the physical model: [(element, path, entry points)]."""
+        if hasattr(s, '_phys'):
+            return s._phys
         m = s.m
-        for sub in s.subsystems:
-            kids = [m.type_of(p) for p in s.parts(sub) if m.type_of(p) is not None]
-            leg = []
-            nleaf = 0
-            for k in kids:
-                if s.level(k) == 'Leaf':
-                    nleaf += 1
-                    leg.append(f"{words(k.name)}: {'; '.join(s.ownglobs(k)) or '(no code)'}")
+        out = []
+        for e in m.els:
+            if e.kind == 'part' and e.qn and e.qn.startswith('PhysicalModel::') and m.owner_of(e) is not None and m.owner_of(e).qn == 'PhysicalModel':
+                path = None
+                for x in m.members(e):
+                    if x.kind == 'metadata':
+                        r = re.search(r'path\s*=\s*"([^"]*)"', x.text)
+                        if r:
+                            path = r.group(1)
+                eps = len([x for x in m.members(e) if x.kind in ('action', 'part')])
+                if path:
+                    out.append((e, path, eps))
+        s._phys = out
+        return out
+
+    def leaf_modules(s, leaf):
+        from archlib import spec_match
+        globs = s.ownglobs(leaf)
+        spec = ';'.join(globs)
+        return [(e, p, n) for e, p, n in s.physical() if globs and spec_match(spec, p)]
+
+    def allocation(s):
+        """Which leaf owns which code: leaves and the code modules they own, joined by the allocation lines of the
+        model. One view for a subsystem when it fits, else one for each component; a leaf with too many modules shows
+        those with most entry points and the legend says how many more."""
+        lim = int(s.lim.get('allocation-elements', 18))
+        K = int(s.lim.get('allocation-modules-per-leaf', 4))
+        m = s.m
+
+        def leaves_under(d):
+            out = []
+            for p in s.parts(d):
+                t = m.type_of(p)
+                if t is None:
+                    continue
+                if s.level(t) == 'Leaf':
+                    out.append(t)
                 else:
-                    ls = [m.type_of(p) for p in s.parts(k) if m.type_of(p) is not None]
-                    nleaf += len(ls)
-                    leg.append(f"{words(k.name)} (component):")
-                    for l in ls:
-                        leg.append(f"  {words(l.name)}: {'; '.join(s.ownglobs(l)) or '(no code)'}")
-            s.add('allocation', f'allocation/{kebab(sub.name)}.sysmld', 'general', sub.qn, f'Code ownership: {words(sub.name)}',
-                  f'Which leaf of {words(sub.name)} owns which code? (The patterns of each leaf are in the legend; the files are listed by the coverage check.)',
-                  [k.qn for k in kids], [], legend='\n'.join(leg), note=f'{len(kids)} boxes, {nleaf} leaves in the legend')
+                    out += leaves_under(t)
+            return out
+
+        def view(d, leaves, label=None):
+            rows, nodes, leg = [], [], []
+            mods = {l.qn: s.leaf_modules(l) for l in leaves}
+            share = {l.qn: min(len(mods[l.qn]), K) for l in leaves}
+            els = []
+            for l in leaves:
+                els.append(l.qn)
+                ms = sorted(mods[l.qn], key=lambda x: (-x[2], x[1]))
+                keep = ms[:share[l.qn]]
+                els += [e.qn for e, pth, n in keep]
+                more = len(ms) - len(keep)
+                g = '; '.join(s.ownglobs(l)) or '(no code)'
+                if more:
+                    folders = collections.Counter(os.path.dirname(pth) or '.' for e, pth, n in ms[len(keep):])
+                    top = ', '.join(f'{f} ({c})' for f, c in folders.most_common(3))
+                    leg.append(f'{words(l.name)}: {g} -- {len(ms)} modules; the {len(keep)} with most entry points are shown, {more} more in {top}')
+                else:
+                    leg.append(f'{words(l.name)}: {g} -- {len(ms)} modules')
+            return els, '\n'.join(leg)
+
+        def emit(d, leaves, sub, suffix=None):
+            els, leg = view(d, leaves)
+            is_sub = d.qn == sub.qn
+            base = f'allocation/{kebab(sub.name)}' if is_sub else f'allocation/{kebab(sub.name)}/{kebab(d.name)}'
+            nm = f'Code ownership: {words(d.name)}'
+            if suffix:
+                base += '-' + '-'.join(kebab(x) for x in suffix)
+                nm += ': ' + ' and '.join(words(x) for x in suffix)
+            shown = set(els)
+            lines = [f'allocation {l.qn} -> {mm.qn}' for l in leaves for mm, pp, nn in s.leaf_modules(l) if mm.qn in shown] if EXPLICIT_ALLOC else ['allocation']
+            s.add('allocation', base + '.sysmld', 'general', d.qn, nm,
+                  f'Which code does each leaf of {words(d.name)} own? (A line joins a leaf to a module of the physical model it owns.)',
+                  els, lines, legend=leg, note=f'{len(leaves)} leaves, {len([x for x in els if x.startswith("PhysicalModel::")])} modules')
+
+        def size(leaves):
+            return len(leaves) + sum(min(len(s.leaf_modules(l)), K) for l in leaves)
+
+        def rec(d, sub):
+            leaves = leaves_under(d)
+            if not leaves:
+                return
+            if size(leaves) <= lim:
+                emit(d, leaves, sub)
+                return
+            direct = [m.type_of(p) for p in s.parts(d) if m.type_of(p) is not None and s.level(m.type_of(p)) == 'Leaf']
+            comps = [m.type_of(p) for p in s.parts(d) if m.type_of(p) is not None and s.level(m.type_of(p)) != 'Leaf']
+            for c in comps:
+                rec(c, sub)
+            # direct leaves are packed into views of at most `lim` elements
+            pack, cur = [], []
+            for l in direct:
+                if cur and size(cur + [l]) > lim:
+                    pack.append(cur)
+                    cur = []
+                cur.append(l)
+            if cur:
+                pack.append(cur)
+            for pk in pack:
+                emit(d, pk, sub, None if len(pack) == 1 and not comps else [pk[0].name] + ([pk[-1].name] if len(pk) > 1 else []))
+
+        for sub in s.subsystems:
+            rec(sub, sub)
 
     # -- requirements --------------------------------------------------------------------------------
     def capabilities(s):
@@ -442,166 +548,142 @@ class Gen:
         rest = [r for r in rs if id(r) not in used]
         if rest:
             out.append(('Other', rest))
-            s.warn.append(f'capability {short}: {len(rest)} requirements in no theme: ' + ', '.join(r.d['shortName'] for r in rest))
+            s.warn.append(f'ERROR capability {short}: {len(rest)} requirements in no theme: ' + ', '.join(r.d['shortName'] for r in rest))
         return out
 
     def capdir(s, cap):
         n = cap.name[:-len('Capability')] if cap.name.endswith('Capability') else cap.name
         return kebab(n)
 
-    def requirements(s):
-        lim = int(s.lim['requirement-theme-max'])
-        for cap in s.capabilities():
-            short = cap.d['shortName']
-            cd = s.capdir(cap)
-            cn = words(cap.name[:-len('Capability')] if cap.name.endswith('Capability') else cap.name)
-            nsc = sum(len([y for y in s.m.members(r) if y.kind == 'requirement']) for r in s.reqs(cap))
-            purpose = first_sentence(s.doc(cap), 300)
-            for tn, rs in s.cap_themes(cap):
-                p = f'requirements/{cd}/{cd}.sysmld' if tn is None else f'requirements/{cd}/{kebab(tn)}.sysmld'
-                name = f'{short} {cn}' + ('' if tn is None else f': {tn.lower()}')
-                q = (f'Which requirements make up "{cn.lower()}"?' if tn is None
-                     else f'Which requirements of "{cn.lower()}" belong to the theme "{tn.lower()}"?')
-                els = [cap.qn] + [r.qn for r in rs]
-                leg = purpose + f'\n{len(rs)} requirements shown' + ('' if tn is None else f' of {len(s.reqs(cap))}') + f'; their {nsc if tn is None else "scenarios"} scenarios are in the requirements document, not drawn.'
-                s.add('requirements', p, 'requirements', cap.qn, name, q, els, [], legend=leg)
-
-    def satisfaction(s):
-        """For each subsystem the requirements it satisfies and the parts that satisfy them.
-        Units are capabilities; a unit that is too large is split by theme, then by component. Units of
-        one capability group are packed together while the view stays within the bar."""
+    def sat_links(s):
+        """{requirement qn: {satisfying part definition qn}} and {requirement qn: capability element}."""
+        if hasattr(s, '_sat'):
+            return s._sat
         m = s.m
-        lim = int(s.lim['satisfaction-elements'])
-        caps = {c.d['shortName']: c for c in s.capabilities()}
-        group_of, order = {}, {}
-        for g in s.t['capability-group']:
-            for c in g['caps']:
-                group_of[c] = g
-                order[c] = len(order)
-        links = collections.defaultdict(set)   # subsystem qn -> {(requirement qn, satisfying part def qn)}
-        cap_of_req = {}
+        sat, capof = collections.defaultdict(set), {}
         for e in m.els:
             if e.kind != 'satisfy' or e.doc.get('library') or len(e.ends) < 2:
                 continue
             rq, tg = m.resolve(e, e.ends[0]), m.resolve(e, e.ends[1])
-            if rq is None or tg is None or tg.qn not in s.sub_of:
+            if rq is None or tg is None or rq.kind != 'requirement':
                 continue
             x = rq
             while m.owner_of(x) is not None and m.owner_of(x).kind != 'package':
                 x = m.owner_of(x)
-            cap_of_req[rq.qn] = x
-            links[s.sub_of[tg.qn].qn].add((rq.qn, tg.qn))
-        theme_of = {}
-        for cap in caps.values():
-            for tn, rs in s.cap_themes(cap):
-                for r in rs:
-                    theme_of[r.qn] = tn
+            sat[rq.qn].add(tg.qn)
+            capof[rq.qn] = x
+        s._sat = (sat, capof)
+        return s._sat
+
+    def requirements(s):
+        """One view for each theme of a capability: its requirements and the leaves that satisfy them, with the
+        satisfy lines. A leaf that is only a minor second satisfier is left out when the view would be too large."""
+        lim = int(s.lim.get('requirement-elements', 18))
+        maxr = int(s.lim['requirement-theme-max'])
+        sat, capof = s.sat_links()
+        s.left_sat = []
+        chmax = int(s.lim.get('theme-chooser-max', 8))
+        for cap in s.capabilities():
+            short = cap.d['shortName']
+            cd = s.capdir(cap)
+            cn = words(cap.name[:-len('Capability')] if cap.name.endswith('Capability') else cap.name)
+            purpose = first_sentence(s.doc(cap), 300)
+            themes = s.cap_themes(cap)
+            many = len(themes) > chmax
+            if many:
+                # more theme views than a person can choose from: an index view of the capability whose boxes are the
+                # first requirement of each theme, and each theme view has that requirement as its root
+                firsts = [r.qn for tn, rs in themes for r in rs[:1]]
+                leg = f'{short}: {purpose}\n' + '\n'.join(f'{words(r.name)}: {tn}' for (tn, rs), r in zip(themes, [x[1][0] for x in themes]))
+                s.add('requirements', f'requirements/{cd}/index.sysmld', 'requirements', cap.qn, f'{cn}: the themes',
+                      f'Which themes does "{cn.lower()}" have? (Each box is the first requirement of a theme: open it.)', firsts, [], legend=leg,
+                      note=f'{len(themes)} themes')
+            for tn, rs in themes:
+                if len(rs) > maxr:
+                    s.warn.append(f'{short} {tn}: {len(rs)} requirements in one view')
+                links = {r.qn: sorted(sat.get(r.qn, [])) for r in rs}
+                leaves = collections.Counter(t for v in links.values() for t in v)
+                kept = set(leaves)
+                dropped = []
+                while len(rs) + len(kept) > lim and len(kept) > 1:
+                    def second(t):
+                        return all(len([u for u in links[r] if u in kept]) >= 2 for r in links if t in links[r])
+                    cand = sorted(kept, key=lambda t: (not second(t), leaves[t], t))
+                    dropped.append(cand[0])
+                    kept.discard(cand[0])
+                p = f'requirements/{cd}.sysmld' if tn is None else f'requirements/{cd}/{kebab(tn)}.sysmld'
+                name = f'{cn}' if tn is None else f'{cn}: {tn[0].lower() + tn[1:] if not tn[:2].isupper() else tn}'
+                q = (f'What is required about {cn.lower()}, and which parts do it?' if tn is None
+                     else f'What is required about {tn.lower()} ({cn.lower()}), and which parts do it?')
+                els = [r.qn for r in rs] + sorted(kept)
+                nl = sum(1 for r in links for t in links[r] if t in kept)
+                leg = f'{short}: {purpose}\n{len(rs)} requirements' + ('' if tn is None else f' of {len(s.reqs(cap))}') + ', each with the parts that satisfy it (lines "satisfy"); the scenarios of a requirement are in the requirements document.'
+                if dropped:
+                    leg += f'\nLeft out to keep the view readable ({len(dropped)} minor satisfiers): ' + ', '.join(words(x.split('::')[-1]) for x in dropped)
+                    s.left_sat.append((p, len(dropped)))
+                s.add('requirements', p, 'requirements', rs[0].qn if many else cap.qn, name, q, els, ['satisfy'], legend=leg,
+                      note=f'{len(rs)} requirements, {len(kept)} parts, {nl} lines' + (f', {len(dropped)} left out' if dropped else ''))
+
+    def satisfaction(s):
+        """One view for each subsystem: the capabilities it serves (satisfy lines from the subsystem to the capability
+        requirements, once the model has them)."""
+        m = s.m
+        lim = int(s.lim.get('subsystem-satisfaction-elements', 16))
+        sat, capof = s.sat_links()
+        caps = {c.qn: c for c in s.capabilities()}
+        grp = {}
+        for g in s.t['capability-group']:
+            for c in g['caps']:
+                grp[c] = g
         s.sat_counts = {}
-        depth = int(s.lim.get('satisfaction-depth', 3))
-
-        maxlines = int(s.lim.get('satisfaction-lines', 14))
-
-        def size(sel):
-            # the larger of the number of elements and the number of lines, so that both bars hold
-            return max(len({r for r, t in sel}) + len({t for r, t in sel}), len(sel) * lim // maxlines)
-
-        stop = {'a', 'an', 'the', 'and', 'of', 'in', 'on', 'to', 'by', 'from', 'for', 'with', 'what', 'who'}
-
-        def short(label, n=3):
-            w = [x for x in kebab(label).split('-') if x not in stop]
-            return '-'.join(w[:n])
-
-        used_paths = set()
+        s.cap_reached = set()
         for sub in s.subsystems:
-            L = sorted(links.get(sub.qn, []))
-            if not L:
+            n = collections.defaultdict(set)
+            for rq, ts in sat.items():
+                if any(s.sub_of.get(t) is not None and s.sub_of[t].qn == sub.qn for t in ts):
+                    n[capof[rq].qn].add(rq)
+            if not n:
                 continue
-            subk, subn = kebab(sub.name), words(sub.name)
-            s.sat_counts[sub.name] = (len({r for r, t in L}), len(L))
-            by_cap = collections.defaultdict(list)
-            for r, t in L:
-                by_cap[cap_of_req[r].d['shortName']].append((r, t))
-            units = {}   # group id -> [(label, selection)]
-            for cs in sorted(by_cap, key=lambda c: order.get(c, 999)):
-                sel = by_cap[cs]
-                cap = caps[cs]
-                cn = words(cap.name[:-len('Capability')])
-                gid = group_of.get(cs, {'id': 'other'})['id']
-                if size(sel) <= lim:
-                    units.setdefault(gid, []).append((cn, cs.lower(), sel))
-                    continue
-                by_theme = collections.defaultdict(list)
-                for r, t in sel:
-                    by_theme[theme_of.get(r) or 'all'].append((r, t))
-                if depth < 2:
-                    s.left_out.append(f'satisfaction {subn} {cs}: {len(sel)} links (more than one view; depth {depth})')
-                    continue
-                for tn, sel3 in by_theme.items():
-                    if size(sel3) <= lim:
-                        units.setdefault(gid, []).append((f'{cn}, {tn.lower()}', f'{cs.lower()}-{short(tn, 3)}', sel3))
-                        continue
-                    if depth < 3:
-                        s.left_out.append(f'satisfaction {subn} {cs}, {tn}: {len(sel3)} links (depth {depth})')
-                        continue
-                    by_comp = collections.defaultdict(list)
-                    for r, t in sel3:
-                        c = s.parent_of.get(t)
-                        by_comp[c.name if c is not None and c.qn != sub.qn else 'direct'].append((r, t))
-                    for c2, sel4 in sorted(by_comp.items()):
-                        if size(sel4) > lim:
-                            s.warn.append(f'satisfaction {subn} {cs} {tn} {c2}: {size(sel4)} nodes')
-                        units.setdefault(gid, []).append((f'{cn}, {tn.lower()}, by {words(c2)}', f'{cs.lower()}-{short(tn, 3)}-{kebab(c2)}', sel4))
-            for gid, us in units.items():
-                packs, cur = [], []
-                for lab, pl, sel in us:
-                    if cur and size(sum([x[2] for x in cur], []) + sel) > lim:
-                        packs.append(cur)
-                        cur = []
-                    cur.append((lab, pl, sel))
-                if cur:
-                    packs.append(cur)
-                for pk in packs:
-                    sel = sorted(set(sum([x[2] for x in pk], [])))
-                    labs = [x[0] for x in pk]
-                    if len(labs) == 1:
-                        nm, path = labs[0], pk[0][1]
-                    else:
-                        nm = ', '.join(labs[:3]) if len(labs) <= 3 else ', '.join(labs[:2]) + f' and {len(labs) - 2} more'
-                        path = pk[0][1] + '-to-' + pk[-1][1]
-                    p = f'satisfaction/{subk}/{path}.sysmld'
-                    if p in used_paths:
-                        p = f'satisfaction/{subk}/{path}-{gid}.sysmld'
-                    used_paths.add(p)
-                    els = sorted({r for r, t in sel}) + sorted({t for r, t in sel})
-                    s.add('satisfaction', p, 'requirements', sub.qn, f'{subn} satisfies: {nm}',
-                          f'Which requirements of {nm} does {subn} satisfy, and by which parts?', els, ['satisfy'],
-                          legend=('Requirements of: ' + '; '.join(labs)),
-                          note=f'{len({r for r, t in sel})} requirements, {len({t for r, t in sel})} parts, {len(sel)} lines')
+            s.sat_counts[sub.name] = (sum(len(v) for v in n.values()), len(n))
+            subn, subk = words(sub.name), kebab(sub.name)
+            order = sorted(n, key=lambda q: caps[q].d['shortName'])
+            parts = [(None, order)] if len(order) + 1 <= lim else None
+            if parts is None:
+                bg = collections.defaultdict(list)
+                for q in order:
+                    bg[grp.get(caps[q].d['shortName'], {'id': 'other', 'name': 'Other'})['id']].append(q)
+                gname = {g['id']: g['name'] for g in s.t['capability-group']}
+                parts = [(gname.get(k, k), v) for k, v in bg.items()]
+            for gname, qs in parts:
+                leg = '\n'.join(f"{caps[q].d['shortName']} {words(caps[q].name[:-len('Capability')])}: {len(n[q])} requirements" for q in qs)
+                path = f'satisfaction/{subk}.sysmld' if gname is None else f'satisfaction/{subk}-{kebab(gname)}.sysmld'
+                nm = f'{subn}: the capabilities it serves' + ('' if gname is None else f' ({gname.lower()})')
+                s.add('satisfaction', path, 'requirements', sub.qn, nm,
+                      f'Which capabilities of the editor does {subn} serve' + ('' if gname is None else f' in the area "{gname.lower()}"') + '?',
+                      [sub.qn] + qs, ['satisfy'], legend=leg + '\n(The requirements themselves, and the leaves that satisfy them, are in the requirement views of each capability.)',
+                      note=f'{len(qs)} capabilities, {sum(len(n[q]) for q in qs)} requirements')
+                s.cap_reached |= set(qs)
+        rest = [c for c in s.capabilities() if c.qn not in s.cap_reached]
+        if rest:
+            leg = '\n'.join(f"{c.d['shortName']}: {first_sentence(s.doc(c), 160)}" for c in rest)
+            s.add('satisfaction', 'satisfaction/not-satisfied-by-code.sysmld', 'requirements', SYS,
+                  'Capabilities that no part of the editor satisfies',
+                  'Which capabilities are required of the project but satisfied by no part of the editor (tests and process)?',
+                  [c.qn for c in rest], [], legend=leg, note=f'{len(rest)} capabilities')
 
     # -- maps (the way in) --------------------------------------------------------------------------------
     def maps(s):
-        m = s.m
         sysq = SYS
-        # interfaces
         pk = [e['root'] for e in s.entries if e['path'].startswith('surfaces/')]
+        pk = list(dict.fromkeys(pk))
         s.add('map', 'system/map-interfaces.sysmld', 'general', sysq, 'Map: the interfaces',
               'Which interfaces does the SysML Editor offer: command line, agent tools, VS Code, language server, page messages, file formats?',
               pk, [], legend='Open a node to see the groups of that interface.')
-        # behaviour
-        tops = []
-        for pkgqn, ps in sorted(s.index_of.items()):
-            tops.append(pkgqn)
+        tops = sorted(s.index_of)
         sts = [e['root'] for e in s.entries if e['path'].startswith('states/')]
         s.add('map', 'system/map-behaviour.sysmld', 'general', sysq, 'Map: what the editor does',
               'What does the SysML Editor do for its users, topic by topic, and which states do its long-lived parts go through?',
-              tops + sts, [], legend='Open a topic to see its user flows; open a state machine to see its states.')
-        # requirements
-        caps = {c.d['shortName']: c for c in s.capabilities()}
-        for g in s.t['capability-group']:
-            els = [caps[c].qn for c in g['caps'] if c in caps]
-            s.add('map', f"system/map-requirements-{g['id']}.sysmld", 'general', sysq, f"Map: requirements, {g['name'].lower()}",
-                  f"Which capabilities are required of the editor in the area \"{g['name'].lower()}\"?",
-                  els, [], legend='Open a capability to see its requirements.')
+              tops + s.direct_items + sts, [], legend='Open a topic to see its user flows; open a state machine to see its states.')
 
     def write(s, out, titles):
         L = ['# Written by architecture/tools/gen_diagram_list.py from the model and architecture/tools/views.toml. Do not edit by hand.',

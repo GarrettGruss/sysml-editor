@@ -6,7 +6,7 @@ package ExtensionHostDiagramStructure {
     private import FnExtensionHostDiagram::*;
     private import InnerExtensionHostDiagram::*;
     private import InnerExtensionHost::*;
-    doc /* The parts of ExtensionHost (Diagram): its components and, below them, the leaf components that own the code. */
+    doc /* The parts of the diagram editor of ExtensionHost: its components and, below them, the leaf components that own the code. */
 
     #Component part def DiagramEditor {
         doc /* The host side of the diagram editor: the custom editor for diagram files and its commands, the state of each open diagram, the view model sent to the page, the tools for agents and the diagram lint. */
@@ -176,7 +176,7 @@ package ExtensionHostDiagramStructure {
     }
 
     #Leaf part def DiagramLayoutCommands {
-        doc /* The pure planners of the diagram commands that ask the user for a value: style, visibility, layout groups and the clipboard. Each result is a layout edit that the editor applies. */
+        doc /* The planners of the diagram commands for style, visibility, layout groups and the clipboard; some ask the user to pick or name something (style, visibility), others ask nothing (Group for Layout, copy and paste). Each result is a layout edit that the editor applies. */
         @Owns { glob = "src/diagram/{group-commands,style-commands,visibility-commands,clipboard}.ts"; }
         port sharedModelUse : SharedModelUsePort;
         port layoutCommandStateCalls : LayoutCommandStateCallsPort;

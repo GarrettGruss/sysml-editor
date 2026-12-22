@@ -114,7 +114,7 @@ package ContextInterfaces {
         in item toolResult : ToolResult;
     }
     interface def AgentToolBridge {
-        doc /* An agent starts a bridge, a small program that speaks MCP (the protocol agents use for tools) on its standard input and output. The Node bridge passes the messages on to the MCP server that the extension hosts, over HTTP; the Rust bridge (the command sysml mcp) sends the tool calls to the live language server on its socket or runs them on the files. */
+        doc /* An agent starts a bridge, a small program that speaks MCP (the protocol agents use for tools) on its standard input and output. Which bridge: the Rust one (sysml mcp, registered with sysml mcp install) works with or without VS Code, because it uses the live server when there is one and the files when there is not; the Node one (dist/mcp-bridge.js, set up by hand in the agent's configuration) only forwards to the server that a VS Code window hosts and stops with a message when no window is open on the workspace. The Node bridge passes the messages on to the MCP server that the extension hosts, over HTTP; the Rust bridge (the command sysml mcp) sends the tool calls to the live language server on its socket or runs them on the files. */
         @Protocol;
         end caller : AgentToolBridgePort;
         end provider : ~AgentToolBridgePort;
@@ -376,10 +376,10 @@ package Context {
             doc /* The extension host applies text edits to open documents through VS Code's workspace edits; writes files that are not open (changes that a plan makes to other model files, new files, diagram files with an atomic write, exports of requirements as Markdown or CSV, diagram images, the DoDAF library and generated documents); creates folders; and deletes files and folders (to the trash). It reads files for its views. */
         }
         port fileAccessLanguageServer : ~WorkspaceFileAccessPort {
-            doc /* The language server reads and watches the files of every open project. When no editor is attached to it (an agent tool over its local socket), it applies a plan to disk itself: it changes model files, creates new model files and diagram files, and deletes files; it then reloads them, which updates the ID file. It removes the discovery records of servers that are gone. */
+            doc /* The language server reads and watches the files of every open project. When no editor is attached to it (an agent tool over its local socket), it applies a plan to disk itself: it changes model files and diagram files and creates new ones (a file it has just created is taken back if a later write of the same plan fails); it then reloads them, which updates the ID file. It removes its own discovery record when it stops. */
         }
         port fileAccessCli : ~WorkspaceFileAccessPort {
-            doc /* The command line reads files. It rewrites model and diagram files in place for edits, formatting and migration (also creating and deleting files), writes the diagram list, the files that init, add, remove, lock, sync, export and import create (sysml.toml, starter files, the .kpar package, the requirements document), the discovery record of a running server with its .gitignore, and installs the agent skills into the skills folder of the user or the project. */
+            doc /* The command line reads files. It rewrites model and diagram files in place for edits, formatting and migration (also creating and deleting files), writes the diagram list, the files that init, add, remove, lock, sync, export and import create (sysml.toml, starter files, the .kpar package, the requirements document), the discovery record of a running server with its .gitignore (and removes the records of servers that are gone), and installs the agent skills into the skills folder of the user or the project. */
         }
         port fileAccessRustCore : ~WorkspaceFileAccessPort {
             doc /* The core library reads source files. It writes the lock file sysml.lock, the ID file .sysml/ids.json (atomically), .sysml/.gitignore for the backups, and migrated diagram files with their backups; it keeps a parse cache in the per-user cache folder, outside the workspace. */

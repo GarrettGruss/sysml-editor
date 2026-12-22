@@ -31,7 +31,7 @@ package SystemStructure {
             doc /* The physical tool: it reads the source code into a physical model, that is a model of the code as modules and dependencies, and links the logical model to it. */
         }
         part extensionHost : ExtensionHost {
-            doc /* The extension host: the part of the VS Code extension that runs as a Node.js program inside VS Code. It owns the commands, the model tree and the editors, and it opens the pages. */
+            doc /* The extension host: the part of the VS Code extension that runs as a Node.js program inside VS Code. It owns the commands, the model tree and the editors, and it opens the pages. It also creates the agent server when it activates, and every command of the extension registers through src/command-events.ts, which the agent server's UI driver owns. */
         }
         part diagramWebview : DiagramWebview {
             doc /* The diagram page: a page, that is a web program in a sandboxed window with no access to the model, which draws a diagram and sends what the user does to the extension host. */
@@ -46,7 +46,7 @@ package SystemStructure {
             doc /* The gallery viewer: a read-only page for a browser that shows the diagrams of an acceptance run, and the scripts that build the gallery of all runs. */
         }
         part mcpServer : McpServer {
-            doc /* The agent server: it offers the model tools to AI agents over MCP, through a bridge or over HTTP (see AgentToolBridge and AgentToolHttp in Context), registers its tools with VS Code's own agent features, and also holds the tools that drive the editor's own pages for tests and the tutor. */
+            doc /* The agent server: it offers the model tools to AI agents over MCP, through a bridge or over HTTP (see AgentToolBridge and AgentToolHttp in Context), registers its tools with VS Code's own agent features, and also holds the tools that drive the editor's own pages for tests and the tutor. The extension host creates this server, and the commands of the whole extension register through its file src/command-events.ts. */
         }
         part buildRelease : BuildRelease {
             doc /* The build and release tooling: the bundler, the packaging, the install script, the parser parity gate and the workflows that run on GitHub. */

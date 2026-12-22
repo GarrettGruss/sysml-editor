@@ -1,0 +1,85 @@
+# Architecture model of the SysML Editor
+
+This folder is a SysML v2 project that describes the SysML Editor as it is built: what it is made of, what every command and tool
+does and which part does it, how each user flow runs from the user's action to the saved file, and which code implements each part.
+It covers the shipped system and its build and release tooling; tests are out of scope. The model is checked against the code in
+CI (`.github/workflows/ci.yml`), so it cannot drift without a failing build. The code is the truth; the model follows it.
+
+## Where to start
+1. `logical/context.sysml`: the system, who uses it (modeler, AI agent, pipeline, installer, maintainer) and what it depends on
+   (VS Code, the user's files, GitHub). Each interface says what passes and who starts the exchange.
+2. `logical/structure/system.sysml`: the eleven subsystems, what runs in which program, the principle that every edit is planned
+   by the server, applied by the editor and saved at once, and the connections between subsystems. `logical/interfaces/level1.sysml`
+   defines what passes through each of them.
+3. `logical/structure/<area>.sysml`: one subsystem down to its leaf components. A leaf owns code (`@Owns` globs) and performs
+   functions. `logical/functions/<area>.sysml` holds the functions, `logical/interfaces/inner-<area>.sysml` the interfaces below
+   the subsystem.
+4. `logical/flows/` and `logical/states/`: user flows with swimlanes and the state machines.
+5. `logical/surfaces/`: every command, tool, setting, message and file format by its real name, each traced to a function.
+6. `logical/requirements/`: every OpenSpec requirement with the leaves that satisfy it.
+7. `logical/CONVENTIONS.md`: names, stereotypes, ports, size limits, the views of the top level and how to add a tool, command,
+   CLI command or diagram message.
+
+## Files
+| Path | Content | Written by |
+|---|---|---|
+| `logical/context.sysml`, `structure/`, `functions/`, `interfaces/`, `flows/`, `states/`, `library.sysml` | the logical model | hand |
+| `logical/surfaces/*.sysml` | the inventories (CLI, MCP tools, VS Code, LSP, webview messages, formats) | `tools/gen_surface_*.py` from the code |
+| `logical/requirements/*.sysml` | the requirement trees and `satisfy` links | `tools/requirements/h_gen.py` from `openspec/specs` and `tools/requirements/map/*.txt` (the judgement: status and satisfying leaves) |
+| `allocations.sysml` | logical elements allocated to code | `tools/alloc.py --apply`; never by hand |
+| `physical/model.sysml` | the code as modules and entry points | `sysml physical extract`; never by hand |
+| `.sysml/ids.json` | stable element IDs | `sysml check`; commit it |
+| `sysml.toml`, `sysml.lock` | project settings (`[physical]` says which code is read) and the DoDAF dependency | hand, `sysml add` |
+| `diagrams.toml`, the `.sysmld` files and their SVG | the diagrams | `tools/gen_diagram_list.py`, `sysml diagrams build` |
+| `tools/` | the scripts that write, check and measure the model (see below) | hand |
+
+## Check the model
+Run from the repository root, with `sysml` built (`cargo build -p sysml-cli`, then `target/debug/sysml`) and on the path. These are
+the commands of CI, in its order:
+```
+sysml physical extract --check --project architecture     # the physical model matches the code
+sysml check --strict --project architecture               # 0 errors, 0 warnings; assigns IDs to new elements
+sysml physical check --project architecture               # 0 errors, 0 warnings: allocations, interfaces, untraced code
+sysml diagrams check --project architecture               # the saved diagrams match the model and meet the layout bar
+```
+CI also fails when `git status -- architecture` shows a change after `check`: commit `.sysml/ids.json` with the model.
+The scripts add the checks that `sysml` cannot do (they find the project themselves; `--project DIR` chooses another):
+```
+python3 architecture/tools/coverage.py      # every shipped file is owned by exactly one leaf
+python3 architecture/tools/flowcheck.py     # every function has one performer; flows use real functions and interfaces
+python3 architecture/tools/needs.py         # every code dependency has an interface; --ports: and a port on each leaf
+python3 architecture/tools/verify_surfaces.py   # inventories equal the names in the code, both ways
+python3 architecture/tools/requirements/h_verify.py   # the requirement tree equals the OpenSpec text word for word
+```
+
+## Regenerate after the code or the model changed
+In this order; each step needs the one before it.
+1. Edit the hand-written files; format them with `sysml fmt FILE --project architecture`.
+2. `bash architecture/tools/gen_surfaces.sh` rewrites the six inventories, checks them and compares them with the code. It stops
+   with a message when a new command, tool or message is not yet in a table of its script (see section 13 of the conventions).
+3. `python3 architecture/tools/requirements/h_gen.py` rewrites the requirement files (after a change of `openspec/specs`, or of a
+   map file); `mapedit.py` edits the map files.
+4. `sysml check --strict --project architecture` assigns IDs; fix what it lists.
+5. `sysml physical extract --project architecture` rewrites `physical/model.sysml` from the code; review the listed IDs.
+6. `python3 architecture/tools/alloc.py --apply --project architecture` rewrites `allocations.sysml`; without `--apply` it only
+   lists problems (a function whose code is in no leaf, an entry point that no longer exists).
+7. The checks above, then commit.
+8. Diagrams, once the model is settled: `python3 architecture/tools/gen_diagram_list.py` writes `diagrams.toml` and the frame
+   titles from the model and `tools/views.toml` (the choices that need a person: top-level views, splits, themes);
+   `python3 architecture/tools/check_views.py` tests the list before anybody draws; `sysml diagrams build --project architecture`
+   writes the diagram files; `python3 architecture/tools/apply_diagram_titles.py` sets their frame titles.
+
+## What is generated and what is judgement
+Generated, never edited: `allocations.sysml`, `physical/model.sysml`, `logical/surfaces/*.sysml`, `logical/requirements/*.sysml`,
+`diagrams.toml`, `.sysml/ids.json`. A wrong inventory entry is fixed in the table of its script or in the code. The judgement lives
+in the hand-written files (the cut into parts, interfaces, functions, flows, `@Code` narrowing of functions), in the map files of
+the requirements (status and satisfying leaves) and in `tools/views.toml`.
+
+## Rules that the checks enforce
+- Every `action def` is a function with one performer (a `perform action` line in a leaf); `untraced = "error"` in `sysml.toml`
+  makes code that no function names fail the physical check, unless it is listed as infrastructure.
+- Every code dependency between two parts needs an interface between them; an interface needs a code dependency or `@Protocol`.
+- Every shipped file is owned by exactly one leaf; a component exists only when it groups at least two leaves.
+- Names are unique in the whole model. Every definition has a plain `doc`.
+- The size limits for diagrams are in the conventions (section 11 and 12): at most 20 elements in a view, one level of the
+  decomposition, about 10 lines.

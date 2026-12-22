@@ -3,7 +3,7 @@ package FnExtensionHostDiagram {
     private import DoDAF::*;
     private import InterfacesL1::*;
     private import InnerExtensionHostDiagram::*;
-    doc /* The functions of ExtensionHost (Diagram), grouped by capability. Each function is performed by exactly one component, which names it in a perform line. */
+    doc /* The functions of the diagram editor of ExtensionHost, grouped by capability. Each function is performed by exactly one component, which names it in a perform line. */
 
     package DiagramEditing {
         doc /* Functions of DiagramEditorPanel and DiagramCommands about diagram editing: opening, intents, model and layout edits, saving, undo, navigation, commands. */

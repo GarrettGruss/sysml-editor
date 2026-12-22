@@ -17,10 +17,13 @@
 [limits]
 target-elements = 16      # nodes in the file, the root frame included; room is kept for added steps
 target-lines = 12         # lines drawn; parallel lines between two boxes count each
-satisfaction-elements = 14
-satisfaction-lines = 14   # a satisfaction view has about as many lines as elements
-satisfaction-depth = 3    # 1: one view per capability (what does not fit is left out); 2: split by theme; 3: split by component too
-requirement-theme-max = 14  # requirements in one tree view (the capability itself is one more)
+requirement-theme-max = 12   # requirements in one requirement view
+requirement-elements = 18    # requirements and the leaves that satisfy them; minor second satisfiers are left out above this
+subsystem-satisfaction-elements = 16  # the subsystem and the capabilities it serves; more are split by capability group
+allocation-elements = 18  # leaves and the code modules they own
+allocation-modules-per-leaf = 3  # a leaf shows at most this many modules (those with most entry points); the legend says how many more
+index-min = 3             # a flow topic with this many entries or fewer has no index: the map lists its flows
+structure-min-parts = 3   # a component with fewer parts has no structure view of its own (its leaves are in the allocation view)
 flow-element-list = "explicit"  # "explicit": the steps are listed (the product does not yet find steps that parts inside the flow perform, issue #1009); "default": no list, the view finds them (after the fix, so that a new step appears by itself)
 flow-elements = 16        # steps, control nodes, start, done and the root; flows will get lanes for persons
 
@@ -30,12 +33,11 @@ flow-elements = 16        # steps, control nodes, start, done and the root; flow
 # parallel interfaces between the same two boxes).
 # ---------------------------------------------------------------------------------------------
 [[context]]
-id = "c1-people"
-name = "People who use the editor"
-question = "Which people use the SysML Editor, and for what?"
+id = "c1-people-and-vs-code"
+name = "People and VS Code"
+question = "Who uses the SysML Editor, and what does it need from VS Code?"
 parts = ["editor", "modeler", "releaseInstaller", "maintainer", "vsCode"]
-lines = ["modelerWorkbench", "workbenchUse", "modelerCommandLine", "galleryBrowsing", "releaseInstallation", "galleryAdding"]
-left-out = "The lines of the editor to VS Code (C3); the agent and the pipeline (C2)."
+lines = ["modelerWorkbench", "workbenchUse", "modelerCommandLine", "galleryBrowsing", "releaseInstallation", "galleryAdding", "vsCodeExtensionApi", "markdownPreviewApi", "extensionInstallation"]
 
 [[context]]
 id = "c2-agents-and-pipelines"
@@ -43,25 +45,21 @@ name = "Agents and pipelines"
 question = "How do AI agents and CI pipelines use the SysML Editor?"
 parts = ["editor", "aiAgent", "ciPipeline", "vsCode"]
 lines = ["agentToolBridge", "agentToolHttp", "agentToolRegistration", "agentCommandLine", "ciCommandLine", "ciReleaseInstallation"]
-left-out = "The people (C1)."
 
+# C3 as CONVENTIONS section 12 says it (one box for each subsystem that touches the files, one line from
+# each to WorkspaceFiles) needs a part definition that holds those subsystems and WorkspaceFiles. The model
+# has none yet; until then this view keeps the seven lines between SysMLEditor and WorkspaceFiles.
+# When it exists, set `def` to it and `parts` to the usage names (the list needs no other change).
 [[context]]
-id = "c3-vs-code"
-name = "VS Code"
-question = "What does the SysML Editor need from VS Code?"
-parts = ["editor", "vsCode"]
-lines = ["vsCodeExtensionApi", "markdownPreviewApi", "extensionInstallation", "agentToolRegistration"]
-
-[[context]]
-id = "c4-files"
-name = "The user's files"
+id = "c3-who-touches-the-files"
+name = "Who touches the user's files"
 question = "Which parts of the SysML Editor read and write the user's files?"
 parts = ["editor", "workspaceFiles"]
 lines = ["fileAccessExtensionHost", "fileAccessLanguageServer", "fileAccessCli", "fileAccessRustCore", "fileAccessSysmlPhysical", "fileAccessMcpServer", "fileReadingMarkdownPreview"]
-note = "Seven parallel lines between two boxes: the list cannot pick lines by name, and the model joins both boxes at the top level only. Not splittable by the list; the legend names the seven."
+note = "WAITING FOR THE MODEL: seven parallel lines between two boxes until a part definition with the seven subsystems and WorkspaceFiles exists."
 
 [[context]]
-id = "c5-github"
+id = "c4-github"
 name = "GitHub"
 question = "How does the maintainer release the editor and publish the gallery on GitHub?"
 parts = ["editor", "gitHub", "maintainer"]
@@ -73,10 +71,17 @@ lines = ["workflowHosting", "releaseDownload", "pagesHosting", "releaseTrigger"]
 # ---------------------------------------------------------------------------------------------
 [[system]]
 id = "s0-subsystems"
-name = "The 11 subsystems"
-question = "Which parts is the SysML Editor made of? (Open a subsystem to see its structure.)"
+name = "What runs where"
+question = "Which parts is the SysML Editor made of, and in which program does each run? (Open a subsystem to see its structure.)"
 parts = ["rustCore", "languageServer", "cli", "sysmlPhysical", "extensionHost", "diagramWebview", "requirementsWebview", "markdownPreview", "webViewer", "mcpServer", "buildRelease"]
 lines = []
+groups = [
+  { title = "Binary sysml", parts = ["rustCore", "languageServer", "cli", "sysmlPhysical"] },
+  { title = "Extension host process", parts = ["extensionHost", "mcpServer"] },
+  { title = "Sandboxed pages", parts = ["diagramWebview", "requirementsWebview", "markdownPreview"] },
+  { title = "Browser", parts = ["webViewer"] },
+  { title = "GitHub and the developer computer", parts = ["buildRelease"] },
+]
 
 [[system]]
 id = "s1-text-server-and-command-line"
@@ -211,15 +216,15 @@ lines = ["rendererPanelCalls", "panelAnnouncementCalls", "pagePanelCalls", "rend
 # in no theme goes to a last theme "Other" (the generator reports it).
 # ---------------------------------------------------------------------------------------------
 [theme.DED]
-"Opening a diagram and its kinds" = "1,2,14-18,31,59-61,73,74,88"
-"Behaviour diagrams: editing" = "19-22,29,57,62,71,72,75"
+"Opening a diagram and its kinds" = "1,2,14-18,31,59-61"
+"Behaviour diagrams: editing" = "19-22,29,57,62,71-75"
 "Dragging and routing lines" = "8,23-25,80,83-86"
 "Labels, legend and display options" = "9,26-28,50-52,58,66-68,87"
 "Connecting elements" = "36-39,53,63,79,116,117"
 "Adding, removing and copying" = "3-5,10,11,40,46-48,70"
 "Editing in place and properties" = "12,13,30,41-43,45,64,69"
 "Nesting, aligning and selecting" = "7,44,49,65,76-78,81,82"
-"Keys, zoom and navigation" = "6,32-35,54-56"
+"Keys, zoom and navigation" = "6,32-35,54-56,88"
 "Open Inside" = "89-98"
 "Go Up, markers and path" = "99-108"
 "Drill-down in properties and for agents" = "109-115"
@@ -253,7 +258,7 @@ lines = ["rendererPanelCalls", "panelAnnouncementCalls", "pagePanelCalls", "rend
 [theme.ARC]
 "Toolchain and build" = "1-7"
 "Architecture rules" = "8-14,16"
-"Model and agent rules" = "15,17-22"
+"Model and agent rules" = "15,17-23"
 
 [theme.FMT]
 "Layout rules" = "1-6,20"
@@ -273,6 +278,10 @@ lines = ["rendererPanelCalls", "panelAnnouncementCalls", "pagePanelCalls", "rend
 "Viewing and navigating" = "1-5,7-12"
 "Page quality and release" = "6,13-20"
 
+[theme.PMF]
+"Manifest, settings and dependencies" = "1-6"
+"Lock file, runs and interchange" = "7-14"
+
 [theme.DFI]
 "File format" = "1-6,13-15"
 "Creating and saving" = "7-12"
@@ -281,7 +290,7 @@ lines = ["rendererPanelCalls", "panelAnnouncementCalls", "pagePanelCalls", "rend
 "Text as the source of truth" = "1-3,5,7,13,14"
 "Edits and views" = "4,6,8-12,15"
 
-# Capability groups (meaning): used for the requirement maps and to join small satisfaction views.
+# Capability groups (meaning): used to split the satisfaction view of a subsystem that serves many capabilities.
 [[capability-group]]
 id = "diagram-editor"
 name = "Diagram editor"
