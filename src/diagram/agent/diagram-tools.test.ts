@@ -79,10 +79,11 @@ describe("sysml_list_diagrams", () => {
 });
 
 describe("sysml_read_diagram", () => {
-  it("always has a crossings count, from the saved routes when the editor measured none (#759)", async () => {
+  it("says crossings are not measured for a closed diagram that stores no routes (#896)", async () => {
     const { ctx } = await setup();
     const r = await ok(ctx, "sysml_read_diagram", { path: "ports-general.sysmld" });
-    expect(typeof r.crossings.count).toBe("number");
+    expect(r.crossings.count).toBeNull();
+    expect(r.crossings.measured).toBe(false);
     expect(r.crossings.measuredWhileOpen).toBe(false);
   });
   it("describes nodes with resolved names, types, containment and positions", async () => {

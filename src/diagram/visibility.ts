@@ -152,7 +152,7 @@ export function exposePackage(doc: DiagramDocument, index: ModelReader, qn: stri
   const pkg = resolveReference({ ref: qn }, doc, index, opts);
   if (!pkg || !isPackage(pkg)) return { doc, added: 0, problem: `No package named ${qn}.` };
   const members = exposedMembers(pkg, recursive, index);
-  const r = addElements(doc, index, members, opts);
+  const r = addElements(doc, index, members, { ...opts, nest: true });
   const stamped = patchStyle(r.doc, { expose: pkg.qualifiedName ?? qn, recursive: recursive ? true : undefined });
   return { doc: stamped ?? r.doc, added: r.added.length };
 }

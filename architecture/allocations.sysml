@@ -182,6 +182,9 @@ package Allocations {
     allocation a_e_2hhethzhqtmm_42ebe07f {
         @Allocation { source = "e_2hhethzhqtmm"; target = "e_jzr7f30k55zr"; targetPath = "src/diagram/commands.ts"; targetSymbol = "src/diagram/commands#registerDiagramCommands"; }
     }
+    allocation a_e_2jzmfeg9mjdy_1a69b454 {
+        @Allocation { source = "e_2jzmfeg9mjdy"; target = "e_1h9n8r3n797q"; targetPath = "src/diagram/inside.ts"; targetSymbol = "src/diagram/inside"; }
+    }
     allocation a_e_2jzmfeg9mjdy_ed3defb4 {
         @Allocation { source = "e_2jzmfeg9mjdy"; target = "e_4p5xc65db7e1"; targetPath = "src/diagram/diagram-index.ts"; targetSymbol = "src/diagram/diagram-index"; }
     }
@@ -356,11 +359,17 @@ package Allocations {
     allocation a_e_46tp05s9t9ab_adc79d9e {
         @Allocation { source = "e_46tp05s9t9ab"; target = "e_ncbma63qbsq0"; targetPath = "crates/sysml-physical/src/extract/mod.rs"; targetSymbol = "crates::sysml-physical::extract"; }
     }
+    allocation a_e_48m42xq044zf_37021116 {
+        @Allocation { source = "e_48m42xq044zf"; targetGlob = "scripts/viewer-data**"; }
+    }
     allocation a_e_48m42xq044zf_48c97aa8 {
         @Allocation { source = "e_48m42xq044zf"; target = "e_fb6med0p9d2w"; targetPath = "src/markdown/resolve.ts"; targetSymbol = "src/markdown/resolve"; }
     }
     allocation a_e_49krr0d7nxc6_fe102602 {
         @Allocation { source = "e_49krr0d7nxc6"; target = "e_7vmhdsermh6x"; targetPath = "crates/sysml-physical/src/extract/rust.rs"; targetSymbol = "crates::sysml-physical::extract::rust"; }
+    }
+    allocation a_e_4aa32se8e28e_8c8a87f2 {
+        @Allocation { source = "e_4aa32se8e28e"; targetGlob = "scripts/gallery-viewer**"; }
     }
     allocation a_e_4aa32se8e28e_0a70ff88 {
         @Allocation { source = "e_4aa32se8e28e"; target = "e_qmdy9sh3vb1z"; targetPath = "scripts/gallery-build.ts"; targetSymbol = "scripts/gallery-build"; }
@@ -875,6 +884,9 @@ package Allocations {
     allocation a_e_aznca24z7njf_7d3fcfbc {
         @Allocation { source = "e_aznca24z7njf"; target = "e_h4046wfr5vmg"; targetPath = "src/requirements/intent-guard.ts"; targetSymbol = "src/requirements/intent-guard"; }
     }
+    allocation a_e_b0szwfzmncxs_041e5180 {
+        @Allocation { source = "e_b0szwfzmncxs"; targetGlob = "src/client/documents-index**"; }
+    }
     allocation a_e_b0szwfzmncxs_12ac286d {
         @Allocation { source = "e_b0szwfzmncxs"; targetGlob = "src/shared/model/**"; }
     }
@@ -1295,11 +1307,11 @@ package Allocations {
     allocation a_e_htp3qpg1b34h_dd032d5a {
         @Allocation { source = "e_htp3qpg1b34h"; target = "e_930vnnxsejqm"; targetPath = "crates/sysml-core/src/tools/edit_tools.rs"; targetSymbol = "crates::sysml-core::tools::edit_tools::call"; }
     }
+    allocation a_e_hw5fvgxs5aae_3425f034 {
+        @Allocation { source = "e_hw5fvgxs5aae"; target = "e_0mf6hex3g953"; targetPath = "src/webview/diagram/bar.ts"; targetSymbol = "src/webview/diagram/bar"; }
+    }
     allocation a_e_hw5fvgxs5aae_620cd300 {
         @Allocation { source = "e_hw5fvgxs5aae"; target = "e_0mhfd9jkvn0z"; targetPath = "src/webview/diagram/routing-intents.ts"; targetSymbol = "src/webview/diagram/routing-intents"; }
-    }
-    allocation a_e_hw5fvgxs5aae_3425f034 {
-        @Allocation { source = "e_hw5fvgxs5aae"; target = "e_cfgcvbgnw8y5"; targetPath = "src/webview/diagram/bar.ts"; targetSymbol = "src/webview/diagram/bar"; }
     }
     allocation a_e_hw5fvgxs5aae_ea968617 {
         @Allocation { source = "e_hw5fvgxs5aae"; target = "e_cqpyjyps1jvj"; targetPath = "src/webview/diagram/drawn-routes.ts"; targetSymbol = "src/webview/diagram/drawn-routes#drawnRoutes"; }
@@ -1783,6 +1795,9 @@ package Allocations {
     }
     allocation a_e_re4bk4gm4xqz_07a4c1ef {
         @Allocation { source = "e_re4bk4gm4xqz"; targetGlob = "src/webview/markdown/**"; }
+    }
+    allocation a_e_re4bk4gm4xqz_c1df8b62 {
+        @Allocation { source = "e_re4bk4gm4xqz"; targetGlob = "src/webview/viewer/**"; }
     }
     allocation a_e_rescvzva7pc6_740ef3f8 {
         @Allocation { source = "e_rescvzva7pc6"; target = "e_2ght2frv199p"; targetPath = "scripts/package-targets.ts"; targetSymbol = "scripts/package-targets"; }

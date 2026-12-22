@@ -3,7 +3,9 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, renameSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import * as path from "node:path";
-import { ServerIndex, type DocumentsResult } from "../../src/client/server-index.js";
+import { indexFromDocuments } from "../../src/client/documents-index.js";
+import type { DocumentsResult } from "../../src/client/server-index.js";
+import type { ServerIndex } from "../../src/client/server-index.js";
 
 /**
  * A model from SysML text for unit tests, built by the Rust core: the files are written to a temporary folder, `sysml model
@@ -160,10 +162,5 @@ export async function documentsOf(files: Record<string, string>, library: boolea
 /** The model of `files` (document URI to text), read by the Rust core. */
 export async function modelOf(files: Record<string, string>, options: ModelOptions = {}): Promise<ServerIndex> {
   const answer = await documentsOf(files, options.library ?? true);
-  const index = new ServerIndex(
-    { request: <T>() => Promise.resolve(answer as unknown as T), onChanged: () => () => {} },
-    { key: (u) => u, include: (k) => /\.(sysml|kerml)$/.test(k), retries: 1 },
-  );
-  await index.ready;
-  return index;
+  return indexFromDocuments(answer);
 }

@@ -488,6 +488,38 @@ pub(crate) fn parse_transition(p: &Project, el: Eid) -> TransitionParts {
     out
 }
 
+/// The sections (`first`, `if`, `then`, `else`) of a succession statement.
+fn succession_sections(doc: &Doc, e: &Element) -> Vec<Part> {
+    let toks = decl_tokens(doc, e);
+    let mut i = 0;
+    if toks.first().map(|t| t.text(&doc.text)) == Some("succession") {
+        i = 1;
+        if let Some(t) = toks.get(i) {
+            if !SECTION.contains(&t.text(&doc.text)) {
+                i += 1;
+            }
+        }
+    }
+    sections(&doc.text, &toks[i.min(toks.len())..], &SECTION).1
+}
+
+/// The guard written in a succession or transition statement (`else` for an else branch), also when
+/// an end is inherited and so not among the owner's members.
+pub(crate) fn guard_of(p: &Project, el: Eid) -> Option<String> {
+    let e = p.el(el);
+    if e.kind == "transition" {
+        return parse_transition(p, el).if_;
+    }
+    if !is_succession_stmt(e) {
+        return None;
+    }
+    let parts = succession_sections(p.doc_of(el)?, e);
+    if parts.iter().any(|s| s.kw == "else") {
+        return Some("else".into());
+    }
+    parts.into_iter().find(|s| s.kw == "if").map(|s| s.text)
+}
+
 fn named_member(p: &Project, owner: Eid, name: &str) -> Option<Eid> {
     members_of(p, owner)
         .into_iter()
@@ -592,18 +624,8 @@ pub(crate) fn analyze(p: &Project, owner: Eid) -> Analysis {
             continue;
         }
         if is_succession_stmt(me) || me.kind == "transition" {
-            let toks = decl_tokens(doc, me);
             if is_succession_stmt(me) {
-                let mut i = 0;
-                if toks.first().map(|t| t.text(text)) == Some("succession") {
-                    i = 1;
-                    if let Some(t) = toks.get(i) {
-                        if !SECTION.contains(&t.text(text)) {
-                            i += 1;
-                        }
-                    }
-                }
-                let (_, parts) = sections(text, &toks[i.min(toks.len())..], &SECTION);
+                let parts = succession_sections(doc, me);
                 let get = |kw: &str| parts.iter().find(|x| x.kw == kw).map(|x| x.text.as_str());
                 let else_target = get("else");
                 let target = end_el(

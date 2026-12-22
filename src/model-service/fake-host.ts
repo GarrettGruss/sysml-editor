@@ -1,17 +1,17 @@
 /** An in-memory `ModelHost` for tests (not part of the extension bundle). */
 import { applyEdits, groupByUri } from "../shared/edit/text.js";
 import { sourceMatches } from "../shared/edit/hash.js";
-import { type DiagramUpdate, type PlanSource, type TextEdit } from "../shared/edit/types.js";
+import { type PlanSource, type TextEdit } from "../shared/edit/types.js";
 import { type LoadedDiagram } from "../shared/edit/rename.js";
 import { documentsOf } from "../../test/support/model.js";
 import { ServerIndex } from "../client/server-index.js";
 import type { ModelReader } from "../shared/model/reader.js";
 import { testPlanner } from "../../test/support/plan-server.js";
-import { plannedFollow, structuralChange } from "../diagram/planned-change.js";
+import { baseOf, plannedFollow, structuralChange } from "../diagram/planned-change.js";
 import { parseDiagram, serializeDiagram, type DiagramDocument } from "../shared/diagram-format.js";
 import { makeSourceMapper } from "../diagram/resolve.js";
 import type { DiagramChange } from "./diagram-changes.js";
-import type { ApplyOutcome, ForceOutcome, ModelHost, OpOk } from "./service.js";
+import type { ApplyOutcome, ClosedWrite, ForceOutcome, ModelHost, OpOk } from "./service.js";
 
 export class FakeHost implements ModelHost {
   /** The model of `buffers`, read by the Rust core; `reload()` (which every change of the buffers awaits) fetches it again, as the server's change notification does. */
@@ -96,6 +96,10 @@ export class FakeHost implements ModelHost {
     return this.buffers.get(uri) ?? this.diagramDisk.get(uri);
   }
 
+  async savedText(uri: string): Promise<string | undefined> {
+    return this.disk.get(uri) ?? this.diagramDisk.get(uri);
+  }
+
   async applyAndSave(edits: readonly TextEdit[], sources: readonly PlanSource[]): Promise<ApplyOutcome> {
     const hook = this.beforeApply;
     this.beforeApply = undefined;
@@ -177,40 +181,53 @@ export class FakeHost implements ModelHost {
   /** Planned updates an open diagram followed in memory. */
   readonly followed: { uri: string; text: string }[] = [];
 
-  async followOpenDiagram(uri: string, text: string): Promise<false | { change?: DiagramChange }> {
+  async followOpenDiagram(uri: string, text: string, base?: string): Promise<false | { change?: DiagramChange }> {
     const cur = this.diagramMemory.get(uri);
     if (!cur) return false;
     this.followed.push({ uri, text });
     const next = parseDiagram(text);
     if (!next.ok) return {};
     // As the diagram editor: the open diagram takes the references and the nodes and lines, in memory.
-    const { change } = plannedFollow(cur, next.doc, uri);
+    const { change } = plannedFollow(cur, next.doc, uri, baseOf(cur, base));
     if (change) this.diagramMemory.set(uri, change.apply(cur, { uri, sourceOf: makeSourceMapper("file:///w") }));
     return change ? { change } : {};
   }
 
   readonly followedItems: { uri: string; nodes: readonly string[]; edges: readonly string[] }[] = [];
 
-  async followOpenDiagramItems(uri: string, items: { nodes: readonly string[]; edges: readonly string[] }): Promise<false | { change?: DiagramChange }> {
+  async followOpenDiagramItems(uri: string, items: { nodes: readonly string[]; edges: readonly string[] }, base?: string): Promise<false | { change?: DiagramChange }> {
     const cur = this.diagramMemory.get(uri);
     if (!cur) return false;
     this.followedItems.push({ uri, ...items });
     const gone = new Set([...items.nodes, ...items.edges]);
-    const change = structuralChange(cur, { ...cur, nodes: cur.nodes.filter((n) => !gone.has(n.id)), edges: cur.edges.filter((e) => !gone.has(e.id)) }, uri);
+    const change = structuralChange(cur, { ...cur, nodes: cur.nodes.filter((n) => !gone.has(n.id)), edges: cur.edges.filter((e) => !gone.has(e.id)) }, uri, baseOf(cur, base));
     if (change) this.diagramMemory.set(uri, change.apply(cur, { uri, sourceOf: makeSourceMapper("file:///w") }));
     return change ? { change } : {};
   }
 
-  async writeDiagramFiles(updates: readonly DiagramUpdate[]): Promise<void> {
-    for (const u of updates) this.diagramDisk.set(u.uri, u.text);
+  /** Runs once before the next write of a closed diagram (to simulate an editor opening it meanwhile). */
+  beforeClosedWrite?: () => void;
+
+  async writeClosedDiagram(uri: string, expect: string, text: string): Promise<ClosedWrite> {
+    const hook = this.beforeClosedWrite;
+    this.beforeClosedWrite = undefined;
+    hook?.();
+    if (this.diagramMemory.has(uri)) return "open";
+    const now = this.diagramDisk.get(uri);
+    if (now === undefined) return "gone";
+    if (now !== text && now !== expect) return "changed";
+    this.diagramDisk.set(uri, text);
+    return "written";
   }
 
-  async forceDiagramChange(change: DiagramChange, mode: "apply" | "revert"): Promise<ForceOutcome> {
+  async forceDiagramChange(change: DiagramChange, mode: "apply" | "revert", closedOnly = false): Promise<ForceOutcome> {
     const written: string[] = [];
     const failed: string[] = [];
     const skipped: string[] = [];
+    const closed: ForceOutcome["closed"] = [];
     for (const uri of this.diagramDisk.keys()) {
       if (change.target !== "all" && change.target.uri !== uri) continue;
+      if (closedOnly && this.diagramMemory.has(uri)) continue;
       if (this.failDiagrams.has(uri)) {
         failed.push(uri);
         continue;
@@ -223,6 +240,7 @@ export class FakeHost implements ModelHost {
         const next = f.call(change, saved.doc, ctx);
         const text = serializeDiagram(next);
         if (text !== this.diagramDisk.get(uri)) {
+          if (!this.diagramMemory.has(uri)) closed.push({ uri, before: this.diagramDisk.get(uri)!, after: text });
           this.diagramDisk.set(uri, text);
           written.push(uri);
         }
@@ -230,7 +248,7 @@ export class FakeHost implements ModelHost {
       const mem = this.diagramMemory.get(uri);
       if (mem) this.diagramMemory.set(uri, f.call(change, mem, ctx));
     }
-    return { written, failed, skipped };
+    return { written, failed, skipped, closed };
   }
 
   recordUndoEntry(origin: string, description: string, result: Promise<OpOk>): void {
