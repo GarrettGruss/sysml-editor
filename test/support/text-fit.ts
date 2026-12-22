@@ -2,9 +2,9 @@
  * Measures the text of a drawn diagram (#1011), for tests: the box of every `<text>` of the SVG, which of them lie on another text,
  * and which labels of lines lie on a node. No DOM: the boxes come from the measure that the layout used.
  */
-import type { ViewModel } from "../../diagram/view-model.js";
-import { absoluteBoxes, type Box, type Measure, type TextStyle } from "./geometry.js";
-import type { SvgResult } from "./svg.js";
+import type { ViewModel } from "../../src/diagram/view-model.js";
+import { absoluteBoxes, type Box, type Measure, type TextStyle } from "../../src/webview/diagram/geometry.js";
+import type { SvgResult } from "../../src/webview/diagram/svg.js";
 
 export interface TextBox { text: string; box: Box; /** The edge whose label it is, when it is one. */ edge?: string }
 

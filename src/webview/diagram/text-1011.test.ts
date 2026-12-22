@@ -11,7 +11,7 @@ import { arialMeasure as measure } from "./arial-measure.js";
 import { describeBox } from "./geometry.js";
 import { layoutDiagram, type ElkLike } from "./layout.js";
 import { buildSvg, LIGHT_PALETTE } from "./svg.js";
-import { labelsOnNodes, textBoxes, textOnText } from "./text-fit.js";
+import { labelsOnNodes, textBoxes, textOnText } from "../../../test/support/text-fit.js";
 import { findMatches } from "./find.js";
 import type { ViewModel } from "../../diagram/view-model.js";
 import type { Box } from "./geometry.js";

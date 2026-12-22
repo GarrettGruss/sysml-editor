@@ -338,9 +338,6 @@ package Allocations {
     allocation a_e_41nnxdpkdpgp_650c7ff0 {
         @Allocation { source = "e_41nnxdpkdpgp"; target = "e_c165e57v85vk"; targetPath = "src/webview/diagram/svg.ts"; targetSymbol = "src/webview/diagram/svg"; }
     }
-    allocation a_e_41nnxdpkdpgp_2fd9603a {
-        @Allocation { source = "e_41nnxdpkdpgp"; target = "e_hnhwmykmffpw"; targetPath = "src/webview/diagram/text-fit.ts"; targetSymbol = "src/webview/diagram/text-fit"; }
-    }
     allocation a_e_41nnxdpkdpgp_52af1d30 {
         @Allocation { source = "e_41nnxdpkdpgp"; target = "e_msf5fyg00jw1"; targetPath = "src/webview/diagram/metrics.ts"; targetSymbol = "src/webview/diagram/metrics"; }
     }
