@@ -120,7 +120,7 @@ export function buildDiagramsTests(c: Ctx): Test[] {
       const a = await build();
       console.log(`  (build of six new diagrams: ${Date.now() - started} ms)`);
       assert.strictEqual(a.ok, true, a.lines.join("\n"));
-      assert.strictEqual(a.lines.length, 1, "diagrams that are fine are summed up in one line");
+      assert.deepStrictEqual(a.lines, [a.summary, "No further check is needed."], "diagrams that are fine are summed up in one line");
       assert.match(a.summary, /^6 diagrams: 6 ok \(.*\), 0 FAIL$/);
       for (const f of FILES) assert.ok(existsSync(at(f)), `${f} was written`);
       for (const f of FILES.filter((x) => !x.includes("seq"))) {
@@ -177,7 +177,7 @@ export function buildDiagramsTests(c: Ctx): Test[] {
       assert.ok(bad?.startsWith("FAIL") && /NoSuchPackage/.test(bad), `the failing entry is named: ${a.lines.join(" | ")}`);
       assert.match(a.summary, /^7 diagrams: 5 ok /);
       const all = await build({ all: true, paths: ["tmp-build-*c.sysmld", "tmp-build-s*.sysmld"] });
-      assert.ok(all.lines.length === 4 && all.lines[0]!.startsWith("ok "), all.lines.join(" | "));
+      assert.ok(all.lines.length === 5 && all.lines[0]!.startsWith("ok "), all.lines.join(" | "));
       assert.strictEqual(text("tmp-build-general.sysmld"), disk, "the unsaved diagram's file was not touched");
       assert.strictEqual(api.diagram.state(uri).dirty, true, "and its editor still holds the change");
       for (const f of FILES.filter((x) => x !== "tmp-build-general.sysmld")) assert.ok(existsSync(at(f)), `${f} was built`);
@@ -201,13 +201,15 @@ export function buildDiagramsTests(c: Ctx): Test[] {
     ["Build: `sysml diagrams build` in a shell reaches the open editor, prints the same short answer and exits 0", run(async () => {
       const out = await promisify(execFile)(exe, ["diagrams", "build", "--workspace", folder.fsPath]);
       const lines = out.stdout.trim().split("\n");
-      assert.strictEqual(lines.length, 1, out.stdout);
+      assert.deepStrictEqual(lines.slice(1), ["No further check is needed."], out.stdout);
       assert.match(lines[0]!, /^6 diagrams: 6 ok \(.*\), 0 FAIL$/);
       for (const f of FILES) assert.ok(existsSync(at(f)), `${f} was written`);
       const first = snapshot();
       const again = await promisify(execFile)(exe, ["diagrams", "build", "--workspace", folder.fsPath]);
-      assert.match(again.stdout.trim(), /^6 diagrams: 6 ok \(6 unchanged\), 0 FAIL$/);
+      assert.match(again.stdout.trim(), /^6 diagrams: 6 ok \(6 unchanged\), 0 FAIL$/m);
       assert.deepStrictEqual(snapshot(), first);
+      const saved = await promisify(execFile)(exe, ["diagram", "check", ...FILES, "--workspace", folder.fsPath]);
+      assert.match(saved.stdout, /6 diagrams, 0 errors, 0 warnings/, "the check has nothing a build could repair");
       const check = await promisify(execFile)(exe, ["diagrams", "check", "--workspace", folder.fsPath]);
       assert.match(check.stdout, /6 diagrams, 0 failing/);
     })],

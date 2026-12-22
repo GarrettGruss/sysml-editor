@@ -1,0 +1,664 @@
+{
+ "about": "Whether a saved route still joins its ends: the cases of `staleRoutes` (src/diagram/describe.ts) and `stale_routes` (crates/sysml-core). `stale` lists the ids.",
+ "model": "package P {\n  item def I;\n  action act { in item w : I;\n    action a { out item x : I; }\n    action b { in item y : I; }\n    flow ab of I from a.x to b.y;\n    flow own of I from w to b.y;\n    first a then b;\n  }\n  port def D;\n  part def Unit { port p : D; }\n  part sys { part u : Unit { port q : D; } part v : Unit { port r : D; }\n    connection c connect u.q to v.r;\n  }\n}\n",
+ "cases": [
+  {
+   "name": "flow between two pins",
+   "stale": [],
+   "doc": {
+    "version": 1,
+    "kind": "actionFlow",
+    "root": "P::act",
+    "sources": [
+     "m.sysml"
+    ],
+    "nodes": [
+     {
+      "id": "n1",
+      "ref": "P::act",
+      "x": 0,
+      "y": 0,
+      "w": 600,
+      "h": 200
+     },
+     {
+      "id": "n2",
+      "ref": "P::act::a",
+      "x": 20,
+      "y": 20,
+      "w": 100,
+      "h": 60,
+      "parent": "n1"
+     },
+     {
+      "id": "n3",
+      "ref": "P::act::b",
+      "x": 320,
+      "y": 20,
+      "w": 100,
+      "h": 60,
+      "parent": "n1"
+     }
+    ],
+    "edges": [
+     {
+      "id": "e1",
+      "source": "n2",
+      "target": "n3",
+      "points": [
+       {
+        "x": 127,
+        "y": 50
+       },
+       {
+        "x": 313,
+        "y": 50
+       }
+      ],
+      "ref": "P::act::ab"
+     }
+    ]
+   }
+  },
+  {
+   "name": "flow between two pins that starts far from its action",
+   "stale": [
+    "e1"
+   ],
+   "doc": {
+    "version": 1,
+    "kind": "actionFlow",
+    "root": "P::act",
+    "sources": [
+     "m.sysml"
+    ],
+    "nodes": [
+     {
+      "id": "n1",
+      "ref": "P::act",
+      "x": 0,
+      "y": 0,
+      "w": 600,
+      "h": 200
+     },
+     {
+      "id": "n2",
+      "ref": "P::act::a",
+      "x": 20,
+      "y": 20,
+      "w": 100,
+      "h": 60,
+      "parent": "n1"
+     },
+     {
+      "id": "n3",
+      "ref": "P::act::b",
+      "x": 320,
+      "y": 20,
+      "w": 100,
+      "h": 60,
+      "parent": "n1"
+     }
+    ],
+    "edges": [
+     {
+      "id": "e1",
+      "source": "n2",
+      "target": "n3",
+      "points": [
+       {
+        "x": 160,
+        "y": 50
+       },
+       {
+        "x": 313,
+        "y": 50
+       }
+      ],
+      "ref": "P::act::ab"
+     }
+    ]
+   }
+  },
+  {
+   "name": "flow between two pins that is not made of straight segments",
+   "stale": [
+    "e1"
+   ],
+   "doc": {
+    "version": 1,
+    "kind": "actionFlow",
+    "root": "P::act",
+    "sources": [
+     "m.sysml"
+    ],
+    "nodes": [
+     {
+      "id": "n1",
+      "ref": "P::act",
+      "x": 0,
+      "y": 0,
+      "w": 600,
+      "h": 200
+     },
+     {
+      "id": "n2",
+      "ref": "P::act::a",
+      "x": 20,
+      "y": 20,
+      "w": 100,
+      "h": 60,
+      "parent": "n1"
+     },
+     {
+      "id": "n3",
+      "ref": "P::act::b",
+      "x": 320,
+      "y": 20,
+      "w": 100,
+      "h": 60,
+      "parent": "n1"
+     }
+    ],
+    "edges": [
+     {
+      "id": "e1",
+      "source": "n2",
+      "target": "n3",
+      "points": [
+       {
+        "x": 127,
+        "y": 50
+       },
+       {
+        "x": 313,
+        "y": 51
+       }
+      ],
+      "ref": "P::act::ab"
+     }
+    ]
+   }
+  },
+  {
+   "name": "flow between two pins that runs through its action",
+   "stale": [
+    "e1"
+   ],
+   "doc": {
+    "version": 1,
+    "kind": "actionFlow",
+    "root": "P::act",
+    "sources": [
+     "m.sysml"
+    ],
+    "nodes": [
+     {
+      "id": "n1",
+      "ref": "P::act",
+      "x": 0,
+      "y": 0,
+      "w": 600,
+      "h": 200
+     },
+     {
+      "id": "n2",
+      "ref": "P::act::a",
+      "x": 20,
+      "y": 20,
+      "w": 100,
+      "h": 60,
+      "parent": "n1"
+     },
+     {
+      "id": "n3",
+      "ref": "P::act::b",
+      "x": 320,
+      "y": 20,
+      "w": 100,
+      "h": 60,
+      "parent": "n1"
+     }
+    ],
+    "edges": [
+     {
+      "id": "e1",
+      "source": "n2",
+      "target": "n3",
+      "points": [
+       {
+        "x": 13,
+        "y": 50
+       },
+       {
+        "x": 313,
+        "y": 50
+       }
+      ],
+      "ref": "P::act::ab"
+     }
+    ]
+   }
+  },
+  {
+   "name": "flow from the owner's own parameter",
+   "stale": [],
+   "doc": {
+    "version": 1,
+    "kind": "actionFlow",
+    "root": "P::act",
+    "sources": [
+     "m.sysml"
+    ],
+    "nodes": [
+     {
+      "id": "n1",
+      "ref": "P::act",
+      "x": 0,
+      "y": 0,
+      "w": 600,
+      "h": 200
+     },
+     {
+      "id": "n2",
+      "ref": "P::act::a",
+      "x": 20,
+      "y": 20,
+      "w": 100,
+      "h": 60,
+      "parent": "n1"
+     },
+     {
+      "id": "n3",
+      "ref": "P::act::b",
+      "x": 320,
+      "y": 20,
+      "w": 100,
+      "h": 60,
+      "parent": "n1"
+     }
+    ],
+    "edges": [
+     {
+      "id": "e1",
+      "source": "n1",
+      "target": "n3",
+      "points": [
+       {
+        "x": 7,
+        "y": 150
+       },
+       {
+        "x": 200,
+        "y": 150
+       },
+       {
+        "x": 200,
+        "y": 50
+       },
+       {
+        "x": 313,
+        "y": 50
+       }
+      ],
+      "ref": "P::act::own"
+     }
+    ]
+   }
+  },
+  {
+   "name": "flow from the owner's own parameter that starts far from the border",
+   "stale": [
+    "e1"
+   ],
+   "doc": {
+    "version": 1,
+    "kind": "actionFlow",
+    "root": "P::act",
+    "sources": [
+     "m.sysml"
+    ],
+    "nodes": [
+     {
+      "id": "n1",
+      "ref": "P::act",
+      "x": 0,
+      "y": 0,
+      "w": 600,
+      "h": 200
+     },
+     {
+      "id": "n2",
+      "ref": "P::act::a",
+      "x": 20,
+      "y": 20,
+      "w": 100,
+      "h": 60,
+      "parent": "n1"
+     },
+     {
+      "id": "n3",
+      "ref": "P::act::b",
+      "x": 320,
+      "y": 20,
+      "w": 100,
+      "h": 60,
+      "parent": "n1"
+     }
+    ],
+    "edges": [
+     {
+      "id": "e1",
+      "source": "n1",
+      "target": "n3",
+      "points": [
+       {
+        "x": 60,
+        "y": 150
+       },
+       {
+        "x": 200,
+        "y": 150
+       },
+       {
+        "x": 200,
+        "y": 50
+       },
+       {
+        "x": 313,
+        "y": 50
+       }
+      ],
+      "ref": "P::act::own"
+     }
+    ]
+   }
+  },
+  {
+   "name": "succession without pins that stops short of its action",
+   "stale": [
+    "e1"
+   ],
+   "doc": {
+    "version": 1,
+    "kind": "actionFlow",
+    "root": "P::act",
+    "sources": [
+     "m.sysml"
+    ],
+    "nodes": [
+     {
+      "id": "n1",
+      "ref": "P::act",
+      "x": 0,
+      "y": 0,
+      "w": 600,
+      "h": 200
+     },
+     {
+      "id": "n2",
+      "ref": "P::act::a",
+      "x": 20,
+      "y": 20,
+      "w": 100,
+      "h": 60,
+      "parent": "n1"
+     },
+     {
+      "id": "n3",
+      "ref": "P::act::b",
+      "x": 320,
+      "y": 20,
+      "w": 100,
+      "h": 60,
+      "parent": "n1"
+     }
+    ],
+    "edges": [
+     {
+      "id": "e1",
+      "source": "n2",
+      "target": "n3",
+      "points": [
+       {
+        "x": 127,
+        "y": 50
+       },
+       {
+        "x": 313,
+        "y": 50
+       }
+      ],
+      "locator": {
+       "owner": "P::act",
+       "kind": "succession",
+       "ends": [
+        "a",
+        "b"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "succession that joins its actions",
+   "stale": [],
+   "doc": {
+    "version": 1,
+    "kind": "actionFlow",
+    "root": "P::act",
+    "sources": [
+     "m.sysml"
+    ],
+    "nodes": [
+     {
+      "id": "n1",
+      "ref": "P::act",
+      "x": 0,
+      "y": 0,
+      "w": 600,
+      "h": 200
+     },
+     {
+      "id": "n2",
+      "ref": "P::act::a",
+      "x": 20,
+      "y": 20,
+      "w": 100,
+      "h": 60,
+      "parent": "n1"
+     },
+     {
+      "id": "n3",
+      "ref": "P::act::b",
+      "x": 320,
+      "y": 20,
+      "w": 100,
+      "h": 60,
+      "parent": "n1"
+     }
+    ],
+    "edges": [
+     {
+      "id": "e1",
+      "source": "n2",
+      "target": "n3",
+      "points": [
+       {
+        "x": 120,
+        "y": 50
+       },
+       {
+        "x": 320,
+        "y": 50
+       }
+      ],
+      "locator": {
+       "owner": "P::act",
+       "kind": "succession",
+       "ends": [
+        "a",
+        "b"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "line that ends at ports",
+   "stale": [],
+   "doc": {
+    "version": 1,
+    "kind": "interconnection",
+    "root": "P::sys",
+    "sources": [
+     "m.sysml"
+    ],
+    "nodes": [
+     {
+      "id": "n1",
+      "ref": "P::sys",
+      "x": 0,
+      "y": 0,
+      "w": 600,
+      "h": 200
+     },
+     {
+      "id": "n2",
+      "ref": "P::sys::u",
+      "x": 20,
+      "y": 20,
+      "w": 100,
+      "h": 60,
+      "parent": "n1"
+     },
+     {
+      "id": "n3",
+      "ref": "P::sys::v",
+      "x": 320,
+      "y": 20,
+      "w": 100,
+      "h": 60,
+      "parent": "n1"
+     },
+     {
+      "id": "n4",
+      "ref": "P::sys::u::q",
+      "x": 93,
+      "y": 23,
+      "w": 14,
+      "h": 14,
+      "parent": "n2"
+     },
+     {
+      "id": "n5",
+      "ref": "P::sys::v::r",
+      "x": -7,
+      "y": 23,
+      "w": 14,
+      "h": 14,
+      "parent": "n3"
+     }
+    ],
+    "edges": [
+     {
+      "id": "e1",
+      "source": "n4",
+      "target": "n5",
+      "points": [
+       {
+        "x": 127,
+        "y": 50
+       },
+       {
+        "x": 313,
+        "y": 50
+       }
+      ],
+      "ref": "P::sys::c"
+     }
+    ]
+   }
+  },
+  {
+   "name": "line that misses its port",
+   "stale": [
+    "e1"
+   ],
+   "doc": {
+    "version": 1,
+    "kind": "interconnection",
+    "root": "P::sys",
+    "sources": [
+     "m.sysml"
+    ],
+    "nodes": [
+     {
+      "id": "n1",
+      "ref": "P::sys",
+      "x": 0,
+      "y": 0,
+      "w": 600,
+      "h": 200
+     },
+     {
+      "id": "n2",
+      "ref": "P::sys::u",
+      "x": 20,
+      "y": 20,
+      "w": 100,
+      "h": 60,
+      "parent": "n1"
+     },
+     {
+      "id": "n3",
+      "ref": "P::sys::v",
+      "x": 320,
+      "y": 20,
+      "w": 100,
+      "h": 60,
+      "parent": "n1"
+     },
+     {
+      "id": "n4",
+      "ref": "P::sys::u::q",
+      "x": 93,
+      "y": 23,
+      "w": 14,
+      "h": 14,
+      "parent": "n2"
+     },
+     {
+      "id": "n5",
+      "ref": "P::sys::v::r",
+      "x": -7,
+      "y": 23,
+      "w": 14,
+      "h": 14,
+      "parent": "n3"
+     }
+    ],
+    "edges": [
+     {
+      "id": "e1",
+      "source": "n4",
+      "target": "n5",
+      "points": [
+       {
+        "x": 134,
+        "y": 50
+       },
+       {
+        "x": 313,
+        "y": 50
+       }
+      ],
+      "ref": "P::sys::c"
+     }
+    ]
+   }
+  }
+ ]
+}
