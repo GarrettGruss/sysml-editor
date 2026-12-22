@@ -74,13 +74,32 @@ fn fmt_writes_files_and_a_second_run_changes_nothing() {
 #[test]
 fn check_writes_nothing_and_exits_1() {
     let ws = Ws::new("check");
+    ws.write("a.sysml", "package P { part def Old; }\n");
+    ws.run(&["index"]);
+    let ids = ws.read(".sysml/ids.json");
+    // The text moved on since the sidecar was written: --check leaves the sidecar as it is.
     ws.write("a.sysml", UGLY);
     let (code, out, _) = ws.run(&["fmt", "--check"]);
     assert_eq!(code, 1);
     assert!(out.contains("would change a.sysml"), "{out}");
     assert_eq!(ws.read("a.sysml"), UGLY);
+    assert_eq!(ws.read(".sysml/ids.json"), ids);
     ws.write("a.sysml", NICE);
     assert_eq!(ws.run(&["fmt", "--check"]).0, 0);
+}
+
+#[test]
+fn the_indent_is_the_projects_else_the_files_own() {
+    let ws = Ws::new("indent");
+    ws.write("a.sysml", "package P {\n\tpart  x;\n}\n");
+    ws.run(&["fmt"]);
+    assert_eq!(ws.read("a.sysml"), "package P {\n\tpart x;\n}\n");
+    ws.write(
+        "sysml.toml",
+        "[project]\nname = \"p\"\nversion = \"0.1.0\"\n\n[format]\nindent = 2\n",
+    );
+    ws.run(&["fmt"]);
+    assert_eq!(ws.read("a.sysml"), "package P {\n  part x;\n}\n");
 }
 
 #[test]

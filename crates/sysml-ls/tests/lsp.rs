@@ -1378,5 +1378,27 @@ fn project_format_works_in_a_folder_without_a_manifest() {
     let e = &r["files"][0]["edits"][0];
     assert_eq!(e["range"]["end"], json!({"line": 0, "character": 22}));
     assert_eq!(e["newText"], "package A {\n    part def X;\n}\n");
+    // The hash is of the text an editor holds: no byte order mark, LF line endings.
+    let hash = sysml_core::edit::hash_text("package A{part def X;}");
+    assert_eq!(r["files"][0]["hash"], hash.as_str());
+    c.stop();
+}
+
+#[test]
+fn project_format_from_a_folder_inside_a_project() {
+    let dir = tmp("fmt-inside");
+    let sub = dir.join("sub");
+    std::fs::create_dir_all(&sub).unwrap();
+    std::fs::write(
+        dir.join("sysml.toml"),
+        "[project]\nname = \"p\"\nversion = \"0.1.0\"\n",
+    )
+    .unwrap();
+    std::fs::write(sub.join("a.sysml"), "package A{part def X;}\r\n").unwrap();
+    let mut c = Client::start(&sub);
+    let r = c.request("sysml/format", json!({"root": furi(&sub)}));
+    assert_eq!(r["checked"], 1, "{r}");
+    let hash = sysml_core::edit::hash_text("package A{part def X;}\n");
+    assert_eq!(r["files"][0]["hash"], hash.as_str());
     c.stop();
 }

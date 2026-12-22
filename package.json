@@ -131,6 +131,16 @@
         "category": "SysML"
       },
       {
+        "command": "sysml.formatProject",
+        "title": "Format Project",
+        "category": "SysML"
+      },
+      {
+        "command": "sysml.listUnformattedFiles",
+        "title": "List Files to Format",
+        "category": "SysML"
+      },
+      {
         "command": "sysml.diagram.openInside",
         "title": "Open Inside",
         "category": "SysML"
@@ -856,6 +866,14 @@
       ],
       "commandPalette": [
         {
+          "command": "sysml.formatProject",
+          "when": "sysml.hasModelFiles"
+        },
+        {
+          "command": "sysml.listUnformattedFiles",
+          "when": "sysml.hasModelFiles"
+        },
+        {
           "command": "sysml.tree.openRelated",
           "when": "false"
         },
@@ -1173,6 +1191,16 @@
           "command": "sysml.findReplace",
           "when": "view == sysmlModel && sysml.treeFilter != diagrams",
           "group": "1_edit@1"
+        },
+        {
+          "command": "sysml.formatProject",
+          "when": "view == sysmlModel && sysml.treeFilter != diagrams && sysml.hasModelFiles",
+          "group": "2_format@1"
+        },
+        {
+          "command": "sysml.listUnformattedFiles",
+          "when": "view == sysmlModel && sysml.treeFilter != diagrams && sysml.hasModelFiles",
+          "group": "2_format@2"
         },
         {
           "command": "sysml.tree.newFile",
