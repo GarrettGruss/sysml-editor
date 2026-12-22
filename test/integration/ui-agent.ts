@@ -376,7 +376,7 @@ export function uiAgentTests(c: Ctx): Test[] {
         await waitFor(() => api.model.index.findByQualifiedName("UiReqD::Three").length > 0 && api.model.index.findByQualifiedName("UiReqM::Standalone").length > 0, 120000, "both packages indexed");
         await waitFor(() => !api.model.index.getDocument(uriOf(files[0]!).toString())?.detailsPending && !api.model.index.getDocument(uriOf(files[1]!).toString())?.detailsPending, 280000, "details settled");
         const req = (input: object, ch?: "mcp" | "lm") => call("sysml_ui_requirements", input, ch).then((r) => ok(r, JSON.stringify(input)).json as {
-          view: string; outline: { number: string; heading: string }[]; items: { id: string; name: string }[]; matrixRows: { qn: string; satisfiedBy: string[]; verifiedBy: string[] }[];
+          view: string; outline: { number: string; heading: string }[]; items: { id: string; name: string; text: string }[]; matrixRows: { qn: string; satisfiedBy: string[]; verifiedBy: string[] }[];
         });
         let o = await req({ package: "UiReqD", action: "open", view: "document" });
         await waitFor(async () => (await req({ package: "UiReqD", action: "observe" })).view === "document", 30000, "document view");
@@ -400,6 +400,7 @@ export function uiAgentTests(c: Ctx): Test[] {
         await waitFor(async () => (await req({ package: "UiReqM", action: "observe" })).matrixRows.length > 0, 60000, "matrix rows");
         const m = await req({ package: "UiReqM", action: "observe" });
         assert.ok(m.matrixRows.some((r) => r.qn.endsWith("Standalone::parentReq")), "the matrix lists a requirement");
+        assert.ok(m.items.length > 0 && m.items.some((i) => i.text.trim() !== ""), "matrix items carry the requirement doc text");
         assert.ok(m.matrixRows.some((r) => r.verifiedBy.length > 0), "verification links are listed");
         const x = await call("sysml_ui_requirements", { package: "UiReqM", action: "exportMatrix", format: "csv", path: files[2]! });
         ok(x, "export");
