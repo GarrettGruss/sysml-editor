@@ -31,7 +31,7 @@ The *definition* of a usage is the first user-defined definition (not in a libra
 | Diagrams rooted at E | These are the candidates |
 | Else E is a usage and diagrams are rooted at its definition | These are the candidates |
 | One candidate | It opens |
-| Several candidates | A list: file, kind, last "New diagram…", which asks for the kind as New Diagram… does and uses the candidates' root |
+| Several candidates | A list: file, kind, last "New diagram…", which asks for the kind as New Diagram… does; its root is E, also when the candidates are the definition's |
 | None, and E has a member that a diagram can show, own or inherited from a user-defined definition | A new unsaved diagram rooted at E |
 | None, and nothing inside | E stays selected; "Nothing is inside <name>" |
 | E unresolved | It stays selected; the message says it cannot be resolved |
@@ -55,7 +55,7 @@ The *definition* of a usage is the first user-defined definition (not in a libra
 | State (`isStateKind`) | State Transition View |
 | Anything else | General View |
 
-File name and folder come from the root as in New Diagram…. Without a workspace folder the existing message "Open a folder to create a diagram file." is shown. The unsaved diagram shows the notice "New diagram, not saved. Looking inside wrote no file." with a Save button that runs the normal save. The notice applies to every diagram that has never been saved, also one from New Diagram….
+File name and folder come from the root as in New Diagram…. Without a workspace folder the existing message "Open a folder to create a diagram file." is shown. The unsaved diagram shows the notice "New diagram, not saved. Looking inside wrote no file." with a Save button that runs the normal save. Its tab is marked unsaved from the start, so that closing it asks and a reload of the window restores it; a diagram from New Diagram… stays clean until it is changed (D37). The notice applies to every diagram that has never been saved, also one from New Diagram….
 
 ### D184: Ways in and what Enter does
 Commands `sysml.diagram.openInside` and `sysml.diagram.goUp`. With a tree node as argument Open Inside uses that element; without one it uses the single node selected in the active diagram. No VS Code keybinding is contributed: the webview handles the keys, so they act only with the canvas focused.
@@ -68,7 +68,7 @@ Commands `sysml.diagram.openInside` and `sysml.diagram.goUp`. With a tree node a
 - With a palette or connection tool active, Enter does not open the inside. Placing by Enter comes with `add-accessibility-requirements` (D193).
 
 ### D185: Path and remembered origin
-When Open Inside opens a diagram, the host remembers an *origin* in memory, by editor group and diagram URI: the diagram the user came from, the node and element opened, and that diagram's own origin (so the chain survives when a preview tab is replaced). A later Open Inside into the same tab replaces it. The origin holds no model elements, because the model is indexed again after every edit: it holds the diagram's URI, the node's ID and the qualified name the element had, and the element is read from the node when it is needed. A diagram's references follow renames and moves, so the node does too. When the element was deleted, the path ends with the root of the open diagram and Go Up opens the origin diagram with nothing selected. It is dropped when the tab is closed and when one of our commands other than Back, Forward or Go Up opens the diagram; VS Code does not tell us that an open tab was only revealed from the Explorer, so it is kept then.
+When Open Inside opens a diagram, the host remembers an *origin* in memory, for the tab it opened in (also when the tab moves to another editor group): the diagram the user came from, the node and element opened, and that diagram's own origin (so the chain survives when a preview tab is replaced). A later Open Inside into the same tab replaces it. The origin holds no model elements, because the model is indexed again after every edit: it holds the diagram's URI, the node's ID and the qualified name the element had, and the element is read from the node when it is needed. A diagram's references follow renames and moves, so the node does too. When the element was deleted, the path ends with the root of the open diagram and Go Up opens the origin diagram with nothing selected. It is dropped when the tab is closed and when one of our commands other than Back, Forward or Go Up opens the diagram; VS Code does not tell us that an open tab was only revealed from the Explorer, so it is kept then.
 
 - **Without an origin** the path is the owners of the root from the outermost package, then the root.
 - **With an origin** the path is the origin diagram's path, then the nodes that contain the opened node in that diagram (without its root node), then the opened element. It is the usage's name; when the diagram is the definition's, `name : Definition`. This holds for every Open Inside, not only for definitions: an inherited part is owned by the definition, so its owners would not show where the user came from.
