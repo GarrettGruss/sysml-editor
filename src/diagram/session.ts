@@ -20,6 +20,8 @@ export interface Edit {
   /** Both return false (and do nothing) when the edit belongs to an earlier load of the document. */
   undo(): boolean;
   redo(): boolean;
+  /** Replaces what the edit made, so that a layout which belongs to it is one undo step with it. False when another edit, undo or load came since. */
+  amend(next: DiagramDocument): boolean;
 }
 
 export class DiagramState {
@@ -106,6 +108,9 @@ export class DiagramState {
     return this.forced.reduce((d, f) => f.fn(d), this.follows.reduce((d, u) => applyUpdates(d, u), doc));
   }
 
+  /** The edit made last, while nothing was undone, redone or loaded since: a layout that belongs to it can join it. */
+  private last?: Edit;
+
   /** Make `next` the current document as one undoable, dirtying edit. */
   apply(next: DiagramDocument): Edit {
     const prev = this.doc;
@@ -114,9 +119,15 @@ export class DiagramState {
     next = keepNewNodesVisible(prev, next);
     this.doc = next;
     this.version++;
-    return {
+    const edit: Edit = {
+      amend: (doc) => {
+        if (gen !== this.generation || this.last !== edit) return false;
+        this.doc = next = doc;
+        return true;
+      },
       undo: () => {
         if (gen !== this.generation) return false;
+        this.last = undefined;
         this.doc = this.refollow(prev);
         this.version--;
         return true;
@@ -128,6 +139,8 @@ export class DiagramState {
         return true;
       },
     };
+    this.last = edit;
+    return edit;
   }
 
   /** Merge computed positions into the in-memory document: not dirty, no undo entry. */

@@ -39,6 +39,8 @@ export interface LayoutOptions {
   maxCrossings?: number;
   /** Keep the layout there is, with new nodes placed beside the others, when it meets the bar as drawn. */
   keepGood?: boolean;
+  /** Action Flow views: turn swimlanes on or off before the layout (stored in the style), as `sysml_layout_diagram` `swimlanes` (add-action-swimlanes D226). */
+  swimlanes?: boolean;
 }
 
 /** What `sysml_build_diagrams` needs from the layer that owns the editor (D218). */

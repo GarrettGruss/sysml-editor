@@ -161,6 +161,33 @@ export function handleAt(b: Box, p: Pt, zoom = 1): Handle | undefined {
 /** What a gesture changes: new boxes relative to the parent; a size is present only when the gesture changes it. */
 export type Plan = Map<string, { x: number; y: number; w?: number; h?: number }>;
 
+/** The lanes of an Action Flow view: the box of the lane each node is in, and whether lanes stand side by side (flow down) or one above the other. */
+export interface LaneBounds { of: ReadonlyMap<string, Box>; down: boolean }
+
+/**
+ * A node dropped with its centre in another lane goes back into its own lane across the flow (add-action-swimlanes D225): the performer
+ * comes from the model, so a drop never changes it. Returns the plan with those nodes moved back, and whether any was.
+ */
+export function keepInLanes(plan: Plan, scene: Scene, lanes: LaneBounds): { plan: Plan; returned: boolean } {
+  const out: Plan = new Map();
+  let returned = false;
+  for (const [id, p] of plan) {
+    const it = scene.get(id), lane = lanes.of.get(id);
+    if (!it || !lane) { out.set(id, p); continue; }
+    const [C, CS] = lanes.down ? (["x", "w"] as const) : (["y", "h"] as const);
+    const rel = { x: p.x, y: p.y };
+    const size = (lanes.down ? p.w : p.h) ?? it.rel[CS];
+    const at = it.abs[C] + (rel[C] - it.rel[C]);
+    const mid = at + size / 2;
+    if (mid >= lane[C] && mid <= lane[C] + lane[CS]) { out.set(id, p); continue; }
+    const lo = lane[C] + 10, hi = lane[C] + lane[CS] - 10 - size;
+    const to = Math.min(Math.max(at, lo), Math.max(lo, hi));
+    out.set(id, { ...p, [C]: rel[C] + (to - at) });
+    returned = true;
+  }
+  return { plan: out, returned };
+}
+
 const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi);
 
 /** The y range a port may take on its owner's border. */
@@ -371,6 +398,8 @@ export interface InteractionHost {
   onGuides?(g: Guide[] | undefined): void;
   /** A node was released on a target: a model edit (nesting), not a layout edit. */
   onNest?(id: string, targetId: string | undefined): void;
+  /** A node dropped in another lane went back to its own (D225). */
+  onLaneReturn?(): void;
   /** Current zoom, for handle hit areas. */
   zoom(): number;
   setTimer(fn: () => void, ms: number): unknown;
@@ -391,6 +420,9 @@ export class Interaction {
   /** Snap to the grid while moving and resizing (a toolbar toggle), and helper lines while moving (a toolbar toggle). */
   private snapOn = true;
   private helpersOn = false;
+
+  /** Set by the renderer for an Action Flow view with swimlanes; a move never takes a node out of its lane. */
+  lanes?: LaneBounds;
 
   constructor(private readonly host: InteractionHost) {}
 
@@ -573,7 +605,14 @@ export class Interaction {
     return true;
   }
 
-  private commit(plan: Plan, label: "Move" | "Resize" | "Nudge" | "Align", by: readonly string[], pin?: string[]): void {
+  private commit(plan0: Plan, label: "Move" | "Resize" | "Nudge" | "Align", by: readonly string[], pin?: string[]): void {
+    let plan = plan0, returned = false;
+    // By mouse, by the arrow keys and by Align: no way to place a node takes it out of its lane.
+    if (this.lanes && label !== "Resize") {
+      const kept = keepInLanes(plan0, this.scene, this.lanes);
+      ({ plan, returned } = kept);
+      if (returned) this.host.onPreview(applyPlan(this.scene, plan), undefined);
+    }
     const boxes: BoxPatch[] = [];
     for (const [id, p] of plan) {
       const it = this.scene.get(id);
@@ -584,6 +623,7 @@ export class Interaction {
     // The nodes the user placed (D217): not a container that grew round them, nor what a resize carried along.
     const placed = by.filter((id) => boxes.some((b) => b.id === id));
     if (boxes.length) this.host.onEdit({ kind: "layout", label, boxes, placed, ...(pin ? { pin } : {}) });
+    if (returned) this.host.onLaneReturn?.();
   }
 
   /** Align or distribute the selection: one layout edit, so one undo step. */
