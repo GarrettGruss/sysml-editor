@@ -244,7 +244,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   private readonly _onDidChange = new vscode.EventEmitter<vscode.CustomDocumentEditEvent<SysmlDiagramDocument> | vscode.CustomDocumentContentChangeEvent<SysmlDiagramDocument>>();
   readonly onDidChangeCustomDocument = this._onDidChange.event;
   private readonly _onOutline = new vscode.EventEmitter<void>();
-  /** The active diagram, its drawing or its selection changed: the Diagram Outline follows (D197). */
+  /** The diagram on show, its drawing or its selection may have changed: the Diagram Outline follows (D197). */
   readonly onDidChangeOutline = this._onOutline.event;
   private readonly docs = new Map<string, SysmlDiagramDocument>();
   private readonly panels = new Map<string, Set<Panel>>();
@@ -295,11 +295,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
 
   constructor(private readonly extensionUri: vscode.Uri, private readonly log: (m: string) => void = () => {}, private readonly logger: Logger = noopLogger, private readonly reader: { readonly ready: Promise<void>; readonly index: ModelReader }) {
     this.subs.push(this.readIndex.onDidChange(() => this.scheduleRefresh()), this._onDidChange, this._onOutline);
-    const sync = () => {
-      void vscode.commands.executeCommand("setContext", "sysml.diagramActive", this.activeDocument() !== undefined);
-      this.syncSelectionKey();
-      this._onOutline.fire();
-    };
+    const sync = () => this.syncActive();
     this.subs.push(vscode.window.tabGroups.onDidChangeTabs(sync), vscode.window.tabGroups.onDidChangeTabGroups(sync));
     // A tab group with no tab left (closed, or emptied) forgets its Back and Forward entries.
     this.subs.push(vscode.window.tabGroups.onDidChangeTabs(() => this.history.retain(vscode.window.tabGroups.all.filter((g) => g.tabs.length > 0).map((g) => String(g.viewColumn)))));
@@ -358,15 +354,37 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     if (doc) this.selectIds(doc, ids);
   }
 
-  /** What the Diagram Outline shows: the active diagram's drawing and what is selected in it (no diagram: nothing). */
-  outlineState(): { key: string; viewModel: ViewModel; selection: readonly string[] } | undefined {
-    const doc = this.activeDocument(), viewModel = doc?.state.viewModel;
-    return doc && viewModel ? { key: doc.key, viewModel, selection: doc.selection } : undefined;
+  /**
+   * The context keys of the diagram commands and of the outline. VS Code reports the tab of a diagram before it asks for the document, so
+   * the tab events alone leave `sysml.diagramActive` false for a diagram that was just opened: `openCustomDocument` calls this too.
+   */
+  private syncActive(): void {
+    void vscode.commands.executeCommand("setContext", "sysml.diagramActive", this.activeDocument() !== undefined);
+    void vscode.commands.executeCommand("setContext", "sysml.diagramVisible", this.outlinedDocument() !== undefined);
+    this.syncSelectionKey();
   }
 
-  /** A row of the Diagram Outline was chosen: select the items in the active diagram and bring them into view, as a click in the tree does. */
-  selectFromOutline(ids: string[]): void {
-    const doc = this.activeDocument();
+  /** The diagram the outline is about: the active one, else the last active one that is still visible, else any visible one (D197). */
+  private outlinedDocument(): SysmlDiagramDocument | undefined {
+    const active = this.activeDocument();
+    if (active) return active;
+    const last = this.lastActive;
+    if (last && this.panels.get(last.doc.key)?.has(last.p) && last.p.panel.visible) return last.doc;
+    for (const [key, doc] of this.docs) if ([...(this.panels.get(key) ?? [])].some((p) => p.panel.visible)) return doc;
+    return undefined;
+  }
+
+  /** What the Diagram Outline shows, and what is selected in it. No `viewModel`: the diagram is not drawn (yet), or its file cannot be read. */
+  outlineState(): { key: string; viewModel?: ViewModel; selection: readonly string[] } | undefined {
+    const doc = this.outlinedDocument();
+    if (!doc) return undefined;
+    const viewModel = doc.state.doc ? doc.state.viewModel : undefined;
+    return { key: doc.key, ...(viewModel ? { viewModel } : {}), selection: doc.selection };
+  }
+
+  /** Rows of the Diagram Outline of diagram `key` were chosen: select the items there and bring them into view. The focus stays in the outline. */
+  selectFromOutline(key: string, ids: string[]): void {
+    const doc = this.docs.get(key);
     if (!doc || !ids.length) return;
     doc.selection = ids;
     doc.pendingSelect = undefined;
@@ -392,6 +410,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   private syncSelectionKey(): void {
     this.selectionKey = this.activeDocument()?.selection.length ?? 0;
     void vscode.commands.executeCommand("setContext", "sysml.diagramSelection", this.selectionKey);
+    this._onOutline.fire();
   }
 
   dispose(): void {
@@ -448,6 +467,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       doc.initialText = pendingText;
     }
     this.docs.set(uri.toString(), doc);
+    this.syncActive();
     const watcher = vscode.workspace.createFileSystemWatcher(new vscode.RelativePattern(vscode.Uri.joinPath(uri, ".."), uri.path.split("/").pop()!));
     const onDisk = async () => {
       try {
@@ -623,11 +643,13 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       const set = this.panels.get(key);
       set?.delete(p);
       if (set && !set.size) this.panels.delete(key);
+      this.syncActive();
     });
     // Hover belongs to the pointer: a hidden or inactive panel has none.
     webviewPanel.onDidChangeViewState(() => {
       if (webviewPanel.active) { this.lastActive = { doc, p }; this.visited(doc, webviewPanel); }
       if (!webviewPanel.visible && p.hover !== undefined) { p.hover = undefined; this.post(p, { type: "resetHover" }); }
+      this.syncActive();
     });
     if (webviewPanel.active) { this.lastActive = { doc, p }; this.visited(doc, webviewPanel); }
     webview.onDidReceiveMessage((m: WebviewToHost) => this.onMessage(doc, p, m));
@@ -783,7 +805,6 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         this.syncSelectionKey();
         this.logSelect(doc, p);
         this.followSelection(doc, p.logId);
-        if (doc === this.activeDocument()) this._onOutline.fire();
         this.scheduleRelations(doc, p);
         this.onUserEvent?.("selection", doc.selection[0]);
         if (p.panel.active) this.onUserSelection?.();
@@ -1096,10 +1117,17 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     if (text && to?.ready) this.post(to, { type: "editDone", text });
   }
 
-  /** A node command chosen from the command palette, a key or a menu of VS Code: it acts on the selection, and the active view says the result. */
-  async userNodeCommand(doc: SysmlDiagramDocument, command: NodeCommand): Promise<void> {
-    await this.sayCommand(doc, undefined, doc.selection, () => this.nodeCommand(doc, command));
+  /**
+   * A node command chosen from the command palette, a key or a menu of VS Code: it acts on `ids` (rows of the outline), else on the
+   * selection, and the active view says the result.
+   */
+  async userNodeCommand(doc: SysmlDiagramDocument, command: NodeCommand, ids?: string[]): Promise<void> {
+    const on = ids?.filter((i) => i !== doc.state.viewModel?.context?.id);
+    await this.sayCommand(doc, undefined, on ?? doc.selection, () => this.nodeCommand(doc, command, undefined, on));
   }
+
+  /** The open diagram with this key. */
+  documentOf(key: string): SysmlDiagramDocument | undefined { return this.docs.get(key); }
 
   /** Run a command of the user on the nodes `ids` and say what it did, from the label of the edit it made. */
   private async sayCommand(doc: SysmlDiagramDocument, p: Panel | undefined, ids: readonly string[], run: () => unknown): Promise<void> {
@@ -2152,7 +2180,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       this.post(p, { type: "render", viewModel: r.viewModel, generation: doc.state.generation });
       p.phases?.mark("posted");
     }
-    if (doc === this.activeDocument()) this._onOutline.fire();
+    this._onOutline.fire();
     if (doc.pendingSelect) {
       const ids = doc.pendingSelect;
       doc.pendingSelect = undefined;

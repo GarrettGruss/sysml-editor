@@ -52,7 +52,7 @@ export function outlineTests(c: Ctx): Test[] {
       await c.eventually(async () => {
         const rows = flat(api.outline.rows());
         assert.ok(rows.some((r) => r.kind === "node" && /\ba$/.test(r.label)), `a node row for a; rows: ${rows.map((r) => r.label).join(" | ")}`);
-        assert.ok(rows.some((r) => r.kind === "line" && /from a to b/.test(r.label)), "a line row from a to b");
+        assert.ok(rows.some((r) => r.kind === "line" && /^connection .*to b$/.test(r.label)), "a line row under a to b");
       }, "the outline lists the diagram");
       const a = nodeOf(first, "OlOne::Pair::a");
       // A row selects the node on the canvas.
@@ -71,6 +71,34 @@ export function outlineTests(c: Ctx): Test[] {
       await c.eventually(async () => assert.ok(flat(api.outline.rows()).length > 0 && api.diagram.activeUri() === second.toString()), "the second diagram is outlined");
       await api.diagram.open(first);
       await c.eventually(async () => assert.ok(flat(api.outline.rows()).some((r) => r.id === a)), "the first diagram is outlined again");
+    })],
+    ["Diagram Outline: stays with a visible diagram while its text has the focus; a chosen row selects again; the row menu acts on the row; no visible diagram hides it", scenario("OlSide", async ({ first, nodeOf }) => {
+      await api.diagram.open(first);
+      await showView();
+      const text = await vscode.workspace.openTextDocument(uriOf("tmp-olside.sysml"));
+      await vscode.window.showTextDocument(text, { viewColumn: vscode.ViewColumn.Beside });
+      const a = nodeOf(first, "OlSide::Pair::a"), b = nodeOf(first, "OlSide::Pair::b");
+      await c.eventually(async () => {
+        assert.strictEqual(api.diagram.activeUri(), undefined, "the text editor is the active one");
+        assert.ok(api.outline.visible() && flat(api.outline.rows()).some((r) => r.id === a), "the outline still lists the diagram");
+      }, "the outline stays");
+      const selected = async (ids: string[], what: string) => c.eventually(async () => assert.deepStrictEqual((await api.diagram.metrics(first)).selected, ids), what);
+      await api.outline.choose(a);
+      await selected([a], "a row selects in the diagram beside the text");
+      await api.diagram.gesture(first, { kind: "select", id: b });
+      await c.eventually(async () => assert.deepStrictEqual(api.outline.selected(), [b]), "the outline follows the canvas beside the text");
+      // The row menu is for its row, not for the canvas selection (b).
+      await api.outline.menu("sysml.diagram.hideNodes", a);
+      await c.eventually(async () => {
+        const ids = flat(api.outline.rows()).map((r) => r.id);
+        assert.ok(!ids.includes(a) && ids.includes(b), "a is hidden and b is not");
+      }, "the row's node is hidden");
+      await api.outline.activate(b);
+      await selected([b], "Enter on a row that is selected already selects it");
+      // Only the text is left on show.
+      await vscode.commands.executeCommand("workbench.action.files.saveAll"); // the hidden node is an unsaved layout edit: no question on close
+      await vscode.commands.executeCommand("workbench.action.closeEditorsInOtherGroups");
+      await c.eventually(async () => { assert.deepStrictEqual(api.outline.rows(), []); assert.ok(!api.outline.visible(), "the view is gone"); }, "no visible diagram, no outline");
     })],
     ["Diagram Outline: a node added to the diagram is listed without a refresh, and an emptied diagram says so", scenario("OlTwo", async ({ first }) => {
       await api.diagram.open(first);
