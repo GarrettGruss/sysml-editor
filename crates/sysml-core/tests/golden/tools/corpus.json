@@ -145766,20 +145766,27 @@
    },
    "ok": true,
    "result": {
-    "path": "test/fixtures/run12/Model-OV-2.sysmld",
+    "added": 3,
     "applied": "file",
-    "note": "Written to the diagram file (it is not open in an editor).",
-    "added": 7,
     "diagram": {
+     "edgeCount": 7,
      "kind": "interconnection",
-     "root": "Model::operations",
      "nodeCount": 8,
-     "edgeCount": 11,
+     "root": "Model::operations",
      "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
-    }
+    },
+    "linesLeftOut": {
+     "byKind": {
+      "message": 4
+     },
+     "count": 4,
+     "toAdd": "Pass `lines` with the kinds to draw them among all shown nodes (for example [\"dependency\"]), or name the relationship in `elements`."
+    },
+    "note": "Written to the diagram file (it is not open in an editor).",
+    "path": "test/fixtures/run12/Model-OV-2.sysmld"
    },
    "texts": {
-    "test/fixtures/run12/Model-OV-2.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"interconnection\",\n  \"root\": \"Model::operations\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run12/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model::operations\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::operations::caller\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::operations::callTaker\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::operations::dispatcher\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::operations::responder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::EmergencyResponse\"\n    },\n    {\n      \"id\": \"n7\",\n      \"ref\": \"Model::CadSystem\"\n    },\n    {\n      \"id\": \"n8\",\n      \"ref\": \"Model::IncidentReport\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"locator\": {\n        \"owner\": \"Model::operations\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"caller\",\n          \"callTaker\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e10\",\n      \"ref\": \"Model::operations::orderUnit\",\n      \"source\": \"n4\",\n      \"target\": \"n5\"\n    },\n    {\n      \"id\": \"e11\",\n      \"ref\": \"Model::operations::statusUpdate\",\n      \"source\": \"n5\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e2\",\n      \"locator\": {\n        \"owner\": \"Model::operations\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"callTaker\",\n          \"dispatcher\"\n        ]\n      },\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e3\",\n      \"locator\": {\n        \"owner\": \"Model::operations\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"dispatcher\",\n          \"responder\"\n        ]\n      },\n      \"source\": \"n4\",\n      \"target\": \"n5\"\n    },\n    {\n      \"id\": \"e4\",\n      \"ref\": \"Model::operations::reportEmergency\",\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e5\",\n      \"ref\": \"Model::operations::handOffIncident\",\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e6\",\n      \"ref\": \"Model::operations::sendOrder\",\n      \"source\": \"n4\",\n      \"target\": \"n5\"\n    },\n    {\n      \"id\": \"e7\",\n      \"ref\": \"Model::operations::reportStatus\",\n      \"source\": \"n5\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e8\",\n      \"ref\": \"Model::operations::call911\",\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e9\",\n      \"ref\": \"Model::operations::passIncident\",\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    }\n  ]\n}\n"
+    "test/fixtures/run12/Model-OV-2.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"interconnection\",\n  \"root\": \"Model::operations\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run12/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model::operations\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::operations::caller\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::operations::callTaker\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::operations::dispatcher\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::operations::responder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::EmergencyResponse\"\n    },\n    {\n      \"id\": \"n7\",\n      \"ref\": \"Model::CadSystem\"\n    },\n    {\n      \"id\": \"n8\",\n      \"ref\": \"Model::IncidentReport\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"locator\": {\n        \"owner\": \"Model::operations\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"caller\",\n          \"callTaker\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e2\",\n      \"locator\": {\n        \"owner\": \"Model::operations\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"callTaker\",\n          \"dispatcher\"\n        ]\n      },\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e3\",\n      \"locator\": {\n        \"owner\": \"Model::operations\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"dispatcher\",\n          \"responder\"\n        ]\n      },\n      \"source\": \"n4\",\n      \"target\": \"n5\"\n    },\n    {\n      \"id\": \"e4\",\n      \"ref\": \"Model::operations::reportEmergency\",\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e5\",\n      \"ref\": \"Model::operations::handOffIncident\",\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e6\",\n      \"ref\": \"Model::operations::sendOrder\",\n      \"source\": \"n4\",\n      \"target\": \"n5\"\n    },\n    {\n      \"id\": \"e7\",\n      \"ref\": \"Model::operations::reportStatus\",\n      \"source\": \"n5\",\n      \"target\": \"n4\"\n    }\n  ]\n}\n"
    }
   },
   {
@@ -145796,366 +145803,277 @@
    },
    "ok": true,
    "result": {
-    "path": "test/fixtures/run12/Model-OV-2.sysmld",
+    "added": 2,
     "applied": "file",
-    "note": "Written to the diagram file (it is not open in an editor).",
-    "added": 6,
-    "notFound": [
-     "Nope::X"
-    ],
     "diagram": {
-     "kind": "interconnection",
-     "root": "Model::operations",
-     "sources": [
-      "model.sysml",
-      "test/fixtures/run12/model.sysml"
-     ],
-     "nodes": [
-      {
-       "id": "n1",
-       "element": {
-        "kind": "part",
-        "types": [],
-        "name": "operations",
-        "qualifiedName": "Model::operations"
-       },
-       "resolved": true
-      },
-      {
-       "id": "n2",
-       "element": {
-        "kind": "part",
-        "types": [
-         "Caller"
-        ],
-        "name": "caller",
-        "qualifiedName": "Model::operations::caller"
-       },
-       "resolved": true,
-       "parent": "n1"
-      },
-      {
-       "id": "n3",
-       "element": {
-        "kind": "part",
-        "types": [
-         "CallTaker"
-        ],
-        "name": "callTaker",
-        "qualifiedName": "Model::operations::callTaker"
-       },
-       "resolved": true,
-       "parent": "n1"
-      },
-      {
-       "id": "n4",
-       "element": {
-        "kind": "part",
-        "types": [
-         "Dispatcher"
-        ],
-        "name": "dispatcher",
-        "qualifiedName": "Model::operations::dispatcher"
-       },
-       "resolved": true,
-       "parent": "n1"
-      },
-      {
-       "id": "n5",
-       "element": {
-        "kind": "part",
-        "types": [
-         "Responder"
-        ],
-        "name": "responder",
-        "qualifiedName": "Model::operations::responder"
-       },
-       "resolved": true,
-       "parent": "n1"
-      },
-      {
-       "id": "n6",
-       "element": {
-        "kind": "part def",
-        "types": [],
-        "name": "Caller",
-        "qualifiedName": "Model::Caller"
-       },
-       "resolved": true
-      },
-      {
-       "id": "n7",
-       "element": {
-        "kind": "part",
-        "types": [
-         "RadioSystem"
-        ],
-        "name": "radioSystem",
-        "qualifiedName": "Model::dispatchSystems::radioSystem"
-       },
-       "resolved": true
-      }
-     ],
      "edges": [
       {
-       "id": "e1",
        "element": {
-        "kind": "connect",
-        "types": [],
         "ends": [
          "caller",
          "callTaker"
         ],
+        "fingerprint": "926b8b44bc74",
+        "kind": "connect",
         "locator": {
-         "owner": "Model::operations",
-         "kind": "connect",
          "ends": [
           "caller",
           "callTaker"
-         ]
+         ],
+         "kind": "connect",
+         "owner": "Model::operations"
         },
-        "fingerprint": "926b8b44bc74"
+        "types": []
        },
+       "id": "e1",
        "resolved": true,
        "source": "n2",
        "target": "n3"
       },
       {
-       "id": "e2",
        "element": {
-        "kind": "connect",
-        "types": [],
         "ends": [
          "callTaker",
          "dispatcher"
         ],
+        "fingerprint": "7606b6c7e227",
+        "kind": "connect",
         "locator": {
-         "owner": "Model::operations",
-         "kind": "connect",
          "ends": [
           "callTaker",
           "dispatcher"
-         ]
+         ],
+         "kind": "connect",
+         "owner": "Model::operations"
         },
-        "fingerprint": "7606b6c7e227"
+        "types": []
        },
+       "id": "e2",
        "resolved": true,
        "source": "n3",
        "target": "n4"
       },
       {
-       "id": "e3",
        "element": {
-        "kind": "connect",
-        "types": [],
         "ends": [
          "dispatcher",
          "responder"
         ],
+        "fingerprint": "73da79e8ba76",
+        "kind": "connect",
         "locator": {
-         "owner": "Model::operations",
-         "kind": "connect",
          "ends": [
           "dispatcher",
           "responder"
-         ]
+         ],
+         "kind": "connect",
+         "owner": "Model::operations"
         },
-        "fingerprint": "73da79e8ba76"
+        "types": []
        },
+       "id": "e3",
        "resolved": true,
        "source": "n4",
        "target": "n5"
       },
       {
-       "id": "e4",
+       "behavior": {
+        "from": "caller",
+        "item": "EmergencyCall",
+        "to": "callTaker",
+        "type": "flow"
+       },
        "element": {
+        "ends": [
+         "caller",
+         "callTaker"
+        ],
         "kind": "flow",
-        "types": [],
         "name": "reportEmergency",
         "qualifiedName": "Model::operations::reportEmergency",
-        "ends": [
-         "caller",
-         "callTaker"
-        ]
+        "types": []
        },
+       "id": "e4",
        "resolved": true,
        "source": "n2",
-       "target": "n3",
-       "behavior": {
-        "type": "flow",
-        "item": "EmergencyCall",
-        "from": "caller",
-        "to": "callTaker"
-       }
+       "target": "n3"
       },
       {
-       "id": "e5",
+       "behavior": {
+        "from": "callTaker",
+        "item": "IncidentReport",
+        "to": "dispatcher",
+        "type": "flow"
+       },
        "element": {
+        "ends": [
+         "callTaker",
+         "dispatcher"
+        ],
         "kind": "flow",
-        "types": [],
         "name": "handOffIncident",
         "qualifiedName": "Model::operations::handOffIncident",
-        "ends": [
-         "callTaker",
-         "dispatcher"
-        ]
+        "types": []
        },
+       "id": "e5",
        "resolved": true,
        "source": "n3",
-       "target": "n4",
-       "behavior": {
-        "type": "flow",
-        "item": "IncidentReport",
-        "from": "callTaker",
-        "to": "dispatcher"
-       }
+       "target": "n4"
       },
       {
-       "id": "e6",
+       "behavior": {
+        "from": "dispatcher",
+        "item": "DispatchOrder",
+        "to": "responder",
+        "type": "flow"
+       },
        "element": {
+        "ends": [
+         "dispatcher",
+         "responder"
+        ],
         "kind": "flow",
-        "types": [],
         "name": "sendOrder",
         "qualifiedName": "Model::operations::sendOrder",
-        "ends": [
-         "dispatcher",
-         "responder"
-        ]
+        "types": []
        },
+       "id": "e6",
        "resolved": true,
        "source": "n4",
-       "target": "n5",
-       "behavior": {
-        "type": "flow",
-        "item": "DispatchOrder",
-        "from": "dispatcher",
-        "to": "responder"
-       }
+       "target": "n5"
       },
       {
-       "id": "e7",
+       "behavior": {
+        "from": "responder",
+        "item": "UnitStatus",
+        "to": "dispatcher",
+        "type": "flow"
+       },
        "element": {
+        "ends": [
+         "responder",
+         "dispatcher"
+        ],
         "kind": "flow",
-        "types": [],
         "name": "reportStatus",
         "qualifiedName": "Model::operations::reportStatus",
-        "ends": [
-         "responder",
-         "dispatcher"
-        ]
+        "types": []
        },
+       "id": "e7",
        "resolved": true,
        "source": "n5",
-       "target": "n4",
-       "behavior": {
-        "type": "flow",
-        "item": "UnitStatus",
-        "from": "responder",
-        "to": "dispatcher"
-       }
-      },
-      {
-       "id": "e8",
-       "element": {
-        "kind": "message",
-        "types": [],
-        "name": "call911",
-        "qualifiedName": "Model::operations::call911",
-        "ends": [
-         "caller",
-         "callTaker"
-        ]
-       },
-       "resolved": true,
-       "source": "n2",
-       "target": "n3",
-       "behavior": {
-        "type": "message",
-        "itemType": "EmergencyCall",
-        "from": "caller",
-        "to": "callTaker",
-        "order": 0,
-        "unordered": false
-       }
-      },
-      {
-       "id": "e9",
-       "element": {
-        "kind": "message",
-        "types": [],
-        "name": "passIncident",
-        "qualifiedName": "Model::operations::passIncident",
-        "ends": [
-         "callTaker",
-         "dispatcher"
-        ]
-       },
-       "resolved": true,
-       "source": "n3",
-       "target": "n4",
-       "behavior": {
-        "type": "message",
-        "itemType": "IncidentReport",
-        "from": "callTaker",
-        "to": "dispatcher",
-        "order": 1,
-        "unordered": false
-       }
-      },
-      {
-       "id": "e10",
-       "element": {
-        "kind": "message",
-        "types": [],
-        "name": "orderUnit",
-        "qualifiedName": "Model::operations::orderUnit",
-        "ends": [
-         "dispatcher",
-         "responder"
-        ]
-       },
-       "resolved": true,
-       "source": "n4",
-       "target": "n5",
-       "behavior": {
-        "type": "message",
-        "itemType": "DispatchOrder",
-        "from": "dispatcher",
-        "to": "responder",
-        "order": 2,
-        "unordered": false
-       }
-      },
-      {
-       "id": "e11",
-       "element": {
-        "kind": "message",
-        "types": [],
-        "name": "statusUpdate",
-        "qualifiedName": "Model::operations::statusUpdate",
-        "ends": [
-         "responder",
-         "dispatcher"
-        ]
-       },
-       "resolved": true,
-       "source": "n5",
-       "target": "n4",
-       "behavior": {
-        "type": "message",
-        "itemType": "UnitStatus",
-        "from": "responder",
-        "to": "dispatcher",
-        "order": 3,
-        "unordered": false
-       }
+       "target": "n4"
       }
      ],
+     "kind": "interconnection",
+     "nodes": [
+      {
+       "element": {
+        "kind": "part",
+        "name": "operations",
+        "qualifiedName": "Model::operations",
+        "types": []
+       },
+       "id": "n1",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "part",
+        "name": "caller",
+        "qualifiedName": "Model::operations::caller",
+        "types": [
+         "Caller"
+        ]
+       },
+       "id": "n2",
+       "parent": "n1",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "part",
+        "name": "callTaker",
+        "qualifiedName": "Model::operations::callTaker",
+        "types": [
+         "CallTaker"
+        ]
+       },
+       "id": "n3",
+       "parent": "n1",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "part",
+        "name": "dispatcher",
+        "qualifiedName": "Model::operations::dispatcher",
+        "types": [
+         "Dispatcher"
+        ]
+       },
+       "id": "n4",
+       "parent": "n1",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "part",
+        "name": "responder",
+        "qualifiedName": "Model::operations::responder",
+        "types": [
+         "Responder"
+        ]
+       },
+       "id": "n5",
+       "parent": "n1",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "part def",
+        "name": "Caller",
+        "qualifiedName": "Model::Caller",
+        "types": []
+       },
+       "id": "n6",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "part",
+        "name": "radioSystem",
+        "qualifiedName": "Model::dispatchSystems::radioSystem",
+        "types": [
+         "RadioSystem"
+        ]
+       },
+       "id": "n7",
+       "resolved": true
+      }
+     ],
+     "root": "Model::operations",
+     "sources": [
+      "model.sysml",
+      "test/fixtures/run12/model.sysml"
+     ],
      "unresolved": []
-    }
+    },
+    "linesLeftOut": {
+     "byKind": {
+      "message": 4
+     },
+     "count": 4,
+     "toAdd": "Pass `lines` with the kinds to draw them among all shown nodes (for example [\"dependency\"]), or name the relationship in `elements`."
+    },
+    "notFound": [
+     "Nope::X"
+    ],
+    "note": "Written to the diagram file (it is not open in an editor).",
+    "path": "test/fixtures/run12/Model-OV-2.sysmld"
    },
    "texts": {
-    "test/fixtures/run12/Model-OV-2.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"interconnection\",\n  \"root\": \"Model::operations\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run12/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model::operations\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::operations::caller\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::operations::callTaker\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::operations::dispatcher\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::operations::responder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::Caller\"\n    },\n    {\n      \"id\": \"n7\",\n      \"ref\": \"Model::dispatchSystems::radioSystem\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"locator\": {\n        \"owner\": \"Model::operations\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"caller\",\n          \"callTaker\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e10\",\n      \"ref\": \"Model::operations::orderUnit\",\n      \"source\": \"n4\",\n      \"target\": \"n5\"\n    },\n    {\n      \"id\": \"e11\",\n      \"ref\": \"Model::operations::statusUpdate\",\n      \"source\": \"n5\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e2\",\n      \"locator\": {\n        \"owner\": \"Model::operations\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"callTaker\",\n          \"dispatcher\"\n        ]\n      },\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e3\",\n      \"locator\": {\n        \"owner\": \"Model::operations\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"dispatcher\",\n          \"responder\"\n        ]\n      },\n      \"source\": \"n4\",\n      \"target\": \"n5\"\n    },\n    {\n      \"id\": \"e4\",\n      \"ref\": \"Model::operations::reportEmergency\",\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e5\",\n      \"ref\": \"Model::operations::handOffIncident\",\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e6\",\n      \"ref\": \"Model::operations::sendOrder\",\n      \"source\": \"n4\",\n      \"target\": \"n5\"\n    },\n    {\n      \"id\": \"e7\",\n      \"ref\": \"Model::operations::reportStatus\",\n      \"source\": \"n5\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e8\",\n      \"ref\": \"Model::operations::call911\",\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e9\",\n      \"ref\": \"Model::operations::passIncident\",\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    }\n  ]\n}\n"
+    "test/fixtures/run12/Model-OV-2.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"interconnection\",\n  \"root\": \"Model::operations\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run12/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model::operations\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::operations::caller\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::operations::callTaker\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::operations::dispatcher\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::operations::responder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::Caller\"\n    },\n    {\n      \"id\": \"n7\",\n      \"ref\": \"Model::dispatchSystems::radioSystem\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"locator\": {\n        \"owner\": \"Model::operations\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"caller\",\n          \"callTaker\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e2\",\n      \"locator\": {\n        \"owner\": \"Model::operations\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"callTaker\",\n          \"dispatcher\"\n        ]\n      },\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e3\",\n      \"locator\": {\n        \"owner\": \"Model::operations\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"dispatcher\",\n          \"responder\"\n        ]\n      },\n      \"source\": \"n4\",\n      \"target\": \"n5\"\n    },\n    {\n      \"id\": \"e4\",\n      \"ref\": \"Model::operations::reportEmergency\",\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e5\",\n      \"ref\": \"Model::operations::handOffIncident\",\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e6\",\n      \"ref\": \"Model::operations::sendOrder\",\n      \"source\": \"n4\",\n      \"target\": \"n5\"\n    },\n    {\n      \"id\": \"e7\",\n      \"ref\": \"Model::operations::reportStatus\",\n      \"source\": \"n5\",\n      \"target\": \"n4\"\n    }\n  ]\n}\n"
    }
   },
   {
@@ -149516,20 +149434,27 @@
    },
    "ok": true,
    "result": {
-    "path": "test/fixtures/run12/Model-SV-4.sysmld",
+    "added": 3,
     "applied": "file",
-    "note": "Written to the diagram file (it is not open in an editor).",
-    "added": 8,
     "diagram": {
+     "edgeCount": 4,
      "kind": "general",
-     "root": "Model",
      "nodeCount": 13,
-     "edgeCount": 9,
+     "root": "Model",
      "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
-    }
+    },
+    "linesLeftOut": {
+     "byKind": {
+      "allocation": 5
+     },
+     "count": 5,
+     "toAdd": "Pass `lines` with the kinds to draw them among all shown nodes (for example [\"dependency\"]), or name the relationship in `elements`."
+    },
+    "note": "Written to the diagram file (it is not open in an editor).",
+    "path": "test/fixtures/run12/Model-SV-4.sysmld"
    },
    "texts": {
-    "test/fixtures/run12/Model-SV-4.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run12/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model\"\n    },\n    {\n      \"id\": \"n10\",\n      \"ref\": \"Model::ReportUnitPosition\",\n      \"parent\": \"n5\"\n    },\n    {\n      \"id\": \"n11\",\n      \"ref\": \"Model::Caller\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n12\",\n      \"ref\": \"Model::operations::caller\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n13\",\n      \"ref\": \"Model::EmergencyCall::callerNumber\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::CallSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::CadSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::RadioSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::VehicleLocator\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::ReceiveCall\",\n      \"parent\": \"n2\"\n    },\n    {\n      \"id\": \"n7\",\n      \"ref\": \"Model::RecordIncident\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n8\",\n      \"ref\": \"Model::RecommendUnit\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n9\",\n      \"ref\": \"Model::TransmitOrder\",\n      \"parent\": \"n4\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e10\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReceiveCall\",\n          \"CallSystem\"\n        ]\n      },\n      \"source\": \"n6\",\n      \"target\": \"n2\"\n    },\n    {\n      \"id\": \"e11\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecordIncident\",\n          \"CadSystem\"\n        ]\n      },\n      \"source\": \"n7\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e12\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecommendUnit\",\n          \"CadSystem\"\n        ]\n      },\n      \"source\": \"n8\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e13\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"TransmitOrder\",\n          \"RadioSystem\"\n        ]\n      },\n      \"source\": \"n9\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e14\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReportUnitPosition\",\n          \"VehicleLocator\"\n        ]\n      },\n      \"source\": \"n10\",\n      \"target\": \"n5\"\n    },\n    {\n      \"id\": \"e6\",\n      \"ref\": \"Model::callToRecord\",\n      \"source\": \"n6\",\n      \"target\": \"n7\"\n    },\n    {\n      \"id\": \"e7\",\n      \"ref\": \"Model::incidentToRecommend\",\n      \"source\": \"n7\",\n      \"target\": \"n8\"\n    },\n    {\n      \"id\": \"e8\",\n      \"ref\": \"Model::recommendToTransmit\",\n      \"source\": \"n8\",\n      \"target\": \"n9\"\n    },\n    {\n      \"id\": \"e9\",\n      \"ref\": \"Model::positionToRecommend\",\n      \"source\": \"n10\",\n      \"target\": \"n8\"\n    }\n  ]\n}\n"
+    "test/fixtures/run12/Model-SV-4.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run12/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model\"\n    },\n    {\n      \"id\": \"n10\",\n      \"ref\": \"Model::ReportUnitPosition\",\n      \"parent\": \"n5\"\n    },\n    {\n      \"id\": \"n11\",\n      \"ref\": \"Model::Caller\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n12\",\n      \"ref\": \"Model::operations::caller\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n13\",\n      \"ref\": \"Model::EmergencyCall::callerNumber\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::CallSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::CadSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::RadioSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::VehicleLocator\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::ReceiveCall\",\n      \"parent\": \"n2\"\n    },\n    {\n      \"id\": \"n7\",\n      \"ref\": \"Model::RecordIncident\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n8\",\n      \"ref\": \"Model::RecommendUnit\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n9\",\n      \"ref\": \"Model::TransmitOrder\",\n      \"parent\": \"n4\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e6\",\n      \"ref\": \"Model::callToRecord\",\n      \"source\": \"n6\",\n      \"target\": \"n7\"\n    },\n    {\n      \"id\": \"e7\",\n      \"ref\": \"Model::incidentToRecommend\",\n      \"source\": \"n7\",\n      \"target\": \"n8\"\n    },\n    {\n      \"id\": \"e8\",\n      \"ref\": \"Model::recommendToTransmit\",\n      \"source\": \"n8\",\n      \"target\": \"n9\"\n    },\n    {\n      \"id\": \"e9\",\n      \"ref\": \"Model::positionToRecommend\",\n      \"source\": \"n10\",\n      \"target\": \"n8\"\n    }\n  ]\n}\n"
    }
   },
   {
@@ -149546,365 +149471,257 @@
    },
    "ok": true,
    "result": {
-    "path": "test/fixtures/run12/Model-SV-4.sysmld",
+    "added": 2,
     "applied": "file",
-    "note": "Written to the diagram file (it is not open in an editor).",
-    "added": 7,
-    "notFound": [
-     "Nope::X"
-    ],
     "diagram": {
+     "edges": [
+      {
+       "behavior": {
+        "from": "ReceiveCall",
+        "item": "EmergencyCall",
+        "to": "RecordIncident",
+        "type": "flow"
+       },
+       "element": {
+        "ends": [
+         "ReceiveCall",
+         "RecordIncident"
+        ],
+        "kind": "flow",
+        "name": "callToRecord",
+        "qualifiedName": "Model::callToRecord",
+        "types": []
+       },
+       "id": "e6",
+       "resolved": true,
+       "source": "n6",
+       "target": "n7"
+      },
+      {
+       "behavior": {
+        "from": "RecordIncident",
+        "item": "IncidentReport",
+        "to": "RecommendUnit",
+        "type": "flow"
+       },
+       "element": {
+        "ends": [
+         "RecordIncident",
+         "RecommendUnit"
+        ],
+        "kind": "flow",
+        "name": "incidentToRecommend",
+        "qualifiedName": "Model::incidentToRecommend",
+        "types": []
+       },
+       "id": "e7",
+       "resolved": true,
+       "source": "n7",
+       "target": "n8"
+      },
+      {
+       "behavior": {
+        "from": "RecommendUnit",
+        "item": "DispatchOrder",
+        "to": "TransmitOrder",
+        "type": "flow"
+       },
+       "element": {
+        "ends": [
+         "RecommendUnit",
+         "TransmitOrder"
+        ],
+        "kind": "flow",
+        "name": "recommendToTransmit",
+        "qualifiedName": "Model::recommendToTransmit",
+        "types": []
+       },
+       "id": "e8",
+       "resolved": true,
+       "source": "n8",
+       "target": "n9"
+      },
+      {
+       "behavior": {
+        "from": "ReportUnitPosition",
+        "item": "UnitStatus",
+        "to": "RecommendUnit",
+        "type": "flow"
+       },
+       "element": {
+        "ends": [
+         "ReportUnitPosition",
+         "RecommendUnit"
+        ],
+        "kind": "flow",
+        "name": "positionToRecommend",
+        "qualifiedName": "Model::positionToRecommend",
+        "types": []
+       },
+       "id": "e9",
+       "resolved": true,
+       "source": "n10",
+       "target": "n8"
+      }
+     ],
      "kind": "general",
+     "nodes": [
+      {
+       "element": {
+        "kind": "package",
+        "name": "Model",
+        "qualifiedName": "Model",
+        "types": []
+       },
+       "id": "n1",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "action def",
+        "name": "ReportUnitPosition",
+        "qualifiedName": "Model::ReportUnitPosition",
+        "types": []
+       },
+       "id": "n10",
+       "parent": "n5",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "part def",
+        "name": "CallSystem",
+        "qualifiedName": "Model::CallSystem",
+        "types": []
+       },
+       "id": "n2",
+       "parent": "n1",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "part def",
+        "name": "CadSystem",
+        "qualifiedName": "Model::CadSystem",
+        "types": []
+       },
+       "id": "n3",
+       "parent": "n1",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "part def",
+        "name": "RadioSystem",
+        "qualifiedName": "Model::RadioSystem",
+        "types": []
+       },
+       "id": "n4",
+       "parent": "n1",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "part def",
+        "name": "VehicleLocator",
+        "qualifiedName": "Model::VehicleLocator",
+        "types": []
+       },
+       "id": "n5",
+       "parent": "n1",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "action def",
+        "name": "ReceiveCall",
+        "qualifiedName": "Model::ReceiveCall",
+        "types": []
+       },
+       "id": "n6",
+       "parent": "n2",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "action def",
+        "name": "RecordIncident",
+        "qualifiedName": "Model::RecordIncident",
+        "types": []
+       },
+       "id": "n7",
+       "parent": "n3",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "action def",
+        "name": "RecommendUnit",
+        "qualifiedName": "Model::RecommendUnit",
+        "types": []
+       },
+       "id": "n8",
+       "parent": "n3",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "action def",
+        "name": "TransmitOrder",
+        "qualifiedName": "Model::TransmitOrder",
+        "types": []
+       },
+       "id": "n9",
+       "parent": "n4",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "part def",
+        "name": "Responder",
+        "qualifiedName": "Model::Responder",
+        "types": []
+       },
+       "id": "n11",
+       "parent": "n1",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "part",
+        "name": "radioSystem",
+        "qualifiedName": "Model::dispatchSystems::radioSystem",
+        "types": [
+         "RadioSystem"
+        ]
+       },
+       "id": "n12",
+       "parent": "n1",
+       "resolved": true
+      }
+     ],
      "root": "Model",
      "sources": [
       "model.sysml",
       "test/fixtures/run12/model.sysml"
      ],
-     "nodes": [
-      {
-       "id": "n1",
-       "element": {
-        "kind": "package",
-        "types": [],
-        "name": "Model",
-        "qualifiedName": "Model"
-       },
-       "resolved": true
-      },
-      {
-       "id": "n10",
-       "element": {
-        "kind": "action def",
-        "types": [],
-        "name": "ReportUnitPosition",
-        "qualifiedName": "Model::ReportUnitPosition"
-       },
-       "resolved": true,
-       "parent": "n5"
-      },
-      {
-       "id": "n2",
-       "element": {
-        "kind": "part def",
-        "types": [],
-        "name": "CallSystem",
-        "qualifiedName": "Model::CallSystem"
-       },
-       "resolved": true,
-       "parent": "n1"
-      },
-      {
-       "id": "n3",
-       "element": {
-        "kind": "part def",
-        "types": [],
-        "name": "CadSystem",
-        "qualifiedName": "Model::CadSystem"
-       },
-       "resolved": true,
-       "parent": "n1"
-      },
-      {
-       "id": "n4",
-       "element": {
-        "kind": "part def",
-        "types": [],
-        "name": "RadioSystem",
-        "qualifiedName": "Model::RadioSystem"
-       },
-       "resolved": true,
-       "parent": "n1"
-      },
-      {
-       "id": "n5",
-       "element": {
-        "kind": "part def",
-        "types": [],
-        "name": "VehicleLocator",
-        "qualifiedName": "Model::VehicleLocator"
-       },
-       "resolved": true,
-       "parent": "n1"
-      },
-      {
-       "id": "n6",
-       "element": {
-        "kind": "action def",
-        "types": [],
-        "name": "ReceiveCall",
-        "qualifiedName": "Model::ReceiveCall"
-       },
-       "resolved": true,
-       "parent": "n2"
-      },
-      {
-       "id": "n7",
-       "element": {
-        "kind": "action def",
-        "types": [],
-        "name": "RecordIncident",
-        "qualifiedName": "Model::RecordIncident"
-       },
-       "resolved": true,
-       "parent": "n3"
-      },
-      {
-       "id": "n8",
-       "element": {
-        "kind": "action def",
-        "types": [],
-        "name": "RecommendUnit",
-        "qualifiedName": "Model::RecommendUnit"
-       },
-       "resolved": true,
-       "parent": "n3"
-      },
-      {
-       "id": "n9",
-       "element": {
-        "kind": "action def",
-        "types": [],
-        "name": "TransmitOrder",
-        "qualifiedName": "Model::TransmitOrder"
-       },
-       "resolved": true,
-       "parent": "n4"
-      },
-      {
-       "id": "n11",
-       "element": {
-        "kind": "part def",
-        "types": [],
-        "name": "Responder",
-        "qualifiedName": "Model::Responder"
-       },
-       "resolved": true,
-       "parent": "n1"
-      },
-      {
-       "id": "n12",
-       "element": {
-        "kind": "part",
-        "types": [
-         "RadioSystem"
-        ],
-        "name": "radioSystem",
-        "qualifiedName": "Model::dispatchSystems::radioSystem"
-       },
-       "resolved": true,
-       "parent": "n1"
-      }
-     ],
-     "edges": [
-      {
-       "id": "e6",
-       "element": {
-        "kind": "flow",
-        "types": [],
-        "name": "callToRecord",
-        "qualifiedName": "Model::callToRecord",
-        "ends": [
-         "ReceiveCall",
-         "RecordIncident"
-        ]
-       },
-       "resolved": true,
-       "source": "n6",
-       "target": "n7",
-       "behavior": {
-        "type": "flow",
-        "item": "EmergencyCall",
-        "from": "ReceiveCall",
-        "to": "RecordIncident"
-       }
-      },
-      {
-       "id": "e7",
-       "element": {
-        "kind": "flow",
-        "types": [],
-        "name": "incidentToRecommend",
-        "qualifiedName": "Model::incidentToRecommend",
-        "ends": [
-         "RecordIncident",
-         "RecommendUnit"
-        ]
-       },
-       "resolved": true,
-       "source": "n7",
-       "target": "n8",
-       "behavior": {
-        "type": "flow",
-        "item": "IncidentReport",
-        "from": "RecordIncident",
-        "to": "RecommendUnit"
-       }
-      },
-      {
-       "id": "e8",
-       "element": {
-        "kind": "flow",
-        "types": [],
-        "name": "recommendToTransmit",
-        "qualifiedName": "Model::recommendToTransmit",
-        "ends": [
-         "RecommendUnit",
-         "TransmitOrder"
-        ]
-       },
-       "resolved": true,
-       "source": "n8",
-       "target": "n9",
-       "behavior": {
-        "type": "flow",
-        "item": "DispatchOrder",
-        "from": "RecommendUnit",
-        "to": "TransmitOrder"
-       }
-      },
-      {
-       "id": "e9",
-       "element": {
-        "kind": "flow",
-        "types": [],
-        "name": "positionToRecommend",
-        "qualifiedName": "Model::positionToRecommend",
-        "ends": [
-         "ReportUnitPosition",
-         "RecommendUnit"
-        ]
-       },
-       "resolved": true,
-       "source": "n10",
-       "target": "n8",
-       "behavior": {
-        "type": "flow",
-        "item": "UnitStatus",
-        "from": "ReportUnitPosition",
-        "to": "RecommendUnit"
-       }
-      },
-      {
-       "id": "e10",
-       "element": {
-        "kind": "allocation",
-        "types": [],
-        "ends": [
-         "ReceiveCall",
-         "CallSystem"
-        ],
-        "locator": {
-         "owner": "Model",
-         "kind": "allocation",
-         "ends": [
-          "ReceiveCall",
-          "CallSystem"
-         ]
-        },
-        "fingerprint": "ffeaac436b58"
-       },
-       "resolved": true,
-       "source": "n6",
-       "target": "n2"
-      },
-      {
-       "id": "e11",
-       "element": {
-        "kind": "allocation",
-        "types": [],
-        "ends": [
-         "RecordIncident",
-         "CadSystem"
-        ],
-        "locator": {
-         "owner": "Model",
-         "kind": "allocation",
-         "ends": [
-          "RecordIncident",
-          "CadSystem"
-         ]
-        },
-        "fingerprint": "3034a0d0c769"
-       },
-       "resolved": true,
-       "source": "n7",
-       "target": "n3"
-      },
-      {
-       "id": "e12",
-       "element": {
-        "kind": "allocation",
-        "types": [],
-        "ends": [
-         "RecommendUnit",
-         "CadSystem"
-        ],
-        "locator": {
-         "owner": "Model",
-         "kind": "allocation",
-         "ends": [
-          "RecommendUnit",
-          "CadSystem"
-         ]
-        },
-        "fingerprint": "c6e0f8f0c67f"
-       },
-       "resolved": true,
-       "source": "n8",
-       "target": "n3"
-      },
-      {
-       "id": "e13",
-       "element": {
-        "kind": "allocation",
-        "types": [],
-        "ends": [
-         "TransmitOrder",
-         "RadioSystem"
-        ],
-        "locator": {
-         "owner": "Model",
-         "kind": "allocation",
-         "ends": [
-          "TransmitOrder",
-          "RadioSystem"
-         ]
-        },
-        "fingerprint": "39ce1717a8be"
-       },
-       "resolved": true,
-       "source": "n9",
-       "target": "n4"
-      },
-      {
-       "id": "e14",
-       "element": {
-        "kind": "allocation",
-        "types": [],
-        "ends": [
-         "ReportUnitPosition",
-         "VehicleLocator"
-        ],
-        "locator": {
-         "owner": "Model",
-         "kind": "allocation",
-         "ends": [
-          "ReportUnitPosition",
-          "VehicleLocator"
-         ]
-        },
-        "fingerprint": "0232c973ec2c"
-       },
-       "resolved": true,
-       "source": "n10",
-       "target": "n5"
-      }
-     ],
      "unresolved": []
-    }
+    },
+    "linesLeftOut": {
+     "byKind": {
+      "allocation": 5
+     },
+     "count": 5,
+     "toAdd": "Pass `lines` with the kinds to draw them among all shown nodes (for example [\"dependency\"]), or name the relationship in `elements`."
+    },
+    "notFound": [
+     "Nope::X"
+    ],
+    "note": "Written to the diagram file (it is not open in an editor).",
+    "path": "test/fixtures/run12/Model-SV-4.sysmld"
    },
    "texts": {
-    "test/fixtures/run12/Model-SV-4.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run12/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model\"\n    },\n    {\n      \"id\": \"n10\",\n      \"ref\": \"Model::ReportUnitPosition\",\n      \"parent\": \"n5\"\n    },\n    {\n      \"id\": \"n11\",\n      \"ref\": \"Model::Responder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n12\",\n      \"ref\": \"Model::dispatchSystems::radioSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::CallSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::CadSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::RadioSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::VehicleLocator\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::ReceiveCall\",\n      \"parent\": \"n2\"\n    },\n    {\n      \"id\": \"n7\",\n      \"ref\": \"Model::RecordIncident\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n8\",\n      \"ref\": \"Model::RecommendUnit\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n9\",\n      \"ref\": \"Model::TransmitOrder\",\n      \"parent\": \"n4\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e10\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReceiveCall\",\n          \"CallSystem\"\n        ]\n      },\n      \"source\": \"n6\",\n      \"target\": \"n2\"\n    },\n    {\n      \"id\": \"e11\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecordIncident\",\n          \"CadSystem\"\n        ]\n      },\n      \"source\": \"n7\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e12\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecommendUnit\",\n          \"CadSystem\"\n        ]\n      },\n      \"source\": \"n8\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e13\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"TransmitOrder\",\n          \"RadioSystem\"\n        ]\n      },\n      \"source\": \"n9\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e14\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReportUnitPosition\",\n          \"VehicleLocator\"\n        ]\n      },\n      \"source\": \"n10\",\n      \"target\": \"n5\"\n    },\n    {\n      \"id\": \"e6\",\n      \"ref\": \"Model::callToRecord\",\n      \"source\": \"n6\",\n      \"target\": \"n7\"\n    },\n    {\n      \"id\": \"e7\",\n      \"ref\": \"Model::incidentToRecommend\",\n      \"source\": \"n7\",\n      \"target\": \"n8\"\n    },\n    {\n      \"id\": \"e8\",\n      \"ref\": \"Model::recommendToTransmit\",\n      \"source\": \"n8\",\n      \"target\": \"n9\"\n    },\n    {\n      \"id\": \"e9\",\n      \"ref\": \"Model::positionToRecommend\",\n      \"source\": \"n10\",\n      \"target\": \"n8\"\n    }\n  ]\n}\n"
+    "test/fixtures/run12/Model-SV-4.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run12/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model\"\n    },\n    {\n      \"id\": \"n10\",\n      \"ref\": \"Model::ReportUnitPosition\",\n      \"parent\": \"n5\"\n    },\n    {\n      \"id\": \"n11\",\n      \"ref\": \"Model::Responder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n12\",\n      \"ref\": \"Model::dispatchSystems::radioSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::CallSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::CadSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::RadioSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::VehicleLocator\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::ReceiveCall\",\n      \"parent\": \"n2\"\n    },\n    {\n      \"id\": \"n7\",\n      \"ref\": \"Model::RecordIncident\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n8\",\n      \"ref\": \"Model::RecommendUnit\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n9\",\n      \"ref\": \"Model::TransmitOrder\",\n      \"parent\": \"n4\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e6\",\n      \"ref\": \"Model::callToRecord\",\n      \"source\": \"n6\",\n      \"target\": \"n7\"\n    },\n    {\n      \"id\": \"e7\",\n      \"ref\": \"Model::incidentToRecommend\",\n      \"source\": \"n7\",\n      \"target\": \"n8\"\n    },\n    {\n      \"id\": \"e8\",\n      \"ref\": \"Model::recommendToTransmit\",\n      \"source\": \"n8\",\n      \"target\": \"n9\"\n    },\n    {\n      \"id\": \"e9\",\n      \"ref\": \"Model::positionToRecommend\",\n      \"source\": \"n10\",\n      \"target\": \"n8\"\n    }\n  ]\n}\n"
    }
   },
   {
@@ -164485,20 +164302,27 @@
    },
    "ok": true,
    "result": {
-    "path": "test/fixtures/run13/Model-OV-2.sysmld",
+    "added": 3,
     "applied": "file",
-    "note": "Written to the diagram file (it is not open in an editor).",
-    "added": 6,
     "diagram": {
+     "edgeCount": 8,
      "kind": "interconnection",
-     "root": "Model::OperationalNodes",
      "nodeCount": 7,
-     "edgeCount": 11,
+     "root": "Model::OperationalNodes",
      "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
-    }
+    },
+    "linesLeftOut": {
+     "byKind": {
+      "message": 4
+     },
+     "count": 4,
+     "toAdd": "Pass `lines` with the kinds to draw them among all shown nodes (for example [\"dependency\"]), or name the relationship in `elements`."
+    },
+    "note": "Written to the diagram file (it is not open in an editor).",
+    "path": "test/fixtures/run13/Model-OV-2.sysmld"
    },
    "texts": {
-    "test/fixtures/run13/Model-OV-2.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"interconnection\",\n  \"root\": \"Model::OperationalNodes\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model::OperationalNodes\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::OperationalNodes::caller\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::OperationalNodes::callTaker\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::OperationalNodes::dispatcher\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::OperationalNodes::responder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::CallHandling\"\n    },\n    {\n      \"id\": \"n7\",\n      \"ref\": \"Model::DispatchSystems::mobileTerminal\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"locator\": {\n        \"owner\": \"Model::OperationalNodes\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"caller\",\n          \"callTaker\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e10\",\n      \"ref\": \"Model::OperationalNodes::order\",\n      \"source\": \"n4\",\n      \"target\": \"n5\"\n    },\n    {\n      \"id\": \"e11\",\n      \"ref\": \"Model::OperationalNodes::status\",\n      \"source\": \"n5\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e2\",\n      \"locator\": {\n        \"owner\": \"Model::OperationalNodes\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"callTaker\",\n          \"dispatcher\"\n        ]\n      },\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e3\",\n      \"locator\": {\n        \"owner\": \"Model::OperationalNodes\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"dispatcher\",\n          \"responder\"\n        ]\n      },\n      \"source\": \"n4\",\n      \"target\": \"n5\"\n    },\n    {\n      \"id\": \"e4\",\n      \"ref\": \"Model::OperationalNodes::reportEmergency\",\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e5\",\n      \"ref\": \"Model::OperationalNodes::handOffIncident\",\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e6\",\n      \"ref\": \"Model::OperationalNodes::sendOrder\",\n      \"source\": \"n4\",\n      \"target\": \"n5\"\n    },\n    {\n      \"id\": \"e7\",\n      \"ref\": \"Model::OperationalNodes::reportStatus\",\n      \"source\": \"n5\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e8\",\n      \"ref\": \"Model::OperationalNodes::report\",\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e9\",\n      \"ref\": \"Model::OperationalNodes::handOff\",\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    }\n  ]\n}\n"
+    "test/fixtures/run13/Model-OV-2.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"interconnection\",\n  \"root\": \"Model::OperationalNodes\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model::OperationalNodes\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::OperationalNodes::caller\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::OperationalNodes::callTaker\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::OperationalNodes::dispatcher\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::OperationalNodes::responder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::CallHandling\"\n    },\n    {\n      \"id\": \"n7\",\n      \"ref\": \"Model::DispatchSystems::mobileTerminal\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"locator\": {\n        \"owner\": \"Model::OperationalNodes\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"caller\",\n          \"callTaker\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e2\",\n      \"locator\": {\n        \"owner\": \"Model::OperationalNodes\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"callTaker\",\n          \"dispatcher\"\n        ]\n      },\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e3\",\n      \"locator\": {\n        \"owner\": \"Model::OperationalNodes\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"dispatcher\",\n          \"responder\"\n        ]\n      },\n      \"source\": \"n4\",\n      \"target\": \"n5\"\n    },\n    {\n      \"id\": \"e4\",\n      \"ref\": \"Model::OperationalNodes::reportEmergency\",\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e5\",\n      \"ref\": \"Model::OperationalNodes::handOffIncident\",\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e6\",\n      \"ref\": \"Model::OperationalNodes::sendOrder\",\n      \"source\": \"n4\",\n      \"target\": \"n5\"\n    },\n    {\n      \"id\": \"e7\",\n      \"ref\": \"Model::OperationalNodes::reportStatus\",\n      \"source\": \"n5\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e8\",\n      \"ref\": \"Model::OperationalNodes::report\",\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    }\n  ]\n}\n"
    }
   },
   {
@@ -164515,366 +164339,277 @@
    },
    "ok": true,
    "result": {
-    "path": "test/fixtures/run13/Model-OV-2.sysmld",
+    "added": 2,
     "applied": "file",
-    "note": "Written to the diagram file (it is not open in an editor).",
-    "added": 6,
-    "notFound": [
-     "Nope::X"
-    ],
     "diagram": {
-     "kind": "interconnection",
-     "root": "Model::OperationalNodes",
-     "sources": [
-      "model.sysml",
-      "test/fixtures/run13/model.sysml"
-     ],
-     "nodes": [
-      {
-       "id": "n1",
-       "element": {
-        "kind": "part def",
-        "types": [],
-        "name": "OperationalNodes",
-        "qualifiedName": "Model::OperationalNodes"
-       },
-       "resolved": true
-      },
-      {
-       "id": "n2",
-       "element": {
-        "kind": "part",
-        "types": [
-         "Caller"
-        ],
-        "name": "caller",
-        "qualifiedName": "Model::OperationalNodes::caller"
-       },
-       "resolved": true,
-       "parent": "n1"
-      },
-      {
-       "id": "n3",
-       "element": {
-        "kind": "part",
-        "types": [
-         "CallTaker"
-        ],
-        "name": "callTaker",
-        "qualifiedName": "Model::OperationalNodes::callTaker"
-       },
-       "resolved": true,
-       "parent": "n1"
-      },
-      {
-       "id": "n4",
-       "element": {
-        "kind": "part",
-        "types": [
-         "Dispatcher"
-        ],
-        "name": "dispatcher",
-        "qualifiedName": "Model::OperationalNodes::dispatcher"
-       },
-       "resolved": true,
-       "parent": "n1"
-      },
-      {
-       "id": "n5",
-       "element": {
-        "kind": "part",
-        "types": [
-         "Responder"
-        ],
-        "name": "responder",
-        "qualifiedName": "Model::OperationalNodes::responder"
-       },
-       "resolved": true,
-       "parent": "n1"
-      },
-      {
-       "id": "n6",
-       "element": {
-        "kind": "part def",
-        "types": [],
-        "name": "CallTaker",
-        "qualifiedName": "Model::CallTaker"
-       },
-       "resolved": true
-      },
-      {
-       "id": "n7",
-       "element": {
-        "kind": "action",
-        "types": [
-         "TrackResponse"
-        ],
-        "name": "track",
-        "qualifiedName": "Model::HandleEmergency::track"
-       },
-       "resolved": true
-      }
-     ],
      "edges": [
       {
-       "id": "e1",
        "element": {
-        "kind": "connect",
-        "types": [],
         "ends": [
          "caller",
          "callTaker"
         ],
+        "fingerprint": "926b8b44bc74",
+        "kind": "connect",
         "locator": {
-         "owner": "Model::OperationalNodes",
-         "kind": "connect",
          "ends": [
           "caller",
           "callTaker"
-         ]
+         ],
+         "kind": "connect",
+         "owner": "Model::OperationalNodes"
         },
-        "fingerprint": "926b8b44bc74"
+        "types": []
        },
+       "id": "e1",
        "resolved": true,
        "source": "n2",
        "target": "n3"
       },
       {
-       "id": "e2",
        "element": {
-        "kind": "connect",
-        "types": [],
         "ends": [
          "callTaker",
          "dispatcher"
         ],
+        "fingerprint": "7606b6c7e227",
+        "kind": "connect",
         "locator": {
-         "owner": "Model::OperationalNodes",
-         "kind": "connect",
          "ends": [
           "callTaker",
           "dispatcher"
-         ]
+         ],
+         "kind": "connect",
+         "owner": "Model::OperationalNodes"
         },
-        "fingerprint": "7606b6c7e227"
+        "types": []
        },
+       "id": "e2",
        "resolved": true,
        "source": "n3",
        "target": "n4"
       },
       {
-       "id": "e3",
        "element": {
-        "kind": "connect",
-        "types": [],
         "ends": [
          "dispatcher",
          "responder"
         ],
+        "fingerprint": "73da79e8ba76",
+        "kind": "connect",
         "locator": {
-         "owner": "Model::OperationalNodes",
-         "kind": "connect",
          "ends": [
           "dispatcher",
           "responder"
-         ]
+         ],
+         "kind": "connect",
+         "owner": "Model::OperationalNodes"
         },
-        "fingerprint": "73da79e8ba76"
+        "types": []
        },
+       "id": "e3",
        "resolved": true,
        "source": "n4",
        "target": "n5"
       },
       {
-       "id": "e4",
+       "behavior": {
+        "from": "caller",
+        "item": "EmergencyReport",
+        "to": "callTaker",
+        "type": "flow"
+       },
        "element": {
+        "ends": [
+         "caller",
+         "callTaker"
+        ],
         "kind": "flow",
-        "types": [],
         "name": "reportEmergency",
         "qualifiedName": "Model::OperationalNodes::reportEmergency",
-        "ends": [
-         "caller",
-         "callTaker"
-        ]
+        "types": []
        },
+       "id": "e4",
        "resolved": true,
        "source": "n2",
-       "target": "n3",
-       "behavior": {
-        "type": "flow",
-        "item": "EmergencyReport",
-        "from": "caller",
-        "to": "callTaker"
-       }
+       "target": "n3"
       },
       {
-       "id": "e5",
+       "behavior": {
+        "from": "callTaker",
+        "item": "IncidentRecord",
+        "to": "dispatcher",
+        "type": "flow"
+       },
        "element": {
+        "ends": [
+         "callTaker",
+         "dispatcher"
+        ],
         "kind": "flow",
-        "types": [],
         "name": "handOffIncident",
         "qualifiedName": "Model::OperationalNodes::handOffIncident",
-        "ends": [
-         "callTaker",
-         "dispatcher"
-        ]
+        "types": []
        },
+       "id": "e5",
        "resolved": true,
        "source": "n3",
-       "target": "n4",
-       "behavior": {
-        "type": "flow",
-        "item": "IncidentRecord",
-        "from": "callTaker",
-        "to": "dispatcher"
-       }
+       "target": "n4"
       },
       {
-       "id": "e6",
+       "behavior": {
+        "from": "dispatcher",
+        "item": "DispatchOrder",
+        "to": "responder",
+        "type": "flow"
+       },
        "element": {
+        "ends": [
+         "dispatcher",
+         "responder"
+        ],
         "kind": "flow",
-        "types": [],
         "name": "sendOrder",
         "qualifiedName": "Model::OperationalNodes::sendOrder",
-        "ends": [
-         "dispatcher",
-         "responder"
-        ]
+        "types": []
        },
+       "id": "e6",
        "resolved": true,
        "source": "n4",
-       "target": "n5",
-       "behavior": {
-        "type": "flow",
-        "item": "DispatchOrder",
-        "from": "dispatcher",
-        "to": "responder"
-       }
+       "target": "n5"
       },
       {
-       "id": "e7",
+       "behavior": {
+        "from": "responder",
+        "item": "StatusUpdate",
+        "to": "dispatcher",
+        "type": "flow"
+       },
        "element": {
+        "ends": [
+         "responder",
+         "dispatcher"
+        ],
         "kind": "flow",
-        "types": [],
         "name": "reportStatus",
         "qualifiedName": "Model::OperationalNodes::reportStatus",
-        "ends": [
-         "responder",
-         "dispatcher"
-        ]
+        "types": []
        },
+       "id": "e7",
        "resolved": true,
        "source": "n5",
-       "target": "n4",
-       "behavior": {
-        "type": "flow",
-        "item": "StatusUpdate",
-        "from": "responder",
-        "to": "dispatcher"
-       }
-      },
-      {
-       "id": "e8",
-       "element": {
-        "kind": "message",
-        "types": [],
-        "name": "report",
-        "qualifiedName": "Model::OperationalNodes::report",
-        "ends": [
-         "caller",
-         "callTaker"
-        ]
-       },
-       "resolved": true,
-       "source": "n2",
-       "target": "n3",
-       "behavior": {
-        "type": "message",
-        "itemType": "EmergencyReport",
-        "from": "caller",
-        "to": "callTaker",
-        "order": 0,
-        "unordered": false
-       }
-      },
-      {
-       "id": "e9",
-       "element": {
-        "kind": "message",
-        "types": [],
-        "name": "handOff",
-        "qualifiedName": "Model::OperationalNodes::handOff",
-        "ends": [
-         "callTaker",
-         "dispatcher"
-        ]
-       },
-       "resolved": true,
-       "source": "n3",
-       "target": "n4",
-       "behavior": {
-        "type": "message",
-        "itemType": "IncidentRecord",
-        "from": "callTaker",
-        "to": "dispatcher",
-        "order": 1,
-        "unordered": false
-       }
-      },
-      {
-       "id": "e10",
-       "element": {
-        "kind": "message",
-        "types": [],
-        "name": "order",
-        "qualifiedName": "Model::OperationalNodes::order",
-        "ends": [
-         "dispatcher",
-         "responder"
-        ]
-       },
-       "resolved": true,
-       "source": "n4",
-       "target": "n5",
-       "behavior": {
-        "type": "message",
-        "itemType": "DispatchOrder",
-        "from": "dispatcher",
-        "to": "responder",
-        "order": 2,
-        "unordered": false
-       }
-      },
-      {
-       "id": "e11",
-       "element": {
-        "kind": "message",
-        "types": [],
-        "name": "status",
-        "qualifiedName": "Model::OperationalNodes::status",
-        "ends": [
-         "responder",
-         "dispatcher"
-        ]
-       },
-       "resolved": true,
-       "source": "n5",
-       "target": "n4",
-       "behavior": {
-        "type": "message",
-        "itemType": "StatusUpdate",
-        "from": "responder",
-        "to": "dispatcher",
-        "order": 3,
-        "unordered": false
-       }
+       "target": "n4"
       }
      ],
+     "kind": "interconnection",
+     "nodes": [
+      {
+       "element": {
+        "kind": "part def",
+        "name": "OperationalNodes",
+        "qualifiedName": "Model::OperationalNodes",
+        "types": []
+       },
+       "id": "n1",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "part",
+        "name": "caller",
+        "qualifiedName": "Model::OperationalNodes::caller",
+        "types": [
+         "Caller"
+        ]
+       },
+       "id": "n2",
+       "parent": "n1",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "part",
+        "name": "callTaker",
+        "qualifiedName": "Model::OperationalNodes::callTaker",
+        "types": [
+         "CallTaker"
+        ]
+       },
+       "id": "n3",
+       "parent": "n1",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "part",
+        "name": "dispatcher",
+        "qualifiedName": "Model::OperationalNodes::dispatcher",
+        "types": [
+         "Dispatcher"
+        ]
+       },
+       "id": "n4",
+       "parent": "n1",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "part",
+        "name": "responder",
+        "qualifiedName": "Model::OperationalNodes::responder",
+        "types": [
+         "Responder"
+        ]
+       },
+       "id": "n5",
+       "parent": "n1",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "part def",
+        "name": "CallTaker",
+        "qualifiedName": "Model::CallTaker",
+        "types": []
+       },
+       "id": "n6",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "action",
+        "name": "track",
+        "qualifiedName": "Model::HandleEmergency::track",
+        "types": [
+         "TrackResponse"
+        ]
+       },
+       "id": "n7",
+       "resolved": true
+      }
+     ],
+     "root": "Model::OperationalNodes",
+     "sources": [
+      "model.sysml",
+      "test/fixtures/run13/model.sysml"
+     ],
      "unresolved": []
-    }
+    },
+    "linesLeftOut": {
+     "byKind": {
+      "message": 4
+     },
+     "count": 4,
+     "toAdd": "Pass `lines` with the kinds to draw them among all shown nodes (for example [\"dependency\"]), or name the relationship in `elements`."
+    },
+    "notFound": [
+     "Nope::X"
+    ],
+    "note": "Written to the diagram file (it is not open in an editor).",
+    "path": "test/fixtures/run13/Model-OV-2.sysmld"
    },
    "texts": {
-    "test/fixtures/run13/Model-OV-2.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"interconnection\",\n  \"root\": \"Model::OperationalNodes\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model::OperationalNodes\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::OperationalNodes::caller\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::OperationalNodes::callTaker\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::OperationalNodes::dispatcher\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::OperationalNodes::responder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::CallTaker\"\n    },\n    {\n      \"id\": \"n7\",\n      \"ref\": \"Model::HandleEmergency::track\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"locator\": {\n        \"owner\": \"Model::OperationalNodes\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"caller\",\n          \"callTaker\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e10\",\n      \"ref\": \"Model::OperationalNodes::order\",\n      \"source\": \"n4\",\n      \"target\": \"n5\"\n    },\n    {\n      \"id\": \"e11\",\n      \"ref\": \"Model::OperationalNodes::status\",\n      \"source\": \"n5\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e2\",\n      \"locator\": {\n        \"owner\": \"Model::OperationalNodes\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"callTaker\",\n          \"dispatcher\"\n        ]\n      },\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e3\",\n      \"locator\": {\n        \"owner\": \"Model::OperationalNodes\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"dispatcher\",\n          \"responder\"\n        ]\n      },\n      \"source\": \"n4\",\n      \"target\": \"n5\"\n    },\n    {\n      \"id\": \"e4\",\n      \"ref\": \"Model::OperationalNodes::reportEmergency\",\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e5\",\n      \"ref\": \"Model::OperationalNodes::handOffIncident\",\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e6\",\n      \"ref\": \"Model::OperationalNodes::sendOrder\",\n      \"source\": \"n4\",\n      \"target\": \"n5\"\n    },\n    {\n      \"id\": \"e7\",\n      \"ref\": \"Model::OperationalNodes::reportStatus\",\n      \"source\": \"n5\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e8\",\n      \"ref\": \"Model::OperationalNodes::report\",\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e9\",\n      \"ref\": \"Model::OperationalNodes::handOff\",\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    }\n  ]\n}\n"
+    "test/fixtures/run13/Model-OV-2.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"interconnection\",\n  \"root\": \"Model::OperationalNodes\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model::OperationalNodes\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::OperationalNodes::caller\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::OperationalNodes::callTaker\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::OperationalNodes::dispatcher\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::OperationalNodes::responder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::CallTaker\"\n    },\n    {\n      \"id\": \"n7\",\n      \"ref\": \"Model::HandleEmergency::track\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"locator\": {\n        \"owner\": \"Model::OperationalNodes\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"caller\",\n          \"callTaker\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e2\",\n      \"locator\": {\n        \"owner\": \"Model::OperationalNodes\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"callTaker\",\n          \"dispatcher\"\n        ]\n      },\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e3\",\n      \"locator\": {\n        \"owner\": \"Model::OperationalNodes\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"dispatcher\",\n          \"responder\"\n        ]\n      },\n      \"source\": \"n4\",\n      \"target\": \"n5\"\n    },\n    {\n      \"id\": \"e4\",\n      \"ref\": \"Model::OperationalNodes::reportEmergency\",\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e5\",\n      \"ref\": \"Model::OperationalNodes::handOffIncident\",\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e6\",\n      \"ref\": \"Model::OperationalNodes::sendOrder\",\n      \"source\": \"n4\",\n      \"target\": \"n5\"\n    },\n    {\n      \"id\": \"e7\",\n      \"ref\": \"Model::OperationalNodes::reportStatus\",\n      \"source\": \"n5\",\n      \"target\": \"n4\"\n    }\n  ]\n}\n"
    }
   },
   {
@@ -170306,20 +170041,28 @@
    },
    "ok": true,
    "result": {
-    "path": "test/fixtures/run13/Model-SV-2.sysmld",
+    "added": 1,
     "applied": "file",
-    "note": "Written to the diagram file (it is not open in an editor).",
-    "added": 6,
     "diagram": {
+     "edgeCount": 3,
      "kind": "interconnection",
-     "root": "Model::DispatchSystems",
      "nodeCount": 5,
-     "edgeCount": 8,
+     "root": "Model::DispatchSystems",
      "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
-    }
+    },
+    "linesLeftOut": {
+     "byKind": {
+      "connection": 2,
+      "message": 3
+     },
+     "count": 5,
+     "toAdd": "Pass `lines` with the kinds to draw them among all shown nodes (for example [\"dependency\"]), or name the relationship in `elements`."
+    },
+    "note": "Written to the diagram file (it is not open in an editor).",
+    "path": "test/fixtures/run13/Model-SV-2.sysmld"
    },
    "texts": {
-    "test/fixtures/run13/Model-SV-2.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"interconnection\",\n  \"root\": \"Model::DispatchSystems\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model::DispatchSystems\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::DispatchSystems::callSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::DispatchSystems::dispatchSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::DispatchSystems::mobileTerminal\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::CallTaker\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e10\",\n      \"ref\": \"Model::DispatchSystems::statusMsg\",\n      \"source\": \"n4\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e3\",\n      \"ref\": \"Model::DispatchSystems::callData\",\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e4\",\n      \"ref\": \"Model::DispatchSystems::orderData\",\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e5\",\n      \"ref\": \"Model::DispatchSystems::statusData\",\n      \"source\": \"n4\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e6\",\n      \"locator\": {\n        \"owner\": \"Model::DispatchSystems\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"callSystem\",\n          \"dispatchSystem\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e7\",\n      \"locator\": {\n        \"owner\": \"Model::DispatchSystems\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"dispatchSystem\",\n          \"mobileTerminal\"\n        ]\n      },\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e8\",\n      \"ref\": \"Model::DispatchSystems::callDataMsg\",\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e9\",\n      \"ref\": \"Model::DispatchSystems::orderMsg\",\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    }\n  ]\n}\n"
+    "test/fixtures/run13/Model-SV-2.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"interconnection\",\n  \"root\": \"Model::DispatchSystems\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model::DispatchSystems\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::DispatchSystems::callSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::DispatchSystems::dispatchSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::DispatchSystems::mobileTerminal\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::CallTaker\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e3\",\n      \"ref\": \"Model::DispatchSystems::callData\",\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e4\",\n      \"ref\": \"Model::DispatchSystems::orderData\",\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e5\",\n      \"ref\": \"Model::DispatchSystems::statusData\",\n      \"source\": \"n4\",\n      \"target\": \"n3\"\n    }\n  ]\n}\n"
    }
   },
   {
@@ -170336,284 +170079,174 @@
    },
    "ok": true,
    "result": {
-    "path": "test/fixtures/run13/Model-SV-2.sysmld",
+    "added": 2,
     "applied": "file",
-    "note": "Written to the diagram file (it is not open in an editor).",
-    "added": 7,
-    "notFound": [
-     "Nope::X"
-    ],
     "diagram": {
-     "kind": "interconnection",
-     "root": "Model::DispatchSystems",
-     "sources": [
-      "model.sysml",
-      "test/fixtures/run13/model.sysml"
-     ],
-     "nodes": [
-      {
-       "id": "n1",
-       "element": {
-        "kind": "part def",
-        "types": [],
-        "name": "DispatchSystems",
-        "qualifiedName": "Model::DispatchSystems"
-       },
-       "resolved": true
-      },
-      {
-       "id": "n2",
-       "element": {
-        "kind": "part",
-        "types": [
-         "CallSystem"
-        ],
-        "name": "callSystem",
-        "qualifiedName": "Model::DispatchSystems::callSystem"
-       },
-       "resolved": true,
-       "parent": "n1"
-      },
-      {
-       "id": "n3",
-       "element": {
-        "kind": "part",
-        "types": [
-         "DispatchSystem"
-        ],
-        "name": "dispatchSystem",
-        "qualifiedName": "Model::DispatchSystems::dispatchSystem"
-       },
-       "resolved": true,
-       "parent": "n1"
-      },
-      {
-       "id": "n4",
-       "element": {
-        "kind": "part",
-        "types": [
-         "MobileTerminal"
-        ],
-        "name": "mobileTerminal",
-        "qualifiedName": "Model::DispatchSystems::mobileTerminal"
-       },
-       "resolved": true,
-       "parent": "n1"
-      },
-      {
-       "id": "n5",
-       "element": {
-        "kind": "part def",
-        "types": [],
-        "name": "Psap",
-        "qualifiedName": "Model::Psap"
-       },
-       "resolved": true
-      },
-      {
-       "id": "n6",
-       "element": {
-        "kind": "action",
-        "types": [
-         "DispatchResponder"
-        ],
-        "name": "dispatch",
-        "qualifiedName": "Model::HandleEmergency::dispatch"
-       },
-       "resolved": true
-      }
-     ],
      "edges": [
       {
-       "id": "e3",
-       "element": {
-        "kind": "flow",
-        "types": [],
-        "name": "callData",
-        "qualifiedName": "Model::DispatchSystems::callData",
-        "ends": [
-         "callSystem",
-         "dispatchSystem"
-        ]
-       },
-       "resolved": true,
-       "source": "n2",
-       "target": "n3",
        "behavior": {
-        "type": "flow",
-        "item": "EmergencyReport",
         "from": "callSystem",
-        "to": "dispatchSystem"
-       }
-      },
-      {
-       "id": "e4",
-       "element": {
-        "kind": "flow",
-        "types": [],
-        "name": "orderData",
-        "qualifiedName": "Model::DispatchSystems::orderData",
-        "ends": [
-         "dispatchSystem",
-         "mobileTerminal"
-        ]
+        "item": "EmergencyReport",
+        "to": "dispatchSystem",
+        "type": "flow"
        },
-       "resolved": true,
-       "source": "n3",
-       "target": "n4",
-       "behavior": {
-        "type": "flow",
-        "item": "DispatchOrder",
-        "from": "dispatchSystem",
-        "to": "mobileTerminal"
-       }
-      },
-      {
-       "id": "e5",
        "element": {
-        "kind": "flow",
-        "types": [],
-        "name": "statusData",
-        "qualifiedName": "Model::DispatchSystems::statusData",
-        "ends": [
-         "mobileTerminal",
-         "dispatchSystem"
-        ]
-       },
-       "resolved": true,
-       "source": "n4",
-       "target": "n3",
-       "behavior": {
-        "type": "flow",
-        "item": "StatusUpdate",
-        "from": "mobileTerminal",
-        "to": "dispatchSystem"
-       }
-      },
-      {
-       "id": "e6",
-       "element": {
-        "kind": "connect",
-        "types": [],
         "ends": [
          "callSystem",
          "dispatchSystem"
         ],
-        "locator": {
-         "owner": "Model::DispatchSystems",
-         "kind": "connect",
-         "ends": [
-          "callSystem",
-          "dispatchSystem"
-         ]
-        },
-        "fingerprint": "1595188f62a9"
+        "kind": "flow",
+        "name": "callData",
+        "qualifiedName": "Model::DispatchSystems::callData",
+        "types": []
        },
+       "id": "e3",
        "resolved": true,
        "source": "n2",
        "target": "n3"
       },
       {
-       "id": "e7",
+       "behavior": {
+        "from": "dispatchSystem",
+        "item": "DispatchOrder",
+        "to": "mobileTerminal",
+        "type": "flow"
+       },
        "element": {
-        "kind": "connect",
-        "types": [],
         "ends": [
          "dispatchSystem",
          "mobileTerminal"
         ],
-        "locator": {
-         "owner": "Model::DispatchSystems",
-         "kind": "connect",
-         "ends": [
-          "dispatchSystem",
-          "mobileTerminal"
-         ]
-        },
-        "fingerprint": "63bcea6fdcbb"
+        "kind": "flow",
+        "name": "orderData",
+        "qualifiedName": "Model::DispatchSystems::orderData",
+        "types": []
        },
+       "id": "e4",
        "resolved": true,
        "source": "n3",
        "target": "n4"
       },
       {
-       "id": "e8",
-       "element": {
-        "kind": "message",
-        "types": [],
-        "name": "callDataMsg",
-        "qualifiedName": "Model::DispatchSystems::callDataMsg",
-        "ends": [
-         "callSystem",
-         "dispatchSystem"
-        ]
-       },
-       "resolved": true,
-       "source": "n2",
-       "target": "n3",
        "behavior": {
-        "type": "message",
-        "itemType": "EmergencyReport",
-        "from": "callSystem",
+        "from": "mobileTerminal",
+        "item": "StatusUpdate",
         "to": "dispatchSystem",
-        "order": 0,
-        "unordered": false
-       }
-      },
-      {
-       "id": "e9",
-       "element": {
-        "kind": "message",
-        "types": [],
-        "name": "orderMsg",
-        "qualifiedName": "Model::DispatchSystems::orderMsg",
-        "ends": [
-         "dispatchSystem",
-         "mobileTerminal"
-        ]
+        "type": "flow"
        },
-       "resolved": true,
-       "source": "n3",
-       "target": "n4",
-       "behavior": {
-        "type": "message",
-        "itemType": "DispatchOrder",
-        "from": "dispatchSystem",
-        "to": "mobileTerminal",
-        "order": 1,
-        "unordered": false
-       }
-      },
-      {
-       "id": "e10",
        "element": {
-        "kind": "message",
-        "types": [],
-        "name": "statusMsg",
-        "qualifiedName": "Model::DispatchSystems::statusMsg",
         "ends": [
          "mobileTerminal",
          "dispatchSystem"
-        ]
+        ],
+        "kind": "flow",
+        "name": "statusData",
+        "qualifiedName": "Model::DispatchSystems::statusData",
+        "types": []
        },
+       "id": "e5",
        "resolved": true,
        "source": "n4",
-       "target": "n3",
-       "behavior": {
-        "type": "message",
-        "itemType": "StatusUpdate",
-        "from": "mobileTerminal",
-        "to": "dispatchSystem",
-        "order": 2,
-        "unordered": false
-       }
+       "target": "n3"
       }
      ],
+     "kind": "interconnection",
+     "nodes": [
+      {
+       "element": {
+        "kind": "part def",
+        "name": "DispatchSystems",
+        "qualifiedName": "Model::DispatchSystems",
+        "types": []
+       },
+       "id": "n1",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "part",
+        "name": "callSystem",
+        "qualifiedName": "Model::DispatchSystems::callSystem",
+        "types": [
+         "CallSystem"
+        ]
+       },
+       "id": "n2",
+       "parent": "n1",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "part",
+        "name": "dispatchSystem",
+        "qualifiedName": "Model::DispatchSystems::dispatchSystem",
+        "types": [
+         "DispatchSystem"
+        ]
+       },
+       "id": "n3",
+       "parent": "n1",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "part",
+        "name": "mobileTerminal",
+        "qualifiedName": "Model::DispatchSystems::mobileTerminal",
+        "types": [
+         "MobileTerminal"
+        ]
+       },
+       "id": "n4",
+       "parent": "n1",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "part def",
+        "name": "Psap",
+        "qualifiedName": "Model::Psap",
+        "types": []
+       },
+       "id": "n5",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "action",
+        "name": "dispatch",
+        "qualifiedName": "Model::HandleEmergency::dispatch",
+        "types": [
+         "DispatchResponder"
+        ]
+       },
+       "id": "n6",
+       "resolved": true
+      }
+     ],
+     "root": "Model::DispatchSystems",
+     "sources": [
+      "model.sysml",
+      "test/fixtures/run13/model.sysml"
+     ],
      "unresolved": []
-    }
+    },
+    "linesLeftOut": {
+     "byKind": {
+      "connection": 2,
+      "message": 3
+     },
+     "count": 5,
+     "toAdd": "Pass `lines` with the kinds to draw them among all shown nodes (for example [\"dependency\"]), or name the relationship in `elements`."
+    },
+    "notFound": [
+     "Nope::X"
+    ],
+    "note": "Written to the diagram file (it is not open in an editor).",
+    "path": "test/fixtures/run13/Model-SV-2.sysmld"
    },
    "texts": {
-    "test/fixtures/run13/Model-SV-2.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"interconnection\",\n  \"root\": \"Model::DispatchSystems\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model::DispatchSystems\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::DispatchSystems::callSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::DispatchSystems::dispatchSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::DispatchSystems::mobileTerminal\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::Psap\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::HandleEmergency::dispatch\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e10\",\n      \"ref\": \"Model::DispatchSystems::statusMsg\",\n      \"source\": \"n4\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e3\",\n      \"ref\": \"Model::DispatchSystems::callData\",\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e4\",\n      \"ref\": \"Model::DispatchSystems::orderData\",\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e5\",\n      \"ref\": \"Model::DispatchSystems::statusData\",\n      \"source\": \"n4\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e6\",\n      \"locator\": {\n        \"owner\": \"Model::DispatchSystems\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"callSystem\",\n          \"dispatchSystem\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e7\",\n      \"locator\": {\n        \"owner\": \"Model::DispatchSystems\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"dispatchSystem\",\n          \"mobileTerminal\"\n        ]\n      },\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e8\",\n      \"ref\": \"Model::DispatchSystems::callDataMsg\",\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e9\",\n      \"ref\": \"Model::DispatchSystems::orderMsg\",\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    }\n  ]\n}\n"
+    "test/fixtures/run13/Model-SV-2.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"interconnection\",\n  \"root\": \"Model::DispatchSystems\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model::DispatchSystems\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::DispatchSystems::callSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::DispatchSystems::dispatchSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::DispatchSystems::mobileTerminal\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::Psap\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::HandleEmergency::dispatch\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e3\",\n      \"ref\": \"Model::DispatchSystems::callData\",\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e4\",\n      \"ref\": \"Model::DispatchSystems::orderData\",\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e5\",\n      \"ref\": \"Model::DispatchSystems::statusData\",\n      \"source\": \"n4\",\n      \"target\": \"n3\"\n    }\n  ]\n}\n"
    }
   },
   {
@@ -171685,20 +171318,27 @@
    },
    "ok": true,
    "result": {
-    "path": "test/fixtures/run13/Model-SV-4.sysmld",
+    "added": 1,
     "applied": "file",
-    "note": "Written to the diagram file (it is not open in an editor).",
-    "added": 6,
     "diagram": {
+     "edgeCount": 4,
      "kind": "general",
-     "root": "Model",
      "nodeCount": 10,
-     "edgeCount": 9,
+     "root": "Model",
      "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
-    }
+    },
+    "linesLeftOut": {
+     "byKind": {
+      "allocation": 5
+     },
+     "count": 5,
+     "toAdd": "Pass `lines` with the kinds to draw them among all shown nodes (for example [\"dependency\"]), or name the relationship in `elements`."
+    },
+    "note": "Written to the diagram file (it is not open in an editor).",
+    "path": "test/fixtures/run13/Model-SV-4.sysmld"
    },
    "texts": {
-    "test/fixtures/run13/Model-SV-4.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model\"\n    },\n    {\n      \"id\": \"n10\",\n      \"ref\": \"Model::Responder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::CallSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::DispatchSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::MobileTerminal\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::ReceiveCallSignal\",\n      \"parent\": \"n2\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::RecordIncident\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n7\",\n      \"ref\": \"Model::RecommendUnit\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n8\",\n      \"ref\": \"Model::TransmitOrder\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n9\",\n      \"ref\": \"Model::ReportUnitStatus\",\n      \"parent\": \"n4\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"ref\": \"Model::fnCallData\",\n      \"source\": \"n5\",\n      \"target\": \"n6\"\n    },\n    {\n      \"id\": \"e2\",\n      \"ref\": \"Model::fnIncident\",\n      \"source\": \"n6\",\n      \"target\": \"n7\"\n    },\n    {\n      \"id\": \"e3\",\n      \"ref\": \"Model::fnOrder\",\n      \"source\": \"n7\",\n      \"target\": \"n8\"\n    },\n    {\n      \"id\": \"e4\",\n      \"ref\": \"Model::fnStatus\",\n      \"source\": \"n9\",\n      \"target\": \"n6\"\n    },\n    {\n      \"id\": \"e5\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReceiveCallSignal\",\n          \"CallSystem\"\n        ]\n      },\n      \"source\": \"n5\",\n      \"target\": \"n2\"\n    },\n    {\n      \"id\": \"e6\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecordIncident\",\n          \"DispatchSystem\"\n        ]\n      },\n      \"source\": \"n6\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e7\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecommendUnit\",\n          \"DispatchSystem\"\n        ]\n      },\n      \"source\": \"n7\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e8\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"TransmitOrder\",\n          \"DispatchSystem\"\n        ]\n      },\n      \"source\": \"n8\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e9\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReportUnitStatus\",\n          \"MobileTerminal\"\n        ]\n      },\n      \"source\": \"n9\",\n      \"target\": \"n4\"\n    }\n  ]\n}\n"
+    "test/fixtures/run13/Model-SV-4.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model\"\n    },\n    {\n      \"id\": \"n10\",\n      \"ref\": \"Model::Responder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::CallSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::DispatchSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::MobileTerminal\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::ReceiveCallSignal\",\n      \"parent\": \"n2\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::RecordIncident\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n7\",\n      \"ref\": \"Model::RecommendUnit\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n8\",\n      \"ref\": \"Model::TransmitOrder\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n9\",\n      \"ref\": \"Model::ReportUnitStatus\",\n      \"parent\": \"n4\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"ref\": \"Model::fnCallData\",\n      \"source\": \"n5\",\n      \"target\": \"n6\"\n    },\n    {\n      \"id\": \"e2\",\n      \"ref\": \"Model::fnIncident\",\n      \"source\": \"n6\",\n      \"target\": \"n7\"\n    },\n    {\n      \"id\": \"e3\",\n      \"ref\": \"Model::fnOrder\",\n      \"source\": \"n7\",\n      \"target\": \"n8\"\n    },\n    {\n      \"id\": \"e4\",\n      \"ref\": \"Model::fnStatus\",\n      \"source\": \"n9\",\n      \"target\": \"n6\"\n    }\n  ]\n}\n"
    }
   },
   {
@@ -171715,356 +171355,248 @@
    },
    "ok": true,
    "result": {
-    "path": "test/fixtures/run13/Model-SV-4.sysmld",
+    "added": 2,
     "applied": "file",
-    "note": "Written to the diagram file (it is not open in an editor).",
-    "added": 7,
-    "notFound": [
-     "Nope::X"
-    ],
     "diagram": {
+     "edges": [
+      {
+       "behavior": {
+        "from": "ReceiveCallSignal",
+        "item": "EmergencyReport",
+        "to": "RecordIncident",
+        "type": "flow"
+       },
+       "element": {
+        "ends": [
+         "ReceiveCallSignal",
+         "RecordIncident"
+        ],
+        "kind": "flow",
+        "name": "fnCallData",
+        "qualifiedName": "Model::fnCallData",
+        "types": []
+       },
+       "id": "e1",
+       "resolved": true,
+       "source": "n5",
+       "target": "n6"
+      },
+      {
+       "behavior": {
+        "from": "RecordIncident",
+        "item": "IncidentRecord",
+        "to": "RecommendUnit",
+        "type": "flow"
+       },
+       "element": {
+        "ends": [
+         "RecordIncident",
+         "RecommendUnit"
+        ],
+        "kind": "flow",
+        "name": "fnIncident",
+        "qualifiedName": "Model::fnIncident",
+        "types": []
+       },
+       "id": "e2",
+       "resolved": true,
+       "source": "n6",
+       "target": "n7"
+      },
+      {
+       "behavior": {
+        "from": "RecommendUnit",
+        "item": "DispatchOrder",
+        "to": "TransmitOrder",
+        "type": "flow"
+       },
+       "element": {
+        "ends": [
+         "RecommendUnit",
+         "TransmitOrder"
+        ],
+        "kind": "flow",
+        "name": "fnOrder",
+        "qualifiedName": "Model::fnOrder",
+        "types": []
+       },
+       "id": "e3",
+       "resolved": true,
+       "source": "n7",
+       "target": "n8"
+      },
+      {
+       "behavior": {
+        "from": "ReportUnitStatus",
+        "item": "StatusUpdate",
+        "to": "RecordIncident",
+        "type": "flow"
+       },
+       "element": {
+        "ends": [
+         "ReportUnitStatus",
+         "RecordIncident"
+        ],
+        "kind": "flow",
+        "name": "fnStatus",
+        "qualifiedName": "Model::fnStatus",
+        "types": []
+       },
+       "id": "e4",
+       "resolved": true,
+       "source": "n9",
+       "target": "n6"
+      }
+     ],
      "kind": "general",
+     "nodes": [
+      {
+       "element": {
+        "kind": "package",
+        "name": "Model",
+        "qualifiedName": "Model",
+        "types": []
+       },
+       "id": "n1",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "part def",
+        "name": "CallSystem",
+        "qualifiedName": "Model::CallSystem",
+        "types": []
+       },
+       "id": "n2",
+       "parent": "n1",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "part def",
+        "name": "DispatchSystem",
+        "qualifiedName": "Model::DispatchSystem",
+        "types": []
+       },
+       "id": "n3",
+       "parent": "n1",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "part def",
+        "name": "MobileTerminal",
+        "qualifiedName": "Model::MobileTerminal",
+        "types": []
+       },
+       "id": "n4",
+       "parent": "n1",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "action def",
+        "name": "ReceiveCallSignal",
+        "qualifiedName": "Model::ReceiveCallSignal",
+        "types": []
+       },
+       "id": "n5",
+       "parent": "n2",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "action def",
+        "name": "RecordIncident",
+        "qualifiedName": "Model::RecordIncident",
+        "types": []
+       },
+       "id": "n6",
+       "parent": "n3",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "action def",
+        "name": "RecommendUnit",
+        "qualifiedName": "Model::RecommendUnit",
+        "types": []
+       },
+       "id": "n7",
+       "parent": "n3",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "action def",
+        "name": "TransmitOrder",
+        "qualifiedName": "Model::TransmitOrder",
+        "types": []
+       },
+       "id": "n8",
+       "parent": "n3",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "action def",
+        "name": "ReportUnitStatus",
+        "qualifiedName": "Model::ReportUnitStatus",
+        "types": []
+       },
+       "id": "n9",
+       "parent": "n4",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "part",
+        "name": "dispatcher",
+        "qualifiedName": "Model::Psap::dispatcher",
+        "types": [
+         "Dispatcher"
+        ]
+       },
+       "id": "n10",
+       "parent": "n1",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "action",
+        "name": "select",
+        "qualifiedName": "Model::HandleEmergency::select",
+        "types": [
+         "SelectResponder"
+        ]
+       },
+       "id": "n11",
+       "parent": "n1",
+       "resolved": true
+      }
+     ],
      "root": "Model",
      "sources": [
       "model.sysml",
       "test/fixtures/run13/model.sysml"
      ],
-     "nodes": [
-      {
-       "id": "n1",
-       "element": {
-        "kind": "package",
-        "types": [],
-        "name": "Model",
-        "qualifiedName": "Model"
-       },
-       "resolved": true
-      },
-      {
-       "id": "n2",
-       "element": {
-        "kind": "part def",
-        "types": [],
-        "name": "CallSystem",
-        "qualifiedName": "Model::CallSystem"
-       },
-       "resolved": true,
-       "parent": "n1"
-      },
-      {
-       "id": "n3",
-       "element": {
-        "kind": "part def",
-        "types": [],
-        "name": "DispatchSystem",
-        "qualifiedName": "Model::DispatchSystem"
-       },
-       "resolved": true,
-       "parent": "n1"
-      },
-      {
-       "id": "n4",
-       "element": {
-        "kind": "part def",
-        "types": [],
-        "name": "MobileTerminal",
-        "qualifiedName": "Model::MobileTerminal"
-       },
-       "resolved": true,
-       "parent": "n1"
-      },
-      {
-       "id": "n5",
-       "element": {
-        "kind": "action def",
-        "types": [],
-        "name": "ReceiveCallSignal",
-        "qualifiedName": "Model::ReceiveCallSignal"
-       },
-       "resolved": true,
-       "parent": "n2"
-      },
-      {
-       "id": "n6",
-       "element": {
-        "kind": "action def",
-        "types": [],
-        "name": "RecordIncident",
-        "qualifiedName": "Model::RecordIncident"
-       },
-       "resolved": true,
-       "parent": "n3"
-      },
-      {
-       "id": "n7",
-       "element": {
-        "kind": "action def",
-        "types": [],
-        "name": "RecommendUnit",
-        "qualifiedName": "Model::RecommendUnit"
-       },
-       "resolved": true,
-       "parent": "n3"
-      },
-      {
-       "id": "n8",
-       "element": {
-        "kind": "action def",
-        "types": [],
-        "name": "TransmitOrder",
-        "qualifiedName": "Model::TransmitOrder"
-       },
-       "resolved": true,
-       "parent": "n3"
-      },
-      {
-       "id": "n9",
-       "element": {
-        "kind": "action def",
-        "types": [],
-        "name": "ReportUnitStatus",
-        "qualifiedName": "Model::ReportUnitStatus"
-       },
-       "resolved": true,
-       "parent": "n4"
-      },
-      {
-       "id": "n10",
-       "element": {
-        "kind": "part",
-        "types": [
-         "Dispatcher"
-        ],
-        "name": "dispatcher",
-        "qualifiedName": "Model::Psap::dispatcher"
-       },
-       "resolved": true,
-       "parent": "n1"
-      },
-      {
-       "id": "n11",
-       "element": {
-        "kind": "action",
-        "types": [
-         "SelectResponder"
-        ],
-        "name": "select",
-        "qualifiedName": "Model::HandleEmergency::select"
-       },
-       "resolved": true,
-       "parent": "n1"
-      }
-     ],
-     "edges": [
-      {
-       "id": "e1",
-       "element": {
-        "kind": "flow",
-        "types": [],
-        "name": "fnCallData",
-        "qualifiedName": "Model::fnCallData",
-        "ends": [
-         "ReceiveCallSignal",
-         "RecordIncident"
-        ]
-       },
-       "resolved": true,
-       "source": "n5",
-       "target": "n6",
-       "behavior": {
-        "type": "flow",
-        "item": "EmergencyReport",
-        "from": "ReceiveCallSignal",
-        "to": "RecordIncident"
-       }
-      },
-      {
-       "id": "e2",
-       "element": {
-        "kind": "flow",
-        "types": [],
-        "name": "fnIncident",
-        "qualifiedName": "Model::fnIncident",
-        "ends": [
-         "RecordIncident",
-         "RecommendUnit"
-        ]
-       },
-       "resolved": true,
-       "source": "n6",
-       "target": "n7",
-       "behavior": {
-        "type": "flow",
-        "item": "IncidentRecord",
-        "from": "RecordIncident",
-        "to": "RecommendUnit"
-       }
-      },
-      {
-       "id": "e3",
-       "element": {
-        "kind": "flow",
-        "types": [],
-        "name": "fnOrder",
-        "qualifiedName": "Model::fnOrder",
-        "ends": [
-         "RecommendUnit",
-         "TransmitOrder"
-        ]
-       },
-       "resolved": true,
-       "source": "n7",
-       "target": "n8",
-       "behavior": {
-        "type": "flow",
-        "item": "DispatchOrder",
-        "from": "RecommendUnit",
-        "to": "TransmitOrder"
-       }
-      },
-      {
-       "id": "e4",
-       "element": {
-        "kind": "flow",
-        "types": [],
-        "name": "fnStatus",
-        "qualifiedName": "Model::fnStatus",
-        "ends": [
-         "ReportUnitStatus",
-         "RecordIncident"
-        ]
-       },
-       "resolved": true,
-       "source": "n9",
-       "target": "n6",
-       "behavior": {
-        "type": "flow",
-        "item": "StatusUpdate",
-        "from": "ReportUnitStatus",
-        "to": "RecordIncident"
-       }
-      },
-      {
-       "id": "e5",
-       "element": {
-        "kind": "allocation",
-        "types": [],
-        "ends": [
-         "ReceiveCallSignal",
-         "CallSystem"
-        ],
-        "locator": {
-         "owner": "Model",
-         "kind": "allocation",
-         "ends": [
-          "ReceiveCallSignal",
-          "CallSystem"
-         ]
-        },
-        "fingerprint": "a74021f4fc5c"
-       },
-       "resolved": true,
-       "source": "n5",
-       "target": "n2"
-      },
-      {
-       "id": "e6",
-       "element": {
-        "kind": "allocation",
-        "types": [],
-        "ends": [
-         "RecordIncident",
-         "DispatchSystem"
-        ],
-        "locator": {
-         "owner": "Model",
-         "kind": "allocation",
-         "ends": [
-          "RecordIncident",
-          "DispatchSystem"
-         ]
-        },
-        "fingerprint": "66aa9a2f62a4"
-       },
-       "resolved": true,
-       "source": "n6",
-       "target": "n3"
-      },
-      {
-       "id": "e7",
-       "element": {
-        "kind": "allocation",
-        "types": [],
-        "ends": [
-         "RecommendUnit",
-         "DispatchSystem"
-        ],
-        "locator": {
-         "owner": "Model",
-         "kind": "allocation",
-         "ends": [
-          "RecommendUnit",
-          "DispatchSystem"
-         ]
-        },
-        "fingerprint": "92fd395cdf3c"
-       },
-       "resolved": true,
-       "source": "n7",
-       "target": "n3"
-      },
-      {
-       "id": "e8",
-       "element": {
-        "kind": "allocation",
-        "types": [],
-        "ends": [
-         "TransmitOrder",
-         "DispatchSystem"
-        ],
-        "locator": {
-         "owner": "Model",
-         "kind": "allocation",
-         "ends": [
-          "TransmitOrder",
-          "DispatchSystem"
-         ]
-        },
-        "fingerprint": "8540b32dd1b7"
-       },
-       "resolved": true,
-       "source": "n8",
-       "target": "n3"
-      },
-      {
-       "id": "e9",
-       "element": {
-        "kind": "allocation",
-        "types": [],
-        "ends": [
-         "ReportUnitStatus",
-         "MobileTerminal"
-        ],
-        "locator": {
-         "owner": "Model",
-         "kind": "allocation",
-         "ends": [
-          "ReportUnitStatus",
-          "MobileTerminal"
-         ]
-        },
-        "fingerprint": "b0e23e76eb0f"
-       },
-       "resolved": true,
-       "source": "n9",
-       "target": "n4"
-      }
-     ],
      "unresolved": []
-    }
+    },
+    "linesLeftOut": {
+     "byKind": {
+      "allocation": 5
+     },
+     "count": 5,
+     "toAdd": "Pass `lines` with the kinds to draw them among all shown nodes (for example [\"dependency\"]), or name the relationship in `elements`."
+    },
+    "notFound": [
+     "Nope::X"
+    ],
+    "note": "Written to the diagram file (it is not open in an editor).",
+    "path": "test/fixtures/run13/Model-SV-4.sysmld"
    },
    "texts": {
-    "test/fixtures/run13/Model-SV-4.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model\"\n    },\n    {\n      \"id\": \"n10\",\n      \"ref\": \"Model::Psap::dispatcher\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n11\",\n      \"ref\": \"Model::HandleEmergency::select\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::CallSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::DispatchSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::MobileTerminal\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::ReceiveCallSignal\",\n      \"parent\": \"n2\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::RecordIncident\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n7\",\n      \"ref\": \"Model::RecommendUnit\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n8\",\n      \"ref\": \"Model::TransmitOrder\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n9\",\n      \"ref\": \"Model::ReportUnitStatus\",\n      \"parent\": \"n4\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"ref\": \"Model::fnCallData\",\n      \"source\": \"n5\",\n      \"target\": \"n6\"\n    },\n    {\n      \"id\": \"e2\",\n      \"ref\": \"Model::fnIncident\",\n      \"source\": \"n6\",\n      \"target\": \"n7\"\n    },\n    {\n      \"id\": \"e3\",\n      \"ref\": \"Model::fnOrder\",\n      \"source\": \"n7\",\n      \"target\": \"n8\"\n    },\n    {\n      \"id\": \"e4\",\n      \"ref\": \"Model::fnStatus\",\n      \"source\": \"n9\",\n      \"target\": \"n6\"\n    },\n    {\n      \"id\": \"e5\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReceiveCallSignal\",\n          \"CallSystem\"\n        ]\n      },\n      \"source\": \"n5\",\n      \"target\": \"n2\"\n    },\n    {\n      \"id\": \"e6\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecordIncident\",\n          \"DispatchSystem\"\n        ]\n      },\n      \"source\": \"n6\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e7\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"RecommendUnit\",\n          \"DispatchSystem\"\n        ]\n      },\n      \"source\": \"n7\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e8\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"TransmitOrder\",\n          \"DispatchSystem\"\n        ]\n      },\n      \"source\": \"n8\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e9\",\n      \"locator\": {\n        \"owner\": \"Model\",\n        \"kind\": \"allocation\",\n        \"ends\": [\n          \"ReportUnitStatus\",\n          \"MobileTerminal\"\n        ]\n      },\n      \"source\": \"n9\",\n      \"target\": \"n4\"\n    }\n  ]\n}\n"
+    "test/fixtures/run13/Model-SV-4.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model\",\n  \"sources\": [\n    \"model.sysml\",\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model\"\n    },\n    {\n      \"id\": \"n10\",\n      \"ref\": \"Model::Psap::dispatcher\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n11\",\n      \"ref\": \"Model::HandleEmergency::select\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::CallSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::DispatchSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::MobileTerminal\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::ReceiveCallSignal\",\n      \"parent\": \"n2\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::RecordIncident\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n7\",\n      \"ref\": \"Model::RecommendUnit\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n8\",\n      \"ref\": \"Model::TransmitOrder\",\n      \"parent\": \"n3\"\n    },\n    {\n      \"id\": \"n9\",\n      \"ref\": \"Model::ReportUnitStatus\",\n      \"parent\": \"n4\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"ref\": \"Model::fnCallData\",\n      \"source\": \"n5\",\n      \"target\": \"n6\"\n    },\n    {\n      \"id\": \"e2\",\n      \"ref\": \"Model::fnIncident\",\n      \"source\": \"n6\",\n      \"target\": \"n7\"\n    },\n    {\n      \"id\": \"e3\",\n      \"ref\": \"Model::fnOrder\",\n      \"source\": \"n7\",\n      \"target\": \"n8\"\n    },\n    {\n      \"id\": \"e4\",\n      \"ref\": \"Model::fnStatus\",\n      \"source\": \"n9\",\n      \"target\": \"n6\"\n    }\n  ]\n}\n"
    }
   },
   {
@@ -216329,20 +215861,20 @@
    },
    "ok": true,
    "result": {
-    "path": "test/fixtures/workspace-basic/requirements.sysmld",
-    "applied": "file",
-    "note": "Written to the diagram file (it is not open in an editor).",
     "added": 3,
+    "applied": "file",
     "diagram": {
-     "kind": "requirements",
-     "root": "Design",
-     "nodeCount": 9,
      "edgeCount": 4,
+     "kind": "requirements",
+     "nodeCount": 9,
+     "root": "Design",
      "summary": "Pass `full: true` or call sysml_read_diagram for every node and edge."
-    }
+    },
+    "note": "Written to the diagram file (it is not open in an editor).",
+    "path": "test/fixtures/workspace-basic/requirements.sysmld"
    },
    "texts": {
-    "test/fixtures/workspace-basic/requirements.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"requirements\",\n  \"root\": \"Design\",\n  \"sources\": [\n    \"requirements.sysml\",\n    \"test/fixtures/workspace-basic/interaction.sysml\",\n    \"test/fixtures/workspace-basic/ports.sysml\",\n    \"test/fixtures/workspace-basic/states.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Design\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Design::vehicle\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Requirements::VehicleMass\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Requirements::EngineMass\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Design::MassTest\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Design::vehicle::engine\",\n      \"parent\": \"n2\"\n    },\n    {\n      \"id\": \"n7\",\n      \"ref\": \"Ports::Drivetrain::motor\"\n    },\n    {\n      \"id\": \"n8\",\n      \"ref\": \"Lamp::TurnOff\"\n    },\n    {\n      \"id\": \"n9\",\n      \"ref\": \"Ordering::OrderInteraction::warehouse\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"locator\": {\n        \"owner\": \"Design\",\n        \"kind\": \"satisfy\",\n        \"ends\": [\n          \"VehicleMass\",\n          \"vehicle\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e2\",\n      \"locator\": {\n        \"owner\": \"Design\",\n        \"kind\": \"satisfy\",\n        \"ends\": [\n          \"EngineMass\",\n          \"vehicle.engine\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e3\",\n      \"locator\": {\n        \"owner\": \"Design\",\n        \"kind\": \"connection\",\n        \"ends\": []\n      },\n      \"source\": \"n4\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e4\",\n      \"locator\": {\n        \"owner\": \"Design::MassTest\",\n        \"kind\": \"verify\",\n        \"ends\": [\n          \"VehicleMass\"\n        ]\n      },\n      \"source\": \"n5\",\n      \"target\": \"n3\"\n    }\n  ]\n}\n"
+    "test/fixtures/workspace-basic/requirements.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"requirements\",\n  \"root\": \"Design\",\n  \"sources\": [\n    \"requirements.sysml\",\n    \"test/fixtures/workspace-basic/interaction.sysml\",\n    \"test/fixtures/workspace-basic/ports.sysml\",\n    \"test/fixtures/workspace-basic/states.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Design\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Design::vehicle\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Requirements::VehicleMass\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Requirements::EngineMass\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Design::MassTest\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Design::vehicle::engine\",\n      \"parent\": \"n2\"\n    },\n    {\n      \"id\": \"n7\",\n      \"ref\": \"Lamp::TurnOff\"\n    },\n    {\n      \"id\": \"n8\",\n      \"ref\": \"Ports::Drivetrain::motor\"\n    },\n    {\n      \"id\": \"n9\",\n      \"ref\": \"Ordering::OrderInteraction::warehouse\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"locator\": {\n        \"owner\": \"Design\",\n        \"kind\": \"satisfy\",\n        \"ends\": [\n          \"VehicleMass\",\n          \"vehicle\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e2\",\n      \"locator\": {\n        \"owner\": \"Design\",\n        \"kind\": \"satisfy\",\n        \"ends\": [\n          \"EngineMass\",\n          \"vehicle.engine\"\n        ]\n      },\n      \"source\": \"n6\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e3\",\n      \"locator\": {\n        \"owner\": \"Design\",\n        \"kind\": \"connection\",\n        \"ends\": []\n      },\n      \"source\": \"n4\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e4\",\n      \"locator\": {\n        \"owner\": \"Design::MassTest\",\n        \"kind\": \"verify\",\n        \"ends\": [\n          \"VehicleMass\"\n        ]\n      },\n      \"source\": \"n5\",\n      \"target\": \"n3\"\n    }\n  ]\n}\n"
    }
   },
   {
@@ -216359,202 +215891,202 @@
    },
    "ok": true,
    "result": {
-    "path": "test/fixtures/workspace-basic/requirements.sysmld",
-    "applied": "file",
-    "note": "Written to the diagram file (it is not open in an editor).",
     "added": 2,
-    "notFound": [
-     "Nope::X"
-    ],
+    "applied": "file",
     "diagram": {
+     "edges": [
+      {
+       "element": {
+        "ends": [
+         "VehicleMass",
+         "vehicle"
+        ],
+        "fingerprint": "5a98f39a9e61",
+        "kind": "satisfy",
+        "locator": {
+         "ends": [
+          "VehicleMass",
+          "vehicle"
+         ],
+         "kind": "satisfy",
+         "owner": "Design"
+        },
+        "types": []
+       },
+       "id": "e1",
+       "resolved": true,
+       "source": "n2",
+       "target": "n3"
+      },
+      {
+       "element": {
+        "ends": [
+         "EngineMass",
+         "vehicle.engine"
+        ],
+        "fingerprint": "615758957c3b",
+        "kind": "satisfy",
+        "locator": {
+         "ends": [
+          "EngineMass",
+          "vehicle.engine"
+         ],
+         "kind": "satisfy",
+         "owner": "Design"
+        },
+        "types": []
+       },
+       "id": "e2",
+       "resolved": true,
+       "source": "n6",
+       "target": "n4"
+      },
+      {
+       "element": {
+        "fingerprint": "cfe1bfe10ae4",
+        "kind": "connection",
+        "locator": {
+         "ends": [],
+         "kind": "connection",
+         "owner": "Design"
+        },
+        "types": []
+       },
+       "id": "e3",
+       "resolved": true,
+       "source": "n4",
+       "target": "n3"
+      },
+      {
+       "element": {
+        "ends": [
+         "VehicleMass"
+        ],
+        "fingerprint": "73522e257423",
+        "kind": "verify",
+        "locator": {
+         "ends": [
+          "VehicleMass"
+         ],
+         "kind": "verify",
+         "owner": "Design::MassTest"
+        },
+        "types": []
+       },
+       "id": "e4",
+       "resolved": true,
+       "source": "n5",
+       "target": "n3"
+      }
+     ],
      "kind": "requirements",
+     "nodes": [
+      {
+       "element": {
+        "kind": "package",
+        "name": "Design",
+        "qualifiedName": "Design",
+        "types": []
+       },
+       "id": "n1",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "part",
+        "name": "vehicle",
+        "qualifiedName": "Design::vehicle",
+        "types": [
+         "Vehicle"
+        ]
+       },
+       "id": "n2",
+       "parent": "n1",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "requirement def",
+        "name": "VehicleMass",
+        "qualifiedName": "Requirements::VehicleMass",
+        "types": []
+       },
+       "id": "n3",
+       "parent": "n1",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "requirement def",
+        "name": "EngineMass",
+        "qualifiedName": "Requirements::EngineMass",
+        "types": []
+       },
+       "id": "n4",
+       "parent": "n1",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "verification def",
+        "name": "MassTest",
+        "qualifiedName": "Design::MassTest",
+        "types": []
+       },
+       "id": "n5",
+       "parent": "n1",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "part",
+        "name": "engine",
+        "qualifiedName": "Design::vehicle::engine",
+        "types": [
+         "Engine"
+        ]
+       },
+       "id": "n6",
+       "parent": "n2",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "part def",
+        "name": "Engine",
+        "qualifiedName": "Vehicle::Engine",
+        "types": []
+       },
+       "id": "n7",
+       "resolved": true
+      },
+      {
+       "element": {
+        "kind": "item def",
+        "name": "Order",
+        "qualifiedName": "Ordering::Order",
+        "types": []
+       },
+       "id": "n8",
+       "resolved": true
+      }
+     ],
      "root": "Design",
      "sources": [
       "requirements.sysml",
       "test/fixtures/workspace-basic/interaction.sysml",
       "test/fixtures/workspace-basic/vehicle.sysml"
      ],
-     "nodes": [
-      {
-       "id": "n1",
-       "element": {
-        "kind": "package",
-        "types": [],
-        "name": "Design",
-        "qualifiedName": "Design"
-       },
-       "resolved": true
-      },
-      {
-       "id": "n2",
-       "element": {
-        "kind": "part",
-        "types": [
-         "Vehicle"
-        ],
-        "name": "vehicle",
-        "qualifiedName": "Design::vehicle"
-       },
-       "resolved": true,
-       "parent": "n1"
-      },
-      {
-       "id": "n3",
-       "element": {
-        "kind": "requirement def",
-        "types": [],
-        "name": "VehicleMass",
-        "qualifiedName": "Requirements::VehicleMass"
-       },
-       "resolved": true,
-       "parent": "n1"
-      },
-      {
-       "id": "n4",
-       "element": {
-        "kind": "requirement def",
-        "types": [],
-        "name": "EngineMass",
-        "qualifiedName": "Requirements::EngineMass"
-       },
-       "resolved": true,
-       "parent": "n1"
-      },
-      {
-       "id": "n5",
-       "element": {
-        "kind": "verification def",
-        "types": [],
-        "name": "MassTest",
-        "qualifiedName": "Design::MassTest"
-       },
-       "resolved": true,
-       "parent": "n1"
-      },
-      {
-       "id": "n6",
-       "element": {
-        "kind": "part",
-        "types": [
-         "Engine"
-        ],
-        "name": "engine",
-        "qualifiedName": "Design::vehicle::engine"
-       },
-       "resolved": true,
-       "parent": "n2"
-      },
-      {
-       "id": "n7",
-       "element": {
-        "kind": "part def",
-        "types": [],
-        "name": "Engine",
-        "qualifiedName": "Vehicle::Engine"
-       },
-       "resolved": true
-      },
-      {
-       "id": "n8",
-       "element": {
-        "kind": "item def",
-        "types": [],
-        "name": "Order",
-        "qualifiedName": "Ordering::Order"
-       },
-       "resolved": true
-      }
-     ],
-     "edges": [
-      {
-       "id": "e1",
-       "element": {
-        "kind": "satisfy",
-        "types": [],
-        "ends": [
-         "VehicleMass",
-         "vehicle"
-        ],
-        "locator": {
-         "owner": "Design",
-         "kind": "satisfy",
-         "ends": [
-          "VehicleMass",
-          "vehicle"
-         ]
-        },
-        "fingerprint": "5a98f39a9e61"
-       },
-       "resolved": true,
-       "source": "n2",
-       "target": "n3"
-      },
-      {
-       "id": "e2",
-       "element": {
-        "kind": "satisfy",
-        "types": [],
-        "ends": [
-         "EngineMass",
-         "vehicle.engine"
-        ],
-        "locator": {
-         "owner": "Design",
-         "kind": "satisfy",
-         "ends": [
-          "EngineMass",
-          "vehicle.engine"
-         ]
-        },
-        "fingerprint": "615758957c3b"
-       },
-       "resolved": true,
-       "source": "n2",
-       "target": "n4"
-      },
-      {
-       "id": "e3",
-       "element": {
-        "kind": "connection",
-        "types": [],
-        "locator": {
-         "owner": "Design",
-         "kind": "connection",
-         "ends": []
-        },
-        "fingerprint": "cfe1bfe10ae4"
-       },
-       "resolved": true,
-       "source": "n4",
-       "target": "n3"
-      },
-      {
-       "id": "e4",
-       "element": {
-        "kind": "verify",
-        "types": [],
-        "ends": [
-         "VehicleMass"
-        ],
-        "locator": {
-         "owner": "Design::MassTest",
-         "kind": "verify",
-         "ends": [
-          "VehicleMass"
-         ]
-        },
-        "fingerprint": "73522e257423"
-       },
-       "resolved": true,
-       "source": "n5",
-       "target": "n3"
-      }
-     ],
      "unresolved": []
-    }
+    },
+    "notFound": [
+     "Nope::X"
+    ],
+    "note": "Written to the diagram file (it is not open in an editor).",
+    "path": "test/fixtures/workspace-basic/requirements.sysmld"
    },
    "texts": {
-    "test/fixtures/workspace-basic/requirements.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"requirements\",\n  \"root\": \"Design\",\n  \"sources\": [\n    \"requirements.sysml\",\n    \"test/fixtures/workspace-basic/interaction.sysml\",\n    \"test/fixtures/workspace-basic/vehicle.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Design\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Design::vehicle\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Requirements::VehicleMass\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Requirements::EngineMass\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Design::MassTest\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Design::vehicle::engine\",\n      \"parent\": \"n2\"\n    },\n    {\n      \"id\": \"n7\",\n      \"ref\": \"Vehicle::Engine\"\n    },\n    {\n      \"id\": \"n8\",\n      \"ref\": \"Ordering::Order\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"locator\": {\n        \"owner\": \"Design\",\n        \"kind\": \"satisfy\",\n        \"ends\": [\n          \"VehicleMass\",\n          \"vehicle\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e2\",\n      \"locator\": {\n        \"owner\": \"Design\",\n        \"kind\": \"satisfy\",\n        \"ends\": [\n          \"EngineMass\",\n          \"vehicle.engine\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e3\",\n      \"locator\": {\n        \"owner\": \"Design\",\n        \"kind\": \"connection\",\n        \"ends\": []\n      },\n      \"source\": \"n4\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e4\",\n      \"locator\": {\n        \"owner\": \"Design::MassTest\",\n        \"kind\": \"verify\",\n        \"ends\": [\n          \"VehicleMass\"\n        ]\n      },\n      \"source\": \"n5\",\n      \"target\": \"n3\"\n    }\n  ]\n}\n"
+    "test/fixtures/workspace-basic/requirements.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"requirements\",\n  \"root\": \"Design\",\n  \"sources\": [\n    \"requirements.sysml\",\n    \"test/fixtures/workspace-basic/interaction.sysml\",\n    \"test/fixtures/workspace-basic/vehicle.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Design\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Design::vehicle\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Requirements::VehicleMass\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Requirements::EngineMass\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Design::MassTest\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Design::vehicle::engine\",\n      \"parent\": \"n2\"\n    },\n    {\n      \"id\": \"n7\",\n      \"ref\": \"Vehicle::Engine\"\n    },\n    {\n      \"id\": \"n8\",\n      \"ref\": \"Ordering::Order\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"locator\": {\n        \"owner\": \"Design\",\n        \"kind\": \"satisfy\",\n        \"ends\": [\n          \"VehicleMass\",\n          \"vehicle\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e2\",\n      \"locator\": {\n        \"owner\": \"Design\",\n        \"kind\": \"satisfy\",\n        \"ends\": [\n          \"EngineMass\",\n          \"vehicle.engine\"\n        ]\n      },\n      \"source\": \"n6\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e3\",\n      \"locator\": {\n        \"owner\": \"Design\",\n        \"kind\": \"connection\",\n        \"ends\": []\n      },\n      \"source\": \"n4\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e4\",\n      \"locator\": {\n        \"owner\": \"Design::MassTest\",\n        \"kind\": \"verify\",\n        \"ends\": [\n          \"VehicleMass\"\n        ]\n      },\n      \"source\": \"n5\",\n      \"target\": \"n3\"\n    }\n  ]\n}\n"
    }
   },
   {

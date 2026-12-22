@@ -9,6 +9,7 @@ import type { DiagramDocument, DiagramEdge, DiagramKind, DiagramNode } from "../
 import { endElement, relationOf } from "./relations.js";
 import { makeSourceMapper, ownedCandidates, resolveReference, referenceFor, resolveDiagram, type Resolution, type ResolveOptions, type SourceMapper } from "./resolve.js";
 import { referenceKey } from "../shared/reference-key.js";
+import { buildViewModel, edgeStyleOf } from "./view-model.js";
 
 export interface CreateOptions {
   /** Restrict the members shown to these qualified names (the root is always shown). */
@@ -191,7 +192,7 @@ export function createDiagram(index: ModelReader, rootOrName: string | Element, 
   if (allow) {
     // Named elements deeper than the root's direct members (or typed members of a part) stand in the node of their owner (#857).
     const deeper = [...allow].map((q) => index.findByQualifiedName(q)[0]).filter((e): e is Element => !!e && e !== root && !members.includes(e) && !isRelationship(e) && !isLibraryUri(e.uri));
-    if (deeper.length) doc = addElements(doc, index, deeper, { sourceOf, nest: true }).doc;
+    if (deeper.length) doc = addElements(doc, index, deeper, { sourceOf, nest: true, lines: "all" }).doc;
   }
   if (kind === "requirements") {
     // Requirements the root's relationships refer to, wherever they are declared.
@@ -355,8 +356,49 @@ function portOwnerNode(out: AddedElements, index: ModelReader, owner: Element | 
   return r.id;
 }
 
+/**
+ * Which lines `addElements` draws around what it adds (#918): `"all"` every relationship whose ends are drawn (creating a diagram);
+ * otherwise a line between a new node and a shown node, of a kind the view shows already or draws as its main lines, and nothing between two nodes
+ * that were there before. `extra` names kinds drawn among all shown nodes as well. The same rule as `Lines` in `crates/sysml-core/src/tools/diagram_model.rs`.
+ */
+export type AddLines = "all" | { extra?: readonly string[] };
+
+/** The kinds of line a view draws when an element is added to it, besides those it shows already. */
+export function mainLines(kind: DiagramKind): readonly string[] {
+  switch (kind) {
+    case "actionFlow": return ["succession", "flow"];
+    case "stateTransition": return ["transition"];
+    case "sequence": return ["message"];
+    case "requirements": return ["satisfy", "verify", "derivation"];
+    case "interconnection": return ["connection", "interface", "binding", "flow"];
+    default: return ["allocation", "connection", "interface", "binding", "flow", "succession", "satisfy", "verify", "derivation"];
+  }
+}
+
+interface LinePolicy { allowed: Set<string>; extra: Set<string>; before: Set<string> }
+
+function linePolicy(doc: DiagramDocument, index: ModelReader, extra: readonly string[], opts: ResolveOptions): LinePolicy {
+  const vm = buildViewModel(doc, resolveDiagram(doc, index, opts), index);
+  return {
+    allowed: new Set([...mainLines(doc.kind), ...vm.edges.map((e) => e.style), ...extra]),
+    extra: new Set(extra),
+    before: new Set(doc.nodes.map((n) => n.id)),
+  };
+}
+
+const wantsLine = (p: LinePolicy, style: string, from: string, to: string): boolean => p.extra.has(style) || (p.allowed.has(style) && (!p.before.has(from) || !p.before.has(to)));
+
+/** The answer's account of the lines an add left out. */
+export function leftOutAnswer(byKind: Readonly<Record<string, number>>): { count: number; byKind: Record<string, number>; toAdd: string } {
+  return { count: Object.values(byKind).reduce((a, b) => a + b, 0), byKind: { ...byKind }, toAdd: "Pass `lines` with the kinds to draw them among all shown nodes (for example [\"dependency\"]), or name the relationship in `elements`." };
+}
+
 export interface AddedElements {
   doc: DiagramDocument;
+  /** The lines drawn of its own accord, as `style source -> target` (#918). */
+  drawn?: string[];
+  /** Lines whose ends are both drawn that were not drawn, counted by kind (#918). */
+  leftOut?: Record<string, number>;
   /** Node id for each element that is now on the diagram (added or already there). */
   ids: string[];
   /** Ids of nodes and edges that were new. */
@@ -370,8 +412,10 @@ export interface AddedElements {
  * With `nest` (the agent tools and `createDiagram`, as in the Rust core) a node goes inside its nearest shown owner on
  * the free views too, and a port on its owner, which is added when it is not shown (#826, #889).
  */
-export function addElements(doc: DiagramDocument, index: ModelReader, elements: readonly Element[], opts: ResolveOptions & { at?: { x: number; y: number }; nest?: boolean } = {}): AddedElements {
-  const out: AddedElements = { doc, ids: [], added: [] };
+export function addElements(doc: DiagramDocument, index: ModelReader, elements: readonly Element[], opts: ResolveOptions & { at?: { x: number; y: number }; nest?: boolean; lines?: AddLines } = {}): AddedElements {
+  const out: AddedElements = { doc, ids: [], added: [], drawn: [], leftOut: {} };
+  const policy = opts.lines === "all" ? undefined : linePolicy(doc, index, opts.lines?.extra ?? [], opts);
+  const counted = new Set<Element>();
   // Owners before what they own, so a nested element lands inside its owner's node whatever the order given; lines last (#826).
   const rank = (e: Element): number => (relationOf(e, index) ? Infinity : ancestors(e).length);
   const ordered = opts.nest ? elements.map((e) => [rank(e), e] as const).sort(([a], [b]) => (a === b ? 0 : a - b)).map(([, e]) => e) : elements;
@@ -415,12 +459,31 @@ export function addElements(doc: DiagramDocument, index: ModelReader, elements: 
     const rootEl = resolveReference({ ref: out.doc.root }, out.doc, index, opts);
     const parentEl = parent !== undefined ? res0.get(parent) : undefined;
     const owners = [...new Set([element, element.owner, parentEl, rootEl, ...(opts.nest ? ancestors(element) : [])].filter((o): o is Element => !!o))];
+    const res1 = policy ? resolveDiagram(out.doc, index, opts) : undefined;
     for (const owner of owners) {
       for (const cand of ownedCandidates(owner, index)) {
-        if (!relationOf(cand, index)) continue;
-        const e = addElement(out.doc, index, cand, undefined, opts);
+        const rel = relationOf(cand, index);
+        if (!rel) continue;
+        let label: string | undefined;
+        if (policy && res1) {
+          const o = { ...opts, resolution: res1 };
+          const from = endNode(out.doc, index, rel.source, o), to = endNode(out.doc, index, rel.target, o);
+          if (!from || !to) continue;
+          const ref = referenceFor(cand, index);
+          const key = ref ? referenceKey(ref) : undefined;
+          if (key === undefined || ![...out.doc.nodes, ...out.doc.edges].some((i) => referenceKey(i) === key)) {
+            const style = rel.kind === "derivation" ? "derivation" : edgeStyleOf(cand.kind);
+            if (!wantsLine(policy, style, from, to)) {
+              if (from !== to && !counted.has(cand)) { counted.add(cand); out.leftOut![style] = (out.leftOut![style] ?? 0) + 1; }
+              continue;
+            }
+            const name = (id: string) => res1.get(id)?.qualifiedName ?? id;
+            label = `${style} ${name(from)} -> ${name(to)}`;
+          }
+        }
+        const e = addElement(out.doc, index, cand, undefined, policy && res1 ? { ...opts, resolution: res1 } : opts);
         out.doc = e.doc;
-        if (e.added && e.id) out.added.push(e.id);
+        if (e.added && e.id) { out.added.push(e.id); if (label) out.drawn!.push(label); }
       }
     }
   }

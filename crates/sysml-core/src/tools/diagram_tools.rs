@@ -2071,17 +2071,33 @@ fn add(ctx: &ToolContext, a: &Value) -> Handled {
     }
     let r = crate::resolve::Resolver::new(&p.ws);
     let added = std::cell::Cell::new(0usize);
+    let drawn = std::cell::RefCell::new(Vec::<String>::new());
+    let left_out = std::cell::RefCell::new(std::collections::BTreeMap::<String, usize>::new());
+    let lines = super::diagram_model::Lines::Added {
+        extra: strs(&a["lines"]),
+    };
     edit(
         ctx,
         &path,
         "Add to Diagram",
         |f, doc| {
-            let res = super::diagram_model::add_elements(ctx, &r, &f.uri, doc, &els)?;
+            let res = super::diagram_model::add_elements(ctx, &r, &f.uri, doc, &els, &lines)?;
             added.set(res.added.len());
+            *drawn.borrow_mut() = res.drawn;
+            *left_out.borrow_mut() = res.left_out;
             Ok((!res.added.is_empty()).then_some(res.doc))
         },
         |_| {
             let mut v = vec![("added", json!(added.get()))];
+            if !drawn.borrow().is_empty() {
+                v.push(("linesDrawn", json!(*drawn.borrow())));
+            }
+            if !left_out.borrow().is_empty() {
+                v.push((
+                    "linesLeftOut",
+                    super::diagram_model::left_out_answer(&left_out.borrow()),
+                ));
+            }
             if added.get() == 0 {
                 v.push(("alreadyShownOrNotPlaceable", json!(true)));
             }
