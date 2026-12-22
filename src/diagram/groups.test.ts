@@ -138,7 +138,7 @@ describe("the commands", () => {
     expect(groupName(changes[0]!.groups![0]!)).toBe("Group 1");
   });
   test("a sequence diagram and one with swimlanes say why there are no groups", async () => {
-    for (const d of [{ ...doc(), kind: "sequence" as const }, doc(undefined, { swimlanes: true })]) {
+    for (const d of [{ ...doc(), kind: "sequence" as const }, { ...doc(undefined, { swimlanes: true }), kind: "actionFlow" as const }]) {
       const { h, changes, notes } = host(d, ["n1", "n2"], []);
       await groupCommand(h, "groupLayout");
       expect(changes).toEqual([]);

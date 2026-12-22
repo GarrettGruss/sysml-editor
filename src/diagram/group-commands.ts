@@ -40,7 +40,7 @@ export async function groupCommand(h: GroupHost, command: NodeCommand, arg?: Gro
     h.apply({ label, groups: r.groups.length ? r.groups : null, ...(select ? { select } : {}) });
   };
   const live = (): readonly DiagramGroup[] => (h.now() ?? cur).groups ?? [];
-  if (command !== "setLayoutStrategy" && (cur.kind === "sequence" || cur.style?.swimlanes === true)) { h.ui.notify(cur.kind === "sequence" ? "A sequence diagram has no layout groups." : "Layout groups are not used while swimlanes are drawn: hide the swimlanes first."); return; }
+  if (command !== "setLayoutStrategy" && (cur.kind === "sequence" || (cur.kind === "actionFlow" && cur.style?.swimlanes === true))) { h.ui.notify(cur.kind === "sequence" ? "A sequence diagram has no layout groups." : "Layout groups are not used while swimlanes are drawn: hide the swimlanes first."); return; }
   switch (command) {
     case "groupLayout": {
       if (h.selected.length < 2) { h.ui.notify("Select two or more nodes to group them for layout."); return; }

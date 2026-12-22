@@ -1,7 +1,12 @@
+import type { FollowedProject } from "./types.js";
 import type { SourceLocation } from "./types.js";
 
 /** What deleting an element changes, before it is done (design D109). Read-only: nothing is planned or applied. */
 export interface DeleteImpactReport {
+  /** Open projects that depend on the element's project and use it (D247), each with its uses; absent with one project. */
+  dependents?: FollowedProject[];
+  /** Projects found in the workspace folders that are not loaded and depend on this one: they are not checked. */
+  notUpdated?: string[];
   /** The element, as the user knows it. */
   target: string;
   direct: {

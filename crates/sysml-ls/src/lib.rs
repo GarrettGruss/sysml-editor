@@ -2516,7 +2516,22 @@ impl Server {
                         })
                     })
                     .collect();
-                Ok(serde_json::json!({ "projects": projects }))
+                // With several projects also the models that count as projects (the shared model of
+                // the folders without a manifest included), for the client's readers (D249, D250).
+                let mut reply = serde_json::json!({ "projects": projects });
+                if self.tags_replies() {
+                    let models: Vec<Value> = self
+                        .counted()
+                        .into_iter()
+                        .map(|mi| {
+                            let mut j = self.project_json(mi);
+                            j["shared"] = Value::Bool(self.models[mi].project.is_none());
+                            j
+                        })
+                        .collect();
+                    reply["models"] = Value::Array(models);
+                }
+                Ok(reply)
             }
             "model/documents" => {
                 let uri_of = |k: &str| {

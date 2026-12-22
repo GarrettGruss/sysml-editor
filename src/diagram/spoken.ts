@@ -91,6 +91,7 @@ export function editWords(vm: ViewModel, edit: DiagramEdit, selected: readonly s
     }
     case "style": {
       if (edit.layoutDirection !== undefined) return words("layout direction", `set to ${edit.layoutDirection}`);
+      if (edit.swimlanes !== undefined) return words("swimlanes", edit.swimlanes ? "shown" : "hidden", true);
       const [who, on, plural] = edit.descriptions !== undefined ? ["descriptions", edit.descriptions, true] as const : edit.legend !== undefined ? ["legend", edit.legend, false] as const
         : edit.containment !== undefined ? ["containment lines", edit.containment, true] as const : edit.quickHandles !== undefined ? ["quick handles", edit.quickHandles, true] as const : ["context", edit.sequenceContext === true, false] as const;
       return words(who, on ? "shown" : "hidden", plural);
