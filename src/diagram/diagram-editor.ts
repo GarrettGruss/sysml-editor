@@ -3,6 +3,8 @@
  * happen in the webview (design D7); this file only owns documents, messages and files.
  */
 import { crossingStore } from "./crossing-store.js";
+import { commandDone, edgeName, elementName, itemsName, propertiesDone, shortNode } from "./spoken.js";
+import { lastNames } from "../shared/model/names.js";
 import { badConnectIntent } from "./intent-check.js";
 import { looksLikeShorthand } from "../shared/edit/shorthand.js";
 import { relationshipKinds } from "../shared/edit/relationship-kinds.js";
@@ -183,6 +185,8 @@ interface Panel {
   lastInside?: string;
   /** The last `relations` sent, likewise. */
   lastRelations?: string;
+  /** What the page's live region last said (D195). */
+  lastAnnouncement?: string;
   /** What to select, reveal and focus once this panel has its first render (D186). */
   pendingShow?: Shown;
 }
@@ -741,6 +745,9 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         } else this.post(p, { type: this.userEdit(doc, m.edit) ? "editApplied" : "editRejected" });
         if (m.edit?.kind === "autoLayout") { doc.layoutBar = m.edit.bar; this.layoutDone(doc); }
         break;
+      case "announced":
+        if (typeof m.text === "string") p.lastAnnouncement = m.text;
+        break;
       case "hover":
         p.hover = typeof m.id === "string" && this.inView(doc, m.id) ? m.id : undefined;
         break;
@@ -762,7 +769,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
           this.notice(doc, "The diagram was reloaded while you were editing, so that action was not applied. Try it again.");
           p.lastHash = undefined;
           this.rerender(doc);
-        } else void this.onModelIntent(doc, m.intent).catch((e) => this.fail("Edit", e));
+        } else void this.onModelIntent(doc, m.intent).then((text) => this.sayDone(doc, text, p)).catch((e) => this.fail("Edit", e));
         break;
       case "typeSuggestions": {
         const t = this.targetOf(doc, m.id);
@@ -777,13 +784,13 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         break;
       }
       case "nodeCommand":
-        void this.nodeCommand(doc, m.command, m.id, m.ids).catch((e) => this.fail("Diagram command", e));
+        void this.sayCommand(doc, p, m.id !== undefined && !m.ids?.length ? [m.id] : (m.ids ?? doc.selection), () => this.nodeCommand(doc, m.command, m.id, m.ids)).catch((e) => this.fail("Diagram command", e));
         break;
       case "relink":
-        void this.relinkInteractive(doc, m.id).catch((e) => this.fail("Re-link", e));
+        void this.sayCommand(doc, p, [m.id], () => this.relinkInteractive(doc, m.id)).catch((e) => this.fail("Re-link", e));
         break;
       case "dropElements":
-        this.addByName(doc, Array.isArray(m.names) ? m.names : [], typeof m.x === "number" && typeof m.y === "number" && Number.isFinite(m.x) && Number.isFinite(m.y) ? { x: m.x, y: m.y } : undefined);
+        void this.sayCommand(doc, p, [], () => this.addByName(doc, Array.isArray(m.names) ? m.names : [], typeof m.x === "number" && typeof m.y === "number" && Number.isFinite(m.x) && Number.isFinite(m.y) ? { x: m.x, y: m.y } : undefined));
         break;
       case "gestureResult":
       case "copyResult":
@@ -901,12 +908,12 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     this.editLabels.set(doc.uri.toString(), h);
     h.undo.push(label);
     h.redo.length = 0;
-    const wrap = (run: () => unknown, from: string[], to: string[]) => (): unknown => {
+    const wrap = (run: () => unknown, from: string[], to: string[], word: string) => (): unknown => {
       const r = run();
-      const move = () => { const l = from.pop(); if (l !== undefined) to.push(l); };
+      const move = () => { const l = from.pop(); if (l !== undefined) to.push(l); this.sayDone(doc, `${word}: ${lastNames(label)}`); };
       return r instanceof Promise ? r.then((v) => { move(); return v; }) : (move(), r);
     };
-    this._onDidChange.fire({ document: doc, label, undo: wrap(undo, h.undo, h.redo) as () => void, redo: wrap(redo, h.redo, h.undo) as () => void });
+    this._onDidChange.fire({ document: doc, label, undo: wrap(undo, h.undo, h.redo, "Undone") as () => void, redo: wrap(redo, h.redo, h.undo, "Redone") as () => void });
   }
 
   /** The labels Undo and Redo would act on for each open diagram (D58). */
@@ -1050,8 +1057,31 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     return { ...(problem ? { problem } : {}), ...(typeof m.kind === "string" ? { suggested: defaultNameFor(index, owner, m.kind) } : {}) };
   }
 
-  private notice(doc: SysmlDiagramDocument, message: string): void {
-    for (const p of this.panels.get(doc.key) ?? []) if (p.ready) this.post(p, { type: "notice", message });
+  /** Show a refusal in every view of the diagram; only the active one speaks it when there are several. */
+  private notice(doc: SysmlDiagramDocument, message: string): undefined {
+    const ready = [...(this.panels.get(doc.key) ?? [])].filter((p) => p.ready);
+    for (const p of ready) this.post(p, { type: "notice", message, ...(ready.length > 1 && !p.panel.active ? { quiet: true } : {}) });
+  }
+
+  /** Tell the view the user acted in (`p`, else the active one) what was done, for its live region (D195). Nothing when it was cancelled or refused. */
+  private sayDone(doc: SysmlDiagramDocument, text: string | undefined, p?: Panel): void {
+    const to = p ?? [...(this.panels.get(doc.key) ?? [])].find((x) => x.panel.active);
+    if (text && to?.ready) this.post(to, { type: "editDone", text });
+  }
+
+  /** A node command chosen from the command palette, a key or a menu of VS Code: it acts on the selection, and the active view says the result. */
+  async userNodeCommand(doc: SysmlDiagramDocument, command: NodeCommand): Promise<void> {
+    await this.sayCommand(doc, undefined, doc.selection, () => this.nodeCommand(doc, command));
+  }
+
+  /** Run a command of the user on the nodes `ids` and say what it did, from the label of the edit it made. */
+  private async sayCommand(doc: SysmlDiagramDocument, p: Panel | undefined, ids: readonly string[], run: () => unknown): Promise<void> {
+    const who = itemsName(doc.state.viewModel, ids);
+    const undo = () => this.editLabels.get(doc.uri.toString())?.undo ?? [];
+    const before = undo().length, clip = this.clipboard;
+    await run();
+    const label = undo().length > before ? undo()[undo().length - 1] : undefined;
+    this.sayDone(doc, label !== undefined ? commandDone(label, who) : this.clipboard !== clip ? `${who} copied` : undefined, p);
   }
 
   /** The node ancestry from a node up (`parent` or, for ports, the owner node). */
@@ -1066,11 +1096,15 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     return out;
   }
 
-  private async onModelIntent(doc: SysmlDiagramDocument, intent: ModelIntent): Promise<void> {
+  /** Run a model edit of the page. Resolves to what was done, in words for a screen reader, or to nothing when it was cancelled or refused. */
+  private async onModelIntent(doc: SysmlDiagramDocument, intent: ModelIntent): Promise<string | undefined> {
     const actions = this.modelActions;
     const d = doc.state.doc;
     if (!actions || !d || doc.renderOnly) return;
     const origin = { diagram: doc.uri.toString(), ...(doc.logId !== undefined ? { logId: doc.logId } : {}) };
+    // Named before the edit: afterwards the element may be gone or have another name.
+    const nameOf = (id: string): string => itemsName(doc.state.viewModel, [id]);
+    const between = (kind: string, from: Element, to: Element): string => `${kind} from ${from.name ?? from.kind} to ${to.name ?? to.kind} added`;
     switch (intent.kind) {
       case "add": {
         const ownerT = intent.ownerId !== undefined ? this.targetOf(doc, intent.ownerId) : undefined;
@@ -1095,8 +1129,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
           }
           const r = await actions.service.addElement(owner, { kind: intent.paletteKind, ...(leadsInto !== undefined ? { target: leadsInto } : {}) }, { ...origin, placement: { diagram: origin.diagram, ...(intent.ownerId !== undefined ? { parentNode: intent.ownerId } : {}), x: intent.x, y: intent.y } });
           const shown = await actions.report(r, `Added ${intent.paletteKind} node`);
-          if (!shown.ok) this.notice(doc, shown.reason);
-          return;
+          return shown.ok ? `${intent.paletteKind} node added` : this.notice(doc, shown.reason);
         }
         // The name was confirmed in the inline input (no quick input); a name missing from an older caller is the default one.
         const name = typeof intent.name === "string" ? intent.name : defaultNameFor(this.readIndex, owner, intent.paletteKind);
@@ -1110,7 +1143,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
           const id = doc.state.doc?.nodes.find((n) => n.ref === r.element!.qualifiedName)?.id;
           if (id) this.selectIds(doc, [id]);
         }
-        return;
+        return r?.ok ? `${elementName(r.element ?? { kind: directed.kind, name })} added` : undefined;
       }
       case "connect": {
         if (intent.relation === "flow") return this.drawFlow(doc, actions, intent.sourceId, intent.targetId, origin);
@@ -1123,22 +1156,19 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
           const refusal = actions.service.refuseIfInherited(a, intent.relation === "specialization" ? "specialized" : "made a dependency client");
           const r = refusal ?? (intent.relation === "specialization" ? await actions.service.specialize(a.element, b.element, origin) : await actions.service.dependency(a.element, b.element, undefined, origin));
           const shown = await actions.report(r, `Added ${intent.relation}`);
-          if (!shown.ok) this.notice(doc, shown.reason);
-          return;
+          return shown.ok ? between(intent.relation, a.element, b.element) : this.notice(doc, shown.reason);
         }
         if (intent.relation === "include") {
           // `include use case i : U;` in the including use case: a model edit saved at once; the include line is derived from it.
           const refusal = actions.service.refuseIfInherited(a, "extended");
           const r = refusal ?? (await actions.service.relate(a.element, b.element, "include", origin));
           const shown = await actions.report(r, "Added include");
-          if (!shown.ok) this.notice(doc, shown.reason);
-          return;
+          return shown.ok ? between("include", a.element, b.element) : this.notice(doc, shown.reason);
         }
         if (intent.relation && intent.relation !== "interface" && intent.relation !== "binding") {
           const r = await this.drawRequirementRelation(actions, intent.relation, a.element, b.element, origin);
           const shown = await actions.report(r, `Added ${intent.relation}`);
-          if (!shown.ok) this.notice(doc, shown.reason);
-          return;
+          return shown.ok ? between(intent.relation, a.element, b.element) : this.notice(doc, shown.reason);
         }
         const chainA = this.ancestry(doc, intent.sourceId);
         const chainB = this.ancestry(doc, intent.targetId);
@@ -1163,8 +1193,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         const form = intent.relation === "interface" ? "interface" : intent.relation === "binding" ? "bind" : "connect";
         const r = await actions.service.connect(owner, endA, endB, { ...origin, form, placement: { diagram: origin.diagram } });
         const shown = await actions.report(r, form === "bind" ? "Added binding" : form === "interface" ? "Added interface usage" : "Added connection");
-        if (!shown.ok) this.notice(doc, shown.reason);
-        return;
+        return shown.ok ? between(form === "bind" ? "binding" : form === "interface" ? "interface" : "connection", a.element, b.element) : this.notice(doc, shown.reason);
       }
       case "relate": {
         const bad = badConnectIntent(intent);
@@ -1180,16 +1209,14 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
           const refusal = actions.service.refuseIfInherited(a, "allocated");
           const r = refusal ?? (await actions.service.allocate(a.element, b.element, undefined, { ...origin }));
           const shown = await actions.report(r, "Added allocate");
-          if (!shown.ok) this.notice(doc, shown.reason);
-          return;
+          return shown.ok ? between("allocation", a.element, b.element) : this.notice(doc, shown.reason);
         }
         // Interface usage and binding are written in the common owner by the connect gesture; a subsetting is a model edit on the source (a derived line).
         if (chosen.kind === "subsetting") {
           const refusal = actions.service.refuseIfInherited(a, "made to subset another feature");
           const r = refusal ?? (await actions.service.relate(a.element, b.element, chosen.kind, { ...origin }));
           const shown = await actions.report(r, "Added subsetting");
-          if (!shown.ok) this.notice(doc, shown.reason);
-          return;
+          return shown.ok ? between("subsetting", a.element, b.element) : this.notice(doc, shown.reason);
         }
         const relation = chosen.kind === "connection" ? undefined : chosen.kind;
         return this.onModelIntent(doc, { kind: "connect", sourceId: intent.sourceId, targetId: intent.targetId, ...(relation ? { relation } : {}) });
@@ -1219,7 +1246,8 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         const freshNodes = intent.focus === "node" ? (doc.state.doc?.nodes ?? []).filter((n) => !knownNodes.has(n.id)).map((n) => n.id) : [];
         const fresh = freshNodes.length ? freshNodes : (doc.state.doc?.edges ?? []).filter((e) => !known.has(e.id)).map((e) => e.id);
         if (fresh.length) this.selectIds(doc, [fresh[fresh.length - 1]!]);
-        return;
+        const made = (doc.state.viewModel?.nodes ?? []).find((n) => !knownNodes.has(n.id));
+        return `${made ? shortNode(made) : intent.paletteKind} added, with a ${intent.relation} from ${a.element.name ?? a.element.kind}`;
       }
       case "connectNewLifeline": {
         // D154: a handle dragged to empty canvas in a Sequence View. Choose the part to show (parts of the interaction not yet shown, or a new one), show it, write the message after the last one.
@@ -1255,7 +1283,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         }
         const fresh = (doc.state.doc?.edges ?? []).filter((e) => !known.has(e.id)).map((e) => e.id);
         if (fresh.length) this.selectIds(doc, [fresh[fresh.length - 1]!]);
-        return;
+        return `message from ${from} to ${to} added`;
       }
       case "reconnect": {
         const bad = badConnectIntent(intent);
@@ -1267,30 +1295,34 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         const root = resolveReference({ ref: d.root }, d, this.readIndex, this.opts(doc));
         // Without the root the inherited check cannot be made (D18): refuse.
         if (!root) return this.notice(doc, "The diagram's root element could not be found, so it cannot be checked whether this end is inherited; the line was not changed.");
+        const was = nameOf(intent.id);
         const r = await actions.service.reconnect(stmt, intent.end, b.element, { ...origin, context: root });
         const shown = await actions.report(r, "Moved the end of the line");
         if (!shown.ok) return this.notice(doc, shown.reason);
         this.selectIds(doc, [intent.id]);
-        return;
+        return `${was}, ${intent.end} moved to ${b.element.name ?? b.element.kind}`;
       }
       case "deleteFromModel": {
+        const deleted: string[] = [];
         for (const id of intent.ids) {
           const t = this.targetOf(doc, id);
           if (!t) continue;
+          const was = nameOf(id);
           // An edge (succession, transition, message) is an unnamed statement: always ask, naming its text.
           const r = await actions.delete(t, { origin, ...(intent.impact || d.edges.some((e) => e.id === id) ? { alwaysConfirm: true } : {}) });
-          if (r && !r.ok) this.notice(doc, r.reason);
+          if (r?.ok) deleted.push(was);
+          else if (r) this.notice(doc, r.reason);
         }
-        return;
+        return deleted.length ? `${deleted.length === 1 ? deleted[0] : `${deleted.length} items`} deleted from the model` : undefined;
       }
       case "redefine": {
         const t = this.targetOf(doc, intent.id);
         if (!t) return;
         const refusal = actions.service.refuseIfInherited(t, "redefined");
-        if (refusal) return void (await actions.report(refusal, ""));
+        if (refusal) { void actions.report(refusal, ""); return this.notice(doc, refusal.reason); }
         const r = await actions.redefine(t.element, { origin });
-        if (r && !r.ok) this.notice(doc, r.reason);
-        return;
+        if (r && !r.ok) return this.notice(doc, r.reason);
+        return r ? `${elementName(t.element)}, inherited feature redefined` : undefined;
       }
       case "stateAction": {
         const t = this.targetOf(doc, intent.id);
@@ -1305,14 +1337,13 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         }
         const r = await actions.service.stateAction(t, intent.op, kind, text, origin);
         const shown = await actions.report(r, `${intent.op === "remove" ? "Removed" : intent.op === "add" ? "Added" : "Changed"} the ${kind} action`);
-        if (!shown.ok) this.notice(doc, shown.reason);
-        return;
+        return shown.ok ? `${elementName(t.element)}, ${kind} action ${intent.op === "remove" ? "removed" : intent.op === "add" ? "added" : "changed"}` : this.notice(doc, shown.reason);
       }
       case "addTransition": {
         const t = this.targetOf(doc, intent.id);
         if (!t) return;
         const refusal = actions.service.refuseIfInherited(t, "extended");
-        if (refusal) return void (await actions.report(refusal, ""));
+        if (refusal) { void actions.report(refusal, ""); return this.notice(doc, refusal.reason); }
         const state = t.element;
         const nodes = state.members.filter((m) => isStateNode(m) && m.name !== undefined);
         const from = await this.ui.pick([...nodes.map((m) => ({ label: m.name!, description: m.kind })), { label: "start", description: "the start of the state" }], { title: "Transition from", placeHolder: "Choose the source" });
@@ -1326,26 +1357,24 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         if (trigger === undefined) return;
         const r = await actions.service.addTransition(state, a, b, trigger.trim() === "" ? {} : { trigger: trigger.trim() }, { ...origin, placement: { diagram: origin.diagram } });
         const shown = await actions.report(r, "Added transition");
-        if (!shown.ok) this.notice(doc, shown.reason);
-        return;
+        return shown.ok ? `transition from ${from.label} to ${to.label} added` : this.notice(doc, shown.reason);
       }
       case "setDirection": {
         const t = this.targetOf(doc, intent.id);
         if (!t) return;
         const refusal = actions.service.refuseIfInherited(t, "given another direction");
-        if (refusal) return void (await actions.report(refusal, ""));
+        if (refusal) { void actions.report(refusal, ""); return this.notice(doc, refusal.reason); }
         const dir = await this.ui.pick([{ label: "in" }, { label: "out" }, { label: "inout" }, { label: "none", description: "remove the direction" }], { title: `Direction of ${t.element.name ?? t.element.kind}`, placeHolder: "in, out, inout or none" });
         if (!dir) return;
         const r = await actions.service.setProperties(t, { direction: dir.label === "none" ? null : (dir.label as "in" | "out" | "inout") }, origin);
         const shown = await actions.report(r, `Set the direction of ${t.element.name ?? t.element.kind}`);
-        if (!shown.ok) this.notice(doc, shown.reason);
-        return;
+        return shown.ok ? `${elementName(t.element)}, direction ${dir.label === "none" ? "removed" : `set to ${dir.label}`}` : this.notice(doc, shown.reason);
       }
       case "addItem": {
         const t = this.targetOf(doc, intent.id);
         if (!t) return;
         const refusal = actions.service.refuseIfInherited(t, "extended");
-        if (refusal) return void (await actions.report(refusal, ""));
+        if (refusal) { void actions.report(refusal, ""); return this.notice(doc, refusal.reason); }
         const owner = t.element;
         const name = await this.ui.input({ title: "New item", prompt: `Name of the new item in ${owner.name ?? owner.kind}`, validateInput: (v) => nameProblem(v, owner, undefined, this.readIndex) });
         if (name === undefined) return;
@@ -1358,8 +1387,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         if (!type) return;
         const r = await actions.service.addElement(owner, { kind: "item", name, ...(dir.label !== "none" ? { direction: dir.label as "in" | "out" | "inout" } : {}), ...(type.description ? { type: type.description } : {}) }, { ...origin });
         const shown = await actions.report(r, `Added item ${name}`);
-        if (!shown.ok) this.notice(doc, shown.reason);
-        return;
+        return shown.ok ? `item ${name} added` : this.notice(doc, shown.reason);
       }
       case "duplicate": {
         const els: Element[] = [];
@@ -1379,31 +1407,32 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         }
         if (!els.length) return this.notice(doc, "Select an element to duplicate.");
         const r = await actions.duplicate(els, { origin, at });
-        if (r && !r.ok) this.notice(doc, r.reason);
-        return;
+        if (r && !r.ok) return this.notice(doc, r.reason);
+        return r ? `${els.length === 1 ? elementName(els[0]!) : `${els.length} elements`} duplicated` : undefined;
       }
       case "rename": {
         const t = this.targetOf(doc, intent.id);
         if (!t) return;
+        const was = elementName(t.element);
         // A label with shorthand (`name :> sub : Type [0..*]`, D109) sets the parts it gives; a plain label is a rename.
         if (typeof intent.name === "string" && looksLikeShorthand(intent.name)) {
           const refusal = actions.service.refuseIfInherited(t, "changed");
-          if (refusal) return void (await actions.report(refusal, ""));
+          if (refusal) { void actions.report(refusal, ""); return this.notice(doc, refusal.reason); }
           const sr = await actions.report(await actions.service.applyShorthand(t, intent.name, origin), "Updated from the label");
-          if (!sr.ok) this.notice(doc, sr.reason);
-          return;
+          return sr.ok ? `${was} changed to ${intent.name}` : this.notice(doc, sr.reason);
         }
         const r = await actions.rename(t, { origin, name: intent.name });
-        if (r && !r.ok) this.notice(doc, r.reason);
-        return;
+        if (r && !r.ok) return this.notice(doc, r.reason);
+        return r ? `${was} renamed to ${intent.name}` : undefined;
       }
       case "setProperties": {
         const t = this.targetOf(doc, intent.id);
         if (!t) return;
+        const was = elementName(t.element);
         const r = await actions.report(await actions.service.setProperties(t, intent.changes, origin), "Changed properties");
-        if (!r.ok) this.notice(doc, r.reason);
-        else this.rerender(doc);
-        return;
+        if (!r.ok) return this.notice(doc, r.reason);
+        this.rerender(doc);
+        return propertiesDone(was, intent.changes);
       }
       case "setTransition": {
         const e = d.edges.find((x) => x.id === intent.id);
@@ -1413,9 +1442,10 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         const parts: { trigger?: string; guard?: string; effect?: string } = {};
         for (const k of ["trigger", "guard", "effect"] as const) if (typeof changes[k] === "string") parts[k] = changes[k];
         const r = await actions.report(await actions.service.setTransition(el, parts, origin), "Changed transition");
-        if (!r.ok) this.notice(doc, r.reason);
-        else this.rerender(doc);
-        return;
+        if (!r.ok) return this.notice(doc, r.reason);
+        this.rerender(doc);
+        const e2 = doc.state.viewModel?.edges.find((x) => x.id === intent.id);
+        return `${e2 ? edgeName(e2, doc.state.viewModel!.nodes) : "transition"} changed`;
       }
       case "nest": {
         const t = this.targetOf(doc, intent.id);
@@ -1423,16 +1453,17 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         const owner: Element | undefined = intent.targetId !== undefined ? this.targetOf(doc, intent.targetId)?.element : t?.element.owner?.owner;
         if (t && intent.targetId === undefined && !owner) {
           this.notice(doc, `${t.element.name ?? "The element"} is not inside anything that is itself owned, so there is nowhere further out to move it.`);
-          return this.rerender(doc);
+          return void this.rerender(doc);
         }
         if (!t || !owner) {
           this.notice(doc, "The element or the target could not be found; it may be unresolved.");
-          return this.rerender(doc);
+          return void this.rerender(doc);
         }
+        const was = elementName(t.element);
         const r = await actions.report(await actions.service.nest(t, owner, origin), "Moved");
         if (!r.ok) this.notice(doc, r.reason);
         this.rerender(doc);
-        return;
+        return r.ok ? `${was} moved into ${owner.name ?? owner.kind}` : undefined;
       }
       case "shownIn": {
         const t = this.targetOf(doc, intent.id);
@@ -1455,7 +1486,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
    * A succession, transition or message drawn between two nodes. The statement goes into the element that owns both
    * (the root for a message); the same `ModelService` operations serve the agent tools.
    */
-  private async drawBehaviorEdge(doc: SysmlDiagramDocument, actions: ModelActions, relation: "succession" | "transition" | "message", a: Target, b: Target, origin: { diagram: string }, after?: number): Promise<void> {
+  private async drawBehaviorEdge(doc: SysmlDiagramDocument, actions: ModelActions, relation: "succession" | "transition" | "message", a: Target, b: Target, origin: { diagram: string }, after?: number): Promise<string | undefined> {
     const d = doc.state.doc;
     if (!d) return;
     const index = this.readIndex;
@@ -1488,10 +1519,11 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     if (!shown.ok) return this.notice(doc, shown.reason);
     const fresh = (doc.state.doc?.edges ?? []).filter((e) => !known.has(e.id)).map((e) => e.id);
     if (fresh.length) this.selectIds(doc, [fresh[fresh.length - 1]!]);
+    return `${relation} from ${a.element.name ?? a.element.kind} to ${b.element.name ?? b.element.kind} added`;
   }
 
   /** A flow drawn from the pin of one action to the pin of another: `flow from a.x to b.y;` in the action that holds both. */
-  private async drawFlow(doc: SysmlDiagramDocument, actions: ModelActions, sourceId: string, targetId: string, origin: { diagram: string }): Promise<void> {
+  private async drawFlow(doc: SysmlDiagramDocument, actions: ModelActions, sourceId: string, targetId: string, origin: { diagram: string }): Promise<string | undefined> {
     const vm = doc.state.viewModel?.nodes ?? [];
     const end = (id: string): { action: Element; pin: string } | undefined => {
       const n = vm.find((x) => x.id === id);
@@ -1518,6 +1550,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     if (!r.ok) return this.notice(doc, r.reason);
     const fresh = (doc.state.doc?.edges ?? []).filter((e) => !known.has(e.id)).map((e) => e.id);
     if (fresh.length) this.selectIds(doc, [fresh[fresh.length - 1]!]);
+    return `flow from ${from} to ${to} added`;
   }
 
   /** The selected ids without a Sequence View's context box: it is the root, selectable but never moved, removed or deleted (#833). */
@@ -1533,7 +1566,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       void showInfo(doc.selection.length ? "The context box is the diagram's root; it cannot be deleted here." : "Select an element in the diagram first.");
       return;
     }
-    await this.onModelIntent(doc, { kind: "deleteFromModel", ids, ...(impact ? { impact: true } : {}) });
+    this.sayDone(doc, await this.onModelIntent(doc, { kind: "deleteFromModel", ids, ...(impact ? { impact: true } : {}) }));
   }
 
   /** "Duplicate" on the selected nodes (the command, the context menu and Ctrl+D). */
@@ -1543,7 +1576,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       void showInfo(doc.selection.length ? "The context box is the diagram's root; it cannot be duplicated here." : "Select an element in the diagram first.");
       return;
     }
-    await this.onModelIntent(doc, { kind: "duplicate", ids });
+    this.sayDone(doc, await this.onModelIntent(doc, { kind: "duplicate", ids }));
   }
 
   // ---- model-aware actions ---------------------------------------------------------------
@@ -1912,6 +1945,17 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     this.drillSteps++;
     this.drillStarted++;
     void step.catch((e) => this.fail(what, e)).finally(() => { this.drillSteps--; });
+  }
+
+  /** What the live region of each open diagram last said, for `sysml_ui_state` (D195). */
+  announcements(): { uri: string; text: string }[] {
+    const out: { uri: string; text: string }[] = [];
+    for (const [key, panels] of this.panels) {
+      const ps = [...panels].filter((p) => p.lastAnnouncement !== undefined);
+      const p = ps.find((x) => x.panel.active) ?? ps[0];
+      if (p?.lastAnnouncement !== undefined) out.push({ uri: key, text: p.lastAnnouncement });
+    }
+    return out;
   }
 
   /** The drill-down state each open diagram last sent to its page: path, whether Go Up has a parent, markers, unsaved (D189). */
