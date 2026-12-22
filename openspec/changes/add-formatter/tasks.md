@@ -22,8 +22,8 @@ Each numbered group is one agent PR and names the files it touches. Do them in t
 - [x] 4.2 Request `sysml/format` for a whole project (D238); test with an open buffer and a file with a syntax error
 
 ## 5. Extension (`src/client/`, `src/extension.ts`, `package.json`, `test/integration/`)
-- [ ] 5.1 `sysml.formatProject` and `sysml.listUnformattedFiles` in a new `src/client/format-commands.ts` (+ test), registered in `src/extension.ts` and `package.json` (D238)
-- [ ] 5.2 Integration test of both commands, Format Document, Format Selection and `editor.formatOnSave` for `.sysml` and `.kerml` (the client's document selector in `src/client/index.ts` already covers both)
+- [x] 5.1 `sysml.formatProject` and `sysml.listUnformattedFiles` in a new `src/client/format-commands.ts` (+ test), registered in `src/extension.ts` and `package.json` (D238)
+- [x] 5.2 Integration test of both commands, Format Document, Format Selection and `editor.formatOnSave` for `.sysml` and `.kerml` (the client's document selector in `src/client/index.ts` already covers both)
 
 ## 6. Docs
-- [ ] 6.1 README formatting section, `src/skills/sysml-modeling/SKILL.md` (`sysml fmt` after writing text) with `src/skills/bundle.generated.ts`, `architecture/` logical action `sysml format` renamed to `sysml fmt`, CHANGELOG entry
+- [x] 6.1 README formatting section, `src/skills/sysml-modeling/SKILL.md` (`sysml fmt` after writing text) with `src/skills/bundle.generated.ts`, `architecture/` logical action `sysml format` renamed to `sysml fmt` (the repo keeps no CHANGELOG)

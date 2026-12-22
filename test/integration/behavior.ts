@@ -286,7 +286,8 @@ export function behaviorTests(c: Ctx): Test[] {
       await gesture(f, { kind: "menu", id: "n1", action: "goto" });
       await waitFor(() => vscode.window.activeTextEditor?.document.uri.fsPath === uriOf("interaction.sysml").fsPath, 5000, "the text editor opens");
       const ed = vscode.window.activeTextEditor!;
-      assert.strictEqual(ed.document.getText(ed.selection), "OrderInteraction", "the root's name is selected");
+      // The editor is active a moment before its selection is set.
+      await c.eventually(async () => assert.strictEqual(ed.document.getText(ed.selection), "OrderInteraction"), "the root's name is selected");
     })],
 
     ["Sequence: Time order is not editable by dragging; dragging a lifeline reorders the columns (a layout edit, saved only on save)", withFixtureDiagram("ordering-sequence.sysmld", async (f) => {

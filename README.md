@@ -29,6 +29,10 @@ sysml mcp status      # running VS Code servers
 sysml -h              # help; also: sysml skills -h, man sysml
 ```
 
+### Formatting
+
+`sysml fmt [PATHS...]` rewrites the project's own `.sysml` and `.kerml` files in one layout (spacing, indent, one member per line) and keeps every comment and element ID; `--check` writes nothing and exits 1 when a file would change, `--stdin` formats text from standard input. `sysml format` is the old name of the same command: in earlier versions it changed nothing, now it writes the files, so use `sysml format --check` in a script that must not. `sysml check` reports files that differ as a `format-drift` hint (`[format] check = "warn"|"error"|"off"` in `sysml.toml`, `[format] indent` sets the indent). In VS Code, Format Document and Format Selection use the same formatter, `editor.formatOnSave` works for both file types, and two commands cover a project: "SysML: Format Project" formats every own file as one edit, saves them, and says how many files changed, were already formatted or were skipped (a file that has a syntax error or is read-only is skipped, never edited); "SysML: List Files to Format" lists the files that would change, opens the one you choose, and changes nothing. Both are in the Command Palette and in the `...` menu of the Model view. Undo in one of the files takes the project format back in all of them (VS Code asks first). Open files are formatted from their buffers; a file with unsaved edits is formatted but left unsaved.
+
 ### Projects: `sysml.toml` and `sysml.lock`
 
 A folder with a `sysml.toml` is a project. The editor, language server and CLI find the nearest `sysml.toml` at or above the opened folder (or the CLI's current directory) and load the `.sysml` and `.kerml` files under it, filtered by `[scope]`, plus the files of its dependencies. With no manifest nothing changes. The command **SysML: Initialise Project** (or `sysml init`) creates one.

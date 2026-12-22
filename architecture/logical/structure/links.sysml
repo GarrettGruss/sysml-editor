@@ -1251,7 +1251,7 @@ package SysMLEditorLinks {
         item 'sysml parse' : ToolCall;
         item 'sysml validate' : ToolCall;
         item 'sysml check' : ToolCall;
-        item 'sysml format' : ToolCall;
+        item 'sysml fmt' : ToolCall;
         item 'sysml index' : ToolCall;
         item 'sysml query' : ToolCall;
         item 'sysml apply' : ToolCall;
