@@ -97,7 +97,8 @@
         {
           "id": "sysmlDiagramOutline",
           "name": "Diagram Outline",
-          "initialSize": 8
+          "initialSize": 8,
+          "when": "sysml.diagramVisible"
         },
         {
           "type": "webview",
@@ -181,13 +182,13 @@
         "command": "sysml.diagram.showHideParts",
         "title": "Show/Hide Parts and Ports…",
         "category": "SysML",
-        "enablement": "sysml.diagramActive"
+        "enablement": "sysml.diagramActive || view == sysmlDiagramOutline"
       },
       {
         "command": "sysml.diagram.displayRelated",
         "title": "Display Related Elements…",
         "category": "SysML",
-        "enablement": "sysml.diagramActive"
+        "enablement": "sysml.diagramActive || view == sysmlDiagramOutline"
       },
       {
         "command": "sysml.diagram.styleNodes",
@@ -217,31 +218,31 @@
         "command": "sysml.diagram.hideNodes",
         "title": "Hide Nodes",
         "category": "SysML",
-        "enablement": "sysml.diagramActive"
+        "enablement": "sysml.diagramActive || view == sysmlDiagramOutline"
       },
       {
         "command": "sysml.diagram.fadeNodes",
         "title": "Fade Nodes",
         "category": "SysML",
-        "enablement": "sysml.diagramActive"
+        "enablement": "sysml.diagramActive || view == sysmlDiagramOutline"
       },
       {
         "command": "sysml.diagram.unfadeNodes",
         "title": "Unfade Nodes",
         "category": "SysML",
-        "enablement": "sysml.diagramActive"
+        "enablement": "sysml.diagramActive || view == sysmlDiagramOutline"
       },
       {
         "command": "sysml.diagram.pinNodes",
         "title": "Pin Nodes",
         "category": "SysML",
-        "enablement": "sysml.diagramActive"
+        "enablement": "sysml.diagramActive || view == sysmlDiagramOutline"
       },
       {
         "command": "sysml.diagram.unpinNodes",
         "title": "Unpin Nodes",
         "category": "SysML",
-        "enablement": "sysml.diagramActive"
+        "enablement": "sysml.diagramActive || view == sysmlDiagramOutline"
       },
       {
         "command": "sysml.diagram.showHiddenNodes",
@@ -301,25 +302,25 @@
         "command": "sysml.diagram.selectSameKind",
         "title": "Select Nodes of the Same Kind",
         "category": "SysML",
-        "enablement": "sysml.diagramActive"
+        "enablement": "sysml.diagramActive || view == sysmlDiagramOutline"
       },
       {
         "command": "sysml.diagram.selectSameOwner",
         "title": "Select Nodes of the Same Owner",
         "category": "SysML",
-        "enablement": "sysml.diagramActive"
+        "enablement": "sysml.diagramActive || view == sysmlDiagramOutline"
       },
       {
         "command": "sysml.diagram.copyNodes",
         "title": "Copy Nodes",
         "category": "SysML",
-        "enablement": "sysml.diagramActive"
+        "enablement": "sysml.diagramActive || view == sysmlDiagramOutline"
       },
       {
         "command": "sysml.diagram.pasteNodes",
         "title": "Paste Nodes",
         "category": "SysML",
-        "enablement": "sysml.diagramActive"
+        "enablement": "sysml.diagramActive || view == sysmlDiagramOutline"
       },
       {
         "command": "sysml.tree.addChild",
@@ -701,7 +702,7 @@
         {
           "command": "sysml.diagram.unpinNodes",
           "when": "view == sysmlDiagramOutline && viewItem == sysmlOutlineNode",
-          "group": "2_select@6"
+          "group": "1_diagram@6"
         },
         {
           "command": "sysml.diagram.selectSameKind",

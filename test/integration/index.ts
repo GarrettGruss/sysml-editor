@@ -88,6 +88,8 @@ export interface TestApi {
     selected(): string[];
     message(): string | undefined;
     choose(id: string): Promise<void>;
+    activate(id: string): Promise<void>;
+    menu(command: string, id: string): Promise<void>;
     visible(): boolean;
   };
   diagram: {
