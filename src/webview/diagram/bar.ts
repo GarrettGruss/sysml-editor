@@ -1,13 +1,14 @@
 import type { ViewModel } from "../../diagram/view-model.js";
 import { drawnCrossings } from "./crossings.js";
 import type { Box, Pt } from "./geometry.js";
+import { overlapsOf } from "./line-overlap.js";
 
 /**
  * The readability bar of a drawn diagram (test/benchmark/layout/readability-bar.md, D217): the problems that make an agent look again,
  * counted on the lines as drawn (D214). The same rules as the benchmark grader; `crossings`, `line-through-node`, `node-overlap`,
  * `unresolved` are the codes of the CLI, `label-over-node` and `outside` need the drawn labels and so exist only here.
  */
-export type BarCode = "crossings" | "line-through-node" | "node-overlap" | "label-over-node" | "outside" | "unresolved";
+export type BarCode = "crossings" | "line-through-node" | "node-overlap" | "label-over-node" | "outside" | "unresolved" | "line-overlap";
 /** `count`: how many there are; `items` names the first 10. */
 export interface BarProblem { code: BarCode; count: number; items: string[]; message: string }
 export interface BarResult { meetsBar: boolean; problems: BarProblem[]; crossings: number; /** The first 10 crossings, also when there are few enough: another limit can judge them (`judgeBar`). */ crossingItems: string[]; /** The area the nodes cover, for choosing between layouts (D216). */ width: number; height: number }
@@ -49,6 +50,11 @@ export function barProblems(vm: ViewModel, abs: ReadonlyMap<string, Box>, routes
   const crossingNames = crossing.map((c) => `${edgeName(c.under)} x ${edgeName(c.over)}`);
   if (crossing.length > max) add("crossings", crossingNames, `${crossing.length} line crossings, at most ${max} allowed`);
 
+  // Lines on one track: a reader cannot tell which goes where (issue 1016). The branches of a tree of specialisations share their trunk on purpose.
+  const drawn = vm.edges.filter((e) => routes.has(e.id) && routes.get(e.id)!.length >= 2);
+  const sameTree = (i: number, j: number): boolean => { const p = drawn[i]!, q = drawn[j]!; return p.style === "specialization" && q.style === "specialization" && p.target === q.target; };
+  const stacked = overlapsOf(drawn.map((e) => routes.get(e.id)!), (i, j) => !sameTree(i, j)).map((o) => `${edgeName(drawn[o.a]!.id)} x ${edgeName(drawn[o.b]!.id)}`);
+  add("line-overlap", stacked, "pairs of lines that lie on the same track over some length, so that it is not clear which goes where");
   const bodies = vm.nodes.filter((n) => n.attachedTo === undefined && abs.has(n.id));
   const all = [...abs.values()];
   const through: string[] = [], outside: string[] = [], labelOver: string[] = [], overlaps: string[] = [];

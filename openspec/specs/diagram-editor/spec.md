@@ -1255,3 +1255,15 @@ The description in a frame or box SHALL use the width of the box, at most three 
 #### Scenario: A wide frame
 - **WHEN** a frame is much wider than 250 px and holds a description that fits in two lines of that width
 - **THEN** the description is two lines, without an ellipsis
+
+### Requirement: Lines of an automatic layout do not lie on one track
+
+In an automatic layout no stretch of one line SHALL lie on the same track (the same x or y, within 1 px) as a stretch of another line over more than 2 px, whatever router, strategy, layout group, swimlane or state diagram produced the route, and also when one line is routed again after a node was moved by hand. A stretch on another line's track moves to the nearest free track, at least 8 px away where there is room; when it must cross the other line for that, it crosses it. Routes the user drew or moved, specialisation branches of one tree and lines drawn as one bundle (`mergeCandidates`) are left as they are. The readability bar SHALL name an overlap that is still left as the problem `line-overlap` with the names of both lines, so that `No further check is needed.` is not printed for a diagram that has one; when choosing between layouts an overlap counts worse than a crossing. `sysml diagrams check` applies the same rule to the stored routes.
+
+#### Scenario: Two lines share a height in the headers of their nodes
+- **WHEN** one line ends at the height at which another line starts, over 100 px, in the layout of a requirements diagram
+- **THEN** one of them runs at another height, no stretches of two lines overlap by more than 2 px, and the diagram is ok
+
+#### Scenario: An overlap that cannot be removed
+- **WHEN** two lines leave the same vertex of a decision diamond that has more lines than vertices
+- **THEN** the bar reports `line-overlap` with the names of the two lines
