@@ -1622,8 +1622,8 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     if (!doc || col === undefined) { this.ui.notify("Open a diagram first."); return undefined; }
     const key = String(col);
     // A diagram that is open and unsaved has no file yet and still exists (D186).
-    const gone = async (u: string) => this.docs.has(u) || this.newDocs.has(u) || vscode.workspace.fs.stat(vscode.Uri.parse(u)).then(() => true, () => false);
-    const to = await this.history.step(key, dir, (u) => gone(u));
+    const exists = async (u: string) => this.docs.get(u)?.pending === true || vscode.workspace.fs.stat(vscode.Uri.parse(u)).then(() => true, () => false);
+    const to = await this.history.step(key, dir, exists);
     if (!to) { this.ui.notify(dir < 0 ? "There is no earlier diagram." : "There is no later diagram."); await this.updateNavContext(col); return undefined; }
     this.navigating = true;
     try {
