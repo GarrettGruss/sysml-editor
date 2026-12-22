@@ -2,15 +2,14 @@
 //! and `sysml/format`. Edits are computed from the server's text of the document (the open
 //! buffer, never the disk), for the lines that change only.
 
-use super::{canonical, path_under, Server};
+use super::{canonical, path_under, same_path, Server};
+use lsp_server::{Connection, Message, Notification};
 use lsp_types::{Position, Range, TextEdit};
 use serde_json::{json, Value};
+use std::path::{Path, PathBuf};
 use sysml_core::format::{format_text, FormatError, FormatOptions};
 use sysml_core::manifest::FormatConfig;
 use sysml_core::parser::Dialect;
-
-/// Cells of the line diff table above which a changed region becomes one edit.
-const MAX_DIFF_CELLS: usize = 4_000_000;
 
 fn utf16(s: &str) -> u32 {
     s.encode_utf16().count() as u32
@@ -28,65 +27,49 @@ fn line_start(old: &[&str], n: usize) -> Position {
     }
 }
 
-/// Changed line spans `(old_start, old_end, new_start, new_end)` between two line lists.
+/// Characters of a line that are not whitespace.
+fn ink(line: &str) -> usize {
+    line.chars().filter(|c| !c.is_whitespace()).count()
+}
+
+/// Changed line spans `(old_start, old_end, new_start, new_end)`. The formatter changes whitespace
+/// only, so the lines are paired by the characters in between: a span is the fewest lines on both
+/// sides that hold the same ones. Linear, and exact also when every line of a long file changes.
 fn hunks(old: &[&str], new: &[&str]) -> Vec<(usize, usize, usize, usize)> {
-    let mut pre = 0;
-    while pre < old.len() && pre < new.len() && old[pre] == new[pre] {
-        pre += 1;
-    }
-    let mut suf = 0;
-    while suf < old.len() - pre
-        && suf < new.len() - pre
-        && old[old.len() - 1 - suf] == new[new.len() - 1 - suf]
-    {
-        suf += 1;
-    }
-    let (o, n) = (&old[pre..old.len() - suf], &new[pre..new.len() - suf]);
-    if o.is_empty() && n.is_empty() {
-        return Vec::new();
-    }
-    let whole = vec![(pre, pre + o.len(), pre, pre + n.len())];
-    if o.is_empty() || n.is_empty() || o.len().saturating_mul(n.len()) > MAX_DIFF_CELLS {
-        return whole;
-    }
-    // Longest common subsequence of the lines in between.
-    let w = n.len() + 1;
-    let mut t = vec![0u32; (o.len() + 1) * w];
-    for i in (0..o.len()).rev() {
-        for j in (0..n.len()).rev() {
-            t[i * w + j] = if o[i] == n[j] {
-                t[(i + 1) * w + j + 1] + 1
-            } else {
-                t[(i + 1) * w + j].max(t[i * w + j + 1])
-            };
-        }
-    }
-    let mut out: Vec<(usize, usize, usize, usize)> = Vec::new();
+    let mut out = Vec::new();
     let (mut i, mut j) = (0, 0);
-    let mut open: Option<(usize, usize)> = None;
-    while i < o.len() || j < n.len() {
-        if i < o.len() && j < n.len() && o[i] == n[j] {
-            if let Some((a, b)) = open.take() {
-                out.push((pre + a, pre + i, pre + b, pre + j));
+    while i < old.len() || j < new.len() {
+        let (a, b) = (i, j);
+        match (old.get(i).map(|l| ink(l)), new.get(j).map(|l| ink(l))) {
+            // A blank line removed, or added.
+            (Some(0), Some(n)) if n > 0 => i += 1,
+            (Some(n), Some(0)) if n > 0 => j += 1,
+            (Some(mut o), Some(mut n)) => {
+                (i, j) = (i + 1, j + 1);
+                while o != n {
+                    if o < n && i < old.len() {
+                        o += ink(old[i]);
+                        i += 1;
+                    } else if n < o && j < new.len() {
+                        n += ink(new[j]);
+                        j += 1;
+                    } else {
+                        // Not the same characters: the rest is one span.
+                        (i, j) = (old.len(), new.len());
+                        break;
+                    }
+                }
             }
-            i += 1;
-            j += 1;
-            continue;
+            _ => (i, j) = (old.len(), new.len()),
         }
-        open.get_or_insert((i, j));
-        if j >= n.len() || (i < o.len() && t[(i + 1) * w + j] >= t[i * w + j + 1]) {
-            i += 1;
-        } else {
-            j += 1;
+        if old[a..i] != new[b..j] {
+            out.push((a, i, b, j));
         }
-    }
-    if let Some((a, b)) = open {
-        out.push((pre + a, pre + o.len(), pre + b, pre + n.len()));
     }
     out
 }
 
-/// The edits turning `old` into `new`, one per changed run of lines. With `lines` (first and last
+/// The edits turning `old` into `new`, one per changed span of lines. With `lines` (first and last
 /// line, 0-based, inclusive) only the edits that touch those lines are kept (D234).
 pub fn line_edits(old: &str, new: &str, lines: Option<(u32, u32)>) -> Vec<TextEdit> {
     let (o, n): (Vec<&str>, Vec<&str>) = (
@@ -95,17 +78,6 @@ pub fn line_edits(old: &str, new: &str, lines: Option<(u32, u32)>) -> Vec<TextEd
     );
     hunks(&o, &n)
         .into_iter()
-        // A run that replaces lines one for one becomes one edit per line, so a range keeps
-        // exactly the lines it touches.
-        .flat_map(|h @ (os, oe, ns, _)| {
-            if oe - os == h.3 - ns && oe - os > 1 {
-                (0..oe - os)
-                    .map(|k| (os + k, os + k + 1, ns + k, ns + k + 1))
-                    .collect()
-            } else {
-                vec![h]
-            }
-        })
         .filter(|&(os, oe, _, _)| {
             lines.is_none_or(|(a, b)| {
                 let (first, last) = (os as u32, oe.max(os + 1) as u32 - 1);
@@ -150,49 +122,72 @@ fn describe(text: &str, e: &FormatError) -> String {
 }
 
 impl Server {
-    /// The project a path belongs to: the deepest one whose root contains it.
-    fn fmt_project_of(&self, path: &std::path::Path) -> Option<&super::ProjectState> {
-        self.projects
+    /// The project root and `[format]` table of a file that may be formatted: one of the own files
+    /// of its nearest project, or a file below a workspace folder without a manifest (the root is
+    /// that folder then). `None` for dependencies, libraries, files a `[scope]` or a manifest that
+    /// does not parse leaves unknown, and files outside every workspace folder (D240).
+    fn own_format_config(&self, path: &Path) -> Option<(PathBuf, FormatConfig)> {
+        let workspace = self
+            .roots
             .iter()
-            .filter(|p| path_under(path, &p.root))
-            .max_by_key(|p| p.root.as_os_str().len())
-    }
-
-    /// The `[format]` table of the project of `key` when the file is one of the project's own
-    /// files; `None` for dependencies, libraries and files outside every root (D240).
-    fn own_format_config(&self, key: &str) -> Option<FormatConfig> {
-        let path = self.paths.get(key)?;
-        match self.fmt_project_of(path) {
-            Some(p) => {
-                let rel = path
-                    .strip_prefix(&p.root)
-                    .ok()?
-                    .to_string_lossy()
-                    .replace('\\', "/");
-                sysml_core::project::in_scope(&p.scope(), &self.extra_exclude, &rel).then(|| {
-                    p.project
-                        .manifest
-                        .as_ref()
-                        .map(|m| m.format.clone())
-                        .unwrap_or_default()
-                })
+            .filter(|r| path_under(path, r))
+            .max_by_key(|r| r.as_os_str().len())?;
+        let nearest = if self.no_project {
+            None
+        } else {
+            path.parent()
+                .and_then(sysml_core::project::find_project_root)
+        };
+        let (root, scope, format) = match nearest {
+            None => (workspace.clone(), Default::default(), Default::default()),
+            Some(m) => {
+                let manifest = match self.projects.iter().find(|p| same_path(&p.root, &m)) {
+                    Some(p) => p.project.manifest.clone()?,
+                    None if self.in_dependency(path) => return None,
+                    None => sysml_core::project::load_project(&m)?.manifest?,
+                };
+                (m, manifest.scope, manifest.format)
             }
-            None => self
-                .roots
-                .iter()
-                .any(|r| path_under(path, r))
-                .then(FormatConfig::default),
-        }
+        };
+        let rel = path
+            .strip_prefix(&root)
+            .ok()?
+            .to_string_lossy()
+            .replace('\\', "/");
+        let (folders, _) = rel.rsplit_once('/').unwrap_or(("", ""));
+        let own = !folders.split('/').any(sysml_core::project::skipped_dir)
+            && sysml_core::project::in_scope(&scope, &self.extra_exclude, &rel);
+        own.then_some((root, format))
     }
 
     /// `textDocument/formatting` and `textDocument/rangeFormatting`.
     pub(super) fn format_edits(&self, params: &Value, range: bool) -> Value {
         let key = canonical(params["textDocument"]["uri"].as_str().unwrap_or(""));
-        let (Some(text), Some(cfg)) = (self.text_of(&key), self.own_format_config(&key)) else {
+        let cfg = self.paths.get(&key).and_then(|p| self.own_format_config(p));
+        let (Some(text), Some((_, cfg))) = (self.text_of(&key), cfg) else {
             return json!([]);
         };
-        let Ok(new) = format_text(text, dialect_of(&key), &options_for(&cfg, params)) else {
-            return json!([]);
+        let new = match format_text(text, dialect_of(&key), &options_for(&cfg, params)) {
+            Ok(new) => {
+                self.format_refused.borrow_mut().remove(&key);
+                new
+            }
+            Err(e) => {
+                // Told once until the file can be formatted again: with format on save every save
+                // of a half-typed file asks.
+                if self.format_refused.borrow_mut().insert(key.clone()) {
+                    let name = key.rsplit('/').next().unwrap_or(&key);
+                    self.format_messages.borrow_mut().push(format!(
+                        "{} was not formatted: {}",
+                        self.paths
+                            .get(&key)
+                            .and_then(|p| p.file_name())
+                            .map_or(name.into(), |n| n.to_string_lossy()),
+                        describe(text, &e)
+                    ));
+                }
+                return json!([]);
+            }
         };
         let lines = if range {
             let Some(r) = params
@@ -213,52 +208,66 @@ impl Server {
         serde_json::to_value(line_edits(text, &new, lines)).unwrap_or(json!([]))
     }
 
-    /// `sysml/format`: the edits of every own file of the project at `params.root`, from the
-    /// open buffers, and the files skipped for a syntax error (D238).
+    /// Show the user why a formatting request gave no edits.
+    pub(super) fn send_format_messages(&self, conn: &Connection) {
+        for m in self.format_messages.borrow_mut().drain(..) {
+            let _ = conn.sender.send(Message::Notification(Notification::new(
+                "window/showMessage".to_string(),
+                json!({"type": 2, "message": m}),
+            )));
+        }
+    }
+
+    /// `sysml/format`: the edits of every own file of the project (or workspace folder without a
+    /// manifest) at `params.root`, from the open buffers, and the files skipped for a syntax error
+    /// (D238). `checked` counts all of them. `version` is that of the open document the edits were
+    /// made from, `null` for a closed file.
     pub(super) fn format_project(&self, params: &Value) -> Value {
         let root = params["root"]
             .as_str()
-            .map(|s| {
-                url::Url::parse(s)
-                    .ok()
-                    .and_then(|u| u.to_file_path().ok())
-                    .unwrap_or_else(|| std::path::PathBuf::from(s))
-            })
+            .map(|s| super::uri_to_path(s).unwrap_or_else(|| PathBuf::from(s)))
             .unwrap_or_default();
-        let (mut files, mut skipped) = (Vec::new(), Vec::new());
+        let (mut files, mut skipped, mut checked) = (Vec::new(), Vec::new(), 0);
         let mut keys: Vec<&String> = self.paths.keys().collect();
         keys.sort();
         for key in keys {
             let path = &self.paths[key];
-            let own = self
-                .fmt_project_of(path)
-                .is_some_and(|p| path_under(&p.root, &root) && path_under(&root, &p.root));
-            if !own || self.own_format_config(key).is_none() {
-                continue;
-            }
-            let (Some(text), Some(cfg)) = (self.text_of(key), self.own_format_config(key)) else {
+            let Some(text) = self.text_of(key) else {
                 continue;
             };
+            let Some((own_root, cfg)) = self.own_format_config(path) else {
+                continue;
+            };
+            if !same_path(&own_root, &root) {
+                continue;
+            }
+            checked += 1;
             let uri = self
                 .client_uri
                 .get(key)
                 .map_or_else(|| key.clone(), |u| u.to_string());
+            let file = path
+                .strip_prefix(&own_root)
+                .unwrap_or(path)
+                .to_string_lossy()
+                .replace('\\', "/");
             match format_text(text, dialect_of(key), &options_for(&cfg, params)) {
                 Ok(new) if new != *text => files.push(json!({
                     "uri": uri,
-                    "file": path.strip_prefix(&root).unwrap_or(path).to_string_lossy().replace('\\', "/"),
+                    "file": file,
                     "dirty": self.dirty.contains(key),
+                    "version": self.versions.get(key),
                     "edits": line_edits(text, &new, None),
                 })),
                 Ok(_) => {}
                 Err(e) => skipped.push(json!({
                     "uri": uri,
-                    "file": path.strip_prefix(&root).unwrap_or(path).to_string_lossy().replace('\\', "/"),
+                    "file": file,
                     "error": describe(text, &e),
                 })),
             }
         }
-        json!({"files": files, "skipped": skipped})
+        json!({"checked": checked, "files": files, "skipped": skipped})
     }
 }
 
@@ -312,5 +321,33 @@ mod tests {
         let e = line_edits(old, new, None);
         assert_eq!(apply(old, &e), new);
         assert_eq!(e.len(), 1);
+    }
+
+    #[test]
+    fn a_new_indent_in_a_long_file_stays_line_by_line() {
+        let body = |unit: &str| {
+            let m: String = (0..6000).map(|i| format!("{unit}part p{i};\n")).collect();
+            format!("package P {{\n{m}}}\n")
+        };
+        let (old, new) = (body("  "), body("    "));
+        let e = line_edits(&old, &new, Some((10, 12)));
+        assert_eq!(e.len(), 3);
+        assert_eq!((e[0].range.start.line, e[2].range.end.line), (10, 13));
+        assert_eq!(line_edits(&old, &new, None).len(), 6000);
+    }
+
+    #[test]
+    fn blank_lines_joined_braces_and_line_endings() {
+        for (old, new, n) in [
+            ("a\n\n\n\nb\n", "a\n\nb\n", 2),
+            ("part def A\n{\n b;\n\n}", "part def A {\n    b;\n}\n", 4),
+            ("a {b; c;}\nd  e\nf\n", "a {\n b;\n c;\n}\nd e\nf\n", 2),
+            ("a\r\n  b\r\nc", "a\r\nb\r\nc\r\n", 2),
+            ("\n \na\n\n", "a\n", 3),
+        ] {
+            let e = line_edits(old, new, None);
+            assert_eq!(apply(old, &e), new, "{old:?}");
+            assert_eq!(e.len(), n, "{old:?}");
+        }
     }
 }

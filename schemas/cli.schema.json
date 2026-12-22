@@ -264,7 +264,7 @@
       "properties": {
         "checked": { "type": "integer", "minimum": 0 },
         "changed": { "type": "array", "description": "Files rewritten, or with --check files that would change.", "items": { "type": "string" } },
-        "skipped": { "type": "array", "description": "Files not formatted: a syntax error, with its position, or format-internal-error.", "items": { "type": "object", "required": ["file", "error"], "additionalProperties": false, "properties": { "file": { "type": "string" }, "error": { "type": "string" } } } }
+        "skipped": { "type": "array", "description": "Files not formatted, with the reason: a syntax error with its position, format-internal-error, or a file that cannot be read or written (read-only, or changed while it was formatted). The other files are still formatted.", "items": { "type": "object", "required": ["file", "error"], "additionalProperties": false, "properties": { "file": { "type": "string" }, "error": { "type": "string" } } } }
       },
       "examples": [{ "checked": 5, "changed": ["a.sysml"], "skipped": [] }]
     },

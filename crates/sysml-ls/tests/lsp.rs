@@ -1278,6 +1278,101 @@ fn formatting_ignores_files_outside_the_project_and_project_request_reports() {
     let skipped = r["skipped"].as_array().unwrap();
     assert_eq!(skipped.len(), 1, "{r}");
     assert_eq!(skipped[0]["file"], "src/bad.sysml");
+    assert_eq!(r["checked"], 2);
+    assert_eq!(files[0]["version"], Value::Null);
     assert!(skipped[0]["error"].as_str().unwrap().contains(':'));
+    c.stop();
+}
+
+#[test]
+fn formatting_tells_once_why_a_file_was_refused() {
+    let dir = tmp("fmt-why");
+    let f = dir.join("a.sysml");
+    std::fs::write(&f, "package P {\n}\n").unwrap();
+    let mut c = Client::start(&dir);
+    let u = furi(&f);
+    c.open(&u, "package P { part def A");
+    // Requests are answered in order, so everything told is received before the answer to the last.
+    let mut told = |c: &mut Client| {
+        for id in ["f1", "f2"] {
+            c.conn
+                .sender
+                .send(Message::Request(Request::new(
+                    id.to_string().into(),
+                    "textDocument/formatting".into(),
+                    json!({"textDocument": {"uri": u}, "options": {"tabSize": 4, "insertSpaces": true}}),
+                )))
+                .unwrap();
+        }
+        c.notify("$/none", json!({}));
+        let mut out = Vec::new();
+        loop {
+            match c
+                .conn
+                .receiver
+                .recv_timeout(Duration::from_secs(20))
+                .unwrap()
+            {
+                Message::Notification(n) if n.method == "window/showMessage" => {
+                    out.push(n.params["message"].as_str().unwrap().to_string());
+                }
+                Message::Response(r) if r.id == "f2".to_string().into() => return out,
+                _ => {}
+            }
+        }
+    };
+    let first = told(&mut c);
+    assert_eq!(first.len(), 1, "{first:?}");
+    assert!(
+        first[0].starts_with("a.sysml was not formatted: 1:"),
+        "{first:?}"
+    );
+    assert!(told(&mut c).is_empty());
+    // Formatted again in between: the next refusal is told.
+    c.change(&u, "package P { part def A; }");
+    assert!(told(&mut c).is_empty());
+    c.change(&u, "package P { part def A");
+    assert_eq!(told(&mut c).len(), 1);
+    c.stop();
+}
+
+#[test]
+fn formatting_leaves_nested_projects_and_dependencies_alone() {
+    let dir = tmp("fmt-nested");
+    let toml =
+        |n: &str, more: &str| format!("[project]\nname = \"{n}\"\nversion = \"0.1.0\"\n{more}");
+    std::fs::create_dir_all(dir.join("libs/l")).unwrap();
+    std::fs::write(
+        dir.join("sysml.toml"),
+        toml("p", "\n[dependencies]\nl = { path = \"libs/l\" }\n"),
+    )
+    .unwrap();
+    std::fs::write(dir.join("libs/l/sysml.toml"), toml("l", "")).unwrap();
+    std::fs::write(dir.join("libs/l/x.sysml"), "package L{part def X;}\n").unwrap();
+    std::fs::write(dir.join("a.sysml"), "package A{part def X;}\n").unwrap();
+    let mut c = Client::start(&dir);
+    let l = furi(&dir.join("libs/l/x.sysml"));
+    c.open(&l, "package L{part def X;}\n");
+    let e = c.request(
+        "textDocument/formatting",
+        json!({"textDocument": {"uri": l}, "options": {"tabSize": 4, "insertSpaces": true}}),
+    );
+    assert!(e.as_array().unwrap().is_empty(), "{e}");
+    // A closed file changed on disk is formatted from its new text.
+    std::fs::write(dir.join("a.sysml"), "package A{part def Changed;}\n").unwrap();
+    let r = c.request("sysml/format", json!({"root": furi(&dir)}));
+    assert_eq!(r["checked"], 1, "{r}");
+    let text = r["files"][0]["edits"][0]["newText"].as_str().unwrap();
+    assert!(text.contains("part def Changed;"), "{text}");
+    c.stop();
+}
+
+#[test]
+fn project_format_works_in_a_folder_without_a_manifest() {
+    let dir = tmp("fmt-nomanifest");
+    std::fs::write(dir.join("a.sysml"), "package A{part def X;}\n").unwrap();
+    let mut c = Client::start(&dir);
+    let r = c.request("sysml/format", json!({"root": furi(&dir)}));
+    assert_eq!(r["files"].as_array().unwrap().len(), 1, "{r}");
     c.stop();
 }

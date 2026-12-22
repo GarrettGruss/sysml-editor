@@ -117,6 +117,12 @@ pub fn render(
     } else {
         String::new()
     };
+    if hints > 0 {
+        lines.push(
+            "`sysml fmt` formats these files; `check = \"off\"` under [format] in sysml.toml hides the hints"
+                .into(),
+        );
+    }
     lines.push(format!(
         "{files} files, {errors} errors, {warnings} warnings{hint_part}; {id_line}"
     ));
@@ -126,6 +132,42 @@ pub fn render(
         problems.iter().map(Problem::to_json).collect(),
         lines.join("\n"),
     )
+}
+
+/// `format-drift` for the files `sysml fmt` would change: the project's own ones only. The
+/// command it names works from the current folder.
+fn drift(h: &headless::Headless, only: Option<&[String]>) -> Vec<Problem> {
+    // A manifest that does not parse is reported elsewhere; `fmt` refuses it.
+    let Ok(own) = crate::fmt_cmd::own_files(&h.root) else {
+        return Vec::new();
+    };
+    let own_rels: Vec<String> = own
+        .files
+        .iter()
+        .map(|(p, _)| headless::rel(&h.root, p))
+        .filter(|r| only.is_none_or(|o| o.contains(r)))
+        .collect();
+    let mut found = check::format_drift(&h.project, Some(&own_rels), &own.format);
+    let cwd = std::env::current_dir().and_then(|c| headless::canon(&c));
+    let elsewhere = match &cwd {
+        Ok(c) if *c == h.root => None,
+        Ok(c) => Some(h.root.strip_prefix(c).unwrap_or(&h.root)),
+        Err(_) => Some(h.root.as_path()),
+    };
+    let quote = |s: &str| {
+        if s.contains(char::is_whitespace) {
+            format!("\"{s}\"")
+        } else {
+            s.to_string()
+        }
+    };
+    for p in &mut found {
+        let project = elsewhere
+            .map(|r| format!("--project {} ", quote(&r.to_string_lossy())))
+            .unwrap_or_default();
+        p.hint = format!("run `sysml fmt {project}{}`", quote(&p.file));
+    }
+    found
 }
 
 pub fn run(ws: &Path, files: &[PathBuf], dodaf: bool, strict: bool) -> Outcome {
@@ -162,11 +204,7 @@ pub fn run(ws: &Path, files: &[PathBuf], dodaf: bool, strict: bool) -> Outcome {
     };
     let (mut problems, ids) = analyse(&h, &prev, only.as_deref(), dodaf, true);
     // Layout drift (D239): `check` only, never `apply`; a hint unless `[format] check` says more.
-    let fmt_cfg = sysml_core::project::load_project(&h.root)
-        .and_then(|p| p.manifest)
-        .map(|m| m.format)
-        .unwrap_or_default();
-    problems.extend(check::format_drift(&h.project, only.as_deref(), &fmt_cfg));
+    problems.extend(drift(&h, only.as_deref()));
     problems.sort_by(|a, b| {
         (&a.file, a.line, a.column, &a.code).cmp(&(&b.file, b.line, b.column, &b.code))
     });

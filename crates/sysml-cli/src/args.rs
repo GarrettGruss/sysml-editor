@@ -122,7 +122,7 @@ pub enum Command {
         #[arg(long, conflicts_with = "write")]
         check: bool,
         /// Read one text from standard input and write the result to standard output
-        #[arg(long)]
+        #[arg(long, conflicts_with_all = ["check", "write"])]
         stdin: bool,
         /// Accepted for scripts written for `sysml format`; files are written by default
         #[arg(long, hide = true)]

@@ -10,8 +10,11 @@ use std::path::{Path, PathBuf};
 use sysml_core::format::{format_text, FormatError, FormatOptions};
 use sysml_core::ids::live::{now_secs, IdTable, Input};
 use sysml_core::ids::Sidecar;
+use sysml_core::manifest::{FormatConfig, Manifest};
 use sysml_core::model::ElementTree;
 use sysml_core::parser::{parse_with, Dialect};
+
+const BOM: char = '\u{feff}';
 
 /// A file the formatter changes: path, text before, text after.
 type Changed = (PathBuf, String, String);
@@ -20,12 +23,61 @@ fn dialect_of(p: &Path) -> Dialect {
     Dialect::from_extension(p.extension().and_then(|e| e.to_str()).unwrap_or(""))
 }
 
-/// The `[format]` table of the project at `root`.
-fn options_of(root: &Path) -> FormatOptions {
-    sysml_core::project::load_project(root)
-        .and_then(|p| p.manifest)
-        .map(|m| FormatOptions::from_config(&m.format))
-        .unwrap_or_default()
+/// The manifest at `root`, if there is one. One that does not parse is an error: its `[scope]` is
+/// not known.
+fn config_of(root: &Path) -> Result<Option<Manifest>, String> {
+    match sysml_core::project::load_project(root) {
+        None => Ok(None),
+        Some(p) => match p.manifest {
+            Some(m) => Ok(Some(m)),
+            None => Err(format!(
+                "sysml.toml does not parse, so the project's own files are not known: {}",
+                p.diagnostics
+                    .first()
+                    .map_or("unknown error", |d| d.message.as_str())
+            )),
+        },
+    }
+}
+
+/// The files the formatter may touch, and the project's `[format]` table.
+pub struct Own {
+    /// Path below the root and the file it stands for (another one for a symbolic link).
+    pub files: Vec<(PathBuf, PathBuf)>,
+    pub format: FormatConfig,
+}
+
+/// The project's own files at `root` (canonical): `[scope]` applied, without nested projects,
+/// and without links that lead out of the project. A file reached twice is listed once.
+pub fn own_files(root: &Path) -> Result<Own, String> {
+    let (scope, format) = match config_of(root)? {
+        Some(m) => (m.scope, m.format),
+        None => Default::default(),
+    };
+    let mut files: Vec<(PathBuf, PathBuf)> =
+        sysml_core::project::collect_project_files(root, &scope, &[])
+            .into_iter()
+            .filter(|p| p.extension().is_some_and(|e| e == "sysml" || e == "kerml"))
+            .filter_map(|p| headless::canon(&p).ok().map(|c| (p, c)))
+            .filter(|(_, c)| c.starts_with(root))
+            .collect();
+    // The file itself before a link to it.
+    files.sort_by(|a, b| (&a.1, a.0 != a.1, &a.0).cmp(&(&b.1, b.0 != b.1, &b.0)));
+    files.dedup_by(|a, b| a.1 == b.1);
+    files.sort();
+    Ok(Own { files, format })
+}
+
+/// [`format_text`] for a file or stdin: a byte order mark is kept in front.
+fn format_keeping_bom(
+    text: &str,
+    dialect: Dialect,
+    opts: &FormatOptions,
+) -> Result<String, FormatError> {
+    match text.strip_prefix(BOM) {
+        Some(t) => format_text(t, dialect, opts).map(|o| format!("{BOM}{o}")),
+        None => format_text(text, dialect, opts),
+    }
 }
 
 fn describe(text: &str, e: &FormatError) -> String {
@@ -38,24 +90,18 @@ fn describe(text: &str, e: &FormatError) -> String {
     }
 }
 
-/// The project's own files, `[scope]` applied (all model files without a manifest).
-fn own_files(root: &Path) -> Vec<PathBuf> {
-    match sysml_core::project::load_project(root).and_then(|p| p.manifest) {
-        Some(m) => sysml_core::project::collect_project_files(root, &m.scope, &[]),
-        None => {
-            let mut v = Vec::new();
-            let _ = crate::commands::collect(root, &mut v);
-            v
-        }
-    }
-}
-
 fn run_stdin(ws: &Path, json_out: bool) -> Outcome {
     let mut text = String::new();
     if let Err(e) = std::io::stdin().read_to_string(&mut text) {
         return io_error(format!("stdin: {e}"));
     }
-    match format_text(&text, Dialect::SysML, &options_of(ws)) {
+    let opts = match config_of(ws) {
+        Ok(m) => m
+            .map(|m| FormatOptions::from_config(&m.format))
+            .unwrap_or_default(),
+        Err(e) => return io_error(e),
+    };
+    match format_keeping_bom(&text, Dialect::SysML, &opts) {
         Ok(out) => {
             if json_out {
                 return Outcome {
@@ -98,10 +144,13 @@ pub fn run(ws: &Path, paths: &[PathBuf], check: bool, stdin: bool, json_out: boo
         Ok(r) => r,
         Err(e) => return io_error(format!("{}: {e}", ws.display())),
     };
-    let own = own_files(&root);
+    let Own { files: own, format } = match own_files(&root) {
+        Ok(o) => o,
+        Err(e) => return io_error(e),
+    };
     let mut list: Vec<PathBuf> = Vec::new();
     if paths.is_empty() {
-        list = own;
+        list = own.into_iter().map(|(p, _)| p).collect();
     } else {
         for p in paths {
             let abs = if p.is_absolute() {
@@ -112,33 +161,51 @@ pub fn run(ws: &Path, paths: &[PathBuf], check: bool, stdin: bool, json_out: boo
             let Ok(c) = headless::canon(&abs) else {
                 return usage(format!("{} does not exist.", p.display()));
             };
-            if c.is_dir() {
-                list.extend(own.iter().filter(|f| f.starts_with(&c)).cloned());
+            if c.is_dir() && c.starts_with(&root) {
+                list.extend(
+                    own.iter()
+                        .filter(|(_, f)| f.starts_with(&c))
+                        .map(|(f, _)| f.clone()),
+                );
+            } else if let Some((f, _)) = own.iter().find(|(_, f)| *f == c) {
+                list.push(f.clone());
             } else {
-                list.push(c);
+                return usage(format!(
+                    "{} is not one of the own files of the project at {} (outside it, in a dependency or another project, or left out by [scope]). Nothing was formatted.",
+                    p.display(),
+                    root.display()
+                ));
             }
         }
         list.sort();
         list.dedup();
     }
-    let opts = options_of(&root);
+    let opts = FormatOptions::from_config(&format);
     let mut changed: Vec<Changed> = Vec::new();
     let mut skipped: Vec<(String, String)> = Vec::new();
     for f in &list {
         let rel = headless::rel(&root, f);
         let text = match std::fs::read_to_string(f) {
             Ok(t) => t,
-            Err(e) => return io_error(format!("{}: {e}", f.display())),
+            Err(e) => {
+                skipped.push((rel, e.to_string()));
+                continue;
+            }
         };
-        match format_text(&text, dialect_of(f), &opts) {
+        match format_keeping_bom(&text, dialect_of(f), &opts) {
             Ok(new) if new != text => changed.push((f.clone(), text, new)),
             Ok(_) => {}
             Err(e) => skipped.push((rel, describe(&text, &e))),
         }
     }
     if !check && !changed.is_empty() {
-        if let Err(e) = write_with_ids(&root, &changed, &list) {
-            return io_error(e);
+        match write_with_ids(&root, changed) {
+            Ok((written, failed)) => {
+                changed = written;
+                skipped.extend(failed);
+                skipped.sort();
+            }
+            Err(e) => return io_error(e),
         }
     }
     let changed_names: Vec<String> = changed.iter().map(|c| headless::rel(&root, &c.0)).collect();
@@ -167,50 +234,170 @@ pub fn run(ws: &Path, paths: &[PathBuf], check: bool, stdin: bool, json_out: boo
     }
 }
 
-/// Write the files, reconciling their IDs with the text before and after (D235). The sidecar is
-/// only touched when the project already has one.
-fn write_with_ids(root: &Path, changed: &[Changed], _all: &[PathBuf]) -> Result<(), String> {
-    let sc_path = Sidecar::path_for(root);
-    let mut table = if sc_path.exists() {
-        let (prev, _) = Sidecar::load(&sc_path, root)?;
-        let mut t = IdTable::new(prev);
-        reconcile(&mut t, root, changed, |c| &c.1)?;
-        Some(t)
-    } else {
-        None
-    };
-    let writes: Vec<(PathBuf, String)> =
-        changed.iter().map(|c| (c.0.clone(), c.2.clone())).collect();
-    headless::write_all(writes).map_err(|e| e.message)?;
-    if let Some(t) = table.as_mut() {
-        reconcile(t, root, changed, |c| &c.2)?;
-        t.save(&sc_path, now_secs(), true)
-            .map_err(|e| format!("{}: {e}", sc_path.display()))?;
+/// Replace the text of one file: written aside with the file's permissions, then renamed over it,
+/// so the file always holds the old or the new text. A symbolic link stays and its target is
+/// replaced. Refused for a read-only file and for one that no longer holds `old`.
+fn replace_file(path: &Path, old: &str, new: &str) -> Result<(), String> {
+    let target = std::fs::canonicalize(path).map_err(|e| e.to_string())?;
+    let meta = std::fs::metadata(&target).map_err(|e| e.to_string())?;
+    // The rename needs only the folder to be writable, so the file is asked too.
+    if meta.permissions().readonly() {
+        return Err("the file is read-only".into());
     }
-    Ok(())
+    std::fs::OpenOptions::new()
+        .append(true)
+        .open(&target)
+        .map_err(|e| e.to_string())?;
+    let nanos = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.subsec_nanos());
+    let tmp = target.with_file_name(format!(
+        ".{}.{}.{nanos:08x}.tmp",
+        target
+            .file_name()
+            .map(|n| n.to_string_lossy())
+            .unwrap_or_default(),
+        std::process::id()
+    ));
+    let write = || -> Result<(), String> {
+        let mut f = std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&tmp)
+            .map_err(|e| e.to_string())?;
+        f.write_all(new.as_bytes())
+            .and_then(|()| f.set_permissions(meta.permissions()))
+            .and_then(|()| f.sync_all())
+            .map_err(|e| e.to_string())?;
+        drop(f);
+        let now = std::fs::read(&target).map_err(|e| e.to_string())?;
+        if now != old.as_bytes() && now != new.as_bytes() {
+            return Err(
+                "the file changed while it was being formatted; run `sysml fmt` again".into(),
+            );
+        }
+        // Windows refuses the rename while another program has the file open for a moment.
+        let mut attempt = 0;
+        loop {
+            match std::fs::rename(&tmp, &target) {
+                Ok(()) => return Ok(()),
+                Err(_) if cfg!(windows) && attempt < 4 => {
+                    attempt += 1;
+                    std::thread::sleep(std::time::Duration::from_millis(20 * attempt));
+                }
+                Err(e) => return Err(e.to_string()),
+            }
+        }
+    };
+    let r = write();
+    if r.is_err() {
+        let _ = std::fs::remove_file(&tmp);
+    }
+    r
 }
 
+/// The files written, and those not written with the reason.
+type Written = (Vec<Changed>, Vec<(String, String)>);
+
+/// Write the files, reconciling the IDs with the text before and after (D235). The sidecar is
+/// only touched when the project already has one. The text before is reconciled for every file,
+/// as `sysml check` does, so an element moved by hand between two files keeps its ID also when
+/// only one of them is formatted; it is saved before the first write, so a run that is cut off
+/// leaves IDs that still match. A file that cannot be written does not stop the others.
+fn write_with_ids(root: &Path, changed: Vec<Changed>) -> Result<Written, String> {
+    let sc_path = Sidecar::path_for(root);
+    let save = |t: &mut IdTable| {
+        t.save(&sc_path, now_secs(), true)
+            .map_err(|e| format!("{}: {e}", sc_path.display()))
+    };
+    let mut table = None;
+    if sc_path.exists() {
+        let (prev, _) = Sidecar::load(&sc_path, root)?;
+        let mut t = IdTable::new(prev);
+        let all = headless::model_files(root)?;
+        let present = all.iter().map(|p| headless::rel(root, p)).collect();
+        let texts: Vec<(String, Dialect, String)> = all
+            .iter()
+            .filter_map(|p| {
+                let text = match changed.iter().find(|c| c.0 == *p) {
+                    Some(c) => c.1.clone(),
+                    None => std::fs::read_to_string(p).ok()?,
+                };
+                Some((headless::rel(root, p), dialect_of(p), text))
+            })
+            .collect();
+        let stale = t.stale_files(&present);
+        reconcile(&mut t, &texts, &stale)?;
+        save(&mut t)?;
+        table = Some(t);
+    }
+    let (mut written, mut failed) = (Vec::new(), Vec::new());
+    for c in changed {
+        match replace_file(&c.0, &c.1, &c.2) {
+            Ok(()) => written.push(c),
+            Err(e) => failed.push((headless::rel(root, &c.0), e)),
+        }
+    }
+    if let Some(t) = table.as_mut() {
+        let texts: Vec<(String, Dialect, String)> = written
+            .iter()
+            .map(|c| (headless::rel(root, &c.0), dialect_of(&c.0), c.2.clone()))
+            .collect();
+        reconcile(t, &texts, &[])?;
+        save(t)?;
+    }
+    Ok((written, failed))
+}
+
+/// Reconcile the files (relative path, dialect, text) that parse; one with a syntax error keeps
+/// its entries as they are.
 fn reconcile(
     t: &mut IdTable,
-    root: &Path,
-    changed: &[Changed],
-    text: impl Fn(&Changed) -> &String,
+    files: &[(String, Dialect, String)],
+    stale: &[String],
 ) -> Result<(), String> {
-    let rels: Vec<String> = changed.iter().map(|c| headless::rel(root, &c.0)).collect();
-    let trees: Vec<ElementTree> = changed
+    let trees: Vec<(&String, &String, ElementTree)> = files
         .iter()
-        .map(|c| ElementTree::build(&parse_with(text(c), dialect_of(&c.0)).cst))
-        .collect();
-    let inputs: Vec<Input> = changed
-        .iter()
-        .zip(&rels)
-        .zip(&trees)
-        .map(|((c, r), tree)| Input {
-            key: r,
-            rel: r,
-            tree,
-            source: text(c),
+        .filter_map(|(rel, dialect, text)| {
+            let parse = parse_with(text, *dialect);
+            parse
+                .is_clean()
+                .then(|| (rel, text, ElementTree::build(&parse.cst)))
         })
         .collect();
-    t.update(&inputs, &[], &[], now_secs())
+    let inputs: Vec<Input> = trees
+        .iter()
+        .map(|(rel, source, tree)| Input {
+            key: rel,
+            rel,
+            tree,
+            source,
+        })
+        .collect();
+    t.update(&inputs, &[], stale, now_secs())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::replace_file;
+
+    #[test]
+    fn a_file_that_changed_meanwhile_is_not_overwritten() {
+        let dir = std::env::temp_dir().join(format!("sysml-fmt-replace-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let f = dir.join("a.sysml");
+        std::fs::write(&f, "someone else").unwrap();
+        let e = replace_file(&f, "old", "new").unwrap_err();
+        assert!(e.contains("changed while"), "{e}");
+        assert_eq!(std::fs::read_to_string(&f).unwrap(), "someone else");
+        // Another `fmt` wrote the same result first: nothing is wrong.
+        std::fs::write(&f, "new").unwrap();
+        replace_file(&f, "old", "new").unwrap();
+        assert_eq!(
+            std::fs::read_dir(&dir).unwrap().count(),
+            1,
+            "no file left aside"
+        );
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 }

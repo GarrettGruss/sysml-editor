@@ -238,3 +238,185 @@ fn drift_level_comes_from_sysml_toml() {
         );
     }
 }
+
+const TOML: &str = "[project]\nname = \"p\"\nversion = \"0.1.0\"\n";
+
+#[cfg(unix)]
+#[test]
+fn permissions_and_links_are_kept_and_read_only_files_are_skipped() {
+    use std::os::unix::fs::{symlink, PermissionsExt};
+    let ws = Ws::new("meta");
+    let mode = |n: &str| {
+        std::fs::metadata(ws.0.join(n))
+            .unwrap()
+            .permissions()
+            .mode()
+            & 0o777
+    };
+    let chmod = |n: &str, m: u32| {
+        std::fs::set_permissions(ws.0.join(n), std::fs::Permissions::from_mode(m)).unwrap()
+    };
+    ws.write("m.sysml", UGLY);
+    chmod("m.sysml", 0o640);
+    ws.write("ro.sysml", UGLY);
+    chmod("ro.sysml", 0o444);
+    ws.write("real/text.txt", UGLY);
+    symlink("real/text.txt", ws.0.join("link.sysml")).unwrap();
+    let out = Ws::new("meta-out");
+    out.write("o.sysml", UGLY);
+    symlink(out.0.join("o.sysml"), ws.0.join("outside.sysml")).unwrap();
+    let (code, v) = ws.json(&["fmt"]);
+    assert_eq!(code, 1);
+    assert_eq!(
+        v["data"]["changed"],
+        serde_json::json!(["link.sysml", "m.sysml"])
+    );
+    assert_eq!(v["data"]["skipped"][0]["file"], "ro.sysml");
+    assert_eq!(ws.read("ro.sysml"), UGLY);
+    assert_eq!((mode("m.sysml"), mode("ro.sysml")), (0o640, 0o444));
+    assert!(std::fs::symlink_metadata(ws.0.join("link.sysml"))
+        .unwrap()
+        .is_symlink());
+    assert_eq!(ws.read("real/text.txt"), NICE);
+    assert_eq!(out.read("o.sysml"), UGLY);
+    let left = std::fs::read_dir(&ws.0)
+        .unwrap()
+        .flatten()
+        .filter(|e| e.file_name().to_string_lossy().ends_with(".tmp"))
+        .count();
+    assert_eq!(left, 0);
+}
+
+#[test]
+fn line_endings_byte_order_mark_and_kerml() {
+    let ws = Ws::new("bytes");
+    ws.write(
+        "a.sysml",
+        &format!("\u{feff}{}", UGLY.replace('\n', "\r\n")),
+    );
+    ws.write("k.kerml", "package K{class A;}\n");
+    assert_eq!(ws.run(&["fmt"]).0, 0);
+    assert_eq!(
+        ws.read("a.sysml"),
+        format!("\u{feff}{}", NICE.replace('\n', "\r\n"))
+    );
+    assert_eq!(ws.read("k.kerml"), "package K {\n    class A;\n}\n");
+}
+
+#[test]
+fn a_file_that_is_not_text_does_not_stop_the_others() {
+    let ws = Ws::new("binary");
+    std::fs::write(ws.0.join("a.sysml"), [0xff, 0xfe, 0x00]).unwrap();
+    ws.write("b.sysml", UGLY);
+    let (code, v) = ws.json(&["fmt"]);
+    assert_eq!(code, 1);
+    assert_eq!(v["data"]["skipped"][0]["file"], "a.sysml");
+    assert_eq!(ws.read("b.sysml"), NICE);
+}
+
+#[test]
+fn a_path_that_is_not_the_projects_own_is_refused_and_nothing_is_written() {
+    let ws = Ws::new("own");
+    ws.write(
+        "sysml.toml",
+        &format!("{TOML}\n[scope]\ninclude = [\"**/*\"]\nexclude = [\"gen\"]\n"),
+    );
+    ws.write("a.sysml", UGLY);
+    ws.write("notes.md", "x\n");
+    ws.write("gen/g.sysml", UGLY);
+    ws.write("lib/sysml.toml", TOML);
+    ws.write("lib/l.sysml", UGLY);
+    let out = Ws::new("own-out");
+    out.write("o.sysml", UGLY);
+    let outside = out.0.join("o.sysml");
+    for p in [
+        "gen/g.sysml",
+        "lib/l.sysml",
+        "notes.md",
+        outside.to_str().unwrap(),
+        out.0.to_str().unwrap(),
+    ] {
+        let (code, _, err) = ws.run(&["fmt", "a.sysml", p]);
+        assert_ne!(code, 0, "{p}");
+        assert!(err.contains("not one of the own files"), "{p}: {err}");
+    }
+    assert_eq!(ws.read("a.sysml"), UGLY);
+    // `check` reports drift for exactly the files `fmt` writes.
+    let (_, v) = ws.json(&["check"]);
+    assert_eq!(v["data"]["summary"]["hints"], 1);
+    let (_, v) = ws.json(&["fmt"]);
+    assert_eq!(v["data"]["changed"], serde_json::json!(["a.sysml"]));
+    assert_eq!(v["data"]["checked"], 1);
+    assert_eq!(ws.read("lib/l.sysml"), UGLY);
+    assert_eq!(out.read("o.sysml"), UGLY);
+}
+
+#[test]
+fn a_manifest_that_does_not_parse_stops_fmt() {
+    let ws = Ws::new("badtoml");
+    ws.write("sysml.toml", "[scope\n");
+    ws.write("a.sysml", UGLY);
+    let (code, _, err) = ws.run(&["fmt"]);
+    assert_ne!(code, 0);
+    assert!(err.contains("sysml.toml"), "{err}");
+    assert_eq!(ws.read("a.sysml"), UGLY);
+}
+
+#[test]
+fn an_element_moved_by_hand_to_a_file_that_is_formatted_keeps_its_id() {
+    let ws = Ws::new("moved");
+    ws.write(
+        "a.sysml",
+        "package A {\n    part def Keep;\n    part def Moved {\n        attribute mass : Real;\n    }\n}\n",
+    );
+    ws.write("b.sysml", "package B {\n    part def Other;\n}\n");
+    ws.write("bad.sysml", "package C {\n    part def Broken;\n}\n");
+    ws.run(&["check"]);
+    let ids = ids_of(&ws);
+    let moved = id_named(&ids, "Moved").unwrap();
+    let broken = id_named(&ids, "Broken").unwrap();
+    // `a` stays formatted; only `b` is written. `bad` cannot be read and keeps its entries.
+    ws.write("a.sysml", "package A {\n    part def Keep;\n}\n");
+    ws.write(
+        "b.sysml",
+        "package B {\n    part def Other{}\n    part def Moved {\n        attribute mass : Real;\n    }\n}\n",
+    );
+    ws.write("bad.sysml", "package C {\n    part def Broken;\n");
+    let (code, v) = ws.json(&["fmt"]);
+    assert_eq!(code, 1);
+    assert_eq!(v["data"]["changed"], serde_json::json!(["b.sysml"]));
+    let ids = ids_of(&ws);
+    assert_eq!(id_named(&ids, "Moved"), Some(moved));
+    assert_eq!(id_named(&ids, "Broken"), Some(broken));
+}
+
+#[test]
+fn the_command_a_drift_hint_names_works_from_the_folder_it_was_printed_in() {
+    let ws = Ws::new("hintcmd");
+    ws.write("proj/sysml.toml", TOML);
+    ws.write("proj/sub/a.sysml", UGLY);
+    for (cwd, args) in [
+        ("", vec!["check", "--project", "proj"]),
+        ("proj", vec!["check"]),
+        ("proj/sub", vec!["check"]),
+    ] {
+        ws.write("proj/sub/a.sysml", UGLY);
+        let dir = ws.0.join(cwd);
+        let o = sysml().current_dir(&dir).args(&args).output().unwrap();
+        let out = String::from_utf8(o.stdout).unwrap();
+        assert!(out.contains("check = \"off\""), "{out}");
+        let line = out.lines().find(|l| l.contains("format-drift")).unwrap();
+        let cmd = line
+            .split("hint: run `sysml ")
+            .nth(1)
+            .and_then(|r| r.split('`').next())
+            .unwrap();
+        let o = sysml()
+            .current_dir(&dir)
+            .args(cmd.split_whitespace())
+            .output()
+            .unwrap();
+        assert_eq!(o.status.code(), Some(0), "{cmd}");
+        assert_eq!(ws.read("proj/sub/a.sysml"), NICE, "{cmd}");
+    }
+}
