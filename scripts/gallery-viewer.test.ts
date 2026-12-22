@@ -28,6 +28,12 @@ describe("viewer page", () => {
     const defined = new Set([...read("viewer.css").matchAll(/(--vscode-[A-Za-z-]+)\s*:/g)].map((m) => m[1]));
     expect([...used].filter((v) => !defined.has(v))).toEqual([]);
   });
+  it("leaves --vscode-contrastBorder unset outside forced colours, because diagram.css paints every line with it when it has a value", () => {
+    const css = readFileSync(path.join(repo, "src/webview/viewer/viewer-vars.css"), "utf8");
+    const values = [...css.slice(0, css.indexOf("forced-colors: active")).matchAll(/--vscode-contrastBorder\s*:\s*([^;]+);/g)].map((m) => m[1]);
+    expect(values.length).toBeGreaterThan(0);
+    expect(new Set(values)).toEqual(new Set(["initial"]));
+  });
   it("defines them for light, dark and forced colours", () => {
     const css = read("viewer.css");
     expect(css).toContain("prefers-color-scheme: dark");

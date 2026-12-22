@@ -33,7 +33,7 @@ async function walkFiles(dir: string): Promise<string[]> {
   for (const e of await readdir(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
     if (e.isDirectory()) {
-      if (e.name !== ".sysml" && e.name !== "docs" && e.name !== "node_modules") out.push(...(await walkFiles(p)));
+      if (e.name !== ".sysml") out.push(...(await walkFiles(p)));
     } else out.push(p);
   }
   return out;
@@ -55,10 +55,11 @@ export async function viewerData(runDir: string, caseDir: string): Promise<Viewe
   // `sysml model documents` refreshes `.sysml/ids.json` of the folder it reads, so it reads a copy; the run's own file is the one used for the IDs.
   const source = path.resolve(runDir);
   const ids = path.join(source, ".sysml", "ids.json");
+  // `docs/dodaf` holds the generated document, which gallery-add does not publish as model files either.
   const sidecar = existsSync(ids) ? readFileSync(ids, "utf8") : undefined;
   const root = await mkdtemp(path.join(tmpdir(), "viewer-data-run-"));
   try {
-    await cp(source, root, { recursive: true, filter: (f) => !["docs", "node_modules", ".git"].includes(path.basename(f)) || f === source });
+    await cp(source, root, { recursive: true, filter: (f) => f === source || !([".vscode", "node_modules", ".git"].includes(path.basename(f)) || path.relative(source, f) === path.join("docs", "dodaf")) });
     return await build(root, caseDir, sidecar);
   } finally {
     await rm(root, { recursive: true, force: true });
@@ -90,7 +91,7 @@ async function build(root: string, caseDir: string, sidecar: string | undefined)
   for (const file of files) {
     const rel = path.relative(root, file).split(path.sep).join("/");
     const id = rel.replace(/\.sysmld$/, "");
-    const got = resolveLinkedDiagram(path.relative(path.dirname(ctx.markdownPath), file).split(path.sep).join("/"), ctx);
+    const got = resolveLinkedDiagram(rel.split("/").map(encodeURIComponent).join("/"), ctx);
     if (!got.ok) throw new Error(`${rel}: ${got.message}`);
     const vm = got.viewModel;
     const size = (await write(`diagrams/${id}.json`, vm)) + (await write(`details/${id}.json`, detailsOf(vm)));

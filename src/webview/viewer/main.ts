@@ -53,8 +53,9 @@ function message(text: string): void {
   el.hidden = text === "";
 }
 
-async function draw(vm: ViewModel): Promise<void> {
+async function draw(vm: ViewModel, current: () => boolean): Promise<void> {
   const layout = await layoutDiagram(vm, elk(), measure);
+  if (!current()) return;
   const r = buildSvg(vm, layout.boxes, measure, {}, { routes: layout.routes, selected: new Set<string>() });
   const stage = $("stage");
   stage.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="diagram" tabindex="0" role="group" aria-label="Diagram ${esc(vm.root)}" font-family="${FONT_FAMILY.replace(/'/g, "&apos;")}" preserveAspectRatio="xMidYMid meet"><g stroke-width="1" fill="none">${r.content}</g></svg>`;
@@ -76,6 +77,8 @@ function wire(): void {
     show();
   }, { passive: false });
   stage.addEventListener("pointerdown", (e) => {
+    // The right button opens the browser's menu, which swallows the release: the drawing would stick to the pointer.
+    if (e.button !== 0) return;
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     stage.setPointerCapture?.(e.pointerId);
   });
@@ -122,20 +125,34 @@ function wire(): void {
   } catch { /* storage may be blocked */ }
 }
 
+function fail(text: string): void {
+  // The drawing of the address before this one must not stay under the message.
+  drawing = undefined;
+  $("stage").replaceChildren();
+  $("title").textContent = "SysML diagram viewer";
+  document.body.dataset.state = "error";
+  message(text);
+}
+
+let opened = 0;
 async function open(): Promise<void> {
+  // A slower answer for an earlier address must not replace the drawing of a later one.
+  const turn = ++opened;
+  const current = (): boolean => turn === opened;
   document.body.dataset.state = "loading";
   const target = parseHash(location.hash);
-  if (!target.case) { message("Open a case with #/<case>/<diagram> after the address."); return; }
+  if (!target.case) { fail("Open a case with #/<case>/<diagram> after the address."); return; }
   try {
     const manifest: Manifest = await loadManifest(fetch.bind(globalThis), target.case);
+    if (!current()) return;
     const entry = manifest.diagrams.find((d) => d.id === target.diagram) ?? manifest.diagrams[0];
-    if (!entry) { message("This case has no diagrams."); return; }
+    if (!entry) { fail("This case has no diagrams."); return; }
     $("title").textContent = `${manifest.case}: ${entry.title}`;
     message("");
-    await draw(await loadDiagram(fetch.bind(globalThis), manifest.case, entry.id));
+    const vm = await loadDiagram(fetch.bind(globalThis), manifest.case, entry.id);
+    if (current()) await draw(vm, current);
   } catch (e) {
-    document.body.dataset.state = "error";
-    message(e instanceof Error ? e.message : String(e));
+    if (current()) fail(e instanceof Error ? e.message : String(e));
   }
 }
 

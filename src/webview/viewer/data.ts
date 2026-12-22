@@ -48,6 +48,9 @@ export function ownerOfQualified(qn: string): string | undefined {
 
 const clean = <T extends object>(o: T): T => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== "" && !(Array.isArray(v) && v.length === 0))) as T;
 
+/** By code unit, not by the locale of the machine, so the same input gives the same bytes everywhere. */
+const order = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+
 /** Details of every node and line of a view model, by key. */
 export function detailsOf(vm: ViewModel): Record<string, Details> {
   const label = new Map<string, string>(vm.nodes.map((n) => [n.id, n.label] as const));
@@ -70,7 +73,7 @@ export function detailsOf(vm: ViewModel): Record<string, Details> {
       multiplicity: p?.multiplicity,
       documentation: p?.documentation ?? n.doc,
       owner: qn === undefined ? undefined : ownerOfQualified(qn),
-      relationships: (rels.get(n.id) ?? []).sort((a, b) => a.kind.localeCompare(b.kind) || a.other.localeCompare(b.other) || a.direction.localeCompare(b.direction)),
+      relationships: (rels.get(n.id) ?? []).sort((a, b) => order(a.kind, b.kind) || order(a.other, b.other) || order(a.direction, b.direction)),
     });
   }
   for (const e of vm.edges) {

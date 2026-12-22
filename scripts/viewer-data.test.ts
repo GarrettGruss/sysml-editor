@@ -60,6 +60,23 @@ describe("viewer-data", () => {
     expect(JSON.parse(files["diagrams/old/v1.json"]!).nodes).toHaveLength(1);
   });
 
+  it("reads a file whose name holds percent, hash and quote characters, and keeps markup in names as plain JSON text", async () => {
+    const name = "it's 100%25 #1 <b>";
+    const dir = run("run7", { [`${name}.sysmld`]: v1of([{ id: "n0", ref: "L::'<script>alert(1)</script>\"'" }]) });
+    writeFileSync(path.join(dir, "m.sysml"), `package L { part def '<script>alert(1)</script>"'; }\n`);
+    await viewerData(dir, path.join(tmp, "case7"));
+    const files = tree(path.join(tmp, "case7", "viewer"));
+    expect(Object.keys(files).sort()).toEqual([`details/${name}.json`, `diagrams/${name}.json`, "manifest.json"].sort());
+    expect(JSON.parse(files["manifest.json"]!).diagrams[0].id).toBe(name);
+    expect(JSON.parse(files[`diagrams/${name}.json`]!).nodes[0].label).toBe('<script>alert(1)</script>"');
+  });
+
+  it("reads the same files as gallery-add: everything but docs/dodaf", async () => {
+    const dir = run("run8", { "docs/dodaf/diagrams/copy.sysmld": v1, "docs/own.sysmld": v1 });
+    await viewerData(dir, path.join(tmp, "case8"));
+    expect(Object.keys(tree(path.join(tmp, "case8", "viewer"))).sort()).toEqual(["details/docs/own.json", "diagrams/docs/own.json", "manifest.json"]);
+  });
+
   it("gives the same files for two equal runs", async () => {
     const a = path.join(tmp, "case-a"), b = path.join(tmp, "case-a2");
     await viewerData(run("run2", diagrams), a);

@@ -2784,14 +2784,14 @@ package PhysicalModel {
         @Infrastructure;
     }
     part scripts_viewer_data {
-        // hash: 25419c2233777f2a
+        // hash: c565d53bded56d6e
         @CodeRef { path = "scripts/viewer-data.ts"; symbol = "scripts/viewer-data"; 'language' = "typescript"; }
         action stableJson {
             // hash: 8fc84daeea23a6ff
             @CodeRef { path = "scripts/viewer-data.ts"; symbol = "scripts/viewer-data#stableJson"; 'language' = "typescript"; }
         }
         action viewerData {
-            // hash: 30b7bfb2087d1822
+            // hash: ced4339092e45799
             @CodeRef { path = "scripts/viewer-data.ts"; symbol = "scripts/viewer-data#viewerData"; 'language' = "typescript"; }
         }
     }
@@ -7192,10 +7192,10 @@ package PhysicalModel {
         }
     }
     part src_webview_viewer_data {
-        // hash: 0f8c3944e27a86fa
+        // hash: 2fbc661bee91e4ed
         @CodeRef { path = "src/webview/viewer/data.ts"; symbol = "src/webview/viewer/data"; 'language' = "typescript"; }
         action detailsOf {
-            // hash: 32ac0f9916401430
+            // hash: 467d7fc941fee1eb
             @CodeRef { path = "src/webview/viewer/data.ts"; symbol = "src/webview/viewer/data#detailsOf"; 'language' = "typescript"; }
         }
         action ownerOfQualified {
@@ -7236,7 +7236,7 @@ package PhysicalModel {
         }
     }
     part src_webview_viewer_main {
-        // hash: 14a4c555ea145e23
+        // hash: 7a266d608f20c5be
         @CodeRef { path = "src/webview/viewer/main.ts"; symbol = "src/webview/viewer/main"; 'language' = "typescript"; }
     }
     part src_webview_viewer_view {
