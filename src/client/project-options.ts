@@ -51,11 +51,23 @@ export function initializationOptions(s: ProjectSettings, base: { reverseRequest
 
 /**
  * Whether the extension asks the server for one model per project (add-project-servers, D250): when the setting
- * `sysml.project.separateModels` is on (the default) and at least two workspace folders hold a `sysml.toml`. With one project,
+ * `sysml.project.separateModels` is on (the default) and at least two projects are open (workspace folders with a `sysml.toml`, or nested ones below a folder without). With one project,
  * or none, nothing changes. The setting replaces the environment variable `SYSML_PROJECTS` of the development builds.
  */
-export function severalProjects(enabled: boolean, folders: readonly string[], hasManifest: (folder: string) => boolean): boolean {
-  return enabled && folders.filter(hasManifest).length >= 2;
+export function severalProjects(enabled: boolean, folders: readonly string[], hasManifest: (folder: string) => boolean, subfolders: (folder: string) => string[] = () => []): boolean {
+  if (!enabled) return false;
+  let found = 0;
+  // A folder with a manifest is a project root; below one without, nested projects count down to three levels (D243).
+  const walk = (dir: string, depth: number): void => {
+    if (found >= 2) return;
+    if (hasManifest(dir)) {
+      found++;
+      return;
+    }
+    if (depth < 3) for (const d of subfolders(dir)) walk(d, depth + 1);
+  };
+  for (const f of folders) walk(f, 0);
+  return found >= 2;
 }
 
 /** Whether a settings change needs the server restarted (these are read once, at initialization). */

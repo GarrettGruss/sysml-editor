@@ -131,7 +131,7 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
   }
   const folderPaths = (): string[] => (vscode.workspace.workspaceFolders ?? []).map((f) => f.uri.fsPath);
   const wantSeveral = (): boolean =>
-    severalProjects(vscode.workspace.getConfiguration("sysml").get<boolean>("project.separateModels", true), folderPaths(), (f) => existsSync(path.join(f, "sysml.toml")));
+    severalProjects(vscode.workspace.getConfiguration("sysml").get<boolean>("project.separateModels", true), folderPaths(), (f) => existsSync(path.join(f, "sysml.toml")), (f) => { try { return readdirSync(f, { withFileTypes: true }).filter((e) => e.isDirectory() && !e.name.startsWith(".") && e.name !== "node_modules").map((e) => path.join(f, e.name)); } catch { return []; } });
   // Fixed for the life of the extension host: the readers are built once. A change of the folders that flips it asks for a reload.
   const several = wantSeveral();
   const icons = { starting: "$(sync~spin)", running: "$(check)", restarting: "$(sync~spin)", failed: "$(error)", stopped: "$(circle-slash)" };
