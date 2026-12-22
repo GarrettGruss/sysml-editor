@@ -10,6 +10,7 @@ import { centreOn, findKeyAction, findMatches, findStatus, stepMatch } from "../
 import { layoutDiagram, type ElkLike } from "../diagram/layout.js";
 import { applyNodeStyles, buildSvg, esc } from "../diagram/svg.js";
 import type { Details, Manifest } from "./data.js";
+import { markOutline, renderOutline } from "./outline.js";
 import { renderDetails } from "./details.js";
 import { loadDetails, loadDiagram, loadManifest, NotFoundError } from "./load.js";
 import { documentTitle, formatHash, pushLevel, MISMATCH, parseHash, readTheme, resolveTarget, selectItem, unknownItemMessage, writeTheme } from "./router.js";
@@ -263,6 +264,7 @@ function select(key: string | undefined, o: { record?: boolean; scroll?: boolean
   renderDetails(panel, d);
   if (d) panel.prepend(h);
   document.body.dataset.selected = key ?? "";
+  markOutline($("outline-list"), key);
   if (o.scroll && key !== undefined) bringIntoView(key);
   renderLevels();
   if (o.record && manifest) {
@@ -330,6 +332,10 @@ async function draw(vm: ViewModel, id: string, details: Record<string, Details>,
   markers = [];
   drawing = { svg, bounds: r.bounds, id, vm, abs: absoluteBoxes(vm, layout.boxes), routes: layout.routes, details };
   run({ type: "fit" });
+  $("outline-summary").textContent = renderOutline($("outline-list"), vm, (k) => {
+    select(k, { record: true, scroll: true });
+    if (selected === k) (itemElement(k) as SVGElement | null)?.focus({ preventScroll: true });
+  });
   select(undefined);
   document.body.dataset.state = "drawn";
   document.body.dataset.nodes = String(vm.nodes.length);
@@ -430,6 +436,16 @@ function wire(): void {
     // After the browser has followed the link: a hidden link is not followed everywhere.
     setTimeout(() => keepFocus(() => { list.open = false; }, () => toDrawing() ?? list.querySelector("summary")));
   });
+  // The outline can be hidden; on a narrow page it is folded until asked for.
+  const outline = $("outline") as HTMLDetailsElement, toggle = $("outline-toggle");
+  const foldOutline = (): void => { outline.open = !narrow.matches; };
+  foldOutline();
+  narrow.addEventListener("change", foldOutline);
+  toggle.addEventListener("click", () => {
+    outline.hidden = !outline.hidden;
+    toggle.setAttribute("aria-pressed", String(!outline.hidden));
+    if (!outline.hidden && narrow.matches) outline.open = true;
+  });
   $("theme").addEventListener("click", () => {
     const root = document.documentElement;
     const dark = root.dataset["theme"] ? root.dataset["theme"] === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
@@ -493,6 +509,8 @@ function fail(text: string, link?: { href: string; text: string }): void {
     renderList(manifest);
     if (manifest && narrow.matches) ($("list") as HTMLDetailsElement).open = true;
     $("stage").replaceChildren();
+    $("outline-list").replaceChildren();
+    $("outline-summary").textContent = "";
     $("details").replaceChildren();
   }, () => $("status"));
 }

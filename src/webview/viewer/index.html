@@ -21,6 +21,7 @@
 <button type="button" id="zoom-in" aria-label="Zoom in" title="Zoom in (+)">+</button>
 <button type="button" id="zoom-out" aria-label="Zoom out" title="Zoom out (-)">&minus;</button>
 <button type="button" id="fit" aria-label="Fit to window" title="Fit (0)">Fit</button>
+<button type="button" id="outline-toggle" aria-controls="outline" aria-pressed="true" title="Show or hide the outline">Outline</button>
 <button type="button" id="theme" aria-label="Switch between light and dark colours" title="Light or dark">Theme</button>
 </div>
 </header>
@@ -40,6 +41,11 @@
 <ul id="diagram-links"></ul>
 </details>
 </nav>
+<details id="outline" open>
+<summary><h2>Outline</h2></summary>
+<p id="outline-summary"></p>
+<div id="outline-list"></div>
+</details>
 <main id="stage" class="stage"></main>
 <aside id="details" aria-label="Details"></aside>
 </div>

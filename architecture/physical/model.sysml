@@ -7864,8 +7864,24 @@ package PhysicalModel {
         }
     }
     part src_webview_viewer_main {
-        // hash: 33cb92d166080e4d
+        // hash: 94a9128dd1e7fa7f
         @CodeRef { path = "src/webview/viewer/main.ts"; symbol = "src/webview/viewer/main"; 'language' = "typescript"; }
+    }
+    part src_webview_viewer_outline {
+        // hash: 7cb0dbad385c0ae2
+        @CodeRef { path = "src/webview/viewer/outline.ts"; symbol = "src/webview/viewer/outline"; 'language' = "typescript"; }
+        action markOutline {
+            // hash: 38831b253f825f6e
+            @CodeRef { path = "src/webview/viewer/outline.ts"; symbol = "src/webview/viewer/outline#markOutline"; 'language' = "typescript"; }
+        }
+        action outlineSummary {
+            // hash: a69a79e422feb857
+            @CodeRef { path = "src/webview/viewer/outline.ts"; symbol = "src/webview/viewer/outline#outlineSummary"; 'language' = "typescript"; }
+        }
+        action renderOutline {
+            // hash: 63e0351830712d67
+            @CodeRef { path = "src/webview/viewer/outline.ts"; symbol = "src/webview/viewer/outline#renderOutline"; 'language' = "typescript"; }
+        }
     }
     part src_webview_viewer_router {
         // hash: e19d21671b781aa6
@@ -11489,11 +11505,17 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_webview_viewer_main_to_src_webview_viewer_load from src_webview_viewer_main to src_webview_viewer_load;
     /* import edge */
+    dependency import_src_webview_viewer_main_to_src_webview_viewer_outline from src_webview_viewer_main to src_webview_viewer_outline;
+    /* import edge */
     dependency import_src_webview_viewer_main_to_src_webview_viewer_router from src_webview_viewer_main to src_webview_viewer_router;
     /* import edge */
     dependency import_src_webview_viewer_main_to_src_webview_viewer_select from src_webview_viewer_main to src_webview_viewer_select;
     /* import edge */
     dependency import_src_webview_viewer_main_to_src_webview_viewer_view from src_webview_viewer_main to src_webview_viewer_view;
+    /* import edge */
+    dependency import_src_webview_viewer_outline_to_src_diagram_outline from src_webview_viewer_outline to src_diagram_outline;
+    /* import edge */
+    dependency import_src_webview_viewer_outline_to_src_diagram_view_model from src_webview_viewer_outline to src_diagram_view_model;
     /* import edge */
     dependency import_src_webview_viewer_router_to_src_webview_viewer_data from src_webview_viewer_router to src_webview_viewer_data;
     /* import edge */
@@ -15404,6 +15426,12 @@ package PhysicalModel {
     dependency call_src_webview_viewer_load_loadDiagram_to_src_webview_viewer_load_diagramUrl from src_webview_viewer_load::loadDiagram to src_webview_viewer_load::diagramUrl;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_viewer_load_loadManifest_to_src_webview_viewer_load_manifestUrl from src_webview_viewer_load::loadManifest to src_webview_viewer_load::manifestUrl;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_viewer_outline_outlineSummary_to_src_diagram_outline_outlineCounts from src_webview_viewer_outline::outlineSummary to src_diagram_outline::outlineCounts;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_viewer_outline_renderOutline_to_src_diagram_outline_buildOutline from src_webview_viewer_outline::renderOutline to src_diagram_outline::buildOutline;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_viewer_outline_renderOutline_to_src_webview_viewer_outline_outlineSummary from src_webview_viewer_outline::renderOutline to src_webview_viewer_outline::outlineSummary;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_viewer_router_pushLevel_to_src_webview_viewer_router_formatHash from src_webview_viewer_router::pushLevel to src_webview_viewer_router::formatHash;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */

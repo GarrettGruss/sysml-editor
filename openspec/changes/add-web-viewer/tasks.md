@@ -24,7 +24,7 @@ Each numbered group is one agent PR and names the files it touches. Do them in t
 - [x] 5.2 Marker, Open inside, Go up, chooser, breadcrumb; tests
 
 ## 6. Outline (`src/webview/viewer/outline.ts`)
-- [ ] 6.1 The list, selection both ways, order and names (D256); tests
+- [x] 6.1 The list, selection both ways, order and names (D256); tests
 
 ## 7. Page test and docs
 - [ ] 7.1 Test of the built page in headless Chromium (Playwright as a new dev dependency, run in CI): no other origin, keyboard only, forced colours, 44 px controls, a touch size (D257, D259)
