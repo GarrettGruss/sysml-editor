@@ -5,7 +5,7 @@
 //!
 //! A build never drops work of the user silently: a node or line that the entry does not list is
 //! kept and named, unless [`BuildOptions::remove_surplus`] is set. Only what no longer exists in
-//! the model, and lines of a kind that the entry's `lines` leaves out, are removed, and named.
+//! the model, and lines that the entry's `lines` or `exclude-lines` leave out, are removed, and named.
 //!
 //! Entry points: [`list_check`], [`list_build`], [`list_init`]. Each takes a [`ToolContext`] over
 //! the loaded project and the parsed [`DiagramList`]; `list_build` returns a plan to apply.
@@ -17,14 +17,13 @@ use super::{
 use crate::diagram::check::{bar_problems, BarEdge, BarNode, BAR_UNRESOLVED};
 use crate::diagram_list::{
     build_lines, closest, is_pattern, matches_pattern, DiagramList, DiagramReport, Done, Entry,
-    FILE_NAME,
+    LineSpec, FILE_NAME,
 };
 use crate::edit::behavior_model::N;
 use crate::edit::{serialize_v1, source_of, DiagramUpdate, NewFile, Plan};
-use crate::resolve::Resolver;
 use crate::tools::diagram_model::{
-    add_element, add_elements, create_diagram, reference_key, remove_items, resolve_doc,
-    root_problem, view_model, visible_document, VmEdge,
+    add_element, add_elements, create_diagram_with, reference_key, remove_items, resolve_doc,
+    root_problem, view_model, visible_document, Reader, VmEdge,
 };
 use crate::tools::ToolContext;
 use serde_json::{json, Value};
@@ -51,6 +50,11 @@ pub struct ListRun {
     pub plan: Option<Plan>,
     /// Paths of the diagrams that need a layout (steps 3 and 4), which only the editor can do.
     pub needs_layout: Vec<String>,
+    /// Of the others, the diagrams with a line whose drawn route is not in the file: only the
+    /// editor can tell whether they meet the bar.
+    pub unmeasured: Vec<String>,
+    /// Of `needs_layout`, those whose direction changed: their old layout is not worth keeping.
+    pub turned: Vec<String>,
 }
 
 type Problems = Vec<(String, String)>;
@@ -101,6 +105,39 @@ fn node_name(n: &Value) -> Option<String> {
     Some(format!("{kind} of {}", l["owner"].as_str()?))
 }
 
+/// Whether a node named `name` ([`node_name`]) matches `spec`, a name or pattern or `start of OWNER`.
+fn matches_name(spec: &str, name: &str) -> bool {
+    match (unnamed(spec), unnamed(name)) {
+        (Some((a, o)), Some((b, q))) => a == b && matches_pattern(o, q),
+        (None, None) => matches_pattern(spec, name),
+        _ => false,
+    }
+}
+
+/// A drawn line with the names of its ends, to compare with the entry's `lines`.
+struct Drawn {
+    edge: VmEdge,
+    source: String,
+    target: String,
+}
+
+impl Drawn {
+    fn matches(&self, spec: &str) -> bool {
+        LineSpec::parse(spec).is_some_and(|l| {
+            l.kind == self.edge.style
+                && l.ends.is_none_or(|(a, b)| {
+                    matches_name(a, &self.source) && matches_name(b, &self.target)
+                })
+        })
+    }
+
+    /// Whether the entry wants this line.
+    fn wanted(&self, e: &Entry) -> bool {
+        let any = |l: &[String]| l.iter().any(|x| self.matches(x));
+        e.lines.as_deref().is_none_or(any) && !any(&e.exclude_lines)
+    }
+}
+
 /// An entry with its names resolved against the model.
 struct Resolved {
     root: String,
@@ -111,13 +148,7 @@ struct Resolved {
 
 impl Resolved {
     fn excludes(&self, name: &str) -> bool {
-        self.exclude
-            .iter()
-            .any(|x| match (unnamed(x), unnamed(name)) {
-                (Some((a, o)), Some((b, q))) => a == b && matches_pattern(o, q),
-                (None, None) => matches_pattern(x, name),
-                _ => false,
-            })
+        self.exclude.iter().any(|x| matches_name(x, name))
     }
 
     fn lists(&self, name: &str) -> bool {
@@ -129,7 +160,10 @@ fn resolve_entry(ctx: &ToolContext, names: &[String], e: &Entry) -> Result<Resol
     let ws = &ctx.project.ws;
     let mut errs: Problems = Vec::new();
     let root = canonical_qn(ctx, &e.root);
-    match ws.with_qualified_name(&root).first().copied() {
+    // A package of the project may have the name of a library package (`Ports`).
+    let hits = ws.with_qualified_name(&root);
+    let own = hits.iter().find(|&&r| !ws.is_library(r));
+    match own.or(hits.first()).copied() {
         None => errs.push(unknown("root", &e.root, names)),
         Some(r) if ws.is_library(r) => errs.push((
             "unknown-name".into(),
@@ -192,7 +226,7 @@ fn resolve_entry(ctx: &ToolContext, names: &[String], e: &Entry) -> Result<Resol
 }
 
 /// The lines the view draws of `doc`, those between hidden nodes included.
-fn drawn_lines(ctx: &ToolContext, uri: &str, doc: &Value) -> Vec<VmEdge> {
+fn drawn_lines(ctx: &ToolContext, rv: &Reader, uri: &str, doc: &Value) -> Vec<Drawn> {
     let mut all = doc.clone();
     if let Some(s) = all.get_mut("style").and_then(Value::as_object_mut) {
         s.remove("activeAspect");
@@ -203,26 +237,39 @@ fn drawn_lines(ctx: &ToolContext, uri: &str, doc: &Value) -> Vec<VmEdge> {
         }
     }
     let res = resolve_doc(ctx, uri, &all);
-    let r = Resolver::new(&ctx.project.ws);
-    view_model(ctx, &r, &all, &res).edges
+    let names: BTreeMap<&str, String> = items(&all, "nodes")
+        .iter()
+        .filter_map(|n| Some((n["id"].as_str()?, node_name(n)?)))
+        .collect();
+    let name = |id: &str| names.get(id).cloned().unwrap_or_else(|| id.to_string());
+    view_model(ctx, rv, &all, &res)
+        .edges
+        .into_iter()
+        .map(|edge| Drawn {
+            source: name(&edge.source),
+            target: name(&edge.target),
+            edge,
+        })
+        .collect()
 }
 
-/// The document without the stored lines whose kind is not in `lines`, and the ids of those
-/// lines. A line the view derives from the model (an allocation, a composition) is not stored,
-/// so the file cannot leave it out: see [`derived_note`].
+/// The document without the stored lines that the entry leaves out, and the ids of those lines.
+/// A line the view derives from the model (an allocation, a composition) is not stored, so the
+/// file cannot leave it out: see [`derived_note`].
 fn filter_lines(
     ctx: &ToolContext,
+    rv: &Reader,
     uri: &str,
     doc: Value,
-    lines: Option<&[String]>,
+    e: &Entry,
 ) -> (Value, Vec<String>) {
-    let Some(lines) = lines.filter(|_| !items(&doc, "edges").is_empty()) else {
+    if (e.lines.is_none() && e.exclude_lines.is_empty()) || items(&doc, "edges").is_empty() {
         return (doc, Vec::new());
-    };
-    let drop: Vec<String> = drawn_lines(ctx, uri, &doc)
+    }
+    let drop: Vec<String> = drawn_lines(ctx, rv, uri, &doc)
         .into_iter()
-        .filter(|e| !e.derived && !lines.contains(&e.style))
-        .map(|e| e.id)
+        .filter(|l| !l.edge.derived && !l.wanted(e))
+        .map(|l| l.edge.id)
         .collect();
     if drop.is_empty() {
         return (doc, drop);
@@ -230,15 +277,39 @@ fn filter_lines(
     (remove_items(&doc, &drop, None, false), drop)
 }
 
-/// A warning for the lines the view derives from the model although the entry leaves their kind out.
-fn derived_note(ctx: &ToolContext, uri: &str, doc: &Value, e: &Entry) -> Problems {
-    let Some(lines) = &e.lines else {
+/// The lines that `lines` names one by one and that the diagram does not draw.
+fn undrawn(ctx: &ToolContext, rv: &Reader, uri: &str, doc: &Value, e: &Entry) -> Problems {
+    let exact: Vec<&String> = e
+        .lines
+        .iter()
+        .flatten()
+        .filter(|l| LineSpec::parse(l).is_some_and(|x| x.ends.is_some()))
+        .collect();
+    if exact.is_empty() {
         return Vec::new();
-    };
+    }
+    let drawn = drawn_lines(ctx, rv, uri, doc);
+    let lost: Diff = exact
+        .into_iter()
+        .filter(|l| !drawn.iter().any(|d| d.matches(l)))
+        .map(|l| ("line", l.clone()))
+        .collect();
+    diff_problems(
+        "missing",
+        "of `lines` not drawn: the model has no such line between two nodes of the diagram",
+        &lost,
+    )
+}
+
+/// A warning for the lines the view derives from the model although the entry leaves them out.
+fn derived_note(ctx: &ToolContext, rv: &Reader, uri: &str, doc: &Value, e: &Entry) -> Problems {
+    if e.lines.is_none() && e.exclude_lines.is_empty() {
+        return Vec::new();
+    }
     let mut kinds: BTreeMap<String, usize> = BTreeMap::new();
-    for l in drawn_lines(ctx, uri, doc) {
-        if l.derived && !lines.contains(&l.style) {
-            *kinds.entry(l.style).or_default() += 1;
+    for l in drawn_lines(ctx, rv, uri, doc) {
+        if l.edge.derived && !l.wanted(e) {
+            *kinds.entry(l.edge.style).or_default() += 1;
         }
     }
     kinds
@@ -246,7 +317,7 @@ fn derived_note(ctx: &ToolContext, uri: &str, doc: &Value, e: &Entry) -> Problem
         .map(|(k, n)| {
             (
                 "derived-line".into(),
-                format!("{n} {k} line{} drawn although `lines` leaves the kind out: the view derives {} from the model.", s_of(n), if n == 1 { "it" } else { "them" }),
+                format!("{n} {k} line{} drawn although the entry leaves {} out: the view derives {} from the model.", s_of(n), if n == 1 { "it" } else { "them" }, if n == 1 { "it" } else { "them" }),
             )
         })
         .collect()
@@ -265,6 +336,7 @@ fn s_of(n: usize) -> &'static str {
 /// file, and in a new file it is drawn where the view needs it as a frame.
 fn target_doc(
     ctx: &ToolContext,
+    rv: &Reader,
     uri: &str,
     e: &Entry,
     r: &Resolved,
@@ -274,7 +346,7 @@ fn target_doc(
         .elements
         .as_ref()
         .map(|v| v.iter().filter(|q| unnamed(q).is_none()).cloned().collect());
-    let mut doc = create_diagram(ctx, uri, &r.root, &e.kind, named.as_deref())?;
+    let mut doc = create_diagram_with(ctx, rv, uri, &r.root, &e.kind, named.as_deref())?;
     let is_root = |n: &Value| n["ref"].as_str() == Some(r.root.as_str());
     let draw_root = r.lists(&r.root)
         || match file {
@@ -328,11 +400,10 @@ fn target_doc(
             .filter_map(|q| resolve_item(ctx, &json!({ "ref": q }), &[], uri))
             .collect();
         if !missing.is_empty() {
-            let res = Resolver::new(&ctx.project.ws);
-            doc = add_elements(ctx, &res, uri, &doc, &missing)?.doc;
+            doc = add_elements(ctx, rv, uri, &doc, &missing)?.doc;
         }
     }
-    Ok(filter_lines(ctx, uri, doc, e.lines.as_deref()).0)
+    Ok(filter_lines(ctx, rv, uri, doc, e).0)
 }
 
 /// The ids of the nodes and lines of `doc` that are no longer in the model.
@@ -386,6 +457,7 @@ struct Synced {
     doc: Value,
     /// Nodes or lines were added, or the direction changed: the saved layout does not cover them.
     grown: bool,
+    turned: bool,
     /// What was kept although the entry does not list it, and what was removed.
     notes: Problems,
 }
@@ -396,17 +468,17 @@ struct Synced {
 /// style, and the frame, banner and style of the diagram are not touched.
 fn sync(
     ctx: &ToolContext,
+    rv: &Reader,
     uri: &str,
     cur: &Value,
     want: &Value,
     e: &Entry,
     remove_surplus: bool,
 ) -> Synced {
-    let r = Resolver::new(&ctx.project.ws);
     let mut doc = cur.clone();
     let mut notes = Problems::new();
     let drop = |doc: &Value, gone: &HashSet<String>| {
-        let vm = view_model(ctx, &r, doc, &resolve_doc(ctx, uri, doc));
+        let vm = view_model(ctx, rv, doc, &resolve_doc(ctx, uri, doc));
         let gone: Vec<String> = gone.iter().cloned().collect();
         // What lies in a removed node is an item of its own: it stays where it is drawn.
         remove_items(doc, &gone, Some(&vm), true)
@@ -443,11 +515,11 @@ fn sync(
             doc = next;
         }
     }
-    let (filtered, dropped) = filter_lines(ctx, uri, doc.clone(), e.lines.as_deref());
+    let (filtered, dropped) = filter_lines(ctx, rv, uri, doc.clone(), e);
     if !dropped.is_empty() {
         notes.extend(diff_problems(
             "removed",
-            "removed, of a kind that `lines` leaves out",
+            "removed, left out by `lines` or `exclude-lines`",
             &lacking(&doc, &filtered, &HashSet::new()),
         ));
         doc = filtered;
@@ -464,7 +536,7 @@ fn sync(
     };
     let nodes = missing(&doc, "nodes");
     if !nodes.is_empty() {
-        if let Ok(a) = add_elements(ctx, &r, uri, &doc, &nodes) {
+        if let Ok(a) = add_elements(ctx, rv, uri, &doc, &nodes) {
             doc = a.doc;
         }
         // Adding a node also draws the lines around it; only those the entry asks for stay.
@@ -483,16 +555,17 @@ fn sync(
     if !lines.is_empty() {
         let res = resolve_doc(ctx, uri, &doc);
         for n in lines {
-            if let Ok(a) = add_element(ctx, &r, uri, &doc, n, None, Some(&res)) {
+            if let Ok(a) = add_element(ctx, rv, uri, &doc, n, None, Some(&res)) {
                 doc = a.doc;
             }
         }
     }
     let mut grown = !lacking(&doc, &before, &HashSet::new()).is_empty();
+    let mut turned = false;
     if let Some(d) = &e.direction {
         if let Some(next) = patch_style(&doc, &[("layoutDirection", Some(json!(d)))]) {
             doc = next;
-            grown = true;
+            (grown, turned) = (true, true);
         }
     }
     notes.extend(diff_problems(
@@ -500,7 +573,12 @@ fn sync(
         "kept, not in the list (add it to `elements`, or build with --remove-surplus)",
         &lacking(&doc, want, &HashSet::new()),
     ));
-    Synced { doc, grown, notes }
+    Synced {
+        doc,
+        grown,
+        turned,
+        notes,
+    }
 }
 
 fn point_list(v: Option<&Value>) -> Vec<(f64, f64)> {
@@ -524,7 +602,13 @@ fn node_count(doc: &Value) -> usize {
 /// The problems of a saved diagram against the bar (what can be seen without the drawing), and
 /// its crossings. Hidden nodes are not drawn and do not count. The view computes the places of a
 /// sequence diagram from the order of its messages, so nothing saved is judged there.
-fn bar_of(ctx: &ToolContext, f: &File, doc: &Value, max_crossings: usize) -> (usize, Problems) {
+fn bar_of(
+    ctx: &ToolContext,
+    rv: &Reader,
+    f: &File,
+    doc: &Value,
+    max_crossings: usize,
+) -> (usize, Problems) {
     let res = resolve_diagram(ctx, f, doc);
     let unresolved: Vec<String> = items(doc, "nodes")
         .iter()
@@ -563,8 +647,7 @@ fn bar_of(ctx: &ToolContext, f: &File, doc: &Value, max_crossings: usize) -> (us
         .collect();
     // The saved routes of the lines the view derives from the model and still draws.
     if let Some(saved) = doc["derivedEdges"].as_object().filter(|_| !sequence) {
-        let r = Resolver::new(&ctx.project.ws);
-        for l in view_model(ctx, &r, doc, &res).edges {
+        for l in view_model(ctx, rv, doc, &res).edges {
             let Some(d) = saved.get(&l.id).filter(|_| l.derived) else {
                 continue;
             };
@@ -652,23 +735,42 @@ fn size_warning(list: &DiagramList, e: &Entry, doc: &Value) -> Problems {
     }
 }
 
+/// `file:line:column: message` of the first syntax error of a document.
+fn first_error(d: &crate::edit::Doc) -> String {
+    let dialect = crate::parser::Dialect::from_extension(d.uri.rsplit('.').next().unwrap_or(""));
+    match crate::parser::parse_with(&d.text, dialect).errors.first() {
+        Some(e) => {
+            let before = d.text.get(..e.offset).unwrap_or(&d.text);
+            let line = before.matches('\n').count() + 1;
+            let col = before.rsplit('\n').next().unwrap_or("").chars().count() + 1;
+            format!("{}:{line}:{col}: {}", d.file, e.message)
+        }
+        None => d.file.clone(),
+    }
+}
+
 /// A list cannot be compared with a model that is only partly read: names would look unknown,
 /// and a build would remove nodes whose text is there.
 fn readable(ctx: &ToolContext) -> Result<(), String> {
-    let bad: Vec<&str> = ctx
+    const SHOWN: usize = 5;
+    let bad: Vec<String> = ctx
         .project
         .docs
         .iter()
         .filter(|d| d.errors > 0)
-        .map(|d| d.file.as_str())
+        .map(first_error)
         .collect();
     if bad.is_empty() {
         return Ok(());
     }
+    let more = if bad.len() > SHOWN {
+        format!("\n  and {} more files", bad.len() - SHOWN)
+    } else {
+        String::new()
+    };
     Err(format!(
-        "{} {} syntax errors. Fix them first (sysml check lists them); no diagram was checked or changed.",
-        bad.join(", "),
-        if bad.len() == 1 { "has" } else { "have" }
+        "Syntax errors in the model; no diagram was checked or changed, because elements of a half-read file would look deleted. Fix them and run this again (`sysml check` lists all):\n  {}{more}",
+        bad[..bad.len().min(SHOWN)].join("\n  ")
     ))
 }
 
@@ -693,6 +795,8 @@ pub fn list_check(
 ) -> Result<Vec<DiagramReport>, String> {
     let entries = selected(list, patterns)?;
     readable(ctx)?;
+    // One reader for the whole run: what it has looked up serves every diagram.
+    let rv = &Reader::new(ctx);
     let all = files(ctx);
     let names = workspace_names(ctx);
     Ok(entries
@@ -716,7 +820,7 @@ pub fn list_check(
                 Err(p) => return failed(&e.path, vec![("unreadable".into(), p.clone())]),
             };
             let mut problems = kind_problem(e, &resolved, doc);
-            match target_doc(ctx, &f.uri, e, &resolved, Some(doc)) {
+            match target_doc(ctx, rv, &f.uri, e, &resolved, Some(doc)) {
                 Ok(want) => {
                     let gone = stale(ctx, &f.uri, doc);
                     problems.extend(diff_problems(
@@ -732,6 +836,7 @@ pub fn list_check(
                 }
                 Err(m) => problems.push(("unknown-name".into(), m)),
             }
+            problems.extend(undrawn(ctx, rv, &f.uri, doc, e));
             if let Some(d) = &e.direction {
                 if doc["style"]["layoutDirection"].as_str() != Some(d) {
                     problems.push((
@@ -740,10 +845,10 @@ pub fn list_check(
                     ));
                 }
             }
-            let (crossings, bar) = bar_of(ctx, f, doc, list.max_crossings_of(e));
+            let (crossings, bar) = bar_of(ctx, rv, f, doc, list.max_crossings_of(e));
             problems.extend(bar);
             let mut warnings = size_warning(list, e, doc);
-            warnings.extend(derived_note(ctx, &f.uri, doc, e));
+            warnings.extend(derived_note(ctx, rv, &f.uri, doc, e));
             DiagramReport {
                 path: e.path.clone(),
                 nodes: node_count(doc),
@@ -774,6 +879,27 @@ fn kind_problem(e: &Entry, r: &Resolved, doc: &Value) -> Problems {
     )]
 }
 
+/// Whether a line of the diagram is drawn on a route that is not in the file.
+fn has_unsaved_route(ctx: &ToolContext, rv: &Reader, uri: &str, doc: &Value) -> bool {
+    let shown = visible_document(doc);
+    let saved: HashSet<&str> = items(doc, "edges")
+        .iter()
+        .filter(|e| point_list(e.get("points")).len() >= 2)
+        .filter_map(|e| e["id"].as_str())
+        .chain(
+            doc["derivedEdges"]
+                .as_object()
+                .into_iter()
+                .flatten()
+                .filter(|(_, d)| point_list(d.get("points")).len() >= 2)
+                .map(|(id, _)| id.as_str()),
+        )
+        .collect();
+    drawn_lines(ctx, rv, uri, &shown)
+        .iter()
+        .any(|l| !saved.contains(l.edge.id.as_str()))
+}
+
 /// Steps 1 and 2 of `sysml diagrams build` for the selected entries: create the file, or bring its
 /// nodes and lines up to date ([`sync`]); an unchanged diagram that meets the bar is left alone,
 /// byte for byte. Nothing is laid out here: `needs_layout` lists the diagrams for the editor to
@@ -787,6 +913,8 @@ pub fn list_build(
     writable(ctx)?;
     let entries = selected(list, patterns)?;
     readable(ctx)?;
+    // One reader for the whole run: what it has looked up serves every diagram.
+    let rv = &Reader::new(ctx);
     let base = root_of(ctx).ok_or("The project has no model file.")?;
     let all = files(ctx);
     let names = workspace_names(ctx);
@@ -794,30 +922,49 @@ pub fn list_build(
         description: "Build Diagrams".into(),
         ..Plan::default()
     };
-    let (mut reports, mut needs) = (Vec::new(), Vec::new());
+    let mut run = ListRun {
+        reports: Vec::new(),
+        plan: None,
+        needs_layout: Vec::new(),
+        unmeasured: Vec::new(),
+        turned: Vec::new(),
+    };
     for e in entries {
-        match build_one(ctx, list, e, opts, &base, &all, &names, &mut plan) {
+        match build_one(ctx, rv, list, e, opts, &base, &all, &names, &mut plan) {
             Ok((report, layout)) => {
-                if layout {
-                    needs.push(e.path.clone());
+                match layout {
+                    Layout::Fine => {}
+                    Layout::Unknown => run.unmeasured.push(e.path.clone()),
+                    Layout::Needed => run.needs_layout.push(e.path.clone()),
+                    Layout::Turned => {
+                        run.needs_layout.push(e.path.clone());
+                        run.turned.push(e.path.clone());
+                    }
                 }
-                reports.push(report);
+                run.reports.push(report);
             }
-            Err(p) => reports.push(failed(&e.path, p)),
+            Err(p) => run.reports.push(failed(&e.path, p)),
         }
     }
     let has = !plan.new_files.is_empty() || !plan.diagram_updates.is_empty();
-    Ok(ListRun {
-        reports,
-        plan: has.then_some(plan),
-        needs_layout: needs,
-    })
+    run.plan = has.then_some(plan);
+    Ok(run)
 }
 
-/// One entry of [`list_build`]: the report and whether the diagram needs a layout.
+/// What the layout of a diagram needs ([`ListRun`]).
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Layout {
+    Fine,
+    Unknown,
+    Needed,
+    Turned,
+}
+
+/// One entry of [`list_build`]: the report and what its layout needs.
 #[allow(clippy::too_many_arguments)]
 fn build_one(
     ctx: &ToolContext,
+    rv: &Reader,
     list: &DiagramList,
     e: &Entry,
     opts: &BuildOptions,
@@ -825,7 +972,7 @@ fn build_one(
     all: &[File],
     names: &[String],
     plan: &mut Plan,
-) -> Result<(DiagramReport, bool), Problems> {
+) -> Result<(DiagramReport, Layout), Problems> {
     let resolved = resolve_entry(ctx, names, e)?;
     let old = all.iter().find(|f| f.path == e.path);
     let cur = match old.map(|f| &f.doc) {
@@ -840,24 +987,24 @@ fn build_one(
         None => None,
     };
     let uri = old.map_or_else(|| format!("{base}{}", e.path), |f| f.uri.clone());
-    let want = target_doc(ctx, &uri, e, &resolved, cur)
+    let want = target_doc(ctx, rv, &uri, e, &resolved, cur)
         .map_err(|m| vec![("unknown-name".to_string(), m)])?;
-    let (mut done, doc, grown, mut warnings) = match cur {
+    let (mut done, doc, grown, turned, mut warnings) = match cur {
         None => {
             let mut doc = want.clone();
             if let Some(d) = &e.direction {
                 doc = patch_style(&doc, &[("layoutDirection", Some(json!(d)))]).unwrap_or(doc);
             }
-            (Done::Created, doc, true, Problems::new())
+            (Done::Created, doc, true, false, Problems::new())
         }
         Some(cur) => {
-            let s = sync(ctx, &uri, cur, &want, e, opts.remove_surplus);
+            let s = sync(ctx, rv, &uri, cur, &want, e, opts.remove_surplus);
             let done = if s.doc == *cur {
                 Done::Unchanged
             } else {
                 Done::Updated
             };
-            (done, s.doc, s.grown, s.notes)
+            (done, s.doc, s.grown, s.turned, s.notes)
         }
     };
     let f = File {
@@ -866,21 +1013,31 @@ fn build_one(
         text: String::new(),
         doc: Ok(doc.clone()),
     };
-    let (crossings, bar) = bar_of(ctx, &f, &doc, list.max_crossings_of(e));
+    let (crossings, bar) = bar_of(ctx, rv, &f, &doc, list.max_crossings_of(e));
     // The view computes the layout of a sequence diagram each time it draws it.
-    let mut layout = doc["kind"] != "sequence"
-        && (opts.force || grown || bar.iter().any(|(c, _)| c != BAR_UNRESOLVED));
+    let mut layout = if doc["kind"] == "sequence" {
+        Layout::Fine
+    } else if turned {
+        Layout::Turned
+    } else if opts.force || grown || bar.iter().any(|(c, _)| c != BAR_UNRESOLVED) {
+        Layout::Needed
+    } else if has_unsaved_route(ctx, rv, &uri, &doc) {
+        Layout::Unknown
+    } else {
+        Layout::Fine
+    };
     let mut problems = diff_problems("missing", MISSING, &lacking(&want, &doc, &HashSet::new()));
+    problems.extend(undrawn(ctx, rv, &uri, &doc, e));
     problems.extend(bar);
     let change = done != Done::Unchanged;
     let blocked = opts
         .blocked
-        .filter(|_| old.is_some() && (change || layout))
+        .filter(|_| old.is_some() && (change || !matches!(layout, Layout::Fine | Layout::Unknown)))
         .and_then(|b| b(&e.path));
     let mut counted = &doc;
     if let Some(why) = blocked {
         done = Done::Skipped;
-        layout = false;
+        layout = Layout::Fine;
         problems = vec![("skipped".into(), why)];
         warnings.clear();
         counted = cur.unwrap_or(&doc);
@@ -899,7 +1056,7 @@ fn build_one(
         }
     }
     warnings.extend(size_warning(list, e, counted));
-    warnings.extend(derived_note(ctx, &f.uri, counted, e));
+    warnings.extend(derived_note(ctx, rv, &f.uri, counted, e));
     Ok((
         DiagramReport {
             path: e.path.clone(),
@@ -913,9 +1070,39 @@ fn build_one(
     ))
 }
 
+/// Say in `lines` or `exclude-lines` which lines of `want` the file `doc` lacks: the kinds it
+/// shows, or, when it shows only some lines of a kind, the lines that are missing.
+fn set_lines(ctx: &ToolContext, rv: &Reader, uri: &str, want: &Value, doc: &Value, e: &mut Entry) {
+    let kinds: BTreeSet<String> = drawn_lines(ctx, rv, uri, doc)
+        .into_iter()
+        .map(|l| l.edge.style)
+        .collect();
+    let have = key_set(doc, "edges");
+    let gone: HashSet<&str> = items(want, "edges")
+        .iter()
+        .filter(|x| !have.contains(&reference_key(x)))
+        .filter_map(|x| x["id"].as_str())
+        .collect();
+    let lost: Vec<Drawn> = drawn_lines(ctx, rv, uri, want)
+        .into_iter()
+        .filter(|l| gone.contains(l.edge.id.as_str()))
+        .collect();
+    let mut some: Vec<String> = lost
+        .iter()
+        .filter(|l| kinds.contains(&l.edge.style))
+        .map(|l| format!("{} {} -> {}", l.edge.style, l.source, l.target))
+        .collect();
+    some.sort();
+    some.dedup();
+    if lost.iter().any(|l| !kinds.contains(&l.edge.style)) {
+        e.lines = Some(kinds.into_iter().collect());
+    }
+    e.exclude_lines = some;
+}
+
 /// `sysml diagrams init [FOLDER]`: a list from the diagram files below `folder` (workspace
 /// relative, default all), and the files it had to leave out, with the reason. Each entry names
-/// the nodes of the file; `lines` and `exclude` are written only where the file shows less than
+/// the nodes of the file; `lines`, `exclude` and `exclude-lines` are written only where the file shows less than
 /// the entry would give without them, so `check` finds the file as it is.
 pub fn list_init(
     ctx: &ToolContext,
@@ -925,6 +1112,7 @@ pub fn list_init(
     let prefix = folder
         .map(|f| f.trim_start_matches("./").trim_matches('/').to_string())
         .filter(|f| !f.is_empty() && f != ".");
+    let rv = &Reader::new(ctx);
     let mut list = DiagramList::default();
     let mut left_out = Problems::new();
     for f in files(ctx) {
@@ -971,7 +1159,7 @@ pub fn list_init(
                 continue;
             }
         };
-        if let Ok(want) = target_doc(ctx, &f.uri, &e, &resolved, Some(doc)) {
+        if let Ok(want) = target_doc(ctx, rv, &f.uri, &e, &resolved, Some(doc)) {
             let missing = lacking(&want, doc, &HashSet::new());
             e.exclude = missing
                 .iter()
@@ -979,11 +1167,7 @@ pub fn list_init(
                 .map(|(_, n)| n.clone())
                 .collect();
             if missing.iter().any(|(w, _)| *w == "line") {
-                let kinds: BTreeSet<String> = drawn_lines(ctx, &f.uri, doc)
-                    .into_iter()
-                    .map(|l| l.style)
-                    .collect();
-                e.lines = Some(kinds.into_iter().collect());
+                set_lines(ctx, rv, &f.uri, &want, doc, &mut e);
             }
         }
         list.entries.push(e);
@@ -999,6 +1183,13 @@ pub fn list_init(
         return Err(m);
     }
     Ok((list, left_out))
+}
+
+/// What to do when the project has no list, with an example of an entry.
+pub fn missing_list() -> String {
+    format!(
+        "{FILE_NAME} not found in the project folder. Write it from the existing diagrams with `sysml diagrams init`, from a JSON list of diagrams with `sysml diagrams init --from FILE`, or by hand, one entry for each diagram:\n[[diagram]]\npath = \"diagrams/engine.sysmld\"\nkind = \"general\"\nroot = \"Vehicle\"\nelements = [\"Vehicle::Engine\", \"Vehicle::*Pump\"]"
+    )
 }
 
 /// The data of a list run as JSON (`diagrams`, `summary`).
@@ -1054,7 +1245,7 @@ pub(in crate::tools) fn build_tool(ctx: &ToolContext, a: &Value) -> super::Handl
         .join(FILE_NAME);
     let text = std::fs::read_to_string(&path).map_err(|e| {
         if e.kind() == std::io::ErrorKind::NotFound {
-            format!("{FILE_NAME} not found in the project. Run `sysml diagrams init` to write it from the existing diagrams.")
+            missing_list()
         } else {
             format!("{}: {e}", path.display())
         }
@@ -1079,16 +1270,30 @@ pub(in crate::tools) fn build_tool(ctx: &ToolContext, a: &Value) -> super::Handl
         blocked: Some(&blocked),
     };
     let run = list_build(ctx, &list, &patterns, &opts)?;
-    let lines = build_lines(&run.reports);
+    let lines = build_lines(&run.reports, a["all"].as_bool() == Some(true));
     let failing = run.reports.iter().filter(|r| !r.ok()).count();
-    Ok((
-        super::Out::Json(json!({
-            "ok": failing == 0 && run.needs_layout.is_empty(),
-            "summary": lines.last().cloned().unwrap_or_default(),
-            "lines": lines,
-            "needsLayout": run.needs_layout,
-            "diagrams": run.reports.iter().map(DiagramReport::json).collect::<Vec<_>>(),
-        })),
-        run.plan,
-    ))
+    let mut out = json!({
+        "ok": failing == 0 && run.needs_layout.is_empty(),
+        "summary": lines.last().cloned().unwrap_or_default(),
+        "lines": lines,
+        "needsLayout": run.needs_layout,
+    });
+    // Only the editor finishes the reports; for an agent the lines say it all.
+    if a.get("unsaved").is_some() {
+        out["diagrams"] = run
+            .reports
+            .iter()
+            .map(|r| {
+                let mut j = r.json();
+                if let Some(e) = list.entries.iter().find(|e| e.path == r.path) {
+                    j["maxCrossings"] = json!(list.max_crossings_of(e));
+                    j["maxElements"] = json!(list.max_elements_of(e));
+                }
+                j["unmeasured"] = json!(run.unmeasured.contains(&r.path));
+                j["turned"] = json!(run.turned.contains(&r.path));
+                j
+            })
+            .collect();
+    }
+    Ok((super::Out::Json(out), run.plan))
 }

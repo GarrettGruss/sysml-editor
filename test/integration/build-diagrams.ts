@@ -1,6 +1,6 @@
 import * as assert from "node:assert";
 import { execFile } from "node:child_process";
-import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import * as path from "node:path";
 import { promisify } from "node:util";
 import * as vscode from "vscode";
@@ -50,7 +50,8 @@ export function buildDiagramsTests(c: Ctx): Test[] {
   const at = (f: string) => path.join(folder.fsPath, f);
   const text = (f: string) => readFileSync(at(f), "utf8");
   const doc = (f: string) => JSON.parse(text(f)) as FileDoc;
-  const exe = path.join(c.ext.extensionPath, "target", "release", "sysml");
+  const repo = path.join(__dirname, "..", "..", "..");
+  const exe = [path.join(repo, "target", "debug", "sysml"), path.join(repo, "target", "release", "sysml")].find((p) => existsSync(p)) ?? "sysml";
   const build = async (input: object = {}): Promise<Answer> => {
     const r = await viaMcp(api, "sysml_build_diagrams", input);
     assert.strictEqual(r.isError, false, r.text);
@@ -88,8 +89,36 @@ export function buildDiagramsTests(c: Ctx): Test[] {
   };
 
   return [
+    ["Build: two calls at once agree, a read-only file is refused, and a syntax error names its file and line", run(async () => {
+      const [a, b] = await Promise.all([build(), build()]);
+      assert.ok(a.ok && b.ok, [...a.lines, ...b.lines].join("\n"));
+      assert.match(b.summary, /6 unchanged/);
+      const file = "tmp-build-general.sysmld";
+      const disk = text(file);
+      chmodSync(at(file), 0o444);
+      writeFileSync(at("diagrams.toml"), LIST.replace('"Ports::Power"]', '"Ports::Power", "Ports::Drivetrain"]'));
+      try {
+        const ro = await build();
+        assert.ok(ro.lines[0]!.includes(file) && /read-only/.test(ro.lines[0]!), ro.lines.join(" | "));
+        assert.strictEqual(text(file), disk);
+      } finally {
+        chmodSync(at(file), 0o644);
+      }
+      renameSync(brokenOff, at("broken.sysml"));
+      try {
+        await c.eventually(async () => {
+          const r = await viaMcp(api, "sysml_build_diagrams", {});
+          assert.ok(r.isError && /broken\.sysml:\d+:\d+: /.test(r.text), r.text);
+        }, "the refusal names the file and the line", 20000);
+      } finally {
+        renameSync(at("broken.sysml"), brokenOff);
+      }
+    })],
+
     ["Build: one call creates six diagrams of different kinds, lays them out and answers in one short line", run(async () => {
+      const started = Date.now();
       const a = await build();
+      console.log(`  (build of six new diagrams: ${Date.now() - started} ms)`);
       assert.strictEqual(a.ok, true, a.lines.join("\n"));
       assert.strictEqual(a.lines.length, 1, "diagrams that are fine are summed up in one line");
       assert.match(a.summary, /^6 diagrams: 6 ok \(.*\), 0 FAIL$/);
@@ -143,6 +172,8 @@ export function buildDiagramsTests(c: Ctx): Test[] {
       const bad = a.lines.find((l) => l.includes("tmp-build-bad.sysmld"));
       assert.ok(bad?.startsWith("FAIL") && /NoSuchPackage/.test(bad), `the failing entry is named: ${a.lines.join(" | ")}`);
       assert.match(a.summary, /^7 diagrams: 5 ok /);
+      const all = await build({ all: true, paths: ["tmp-build-*c.sysmld", "tmp-build-s*.sysmld"] });
+      assert.ok(all.lines.length === 4 && all.lines[0]!.startsWith("ok "), all.lines.join(" | "));
       assert.strictEqual(text("tmp-build-general.sysmld"), disk, "the unsaved diagram's file was not touched");
       assert.strictEqual(api.diagram.state(uri).dirty, true, "and its editor still holds the change");
       for (const f of FILES.filter((x) => x !== "tmp-build-general.sysmld")) assert.ok(existsSync(at(f)), `${f} was built`);

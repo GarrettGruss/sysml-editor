@@ -644,6 +644,48 @@ fn push(doc: &mut Value, key: &str, v: Value) {
 /// A relationship statement and the elements each of its two ends can fall on.
 type Stated = (N, [Vec<N>; 2]);
 
+/// The resolver of a run over one unchanged model, and the relationship statements of the owners it
+/// looked at: both serve every diagram of the run.
+pub(super) struct Reader<'a> {
+    r: Resolver<'a>,
+    stated: std::cell::RefCell<HashMap<Eid, std::rc::Rc<Vec<Stated>>>>,
+}
+
+impl<'a> Reader<'a> {
+    pub fn new(ctx: &ToolContext<'a>) -> Reader<'a> {
+        Reader {
+            r: Resolver::new(&ctx.project.ws),
+            stated: Default::default(),
+        }
+    }
+
+    /// The relationship statements that `owner` owns.
+    fn stated(&self, ctx: &ToolContext, owner: Eid) -> std::rc::Rc<Vec<Stated>> {
+        if let Some(s) = self.stated.borrow().get(&owner) {
+            return s.clone();
+        }
+        let s: std::rc::Rc<Vec<Stated>> = std::rc::Rc::new(
+            owned(ctx, owner)
+                .into_iter()
+                .filter_map(|(c, _)| {
+                    let rel = relation_of(ctx, c)?;
+                    let ends = [&rel.source, &rel.target];
+                    Some((c, ends.map(|e| end_candidates(ctx, &self.r, e))))
+                })
+                .collect(),
+        );
+        self.stated.borrow_mut().insert(owner, s.clone());
+        s
+    }
+}
+
+impl<'a> std::ops::Deref for Reader<'a> {
+    type Target = Resolver<'a>;
+    fn deref(&self) -> &Resolver<'a> {
+        &self.r
+    }
+}
+
 /// The elements an end can fall on, whichever nodes are shown: what `end_element` tests `has` on.
 fn end_candidates(ctx: &ToolContext, r: &Resolver, end: &End) -> Vec<N> {
     let seen = std::cell::RefCell::new(Vec::new());
@@ -766,7 +808,7 @@ fn port_owner_node(
 /// (a port on its owner) and with the relationship lines around it whose ends are both drawn.
 pub(super) fn add_elements(
     ctx: &ToolContext,
-    r: &Resolver,
+    r: &Reader,
     uri: &str,
     doc: &Value,
     elements: &[N],
@@ -777,8 +819,6 @@ pub(super) fn add_elements(
         ids: Vec::new(),
         added: Vec::new(),
     };
-    // The relationship statements of an owner are the same for every element added.
-    let mut relations: HashMap<Eid, Vec<Stated>> = HashMap::new();
     // Owners before what they own, so a nested element lands inside its owner's node whatever the
     // order given (#826); lines last, when their ends are drawn.
     let mut elements = elements.to_vec();
@@ -874,16 +914,7 @@ pub(super) fn add_elements(
         let shown = shown_nodes(&out.doc, &res);
         for o in owners {
             let Some(oe) = o.el() else { continue };
-            let stated = relations.entry(oe).or_insert_with(|| {
-                owned(ctx, oe)
-                    .into_iter()
-                    .filter_map(|(c, _)| {
-                        let rel = relation_of(ctx, c)?;
-                        let ends = [&rel.source, &rel.target];
-                        Some((c, ends.map(|e| end_candidates(ctx, r, e))))
-                    })
-                    .collect()
-            });
+            let stated = r.stated(ctx, oe);
             for (cand, ends) in stated.iter() {
                 if !ends.iter().all(|e| e.iter().any(|x| shown.contains(x))) {
                     continue;
@@ -1860,7 +1891,7 @@ pub(super) fn expose_package(
         .and_then(N::el)
         .filter(|&e| is_package(&p.ws.el(e).kind))
         .ok_or_else(|| format!("No package named {qn}."))?;
-    let r = Resolver::new(&p.ws);
+    let r = Reader::new(ctx);
     let members = exposed_members(ctx, pkg, recursive);
     let a = add_elements(ctx, &r, uri, doc, &members)?;
     let name =
@@ -2115,8 +2146,20 @@ pub(super) fn create_diagram(
     kind: &str,
     elements: Option<&[String]>,
 ) -> Result<Value, String> {
+    let r = Reader::new(ctx);
+    create_diagram_with(ctx, &r, uri, root_qn, kind, elements)
+}
+
+/// [`create_diagram`] with the resolver of the caller, which keeps its memo between diagrams.
+pub(super) fn create_diagram_with(
+    ctx: &ToolContext,
+    r: &Reader,
+    uri: &str,
+    root_qn: &str,
+    kind: &str,
+    elements: Option<&[String]>,
+) -> Result<Value, String> {
     let p = ctx.project;
-    let r = Resolver::new(&p.ws);
     let root = if p.ws.with_qualified_name(root_qn).is_empty() {
         None
     } else {
@@ -2140,31 +2183,34 @@ pub(super) fn create_diagram(
         })
         .collect();
     if kind == "requirements" && allow.is_none() {
-        members = requirements_members(ctx, &r, members);
+        members = requirements_members(ctx, r, members);
     }
     // Given elements that are not direct members of the root (nested, or in another package).
     let extra: Vec<Eid> = elements
         .iter()
         .flat_map(|e| e.iter())
-        .filter_map(|q| p.ws.with_qualified_name(q).first().copied())
-        .filter(|&e| e != root && !members.contains(&e) && !p.ws.is_library(e))
+        .filter_map(|q| {
+            let hits = p.ws.with_qualified_name(q);
+            hits.into_iter().find(|&e| !p.ws.is_library(e))
+        })
+        .filter(|&e| e != root && !members.contains(&e))
         .collect();
     let src = source_file(ctx, N::El(root));
     let doc = json!({"version": 1, "kind": kind, "root": root_qn, "sources": [src], "nodes": [], "edges": []});
-    let mut doc = add_element(ctx, &r, uri, &doc, N::El(root), None, None)?.doc;
+    let mut doc = add_element(ctx, r, uri, &doc, N::El(root), None, None)?.doc;
     if kind == "actionFlow" || kind == "stateTransition" {
-        return create_behavior(ctx, &r, uri, doc, root, kind);
+        return create_behavior(ctx, r, uri, doc, root, kind);
     }
     if kind == "sequence" {
         let inter = bm::interaction_of(p, root);
         for part in &inter.participants {
             if let Some(e) = part.element {
-                doc = add_element(ctx, &r, uri, &doc, N::El(e), None, None)?.doc;
+                doc = add_element(ctx, r, uri, &doc, N::El(e), None, None)?.doc;
             }
         }
         let res = resolve_doc(ctx, uri, &doc);
         for m in &inter.messages {
-            doc = add_element(ctx, &r, uri, &doc, N::El(m.statement), None, Some(&res))?.doc;
+            doc = add_element(ctx, r, uri, &doc, N::El(m.statement), None, Some(&res))?.doc;
         }
         return Ok(doc);
     }
@@ -2174,7 +2220,7 @@ pub(super) fn create_diagram(
     for &m in members.iter().filter(|&&m| !is_rel(m)) {
         doc = add_element(
             ctx,
-            &r,
+            r,
             uri,
             &doc,
             N::El(m),
@@ -2189,7 +2235,7 @@ pub(super) fn create_diagram(
         .map(|&e| N::El(e))
         .collect();
     if !extra_nodes.is_empty() {
-        doc = add_elements(ctx, &r, uri, &doc, &extra_nodes)?.doc;
+        doc = add_elements(ctx, r, uri, &doc, &extra_nodes)?.doc;
     }
     members.extend(extra.iter().copied().filter(|&e| is_rel(e)));
     if kind == "requirements" {
@@ -2198,14 +2244,14 @@ pub(super) fn create_diagram(
                 continue;
             };
             for end in [&rel.source, &rel.target] {
-                let el = end_element(ctx, &r, end, &|x| {
+                let el = end_element(ctx, r, end, &|x| {
                     let k = bm::kind(p, x);
                     k.contains("requirement")
                         && !k.contains("satisfy")
                         && relation_of(ctx, x).is_none()
                 });
                 if let Some(el) = el.filter(|&e| !e.el().is_some_and(|e| p.ws.is_library(e))) {
-                    doc = add_element(ctx, &r, uri, &doc, el, Some(&root_id), None)?.doc;
+                    doc = add_element(ctx, r, uri, &doc, el, Some(&root_id), None)?.doc;
                 }
             }
         }
@@ -2217,21 +2263,26 @@ pub(super) fn create_diagram(
             let Some(rel) = relation_of(ctx, cand) else {
                 continue;
             };
-            let hits = end_element(ctx, &r, &rel.target, &|x| x == N::El(root)).is_some();
-            let from = end_element(ctx, &r, &rel.source, &|x| {
+            let hits = end_element(ctx, r, &rel.target, &|x| x == N::El(root)).is_some();
+            let from = end_element(ctx, r, &rel.source, &|x| {
                 x.el().is_some_and(|e| !p.ws.is_library(e))
                     && bm::kind(p, x) != "package"
                     && relation_of(ctx, x).is_none()
                     && qn_of(ctx, x).is_some()
             });
             if let (true, Some(from)) = (hits, from) {
-                doc = add_element(ctx, &r, uri, &doc, from, None, None)?.doc;
+                doc = add_element(ctx, r, uri, &doc, from, None, None)?.doc;
             }
         }
     }
     let res = resolve_doc(ctx, uri, &doc);
-    for &m in members.iter().filter(|&&m| is_rel(m)) {
-        doc = add_element(ctx, &r, uri, &doc, N::El(m), None, Some(&res))?.doc;
+    let shown = shown_nodes(&doc, &res);
+    for &m in &members {
+        // The quick test first: a package of code modules owns thousands of imports, and
+        // `add_element` counts the siblings of each.
+        if relation_of(ctx, N::El(m)).is_some_and(|rel| ends_shown(ctx, r, &rel, &shown)) {
+            doc = add_element(ctx, r, uri, &doc, N::El(m), None, Some(&res))?.doc;
+        }
     }
     if allow.is_some() {
         // The lines between the listed elements, wherever their statements are owned.
@@ -2247,14 +2298,14 @@ pub(super) fn create_diagram(
             }
         }
         for o in owners {
-            for (cand, _) in owned(ctx, o) {
-                if relation_of(ctx, cand).is_some_and(|rel| ends_shown(ctx, &r, &rel, &shown)) {
-                    doc = add_element(ctx, &r, uri, &doc, cand, None, Some(&res))?.doc;
+            for (cand, ends) in r.stated(ctx, o).iter() {
+                if ends.iter().all(|e| e.iter().any(|x| shown.contains(x))) {
+                    doc = add_element(ctx, r, uri, &doc, *cand, None, Some(&res))?.doc;
                 }
             }
         }
     }
-    add_requirement_lines(ctx, &r, uri, doc)
+    add_requirement_lines(ctx, r, uri, doc)
 }
 
 /// `createBehavior`: the root and what it owns, nested, then the successions, flows or transitions.

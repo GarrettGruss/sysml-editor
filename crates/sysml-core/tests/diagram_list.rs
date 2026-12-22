@@ -259,7 +259,8 @@ fn a_model_with_syntax_errors_is_not_judged() {
         trusted: true,
     };
     let l = list(ABC);
-    assert!(list_check(&ctx, &l, &[]).unwrap_err().contains("m.sysml"));
+    let why = list_check(&ctx, &l, &[]).unwrap_err();
+    assert!(why.contains("m.sysml:1:"), "the file and the line: {why}");
     assert!(list_build(&ctx, &l, &[], &BuildOptions::default()).is_err());
 }
 
@@ -304,6 +305,84 @@ fn only_the_listed_kinds_of_line_are_drawn() {
     let fixed = apply(all, &run.plan);
     assert_eq!(edges(&fixed), 0);
     assert!(build(&fixed, &only).plan.is_none(), "they stay away");
+}
+
+#[test]
+fn a_package_may_have_the_name_of_a_library_package() {
+    let p = project_of(
+        "package Ports { part def A; part def B; dependency from A to B; }\n",
+        &[],
+    );
+    assert_eq!(p.ws.with_qualified_name("Ports").len(), 2);
+    let ctx = ToolContext {
+        project: &p,
+        trusted: true,
+    };
+    let l = DiagramList::parse("[[diagram]]\npath = \"d.sysmld\"\nkind = \"general\"\nroot = \"Ports\"\nelements = [\"Ports::A\", \"Ports::B\"]\n").unwrap();
+    let run = list_build(&ctx, &l, &[], &BuildOptions::default()).unwrap();
+    assert_eq!(
+        run.reports[0].done,
+        Done::Created,
+        "{:?}",
+        run.reports[0].problems
+    );
+    assert_eq!(run.reports[0].nodes, 2);
+}
+
+#[test]
+fn a_line_without_a_saved_route_is_for_the_editor_to_measure() {
+    let l = list(ABC);
+    let mut files = built(&l);
+    place(&mut files);
+    let run = build(&files, &l);
+    assert!(run.plan.is_none() && run.needs_layout.is_empty());
+    assert_eq!(run.unmeasured, ["d.sysmld"]);
+    let mut v = doc(&files);
+    for e in v["edges"].as_array_mut().unwrap() {
+        e["points"] = json!([{"x": 100, "y": 30}, {"x": 200, "y": 30}]);
+    }
+    files[0].1 = serde_json::to_string_pretty(&v).unwrap();
+    assert!(build(&files, &l).unmeasured.is_empty());
+    // Another direction asks for a new layout.
+    let run = build(&files, &list(&format!("{ABC}direction = \"left\"\n")));
+    assert_eq!(
+        (run.needs_layout, run.turned),
+        (vec!["d.sysmld".to_string()], vec!["d.sysmld".to_string()])
+    );
+}
+
+#[test]
+fn single_lines_can_be_listed_or_left_out() {
+    let edges = |f: &Files| doc(f)["edges"].as_array().unwrap().len();
+    let one = list(&format!("{ABC}lines = [\"dependency P::A -> P::B\"]\n"));
+    let mut files = built(&one);
+    assert_eq!(edges(&files), 1);
+    place(&mut files);
+    assert!(check(&files, &one).ok());
+    let rest = list(&format!(
+        "{ABC}exclude-lines = [\"dependency P::A -> P::B\"]\n"
+    ));
+    assert_eq!(edges(&built(&rest)), 1);
+    assert!(has(&check(&files, &rest).problems, "missing-line"));
+    assert!(has(&check(&files, &rest).problems, "surplus-line"));
+    // A listed line that the model does not have is a problem of the build and of the check.
+    let none = list(&format!("{ABC}lines = [\"dependency P::A -> P::C\"]\n"));
+    let run = build(&vec![], &none);
+    let p = run.reports[0]
+        .problems
+        .iter()
+        .find(|p| p.0 == "missing-line");
+    assert!(p.unwrap().1.contains("dependency P::A -> P::C"), "{p:?}");
+    // `init` writes the lines that a file leaves out, and its check accepts the file.
+    let p = project(&files);
+    let ctx = ToolContext {
+        project: &p,
+        trusted: true,
+    };
+    let (made, _) = list_init(&ctx, None).unwrap();
+    assert_eq!(made.entries[0].exclude_lines, ["dependency P::B -> P::C"]);
+    assert_eq!(made.entries[0].lines, None);
+    assert!(check(&files, &made).ok());
 }
 
 #[test]
@@ -474,7 +553,7 @@ fn the_build_tool_reads_the_list_and_answers_in_short_lines() {
     let v: Value = serde_json::from_str(&out.result.text).unwrap();
     assert_eq!(v["needsLayout"], json!(["d.sysmld"]));
     assert_eq!(v["ok"], json!(false));
-    assert_eq!(v["summary"], json!("1 diagrams: 0 ok, 1 FAIL"));
+    assert_eq!(v["summary"], json!("1 diagram: 0 ok, 1 FAIL"));
     assert!(
         v["lines"][0]
             .as_str()
@@ -503,6 +582,8 @@ fn the_build_tool_leaves_an_unsaved_diagram_alone() {
     let v: Value = serde_json::from_str(&out.result.text).unwrap();
     assert!(out.plan.is_none());
     assert_eq!(v["needsLayout"], json!([]));
+    // The editor gets the reports with the limits of the entry; without `unsaved` they are left out.
+    assert_eq!(v["diagrams"][0]["maxCrossings"], json!(10));
     assert!(
         v["lines"][0].as_str().unwrap().starts_with("FAIL d.sysmld"),
         "{v}"

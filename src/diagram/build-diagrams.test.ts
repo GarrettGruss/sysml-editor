@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { BuildPlan, BuildReport, DiagramBuildHost, DiagramService, DiagramWriteResult } from "../agent-tools/types.js";
-import { buildDiagrams, buildLines } from "./build-diagrams.js";
+import type { BuildPlan, BuildReport, DiagramBuildHost, DiagramService, DiagramWriteResult, LayoutOptions } from "../agent-tools/types.js";
+import { buildDiagrams, buildLines, failedDiagrams } from "./build-diagrams.js";
 
 const rep = (path: string, done: string, ok = true, problems: { code: string; message: string }[] = []): BuildReport => ({ ok, path, nodes: 4, crossings: 0, done, problems, warnings: [] });
 
@@ -10,22 +10,28 @@ interface Fake {
   written: string[];
   saved: string[];
   laid: string[];
+  /** Writes and layouts in the order they ran. */
+  order: string[];
+  limits: (number | undefined)[];
   asked: { unsaved: string[]; paths?: string[] }[];
 }
 
 /** `layouts` answers by path: a bar problem list, or "throw". */
-function fake(plan: BuildPlan, layouts: Record<string, { problems: { code: string; count: number; items: string[]; message: string }[] } | "throw">, opts: { unsaved?: string[]; cancelAfter?: number; failWrite?: string } = {}): Fake {
-  const f: Fake = { written: [], saved: [], laid: [], asked: [], svc: undefined as never, host: undefined as never };
+function fake(plan: BuildPlan, layouts: Record<string, { problems: { code: string; count: number; items: string[]; message: string }[] } | "throw">, opts: { unsaved?: string[]; cancelAfter?: number; failWrite?: string; /** Changed by the user once its file was written. */ editedAfter?: string } = {}): Fake {
+  const f: Fake = { written: [], saved: [], laid: [], order: [], limits: [], asked: [], svc: undefined as never, host: undefined as never };
   let started = 0;
   f.svc = {
-    unsavedPaths: () => opts.unsaved ?? [],
+    unsavedPaths: () => [...(opts.unsaved ?? []), ...(opts.editedAfter && f.written.includes(opts.editedAfter) ? [opts.editedAfter] : [])],
     writeText: async (path: string) => {
       if (path === opts.failWrite) throw new Error("disk full");
       f.written.push(path);
+      f.order.push(`write ${path}`);
     },
     saveOpen: async (path: string) => void f.saved.push(path),
-    layout: async (path: string): Promise<DiagramWriteResult> => {
+    layout: async (path: string, _d?: unknown, _f?: boolean, _r?: boolean, _m?: number, opts?: LayoutOptions): Promise<DiagramWriteResult> => {
       f.laid.push(path);
+      f.order.push(`layout ${path}`);
+      f.limits.push(opts?.maxCrossings);
       const l = layouts[path];
       if (l === "throw" || !l) throw new Error("the panel did not answer");
       return { applied: "file", doc: { nodes: [1, 2, 3], edges: [] } as never, sourceOf: (() => undefined) as never, path, layout: { kept: false, note: "", meetsBar: l.problems.length === 0, problems: l.problems, crossingsAfter: 2 } };
@@ -54,7 +60,7 @@ describe("buildDiagrams", () => {
     expect(f.laid).toEqual(["b.sysmld", "c.sysmld"]);
     expect(f.saved).toEqual(["b.sysmld", "c.sysmld"]);
     expect(a.ok).toBe(false);
-    expect(a.lines).toEqual(["FAIL c.sysmld nodes=3 crossings=2 created - crossings: 14 line crossings (x-y)", "4 diagrams: 3 ok (1 unchanged, 1 laid out, 1 unchanged), 1 FAIL".replace("1 unchanged, 1 laid out, 1 unchanged", "2 unchanged, 1 laid out")]);
+    expect(a.lines).toEqual(["FAIL c.sysmld nodes=3 crossings=2 created - crossings: 14 line crossings (x-y, and 13 more)", "4 diagrams: 3 ok (1 unchanged, 1 laid out, 1 unchanged), 1 FAIL".replace("1 unchanged, 1 laid out, 1 unchanged", "2 unchanged, 1 laid out")]);
     expect(a.summary).toBe(a.lines[1]);
   });
 
@@ -99,11 +105,75 @@ describe("buildDiagrams", () => {
     expect(f.laid).toEqual(["a.sysmld"]);
     expect(a.lines[0]).toContain("FAIL b.sysmld");
     expect(a.lines[0]).toContain("cancelled");
+    expect(a.lines[0]).toContain("skipped");
     expect(a.lines.at(-1)).toBe("3 diagrams: 1 ok (1 created), 2 FAIL");
   });
 });
 
+describe("buildDiagrams, safety", () => {
+  const noLayout = [{ code: "no-layout", message: "x" }];
+  const two = (): BuildPlan => ({ reports: ["a", "b"].map((n) => rep(`${n}.sysmld`, "created", false, [...noLayout])), needsLayout: ["a.sysmld", "b.sysmld"], files: ["a", "b"].map((n) => ({ path: `${n}.sysmld`, text: n, created: true })) });
+  const fine = { "a.sysmld": { problems: [] }, "b.sysmld": { problems: [] } };
+
+  it("finishes one diagram before it writes the next, so a cancelled build leaves the rest untouched", async () => {
+    const f = fake(two(), fine, { cancelAfter: 1 });
+    const a = await buildDiagrams(f.host, f.svc, {});
+    expect(f.order).toEqual(["write a.sysmld", "layout a.sysmld"]);
+    expect(a.summary).toBe("2 diagrams: 1 ok (1 created), 1 FAIL");
+  });
+
+  it("runs two builds one after the other", async () => {
+    const f = fake(two(), fine), g = fake(two(), fine);
+    g.order = f.order;
+    await Promise.all([buildDiagrams(f.host, f.svc, {}), buildDiagrams(g.host, g.svc, {})]);
+    expect(f.order.slice(0, 4)).toEqual(["write a.sysmld", "layout a.sysmld", "write b.sysmld", "layout b.sysmld"]);
+    expect(f.order).toHaveLength(8);
+  });
+
+  it("does not lay out or save a diagram that the user changed during the build", async () => {
+    const f = fake(two(), fine, { editedAfter: "a.sysmld" });
+    const a = await buildDiagrams(f.host, f.svc, {});
+    expect(f.laid).toEqual(["b.sysmld"]);
+    expect(f.saved).toEqual(["b.sysmld"]);
+    expect(a.lines[0]).toContain("FAIL a.sysmld nodes=4 crossings=0 skipped - skipped: changed in its editor");
+  });
+
+  it("keeps what the list asks for and the model lacks as a problem after a good layout, and passes the limit of the entry", async () => {
+    const plan = two();
+    plan.reports[0]!.problems.push({ code: "missing-line", message: "1 line of `lines` not drawn" });
+    plan.reports[1]!.maxCrossings = 3;
+    const f = fake(plan, fine);
+    const a = await buildDiagrams(f.host, f.svc, {});
+    expect(a.lines).toEqual(["FAIL a.sysmld nodes=3 crossings=2 created - missing-line: 1 line of `lines` not drawn", "2 diagrams: 1 ok (1 created), 1 FAIL"]);
+    expect(f.limits).toEqual([undefined, 3]);
+  });
+});
+
+describe("buildDiagrams, unmeasured", () => {
+  it("measures a diagram with a line that has no saved route, and leaves a good one unchanged", async () => {
+    const plan: BuildPlan = { reports: [{ ...rep("old.sysmld", "unchanged"), unmeasured: true }, rep("new.sysmld", "unchanged")], needsLayout: [], files: [] };
+    const f = fake(plan, { "old.sysmld": { problems: [] } });
+    const real = f.svc.layout.bind(f.svc);
+    f.svc.layout = async (...a) => { const r = await real(...a); return { ...r, applied: "none", layout: { ...r.layout!, kept: true, crossingsBefore: 1 } }; };
+    const a = await buildDiagrams(f.host, f.svc, { all: true });
+    expect(f.laid).toEqual(["old.sysmld"]);
+    expect(a.lines).toEqual(["ok old.sysmld nodes=3 crossings=1 unchanged", "ok new.sysmld nodes=4 crossings=0 unchanged", "2 diagrams: 2 ok (2 unchanged), 0 FAIL"]);
+  });
+});
+
+describe("failedDiagrams", () => {
+  it("reads the path and the problems of the lines that failed", () => {
+    expect(failedDiagrams(["FAIL my dir/a.sysmld nodes=4 crossings=14 laid out - crossings: 14 line crossings (a -> b x c - d)", "ok b.sysmld nodes=1 crossings=0 updated - kept-node: P::X", "2 diagrams: 1 ok (1 updated), 1 FAIL"])).toEqual([{ path: "my dir/a.sysmld", problem: "crossings: 14 line crossings (a -> b x c - d)" }]);
+  });
+});
+
 describe("buildLines", () => {
+  it("tells what was kept in a diagram that is ok, and each diagram when asked", () => {
+    const kept = { ...rep("a", "updated"), warnings: [{ code: "kept-node", message: "1 node kept: P::X" }, { code: "too-many-elements", message: "for check" }] };
+    expect(buildLines([kept])).toEqual(["ok a nodes=4 crossings=0 updated - kept-node: 1 node kept: P::X", "1 diagram: 1 ok (1 updated), 0 FAIL"]);
+    expect(buildLines([rep("a", "unchanged"), rep("b", "unchanged")], true)).toHaveLength(3);
+  });
+
   it("matches the lines of the Rust core", () => {
     expect(buildLines([rep("a", "created"), rep("b", "laid out", false, [{ code: "crossings", message: "14 crossings" }])])).toEqual(["FAIL b nodes=4 crossings=0 laid out - crossings: 14 crossings", "2 diagrams: 1 ok (1 created), 1 FAIL"]);
   });

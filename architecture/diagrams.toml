@@ -666,6 +666,13 @@ root = "SysMLEditorRequirements"
 elements = ["SysMLEditorComponents::DiagramRenderer::imageExporter", "SysMLEditorComponents::DiagramRenderer::svgNotation", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::readDiagramAsStructureAndImage", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::alternativesInTheSequenceView", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::canvasTools", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::compartmentVisibility", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::connectorKinds", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::ctrlDragPinsANode", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::editDocumentationInline", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::frameBannerAndStyle", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::interfaceEdges", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::legend", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::lineHops", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::multiSelectWithModifiers", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::outsideClickConfirmsARoute", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::parameterPins", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::realPointerGestures", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::requirementContainmentEdges", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::showDocumentationOnNodes", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::hopsAndViewOptionsAreNotStored", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::saveAndCopyDiagramAsImage", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::unresolvedReferences"]
 
 [[diagram]]
+path = "diagrams/satisfaction/SatisfactionExtensionHost_DiagramHostAndOverview.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements"
+elements = ["SysMLEditorComponents::DiagramHost::diagramAuthoring", "SysMLEditorComponents::SysMLEditor::extensionHost", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::addElementsFromPalette", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::addExistingElements", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::autoLayoutOfTheSelection", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::diagramRootRules", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::draggingLines", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::editActionsFromTheActionFlowView", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::layoutOfBehaviourDiagrams", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::linesToEmptySpace", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::paletteGhostAndInlineNaming", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::parameterPins", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::removeFromDiagram", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::requirementRelationshipsOnDiagrams", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::walkthroughs"]
+exclude-lines = ["satisfy SysMLEditorComponents::SysMLEditor::extensionHost -> SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::addElementsFromPalette", "satisfy SysMLEditorComponents::SysMLEditor::extensionHost -> SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::addExistingElements", "satisfy SysMLEditorComponents::SysMLEditor::extensionHost -> SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::diagramRootRules", "satisfy SysMLEditorComponents::SysMLEditor::extensionHost -> SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::editActionsFromTheActionFlowView", "satisfy SysMLEditorComponents::SysMLEditor::extensionHost -> SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::linesToEmptySpace", "satisfy SysMLEditorComponents::SysMLEditor::extensionHost -> SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::parameterPins", "satisfy SysMLEditorComponents::SysMLEditor::extensionHost -> SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::requirementRelationshipsOnDiagrams"]
+
+[[diagram]]
 path = "diagrams/satisfaction/SatisfactionExtensionHost_DiagramHostAndWebviewHighlighter.sysmld"
 kind = "requirements"
 root = "SysMLEditorRequirements"
@@ -822,6 +829,13 @@ root = "SysMLEditorComponents::SysMLEditor"
 elements = ["SysMLEditorComponents::SysMLEditor::cli", "SysMLEditorComponents::SysMLEditor::core", "SysMLEditorComponents::SysMLEditor::diagramWebview", "SysMLEditorComponents::SysMLEditor::extensionHost", "SysMLEditorComponents::SysMLEditor::languageServer", "SysMLEditorComponents::SysMLEditor::markdownPreview", "SysMLEditorComponents::SysMLEditor::mcp", "SysMLEditorComponents::SysMLEditor::physicalModeler", "SysMLEditorComponents::SysMLEditor::requirementsWebview", "SysMLEditorComponents::SysMLEditor::toolchain"]
 
 [[diagram]]
+path = "diagrams/structure/L2_Cli_BackendAndEnvelope.sysmld"
+kind = "interconnection"
+root = "SysMLEditorComponents::Cli"
+elements = ["SysMLEditorComponents::Cli::backend", "SysMLEditorComponents::Cli::editCommands", "SysMLEditorComponents::Cli::envelope", "SysMLEditorComponents::Cli::frontEnd", "SysMLEditorComponents::Cli::inspectCommands", "SysMLEditorComponents::Cli::physicalCommands", "SysMLEditorComponents::Cli::projectCommands", "SysMLEditorComponents::Cli::serverCommands"]
+exclude-lines = ["interface SysMLEditorComponents::Cli::editCommands -> SysMLEditorComponents::Cli::frontEnd", "interface SysMLEditorComponents::Cli::editCommands -> SysMLEditorComponents::Cli::inspectCommands", "interface SysMLEditorComponents::Cli::editCommands -> SysMLEditorComponents::Cli::serverCommands", "interface SysMLEditorComponents::Cli::frontEnd -> SysMLEditorComponents::Cli::inspectCommands", "interface SysMLEditorComponents::Cli::frontEnd -> SysMLEditorComponents::Cli::projectCommands", "interface SysMLEditorComponents::Cli::frontEnd -> SysMLEditorComponents::Cli::serverCommands", "interface SysMLEditorComponents::Cli::physicalCommands -> SysMLEditorComponents::Cli::frontEnd", "interface SysMLEditorComponents::Cli::physicalCommands -> SysMLEditorComponents::Cli::inspectCommands", "interface SysMLEditorComponents::Cli::projectCommands -> SysMLEditorComponents::Cli::inspectCommands"]
+
+[[diagram]]
 path = "diagrams/structure/L2_Cli_Dispatch.sysmld"
 kind = "interconnection"
 root = "SysMLEditorComponents::Cli"
@@ -840,10 +854,24 @@ root = "SysMLEditorComponents::SysmlCore"
 elements = ["SysMLEditorComponents::SysmlCore::diagramSerializer", "SysMLEditorComponents::SysmlCore::editPlanner", "SysMLEditorComponents::SysmlCore::editorAssist", "SysMLEditorComponents::SysmlCore::modelChecker", "SysMLEditorComponents::SysmlCore::modelIndex", "SysMLEditorComponents::SysmlCore::toolHandlers"]
 
 [[diagram]]
+path = "diagrams/structure/L2_Core_Services_WorkspaceAndParser.sysmld"
+kind = "interconnection"
+root = "SysMLEditorComponents::SysmlCore"
+elements = ["SysMLEditorComponents::SysmlCore::diagramSerializer", "SysMLEditorComponents::SysmlCore::editPlanner", "SysMLEditorComponents::SysmlCore::editorAssist", "SysMLEditorComponents::SysmlCore::modelChecker", "SysMLEditorComponents::SysmlCore::parser", "SysMLEditorComponents::SysmlCore::toolHandlers", "SysMLEditorComponents::SysmlCore::workspaceEngine"]
+exclude-lines = ["interface SysMLEditorComponents::SysmlCore::editPlanner -> SysMLEditorComponents::SysmlCore::diagramSerializer", "interface SysMLEditorComponents::SysmlCore::modelChecker -> SysMLEditorComponents::SysmlCore::editPlanner", "interface SysMLEditorComponents::SysmlCore::modelChecker -> SysMLEditorComponents::SysmlCore::toolHandlers", "interface SysMLEditorComponents::SysmlCore::toolHandlers -> SysMLEditorComponents::SysmlCore::editPlanner"]
+
+[[diagram]]
 path = "diagrams/structure/L2_DiagramWebview.sysmld"
 kind = "interconnection"
 root = "SysMLEditorComponents::DiagramEditor"
 elements = ["SysMLEditorComponents::DiagramEditor::'interaction'", "SysMLEditorComponents::DiagramEditor::fromMarkdownPreview", "SysMLEditorComponents::DiagramEditor::host", "SysMLEditorComponents::DiagramEditor::layout", "SysMLEditorComponents::DiagramEditor::renderer"]
+
+[[diagram]]
+path = "diagrams/structure/L2_ExtensionHost_DiagramsAndDodaf.sysmld"
+kind = "interconnection"
+root = "SysMLEditorComponents::VsCodeExtension"
+elements = ["SysMLEditorComponents::VsCodeExtension::diagramHost", "SysMLEditorComponents::VsCodeExtension::dodafGenerator", "SysMLEditorComponents::VsCodeExtension::host", "SysMLEditorComponents::VsCodeExtension::modelHost", "SysMLEditorComponents::VsCodeExtension::modelTree", "SysMLEditorComponents::VsCodeExtension::uiDriver", "SysMLEditorComponents::VsCodeExtension::webviewHighlighter"]
+exclude-lines = ["interface SysMLEditorComponents::VsCodeExtension::host -> SysMLEditorComponents::VsCodeExtension::modelHost", "interface SysMLEditorComponents::VsCodeExtension::host -> SysMLEditorComponents::VsCodeExtension::modelTree", "interface SysMLEditorComponents::VsCodeExtension::host -> SysMLEditorComponents::VsCodeExtension::uiDriver", "interface SysMLEditorComponents::VsCodeExtension::modelHost -> SysMLEditorComponents::VsCodeExtension::modelTree", "interface SysMLEditorComponents::VsCodeExtension::modelHost -> SysMLEditorComponents::VsCodeExtension::uiDriver", "interface SysMLEditorComponents::VsCodeExtension::uiDriver -> SysMLEditorComponents::VsCodeExtension::modelTree"]
 
 [[diagram]]
 path = "diagrams/structure/L2_ExtensionHost_ModelAndTree.sysmld"
@@ -894,10 +922,31 @@ root = "SysMLEditorComponents::CliFrontEnd"
 elements = ["SysMLEditorComponents::CliFrontEnd::argumentParser", "SysMLEditorComponents::CliFrontEnd::commandDispatcher", "SysMLEditorComponents::CliFrontEnd::helpRenderer", "SysMLEditorComponents::CliFrontEnd::verbComposer"]
 
 [[diagram]]
+path = "diagrams/structure/L3_Core_EditPlanner_BehaviorEditing.sysmld"
+kind = "interconnection"
+root = "SysMLEditorComponents::EditPlanner"
+elements = ["SysMLEditorComponents::EditPlanner::behaviorEditor", "SysMLEditorComponents::EditPlanner::memberEditor", "SysMLEditorComponents::EditPlanner::planEngine", "SysMLEditorComponents::EditPlanner::requirementEditor", "SysMLEditorComponents::EditPlanner::variabilityEditor"]
+exclude-lines = ["interface SysMLEditorComponents::EditPlanner::memberEditor -> SysMLEditorComponents::EditPlanner::planEngine"]
+
+[[diagram]]
+path = "diagrams/structure/L3_Core_EditPlanner_BehaviorEditing_RefactorAndConnections.sysmld"
+kind = "interconnection"
+root = "SysMLEditorComponents::EditPlanner"
+elements = ["SysMLEditorComponents::EditPlanner::behaviorEditor", "SysMLEditorComponents::EditPlanner::connectionEditor", "SysMLEditorComponents::EditPlanner::propertyEditor", "SysMLEditorComponents::EditPlanner::refactorEditor", "SysMLEditorComponents::EditPlanner::requirementEditor", "SysMLEditorComponents::EditPlanner::variabilityEditor"]
+exclude-lines = ["interface SysMLEditorComponents::EditPlanner::connectionEditor -> SysMLEditorComponents::EditPlanner::propertyEditor", "interface SysMLEditorComponents::EditPlanner::connectionEditor -> SysMLEditorComponents::EditPlanner::refactorEditor", "interface SysMLEditorComponents::EditPlanner::propertyEditor -> SysMLEditorComponents::EditPlanner::refactorEditor"]
+
+[[diagram]]
 path = "diagrams/structure/L3_Core_EditPlanner_ProjectOperations.sysmld"
 kind = "interconnection"
 root = "SysMLEditorComponents::EditPlanner"
 elements = ["SysMLEditorComponents::EditPlanner::deleteImpactAnalyzer", "SysMLEditorComponents::EditPlanner::diagramSyncEditor", "SysMLEditorComponents::EditPlanner::findReplaceEngine", "SysMLEditorComponents::EditPlanner::packageExporter", "SysMLEditorComponents::EditPlanner::planEngine"]
+
+[[diagram]]
+path = "diagrams/structure/L3_Core_EditPlanner_ProjectOperations_SharedEditors.sysmld"
+kind = "interconnection"
+root = "SysMLEditorComponents::EditPlanner"
+elements = ["SysMLEditorComponents::EditPlanner::deleteImpactAnalyzer", "SysMLEditorComponents::EditPlanner::diagramSyncEditor", "SysMLEditorComponents::EditPlanner::findReplaceEngine", "SysMLEditorComponents::EditPlanner::memberEditor", "SysMLEditorComponents::EditPlanner::packageExporter", "SysMLEditorComponents::EditPlanner::propertyEditor", "SysMLEditorComponents::EditPlanner::refactorEditor"]
+exclude-lines = ["interface SysMLEditorComponents::EditPlanner::findReplaceEngine -> SysMLEditorComponents::EditPlanner::diagramSyncEditor", "interface SysMLEditorComponents::EditPlanner::packageExporter -> SysMLEditorComponents::EditPlanner::diagramSyncEditor"]
 
 [[diagram]]
 path = "diagrams/structure/L3_Core_EditPlanner_SharedPlanning.sysmld"
@@ -954,6 +1003,13 @@ root = "SysMLEditorComponents::DiagramHost"
 elements = ["SysMLEditorComponents::DiagramHost::diagramAgentService", "SysMLEditorComponents::DiagramHost::diagramAuthoring", "SysMLEditorComponents::DiagramHost::diagramCommandBinding", "SysMLEditorComponents::DiagramHost::diagramCustomEditor", "SysMLEditorComponents::DiagramHost::diagramStyleEditor"]
 
 [[diagram]]
+path = "diagrams/structure/L3_ExtensionHost_DiagramHost_Storage.sysmld"
+kind = "interconnection"
+root = "SysMLEditorComponents::DiagramHost"
+elements = ["SysMLEditorComponents::DiagramHost::diagramAgentService", "SysMLEditorComponents::DiagramHost::diagramAuthoring", "SysMLEditorComponents::DiagramHost::diagramCommandBinding", "SysMLEditorComponents::DiagramHost::diagramCustomEditor", "SysMLEditorComponents::DiagramHost::diagramFileStore", "SysMLEditorComponents::DiagramHost::diagramIndex", "SysMLEditorComponents::DiagramHost::diagramStyleEditor", "SysMLEditorComponents::DiagramHost::diagramViewModelBuilder"]
+exclude-lines = ["interface SysMLEditorComponents::DiagramHost::diagramAgentService -> SysMLEditorComponents::DiagramHost::diagramAuthoring", "interface SysMLEditorComponents::DiagramHost::diagramAgentService -> SysMLEditorComponents::DiagramHost::diagramCommandBinding", "interface SysMLEditorComponents::DiagramHost::diagramAgentService -> SysMLEditorComponents::DiagramHost::diagramCustomEditor", "interface SysMLEditorComponents::DiagramHost::diagramCommandBinding -> SysMLEditorComponents::DiagramHost::diagramAuthoring", "interface SysMLEditorComponents::DiagramHost::diagramCommandBinding -> SysMLEditorComponents::DiagramHost::diagramCustomEditor", "interface SysMLEditorComponents::DiagramHost::diagramCustomEditor -> SysMLEditorComponents::DiagramHost::diagramAuthoring", "interface SysMLEditorComponents::DiagramHost::diagramCustomEditor -> SysMLEditorComponents::DiagramHost::diagramStyleEditor", "interface SysMLEditorComponents::DiagramHost::diagramStyleEditor -> SysMLEditorComponents::DiagramHost::diagramAuthoring"]
+
+[[diagram]]
 path = "diagrams/structure/L3_ExtensionHost_DodafGenerator.sysmld"
 kind = "interconnection"
 root = "SysMLEditorComponents::DodafGenerator"
@@ -976,6 +1032,13 @@ path = "diagrams/structure/L3_ExtensionHost_ModelTree.sysmld"
 kind = "interconnection"
 root = "SysMLEditorComponents::ModelTree"
 elements = ["SysMLEditorComponents::ModelTree::newEntryFlow", "SysMLEditorComponents::ModelTree::relationshipCreator", "SysMLEditorComponents::ModelTree::treeModel", "SysMLEditorComponents::ModelTree::treeProvider"]
+
+[[diagram]]
+path = "diagrams/structure/L3_ExtensionHost_UiDriver.sysmld"
+kind = "interconnection"
+root = "SysMLEditorComponents::UiDriver"
+elements = ["SysMLEditorComponents::UiDriver::fromDiagramHost", "SysMLEditorComponents::UiDriver::fromDodafGenerator", "SysMLEditorComponents::UiDriver::fromHost", "SysMLEditorComponents::UiDriver::fromModelHost", "SysMLEditorComponents::UiDriver::fromRequirementsWebview", "SysMLEditorComponents::UiDriver::gestureReplayer", "SysMLEditorComponents::UiDriver::toModelTree", "SysMLEditorComponents::UiDriver::uiCommandRunner", "SysMLEditorComponents::UiDriver::userActionRecorder", "SysMLEditorComponents::UiDriver::vscodeApi"]
+exclude-lines = ["interface SysMLEditorComponents::UiDriver::uiCommandRunner -> SysMLEditorComponents::UiDriver::gestureReplayer"]
 
 [[diagram]]
 path = "diagrams/structure/L3_MarkdownPreview_MarkdownPlugin.sysmld"

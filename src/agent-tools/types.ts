@@ -33,6 +33,14 @@ export interface ToolContext {
   dodaf?: DodafFiles;
 }
 
+/** Layout options of the diagram build (D218). */
+export interface LayoutOptions {
+  /** The crossing limit of the bar; default 10. */
+  maxCrossings?: number;
+  /** Keep the layout there is, with new nodes placed beside the others, when it meets the bar as drawn. */
+  keepGood?: boolean;
+}
+
 /** What `sysml_build_diagrams` needs from the layer that owns the editor (D218). */
 export interface DiagramBuildHost {
   /** The file steps (create, add and remove nodes and lines, leave an unchanged diagram alone): the files to write and the diagrams that need a layout. */
@@ -50,12 +58,20 @@ export interface BuildReport {
   done: string;
   problems: { code: string; message: string }[];
   warnings: { code: string; message: string }[];
+  /** The limits of the entry in the list. */
+  maxCrossings?: number;
+  maxElements?: number;
+  /** A line is drawn on a route that is not in the file: only the drawing tells whether the diagram meets the bar. */
+  unmeasured?: boolean;
+  /** The entry changed the direction: the old layout is not worth keeping. */
+  turned?: boolean;
 }
 
 export interface BuildPlan {
   reports: BuildReport[];
   needsLayout: string[];
-  files: { path: string; text: string; created: boolean }[];
+  /** `source`: length and hash of the text the plan was made from, for a file that exists. */
+  files: { path: string; text: string; created: boolean; source?: { length: number; hash: string } }[];
 }
 
 /** Workspace file access for the DoDAF generator. Paths are workspace-relative with forward slashes; implementations refuse any path that resolves outside the workspace. */
@@ -156,14 +172,15 @@ export interface DiagramService {
   /** The selections made in the Model tree, the requirements editor and a text editor, and the surface used last (#403). */
   surfaces?(): SurfaceSnapshot;
   /** Open diagram: the Auto-layout command (undoable, unsaved); the previous layout is kept when it is the better one, unless `force`. Closed: laid out in a temporary panel by the same rules, and the file is written. */
-  layout(path: string, direction?: "down" | "right" | "left" | "up", force?: boolean, replacePlaced?: boolean, maxElements?: number): Promise<DiagramWriteResult>;
+  layout(path: string, direction?: "down" | "right" | "left" | "up", force?: boolean, replacePlaced?: boolean, maxElements?: number, opts?: LayoutOptions): Promise<DiagramWriteResult>;
   /** Workspace-relative paths of the open diagrams that have changes the user has not saved (D218): a build leaves them alone. */
   unsavedPaths?(): string[];
   /**
    * The build's file step (D218): `text` is the whole new file. A diagram that is not open is written (`created`: a new file, never
-   * overwriting); one that is open without unsaved changes takes it as an edit and is saved. Throws for one with unsaved changes.
+   * overwriting); one that is open without unsaved changes takes it as an edit and is saved. Throws for one with unsaved changes,
+   * and for a file that no longer is the `source` the text was made from.
    */
-  writeText?(path: string, text: string, created: boolean): Promise<void>;
+  writeText?(path: string, text: string, created: boolean, source?: { length: number; hash: string }): Promise<void>;
   /** Saves an open diagram that has unsaved changes (the layout of a build); nothing when it is not open or not changed. */
   saveOpen?(path: string): Promise<void>;
   /** Open diagram without unsaved changes: reloads its editor from the file on disk (used after the file was recreated). False when not open, dirty or not reloaded. */

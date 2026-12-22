@@ -98,10 +98,11 @@ export class AgentIntegration implements vscode.Disposable {
         const r = await router.request({ name: "sysml_build_diagrams", arguments: input, trusted: router.trusted(), ...(diagrams.length ? { diagrams } : {}) });
         if (r.isError) throw new ToolError(r.text);
         const s = (r.structured ?? {}) as { diagrams?: BuildReport[]; needsLayout?: string[] };
-        const plan = (r.tsPlan ?? {}) as { newFiles?: { uri: string; text: string }[]; diagramUpdates?: { uri: string; text: string }[] };
+        const plan = (r.tsPlan ?? {}) as { newFiles?: { uri: string; text: string }[]; diagramUpdates?: { uri: string; text: string }[]; sources?: { uri: string; length: number; hash: string }[] };
         const files = [...(plan.newFiles ?? []).map((f) => ({ ...f, created: true })), ...(plan.diagramUpdates ?? []).map((f) => ({ ...f, created: false }))].flatMap((f) => {
           const path = uriToPath(f.uri) ?? (f.uri.startsWith("file:") ? fsPathToToolPath(this.folders, vscode.Uri.parse(f.uri).fsPath) : undefined);
-          return path === undefined ? [] : [{ path, text: f.text, created: f.created }];
+          const source = f.created ? undefined : plan.sources?.find((x) => x.uri === f.uri);
+          return path === undefined ? [] : [{ path, text: f.text, created: f.created, ...(source ? { source } : {}) }];
         });
         return { reports: s.diagrams ?? [], needsLayout: s.needsLayout ?? [], files };
       },

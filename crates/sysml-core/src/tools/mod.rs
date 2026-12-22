@@ -37,7 +37,7 @@ use std::sync::OnceLock;
 
 pub use diagram_tools::check::{check_diagrams, diagnostic_json};
 pub use diagram_tools::list::{
-    list_build, list_check, list_init, reports_json, BuildOptions, ListRun,
+    list_build, list_check, list_init, missing_list, reports_json, BuildOptions, ListRun,
 };
 pub use schema::validate_schema;
 

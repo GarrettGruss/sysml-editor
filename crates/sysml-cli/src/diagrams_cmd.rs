@@ -15,21 +15,18 @@ use crate::mcp::CallError;
 use crate::verbs::refused;
 use serde_json::json;
 use std::path::Path;
-use sysml_core::diagram_list::{build_lines, list_text, DiagramList, DiagramReport, FILE_NAME};
+use sysml_core::diagram_list::{
+    build_lines, entries_of_json, list_text, merged_text, DiagramList, DiagramReport, FILE_NAME,
+};
 use sysml_core::tools::{
-    list_build, list_check, list_init, reports_json, BuildOptions, ToolContext,
+    list_build, list_check, list_init, missing_list, reports_json, BuildOptions, ToolContext,
 };
 
 fn read_list(root: &Path) -> Result<DiagramList, Outcome> {
     let p = root.join(FILE_NAME);
     let text = match std::fs::read_to_string(&p) {
         Ok(t) => t,
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
-            return Err(usage(format!(
-                "{FILE_NAME} not found in {}. Run `sysml diagrams init` to write it from the existing diagrams.",
-                root.display()
-            )))
-        }
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Err(usage(missing_list())),
         Err(e) => return Err(io_error(format!("{}: {e}", p.display()))),
     };
     DiagramList::parse(&text).map_err(|errs| {
@@ -47,13 +44,17 @@ fn text_of(reports: &[DiagramReport]) -> Vec<String> {
 pub fn run(ws: &Path, action: &DiagramsAction) -> Outcome {
     let root = crate::headless::canon(ws).unwrap_or_else(|_| ws.to_path_buf());
     match action {
-        DiagramsAction::Init { folder, force } => init(&root, folder.as_deref(), *force),
+        DiagramsAction::Init {
+            from: Some(file), ..
+        } => init_from(&root, file),
+        DiagramsAction::Init { folder, force, .. } => init(&root, folder.as_deref(), *force),
         DiagramsAction::Check { patterns } => check(&root, patterns),
         DiagramsAction::Build {
             patterns,
             force,
             remove_surplus,
             replace_placed,
+            all,
             server,
         } => build(
             &root,
@@ -61,6 +62,7 @@ pub fn run(ws: &Path, action: &DiagramsAction) -> Outcome {
             *force,
             *remove_surplus,
             *replace_placed,
+            *all,
             server,
         ),
     }
@@ -107,6 +109,53 @@ fn init(root: &Path, folder: Option<&str>, force: bool) -> Outcome {
     }
 }
 
+/// `init --from FILE`: the entries of a JSON list, put into `diagrams.toml`.
+fn init_from(root: &Path, file: &Path) -> Outcome {
+    let read = if file.as_os_str() == "-" {
+        std::io::read_to_string(std::io::stdin())
+    } else {
+        std::fs::read_to_string(file)
+    };
+    let text = match read {
+        Ok(t) => t,
+        Err(e) => return io_error(format!("{}: {e}", file.display())),
+    };
+    let invalid = |name: &str, errs: Vec<String>| {
+        usage(format!("{name} is not valid:\n  {}", errs.join("\n  ")))
+    };
+    let (entries, ignored) = match entries_of_json(&text) {
+        Ok(e) => e,
+        Err(errs) => return invalid(&file.display().to_string(), errs),
+    };
+    let target = root.join(FILE_NAME);
+    let old = match std::fs::read_to_string(&target) {
+        Ok(t) => t,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => String::new(),
+        Err(e) => return io_error(format!("{}: {e}", target.display())),
+    };
+    let new = match merged_text(&old, &entries) {
+        Ok(t) => t,
+        Err(errs) => return invalid(FILE_NAME, errs),
+    };
+    if let Err(e) = std::fs::write(&target, new) {
+        return io_error(format!("{}: {e}", target.display()));
+    }
+    let mut out = format!(
+        "{} diagrams put into {FILE_NAME}. Next: sysml diagrams build",
+        entries.len()
+    );
+    if !ignored.is_empty() {
+        out.push_str(&format!("\nignored keys: {}", ignored.join(", ")));
+    }
+    Outcome {
+        exit: EXIT_OK,
+        data: json!({ "path": FILE_NAME, "diagrams": entries.len(), "ignored": ignored }),
+        diagnostics: vec![],
+        error: None,
+        text: out,
+    }
+}
+
 fn check(root: &Path, patterns: &[String]) -> Outcome {
     let list = match read_list(root) {
         Ok(l) => l,
@@ -136,12 +185,14 @@ fn check(root: &Path, patterns: &[String]) -> Outcome {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn build(
     root: &Path,
     patterns: &[String],
     force: bool,
     remove_surplus: bool,
     replace_placed: bool,
+    all: bool,
     server: &ServerSel,
 ) -> Outcome {
     let list = match read_list(root) {
@@ -158,6 +209,7 @@ fn build(
                 "force": force,
                 "removeSurplus": remove_surplus,
                 "replacePlaced": replace_placed,
+                "all": all,
             });
             return match crate::mcp::call_once(&rec, &sroot, "sysml_build_diagrams", args, true) {
                 Ok((r, _)) => answer_of(r),
@@ -193,7 +245,7 @@ fn build(
         }
     }
     let failing = run.reports.iter().filter(|r| !r.ok()).count();
-    let mut lines = build_lines(&run.reports);
+    let mut lines = build_lines(&run.reports, all);
     let mut data = reports_json(&run.reports);
     data["needsLayout"] = json!(run.needs_layout);
     let exit = if !run.needs_layout.is_empty() {

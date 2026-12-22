@@ -238,7 +238,7 @@ pub enum Command {
         #[command(subcommand)]
         action: DiagramAction,
     },
-    /// Keep a list of the project's diagrams (diagrams.toml): init, check, build
+    /// Create, lay out, check and save many diagrams in one call, from a list (diagrams.toml)
     Diagrams {
         #[command(subcommand)]
         action: DiagramsAction,
@@ -491,9 +491,12 @@ pub enum DiagramAction {
 
 #[derive(Subcommand, Debug)]
 pub enum DiagramsAction {
-    /// Write diagrams.toml from the existing .sysmld files (all, or those below FOLDER)
+    /// Write diagrams.toml from the existing .sysmld files (all, or those below FOLDER) or from a JSON list
     Init {
         folder: Option<String>,
+        /// Take the entries from a JSON file ("-": stdin): an array of { path, kind, root, elements, lines, ... }, or an object with it as `diagrams`; an existing diagrams.toml keeps its other entries
+        #[arg(long, value_name = "FILE", conflicts_with_all = ["folder", "force"])]
+        from: Option<PathBuf>,
         /// Replace an existing diagrams.toml
         #[arg(long)]
         force: bool,
@@ -503,7 +506,7 @@ pub enum DiagramsAction {
         /// Only the diagrams whose path matches (`*` and `**`)
         patterns: Vec<String>,
     },
-    /// Create or update the listed diagrams and save them; the layout is done by the editor open on the project
+    /// Create or update all listed diagrams in one call: files, layout, check, save. Needs the project open in VS Code for the layout
     Build {
         /// Only the diagrams whose path matches (`*` and `**`)
         patterns: Vec<String>,
@@ -513,6 +516,9 @@ pub enum DiagramsAction {
         /// Remove the nodes and lines that the list does not name; without this they are kept and reported
         #[arg(long)]
         remove_surplus: bool,
+        /// Print a line for every diagram, not only for those that need attention
+        #[arg(long)]
+        all: bool,
         /// Lay out the nodes the user placed by hand, too
         #[arg(long)]
         replace_placed: bool,

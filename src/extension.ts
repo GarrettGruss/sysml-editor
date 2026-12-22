@@ -385,7 +385,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
       supportsMultipleEditorsPerDocument: true,
     }),
     registerDodafCommands(context.extensionUri, agent, () => treeIndex, treeReady),
-    registerBuildCommand(agent),
+    registerBuildCommand(agent, (p) => diagramService.uriForPath(p), () => { const f = vscode.workspace.workspaceFolders?.[0]; return f ? { command: rustClient.command, folder: f.uri.fsPath } : undefined; }),
     registerProjectCommands(rustClient),
     registerCommand("sysml.tree.openRelated", (node?: ModelNode) => goToDefinition(treeIndex, node, logger, "sysml.tree.openRelated command")),
     registerCommand("sysml.goToDefinition", (arg?: ModelNode | string) => goToDefinition(treeIndex, goToTarget(treeIndex, arg), logger, "sysml.goToDefinition command")),

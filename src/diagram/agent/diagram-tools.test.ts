@@ -4,7 +4,7 @@ import type { ServerIndex } from "../../../src/client/server-index.js";
 import { serializeDiagram, type DiagramDocument } from "../../shared/diagram-format.js";
 import { callTool, DIAGRAM_ELEMENT_CAP, DIAGRAM_FILE_CAP, toolDefinitions, validateDiagramPath, type ToolContext } from "../../agent-tools/index.js";
 import { FakeDiagrams, fixtureDiagram, fixtureText } from "../../agent-tools/test-support.js";
-import { compareBars, layoutSize, layoutVerdict } from "./diagram-tools.js";
+import { compareBars, judgeBar, layoutSize, layoutVerdict } from "./diagram-tools.js";
 import type { BarSummary } from "../protocol.js";
 
 const text = fixtureText;
@@ -461,6 +461,15 @@ describe("the bar decides which layout is kept (D216, D217)", () => {
     expect(layoutVerdict(placedDoc, placedDoc, false, { before: bar({}), after: worse })).toMatchObject({ kept: true });
     expect(layoutVerdict(placedDoc, placedDoc, true, { before: bar({}), after: worse }).kept).toBe(false);
     expect(layoutVerdict(placedDoc, placedDoc, false, { before: worse, after: bar({}) }).kept).toBe(false);
+  });
+  it("judges the crossings by the limit of the diagram list, and leaves the other problems", () => {
+    const drawn = bar({ crossings: 4, crossingItems: ["a -> b x c -> d"] });
+    expect(judgeBar(drawn).meetsBar).toBe(true);
+    const strict = judgeBar(drawn, 3);
+    expect(strict).toMatchObject({ meetsBar: false, problems: [{ code: "crossings", count: 4, items: ["a -> b x c -> d"], message: "4 line crossings, at most 3 allowed" }] });
+    expect(judgeBar(strict, 4)).toMatchObject({ meetsBar: true, problems: [] });
+    const overlap = { code: "node-overlap", count: 1, items: ["a / b"], message: "m" };
+    expect(judgeBar(bar({ meetsBar: false, crossings: 12, problems: [overlap] }), 20)).toMatchObject({ meetsBar: false, problems: [overlap] });
   });
   it("size counts the elements against the limit and names containers with 5 or more", () => {
     const nodes = [{ id: "k", ref: "P::K" }, ...[1, 2, 3, 4, 5].map((i) => ({ id: `c${i}`, ref: `P::K::c${i}`, parent: "k" }))];

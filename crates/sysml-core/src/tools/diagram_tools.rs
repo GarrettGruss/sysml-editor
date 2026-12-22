@@ -2071,7 +2071,7 @@ fn add(ctx: &ToolContext, a: &Value) -> Handled {
     if els.is_empty() {
         return Err(missing_elements(ctx, &names));
     }
-    let r = crate::resolve::Resolver::new(&p.ws);
+    let r = super::diagram_model::Reader::new(ctx);
     let added = std::cell::Cell::new(0usize);
     edit(
         ctx,
