@@ -14,6 +14,7 @@ import { laidOutLabel, labelHandleBoxes, LABEL_LINE, type LabelLayout } from "./
 import { COVER, labelOnOwnLine, type LabelPlace } from "./label-on-line.js";
 import { clearLabelSpot, routedTogether } from "./layout-lines.js";
 import { LABEL_MARGIN } from "./channel-router.js";
+import { separateOverlaps } from "./line-overlap.js";
 import { drawnCrossings, hopsEnabled, hopsOf, hoppedPath, type Crossing } from "./crossings.js";
 import { endOnSnap, hasFixedSnaps, middleSnap, planSnapSides, putEnd } from "./snap.js";
 import { clean, contains, edgeRoute, endsAlongSide, separateEndLegs, squareEnds, generalizationTree, separateHeads, lengthenStubs, moveOffDividers, overlapsWith, runsOnTop, crowdsLabels, placeLabel, placeLabelNear, rectsOverlap, labelOnRoute, LABEL_REACH, labelPad, boxRouteDist, routeFits, routeThroughBox, separateChannels, spreadEnds, uncrossLegs, fanColumns, routeIntentFailures } from "./routing.js";
@@ -779,6 +780,17 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     }
   }
   squareEnds(movable.filter((d) => !treeTails.has(d.e.id)).map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, ok: okFor(d) })));
+  // Stretches of different lines on one track are moved apart; a stored route, a user's route, a message and a tree of specialisations stay (issue 1016).
+  {
+    const live = drawn.filter((d) => !mergedInto.has(d.e.id) && d.e.source !== d.e.target);
+    const auto = (d: (typeof drawn)[number]) => !d.e.fixed && !extras.overrides?.get(d.e.id)?.points && !treeTails.has(d.e.id);
+    const pinned = (id: string, snap: unknown) => { const n = byId.get(id); return !!n && (n.attachedTo !== undefined || n.shape === "port" || hasFixedSnaps(n.shape) || snap !== undefined); };
+    separateOverlaps(live.map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, movable: auto(d), lockStart: pinned(d.e.source, d.e.snap?.src), lockEnd: pinned(d.e.target, d.e.snap?.tgt), ok: okFor(d) })), [], (i, j) => {
+      // Lines that are one thing on purpose: the branches of a tree of specialisations into one parent.
+      const p = live[i]!.e, q = live[j]!.e;
+      return p.style === "specialization" && q.style === "specialization" && p.target === q.target;
+    });
+  }
   for (const d of drawn) routes.set(d.e.id, d.pts);
   // Then the labels, which keep off every node, every other edge and every other label.
   const laneEdges = laneBorders(lanes);

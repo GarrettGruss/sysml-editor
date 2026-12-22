@@ -16,6 +16,8 @@ pub const MISSING_END: &str = "edge-missing-end";
 pub const STALE_ROUTE: &str = "stale-route";
 pub const CROSSINGS: &str = "edge-crossings";
 pub const OVERLAP: &str = "node-overlap";
+/// Stretches of two different lines on one track (issue 1016).
+pub const LINE_OVERLAP: &str = "line-overlap";
 pub const UNRESOLVED_PIN: &str = "unresolved-pin";
 pub const UNRESOLVED_DERIVED: &str = "unresolved-derived-edge";
 
@@ -158,6 +160,93 @@ pub fn crossings_problem(pairs: &[(String, String)]) -> Option<DiagramProblem> {
     })
 }
 
+/// Stretches this near count as one track (px).
+const SAME_TRACK: f64 = 1.0;
+/// A common stretch this long or shorter is a touch (px).
+const TOUCH: f64 = 2.0;
+
+/// The pairs of lines that have stretches on one track, overlapping by more than 2 px, with the
+/// length of the longest common stretch (issue 1016; the same rule as the readability bar of the
+/// editor). A line with the same points as an earlier one is one drawn as a bundle and not a pair.
+pub fn overlap_pairs(routes: &[(String, Vec<Pt>)]) -> Vec<(String, String, i64)> {
+    let key = |p: &[Pt]| {
+        p.iter()
+            .map(|q| format!("{},{}", q.0.round(), q.1.round()))
+            .collect::<Vec<_>>()
+            .join(" ")
+    };
+    let mut out = Vec::new();
+    for i in 0..routes.len() {
+        let (ia, pa) = &routes[i];
+        for (ib, pb) in &routes[i + 1..] {
+            if pa.len() < 2 || pb.len() < 2 || key(pa) == key(pb) {
+                continue;
+            }
+            let mut best = 0.0f64;
+            for s in pa.windows(2) {
+                for t in pb.windows(2) {
+                    let (hs, ht) = (
+                        (s[0].1 - s[1].1).abs() < 0.01,
+                        (t[0].1 - t[1].1).abs() < 0.01,
+                    );
+                    if hs != ht {
+                        continue;
+                    }
+                    let (a, b) = if hs {
+                        (s[0].1, t[0].1)
+                    } else {
+                        (s[0].0, t[0].0)
+                    };
+                    if (a - b).abs() > SAME_TRACK {
+                        continue;
+                    }
+                    let span = |p: Pt, q: Pt| {
+                        if hs {
+                            (p.0.min(q.0), p.0.max(q.0))
+                        } else {
+                            (p.1.min(q.1), p.1.max(q.1))
+                        }
+                    };
+                    let ((s0, s1), (t0, t1)) = (span(s[0], s[1]), span(t[0], t[1]));
+                    best = best.max(s1.min(t1) - s0.max(t0));
+                }
+            }
+            if best > TOUCH {
+                out.push((ia.clone(), ib.clone(), best.round() as i64));
+            }
+        }
+    }
+    out
+}
+
+/// The problem for lines on one track, naming the pairs.
+pub fn line_overlap_problem(pairs: &[(String, String, i64)]) -> Option<DiagramProblem> {
+    if pairs.is_empty() {
+        return None;
+    }
+    let shown = pairs
+        .iter()
+        .take(5)
+        .map(|(a, b, n)| format!("{a} x {b} ({n} px)"))
+        .collect::<Vec<_>>()
+        .join(", ");
+    let more = if pairs.len() > 5 {
+        format!(", and {} more", pairs.len() - 5)
+    } else {
+        String::new()
+    };
+    Some(DiagramProblem {
+        item: None,
+        severity: Severity::Warning,
+        code: LINE_OVERLAP,
+        message: format!(
+            "{} pair{} of lines lie on the same track (saved routes): {shown}{more}; a reader cannot tell which goes where. Run auto layout or move one line.",
+            pairs.len(),
+            if pairs.len() == 1 { "" } else { "s" }
+        ),
+    })
+}
+
 // ---------------------------------------------------------------- the bar of a saved file
 
 /// Codes of the bar of a saved diagram (`add-layout-groups` D217): what can be seen from the saved
@@ -167,6 +256,7 @@ pub const BAR_CROSSINGS: &str = "crossings";
 pub const BAR_LINE_THROUGH_NODE: &str = "line-through-node";
 pub const BAR_NODE_OVERLAP: &str = "node-overlap";
 pub const BAR_UNRESOLVED: &str = "unresolved";
+pub const BAR_LINE_OVERLAP: &str = "line-overlap";
 /// A node has no saved position: the diagram has not been laid out.
 pub const BAR_NO_LAYOUT: &str = "no-layout";
 
@@ -291,6 +381,20 @@ pub fn bar_problems(
                 pairs.len()
             ),
             items: cap(ids),
+        });
+    }
+    let stacked = overlap_pairs(&routes);
+    if !stacked.is_empty() {
+        out.push(BarProblem {
+            code: BAR_LINE_OVERLAP,
+            message: format!(
+                "{} pairs of lines lie on the same track over some length.",
+                stacked.len()
+            ),
+            items: cap(stacked
+                .iter()
+                .map(|(a, b, _)| format!("{a} x {b}"))
+                .collect()),
         });
     }
     let mut through = Vec::new();
@@ -491,5 +595,40 @@ mod tests {
         assert!(bar_problems(&[], &edges, &[], 1).is_empty());
         let p = bar_problems(&[], &edges, &[], 0);
         assert_eq!(p[0].code, BAR_CROSSINGS);
+    }
+
+    #[test]
+    fn lines_on_one_track_are_named_and_touches_are_not() {
+        let a = r("a", &[(0.0, 10.0), (100.0, 10.0)]);
+        let b = r("b", &[(40.0, 10.0), (200.0, 10.0), (200.0, 90.0)]);
+        assert_eq!(
+            overlap_pairs(&[a.clone(), b]),
+            vec![("a".to_string(), "b".to_string(), 60)]
+        );
+        // 1 px off is one track, 4 px off is not; a stretch that only touches, or a bundle drawn as one, is no pair.
+        assert_eq!(
+            overlap_pairs(&[a.clone(), r("c", &[(40.0, 11.0), (200.0, 11.0)])]).len(),
+            1
+        );
+        assert!(overlap_pairs(&[a.clone(), r("c", &[(40.0, 14.0), (200.0, 14.0)])]).is_empty());
+        assert!(overlap_pairs(&[a.clone(), r("c", &[(99.0, 10.0), (200.0, 10.0)])]).is_empty());
+        assert!(overlap_pairs(&[a.clone(), r("d", &[(0.0, 10.0), (100.0, 10.0)])]).is_empty());
+        assert!(overlap_pairs(&[a, r("e", &[(50.0, 0.0), (50.0, 100.0)])]).is_empty());
+    }
+
+    #[test]
+    fn the_bar_names_the_overlap() {
+        let e = |id: &str, p: [Pt; 2]| BarEdge {
+            id: id.into(),
+            points: p.to_vec(),
+            ..Default::default()
+        };
+        let edges = [
+            e("a", [(0.0, 10.0), (100.0, 10.0)]),
+            e("b", [(40.0, 10.0), (200.0, 10.0)]),
+        ];
+        let p = bar_problems(&[], &edges, &[], 10);
+        assert_eq!(p[0].code, BAR_LINE_OVERLAP);
+        assert_eq!(p[0].items, vec!["a x b".to_string()]);
     }
 }
