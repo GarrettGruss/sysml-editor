@@ -56,3 +56,14 @@ describe("selectionChange: a redraw the user did not cause", () => {
     expect(selectionChange(vm, vm, ["a"])).toBe("");
   });
 });
+
+describe("lanes", () => {
+  test("a node is said with the lane it stands in, start and done without one", () => {
+    const act = (id: string, performer?: object) => ({ id, shape: "action", label: id, keyword: "«perform»", resolved: true, ...(performer ? { performer } : {}) });
+    const flow = { kind: "actionFlow", root: "P::Flow", swimlanes: true, edges: [], nodes: [{ id: "s", shape: "start", label: "", resolved: true }, act("a", { id: "P::Flow::host", path: "host", type: "Host" }), act("b")] } as unknown as ViewModel;
+    expect(itemAnnouncement(flow, ["s", "a", "b"], "a")).toBe("perform a in lane performer host : Host, 2 of 3, no lines");
+    expect(itemAnnouncement(flow, ["s", "a", "b"], "b")).toBe("perform b in lane Flow, 3 of 3, no lines");
+    expect(itemAnnouncement(flow, ["s", "a", "b"], "s")).toBe("start node, 1 of 3, no lines");
+    expect(itemAnnouncement({ ...flow, swimlanes: undefined } as unknown as ViewModel, ["s", "a", "b"], "a")).toBe("perform a, 2 of 3, no lines");
+  });
+});

@@ -1169,6 +1169,50 @@ export function behaviorTests(c: Ctx): Test[] {
       }
     }],
 
+    ["a flow with three performers opens with three lanes and the right actions in each", async () => {
+      const file = vscode.Uri.joinPath(folder, "tmp-lanes3.sysml");
+      const diagram = "tmp-lanes3.sysmld";
+      writeFileSync(file.fsPath, "package Lanes3 {\n  action def Act;\n  part def S {\n    part a { perform action a1 : Act; }\n    part b { perform action b1 : Act; }\n    part c { perform action c1 : Act; }\n    first c.c1 then a.a1; first a.a1 then b.b1;\n  }\n}\n");
+      rmSync(uriOf(diagram).fsPath, { force: true });
+      try {
+        await api.model.ready;
+        await vscode.workspace.openTextDocument(file);
+        await waitFor(() => api.model.index.findByQualifiedName("Lanes3::S::c::c1").length > 0, 300000, "Lanes3 is in the model");
+        // A new view of one action has nothing to decide on; the first actions added to it do.
+        const made = await viaLm("sysml_create_diagram", { root: "Lanes3::S::a::a1", kind: "actionFlow", path: diagram });
+        assert.ok(made.text.startsWith("{"), made.text);
+        const added = JSON.parse((await viaLm("sysml_add_to_diagram", { path: diagram, elements: ["Lanes3::S::b::b1", "Lanes3::S::c::c1"] })).text);
+        assert.strictEqual(added.swimlanes?.on, true, JSON.stringify(added));
+        await api.diagram.open(uriOf(diagram));
+        const read = JSON.parse((await viaLm("sysml_read_diagram", { path: diagram })).text);
+        const id = (name: string): string => mem(diagram).nodes.find((n) => n.ref?.endsWith(`::${name}`))!.id;
+        // In flow order: the performer of the first action stands first.
+        assert.deepStrictEqual(read.lanes, [{ performer: "Lanes3::S::c", actions: [id("c1")] }, { performer: "Lanes3::S::a", actions: [id("a1")] }, { performer: "Lanes3::S::b", actions: [id("b1")] }]);
+        await c.eventually(async () => {
+          const m = await metrics(diagram);
+          const [c1, a1, b1] = ["c1", "a1", "b1"].map((n) => m.nodes.find((x) => x.id === id(n))!);
+          assert.ok(mem(diagram).nodes.every((n) => n.x !== undefined), "the layout is in memory");
+          assert.ok(c1!.x + c1!.w < a1!.x && a1!.x + a1!.w < b1!.x, `three lanes side by side in flow order: ${JSON.stringify([c1, a1, b1])}`);
+        }, "three lanes are drawn");
+        // The command turns them off; one undo takes back the setting and the layout.
+        const was = JSON.stringify(mem(diagram).nodes);
+        await vscode.commands.executeCommand("sysml.diagram.toggleSwimlanes");
+        await c.eventually(async () => assert.ok(mem(diagram).style?.["swimlanes"] === false && JSON.stringify(mem(diagram).nodes) !== was), "lanes are off and the flow is laid out again");
+        await vscode.commands.executeCommand("undo");
+        await c.eventually(async () => assert.ok(mem(diagram).style?.["swimlanes"] === true && JSON.stringify(mem(diagram).nodes) === was), "one undo takes back both");
+        // An agent lays it out without lanes and with them again: the answer lists the lanes and nothing is saved.
+        const off = JSON.parse((await viaLm("sysml_layout_diagram", { path: diagram, swimlanes: false })).text);
+        assert.deepStrictEqual(off.swimlanes, { on: false, performers: 3 });
+        const on = JSON.parse((await viaLm("sysml_layout_diagram", { path: diagram, swimlanes: true })).text);
+        assert.deepStrictEqual(on.swimlanes, { on: true, performers: 3, lanes: read.lanes });
+        assert.ok(api.diagram.state(uriOf(diagram)).dirty, "the diagram is marked unsaved");
+      } finally {
+        await close();
+        rmSync(file.fsPath, { force: true });
+        rmSync(uriOf(diagram).fsPath, { force: true });
+      }
+    }],
+
     ["sysml_create_diagram still writes the file at once", async () => {
       const file = vscode.Uri.joinPath(folder, "tmp-au-agent.sysml");
       const diagram = "tmp-au-agent.sysmld";

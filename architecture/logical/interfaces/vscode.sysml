@@ -75,7 +75,7 @@ package SysMLEditorVsCode {
         doc /* Create a new folder inline in the selected folder (or the first workspace folder). Not shown while the tree lists only diagrams. Menus: view/item/context group edit@2; command palette only when sysml.treeFilter != diagrams; view/title group navigation@2. The handler is a closure in `activate` (src/extension.ts) that calls `start` of NewEntryFlow (src/tree/new-entry-flow.ts), where the command is traced. */
         @VsCodeCommand { commandId = "sysml.tree.newFolder"; title = "New Folder"; }
         in folder : String;
-        out folder : String;
+        out createdFolder : String;
         action implementedBy : CreateFromTemplate;
     }
 

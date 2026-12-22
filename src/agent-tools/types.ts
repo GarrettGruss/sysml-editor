@@ -41,6 +41,8 @@ export interface LayoutOptions {
   keepGood?: boolean;
   /** The stored direction was asked for: the layout does not run another way. */
   keepDirection?: boolean;
+  /** Action Flow views: turn swimlanes on or off before the layout (stored in the style), as `sysml_layout_diagram` `swimlanes` (add-action-swimlanes D226). */
+  swimlanes?: boolean;
 }
 
 /** What `sysml_build_diagrams` needs from the layer that owns the editor (D218). */

@@ -107,6 +107,13 @@ describe("buildOutline", () => {
     expect(rows).toContain("    flow Parcel to input parcel of ship via output parcel");
   });
 
+  it("says the lane of a step when swimlanes are on", () => {
+    const act = (id: string, performer?: object) => node(id, id, { shape: "action", keyword: "«perform»", ...(performer ? { performer } : {}) } as Partial<VmNode>);
+    const flow = { ...vm([act("a", { id: "P::Flow::host", path: "host", type: "Host" }), act("b")]), kind: "actionFlow", root: "P::Flow", swimlanes: true } as unknown as ViewModel;
+    expect(buildOutline(flow).map((r) => r.label)).toEqual(["perform a in lane performer host : Host", expect.stringMatching(/^perform b in lane /)]);
+    expect(buildOutline({ ...flow, swimlanes: undefined } as unknown as ViewModel).map((r) => r.label)).toEqual(["perform a", "perform b"]);
+  });
+
   it("says a requirement relation from each end without repeating the keyword", async () => {
     const rows = (await basic("requirements")).map((r) => r.trim());
     expect(rows).toEqual(expect.arrayContaining(["satisfies VehicleMass", "satisfied by vehicle", "verified by MassTest", "derived from VehicleMass", "has derived requirement EngineMass"]));

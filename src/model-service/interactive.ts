@@ -1,9 +1,9 @@
 /** The questions and messages around model edits, shared by the tree commands and the diagram editor. */
 import * as vscode from "vscode";
 import type { Element } from "../shared/model/types.js";
-import type { ModelReader } from "../shared/model/reader.js";
+import { projectOf, readerFor, type ModelReader } from "../shared/model/reader.js";
 import type { DiagramUi } from "../diagram/diagram-editor.js";
-import { ADD_KINDS, confirmationText, definitionKindFor, impactFromReport, kindLabel, nameProblem, needsConfirmation, spot } from "./support.js";
+import { ADD_KINDS, confirmationText, definitionKindFor, dependentsMessage, impactFromReport, kindLabel, nameProblem, needsConfirmation, spot } from "./support.js";
 import { allowedChildKinds, kindProblem } from "./kinds.js";
 import { convertTargets } from "../shared/edit/repair.js";
 import { duplicateOwnerProblem } from "../shared/edit/duplicate.js";
@@ -36,6 +36,9 @@ export class ModelActions {
       void Promise.resolve(this.ui().fail(r)).catch((e) => void showWarning(e instanceof Error ? e.message : String(e)));
       return r;
     }
+    // What the edit did in other projects (D247). Only something left to look at is a warning.
+    const others = dependentsMessage(r.followed ?? [], r.notUpdated ?? []);
+    if (others) void (others.warn ? showWarning : showInfo)(`${what}. ${others.text}`);
     if (r.skippedDiagrams?.length) {
       const n = r.skippedDiagrams.length;
       void showWarning(`${what}. ${n} diagram file${n === 1 ? "" : "s"} could not be read and ${n === 1 ? "was" : "were"} not updated; ${n === 1 ? "it" : "they"} may refer to the old name.`);
@@ -167,7 +170,8 @@ export class ModelActions {
         if (e.qualifiedName !== undefined && e !== same && elements.every((x) => duplicateOwnerProblem(x, e) === undefined)) candidates.push(e);
         for (const m of e.members) walk(m);
       };
-      for (const uri of this.index.uris()) if (!this.index.isReadOnly(uri)) for (const r of this.index.getDocument(uri)?.model.roots ?? []) walk(r);
+      const home = projectOf(this.index, elements[0]!);
+      for (const uri of this.index.uris()) if (!this.index.isReadOnly(uri) && projectOf(this.index, uri) === home) for (const r of this.index.getDocument(uri)?.model.roots ?? []) walk(r);
       const items = [
         ...(same ? [{ label: `Same owner (${same.qualifiedName ?? same.name ?? same.kind})`, description: "default", target: same as Element | undefined }] : []),
         ...candidates.map((c) => ({ label: c.qualifiedName!, description: c.kind, target: c as Element | undefined })),
@@ -220,9 +224,11 @@ export class ModelActions {
   /** Import Package…: choose a package from another file; `private import <it>::*;` is added to `owner`. */
   async importPackage(owner: Element): Promise<OpResult | undefined> {
     const items: { label: string; description: string; target: Element }[] = [];
-    for (const uri of this.index.uris()) {
-      if (uri === owner.uri || this.index.isReadOnly(uri)) continue;
-      for (const r of this.index.getDocument(uri)?.model.roots ?? []) {
+    // What the owner's project can refer to: its own packages and those of its dependencies.
+    const ix = readerFor(this.index, owner);
+    for (const uri of ix.uris()) {
+      if (uri === owner.uri || ix.isReadOnly(uri)) continue;
+      for (const r of ix.getDocument(uri)?.model.roots ?? []) {
         if (r.kind === "package" && r.qualifiedName !== undefined) items.push({ label: r.qualifiedName, description: decodeURIComponent(uri.split("/").pop() ?? ""), target: r });
       }
     }
