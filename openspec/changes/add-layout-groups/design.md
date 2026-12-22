@@ -46,6 +46,7 @@ A new optional top-level key `groups`:
 ```
 - `members` lists node keys (version 2 `key`, version 1 `id`) and group ids. A group id as a member is nesting. A node or group is a member of at most one group.
 - `layout.algorithm` is one of D215; `direction` takes the values of `style.layoutDirection`. Absent: the parent group's, else the diagram's.
+- `layout.order` is `given` (members stand in the listed order) or `auto` (the layout orders them so that fewer lines cross). #775 asks for both. Absent: the parent group's, else `given` for `row`, `column` and `grid` and `auto` for the others.
 - `hull`: `none` (default, nothing drawn) or `dashed` (a dashed border with the title).
 - `style.layoutStrategy` names a strategy of D216 when an agent or user chose one. Absent: automatic.
 - The format version stays. An older editor draws the diagram without groups and keeps the key; a test in each language pins this.
@@ -79,6 +80,7 @@ A group is a region inside one container.
 | Name | How | For |
 |---|---|---|
 | `layered` | ELK `layered`, as today with its search | flows, hierarchies, most diagrams |
+| `row`, `column` | own code: all members in one row (left to right) or one column | a sequence in the given order |
 | `columns` | own code | many lines between a few sets: allocation, satisfaction, hubs |
 | `tree` | ELK `mrtree` | specialization and composition trees |
 | `radial` | ELK `radial` | one node with neighbours all round |
@@ -91,6 +93,12 @@ Trials with the bundled `elkjs` set these conditions:
 - An algorithm that fails or leaves overlaps falls back to `layered`, and the answer says so.
 
 `columns`: each set is one column, or one row when the direction is down. The order inside a column starts as the diagram order. Four sweeps, alternating left to right and right to left, sort each column by the mean position of the line partners in the column before it; ties keep their order. Columns are centred on each other. The gap between columns is 70 px plus the widest label of the lines crossing it.
+
+Order `auto` (D210): a group is laid out before the groups round it, so it cannot see where its members' partners stand. When all groups have a place, each group with the order `auto` in turn is sorted by the mean position of the partners outside it and the diagram is laid out again, at most 8 times (TBR). The run with the fewest crossings is kept, then the one with the shortest lines; the first run is among them. Above 150 nodes plus lines (TBR) the crossings are counted between node centres only. Which side of a node a line leaves from, and its channel, is left to the router (D214).
+
+The root of a `tree` is the unit that no line enters and that reaches the most units.
+
+A group's own direction, and a `row` or `column`, hold also in a diagram that runs left or up. A level with its own direction is not turned or wrapped into a grid.
 
 `force`, `disco`, `box` and `random` are not offered: `stress` and `layered` do the same with fewer overlaps or more control.
 

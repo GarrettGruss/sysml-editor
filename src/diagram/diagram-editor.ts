@@ -55,6 +55,7 @@ import { DiagramState, decideSave, followRename, forceChange, hashViewModel, not
 import { dropEntriesChange, type DiagramChange } from "../model-service/diagram-changes.js";
 import type { DiagramDocument as FileDoc, DiagramDocument as DiagramFile, DiagramProblem, ElementReference } from "../shared/diagram-format.js";
 import { parseDiagram, serializeDiagram, VERSION_2_MESSAGE } from "../shared/diagram-format.js";
+import { withoutGroupMembers } from "../shared/diagram-groups.js";
 import { baseOf, plannedFollow, structuralChange } from "./planned-change.js";
 import { showError, showInfo, showWarning } from "../ui-messages.js";
 import { runGestureReportingDrops } from "./gesture-drop.js";
@@ -2297,7 +2298,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     const cur = doc.state.doc;
     if (!cur) return {};
     const gone = new Set([...items.nodes, ...items.edges]);
-    const change = structuralChange(cur, { ...cur, nodes: cur.nodes.filter((n) => !gone.has(n.id)), edges: cur.edges.filter((e) => !gone.has(e.id)) }, uri.toString(), baseOf(cur, baseText));
+    const change = structuralChange(cur, withoutGroupMembers({ ...cur, nodes: cur.nodes.filter((n) => !gone.has(n.id)), edges: cur.edges.filter((e) => !gone.has(e.id)) }, gone), uri.toString(), baseOf(cur, baseText));
     if (change) await this.forceOpen(doc, change, "apply");
     return change ? { change } : {};
   }
