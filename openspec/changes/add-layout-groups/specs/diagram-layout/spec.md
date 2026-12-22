@@ -51,6 +51,24 @@ With the editor running, a layout request for a diagram that is not open SHALL l
 - **WHEN** an agent asks for a layout and no editor is running
 - **THEN** the request is refused and the file is unchanged
 
+### Requirement: Layout of an open diagram stays unsaved
+A layout request for a diagram that is open in an editor SHALL change only the open diagram, as one undoable step. The file SHALL NOT change until the user saves.
+
+#### Scenario: Open diagram
+- **WHEN** an agent asks for the layout of a diagram that is open in an editor
+- **THEN** the editor shows the new layout and marks the diagram unsaved, and the file is unchanged
+
+### Requirement: Positions placed by hand are kept
+A layout request from an agent and a build SHALL keep the position and size of every node that the user placed by hand, unless the caller asks to replace them. The answer SHALL say how many were kept.
+
+#### Scenario: Two nodes placed by hand
+- **WHEN** the user moved two nodes, saved and closed the diagram, and an agent asks for its layout
+- **THEN** the two nodes are where the user put them, the others are laid out around them, and the answer says that two were kept
+
+#### Scenario: Caller asks to replace
+- **WHEN** the agent asks for the layout again and asks to replace the positions placed by hand
+- **THEN** all nodes that are not pinned are laid out
+
 ### Requirement: Layout answer
 The answer to a layout request SHALL say whether the diagram meets the bar, list its problems, and name the layout used. It SHALL NOT include the lists of nodes and lines unless asked for.
 

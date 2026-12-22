@@ -51,15 +51,30 @@ Each Action Flow diagram SHALL have a setting that turns swimlanes on or off, wh
 - **THEN** the diagram is laid out in lanes, the answer lists each lane with its actions, and the diagram is marked unsaved
 
 ### Requirement: Default of the setting
-Swimlanes SHALL be on in a new Action Flow view whose actions have two or more performers, and off in other new views. An existing diagram without the setting SHALL be drawn without lanes.
+Swimlanes SHALL be on in a new Action Flow view whose actions have 2 to 6 performers (TBR), and off in other new views. An existing diagram without the setting SHALL be drawn without lanes.
 
 #### Scenario: New view
 - **WHEN** a user creates an Action Flow view of a flow with three performers
 - **THEN** it opens with three lanes
 
+#### Scenario: One performer
+- **WHEN** a user creates an Action Flow view of a flow with one performer
+- **THEN** it opens without lanes
+
 #### Scenario: Existing diagram
 - **WHEN** an Action Flow diagram saved by v0.13.0 is opened
 - **THEN** it is drawn without lanes and is not marked unsaved
+
+### Requirement: Flows with many performers
+When a tool creates an Action Flow view with more than 6 performers (TBR), its answer SHALL say that swimlanes are off for that reason and SHALL suggest splitting the flow or using a detail diagram. A user and an agent SHALL still be able to turn swimlanes on.
+
+#### Scenario: Nine performers
+- **WHEN** an agent creates an Action Flow view of a flow with nine performers
+- **THEN** the view has no lanes, and the answer gives the number of performers and the suggestion
+
+#### Scenario: Turned on anyway
+- **WHEN** the user turns swimlanes on for that view
+- **THEN** nine lanes are drawn
 
 ### Requirement: Variants are tied to their variation
 A variation SHALL list the variants that are not drawn as nodes in a `variants` compartment. A variant drawn as a node SHALL be joined to its drawn variation by the variant membership line of the standard: solid, with a circled plus at the variation.

@@ -5,7 +5,7 @@ An Action Flow view does not show which part performs each action. In the v0.12.
 ## What Changes
 
 - Action Flow views can show swimlanes: one lane per performer, taken from the model (D222 to D224). Dragging an action to another lane does not change the model (D225).
-- Swimlanes are on for new Action Flow views with two or more performers and can be set from the editor, the tools and the diagram list (D226).
+- Swimlanes are on for new Action Flow views with 2 to 6 performers (TBR) and can be turned on or off for any flow from the editor, the tools and the diagram list (D226).
 - Variants: a `variants` compartment and the variant membership line of the standard (D227).
 - Time slices and snapshots: their compartments and the portion line of the standard (D228).
 

@@ -17,8 +17,8 @@ Touches: `src/webview/diagram/swimlanes.ts` (new), `layout.ts`, `svg.ts`, `src/d
 
 ## 3. Lanes: setting, tools, editor
 Touches: `src/diagram/create.ts`, `agent/diagram-tools.ts`, `commands.ts`, `package.json`, `src/webview/diagram/interaction.ts`, `crates/sysml-core/src/tools/diagram_model.rs`, `diagram_tools.rs`, `diagram_list.rs`, `docs/diagram-format.md`, `src/skills/sysml-modeling/SKILL.md`, parity goldens, tests.
-- [ ] 3.1 `style.swimlanes` and its default for new views, in both languages (D226)
+- [ ] 3.1 `style.swimlanes` and its default for new views, in both languages; tests with 1, 2, 6 and 7 performers (D226)
 - [ ] 3.2 Toolbar button and command; drop in another lane (D225)
-- [ ] 3.3 `swimlanes` argument, `lanes` in the answers, `swimlanes` in the diagram list; goldens updated by hand
+- [ ] 3.3 `swimlanes` argument, `lanes` in the answers, the note above 6 performers, `swimlanes` in the diagram list; goldens updated by hand
 - [ ] 3.4 Integration test: a flow with three performers opens with three lanes and the right actions in each
 - [ ] 3.5 Document swimlanes and the variant and portion notation

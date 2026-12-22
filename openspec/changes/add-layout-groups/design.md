@@ -115,10 +115,11 @@ Trials with the bundled `elkjs` set these conditions:
 The two sets are found by breadth-first two-colouring from the first node; a line that joins two nodes of one colour counts against the 80%. For allocations and satisfactions the line direction already gives the sets (all sources, all targets). Nodes without lines go in a `grid` below. A context diagram needs no rule of its own: it is a `hub`.
 
 ### D217: Tools and answers
-`sysml_layout_diagram` needs only `path`. Optional: `strategy` (a strategy of D216, an algorithm of D215 or `auto`, which clears a stored one), `groups` (replaces the stored groups, format of D210; `[]` clears them), and the existing `direction`, `force`, `full`.
+`sysml_layout_diagram` needs only `path`. Optional: `strategy` (a strategy of D216, an algorithm of D215 or `auto`, which clears a stored one), `groups` (replaces the stored groups, format of D210; `[]` clears them), `replacePlaced` (below), and the existing `direction`, `force`, `full`.
 
 - **Closed diagram, editor running**: the diagram is laid out in a render-only panel and the file is written with positions and routes (`applied: "file"`). Today this call only clears the positions, which costs the agent an open, a second layout, a save and a read. Without an editor the call is refused, as today.
-- **Open diagram**: as today, an undoable, unsaved edit.
+- **Open diagram**: as today, an undoable edit that stays in memory until the user saves.
+- **Positions placed by hand**: a node that the user moves, resizes, aligns or arranges in the editor gets `placed: true` in the diagram file, next to `pinned`. The tool and the build keep the box of such a node, as they keep a pinned one, and lay out the rest around it. `replacePlaced: true` lays these nodes out too and removes the mark; a pinned node stays even then. The answer gives the number kept in `placedKept`. The toolbar button "Auto-layout" replaces placed nodes, as today, because there the user asks for it. Files from before v0.14.0 have no mark, so their positions count as automatic, unless pinned.
 - **Answer**: `layout` keeps `crossingsBefore`, `crossingsAfter`, `kept`, `note` and gains `meetsBar`, `problems` (`[{ code, items, message }]`, at most 10), `strategy`, `size` (D219), and `candidates` (`[{ strategy, crossings, problems, width, height }]`). `groups` with `lifted` and `ignored` appear only when the diagram has groups. The node and edge lists stay out unless `full` is true.
 - `problems` uses the rules of the bar: `crossings` (more than 10, or `max-crossings` of the list), `line-through-node`, `node-overlap`, `label-over-node`, `outside`, `unresolved`. One function in the webview computes them, `src/webview/diagram/bar.ts`. `sysml_read_diagram` and `sysml_diagram_check` report the same codes; for a closed file the Rust core computes them from the saved boxes and routes, without the two label rules.
 - The previous layout is kept when it is better by the order of D216 step 4, unless `force`.
@@ -147,13 +148,13 @@ strategy = "hub"              # optional
 - The rename, move and delete tools update exact names in the list as they update the names in diagram files. A name that does not resolve is an error with the closest names.
 
 Commands:
-- `sysml diagrams build [PATTERN...] [--force]`: brings the listed diagrams up to date and saves them. For each diagram: (1) create the file, or add missing and remove surplus nodes and lines; (2) when nothing changed and the saved diagram meets the bar, leave the file byte for byte as it is; (3) else place the new nodes and keep the others; (4) when that misses the bar, or nothing had a position, run the automatic layout (D216). Pinned nodes keep their place. `--force` runs step 4 for every diagram. There is no separate refresh command: a build after a model edit is the refresh.
+- `sysml diagrams build [PATTERN...] [--force]`: brings the listed diagrams up to date and saves them. For each diagram: (1) create the file, or add missing and remove surplus nodes and lines; (2) when nothing changed and the saved diagram meets the bar, leave the file byte for byte as it is; (3) else place the new nodes and keep the others; (4) when that misses the bar, or nothing had a position, run the automatic layout (D216). Pinned nodes and nodes placed by hand keep their place (D217); `--replace-placed` lays the latter out too. `--force` runs step 4 for every diagram. There is no separate refresh command: a build after a model edit is the refresh.
 - `sysml diagrams check`: no editor needed. Fails when a listed file is missing, its nodes or lines differ from the list, a node has no saved position, or the saved diagram has a bar problem. More elements than `max-elements` is a warning.
 - `sysml diagrams init [FOLDER]`: writes the list from existing diagram files.
 
 The answer is one line per diagram: `ok` or `FAIL`, path, nodes, crossings, what was done (`created`, `updated`, `laid out`, `unchanged`), and the problems. The JSON form has the same fields. The exit code is 0 only when every diagram meets the bar.
 
-Where it runs: the list, the node sets, `check` and `init` are Rust in `sysml-core`. Steps 3 and 4 need the webview. The CLI sends the request to the running editor of the project through the reverse request `sysml/uiTool`; the extension lays the diagrams out one after the other in one render-only panel and writes the files. A diagram that is open in an editor is changed there and saved, unless it has unsaved changes: then it is skipped and reported. The tool `sysml_build_diagrams` (`paths`, `force`) and the command "SysML: Build Diagrams" do the same.
+Where it runs: the list, the node sets, `check` and `init` are Rust in `sysml-core`. Steps 3 and 4 need the webview. The CLI sends the request to the running editor of the project through the reverse request `sysml/uiTool`; the extension lays the diagrams out one after the other in one render-only panel and writes the files. A diagram that is open in an editor is changed there and saved, unless it has unsaved changes: then it is skipped and reported. The tool `sysml_build_diagrams` (`paths`, `force`, `replacePlaced`) and the command "SysML: Build Diagrams" do the same.
 
 `sysml diagrams build` never starts VS Code. With no editor running for the project it does steps 1 and 2, writes no positions, prints `N diagrams need layout: open the project in VS Code and run this again`, and exits with code 3.
 
@@ -175,6 +176,7 @@ The least length of a side is `ends * 16 + 16` px, where `ends` is the number of
 - The size limit is 20 (TBR) (D219).
 - The automatically chosen strategy is not stored (D216).
 - `sysml diagrams build` never starts VS Code and exits with a message (D218).
+- `sysml_layout_diagram` lays out and saves a closed diagram. An open one stays unsaved until the user saves, and positions placed by hand are kept unless the caller asks to replace them (D217).
 
 Values marked TBR are tuned on the benchmark diagrams with the grading script, which needs no agent and no VS Code.
 
@@ -182,4 +184,5 @@ Values marked TBR are tuned on the benchmark diagrams with the grading script, w
 - The refresh task is the harder target. Few diagrams change, so the baseline is small, while reading the list, the bar and the tool descriptions costs the same on both builds.
 - Saving every drawn route makes diagram files longer and their diffs larger. In return a saved diagram can be checked in CI and looks the same after reopening.
 - A layout per group does not see the lines that enter the group, so crossings at group borders depend on the router.
+- Nodes placed by hand stay where they are, so a diagram with many of them can miss the bar. The answer then gives `placedKept`, and the caller can ask to replace them.
 - Up to three candidates make a layout slower. Today's slowest benchmark diagram takes 0.6 s; the limit is 5 s per diagram (TBR), after which the best result so far is used.

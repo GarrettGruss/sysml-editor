@@ -7,11 +7,12 @@ Touches: `test/benchmark/layout/baseline.json`.
 - [ ] 0.1 Run both benchmark tasks three times on v0.13.0 and commit `baseline.json` (D221)
 
 ## 1. Count what is drawn, and say what is wrong (webview, extension host)
-Touches: `src/webview/diagram/bar.ts` (new), `main.ts`, `src/diagram/protocol.ts`, `edits.ts`, `agent-service.ts`, `agent/diagram-tools.ts`, tests.
+Touches: `src/webview/diagram/bar.ts` (new), `main.ts`, `src/diagram/protocol.ts`, `edits.ts`, `diagram-editor.ts`, `agent-service.ts`, `agent/diagram-tools.ts`, `crates/sysml-core/src/tools/diagram_tools.rs` (schema), `docs/diagram-format.md`, parity goldens, tests.
 - [ ] 1.1 `bar.ts`: the bar problems of a drawn diagram; tests with one diagram per problem (D217)
 - [ ] 1.2 The layout edit saves the drawn route of every line (D214); test: a routed allocation line is in the saved file and is counted
 - [ ] 1.3 `sysml_layout_diagram` answers `meetsBar`, `problems`, `size`; the previous layout is kept by the same measure (D217, D219)
-- [ ] 1.4 A closed diagram is laid out in a render-only panel and written (D217)
+- [ ] 1.4 A closed diagram is laid out in a render-only panel and written; an open one stays unsaved (D217)
+- [ ] 1.5 Mark nodes placed by hand and keep them, with `replacePlaced` to lay them out too (D217); tests for tool, toolbar button and a file without marks
 
 ## 2. Diagram list without the editor (Rust)
 Touches: `crates/sysml-core/src/diagram_list.rs` (new), `diagram/check.rs`, `tools/diagram_tools/check.rs`, `crates/sysml-cli/src/diagrams_cmd.rs` (new), the rename, move and delete plans, tests, `architecture/allocations.sysml`.

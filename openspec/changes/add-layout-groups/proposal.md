@@ -26,6 +26,6 @@ The goal is 80% less agent effort on layout.
 - Extension host: `diagram-editor.ts` (render-only panel that writes), `agent-service.ts`, `agent/diagram-tools.ts`, commands.
 - Rust: `crates/sysml-core/src/diagram/`, new `diagram_list.rs`, `tools/diagram_tools.rs`, `crates/sysml-cli`, `crates/sysml-ls`.
 - `docs/diagram-format.md`, the `sysml-modeling` skill, `architecture/diagrams.toml`.
-- Changes one existing behaviour: `sysml_layout_diagram` on a closed diagram, with the editor running, lays it out and writes the file; before, it cleared the positions.
+- Behaviour changes: `sysml_layout_diagram` on a closed diagram, with the editor running, lays it out and saves the file (before, it cleared the positions). The tool keeps positions that the user placed by hand unless asked to replace them (before, it discarded them).
 - Layout stays in the webview. The Rust core never places a node.
 - `add-action-swimlanes` builds on the levels of D213. Decisions D210 to D221. Milestone v0.14.0. Issues #775, #586, #898.
