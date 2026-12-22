@@ -1088,6 +1088,16 @@ fn build_one(
     }
     warnings.extend(size_warning(list, e, counted));
     warnings.extend(derived_note(ctx, rv, &f.uri, counted, e));
+    for l in crate::tools::diagram_model::shared_lines(ctx, &f.uri, counted) {
+        warnings.push((
+            "line-not-drawn".into(),
+            format!(
+                "{} ({})",
+                l["line"].as_str().unwrap_or_default(),
+                l["reason"].as_str().unwrap_or_default()
+            ),
+        ));
+    }
     // A new view with more performers than lanes are on for: what to do about it (D226).
     if done == Done::Created && e.swimlanes.is_none() {
         if let Some(n) = super::super::diagram_model::swimlanes_answer(ctx, &f.uri, counted)

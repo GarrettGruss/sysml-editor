@@ -1,6 +1,6 @@
 /**
  * The model requests of the Rust server (`model/tree`, `model/element`, `model/validate`, notification `model/changed`)
- * and the adapter the Model view uses when `sysml.core` is `rust`. Pure: no `vscode` import, so it runs under Vitest.
+ * and the adapter the Model view uses. Pure: no `vscode` import, so it runs under Vitest.
  */
 
 export interface LspPosition {

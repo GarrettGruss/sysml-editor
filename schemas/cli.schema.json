@@ -159,6 +159,7 @@
         "diagrams init": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Write diagrams.toml from every diagram file of the project", "command": "sysml diagrams init"}, {"description": "Take the entries from a JSON list (an array, or an object with it as `diagrams`); there is no need to convert it by hand", "command": "sysml diagrams init --from list.json"}, {"description": "List only the diagrams below one folder, replacing an existing list, and print JSON", "command": "sysml diagrams init diagrams/allocation --force --format json"}] },
         "diagrams check": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Check every listed diagram: missing files, nodes and lines that differ from the list, no layout, bar problems", "command": "sysml diagrams check"}, {"description": "Check the diagrams of one folder and print JSON, for CI", "command": "sysml diagrams check \"diagrams/allocation/*\" --format json"}] },
         "diagrams build": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Create or update every listed diagram; one that needs a layout is reported and the exit code is 3 without the editor", "command": "sysml diagrams build"}, {"description": "Show exactly the list (remove other nodes and lines) and print a line for every diagram", "command": "sysml diagrams build --remove-surplus --all"}, {"description": "Build one diagram and print JSON", "command": "sysml diagrams build diagrams/vehicle.sysmld --format json"}] },
+        "diagram": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Check the diagram files of the project and print JSON", "command": "sysml diagram check --format json"}, {"description": "Bring one diagram file up to the current format (a backup is kept)", "command": "sysml diagram migrate model/vehicle.sysmld --allow-version-2"}] },
         "diagram check": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Check every .sysmld file of the workspace", "command": "sysml diagram check"}, {"description": "Check one folder recursively and fail on warnings (stale routes, crossings, overlaps)", "command": "sysml diagram check diagrams --strict"}, {"description": "Print the problems as JSON", "command": "sysml diagram check diagrams/vehicle.sysmld --format json"}] },
         "diagram migrate": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Write version 2 (stable IDs) for use with the CLI only: the editor cannot open it yet", "command": "sysml diagram migrate diagrams/vehicle.sysmld --allow-version-2"}, {"description": "Turn version 2 diagrams back into version 1 (from the IDs, then the stored hint) and list references it could not resolve as JSON", "command": "sysml diagram migrate diagrams/a.sysmld diagrams/b.sysmld --to 1 --format json"}, {"description": "Migrate a diagram of another workspace", "command": "sysml diagram migrate diagrams/vehicle.sysmld --allow-version-2 --workspace ../other-model"}] },
         "server": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Start the language server on stdio, as an editor does", "command": "sysml server --stdio"}, {"description": "Print the socket and pid of the running server as JSON", "command": "sysml server status --format json"}] },
@@ -198,7 +199,7 @@
       "type": "object",
       "required": ["files", "summary"],
       "additionalProperties": false,
-      "properties": { "files": { "type": "integer", "minimum": 0 }, "summary": { "$ref": "#/$defs/Summary", "description": "Counts after --rule filtering, before --max-diagnostics." }, "truncated": { "const": true, "description": "Present only when --max-diagnostics cut the diagnostics list." } },
+      "properties": { "files": { "type": "integer", "minimum": 0 }, "summary": { "$ref": "#/$defs/Summary", "description": "Counts after --rule filtering, before --max-diagnostics." }, "truncated": { "const": true, "description": "Present only when --max-diagnostics cut the diagnostics list." }, "unsaved": { "type": "array", "items": { "type": "string" }, "description": "Present only when a running editor held unsaved text: the files read from the editor instead of the disk." } },
       "examples": [{ "files": 12, "summary": { "errors": 1, "warnings": 2 } }]
     },
     "CheckResult": {
@@ -292,7 +293,7 @@
       "type": "object",
       "required": ["matches", "truncated"],
       "additionalProperties": false,
-      "properties": { "matches": { "type": "array", "items": { "$ref": "#/$defs/Element" } }, "truncated": { "type": "boolean" } },
+      "properties": { "matches": { "type": "array", "items": { "$ref": "#/$defs/Element" } }, "truncated": { "type": "boolean" }, "unsaved": { "type": "array", "items": { "type": "string" }, "description": "Present only when a running editor held unsaved text: the files read from the editor instead of the disk." } },
       "examples": [{ "matches": [], "truncated": false }]
     },
     "ToolResult": {

@@ -20,7 +20,7 @@ describe("project options", () => {
   });
   it("restarts only for the settings the server reads at initialization", () => {
     expect(affectsServerOptions((k) => k === "sysml.libraryPaths")).toBe(true);
-    expect(affectsServerOptions((k) => k === "sysml.core")).toBe(false);
+    expect(affectsServerOptions((k) => k === "sysml.trace.server")).toBe(false);
     expect(affectsServerOptions((k) => k === "sysml.inlayHints")).toBe(true);
   });
   it("lists dependency folders once", () => {

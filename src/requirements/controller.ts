@@ -301,6 +301,8 @@ export class RequirementsController {
         const c = this.byKey(intent.connectionKey, (e) => e.kind === "connection");
         if (!c) return gone("The derivation");
         const derived = intent.derivedQn ? this.requirement(intent.derivedQn) : undefined;
+        // Without it the whole connection would go, with the other requirements it derives.
+        if (intent.derivedQn && !derived) return gone("The derived requirement");
         return this.run(this.service.removeDerivation(c, derived), "Removed a derivation");
       }
       case "navigate": {

@@ -701,7 +701,7 @@
       }
     },
     "sysml_create_diagram": {
-      "description": "Create a new diagram file for a model element and return its path and description. For more than two diagrams use sysml_build_diagrams. `root` is the qualified name of the element shown as the diagram's root (for example Vehicle::Car); the diagram is pre-populated with the root and its direct members (for a requirements view, the requirements and what the relationships tie them to). `kind` is general (definitions and usages with specialization, composition and typing; use cases with their actors and includes), interconnection (parts nested in a part, with ports and connections), requirements, actionFlow (root: an action, an action def, or a part or part def that performs actions; its actions, start/done, fork/join/decide/merge nodes, successions with guards and flows), stateTransition (root: a state or state def; its states, entry/do/exit actions and transitions with trigger, guard and effect) or sequence (root: an occurrence, part or interaction that owns `message` usages; lifelines and the messages between them in time order). A root that does not fit the kind is refused with the reason. `elements` optionally restricts the members shown to those qualified names. `path` is workspace-relative and must end in .sysmld; by default the file is created beside the root's source file under the element's name, and an existing file is never overwritten (a numbered name is used, or an explicit existing path is rejected). The new diagram has no stored positions; the editor lays it out when it is opened. Changes the diagram file only, never the model. When everything is on it, one call of sysml_layout_diagram without options places the nodes, measures the result and tells whether it is done. Not available in an untrusted workspace.",
+      "description": "Create a new diagram file for a model element and return its path and description. For more than two diagrams use sysml_build_diagrams. `root` is the qualified name of the element shown as the diagram's root (for example Vehicle::Car); the diagram is pre-populated with the root and its direct members (for a requirements view, the requirements and what the relationships tie them to). `kind` is general (definitions and usages with specialization, composition and typing; use cases with their actors and includes), interconnection (parts nested in a part, with ports and connections), requirements, actionFlow (root: an action, an action def, or a part or part def that performs actions; its actions, start/done, fork/join/decide/merge nodes, successions with guards and flows), stateTransition (root: a state or state def; its states, entry/do/exit actions and transitions with trigger, guard and effect) or sequence (root: an occurrence, part or interaction that owns `message` usages; lifelines and the messages between them in time order). A root that does not fit the kind is refused with the reason. `elements` optionally restricts the members shown to those qualified names. `path` is workspace-relative and must end in .sysmld; by default the file is created beside the root's source file under the element's name, and an existing file is never overwritten (a numbered name is used, or an explicit existing path is rejected). The new diagram has no stored positions; the editor lays it out when it is opened. Changes the diagram file only, never the model. When everything is on it, one call of sysml_layout_diagram without options places the nodes, measures the result and tells whether it is done. Not available in an untrusted workspace. The answer names in `notPlaced` each given element it could not place, with the reason, and in `linesNotDrawn` a line it did not draw because its end is a chain (`host1.open`) to an element that another part has too (once per definition).",
       "readOnly": false,
       "inputSchema": {
         "type": "object",
@@ -825,6 +825,45 @@
             "items": {
               "type": "string"
             }
+          },
+          "notPlaced": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "element": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "element",
+                "reason"
+              ]
+            }
+          },
+          "linesNotDrawn": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "line": {
+                  "type": "string"
+                },
+                "end": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "line",
+                "reason"
+              ]
+            }
           }
         },
         "required": [
@@ -835,7 +874,7 @@
       }
     },
     "sysml_add_to_diagram": {
-      "description": "Add model elements to an existing diagram as nodes (relationship statements such as satisfy or connect become edges when both ends are on the diagram). `elements` are qualified names. Elements already on the diagram are left alone. Adding a node draws the lines between that node and the nodes shown, of a kind the diagram shows already or draws as its main lines (Action Flow View: succession and flow; State Transition View: transition; Sequence View: message; Requirements View: satisfy, verify, derivation; Interconnection View: connection, interface, binding, flow; General View: allocation, connection, interface, binding, flow, succession, transition, message, satisfy, verify, derivation), and never a line between two nodes that were both on the diagram before; `lines` names more kinds (for example dependency) to draw among all shown nodes, also when the elements are on the diagram already. The answer lists the lines drawn in `linesDrawn` and, in `linesLeftOut`, how many it did not draw by kind and how to add them. Changes the diagram only, never the model, as one edit: if the diagram is open in an editor the change is applied to the open document as an undoable, unsaved edit (the tab shows it as modified); if it is not open the file is written. Returns JSON with `applied` (editor, file or none), what was added and the diagram as it is now. When everything is on it, one call of sysml_layout_diagram without options places the nodes, measures the result and tells whether it is done. Not available in an untrusted workspace.",
+      "description": "Add model elements to an existing diagram as nodes (relationship statements such as satisfy or connect become edges when both ends are on the diagram). `elements` are qualified names. Elements already on the diagram are left alone. Adding a node draws the lines between that node and the nodes shown, of a kind the diagram shows already or draws as its main lines (Action Flow View: succession and flow; State Transition View: transition; Sequence View: message; Requirements View: satisfy, verify, derivation; Interconnection View: connection, interface, binding, flow; General View: allocation, connection, interface, binding, flow, succession, transition, message, satisfy, verify, derivation), and never a line between two nodes that were both on the diagram before; `lines` names more kinds (for example dependency) to draw among all shown nodes, also when the elements are on the diagram already. The answer lists the lines drawn in `linesDrawn` and, in `linesLeftOut`, how many it did not draw by kind and how to add them. Changes the diagram only, never the model, as one edit: if the diagram is open in an editor the change is applied to the open document as an undoable, unsaved edit (the tab shows it as modified); if it is not open the file is written. Returns JSON with `applied` (editor, file or none), what was added and the diagram as it is now. When everything is on it, one call of sysml_layout_diagram without options places the nodes, measures the result and tells whether it is done. Not available in an untrusted workspace. `notPlaced` and `linesNotDrawn` name what it could not place or draw, with the reason.",
       "readOnly": false,
       "inputSchema": {
         "type": "object",
@@ -960,6 +999,45 @@
           },
           "alreadyShownOrNotPlaceable": {
             "type": "boolean"
+          },
+          "notPlaced": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "element": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "element",
+                "reason"
+              ]
+            }
+          },
+          "linesNotDrawn": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "line": {
+                  "type": "string"
+                },
+                "end": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "line",
+                "reason"
+              ]
+            }
           }
         },
         "required": [
@@ -5293,7 +5371,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 200,
-            "description": "The command id, e.g. sysml.createDiagram or undo."
+            "description": "The command id, e.g. sysml.newDiagram or undo."
           },
           "args": {
             "type": "array",

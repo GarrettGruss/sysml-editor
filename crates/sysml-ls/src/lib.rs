@@ -1318,6 +1318,42 @@ impl Server {
         }
     }
 
+    /// Whether the file of `key` holds this text (a byte order mark, which editors take off, aside).
+    fn is_on_disk(&self, key: &str, text: &str) -> bool {
+        const BOM: u64 = 3;
+        let Some(path) = self.paths.get(key) else {
+            return false;
+        };
+        let len = text.len() as u64;
+        std::fs::metadata(path).is_ok_and(|m| m.len() == len || m.len() == len + BOM)
+            && std::fs::read_to_string(path)
+                .is_ok_and(|t| t.strip_prefix('\u{feff}').unwrap_or(&t) == text)
+    }
+
+    /// `sysml/unsaved` `{folder}`: the open documents with unsaved edits, of every project, for
+    /// commands that read all other files from disk. The IDs are written first, so the caller
+    /// finds those of new elements in the ID file below `idsRoot`.
+    pub(crate) fn unsaved(&mut self, params: &Value) -> Value {
+        self.sync_ids(false);
+        self.save_ids(false);
+        let mut keys: Vec<&String> = self.dirty.iter().collect();
+        keys.sort();
+        let documents: Vec<Value> = keys
+            .into_iter()
+            .filter(|k| self.open.contains(*k))
+            .filter_map(|k| {
+                let text = self.text_of(k)?;
+                let uri = self.lsp_uri(k)?;
+                (!self.is_on_disk(k, text)).then(|| json!({"uri": uri.as_str(), "text": text}))
+            })
+            .collect();
+        let ids_root = params
+            .get("folder")
+            .and_then(Value::as_str)
+            .and_then(|f| self.models[self.owner_of_path(Path::new(f))].root.clone());
+        json!({"documents": documents, "idsRoot": ids_root})
+    }
+
     /// Drop the diagnostics of a document that no longer has any text.
     fn forget_if_gone(&mut self, conn: &Connection, key: &str) {
         if self.text_of(key).is_none() {
@@ -2894,9 +2930,14 @@ impl Server {
                     }
                     self.client_uri.insert(key.clone(), raw);
                     self.open.insert(key.clone());
-                    self.dirty.remove(&key);
                     self.versions.insert(key.clone(), p.text_document.version);
                     let text = p.text_document.text;
+                    // An editor that restores unsaved text opens the document with it.
+                    if self.is_on_disk(&key, &text) {
+                        self.dirty.remove(&key);
+                    } else {
+                        self.dirty.insert(key.clone());
+                    }
                     if self
                         .holders(&key)
                         .iter()
@@ -2921,7 +2962,12 @@ impl Server {
                     // the file watcher: only this document is reparsed.
                     if let Some(c) = p.content_changes.into_iter().last() {
                         self.open.insert(key.clone());
-                        self.dirty.insert(key.clone());
+                        // The editor read the file again, or the edits were undone: nothing is unsaved.
+                        if self.is_on_disk(&key, &c.text) {
+                            self.dirty.remove(&key);
+                        } else {
+                            self.dirty.insert(key.clone());
+                        }
                         self.versions.insert(key.clone(), p.text_document.version);
                         affected = self.set_text_all(&key, c.text);
                         changed.push(key);

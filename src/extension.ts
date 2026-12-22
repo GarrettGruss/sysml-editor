@@ -1,5 +1,7 @@
 import { DiagramOutlineProvider } from "./tree/outline-view.js";
 import { OpenDocumentSync, type OpenText } from "./client/sync-open-documents.js";
+import { DiskChangeNotice } from "./client/disk-change-notice.js";
+import { reportMessage, showWarning } from "./ui-messages.js";
 import { stat as statFile, readFile as readFileBytes } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -45,7 +47,7 @@ import { RustModelTree, type TreeNodeDto } from "./client/model-requests.js";
 import { ServerPlanner } from "./client/plan-requests.js";
 import { runUiTool } from "./client/reverse-requests.js";
 import { refusePlan, type ServerToolReply, type SyncReport } from "./client/tool-routing.js";
-import { startRustClient, warnDeprecatedCore, type RustClient } from "./client/index.js";
+import { startRustClient, type RustClient } from "./client/index.js";
 import { isDependencyUri } from "./client/project-options.js";
 import { toolPathToFsPath } from "./agent-paths.js";
 import { ModelReaders } from "./client/model-readers.js";
@@ -91,7 +93,6 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   const log = vscode.window.createOutputChannel("SysML", { log: true });
   const levelNo: Record<LogLevel, number> = { trace: vscode.LogLevel.Trace, debug: vscode.LogLevel.Debug, info: vscode.LogLevel.Info, warn: vscode.LogLevel.Warning, error: vscode.LogLevel.Error };
   const logger: Logger = { isEnabled: (l) => log.logLevel !== vscode.LogLevel.Off && log.logLevel <= levelNo[l], trace: (m) => log.trace(m), debug: (m) => log.debug(m), info: (m) => log.info(m), warn: (m) => log.warn(m), error: (m) => log.error(m) };
-  warnDeprecatedCore((m) => log.warn(m));
   // No sysml binary: the extension cannot run (the error with the install link is shown), there is no fallback (D4).
   const rustClient = startRustClient(context, (m) => log.info(m));
   if (!rustClient) throw new Error("SysML: no sysml binary was found. Set sysml.server.path or install the platform build of the extension.");
@@ -231,11 +232,65 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     idle: () => edit.idle(),
     settle: () => serverIndex.settled(),
   });
+  // A file with unsaved edits that another program changed on disk: a notice with Compare, Keep Mine and Use the File on Disk (#983).
+  const findDoc = (uri: string) => vscode.workspace.textDocuments.find((d) => !d.isClosed && isSysmlFile(d) && d.uri.toString() === uri);
+  const diskText = new vscode.EventEmitter<vscode.Uri>();
+  const pause = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+  const diskNotice = new DiskChangeNotice({
+    document: (uri) => { const d = findDoc(uri); return d ? openText(d) : undefined; },
+    inConflict: (doc) => docSync.inConflict(doc),
+    diskSignature: (p) => docSync.diskSignature(p),
+    autoSaves: (uri) => vscode.workspace.getConfiguration("files", vscode.Uri.parse(uri)).get<string>("autoSave", "off") !== "off",
+    // An edit that waits on a prompt never becomes idle.
+    idle: () => Promise.race([edit.idle(), pause(2000)]),
+    show: async (text, again) => {
+      if (!again) reportMessage("warning", text);
+      const pick = await vscode.window.showWarningMessage(text, "Compare", "Keep Mine", "Use the File on Disk");
+      return pick === "Compare" ? "compare" : pick === "Keep Mine" ? "keep-mine" : pick === "Use the File on Disk" ? "use-disk" : undefined;
+    },
+    showGroup: async (text) => {
+      reportMessage("warning", text);
+      const pick = await vscode.window.showWarningMessage(text, "Review One by One", "Keep Mine");
+      return pick === "Review One by One" ? "review" : pick === "Keep Mine" ? "keep-mine" : undefined;
+    },
+    compare: async (doc) => {
+      const uri = vscode.Uri.parse(doc.uri);
+      const disk = uri.with({ scheme: "sysml-disk" });
+      // A comparison still open from an earlier change must read the file again.
+      diskText.fire(disk);
+      await vscode.commands.executeCommand("vscode.diff", disk, uri, `${doc.path.replace(/\\/g, "/").split("/").pop()} (file on disk, editor)`);
+    },
+    // File > Revert acts on the active editor, so it runs only when that is this file. Undo brings the discarded text back.
+    useDisk: async (doc) => {
+      const d = findDoc(doc.uri);
+      if (!d) return;
+      const isTab = (t: vscode.Tab | undefined) => t?.input instanceof vscode.TabInputText && t.input.uri.toString() === doc.uri;
+      const groups = vscode.window.tabGroups;
+      const group = [groups.activeTabGroup, ...groups.all].find((g) => g.tabs.some(isTab));
+      await vscode.window.showTextDocument(d, { preserveFocus: false, preview: false, ...(group ? { viewColumn: group.viewColumn } : {}) });
+      for (let i = 0; i < 20 && !isTab(groups.activeTabGroup.activeTab); i++) await pause(50);
+      if (isTab(groups.activeTabGroup.activeTab) && vscode.window.activeTextEditor?.document === d) await vscode.commands.executeCommand("workbench.action.files.revert");
+      for (let i = 0; i < 20 && d.isDirty; i++) await pause(50);
+      if (d.isDirty) void showWarning(`${doc.path.replace(/\\/g, "/").split("/").pop()} still has your unsaved edits: the file on disk was not loaded. Open it and run File > Revert File.`);
+    },
+    sleep: pause,
+    now: () => Date.now(),
+  });
+  // Created too: git and many editors replace a file by deleting it and writing a new one.
+  const diskWatcher = vscode.workspace.createFileSystemWatcher("**/*.{sysml,kerml}", false, false, true);
+  const diskChanged = (u: vscode.Uri) => { void diskNotice.changed(u.toString()).catch((e: unknown) => log.warn(`checking a file changed on disk failed: ${String(e)}`)); };
+  context.subscriptions.push(
+    diskText,
+    vscode.workspace.registerTextDocumentContentProvider("sysml-disk", { onDidChange: diskText.event, provideTextDocumentContent: async (uri) => { try { return new TextDecoder("utf-8").decode(await readFileBytes(uri.with({ scheme: "file" }).fsPath)); } catch { return ""; } } }),
+    diskWatcher,
+    diskWatcher.onDidChange(diskChanged),
+    diskWatcher.onDidCreate(diskChanged),
+  );
   context.subscriptions.push(
     vscode.workspace.onDidOpenTextDocument((d) => { if (isSysmlFile(d)) void docSync.noteOpened(openText(d)); }),
-    vscode.workspace.onDidSaveTextDocument((d) => { if (isSysmlFile(d)) { void docSync.noteSaved(openText(d)); void edit.followSavedText(uriKey(d.uri)).catch((e: unknown) => log.warn(`following a saved undo failed: ${String(e)}`)); } }),
+    vscode.workspace.onDidSaveTextDocument((d) => { if (isSysmlFile(d)) { diskNotice.forget(d.uri.toString()); void docSync.noteSaved(openText(d)); void edit.followSavedText(uriKey(d.uri)).catch((e: unknown) => log.warn(`following a saved undo failed: ${String(e)}`)); } }),
     vscode.workspace.onDidChangeTextDocument((e) => { if (!e.document.isDirty && isSysmlFile(e.document)) void docSync.noteChanged(openText(e.document)); }),
-    vscode.workspace.onDidCloseTextDocument((d) => docSync.noteClosed(d.uri.toString())),
+    vscode.workspace.onDidCloseTextDocument((d) => { diskNotice.forget(d.uri.toString()); docSync.noteClosed(d.uri.toString()); }),
   );
   vscode.workspace.textDocuments.filter(isSysmlFile).forEach((d) => void docSync.noteOpened(openText(d)));
   const syncDocuments = async (): Promise<SyncReport> => {
@@ -330,8 +385,8 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     const done = (): void => diagramDriven.settled(id, undefined, selectedIs(id));
     return Promise.resolve(reveal).then(done, done);
   };
-  // A tree selection that found nothing to select yet (the diagrams' model has not caught up with the tree's, as with
-  // sysml.core rust just after a file is written): it follows when that model changes, and a restore of it after a refresh
+  // A tree selection that found nothing to select yet (the diagrams' model has not caught up with the tree's, as
+  // just after a file is written): it follows when that model changes, and a restore of it after a refresh
   // is not ignored, as it was never followed. Only briefly and a few times (PendingFollow), and a selection made in a
   // diagram ends it.
   const unfollowed = new PendingFollow();

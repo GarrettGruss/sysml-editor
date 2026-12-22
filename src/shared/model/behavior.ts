@@ -23,7 +23,7 @@
  */
 import { isCode, tokenize, type Tok } from "./tokenizer.js";
 import type { ModelReader } from "./reader.js";
-import { unquoteName } from "./names.js";
+import { quoteName, unquoteName } from "./names.js";
 import { inheritedMembers } from "./inherited.js";
 import type { Element } from "./types.js";
 
@@ -223,9 +223,75 @@ export interface Analysis {
   transitions: TransitionInfo[];
   /** Start and done nodes, and implied successions. */
   synthetic: Element[];
+  /** Successions and transitions with an end named by a chain (`host1.open`) to a feature that another part has too (`host2.open`): no line is drawn. */
+  shared: SharedEnd[];
 }
 
-const EMPTY = (owner: Element): Analysis => ({ owner, nodes: [], successions: [], flows: [], transitions: [], synthetic: [] });
+/** An end named by a chain to a feature that another part has too, so its one node cannot say which part is meant. */
+export interface SharedEnd {
+  statement: Element;
+  /** The end as written (`host1.open`). */
+  text: string;
+  /** Another way to the same feature (`host2.open`). */
+  other: string;
+  /** The feature the chain ends at (`Host::open`). */
+  feature: Element;
+  /** The definition that owns it. */
+  definition: Element;
+}
+
+/** Where a feature chain led. */
+export interface Chain {
+  /** The element at the end of the chain. */
+  feature: Element;
+  /** The parts the chain went through, up to the last one that has the rest from its definition; empty when every step is declared in the one before. */
+  path: Element[];
+  /** The end through another part of the same owner that leads to the same element (`host2.open`). */
+  other?: string;
+}
+
+/** The member of `el` with this name: its own, else the one it inherits. */
+const chainMember = (index: ModelReader, el: Element, name: string): Element | undefined =>
+  el.members.find((m) => m.name === name && m.kind !== "import") ?? inheritedMembers(index, el).find((i) => i.member.name === name)?.member;
+
+/**
+ * An end written as a feature chain (`host.open`) whose first name is not a member of `owner`: the first name is looked up from `owner`
+ * outward, the rest through the own and inherited members of what the name stands for. A feature of a definition is one element whatever
+ * part has it, so the chain also says whether another part beside one on the way, declared or inherited there, leads to the same element
+ * (`other`). The twin of `chain_end` in the Rust core.
+ */
+export function chainEnd(index: ModelReader, owner: Element, segs: readonly string[]): Chain | undefined {
+  const names = segs.map(unq);
+  if (names.length < 2 || !names[0]) return undefined;
+  const first = index.resolve(quoteName(names[0]), owner);
+  if (!first) return undefined;
+  const all = [first];
+  let crossed = 0;
+  for (const name of names.slice(1)) {
+    const cur = all[all.length - 1]!, next = chainMember(index, cur, name);
+    if (!next) return undefined;
+    if (next.owner !== cur) crossed = all.length;
+    all.push(next);
+  }
+  const feature = all.pop()!, path = all.slice(0, crossed);
+  const has = (c: Element, m: Element): boolean => m.owner === c || inheritedMembers(index, c).some((i) => i.member === m);
+  for (const [i, via] of path.entries()) {
+    // What holds the part: the element before it, or for the first the nearest owner that has or inherits it.
+    let holder: Element | undefined = i > 0 ? path[i - 1] : owner;
+    if (i === 0) { while (holder && !has(holder, via)) holder = holder.owner; holder ??= via.owner; }
+    if (!holder) continue;
+    const beside = [...holder.members, ...inheritedMembers(index, holder).map((x) => x.member)].find((m) => {
+      if (m === via || !m.isUsage || m.name === undefined) return false;
+      let c: Element | undefined = m;
+      for (const name of names.slice(i + 1)) c = c && chainMember(index, c, name);
+      return c === feature;
+    });
+    if (beside) return { feature, path, other: segs.map((s, k) => (k === i ? quoteName(beside.name!) : s)).join(".") };
+  }
+  return { feature, path };
+}
+
+const EMPTY = (owner: Element): Analysis => ({ owner, nodes: [], successions: [], flows: [], transitions: [], synthetic: [], shared: [] });
 
 /** Per-owner results; elements are immutable per parse, and everything read here is text of the owner's own document. */
 const analyses = new WeakMap<Element, Analysis>();
@@ -256,21 +322,33 @@ export function analyze(index: ModelReader, owner: Element): Analysis {
     return inherited;
   };
   /** `strict`: every segment of a dotted path must resolve (a succession or transition end); otherwise only the first (a flow end names a node and a feature of it). */
+  // The ends that go through a part to a feature of its definition: of the statement at hand, then all of them.
+  let hits: { text: string; chain: Chain }[] = [];
+  const chains: { statement: Element; text: string; chain: Chain }[] = [];
+  const keep = (statement: Element): void => { chains.push(...hits.map((h) => ({ statement, ...h }))); hits = []; };
   const endEl = (txt: string | undefined, strict = false): Element | undefined => {
     if (!txt) return undefined;
     const segs = splitSegs(txt.trim());
     const seg = unq(firstSegment(txt.trim()));
     const m = byName(seg);
+    // A chain through a part the owner does not hold (`host.open`, `host` being a part of the owner's owner).
+    const byChain = (): Element | undefined => {
+      // Also when the chain leads nowhere: another document may give it an end later.
+      inheritedEnds.set(owner, index.revision);
+      const c = chainEnd(index, owner, segs);
+      if (c?.path.length) hits.push({ text: txt.trim(), chain: c });
+      return c?.other === undefined ? c?.feature : undefined;
+    };
     if (m) {
       let cur: Element | undefined = m;
       if (strict) for (const part of segs.slice(1)) {
         const name = unq(part);
         cur = cur.members.find((x) => x.name === name && x.kind !== "import") ?? cur.members.find((x) => x.shortName === name);
-        if (!cur) return undefined;
+        if (!cur) return byChain();
       }
       return cur;
     }
-    if (strict && segs.length > 1) return undefined;
+    if (strict && segs.length > 1) return byChain();
     if (seg === "start") { usedStart.v = true; return start; }
     if (seg === "done") { usedDone.v = true; return done; }
     return undefined;
@@ -289,6 +367,7 @@ export function analyze(index: ModelReader, owner: Element): Analysis {
     const m = members[mi]!;
     if (m.kind === "first" && m.ends[0] !== undefined) {
       last = endEl(m.ends[0], true);
+      keep(m);
       continue;
     }
     const thenAfter = m.kind === "entry" && m.ends.length === 0 ? /^\s*then\s+([^;{}\s][^;{}]*);/.exec(text.slice(m.range.end.offset, m.range.end.offset + 400)) : null;
@@ -315,6 +394,7 @@ export function analyze(index: ModelReader, owner: Element): Analysis {
         const elseTarget = parts.find((p) => p.kw === "else")?.text;
         const target = endEl(get("then") ?? elseTarget, true);
         const source = get("first") !== undefined ? endEl(get("first"), true) : last;
+        keep(m);
         if (source && target) {
           const guard = elseTarget !== undefined ? "else" : get("if");
           out.successions.push({ statement: m, source, target, ...(guard !== undefined ? { guard } : {}), implied: false });
@@ -323,6 +403,7 @@ export function analyze(index: ModelReader, owner: Element): Analysis {
         const info = parseTransition(text, m);
         const source = info.first !== undefined ? endEl(info.first, true) : last;
         const target = endEl(info.then, true);
+        keep(m);
         if (source && target) {
           out.transitions.push({
             statement: m, source, target,
@@ -352,10 +433,19 @@ export function analyze(index: ModelReader, owner: Element): Analysis {
       last = m;
     }
   }
+  // `host.open` and `sub.host.open` in one behavior: two parts, and one element for the step of both.
+  for (const { statement, text: written, chain: c } of chains) {
+    const other = c.other ?? chains.find(({ chain: d }) => d.feature === c.feature && (d.path.length !== c.path.length || d.path.some((e, i) => e !== c.path[i])))?.text;
+    if (other === undefined || !c.feature.owner) continue;
+    out.successions = out.successions.filter((s) => s.source !== c.feature && s.target !== c.feature);
+    out.transitions = out.transitions.filter((t) => t.source !== c.feature && t.target !== c.feature);
+    out.shared.push({ statement, text: written, other, feature: c.feature, definition: c.feature.owner });
+  }
+  const drawn = new Set(out.successions.map((s) => s.statement));
   out.nodes = owner.members.filter((m) => isActionNode(m) || isStateNode(m));
   if (usedStart.v) out.nodes.push(start);
   if (usedDone.v) out.nodes.push(done);
-  out.synthetic = [...(usedStart.v ? [start] : []), ...(usedDone.v ? [done] : []), ...synth];
+  out.synthetic = [...(usedStart.v ? [start] : []), ...(usedDone.v ? [done] : []), ...synth.filter((s) => drawn.has(s))];
   analyses.set(owner, out);
   synthetic.set(owner, out.synthetic);
   return out;

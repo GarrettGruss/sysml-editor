@@ -2626,7 +2626,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   onUserEvent?: (kind: "selection" | "gesture", id?: string) => void;
   /** The user changed the selection in a diagram that is in the active tab (not a selection the extension made). */
   onUserSelection?: () => void;
-  /** With `sysml.core` rust: asks the server for the diagram (`model/diagram`) and answers its `server_ms`; logged with the open phases. */
+  /** Asks the server for the diagram (`model/diagram`) and answers its `server_ms`; logged with the open phases. */
   serverDiagramMs?: (uri: string) => Promise<number>;
 
   /** The tutor (D63): bring the diagram to the front and spotlight a node or selector. Throws with the webview's reason. */

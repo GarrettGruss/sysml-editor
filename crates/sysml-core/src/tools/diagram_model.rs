@@ -1046,6 +1046,10 @@ pub(super) fn add_element(
             added: true,
         });
     }
+    // A succession or transition with an end that leads nowhere is still a line, never a node.
+    if matches!(bm::kind(ctx.project, n), "succession" | "transition") {
+        return Ok(same(None));
+    }
     let id = next_id(doc, 'n');
     let mut node = Map::new();
     node.insert("id".into(), json!(id));
@@ -2948,7 +2952,17 @@ pub(super) fn create_diagram_with(
     let doc = json!({"version": 1, "kind": kind, "root": root_qn, "sources": [src], "nodes": [], "edges": []});
     let mut doc = add_element(ctx, r, uri, &doc, N::El(root), None, None)?.doc;
     if kind == "actionFlow" || kind == "stateTransition" {
-        return create_behavior(ctx, r, uri, doc, root, kind);
+        doc = create_behavior(ctx, r, uri, doc, root, kind)?;
+        // Given elements outside the root (a feature of a part definition the root's steps name): placed as an add does.
+        let outside: Vec<N> = extra
+            .iter()
+            .filter(|&&e| !is_rel(e))
+            .map(|&e| N::El(e))
+            .collect();
+        if !outside.is_empty() {
+            doc = add_elements(ctx, r, uri, &doc, &outside, &Lines::All)?.doc;
+        }
+        return Ok(doc);
     }
     if kind == "sequence" {
         let inter = bm::interaction_of(p, root);
@@ -3057,6 +3071,109 @@ pub(super) fn create_diagram_with(
         }
     }
     add_requirement_lines(ctx, r, uri, doc)
+}
+
+/// What a create or add left out of the elements it was given, each with the reason: an element that is
+/// not on the diagram after the call (a line whose ends are not both drawn, or a node the view has no
+/// place for).
+pub(super) fn not_placed(
+    ctx: &ToolContext,
+    uri: &str,
+    doc: &Value,
+    names: &[String],
+) -> Vec<Value> {
+    let p = ctx.project;
+    let drawn = drawn_keys(doc);
+    let res = resolve_doc(ctx, uri, doc);
+    let shown = shown_nodes(doc, &res);
+    let mut out = Vec::new();
+    for q in names {
+        let Some(e) = p.ws.with_qualified_name(q).into_iter().next() else {
+            continue;
+        };
+        let n = N::El(e);
+        if shown.contains(&n) || drawn.contains(&reference_key_of(ctx, n)) {
+            continue;
+        }
+        let reason = if p.ws.is_library(e) {
+            "it is in a library".to_string()
+        } else if relation_of(ctx, n).is_some()
+            || matches!(bm::kind(p, n), "succession" | "transition")
+        {
+            let shared = p.ws.owner(e).map(|o| bm::analyze(p, o).shared);
+            shared
+                .and_then(|s| {
+                    s.into_iter()
+                        .find(|s| s.statement == n && shown.contains(&N::El(s.feature)))
+                })
+                .map_or_else(
+                    || match relation_of(ctx, n) {
+                        Some(_) => "its ends are not both on the diagram".to_string(),
+                        None => "one of its ends names no element".to_string(),
+                    },
+                    |s| shared_reason(p, &s),
+                )
+        } else {
+            format!(
+                "a {} diagram has no place for a {}",
+                doc["kind"].as_str().unwrap_or("this"),
+                bm::kind(p, n)
+            )
+        };
+        out.push(json!({"element": q, "reason": reason}));
+    }
+    out
+}
+
+/// Why the line of a [`bm::SharedEnd`] is not drawn.
+fn shared_reason(p: &crate::edit::Project, s: &bm::SharedEnd) -> String {
+    let name = |e: Eid| p.ws.el(e).name.clone().unwrap_or_default();
+    format!(
+        "{} and {} are the same element {}::{}, and its one node cannot say which part is meant",
+        s.text,
+        s.other,
+        name(s.definition),
+        name(s.feature)
+    )
+}
+
+/// The lines of the shown elements that are not drawn because one end is a chain through a part that
+/// sibling parts share the definition of (`host1.open`, `host2.open`: one node stands for both), once
+/// per definition.
+pub(super) fn shared_lines(ctx: &ToolContext, uri: &str, doc: &Value) -> Vec<Value> {
+    let p = ctx.project;
+    let res = resolve_doc(ctx, uri, doc);
+    let shown = shown_nodes(doc, &res);
+    let mut owners: Vec<Eid> = Vec::new();
+    for n in shown.iter().filter_map(|n| n.el()) {
+        for o in [Some(n), p.ws.owner(n)].into_iter().flatten() {
+            if !owners.contains(&o) {
+                owners.push(o);
+            }
+        }
+    }
+    owners.sort_by_key(|o| (o.doc, o.el));
+    let mut seen: HashSet<Eid> = HashSet::new();
+    let mut out = Vec::new();
+    for o in owners {
+        for s in bm::analyze(p, o).shared {
+            if !shown.contains(&N::El(s.feature)) || !seen.insert(s.definition) {
+                continue;
+            }
+            let (a, b) = bm::range_of(p, s.statement);
+            let line = p
+                .doc_of(o)
+                .and_then(|d| d.text.get(a..b))
+                .map(|t| t.split_whitespace().collect::<Vec<_>>().join(" "))
+                .unwrap_or_default();
+            out.push(json!({
+                "line": line,
+                "end": s.text,
+                "reason": shared_reason(p, &s),
+            }));
+        }
+    }
+    out
 }
 
 /// `createBehavior`: the root and what it owns, nested, then the successions, flows or transitions.

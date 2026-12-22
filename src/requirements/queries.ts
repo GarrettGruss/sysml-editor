@@ -88,7 +88,9 @@ export function buildRelations(index: ModelReader): Relations {
     const b = blocked ? { removeBlocked: blocked } : {};
     for (const x of d.derived) {
       if (x.target && isRequirement(x.target)) push(rel.derivedFrom, x.target, { connection: d.connection, other: o, otherRef: d.original?.ref ?? "", ...b });
-      if (o && isRequirement(o)) push(rel.derives, o, { connection: d.connection, other: x.target, otherRef: x.ref, ...b });
+      // An end that names nothing cannot be removed alone, and removing the connection would take the others with it.
+      const lost = !blocked && !x.target && d.derived.length > 1 ? { removeBlocked: `${x.ref || "The derived requirement"} is not in the model; edit the text of the derivation to remove it.` } : b;
+      if (o && isRequirement(o)) push(rel.derives, o, { connection: d.connection, other: x.target, otherRef: x.ref, ...lost });
     }
   }
   return rel;

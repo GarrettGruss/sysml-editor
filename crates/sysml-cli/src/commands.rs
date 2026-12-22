@@ -75,8 +75,9 @@ pub fn run(cli: &Cli) -> i32 {
             fail_on,
             rule,
             max_diagnostics,
+            server,
             ..
-        } => validate(&ws, &rebase(paths), *fail_on, rule, *max_diagnostics),
+        } => validate(&ws, &rebase(paths), *fail_on, rule, *max_diagnostics, server),
         Command::Check {
             files,
             dodaf,
@@ -192,6 +193,7 @@ pub fn run(cli: &Cli) -> i32 {
             id,
             qualified_name,
             limit,
+            server,
             ..
         } => crate::query_cmd::run(
             &ws,
@@ -200,6 +202,7 @@ pub fn run(cli: &Cli) -> i32 {
             id.as_deref(),
             qualified_name.as_deref(),
             *limit,
+            server,
         ),
         other => crate::verbs::run(&ws, other).unwrap_or_else(|| Outcome {
             exit: EXIT_IO,
@@ -551,20 +554,35 @@ fn validate(
     fail_on: FailOn,
     rules: &[String],
     max: Option<usize>,
+    sel: &crate::args::ServerSel,
 ) -> Outcome {
     use sysml_core::model::ElementTree;
     use sysml_core::validate::{validate_document, Severity as Sev};
     use sysml_core::workspace::Workspace;
-    let list = match expand(ws, paths) {
+    // With a live server its unsaved text is validated instead of the file on disk.
+    let unsaved = match crate::verbs::unsaved(ws, sel) {
+        Ok(u) => u.unwrap_or_default(),
+        Err(o) => return o,
+    };
+    let mut list = match expand(ws, paths) {
         Ok(l) => l,
         Err(e) => return io_error(e.to_string()),
     };
+    let dirs = match files_of(ws, paths) {
+        Ok(_) if paths.is_empty() => vec![ws.to_path_buf()],
+        Ok(l) => l.into_iter().filter(|p| p.is_dir()).collect(),
+        Err(e) => return io_error(e.to_string()),
+    };
+    let held = crate::headless::overlay(&mut list, &dirs, &unsaved.texts);
     let mut world = Workspace::with_embedded_library();
     let mut docs = Vec::new();
     for f in &list {
-        let text = match std::fs::read_to_string(f) {
-            Ok(t) => t,
-            Err(e) => return io_error(format!("{}: {e}", f.display())),
+        let text = match held.get(f) {
+            Some(t) => t.clone(),
+            None => match std::fs::read_to_string(f) {
+                Ok(t) => t,
+                Err(e) => return io_error(format!("{}: {e}", f.display())),
+            },
         };
         let dialect = sysml_core::parser::Dialect::from_extension(
             f.extension().and_then(|e| e.to_str()).unwrap_or(""),
@@ -669,6 +687,7 @@ fn validate(
     if truncated {
         data["truncated"] = json!(true);
     }
+    crate::verbs::note_unsaved(&mut data, held.keys().map(|p| rel(ws, p)).collect());
     Outcome {
         exit: if fail { EXIT_FINDINGS } else { EXIT_OK },
         data,

@@ -229,7 +229,7 @@ Add Child, Rename (F2), Delete, Redefine Inherited Feature and Create Relationsh
 
 ### Draw General and Interconnection diagrams
 
-A `.sysmld` file opens as a graphical General, Interconnection or Requirements view that follows the model within a second of a text edit; layout and style are stored in the diagram file ([format](docs/diagram-format.md)).
+A `.sysmld` file opens as a graphical General, Interconnection or Requirements view that follows the model within a second of a text edit; layout and style are stored in the diagram file ([format](docs/diagram-format.md)). Many diagrams are listed in `diagrams.toml` and built with one call ([diagram list](docs/diagram-list.md)).
 
 ![Interconnection View of the EmergencyOperations performers with the palette on the left](docs/images/diagram-general.png)
 

@@ -111,6 +111,7 @@ impl Hub {
                         "serverInfo": { "name": "sysml", "version": env!("CARGO_PKG_VERSION") } }),
             ),
             "shutdown" => ok(&id, Value::Null),
+            "sysml/unsaved" => ok(&id, server.unsaved(&params)),
             "sysml/applyOps" => match self.apply_ops(server, conn, client, &id, &params) {
                 Some(v) => ok(&id, v),
                 None => return, // answered when the editor replies

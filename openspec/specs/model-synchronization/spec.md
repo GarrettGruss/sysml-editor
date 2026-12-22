@@ -13,7 +13,7 @@ All semantic model state SHALL be read from and written to `.sysml` textual file
 - **THEN** all views show exactly what the `.sysml` files declare, and nothing else
 
 ### Requirement: Full language coverage
-The extension SHALL parse the complete SysML v2 textual notation of the targeted release, including expressions and behavioral constructs it does not display. A file that is valid SysML v2 SHALL NOT be reported as having syntax errors. User-written KerML files are not loaded.
+The extension SHALL parse the complete SysML v2 textual notation of the targeted release, including expressions and behavioral constructs it does not display. A file that is valid SysML v2 SHALL NOT be reported as having syntax errors. User-written `.kerml` files SHALL be loaded and parsed with the KerML grammar.
 
 #### Scenario: Official examples parse
 - **WHEN** the example, training, and validation models of the targeted SysML v2 release are loaded
@@ -45,7 +45,7 @@ When a `.sysml` file has syntax errors, views SHALL show the last successfully p
 - **THEN** the tree keeps showing that file's previous contents, marked with an error indicator
 
 ### Requirement: GUI edits produce minimal text edits
-Every model-changing GUI operation (add, delete, rename, retype, connect, edit documentation, add relationship), whether started by a person or an agent, SHALL be applied as a VS Code workspace edit that changes only the text spans needed, preserving the formatting, comments, and ordering of unrelated text.
+Every model-changing GUI operation (add, delete, rename, retype, connect, edit documentation, add relationship), whether started by a person or an agent, SHALL be applied as text edits (a VS Code workspace edit, or a write to disk when no editor is open) that change only the text spans needed, preserving the formatting, comments, and ordering of unrelated text.
 
 #### Scenario: Insert preserves formatting
 - **WHEN** a part is added to a part def whose body contains comments and custom indentation
@@ -138,13 +138,6 @@ The editor SHALL stay usable on a generated model of about 10 MB and 150,000 ele
 #### Scenario: Many diagrams
 - **WHEN** 2,000 diagram files are listed
 - **THEN** listing completes without parsing each file
-
-### Requirement: Deprecated core setting
-The `sysml.core` setting SHALL be accepted without an effect: the Rust server is the only core, and any other value SHALL be ignored with a warning in the log.
-
-#### Scenario: Old value in the settings
-- **WHEN** a workspace still sets `sysml.core` to `typescript`
-- **THEN** the extension uses the Rust server and logs that the value is ignored
 
 ### Requirement: Edits flow through the server
 A GUI edit SHALL be planned by the server as text edits, applied by the client as one undoable step and saved at once, after which tree and diagram refresh from the re-parsed text.

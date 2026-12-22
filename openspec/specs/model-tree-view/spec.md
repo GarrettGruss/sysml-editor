@@ -30,14 +30,14 @@ The extension SHALL contribute a VS Code native tree view (not a webview) rooted
 
 #### Scenario: Workspace without SysML files
 - **WHEN** the workspace contains no `.sysml` files and the Elements view is selected
-- **THEN** the tree still shows the workspace folders and their folders, all marked "no SysML files", and "New SysML File" is available from the view's title bar and from each folder's context menu, creating the file in that folder
+- **THEN** the tree still shows the workspace folders and their folders, all marked "no SysML files", and "New File" is available from the view's title bar and from each folder's context menu, creating the file in that folder
 
 #### Scenario: No workspace folder
 - **WHEN** no folder is open
 - **THEN** the view shows a welcome message with an action to open a folder
 
 ### Requirement: Folders without SysML files
-In both views the tree SHALL show every workspace folder that is not excluded by `files.exclude` or `sysml.exclude`, including folders that contain no file of the kind the view shows at any depth. Such a folder SHALL be marked as empty (description "no SysML files" in the Elements view, "no diagrams" in the Diagrams view, and a dimmed icon); expanding it SHALL show only its subfolders, which are marked the same way. Folders appear before files, each sorted by name.
+In every view the tree SHALL show each workspace folder that is not hidden (dot folder) and not excluded by `files.exclude` or `sysml.exclude`, also one with no file of the kind the view shows. Such a folder SHALL have a dimmed icon and the description "no SysML files", "no diagrams" (Diagrams view) or "no SysML files or diagrams" (All view); expanding it SHALL show only its subfolders, marked the same way. Folders appear before files, each sorted by name.
 
 #### Scenario: Folder with no SysML files
 - **WHEN** the workspace contains a folder `docs/` with no `.sysml` file below it
@@ -73,7 +73,7 @@ The tree SHALL refresh affected nodes when any `.sysml` file changes (from text 
 - **THEN** `Wheel` appears under that package within one second, and other expanded nodes remain expanded
 
 ### Requirement: Tree and text selection sync
-When enabled, moving the cursor onto a declaration in the text editor SHALL reveal and select the corresponding tree node.
+While `sysml.tree.followCursor` is on (the default), moving the cursor onto a declaration in the text editor SHALL reveal and select the corresponding tree node.
 
 #### Scenario: Cursor on declaration
 - **WHEN** the user places the cursor on `part engine : Engine;` in the text editor
@@ -91,7 +91,7 @@ The Diagrams view SHALL keep its list of `.sysmld` files current from file-syste
 - **THEN** the extension performs no directory reads or workspace searches for the Diagrams view
 
 ### Requirement: Search above the tree
-The view container SHALL show a single-line search box above the tree. Typing SHALL filter the active view (Elements or Diagrams) to the nodes whose name matches the text, case-insensitively, plus the path leading to each match, expanded, including folders never expanded before. Clearing the box SHALL restore the unfiltered tree.
+The view container SHALL show a single-line search box above the tree. Typing SHALL filter the active view to the nodes whose name matches the text, case-insensitively, plus the path leading to each match, expanded, including folders never expanded before. Clearing the box SHALL restore the unfiltered tree.
 
 #### Scenario: Search box is not part of the tree
 - **WHEN** the view container is shown
@@ -133,14 +133,14 @@ A `.sysml` file node in the Elements view SHALL offer "Delete File" in its conte
 - **THEN** the confirmation says so, and confirming deletes the file without saving those changes
 
 ### Requirement: Diagram actions from tree
-The tree SHALL offer, for an element, showing it in a diagram where it appears, adding it to the active diagram, and creating a new diagram from it. When enabled, selecting a node in a diagram SHALL reveal and select the corresponding tree item.
+The tree SHALL offer, for an element, showing it in a diagram where it appears, adding it to the active diagram ("Add to Diagram", without changing the model), and creating a new diagram from it. While `sysml.tree.followCursor` is on and the tree is visible, selecting a node in a diagram SHALL reveal and select the corresponding tree item.
 
 #### Scenario: Show in diagrams
 - **WHEN** the user invokes "Show in Diagram" on an element that appears in one or more diagram files
 - **THEN** the user may pick a diagram and it opens with that element selected
 
 #### Scenario: Add to active diagram
-- **WHEN** the user invokes "Add to Active Diagram" on part def `Wheel`
+- **WHEN** the user invokes "Add to Diagram" on part def `Wheel`
 - **THEN** a `Wheel` node appears on the active diagram and only the diagram file changes
 
 #### Scenario: Diagram selection
@@ -153,13 +153,6 @@ The tree SHALL provide context-menu actions to add a child element of an allowed
 #### Scenario: Delete from tree
 - **WHEN** the user deletes a part usage from the tree and confirms
 - **THEN** its declaration is removed from the `.sysml` text and the node disappears from the tree
-
-### Requirement: Add to Diagram
-The tree's context menu SHALL offer "Add to Diagram" (replacing "Add to Active Diagram") for elements, adding them to the active diagram without changing the model. "Show in Diagram" SHALL stay.
-
-#### Scenario: Add from the context menu
-- **WHEN** the user right-clicks part def `Wheel` and chooses "Add to Diagram"
-- **THEN** a `Wheel` node appears in the active diagram
 
 ### Requirement: Tree drag is tested end to end
 Dragging a tree element onto a diagram SHALL work for every diagram kind and SHALL drop at the pointer position. An integration test SHALL cover it.
@@ -231,14 +224,14 @@ The tree's context menu on an element SHALL offer "Create Relationship..." with 
 - **THEN** the satisfy relationship is written to the text and saved at once
 
 ### Requirement: Redefine action on inherited features
-An inherited feature shown under a usage SHALL offer "Redefine" when it can be redefined, and no action when it cannot. After the action the tree SHALL show the redefinition under the usage.
+The context menu of a usage SHALL offer "Redefine Inherited Feature…" when the usage inherits a feature that can be redefined, and SHALL NOT offer it otherwise. It asks which feature to redefine. After the action the tree SHALL show the redefinition under the usage.
 
 #### Scenario: Redefine from the tree
-- **WHEN** the user chooses Redefine on inherited `mass` under a usage
+- **WHEN** the user chooses Redefine Inherited Feature on a usage and picks `mass`
 - **THEN** the usage shows its own `mass` redefinition and the definition is unchanged
 
 #### Scenario: Not redefinable
-- **WHEN** an inherited feature cannot be redefined
+- **WHEN** a usage inherits no feature that can be redefined
 - **THEN** the context menu has no Redefine entry
 
 ### Requirement: Find and Replace in Model
@@ -249,14 +242,14 @@ The tree view and Command Palette SHALL offer "Find and Replace in Model..." tha
 - **THEN** it asks for find and replace text and shows the preview list
 
 ### Requirement: Selection follows into open diagrams
-Selecting a tree item SHALL select its node in each open diagram that shows it, without saving layout.
+Selecting a tree item SHALL select its node in each open diagram that shows it, without saving layout, while `sysml.tree.selectInDiagrams` is on (the default).
 
 #### Scenario: Follow selection
 - **WHEN** the user selects `engine` in the tree and a diagram shows it
 - **THEN** its node is selected in that diagram
 
 ### Requirement: Tree filters and Libraries
-The tree SHALL offer toggles for standard libraries, user libraries, root namespaces, memberships and expression internals, and a Libraries category whose elements are read-only.
+The `sysml.tree.*` settings SHALL turn on and off in the tree the standard libraries, user libraries, root namespaces, memberships and expression internals, and the tree SHALL have a Libraries category whose elements are read-only.
 
 #### Scenario: Edit in library refused
 - **WHEN** the user renames an element under Libraries
@@ -270,10 +263,10 @@ Dragging a tree element onto another SHALL move its declaration when valid, save
 - **THEN** a message is shown and nothing changes
 
 ### Requirement: Inheritance and structure trees
-The tree SHALL show a definition's specializations and usages, a usage's type chain and inherited features, and a Related Elements submenu that navigates to the text.
+With `sysml.tree.structure` on (off by default), the tree SHALL show branches for a definition's specializations and usages, a usage's type chain and inherited features, and a "Related elements" branch. Selecting an entry SHALL open its text.
 
 #### Scenario: Specializations
-- **WHEN** a definition has two specializations
+- **WHEN** `sysml.tree.structure` is on and a definition has two specializations
 - **THEN** both are listed under it
 
 ### Requirement: Tree options
@@ -288,7 +281,7 @@ The tree SHALL show expression text on attributes, constraints, successions and 
 
 #### Scenario: Show value
 - **WHEN** an attribute has `= 2 + 3`
-- **THEN** the tree label shows `2 + 3`
+- **THEN** the tree item shows `= 2 + 3` beside its label
 
 ### Requirement: Scoped search and shown-in
 Search SHALL accept an `under:` scope, and a Shown In list SHALL list the diagrams and tables showing the selected element and open or delete one with confirmation, removing only the diagram file.

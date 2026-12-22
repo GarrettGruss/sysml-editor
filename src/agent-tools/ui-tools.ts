@@ -40,7 +40,7 @@ const sysmlUiCommand: ToolDefinition = {
   inputSchema: {
     type: "object",
     properties: {
-      command: { type: "string", minLength: 1, maxLength: 200, description: "The command id, e.g. sysml.createDiagram or undo." },
+      command: { type: "string", minLength: 1, maxLength: 200, description: "The command id, e.g. sysml.newDiagram or undo." },
       args: { type: "array", items: {}, description: "Arguments passed to the command, at most 8." },
     },
     required: ["command"],

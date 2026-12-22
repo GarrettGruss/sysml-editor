@@ -26,8 +26,8 @@ export function annotationNames(index: ModelReader, el: Element): string[] {
 }
 
 /**
- * The metadata definition a tag name of `el` names: the model's own resolution. The server's model (`sysml.core` rust,
- * `ServerIndex`) resolves only the names an element writes in its declaration, not a prefix `#Tag`; with it, a tag it
+ * The metadata definition a tag name of `el` names: the model's own resolution. The server's model
+ * (`ServerIndex`) resolves only the names an element writes in its declaration, not a prefix `#Tag`; with it, a tag it
  * leaves unresolved is looked up in the element's scopes as SysML does: each enclosing namespace (innermost first), then
  * what that namespace imports. A tag that names nothing in scope stays unresolved (the AV-2 gap reports it).
  */

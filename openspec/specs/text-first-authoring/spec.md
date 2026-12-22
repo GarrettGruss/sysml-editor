@@ -27,8 +27,15 @@ The agent instructions and skills SHALL tell agents to write new content as SysM
 - **THEN** check reports a probable rename with the hint
 
 ### Requirement: Reload on disk change
-The editor SHALL reload a workspace file changed on disk, and SHALL keep the buffer and show a notice if the open document has unsaved edits.
+The editor SHALL reload a workspace file changed on disk. When the open document has unsaved edits, it SHALL keep them and show a notice that names the file and offers Compare, Keep Mine and Use the File on Disk. Keep Mine SHALL change neither the text nor the file; tools SHALL refuse to edit that file until the user saves it.
 
 #### Scenario: Agent writes a file
 - **WHEN** a file changes on disk and is not open with unsaved edits
 - **THEN** the tree and open diagrams update without a prompt
+
+### Requirement: Disk change notices do not disturb
+A disk change notice SHALL not block and SHALL appear once per change; files changed together SHALL share one notice. None SHALL appear when both hold the same content, for a file that is saved automatically, or for a change that the editor or its server made. `sysml_ui_state` SHALL list the notices.
+
+#### Scenario: Many files change at once
+- **WHEN** switching a branch changes 30 files with unsaved edits
+- **THEN** one notice appears for all of them, which offers to review them one by one

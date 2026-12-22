@@ -2296,6 +2296,15 @@ fn create(ctx: &ToolContext, a: &Value) -> Handled {
     if !not_found.is_empty() {
         extra.push(("notFound", json!(not_found)));
     }
+    let left =
+        super::diagram_model::not_placed(ctx, &uri, &doc, elements.as_deref().unwrap_or(&[]));
+    if !left.is_empty() {
+        extra.push(("notPlaced", json!(left)));
+    }
+    let shared = super::diagram_model::shared_lines(ctx, &uri, &doc);
+    if !shared.is_empty() {
+        extra.push(("linesNotDrawn", json!(shared)));
+    }
     if let Some(l) = super::diagram_model::swimlanes_answer(ctx, &uri, &doc) {
         extra.push(("swimlanes", l));
     }
@@ -2430,6 +2439,8 @@ fn add(ctx: &ToolContext, a: &Value) -> Handled {
     let uri = load(ctx, &path)?.uri;
     let drawn = std::cell::RefCell::new(Vec::<String>::new());
     let left_out = std::cell::RefCell::new(std::collections::BTreeMap::<String, usize>::new());
+    let not_placed = std::cell::RefCell::new(Vec::<Value>::new());
+    let shared = std::cell::RefCell::new(Vec::<Value>::new());
     let lines = super::diagram_model::Lines::Added {
         extra: strs(&a["lines"]),
     };
@@ -2446,6 +2457,9 @@ fn add(ctx: &ToolContext, a: &Value) -> Handled {
             added.set(res.added.len());
             *drawn.borrow_mut() = res.drawn;
             *left_out.borrow_mut() = res.left_out;
+            *not_placed.borrow_mut() =
+                super::diagram_model::not_placed(ctx, &f.uri, &res.doc, &names);
+            *shared.borrow_mut() = super::diagram_model::shared_lines(ctx, &f.uri, &res.doc);
             lanes_decided.set(res.doc["style"]["swimlanes"] != doc["style"]["swimlanes"]);
             if res.added.is_empty() {
                 return Ok(None);
@@ -2485,6 +2499,12 @@ fn add(ctx: &ToolContext, a: &Value) -> Handled {
             }
             if !not_found.is_empty() {
                 v.push(("notFound", json!(not_found)));
+            }
+            if !not_placed.borrow().is_empty() {
+                v.push(("notPlaced", json!(*not_placed.borrow())));
+            }
+            if !shared.borrow().is_empty() {
+                v.push(("linesNotDrawn", json!(*shared.borrow())));
             }
             if lanes_decided.get() {
                 if let Some(l) = super::diagram_model::swimlanes_answer(ctx, &uri, d) {

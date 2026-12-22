@@ -835,7 +835,7 @@ package SysMLEditorMcp {
     action def sysml_ui_command {
         doc /* Run an editor command as the user would from the palette or a menu: any sysml.* command or core undo, redo, save, save all, back and forward; lists the prompts it opens. Changes whatever the command changes (model edits are saved at once). Needs the setting sysml.agent.uiControl on in a trusted workspace; every call is logged. Served by: Extension host (src/agent-tools/ui-tools.ts, ui-driver.ts, ui-support.ts); the Rust core refuses it, so VS Code must be open on the workspace. */
         @AgentTool { toolName = "sysml_ui_command"; category = ToolCategory::editor; }
-        in command : String { doc /* The command id, e.g. sysml.createDiagram or undo. */ }
+        in command : String { doc /* The command id, e.g. sysml.newDiagram or undo. */ }
         in args : JsonValue [0..*] { doc /* Arguments passed to the command, at most 8. Optional. */ }
         out commandResult : String { doc /* The command that was run. */ }
         out completed : Boolean { doc /* True when the command finished. */ }

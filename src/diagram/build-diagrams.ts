@@ -29,7 +29,7 @@ export interface BuildAnswer {
 const message = (e: unknown): string => (e instanceof Error ? e.message : String(e));
 
 /** The warnings a build tells also for a diagram that is ok, as `DiagramReport::notes` in `sysml-core`. */
-const isNote = (code: string): boolean => code.startsWith("kept-") || code.startsWith("removed-") || code === "derived-line";
+const isNote = (code: string): boolean => code.startsWith("kept-") || code.startsWith("removed-") || code === "derived-line" || code === "line-not-drawn";
 
 /** The one line of a diagram, as `DiagramReport::short` in `sysml-core`. */
 export function shortLine(r: BuildReport): string {
