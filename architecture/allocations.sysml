@@ -503,11 +503,6 @@ package Allocations {
     allocation a_e_5r83ntx25wyn_2d80c5a6 {
         @Allocation { source = "e_5r83ntx25wyn"; target = "e_p2gw2j1fta1q"; targetPath = "crates/sysml-core/src/edit/specialize.rs"; targetSymbol = "crates::sysml-core::edit::specialize"; }
     }
-    allocation a_e_5r83ntx25wyn_ea4d5c06 {
-    }
-    allocation a_e_5rdjsfhj8nqa_ec153e38 {
-        @Allocation { source = "e_5rdjsfhj8nqa"; target = "e_8att09tra2jd"; targetPath = "src/webview/diagram/align.ts"; targetSymbol = "src/webview/diagram/align"; }
-    }
     allocation a_e_5rdjsfhj8nqa_35f6e214 {
         @Allocation { source = "e_5rdjsfhj8nqa"; target = "e_8n2mfw909d67"; targetPath = "src/webview/diagram/arrange.ts"; targetSymbol = "src/webview/diagram/arrange"; }
     }
