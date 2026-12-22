@@ -16,6 +16,8 @@ export async function buildViewer(outDir: string): Promise<void> {
   await build({
     bundle: true, platform: "browser", format: "iife", target: "es2022", minify: true,
     entryPoints: [src("viewer", "main.ts")], outfile: path.join(outDir, "viewer.js"), legalComments: "none",
+    // The published page is a copy of elkjs outside the package, so it carries its licence note itself.
+    banner: { js: "/* Includes elkjs, EPL-2.0: https://github.com/kieler/elkjs */" },
   });
   const css = [src("viewer", "viewer-vars.css"), src("diagram", "diagram.css"), src("viewer", "viewer.css")];
   await writeFile(path.join(outDir, "viewer.css"), (await Promise.all(css.map((f) => readFile(f, "utf8")))).join("\n"));

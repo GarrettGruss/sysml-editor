@@ -173,7 +173,19 @@ npm run typecheck           # tsc --noEmit
 npm run build               # bundle dist/extension.js and dist/mcp-bridge.js
 npm test                    # Vitest unit tests (vscode-free modules)
 npm run test:integration    # @vscode/test-electron (needs a display and downloads VS Code)
+npm run test:page           # the gallery viewer in headless Chromium (first: npx playwright-core install chromium)
 ```
+
+### Gallery viewer
+
+From v0.14.0 each acceptance case in the published gallery has a read-only viewer for its diagrams: pan, zoom, find, details, an outline beside the drawing (the same words as the editor, with every line reachable by Tab), levels (open inside, go up), light, dark and forced colours, and links that name a diagram and an item. To look at a gallery on your machine (the page needs HTTP; opened as a file it only says so):
+
+```bash
+npx tsx scripts/gallery-build.ts /tmp/gallery-site
+python3 -m http.server --directory /tmp/gallery-site 8000   # then open http://localhost:8000/
+```
+
+`docs/acceptance.md` lists how a release prepares the viewer and its data. `npm run test:page` builds a small gallery, serves it and checks the page in a browser (no error, no request to another origin, axe-core in light, dark and forced colours, keyboard only, copied links, blocked storage, size limits, an older gallery unchanged). Playwright is `playwright-core` only (about 14 MB in `node_modules`, a second or two in `npm ci`); the browser is downloaded in the CI job `viewer-page` alone.
 
 ## What you can do
 
