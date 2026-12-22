@@ -50,7 +50,7 @@ export async function formatTests(folder: string): Promise<void> {
       return lines(doc.getText()).join("|") === TIDY.join("|");
     });
     assert.ok(doc.isDirty, "Format Document left the buffer unsaved");
-    assert.ok(readFileSync(doc.uri.fsPath, "utf8").includes("part def   A ;"), "the disk still has the old text");
+    assert.strictEqual(readFileSync(doc.uri.fsPath, "utf8"), "package F {\n}\n", "the disk still has the saved text");
     const word = doc.getText(doc.getWordRangeAtPosition(editor.selection.active));
     assert.deepStrictEqual([editor.selection.active.line, word], [3, "b"], "the cursor stays on the same token");
     console.log("ok - format: Format Document on an unsaved buffer keeps the comments and the cursor");
