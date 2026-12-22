@@ -210,6 +210,7 @@ fn plan_all(
                         None => m.diagram_updates.push(u),
                     }
                 }
+                m.diagram_list_notes.extend(p.diagram_list_notes);
                 m.unjudged += p.unjudged;
                 for sd in p.skipped_diagrams {
                     if !m.skipped_diagrams.contains(&sd) {

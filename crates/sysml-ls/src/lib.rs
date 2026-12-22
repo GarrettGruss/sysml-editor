@@ -3181,7 +3181,7 @@ fn collect(dir: &Path, out: &mut Vec<PathBuf>) {
 }
 
 /// A plain `file:` URI: no authority, query or fragment.
-/// Every `.sysmld` file under `dir` (hidden folders, node_modules and target skipped).
+/// Every `.sysmld` file and `diagrams.toml` under `dir` (hidden folders, node_modules and target skipped).
 fn collect_diagrams(dir: &Path, out: &mut Vec<PathBuf>) {
     let Ok(rd) = std::fs::read_dir(dir) else {
         return;
@@ -3193,7 +3193,9 @@ fn collect_diagrams(dir: &Path, out: &mut Vec<PathBuf>) {
             if !name.starts_with('.') && name != "node_modules" && name != "target" {
                 collect_diagrams(&p, out);
             }
-        } else if p.extension().and_then(|x| x.to_str()) == Some("sysmld") {
+        } else if p.extension().and_then(|x| x.to_str()) == Some("sysmld")
+            || sysml_core::diagram_list::is_list(&name)
+        {
             out.push(p);
         }
     }

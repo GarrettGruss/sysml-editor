@@ -52,6 +52,7 @@ export class ModelActions {
       const n = r.skippedDiagrams.length;
       void showWarning(`${what}. ${n} diagram file${n === 1 ? "" : "s"} could not be read and ${n === 1 ? "was" : "were"} not updated; ${n === 1 ? "it" : "they"} may refer to the old name.`);
     }
+    if (r.diagramListNotes?.length) void showWarning(`${what}. ${r.diagramListNotes.join(" ")}`);
     if (r.remainingReferences && (r.remainingReferences.count > 0 || (r.remainingReferences.unjudged ?? 0) > 0)) {
       const n = r.remainingReferences.count;
       const u = r.remainingReferences.unjudged ?? 0;
