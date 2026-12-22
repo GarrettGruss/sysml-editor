@@ -6,7 +6,7 @@ import { CloseAction, ErrorAction, LanguageClient, State, type LanguageClientOpt
 import { serverCandidates, serverEnv, staleBinaryWarning } from "./core-setting.js";
 import { ModelRequests, type ModelChanged } from "./model-requests.js";
 import type { ApplyPlanResult, ServerPlan, UiToolReply } from "./reverse-requests.js";
-import { affectsServerOptions, dependencyFolders, initializationOptions, severalProjects, type ProjectsReply } from "./project-options.js";
+import { affectsServerOptions, dependencyFolders, initializationOptions, namedProjects, severalProjects, type ProjectsReply } from "./project-options.js";
 import { cleanBefore, saveRenamed } from "./rename-save.js";
 import { versionMatches } from "./restart-policy.js";
 import { Supervisor, type ServerHandle, type SupState } from "./supervisor.js";
@@ -29,6 +29,8 @@ export interface RustClient extends vscode.Disposable {
   readonly command: string;
   /** Folders of the dependencies of the open projects, read-only like library content (D161). Refreshed after each model change. */
   dependencyFolders(): string[];
+  /** The projects and their dependencies with their manifest names. Refreshed with `dependencyFolders`. */
+  namedProjects(): { root: string; name: string }[];
   /** Whether the server was asked to divide the workspace into projects (`severalProjects`). */
   readonly projects: boolean;
   /** The server's projects (`sysml/projects`). */
@@ -131,12 +133,14 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
   const icons = { starting: "$(sync~spin)", running: "$(check)", restarting: "$(sync~spin)", failed: "$(error)", stopped: "$(circle-slash)" };
   const changedListeners = new Set<(e: ModelChanged) => void>();
   let depFolders: string[] = [];
+  let named: { root: string; name: string }[] = [];
   const refreshProjects = (): void => {
     if (!client) return;
     void client
       .sendRequest<ProjectsReply>("sysml/projects", {})
       .then((r) => {
         depFolders = dependencyFolders(r);
+        named = namedProjects(r);
       })
       .catch(() => undefined);
   };
@@ -270,6 +274,7 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
     },
     command,
     dependencyFolders: () => depFolders,
+    namedProjects: () => named,
     projects: several,
     listProjects: () => requests.raw<ProjectsReply>("sysml/projects", {}),
     ready: () => sup.ready(),

@@ -124,7 +124,8 @@ export class VsCodeUiDriver implements UiDriver, vscode.Disposable {
   }
 
   fileExists(absolutePath: string): boolean {
-    return existsSync(absolutePath);
+    // A new diagram that is not saved yet is only in its editor.
+    return existsSync(absolutePath) || this.deps.diagrams.openDocument(vscode.Uri.file(absolutePath)) !== undefined;
   }
 
   packageProjects(qualifiedName: string): { name?: string; root: string }[] {

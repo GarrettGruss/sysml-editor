@@ -1533,33 +1533,38 @@ impl Server {
         (own, deps)
     }
 
-    /// `<project name>/<path inside its root>` for a file of an open project (the manifest name, else the folder name).
+    /// `<project name>/<path inside its root>` for a file of an open project or of a dependency with
+    /// a folder (the manifest name, else the folder name).
     pub(crate) fn stable_dependency_file(&self, p: &Path) -> Option<String> {
-        let (root, name) = self
-            .projects
-            .iter()
-            .filter(|ps| path_under(p, &ps.root))
-            .max_by_key(|ps| ps.root.as_os_str().len())
-            .map(|ps| {
-                let name = ps
-                    .project
-                    .manifest
-                    .as_ref()
-                    .map(|m| m.project.name.clone())
-                    .filter(|n| !n.is_empty())
-                    .or_else(|| {
-                        ps.root
-                            .file_name()
-                            .map(|n| n.to_string_lossy().into_owned())
-                    });
-                (ps.root.clone(), name)
-            })?;
+        let open = self.projects.iter().map(|ps| {
+            let name = ps.project.manifest.as_ref().map(|m| m.project.name.clone());
+            (ps.root.as_path(), name)
+        });
+        let packages = self.projects.iter().flat_map(|ps| {
+            ps.resolution
+                .packages
+                .iter()
+                .filter_map(|d| Some((d.root.as_deref()?, Some(d.name.clone()))))
+        });
+        let mut best: Option<(&Path, Option<String>)> = None;
+        for (root, name) in open.chain(packages) {
+            let longer = best
+                .as_ref()
+                .is_none_or(|(b, _)| root.as_os_str().len() > b.as_os_str().len());
+            if longer && path_under(p, root) {
+                best = Some((root, name));
+            }
+        }
+        let (root, name) = best?;
+        let name = name
+            .filter(|n| !n.is_empty())
+            .or_else(|| Some(root.file_name()?.to_string_lossy().into_owned()))?;
         let rel = p
-            .strip_prefix(&root)
+            .strip_prefix(root)
             .ok()?
             .to_string_lossy()
             .replace('\\', "/");
-        Some(format!("{}/{rel}", name?))
+        Some(format!("{name}/{rel}"))
     }
 
     /// `dependency-shadowed` (as `sysml check` reports it): a package of this file has the name of a package of a dependency file,

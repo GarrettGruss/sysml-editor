@@ -12,7 +12,7 @@ import { addElement } from "./create.js";
 import { defaultLanesAfterAdd } from "./lanes.js";
 import { removeItems } from "./edits.js";
 import { endElement, relationOf } from "./relations.js";
-import { ownedCandidates, referenceFor, resolveDiagram, resolveReference, type ResolveOptions } from "./resolve.js";
+import { ownedCandidates, referenceFor, resolveDiagram, resolveReference, shadowedBy, type ResolveOptions } from "./resolve.js";
 import { referenceKey } from "../shared/reference-key.js";
 import type { ViewModel } from "./view-model.js";
 
@@ -78,7 +78,7 @@ function addLinesAround(doc: DiagramDocument, index: ModelReader, owners: readon
   return { doc: cur, added };
 }
 
-export interface MembersResult { doc: DiagramDocument; added: number; removed: number }
+export interface MembersResult { doc: DiagramDocument; added: number; removed: number; /** Why an element was left out (`shadowedBy`). */ refused?: string }
 
 /**
  * Make exactly the members in `wanted` (keys of `memberChoices`) drawn: tick adds the node (a port on the border of the
@@ -89,6 +89,7 @@ export function setMembers(doc: DiagramDocument, index: ModelReader, nodeId: str
   let cur = doc;
   let added = 0;
   let removed = 0;
+  let refused: string | undefined;
   if (!sel) return { doc, added, removed };
   const choices = memberChoices(doc, index, nodeId, opts);
   const justAdded: string[] = [];
@@ -100,6 +101,7 @@ export function setMembers(doc: DiagramDocument, index: ModelReader, nodeId: str
       const r = addElement(cur, index, c.element, parent, opts);
       cur = r.doc;
       if (r.added) { added++; if (r.id) justAdded.push(r.id); }
+      else if (!r.id) refused ??= shadowedBy(cur, index, [c.element], opts);
     } else if (!wanted.has(c.key) && node) {
       const vmNow = vm && cur === doc ? vm : undefined;
       cur = removeItems(cur, [node.id], vmNow);
@@ -107,7 +109,7 @@ export function setMembers(doc: DiagramDocument, index: ModelReader, nodeId: str
     }
   }
   if (added) cur = addLinesAround(cur, index, [sel, ...choices.filter((c) => wanted.has(c.key)).map((c) => c.element.owner)], opts).doc;
-  return { doc: cur, added, removed };
+  return { doc: cur, added, removed, ...(refused ? { refused } : {}) };
 }
 
 // ---- related elements -----------------------------------------------------------------------
@@ -200,7 +202,7 @@ export function missingRelated(doc: DiagramDocument, index: ModelReader, nodeId:
   return relatedElements(index, el).filter((i) => !drawn.has(itemKey(i)));
 }
 
-export interface RelatedResult { doc: DiagramDocument; added: number }
+export interface RelatedResult { doc: DiagramDocument; added: number; /** Why an element was left out (`shadowedBy`). */ refused?: string }
 
 /** Add the not yet drawn related elements of the chosen kinds, with their lines, to the right of the source when its box is stored. */
 export function displayRelated(doc: DiagramDocument, index: ModelReader, nodeId: string, kinds: ReadonlySet<RelatedKind>, opts: ResolveOptions = {}): RelatedResult {
@@ -210,6 +212,7 @@ export function displayRelated(doc: DiagramDocument, index: ModelReader, nodeId:
   const items = missingRelated(doc, index, nodeId, opts).filter((i) => kinds.has(i.kind));
   let cur = doc;
   let added = 0;
+  let refused: string | undefined;
   const placed: string[] = [];
   const seen = new Set<string>();
   for (const it of items) {
@@ -219,6 +222,7 @@ export function displayRelated(doc: DiagramDocument, index: ModelReader, nodeId:
     const r = addElement(cur, index, it.element, undefined, opts);
     cur = r.doc;
     if (r.added && r.id) { added++; placed.push(r.id); }
+    else if (!r.id) refused ??= shadowedBy(cur, index, [it.element], opts);
   }
   // Placed to the right of the source, one below the other, when the source has a stored box.
   if (source.x !== undefined && source.y !== undefined && source.parent === undefined) {
@@ -230,5 +234,5 @@ export function displayRelated(doc: DiagramDocument, index: ModelReader, nodeId:
   // The statements that relate them come with them, and the lines of what the new nodes own.
   for (const it of items) if (it.relation) cur = addElement(cur, index, it.relation, undefined, opts).doc;
   cur = addLinesAround(cur, index, [el, ...items.map((i) => i.element)], opts).doc;
-  return { doc: defaultLanesAfterAdd(doc, cur, index, opts), added };
+  return { doc: defaultLanesAfterAdd(doc, cur, index, opts), added, ...(refused ? { refused } : {}) };
 }

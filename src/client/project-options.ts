@@ -98,6 +98,17 @@ export function dependencyFolders(r: ProjectsReply | undefined): string[] {
   return [...out];
 }
 
+/** The projects and every dependency with a folder, by manifest name: what a file of another project is named by (`sources` of a diagram). */
+export function namedProjects(r: ProjectsReply | undefined): { root: string; name: string }[] {
+  const out: { root: string; name: string }[] = [];
+  const add = (root: string | null | undefined, name: string | null | undefined): void => {
+    if (root && !out.some((o) => sameFolder(o.root, root))) out.push({ root, name: name || path.basename(root) });
+  };
+  for (const p of r?.projects ?? []) add(p.root, p.name);
+  for (const p of r?.projects ?? []) for (const d of p.dependencies) add(d.root, d.name);
+  return out;
+}
+
 /** Arguments of `sysml init` for the "Initialise SysML Project" command (D159, D161). */
 export function initArgs(dir: string, name: string, fromFolder: boolean): string[] {
   return ["init", dir, ...(name ? ["--name", name] : []), ...(fromFolder ? ["--from-folder"] : [])];

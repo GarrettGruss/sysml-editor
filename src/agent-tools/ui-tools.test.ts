@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { pathToFileURL } from "node:url";
+import * as path from "node:path";
 import { callTool, toolDefinitions, type CommandOutcome, type DiagramGesture, type HighlightOutcome, type HighlightTarget, type DiagramObservation, type RequirementsAction, type RequirementsObservation, type RequirementsScopeArg, type ScreenshotTarget, type TreeNodeInfo, type ToolContext, type UiAnswer, type UiDriver, type UiGate, type UiState } from "./index.js";
 import { TREE_NODE_COMMANDS, TREE_TITLE_COMMANDS } from "./ui-support.js";
 import { gateFor, truncateCallout, waitMs } from "./ui-support.js";
@@ -560,5 +561,13 @@ describe("two project folders (#996)", () => {
     expect(r.isError).toBe(true);
     expect(r.text).toContain("No diagram file");
     expect(d.gestures).toHaveLength(0);
+  });
+  it("sysml_ui_diagram finds a new diagram that is open but not saved, in the second folder too", async () => {
+    const d = new FakeDriver();
+    d.workspaceRoots = () => ["/w/lib", "/w/app"];
+    d.fileExists = (p) => p === path.join("/w/app", "New.sysmld");
+    const r = await call(d, "sysml_ui_diagram", { path: "New.sysmld", gesture: { kind: "flush" } });
+    expect(r.isError).toBeFalsy();
+    expect(d.gestures[0]!.path).toBe(path.join("/w/app", "New.sysmld"));
   });
 });

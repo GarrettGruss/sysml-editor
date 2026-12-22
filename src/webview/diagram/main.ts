@@ -112,6 +112,7 @@ const renderer = new SvgRenderer(document.body, measure, {
   onRelink: (id) => post({ type: "relink", id }),
   onNodeCommand: (command, id, ids, arg) => post({ type: "nodeCommand", command, ...(id !== undefined ? { id } : {}), ids, ...(arg !== undefined ? { arg } : {}) }),
   onDrop: (names, at) => post({ type: "dropElements", names, ...(at ? { x: at.x, y: at.y } : {}) }),
+  onDropRows: (handles, at) => post({ type: "dropTreeRows", handles, x: at.x, y: at.y }),
   onModel: (intent) => post({ type: "model", intent, ...(generation !== undefined ? { generation } : {}) }),
   suggest: (id, query) => new Promise((resolve) => {
     const requestId = ++suggestId;

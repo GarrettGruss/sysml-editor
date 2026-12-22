@@ -197,6 +197,8 @@ impl Server {
                 let done = deps.finish();
                 done.merge_into(plan);
                 extra.insert("dependents".into(), json!(done.reports));
+                // The sentence that names the counts in the other projects too.
+                extra.insert("description".into(), json!(plan.description));
             }
             let nu = self.unloaded_dependents(mi);
             if !nu.is_empty() {
@@ -223,6 +225,9 @@ impl Server {
             return;
         }
         if let Ok(Value::Object(mut o)) = serde_json::from_str::<Value>(&out.result.text) {
+            if !o.contains_key("description") {
+                extra.remove("description");
+            }
             o.extend(extra);
             out.result.text = Value::Object(o).to_string();
         }

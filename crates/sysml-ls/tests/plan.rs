@@ -968,3 +968,29 @@ fn one_model_for_all_folders_never_writes_into_the_other_project() {
     );
     c.stop();
 }
+
+#[test]
+fn f2_on_an_element_whose_name_a_dependency_has_too_changes_its_own_project_only() {
+    let (_d, lib, app) = lib_app("f2-equal");
+    let mut c = Client::start_folders(&[&lib, &app], json!({"projects": true}));
+    // The declaration, a reference, and the declaration in lib: always the file of that project alone.
+    for (root, file, line, character) in [
+        (&app, "app.sysml", 1, 11),
+        (&app, "app.sysml", 2, 20),
+        (&lib, "lib.sysml", 4, 11),
+    ] {
+        let uri = format!("file://{}", root.join(file).display());
+        let r = c
+            .try_request(
+                "textDocument/rename",
+                json!({"textDocument": {"uri": uri}, "position": {"line": line, "character": character}, "newName": "Renamed"}),
+            )
+            .unwrap_or_else(|e| json!({"error": e}));
+        let changed: Vec<&String> = r["changes"]
+            .as_object()
+            .map(|m| m.keys().collect())
+            .unwrap_or_default();
+        assert_eq!(changed, [&uri], "{file}:{line}: {r}");
+    }
+    c.stop();
+}

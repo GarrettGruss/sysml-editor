@@ -248,8 +248,11 @@ export function parseDiagramGesture(raw: unknown): DiagramGesture {
 /** A diagram path: workspace-relative or absolute, inside the workspace, a `.sysmld` file. */
 function diagramPath(raw: unknown, d: UiDriver): string {
   const p = text(raw, "path", 4096);
-  const abs = resolveInWorkspace(p, d.workspaceRoots());
+  const roots = d.workspaceRoots();
+  let abs = resolveInWorkspace(p, roots);
   if (abs === undefined) throw new ToolError("Refused: the path is outside the workspace.");
+  // A diagram that is open and not saved yet is in no folder on disk: each folder is asked for it.
+  if (d.fileExists && !d.fileExists(abs)) for (const r of roots) { const c = resolveInWorkspace(p, [r]); if (c !== undefined && d.fileExists(c)) { abs = c; break; } }
   if (!/\.sysmld$/i.test(abs)) throw new ToolError("path must be a .sysmld diagram file.");
   // A file that is not there is refused at once; the editor would wait for it until the call times out.
   if (d.fileExists && !d.fileExists(abs)) throw new ToolError(`No diagram file at ${p}${d.workspaceRoots().length > 1 ? ` in any of the ${d.workspaceRoots().length} workspace folders` : ""}.`);

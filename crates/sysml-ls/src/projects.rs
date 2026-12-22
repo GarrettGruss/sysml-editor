@@ -45,10 +45,22 @@ pub(crate) struct ProjectModel {
 
 impl ProjectModel {
     pub(crate) fn new(
-        engine: Engine,
+        mut engine: Engine,
         root: Option<PathBuf>,
         project: Option<PathBuf>,
     ) -> ProjectModel {
+        // Of equal names in the project and an open dependency, the project's own come first.
+        if let Some(home) = project
+            .as_ref()
+            .and_then(|p| url::Url::from_directory_path(p).ok())
+        {
+            engine.ws.set_home(
+                crate::canonical(home.as_str())
+                    .trim_end_matches('/')
+                    .to_string()
+                    + "/",
+            );
+        }
         ProjectModel {
             engine,
             project,

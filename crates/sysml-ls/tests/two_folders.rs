@@ -193,3 +193,44 @@ fn a_package_that_shadows_a_dependency_package_is_a_problem_of_its_file() {
     assert_eq!(d.unwrap()["severity"], 2);
     c.stop();
 }
+
+#[test]
+fn a_dependency_is_named_by_its_manifest_whatever_its_folder_is_called_open_or_not() {
+    for open in [true, false] {
+        let dir = tmp(if open { "tf-name-open" } else { "tf-name-shut" });
+        let lib = project(
+            &dir,
+            "lib",
+            "",
+            "core.sysml",
+            "package Lib { part def Gear; }\n",
+        );
+        let lib_there = dir.join("lib-checkout");
+        std::fs::rename(&lib, &lib_there).unwrap();
+        let app = project(
+            &dir,
+            "app",
+            "[dependencies]\nlib = { path = \"../lib-checkout\" }\n",
+            "core.sysml",
+            "package App { part def Car; }\n",
+        );
+        std::fs::write(
+            app.join("d.sysmld"),
+            r#"{"version":1,"kind":"general","root":"App::Car","sources":["core.sysml"],"nodes":[{"id":"n1","ref":"App::Car"}],"edges":[]}"#,
+        )
+        .unwrap();
+        let roots: &[&std::path::Path] = if open { &[&app, &lib_there] } else { &[&app] };
+        let mut c = Client::start(roots);
+        let r = c.request(
+            "sysml/tool",
+            json!({"name": "sysml_add_to_diagram", "trusted": true, "apply": false,
+                   "arguments": {"path": "d.sysmld", "elements": ["Lib::Gear"], "project": app.to_string_lossy()}}),
+        );
+        let text = r["plan"]["diagramUpdates"][0]["text"]
+            .as_str()
+            .unwrap_or_default()
+            .to_string();
+        assert!(text.contains("\"lib/core.sysml\""), "open {open}: {r}");
+        c.stop();
+    }
+}

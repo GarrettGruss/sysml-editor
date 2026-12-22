@@ -55,7 +55,7 @@ import { OpenPhases } from "./open-phases.js";
 import { noLanesReason } from "./lane-plan.js";
 import { type ViewModel, buildViewModel } from "./view-model.js";
 import { workspaceSourceMapper } from "./source-mapper.js";
-import { makeSourceMapper, resolveDiagram, resolveReference, shadowedBy } from "./resolve.js";
+import { resolveDiagram, resolveReference, shadowedBy } from "./resolve.js";
 import { referenceKey } from "../shared/reference-key.js";
 import { type Edit, DiagramState, decideSave, followRename, forceChange, hashViewModel, noteExternalChange, refresh, unforceChange } from "./session.js";
 import { dropEntriesChange, type DiagramChange } from "../model-service/diagram-changes.js";
@@ -271,6 +271,8 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   uiLayer?: (base: DiagramUi) => DiagramUi;
   get ui(): DiagramUi { return this.uiLayer ? this.uiLayer(this.baseUi) : this.baseUi; }
   set ui(v: DiagramUi) { this.baseUi = v; }
+  /** The elements the rows of the last drag from the Model tree stand for (set by the extension). */
+  draggedRows?: (handles: readonly string[]) => readonly Dragged[];
   /** Called when a node is selected in a diagram and the tree should follow (set by the extension). */
   revealInTree?: (element: Element, cause?: string, corr?: string) => void | Promise<void>;
   /** Select the element in the tree when a diagram selection changes, without opening the view or an editor (#170). */
@@ -866,6 +868,12 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       case "dropElements":
         void this.sayCommand(doc, p, [], () => this.addByName(doc, draggedOf(m.names), typeof m.x === "number" && typeof m.y === "number" && Number.isFinite(m.x) && Number.isFinite(m.y) ? { x: m.x, y: m.y } : undefined));
         break;
+      case "dropTreeRows": {
+        const names = this.draggedRows?.(Array.isArray(m.handles) ? m.handles.filter((h) => typeof h === "string") : []) ?? [];
+        const at = Number.isFinite(m.x) && Number.isFinite(m.y) ? { x: m.x!, y: m.y! } : undefined;
+        void this.sayCommand(doc, p, [], () => (names.length ? this.addByName(doc, names, at) : this.notice(doc, "Nothing was added: drop an element of the model, not a file or folder.")));
+        break;
+      }
       case "gestureResult":
       case "copyResult":
       case "pngResult":
@@ -1791,6 +1799,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       if (!now) return;
       const r = setMembers(now, index, nodeId, new Set(picked.map((p) => p.key)), opts, doc.state.viewModel);
       if (r.added || r.removed) this.edit(doc, r.doc, "Show/Hide Parts and Ports");
+      if (r.refused) this.notice(doc, r.refused);
       return;
     }
     // displayRelated
@@ -1804,6 +1813,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     if (!now) return;
     const r = displayRelated(now, index, nodeId, new Set<RelatedKind>(picked.map((p) => p.relKind)), opts);
     if (r.added) this.edit(doc, r.doc, "Display Related Elements");
+    if (r.refused) this.notice(doc, r.refused);
   }
 
   private readonly history = new NavHistory();
@@ -2083,7 +2093,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   /** The context for the questions of one moment: the model, the diagram files and the open diagrams as they are now. */
   drillContext(): ReturnType<typeof drillContext> | undefined {
     const files = this.drillFiles;
-    return files && drillContext(files.index, this.readIndex, (uri) => makeSourceMapper(vscode.workspace.getWorkspaceFolder(vscode.Uri.parse(uri))?.uri.toString()), this.openDocuments());
+    return files && drillContext(files.index, this.readIndex, (uri) => workspaceSourceMapper(uri), this.openDocuments());
   }
 
   /** Go Up or a path level reached `to` from `from`: the origin follows (D185). */
@@ -2174,7 +2184,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       if (!d.doc.nodes.some((n) => n.id === node)) return; // a line: its panel lists no relations
       const el = d.elementOf(node);
       state = el
-        ? { node, inside: insideLine(insideOf(ctx.index, el, ctx.rootedAt), (uri) => vscode.workspace.asRelativePath(vscode.Uri.parse(uri)), doc.uri.toString()), groups: [...connectionsOf(here, inHere(el), onDiagram), ...relationshipGroups(here, inHere(el), onDiagram, shownInOthers(ctx.index, el, files.index.entries((uri) => makeSourceMapper(vscode.workspace.getWorkspaceFolder(vscode.Uri.parse(uri))?.uri.toString()), this.openDocuments()), doc.uri.toString()), (uri) => vscode.workspace.asRelativePath(vscode.Uri.parse(uri)))] }
+        ? { node, inside: insideLine(insideOf(ctx.index, el, ctx.rootedAt), (uri) => vscode.workspace.asRelativePath(vscode.Uri.parse(uri)), doc.uri.toString()), groups: [...connectionsOf(here, inHere(el), onDiagram), ...relationshipGroups(here, inHere(el), onDiagram, shownInOthers(ctx.index, el, files.index.entries((uri) => workspaceSourceMapper(uri), this.openDocuments()), doc.uri.toString()), (uri) => vscode.workspace.asRelativePath(vscode.Uri.parse(uri)))] }
         : { node, groups: [] };
     }
     const text = JSON.stringify(state);

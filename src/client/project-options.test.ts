@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { workspaceUris } from "../tree/tree-model.js";
 import { rootCandidates } from "../dodaf/command-flow.js";
 import { ServerIndex, type ServerDocumentDto } from "./server-index.js";
-import { isDependencyUri, affectsServerOptions, bundledLibraries, dependencyFolders, initArgs, initializationOptions, resolveLibraryPaths, severalProjects } from "./project-options.js";
+import { namedProjects, isDependencyUri, affectsServerOptions, bundledLibraries, dependencyFolders, initArgs, initializationOptions, resolveLibraryPaths, severalProjects } from "./project-options.js";
 
 describe("project options", () => {
   it("passes exclude, library paths, bundled folders and noProject to the server", () => {
@@ -109,5 +109,17 @@ describe("inlay hint options", () => {
     const hints = { inheritedTypes: true, implicitSpecializations: false, defaultMultiplicities: true, resolvedReferences: true };
     const o = initializationOptions({ exclude: [], libraryPaths: [], ignoreManifest: false, inlayHints: hints }, { reverseRequests: true, trusted: true }, "/ext", undefined, () => false);
     expect(o.inlayHints).toEqual(hints);
+  });
+});
+
+describe("namedProjects", () => {
+  it("lists projects and dependencies by manifest name, a folder once, and a project without a name by its folder", () => {
+    const dep = (name: string, root: string | null) => ({ name, version: "0.1.0", source: "path", root });
+    expect(namedProjects({ projects: [
+      { root: "/w/app", name: "app", dependencies: [dep("lib", "/w/lib-checkout"), dep("dodaf", null), dep("far", "/x/far-1")] },
+      { root: "/w/lib-checkout", name: "lib", dependencies: [] },
+      { root: "/w/plain", name: null, dependencies: [] },
+    ] })).toEqual([{ root: "/w/app", name: "app" }, { root: "/w/lib-checkout", name: "lib" }, { root: "/w/plain", name: "plain" }, { root: "/x/far-1", name: "far" }]);
+    expect(namedProjects(undefined)).toEqual([]);
   });
 });

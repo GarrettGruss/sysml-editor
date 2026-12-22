@@ -188,7 +188,7 @@ export interface UiDriver {
   gate(): UiGate;
   /** Absolute paths of the workspace folders. */
   workspaceRoots(): string[];
-  /** Whether a file is there; absent when the driver cannot tell. A diagram that is not there is refused at once. */
+  /** Whether a file is there, or open and not saved yet; absent when the driver cannot tell. A diagram that is not there is refused at once. */
   fileExists?(absolutePath: string): boolean;
   /** The projects that declare a package of this qualified name (several: the name does not say which one). Absent when the driver cannot tell. */
   packageProjects?(qualifiedName: string): { name?: string; root: string }[];

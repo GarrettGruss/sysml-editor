@@ -21,7 +21,7 @@ import { SEARCH_VIEW_ID, SearchViewProvider } from "./tree/search-view.js";
 import { placeKey } from "./model-service/properties.js";
 import { PROPERTIES_VIEW_ID, PropertiesViewProvider, wirePropertiesView } from "./tree/properties-view.js";
 import { registerLibraryCommands } from "./tree/library-commands.js";
-import { makeSourceMapper } from "./diagram/resolve.js";
+import { setNamedProjects, workspaceSourceMapper } from "./diagram/source-mapper.js";
 import { isFolderNode, isLinkNode, linkTarget, nodeForElement, resolveNode, type ModelNode } from "./tree/tree-model.js";
 import { SurfaceTracker, textSelectionOf } from "./agent-tools/editor-surfaces.js";
 import { existsSync } from "node:fs";
@@ -150,6 +150,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   // Diagrams read the server's model (#618), so opening one needs no local index.
   const diagramReader = { get ready() { return serverIndex.ready; }, index: serverIndex };
   const diagrams = new DiagramEditorProvider(context.extensionUri, (m) => log.warn(m), logger, diagramReader);
+  diagrams.draggedRows = (handles) => dnd.draggedRows(handles);
   diagrams.panelViews = {
     get: () => context.globalState.get("sysml.diagram.panels", {}),
     save: (v) => void context.globalState.update("sysml.diagram.panels", v),
@@ -163,6 +164,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   diagrams.serverDiagramMs = async (uri) => (await rustClient.requests.raw<{ server_ms: number }>("model/diagram", { uri })).server_ms;
   // The Rust server plans the model edits (D133); the apply, save and undo path stays this one.
   modelHost.dependencyFolders = () => rustClient.dependencyFolders();
+  setNamedProjects(() => rustClient.namedProjects());
   modelHost.planner = new ServerPlanner((m, p) => rustClient.requests.raw(m, p), () => Object.fromEntries(vscode.workspace.textDocuments.filter((d) => !d.isClosed && d.uri.scheme === "file" && /\.(sysml|kerml)$/i.test(d.uri.path)).map((d) => [d.uri.toString(), d.version])));
   // A server plan is checked against the text the server planned from, not against a local index.
   modelHost.serverText = (u) => serverIndex.textOf(u);
@@ -404,7 +406,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     for (const n of nodes) {
       const el = resolveNode(diagramReader.index, n);
       if (!el) continue;
-      const sourceOf = (uri: string) => makeSourceMapper(vscode.workspace.getWorkspaceFolder(vscode.Uri.parse(uri))?.uri.toString());
+      const sourceOf = (uri: string) => workspaceSourceMapper(uri);
       hits.push(...files.index.showing(el, diagramReader.index, sourceOf, diagrams.openDocuments()));
     }
     if (!hits.length && nodes.length === 1) {

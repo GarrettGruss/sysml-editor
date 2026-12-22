@@ -419,7 +419,8 @@ export class ModelActions {
       if (!now.ok || key(now.items) !== key(shown)) continue;
       const r = await this.service.findReplace(o, new Set(chosen.map((c) => c.item.id)), undefined, project);
       const out = await this.report(r, r.ok ? r.description : "");
-      if (out.ok) void showInfo(`${out.description}. Undo with Ctrl+Z.`);
+      // With changes in other projects `report` has said it all, and that one undo restores everything.
+      if (out.ok && !dependentsMessage(out.followed ?? [], out.notUpdated ?? [])) void showInfo(`${out.description}. Undo with Ctrl+Z.`);
       return out;
     }
   }
