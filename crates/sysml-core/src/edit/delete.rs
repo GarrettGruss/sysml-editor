@@ -254,6 +254,11 @@ pub(super) fn plan_delete(p: &Project, element: Eid) -> PlanResult {
         affected_ids: affected,
         sidecar,
         remaining_references: has.then_some(remaining),
+        follows: vec![super::Followable::Delete {
+            uri: doc.uri.clone(),
+            start: el.span.start,
+            end: el.span.end,
+        }],
         ..Plan::default()
     })
 }
