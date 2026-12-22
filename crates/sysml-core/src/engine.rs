@@ -6,6 +6,8 @@
 
 use crate::assist::{complete_with, Completions};
 use crate::cache::Parsed;
+use crate::model::names::split_qualified;
+use crate::model::ElementTree;
 use crate::parser::ParseError;
 use crate::pipeline::{parse_text, LoadedFile};
 use crate::resolve::{Resolver, ResolverMemo};
@@ -13,6 +15,21 @@ use crate::validate::{validate_document_with, Diagnostic};
 use crate::workspace::Workspace;
 use std::cell::RefCell;
 use std::collections::HashMap;
+
+/// Names of the metadata tags (`#Tag`, `@Tag`) `tree` writes, by segment. The tree does not hold
+/// them, yet `model/documents` resolves them.
+fn tag_references(tree: &ElementTree, text: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    for e in &tree.elements {
+        let Some(src) = text.get(e.span.start..e.span.end) else {
+            continue;
+        };
+        for tag in crate::tools::tag_names(src, &e.kind) {
+            out.extend(split_qualified(&tag));
+        }
+    }
+    out
+}
 
 pub struct Engine {
     pub ws: Workspace,
@@ -34,20 +51,27 @@ impl Engine {
     /// Index loaded files in one pass (cold start).
     pub fn add_loaded(&mut self, files: Vec<LoadedFile>) {
         let mut docs = Vec::with_capacity(files.len());
+        let mut tags = Vec::new();
         for f in files {
+            tags.push((f.key.clone(), tag_references(&f.parsed.tree, &f.text)));
             self.texts.insert(f.key.clone(), f.text);
             self.errors.insert(f.key.clone(), f.parsed.errors);
             docs.push((f.key, f.parsed.tree));
         }
         self.ws.add_documents(docs);
+        for (key, names) in tags {
+            self.ws.add_references(&key, names);
+        }
     }
 
     /// Install an already parsed document (for example one read from the cache). Returns the
     /// keys whose diagnostics may change: the document itself and its dependents.
     pub fn set_parsed(&mut self, key: &str, text: String, parsed: Parsed) -> Vec<String> {
+        let tags = tag_references(&parsed.tree, &text);
         self.texts.insert(key.to_string(), text);
         self.errors.insert(key.to_string(), parsed.errors);
         let (slot, deps) = self.ws.update_document(key, parsed.tree);
+        self.ws.add_references(key, tags);
         std::iter::once(slot)
             .chain(deps)
             .map(|s| self.ws.uri(s).to_string())

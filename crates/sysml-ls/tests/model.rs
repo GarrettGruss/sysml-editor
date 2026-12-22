@@ -463,13 +463,16 @@ fn documents_mirror_the_model() {
     // A type in another file, and a library element.
     let b = doc_of(&all, "b.sysml");
     let (wi, _) = el_named(b, "Wheel");
-    assert_eq!(car["resolved"]["Q::Wheel"], json!([b["uri"], wi]));
+    assert_eq!(
+        car["resolved"]["Q::Wheel"],
+        json!([b["uri"], wi, "Q::Wheel"])
+    );
     let (_, m) = el_named(a, "m");
     let target = &m["resolved"]["ScalarValues::Real"];
     assert!(target[0].as_str().unwrap().starts_with("sysml-library:///"));
     // Each `::` prefix of a written name is resolved too (the client's reference scan asks for them).
     let (qi, _) = el_named(b, "Q");
-    assert_eq!(car["resolved"]["Q"], json!([b["uri"], qi]));
+    assert_eq!(car["resolved"]["Q"], json!([b["uri"], qi, "Q"]));
     assert!(m["resolved"]["ScalarValues"][0]
         .as_str()
         .unwrap()

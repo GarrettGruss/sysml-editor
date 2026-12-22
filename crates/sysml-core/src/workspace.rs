@@ -158,6 +158,7 @@ impl Workspace {
         let doc = Document::new(uri.to_string(), tree);
         let mut names: HashSet<String> = doc.declared.clone();
         let mut all = false;
+        let mut created = false;
         let slot = if let Some(&s) = self.by_uri.get(uri) {
             let old = self.docs[(s - base) as usize].take().expect("slot");
             self.unindex(s, &old);
@@ -177,6 +178,7 @@ impl Workspace {
             self.docs.push(Some(doc));
             let s = base + self.docs.len() as u32 - 1;
             self.by_uri.insert(uri.to_string(), s);
+            created = true;
             s
         };
         self.index_slot(slot);
@@ -187,7 +189,13 @@ impl Workspace {
                 .filter(|s| *s != slot)
                 .collect()
         } else {
-            self.dependents_of(&names, slot)
+            let mut deps = self.dependents_of(&names, slot);
+            if created {
+                deps.extend(self.sharing_imports(self.tree(slot), slot));
+                deps.sort_unstable();
+                deps.dedup();
+            }
+            deps
         };
         (slot, deps)
     }
@@ -228,13 +236,73 @@ impl Workspace {
         let old = self.docs[(s - base) as usize].take().expect("slot");
         self.unindex(s, &old);
         self.revision += 1;
-        self.dependents_of(&old.declared, s)
+        let mut deps = self.dependents_of(&old.declared, s);
+        deps.extend(self.sharing_imports(&old.tree, s));
+        deps.sort_unstable();
+        deps.dedup();
+        deps
+    }
+
+    /// Add names the document `uri` refers to that its tree does not hold (metadata tags, which
+    /// are read from the text), so a change of their declaration lists the document too.
+    pub fn add_references(&mut self, uri: &str, names: impl IntoIterator<Item = String>) {
+        let Some(&s) = self.by_uri.get(uri) else {
+            return;
+        };
+        let at = (s - self.lib_len()) as usize;
+        let Some(d) = self.docs[at].as_mut() else {
+            return;
+        };
+        for n in names {
+            if d.referenced.insert(n.clone()) {
+                self.referrers.entry(n).or_default().push(s);
+            }
+        }
+    }
+
+    /// Slots of the documents that declare the namespace owning the import `e` of `tree` (they
+    /// share its members and imports with `tree`'s), and the namespace's names.
+    fn importing_namespace<'t>(
+        &self,
+        tree: &'t ElementTree,
+        e: &Element,
+    ) -> (Vec<u32>, Vec<&'t String>) {
+        let Some(o) = e.owner.map(|o| &tree.elements[o]) else {
+            return (Vec::new(), Vec::new());
+        };
+        let base = self.lib_len();
+        let docs = o
+            .qualified_name
+            .as_ref()
+            .and_then(|q| self.by_qn.get(q))
+            .into_iter()
+            .flatten()
+            .map(|e| e.doc)
+            .filter(|d| *d >= base)
+            .collect();
+        (
+            docs,
+            [&o.name, &o.short_name].into_iter().flatten().collect(),
+        )
+    }
+
+    /// Documents other than `except` that declare a namespace into which `tree` imports: when
+    /// `tree` comes or goes, so do its imports there, and any name written in them may change.
+    fn sharing_imports(&self, tree: &ElementTree, except: u32) -> Vec<u32> {
+        tree.elements
+            .iter()
+            .filter(|e| e.import_info.is_some())
+            .flat_map(|e| self.importing_namespace(tree, e).0)
+            .filter(|s| *s != except)
+            .collect()
     }
 
     /// Documents whose resolution may change when `names` change: the referrers of the names,
     /// then, transitively, the referrers of the names that a referrer derives from them (an
-    /// element that specializes, types, subsets, redefines, aliases or imports one of the names
-    /// passes the change on under its own name). A visited set ends cycles.
+    /// element that specializes, types, subsets, redefines or aliases one of the names passes the
+    /// change on under its own name; an import passes it on under the name of the namespace that
+    /// imports, also to the other documents that declare that namespace). The changed document
+    /// itself (`except`) passes changes on but is not listed. A visited set ends cycles.
     fn dependents_of(&self, names: &HashSet<String>, except: u32) -> Vec<u32> {
         let base = self.lib_len();
         let mut docs: HashSet<u32> = HashSet::new();
@@ -243,16 +311,14 @@ impl Workspace {
         let mut scratch = HashSet::new();
         while !frontier.is_empty() {
             let current: HashSet<&str> = frontier.drain(..).collect();
-            let mut hit: HashSet<u32> = HashSet::new();
-            for n in &current {
-                for s in self.referrers.get(*n).into_iter().flatten() {
-                    if *s != except {
-                        docs.insert(*s);
-                        hit.insert(*s);
-                    }
-                }
-            }
+            let hit: HashSet<u32> = current
+                .iter()
+                .filter_map(|n| self.referrers.get(*n))
+                .flatten()
+                .copied()
+                .collect();
             for s in hit {
+                docs.insert(s);
                 let Some(d) = self.docs[(s - base) as usize].as_ref() else {
                     continue;
                 };
@@ -262,7 +328,14 @@ impl Workspace {
                     if !scratch.iter().any(|r| current.contains(r.as_str())) {
                         continue;
                     }
-                    for n in [&e.name, &e.short_name].into_iter().flatten() {
+                    let mut passed: Vec<&String> =
+                        [&e.name, &e.short_name].into_iter().flatten().collect();
+                    if e.import_info.is_some() {
+                        let (sharing, owner) = self.importing_namespace(&d.tree, e);
+                        docs.extend(sharing);
+                        passed.extend(owner);
+                    }
+                    for n in passed {
                         if seen.insert(n.as_str()) {
                             frontier.push(n.as_str());
                         }
@@ -270,6 +343,7 @@ impl Workspace {
                 }
             }
         }
+        docs.remove(&except);
         let mut out: Vec<u32> = docs.into_iter().collect();
         out.sort_unstable();
         out
