@@ -166,7 +166,8 @@ export function interactionTests(c: Ctx): Test[] {
         await waitFor(() => groups() !== undefined, 10000, "the group is stored");
         assert.deepStrictEqual(asked, [], "no question");
         assert.deepStrictEqual(groups(), [{ id: "g1", members: [b, a], layout: { algorithm: "row" } }]);
-        assert.ok(node(f, a).x! > node(f, b).x! && node(f, a).y === node(f, b).y, "a row in the order selected");
+        const mid = (id: string) => node(f, id).y! + node(f, id).h! / 2;
+        assert.ok(node(f, a).x! >= node(f, b).x! + node(f, b).w! && Math.abs(mid(a) - mid(b)) <= 1, `a row in the order selected, centred: ${JSON.stringify([node(f, b), node(f, a)])}`);
         assert.deepStrictEqual([node(f, far).x, node(f, far).y], [place.x, place.y], "a node placed by hand stays");
         await settled(f);
         assert.strictEqual((await metrics(f)).overlaps, 0);
@@ -182,7 +183,8 @@ export function interactionTests(c: Ctx): Test[] {
         await gesture(f, { kind: "select", id: a });
         await vscode.commands.executeCommand("sysml.diagram.ungroup");
         await waitFor(() => groups() === undefined, 10000, "Ungroup removes it");
-        assert.deepStrictEqual([node(f, a).x, node(f, a).y], [JSON.parse(grouped).nodes.find((n: { id: string }) => n.id === a).x, node(f, b).y], "and moves nothing");
+        const was = (JSON.parse(grouped) as DiagramDoc).nodes.find((n) => n.id === a)!;
+        assert.deepStrictEqual([node(f, a).x, node(f, a).y], [was.x, was.y], "and moves nothing");
       } finally {
         api.diagram.setUi(undefined);
       }
