@@ -70,6 +70,15 @@ package ReqProjectServers {
                 @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Project of a call: Active editor"; }
             }
         }
+        requirement <'PSV-23'> ProjectNamedWithOneModel {
+            doc /* While all folders share one model, a write call that names a `project` SHALL be refused with no change when it would change a file of another project or when no single open project has that name. */
+            @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Project named with one model"; }
+            @Status { value = "implemented"; }
+            requirement <'PSV-23.1'> SettingOff {
+                doc /* WHEN `sysml.project.separateModels` is off, both projects declare `Core`, and an agent creates an element in `Core` with the project whose `Core` is not the one found THEN the call is refused and neither project changes */
+                @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Project named with one model: Setting off"; }
+            }
+        }
         requirement <'PSV-07'> CallsThatList {
             doc /* A tool call that lists files, diagrams, elements or problems and names no project SHALL answer for every project, each result with its project. */
             @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Calls that list"; }
@@ -158,6 +167,49 @@ package ReqProjectServers {
                 @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Rename across open projects: Dependent cannot follow"; }
             }
         }
+        requirement <'PSV-24'> FindAndReplaceAcrossOpenProjects {
+            doc /* A Find and Replace that changes names SHALL update the references, diagrams and diagram lists of every open project that depends on the changed project, for all names in one step, in one edit that one undo reverses. A replacement in documentation text SHALL change nothing in dependents. */
+            @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Find and Replace across open projects"; }
+            @Status { value = "implemented"; }
+            requirement <'PSV-24.1'> SeveralNamesInOneReference {
+                doc /* WHEN a replacement renames `Motor` and its part `motorShaft` in B, and project A writes `Lib::Motor::motorShaft` THEN the preview names A with its reference count, A's text and diagrams use both new names, nothing becomes unresolved, and one undo restores both projects */
+                @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Find and Replace across open projects: Several names in one reference"; }
+            }
+            requirement <'PSV-24.2'> DependentWithUnsavedText {
+                doc /* WHEN a file of A has unsaved text and refers to a replaced name of B THEN the reference is updated in the editor's text and the unsaved text is kept */
+                @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Find and Replace across open projects: Dependent with unsaved text"; }
+            }
+            requirement <'PSV-24.3'> DependentThatCannotFollow {
+                doc /* WHEN a new name would make a name in A resolve to another element THEN the preview says that A blocks it, and applying it is refused with A's name and no change */
+                @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Find and Replace across open projects: Dependent that cannot follow"; }
+            }
+            requirement <'PSV-24.4'> DocumentationOnly {
+                doc /* WHEN the replaced text occurs only in documentation of B THEN no file of A changes and no project A is reported */
+                @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Find and Replace across open projects: Documentation only"; }
+            }
+        }
+        requirement <'PSV-25'> EqualNamesInAProjectAndItsDependency {
+            doc /* Where a project and its dependency both declare a qualified name, an operation in the project SHALL act on the project's own element, and an edit of the dependency's element SHALL leave the project's own element, its references and its diagram nodes unchanged. The editor SHALL show a problem on the project's package and on a diagram that lists the dependency's file and shows the project's element of such a name. */
+            @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Equal names in a project and its dependency"; }
+            @Status { value = "implemented"; }
+            requirement <'PSV-25.1'> RenameInTheDependency {
+                doc /* WHEN `Core::Frame` of B is renamed while A, which depends on B, has its own `Core::Frame` on a diagram THEN A's text and the node on its diagram are unchanged */
+                @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Equal names in a project and its dependency: Rename in the dependency"; }
+            }
+            requirement <'PSV-25.2'> AddTheDependencySElementToADiagram {
+                doc /* WHEN a user adds B's `Core::Frame` to a diagram of A by drag, command or Display Related Elements THEN it is not added, and the message names both files */
+                @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Equal names in a project and its dependency: Add the dependency's element to a diagram"; }
+            }
+        }
+        requirement <'PSV-26'> DependencyFilesInADiagram {
+            doc /* A diagram SHALL name a file of another project in `sources` as the name in that project's manifest followed by the path inside the project, in the editor and on the command line alike, and never by a path of the machine. Diagrams with older entries SHALL still open. */
+            @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Dependency files in a diagram"; }
+            @Status { value = "implemented"; }
+            requirement <'PSV-26.1'> FolderWithAnotherName {
+                doc /* WHEN project `lib` lies in a folder named `lib-checkout` and its element is added to a diagram of A THEN `sources` contains `lib/model.sysml` */
+                @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Dependency files in a diagram: Folder with another name"; }
+            }
+        }
         requirement <'PSV-15'> DeleteAcrossOpenProjects {
             doc /* Deleting an element SHALL list its uses in every open project that depends on its project, with the project of each, before the user confirms and in the result. */
             @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Delete across open projects"; }
@@ -168,7 +220,7 @@ package ReqProjectServers {
             }
         }
         requirement <'PSV-16'> DependentsThatAreNotOpen {
-            doc /* The result of a rename or delete SHALL name each project inside the workspace folders that is not loaded and depends on the changed project, as not updated. */
+            doc /* The result of a rename, a delete or a Find and Replace of names SHALL name each project inside the workspace folders that is not loaded and depends on the changed project, as not updated. */
             @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Dependents that are not open"; }
             @Status { value = "implemented"; }
             requirement <'PSV-16.1'> ProjectBelowAnotherProject {
@@ -184,6 +236,10 @@ package ReqProjectServers {
                 doc /* WHEN a user drags an element from one project to a package of another THEN the move is refused and nothing changes */
                 @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Other edits stay in one project: Move between projects"; }
             }
+            requirement <'PSV-17.2'> MoveThatBreaksAReferenceElsewhere {
+                doc /* WHEN a user drags an element of B to another package of B and project A refers to it once by its qualified name THEN the element is moved, no file of A changes, and the message says that one use in A no longer resolves */
+                @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Other edits stay in one project: Move that breaks a reference elsewhere"; }
+            }
         }
         requirement <'PSV-18'> UndoWithSeveralProjects {
             doc /* Undo of a model edit SHALL restore the files of that edit, whichever project was edited since. */
@@ -195,20 +251,33 @@ package ReqProjectServers {
             }
         }
         requirement <'PSV-19'> AddingAndRemovingFolders {
-            doc /* Adding or removing a workspace folder SHALL add or remove its project without a restart of the server and without a change to other projects. */
+            doc /* While several projects are open before and after the change, adding or removing a workspace folder SHALL add or remove its project without a restart of the server and without a change to other projects. */
             @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Adding and removing folders"; }
-            @Status { value = "implemented with deviation"; reason = "Without a restart among several projects; going from one project to several, or back, makes the editor ask for a reload of the window (src/client/index.ts reloadIfChanged), and a created sysml.toml does not start that check."; }
+            @Status { value = "implemented"; }
             requirement <'PSV-19.1'> RemoveAFolder {
                 doc /* WHEN a workspace folder is removed THEN its problems disappear, its element IDs are saved, and other projects are unchanged */
                 @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Adding and removing folders: Remove a folder"; }
             }
         }
+        requirement <'PSV-27'> FromOneProjectToSeveralAndBack {
+            doc /* When a workspace folder, a `sysml.toml` or a setting changes a window from one project to several, or back, the editor SHALL ask once to reload the window, and SHALL keep the model layout it started with until then. It SHALL NOT ask at start. */
+            @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "From one project to several and back"; }
+            @Status { value = "implemented"; }
+            requirement <'PSV-27.1'> SecondManifest {
+                doc /* WHEN a window has one project and a `sysml.toml` is created that makes a second one THEN a message asks to reload the window, once, and after the reload each project has its own model */
+                @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "From one project to several and back: Second manifest"; }
+            }
+            requirement <'PSV-27.2'> ManifestDeleted {
+                doc /* WHEN one of two manifests is deleted THEN a message asks to reload the window */
+                @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "From one project to several and back: Manifest deleted"; }
+            }
+        }
         requirement <'PSV-20'> ManifestsCreatedAndDeleted {
-            doc /* Creating or deleting a `sysml.toml` SHALL move the files below it to the project they now belong to, keeping their element IDs and open buffers. */
+            doc /* While several projects are open before and after the change, creating or deleting a `sysml.toml` SHALL move the files below it to the project they now belong to without a restart, keeping their element IDs and open buffers. */
             @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Manifests created and deleted"; }
-            @Status { value = "implemented with deviation"; reason = "Files move to the project they now belong to with IDs and buffers kept; when the number of projects changes between one and several, the editor asks to reload the window (src/client/index.ts reloadIfChanged)."; }
+            @Status { value = "implemented"; }
             requirement <'PSV-20.1'> NewManifest {
-                doc /* WHEN a `sysml.toml` is created in a subfolder of a workspace folder that has no manifest THEN the files below it form a project of their own and their element IDs are unchanged */
+                doc /* WHEN a window has several projects and a `sysml.toml` is created in a subfolder of a workspace folder that has no manifest THEN the files below it form a project of their own and their element IDs are unchanged */
                 @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Manifests created and deleted: New manifest"; }
             }
         }
@@ -240,6 +309,8 @@ package ReqProjectServers {
     satisfy ProjectServersCapability::DiagramsOfAProject by RustCoreStructure::DiagramFile;
     satisfy ProjectServersCapability::ProjectOfACall by LanguageServerStructure::ProjectState;
     satisfy ProjectServersCapability::ProjectOfACall by ExtensionHostStructure::ServerLink;
+    satisfy ProjectServersCapability::ProjectNamedWithOneModel by LanguageServerStructure::ProjectState;
+    satisfy ProjectServersCapability::ProjectNamedWithOneModel by ExtensionHostStructure::ServerLink;
     satisfy ProjectServersCapability::CallsThatList by LanguageServerStructure::ProjectState;
     satisfy ProjectServersCapability::CommandLineInAnOpenWorkspace by CliStructure::HeadlessAccess;
     satisfy ProjectServersCapability::IDFilePerProject by RustCoreStructure::ElementIds;
@@ -251,6 +322,14 @@ package ReqProjectServers {
     satisfy ProjectServersCapability::EditingAnOpenDependency by LanguageServerStructure::PlanService;
     satisfy ProjectServersCapability::RenameAcrossOpenProjects by LanguageServerStructure::FollowService;
     satisfy ProjectServersCapability::RenameAcrossOpenProjects by RustCoreEditStructure::RenameMove;
+    satisfy ProjectServersCapability::FindAndReplaceAcrossOpenProjects by LanguageServerStructure::FollowService;
+    satisfy ProjectServersCapability::FindAndReplaceAcrossOpenProjects by RustCoreEditStructure::RenameMove;
+    satisfy ProjectServersCapability::FindAndReplaceAcrossOpenProjects by ExtensionHostStructure::ModelEditHost;
+    satisfy ProjectServersCapability::EqualNamesInAProjectAndItsDependency by ExtensionHostDiagramStructure::DiagramState;
+    satisfy ProjectServersCapability::EqualNamesInAProjectAndItsDependency by ExtensionHostDiagramStructure::DiagramLint;
+    satisfy ProjectServersCapability::EqualNamesInAProjectAndItsDependency by RustCoreStructure::CheckReport;
+    satisfy ProjectServersCapability::DependencyFilesInADiagram by ExtensionHostDiagramStructure::DiagramState;
+    satisfy ProjectServersCapability::DependencyFilesInADiagram by RustCoreEditStructure::DiagramSync;
     satisfy ProjectServersCapability::DeleteAcrossOpenProjects by LanguageServerStructure::FollowService;
     satisfy ProjectServersCapability::DeleteAcrossOpenProjects by RustCoreEditStructure::RenameMove;
     satisfy ProjectServersCapability::DeleteAcrossOpenProjects by ExtensionHostStructure::ModelEditHost;
@@ -261,14 +340,15 @@ package ReqProjectServers {
     satisfy ProjectServersCapability::UndoWithSeveralProjects by ExtensionHostStructure::ModelEditHost;
     satisfy ProjectServersCapability::AddingAndRemovingFolders by ExtensionHostStructure::ServerLink;
     satisfy ProjectServersCapability::AddingAndRemovingFolders by LanguageServerStructure::ProjectState;
+    satisfy ProjectServersCapability::FromOneProjectToSeveralAndBack by ExtensionHostStructure::ServerLink;
     satisfy ProjectServersCapability::ManifestsCreatedAndDeleted by LanguageServerStructure::ProjectState;
     satisfy ProjectServersCapability::ManifestsCreatedAndDeleted by ExtensionHostStructure::ServerLink;
     satisfy ProjectServersCapability::ModelViewWithSeveralProjects by ExtensionHostStructure::ModelTreeView;
     satisfy ProjectServersCapability::OneProjectUnchanged by LanguageServerStructure::ProjectState;
-    // derived from 18 of 22 requirements (leaves of LanguageServer satisfy them); not a judgement of its own
+    // derived from 20 of 27 requirements (leaves of LanguageServer satisfy them); not a judgement of its own
     satisfy ProjectServersCapability by LanguageServerStructure::LanguageServer;
-    // derived from 7 of 22 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
+    // derived from 12 of 27 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
     satisfy ProjectServersCapability by ExtensionHostStructure::ExtensionHost;
-    // derived from 7 of 22 requirements (leaves of RustCore satisfy them); not a judgement of its own
+    // derived from 10 of 27 requirements (leaves of RustCore satisfy them); not a judgement of its own
     satisfy ProjectServersCapability by RustCoreStructure::RustCore;
 }

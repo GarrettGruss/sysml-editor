@@ -389,6 +389,32 @@ package ReqDiagramEditor {
                 @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Canvas focus indicator: Click the canvas"; }
             }
         }
+        requirement <'DED-118'> LessDetailWhenZoomedOut {
+            doc /* Below the zoom at which names would be smaller than about 7 px on screen (TBR), a diagram SHALL hide compartments, documentation and line and pin labels, and SHALL draw the names larger inside the same boxes. This SHALL change neither the file, nor the layout, nor exported images. The View menu and the setting `sysml.diagram.zoomDetail` SHALL switch it off. */
+            @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Less detail when zoomed out"; }
+            @Status { value = "implemented"; }
+            requirement <'DED-118.1'> SeeTheWholeOfALargeDiagram {
+                doc /* WHEN the user fits a diagram of 30 parts into the window and the names would be smaller than 7 px THEN the boxes show enlarged names without compartments, and a name that is cut shows in full in its tooltip */
+                @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Less detail when zoomed out: See the whole of a large diagram"; }
+            }
+            requirement <'DED-118.2'> SaveWhileZoomedOut {
+                doc /* WHEN the user saves the diagram in that state THEN the file is the same as when saved at full zoom */
+                @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Less detail when zoomed out: Save while zoomed out"; }
+            }
+        }
+        requirement <'DED-119'> FocusOnTheSelectedElement {
+            doc /* With "Focus on Selected Element" switched on in the View menu, the selected elements, their lines and the elements at the other ends SHALL stay as drawn, with their owners up to the frame, and all others SHALL be dimmed. In the high contrast themes nothing SHALL be dimmed and what stays SHALL get a thicker outline. This SHALL be view state that is not saved in the file. */
+            @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Focus on the selected element"; }
+            @Status { value = "implemented"; }
+            requirement <'DED-119.1'> FollowTheLinesOfOnePart {
+                doc /* WHEN focus is on and the user selects a part with two connections THEN the part, both lines and both connected parts stay as drawn and the rest is dimmed */
+                @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Focus on the selected element: Follow the lines of one part"; }
+            }
+            requirement <'DED-119.2'> NothingSelected {
+                doc /* WHEN focus is on and nothing is selected THEN nothing is dimmed */
+                @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Focus on the selected element: Nothing selected"; }
+            }
+        }
         requirement <'DED-34'> WheelZoomSpeed {
             doc /* The wheel zoom per step SHALL be 1.5 times the earlier exponent, symmetric for zoom in and out. Toolbar zoom steps and panning speed SHALL not change. */
             @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Wheel zoom speed"; }
@@ -1478,6 +1504,10 @@ package ReqDiagramEditor {
     satisfy DiagramEditorCapability::FitOnFirstOpen by DiagramWebviewStructure::Renderer;
     satisfy DiagramEditorCapability::CanvasFocusIndicator by DiagramWebviewStructure::PageEntry;
     satisfy DiagramEditorCapability::CanvasFocusIndicator by RequirementsWebviewStructure::RequirementsPage;
+    satisfy DiagramEditorCapability::LessDetailWhenZoomedOut by DiagramWebviewStructure::Renderer;
+    satisfy DiagramEditorCapability::LessDetailWhenZoomedOut by ExtensionHostDiagramStructure::DiagramCommands;
+    satisfy DiagramEditorCapability::FocusOnTheSelectedElement by DiagramWebviewStructure::Renderer;
+    satisfy DiagramEditorCapability::FocusOnTheSelectedElement by ExtensionHostDiagramStructure::DiagramCommands;
     satisfy DiagramEditorCapability::WheelZoomSpeed by DiagramWebviewStructure::Renderer;
     satisfy DiagramEditorCapability::ArrowKeysPan by DiagramWebviewStructure::Renderer;
     satisfy DiagramEditorCapability::ArrowKeysPan by DiagramWebviewStructure::Keyboard;
@@ -1618,12 +1648,12 @@ package ReqDiagramEditor {
     satisfy DiagramEditorCapability::SequenceViewQuickHandles by DiagramWebviewStructure::Renderer;
     satisfy DiagramEditorCapability::SequenceViewQuickHandles by DiagramWebviewStructure::AutoLayout;
     satisfy DiagramEditorCapability::SequenceViewQuickHandles by RustCoreEditStructure::BehaviourEdits;
-    // derived from 79 of 117 requirements (leaves of DiagramWebview satisfy them); not a judgement of its own
+    // derived from 81 of 119 requirements (leaves of DiagramWebview satisfy them); not a judgement of its own
     satisfy DiagramEditorCapability by DiagramWebviewStructure::DiagramWebview;
-    // derived from 58 of 117 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
+    // derived from 60 of 119 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
     satisfy DiagramEditorCapability by ExtensionHostStructure::ExtensionHost;
-    // derived from 21 of 117 requirements (leaves of RustCore satisfy them); not a judgement of its own
+    // derived from 21 of 119 requirements (leaves of RustCore satisfy them); not a judgement of its own
     satisfy DiagramEditorCapability by RustCoreStructure::RustCore;
-    // derived from 3 of 117 requirements (leaves of McpServer satisfy them); not a judgement of its own
+    // derived from 3 of 119 requirements (leaves of McpServer satisfy them); not a judgement of its own
     satisfy DiagramEditorCapability by McpServerStructure::McpServer;
 }

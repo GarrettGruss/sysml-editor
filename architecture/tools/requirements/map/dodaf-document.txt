@@ -1,10 +1,10 @@
-L DDC-01 | DodafGenerate | src/dodaf/commands.ts | registerDodafCommands | SysML: Generate DoDAF Document command
-L DDC-01 | DodafTools | crates/sysml-core/src/tools/dodaf_gen.rs | ViewPlan | sysml_dodaf_generate: views, format, plan, output folder
-L DDC-02 | DodafTools | crates/sysml-core/src/tools/dodaf_gen.rs | IMAGE_NOTICE | diagram documents created on demand and reused; skipped views when no image
-L DDC-02 | DodafGenerate | src/dodaf/generate.ts | IMAGE_EXTENSIONS | creates or reuses diagrams, requests images, writes tables
-L DDC-03 | DodafGenerate | src/dodaf/generate.ts | Refresh | refresh recreates plans; a diagram open with unsaved changes is kept as a gap
-L DDC-04 | DodafGenerate | src/dodaf/workspace-files.ts | write | writes only .sysmld and the output folder
-L DDC-04 | DodafTools | crates/sysml-core/src/tools/dodaf.rs | LIBRARY | addLibrary copies DoDAF.sysml only
-L DDC-05 | SkillsInstall | crates/sysml-cli/src/skills_cmd.rs | SKILLS | installs the sysml-dodaf skill (its text, src/skills, is infrastructure)
-L DDC-03 | DodafTools | crates/sysml-core/src/tools/dodaf_gen.rs | refreshed | refresh in the Rust generator
-L DDC-05 | AgentGuides | src/skills/sysml-dodaf/SKILL.md | plan | the sysml-dodaf skill
+L DDC-01 | DodafGenerate | src/dodaf/commands.ts | registerDodafCommands | SysML: Generate DoDAF Document command @@ Generate a document
+L DDC-01 | DodafTools | crates/sysml-core/src/tools/dodaf_gen.rs | ViewPlan | sysml_dodaf_generate: views, format, plan, output folder @@ Generate a document
+L DDC-02 | DodafTools | crates/sysml-core/src/tools/dodaf_gen.rs | IMAGE_NOTICE | diagram documents created on demand and reused; skipped views when no image @@ Diagrams are created on demand
+L DDC-02 | DodafGenerate | src/dodaf/generate.ts | IMAGE_EXTENSIONS | creates or reuses diagrams, requests images, writes tables @@ Diagrams are created on demand
+L DDC-03 | DodafGenerate | src/dodaf/generate.ts | Refresh | refresh recreates plans; a diagram open with unsaved changes is kept as a gap @@ Refresh of existing diagrams
+L DDC-04 | DodafGenerate | src/dodaf/workspace-files.ts | write | writes only .sysmld and the output folder @@ Never writes the model
+L DDC-04 | DodafTools | crates/sysml-core/src/tools/dodaf.rs | LIBRARY | addLibrary copies DoDAF.sysml only @@ Never writes the model
+L DDC-05 | SkillsInstall | crates/sysml-cli/src/skills_cmd.rs | SKILLS | installs the sysml-dodaf skill (its text, src/skills, is infrastructure) @@ Agent skill
+L DDC-03 | DodafTools | crates/sysml-core/src/tools/dodaf_gen.rs | refreshed | refresh in the Rust generator @@ Refresh of existing diagrams
+L DDC-05 | AgentGuides | src/skills/sysml-dodaf/SKILL.md | plan | the sysml-dodaf skill @@ Agent skill

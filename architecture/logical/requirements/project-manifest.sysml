@@ -132,6 +132,15 @@ package ReqProjectManifest {
                 @SpecRef { spec = "openspec/specs/project-manifest/spec.md"; title = "Project selection in the CLI: Override"; }
             }
         }
+        requirement <'PMF-15'> FilesNamedOnTheCommandLine {
+            doc /* When no project applies to the current directory, a file named for `check`, `validate`, `fmt` or `diagram check` SHALL be handled in its own project, the one with the nearest `sysml.toml` above the file. Files of several projects SHALL be grouped, with one summary each. A file that cannot be handled SHALL be refused with a message that names its project and `--project`. */
+            @SpecRef { spec = "openspec/specs/project-manifest/spec.md"; title = "Files named on the command line"; }
+            @Status { value = "implemented"; }
+            requirement <'PMF-15.1'> ProjectInASubfolder {
+                doc /* WHEN `sysml fmt arch/logical/a.sysml` runs in the root of a repository whose project is `arch/` THEN the file is formatted with the settings of `arch/sysml.toml` */
+                @SpecRef { spec = "openspec/specs/project-manifest/spec.md"; title = "Files named on the command line: Project in a subfolder"; }
+            }
+        }
         requirement <'PMF-11'> EditorProjectSupport {
             doc /* The editor SHALL offer "SysML: Initialise Project…", running the same logic as `sysml init`. Changes to `sysml.toml` or `sysml.lock` SHALL reload the language server's project scope without reloading the window. */
             @SpecRef { spec = "openspec/specs/project-manifest/spec.md"; title = "Editor project support"; }
@@ -194,6 +203,8 @@ package ReqProjectManifest {
     satisfy ProjectManifestCapability::DependencyTreeAndProjectCheck by CliStructure::ManifestCommands;
     satisfy ProjectManifestCapability::ProjectSelectionInTheCLI by CliStructure::Dispatch;
     satisfy ProjectManifestCapability::ProjectSelectionInTheCLI by CliStructure::ManifestCommands;
+    satisfy ProjectManifestCapability::FilesNamedOnTheCommandLine by CliStructure::Dispatch;
+    satisfy ProjectManifestCapability::FilesNamedOnTheCommandLine by CliStructure::CheckAndFormat;
     satisfy ProjectManifestCapability::EditorProjectSupport by ExtensionHostStructure::ServerLink;
     satisfy ProjectManifestCapability::EditorProjectSupport by ExtensionHostStructure::Activation;
     satisfy ProjectManifestCapability::StableIdsAndDiagramsInAProject by RustCoreStructure::ElementIds;
@@ -202,8 +213,8 @@ package ReqProjectManifest {
     satisfy ProjectManifestCapability::KerMLProjectInterchangeExport by CliStructure::ManifestCommands;
     satisfy ProjectManifestCapability::KerMLProjectInterchangeImport by RustCoreStructure::Kpar;
     satisfy ProjectManifestCapability::KerMLProjectInterchangeImport by CliStructure::ManifestCommands;
-    // derived from 9 of 14 requirements (leaves of Cli satisfy them); not a judgement of its own
+    // derived from 10 of 15 requirements (leaves of Cli satisfy them); not a judgement of its own
     satisfy ProjectManifestCapability by CliStructure::Cli;
-    // derived from 9 of 14 requirements (leaves of RustCore satisfy them); not a judgement of its own
+    // derived from 9 of 15 requirements (leaves of RustCore satisfy them); not a judgement of its own
     satisfy ProjectManifestCapability by RustCoreStructure::RustCore;
 }

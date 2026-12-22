@@ -1,5 +1,5 @@
-L MDP-01 | PreviewPlugin | src/markdown/plugin.ts | LinkedDiagram | markdown-it plugin keeps the link and adds a placeholder
-L MDP-01 | PreviewResolve | src/markdown/resolve.ts | resolveLinkedDiagram | reads the diagram file and resolves it against the model
-L MDP-01 | PreviewScript | src/webview/markdown/preview.ts | drawOne | draws the placeholder read-only
-L MDP-02 | PreviewScript | src/webview/markdown/preview.ts | report | inline message under the link
-L MDP-02 | PreviewResolve | src/markdown/resolve.ts | resolveLinkedDiagram | missing file, parse failure and model error reported
+L MDP-01 | PreviewPlugin | src/markdown/plugin.ts | LinkedDiagram | markdown-it plugin keeps the link and adds a placeholder @@ Linked diagrams in the Markdown preview
+L MDP-01 | PreviewResolve | src/markdown/resolve.ts | resolveLinkedDiagram | reads the diagram file and resolves it against the model @@ Linked diagrams in the Markdown preview
+L MDP-01 | PreviewScript | src/webview/markdown/preview.ts | drawOne | draws the placeholder read-only @@ Linked diagrams in the Markdown preview
+L MDP-02 | PreviewScript | src/webview/markdown/preview.ts | report | inline message under the link @@ Preview errors are inline
+L MDP-02 | PreviewResolve | src/markdown/resolve.ts | resolveLinkedDiagram | missing file, parse failure and model error reported @@ Preview errors are inline

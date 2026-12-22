@@ -18,12 +18,10 @@ def blocks(path):
             sc.append((h.strip(),w(' '.join(lines))))
         res.append((head.strip(),stmt,sc))
     return res
-exp={}   # id -> (text, kind)
+spec={}   # capability -> (purpose, {requirement title: (statement, {scenario title: text})})
 def add(cap,reqs,purpose):
-    p=PRE[cap]; exp[p]=w(purpose)
-    for n,(h,s,sc) in enumerate(reqs,1):
-        exp[f'{p}-{n:02d}']=s
-        for k,(sh,st) in enumerate(sc,1): exp[f'{p}-{n:02d}.{k}']=st
+    spec[cap]=(w(purpose),{h:(st,{sh:sx for sh,sx in sc}) for h,st,sc in reqs})
+    if len({h for h,_,_ in reqs})!=len(reqs): print('DUPLICATE requirement title in',cap)
 for cap in PRE:
     if cap=='diagram-layout': continue
     path=f'{W}/openspec/specs/{cap}/spec.md'
@@ -37,6 +35,35 @@ for cap in PRE:
         reqs+= [x for x in d if x[0]!='Quick-connect handles']
     add(cap,reqs,pur)
 add('diagram-layout',blocks(f'{W}/openspec/changes/add-layout-groups/specs/diagram-layout/spec.md'),'The goal is 80% less agent effort on layout. The capability covers automatic layout, groups, answers, diagram list, size limit, node size, benchmark.')
+HERE=os.path.dirname(os.path.abspath(__file__))
+arc=[l.split(' | ',1) for l in open(HERE+'/arc.txt').read().split('\n') if l.strip()]
+spec['architecture-constraints']=('The constraints that CLAUDE.md puts on the architecture and the way of working of the SysML Editor.',{t:(w(x),{}) for t,x in arc})
+PRE['architecture-constraints']='ARC'
+# the table of numbers: the only source of the IDs
+table=[l.rstrip('\n').split('\t') for l in open(HERE+'/ids.tsv') if l.strip() and not l.startswith('#')]
+table=[(r+['',''])[:4] for r in table]
+tid={r[0]:r for r in table}
+exp={}; extitle={}; bad=0
+for p in PRE.values(): pass
+for cap,(pur,reqs) in spec.items():
+    exp[PRE[cap]]=pur; extitle[PRE[cap]]={'diagram-layout':'Why and New Capabilities','architecture-constraints':'Architecture constraints'}.get(cap,'Purpose')
+for rid,cap,title,state in table:
+    if state=='retired': continue
+    if cap not in spec: print('TABLE row of unknown capability',rid,cap);bad+=1;continue
+    rt,_,st=title.partition(' :: ')
+    if rt not in spec[cap][1]:
+        print(f'TABLE {rid} "{rt}" is no longer in the spec of {cap}');bad+=1;continue
+    if '.' in rid:
+        if st not in spec[cap][1][rt][1]: print(f'TABLE {rid} scenario "{st}" is no longer in the spec');bad+=1;continue
+        exp[rid]=spec[cap][1][rt][1][st]; extitle[rid]=f'{rt}: {st}'
+    else:
+        exp[rid]=spec[cap][1][rt][0]; extitle[rid]=rt
+known={(r[1],r[2]) for r in table}
+for cap,(pur,reqs) in spec.items():
+    for rt,(stt,scs) in reqs.items():
+        if (cap,rt) not in known: print(f'SPEC requirement "{rt}" of {cap} has no number in ids.tsv');bad+=1
+        for sct in scs:
+            if (cap,f'{rt} :: {sct}') not in known: print(f'SPEC scenario "{rt} :: {sct}" of {cap} has no number in ids.tsv');bad+=1
 r=subprocess.run(['sysml','model','documents','--project',W+'/architecture','--format','json'],capture_output=True,text=True)
 docs=json.loads(r.stdout)['data']['documents']
 got={};dup=[]
@@ -47,21 +74,36 @@ for d in docs:
             sid=e['shortName']
             if sid in got: dup.append(sid)
             got[sid]=(e['documentation'] or '')
+# the title behind each ID in the model (the SpecRef of the requirement), read from the text of the files
+mtitle={}
+for f in glob.glob(W+'/architecture/logical/requirements/*.sysml'):
+    for m in re.finditer(r"requirement <'([A-Z]+(?:-\d+(?:\.\d+)?)?)'> \w+ \{(?:\s*//[^\n]*)*\s*doc /\*.*?\*/\s*@SpecRef \{ spec = \"[^\"]+\"; title = \"((?:[^\"\\]|\\.)*)\"",open(f).read(),re.S):
+        mtitle[m.group(1)]=m.group(2).replace('\\"','"').replace('\\\\','\\')
 WORDED={'DED-43','RQE-13','RQE-13.1'}
 def want(k):
     t=exp[k]
     if k in WORDED: return t.replace('`*\\/`','`star-backslash-slash`').replace('`*/`','`star-slash`')
     return t.replace('*/','*\\/')
-bad=0
-for k in sorted(set(exp)|{g for g in got if not g.startswith('ARC')}):
+for k in sorted(set(exp)|set(got)):
     if k not in got: print('MISSING in model',k);bad+=1
     elif k not in exp: print('EXTRA in model',k);bad+=1
     elif w(got[k])!=want(k): print('TEXT DIFFERS',k,'\n  src:',exp[k][:200],'\n  mod:',got[k][:200]);bad+=1
+    elif mtitle.get(k)!=extitle[k]: print(f'TITLE behind {k} in the model is "{mtitle.get(k)}", in the table and spec "{extitle[k]}"');bad+=1
 for k in dup: print('DUPLICATE id',k);bad+=1
-nreq=sum(1 for k in exp if re.fullmatch(r'[A-Z]+-\d+',k)); nsc=sum(1 for k in exp if '.' in k); ncap=sum(1 for k in exp if '-' not in k)
+# every line of the map says which requirement it is about, and that is the one in the table
+mapbad=0
+for f in glob.glob(HERE+'/map/*.txt'):
+    for n,ln in enumerate(open(f).read().split('\n'),1):
+        m=re.match(r'^([LSC]) ([A-Z]+-\d+) \|',ln)
+        if not m: continue
+        if ' @@ ' not in ln: print(f'MAP {os.path.basename(f)}:{n} has no title: {ln[:60]}');mapbad+=1;continue
+        t=ln.rsplit(' @@ ',1)[1].strip()
+        if t!=tid.get(m.group(2),[0,0,None])[2]: print(f'MAP {os.path.basename(f)}:{n} {m.group(2)} is "{tid.get(m.group(2),[0,0,None])[2]}" in ids.tsv, the line says "{t}"');mapbad+=1
+bad+=mapbad
+nreq=sum(1 for k in exp if re.fullmatch(r'[A-Z]+-\d+',k) and not k.startswith('ARC')); nsc=sum(1 for k in exp if '.' in k); ncap=sum(1 for k in exp if '-' not in k and k!='ARC')
 got={k:x for k,x in got.items() if not k.startswith('ARC')}
 mreq=sum(1 for k in got if re.fullmatch(r'[A-Z]+-\d+',k)); msc=sum(1 for k in got if '.' in k); mcap=sum(1 for k in got if '-' not in k)
-print(f'source: {ncap} capabilities, {nreq} requirements, {nsc} scenarios; model: {mcap}, {mreq}, {msc}; problems: {bad}')
+print(f'source: {ncap} capabilities, {nreq} requirements, {nsc} scenarios; model: {mcap}, {mreq}, {msc}; map lines with a wrong title: {mapbad}; problems: {bad}')
 
 # the derived lines (capability by subsystem) must agree with the leaf links
 import os

@@ -1,37 +1,37 @@
-L WVW-01 | ViewerPage | src/webview/viewer/main.ts | Drawing | read-only page, no editing and no language server
-L WVW-02 | ViewerPage | src/webview/viewer/main.ts | draw | draws with the diagram page's layout and drawing code, as the preview does
-L WVW-03 | ViewerPage | src/webview/viewer/view.ts | MIN_ZOOM | pan, zoom and fit by pointer, touch and keyboard
-L WVW-04 | ViewerPage | src/webview/viewer/details.ts | detailRows | details of a selected node or line
-L WVW-04 | ViewerPage | src/webview/viewer/select.ts | node | selection of a node or line
-L WVW-05 | ViewerPage | src/webview/viewer/main.ts | findNext | find by part of a label (findMatches)
-L WVW-06 | GalleryBuild | scripts/viewer-data.ts | stableJson | stableJson: same bytes for the same data, static files
-L WVW-07 | ViewerData | src/webview/viewer/router.ts | parseHash | parseHash and formatHash addresses of diagram and item
-L WVW-08 | ViewerData | src/webview/viewer/router.ts | HistoryLike | history step per diagram, replace for selection
-L WVW-09 | ViewerData | src/webview/viewer/router.ts | resolveTarget | MISMATCH message and resolveTarget
-L WVW-10 | ViewerData | src/webview/viewer/levels.ts | markedNodes | markedNodes, insideChoices, origin of Go Up
-L WVW-10 | ViewerPage | src/webview/viewer/main.ts | openInside | Enter opens the diagram inside, Shift+Enter goes up
-L WVW-11 | ViewerData | src/webview/viewer/levels.ts | pathOf | pathOf: owners of the root with their diagrams
-L WVW-12 | ViewerData | src/webview/viewer/levels.ts | insideChoices | insideChoices lists the diagrams of an element with their kind
-L WVW-13 | ViewerPage | src/webview/viewer/outline.ts | renderOutline | nested text list that follows the selection
-L WVW-14 | ViewerPage | src/webview/viewer/viewer-vars.css | forced-colors | light, dark and forced colours
-L WVW-15 | ViewerPage | src/webview/viewer/viewer.css | min-width: 44px | controls of at least 44 by 44 px
-L WVW-16 | ViewerPage | src/webview/viewer/main.ts | fail | writeTheme works when storage access fails
-L WVW-17 | GalleryBuild | scripts/gallery-viewer.ts | buildViewer | the viewer is built into the folder of its release
-L WVW-17 | Workflows | .github/workflows/release.yml | gallery | gallery job publishes releases side by side
-L WVW-18 | GalleryBuild | scripts/gallery-build.ts | page | pages of a release without viewer data are unchanged
-L WVW-19 | GalleryBuild | scripts/gallery-viewer.ts | buildViewer | single minified bundle kept under the limit
-L WVW-20 | ViewerPage | src/webview/viewer/index.html | Content-Security-Policy | Content-Security-Policy forbids eval and other origins
-L WVW-01 | GalleryBuild | scripts/gallery-viewer.ts | buildViewer | the page built for the browser
-L WVW-02 | PreviewScript | src/webview/markdown/preview.ts | drawOne | the same drawing pipeline as the preview
-L WVW-03 | Renderer | src/webview/diagram/view-input.ts | arrowPan | pan and zoom input shared with the viewer
-L WVW-04 | GalleryBuild | scripts/viewer-data.ts | details | the details data per diagram
-L WVW-05 | Keyboard | src/webview/diagram/find.ts | findMatches | the matching shared with the viewer
-L WVW-07 | ViewerPage | src/webview/viewer/main.ts | resolveTarget | opens the address with the item selected
-L WVW-08 | ViewerPage | src/webview/viewer/main.ts | pushLevel | history steps
-L WVW-09 | ViewerPage | src/webview/viewer/main.ts | MISMATCH | the message and the way to the diagrams
-L WVW-11 | ViewerPage | src/webview/viewer/main.ts | renderLevels | the path with links
-L WVW-12 | ViewerPage | src/webview/viewer/main.ts | chooser | the choice with the kind of each
-S WVW-19 | implemented
-C WVW-19 | Proved by scripts/gallery-viewer.test.ts (size of the built bundle); the build only minifies, the check is in that test, outside the model.
-L WVW-02 | AutoLayout | src/webview/diagram/auto-layout.ts | wholeLayout | the layout code that the viewer runs
-L WVW-02 | Renderer | src/webview/diagram/svg.ts | drawEdge | the drawing code that the viewer runs
+L WVW-01 | ViewerPage | src/webview/viewer/main.ts | Drawing | read-only page, no editing and no language server @@ Read-only viewer
+L WVW-02 | ViewerPage | src/webview/viewer/main.ts | draw | draws with the diagram page's layout and drawing code, as the preview does @@ Same drawing as the editor
+L WVW-03 | ViewerPage | src/webview/viewer/view.ts | MIN_ZOOM | pan, zoom and fit by pointer, touch and keyboard @@ Navigation in a diagram
+L WVW-04 | ViewerPage | src/webview/viewer/details.ts | detailRows | details of a selected node or line @@ Selection and details
+L WVW-04 | ViewerPage | src/webview/viewer/select.ts | node | selection of a node or line @@ Selection and details
+L WVW-05 | ViewerPage | src/webview/viewer/main.ts | findNext | find by part of a label (findMatches) @@ Find
+L WVW-06 | GalleryBuild | scripts/viewer-data.ts | stableJson | stableJson: same bytes for the same data, static files @@ Data prepared in advance
+L WVW-07 | ViewerData | src/webview/viewer/router.ts | parseHash | parseHash and formatHash addresses of diagram and item @@ Links
+L WVW-08 | ViewerData | src/webview/viewer/router.ts | HistoryLike | history step per diagram, replace for selection @@ Back and Forward
+L WVW-09 | ViewerData | src/webview/viewer/router.ts | resolveTarget | MISMATCH message and resolveTarget @@ Links that do not match
+L WVW-10 | ViewerData | src/webview/viewer/levels.ts | markedNodes | markedNodes, insideChoices, origin of Go Up @@ One level per view
+L WVW-10 | ViewerPage | src/webview/viewer/main.ts | openInside | Enter opens the diagram inside, Shift+Enter goes up @@ One level per view
+L WVW-11 | ViewerData | src/webview/viewer/levels.ts | pathOf | pathOf: owners of the root with their diagrams @@ Breadcrumb
+L WVW-12 | ViewerData | src/webview/viewer/levels.ts | insideChoices | insideChoices lists the diagrams of an element with their kind @@ Several diagrams or none
+L WVW-13 | ViewerPage | src/webview/viewer/outline.ts | renderOutline | nested text list that follows the selection @@ Outline as text version
+L WVW-14 | ViewerPage | src/webview/viewer/viewer-vars.css | forced-colors | light, dark and forced colours @@ Colours
+L WVW-15 | ViewerPage | src/webview/viewer/viewer.css | min-width: 44px | controls of at least 44 by 44 px @@ Touch targets
+L WVW-16 | ViewerPage | src/webview/viewer/main.ts | fail | writeTheme works when storage access fails @@ Blocked storage
+L WVW-17 | GalleryBuild | scripts/gallery-viewer.ts | buildViewer | the viewer is built into the folder of its release @@ Viewer kept with its release
+L WVW-17 | Workflows | .github/workflows/release.yml | gallery | gallery job publishes releases side by side @@ Viewer kept with its release
+L WVW-18 | GalleryBuild | scripts/gallery-build.ts | page | pages of a release without viewer data are unchanged @@ Galleries without viewer data
+L WVW-19 | GalleryBuild | scripts/gallery-viewer.ts | buildViewer | single minified bundle kept under the limit @@ Size limit
+L WVW-20 | ViewerPage | src/webview/viewer/index.html | Content-Security-Policy | Content-Security-Policy forbids eval and other origins @@ No other sites
+L WVW-01 | GalleryBuild | scripts/gallery-viewer.ts | buildViewer | the page built for the browser @@ Read-only viewer
+L WVW-02 | PreviewScript | src/webview/markdown/preview.ts | drawOne | the same drawing pipeline as the preview @@ Same drawing as the editor
+L WVW-03 | Renderer | src/webview/diagram/view-input.ts | arrowPan | pan and zoom input shared with the viewer @@ Navigation in a diagram
+L WVW-04 | GalleryBuild | scripts/viewer-data.ts | details | the details data per diagram @@ Selection and details
+L WVW-05 | Keyboard | src/webview/diagram/find.ts | findMatches | the matching shared with the viewer @@ Find
+L WVW-07 | ViewerPage | src/webview/viewer/main.ts | resolveTarget | opens the address with the item selected @@ Links
+L WVW-08 | ViewerPage | src/webview/viewer/main.ts | pushLevel | history steps @@ Back and Forward
+L WVW-09 | ViewerPage | src/webview/viewer/main.ts | MISMATCH | the message and the way to the diagrams @@ Links that do not match
+L WVW-11 | ViewerPage | src/webview/viewer/main.ts | renderLevels | the path with links @@ Breadcrumb
+L WVW-12 | ViewerPage | src/webview/viewer/main.ts | chooser | the choice with the kind of each @@ Several diagrams or none
+S WVW-19 | implemented @@ Size limit
+C WVW-19 | Proved by scripts/gallery-viewer.test.ts (size of the built bundle); the build only minifies, the check is in that test, outside the model. @@ Size limit
+L WVW-02 | AutoLayout | src/webview/diagram/auto-layout.ts | wholeLayout | the layout code that the viewer runs @@ Same drawing as the editor
+L WVW-02 | Renderer | src/webview/diagram/svg.ts | drawEdge | the drawing code that the viewer runs @@ Same drawing as the editor

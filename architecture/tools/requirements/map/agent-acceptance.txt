@@ -1,6 +1,6 @@
-S AAC-01 | out of scope | Acceptance tooling: an issue template of the repository, not shipped code.
-S AAC-02 | out of scope | Acceptance tooling: the sysml-acceptance skill runs the cases; it is a process outside the shipped product.
-S AAC-03 | out of scope | Acceptance tooling: the grader agent and its scoring; process outside the shipped product.
-S AAC-04 | out of scope | Acceptance tooling: summary statistics live in test/acceptance, which is test code.
-S AAC-05 | out of scope | Process requirement: publication and human review of an acceptance run.
-S AAC-06 | out of scope | Process requirement: acceptance runs need VS Code; no code implements this.
+S AAC-01 | out of scope | Acceptance tooling: an issue template of the repository, not shipped code. @@ Acceptance case issue
+S AAC-02 | out of scope | Acceptance tooling: the sysml-acceptance skill runs the cases; it is a process outside the shipped product. @@ Isolated serialised runs
+S AAC-03 | out of scope | Acceptance tooling: the grader agent and its scoring; process outside the shipped product. @@ Three-layer scoring
+S AAC-04 | out of scope | Acceptance tooling: summary statistics live in test/acceptance, which is test code. @@ Summary statistics
+S AAC-05 | out of scope | Process requirement: publication and human review of an acceptance run. @@ Publication and human review
+S AAC-06 | out of scope | Process requirement: acceptance runs need VS Code; no code implements this. @@ Runs require VS Code

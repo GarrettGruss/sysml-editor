@@ -76,9 +76,13 @@ def read_map(cap,keys,titles=None):
     if os.path.exists(p):
         for ln in open(p).read().split('\n'):
             if not ln.strip() or ln.startswith('#'): continue
+            title=None
+            if ' @@ ' in ln: ln,title=ln.rsplit(' @@ ',1); title=title.strip()
             a,*rest=[x.strip() for x in ln.split(' | ')]
-            k0,i0=a.split(None,1); i0=rid(i0)
+            k0,i0=a.split(None,1); raw=i0; i0=rid(i0)
             if i0 is None: continue
+            if title is None and not raw.startswith(('REQ:','ARC:')): raise SystemExit(f'{cap}.txt: line without the title of its requirement (@@ title): {ln[:70]}')
+            if title is not None and ID_TITLE.get(i0)!=title: raise SystemExit(f'{cap}.txt: {i0} is "{ID_TITLE.get(i0)}" in ids.tsv, but the line says "{title}": {ln[:70]}')
             if k0=='S': st[i0]=(rest[0],rest[1] if len(rest)>1 else '')
             elif k0=='L':
                 rest=(rest+['',''])[:4]
@@ -86,6 +90,63 @@ def read_map(cap,keys,titles=None):
             elif k0=='C': comm[i0]=rest[0]
             else: raise SystemExit('bad map line '+ln)
     return st,links,comm
+
+
+IDS=HERE+'/ids.tsv'
+def natkey(rid):
+    m=re.match(r'([A-Z]+)-(\d+)(?:\.(\d+))?$',rid)
+    return (m.group(1),int(m.group(2)),int(m.group(3) or 0))
+def load_ids():
+    """ids.tsv: ID, capability, title (scenarios: '<requirement title> :: <scenario title>'), state ('' or 'retired')."""
+    rows=[]
+    for l in open(IDS).read().split('\n'):
+        if not l.strip() or l.startswith('#'): continue
+        f=(l.split('\t')+['',''])[:4]; rows.append(f)
+    return rows
+def save_ids(rows):
+    head=[l for l in open(IDS).read().split('\n') if l.startswith('#')]
+    rows=sorted(rows,key=lambda r:(r[1],natkey(r[0])))
+    open(IDS,'w').write('\n'.join(head)+'\n'+''.join('\t'.join(r)+'\n' for r in rows))
+ID_TITLE={}
+def assign_ids(cap,v,pre,rows):
+    """The number of every requirement and scenario of `cap` comes from ids.tsv; a new title gets the next free number; a title of the table that is gone from the spec is an error."""
+    import difflib
+    mine=[r for r in rows if r[1]==cap]
+    byt={r[2]:r[0] for r in mine if '.' not in r[0]}
+    retired={r[0] for r in mine if r[3]=='retired'}
+    top=max([natkey(r[0])[1] for r in mine if '.' not in r[0]]+[0])
+    spec_titles=[t for t,_,_,_ in v['reqs']]
+    if len(set(spec_titles))!=len(spec_titles): raise SystemExit(f'{cap}: two requirements have the same title: {[t for t in spec_titles if spec_titles.count(t)>1]}')
+    new=[t for t in spec_titles if t not in byt]
+    gone=[(r[0],r[2]) for r in mine if '.' not in r[0] and r[2] not in spec_titles and r[3]!='retired']
+    if gone:
+        for rid,t in gone:
+            hint=difflib.get_close_matches(t,new,n=1,cutoff=0.4)
+            print(f'ERROR {rid} "{t}" is no longer in the spec of {cap}'+(f'; most similar new title: "{hint[0]}"' if hint else ''))
+        raise SystemExit('change the title in ids.tsv by hand (renamed) or mark the row retired in its last column')
+    rid_of={}
+    for t in spec_titles:
+        if t in byt: rid_of[t]=byt[t]
+        else:
+            top+=1; rid=f'{pre}-{top:02d}'; rows.append([rid,cap,t,'']); byt[t]=rid; rid_of[t]=rid; print(f'NEW {rid} "{t}" (next free number)')
+    sc_of={}
+    for t,_,scens,_ in v['reqs']:
+        rid=rid_of[t]
+        bys={r[2].split(' :: ',1)[1]:r[0] for r in rows if r[1]==cap and r[0].startswith(rid+'.')}
+        topk=max([int(r[0].split('.')[1]) for r in rows if r[1]==cap and r[0].startswith(rid+'.')]+[0])
+        stitles=[x for x,_ in scens]
+        if len(set(stitles))!=len(stitles): raise SystemExit(f'{rid}: two scenarios have the same title')
+        gone_s=[(r[0],r[2]) for r in rows if r[1]==cap and r[0].startswith(rid+'.') and r[2].split(' :: ',1)[1] not in stitles and r[3]!='retired']
+        if gone_s:
+            for sid,x in gone_s: print(f'ERROR {sid} "{x}" is no longer in the spec'+(f'; most similar: "{(difflib.get_close_matches(x.split(" :: ",1)[1],[y for y in stitles if y not in bys],n=1,cutoff=0.4) or ["-"])[0]}"'))
+            raise SystemExit('change the scenario title in ids.tsv by hand or mark the row retired')
+        for x in stitles:
+            if x in bys: sc_of[(rid,x)]=bys[x]
+            else:
+                topk+=1; sid=f'{rid}.{topk}'; rows.append([sid,cap,f'{t} :: {x}','']); bys[x]=sid; sc_of[(rid,x)]=sid; print(f'NEW {sid} "{t} :: {x}"')
+    for r in rows:
+        if r[1]==cap and r[3]!='retired': ID_TITLE[r[0]]=r[2]
+    return rid_of,sc_of
 
 def subsystem_names():
     t=open(A+'/logical/structure/system.sysml').read()
@@ -119,8 +180,9 @@ def derived_lines(capname,req_targets,m,idx):
     return out
 def gen(cap,v,idx,evid):
     pre=PREFIX[cap]; cn=''.join(w.capitalize() for w in cap.split('-')); pkg='Req'+cn
-    keys={pascal(t):f'{pre}-{n:02d}' for n,(t,_,_,_) in enumerate(v['reqs'],1)}
-    titles={t:f'{pre}-{n:02d}' for n,(t,_,_,_) in enumerate(v['reqs'],1)}
+    rid_of,sc_of=assign_ids(cap,v,pre,IDROWS)
+    keys={pascal(t):rid_of[t] for t,_,_,_ in v['reqs']}
+    titles=dict(rid_of)
     st,links,comm=read_map(cap,keys,titles)
     L=[]
     def name(t,seen):
@@ -136,9 +198,9 @@ def gen(cap,v,idx,evid):
     L.append(f'        doc /* {doc_text(pre,v["purpose"])} */')
     pspec=v.get('purpose_spec',v['spec']); ptitle=v.get('purpose_title','Architecture constraints' if v['spec']=='CLAUDE.md' else 'Purpose')
     L.append(f'        @SpecRef {{ spec = "{pspec}"; title = "{ptitle}"; }}')
-    stat=[st.get(f'{pre}-{n:02d}',('implemented',''))[0] for n in range(1,len(v['reqs'])+1)]
+    stat=[st.get(rid_of[t],('implemented',''))[0] for t,_,_,_ in v['reqs']]
     if stat and all(x=='out of scope' for x in stat):
-        L.append(f'        @Status {{ value = "out of scope"; reason = "{qstr(st[pre+"-01"][1])}"; }}')
+        L.append(f'        @Status {{ value = "out of scope"; reason = "{qstr(st[rid_of[v["reqs"][0][0]]][1])}"; }}')
     elif v.get('delta'):
         ch=[c for _,_,_,c in v['reqs'] if c][0]
         L.append(f'        @Status {{ value = "implemented"; change = "{ch}"; }}')
@@ -146,7 +208,7 @@ def gen(cap,v,idx,evid):
         L.append('        @Status { value = "implemented"; }')
     seen=set(); sat=[]; ids=[]; req_targets={}; countable=0
     for n,(title,stmt,scens,change) in enumerate(v['reqs'],1):
-        rid=f'{pre}-{n:02d}'; ids.append(rid)
+        rid=rid_of[title]; ids.append(rid)
         rname=name(title,seen)
         sp=f'openspec/changes/{change}/specs/{cap}/spec.md' if change and not v.get('delta') else v['spec']
         status,extra=st.get(rid,('implemented',''))
@@ -165,7 +227,7 @@ def gen(cap,v,idx,evid):
         L.append(f'            @Status {{ {s} }}')
         sseen=set()
         for k,(stitle,stext) in enumerate(scens,1):
-            sn=name(stitle,sseen); sid=f'{rid}.{k}'
+            sn=name(stitle,sseen); sid=sc_of[(rid,stitle)]
             L.append(f'            requirement <\'{sid}\'> {sn} {{')
             if sid in WORDED: L.append(f'                // {NOTE_WORDS}')
             elif '*/' in stext: L.append(f'                // {NOTE_ESC}')
@@ -208,6 +270,8 @@ def gen(cap,v,idx,evid):
         if k not in ids: raise SystemExit(f'map {cap}: id {k} not in the spec')
     return pkg,'\n'.join(L)+'\n'
 def main():
+    global IDROWS
+    IDROWS=load_ids()
     caps=load_all(); idx=leaf_index(); evid=[]
     PREFIX['architecture-constraints']='ARC'
     rows=[l.split(' | ',1) for l in open(HERE+'/arc.txt').read().split('\n') if l.strip()]
@@ -219,6 +283,8 @@ def main():
         pkg,t=gen(cap,v,idx,evid)
         open(f'{A}/logical/requirements/{cap}.sysml','w').write(t)
     if not only:
+        evid.sort(key=lambda e:(natkey(e[0]) if re.match(r'[A-Z]+-\d+',e[0]) else ('ZZZ',0,0),e[1],e[2],e[3]))
+        save_ids(IDROWS)
         open(EVID,'w').write('requirement\tleaf\tpath\tsymbol\tline\tnote\n'+''.join('\t'.join(e)+'\n' for e in evid))
     for p in PROBLEMS: print('PROBLEM',p)
     print('written',len(caps) if not only else only,'links',len(evid),'problems',len(PROBLEMS))

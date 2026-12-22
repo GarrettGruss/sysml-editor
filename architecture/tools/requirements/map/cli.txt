@@ -1,24 +1,24 @@
-L CLI-01 | SUB:Cli | crates/sysml-cli/src/commands.rs | run | Command enum in args.rs and run() in commands.rs
-C CLI-01 | The requirement lists every command of the program, which are split over eight leaves of the Cli subsystem; the subsystem is the honest unit.
-L CLI-02 | Dispatch | crates/sysml-cli/src/envelope.rs | build | envelope / EXIT_* ; schemas/cli.schema.json
-L CLI-03 | Dispatch | crates/sysml-cli/src/commands.rs | validate | diagnostics JSON ("severity", range) in validate
-L CLI-04 | Dispatch | crates/sysml-cli/src/envelope.rs | EXIT_FINDINGS | EXIT_OK EXIT_FINDINGS EXIT_IO EXIT_SERVER
-L CLI-04 | Dispatch | crates/sysml-cli/src/commands.rs | validate | fail_on handling in validate
-L CLI-05 | StdioBridge | crates/sysml-cli/src/mcp.rs | install | install and status of sysml mcp
-L CLI-05 | SkillsInstall | crates/sysml-cli/src/skills_cmd.rs | SKILLS | sysml skills (-p, -d, -f)
-L CLI-06 | ModelVerbs | crates/sysml-cli/src/verbs.rs | server_root | named verbs and the tool command (live server or headless)
-L CLI-06 | HeadlessAccess | crates/sysml-cli/src/headless.rs | load | load and apply on disk without a server
-L CLI-07 | ModelVerbs | crates/sysml-cli/src/verbs.rs | tool | verbs compose the same tool and print its output
-L CLI-08 | HeadlessAccess | crates/sysml-cli/src/discovery.rs | live_records | select (pid, prefer_dev, listing) and live_records
-L CLI-08 | Dispatch | crates/sysml-cli/src/args.rs | ServerSel | --pid with SYSML_SERVER_PID, --prefer-dev
-L CLI-09 | ServerCommands | crates/sysml-cli/src/server_cmd.rs | status | status
-L CLI-09 | StdioBridge | crates/sysml-cli/src/mcp.rs | install | mcp status
-L CLI-10 | Dispatch | crates/sysml-cli/src/help.rs | examples | Examples section from HelpExamples
-L CLI-10 | Dispatch | schemas/cli.schema.json | HelpExamples | $defs/HelpExamples
-L CLI-11 | CheckAndFormat | crates/sysml-cli/src/check_cmd.rs | run | sysml check
-L CLI-12 | ModelVerbs | crates/sysml-cli/src/apply_cmd.rs | run | sysml apply --ops
-L CLI-03 | Facade | crates/sysml-core/src/lib.rs | Diagnostic | the diagnostic object shared by all commands
-L CLI-07 | ToolDispatch | crates/sysml-core/src/tools/mod.rs | call | the tool that the verbs compose
-L CLI-11 | CheckReport | crates/sysml-core/src/check.rs | check_project | the problem list
-L CLI-12 | BatchApply | crates/sysml-core/src/apply.rs | run_ops | the transaction
-L CLI-01 | DocumentsSnapshot | crates/sysml-ls/src/documents.rs | model_documents | sysml model documents: the snapshot without a running server
+L CLI-01 | SUB:Cli | crates/sysml-cli/src/commands.rs | run | Command enum in args.rs and run() in commands.rs @@ CLI commands
+C CLI-01 | The requirement lists every command of the program, which are split over eight leaves of the Cli subsystem; the subsystem is the honest unit. @@ CLI commands
+L CLI-02 | Dispatch | crates/sysml-cli/src/envelope.rs | build | envelope / EXIT_* ; schemas/cli.schema.json @@ Machine-readable output
+L CLI-03 | Dispatch | crates/sysml-cli/src/commands.rs | validate | diagnostics JSON ("severity", range) in validate @@ Diagnostic object
+L CLI-04 | Dispatch | crates/sysml-cli/src/envelope.rs | EXIT_FINDINGS | EXIT_OK EXIT_FINDINGS EXIT_IO EXIT_SERVER @@ Exit codes
+L CLI-04 | Dispatch | crates/sysml-cli/src/commands.rs | validate | fail_on handling in validate @@ Exit codes
+L CLI-05 | StdioBridge | crates/sysml-cli/src/mcp.rs | install | install and status of sysml mcp @@ MCP and skills commands
+L CLI-05 | SkillsInstall | crates/sysml-cli/src/skills_cmd.rs | SKILLS | sysml skills (-p, -d, -f) @@ MCP and skills commands
+L CLI-06 | ModelVerbs | crates/sysml-cli/src/verbs.rs | server_root | named verbs and the tool command (live server or headless) @@ CLI as the agent interface for model work
+L CLI-06 | HeadlessAccess | crates/sysml-cli/src/headless.rs | load | load and apply on disk without a server @@ CLI as the agent interface for model work
+L CLI-07 | ModelVerbs | crates/sysml-cli/src/verbs.rs | tool | verbs compose the same tool and print its output @@ CLI output equals MCP output
+L CLI-08 | HeadlessAccess | crates/sysml-cli/src/discovery.rs | live_records | select (pid, prefer_dev, listing) and live_records @@ Explicit server selection
+L CLI-08 | Dispatch | crates/sysml-cli/src/args.rs | ServerSel | --pid with SYSML_SERVER_PID, --prefer-dev @@ Explicit server selection
+L CLI-09 | ServerCommands | crates/sysml-cli/src/server_cmd.rs | status | status @@ Server status listing
+L CLI-09 | StdioBridge | crates/sysml-cli/src/mcp.rs | install | mcp status @@ Server status listing
+L CLI-10 | Dispatch | crates/sysml-cli/src/help.rs | examples | Examples section from HelpExamples @@ Help with examples
+L CLI-10 | Dispatch | schemas/cli.schema.json | HelpExamples | $defs/HelpExamples @@ Help with examples
+L CLI-11 | CheckAndFormat | crates/sysml-cli/src/check_cmd.rs | run | sysml check @@ Check command
+L CLI-12 | ModelVerbs | crates/sysml-cli/src/apply_cmd.rs | run | sysml apply --ops @@ Apply command
+L CLI-03 | Facade | crates/sysml-core/src/lib.rs | Diagnostic | the diagnostic object shared by all commands @@ Diagnostic object
+L CLI-07 | ToolDispatch | crates/sysml-core/src/tools/mod.rs | call | the tool that the verbs compose @@ CLI output equals MCP output
+L CLI-11 | CheckReport | crates/sysml-core/src/check.rs | check_project | the problem list @@ Check command
+L CLI-12 | BatchApply | crates/sysml-core/src/apply.rs | run_ops | the transaction @@ Apply command
+L CLI-01 | DocumentsSnapshot | crates/sysml-ls/src/documents.rs | model_documents | sysml model documents: the snapshot without a running server @@ CLI commands
