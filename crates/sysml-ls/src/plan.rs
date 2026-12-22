@@ -98,7 +98,8 @@ fn resolve_names(
 ) -> Result<(), String> {
     let fix = |s: &mut Value| -> Result<(), String> {
         if let Some(t) = s.as_str() {
-            if !is_valid_id(t) {
+            // `qn:`: a dependency's element, found above (`dependency_ref`).
+            if !is_valid_id(t) && !t.starts_with("qn:") {
                 *s = Value::String(find(&Value::String(t.to_string()))?);
             }
         }
@@ -292,6 +293,21 @@ impl Server {
         Dir { by_qn, qn }
     }
 
+    /// The reference to an element of another open project that model `mi` holds as a dependency: it
+    /// has an ID in its own project only (D246), so the planner finds it by its name.
+    fn dependency_ref(&self, mi: usize, q: &str) -> Option<String> {
+        if !self.divided {
+            return None;
+        }
+        let ws = &self.models[mi].engine.ws;
+        let mut found = ws
+            .with_qualified_name(q)
+            .into_iter()
+            .filter(|e| !ws.is_library(*e));
+        let one = found.next()?;
+        (found.next().is_none() && self.owner(ws.uri(one.doc)) != mi).then(|| format!("qn:{q}"))
+    }
+
     /// The stable ID a reference of an intent stands for, or why there is none.
     fn find_ref(&self, mi: usize, dir: &Dir, r: &Value) -> Result<String, String> {
         match r {
@@ -305,7 +321,9 @@ impl Server {
                         .collect::<Vec<_>>()
                         .join(", ")
                 )),
-                None => Err(format!("'{q}' does not name an element of the model.")),
+                None => self
+                    .dependency_ref(mi, q)
+                    .ok_or_else(|| format!("'{q}' does not name an element of the model.")),
             },
             Value::Object(o) => {
                 let missing = || {
@@ -389,9 +407,16 @@ impl Server {
         (files, diagrams)
     }
 
+    /// Whether a diagram file belongs to model `mi` (D243): the client sends those of every project,
+    /// and another one may show elements of the same names.
+    fn owns_diagram(&self, mi: usize, uri: &str) -> bool {
+        uri_to_path(uri).is_none_or(|p| self.owner_of_path(&p) == mi)
+    }
+
     /// The project the request works on.
     fn project_of(&self, mi: usize, params: &Value) -> Project {
-        let (files, diagrams) = self.inputs_of(mi, params);
+        let (files, mut diagrams) = self.inputs_of(mi, params);
+        diagrams.retain(|d| self.owns_diagram(mi, &d.uri));
         let (files, deps) = self.split_dependencies(mi, files);
         Project::new(&files, self.models[mi].ids.sidecar())
             .with_dependencies(deps)
@@ -455,6 +480,9 @@ impl Server {
                                         .filter_map(|r| r.as_str().map(str::to_string))
                                         .collect(),
                                 })
+                            })
+                            .filter(|d: &sysml_core::edit::DiagramRefs| {
+                                self.owns_diagram(mi, &d.uri)
                             })
                             .collect()
                     })
@@ -614,7 +642,7 @@ impl Server {
         let (files, mut diagrams) = self.inputs_of(mi, params);
         // The client sends the diagram files of every project; a diagram belongs to the project of its
         // file (D243). Those of the open projects that depend on this one follow with them (D247).
-        diagrams.retain(|d| uri_to_path(&d.uri).is_none_or(|p| self.owner_of_path(&p) == mi));
+        diagrams.retain(|d| self.owns_diagram(mi, &d.uri));
         let all_diagrams = open_diagrams(params);
         let inputs = self.dependent_inputs(mi, &|d| self.diagrams_owned_by(d, &all_diagrams));
         let held: HashMap<String, String> = inputs
@@ -637,6 +665,17 @@ impl Server {
         match planned {
             Err(r) => Ok(json!({"refused": r.refused})),
             Ok(mut plan) => {
+                // A project never plans an edit of a dependency's file (D246).
+                if let Some(e) = plan
+                    .edits
+                    .iter()
+                    .find(|e| deps.iter().any(|d| d.uri == e.uri))
+                {
+                    return Ok(json!({"refused": format!(
+                        "{} belongs to a dependency of this project; edit it in its own project.",
+                        e.uri
+                    )}));
+                }
                 let mut followed = Vec::new();
                 if let Some(d) = follow {
                     let done = d.finish();

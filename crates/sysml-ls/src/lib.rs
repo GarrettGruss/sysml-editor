@@ -2516,10 +2516,10 @@ impl Server {
                         })
                     })
                     .collect();
-                // A divided workspace also lists the models that count as projects (the shared
-                // model of the folders without a manifest included), for the client's readers (D249).
+                // With several projects also the models that count as projects (the shared model of
+                // the folders without a manifest included), for the client's readers (D249, D250).
                 let mut reply = serde_json::json!({ "projects": projects });
-                if self.divided {
+                if self.tags_replies() {
                     let models: Vec<Value> = self
                         .counted()
                         .into_iter()

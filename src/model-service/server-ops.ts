@@ -3,7 +3,21 @@ import { isSynthetic } from "../shared/model/behavior.js";
 import { type Element } from "../shared/model/types.js";
 
 /** An element by qualified name, or by where it starts when it has none: the server turns it into a stable ID. */
-export const ref = (e: Element): { $el: string | { uri: string; offset: number } } => ({ $el: e.qualifiedName ?? { uri: e.uri, offset: e.range.start.offset } });
+export const ref = (e: Element): { $el: string | { uri: string; offset: number } } => {
+  const r = { $el: e.qualifiedName ?? { uri: e.uri, offset: e.range.start.offset } };
+  meant.set(r, e);
+  return r;
+};
+
+/** The element each reference was made from: a qualified name alone does not say of which project it is. */
+const meant = new WeakMap<object, Element>();
+
+/** The elements the references of an operation were made from. */
+export function referencedElements(op: unknown): Element[] {
+  if (typeof op !== "object" || op === null) return [];
+  const e = meant.get(op);
+  return e ? [e] : Object.values(op).flatMap(referencedElements);
+}
 
 /** An end of a line: an element, or text written as is (a path through an inheriting usage, a start or done node). */
 export const endOf = (x: Element | string): { id: ReturnType<typeof ref> } | { text: string } =>
