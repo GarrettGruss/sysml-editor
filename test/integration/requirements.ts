@@ -321,6 +321,18 @@ export function requirementsTests(c: Ctx): Test[] {
       await parses(file);
     }, { text: "package ReqNoCase {\n  requirement <'R1'> rq;\n}\n", probe: "::rq" })],
 
+    ["Requirements palette (#982): Remove derivation and Show in Diagram are in the right-click menu of the Document and the Matrix", scenario("ReqPal", async ({ file, scope, qn }) => {
+      const head = (name: string) => `[data-testid=item][data-qn='${qn(name)}'] > .req-block .item-head`;
+      await gesture(scope, { kind: "mouse", type: "contextmenu", selector: head("b") });
+      await gesture(scope, { kind: "click", selector: "[data-testid=menu-show-in-diagram]" });
+      await eventually(async () => assert.ok(api.requirements.navigation().includes(`diagram ${qn("b")}`), "Show in Diagram asked for the requirement"), "navigation");
+      await gesture(scope, { kind: "mouse", type: "contextmenu", selector: head("b") });
+      await gesture(scope, { kind: "click", selector: "[data-testid=menu-remove-derivation-0]" });
+      await settledText(file, (t) => !/#derivation connection/.test(t), 90000, "the derivation is removed from the text");
+      await clean(file);
+      await parses(file);
+    }, { text: "package ReqPal {\n  import RequirementDerivation::*;\n  requirement <'R1'> a;\n  requirement <'R2'> b;\n  #derivation connection {\n    end #original ::> a;\n    end #derive ::> b;\n  }\n}\n", probe: "::b", view: "document" })],
+
     ["Requirements table: navigation reveals in tree, text and diagrams; an edit in the text editor shows in the table, an edit in progress and the selection survive", scenario("ReqT4", async ({ file, scope, qn, m }) => {
       const target = qn("Safety::brakeDistance");
       await gesture(scope, { kind: "click", selector: `tr[data-qn="${target}"]` });
