@@ -34,8 +34,34 @@ body { display: flex; flex-direction: column; font-family: var(--vscode-font-fam
 .stage .diagram g[data-node], .stage .diagram g[data-edge] { cursor: pointer; }
 .stage .diagram g[data-node]:focus-visible, .stage .diagram g[data-edge]:focus-visible { outline: 2px dashed var(--vscode-focusBorder); outline-offset: 2px; }
 .stage .diagram g[data-selected] :is(rect, path, polygon, ellipse, polyline) { stroke: var(--vscode-focusBorder); stroke-width: 3; }
+.drill-strip { position: static; }
+.drill-strip[hidden] { display: none; }
+.drill-strip .drill-btn, .drill-strip .drill-level { min-height: 44px; min-width: 44px; }
+.drill-strip .drill-btn { padding: 0 12px; }
+.drill-strip .drill-path li { align-items: center; }
+.drill-strip :is(.drill-btn, .drill-level):focus-visible { outline-width: 2px; outline-offset: -2px; }
+/* Over the page, so the drawing stays where it is; main.ts puts it beside the part. */
+#chooser { position: fixed; margin: 0; box-sizing: border-box; min-width: 16rem; max-width: min(30rem, calc(100vw - 16px)); max-height: calc(100vh - 16px); overflow: auto; padding: 8px; border: 2px solid var(--vscode-focusBorder); background: var(--vscode-editorWidget-background); color: var(--vscode-editorWidget-foreground, var(--vscode-editor-foreground)); box-shadow: 0 4px 16px rgb(0 0 0 / 0.35); font: inherit; }
+#chooser::backdrop { background: transparent; }
+#chooser h2 { margin: 0 0 8px; font-size: 1.05em; overflow-wrap: anywhere; }
+#chooser ul { list-style: none; margin: 0 0 4px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+#chooser li button { width: 100%; text-align: left; overflow-wrap: anywhere; }
+#chooser button { min-height: 44px; min-width: 44px; padding: 0 12px; font: inherit; cursor: pointer; background: var(--vscode-button-secondaryBackground); color: var(--vscode-button-secondaryForeground); border: 1px solid var(--vscode-editorWidget-border, currentColor); }
+#chooser button:focus-visible { outline: 2px solid var(--vscode-focusBorder); outline-offset: 2px; }
+#chooser small { margin-left: 6px; opacity: 0.8; }
+.stage .diagram .marker { forced-color-adjust: none; }
+@media (forced-colors: active) { .stage .diagram .marker-box { fill: Canvas; stroke: CanvasText; } .stage .diagram .marker-dot { fill: CanvasText; } }
 .stage { flex: 1 1 auto; min-height: 0; position: relative; touch-action: none; }
+/* A message about the open diagram lies over the drawing, so nothing moves. */
+@media (min-width: 50.01rem) {
+  #note { position: relative; }
+  body[data-state="drawn"] #status:not(:empty) { position: absolute; z-index: 2; top: 0; left: calc(14rem + 1px); right: calc(18rem + 17px); background: var(--vscode-editorWidget-background); border-bottom: 1px solid var(--vscode-editorWidget-border, currentColor); }
+}
 @media (max-width: 50rem) {
+  #chooser { left: 8px !important; right: 8px; top: auto !important; bottom: 8px; width: auto; max-width: none; max-height: 70vh; }
+  .drill-bar { flex-wrap: wrap; }
+  .drill-path { flex: 1 0 100%; }
+  .drill-strip .drill-btn { flex: 1; }
   .panes { flex-direction: column; overflow: auto; }
   #diagrams { flex: 0 0 auto; max-height: 60%; border-right: 0; border-bottom: 1px solid var(--vscode-editorWidget-border, transparent); }
   #diagrams:not([hidden]) { display: flex; align-items: flex-start; }
