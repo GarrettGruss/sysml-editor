@@ -12,6 +12,7 @@
 use super::{json_out, Handled, Out, ToolContext};
 
 pub mod check;
+pub mod list;
 use crate::edit::behavior_model::{self as bm, N};
 use crate::edit::{serialize_v1, source_of, DiagramUpdate, NewFile, Plan};
 use crate::workspace::Eid;
