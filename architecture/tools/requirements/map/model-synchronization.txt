@@ -29,5 +29,5 @@ L MSY-15 | ModelEditHost | src/model-service/vscode-host.ts | planText | applies
 L MSY-13 | ModelReader | src/shared/model/names.ts | quoteName | TypeScript copy of the quoting
 L MSY-06 | PropertyEdits | crates/sysml-core/src/edit/settype.rs | plan_set_type | retype as a minimal text edit
 L MSY-02 | Lexer | crates/sysml-core/src/lexer.rs | lex | no byte lost, so the full notation round-trips
-S MSY-14 | implemented |
+S MSY-14 | implemented
 C MSY-14 | Proved by tests outside the model: scale budgets in the Rust and Vitest suites; the code that holds them is the incremental index and culling.

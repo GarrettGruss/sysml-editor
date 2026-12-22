@@ -62,4 +62,42 @@ nreq=sum(1 for k in exp if re.fullmatch(r'[A-Z]+-\d+',k)); nsc=sum(1 for k in ex
 got={k:x for k,x in got.items() if not k.startswith('ARC')}
 mreq=sum(1 for k in got if re.fullmatch(r'[A-Z]+-\d+',k)); msc=sum(1 for k in got if '.' in k); mcap=sum(1 for k in got if '-' not in k)
 print(f'source: {ncap} capabilities, {nreq} requirements, {nsc} scenarios; model: {mcap}, {mreq}, {msc}; problems: {bad}')
-sys.exit(1 if bad else 0)
+
+# the derived lines (capability by subsystem) must agree with the leaf links
+import os
+A=W+'/architecture'
+sysdef=re.search(r'part def SysMLEditor \{(.*?)\n    \}',open(A+'/logical/structure/system.sysml').read(),re.S).group(1)
+SUBS=re.findall(r'part \w+ : (\w+)\s*[;{]',sysdef)
+def sub_of(target):
+    pkg,name=target.split('::')
+    if name in SUBS: return name
+    stem=pkg[:-9] if pkg.endswith('Structure') else pkg
+    c=[x for x in SUBS if stem.startswith(x)]
+    return max(c,key=len) if c else None
+dbad=0;dn=0
+for f in sorted(glob.glob(A+'/logical/requirements/*.sysml')):
+    t=open(f).read()
+    capm=re.search(r"requirement <'[A-Z]+'> (\w+) \{",t)
+    if not capm: continue
+    cap=capm.group(1)
+    m=0
+    # status of each requirement: first @Status after each top-level requirement id (no dot in id)
+    stat={}
+    for mm in re.finditer(r"requirement <'([A-Z]+-\d+)'> (\w+) \{(.*?)@Status \{ value = \"([^\"]+)\"",t,re.S): stat[mm.group(2)]=mm.group(4)
+    m=sum(1 for x in stat.values() if x in('implemented','implemented with deviation'))
+    cnt={}
+    byreq={}
+    for mm in re.finditer(r'^    satisfy \w+::(\w+) by (\w+::\w+);',t,re.M): byreq.setdefault(mm.group(1),set()).add(mm.group(2))
+    for r,ts in byreq.items():
+        for s in {sub_of(x) for x in ts}-{None}: cnt[s]=cnt.get(s,0)+1
+    chosen=[s for s,n in cnt.items() if n>=3 or n*5>=m]
+    if not chosen and cnt:
+        top=max(cnt.values()); chosen=[s for s,n in cnt.items() if n==top]
+    got={}
+    for mm in re.finditer(r'// derived from (\d+) of (\d+) requirements.*\n\s+satisfy '+cap+r' by \w+::(\w+);',t): got[mm.group(3)]=(int(mm.group(1)),int(mm.group(2)))
+    want={s:(cnt[s],m) for s in chosen} if m else {}
+    dn+=len(got)
+    if got!=want:
+        dbad+=1; print('DERIVED differs in',os.path.basename(f),'\n  file:',got,'\n  from leaf links:',want)
+print(f'derived capability links: {dn}; files that disagree with the leaf links: {dbad}')
+sys.exit(1 if (bad or dbad) else 0)

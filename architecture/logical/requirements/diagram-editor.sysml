@@ -352,7 +352,7 @@ package ReqDiagramEditor {
         requirement <'DED-30'> DirectedFeatures {
             doc /* The model SHALL record the direction of `in`, `out`, and `inout` features. Compartments SHALL show them as "parameters" with the direction. */
             @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Directed features"; }
-            @Status { value = "implemented |"; }
+            @Status { value = "implemented"; }
             requirement <'DED-30.1'> DirectedFeatureCompartment {
                 doc /* WHEN a part definition has `in scanCommand : ShipCommand;` THEN its "parameters" compartment shows `in scanCommand : ShipCommand` */
                 @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Directed features: Directed feature compartment"; }
@@ -1618,12 +1618,12 @@ package ReqDiagramEditor {
     satisfy DiagramEditorCapability::SequenceViewQuickHandles by DiagramWebviewStructure::Renderer;
     satisfy DiagramEditorCapability::SequenceViewQuickHandles by DiagramWebviewStructure::AutoLayout;
     satisfy DiagramEditorCapability::SequenceViewQuickHandles by RustCoreEditStructure::BehaviourEdits;
-    // derived from 79 of 116 requirements (leaves of DiagramWebview satisfy them); not a judgement of its own
+    // derived from 79 of 117 requirements (leaves of DiagramWebview satisfy them); not a judgement of its own
     satisfy DiagramEditorCapability by DiagramWebviewStructure::DiagramWebview;
-    // derived from 58 of 116 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
+    // derived from 58 of 117 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
     satisfy DiagramEditorCapability by ExtensionHostStructure::ExtensionHost;
-    // derived from 21 of 116 requirements (leaves of RustCore satisfy them); not a judgement of its own
+    // derived from 21 of 117 requirements (leaves of RustCore satisfy them); not a judgement of its own
     satisfy DiagramEditorCapability by RustCoreStructure::RustCore;
-    // derived from 3 of 116 requirements (leaves of McpServer satisfy them); not a judgement of its own
+    // derived from 3 of 117 requirements (leaves of McpServer satisfy them); not a judgement of its own
     satisfy DiagramEditorCapability by McpServerStructure::McpServer;
 }

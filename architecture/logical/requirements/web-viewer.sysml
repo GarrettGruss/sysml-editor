@@ -177,7 +177,7 @@ package ReqWebViewer {
         requirement <'WVW-19'> SizeLimit {
             doc /* The viewer's script SHALL be at most 2 MB, and at most 600 KB when compressed with gzip. */
             @SpecRef { spec = "openspec/specs/web-viewer/spec.md"; title = "Size limit"; }
-            @Status { value = "implemented |"; }
+            @Status { value = "implemented"; }
             requirement <'WVW-19.1'> LimitExceeded {
                 doc /* WHEN a change makes the script larger than the limit THEN a test fails */
                 @SpecRef { spec = "openspec/specs/web-viewer/spec.md"; title = "Size limit: Limit exceeded"; }
@@ -228,10 +228,10 @@ package ReqWebViewer {
     // Proved by scripts/gallery-viewer.test.ts (size of the built bundle); the build only minifies, the check is in that test, outside the model.
     satisfy WebViewerCapability::SizeLimit by BuildReleaseStructure::Bundling;
     satisfy WebViewerCapability::NoOtherSites by WebViewerStructure::ViewerPage;
-    // derived from 18 of 19 requirements (leaves of WebViewer satisfy them); not a judgement of its own
+    // derived from 18 of 20 requirements (leaves of WebViewer satisfy them); not a judgement of its own
     satisfy WebViewerCapability by WebViewerStructure::WebViewer;
-    // derived from 3 of 19 requirements (leaves of BuildRelease satisfy them); not a judgement of its own
+    // derived from 3 of 20 requirements (leaves of BuildRelease satisfy them); not a judgement of its own
     satisfy WebViewerCapability by BuildReleaseStructure::BuildRelease;
-    // derived from 3 of 19 requirements (leaves of DiagramWebview satisfy them); not a judgement of its own
+    // derived from 3 of 20 requirements (leaves of DiagramWebview satisfy them); not a judgement of its own
     satisfy WebViewerCapability by DiagramWebviewStructure::DiagramWebview;
 }

@@ -199,8 +199,14 @@ L DED-89 | DiagramEditorPanel | src/diagram/diagram-editor.ts | openInsideTab | 
 L DED-112 | PaletteAndProperties | src/webview/diagram/relations.ts | renderRelations | what is inside, in Properties
 L DED-12 | PaletteAndProperties | src/webview/diagram/tools.ts | FIELDS | the editable fields of the Properties panel
 L DED-12 | PropertyEdits | crates/sysml-core/src/edit/props.rs | plan_set_short_name | name, short name, multiplicity and type edits
-S DED-30 | implemented |
+S DED-30 | implemented
 C DED-30 | The compartment named "parameters" is made in compartmentsOf (view-model.ts, title = kind + "s"); the pin on the border is another requirement (DED-45).
 L DED-30 | DiagramViewModel | src/diagram/view-model.ts | compartmentsOf | in, out and inout features as the compartment "parameters" with the direction
 L DED-50 | DiagramEditorPanel | src/diagram/diagram-editor.ts | userEdit | the compartments edit is applied here
 L DED-47 | Renderer | src/webview/diagram/renderer.ts | openMenu | the Display Related Elements menu item
+L REQ:Less detail when zoomed out | Renderer | src/webview/diagram/zoom-detail.ts | isLowDetail | when the drawing is too small to read, names are drawn as overlays
+L REQ:Less detail when zoomed out | Renderer | src/webview/diagram/renderer.ts | zoomDetail | the page setting and the redraw
+L REQ:Less detail when zoomed out | DiagramCommands | src/diagram/commands.ts | toggleZoomDetail | the command that turns it on and off
+L REQ:Focus on the selected element | Renderer | src/webview/diagram/focus.ts | focusKept | what stays undimmed for the selection
+L REQ:Focus on the selected element | Renderer | src/webview/diagram/renderer.ts | setFocusSelected | the focus is applied to the drawing
+L REQ:Focus on the selected element | DiagramCommands | src/diagram/commands.ts | toggleFocus | the command

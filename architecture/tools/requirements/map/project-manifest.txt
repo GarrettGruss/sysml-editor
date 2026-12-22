@@ -23,3 +23,5 @@ L PMF-13 | Kpar | crates/sysml-core/src/kpar.rs | PROJECT_JSON | export: .projec
 L PMF-14 | Kpar | crates/sysml-core/src/kpar.rs | PROJECT_JSON | import: files and sysml.toml from .project.json, unsupported entries reported
 L PMF-13 | ManifestCommands | crates/sysml-cli/src/project_cmd.rs | export | sysml export --kpar
 L PMF-14 | ManifestCommands | crates/sysml-cli/src/project_cmd.rs | import | sysml import
+L REQ:Files named on the command line | Dispatch | crates/sysml-cli/src/commands.rs | rebase | file names are read against the folder the command was started in
+L REQ:Files named on the command line | CheckAndFormat | crates/sysml-cli/src/check_cmd.rs | run | check reports on the named files and still reads all files

@@ -31,7 +31,7 @@ L WVW-08 | ViewerPage | src/webview/viewer/main.ts | pushLevel | history steps
 L WVW-09 | ViewerPage | src/webview/viewer/main.ts | MISMATCH | the message and the way to the diagrams
 L WVW-11 | ViewerPage | src/webview/viewer/main.ts | renderLevels | the path with links
 L WVW-12 | ViewerPage | src/webview/viewer/main.ts | chooser | the choice with the kind of each
-S WVW-19 | implemented |
+S WVW-19 | implemented
 C WVW-19 | Proved by scripts/gallery-viewer.test.ts (size of the built bundle); the build only minifies, the check is in that test, outside the model.
 L WVW-02 | AutoLayout | src/webview/diagram/auto-layout.ts | wholeLayout | the layout code that the viewer runs
 L WVW-02 | Renderer | src/webview/diagram/svg.ts | drawEdge | the drawing code that the viewer runs

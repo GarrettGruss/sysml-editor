@@ -150,6 +150,7 @@ def gen(cap,v,idx,evid):
         rname=name(title,seen)
         sp=f'openspec/changes/{change}/specs/{cap}/spec.md' if change and not v.get('delta') else v['spec']
         status,extra=st.get(rid,('implemented',''))
+        if status not in ('implemented','implemented with deviation','proposed','out of scope'): raise SystemExit(f'{rid}: unknown status {status!r}')
         L.append(f'        requirement <\'{rid}\'> {rname} {{')
         if rid in WORDED: L.append(f'            // {NOTE_WORDS}')
         elif '*/' in stmt: L.append(f'            // {NOTE_ESC}')

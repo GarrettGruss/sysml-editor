@@ -178,7 +178,7 @@ package ReqModelTreeView {
         requirement <'MTV-12'> TreeDragIsTestedEndToEnd {
             doc /* Dragging a tree element onto a diagram SHALL work for every diagram kind and SHALL drop at the pointer position. An integration test SHALL cover it. */
             @SpecRef { spec = "openspec/specs/model-tree-view/spec.md"; title = "Tree drag is tested end to end"; }
-            @Status { value = "implemented |"; }
+            @Status { value = "implemented"; }
             requirement <'MTV-12.1'> DropPosition {
                 doc /* WHEN the user drags an element onto a point of a State Transition diagram THEN the node is placed at that point */
                 @SpecRef { spec = "openspec/specs/model-tree-view/spec.md"; title = "Tree drag is tested end to end: Drop position"; }
@@ -387,8 +387,8 @@ package ReqModelTreeView {
     satisfy ModelTreeViewCapability::ExpressionsInTheTree by ExtensionHostStructure::ModelTreeView;
     satisfy ModelTreeViewCapability::ScopedSearchAndShownIn by ExtensionHostStructure::ModelTreeView;
     satisfy ModelTreeViewCapability::ScopedSearchAndShownIn by ExtensionHostDiagramStructure::DiagramState;
-    // derived from 27 of 26 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
+    // derived from 27 of 27 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
     satisfy ModelTreeViewCapability by ExtensionHostStructure::ExtensionHost;
-    // derived from 4 of 26 requirements (leaves of RustCore satisfy them); not a judgement of its own
+    // derived from 4 of 27 requirements (leaves of RustCore satisfy them); not a judgement of its own
     satisfy ModelTreeViewCapability by RustCoreStructure::RustCore;
 }

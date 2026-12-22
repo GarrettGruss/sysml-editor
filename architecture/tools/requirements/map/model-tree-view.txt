@@ -40,6 +40,6 @@ L MTV-23 | RenameMove | crates/sysml-core/src/edit/move_member.rs | plan_move_me
 L MTV-09 | ModelEditHost | src/model-service/commands.ts | registerModelCommands | the Delete File command
 L MTV-13 | DiagramState | src/diagram/create.ts | rootProblem | kinds that fit the root, message otherwise
 L MTV-19 | RelationEdits | crates/sysml-core/src/edit/redefine.rs | plan_redefine | the redefinition written
-S MTV-12 | implemented |
+S MTV-12 | implemented
 C MTV-12 | Proved by the integration test test/integration/projects-views.ts (drag from the tree onto a diagram); that test is outside the model.
 L MTV-23 | ModelService | src/model-service/service.ts | moveMember | the move goes through the model service
