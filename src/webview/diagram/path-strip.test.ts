@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import type { PathLevelState } from "../../diagram/protocol.js";
 import { NAV_LABEL, UNSAVED_TEXT, fullPath, renderStrip, visibleLevels } from "./path-strip.js";
@@ -10,7 +11,9 @@ class FakeEl {
   constructor(readonly tag: string) {}
   setAttribute(k: string, v: string) { this.attrs.set(k, v); }
   append(...c: FakeEl[]) { this.children.push(...c); }
-  replaceChildren() { this.children = []; }
+  replaceChildren(...c: FakeEl[]) { this.children = c; }
+  remove() { this.removed = true; }
+  removed = false;
   addEventListener(t: string, f: () => void) { this.listeners.set(t, f); }
   all(): FakeEl[] { return [this, ...this.children.flatMap((c) => c.all())]; }
 }
@@ -36,6 +39,21 @@ describe("visibleLevels", () => {
 });
 
 describe("renderStrip", () => {
+  it("changes its elements in place: the buttons, the path and the notice are the same ones after a new selection", () => {
+    const host = new FakeEl("div"), h = host as unknown as HTMLElement, s = state([lv("A", true), lv("B")], { unsaved: true });
+    renderStrip(h, { state: s, canOpenInside: false }, handlers);
+    const before = host.all();
+    renderStrip(h, { state: { ...s, path: s.path.map((l) => ({ ...l })) }, canOpenInside: true }, handlers);
+    expect(host.all().every((e, i) => e === before[i])).toBe(true);
+    expect(host.all().filter((e) => e.className === "drill-btn")[1]!.disabled).toBe(false);
+    renderStrip(h, { state: { ...s, unsaved: false }, canOpenInside: true }, handlers);
+    expect(before.find((e) => e.className === "drill-notice")!.removed).toBe(true);
+  });
+  it("names the levels it leaves out for a screen reader and shows the keys of the buttons", () => {
+    const host = render(state(["a", "b", "c", "d", "e", "f"].map((l) => lv(l))));
+    expect(host.all().find((e) => e.className === "drill-sr")!.textContent).toBe("b / c");
+    expect(host.all().filter((e) => e.className === "drill-btn").map((e) => e.attrs.get("data-key"))).toEqual(["Shift+Enter", "Enter"]);
+  });
   it("names the nav, makes diagram levels buttons, text for the rest, and marks the last as the current page", () => {
     const host = render(state([lv("Fleet"), lv("Vehicle", true), lv("engine")]));
     const nav = host.all().find((e) => e.tag === "nav")!;
@@ -74,5 +92,11 @@ describe("renderStrip", () => {
     expect(n.all().some((e) => e.textContent === UNSAVED_TEXT)).toBe(true);
     n.all().find((e) => e.textContent === "Save")!.listeners.get("click")!();
     expect(calls.pop()).toBe("save");
+  });
+  it("Save runs the save of VS Code, which also clears the unsaved mark of the tab", () => {
+    const src = readFileSync(new URL("../../diagram/diagram-editor.ts", import.meta.url), "utf8");
+    const body = src.slice(src.indexOf('case "saveDiagram":')).split("break;")[0]!;
+    expect(body).toContain('executeCommand("workbench.action.files.save")');
+    expect(body).not.toMatch(/this\.saveCustomDocument/);
   });
 });

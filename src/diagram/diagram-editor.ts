@@ -685,7 +685,9 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         this.drilling(this.drill?.goUp(doc, p.panel.viewColumn ?? this.activeColumn()), "Go Up");
         break;
       case "saveDiagram":
-        void this.saveCustomDocument(doc).then(() => this.scheduleInside(doc)).catch((e) => this.fail("Save", e));
+        // VS Code's own save, not `saveCustomDocument`: only then does the tab lose its unsaved mark. It saves the active editor and shows its own errors.
+        if (!p.panel.active) p.panel.reveal();
+        void Promise.resolve(vscode.commands.executeCommand("workbench.action.files.save")).then(() => this.scheduleInside(doc)).catch((e) => this.fail("Save", e));
         break;
       case "openRelation":
         if (typeof m.qualifiedName === "string") this.drilling(this.drill?.showRelation(doc, m.qualifiedName, p.panel.viewColumn ?? this.activeColumn()), "Open");

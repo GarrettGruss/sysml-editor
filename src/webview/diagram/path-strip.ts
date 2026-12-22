@@ -6,8 +6,9 @@ import type { InsideState, PathLevelState } from "../../diagram/protocol.js";
 
 export const NAV_LABEL = "Where this diagram is in the model";
 export const UNSAVED_TEXT = "New diagram, not saved. Looking inside wrote no file.";
-/** Longer paths show the first level, an ellipsis and the last three. */
+/** Longer paths show the first level, an ellipsis and the last three. In a narrow window fewer levels show, but never less than the first and the current one. */
 export const MAX_LEVELS = 5;
+const MIN_LEVELS = 3;
 
 export interface StripItem { index: number; level: PathLevelState }
 
@@ -30,22 +31,20 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string): HTMLEl
   return e;
 };
 
-/** Fills `host` (the strip) from the state. Idempotent: it replaces what the strip showed. */
-export function renderStrip(host: HTMLElement, view: StripView, h: StripHandlers): void {
-  const { state } = view;
-  host.replaceChildren();
-  const bar = el("div", "drill-bar");
-  const nav = el("nav", "drill-path");
-  nav.setAttribute("aria-label", NAV_LABEL);
-  nav.title = fullPath(state.path);
+/** The levels as a list; `max` as in `visibleLevels`. The names of the levels that are left out stay readable for a screen reader. */
+function pathList(path: readonly PathLevelState[], max: number, h: () => StripHandlers): HTMLElement {
   const list = el("ol");
-  const { items, shortened } = visibleLevels(state.path);
-  const last = state.path.length - 1;
+  const { items, shortened } = visibleLevels(path, max);
+  const last = path.length - 1;
   items.forEach((it, i) => {
     if (shortened && i === 1) {
       const gap = el("li", "drill-gap");
-      gap.textContent = "\u2026";
-      gap.title = fullPath(state.path);
+      const dots = el("span");
+      dots.textContent = "\u2026";
+      dots.setAttribute("aria-hidden", "true");
+      const names = el("span", "drill-sr");
+      names.textContent = path.slice(1, it.index).map((l) => l.label).join(" / ");
+      gap.append(dots, names);
       list.append(gap);
     }
     const li = el("li");
@@ -54,8 +53,9 @@ export function renderStrip(host: HTMLElement, view: StripView, h: StripHandlers
       b.type = "button";
       b.textContent = it.level.label;
       b.setAttribute("aria-label", `${it.level.label}, open its diagram`);
+      b.setAttribute("data-level", String(it.index));
       b.title = it.level.qualifiedName ?? it.level.label;
-      b.addEventListener("click", () => h.openLevel(it.index));
+      b.addEventListener("click", () => h().openLevel(it.index));
       li.append(b);
     } else {
       const s = el("span", it.index === last ? "drill-current" : "drill-text");
@@ -65,34 +65,79 @@ export function renderStrip(host: HTMLElement, view: StripView, h: StripHandlers
     }
     list.append(li);
   });
-  nav.append(list);
-  const up = el("button", "drill-btn");
-  up.type = "button";
-  up.textContent = "Go Up";
-  up.disabled = !state.canGoUp;
-  up.setAttribute("aria-label", "Go Up to the parent diagram");
-  up.setAttribute("aria-keyshortcuts", "Shift+Enter");
-  up.addEventListener("click", () => h.goUp());
-  const inside = el("button", "drill-btn");
-  inside.type = "button";
-  inside.textContent = "Open Inside";
-  inside.disabled = !view.canOpenInside;
-  inside.setAttribute("aria-label", "Open Inside the selected element");
-  inside.setAttribute("aria-keyshortcuts", "Enter");
-  inside.addEventListener("click", () => h.openInside());
-  bar.append(nav, up, inside);
+  return list;
+}
+
+/** What a strip shows now. Its elements are kept and changed in place, so keyboard focus stays and a screen reader is not told the notice again. */
+interface Strip { nav: HTMLElement; up: HTMLButtonElement; inside: HTMLButtonElement; notice?: HTMLElement; path: readonly PathLevelState[]; key: string; handlers: StripHandlers }
+const strips = new WeakMap<HTMLElement, Strip>();
+
+function actionButton(text: string, name: string, key: string | undefined, run: () => void): HTMLButtonElement {
+  const b = el("button", "drill-btn");
+  b.type = "button";
+  b.textContent = text;
+  b.setAttribute("aria-label", name);
+  if (key !== undefined) {
+    b.setAttribute("aria-keyshortcuts", key);
+    b.setAttribute("data-key", key); // drawn at the right by the CSS, as in the node menu
+  }
+  b.addEventListener("click", run);
+  return b;
+}
+
+function make(host: HTMLElement, h: StripHandlers): Strip {
+  const nav = el("nav", "drill-path");
+  nav.setAttribute("aria-label", NAV_LABEL);
+  const strip: Strip = {
+    nav, path: [], key: "", handlers: h,
+    up: actionButton("Go Up", "Go Up to the parent diagram", "Shift+Enter", () => strip.handlers.goUp()),
+    inside: actionButton("Open Inside", "Open Inside the selected element", "Enter", () => strip.handlers.openInside()),
+  };
+  const bar = el("div", "drill-bar");
+  bar.append(nav, strip.up, strip.inside);
   host.append(bar);
-  if (state.unsaved) {
+  strips.set(host, strip);
+  return strip;
+}
+
+/** Draws the path with as many levels as fit the width; what is still too long is cut with an ellipsis by the CSS. Focus stays on its level. */
+export function fitPath(host: HTMLElement): void {
+  const s = strips.get(host);
+  if (!s) return;
+  const focused = s.nav.contains?.(document.activeElement) ? document.activeElement?.getAttribute("data-level") : undefined;
+  s.nav.className = "drill-path measuring";
+  for (let max = MAX_LEVELS; max >= MIN_LEVELS; max--) {
+    s.nav.replaceChildren(pathList(s.path, max, () => s.handlers));
+    if (!(s.nav.scrollWidth > s.nav.clientWidth)) break;
+  }
+  s.nav.className = "drill-path";
+  if (focused != null) s.nav.querySelector<HTMLElement>(`[data-level="${focused}"]`)?.focus({ preventScroll: true });
+}
+
+/** Shows the state in `host` (the strip). Only what changed is touched. */
+export function renderStrip(host: HTMLElement, view: StripView, h: StripHandlers): void {
+  const { state } = view;
+  const s = strips.get(host) ?? make(host, h);
+  s.handlers = h;
+  const key = JSON.stringify(state.path);
+  if (key !== s.key) {
+    s.key = key;
+    s.path = state.path;
+    s.nav.title = fullPath(state.path);
+    fitPath(host);
+  }
+  s.up.disabled = !state.canGoUp;
+  s.inside.disabled = !view.canOpenInside;
+  if (state.unsaved && !s.notice) {
     const n = el("div", "drill-notice");
     n.setAttribute("role", "status");
     const t = el("span");
     t.textContent = UNSAVED_TEXT;
-    const save = el("button", "drill-btn");
-    save.type = "button";
-    save.textContent = "Save";
-    save.setAttribute("aria-label", "Save this diagram");
-    save.addEventListener("click", () => h.save());
-    n.append(t, save);
+    n.append(t, actionButton("Save", "Save this diagram", undefined, () => s.handlers.save()));
     host.append(n);
+    s.notice = n;
+  } else if (!state.unsaved && s.notice) {
+    s.notice.remove();
+    delete s.notice;
   }
 }

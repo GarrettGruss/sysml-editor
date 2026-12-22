@@ -22,7 +22,7 @@ import { checkEdges, crossingPairs } from "./metrics.js";
 import { snapPointsOf } from "./snap.js";
 import type { EdgeSnaps } from "../../shared/diagram-format.js";
 import { compartmentLabel, drillItems, relatePair, showMenu, type MenuItem } from "./menu.js";
-import { markerAt, markerHit, markerSvg, type MarkerSpec } from "./marker.js";
+import { markerAt, markerRect, markerSvg, pinShift, type MarkerSpec } from "./marker.js";
 import { labelHit, layoutAt, moveBox, resizeBox, toggleWrap, type LabelLayout } from "./labels.js";
 import { addBend, adjustRoute, staleRoute, moveEndToSnap, dragBend, dragSegment, isHorizontal, routeHandleAt, keepSnapPoints, segmentAt, snapRouteEnds } from "./route-edit.js";
 import { clean, pickEdge, routeFits, type Side } from "./routing.js";
@@ -60,12 +60,12 @@ export interface RendererCallbacks {
   onDrop(names: string[], at?: { x: number; y: number }): void;
   onModel(intent: ModelIntent): void;
   suggest(id: string, query: string): Promise<Suggestion[]>;
-  /** Whether a name is free for a new or renamed element, and the default name of the kind. */
   /** Open the inside of node `id` (the marker, Enter, the menu); absent: the single selected node. */
   onOpenInside(id?: string): void;
   onGoUp(): void;
   /** A row of Connected to or Flows in Properties (D188). */
   onRelation(row: RelationRow): void;
+  /** Whether a name is free for a new or renamed element, and the default name of the kind. */
   checkName(req: { name: string; kind?: string; ownerId?: string; siblingOf?: string; rename?: boolean }): Promise<{ problem?: string; suggested?: string }>;
 }
 
@@ -742,6 +742,13 @@ export class SvgRenderer implements DiagramRenderer {
     return out;
   }
 
+  private lastMarker?: { id: string; t: number };
+
+  /** The marker that a press at `p` opens; the resize handle of the selected node lies over its corner and wins. */
+  private markerPress(p: PointerInput): string | undefined {
+    return this.ia.handleAt(p) !== undefined ? undefined : markerAt(this.markerSpecs(), p, this.view.k, hit(this.scene, p));
+  }
+
   /** DOM only (exports are built from the view model): the node says it has a diagram, and its pin mark leaves room for the marker. */
   private markNode(g: SVGGElement): void {
     const id = g.getAttribute("data-node") ?? "";
@@ -751,7 +758,28 @@ export class SvgRenderer implements DiagramRenderer {
     if (has && !label.endsWith(suffix)) g.setAttribute("aria-label", label + suffix);
     else if (!has && label.endsWith(suffix)) g.setAttribute("aria-label", label.slice(0, -suffix.length));
     const pin = g.querySelector<SVGGElement>(":scope > g[data-pinned]");
-    if (pin) { if (has) pin.setAttribute("transform", `translate(${-(20 / this.view.k)} 0)`); else pin.removeAttribute("transform"); }
+    if (pin) { if (has) pin.setAttribute("transform", `translate(${-pinShift(this.view.k)} 0)`); else pin.removeAttribute("transform"); }
+    this.makeRoom(g, id, has);
+  }
+
+  /** A first line as wide as the node («requirement def» over a short name) would run under the marker: it moves left into the node's padding. DOM only, once per drawing and marker size. */
+  private makeRoom(g: SVGGElement, id: string, has: boolean): void {
+    const box = this.scene.get(id)?.abs, key = has ? String(pinShift(this.view.k)) : null;
+    if (!box || g.getAttribute("data-marker-room") === key) return;
+    for (const t of g.querySelectorAll<SVGTextElement>(":scope > text[data-moved]")) { t.removeAttribute("transform"); t.removeAttribute("data-moved"); }
+    if (key === null) { g.removeAttribute("data-marker-room"); return; }
+    const m = markerRect({ x: 0, y: 0, w: box.w, h: box.h }, this.view.k), left = g.querySelector(":scope > g[data-icon]") ? 18 : 1;
+    let measured = false;
+    for (const t of g.querySelectorAll<SVGTextElement>(":scope > text")) {
+      const b = t.getBBox();
+      if (!b.width) continue; // not drawn now (culled)
+      measured = true;
+      const over = Math.min(b.x + b.width + 1 - m.x, b.x - left);
+      if (b.y >= m.y + m.h || over <= 0 || t.hasAttribute("transform")) continue;
+      t.setAttribute("transform", `translate(${-over} 0)`);
+      t.setAttribute("data-moved", "true");
+    }
+    if (measured) g.setAttribute("data-marker-room", key);
   }
 
   /** The `inside` message: markers and whether Go Up has a parent. The drawing is not redone, only the overlay. */
@@ -824,6 +852,13 @@ export class SvgRenderer implements DiagramRenderer {
     this.applyView();
   }
 
+  /** The canvas starts `dy` px lower (the strip above it grew): the drawing stays where it is on the screen. A drawing that is still fitted is fitted again instead. */
+  canvasMoved(dy: number): void {
+    if (!dy || this.autoFit || !this.vm) return;
+    this.setView({ ...this.view, y: this.view.y - dy });
+    this.cb.onView(this.getView());
+  }
+
   /** Size of the canvas in px, from its box (the attribute-free outer svg can report 0 for `clientWidth`). */
   private canvasSize(): { w: number; h: number } {
     const r = this.svg.getBoundingClientRect();
@@ -875,7 +910,7 @@ export class SvgRenderer implements DiagramRenderer {
     const t = `translate(${x} ${y}) scale(${k})`;
     this.world.setAttribute("transform", t);
     this.overlay.setAttribute("transform", t);
-    // Markers keep their screen size: draw them again when the zoom changed.
+    // From 100% zoom markers keep their screen size: draw them again when the zoom changed.
     if (this.markerIds.size && this.markerK !== k) { this.markerK = k; this.repaintOverlay(); }
     this.cull();
     this.placeEditor();
@@ -1129,10 +1164,13 @@ export class SvgRenderer implements DiagramRenderer {
         this.toolClick(this.toInput(e));
         return;
       }
-      const mk = e.button === 0 ? markerAt(this.markerSpecs(), this.toInput(e), this.view.k) : undefined;
+      const mk = e.button === 0 && !(e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) ? this.markerPress(this.toInput(e)) : undefined;
       if (mk !== undefined) {
         e.stopPropagation();
-        this.cb.onOpenInside(mk);
+        // The second press of a double-click opens nothing more.
+        const t = performance.now(), again = this.lastMarker && this.lastMarker.id === mk && t - this.lastMarker.t < 500;
+        this.lastMarker = { id: mk, t };
+        if (!again) this.cb.onOpenInside(mk);
         return;
       }
       const fpart = e.button === 0 ? this.framePartOf(e.target) : undefined;
@@ -2249,7 +2287,7 @@ export class SvgRenderer implements DiagramRenderer {
       case "marker": {
         const spec = this.markerSpecs().find((m) => m.id === g.id);
         if (!spec) throw new Error(`no marker on ${g.id}`);
-        const h = markerHit(spec.box, this.view.k);
+        const h = markerRect(spec.box, this.view.k);
         this.click({ x: h.x + h.w / 2, y: h.y + h.h / 2 });
         break;
       }
