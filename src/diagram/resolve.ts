@@ -7,13 +7,31 @@ import { type ModelReader } from "../shared/model/reader.js";
 import type { DiagramDocument, ElementLocator, ElementReference } from "../shared/diagram-format.js";
 
 /** Maps a model URI to the path stored in `sources`. May carry the URI of the diagram it serves (see `makeSourceMapper`). */
-export type SourceMapper = ((uri: string) => string) & { diagramUri?: string };
+export type SourceMapper = ((uri: string) => string) & {
+  diagramUri?: string;
+  /** Whether a file belongs to another project than the diagram (a dependency); absent when the mapper knows no projects. */
+  foreign?(uri: string): boolean;
+};
 
-/** Maps document URIs to workspace-relative paths (when `rootUri` is given and contains the file). */
-export function makeSourceMapper(rootUri?: string, diagramUri?: string): SourceMapper {
-  const root = rootUri ? rootUri.replace(/\/+$/, "") + "/" : undefined;
+/** A project (or a folder without a manifest) that files are named by: its root URI and its manifest name (else the folder name). */
+export interface NamedRoot {
+  uri: string;
+  name: string;
+}
+
+/**
+ * Maps document URIs to workspace-relative paths (when `rootUri` is given and contains the file). A file of another project than
+ * that of `home` (the diagram) is named `<project>/<path in it>`, the same on every machine (#996): `projects` lists the known roots.
+ */
+export function makeSourceMapper(rootUri?: string, diagramUri?: string, projects: readonly NamedRoot[] = [], home = diagramUri): SourceMapper {
+  const slash = (u: string) => u.replace(/\/+$/, "") + "/";
+  const root = rootUri ? slash(rootUri) : undefined;
+  const roots = projects.map((p) => ({ prefix: slash(p.uri), name: p.name })).sort((a, b) => b.prefix.length - a.prefix.length);
+  const projectAt = (uri: string) => roots.find((p) => uri.startsWith(p.prefix));
+  const mine = home !== undefined ? projectAt(home) : undefined;
   const map: SourceMapper = (uri) => {
-    const s = root && uri.startsWith(root) ? uri.slice(root.length) : uri.replace(/^file:\/\//, "");
+    const other = projectAt(uri);
+    const s = other && other !== mine ? `${other.name}/${uri.slice(other.prefix.length)}` : root && uri.startsWith(root) ? uri.slice(root.length) : uri.replace(/^file:\/\//, "");
     try {
       return decodeURIComponent(s);
     } catch {
@@ -21,6 +39,7 @@ export function makeSourceMapper(rootUri?: string, diagramUri?: string): SourceM
     }
   };
   if (diagramUri !== undefined) map.diagramUri = diagramUri;
+  if (home !== undefined && roots.length) map.foreign = (uri) => { const p = projectAt(uri); return p !== undefined && p !== mine; };
   return map;
 }
 
@@ -54,6 +73,7 @@ function sharedDirs(uri: string, diagramUri: string): number {
 /**
  * Candidates for a qualified name in precedence order (issue #349), because several files may declare the same
  * name (for example many models each with a root package `Model`):
+ *   0. a file of the diagram's own project before one of a dependency, listed or not (#996): the server ranks them so too;
  *   1. a file listed in the diagram's `sources` (the diagram's own model files);
  *   2. the file in the diagram's own folder, else in the nearest ancestor folder (most shared directory segments);
  *   3. any other file, in declaration order.
@@ -61,13 +81,14 @@ function sharedDirs(uri: string, diagramUri: string): number {
  */
 export function preferSources(cands: readonly Element[], sources: readonly string[], sourceOf: SourceMapper, diagramUri?: string): Element[] {
   if (cands.length < 2) return [...cands];
-  const rank = (e: Element): [number, number] => [
+  const rank = (e: Element): [number, number, number] => [
+    sourceOf.foreign?.(e.uri) ? 1 : 0,
     sources.includes(sourceOf(e.uri)) ? 0 : 1,
     diagramUri !== undefined ? -sharedDirs(e.uri, diagramUri) : 0,
   ];
   return cands
     .map((e, i) => ({ e, i, r: rank(e) }))
-    .sort((x, y) => x.r[0] - y.r[0] || x.r[1] - y.r[1] || x.i - y.i)
+    .sort((x, y) => x.r[0] - y.r[0] || x.r[1] - y.r[1] || x.r[2] - y.r[2] || x.i - y.i)
     .map((x) => x.e);
 }
 
@@ -161,4 +182,40 @@ export function referenceFor(element: Element, index?: ModelReader): ElementRefe
 export function statementFingerprint(index: ModelReader, element: Element, ordinal: number): string {
   const text = index.getDocument(element.uri)?.text.slice(element.range.start.offset, element.range.end.offset) ?? "";
   return createHash("sha1").update(`${text.replace(/\s+/g, " ").trim()}\u0000${ordinal}`).digest("hex").slice(0, 12);
+}
+
+/**
+ * The refusal when a diagram would draw another element than the one chosen: a node holds only the qualified name, so a dependency
+ * element whose name the diagram's own project declares too would show the project's own element. Undefined when nothing clashes.
+ */
+export function shadowedBy(doc: Pick<DiagramDocument, "sources">, index: ModelReader, elements: readonly Element[], opts: ResolveOptions = {}): string | undefined {
+  const sourceOf = opts.sourceOf ?? makeSourceMapper();
+  for (const e of elements) {
+    if (e.qualifiedName === undefined || !e.uri) continue;
+    const src = sourceOf(e.uri);
+    const sources = doc.sources.includes(src) ? doc.sources : [...doc.sources, src];
+    const first = preferSources(index.findByQualifiedName(e.qualifiedName), sources, sourceOf, opts.diagramUri ?? sourceOf.diagramUri)[0];
+    if (first && first !== e && first.uri !== e.uri) {
+      return `${e.qualifiedName} of ${src} was not added: this diagram's project declares ${e.qualifiedName} too (${sourceOf(first.uri)}), and a diagram finds an element by its name, so it would show that one. Rename one of the two first.`;
+    }
+  }
+  return undefined;
+}
+
+/**
+ * The names in a diagram that its own project and a file of another project listed in `sources` both declare: the diagram shows the
+ * project's own element, which may not be the one that was added (diagrams made before such an add was refused, #996).
+ */
+export function shadowedNames(doc: DiagramDocument, index: ModelReader, sourceOf: SourceMapper): { name: string; shown: string; other: string }[] {
+  if (!sourceOf.foreign) return [];
+  const plain = makeSourceMapper();
+  const out = new Map<string, { name: string; shown: string; other: string }>();
+  for (const n of doc.nodes) {
+    if (n.ref === undefined || out.has(n.ref)) continue;
+    const all = index.findByQualifiedName(n.ref);
+    const own = all.find((e) => !sourceOf.foreign!(e.uri));
+    const other = all.find((e) => sourceOf.foreign!(e.uri) && (doc.sources.includes(sourceOf(e.uri)) || doc.sources.includes(plain(e.uri))));
+    if (own && other) out.set(n.ref, { name: n.ref, shown: sourceOf(own.uri), other: sourceOf(other.uri) });
+  }
+  return [...out.values()];
 }

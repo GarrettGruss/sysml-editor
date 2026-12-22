@@ -832,3 +832,165 @@ fn f2_on_a_feature_without_a_name_changes_every_project_or_none() {
     }
     c.stop();
 }
+
+// ---- two project folders with equal names (#995) ----
+
+/// `lib` and `app` both declare package Core with Frame; `app` depends on `lib` and uses its Motor.
+fn lib_app(tag: &str) -> (std::path::PathBuf, std::path::PathBuf, std::path::PathBuf) {
+    let dir = tmp(tag);
+    let lib = project(
+        &dir,
+        "lib",
+        "",
+        "lib.sysml",
+        "package Core {\n\tpart def Motor {\n\t\tdoc /* some text */\n\t}\n\tpart def Frame;\n}\npackage Other;\n",
+    );
+    let app = project(
+        &dir,
+        "app",
+        "[dependencies]\nlib = { path = \"../lib\" }\n",
+        "app.sysml",
+        "package Core {\n\tpart def Frame;\n\tpart def Body :> Frame;\n}\npackage Use {\n\tpart m : Core::Motor;\n}\n",
+    );
+    (dir, lib, app)
+}
+
+#[test]
+fn find_replace_of_names_follows_into_dependents() {
+    let (_d, lib, app) = lib_app("fr-follow");
+    let mut c = Client::start_folders(&[&lib, &app], json!({"projects": true}));
+    let r = c.request(
+        "model/plan",
+        json!({"project": lib.to_string_lossy(),
+            "intent": {"op": "findReplace", "find": "Motor", "replace": "Engine"}}),
+    );
+    assert!(r.get("refused").is_none(), "{r}");
+    assert_eq!(changed_files(&r), ["app.sysml", "lib.sysml"], "{r}");
+    assert_eq!(r["followed"][0]["name"], "app", "{r}");
+    assert_eq!(r["followed"][0]["references"], 1, "{r}");
+    let p = c.request(
+        "model/preview",
+        json!({"project": lib.to_string_lossy(), "kind": "findReplace",
+            "options": {"find": "Motor", "replace": "Engine"}}),
+    );
+    assert_eq!(p["dependents"][0]["name"], "app", "{p}");
+    assert_eq!(p["dependents"][0]["references"], 1, "{p}");
+    // Text only: nothing follows.
+    let t = c.request(
+        "model/plan",
+        json!({"project": lib.to_string_lossy(),
+            "intent": {"op": "findReplace", "find": "text", "replace": "words", "scope": "documentation"}}),
+    );
+    assert!(t.get("followed").is_none(), "{t}");
+    c.stop();
+}
+
+#[test]
+fn equal_names_in_two_projects_edit_the_named_one() {
+    let (_d, lib, app) = lib_app("eq-names");
+    let mut c = Client::start_folders(&[&lib, &app], json!({"projects": true}));
+    let app_s = app.to_string_lossy().to_string();
+    for (tool, args) in [
+        (
+            "sysml_rename_element",
+            json!({"element": "Core::Frame", "newName": "Chassis"}),
+        ),
+        (
+            "sysml_set_element_properties",
+            json!({"element": "Core::Frame", "shortName": "fr"}),
+        ),
+        (
+            "sysml_duplicate_element",
+            json!({"element": "Core::Frame", "name": "Frame2"}),
+        ),
+        (
+            "sysml_set_visibility",
+            json!({"element": "Core::Frame", "visibility": "private"}),
+        ),
+        ("sysml_delete_element", json!({"element": "Core::Frame"})),
+    ] {
+        let r = c
+            .try_request(
+                "sysml/tool",
+                json!({"name": tool, "project": app_s, "arguments": args, "trusted": true}),
+            )
+            .unwrap_or_else(|e| json!({"error": e}));
+        let t = r.to_string();
+        assert!(!t.contains("not loaded"), "{tool}: {t}");
+        assert!(!t.contains("\"isError\":true"), "{tool}: {t}");
+        assert!(!t.contains("lib.sysml"), "{tool}: {t}");
+    }
+    c.stop();
+}
+
+#[test]
+fn a_move_names_the_references_that_break_in_other_projects() {
+    let (_d, lib, app) = lib_app("mv-break");
+    let mut c = Client::start_folders(&[&lib, &app], json!({"projects": true}));
+    let r = c.request(
+        "model/plan",
+        json!({"project": lib.to_string_lossy(),
+            "intent": {"op": "moveMember", "id": {"$el": "Core::Motor"}, "owner": {"$el": "Other"}}}),
+    );
+    assert!(r.get("refused").is_none(), "{r}");
+    assert_eq!(changed_files(&r), ["lib.sysml"], "{r}");
+    assert_eq!(r["followed"][0]["name"], "app", "{r}");
+    assert_eq!(r["followed"][0]["uses"], 1, "{r}");
+    c.stop();
+}
+
+#[test]
+fn one_model_for_all_folders_never_writes_into_the_other_project() {
+    let (_d, lib, app) = lib_app("one-model");
+    let mut c = Client::start_folders(&[&lib, &app], json!({"projects": false}));
+    let r = c
+        .try_request(
+            "sysml/tool",
+            json!({"name": "sysml_create_element", "project": "lib", "trusted": true,
+                "arguments": {"owner": "Core", "kind": "part def", "name": "Wheel"}}),
+        )
+        .unwrap_or_else(|e| json!({"error": e}));
+    let t = r.to_string();
+    assert!(
+        !t.contains("app.sysml") || t.contains("\"isError\":true"),
+        "{t}"
+    );
+    let bad = c
+        .try_request(
+            "sysml/tool",
+            json!({"name": "sysml_create_element", "project": "nobody", "trusted": true,
+                "arguments": {"owner": "Core", "kind": "part def", "name": "Wheel"}}),
+        )
+        .unwrap_or_else(|e| json!({"error": e}));
+    assert!(
+        bad.to_string().contains("isError\":true") || bad["error"].is_object(),
+        "{bad}"
+    );
+    c.stop();
+}
+
+#[test]
+fn f2_on_an_element_whose_name_a_dependency_has_too_changes_its_own_project_only() {
+    let (_d, lib, app) = lib_app("f2-equal");
+    let mut c = Client::start_folders(&[&lib, &app], json!({"projects": true}));
+    // The declaration, a reference, and the declaration in lib: always the file of that project alone.
+    for (root, file, line, character) in [
+        (&app, "app.sysml", 1, 11),
+        (&app, "app.sysml", 2, 20),
+        (&lib, "lib.sysml", 4, 11),
+    ] {
+        let uri = format!("file://{}", root.join(file).display());
+        let r = c
+            .try_request(
+                "textDocument/rename",
+                json!({"textDocument": {"uri": uri}, "position": {"line": line, "character": character}, "newName": "Renamed"}),
+            )
+            .unwrap_or_else(|e| json!({"error": e}));
+        let changed: Vec<&String> = r["changes"]
+            .as_object()
+            .map(|m| m.keys().collect())
+            .unwrap_or_default();
+        assert_eq!(changed, [&uri], "{file}:{line}: {r}");
+    }
+    c.stop();
+}

@@ -406,6 +406,8 @@ export type WebviewToHost =
   | { type: "typeSuggestions"; requestId: number; id: string; query: string }
   /** Qualified names dropped from the tree onto the diagram. */
   | { type: "dropElements"; names: Dragged[]; x?: number; y?: number }
+  /** A drop from the Model tree: VS Code hands a webview the handles of the dragged rows only, never what the extension put on the drag. */
+  | { type: "dropTreeRows"; handles: string[]; x?: number; y?: number }
   | { type: "pngResult"; requestId: number; base64: string; svg?: string; error?: string }
   /** `base64` is the PNG that was produced; `copied` says whether the clipboard took it (`error` when not). */
   | { type: "copyResult"; requestId: number; base64: string; copied: boolean; error?: string }
@@ -429,3 +431,16 @@ export function draggedOf(v: unknown): Dragged[] {
 
 /** MIME type the tree puts its dragged element references under. The payload is a JSON array of `Dragged`. */
 export const ELEMENT_MIME = "application/vnd.sysml-editor.elements";
+
+/** MIME type VS Code itself puts the dragged rows of the Model tree under: `{"id": "sysmlModel", "itemHandles": [...]}`. */
+export const TREE_MIME = "application/vnd.code.tree.sysmlmodel";
+
+/** The row handles in a payload of `TREE_MIME`; empty when it is something else. */
+export function treeHandlesOf(raw: string): string[] {
+  try {
+    const h = (JSON.parse(raw) as { itemHandles?: unknown } | null)?.itemHandles;
+    return Array.isArray(h) ? h.filter((x): x is string => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}

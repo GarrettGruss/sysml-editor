@@ -10,7 +10,7 @@ import type { DiagramEditorProvider } from "../diagram/diagram-editor.js";
 import type { DiagramFiles } from "../diagram/commands.js";
 import { parseDiagram } from "../shared/diagram-format.js";
 import { forceOnText } from "../diagram/session.js";
-import { makeSourceMapper } from "../diagram/resolve.js";
+import { workspaceSourceMapper } from "../diagram/source-mapper.js";
 import { writeDiagramFile } from "../diagram/write-uri.js";
 import { uriKey } from "../uri-key.js";
 import type { ModelReader } from "../shared/model/reader.js";
@@ -167,6 +167,10 @@ export class VsCodeModelHost implements ModelHost {
     return this.planner.preview(params);
   };
 
+  dependencyFolderUris(): string[] {
+    return (this.dependencyFolders?.() ?? []).map((p) => uriKey(vscode.Uri.file(p)));
+  }
+
   libraryFolders(): string[] {
     const roots = (vscode.workspace.workspaceFolders ?? []).map((f) => ({ name: f.name, uri: uriKey(f.uri) }));
     const configured = libraryFolderUris(vscode.workspace.getConfiguration("sysml").get<string[]>("libraries.folders", []), roots);
@@ -312,7 +316,7 @@ export class VsCodeModelHost implements ModelHost {
           skipped.push(key);
           continue;
         }
-        const ctx = { uri: key, sourceOf: makeSourceMapper(vscode.workspace.getWorkspaceFolder(uri)?.uri.toString()) };
+        const ctx = { uri: key, sourceOf: workspaceSourceMapper(uri) };
         const next = forceOnText(text, (d) => (mode === "apply" ? change.apply(d, ctx) : change.revert(d, ctx)));
         if (next !== undefined) {
           await writeDiagramFile(uri, encoder.encode(next));

@@ -1199,6 +1199,7 @@ impl Server {
                     rel,
                     tree: engine.ws.tree(slot),
                     source: engine.text(k)?,
+                    broken: !engine.errors(k).is_empty(),
                 })
             })
             .collect();
@@ -1497,7 +1498,17 @@ impl Server {
                             || (self.divided && self.owner_of_path(&p) != mi)
                     })
         });
+        // A file of another open project is named by that project, as `<project>/<path in it>`: the same on every machine.
         let mut deps = deps;
+        for f in &mut deps {
+            if let Some(name) = url::Url::parse(&f.uri)
+                .ok()
+                .and_then(|u| u.to_file_path().ok())
+                .and_then(|p| self.stable_dependency_file(&p))
+            {
+                f.file = name;
+            }
+        }
         let mut seen = HashSet::new();
         for p in self.states_of(mi) {
             for pkg in &p.resolution.packages {
@@ -1521,6 +1532,101 @@ impl Server {
             }
         }
         (own, deps)
+    }
+
+    /// `<project name>/<path inside its root>` for a file of an open project or of a dependency with
+    /// a folder (the manifest name, else the folder name).
+    pub(crate) fn stable_dependency_file(&self, p: &Path) -> Option<String> {
+        let open = self.projects.iter().map(|ps| {
+            let name = ps.project.manifest.as_ref().map(|m| m.project.name.clone());
+            (ps.root.as_path(), name)
+        });
+        let packages = self.projects.iter().flat_map(|ps| {
+            ps.resolution
+                .packages
+                .iter()
+                .filter_map(|d| Some((d.root.as_deref()?, Some(d.name.clone()))))
+        });
+        let mut best: Option<(&Path, Option<String>)> = None;
+        for (root, name) in open.chain(packages) {
+            let longer = best
+                .as_ref()
+                .is_none_or(|(b, _)| root.as_os_str().len() > b.as_os_str().len());
+            if longer && path_under(p, root) {
+                best = Some((root, name));
+            }
+        }
+        let (root, name) = best?;
+        let name = name
+            .filter(|n| !n.is_empty())
+            .or_else(|| Some(root.file_name()?.to_string_lossy().into_owned()))?;
+        let rel = p
+            .strip_prefix(root)
+            .ok()?
+            .to_string_lossy()
+            .replace('\\', "/");
+        Some(format!("{name}/{rel}"))
+    }
+
+    /// `dependency-shadowed` (as `sysml check` reports it): a package of this file has the name of a package of a dependency file,
+    /// so names from both are ambiguous. Shown in Problems on the package of the project's own file.
+    fn shadow_diagnostics(&self, key: &str) -> Vec<sysml_core::validate::Diagnostic> {
+        let mi = self.publisher(key);
+        let Some(model) = self.models.get(mi) else {
+            return Vec::new();
+        };
+        if self.roots.is_empty()
+            || self.virtual_docs.contains(key)
+            || self.is_dependency_file(mi, key)
+        {
+            return Vec::new();
+        }
+        let ws = &model.engine.ws;
+        let Some(slot) = ws.slot_of(key) else {
+            return Vec::new();
+        };
+        let mut dep_roots: Vec<(String, String)> = Vec::new();
+        for (dslot, d) in ws.workspace_docs() {
+            if d.uri != key && self.is_dependency_file(mi, &d.uri) {
+                for r in ws.doc_roots(dslot) {
+                    let e = ws.el(r);
+                    if let ("package", Some(n)) = (e.kind.as_str(), &e.name) {
+                        let file = d.uri.rsplit('/').next().unwrap_or(&d.uri).to_string();
+                        dep_roots.push((n.clone(), file));
+                    }
+                }
+            }
+        }
+        let mut out = Vec::new();
+        for r in ws.doc_roots(slot) {
+            let e = ws.el(r);
+            let ("package", Some(n)) = (e.kind.as_str(), &e.name) else {
+                continue;
+            };
+            if let Some((_, from)) = dep_roots.iter().find(|(dn, _)| dn == n) {
+                let sp = e.name_span.unwrap_or(e.span);
+                out.push(sysml_core::validate::Diagnostic {
+                    code: "dependency-shadowed".into(),
+                    severity: sysml_core::validate::Severity::Warning,
+                    message: format!(
+                        "package '{n}' has the name of a package of the dependency file '{from}', so names from both are ambiguous"
+                    ),
+                    start: sp.start_pos,
+                    end: sp.end_pos,
+                    element: None,
+                });
+            }
+        }
+        out
+    }
+
+    /// Whether the file `key` is a dependency of model `mi` (outside every root, or in another open project).
+    fn is_dependency_file(&self, mi: usize, key: &str) -> bool {
+        let Some(p) = self.paths.get(key) else {
+            return false;
+        };
+        !self.roots.iter().any(|r| path_under(p, r))
+            || (self.divided && self.owner_of_path(p) != mi)
     }
 
     /// Whether `p` lies in the folder of a path or library dependency of some project.
@@ -2652,11 +2758,12 @@ impl Server {
                     .and_then(Value::as_bool)
                     .unwrap_or(false);
                 let open = open_diagrams(&params);
-                let out = if self.lists_all(&params) {
+                let mut out = if self.lists_all(&params) {
                     self.tool_all(name, &args, trusted, &open)
                 } else {
                     self.tool(mi, name, &args, trusted, &open)
                 };
+                self.narrow_to_project(&params, &mut out);
                 // `tsPlan`: the same plan with UTF-16 offsets, the shape the editor's apply path
                 // takes (the extension applies it, as `sysml/applyPlan` does for socket clients).
                 let text_of = |uri: &str| self.text_of(&canonical(uri)).map(String::as_str);
@@ -3107,6 +3214,7 @@ impl Server {
                 continue;
             }
             self.name_other_projects(&uri, &mut diags);
+            diags.extend(self.shadow_diagnostics(&uri));
             let diags: Vec<Diagnostic> = diags.into_iter().map(to_lsp).collect();
             let unchanged = match self.published.get(&uri) {
                 Some(prev) => *prev == diags,

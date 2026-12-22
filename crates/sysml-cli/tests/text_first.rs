@@ -101,8 +101,8 @@ fn check_syntax_error_reports_position_and_hint() {
     assert_eq!(d["severity"], "error");
     assert!(!d["hint"].as_str().unwrap().is_empty());
     assert!(d["range"]["start"]["line"].as_u64().is_some());
-    // A broken file never touches the stored IDs.
-    assert!(ws.read(".sysml/ids.json").is_empty());
+    // A broken file gets no IDs of its own.
+    assert!(!ws.read(".sysml/ids.json").contains("bad.sysml"));
 }
 
 #[test]

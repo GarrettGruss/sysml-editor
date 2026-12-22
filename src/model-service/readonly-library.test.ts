@@ -47,3 +47,17 @@ describe("read-only user libraries", () => {
     expect(r.ok, JSON.stringify(r)).toBe(true);
   });
 });
+
+describe("a dependency project is not a library folder (#996)", () => {
+  test("its refusal does not name sysml.libraries.folders", async () => {
+    const { host, svc } = await setup();
+    host.libraries = [];
+    host.dependencyFolders = ["file:///w/lib"];
+    const why = svc.blockedReason(LIB);
+    expect(why).toMatch(/dependency.*read-only/);
+    expect(why).not.toContain("libraries.folders");
+    host.dependencyFolders = [];
+    host.libraries = ["file:///w/lib"];
+    expect(svc.blockedReason(LIB)).toContain("libraries.folders");
+  });
+});

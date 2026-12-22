@@ -198,7 +198,9 @@ export function resolveServer(opts: { workspace?: string; cwd: string; home?: st
   }
   const live = listLiveServers(home);
   if (live.length === 0) return { error: "none" };
-  if (!opts.workspace && live.length > 1) {
+  // A window with several folders publishes one file per folder, all with its pid: windows count by process, not by folder.
+  const windows = new Set(live.map((s) => s.pid)).size;
+  if (!opts.workspace && windows > 1) {
     const target = readAcceptanceTarget(home);
     const t = target ? readLiveServer(target, home) : undefined;
     if (t) return { server: t };
@@ -212,7 +214,7 @@ export function resolveServer(opts: { workspace?: string; cwd: string; home?: st
     if (!best || len > best.len) best = { s, len }; // live is newest first, so ties keep the newest
   }
   if (best) return { server: best.s };
-  if (live.length === 1) return { server: live[0]! };
+  if (windows === 1) return { server: live[0]! };
   return { error: "ambiguous", workspaces: [...new Set(live.map((s) => s.workspace))] };
 }
 

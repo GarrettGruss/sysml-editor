@@ -655,6 +655,7 @@ fn create(
                 prev_ids: Default::default(),
                 prev_tombstones: Default::default(),
                 ambiguities: vec![],
+                broken: vec![],
             };
             (&virt, false)
         }

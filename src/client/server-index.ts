@@ -101,6 +101,8 @@ export interface ServerIndexOptions {
    * workspace content, and they are never read from disk (`sysml-dependency:` is not a file system scheme).
    */
   dependency?(key: string): boolean;
+  /** With several projects: whether a document is one of this project's own. Its elements come before those of a dependency with the same name. */
+  own?(key: string): boolean;
   log?: (m: string) => void;
   /**
    * The text the editors hold for each open document (key to text). `settled()` also waits until the server's model has
@@ -322,7 +324,10 @@ export class ServerIndex implements ModelReader {
   findByQualifiedName(qn: string): readonly Element[] {
     if (!this.byQn) {
       this.byQn = new Map();
-      for (const d of this.docs.values()) for (const r of d.state.model.roots) this.addQn(r);
+      const own = this.opts.own;
+      const docs = [...this.docs.entries()];
+      const ordered = own ? [...docs.filter(([k]) => own(k)), ...docs.filter(([k]) => !own(k))] : docs;
+      for (const [, d] of ordered) for (const r of d.state.model.roots) this.addQn(r);
       for (const k of this.libraryKeys()) for (const r of this.lib!.docs.get(k)!.state.model.roots) this.addQn(r);
     }
     return this.byQn.get(qn) ?? [];

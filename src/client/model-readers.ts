@@ -24,7 +24,7 @@ export interface ProjectModelInfo {
   shared?: boolean;
 }
 
-export interface ModelReadersOptions extends Omit<ServerIndexOptions, "project" | "libraryFrom"> {
+export interface ModelReadersOptions extends Omit<ServerIndexOptions, "project" | "libraryFrom" | "own"> {
   /**
    * Lists the projects of the server; absent while the option `projects` is off (one index, no `project` sent). It returns
    * undefined when the server does not divide the workspace.
@@ -75,10 +75,20 @@ export class ModelReaders implements ModelReader, ProjectReaders {
     }
   }
 
-  private make(info: ProjectModelInfo | undefined, lib: ServerIndex | undefined): Entry {
+  /** Key of a project root with a trailing slash. */
+  private prefixOf(root: string): string {
+    return (this.opts.rootKey ?? defaultRootKey)(root).replace(/\/+$/, "") + "/";
+  }
+
+  private make(info: ProjectModelInfo | undefined, lib: ServerIndex | undefined, all: readonly ProjectModelInfo[] = []): Entry {
     const root = info?.root ?? undefined;
     const { listProjects: _l, rootKey: _r, ...rest } = this.opts;
-    const index = new ServerIndex(this.source, { ...rest, ...(root !== undefined ? { project: root } : {}), ...(lib ? { libraryFrom: lib } : {}) });
+    const key = root === undefined ? undefined : this.prefixOf(root);
+    // The project of a file is the nearest root above it; the files below none belong to the shared model.
+    const prefixes = all.flatMap((p) => (p.root ? [this.prefixOf(p.root)] : []));
+    const nearest = (uri: string) => prefixes.filter((p) => uri.startsWith(p)).sort((a, b) => b.length - a.length)[0];
+    const own = all.length > 1 ? { own: (uri: string) => nearest(uri) === key } : {};
+    const index = new ServerIndex(this.source, { ...rest, ...own, ...(root !== undefined ? { project: root } : {}), ...(lib ? { libraryFrom: lib } : {}) });
     if (this.opts.listProjects && info) index.explainMissing = (qn) => this.explain(qn, index);
     this.subs.push(
       index.onDidChange((e) => {
@@ -86,7 +96,6 @@ export class ModelReaders implements ModelReader, ProjectReaders {
         for (const l of [...this.listeners]) l(e);
       }),
     );
-    const key = root === undefined ? undefined : (this.opts.rootKey ?? defaultRootKey)(root).replace(/\/+$/, "") + "/";
     return { info, prefix: key, index };
   }
 
@@ -120,7 +129,7 @@ export class ModelReaders implements ModelReader, ProjectReaders {
       const oldSubs = this.subs;
       this.subs = [];
       const entries: Entry[] = [];
-      for (const info of wanted ?? [undefined]) entries.push(this.make(info, entries[0]?.index));
+      for (const info of wanted ?? [undefined]) entries.push(this.make(info, entries[0]?.index, wanted));
       if (old.length) {
         // The old indexes answer until the new ones are loaded: a view must never see an empty model and drop what it shows.
         try {

@@ -248,9 +248,14 @@ export function parseDiagramGesture(raw: unknown): DiagramGesture {
 /** A diagram path: workspace-relative or absolute, inside the workspace, a `.sysmld` file. */
 function diagramPath(raw: unknown, d: UiDriver): string {
   const p = text(raw, "path", 4096);
-  const abs = resolveInWorkspace(p, d.workspaceRoots());
+  const roots = d.workspaceRoots();
+  let abs = resolveInWorkspace(p, roots);
   if (abs === undefined) throw new ToolError("Refused: the path is outside the workspace.");
+  // A diagram that is open and not saved yet is in no folder on disk: each folder is asked for it.
+  if (d.fileExists && !d.fileExists(abs)) for (const r of roots) { const c = resolveInWorkspace(p, [r]); if (c !== undefined && d.fileExists(c)) { abs = c; break; } }
   if (!/\.sysmld$/i.test(abs)) throw new ToolError("path must be a .sysmld diagram file.");
+  // A file that is not there is refused at once; the editor would wait for it until the call times out.
+  if (d.fileExists && !d.fileExists(abs)) throw new ToolError(`No diagram file at ${p}${d.workspaceRoots().length > 1 ? ` in any of the ${d.workspaceRoots().length} workspace folders` : ""}.`);
   return abs;
 }
 
@@ -310,6 +315,7 @@ const sysmlUiRequirements: ToolDefinition = {
     type: "object",
     properties: {
       package: { type: "string", minLength: 1, maxLength: 500, description: "Qualified name of the package scope." },
+      project: { type: "string", minLength: 1, maxLength: 4096, description: "With several projects open: the root folder, or the name when only one has it, of the project that holds the package. Needed when more than one declares it (project-ambiguous)." },
       file: { type: "string", minLength: 1, maxLength: 4096, description: "Path of a .sysml file scope, inside the workspace." },
       action: { type: "string", enum: [...REQ_ACTIONS] },
       view: { type: "string", enum: [...REQ_VIEWS] },
@@ -336,8 +342,15 @@ const sysmlUiRequirements: ToolDefinition = {
     if (!isDriver(d)) return d;
     if ((input.package === undefined) === (input.file === undefined)) throw new ToolError("Give exactly one of `package` and `file`.");
     let scope: RequirementsScopeArg;
-    if (input.package !== undefined) scope = { kind: "package", qualifiedName: text(input.package, "package", 500) };
-    else {
+    if (input.package !== undefined) {
+      const qn = text(input.package, "package", 500);
+      const project = input.project === undefined ? undefined : text(input.project, "project", 4096);
+      const owners = project === undefined ? (d.packageProjects?.(qn) ?? []) : [];
+      if (owners.length > 1) {
+        return { isError: true, text: `project-ambiguous: ${qn} is declared in ${owners.length} projects. Pass \`project\`: the root, or the name when only one has it. Open: ${owners.map((o) => `${o.name ?? "?"} (${o.root})`).join(", ")}.` };
+      }
+      scope = { kind: "package", qualifiedName: qn, ...(project !== undefined ? { project } : {}) };
+    } else {
       const abs = resolveInWorkspace(text(input.file, "file", 4096), d.workspaceRoots());
       if (abs === undefined) return refused("Refused: the file is outside the workspace.");
       scope = { kind: "file", path: abs };

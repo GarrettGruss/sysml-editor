@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { pathToFileURL } from "node:url";
+import * as path from "node:path";
 import { callTool, toolDefinitions, type CommandOutcome, type DiagramGesture, type HighlightOutcome, type HighlightTarget, type DiagramObservation, type RequirementsAction, type RequirementsObservation, type RequirementsScopeArg, type ScreenshotTarget, type TreeNodeInfo, type ToolContext, type UiAnswer, type UiDriver, type UiGate, type UiState } from "./index.js";
 import { TREE_NODE_COMMANDS, TREE_TITLE_COMMANDS } from "./ui-support.js";
 import { gateFor, truncateCallout, waitMs } from "./ui-support.js";
@@ -29,6 +30,8 @@ class FakeDriver implements UiDriver {
   async state(): Promise<UiState> {
     return { selection: [], menus: [], undo: [], messages: this.messages.drain(), prompts: this.broker.list(), navigation: [], diagrams: [{ path: "a.sysmld", breadcrumb: [{ label: "Fleet", button: true, current: false }, { label: "Ship", button: false, current: true }], canGoUp: true, unsaved: false }], clipboard: "none" };
   }
+  packageProjects?: UiDriver["packageProjects"];
+  fileExists?: UiDriver["fileExists"];
   gestures: { path: string; gesture: DiagramGesture }[] = [];
   async diagramGesture(path: string, gesture: DiagramGesture): Promise<DiagramObservation> {
     this.gestures.push({ path, gesture });
@@ -535,5 +538,36 @@ describe("tutor support", () => {
     q.push({ kind: "command", id: "c" });
     expect(await pending).toEqual({ kind: "command", id: "c" });
     expect(await q.wait(5)).toBeUndefined();
+  });
+});
+
+describe("two project folders (#996)", () => {
+  it("sysml_ui_requirements refuses a package that several projects declare, and takes `project`", async () => {
+    const d = new FakeDriver();
+    d.packageProjects = () => [{ name: "lib", root: "/w/lib" }, { name: "app", root: "/w/app" }];
+    const r = await call(d, "sysml_ui_requirements", { package: "Core", action: "open" });
+    expect(r.isError).toBe(true);
+    expect(r.text).toContain("project-ambiguous");
+    expect(r.text).toContain("lib (/w/lib)");
+    expect(d.reqCalls).toHaveLength(0);
+    const ok = await call(d, "sysml_ui_requirements", { package: "Core", project: "lib", action: "open" });
+    expect(ok.isError).toBeFalsy();
+    expect(d.reqCalls[0]!.scope).toEqual({ kind: "package", qualifiedName: "Core", project: "lib" });
+  });
+  it("sysml_ui_diagram refuses a diagram file that is not there at once", async () => {
+    const d = new FakeDriver();
+    d.fileExists = () => false;
+    const r = await call(d, "sysml_ui_diagram", { path: "nope/x.sysmld", gesture: { kind: "flush" } });
+    expect(r.isError).toBe(true);
+    expect(r.text).toContain("No diagram file");
+    expect(d.gestures).toHaveLength(0);
+  });
+  it("sysml_ui_diagram finds a new diagram that is open but not saved, in the second folder too", async () => {
+    const d = new FakeDriver();
+    d.workspaceRoots = () => ["/w/lib", "/w/app"];
+    d.fileExists = (p) => p === path.join("/w/app", "New.sysmld");
+    const r = await call(d, "sysml_ui_diagram", { path: "New.sysmld", gesture: { kind: "flush" } });
+    expect(r.isError).toBeFalsy();
+    expect(d.gestures[0]!.path).toBe(path.join("/w/app", "New.sysmld"));
   });
 });
