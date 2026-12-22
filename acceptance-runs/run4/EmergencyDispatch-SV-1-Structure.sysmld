@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "EmergencyDispatch",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "EmergencyDispatch::Systems"
+    },
+    {
+      "id": "n2",
+      "ref": "EmergencyDispatch::EmergencySystem"
+    },
+    {
+      "id": "n3",
+      "ref": "EmergencyDispatch::ResponderUnit"
+    },
+    {
+      "id": "n4",
+      "ref": "EmergencyDispatch::CallSystem"
+    },
+    {
+      "id": "n5",
+      "ref": "EmergencyDispatch::DispatchSystem"
+    },
+    {
+      "id": "n6",
+      "ref": "EmergencyDispatch::DispatchCentre"
+    },
+    {
+      "id": "n7",
+      "ref": "EmergencyDispatch::DispatchConsole"
+    },
+    {
+      "id": "n8",
+      "ref": "EmergencyDispatch::Fleet"
+    },
+    {
+      "id": "n9",
+      "ref": "EmergencyDispatch::Ambulance"
+    }
+  ],
+  "edges": [],
+  "dodaf": true
+}

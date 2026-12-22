@@ -1,0 +1,205 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "EmergencyDispatch::HandleCall",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "EmergencyDispatch::HandleCall"
+    },
+    {
+      "id": "n10",
+      "locator": {
+        "owner": "EmergencyDispatch::HandleCall",
+        "kind": "start",
+        "ends": []
+      },
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "locator": {
+        "owner": "EmergencyDispatch::HandleCall",
+        "kind": "done",
+        "ends": []
+      },
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "EmergencyDispatch::HandleCall::answerCall",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "EmergencyDispatch::HandleCall::locateCaller",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "EmergencyDispatch::HandleCall::classifyIncident",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "EmergencyDispatch::HandleCall::selectUnit",
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "EmergencyDispatch::HandleCall::issueDispatch",
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "EmergencyDispatch::HandleCall::logNonEmergency",
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "EmergencyDispatch::HandleCall::triage",
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "EmergencyDispatch::HandleCall::finish",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "EmergencyDispatch::HandleCall",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "answerCall"
+        ]
+      },
+      "source": "n10",
+      "target": "n2"
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "EmergencyDispatch::HandleCall",
+        "kind": "succession",
+        "ends": [
+          "finish",
+          "done"
+        ]
+      },
+      "source": "n9",
+      "target": "n11"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "EmergencyDispatch::HandleCall",
+        "kind": "succession",
+        "ends": [
+          "answerCall",
+          "locateCaller"
+        ]
+      },
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "EmergencyDispatch::HandleCall",
+        "kind": "succession",
+        "ends": [
+          "locateCaller",
+          "classifyIncident"
+        ]
+      },
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "EmergencyDispatch::HandleCall",
+        "kind": "succession",
+        "ends": [
+          "classifyIncident",
+          "triage"
+        ]
+      },
+      "source": "n4",
+      "target": "n8"
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "EmergencyDispatch::HandleCall",
+        "kind": "succession",
+        "ends": [
+          "triage",
+          "selectUnit"
+        ]
+      },
+      "source": "n8",
+      "target": "n5"
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "EmergencyDispatch::HandleCall",
+        "kind": "succession",
+        "ends": [
+          "triage",
+          "logNonEmergency"
+        ]
+      },
+      "source": "n8",
+      "target": "n7"
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "EmergencyDispatch::HandleCall",
+        "kind": "succession",
+        "ends": [
+          "selectUnit",
+          "issueDispatch"
+        ]
+      },
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "EmergencyDispatch::HandleCall",
+        "kind": "succession",
+        "ends": [
+          "issueDispatch",
+          "finish"
+        ]
+      },
+      "source": "n6",
+      "target": "n9"
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "EmergencyDispatch::HandleCall",
+        "kind": "succession",
+        "ends": [
+          "logNonEmergency",
+          "finish"
+        ]
+      },
+      "source": "n7",
+      "target": "n9"
+    }
+  ],
+  "dodaf": true
+}

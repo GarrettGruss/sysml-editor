@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "EmergencyDispatch::DispatchSystem",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "EmergencyDispatch::DispatchSystem"
+    },
+    {
+      "id": "n2",
+      "ref": "EmergencyDispatch::DispatchSystem::outsideRadio",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "EmergencyDispatch::DispatchSystem::console",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "EmergencyDispatch::DispatchSystem::assignmentEngine",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "EmergencyDispatch::DispatchSystem::dispatchTimeCheck",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "EmergencyDispatch::DispatchSystem",
+        "kind": "bind",
+        "ends": [
+          "console.radio",
+          "outsideRadio"
+        ]
+      },
+      "source": "n3",
+      "target": "n2"
+    }
+  ]
+}

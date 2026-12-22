@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "EmergencyDispatch::Systems",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "EmergencyDispatch::Systems",
+      "x": 20,
+      "y": 136,
+      "w": 355,
+      "h": 645
+    },
+    {
+      "id": "n2",
+      "ref": "EmergencyDispatch::Systems::callSystem",
+      "x": 95,
+      "y": 74,
+      "w": 159,
+      "h": 68,
+      "parent": "n1",
+      "style": {
+        "faded": true
+      }
+    },
+    {
+      "id": "n3",
+      "ref": "EmergencyDispatch::Systems::dispatchSystem",
+      "x": 66,
+      "y": 299,
+      "w": 217,
+      "h": 68,
+      "parent": "n1",
+      "style": {
+        "pinned": true
+      }
+    },
+    {
+      "id": "n4",
+      "ref": "EmergencyDispatch::Systems::unit",
+      "x": 80,
+      "y": 541,
+      "w": 189,
+      "h": 94,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "EmergencyDispatch::ResponderUnit::radio",
+      "x": 182,
+      "y": 72,
+      "w": 14,
+      "h": 14,
+      "parent": "n4"
+    },
+    {
+      "id": "n6",
+      "ref": "EmergencyDispatch::DispatchConsole::radio",
+      "x": 139,
+      "y": 20,
+      "w": 118,
+      "h": 46
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "EmergencyDispatch::Systems",
+        "kind": "connect",
+        "ends": [
+          "callSystem",
+          "dispatchSystem"
+        ]
+      },
+      "source": "n2",
+      "target": "n3",
+      "points": [
+        {
+          "x": 194,
+          "y": 278
+        },
+        {
+          "x": 194,
+          "y": 435
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "EmergencyDispatch::Systems",
+        "kind": "connect",
+        "ends": [
+          "dispatchSystem",
+          "unit"
+        ]
+      },
+      "source": "n3",
+      "target": "n4",
+      "points": [
+        {
+          "x": 194,
+          "y": 503
+        },
+        {
+          "x": 194,
+          "y": 677
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "EmergencyDispatch::Systems::incidentFlow",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e4",
+      "ref": "EmergencyDispatch::Systems::orderFlow",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e5",
+      "ref": "EmergencyDispatch::Systems::statusFlow",
+      "source": "n4",
+      "target": "n3"
+    },
+    {
+      "id": "e6",
+      "ref": "EmergencyDispatch::Systems::passIncident",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e7",
+      "ref": "EmergencyDispatch::Systems::sendOrder",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e8",
+      "ref": "EmergencyDispatch::Systems::reportStatus",
+      "source": "n4",
+      "target": "n3"
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "EmergencyDispatch::Systems",
+        "kind": "interface",
+        "ends": [
+          "dispatchSystem.console.radio",
+          "unit.radio"
+        ]
+      },
+      "source": "n6",
+      "target": "n5"
+    }
+  ],
+  "frame": {
+    "kind": "ibd",
+    "title": "Systems and radio link"
+  },
+  "banner": "UNCLASSIFIED",
+  "style": {
+    "layoutDirection": "down"
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "EmergencyDispatch",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "EmergencyDispatch::Dispatcher"
+    },
+    {
+      "id": "n11",
+      "ref": "EmergencyDispatch::RadioNetwork"
+    },
+    {
+      "id": "n12",
+      "ref": "EmergencyDispatch::Fleet"
+    },
+    {
+      "id": "n13",
+      "ref": "EmergencyDispatch::Ambulance"
+    },
+    {
+      "id": "n14",
+      "ref": "EmergencyDispatch::Stretcher"
+    },
+    {
+      "id": "n15",
+      "ref": "EmergencyDispatch::Deployment"
+    },
+    {
+      "id": "n2",
+      "ref": "EmergencyDispatch::CallTakingSystem"
+    },
+    {
+      "id": "n3",
+      "ref": "EmergencyDispatch::DispatchCentre"
+    },
+    {
+      "id": "n4",
+      "ref": "EmergencyDispatch::DispatchConsole"
+    },
+    {
+      "id": "n5",
+      "ref": "EmergencyDispatch::CallQueue"
+    },
+    {
+      "id": "n6",
+      "ref": "EmergencyDispatch::ResponderUnit"
+    },
+    {
+      "id": "n7",
+      "ref": "EmergencyDispatch::Systems"
+    },
+    {
+      "id": "n8",
+      "ref": "EmergencyDispatch::Operations"
+    },
+    {
+      "id": "n9",
+      "ref": "EmergencyDispatch::Caller"
+    }
+  ],
+  "edges": [],
+  "dodaf": true
+}

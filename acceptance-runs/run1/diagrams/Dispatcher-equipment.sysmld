@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "EmergencyDispatch::Dispatcher",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "EmergencyDispatch::Dispatcher"
+    }
+  ],
+  "edges": []
+}

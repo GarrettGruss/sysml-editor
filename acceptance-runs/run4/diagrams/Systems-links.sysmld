@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "EmergencyDispatch::Systems",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "EmergencyDispatch::Systems",
+      "x": 20,
+      "y": 20,
+      "w": 302,
+      "h": 428
+    },
+    {
+      "id": "n2",
+      "ref": "EmergencyDispatch::Systems::calls",
+      "x": 56,
+      "y": 74,
+      "w": 123,
+      "h": 68,
+      "parent": "n1",
+      "style": {
+        "faded": true
+      }
+    },
+    {
+      "id": "n3",
+      "ref": "EmergencyDispatch::Systems::dispatch",
+      "x": 30,
+      "y": 212,
+      "w": 174,
+      "h": 68,
+      "parent": "n1",
+      "style": {
+        "pinned": true
+      }
+    },
+    {
+      "id": "n4",
+      "ref": "EmergencyDispatch::Systems::unit",
+      "x": 48,
+      "y": 350,
+      "w": 139,
+      "h": 68,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "EmergencyDispatch::Systems",
+        "kind": "connect",
+        "ends": [
+          "calls",
+          "dispatch"
+        ]
+      },
+      "source": "n2",
+      "target": "n3",
+      "points": [
+        {
+          "x": 137,
+          "y": 162
+        },
+        {
+          "x": 137,
+          "y": 232
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "EmergencyDispatch::Systems",
+        "kind": "connect",
+        "ends": [
+          "dispatch",
+          "unit"
+        ]
+      },
+      "source": "n3",
+      "target": "n4",
+      "points": [
+        {
+          "x": 137,
+          "y": 300
+        },
+        {
+          "x": 137,
+          "y": 370
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "EmergencyDispatch::Systems::radioLink",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e4",
+      "ref": "EmergencyDispatch::Systems::incidentData",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e5",
+      "ref": "EmergencyDispatch::Systems::orderData",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e6",
+      "ref": "EmergencyDispatch::Systems::passIncident",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e7",
+      "ref": "EmergencyDispatch::Systems::transmitOrder",
+      "source": "n3",
+      "target": "n4"
+    }
+  ],
+  "frame": {
+    "kind": "ibd",
+    "title": "Systems and radio links"
+  },
+  "banner": "UNCLASSIFIED"
+}

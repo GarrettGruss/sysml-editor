@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "EmergencyDispatch",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "EmergencyDispatch::AssignmentEngine"
+    },
+    {
+      "id": "n11",
+      "ref": "EmergencyDispatch::Ambulance_copy"
+    },
+    {
+      "id": "n12",
+      "ref": "EmergencyDispatch::ResponderKind"
+    },
+    {
+      "id": "n13",
+      "ref": "EmergencyDispatch::Fleet"
+    },
+    {
+      "id": "n14",
+      "ref": "EmergencyDispatch::Systems"
+    },
+    {
+      "id": "n2",
+      "ref": "EmergencyDispatch::Ambulance"
+    },
+    {
+      "id": "n3",
+      "ref": "EmergencyDispatch::ResponderUnit"
+    },
+    {
+      "id": "n4",
+      "ref": "EmergencyDispatch::MedicalKit"
+    },
+    {
+      "id": "n5",
+      "ref": "EmergencyDispatch::FireEngine"
+    },
+    {
+      "id": "n6",
+      "ref": "EmergencyDispatch::PoliceCar"
+    },
+    {
+      "id": "n7",
+      "ref": "EmergencyDispatch::CallSystem"
+    },
+    {
+      "id": "n8",
+      "ref": "EmergencyDispatch::DispatchSystem"
+    },
+    {
+      "id": "n9",
+      "ref": "EmergencyDispatch::DispatchConsole"
+    }
+  ],
+  "edges": [],
+  "dodaf": true
+}

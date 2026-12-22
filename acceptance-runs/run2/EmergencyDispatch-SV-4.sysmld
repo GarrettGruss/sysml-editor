@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "EmergencyDispatch",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "EmergencyDispatch::ReceiveOrder",
+      "parent": "n4"
+    },
+    {
+      "id": "n2",
+      "ref": "EmergencyDispatch::CallSystem"
+    },
+    {
+      "id": "n3",
+      "ref": "EmergencyDispatch::DispatchSystem"
+    },
+    {
+      "id": "n4",
+      "ref": "EmergencyDispatch::ResponderUnit"
+    },
+    {
+      "id": "n5",
+      "ref": "EmergencyDispatch::ReceiveCall",
+      "parent": "n2"
+    },
+    {
+      "id": "n6",
+      "ref": "EmergencyDispatch::ClassifyIncident",
+      "parent": "n2"
+    },
+    {
+      "id": "n7",
+      "ref": "EmergencyDispatch::RequestDetails",
+      "parent": "n2"
+    },
+    {
+      "id": "n8",
+      "ref": "EmergencyDispatch::AssignResponder",
+      "parent": "n3"
+    },
+    {
+      "id": "n9",
+      "ref": "EmergencyDispatch::IssueOrder",
+      "parent": "n3"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "EmergencyDispatch::classifyFlow",
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e2",
+      "ref": "EmergencyDispatch::detailsFlow",
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e3",
+      "ref": "EmergencyDispatch::assignFlow",
+      "source": "n7",
+      "target": "n8"
+    },
+    {
+      "id": "e4",
+      "ref": "EmergencyDispatch::orderFlow",
+      "source": "n8",
+      "target": "n9"
+    },
+    {
+      "id": "e5",
+      "ref": "EmergencyDispatch::orderDelivery",
+      "source": "n9",
+      "target": "n10"
+    }
+  ],
+  "dodaf": true
+}

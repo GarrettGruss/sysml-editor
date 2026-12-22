@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "EmergencyDispatch::RespondToOrder",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "EmergencyDispatch::RespondToOrder"
+    },
+    {
+      "id": "n2",
+      "ref": "EmergencyDispatch::RespondToOrder::receiveOrder",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "locator": {
+        "owner": "EmergencyDispatch::RespondToOrder",
+        "kind": "start",
+        "ends": []
+      },
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "locator": {
+        "owner": "EmergencyDispatch::RespondToOrder",
+        "kind": "done",
+        "ends": []
+      },
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "EmergencyDispatch::RespondToOrder",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "receiveOrder"
+        ]
+      },
+      "source": "n3",
+      "target": "n2"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "EmergencyDispatch::RespondToOrder",
+        "kind": "succession",
+        "ends": [
+          "receiveOrder",
+          "done"
+        ]
+      },
+      "source": "n2",
+      "target": "n4"
+    }
+  ],
+  "dodaf": true
+}

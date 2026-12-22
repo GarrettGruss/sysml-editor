@@ -1,0 +1,177 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "EmergencyDispatch::HandleCall",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "EmergencyDispatch::HandleCall"
+    },
+    {
+      "id": "n2",
+      "ref": "EmergencyDispatch::HandleCall::receiveCall",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "EmergencyDispatch::HandleCall::classifyIncident",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "EmergencyDispatch::HandleCall::requestDetails",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "EmergencyDispatch::HandleCall::assignResponder",
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "EmergencyDispatch::HandleCall::issueOrder",
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "EmergencyDispatch::HandleCall::severityCheck",
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "locator": {
+        "owner": "EmergencyDispatch::HandleCall",
+        "kind": "start",
+        "ends": []
+      },
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "locator": {
+        "owner": "EmergencyDispatch::HandleCall",
+        "kind": "done",
+        "ends": []
+      },
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "EmergencyDispatch::HandleCall",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "receiveCall"
+        ]
+      },
+      "source": "n8",
+      "target": "n2"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "EmergencyDispatch::HandleCall",
+        "kind": "succession",
+        "ends": [
+          "receiveCall",
+          "classifyIncident"
+        ]
+      },
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e3",
+      "ref": "EmergencyDispatch::HandleCall::callFlow",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "EmergencyDispatch::HandleCall",
+        "kind": "succession",
+        "ends": [
+          "classifyIncident",
+          "severityCheck"
+        ]
+      },
+      "source": "n3",
+      "target": "n7"
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "EmergencyDispatch::HandleCall",
+        "kind": "succession",
+        "ends": [
+          "severityCheck",
+          "assignResponder"
+        ]
+      },
+      "source": "n7",
+      "target": "n5"
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "EmergencyDispatch::HandleCall",
+        "kind": "succession",
+        "ends": [
+          "severityCheck",
+          "requestDetails"
+        ]
+      },
+      "source": "n7",
+      "target": "n4"
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "EmergencyDispatch::HandleCall",
+        "kind": "succession",
+        "ends": [
+          "requestDetails",
+          "assignResponder"
+        ]
+      },
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "EmergencyDispatch::HandleCall",
+        "kind": "succession",
+        "ends": [
+          "assignResponder",
+          "issueOrder"
+        ]
+      },
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "EmergencyDispatch::HandleCall",
+        "kind": "succession",
+        "ends": [
+          "issueOrder",
+          "done"
+        ]
+      },
+      "source": "n6",
+      "target": "n9"
+    }
+  ],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "EmergencyDispatch::Systems",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "EmergencyDispatch::Systems"
+    },
+    {
+      "id": "n2",
+      "ref": "EmergencyDispatch::Systems::callTaking",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "EmergencyDispatch::Systems::centre",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "EmergencyDispatch::Systems::responder",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "EmergencyDispatch::Systems",
+        "kind": "connect",
+        "ends": [
+          "callTaking",
+          "centre"
+        ]
+      },
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "EmergencyDispatch::Systems",
+        "kind": "connect",
+        "ends": [
+          "centre",
+          "responder"
+        ]
+      },
+      "source": "n3",
+      "target": "n4"
+    }
+  ],
+  "dodaf": true
+}

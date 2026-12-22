@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "EmergencyDispatch",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "EmergencyDispatch::ResponderUnit"
+    },
+    {
+      "id": "n11",
+      "ref": "EmergencyDispatch::ResponderFleet"
+    },
+    {
+      "id": "n12",
+      "ref": "EmergencyDispatch::Ambulance"
+    },
+    {
+      "id": "n13",
+      "ref": "EmergencyDispatch::ResponderKinds"
+    },
+    {
+      "id": "n14",
+      "ref": "EmergencyDispatch::DispatchOperations"
+    },
+    {
+      "id": "n15",
+      "ref": "EmergencyDispatch::SystemContext"
+    },
+    {
+      "id": "n16",
+      "ref": "EmergencyDispatch::OperationalExchanges"
+    },
+    {
+      "id": "n17",
+      "ref": "EmergencyDispatch::Caller"
+    },
+    {
+      "id": "n2",
+      "ref": "EmergencyDispatch::EmergencyDispatchSystem"
+    },
+    {
+      "id": "n3",
+      "ref": "EmergencyDispatch::CallSystem"
+    },
+    {
+      "id": "n4",
+      "ref": "EmergencyDispatch::DispatchSystem"
+    },
+    {
+      "id": "n5",
+      "ref": "EmergencyDispatch::CallQueue"
+    },
+    {
+      "id": "n6",
+      "ref": "EmergencyDispatch::DispatchCentre"
+    },
+    {
+      "id": "n7",
+      "ref": "EmergencyDispatch::DispatchLogic"
+    },
+    {
+      "id": "n8",
+      "ref": "EmergencyDispatch::DispatchConsole"
+    },
+    {
+      "id": "n9",
+      "ref": "EmergencyDispatch::Dispatcher"
+    }
+  ],
+  "edges": [],
+  "dodaf": true
+}

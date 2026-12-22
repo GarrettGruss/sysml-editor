@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "EmergencyDispatch::Systems",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "EmergencyDispatch::Systems"
+    },
+    {
+      "id": "n2",
+      "ref": "EmergencyDispatch::Systems::calls"
+    },
+    {
+      "id": "n3",
+      "ref": "EmergencyDispatch::Systems::dispatch"
+    },
+    {
+      "id": "n4",
+      "ref": "EmergencyDispatch::Systems::unit"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "EmergencyDispatch::Systems::passIncident",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "ref": "EmergencyDispatch::Systems::transmitOrder",
+      "source": "n3",
+      "target": "n4"
+    }
+  ],
+  "dodaf": true
+}

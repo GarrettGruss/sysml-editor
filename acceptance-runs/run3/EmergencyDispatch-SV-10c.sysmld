@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "EmergencyDispatch::Systems",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "EmergencyDispatch::Systems"
+    },
+    {
+      "id": "n2",
+      "ref": "EmergencyDispatch::Systems::callTaking"
+    },
+    {
+      "id": "n3",
+      "ref": "EmergencyDispatch::Systems::centre"
+    },
+    {
+      "id": "n4",
+      "ref": "EmergencyDispatch::Systems::responder"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "EmergencyDispatch::Systems::issueOrder",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e2",
+      "ref": "EmergencyDispatch::Systems::forwardIncident",
+      "source": "n2",
+      "target": "n3"
+    }
+  ],
+  "dodaf": true
+}

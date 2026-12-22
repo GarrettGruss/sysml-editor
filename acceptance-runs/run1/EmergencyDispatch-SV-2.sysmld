@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "EmergencyDispatch::DispatchSystem",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "EmergencyDispatch::DispatchSystem"
+    },
+    {
+      "id": "n2",
+      "ref": "EmergencyDispatch::DispatchSystem::phone",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "EmergencyDispatch::DispatchSystem::callSystem",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "EmergencyDispatch::DispatchSystem::centre",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "EmergencyDispatch::DispatchSystem::responder",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e4",
+      "ref": "EmergencyDispatch::DispatchSystem::callFlow",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e5",
+      "ref": "EmergencyDispatch::DispatchSystem::incidentFlow",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e6",
+      "ref": "EmergencyDispatch::DispatchSystem::orderFlow",
+      "source": "n4",
+      "target": "n5"
+    }
+  ],
+  "dodaf": true
+}

@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "EmergencyDispatch::RadioNetwork",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "EmergencyDispatch::RadioNetwork",
+      "x": 20,
+      "y": 20,
+      "w": 819,
+      "h": 278
+    },
+    {
+      "id": "n2",
+      "ref": "EmergencyDispatch::RadioNetwork::centre",
+      "x": 30,
+      "y": 90,
+      "w": 500,
+      "h": 178,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "EmergencyDispatch::RadioNetwork::unit",
+      "x": 600,
+      "y": 132,
+      "w": 189,
+      "h": 94,
+      "parent": "n1",
+      "style": {
+        "pinned": true
+      }
+    },
+    {
+      "id": "n4",
+      "ref": "EmergencyDispatch::DispatchCentre::console",
+      "x": 155,
+      "y": 74,
+      "w": 189,
+      "h": 94,
+      "parent": "n2",
+      "style": {
+        "faded": true
+      }
+    },
+    {
+      "id": "n5",
+      "ref": "EmergencyDispatch::DispatchCentre::outsideRadio",
+      "x": -7,
+      "y": 114,
+      "w": 14,
+      "h": 14,
+      "parent": "n2"
+    },
+    {
+      "id": "n6",
+      "ref": "EmergencyDispatch::DispatchConsole::radio",
+      "x": 182,
+      "y": 72,
+      "w": 14,
+      "h": 14,
+      "parent": "n4"
+    },
+    {
+      "id": "n7",
+      "ref": "EmergencyDispatch::ResponderUnit::radio",
+      "x": -7,
+      "y": 72,
+      "w": 14,
+      "h": 14,
+      "parent": "n3"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "EmergencyDispatch::RadioNetwork",
+        "kind": "interface",
+        "ends": [
+          "centre.console.radio",
+          "unit.radio"
+        ]
+      },
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "EmergencyDispatch::DispatchCentre",
+        "kind": "bind",
+        "ends": [
+          "console.radio",
+          "outsideRadio"
+        ]
+      },
+      "source": "n6",
+      "target": "n5"
+    }
+  ],
+  "frame": {
+    "kind": "ibd",
+    "title": "Radio network links"
+  },
+  "banner": "UNCLASSIFIED",
+  "style": {
+    "layoutDirection": "right"
+  }
+}

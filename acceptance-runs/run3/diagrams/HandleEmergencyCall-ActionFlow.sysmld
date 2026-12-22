@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "EmergencyDispatch::HandleEmergencyCall",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "EmergencyDispatch::HandleEmergencyCall"
+    },
+    {
+      "id": "n2",
+      "ref": "EmergencyDispatch::HandleEmergencyCall::answerCall",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "EmergencyDispatch::HandleEmergencyCall::assessIncident",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "EmergencyDispatch::HandleEmergencyCall::dispatchPriority",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "EmergencyDispatch::HandleEmergencyCall::dispatchRoutine",
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "EmergencyDispatch::HandleEmergencyCall::chooseUrgency",
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "locator": {
+        "owner": "EmergencyDispatch::HandleEmergencyCall",
+        "kind": "start",
+        "ends": []
+      },
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "locator": {
+        "owner": "EmergencyDispatch::HandleEmergencyCall",
+        "kind": "done",
+        "ends": []
+      },
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "EmergencyDispatch::HandleEmergencyCall",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "answerCall"
+        ]
+      },
+      "source": "n7",
+      "target": "n2"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "EmergencyDispatch::HandleEmergencyCall",
+        "kind": "succession",
+        "ends": [
+          "answerCall",
+          "assessIncident"
+        ]
+      },
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "EmergencyDispatch::HandleEmergencyCall",
+        "kind": "succession",
+        "ends": [
+          "assessIncident",
+          "chooseUrgency"
+        ]
+      },
+      "source": "n3",
+      "target": "n6"
+    },
+    {
+      "id": "e4",
+      "ref": "EmergencyDispatch::HandleEmergencyCall::toPriority",
+      "source": "n6",
+      "target": "n4"
+    },
+    {
+      "id": "e5",
+      "ref": "EmergencyDispatch::HandleEmergencyCall::toRoutine",
+      "source": "n6",
+      "target": "n5"
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "EmergencyDispatch::HandleEmergencyCall",
+        "kind": "succession",
+        "ends": [
+          "dispatchPriority",
+          "done"
+        ]
+      },
+      "source": "n4",
+      "target": "n8"
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "EmergencyDispatch::HandleEmergencyCall",
+        "kind": "succession",
+        "ends": [
+          "dispatchRoutine",
+          "done"
+        ]
+      },
+      "source": "n5",
+      "target": "n8"
+    }
+  ],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

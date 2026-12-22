@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "EmergencyDispatch",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "EmergencyDispatch::CallTakingSystem"
+    },
+    {
+      "id": "n3",
+      "ref": "EmergencyDispatch::DispatchCentre"
+    },
+    {
+      "id": "n4",
+      "ref": "EmergencyDispatch::ResponderUnit"
+    },
+    {
+      "id": "n5",
+      "ref": "EmergencyDispatch::AnswerCall",
+      "parent": "n2"
+    },
+    {
+      "id": "n6",
+      "ref": "EmergencyDispatch::AssessIncident",
+      "parent": "n3"
+    },
+    {
+      "id": "n7",
+      "ref": "EmergencyDispatch::AssignUnit",
+      "parent": "n3"
+    },
+    {
+      "id": "n8",
+      "ref": "EmergencyDispatch::ExecuteOrder",
+      "parent": "n4"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "EmergencyDispatch::answeredFlow",
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e2",
+      "ref": "EmergencyDispatch::assessedFlow",
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e3",
+      "ref": "EmergencyDispatch::orderedFlow",
+      "source": "n7",
+      "target": "n8"
+    }
+  ],
+  "dodaf": true
+}

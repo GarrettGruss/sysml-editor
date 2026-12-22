@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "EmergencyDispatch::DispatchSystem",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "EmergencyDispatch::DispatchSystem"
+    },
+    {
+      "id": "n2",
+      "ref": "EmergencyDispatch::DispatchSystem::phone",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "EmergencyDispatch::DispatchSystem::callSystem",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "EmergencyDispatch::DispatchSystem::centre",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "EmergencyDispatch::DispatchSystem::responder",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "EmergencyDispatch::DispatchSystem",
+        "kind": "connect",
+        "ends": [
+          "phone",
+          "callSystem"
+        ]
+      },
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "EmergencyDispatch::DispatchSystem",
+        "kind": "interface",
+        "ends": [
+          "centre.console.radio",
+          "responder.radio"
+        ]
+      },
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "EmergencyDispatch::DispatchSystem",
+        "kind": "connect",
+        "ends": [
+          "callSystem",
+          "centre"
+        ]
+      },
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "EmergencyDispatch::DispatchSystem",
+        "kind": "connect",
+        "ends": [
+          "centre",
+          "responder"
+        ]
+      },
+      "source": "n4",
+      "target": "n5"
+    }
+  ],
+  "dodaf": true
+}

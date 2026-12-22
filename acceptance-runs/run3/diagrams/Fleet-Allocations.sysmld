@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "EmergencyDispatch::Fleet",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "EmergencyDispatch::Fleet"
+    },
+    {
+      "id": "n2",
+      "ref": "EmergencyDispatch::Fleet::responderUnits",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "EmergencyDispatch::Fleet::ambulances",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "EmergencyDispatch::AnswerCall"
+    },
+    {
+      "id": "n5",
+      "ref": "EmergencyDispatch::AssessIncident"
+    },
+    {
+      "id": "n6",
+      "ref": "EmergencyDispatch::AssignUnit"
+    },
+    {
+      "id": "n7",
+      "ref": "EmergencyDispatch::CallTakingSystem"
+    },
+    {
+      "id": "n8",
+      "ref": "EmergencyDispatch::DispatchCentre"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "EmergencyDispatch::answeredFlow",
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e2",
+      "ref": "EmergencyDispatch::assessedFlow",
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "EmergencyDispatch",
+        "kind": "allocation",
+        "ends": [
+          "AnswerCall",
+          "CallTakingSystem"
+        ]
+      },
+      "source": "n4",
+      "target": "n7"
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "EmergencyDispatch",
+        "kind": "allocation",
+        "ends": [
+          "AssessIncident",
+          "DispatchCentre"
+        ]
+      },
+      "source": "n5",
+      "target": "n8"
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "EmergencyDispatch",
+        "kind": "allocation",
+        "ends": [
+          "AssignUnit",
+          "DispatchCentre"
+        ]
+      },
+      "source": "n6",
+      "target": "n8"
+    }
+  ],
+  "style": {
+    "layoutDirection": "right"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "DispatchUseCases::ReportEmergency",
+  "sources": [
+    "model.sysml",
+    "usecases.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "DispatchUseCases::ReportEmergency"
+    },
+    {
+      "id": "n2",
+      "ref": "DispatchUseCases::LocateCallerUseCase"
+    },
+    {
+      "id": "n3",
+      "ref": "EmergencyDispatch::Caller"
+    },
+    {
+      "id": "n4",
+      "ref": "EmergencyDispatch::Dispatcher"
+    },
+    {
+      "id": "n5",
+      "ref": "EmergencyDispatch::DispatchSystem"
+    }
+  ],
+  "edges": []
+}

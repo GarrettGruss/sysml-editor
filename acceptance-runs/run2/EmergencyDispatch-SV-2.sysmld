@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "EmergencyDispatch::EmergencyDispatchSystem",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "EmergencyDispatch::EmergencyDispatchSystem"
+    },
+    {
+      "id": "n2",
+      "ref": "EmergencyDispatch::EmergencyDispatchSystem::callSystem",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "EmergencyDispatch::EmergencyDispatchSystem::dispatchSystem",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e2",
+      "ref": "EmergencyDispatch::EmergencyDispatchSystem::incidentFlow",
+      "source": "n2",
+      "target": "n3"
+    }
+  ],
+  "dodaf": true
+}

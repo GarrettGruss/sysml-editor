@@ -1,0 +1,157 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "EmergencyDispatch",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "EmergencyDispatch"
+    },
+    {
+      "id": "n10",
+      "ref": "EmergencyDispatch::ReceiveOrderFn",
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "EmergencyDispatch::ReportStatusFn",
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "EmergencyDispatch::CallSystem",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "EmergencyDispatch::DispatchSystem",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "EmergencyDispatch::ResponderUnit",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "EmergencyDispatch::AnswerCallFn",
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "EmergencyDispatch::RecordReportFn",
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "EmergencyDispatch::LocateCallerFn",
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "EmergencyDispatch::SelectUnitFn",
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "EmergencyDispatch::IssueOrderFn",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "EmergencyDispatch",
+        "kind": "allocation",
+        "ends": [
+          "AnswerCallFn",
+          "CallSystem"
+        ]
+      },
+      "source": "n5",
+      "target": "n2"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "EmergencyDispatch",
+        "kind": "allocation",
+        "ends": [
+          "RecordReportFn",
+          "CallSystem"
+        ]
+      },
+      "source": "n6",
+      "target": "n2"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "EmergencyDispatch",
+        "kind": "allocation",
+        "ends": [
+          "LocateCallerFn",
+          "CallSystem"
+        ]
+      },
+      "source": "n7",
+      "target": "n2"
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "EmergencyDispatch",
+        "kind": "allocation",
+        "ends": [
+          "SelectUnitFn",
+          "DispatchSystem"
+        ]
+      },
+      "source": "n8",
+      "target": "n3"
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "EmergencyDispatch",
+        "kind": "allocation",
+        "ends": [
+          "IssueOrderFn",
+          "DispatchSystem"
+        ]
+      },
+      "source": "n9",
+      "target": "n3"
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "EmergencyDispatch",
+        "kind": "allocation",
+        "ends": [
+          "ReceiveOrderFn",
+          "ResponderUnit"
+        ]
+      },
+      "source": "n10",
+      "target": "n4"
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "EmergencyDispatch",
+        "kind": "allocation",
+        "ends": [
+          "ReportStatusFn",
+          "ResponderUnit"
+        ]
+      },
+      "source": "n11",
+      "target": "n4"
+    }
+  ]
+}

@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "EmergencyDispatch::DispatchSystem",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "EmergencyDispatch::DispatchSystem",
+      "x": 279,
+      "y": 20,
+      "w": 796,
+      "h": 194
+    },
+    {
+      "id": "n2",
+      "ref": "EmergencyDispatch::DispatchSystem::centre",
+      "x": 30,
+      "y": 90,
+      "w": 261,
+      "h": 94,
+      "parent": "n1",
+      "style": {
+        "pinned": true
+      }
+    },
+    {
+      "id": "n3",
+      "ref": "EmergencyDispatch::DispatchSystem::responder",
+      "x": 577,
+      "y": 90,
+      "w": 189,
+      "h": 94,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "EmergencyDispatch::DispatchCentre::console",
+      "x": 20,
+      "y": 70,
+      "w": 189,
+      "h": 94,
+      "style": {
+        "faded": true
+      }
+    },
+    {
+      "id": "n5",
+      "ref": "EmergencyDispatch::DispatchCentre::outsideRadio",
+      "x": -7,
+      "y": 72,
+      "w": 14,
+      "h": 14,
+      "parent": "n2"
+    },
+    {
+      "id": "n6",
+      "ref": "EmergencyDispatch::DispatchConsole::radio",
+      "x": 182,
+      "y": 72,
+      "w": 14,
+      "h": 14,
+      "parent": "n4"
+    },
+    {
+      "id": "n7",
+      "ref": "EmergencyDispatch::ResponderUnit::radio",
+      "x": -7,
+      "y": 72,
+      "w": 14,
+      "h": 14,
+      "parent": "n3"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "EmergencyDispatch::DispatchSystem",
+        "kind": "connect",
+        "ends": [
+          "centre",
+          "responder"
+        ]
+      },
+      "source": "n2",
+      "target": "n3",
+      "points": [
+        {
+          "x": 570,
+          "y": 157
+        },
+        {
+          "x": 856,
+          "y": 157
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "EmergencyDispatch::DispatchSystem",
+        "kind": "interface",
+        "ends": [
+          "centre.console.radio",
+          "responder.radio"
+        ]
+      },
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e3",
+      "ref": "EmergencyDispatch::DispatchSystem::orderFlow",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e4",
+      "ref": "EmergencyDispatch::DispatchSystem::transmitOrder",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "EmergencyDispatch::DispatchCentre",
+        "kind": "bind",
+        "ends": [
+          "console.radio",
+          "outsideRadio"
+        ]
+      },
+      "source": "n4",
+      "target": "n5"
+    }
+  ],
+  "frame": {
+    "kind": "ibd",
+    "title": "Dispatch radio links"
+  },
+  "banner": "UNCLASSIFIED"
+}

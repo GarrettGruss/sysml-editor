@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "EmergencyDispatch::DispatchOperations",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "EmergencyDispatch::DispatchOperations",
+      "x": 279,
+      "y": 20,
+      "w": 321,
+      "h": 328
+    },
+    {
+      "id": "n2",
+      "ref": "EmergencyDispatch::DispatchOperations::centre",
+      "x": 30,
+      "y": 90,
+      "w": 261,
+      "h": 94,
+      "parent": "n1",
+      "style": {
+        "pinned": true
+      }
+    },
+    {
+      "id": "n3",
+      "ref": "EmergencyDispatch::DispatchOperations::responder",
+      "x": 30,
+      "y": 224,
+      "w": 189,
+      "h": 94,
+      "parent": "n1",
+      "style": {
+        "faded": true
+      }
+    },
+    {
+      "id": "n4",
+      "ref": "EmergencyDispatch::DispatchCentre::console",
+      "x": 20,
+      "y": 137,
+      "w": 189,
+      "h": 94
+    },
+    {
+      "id": "n5",
+      "ref": "EmergencyDispatch::DispatchCentre::outsideRadio",
+      "x": -7,
+      "y": 72,
+      "w": 14,
+      "h": 14,
+      "parent": "n2"
+    },
+    {
+      "id": "n6",
+      "ref": "EmergencyDispatch::DispatchConsole::radio",
+      "x": 182,
+      "y": 72,
+      "w": 14,
+      "h": 14,
+      "parent": "n4"
+    },
+    {
+      "id": "n7",
+      "ref": "EmergencyDispatch::ResponderUnit::radio",
+      "x": -7,
+      "y": 72,
+      "w": 14,
+      "h": 14,
+      "parent": "n3"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "EmergencyDispatch::DispatchOperations::radioLink",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "EmergencyDispatch::DispatchCentre",
+        "kind": "bind",
+        "ends": [
+          "console.radio",
+          "outsideRadio"
+        ]
+      },
+      "source": "n4",
+      "target": "n5"
+    }
+  ],
+  "frame": {
+    "kind": "ibd",
+    "title": "Radio links"
+  },
+  "banner": "UNCLASSIFIED",
+  "style": {
+    "layoutDirection": "right"
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "kind": "stateTransition",
+  "root": "EmergencyDispatch::ResponderLifecycle",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "EmergencyDispatch::ResponderLifecycle"
+    },
+    {
+      "id": "n2",
+      "ref": "EmergencyDispatch::ResponderLifecycle::available",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "EmergencyDispatch::ResponderLifecycle::enRoute",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "EmergencyDispatch::ResponderLifecycle::onScene",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "locator": {
+        "owner": "EmergencyDispatch::ResponderLifecycle",
+        "kind": "start",
+        "ends": []
+      },
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "EmergencyDispatch::ResponderLifecycle",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "available"
+        ]
+      },
+      "source": "n5",
+      "target": "n2"
+    },
+    {
+      "id": "e2",
+      "ref": "EmergencyDispatch::ResponderLifecycle::dispatched",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e3",
+      "ref": "EmergencyDispatch::ResponderLifecycle::arrives",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e4",
+      "ref": "EmergencyDispatch::ResponderLifecycle::cleared",
+      "source": "n4",
+      "target": "n2"
+    },
+    {
+      "id": "e5",
+      "ref": "EmergencyDispatch::ResponderLifecycle::aborted",
+      "source": "n3",
+      "target": "n2"
+    }
+  ]
+}

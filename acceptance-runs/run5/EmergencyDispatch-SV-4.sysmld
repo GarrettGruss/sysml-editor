@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "EmergencyDispatch",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "EmergencyDispatch::ReceiveOrderFn",
+      "parent": "n4"
+    },
+    {
+      "id": "n11",
+      "ref": "EmergencyDispatch::ReportStatusFn",
+      "parent": "n4"
+    },
+    {
+      "id": "n2",
+      "ref": "EmergencyDispatch::CallSystem"
+    },
+    {
+      "id": "n3",
+      "ref": "EmergencyDispatch::DispatchSystem"
+    },
+    {
+      "id": "n4",
+      "ref": "EmergencyDispatch::ResponderUnit"
+    },
+    {
+      "id": "n5",
+      "ref": "EmergencyDispatch::AnswerCallFn",
+      "parent": "n2"
+    },
+    {
+      "id": "n6",
+      "ref": "EmergencyDispatch::RecordReportFn",
+      "parent": "n2"
+    },
+    {
+      "id": "n7",
+      "ref": "EmergencyDispatch::LocateCallerFn",
+      "parent": "n2"
+    },
+    {
+      "id": "n8",
+      "ref": "EmergencyDispatch::SelectUnitFn",
+      "parent": "n3"
+    },
+    {
+      "id": "n9",
+      "ref": "EmergencyDispatch::IssueOrderFn",
+      "parent": "n3"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "EmergencyDispatch::callToRecord",
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e2",
+      "ref": "EmergencyDispatch::incidentToSelection",
+      "source": "n6",
+      "target": "n8"
+    },
+    {
+      "id": "e3",
+      "ref": "EmergencyDispatch::locationToSelection",
+      "source": "n7",
+      "target": "n8"
+    },
+    {
+      "id": "e4",
+      "ref": "EmergencyDispatch::selectionToOrder",
+      "source": "n8",
+      "target": "n9"
+    },
+    {
+      "id": "e5",
+      "ref": "EmergencyDispatch::orderToUnit",
+      "source": "n9",
+      "target": "n10"
+    },
+    {
+      "id": "e6",
+      "ref": "EmergencyDispatch::statusToSelection",
+      "source": "n11",
+      "target": "n8"
+    }
+  ],
+  "dodaf": true
+}
