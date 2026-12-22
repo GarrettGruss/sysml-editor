@@ -431,7 +431,7 @@ export function registerDiagramCommands(deps: DiagramCommandDeps): vscode.Dispos
       registerCommand(`sysml.diagram.${name}`, () => {
         const doc = active();
         if (!doc) { void showInfo("Open a diagram first."); return; }
-        return deps.diagrams.nodeCommand(doc, command);
+        return deps.diagrams.userNodeCommand(doc, command);
       })),
   ];
 }
