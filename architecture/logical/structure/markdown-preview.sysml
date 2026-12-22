@@ -1,38 +1,48 @@
-/* Structure of the MarkdownPreview: level 3 subcomponents, ports and their code. */
-package StructureMarkdownPreview {
-    private import SysMLEditorMetadata::*;
-    private import SysMLEditorData::*;
-    private import SysMLEditorFunctions::*;
+package MarkdownPreviewStructure {
+    private import Arch::*;
     private import DoDAF::*;
+    private import InterfacesL1::*;
+    private import ContextInterfaces::*;
+    private import FnMarkdownPreview::*;
+    doc /* The parts of MarkdownPreview: its components and, below them, the leaf components that own the code. */
 
-    doc /* Level 3 part defs of MarkdownPreview and their ports. Each is nested as a part usage in its level 2 part def in structure/system.sysml. The Code line of each names the source files it covers: every source file is covered by exactly one leaf component. */
-
-    /* ---- MarkdownPlugin ---- */
-    #System part def LinkDecorator {
-        doc /* The markdown-it plugin: a link to a .sysmld file keeps its link and gets a placeholder after it that carries the view model.
-            Code: src/markdown/plugin.ts. */
-        perform action decorate : DecorateDiagramLinks;
-        port embed : EmbedPort;
-        port fromDiagramLinkResolver : ~CallPort;
-        port fromPreviewHost : ~CallPort;
-        port toExtensionHost : CallPort;
-    }
-    #System part def DiagramLinkResolver {
-        doc /* Resolves a diagram linked from a Markdown file: reads the file, resolves it against the model and builds its view model, read-only.
-            Code: src/markdown/resolve.ts. */
-        perform action resolve : ResolveLinkedDiagram;
-        port fromPreviewHost : ~ModelPort;
-        port toExtensionHost : CallPort;
-        port toLinkDecorator : CallPort;
-    }
-    #System part def PreviewHost {
-        doc /* The glue to the VS Code Markdown preview: the markdown-it extension point and the refresh on change; it never writes.
-            Code: src/markdown/preview.ts. */
-        perform action preview : PreviewMarkdownDiagram;
-        port toDiagramLinkResolver : ModelPort;
-        port toExtensionHost : CallPort;
-        port toLinkDecorator : CallPort;
-        port vscodeApi : VsCodeApiPort;
+    #System #Subsystem part def MarkdownPreview {
+        doc /* The Markdown preview support: a markdown-it plugin turns links to .sysmld diagrams into live, read-only drawings in the VS Code Markdown preview, with the same layout and drawing code as the diagram page. */
+        part host : Host;
+        part previewPage : PreviewPage;
+        port previewDiagramResolution : PreviewDiagramResolutionPort;
+        port viewerPreviewResolution : ~ViewerPreviewResolutionPort;
+        port previewDrawing : PreviewDrawingPort;
+        port previewPageBundle : ~PreviewPageBundlePort;
+        port markdownPreviewApi : MarkdownPreviewApiPort;
     }
 
+    #Component part def Host {
+        doc /* The extension side of the preview. */
+        part previewPlugin : PreviewPlugin;
+        part previewResolve : PreviewResolve;
+    }
+
+    #Leaf part def PreviewPlugin {
+        doc /* The markdown-it plugin and the preview glue: keeps a link to a diagram file and adds a placeholder after it, and refreshes the preview on change. */
+        @Owns { glob = "src/markdown/{plugin,preview}.ts"; }
+        perform action markLinkedDiagrams : Plugin::MarkLinkedDiagrams;
+    }
+
+    #Leaf part def PreviewResolve {
+        doc /* Reads a linked diagram file and resolves it against the workspace model like the diagram editor. */
+        @Owns { glob = "src/markdown/resolve.ts"; }
+        perform action resolveLinkedDiagram : Resolve::ResolveLinkedDiagram;
+    }
+
+    #Component part def PreviewPage {
+        doc /* The page script of the preview. */
+        part previewScript : PreviewScript;
+    }
+
+    #Leaf part def PreviewScript {
+        doc /* Draws each placeholder read-only, one run at a time, with the diagram page's layout and drawing code. */
+        @Owns { glob = "src/webview/markdown/**"; }
+        perform action drawPreviewDiagrams : Script::DrawPreviewDiagrams;
+    }
 }

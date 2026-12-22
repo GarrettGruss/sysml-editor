@@ -1,79 +1,127 @@
-/* Structure of the DiagramEditor: level 3 subcomponents, ports and their code. */
-package StructureDiagramWebview {
-    private import SysMLEditorMetadata::*;
-    private import SysMLEditorData::*;
-    private import SysMLEditorFunctions::*;
+package DiagramWebviewStructure {
+    private import Arch::*;
     private import DoDAF::*;
+    private import InterfacesL1::*;
+    private import ContextInterfaces::*;
+    private import FnDiagramWebview::*;
+    doc /* The parts of DiagramWebview: its components and, below them, the leaf components that own the code. */
 
-    doc /* Level 3 part defs of DiagramEditor and their ports. Each is nested as a part usage in its level 2 part def in structure/system.sysml. The Code line of each names the source files it covers: every source file is covered by exactly one leaf component. */
-
-    /* ---- DiagramLayoutEngine ---- */
-    #System part def StructureLayout {
-        doc /* Bottom-up layout of the structure views through ELK, one level at a time: nodes with stored positions stay put; plain geometry and text fitting. It asks the EdgeRouter how much room the self-transition loops need.
-            Code: src/webview/diagram/{layout,geometry}.ts. */
-        perform action layOut : LayOutDiagram;
-        port fromEdgeRouter : ~CallPort;
-        port fromInteraction : ~CallPort;
-        port fromMarkdownPreview : ~CallPort;
-        port fromRenderer : ~CallPort;
-        port fromSelectionLayout : ~CallPort;
-        port fromSequenceLayout : ~CallPort;
-    }
-    #System part def SelectionLayout {
-        doc /* Auto-layout of the selection only, arrange in a row, column or grid, same size, align and distribute.
-            Code: src/webview/diagram/{selection-layout,arrange,align}.ts. */
-        perform action arrange : ArrangeSelection;
-        port fromInteraction : ~CallPort;
-        port fromRenderer : ~CallPort;
-        port toStructureLayout : CallPort;
-    }
-    #System part def SequenceLayout {
-        doc /* Layout of a sequence view: lifelines as columns whose order and widths are stored, messages as rows.
-            Code: src/webview/diagram/sequence-layout.ts. */
-        perform action sequence : LayOutSequence;
-        port fromRenderer : ~CallPort;
-        port toStructureLayout : CallPort;
-    }
-    #System part def EdgeRouter {
-        doc /* Orthogonal edge routes and label placement, the self-transition loops (one outside each node, nested per side), hand editing of a route by segment and bend drags, and the detector of line crossings (crossings.ts, also read by the hop drawing of SvgNotation and the crossing lint, because routes decide where lines cross).
-            Code: src/webview/diagram/{routing,route-edit,crossings,labels,loops}.ts. */
-        perform action route : RouteEdges;
-        port fromInteraction : ~CallPort;
-        port fromRenderer : ~CallPort;
-        port toStructureLayout : CallPort;
+    #System #Subsystem part def DiagramWebview {
+        doc /* The browser page of a diagram: it lays out nodes, routes lines, draws the SysML notation as SVG and turns pointer and keyboard input into intents for the extension host. It never reads the model itself and runs in a sandbox that talks to the host only by messages. */
+        part layout : Layout;
+        part routing : Routing;
+        part 'render' : Render;
+        part 'interaction' : Interaction;
+        part panels : Panels;
+        part shell : Shell;
+        port diagramPageMessages : ~DiagramPageMessagesPort;
+        port viewerDrawing : ~ViewerDrawingPort;
+        port previewDrawing : ~PreviewDrawingPort;
+        port webpageHelpers : ~WebpageHelpersPort;
+        port uiGestureContract : ~UiGestureContractPort;
+        port diagramPageBundle : ~DiagramPageBundlePort;
     }
 
-    /* ---- DiagramRenderer ---- */
-    #System part def SvgNotation {
-        doc /* Draws the SysML notation as an SVG string for the live view and for export, with the legend, viewport culling and geometric metrics.
-            Code: src/webview/diagram/{svg,renderer,legend,cull,metrics,arial-measure}.ts; src/webview/diagram/diagram.css. */
-        perform action draw : RenderDiagram;
-        port fromMarkdownPreview : ~CallPort;
-        port toInteraction : CallPort;
-        port toLayout : CallPort;
-    }
-    #System part def ImageExporter {
-        doc /* Maps node boxes, the tutor frame and the callout into the window export of a diagram image (exportBox, exportHighlight). The SVG it maps onto is drawn by SvgNotation and the file or clipboard is written by the host.
-            Code: src/webview/diagram/export-map.ts. */
-        perform action exportImage : ExportDiagramImage;
-        port toLayout : CallPort;
+    #Component part def Layout {
+        doc /* Where nodes go. */
+        part autoLayout : AutoLayout;
     }
 
-    /* ---- DiagramInteraction ---- */
-    #System part def GestureEngine {
-        doc /* The logic of the diagram gestures without a DOM: interaction scene, selection, move, resize, rubber band, lasso, helper guides, connection snap points, the ghost line of connecting, wheel zoom and arrow panning.
-            Code: src/webview/diagram/{interaction,scene,view-input,lasso,guides,snap,connect}.ts. */
-        perform action gesture : HandleDiagramGesture;
-        port fromRenderer : ~CallPort;
-        port toLayout : CallPort;
-    }
-    #System part def DiagramShell {
-        doc /* The webview entry point and its controls: the palette and properties panel, the context menu, the one inline input for naming and renaming, find in diagram and the message exchange with the host. Find is the shell's because it is a control the shell opens (Ctrl+F), reads the keys of and shows the status of; find.ts holds only its pure part (matching labels, stepping, centring) and the drawing of the box and the selection is in the renderer.
-            Code: src/webview/diagram/{main,tools,menu,inline-input,find}.ts. */
-        perform action shell : OperateDiagramControls;
-        port host : ~WebviewPort;
-        port fromRenderer : ~CallPort;
-        port toLayout : CallPort;
+    #Leaf part def AutoLayout {
+        doc /* Lays nodes out level by level with ELK, keeps stored positions, layout groups and strategies, arranges only a selection, and places sequence views. */
+        @Owns { glob = "src/webview/diagram/{layout,layout-groups,layout-lines,layout-score,layout-size,layout-strategies,auto-layout,sequence-layout,selection-layout,group-placement}.ts"; }
+        perform action layoutDiagramNodes : Placement::LayoutDiagramNodes;
+        perform action layoutSelection : Placement::LayoutSelection;
+        perform action placeLayoutGroups : Placement::PlaceLayoutGroups;
+        perform action layoutSequenceView : Placement::LayoutSequenceView;
     }
 
+    #Component part def Routing {
+        doc /* Where lines go. */
+        part edgeRouting : EdgeRouting;
+    }
+
+    #Leaf part def EdgeRouting {
+        doc /* Computes orthogonal routes, label positions, snap points, self-loops and line crossings, and edits a route by hand. */
+        @Owns { glob = "src/webview/diagram/{routing,routing-intents,route-edit,drawn-routes,channel-router,crossings,labels,snap,loops,geometry,metrics}.ts"; }
+        perform action routeLines : LineRouting::RouteLines;
+        perform action editRouteByHand : LineRouting::EditRouteByHand;
+        perform action placeLineLabels : LineRouting::PlaceLineLabels;
+        perform action countCrossings : LineRouting::CountCrossings;
+    }
+
+    #Component part def Render {
+        doc /* What is drawn. */
+        part renderer : Renderer;
+    }
+
+    #Leaf part def Renderer {
+        doc /* Draws the diagram as SVG for the live view and for export: node shapes, lines, swimlanes, group outlines, legend and markers; pans, zooms, focuses and shows less detail when zoomed out. */
+        @Owns { glob = "src/webview/diagram/{renderer,svg,legend,marker,summary,swimlanes,group-hulls,cull,zoom-detail,focus,reveal,export-map,arial-measure}.ts"; }
+        perform action drawDiagram : Drawing::DrawDiagram;
+        perform action drawSwimlanes : Drawing::DrawSwimlanes;
+        perform action exportDiagramImage : Drawing::ExportDiagramImage;
+        perform action zoomAndPan : Drawing::ZoomAndPan;
+        perform action focusOnSelection : Drawing::FocusOnSelection;
+        perform action reduceDetailWhenZoomedOut : Drawing::ReduceDetailWhenZoomedOut;
+    }
+
+    #Component part def Interaction {
+        doc /* What the user does. */
+        part gestures : Gestures;
+        part keyboard : Keyboard;
+    }
+
+    #Leaf part def Gestures {
+        doc /* Selection, move, resize, rubber band, lasso, connecting, aligning, arranging and helper lines: pointer logic without a DOM. */
+        @Owns { glob = "src/webview/diagram/{interaction,connect,align,arrange,guides,lasso,scene,view-input}.ts"; }
+        perform action selectAndMoveNodes : PointerGestures::SelectAndMoveNodes;
+        perform action connectNodes : PointerGestures::ConnectNodes;
+        perform action alignAndArrangeNodes : PointerGestures::AlignAndArrangeNodes;
+    }
+
+    #Leaf part def Keyboard {
+        doc /* The key map, the keyboard modes that replace dragging, find in diagram, the context menu, the inline name input and announcements of the selection. */
+        @Owns { glob = "src/webview/diagram/{key-modes,keymap,shortcuts,find,menu,inline-input,names}.ts"; }
+        perform action resolveKeyAction : Keys::ResolveKeyAction;
+        perform action editByKeyboardMode : Keys::EditByKeyboardMode;
+        perform action findInDiagram : Keys::FindInDiagram;
+        perform action editLabelInline : Keys::EditLabelInline;
+    }
+
+    #Component part def Panels {
+        doc /* The floating panels and the path strip. */
+        part paletteAndProperties : PaletteAndProperties;
+    }
+
+    #Leaf part def PaletteAndProperties {
+        doc /* The palette of element kinds, the Properties panel, the strip with the path, Go Up and Open Inside, and the groups of connections and flows. */
+        @Owns { glob = "src/webview/diagram/{tools,panels,path-strip,relations,bar}.ts"; }
+        perform action chooseFromPalette : PanelContent::ChooseFromPalette;
+        perform action showNodeProperties : PanelContent::ShowNodeProperties;
+        perform action showDrillDownPath : PanelContent::ShowDrillDownPath;
+    }
+
+    #Component part def Shell {
+        doc /* The page itself and what the web pages share. */
+        part pageEntry : PageEntry;
+        part webviewSupport : WebviewSupport;
+    }
+
+    #Leaf part def PageEntry {
+        doc /* The entry point of the diagram bundle: receives messages from the host, owns the page state and posts intents back. */
+        @Owns { glob = "src/webview/diagram/main.ts"; }
+        @Owns { glob = "src/webview/diagram/diagram.css"; }
+        perform action handleHostMessages : Page::HandleHostMessages;
+        perform action postIntentToHost : Page::PostIntentToHost;
+        perform action reportDrawnMetrics : Page::ReportDrawnMetrics;
+    }
+
+    #Leaf part def WebviewSupport {
+        doc /* Helpers shared by the web pages: the screen-reader live region, the tutor highlight overlay and the test gesture types. */
+        @Owns { glob = "src/webview/shared/**"; }
+        @Owns { glob = "src/ui-gestures.ts"; }
+        perform action announceToScreenReader : Support::AnnounceToScreenReader;
+        perform action highlightForTutor : Support::HighlightForTutor;
+    }
 }
