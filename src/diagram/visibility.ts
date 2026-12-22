@@ -152,7 +152,7 @@ export function exposePackage(doc: DiagramDocument, index: ModelReader, qn: stri
   const pkg = resolveReference({ ref: qn }, doc, index, opts);
   if (!pkg || !isPackage(pkg)) return { doc, added: 0, problem: `No package named ${qn}.` };
   const members = exposedMembers(pkg, recursive, index);
-  const r = addElements(doc, index, members, { ...opts, nest: true });
+  const r = addElements(doc, index, members, { ...opts, nest: true, lines: "all" });
   const stamped = patchStyle(r.doc, { expose: pkg.qualifiedName ?? qn, recursive: recursive ? true : undefined });
   return { doc: stamped ?? r.doc, added: r.added.length };
 }
@@ -169,7 +169,7 @@ export function displayPaths(doc: DiagramDocument, index: ModelReader, ids: read
   const res = resolveDiagram(doc, index, opts);
   const els = ids.map((id) => res.get(id)).filter((e): e is Element => !!e);
   const owners = new Set<Element>();
-  for (const e of els) { owners.add(e); if (e.owner) owners.add(e.owner); }
+  for (const e of els) for (let o: Element | undefined = e; o; o = o.owner) owners.add(o);
   const cands: Element[] = [];
   for (const o of owners) for (const c of ownedCandidates(o, index)) if (relationOf(c, index)) cands.push(c);
   const mine = new Set(els);
