@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Layout benchmark record",
+  "type": "object",
+  "required": ["build", "task", "model", "effort", "runs"],
+  "properties": {
+    "build": { "type": "string", "description": "Extension version and git commit, for example 0.13.0 abcdef0" },
+    "task": { "enum": ["full-build", "refresh"] },
+    "model": { "type": "string", "description": "Agent model id, the same for baseline and result" },
+    "effort": { "type": "string", "description": "Agent effort level; high for the benchmark" },
+    "runs": {
+      "type": "array", "minItems": 3,
+      "items": {
+        "type": "object",
+        "required": ["toolCalls", "tokens", "wallSeconds", "metBar", "overCap"],
+        "properties": {
+          "toolCalls": { "type": "integer", "description": "Count of tool-use blocks in the agent transcript, all tools" },
+          "tokens": { "type": "object", "required": ["input", "output", "total"], "properties": { "input": { "type": "integer" }, "output": { "type": "integer" }, "cacheRead": { "type": "integer" }, "total": { "type": "integer", "description": "input + output; cache reads are listed but not counted" } } },
+          "wallSeconds": { "type": "number", "description": "From the prompt sent to the final answer" },
+          "metBar": { "type": "integer", "minimum": 0, "maximum": 30 },
+          "overCap": { "type": "integer", "description": "Diagrams with more than 20 nodes (TBR cap)" },
+          "retries": { "type": "integer", "description": "Layout calls on a diagram that already met the bar" },
+          "failed": { "type": "array", "items": { "type": "string" }, "description": "Paths that did not meet the bar, with the reason in the answer" }
+        }
+      }
+    },
+    "median": { "type": "object", "description": "Median over runs of toolCalls, tokens.total and wallSeconds" },
+    "ratioToBaseline": { "type": "object", "description": "Only in a result record: median toolCalls and tokens.total over the baseline's; target 0.20 or less with metBar at least 29", "properties": { "toolCalls": { "type": "number" }, "tokens": { "type": "number" } } }
+  }
+}

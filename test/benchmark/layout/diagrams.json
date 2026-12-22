@@ -1,0 +1,793 @@
+{
+  "description": "Fixed benchmark subset of the architecture project's diagrams: for each kind (folder and diagram kind) the smallest, the median-spaced and the largest by node count. 'elements' are the nodes of the committed diagram at modelCommit; the measuring agent builds each diagram from kind, root and elements only.",
+  "modelCommit": "fd6f6777d5d067f0db335a7f2fc4b2f0c4f72dbd",
+  "modelProject": "architecture",
+  "diagramCount": 30,
+  "diagrams": [
+    {
+      "path": "diagrams/allocation/AllocationCoreEditingStructure_Connections.sysmld",
+      "group": "allocation",
+      "kind": "general",
+      "root": "PhysicalModel",
+      "nodesAtCommit": 3,
+      "edgesStoredAtCommit": 0,
+      "sources": [
+        "logical/structure/core.sysml",
+        "physical/model.sysml"
+      ],
+      "elements": [
+        "StructureCore::ConnectionEditor",
+        "PhysicalModel::crates__sysml_core__edit__connect",
+        "PhysicalModel::crates__sysml_core__edit__kinds"
+      ]
+    },
+    {
+      "path": "diagrams/allocation/AllocationCoreParsingAndIndex_ParserAndLexer.sysmld",
+      "group": "allocation",
+      "kind": "general",
+      "root": "PhysicalModel",
+      "nodesAtCommit": 8,
+      "edgesStoredAtCommit": 0,
+      "sources": [
+        "logical/structure/core.sysml",
+        "physical/model.sysml"
+      ],
+      "elements": [
+        "PhysicalModel::crates__sysml_core__parser",
+        "PhysicalModel::crates__sysml_core__cst",
+        "PhysicalModel::crates__sysml_core__syntax_kind",
+        "PhysicalModel::crates__sysml_core__lexer",
+        "PhysicalModel::crates__sysml_core",
+        "StructureCore::SyntaxTreeParser",
+        "StructureCore::Lexer",
+        "StructureCore::SourceFormatter"
+      ]
+    },
+    {
+      "path": "diagrams/allocation/AllocationTsTreeAndDiagnostics.sysmld",
+      "group": "allocation",
+      "kind": "general",
+      "root": "PhysicalModel",
+      "nodesAtCommit": 17,
+      "edgesStoredAtCommit": 0,
+      "sources": [
+        "logical/structure/extension-host.sysml",
+        "physical/model.sysml"
+      ],
+      "elements": [
+        "StructureExtensionHost::TreeModel",
+        "StructureExtensionHost::TreeProvider",
+        "StructureExtensionHost::NewEntryFlow",
+        "StructureExtensionHost::RelationshipCreator",
+        "PhysicalModel::src_tree_filters",
+        "PhysicalModel::src_tree_symbols",
+        "PhysicalModel::src_tree_related",
+        "PhysicalModel::src_tree_options",
+        "PhysicalModel::src_tree_tree_model",
+        "PhysicalModel::src_tree_tree_provider",
+        "PhysicalModel::src_tree_drop",
+        "PhysicalModel::src_tree_rescan_scheduler",
+        "PhysicalModel::src_tree_new_entry",
+        "PhysicalModel::src_tree_new_entry_flow",
+        "PhysicalModel::src_tree_templates",
+        "PhysicalModel::src_tree_library_commands",
+        "PhysicalModel::src_tree_create_relationship"
+      ]
+    },
+    {
+      "path": "diagrams/allocation/AllocationCoreTools.sysmld",
+      "group": "allocation",
+      "kind": "general",
+      "root": "PhysicalModel",
+      "nodesAtCommit": 25,
+      "edgesStoredAtCommit": 0,
+      "sources": [
+        "logical/structure/core.sysml",
+        "physical/model.sysml"
+      ],
+      "elements": [
+        "StructureCore::RequirementsToolHandlers",
+        "StructureCore::ToolDispatcher",
+        "StructureCore::EditToolHandlers",
+        "StructureCore::DodafToolHandlers",
+        "StructureCore::ToolInputValidator",
+        "StructureCore::DiagramToolHandlers",
+        "StructureCore::ReadToolHandlers",
+        "PhysicalModel::crates__sysml_core__tools__requirements_model",
+        "PhysicalModel::crates__sysml_core__tools__requirements_tools",
+        "PhysicalModel::crates__sysml_core__tools",
+        "PhysicalModel::crates__sysml_core__tools__service",
+        "PhysicalModel::crates__sysml_core__tools__write",
+        "PhysicalModel::crates__sysml_core__tools__guide_tool",
+        "PhysicalModel::crates__sysml_core__tools__behavior_tools",
+        "PhysicalModel::crates__sysml_core__tools__edit_tools",
+        "PhysicalModel::crates__sysml_core__tools__package_tools",
+        "PhysicalModel::crates__sysml_core__tools__dodaf_gen",
+        "PhysicalModel::crates__sysml_core__tools__dodaf",
+        "PhysicalModel::crates__sysml_core__tools__dodaf_checks",
+        "PhysicalModel::crates__sysml_core__tools__dodaf_tables",
+        "PhysicalModel::crates__sysml_core__tools__schema",
+        "PhysicalModel::crates__sysml_core__tools__diagram_tools",
+        "PhysicalModel::crates__sysml_core__tools__diagram_model",
+        "PhysicalModel::crates__sysml_core__alloc_record",
+        "PhysicalModel::crates__sysml_core__tools__read"
+      ]
+    },
+    {
+      "path": "diagrams/allocation/AllocationTsRequirements.sysmld",
+      "group": "allocation",
+      "kind": "general",
+      "root": "PhysicalModel",
+      "nodesAtCommit": 30,
+      "edgesStoredAtCommit": 0,
+      "sources": [
+        "logical/structure/requirements-webview.sysml",
+        "physical/model.sysml"
+      ],
+      "elements": [
+        "StructureRequirementsWebview::RequirementsDocumentView",
+        "StructureRequirementsWebview::RequirementsEditorPanel",
+        "StructureRequirementsWebview::MatrixView",
+        "StructureRequirementsWebview::VerificationMatrixBuilder",
+        "StructureRequirementsWebview::RequirementsCommandSet",
+        "StructureRequirementsWebview::ConfigurationsView",
+        "StructureRequirementsWebview::RequirementsDocumentModel",
+        "StructureRequirementsWebview::ConfigurationsTable",
+        "PhysicalModel::src_webview_requirements_doc_menu",
+        "PhysicalModel::src_webview_requirements_main",
+        "PhysicalModel::src_requirements_view_model",
+        "PhysicalModel::src_requirements_editor",
+        "PhysicalModel::src_requirements_controller",
+        "PhysicalModel::src_requirements_intent_guard",
+        "PhysicalModel::src_requirements_protocol",
+        "PhysicalModel::src_requirements_layout",
+        "PhysicalModel::src_webview_requirements_matrix_view",
+        "PhysicalModel::src_requirements_matrix_shape",
+        "PhysicalModel::src_requirements_matrix",
+        "PhysicalModel::src_requirements_matrix_attributes",
+        "PhysicalModel::src_requirements_commands",
+        "PhysicalModel::src_webview_requirements_configurations_view",
+        "PhysicalModel::src_requirements_relations",
+        "PhysicalModel::src_requirements_queries",
+        "PhysicalModel::src_requirements_document_model",
+        "PhysicalModel::src_requirements_markdown",
+        "PhysicalModel::src_requirements_document_markdown",
+        "PhysicalModel::src_requirements_gaps",
+        "PhysicalModel::src_requirements_configurations",
+        "PhysicalModel::src_requirements_configurations_shape"
+      ]
+    },
+    {
+      "path": "diagrams/structure/L3_Toolchain_ParserGate.sysmld",
+      "group": "structure",
+      "kind": "interconnection",
+      "root": "SysMLEditorComponents::ParserGate",
+      "nodesAtCommit": 2,
+      "edgesStoredAtCommit": 0,
+      "sources": [
+        "logical/structure/system.sysml"
+      ],
+      "elements": [
+        "SysMLEditorComponents::ParserGate",
+        "SysMLEditorComponents::ParserGate::rustParserGate"
+      ]
+    },
+    {
+      "path": "diagrams/structure/L3_Toolchain_ReleaseWorkflow.sysmld",
+      "group": "structure",
+      "kind": "interconnection",
+      "root": "SysMLEditorComponents::ReleaseWorkflow",
+      "nodesAtCommit": 6,
+      "edgesStoredAtCommit": 2,
+      "sources": [
+        "logical/structure/system.sysml"
+      ],
+      "elements": [
+        "SysMLEditorComponents::ReleaseWorkflow",
+        "SysMLEditorComponents::ReleaseWorkflow::releaseBuild",
+        "SysMLEditorComponents::ReleaseWorkflow::vsixChecker",
+        "SysMLEditorComponents::ReleaseWorkflow::installer",
+        "SysMLEditorComponents::ReleaseWorkflow::github",
+        "SysMLEditorComponents::ReleaseWorkflow::toBundler"
+      ]
+    },
+    {
+      "path": "diagrams/structure/L3_Core_EditPlanner_ProjectOperations.sysmld",
+      "group": "structure",
+      "kind": "interconnection",
+      "root": "SysMLEditorComponents::EditPlanner",
+      "nodesAtCommit": 6,
+      "edgesStoredAtCommit": 6,
+      "sources": [
+        "logical/structure/system.sysml"
+      ],
+      "elements": [
+        "SysMLEditorComponents::EditPlanner",
+        "SysMLEditorComponents::EditPlanner::planEngine",
+        "SysMLEditorComponents::EditPlanner::diagramSyncEditor",
+        "SysMLEditorComponents::EditPlanner::deleteImpactAnalyzer",
+        "SysMLEditorComponents::EditPlanner::findReplaceEngine",
+        "SysMLEditorComponents::EditPlanner::packageExporter"
+      ]
+    },
+    {
+      "path": "diagrams/structure/L3_Core_EditPlanner_BehaviorEditing_RefactorAndConnections.sysmld",
+      "group": "structure",
+      "kind": "interconnection",
+      "root": "SysMLEditorComponents::EditPlanner",
+      "nodesAtCommit": 7,
+      "edgesStoredAtCommit": 7,
+      "sources": [
+        "logical/structure/system.sysml"
+      ],
+      "elements": [
+        "SysMLEditorComponents::EditPlanner",
+        "SysMLEditorComponents::EditPlanner::refactorEditor",
+        "SysMLEditorComponents::EditPlanner::propertyEditor",
+        "SysMLEditorComponents::EditPlanner::connectionEditor",
+        "SysMLEditorComponents::EditPlanner::behaviorEditor",
+        "SysMLEditorComponents::EditPlanner::requirementEditor",
+        "SysMLEditorComponents::EditPlanner::variabilityEditor"
+      ]
+    },
+    {
+      "path": "diagrams/structure/L3_Mcp_McpServer.sysmld",
+      "group": "structure",
+      "kind": "interconnection",
+      "root": "SysMLEditorComponents::McpServer",
+      "nodesAtCommit": 8,
+      "edgesStoredAtCommit": 7,
+      "sources": [
+        "logical/structure/system.sysml"
+      ],
+      "elements": [
+        "SysMLEditorComponents::McpServer",
+        "SysMLEditorComponents::McpServer::mcp",
+        "SysMLEditorComponents::McpServer::files",
+        "SysMLEditorComponents::McpServer::mcpHttpServer",
+        "SysMLEditorComponents::McpServer::mcpServerController",
+        "SysMLEditorComponents::McpServer::mcpDiscoveryFile",
+        "SysMLEditorComponents::McpServer::fromChannels",
+        "SysMLEditorComponents::McpServer::toSkills"
+      ]
+    },
+    {
+      "path": "diagrams/structure/L3_ExtensionHost_ExtensionHost.sysmld",
+      "group": "structure",
+      "kind": "interconnection",
+      "root": "SysMLEditorComponents::ExtensionHost",
+      "nodesAtCommit": 9,
+      "edgesStoredAtCommit": 11,
+      "sources": [
+        "logical/structure/system.sysml"
+      ],
+      "elements": [
+        "SysMLEditorComponents::ExtensionHost",
+        "SysMLEditorComponents::ExtensionHost::planClient",
+        "SysMLEditorComponents::ExtensionHost::toolRouter",
+        "SysMLEditorComponents::ExtensionHost::reverseRequestHandler",
+        "SysMLEditorComponents::ExtensionHost::activation",
+        "SysMLEditorComponents::ExtensionHost::coreSelector",
+        "SysMLEditorComponents::ExtensionHost::serverSupervisor",
+        "SysMLEditorComponents::ExtensionHost::projectSupport",
+        "SysMLEditorComponents::ExtensionHost::serverModelClient"
+      ]
+    },
+    {
+      "path": "diagrams/structure/L1_System.sysmld",
+      "group": "structure",
+      "kind": "interconnection",
+      "root": "SysMLEditorComponents::SysMLEditor",
+      "nodesAtCommit": 11,
+      "edgesStoredAtCommit": 13,
+      "sources": [
+        "logical/structure/system.sysml"
+      ],
+      "elements": [
+        "SysMLEditorComponents::SysMLEditor",
+        "SysMLEditorComponents::SysMLEditor::mcp",
+        "SysMLEditorComponents::SysMLEditor::toolchain",
+        "SysMLEditorComponents::SysMLEditor::core",
+        "SysMLEditorComponents::SysMLEditor::languageServer",
+        "SysMLEditorComponents::SysMLEditor::cli",
+        "SysMLEditorComponents::SysMLEditor::physicalModeler",
+        "SysMLEditorComponents::SysMLEditor::extensionHost",
+        "SysMLEditorComponents::SysMLEditor::diagramWebview",
+        "SysMLEditorComponents::SysMLEditor::requirementsWebview",
+        "SysMLEditorComponents::SysMLEditor::markdownPreview"
+      ]
+    },
+    {
+      "path": "diagrams/context/SysMLEditorSystemContext.sysmld",
+      "group": "context",
+      "kind": "interconnection",
+      "root": "SysMLEditorSystemContext::SysMLEditorContext",
+      "nodesAtCommit": 9,
+      "edgesStoredAtCommit": 9,
+      "sources": [
+        "logical/context.sysml"
+      ],
+      "elements": [
+        "SysMLEditorSystemContext::SysMLEditorContext",
+        "SysMLEditorSystemContext::SysMLEditorContext::editor",
+        "SysMLEditorSystemContext::SysMLEditorContext::modeler",
+        "SysMLEditorSystemContext::SysMLEditorContext::aiAgent",
+        "SysMLEditorSystemContext::SysMLEditorContext::ci",
+        "SysMLEditorSystemContext::SysMLEditorContext::maintainer",
+        "SysMLEditorSystemContext::SysMLEditorContext::vscode",
+        "SysMLEditorSystemContext::SysMLEditorContext::workspace",
+        "SysMLEditorSystemContext::SysMLEditorContext::github"
+      ]
+    },
+    {
+      "path": "diagrams/flows/ReleaseVersionFlowActivity.sysmld",
+      "group": "flows",
+      "kind": "actionFlow",
+      "root": "FlowRelease::ReleaseVersionFlow::checks::stepChecks",
+      "nodesAtCommit": 4,
+      "edgesStoredAtCommit": 3,
+      "sources": [
+        "logical/flows/release.sysml"
+      ],
+      "elements": [
+        "FlowRelease::ReleaseVersionFlow::checks::stepChecks",
+        "FlowRelease::ReleaseVersionFlow::bundler::stepBundle",
+        "FlowRelease::ReleaseVersionFlow::release::stepPublish",
+        "FlowRelease::ReleaseVersionFlow::gallery::stepGallery"
+      ]
+    },
+    {
+      "path": "diagrams/flows/DriveEditorUiFlowActivity.sysmld",
+      "group": "flows",
+      "kind": "actionFlow",
+      "root": "FlowAgentUiTutor::DriveEditorUiFlow::bridge::stepBridge",
+      "nodesAtCommit": 10,
+      "edgesStoredAtCommit": 9,
+      "sources": [
+        "logical/flows/agent-ui-tutor.sysml"
+      ],
+      "elements": [
+        "FlowAgentUiTutor::DriveEditorUiFlow::bridge::stepBridge",
+        "FlowAgentUiTutor::DriveEditorUiFlow::highlighter::stepHighlight",
+        "FlowAgentUiTutor::DriveEditorUiFlow::server::stepServe",
+        "FlowAgentUiTutor::DriveEditorUiFlow::uiDriver::stepCommand",
+        "FlowAgentUiTutor::DriveEditorUiFlow::uiDriver::stepGestureTool",
+        "FlowAgentUiTutor::DriveEditorUiFlow::uiDriver::stepScreenshot",
+        "FlowAgentUiTutor::DriveEditorUiFlow::uiDriver::stepHighlightTool",
+        "FlowAgentUiTutor::DriveEditorUiFlow::uiDriver::stepWait",
+        "FlowAgentUiTutor::DriveEditorUiFlow::'interaction'::stepGesture",
+        "FlowAgentUiTutor::DriveEditorUiFlow::renderer::stepExportImage"
+      ]
+    },
+    {
+      "path": "diagrams/flows/ManageProjectFlowActivity.sysmld",
+      "group": "flows",
+      "kind": "actionFlow",
+      "root": "FlowProjectManifest::ManageProjectFlow::host::stepInitCommand",
+      "nodesAtCommit": 15,
+      "edgesStoredAtCommit": 14,
+      "sources": [
+        "logical/flows/project-manifest.sysml"
+      ],
+      "elements": [
+        "FlowProjectManifest::ManageProjectFlow::host::stepInitCommand",
+        "FlowProjectManifest::ManageProjectFlow::manifest::stepResolveAdd",
+        "FlowProjectManifest::ManageProjectFlow::manifest::stepResolveLock",
+        "FlowProjectManifest::ManageProjectFlow::manifest::stepResolveSync",
+        "FlowProjectManifest::ManageProjectFlow::archive::stepExportArchive",
+        "FlowProjectManifest::ManageProjectFlow::archive::stepImportArchive",
+        "FlowProjectManifest::ManageProjectFlow::envelope::stepWrite",
+        "FlowProjectManifest::ManageProjectFlow::frontEnd::stepRun",
+        "FlowProjectManifest::ManageProjectFlow::project::stepInit",
+        "FlowProjectManifest::ManageProjectFlow::project::stepAdd",
+        "FlowProjectManifest::ManageProjectFlow::project::stepLock",
+        "FlowProjectManifest::ManageProjectFlow::project::stepSync",
+        "FlowProjectManifest::ManageProjectFlow::project::stepExport",
+        "FlowProjectManifest::ManageProjectFlow::project::stepImport",
+        "FlowProjectManifest::ManageProjectFlow::manifest::stepInitProject"
+      ]
+    },
+    {
+      "path": "diagrams/flows/AgentSessionFlowActivity.sysmld",
+      "group": "flows",
+      "kind": "actionFlow",
+      "root": "FlowAgentSessionMcp::AgentSessionFlow::bridge::stepBridgeContext",
+      "nodesAtCommit": 25,
+      "edgesStoredAtCommit": 24,
+      "sources": [
+        "logical/flows/agent-session-mcp.sysml"
+      ],
+      "elements": [
+        "FlowAgentSessionMcp::AgentSessionFlow::bridge::stepBridgeContext",
+        "FlowAgentSessionMcp::AgentSessionFlow::router::stepRouteTree",
+        "FlowAgentSessionMcp::AgentSessionFlow::router::stepRouteRename",
+        "FlowAgentSessionMcp::AgentSessionFlow::tools::stepTree",
+        "FlowAgentSessionMcp::AgentSessionFlow::tools::stepRename",
+        "FlowAgentSessionMcp::AgentSessionFlow::planner::stepPlan",
+        "FlowAgentSessionMcp::AgentSessionFlow::engine::stepReloadFromDisk",
+        "FlowAgentSessionMcp::AgentSessionFlow::frontEnd::stepRun",
+        "FlowAgentSessionMcp::AgentSessionFlow::inspect::stepCheck",
+        "FlowAgentSessionMcp::AgentSessionFlow::checker::stepCheckModel",
+        "FlowAgentSessionMcp::AgentSessionFlow::envelope::stepWrite",
+        "FlowAgentSessionMcp::AgentSessionFlow::bridge::stepBridgeTree",
+        "FlowAgentSessionMcp::AgentSessionFlow::modelHost::stepApply",
+        "FlowAgentSessionMcp::AgentSessionFlow::modelHost::stepApplyReverse",
+        "FlowAgentSessionMcp::AgentSessionFlow::mcpCommand::stepServeStdio",
+        "FlowAgentSessionMcp::AgentSessionFlow::discovery::stepDiscover",
+        "FlowAgentSessionMcp::AgentSessionFlow::hub::stepServeSocket",
+        "FlowAgentSessionMcp::AgentSessionFlow::reverseHandler::stepApplyPlanRequest",
+        "FlowAgentSessionMcp::AgentSessionFlow::bridge::stepBridgeRename",
+        "FlowAgentSessionMcp::AgentSessionFlow::server::stepServeContext",
+        "FlowAgentSessionMcp::AgentSessionFlow::server::stepServeTree",
+        "FlowAgentSessionMcp::AgentSessionFlow::server::stepServeRename",
+        "FlowAgentSessionMcp::AgentSessionFlow::uiDriver::stepContext",
+        "FlowAgentSessionMcp::AgentSessionFlow::host::stepForwardTree",
+        "FlowAgentSessionMcp::AgentSessionFlow::host::stepForwardRename"
+      ]
+    },
+    {
+      "path": "diagrams/flows/DescribeWithDodafFlow.sysmld",
+      "group": "flows",
+      "kind": "sequence",
+      "root": "FlowDodaf::DescribeWithDodafFlow",
+      "nodesAtCommit": 7,
+      "edgesStoredAtCommit": 14,
+      "sources": [
+        "logical/flows/dodaf.sysml"
+      ],
+      "elements": [
+        "FlowDodaf::DescribeWithDodafFlow",
+        "FlowDodaf::DescribeWithDodafFlow::person",
+        "FlowDodaf::DescribeWithDodafFlow::files",
+        "FlowDodaf::DescribeWithDodafFlow::vscode",
+        "FlowDodaf::DescribeWithDodafFlow::generator",
+        "FlowDodaf::DescribeWithDodafFlow::resolver",
+        "FlowDodaf::DescribeWithDodafFlow::serializer"
+      ]
+    },
+    {
+      "path": "diagrams/flows/AgentSessionFlow.sysmld",
+      "group": "flows",
+      "kind": "sequence",
+      "root": "FlowAgentSessionMcp::AgentSessionFlow",
+      "nodesAtCommit": 21,
+      "edgesStoredAtCommit": 31,
+      "sources": [
+        "logical/flows/agent-session-mcp.sysml"
+      ],
+      "elements": [
+        "FlowAgentSessionMcp::AgentSessionFlow",
+        "FlowAgentSessionMcp::AgentSessionFlow::planner",
+        "FlowAgentSessionMcp::AgentSessionFlow::engine",
+        "FlowAgentSessionMcp::AgentSessionFlow::frontEnd",
+        "FlowAgentSessionMcp::AgentSessionFlow::inspect",
+        "FlowAgentSessionMcp::AgentSessionFlow::checker",
+        "FlowAgentSessionMcp::AgentSessionFlow::envelope",
+        "FlowAgentSessionMcp::AgentSessionFlow::modelHost",
+        "FlowAgentSessionMcp::AgentSessionFlow::mcpCommand",
+        "FlowAgentSessionMcp::AgentSessionFlow::discovery",
+        "FlowAgentSessionMcp::AgentSessionFlow::hub",
+        "FlowAgentSessionMcp::AgentSessionFlow::agent",
+        "FlowAgentSessionMcp::AgentSessionFlow::reverseHandler",
+        "FlowAgentSessionMcp::AgentSessionFlow::cli",
+        "FlowAgentSessionMcp::AgentSessionFlow::files",
+        "FlowAgentSessionMcp::AgentSessionFlow::bridge",
+        "FlowAgentSessionMcp::AgentSessionFlow::server",
+        "FlowAgentSessionMcp::AgentSessionFlow::uiDriver",
+        "FlowAgentSessionMcp::AgentSessionFlow::host",
+        "FlowAgentSessionMcp::AgentSessionFlow::router",
+        "FlowAgentSessionMcp::AgentSessionFlow::tools"
+      ]
+    },
+    {
+      "path": "diagrams/interfaces/VsCodeCommandsDiagram.sysmld",
+      "group": "interfaces",
+      "kind": "general",
+      "root": "SysMLEditorVsCode",
+      "nodesAtCommit": 2,
+      "edgesStoredAtCommit": 0,
+      "sources": [
+        "logical/interfaces/vscode.sysml",
+        "logical/structure/extension-host.sysml"
+      ],
+      "elements": [
+        "SysMLEditorVsCode",
+        "StructureExtensionHost::DiagramCommandBinding"
+      ]
+    },
+    {
+      "path": "diagrams/interfaces/LspStandardMethods.sysmld",
+      "group": "interfaces",
+      "kind": "general",
+      "root": "SysMLEditorLsp",
+      "nodesAtCommit": 20,
+      "edgesStoredAtCommit": 0,
+      "sources": [
+        "logical/interfaces/lsp.sysml"
+      ],
+      "elements": [
+        "SysMLEditorLsp",
+        "SysMLEditorLsp::'textDocument/prepareRename'",
+        "SysMLEditorLsp::'textDocument/rename'",
+        "SysMLEditorLsp::'textDocument/hover'",
+        "SysMLEditorLsp::'textDocument/completion'",
+        "SysMLEditorLsp::'textDocument/documentSymbol'",
+        "SysMLEditorLsp::'workspace/symbol'",
+        "SysMLEditorLsp::'textDocument/publishDiagnostics'",
+        "SysMLEditorLsp::'client/registerCapability'",
+        "SysMLEditorLsp::initialize",
+        "SysMLEditorLsp::initialized",
+        "SysMLEditorLsp::'exit'",
+        "SysMLEditorLsp::shutdown",
+        "SysMLEditorLsp::'textDocument/didOpen'",
+        "SysMLEditorLsp::'textDocument/didChange'",
+        "SysMLEditorLsp::'textDocument/didClose'",
+        "SysMLEditorLsp::'textDocument/didSave'",
+        "SysMLEditorLsp::'workspace/didChangeWatchedFiles'",
+        "SysMLEditorLsp::'textDocument/definition'",
+        "SysMLEditorLsp::'textDocument/references'"
+      ]
+    },
+    {
+      "path": "diagrams/requirements/MarkdownPreviewRequirements.sysmld",
+      "group": "requirements",
+      "kind": "requirements",
+      "root": "SysMLEditorRequirements::MarkdownPreview::markdownPreviewCapability",
+      "nodesAtCommit": 3,
+      "edgesStoredAtCommit": 0,
+      "sources": [
+        "logical/requirements/markdown-preview.sysml"
+      ],
+      "elements": [
+        "SysMLEditorRequirements::MarkdownPreview::markdownPreviewCapability",
+        "SysMLEditorRequirements::MarkdownPreview::markdownPreviewCapability::linkedDiagramsInTheMarkdownPreview",
+        "SysMLEditorRequirements::MarkdownPreview::markdownPreviewCapability::previewErrorsAreInline"
+      ]
+    },
+    {
+      "path": "diagrams/requirements/DiagramFilesRequirements.sysmld",
+      "group": "requirements",
+      "kind": "requirements",
+      "root": "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability",
+      "nodesAtCommit": 15,
+      "edgesStoredAtCommit": 0,
+      "sources": [
+        "logical/requirements/diagram-files.sysml"
+      ],
+      "elements": [
+        "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability",
+        "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::agentDiagramsAreWrittenAtOnce",
+        "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::styleDataForLegendCompartmentsAndAspects",
+        "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::saveAndCopyDiagramAsImage",
+        "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::storedViewState",
+        "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::storedLineEndSnapPoint",
+        "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::hopsAndViewOptionsAreNotStored",
+        "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::separateDiagramFile",
+        "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::humanReadableDiffFriendlyFormat",
+        "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::linkingToModelElements",
+        "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::unresolvedReferences",
+        "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::agentAuthorableDiagramFiles",
+        "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::diagramCreation",
+        "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::referenceMaintenanceOnRenameAndMove",
+        "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::newDiagramStaysUnsaved"
+      ]
+    },
+    {
+      "path": "diagrams/requirements/AgentIntegration_2.sysmld",
+      "group": "requirements",
+      "kind": "requirements",
+      "root": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability",
+      "nodesAtCommit": 25,
+      "edgesStoredAtCommit": 0,
+      "sources": [
+        "logical/requirements/agent-integration.sysml"
+      ],
+      "elements": [
+        "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability",
+        "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::vsCodeChromeTargets",
+        "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::calloutTextIsUntrusted",
+        "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::waitForTheUser",
+        "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::relationshipKindsQuery",
+        "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::findAndReplaceTool",
+        "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::redefineTool",
+        "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::elementReadReportsRelationshipsAndInheritedFeatures",
+        "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::toolsForParityFeatures",
+        "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::validationReportsRules",
+        "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::useCaseTools",
+        "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::requirementsEditorActions",
+        "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::editorContextReportsEverySelection",
+        "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::crossingsInValidation",
+        "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::driverGesturesSendTheRealSequence",
+        "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::cliFirstForModelWork",
+        "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::discoveryNeverGuesses",
+        "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::textFirstServerInstructions",
+        "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::treeActions",
+        "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::answeringPrompts",
+        "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::uiStateObservation",
+        "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::webviewScreenshots",
+        "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::agentTestabilityCoverage",
+        "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::tutorGate",
+        "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::highlightATarget"
+      ]
+    },
+    {
+      "path": "diagrams/satisfaction/SatisfactionMarkdownPreview.sysmld",
+      "group": "satisfaction",
+      "kind": "requirements",
+      "root": "SysMLEditorRequirements",
+      "nodesAtCommit": 6,
+      "edgesStoredAtCommit": 7,
+      "sources": [
+        "logical/requirements/markdown-preview.sysml",
+        "logical/structure/system.sysml"
+      ],
+      "elements": [
+        "SysMLEditorRequirements::MarkdownPreview::markdownPreviewCapability::linkedDiagramsInTheMarkdownPreview",
+        "SysMLEditorRequirements::MarkdownPreview::markdownPreviewCapability::previewErrorsAreInline",
+        "SysMLEditorComponents::MarkdownPlugin::linkDecorator",
+        "SysMLEditorComponents::MarkdownPlugin::diagramLinkResolver",
+        "SysMLEditorComponents::MarkdownPlugin::previewHost",
+        "SysMLEditorComponents::MarkdownPreview::webview"
+      ]
+    },
+    {
+      "path": "diagrams/satisfaction/SatisfactionExtensionHost_DiagramHost_Part3.sysmld",
+      "group": "satisfaction",
+      "kind": "requirements",
+      "root": "SysMLEditorRequirements",
+      "nodesAtCommit": 18,
+      "edgesStoredAtCommit": 17,
+      "sources": [
+        "logical/requirements/agent-integration.sysml",
+        "logical/requirements/diagram-editor.sysml",
+        "logical/structure/system.sysml"
+      ],
+      "elements": [
+        "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::agentDiagramEditsApplyDirectlyAndAreUndoable",
+        "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::editActionsFromTheActionFlowView",
+        "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::editStatesFromTheStateTransitionView",
+        "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::editMessagesFromTheSequenceView",
+        "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::noFlickerOnRelease",
+        "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::transitionsBetweenNestedStates",
+        "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::diagramRootRules",
+        "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::linesToEmptySpace",
+        "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::reconnectLineEnds",
+        "SysMLEditorComponents::DiagramHost::diagramCustomEditor",
+        "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::liveViewsReflectAgentEdits",
+        "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::webviewScreenshots",
+        "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::crossingsInValidation",
+        "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::diagramEditorOpensDiagramFiles",
+        "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::layoutEditing",
+        "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::addElementsFromPalette",
+        "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::deleteFromModel",
+        "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::requirementRelationshipsOnDiagrams"
+      ]
+    },
+    {
+      "path": "diagrams/satisfaction/SatisfactionCore_ManifestLoaderAndElementIds.sysmld",
+      "group": "satisfaction",
+      "kind": "requirements",
+      "root": "SysMLEditorRequirements",
+      "nodesAtCommit": 21,
+      "edgesStoredAtCommit": 21,
+      "sources": [
+        "logical/requirements/cli.sysml",
+        "logical/requirements/language-server.sysml",
+        "logical/requirements/project-manifest.sysml",
+        "logical/requirements/text-first-authoring.sysml",
+        "logical/structure/system.sysml"
+      ],
+      "elements": [
+        "SysMLEditorRequirements::Cli::cliCapability::diagnosticObject",
+        "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::dependencyTreeAndProjectCheck",
+        "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::projectSelectionInTheCLI",
+        "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::stableIdsAndDiagramsInAProject",
+        "SysMLEditorRequirements::TextFirstAuthoring::textFirstAuthoringCapability::renameInText",
+        "SysMLEditorComponents::ManifestLoader::manifestParser",
+        "SysMLEditorComponents::ManifestLoader::projectScope",
+        "SysMLEditorComponents::ManifestLoader::dependencyResolver",
+        "SysMLEditorComponents::ManifestLoader::lockFileManager",
+        "SysMLEditorComponents::SysmlCore::modelChecker",
+        "SysMLEditorComponents::ElementIds::idSidecarStore",
+        "SysMLEditorRequirements::Cli::cliCapability::checkCommand",
+        "SysMLEditorComponents::ElementIds::idReconciler",
+        "SysMLEditorComponents::ElementIds::liveIdTable",
+        "SysMLEditorRequirements::LanguageServer::languageServerCapability::stableElementIDs",
+        "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::projectManifestAndDiscovery",
+        "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::scopeSettings",
+        "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::dependencies",
+        "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::dependencyDiagnostics",
+        "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::editingDependenciesFromTheCLI",
+        "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::lockFileAndSync"
+      ]
+    },
+    {
+      "path": "diagrams/satisfaction/SatisfactionCore_WorkspaceEngineAndToolHandlers.sysmld",
+      "group": "satisfaction",
+      "kind": "requirements",
+      "root": "SysMLEditorRequirements",
+      "nodesAtCommit": 27,
+      "edgesStoredAtCommit": 21,
+      "sources": [
+        "logical/requirements/agent-integration.sysml",
+        "logical/requirements/diagram-editor.sysml",
+        "logical/requirements/language-server.sysml",
+        "logical/requirements/model-synchronization.sysml",
+        "logical/requirements/requirements-editor.sysml",
+        "logical/structure/system.sysml"
+      ],
+      "elements": [
+        "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::readRequirementsDocument",
+        "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::commentTerminatorInParagraphs",
+        "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::verificationMatrix",
+        "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::matrixExport",
+        "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::sysMLTextIsTheSourceOfTruth",
+        "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::standardLibraryResolution",
+        "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::textEditsPropagateToViews",
+        "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::namesAreQuotedWhenNeeded",
+        "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::scaleBudgets",
+        "SysMLEditorComponents::ToolHandlers::requirementsToolHandlers",
+        "SysMLEditorComponents::ModelIndex::ruleValidator",
+        "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::editRequirements",
+        "SysMLEditorComponents::ModelIndex::elementGraph",
+        "SysMLEditorComponents::ModelIndex::modelNavigator",
+        "SysMLEditorComponents::ModelIndex::modelQueryApi",
+        "SysMLEditorComponents::ModelIndex::nameResolver",
+        "SysMLEditorComponents::WorkspaceEngine::incrementalEngine",
+        "SysMLEditorComponents::WorkspaceEngine::librarySnapshot",
+        "SysMLEditorComponents::WorkspaceEngine::workspaceIndex",
+        "SysMLEditorComponents::SysmlCore::editorAssist",
+        "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::readVerificationMatrixTool",
+        "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::validationReportsRules",
+        "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::directedFeatures",
+        "SysMLEditorRequirements::LanguageServer::languageServerCapability::languageFeaturesOverLSP",
+        "SysMLEditorRequirements::LanguageServer::languageServerCapability::customModelRequests",
+        "SysMLEditorRequirements::LanguageServer::languageServerCapability::performanceBudget",
+        "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::documentMetadataAnnotations"
+      ]
+    },
+    {
+      "path": "diagrams/states/McpBridgeConnection.sysmld",
+      "group": "states",
+      "kind": "stateTransition",
+      "root": "SysMLEditorStates::McpBridgeConnection",
+      "nodesAtCommit": 7,
+      "edgesStoredAtCommit": 10,
+      "sources": [
+        "logical/states.sysml"
+      ],
+      "elements": [
+        "SysMLEditorStates::McpBridgeConnection",
+        "SysMLEditorStates::McpBridgeConnection::closed",
+        "SysMLEditorStates::McpBridgeConnection::discovering",
+        "SysMLEditorStates::McpBridgeConnection::connected",
+        "SysMLEditorStates::McpBridgeConnection::disconnected",
+        "SysMLEditorStates::McpBridgeConnection::reconnecting",
+        "n7"
+      ]
+    },
+    {
+      "path": "diagrams/states/DiagramDocumentLifecycle.sysmld",
+      "group": "states",
+      "kind": "stateTransition",
+      "root": "SysMLEditorStates::DiagramDocumentLifecycle",
+      "nodesAtCommit": 10,
+      "edgesStoredAtCommit": 20,
+      "sources": [
+        "logical/states.sysml"
+      ],
+      "elements": [
+        "SysMLEditorStates::DiagramDocumentLifecycle",
+        "n10",
+        "SysMLEditorStates::DiagramDocumentLifecycle::opening",
+        "SysMLEditorStates::DiagramDocumentLifecycle::errorPage",
+        "SysMLEditorStates::DiagramDocumentLifecycle::clean",
+        "SysMLEditorStates::DiagramDocumentLifecycle::dirty",
+        "SysMLEditorStates::DiagramDocumentLifecycle::saving",
+        "SysMLEditorStates::DiagramDocumentLifecycle::conflicted",
+        "SysMLEditorStates::DiagramDocumentLifecycle::saved",
+        "SysMLEditorStates::DiagramDocumentLifecycle::stale"
+      ]
+    }
+  ]
+}
