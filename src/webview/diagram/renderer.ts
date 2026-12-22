@@ -843,7 +843,27 @@ export class SvgRenderer implements DiagramRenderer {
 
   // ---- selection -------------------------------------------------------------------------
 
-  select(ids: string[]): void {
+  /** `reveal`: bring the selection into view with the smallest pan, or fit the drawing when `ids` is empty; `focus`: give the canvas keyboard focus. */
+  select(ids: string[], reveal = false, focus = false): void {
+    this.selectNodes(ids);
+    if (reveal) this.revealIds(ids);
+    if (focus) this.svg.focus({ preventScroll: true });
+  }
+
+  private revealIds(ids: string[]): void {
+    const boxes = ids.map((id) => this.nodeBox(id)).filter((b): b is Box => b !== undefined);
+    if (!boxes.length) return void this.fit();
+    const b = boundsOf(boxes), { w, h } = this.canvasSize(), v = this.getView(), pad = 24;
+    const left = b.x * v.k + v.x, top = b.y * v.k + v.y, right = left + b.w * v.k, bottom = top + b.h * v.k;
+    const shift = (lo: number, hi: number, size: number) => (lo < pad ? pad - lo : hi > size - pad ? Math.max(size - pad - hi, pad - lo) : 0);
+    const dx = shift(left, right, w), dy = shift(top, bottom, h);
+    if (!dx && !dy) return;
+    this.autoFit = false;
+    this.setView({ k: v.k, x: v.x + dx, y: v.y + dy });
+    this.cb.onView(this.getView());
+  }
+
+  private selectNodes(ids: string[]): void {
     if (ids.length === 1 && this.vm?.edges.some((e) => e.id === ids[0]) && !this.vm.nodes.some((n) => n.id === ids[0])) {
       this.selectEdge(ids[0]!);
       return;

@@ -352,6 +352,7 @@ export const TREE_NODE_COMMANDS: readonly { command: string; contextValue: RegEx
   { command: "sysml.goToDefinition", contextValue: /^sysmlElement/ },
   { command: "sysml.newDiagram", contextValue: /^sysmlElement/ },
   { command: "sysml.newDiagram", contextValue: /^sysml(Library)?File$/ },
+  { command: "sysml.diagram.openInside", contextValue: /^sysmlElement/ },
   { command: "sysml.showInDiagram", contextValue: /^sysmlElement/ },
   { command: "sysml.shownIn", contextValue: /^sysmlElement/ },
   { command: "sysml.searchUnder", contextValue: /^sysmlElement/ },

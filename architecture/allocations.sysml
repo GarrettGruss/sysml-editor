@@ -191,6 +191,9 @@ package Allocations {
     allocation a_e_2jzmfeg9mjdy_d69f578e {
         @Allocation { source = "e_2jzmfeg9mjdy"; target = "e_ehc2tsh9w5t5"; targetPath = "src/diagram/shown-in.ts"; targetSymbol = "src/diagram/shown-in"; }
     }
+    allocation a_e_2jzmfeg9mjdy_477f78d8 {
+        @Allocation { source = "e_2jzmfeg9mjdy"; target = "e_tcs8xw40hgfz"; targetPath = "src/diagram/origins.ts"; targetSymbol = "src/diagram/origins"; }
+    }
     allocation a_e_2m0qdk8qv1j7_0615409d {
         @Allocation { source = "e_2m0qdk8qv1j7"; target = "e_ry5nreazcng0"; targetPath = "crates/sysml-core/src/check.rs"; targetSymbol = "crates::sysml-core::check::check_project"; }
     }

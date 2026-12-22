@@ -14,15 +14,15 @@ Files: `src/diagram/create.ts`, `src/diagram/inherited-view.test.ts`, `src/diagr
 
 ## 3. Open Inside command (extension host)
 Files: `src/diagram/commands.ts`, `src/agent-tools/ui-support.ts` (`TREE_NODE_COMMANDS`), `package.json` (command, tree menu)
-- [ ] 3.1 Take the part of `newDiagram` that names, creates and opens the unsaved document into a shared helper; `newDiagram` keeps its behaviour
-- [ ] 3.2 `sysml.diagram.openInside`, the chooser through `deps.diagrams.ui.pick`, and the model tree menu item (D183, D184)
+- [x] 3.1 Take the part of `newDiagram` that names, creates and opens the unsaved document into a shared helper; `newDiagram` keeps its behaviour
+- [x] 3.2 `sysml.diagram.openInside`, the chooser through `deps.diagrams.ui.pick`, and the model tree menu item (D183, D184)
 
 ## 4. Go Up and the state for the webview (extension host)
 Files: `src/diagram/commands.ts`, `src/diagram/diagram-editor.ts`, new `src/diagram/origins.ts`, new `src/diagram/origins.test.ts`, `src/diagram/protocol.ts`, `src/extension.ts`, `src/webview/diagram/main.ts`, `src/webview/diagram/renderer.ts` (reveal and focus only), `package.json` (command)
-- [ ] 4.1 Remembered origins (D185) and `sysml.diagram.goUp` (D186)
-- [ ] 4.2 `select` gets optional `reveal` and `focus` fields: the node comes into view and the canvas has focus (D186)
-- [ ] 4.3 Back and Forward reach a diagram that is open and unsaved: `navigate` treats an open document as existing (D186)
-- [ ] 4.4 `DiagramFiles` reports changes; the provider sends the `inside` message after the first drawing and on every change (D187)
+- [x] 4.1 Remembered origins (D185) and `sysml.diagram.goUp` (D186)
+- [x] 4.2 `select` gets optional `reveal` and `focus` fields: the node comes into view and the canvas has focus (D186)
+- [x] 4.3 Back and Forward reach a diagram that is open and unsaved: `navigate` treats an open document as existing (D186)
+- [x] 4.4 `DiagramFiles` reports changes; the provider sends the `inside` message after the first drawing and on every change (D187)
 
 ## 5. Keys, node menu and marker (webview)
 Files: `src/webview/diagram/{renderer,main,menu}.ts`, `src/webview/diagram/diagram.css`, new `src/webview/diagram/marker.ts` (+ test), `src/diagram/protocol.ts`, `src/diagram/diagram-editor.ts` (new message cases only)

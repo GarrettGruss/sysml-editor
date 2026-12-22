@@ -38,6 +38,10 @@ import { defaultNameFor } from "./naming.js";
 import { directedKind } from "./authoring.js";
 import { listElements, relinkCandidates } from "./new-diagram.js";
 import { NavHistory } from "./nav-history.js";
+import { Origins } from "./origins.js";
+import { drillContext, insideCandidates, parentOf, pathOf, type Origin, type PathLevel } from "./inside.js";
+import type { DiagramFileIndex } from "./diagram-index.js";
+import type { InsideState } from "./protocol.js";
 import type { DiagramCommand, DiagramEdit, HostToWebview, ModelIntent, NodeCommand, PngTheme, TestGesture, WebviewToHost } from "./protocol.js";
 import type { DragReport } from "../ui-gestures.js";
 import { applyUpdates, relink, type ReferenceUpdate } from "./reconcile.js";
@@ -110,6 +114,8 @@ export class SysmlDiagramDocument implements vscode.CustomDocument {
   logId?: string;
   /** Ids to select once the next render has reached the webview. */
   pendingSelect?: string[];
+  /** How the pending selection is shown: scrolled into view (or the drawing fitted) and the canvas focused (D186). */
+  pendingView?: { reveal?: boolean; focus?: boolean };
   /** Resolvers of callers waiting for the webview's answer to an Auto-layout command. */
   layoutWaiters: Array<() => void> = [];
   /** While an agent layout waits: decides whether the webview's Auto-layout result is applied (false: rejected, nothing changes, #769). */
@@ -150,6 +156,8 @@ interface Panel {
   lastHash?: string;
   /** Node or edge id under the pointer, as last reported by this panel's webview. */
   hover?: string;
+  /** The levels of the path last sent in `inside`, for `openLevel`. */
+  levels?: PathLevel[];
   /** Correlation id of this diagram session; on every log line from it. */
   logId: string;
   /** Measures the open from resolveCustomEditor; undefined once `rendered` was logged. */
@@ -235,6 +243,14 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   /** Model edits (palette, connection tool, delete from model, rename, properties); set by the extension. */
   modelActions?: ModelActions;
 
+  /** Where Open Inside came from, by editor group and diagram (D185). */
+  readonly origins = new Origins();
+  /** The diagram files, for what is inside an element (set by the extension): the index and its change event (D187). */
+  drillFiles?: { readonly index: DiagramFileIndex; readonly ready: Promise<void>; readonly onDidChange: vscode.Event<void> };
+  /** Open Inside and Go Up for a diagram, for the messages of its webview; set where the commands are registered. */
+  drill?: { openInside(doc: SysmlDiagramDocument, nodeId?: string): Promise<void>; goUp(doc: SysmlDiagramDocument): Promise<void>; level(doc: SysmlDiagramDocument, level: PathLevel, next: PathLevel | undefined): Promise<void> };
+  private readonly insideTimers = new Map<string, ReturnType<typeof setTimeout>>();
+
   /** What the diagrams read: the server's model. */
   private get readIndex(): ModelReader { return this.reader.index; }
   private get readReady(): Promise<void> { return this.reader.ready; }
@@ -248,7 +264,14 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     this.subs.push(vscode.window.tabGroups.onDidChangeTabs(sync), vscode.window.tabGroups.onDidChangeTabGroups(sync));
     // A tab group with no tab left (closed, or emptied) forgets its Back and Forward entries.
     this.subs.push(vscode.window.tabGroups.onDidChangeTabs(() => this.history.retain(vscode.window.tabGroups.all.filter((g) => g.tabs.length > 0).map((g) => String(g.viewColumn)))));
+    // An origin is dropped when its tab is closed (D185).
+    this.subs.push(vscode.window.tabGroups.onDidChangeTabs(() => this.origins.retain(vscode.window.tabGroups.all.flatMap((g) => g.tabs.flatMap((t) => (t.input instanceof vscode.TabInputCustom && t.input.viewType === VIEW_TYPE ? [[String(g.viewColumn), t.input.uri.toString()] as const] : []))))));
     sync();
+  }
+
+  /** The key of the editor group Open Inside and Go Up work in (the active group). */
+  groupKey(): string {
+    return String(vscode.window.tabGroups.activeTabGroup.viewColumn);
   }
 
   /** The in-memory content of the diagrams that are open, for finding which diagrams show an element. */
@@ -293,8 +316,11 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   // ---- documents -------------------------------------------------------------------------
 
   /** Open a new diagram without writing it (D37): the tab shows `uri`, the file is created when the user saves. */
-  async openNew(uri: vscode.Uri, text: string): Promise<void> {
+  async openNew(uri: vscode.Uri, text: string, origin?: Origin): Promise<void> {
     this.newDocs.set(uri.toString(), text);
+    // Set before the tab opens, so that the first `inside` message already knows where the user came from.
+    if (origin) this.origins.set(this.groupKey(), uri.toString(), origin);
+    else this.origins.drop(this.groupKey(), uri.toString());
     logEvent(this.logger, "debug", "editor.open", { cause: "new diagram", file: this.rel(uri.toString()) });
     await vscode.commands.executeCommand("vscode.openWith", uri, VIEW_TYPE);
   }
@@ -575,7 +601,17 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         if (p.phases) { const fields = p.phases.fields(); logEvent(this.logger, "debug", "diagram.open webview-ready", { file: this.rel(doc.uri.toString()), ...fields, visible: p.panel.visible }, p.logId); this.openTimings.set(doc.uri.toString(), { ready: fields as Record<string, number> }); p.sinceOpen = p.phases; p.phases = undefined; }
         this.rerender(doc);
         break;
+      case "openInside":
+        void this.drill?.openInside(doc, m.id).catch((e) => this.fail("Open Inside", e));
+        break;
+      case "goUp":
+        void this.drill?.goUp(doc).catch((e) => this.fail("Go Up", e));
+        break;
+      case "openLevel":
+        void this.openLevel(doc, p, m.index).catch((e) => this.fail("Open", e));
+        break;
       case "rendered":
+        this.scheduleInside(doc);
         // The first drawing finished in the webview: its own layout and render time, measured from the open request.
         if (p.sinceOpen) { logEvent(this.logger, "debug", "diagram.open rendered", { file: this.rel(doc.uri.toString()), layout_ms: m.layoutMs, render_ms: m.renderMs, total_ms: p.sinceOpen.elapsed() }, p.logId); const t = this.openTimings.get(doc.uri.toString()); if (t) t.rendered = { layout_ms: m.layoutMs, render_ms: m.renderMs, total_ms: p.sinceOpen.elapsed() }; p.sinceOpen = undefined; }
         break;
@@ -1385,15 +1421,17 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
 
   // ---- model-aware actions ---------------------------------------------------------------
 
-  private selectIds(doc: SysmlDiagramDocument, ids: string[]): void {
-    if (!ids.length) return;
+  private selectIds(doc: SysmlDiagramDocument, ids: string[], view: { reveal?: boolean; focus?: boolean } = {}): void {
+    // No ids with `reveal` is Go Up to a diagram that no longer shows the element: nothing is selected and the drawing is fitted.
+    if (!ids.length && !view.reveal) return;
     doc.selection = ids;
     this.syncSelectionKey();
     let sent = false;
     for (const p of this.panels.get(doc.key) ?? []) {
-      if (p.ready && p.lastHash !== undefined) { this.post(p, { type: "select", ids }); sent = true; }
+      if (p.ready && p.lastHash !== undefined) { this.post(p, { type: "select", ids, ...(view.reveal ? { reveal: true } : {}), ...(view.focus ? { focus: true } : {}) }); sent = true; }
     }
     doc.pendingSelect = sent ? undefined : ids;
+    doc.pendingView = sent ? undefined : view;
   }
 
   /** diagram.select: the selected element's qualified name and the file it resolved from. */
@@ -1508,7 +1546,8 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     const col = [...(doc ? this.panels.get(doc.key) ?? [] : [])].find((p) => p.panel.active)?.panel.viewColumn;
     if (!doc || col === undefined) { this.ui.notify("Open a diagram first."); return undefined; }
     const key = String(col);
-    const gone = async (u: string) => vscode.workspace.fs.stat(vscode.Uri.parse(u)).then(() => true, () => false);
+    // A diagram that is open and unsaved has no file yet and still exists (D186).
+    const gone = async (u: string) => this.docs.has(u) || this.newDocs.has(u) || vscode.workspace.fs.stat(vscode.Uri.parse(u)).then(() => true, () => false);
     const to = await this.history.step(key, dir, (u) => gone(u));
     if (!to) { this.ui.notify(dir < 0 ? "There is no earlier diagram." : "There is no later diagram."); await this.updateNavContext(col); return undefined; }
     this.navigating = true;
@@ -1672,15 +1711,78 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   }
 
   /** Open a diagram (if it is not open) and select an item in it. */
-  async openAndSelect(uri: vscode.Uri, ids: string[]): Promise<void> {
+  async openAndSelect(uri: vscode.Uri, ids: string[], opts: { origin?: Origin | "keep"; reveal?: boolean; focus?: boolean } = {}): Promise<void> {
     this.logger.debug(`open ${uri.path.split("/").pop()} (openAndSelect, ${ids.length} id(s))`);
+    // Any command other than Open Inside, Go Up, Back and Forward that opens a diagram drops what it remembered (D185).
+    if (opts.origin === undefined) this.origins.drop(this.groupKey(), uri.toString());
+    else if (opts.origin !== "keep") this.origins.set(this.groupKey(), uri.toString(), opts.origin);
     await vscode.commands.executeCommand("vscode.openWith", uri, VIEW_TYPE);
     const end = performance.now() + 60_000;
     while (!this.docs.has(uri.toString()) || ![...(this.panels.get(uri.toString()) ?? [])].some((p) => p.ready)) {
       if (performance.now() > end) throw new Error(`The diagram ${uri.path.split("/").pop()} did not open${this.errorSuffix()}`);
       await new Promise((r) => setTimeout(r, 50));
     }
-    this.selectIds(this.docs.get(uri.toString())!, ids);
+    this.selectIds(this.docs.get(uri.toString())!, ids, { ...(opts.reveal ? { reveal: true } : {}), ...(opts.focus ? { focus: true } : {}) });
+    this.scheduleInside(this.docs.get(uri.toString())!);
+  }
+
+  // ---- drill-down state (D185 to D187) ---------------------------------------------------------
+
+  /** The context for the questions of one moment: the model, the diagram files and the open diagrams as they are now. */
+  drillContext(): ReturnType<typeof drillContext> | undefined {
+    const files = this.drillFiles;
+    return files && drillContext(files.index, this.readIndex, (uri) => makeSourceMapper(vscode.workspace.getWorkspaceFolder(vscode.Uri.parse(uri))?.uri.toString()), this.openDocuments());
+  }
+
+  /** Go Up or a path level reached `to` from `from`: the origin follows (D185). */
+  goUpTo(from: vscode.Uri, to: vscode.Uri, nodeId: string | undefined): Promise<void> {
+    const group = this.groupKey();
+    this.origins.goUp(group, from.toString(), to.toString(), this.origins.get(group, from.toString()));
+    return this.openAndSelect(to, nodeId !== undefined ? [nodeId] : [], { origin: "keep", reveal: true, focus: true });
+  }
+
+  private async openLevel(doc: SysmlDiagramDocument, p: Panel, index: number): Promise<void> {
+    const level = p.levels?.[index];
+    if (level && this.drill) await this.drill.level(doc, level, p.levels?.[index + 1]);
+  }
+
+  /** Tells the panels of `doc` the markers, path, parent and unsaved state, a moment after what they depend on changed. */
+  private scheduleInside(doc: SysmlDiagramDocument): void {
+    if (doc.renderOnly) return;
+    clearTimeout(this.insideTimers.get(doc.key));
+    this.insideTimers.set(doc.key, setTimeout(() => { this.insideTimers.delete(doc.key); void this.sendInside(doc); }, 50));
+  }
+
+  /** Every open diagram again: diagram files, open diagrams or the model changed. */
+  refreshInside(): void {
+    for (const d of this.docs.values()) this.scheduleInside(d);
+  }
+
+  private async sendInside(doc: SysmlDiagramDocument): Promise<void> {
+    const files = this.drillFiles;
+    if (!files || !doc.state.doc) return;
+    await Promise.all([files.ready, this.readReady]);
+    for (const p of this.panels.get(doc.key) ?? []) {
+      if (!p.ready || p.lastHash === undefined) continue;
+      const ctx = this.drillContext();
+      const d = ctx?.diagram(doc.uri.toString());
+      if (!ctx || !d) continue;
+      const column = p.panel.viewColumn === undefined ? undefined : String(p.panel.viewColumn);
+      const origin = column === undefined ? undefined : this.origins.get(column, doc.uri.toString());
+      const levels = pathOf(ctx, d.root, origin);
+      p.levels = levels;
+      const markers = d.doc.nodes.filter((n) => {
+        const el = d.elementOf(n.id);
+        return el !== undefined && el !== d.root && insideCandidates(ctx.index, el, ctx.rootedAt).some((c) => c.uri !== doc.uri.toString());
+      }).map((n) => n.id);
+      const state: InsideState = {
+        markers,
+        path: levels.map((l, i) => ({ label: l.label, button: i < levels.length - 1 && (l.uri !== undefined || l.choose !== undefined), ...(l.qualifiedName !== undefined ? { qualifiedName: l.qualifiedName } : {}) })),
+        canGoUp: parentOf(ctx, d.root, origin) !== undefined,
+        unsaved: doc.pending,
+      };
+      this.post(p, { type: "inside", ...state });
+    }
   }
 
   // ---- model refresh ---------------------------------------------------------------------
@@ -1754,8 +1856,11 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     if (doc.pendingSelect) {
       const ids = doc.pendingSelect;
       doc.pendingSelect = undefined;
-      for (const p of this.panels.get(doc.key) ?? []) if (p.ready && p.lastHash !== undefined) this.post(p, { type: "select", ids });
+      const view = doc.pendingView ?? {};
+      doc.pendingView = undefined;
+      for (const p of this.panels.get(doc.key) ?? []) if (p.ready && p.lastHash !== undefined) this.post(p, { type: "select", ids, ...(view.reveal ? { reveal: true } : {}), ...(view.focus ? { focus: true } : {}) });
     }
+    this.scheduleInside(doc);
   }
 
   /** An open diagram whose root does not fit its kind (an Interconnection View of a package): say why and offer to fix it (D27). */

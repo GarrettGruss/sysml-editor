@@ -7,12 +7,14 @@ import { isLibraryUri } from "../shared/model/library-uri.js";
 import type { ModelNode } from "../tree/tree-model.js";
 import { resolveNode } from "../tree/tree-model.js";
 import { createDiagram, diagramKindsFor } from "./create.js";
+import { definitionOf, drillContext, insideOf, originOf, parentOf, type PathLevel } from "./inside.js";
 import type { DiagramEditorProvider } from "./diagram-editor.js";
 import { VIEW_TYPE } from "./diagram-editor.js";
 import { DiagramFileIndex } from "./diagram-index.js";
 import type { AlignCommand, NodeCommand } from "./protocol.js";
 import { readSettled } from "./read-settled.js";
 import { serializeDiagram, type DiagramDocument, type DiagramKind } from "../shared/diagram-format.js";
+import type { Origin } from "./inside.js";
 import { KIND_LABELS, defaultDiagramFileName, fileRoots, listElements, uniqueFileName } from "./new-diagram.js";
 import { uriKey } from "../uri-key.js";
 import { makeSourceMapper } from "./resolve.js";
@@ -28,6 +30,9 @@ export class DiagramFiles implements vscode.Disposable {
   readonly index = new DiagramFileIndex();
   ready: Promise<void>;
   private readonly subs: vscode.Disposable[] = [];
+  private readonly changed = new vscode.EventEmitter<void>();
+  /** Fires when a diagram file was read, changed or dropped: what is inside an element may have changed (D187). */
+  readonly onDidChange = this.changed.event;
   /** Per-URI sequence number of the latest read or delete: an older read that finishes later is discarded. */
   private readonly latest = new Map<string, number>();
   private counter = 0;
@@ -38,6 +43,7 @@ export class DiagramFiles implements vscode.Disposable {
     const pattern = "**/*.sysmld";
     const watcher = vscode.workspace.createFileSystemWatcher(pattern);
     this.subs.push(
+      this.changed,
       watcher,
       watcher.onDidCreate((u) => void this.load(u)),
       watcher.onDidChange((u) => void this.load(u)),
@@ -63,6 +69,7 @@ export class DiagramFiles implements vscode.Disposable {
   private drop(uri: vscode.Uri): void {
     this.latest.set(uri.toString(), ++this.counter);
     this.index.delete(uri.toString());
+    this.changed.fire();
   }
 
   private async load(uri: vscode.Uri): Promise<void> {
@@ -79,6 +86,7 @@ export class DiagramFiles implements vscode.Disposable {
     if (this.latest.get(key) !== n) return; // a newer read or delete has been issued
     if (text === undefined) this.index.delete(key);
     else this.index.setLazy(key, text);
+    this.changed.fire();
   }
 
   private async scan(): Promise<void> {
@@ -157,6 +165,18 @@ export async function newDiagram(deps: DiagramCommandDeps, arg?: ModelNode | vsc
   const kind = (await deps.diagrams.ui.pick(kinds, { title: `New Diagram: ${element.name}`, placeHolder: "Choose the kind of diagram" }))?.diagramKind;
   if (!kind) return undefined;
 
+  return createAndOpen(deps, element, kind);
+}
+
+/**
+ * Names, creates and opens an unsaved diagram of `element` beside its file (D37); nothing is written until the user saves.
+ * `inherited`: draw what a usage inherits from its definition (Open Inside, D183). `origin`: remembered before the tab opens.
+ */
+export async function createAndOpen(deps: DiagramCommandDeps, element: Element, kind: DiagramKind, opts: { inherited?: boolean; origin?: Origin } = {}): Promise<vscode.Uri | undefined> {
+  if (element.qualifiedName === undefined) {
+    void showWarning("A diagram needs a named element as its root.");
+    return undefined;
+  }
   const target = diagramTargetFolder(element);
   if (!target) {
     void showWarning("Open a folder to create a diagram file.");
@@ -171,10 +191,10 @@ export async function newDiagram(deps: DiagramCommandDeps, arg?: ModelNode | vsc
   }
   const name = uniqueFileName(defaultDiagramFileName(element.name ?? "diagram"), (n) => taken.has(n));
   const uri = vscode.Uri.joinPath(dir, name);
-  const created: DiagramDocument = createDiagram(readIndex(deps), element.qualifiedName, kind, { sourceOf: makeSourceMapper(folder?.uri.toString()) });
+  const created: DiagramDocument = createDiagram(readIndex(deps), element, kind, { sourceOf: makeSourceMapper(folder?.uri.toString()), ...(opts.inherited ? { inherited: true } : {}) });
   // `sysml.diagram.quickHandles` (default on) sets the quick-handle toggle of a new diagram (#680).
   const doc: DiagramDocument = vscode.workspace.getConfiguration("sysml").get<boolean>("diagram.quickHandles", true) === false ? { ...created, style: { ...created.style, quickHandles: false } } : created;
-  await deps.diagrams.openNew(uri, serializeDiagram(doc));
+  await deps.diagrams.openNew(uri, serializeDiagram(doc), opts.origin);
   return uri;
 }
 
@@ -233,6 +253,82 @@ export async function shownInList(deps: DiagramCommandDeps, node?: ModelNode): P
   }
 }
 
+// ---- Open Inside and Go Up (drill-down, D183 to D186) ----------------------------------------------
+
+const diagramSourceOf = (uri: string) => makeSourceMapper(vscode.workspace.getWorkspaceFolder(vscode.Uri.parse(uri))?.uri.toString());
+const fileName = (uri: string) => vscode.workspace.asRelativePath(vscode.Uri.parse(uri));
+
+/**
+ * "Open Inside": the diagram whose root is the element (the definition's for a usage), a chooser when there are several, else a new unsaved
+ * diagram with what the element inherits. `arg` is a tree node; without one the node of `doc` (default: the active diagram) with `nodeId`
+ * (default: its single selected node) is used, and the origin is remembered so that Go Up and the path can lead back (D185). Writes no file.
+ */
+export async function openInside(deps: DiagramCommandDeps, arg?: ModelNode, doc = deps.diagrams.activeDocument(), nodeId?: string): Promise<void> {
+  await Promise.all([readReady(deps), deps.files.ready]);
+  let element: Element | undefined;
+  let from: { uri: string; nodeId: string } | undefined;
+  if (arg) element = resolveNode(readIndex(deps), arg);
+  else {
+    const id = nodeId ?? (doc?.selection.length === 1 ? doc.selection[0] : undefined);
+    if (!doc || id === undefined) return void showInfo("Select one node in a diagram first: Open Inside needs a single node.");
+    if (!doc.state.doc?.nodes.some((n) => n.id === id)) return void showInfo("Select a node, not a line: Open Inside needs a single node.");
+    element = deps.diagrams.targetOf(doc, id)?.element;
+    if (!element) return void showInfo("This node cannot be resolved, so nothing can be opened inside it. It stays selected.");
+    from = { uri: doc.uri.toString(), nodeId: id };
+  }
+  if (!element) return void showInfo("This element cannot be resolved, so nothing can be opened inside it.");
+  const ctx = drillContext(deps.files.index, readIndex(deps), diagramSourceOf, deps.diagrams.openDocuments());
+  const inside = insideOf(readIndex(deps), element, ctx.rootedAt);
+  const name = element.name ?? element.qualifiedName ?? element.kind;
+  if (inside.nothing) return void showInfo(`Nothing is inside ${name}`);
+  const group = deps.diagrams.groupKey();
+  const origin = from ? originOf(ctx, from.uri, from.nodeId, deps.diagrams.origins.get(group, from.uri)) : undefined;
+  const openExisting = (uri: string) => deps.diagrams.openAndSelect(vscode.Uri.parse(uri), [], { origin: origin ?? "keep" });
+  const make = (root: Element, kind: DiagramKind) => createAndOpen(deps, root, kind, { inherited: true, ...(origin ? { origin } : {}) });
+  if (inside.candidates.length === 1) return void (await (origin ? openExisting(inside.candidates[0]!.uri) : deps.diagrams.openAndSelect(vscode.Uri.parse(inside.candidates[0]!.uri), [])));
+  if (inside.candidates.length === 0) {
+    await make(element, inside.newKind!);
+    return;
+  }
+  const NEW = "New diagram…";
+  const items = [...inside.candidates.map((c) => ({ label: fileName(c.uri), description: KIND_LABELS[c.kind].label, uri: c.uri })), { label: NEW, description: "", uri: undefined as string | undefined }];
+  const chosen = await deps.diagrams.ui.pick(items, { title: `Open Inside: ${name}`, placeHolder: "Choose a diagram" });
+  if (!chosen) return;
+  if (chosen.uri !== undefined) return void (await (origin ? openExisting(chosen.uri) : deps.diagrams.openAndSelect(vscode.Uri.parse(chosen.uri), [])));
+  const root = inside.candidates[0]!.viaDefinition ? definitionOf(readIndex(deps), element) ?? element : element;
+  const kinds = diagramKindsFor(root).map((k) => ({ label: KIND_LABELS[k].label, detail: KIND_LABELS[k].detail, diagramKind: k }));
+  const kind = (await deps.diagrams.ui.pick(kinds, { title: `New Diagram: ${root.name}`, placeHolder: "Choose the kind of diagram" }))?.diagramKind;
+  if (kind) await make(root, kind);
+}
+
+/** "Go Up": the parent diagram, with the element the user came from selected and in view (D186). Writes no file. */
+export async function goUp(deps: DiagramCommandDeps, doc = deps.diagrams.activeDocument()): Promise<void> {
+  if (!doc) return void showInfo("Open a diagram first: Go Up needs a diagram editor to be active.");
+  await Promise.all([readReady(deps), deps.files.ready]);
+  const ctx = drillContext(deps.files.index, readIndex(deps), diagramSourceOf, deps.diagrams.openDocuments());
+  const uri = doc.uri.toString();
+  const parent = parentOf(ctx, ctx.diagram(uri)?.root, deps.diagrams.origins.get(deps.diagrams.groupKey(), uri));
+  if (!parent) return void showInfo("There is no parent diagram.");
+  let to: { uri: string; nodeId?: string } | undefined;
+  if ("choose" in parent) {
+    const picked = await deps.diagrams.ui.pick(parent.choose.map((c) => ({ label: fileName(c.uri), description: KIND_LABELS[c.kind].label, c })), { title: "Go Up", placeHolder: "Choose a diagram" });
+    to = picked?.c;
+  } else to = parent;
+  if (to) await deps.diagrams.goUpTo(doc.uri, vscode.Uri.parse(to.uri), to.nodeId);
+}
+
+/** A level of the path above the canvas (D185): open its diagram (a chooser for several) and select the element of the next level. */
+export async function openLevel(deps: DiagramCommandDeps, doc: { uri: vscode.Uri }, level: PathLevel, next: PathLevel | undefined): Promise<void> {
+  await Promise.all([readReady(deps), deps.files.ready]);
+  let uri = level.uri;
+  if (uri === undefined && level.choose) uri = (await deps.diagrams.ui.pick(level.choose.map((c) => ({ label: fileName(c.uri), description: KIND_LABELS[c.kind].label, uri: c.uri })), { title: level.label, placeHolder: "Choose a diagram" }))?.uri;
+  if (uri === undefined) return;
+  const ctx = drillContext(deps.files.index, readIndex(deps), diagramSourceOf, deps.diagrams.openDocuments());
+  const d = ctx.diagram(uri);
+  const nodeId = level.nodeId ?? (next?.qualifiedName !== undefined ? d?.doc.nodes.find((n) => d.elementOf(n.id)?.qualifiedName === next.qualifiedName)?.id : undefined);
+  await deps.diagrams.goUpTo(doc.uri, vscode.Uri.parse(uri), nodeId);
+}
+
 /** "Add to Diagram": the elements become nodes of the diagram in the active editor. */
 export function addToActiveDiagram(deps: DiagramCommandDeps, clicked?: ModelNode, selected?: readonly ModelNode[]): void {
   const doc = deps.diagrams.activeDocument();
@@ -246,7 +342,16 @@ export function addToActiveDiagram(deps: DiagramCommandDeps, clicked?: ModelNode
 
 export function registerDiagramCommands(deps: DiagramCommandDeps): vscode.Disposable[] {
   const active = () => deps.diagrams.activeDocument();
+  deps.diagrams.drill = {
+    openInside: (doc, id) => openInside(deps, undefined, doc, id),
+    goUp: (doc) => goUp(deps, doc),
+    level: (doc, level, next) => openLevel(deps, doc, level, next),
+  };
+  deps.diagrams.drillFiles = deps.files;
   return [
+    deps.files.onDidChange(() => deps.diagrams.refreshInside()),
+    registerCommand("sysml.diagram.openInside", (node?: ModelNode) => openInside(deps, node)),
+    registerCommand("sysml.diagram.goUp", () => goUp(deps)),
     registerCommand("sysml.newDiagram", (node?: ModelNode | vscode.Uri) => newDiagram(deps, node)),
     registerCommand("sysml.showInDiagram", (node?: ModelNode) => showInDiagram(deps, node)),
     registerCommand("sysml.shownIn", (node?: ModelNode) => shownInList(deps, node)),

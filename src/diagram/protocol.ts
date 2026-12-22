@@ -132,7 +132,16 @@ export type HostToWebview =
   | { type: "command"; name: DiagramCommand; whole?: boolean }
   /** The host cleared its hover state: the webview reports its next hover even when it is unchanged. */
   | { type: "resetHover" }
-  | { type: "select"; ids: string[] }
+  /**
+   * Select nodes. `reveal`: scroll them into view with the smallest pan (no edit, nothing becomes dirty); with no `ids` the whole drawing is
+   * fitted instead (Go Up when the node is no longer shown, D186). `focus`: the canvas gets keyboard focus afterwards.
+   */
+  | { type: "select"; ids: string[]; reveal?: boolean; focus?: boolean }
+  /**
+   * Drill-down state of this panel (D185, D187), sent after the first drawing and whenever diagram files, open diagrams or the model change.
+   * Not part of `render`: finding it reads every diagram file once and the drawing must not wait for that.
+   */
+  | ({ type: "inside" } & InsideState)
   | { type: "testGesture"; requestId: number; gesture: TestGesture }
   /** The tutor: spotlight a node (id) or a selector with a callout; answered with a `gestureResult` (error when the target is missing). `text` is plain text. */
   | { type: "highlight"; requestId: number; node?: string; selector?: string; text: string }
@@ -270,8 +279,36 @@ export interface DiagramMetrics {
   nodeFills: Record<string, string>;
 }
 
+/** What the strip, the markers and the node menu need to know (D185, D187). Sent per panel, as the origin belongs to the editor group. */
+export interface InsideState {
+  /** Ids of the nodes whose element has a diagram of its own or its definition's (Open Inside opens one): they get a marker. */
+  markers: string[];
+  /** The path above the canvas, outermost first; the last level is the open diagram (never a button). */
+  path: PathLevelState[];
+  /** Whether Go Up has a parent diagram. */
+  canGoUp: boolean;
+  /** The diagram has never been saved (D183): show the notice with Save. */
+  unsaved: boolean;
+}
+
+/** One level of the path. `button`: activating it sends `openLevel` with its index in `path`. */
+export interface PathLevelState {
+  label: string;
+  button: boolean;
+  /** Qualified name of the level's element, when it has one. */
+  qualifiedName?: string;
+}
+
 export type WebviewToHost =
   | { type: "ready" }
+  /**
+   * Open Inside for the node `id` (absent: the single selected node), as Enter, the node menu, the strip button and the marker do (D184).
+   * Go Up does what Shift+Enter does. `openLevel` activates level `index` of the last `inside.path`. The host does the same as the commands
+   * `sysml.diagram.openInside` and `sysml.diagram.goUp`; the webview applies the guards of D184 (focus, selection, repeat) before sending.
+   */
+  | { type: "openInside"; id?: string }
+  | { type: "goUp" }
+  | { type: "openLevel"; index: number }
   /** The first drawing is done: layout and render times in ms (webview clock). */
   | { type: "rendered"; layoutMs: number; renderMs: number }
   /** Positions the webview computed for nodes that had none (relative to the parent node), and routes for edges. */

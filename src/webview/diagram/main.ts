@@ -33,6 +33,8 @@ window.addEventListener("unhandledrejection", (e) => fail(e.reason));
 // the listener registered below still sees the first render, and an error in set-up is reported rather than silent.
 post({ type: "ready" });
 let generation: number | undefined;
+/** The last `inside` message of the host (path, markers, Go Up, unsaved); the strip and the markers draw from it. */
+let insideState: Extract<HostToWebview, { type: "inside" }> | undefined;
 
 const ctx = document.createElement("canvas").getContext("2d")!;
 const measure: Measure = (text: string, style: TextStyle) => {
@@ -382,7 +384,11 @@ window.addEventListener("message", (ev: MessageEvent<HostToWebview>) => {
       }).catch(fail);
       break;
     case "select":
-      queue = queue.then(() => renderer.select(m.ids)).catch(fail);
+      queue = queue.then(() => renderer.select(m.ids, m.reveal === true, m.focus === true)).catch(fail);
+      break;
+    case "inside":
+      // The strip, the markers and the node menu read this (next groups); only kept here.
+      insideState = m;
       break;
     case "typeSuggestionsResult":
       suggestions.get(m.requestId)?.(m.items);
