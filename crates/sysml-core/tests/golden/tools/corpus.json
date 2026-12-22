@@ -211258,7 +211258,8 @@
        "name": "OrderInteraction",
        "qualifiedName": "Ordering::OrderInteraction"
       },
-      "resolved": true
+      "resolved": true,
+      "context": true
      },
      {
       "id": "n2",

@@ -824,7 +824,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         label = edit.part === "banner" ? (edit.text.trim() ? "Set Banner" : "Remove Banner") : edit.text.trim() ? "Set Frame" : "Remove Frame";
         break;
       case "remove": {
-        const ids = Array.isArray(edit.ids) ? edit.ids.filter((i) => typeof i === "string") : [];
+        const ids = Array.isArray(edit.ids) ? edit.ids.filter((i) => typeof i === "string" && i !== doc.state.viewModel?.context?.id) : [];
         const removed = removeItems(cur, ids, doc.state.viewModel);
         next = removed === cur ? undefined : removed;
         label = "Remove from Diagram";
@@ -1367,22 +1367,30 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     if (fresh.length) this.selectIds(doc, [fresh[fresh.length - 1]!]);
   }
 
+  /** The selected ids without a Sequence View's context box: it is the root, selectable but never moved, removed or deleted (#833). */
+  private editableSelection(doc: SysmlDiagramDocument): string[] {
+    const ctx = doc.state.viewModel?.context?.id;
+    return doc.selection.filter((i) => i !== ctx);
+  }
+
   /** "Delete from Model…" on the selected nodes (the command and the context menu). */
   async deleteSelectionFromModel(doc: SysmlDiagramDocument, impact = false): Promise<void> {
-    if (!doc.selection.length) {
-      void showInfo("Select an element in the diagram first.");
+    const ids = this.editableSelection(doc);
+    if (!ids.length) {
+      void showInfo(doc.selection.length ? "The context box is the diagram's root; it cannot be deleted here." : "Select an element in the diagram first.");
       return;
     }
-    await this.onModelIntent(doc, { kind: "deleteFromModel", ids: [...doc.selection], ...(impact ? { impact: true } : {}) });
+    await this.onModelIntent(doc, { kind: "deleteFromModel", ids, ...(impact ? { impact: true } : {}) });
   }
 
   /** "Duplicate" on the selected nodes (the command, the context menu and Ctrl+D). */
   async duplicateSelection(doc: SysmlDiagramDocument): Promise<void> {
-    if (!doc.selection.length) {
-      void showInfo("Select an element in the diagram first.");
+    const ids = this.editableSelection(doc);
+    if (!ids.length) {
+      void showInfo(doc.selection.length ? "The context box is the diagram's root; it cannot be duplicated here." : "Select an element in the diagram first.");
       return;
     }
-    await this.onModelIntent(doc, { kind: "duplicate", ids: [...doc.selection] });
+    await this.onModelIntent(doc, { kind: "duplicate", ids });
   }
 
   // ---- model-aware actions ---------------------------------------------------------------
@@ -1433,7 +1441,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     const index = this.readIndex;
     const opts = this.opts(doc);
     const known = (i: unknown): i is string => typeof i === "string" && cur.nodes.some((n) => n.id === i);
-    const selected = (Array.isArray(ids) ? ids : doc.selection).filter(known);
+    const selected = (Array.isArray(ids) ? ids : this.editableSelection(doc)).filter(known);
     if ((VISIBILITY_COMMANDS as readonly string[]).includes(command)) {
       await visibilityCommand({ ui: this.ui, index, opts, doc: cur, vm: doc.state.viewModel, selected, now: () => this.activeDoc(doc), edit: (d, label) => this.edit(doc, d, label), select: (ids) => this.selectIds(doc, ids) }, command as never, id);
       return;
@@ -1857,7 +1865,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   /** The id names a node or line of the diagram as drawn (cheap: the view model is at hand). */
   private inView(doc: SysmlDiagramDocument, id: string): boolean {
     const vm = doc.state.viewModel;
-    return id.length > 0 && id.length <= 500 && (!vm || vm.nodes.some((n) => n.id === id) || vm.edges.some((e) => e.id === id));
+    return id.length > 0 && id.length <= 500 && (!vm || vm.nodes.some((n) => n.id === id) || vm.edges.some((e) => e.id === id) || vm.context?.id === id);
   }
 
   private post(p: Panel, m: HostToWebview): void {

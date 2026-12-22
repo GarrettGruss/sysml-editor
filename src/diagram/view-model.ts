@@ -5,7 +5,7 @@
 import { analyze, interactionOf, isSynthetic, stateActions, isStateKind } from "../shared/model/behavior.js";
 import { inheritedFrom, inheritedMembers } from "../shared/model/inherited.js";
 import { isLibraryUri } from "../shared/model/library-uri.js";
-import { isVariant, isVariation } from "../shared/model/variability.js";
+import { isVariant, isVariation, variantName } from "../shared/model/variability.js";
 import { type Element } from "../shared/model/types.js";
 import { type ModelReader } from "../shared/model/reader.js";
 import { dodafTag, isRefUsage } from "../dodaf/library.js";
@@ -27,7 +27,9 @@ export type ShapeKind =
   | "usecase" | "lifeline";
 export type EdgeStyle = "composition" | "specialization" | "typing" | "connection" | "satisfy" | "verify" | "derivation" | "generic" | "succession" | "flow" | "transition" | "message" | "include" | "association" | "dependency"
   /** D113: an interface usage, a binding connector, an allocation, a subsetting and a redefinition each have their own line. */
-  | "interface" | "binding" | "allocation" | "subsetting" | "redefinition";
+  | "interface" | "binding" | "allocation" | "subsetting" | "redefinition"
+  /** D227, D228: a variant to its variation, a time slice or snapshot to its occurrence. Derived, never stored. */
+  | "variant" | "portion";
 
 export interface Compartment {
   /** Empty: no title row (state actions). */
@@ -266,12 +268,15 @@ function compartmentsOf(e: Element, shown: Set<Element>, index: ModelReader, wit
   };
   if (withOwn) {
     for (const m of e.members) {
-      if (shown.has(m) || m.name === undefined || !m.isUsage || m.ends.length >= 2 || cited(m)) continue;
-      const g = group(m.direction && m.kind !== "port" ? "parameter" : m.kind);
+      // A variant that is not a node is listed under `variants` (D227); its name may be what a `variant a;` refers to.
+      const variant = !shown.has(m) && isVariant(index, m);
+      const name = variant ? variantName(m) : m.name;
+      if (shown.has(m) || name === undefined || !(m.isUsage || variant) || (m.ends.length >= 2 && !variant) || cited(m)) continue;
+      const g = group(variant ? "variant" : m.direction && m.kind !== "port" ? "parameter" : m.kind);
       // Lines of a node that is itself inherited (or lies beneath an inherited feature) are inherited too.
       if (inheritedOwner !== undefined) g.inherited[g.lines.length] = inheritedOwner;
       row(g, m, inheritedOwner);
-      g.lines.push(directed(m) + m.name + typed(m));
+      g.lines.push(directed(m) + name + typed(m));
     }
   }
   // Features inherited through typing and specialization, after the own ones.
@@ -710,7 +715,11 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
     }
     for (const [el, id] of general ? nodeOfElement : []) {
       const nodeParent = byId.get(id)?.parent;
-      if (el.isUsage && el.owner?.isDefinition) {
+      // D227, D228: a variant is joined to its drawn variation, a time slice or snapshot to its drawn owner, instead of a composition.
+      const portion = el.kind === "timeslice" || el.kind === "snapshot";
+      const lineOwner = el.owner && (portion || isVariant(index, el)) ? nodeOfElement.get(el.owner) : undefined;
+      if (lineOwner !== undefined && nodeParent !== lineOwner) add(portion ? "portion" : "variant", id, lineOwner);
+      if (el.isUsage && el.owner?.isDefinition && lineOwner === undefined) {
         const owner = nodeOfElement.get(el.owner);
         const useCase = USE_CASE_KINDS.has(el.owner.kind) || el.owner.kind === "use case";
         if (owner !== undefined && nodeParent !== owner && el.kind !== "include use case") {

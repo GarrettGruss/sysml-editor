@@ -148,7 +148,7 @@ export class SvgRenderer implements DiagramRenderer {
     this.tip.setAttribute("role", "tooltip");
     host.append(this.tip);
     const ihost: InteractionHost = {
-      onSelection: (ids) => { this.selectedEdge = undefined; this.selectedFrame = undefined; this.selectedRow = undefined; this.lassoEdges.clear(); this.repaint(); this.tools.setSelection(this.vm, ids); cb.onSelection(ids); },
+      onSelection: (ids) => { this.selectedContext = false; this.selectedEdge = undefined; this.selectedFrame = undefined; this.selectedRow = undefined; this.lassoEdges.clear(); this.repaint(); this.tools.setSelection(this.vm, ids); cb.onSelection(ids); },
       onPreview: (boxes, band) => { this.preview = boxes; this.band = band; this.repaint(); },
       onEdit: (edit) => cb.onEdit(this.withRoutes(edit)),
       onPan: (dx, dy) => {
@@ -275,6 +275,22 @@ export class SvgRenderer implements DiagramRenderer {
   private selectedFrame?: FramePart;
   /** A selected row of a parts compartment (issue 681): it stands for a part usage, and its node stays selected. */
   private selectedRow?: { node: string; ref: string };
+  /** A Sequence View's context box is selected (issue 833): the root element, shown in Properties; never moved, removed or deleted. */
+  private selectedContext = false;
+
+  selectContext(): void {
+    const id = this.vm?.context?.id;
+    if (id === undefined) return;
+    this.ia.setSelection([], false);
+    this.lassoEdges.clear();
+    this.selectedEdge = undefined;
+    this.selectedFrame = undefined;
+    this.selectedRow = undefined;
+    this.selectedContext = true;
+    this.repaint();
+    this.tools.setSelection(this.vm!, []);
+    this.cb.onSelection([id]);
+  }
   private rowPress?: { sx: number; sy: number; node: string; ref: string };
 
   /** The row of a parts compartment under a point, if the node it belongs to is the one picked there. */
@@ -288,6 +304,7 @@ export class SvgRenderer implements DiagramRenderer {
   }
 
   selectRow(node: string, ref: string): void {
+    this.selectedContext = false;
     const n = this.vm?.nodes.find((x) => x.id === node);
     const row = n?.compartments?.flatMap((c) => Object.values(c.rows ?? {})).find((x) => x.qualifiedName === ref);
     if (!n || !row) return;
@@ -332,6 +349,7 @@ export class SvgRenderer implements DiagramRenderer {
   }
 
   selectFramePart(part: FramePart): void {
+    this.selectedContext = false;
     if (!this.vm || !this.framePartExists(this.vm, part)) return;
     this.closeEditor();
     this.ia.setSelection([], false);
@@ -387,7 +405,7 @@ export class SvgRenderer implements DiagramRenderer {
   }
 
   private selectedSet(): Set<string> {
-    return new Set([...this.ia.selection, ...this.lassoEdges, ...(this.selectedEdge !== undefined ? [this.selectedEdge] : [])]);
+    return new Set([...this.ia.selection, ...this.lassoEdges, ...(this.selectedEdge !== undefined ? [this.selectedEdge] : []), ...(this.selectedContext && this.vm?.context ? [this.vm.context.id] : [])]);
   }
 
   /** Distance from `p` to the nearest edge route within reach, if any. */
@@ -405,6 +423,7 @@ export class SvgRenderer implements DiagramRenderer {
   }
 
   selectEdge(id: string): void {
+    this.selectedContext = false;
     this.selectedFrame = undefined;
     this.selectedRow = undefined;
     this.ia.setSelection([], false);
@@ -848,6 +867,11 @@ export class SvgRenderer implements DiagramRenderer {
       this.selectEdge(ids[0]!);
       return;
     }
+    if (ids.length === 1 && this.vm?.context?.id === ids[0]) {
+      this.selectContext();
+      return;
+    }
+    this.selectedContext = false;
     this.ia.setSelection(ids, false);
     this.repaintOverlay();
   }
@@ -1053,6 +1077,12 @@ export class SvgRenderer implements DiagramRenderer {
         if (again) this.openFrameEditor(fpart);
         return;
       }
+      if (e.button === 0 && !(e.shiftKey || e.ctrlKey || e.metaKey) && e.target instanceof Element && e.target.closest("[data-context-hit]")) {
+        e.preventDefault();
+        this.selectContext();
+        return;
+      }
+      if (this.selectedContext) { this.selectedContext = false; this.repaint(); this.tools.setSelection(this.vm!, this.ia.selection); this.cb.onSelection([...this.ia.selection]); }
       this.rowPress = undefined;
       if (e.button === 0 && !(e.shiftKey || e.ctrlKey || e.metaKey)) {
         const pin = this.toInput(e), row = this.rowAt(pin);

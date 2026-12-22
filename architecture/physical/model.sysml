@@ -1899,7 +1899,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__tools__diagram_model {
-        // hash: fd6d8c1b2a0af93f
+        // hash: d0cb6e4730bd3546
         @CodeRef { path = "crates/sysml-core/src/tools/diagram_model.rs"; symbol = "crates::sysml-core::tools::diagram_model"; 'language' = "rust"; }
         action add_element {
             // hash: 37cefde5899bf4d1
@@ -2006,7 +2006,7 @@ package PhysicalModel {
             @CodeRef { path = "crates/sysml-core/src/tools/diagram_model.rs"; symbol = "crates::sysml-core::tools::diagram_model::source_file"; 'language' = "rust"; }
         }
         action view_model {
-            // hash: 3f619dd785a81ca7
+            // hash: 2ffc85643b816a07
             @CodeRef { path = "crates/sysml-core/src/tools/diagram_model.rs"; symbol = "crates::sysml-core::tools::diagram_model::view_model"; 'language' = "rust"; }
         }
         action with_descendants {
@@ -2015,7 +2015,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__tools__diagram_tools {
-        // hash: 45e2e291011a6215
+        // hash: aeb0750f0782b54f
         @CodeRef { path = "crates/sysml-core/src/tools/diagram_tools.rs"; symbol = "crates::sysml-core::tools::diagram_tools"; 'language' = "rust"; }
         action active_aspect {
             // hash: e8292dabe5819c05
@@ -3404,15 +3404,15 @@ package PhysicalModel {
         @CodeRef { path = "src/diagram/crossing-store.ts"; symbol = "src/diagram/crossing-store"; 'language' = "typescript"; }
     }
     part src_diagram_describe {
-        // hash: df5e440183f0ffef
+        // hash: b4f2e0465c62b6f4
         @CodeRef { path = "src/diagram/describe.ts"; symbol = "src/diagram/describe"; 'language' = "typescript"; }
         action describeDiagram {
-            // hash: 40562b7183195c1b
+            // hash: e92486a93e7f764a
             @CodeRef { path = "src/diagram/describe.ts"; symbol = "src/diagram/describe#describeDiagram"; 'language' = "typescript"; }
         }
     }
     part src_diagram_diagram_editor {
-        // hash: 1f240bc94d4cbfc2
+        // hash: 56bcf06feb38f5e3
         @CodeRef { path = "src/diagram/diagram-editor.ts"; symbol = "src/diagram/diagram-editor"; 'language' = "typescript"; }
     }
     part src_diagram_diagram_index {
@@ -3978,10 +3978,10 @@ package PhysicalModel {
         }
     }
     part src_diagram_view_model {
-        // hash: bf86f868050ea0ee
+        // hash: 464c5c48ad78572e
         @CodeRef { path = "src/diagram/view-model.ts"; symbol = "src/diagram/view-model"; 'language' = "typescript"; }
         action buildViewModel {
-            // hash: 567e4572d2bd7fbd
+            // hash: 187a5ff892c67cb0
             @CodeRef { path = "src/diagram/view-model.ts"; symbol = "src/diagram/view-model#buildViewModel"; 'language' = "typescript"; }
         }
         action flowPinEnd {
@@ -6724,7 +6724,7 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_legend {
-        // hash: 6fbf2c19ac4c484e
+        // hash: 9de2b67319b75639
         @CodeRef { path = "src/webview/diagram/legend.ts"; symbol = "src/webview/diagram/legend"; 'language' = "typescript"; }
         action legendEntries {
             // hash: fe7700da38f55c6e
@@ -6796,7 +6796,7 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_renderer {
-        // hash: faecc4671b179bfd
+        // hash: e13c611aec8a388f
         @CodeRef { path = "src/webview/diagram/renderer.ts"; symbol = "src/webview/diagram/renderer"; 'language' = "typescript"; }
     }
     part src_webview_diagram_route_edit {
@@ -7120,14 +7120,14 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_svg {
-        // hash: f1efb569026856cb
+        // hash: 80a714ee2b0d067a
         @CodeRef { path = "src/webview/diagram/svg.ts"; symbol = "src/webview/diagram/svg"; 'language' = "typescript"; }
         action applyNodeStyles {
             // hash: dce45c925aa9fbef
             @CodeRef { path = "src/webview/diagram/svg.ts"; symbol = "src/webview/diagram/svg#applyNodeStyles"; 'language' = "typescript"; }
         }
         action buildSvg {
-            // hash: def8d9e0d5d09591
+            // hash: cdc7509d5fd6a606
             @CodeRef { path = "src/webview/diagram/svg.ts"; symbol = "src/webview/diagram/svg#buildSvg"; 'language' = "typescript"; }
         }
         action edgeHandlesSvg {

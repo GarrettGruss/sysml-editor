@@ -867,6 +867,17 @@ fn read(ctx: &ToolContext, a: &Value) -> Handled {
     let lines = line_ids(ctx, &f.uri, &doc);
     let derived = super::diagram_model::derived_edges(ctx, &f.uri, &doc, &known);
     let pins = super::diagram_model::pin_nodes(ctx, &doc, &resolve_diagram(ctx, &f, &doc));
+    // A Sequence View's root node is drawn as the context box: selectable, not a node to move or remove (#833).
+    let context = {
+        let res = resolve_diagram(ctx, &f, &doc);
+        let rv = crate::resolve::Resolver::new(&ctx.project.ws);
+        super::diagram_model::view_model(ctx, &rv, &doc, &res).context
+    };
+    if let (Some(c), Some(Value::Array(nodes))) = (context, out.get_mut("nodes")) {
+        if let Some(Value::Object(o)) = nodes.iter_mut().find(|n| n["id"].as_str() == Some(&c)) {
+            o.insert("context".into(), json!(true));
+        }
+    }
     if let Some(Value::Array(nodes)) = out.get_mut("nodes") {
         for (id, derived, attached, el) in pins {
             if derived {
