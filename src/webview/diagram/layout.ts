@@ -497,12 +497,14 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
     const kids = children.get(pid) ?? [];
     // A group has no header and no border: its members start at its corner (inside its padding).
     const groupPad = pid !== undefined && isGroupNode(byId.get(pid)) ? (specOf(vm, pid)?.pad ?? 0) : undefined;
+    // A drawn hull keeps a line free for its title; one round everything in a container needs its padding there as well.
+    const hull = specOf(vm, pid), hullTop = (hull?.title ?? 0) + (groupPad === undefined ? (hull?.pad ?? 0) : 0), hullEnd = groupPad === undefined ? (hull?.pad ?? 0) : 0;
     // A container that holds groups leaves room for the lines that go round them.
     const lanes = pid !== undefined && kids.some(isGroupNode) ? (roomOf.get(vm.nodes) ?? 0) : 0;
     const side = pid === undefined ? 0 : groupPad ?? INNER + lanes + Math.max(0, ...(ports.get(pid) ?? []).map((p) => measure(p.label, "small") + PORT_SIZE));
     const originX = side;
     // Nested nodes go BELOW the header and every compartment of their container (a General View definition lists features there).
-    const originY = pid === undefined ? 0 : groupPad ?? contentOf(byId.get(pid)!).bodyTop + PAD + lanes;
+    const originY = pid === undefined ? 0 : (groupPad ?? contentOf(byId.get(pid)!).bodyTop + PAD + lanes) + hullTop;
     const sizes = new Map<string, { w: number; h: number }>();
     for (const k of kids) {
       const inner = children.has(k.id) ? await level(k.id) : { w: 0, h: 0 };
@@ -532,7 +534,7 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
       // A stored position left of or above the container's content area is drawn at its edge: a child never leaves its parent.
       const x = k.geometry?.x ?? 0;
       const y = k.geometry?.y ?? 0;
-      boxes.set(k.id, { x: pid === undefined || groupPad !== undefined ? x : Math.max(x, PAD), y: pid === undefined || groupPad !== undefined ? y : Math.max(y, originY), ...s });
+      boxes.set(k.id, { x: pid === undefined || groupPad !== undefined ? x : Math.max(x, PAD), y: pid === undefined || groupPad !== undefined ? y : Math.max(y, originY - hullTop), ...s });
     }
     clearLoose(fixed);
     if (loose.length) {
@@ -583,7 +585,7 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
       }
     }
     // The extent is measured from the container's top-left; the caller adds the right and bottom padding.
-    return kids.length ? { w: w + side, h: h + (groupPad ?? PAD + lanes) } : { w: 0, h: 0 };
+    return kids.length ? { w: w + side, h: h + (groupPad ?? PAD + lanes) + hullEnd } : { w: 0, h: 0 };
   };
 
   /**

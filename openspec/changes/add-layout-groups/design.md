@@ -137,7 +137,9 @@ The two sets are found by breadth-first two-colouring from the first node; a lin
 - `problems` uses the rules of the bar: `crossings` (more than 10, or `max-crossings` of the list), `line-through-node`, `node-overlap`, `label-over-node`, `outside`, `unresolved`. One function in the webview computes them, `src/webview/diagram/bar.ts`. `sysml_read_diagram` and `sysml_diagram_check` report the same codes; for a closed file the Rust core computes them from the saved boxes and routes, without the two label rules.
 - The previous layout is kept when it is better by the order of D216 step 4, unless `force`.
 
-Editor commands: Group Selected Nodes, Ungroup, Set Group Layout, Set Layout Strategy. The Properties view shows the group of the selected node.
+Editor commands: Group for Layout (Ctrl/Cmd+G), Add to Group, Remove from Group, Ungroup (Ctrl/Cmd+Shift+G), Rename Group, Set Group Layout, Set Layout Strategy. Group for Layout asks nothing: it makes a row in the order selected, and Properties, which shows the group of the selected nodes, changes its title, arrangement, order, direction and outline. Set Layout Strategy (command, View menu, Properties with nothing selected) offers automatic, `layered`, `tree`, `two-sided` and `hub` (D216) and lays the whole diagram out at once, nodes placed by hand too, as the toolbar does; it is refused with the reason while groups, swimlanes or pinned nodes are in the way. A group made or changed clears a stored strategy.
+
+A group change in the editor lays out only the groups that changed, each where it stands (a new one at its first member). Every other node keeps its place, also one the layout placed; one that is in the way of a group moves by the shortest way, a pinned one never. A title or a dissolved group moves nothing. A drawn outline has 12 px round its members and the outlines in it, and a line of 16 px (TBR) for its title, at every nesting level; the layout keeps this room only for outlines that are always drawn.
 
 ### D218: Diagram list and build command
 `diagrams.toml` at the project root, next to `sysml.toml`. It is its own file because it is long.

@@ -8,6 +8,7 @@ import type { ViewModel } from "../../diagram/view-model.js";
 import { FONT_FAMILY, FONT_SIZE, SMALL_SIZE, type Measure, type TextStyle } from "./geometry.js";
 import { layoutDiagram, type ElkLike } from "./layout.js";
 import { wholeLayout } from "./auto-layout.js";
+import { placeGroups } from "./group-placement.js";
 import { drawnSelectionEdges } from "./drawn-routes.js";
 import { layoutSelection } from "./selection-layout.js";
 import { showMenu } from "./menu.js";
@@ -109,7 +110,7 @@ const renderer = new SvgRenderer(document.body, measure, {
   },
   onHover: (id) => hoverReport(id),
   onRelink: (id) => post({ type: "relink", id }),
-  onNodeCommand: (command, id, ids) => post({ type: "nodeCommand", command, ...(id !== undefined ? { id } : {}), ids }),
+  onNodeCommand: (command, id, ids, arg) => post({ type: "nodeCommand", command, ...(id !== undefined ? { id } : {}), ids, ...(arg !== undefined ? { arg } : {}) }),
   onDrop: (names, at) => post({ type: "dropElements", names, ...(at ? { x: at.x, y: at.y } : {}) }),
   onModel: (intent) => post({ type: "model", intent, ...(generation !== undefined ? { generation } : {}) }),
   suggest: (id, query) => new Promise((resolve) => {
@@ -278,6 +279,25 @@ async function autoLayout(whole = false, keepPlaced = false, turn = false): Prom
   sendEdit({ kind: "autoLayout", boxes, edges, bar: { ...bar, strategy, candidates }, ...(direction ? { direction } : {}), replaced: vm.nodes.filter((n) => n.placed && !keep.has(n.id)).map((n) => n.id) }, gen, whole);
 }
 
+/** A change of the layout groups (D217): only the changed groups are laid out, where they stand (`group-placement.ts`), sent with the groups as one edit. */
+async function layoutGroups(m: Extract<HostToWebview, { type: "layoutGroups" }>): Promise<void> {
+  const vm = current;
+  if (!vm) return;
+  const gen = generation;
+  const { groups: _old, ...rest } = vm;
+  const next: ViewModel = { ...rest, ...(m.groups?.length ? { groups: m.groups } : {}) };
+  // The arrangement of the whole diagram was chosen: everything but pinned nodes is laid out, as the toolbar's Auto-layout does.
+  if (m.label === "Set Layout Strategy") {
+    const { layoutStrategy: _s, ...plain } = next;
+    const keep = new Set(vm.nodes.filter((n) => n.pinned && lastBoxes.has(n.id)).map((n) => n.id));
+    const { boxes, edges, direction } = await wholeLayout({ ...plain, ...(m.strategy ? { layoutStrategy: m.strategy } : {}) }, lastBoxes, keep, elk, measure);
+    sendEdit({ kind: "groups", label: m.label, groups: m.groups, strategy: m.strategy ?? null, boxes, edges, ...(direction ? { direction } : {}), replaced: vm.nodes.filter((n) => n.placed && !keep.has(n.id)).map((n) => n.id) }, gen);
+    return;
+  }
+  const { boxes, edges, replaced } = await placeGroups(vm.groups, next, lastBoxes, elk, measure);
+  sendEdit({ kind: "groups", label: m.label, groups: m.groups, ...(m.strategy !== undefined ? { strategy: m.strategy } : {}), boxes, edges, replaced }, gen);
+}
+
 function toolbar(): void {
   const bar = document.createElement("div");
   bar.className = "toolbar";
@@ -362,7 +382,7 @@ function toolbar(): void {
 function viewMenu(bar: HTMLElement): void {
   const r = bar.querySelector<HTMLElement>('button[aria-label^="View options"]')?.getBoundingClientRect();
   const vm = current;
-  const items: { label: string; action: VisibilityCommand | "toggleHops" | "toggleSwimlanes" | "toggleZoomDetail" | "toggleFocus" | "togglePalette" | "toggleProperties"; checked?: boolean }[] = [
+  const items: { label: string; action: VisibilityCommand | "setLayoutStrategy" | "toggleHops" | "toggleSwimlanes" | "toggleZoomDetail" | "toggleFocus" | "togglePalette" | "toggleProperties"; checked?: boolean }[] = [
     { label: "Palette", action: "togglePalette", checked: !panels.hidden("palette") },
     { label: "Properties", action: "toggleProperties", checked: !panels.hidden("props") },
     { label: "Icons", action: "toggleIcons", checked: vm?.icons === true },
@@ -371,6 +391,7 @@ function viewMenu(bar: HTMLElement): void {
     { label: "Less detail when zoomed out", action: "toggleZoomDetail", checked: renderer.zoomDetail },
     { label: "Focus on Selected Element", action: "toggleFocus", checked: renderer.focusSelected },
     { label: "Inherited Members", action: "toggleInherited", checked: vm?.hideInherited !== true },
+    ...(vm?.kind !== "sequence" ? [{ label: "Set Layout Strategy\u2026", action: "setLayoutStrategy" as const }] : []),
     { label: "Filter\u2026", action: "filter" },
     { label: "Expose Package\u2026", action: "expose" },
     { label: vm?.hiddenCount ? `Show Hidden Nodes (${vm.hiddenCount})` : "Show Hidden Nodes", action: "showHidden" },
@@ -557,6 +578,9 @@ window.addEventListener("message", (ev: MessageEvent<HostToWebview>) => {
       queue = queue
         .then(async () => post(m.svg === true ? { type: "pngResult", requestId: m.requestId, base64: "", svg: renderer.toSvgString(m.theme) } : { type: "pngResult", requestId: m.requestId, base64: await exportPng(m.theme, m.maxWidth, m.panels === true) }))
         .catch((e) => post({ type: "pngResult", requestId: m.requestId, base64: "", error: e instanceof Error ? e.message : String(e) }));
+      break;
+    case "layoutGroups":
+      queue = queue.then(() => layoutGroups(m)).catch(fail);
       break;
     case "resetHover":
       renderer.resetHover();

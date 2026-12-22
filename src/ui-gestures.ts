@@ -6,7 +6,10 @@
 export type ConnectRelation = "specialization" | "dependency" | "satisfy" | "verify" | "derivation" | "succession" | "transition" | "message" | "flow" | "interface" | "binding" | "include";
 
 /** Commands on the selected nodes that need the host (pickers, the shared clipboard). */
-export type NodeCommand = "showHideMembers" | "displayRelated" | "copy" | "paste" | VisibilityCommand | StyleCommand;
+export type NodeCommand = "showHideMembers" | "displayRelated" | "copy" | "paste" | VisibilityCommand | StyleCommand | GroupCommand;
+
+/** Layout groups (add-layout-groups D217): layout edits of the diagram file, never of the model; a changed group is laid out as part of the same edit, the rest of the diagram stays. */
+export type GroupCommand = "groupLayout" | "addToGroup" | "removeFromGroup" | "ungroup" | "renameGroup" | "setGroupLayout" | "setLayoutStrategy";
 
 /** Visibility controls (D111): layout edits of the diagram file, never of the model. */
 export type VisibilityCommand =

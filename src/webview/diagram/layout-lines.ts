@@ -6,7 +6,7 @@
 import type { VmEdge, VmNode, ViewModel } from "../../diagram/view-model.js";
 import { LABEL_MARGIN, labelSpots, routeChannels, type EndSide, type RouterEnd, type RouterLine, type Side } from "./channel-router.js";
 import { describeBox, type Box, type Measure, type Pt } from "./geometry.js";
-import { HULL_PAD } from "./layout-groups.js";
+import { outlineBoxes } from "./layout-groups.js";
 import { laneBorders, laneFrames } from "./swimlanes.js";
 import { labelSize, loopSidesFor, planSelfLoops } from "./loops.js";
 import { boxRouteDist, contains, labelOnRoute, outwardSide, rectsOverlap } from "./routing.js";
@@ -119,30 +119,13 @@ export function routeTogether(vm: ViewModel, abs: ReadonlyMap<string, Box>, meas
   return res;
 }
 
-/** The members of a group, nested groups included, as node ids. */
-function memberNodes(vm: ViewModel, gid: string, seen = new Set<string>()): string[] {
-  if (seen.has(gid)) return [];
-  seen.add(gid);
-  const g = vm.groups?.find((x) => x.id === gid);
-  if (!g) return [];
-  return g.members.flatMap((m) => (vm.groups!.some((x) => x.id === m) ? memberNodes(vm, m, seen) : [m]));
-}
-
-/** The box of each dashed hull: its members' boxes grown by the hull padding. A line may cross it but should not run along it. */
+/** The box of each dashed hull: its members' boxes and the hulls inside it, grown by the hull padding and the title line. A line may cross it but should not run along it. */
 export function hullBoxes(vm: ViewModel, abs: ReadonlyMap<string, Box>, measure?: Measure): Box[] {
   // The lanes of an Action Flow view are dashed hulls made on the fly (add-action-swimlanes D222).
   // Stored groups are not used while lanes are drawn.
   const lanes = measure && vm.swimlanes ? laneFrames(vm, abs, measure).map((f) => f.box) : [];
   if (lanes.length) return lanes;
-  const out: Box[] = [];
-  for (const g of vm.groups ?? []) {
-    if (g.hull !== "dashed") continue;
-    const bs = memberNodes(vm, g.id).map((m) => abs.get(m)).filter((b): b is Box => b !== undefined);
-    if (!bs.length) continue;
-    const x = Math.min(...bs.map((b) => b.x)) - HULL_PAD, y = Math.min(...bs.map((b) => b.y)) - HULL_PAD;
-    out.push({ x, y, w: Math.max(...bs.map((b) => b.x + b.w)) + HULL_PAD - x, h: Math.max(...bs.map((b) => b.y + b.h)) + HULL_PAD - y });
-  }
-  return out;
+  return [...outlineBoxes(vm.groups ?? [], abs, (g) => g.hull === "dashed").values()];
 }
 
 /** What a label keeps off. */

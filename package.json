@@ -233,6 +233,48 @@
         "enablement": "sysml.diagramActive || view == sysmlDiagramOutline"
       },
       {
+        "command": "sysml.diagram.groupForLayout",
+        "title": "Group for Layout",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
+        "command": "sysml.diagram.addToGroup",
+        "title": "Add to Group",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
+        "command": "sysml.diagram.removeFromGroup",
+        "title": "Remove from Group",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
+        "command": "sysml.diagram.ungroup",
+        "title": "Ungroup",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
+        "command": "sysml.diagram.renameGroup",
+        "title": "Rename Group",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
+        "command": "sysml.diagram.setGroupLayout",
+        "title": "Set Group Layout",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
+        "command": "sysml.diagram.setLayoutStrategy",
+        "title": "Set Layout Strategy",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
         "command": "sysml.diagram.pinNodes",
         "title": "Pin Nodes",
         "category": "SysML",
@@ -977,6 +1019,34 @@
         },
         {
           "command": "sysml.diagram.unfadeNodes",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.groupForLayout",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.addToGroup",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.removeFromGroup",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.ungroup",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.renameGroup",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.setGroupLayout",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.setLayoutStrategy",
           "when": "sysml.diagramActive"
         },
         {

@@ -72,6 +72,20 @@ export function editWords(vm: ViewModel, edit: DiagramEdit, selected: readonly s
     case "remove": return words(itemsName(vm, edit.ids), "removed from the diagram", edit.ids.length > 1);
     case "autoLayout": return edit.boxes.length >= vm.nodes.length ? words("diagram", "laid out") : words(itemsName(vm, edit.boxes.map((b) => b.id)), "laid out", edit.boxes.length > 1);
     case "compartments": return words(`${itemsName(vm, [edit.id])}, content`, "changed");
+    case "groups": {
+      const who = itemsName(vm, selected);
+      const plural = selected.length > 1;
+      switch (edit.label) {
+        case "Group for Layout": return words(who, "grouped in a row", plural);
+        case "Add to Group": return words(who, "added to the group", plural);
+        case "Remove from Group": return words(who, "removed from the group", plural);
+        case "Ungroup": return words("group", "dissolved");
+        case "Rename Group": return words("group", "renamed");
+        case "Set Group Layout": return words("group layout", "set");
+        case "Set Layout Strategy": return words("layout strategy", "set");
+      }
+      return words("groups", "changed", true);
+    }
     case "frameText": {
       const part = edit.part === "title" ? "frame title" : edit.part === "kind" ? "frame kind" : edit.part;
       return words(part, edit.text.trim() ? "changed" : "removed");
@@ -105,9 +119,11 @@ export function propertiesDone(who: string, changes: PropertyChanges): string {
 const ON_ITEMS: Record<string, string> = {
   Hide: "hidden", Fade: "faded", Unfade: "no longer faded", Pin: "pinned", Unpin: "unpinned", "Hide All Content": "content hidden", "Reset Content": "content reset",
   "Show Valued Content": "content without a value hidden", "Node Style": "style changed", "Re-link": "linked again",
+  "Group for Layout": "grouped in a row", "Add to Group": "added to the group", "Remove from Group": "removed from the group",
   Show: "shown", Collapse: "collapsed", Expand: "expanded",
 };
 const ON_DIAGRAM: Record<string, string> = {
+  Ungroup: "group dissolved", "Rename Group": "group renamed", "Set Group Layout": "group layout set", "Set Layout Strategy": "layout strategy set",
   Paste: "elements pasted", "Show Hidden Nodes": "hidden elements shown", "Show Icons": "icons shown", "Hide Icons": "icons hidden", "Show Inherited Members": "inherited members shown",
   "Hide Inherited Members": "inherited members hidden", "Display Paths": "paths shown", "Expose Package": "package exposed", "Expose Package (recursive)": "package exposed with nested packages",
   "Stop Exposing": "package no longer exposed", "Show/Hide Parts and Ports": "parts and ports changed", "Display Related Elements": "related elements shown",
