@@ -619,10 +619,23 @@ impl<'w> Resolver<'w> {
     // ---- inherited members and supertypes as the validator sees them
 
     /// The elements `id` is typed by or specializes (resolved from `id` itself), without duplicates.
+    /// A feature that only redefines another (`part :>> engine;`) and says nothing else has that
+    /// feature as its supertype: it keeps the feature's type and members (D183, same as the editor).
     pub fn supertypes_of(&self, id: Eid) -> Vec<Eid> {
         let e = self.ws.el(id);
         let mut out = Vec::new();
-        for text in e.type_names.iter().chain(&e.specializes).chain(&e.subsets) {
+        let written =
+            !(e.type_names.is_empty() && e.specializes.is_empty() && e.subsets.is_empty());
+        let texts: Vec<&String> = if written {
+            e.type_names
+                .iter()
+                .chain(&e.specializes)
+                .chain(&e.subsets)
+                .collect()
+        } else {
+            e.redefines.iter().collect()
+        };
+        for text in texts {
             if let Some(t) = self.resolve(text, id) {
                 if t != id && !out.contains(&t) {
                     out.push(t);

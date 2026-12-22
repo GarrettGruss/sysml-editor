@@ -89,8 +89,13 @@ pub fn run(cli: &Cli) -> i32 {
             write,
         } => format(&ws, &rebase(files), *check, *write),
         Command::Diagram {
-            action: DiagramAction::Migrate { files },
-        } => diagram_migrate(&ws, &rebase(files)),
+            action:
+                DiagramAction::Migrate {
+                    files,
+                    allow_version_2,
+                    to,
+                },
+        } => diagram_migrate(&ws, &rebase(files), *allow_version_2, to.unwrap_or(2)),
         Command::Diagram {
             action: DiagramAction::Check { paths, strict },
         } => crate::diagram_check_cmd::run(&ws, &rebase(paths), *strict),
@@ -493,8 +498,14 @@ fn format(ws: &Path, files: &[PathBuf], check: bool, write: bool) -> Outcome {
     }
 }
 
-fn diagram_migrate(ws: &Path, files: &[PathBuf]) -> Outcome {
-    use sysml_core::diagram::{migrate_file, FileStatus, Loaded};
+fn diagram_migrate(ws: &Path, files: &[PathBuf], allow_v2: bool, to: u8) -> Outcome {
+    use sysml_core::diagram::{downgrade_file, migrate_file, FileStatus, Loaded};
+    if to == 2 && !allow_v2 {
+        return usage(
+            "Nothing was written. Version 2 diagrams (stable IDs) cannot be opened by the editor, the Markdown preview or the web viewer yet, only by the CLI and the language server. Add --allow-version-2 if you use only the CLI. To turn version 2 files back into version 1, run `sysml diagram migrate --to 1 FILE`."
+                .to_string(),
+        );
+    }
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.as_secs());
@@ -511,7 +522,11 @@ fn diagram_migrate(ws: &Path, files: &[PathBuf]) -> Outcome {
         } else {
             ws.join(f)
         };
-        let o = migrate_file(&path, &dir, true);
+        let o = if to == 1 {
+            downgrade_file(&path, &dir, true)
+        } else {
+            migrate_file(&path, &dir, true)
+        };
         let name = rel(ws, &path);
         match o.status {
             FileStatus::Error => worst = EXIT_IO,
@@ -532,7 +547,7 @@ fn diagram_migrate(ws: &Path, files: &[PathBuf]) -> Outcome {
         out.push(json!({"file": name, "status": o.status.as_str(),
                         "unresolvedRefs": o.report.unresolved.len()}));
     }
-    if any_ok {
+    if any_ok && to == 2 {
         if let Err(e) = loaded.save_sidecar(ws) {
             return io_error(format!("{}: {e}", ws.display()));
         }

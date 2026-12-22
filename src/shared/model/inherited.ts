@@ -16,10 +16,14 @@ export interface InheritedMember {
 
 const MAX_DEPTH = 32;
 
-/** The elements `el` is typed by or specializes (resolved from `el`), without duplicates. */
+/**
+ * The elements `el` is typed by or specializes (resolved from `el`), without duplicates. A feature that only redefines another
+ * (`part :>> engine;`) and says nothing else has that feature as its supertype: it keeps the feature's type and members (D183).
+ */
 export function supertypesOf(index: ModelReader, el: Element): Element[] {
   const out: Element[] = [];
-  for (const text of [...el.typeNames, ...el.specializes, ...el.subsets]) {
+  const written = [...el.typeNames, ...el.specializes, ...el.subsets];
+  for (const text of written.length ? written : el.redefines) {
     const t = index.resolve(text, el);
     if (t && t !== el && !out.includes(t)) out.push(t);
   }

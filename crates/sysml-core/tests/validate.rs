@@ -100,6 +100,54 @@ fn inherited_members_resolve_through_specialization() {
     assert_eq!(messages(src), Vec::<String>::new());
 }
 
+/// #909: `part :>> e;` and `part x :>> e;` inherit the members of the redefined feature (its
+/// type), and a member they redefine hides the inherited one, as in the editor (`inheritedMembers`).
+#[test]
+fn untyped_redefinition_inherits_from_the_redefined_feature() {
+    let src = "package P {
+  part def Eng { part cyl; part pwr; }
+  part def Car { part e : Eng; }
+  part c1 : Car { part :>> e; }
+  part c2 : Car { part x :>> e; }
+  part c3 : Car { part :>> e { part :>> pwr; } }
+}";
+    let ws = workspace(src);
+    let r = Resolver::new(&ws);
+    let find = |qn: &str| ws.with_qualified_name(qn)[0];
+    let redef = |qn: &str| {
+        ws.members(find(qn))
+            .into_iter()
+            .find(|m| !ws.el(*m).redefines.is_empty())
+            .unwrap()
+    };
+    let names = |id| -> Vec<String> {
+        r.inherited_members(id)
+            .into_iter()
+            .filter_map(|m| ws.el(m.member).name.clone())
+            .collect()
+    };
+    assert_eq!(names(redef("P::c1")), ["cyl", "pwr"]);
+    assert_eq!(names(redef("P::c2")), ["cyl", "pwr"]);
+    // a member the usage redefines hides the inherited one
+    assert_eq!(names(redef("P::c3")), ["cyl"]);
+    // a feature that says its type keeps it: `redefines` is not added
+    assert_eq!(r.supertypes_of(find("P::Car::e")), vec![find("P::Eng")]);
+}
+
+/// #909: an untyped redefinition of a conjugated port still has the conjugated direction rules
+/// (`Vehicle Analysis Demo.sysml` of the release examples).
+#[test]
+fn untyped_redefinition_of_a_conjugated_port_flips_directions() {
+    let m = messages(
+        "package P {
+  port def FP { out item fuel; }
+  part def V { port fin : ~FP; }
+  part v : V { port :>> fin { in item :>> fuel; } }
+}",
+    );
+    assert_eq!(m, Vec::<String>::new());
+}
+
 #[test]
 fn resolves_via_resolver_api() {
     let ws = workspace("package P { part def A; package Q { part def B :> A; } }");

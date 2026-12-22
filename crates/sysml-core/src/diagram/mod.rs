@@ -16,8 +16,8 @@ mod migrate;
 mod tests;
 
 pub use migrate::{
-    migrate_file, refresh, upgrade, Described, Directory, FileOutcome, FileStatus, Loaded, Rebound,
-    Report, Unresolved, WorkspaceDirectory,
+    downgrade, downgrade_file, migrate_file, refresh, upgrade, write_v1, Described, Directory,
+    FileOutcome, FileStatus, Loaded, Rebound, Report, Unresolved, WorkspaceDirectory,
 };
 
 use serde::{Deserialize, Serialize};

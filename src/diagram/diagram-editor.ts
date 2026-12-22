@@ -47,7 +47,7 @@ import { referenceKey } from "../shared/reference-key.js";
 import { DiagramState, decideSave, followRename, forceChange, hashViewModel, noteExternalChange, refresh, unforceChange } from "./session.js";
 import { dropEntriesChange, type DiagramChange } from "../model-service/diagram-changes.js";
 import type { DiagramDocument as FileDoc, DiagramDocument as DiagramFile, DiagramProblem, ElementReference } from "../shared/diagram-format.js";
-import { parseDiagram, serializeDiagram } from "../shared/diagram-format.js";
+import { parseDiagram, serializeDiagram, VERSION_2_MESSAGE } from "../shared/diagram-format.js";
 import { plannedFollow, structuralChange } from "./planned-change.js";
 import { showError, showInfo, showWarning } from "../ui-messages.js";
 import { runGestureReportingDrops } from "./gesture-drop.js";
@@ -539,8 +539,10 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
 
   private errorBody(doc: SysmlDiagramDocument, nonce: string): string {
     const items = (doc.state.problems ?? []).map((p) => `<li><code>${esc(p.path)}</code> ${esc(p.message)}</li>`).join("");
+    const v2 = (doc.state.problems ?? []).some((p) => p.message === VERSION_2_MESSAGE);
+    const advice = v2 ? "This file uses diagram format version 2, which the editor cannot read yet. The file was not changed. Go back as described below, or open it as text." : "The file was not changed. Fix the problems below, or open it as text.";
     return (
-      `<div class="error-page"><h1>This diagram file cannot be shown</h1><p>The file was not changed. Fix the problems below, or open it as text.</p><ul>${items}</ul>` +
+      `<div class="error-page"><h1>This diagram file cannot be shown</h1><p>${advice}</p><ul>${items}</ul>` +
       `<button id="open-text">Open as text</button></div>` +
       `<script nonce="${nonce}">const vscode = acquireVsCodeApi();document.getElementById("open-text").addEventListener("click", () => vscode.postMessage({ type: "openAsText" }));vscode.postMessage({ type: "ready" });</script>`
     );

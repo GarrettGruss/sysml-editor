@@ -30,7 +30,7 @@ JSON paths such as `$.nodes[2].parent`. A unit test keeps schema and parser in a
 
 ## Fields
 
-- `version`: always `1`. `kind`: `general`, `interconnection`, `requirements`, `actionFlow`, `stateTransition` or `sequence` (the last three match `ActionFlowView`, `StateTransitionView` and `SequenceView` of the standard view definitions; use cases have no view of their own and are drawn in the `general` kind).
+- `version`: always `1`. (`sysml diagram migrate --allow-version-2` writes a version 2 file with stable IDs; the editor, Markdown preview and web viewer cannot read it. `sysml diagram migrate --to 1 FILE` writes version 1 again.) `kind`: `general`, `interconnection`, `requirements`, `actionFlow`, `stateTransition` or `sequence` (the last three match `ActionFlowView`, `StateTransitionView` and `SequenceView` of the standard view definitions; use cases have no view of their own and are drawn in the `general` kind).
 - `root`: qualified name of the root element. `sources`: workspace-relative paths of the `.sysml` files
   the diagram draws from; when a qualified name is declared in several files, the declaration in a
   listed source wins.

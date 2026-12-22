@@ -815,6 +815,23 @@ impl Validator<'_> {
         }
     }
 
+    /// Whether `id` is typed by a conjugated port definition (`~P`); an untyped redefinition
+    /// (`port :>> p;`) is, when the feature it redefines is.
+    fn conjugated(&self, id: Eid, depth: usize) -> bool {
+        let e = self.el(id);
+        if e.type_conjugated.iter().any(|c| *c) {
+            return true;
+        }
+        let untyped = e.type_names.is_empty() && e.specializes.is_empty() && e.subsets.is_empty();
+        untyped
+            && depth < 8
+            && self
+                .r
+                .supertypes_of(id)
+                .into_iter()
+                .any(|t| self.conjugated(t, depth + 1))
+    }
+
     fn target(&self, el: Eid, name: &str) -> Target {
         if !is_simple_name(name) {
             return self.r.resolve(name, el).map_or(Target::Unknown, Target::El);
@@ -957,7 +974,7 @@ impl Validator<'_> {
                 }
                 if !incomplete {
                     let oe = self.el(owner);
-                    let conjugated_owner = oe.type_conjugated.iter().any(|c| *c);
+                    let conjugated_owner = self.conjugated(owner, 0);
                     let own = mb;
                     let owner_closure = self.closure(owner);
                     let nm = el.name.as_deref();

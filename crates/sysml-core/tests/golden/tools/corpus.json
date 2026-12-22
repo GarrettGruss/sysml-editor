@@ -43268,6 +43268,14 @@
         "kind": "ref"
        }
       ],
+      "inheritedFeatures": [
+       {
+        "name": "serialNumber",
+        "kind": "attribute",
+        "type": "String",
+        "declaredIn": "VehicleMasses::CarPart"
+       }
+      ],
       "relationships": [],
       "file": "fixtures/sysml-v2-release/sysml/src/examples/Mass Roll-up Example/Vehicles.sysml",
       "startLine": 27,
@@ -43334,6 +43342,14 @@
        {
         "name": "mass",
         "kind": "ref"
+       }
+      ],
+      "inheritedFeatures": [
+       {
+        "name": "serialNumber",
+        "kind": "attribute",
+        "type": "String",
+        "declaredIn": "VehicleMasses::CarPart"
        }
       ],
       "relationships": [],

@@ -230,6 +230,52 @@ fn file_migration_writes_backup_once() {
 }
 
 #[test]
+fn downgrade_writes_version_1_from_the_ids() {
+    let (d, l) = model_dir("down");
+    let p = d.join("x.sysmld");
+    std::fs::write(&p, V1).unwrap();
+    let dir = l.directory();
+    migrate_file(&p, &dir, true);
+    let o = downgrade_file(&p, &dir, true);
+    assert_eq!(o.from_version, 2);
+    // the two references of V1 that never resolved come back from their hints, and are named
+    assert_eq!(o.report.unresolved.len(), 2);
+    assert_eq!(o.status, FileStatus::Unresolved);
+    let text = std::fs::read_to_string(&p).unwrap();
+    let Ok(Versioned::V1(v1)) = read(&text) else {
+        panic!("not version 1: {text}");
+    };
+    let orig: V1Diagram = serde_json::from_str(V1).unwrap();
+    assert_eq!(v1.root, orig.root);
+    assert_eq!(v1.nodes.len(), orig.nodes.len());
+    for (a, b) in v1.nodes.iter().zip(&orig.nodes) {
+        assert_eq!(
+            (&a.id, &a.reference, &a.locator),
+            (&b.id, &b.reference, &b.locator)
+        );
+    }
+    assert!(d.join("x.sysmld.v2.bak").exists());
+    // a version 1 file is left alone
+    assert_eq!(downgrade_file(&p, &dir, true).status, FileStatus::Unchanged);
+}
+
+#[test]
+fn downgrade_follows_a_renamed_element_by_id() {
+    let (d, l) = model_dir("down-rename");
+    let p = d.join("x.sysmld");
+    let v1 = r#"{"version":1,"kind":"general","root":"P","sources":["model.sysml"],"nodes":[{"id":"n1","ref":"P::a"}],"edges":[]}"#;
+    std::fs::write(&p, v1).unwrap();
+    let dir = l.directory();
+    let (mut v2, _) = upgrade(&serde_json::from_str(v1).unwrap(), &dir);
+    // the file stored the old name; the ID says what it is now
+    v2.nodes[0].element.hint = Some("P::old".into());
+    assert!(v2.nodes[0].element.id.is_some());
+    let (back, rep) = downgrade(&v2, &dir);
+    assert!(rep.unresolved.is_empty(), "{:?}", rep.unresolved);
+    assert_eq!(back.nodes[0].reference.as_deref(), Some("P::a"));
+}
+
+#[test]
 fn bad_files_are_errors() {
     let (d, l) = model_dir("bad");
     let p = d.join("bad.sysmld");

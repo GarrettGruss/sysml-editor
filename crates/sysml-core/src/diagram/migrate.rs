@@ -1,6 +1,8 @@
 //! Version 1 to 2 migration and the D126 recovery of stale references.
 
-use super::{read, write, Diagram, Edge, ElementRef, Locator, Node, V1Diagram, Versioned};
+use super::{
+    read, write, Diagram, Edge, ElementRef, Locator, Node, V1Diagram, V1Edge, V1Node, Versioned,
+};
 use crate::ids::{reconcile, Ambiguity, FileInput, Sidecar};
 use crate::model::ElementTree;
 use crate::parser::parse;
@@ -515,6 +517,166 @@ pub fn upgrade(v1: &V1Diagram, dir: &dyn Directory) -> (Diagram, Report) {
     };
     let rep = refresh(&mut d, dir);
     (d, rep)
+}
+
+/// Undo `safe_extra`: fields kept under an `x-v1-` prefix go back to their version 1 names.
+fn restore_extra(extra: &BTreeMap<String, Value>) -> BTreeMap<String, Value> {
+    extra
+        .iter()
+        .map(|(k, v)| match k.strip_prefix("x-v1-") {
+            Some(n @ ("key" | "id" | "hint" | "locator")) => (n.to_string(), v.clone()),
+            _ => (k.clone(), v.clone()),
+        })
+        .collect()
+}
+
+/// A version 1 reference from a version 2 one: the qualified name or locator the ID has now;
+/// without a live element the stored hint or locator, and the reference is reported.
+fn to_v1_ref(
+    r: &ElementRef,
+    key: &str,
+    dir: &dyn Directory,
+    rep: &mut Report,
+) -> (Option<String>, Option<Locator>) {
+    let live = r.id.as_deref().and_then(|id| dir.describe(id));
+    if let Some(d) = live {
+        if d.qualified_name.is_some() || d.locator.is_some() {
+            return (d.qualified_name, d.locator);
+        }
+    }
+    let hint = r.hint.clone().or_else(|| {
+        r.locator
+            .as_ref()
+            .map(|l| format!("{}: {} {}", l.owner, l.kind, l.ends.join(", ")))
+    });
+    rep.unresolved.push(Unresolved {
+        key: key.to_string(),
+        hint: hint.unwrap_or_default(),
+    });
+    (r.hint.clone(), r.locator.clone())
+}
+
+/// Write a version 2 diagram back as version 1 (references by qualified name or locator), from
+/// the IDs; a reference whose ID is not live falls back to its stored hint and is reported.
+pub fn downgrade(d: &Diagram, dir: &dyn Directory) -> (V1Diagram, Report) {
+    let mut rep = Report::default();
+    let (root, _) = to_v1_ref(&d.root, "root", dir, &mut rep);
+    let nodes = d
+        .nodes
+        .iter()
+        .map(|n| {
+            let (reference, locator) = to_v1_ref(&n.element, &n.key, dir, &mut rep);
+            V1Node {
+                id: n.key.clone(),
+                reference,
+                locator,
+                x: n.x.clone(),
+                y: n.y.clone(),
+                w: n.w.clone(),
+                h: n.h.clone(),
+                collapsed: n.collapsed,
+                parent: n.parent.clone(),
+                style: n.style.clone(),
+                extra: restore_extra(&n.extra),
+            }
+        })
+        .collect();
+    let edges = d
+        .edges
+        .iter()
+        .map(|e| {
+            let (reference, locator) = to_v1_ref(&e.element, &e.key, dir, &mut rep);
+            V1Edge {
+                id: e.key.clone(),
+                reference,
+                locator,
+                source: e.source.clone(),
+                target: e.target.clone(),
+                points: e.points.clone(),
+                label: e.label.clone(),
+                style: e.style.clone(),
+                extra: restore_extra(&e.extra),
+            }
+        })
+        .collect();
+    let v1 = V1Diagram {
+        version: 1,
+        kind: d.kind.clone(),
+        root: root.unwrap_or_default(),
+        sources: d.sources.clone(),
+        nodes,
+        edges,
+        style: d.style.clone(),
+        extra: d.extra.clone(),
+    };
+    (v1, rep)
+}
+
+/// Text of a version 1 diagram, as `write` does for version 2.
+pub fn write_v1(d: &V1Diagram) -> String {
+    let mut s = serde_json::to_string_pretty(d).expect("diagram serializes");
+    s.push('\n');
+    s
+}
+
+/// Write one version 2 `.sysmld` file back as version 1; the original is kept as `<file>.v2.bak`
+/// (never overwritten). A version 1 file is left alone. With `write_files` false nothing is written.
+pub fn downgrade_file(path: &Path, dir: &dyn Directory, write_files: bool) -> FileOutcome {
+    let fail = |from_version: u32, error: String| FileOutcome {
+        status: FileStatus::Error,
+        from_version,
+        report: Report::default(),
+        text: None,
+        backup: None,
+        error: Some(error),
+    };
+    let original = match std::fs::read_to_string(path) {
+        Ok(t) => t,
+        Err(e) => return fail(0, format!("{}: {e}", path.display())),
+    };
+    let d = match read(&original) {
+        Err(e) => return fail(0, format!("{}: {e}", path.display())),
+        Ok(Versioned::V1(_)) => {
+            return FileOutcome {
+                status: FileStatus::Unchanged,
+                from_version: 1,
+                report: Report::default(),
+                text: Some(original),
+                backup: None,
+                error: None,
+            }
+        }
+        Ok(Versioned::V2(d)) => d,
+    };
+    let (v1, report) = downgrade(&d, dir);
+    let text = write_v1(&v1);
+    let mut backup = None;
+    if write_files {
+        let mut b = path.as_os_str().to_owned();
+        b.push(".v2.bak");
+        let b = PathBuf::from(b);
+        if !b.exists() {
+            if let Err(e) = atomic_write(&b, &original) {
+                return fail(2, format!("{}: {e}", b.display()));
+            }
+        }
+        backup = Some(b);
+        if let Err(e) = atomic_write(path, &text) {
+            return fail(2, format!("{}: {e}", path.display()));
+        }
+    }
+    FileOutcome {
+        status: if report.unresolved.is_empty() {
+            FileStatus::Migrated
+        } else {
+            FileStatus::Unresolved
+        },
+        from_version: 2,
+        report,
+        text: Some(text),
+        backup,
+        error: None,
+    }
 }
 
 /// A workspace loaded for migration: parsed documents and reconciled IDs.

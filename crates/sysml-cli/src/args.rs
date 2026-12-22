@@ -470,10 +470,19 @@ pub enum ServerSub {
 
 #[derive(Subcommand, Debug)]
 pub enum DiagramAction {
-    /// Migrate diagram files to version 2 (stable IDs); the original is kept as FILE.v1.bak
+    /// Migrate diagram files to version 2 (stable IDs, the editor cannot open them yet; needs
+    /// --allow-version-2) or back to version 1 (--to 1). The original is kept as FILE.v1.bak
+    /// (FILE.v2.bak with --to 1)
     Migrate {
         #[arg(required = true)]
         files: Vec<PathBuf>,
+        /// Write version 2 anyway: the editor, Markdown preview and web viewer cannot read it
+        #[arg(long)]
+        allow_version_2: bool,
+        /// Write this version: 1 turns version 2 files back into version 1 (from the IDs, falling
+        /// back to the stored hint)
+        #[arg(long, value_name = "VERSION", value_parser = clap::value_parser!(u8).range(1..=2))]
+        to: Option<u8>,
     },
     /// Check .sysmld files (files or folders, recursively; default the workspace)
     Check {

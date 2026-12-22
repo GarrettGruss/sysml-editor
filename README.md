@@ -68,6 +68,8 @@ sysml import FILE.kpar [-d DIR]  # into a new, empty folder
 
 Options on every command: `--project DIR` (alias `--workspace`) picks the project folder instead of searching upward, `--no-project` ignores `sysml.toml`, `--library-path DIR` (repeatable) adds a library folder. A `.kpar` is the KerML project archive (ZIP with `.project.json`, `.meta.json` and the model files); import reads `.sysml` and `.kerml` only and reports `.json` and `.xmi` models as unsupported. `sysml skills --project` is now `sysml skills --local` (`-p`), because `--project` now means the project folder.
 
+**Diagram files.** The editor, the Markdown preview and the web viewer read diagram format version 1 only. `sysml diagram migrate FILE` stops and writes nothing, because it would write version 2 (stable IDs), which only the CLI and the language server can read; `--allow-version-2` allows it if you use only the CLI (the original is kept as `FILE.v1.bak`). `sysml diagram migrate --to 1 FILE` writes a version 2 file back as version 1 (from the IDs, falling back to the stored hint, and it lists the references it could not resolve; the original is kept as `FILE.v2.bak`). `sysml diagram check` names version 2 files as unreadable by the editor. Opening one in the editor says the same and how to get back.
+
 VS Code settings: `sysml.libraryPaths` (folders searched for library projects) and `sysml.project.ignoreManifest` (ignore `sysml.toml` and open the folder as before).
 
 ### Logical–physical mapping
