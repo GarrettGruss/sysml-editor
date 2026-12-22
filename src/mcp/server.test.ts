@@ -50,6 +50,7 @@ const uiDriver: UiDriver = {
 const ctx: ToolContext = {
   ui: uiDriver,
   diagrams,
+  diagramBuild: { plan: async () => ({ reports: [], needsLayout: [], files: [] }), withProgress: (run) => run(() => {}, () => false) },
   dodaf: { isTrusted: () => true, exists: async () => false, writeText: async () => {}, writeBytes: async () => {}, readBytes: async () => new Uint8Array() },
   index,
   uriToPath: (u) => (u.startsWith(ROOT) ? u.slice(ROOT.length) : undefined),
@@ -63,6 +64,7 @@ const INPUTS: Record<string, unknown> = {
   sysml_add_to_diagram: { path: "ports-general.sysmld", elements: ["Ports::Power"] },
   sysml_remove_from_diagram: { path: "ports-general.sysmld", ids: ["n3"] },
   sysml_layout_diagram: { path: "ports-general.sysmld" },
+  sysml_build_diagrams: {},
   sysml_apply_diagram_aspect: { path: "ports-general.sysmld", action: "clear" },
   sysml_diagram_view: { path: "ports-general.sysmld", icons: true },
   sysml_show_hide_diagram_members: { path: "ports-general.sysmld", node: "n4", show: ["motor"] },

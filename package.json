@@ -399,6 +399,11 @@
         "enablement": "sysml.diagramActive"
       },
       {
+        "command": "sysml.diagrams.build",
+        "title": "Build Diagrams",
+        "category": "SysML"
+      },
+      {
         "command": "sysml.dodaf.generate",
         "title": "Generate DoDAF Document",
         "category": "SysML"
@@ -1728,6 +1733,52 @@
           "required": [
             "path"
           ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "sysml_build_diagrams",
+        "displayName": "SysML: Build Diagrams",
+        "modelDescription": "Build every diagram of the diagram list `diagrams.toml` in one call: create or update each file from the model, lay out the ones that need it, and save them. A diagram that is not open is laid out in a temporary panel and written; one that is open and saved is changed in its editor and saved; one open with unsaved changes is skipped and reported, so nothing the user has not saved is touched. A failure in one diagram does not stop the others. A diagram whose file and layout are already fine is left byte for byte as it is. Without VS Code only the file steps run and the diagrams that need a layout are named in `needsLayout`. Returns JSON { ok, summary, lines, needsLayout? }: `lines` holds one line for each diagram that is not ok (`FAIL path nodes=N crossings=N what-was-done - exactly what is wrong`, codes as in sysml_layout_diagram) and then `summary`, the sum of the others (`30 diagrams: 28 ok (2 created, 6 laid out, 20 unchanged), 2 FAIL`). A diagram that is ok needs no other call. Not available in an untrusted workspace.",
+        "toolReferenceName": "sysmlBuildDiagrams",
+        "canBeReferencedInPrompt": true,
+        "when": "config.sysml.agent.channels != 'mcp'",
+        "tags": [
+          "sysml",
+          "edits-diagram"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "paths": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": "Only the diagrams of the list whose path matches one of these (`*` within a folder, `**` across folders). Default: every diagram of the list."
+            },
+            "force": {
+              "type": "boolean",
+              "description": "Lay out every selected diagram again, not only those that miss the bar."
+            },
+            "replacePlaced": {
+              "type": "boolean",
+              "description": "Also lay out the nodes the user placed by hand (default false: they keep their position and size, as pinned nodes do)."
+            },
+            "removeSurplus": {
+              "type": "boolean",
+              "description": "Remove the nodes and lines that the list does not name (default false: they are kept and reported as kept-node and kept-line)."
+            },
+            "unsaved": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": "Set by the editor: the diagrams it holds with unsaved changes, which are left alone. Leave out."
+            }
+          },
           "additionalProperties": false
         }
       },

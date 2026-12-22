@@ -1,0 +1,1044 @@
+[defaults]
+max-elements = 20
+max-crossings = 10
+
+[[diagram]]
+path = "diagrams/allocation/AllocationBuildAndRelease.sysmld"
+kind = "general"
+root = "PhysicalModel"
+elements = ["PhysicalModel::scripts_check_vsix", "PhysicalModel::scripts_gallery_add", "PhysicalModel::scripts_gallery_build", "PhysicalModel::scripts_gallery_lib", "PhysicalModel::scripts_generate_manifest", "PhysicalModel::scripts_generate_skills", "PhysicalModel::scripts_package_targets", "StructureToolchain::GalleryAdder", "StructureToolchain::GalleryBuilder", "StructureToolchain::SourceGenerators", "StructureToolchain::TargetPackager", "StructureToolchain::VsixChecker"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "diagrams/allocation/AllocationCoreEditingBehavior.sysmld"
+kind = "general"
+root = "PhysicalModel"
+elements = ["PhysicalModel::crates__sysml_core__apply", "PhysicalModel::crates__sysml_core__edit", "PhysicalModel::crates__sysml_core__edit__behavior", "PhysicalModel::crates__sysml_core__edit__behavior_model", "PhysicalModel::crates__sysml_core__edit__delete_impact", "PhysicalModel::crates__sysml_core__edit__diagrams", "PhysicalModel::crates__sysml_core__edit__export_package", "PhysicalModel::crates__sysml_core__edit__find_replace", "PhysicalModel::crates__sysml_core__edit__requirement_parts", "PhysicalModel::crates__sysml_core__edit__requirements", "PhysicalModel::crates__sysml_core__edit__text", "PhysicalModel::crates__sysml_core__edit__use_case", "PhysicalModel::crates__sysml_core__edit__variability", "StructureCore::BehaviorEditor", "StructureCore::DeleteImpactAnalyzer", "StructureCore::DiagramSyncEditor", "StructureCore::FindReplaceEngine", "StructureCore::OperationBatch", "StructureCore::PackageExporter", "StructureCore::PlanEngine", "StructureCore::RequirementEditor", "StructureCore::VariabilityEditor"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "diagrams/allocation/AllocationCoreEditingStructure_Connections.sysmld"
+kind = "general"
+root = "PhysicalModel"
+elements = ["PhysicalModel::crates__sysml_core__edit__connect", "PhysicalModel::crates__sysml_core__edit__kinds", "StructureCore::ConnectionEditor"]
+
+[[diagram]]
+path = "diagrams/allocation/AllocationCoreEditingStructure_Members.sysmld"
+kind = "general"
+root = "PhysicalModel"
+elements = ["PhysicalModel::crates__sysml_core__edit__add_element", "PhysicalModel::crates__sysml_core__edit__add_member", "PhysicalModel::crates__sysml_core__edit__delete", "PhysicalModel::crates__sysml_core__edit__duplicate", "PhysicalModel::crates__sysml_core__edit__insert", "PhysicalModel::crates__sysml_core__edit__move_member", "PhysicalModel::crates__sysml_core__edit__nest", "StructureCore::MemberEditor"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "diagrams/allocation/AllocationCoreEditingStructure_Properties.sysmld"
+kind = "general"
+root = "PhysicalModel"
+elements = ["PhysicalModel::crates__sysml_core__edit__comment", "PhysicalModel::crates__sysml_core__edit__decl", "PhysicalModel::crates__sysml_core__edit__direction", "PhysicalModel::crates__sysml_core__edit__expression", "PhysicalModel::crates__sysml_core__edit__props", "PhysicalModel::crates__sysml_core__edit__shorthand", "PhysicalModel::crates__sysml_core__edit__tagging", "StructureCore::PropertyEditor"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "diagrams/allocation/AllocationCoreEditingStructure_Refactoring.sysmld"
+kind = "general"
+root = "PhysicalModel"
+elements = ["PhysicalModel::crates__sysml_core__edit__redefine", "PhysicalModel::crates__sysml_core__edit__refs", "PhysicalModel::crates__sysml_core__edit__refscan", "PhysicalModel::crates__sysml_core__edit__rename", "PhysicalModel::crates__sysml_core__edit__repair", "PhysicalModel::crates__sysml_core__edit__settype", "PhysicalModel::crates__sysml_core__edit__specialize", "StructureCore::RefactorEditor"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "diagrams/allocation/AllocationCoreParsingAndIndex_ElementIds.sysmld"
+kind = "general"
+root = "PhysicalModel"
+elements = ["PhysicalModel::crates__sysml_core__ids", "PhysicalModel::crates__sysml_core__ids__live", "PhysicalModel::crates__sysml_core__ids__reconcile", "PhysicalModel::crates__sysml_core__ids__sidecar", "StructureCore::IdReconciler", "StructureCore::IdSidecarStore", "StructureCore::LiveIdTable"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "diagrams/allocation/AllocationCoreParsingAndIndex_Grammar.sysmld"
+kind = "general"
+root = "PhysicalModel"
+elements = ["PhysicalModel::crates__sysml_core__parser__grammar", "PhysicalModel::crates__sysml_core__parser__grammar__behavior", "PhysicalModel::crates__sysml_core__parser__grammar__declarations", "PhysicalModel::crates__sysml_core__parser__grammar__expressions", "PhysicalModel::crates__sysml_core__parser__grammar__members", "PhysicalModel::crates__sysml_core__parser__grammar__names", "PhysicalModel::crates__sysml_core__parser__grammar__requirements", "StructureCore::SyntaxTreeParser"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "diagrams/allocation/AllocationCoreParsingAndIndex_ModelAndNames.sysmld"
+kind = "general"
+root = "PhysicalModel"
+elements = ["PhysicalModel::crates__sysml_core__model", "PhysicalModel::crates__sysml_core__model__names", "PhysicalModel::crates__sysml_core__model_api", "PhysicalModel::crates__sysml_core__nav", "PhysicalModel::crates__sysml_core__resolve", "PhysicalModel::crates__sysml_core__validate", "StructureCore::ElementGraph", "StructureCore::ModelNavigator", "StructureCore::ModelQueryApi", "StructureCore::NameResolver", "StructureCore::RuleValidator"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "diagrams/allocation/AllocationCoreParsingAndIndex_ParserAndLexer.sysmld"
+kind = "general"
+root = "PhysicalModel"
+elements = ["PhysicalModel::crates__sysml_core", "PhysicalModel::crates__sysml_core__cst", "PhysicalModel::crates__sysml_core__lexer", "PhysicalModel::crates__sysml_core__parser", "PhysicalModel::crates__sysml_core__syntax_kind", "StructureCore::Lexer", "StructureCore::SourceFormatter", "StructureCore::SyntaxTreeParser"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "diagrams/allocation/AllocationCoreTools.sysmld"
+kind = "general"
+root = "PhysicalModel"
+elements = ["PhysicalModel::crates__sysml_core__alloc_record", "PhysicalModel::crates__sysml_core__tools", "PhysicalModel::crates__sysml_core__tools__behavior_tools", "PhysicalModel::crates__sysml_core__tools__diagram_model", "PhysicalModel::crates__sysml_core__tools__diagram_tools", "PhysicalModel::crates__sysml_core__tools__dodaf", "PhysicalModel::crates__sysml_core__tools__dodaf_checks", "PhysicalModel::crates__sysml_core__tools__dodaf_gen", "PhysicalModel::crates__sysml_core__tools__dodaf_tables", "PhysicalModel::crates__sysml_core__tools__edit_tools", "PhysicalModel::crates__sysml_core__tools__guide_tool", "PhysicalModel::crates__sysml_core__tools__package_tools", "PhysicalModel::crates__sysml_core__tools__read", "PhysicalModel::crates__sysml_core__tools__requirements_model", "PhysicalModel::crates__sysml_core__tools__requirements_tools", "PhysicalModel::crates__sysml_core__tools__schema", "PhysicalModel::crates__sysml_core__tools__service", "PhysicalModel::crates__sysml_core__tools__write", "StructureCore::DiagramToolHandlers", "StructureCore::DodafToolHandlers", "StructureCore::EditToolHandlers", "StructureCore::ReadToolHandlers", "StructureCore::RequirementsToolHandlers", "StructureCore::ToolDispatcher", "StructureCore::ToolInputValidator"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "diagrams/allocation/AllocationCoreWorkspaceAndManifest.sysmld"
+kind = "general"
+root = "PhysicalModel"
+elements = ["PhysicalModel::crates__sysml_core__assist", "PhysicalModel::crates__sysml_core__cache", "PhysicalModel::crates__sysml_core__check", "PhysicalModel::crates__sysml_core__dependencies", "PhysicalModel::crates__sysml_core__diagram", "PhysicalModel::crates__sysml_core__diagram__migrate", "PhysicalModel::crates__sysml_core__engine", "PhysicalModel::crates__sysml_core__kpar", "PhysicalModel::crates__sysml_core__lock", "PhysicalModel::crates__sysml_core__manifest", "PhysicalModel::crates__sysml_core__pipeline", "PhysicalModel::crates__sysml_core__project", "PhysicalModel::crates__sysml_core__resolver", "PhysicalModel::crates__sysml_core__snapshot", "PhysicalModel::crates__sysml_core__snapshot_codec", "PhysicalModel::crates__sysml_core__workspace", "StructureCore::DependencyResolver", "StructureCore::DiagramFileCodec", "StructureCore::DiagramMigrator", "StructureCore::IncrementalEngine", "StructureCore::LibrarySnapshot", "StructureCore::LockFileManager", "StructureCore::ManifestParser", "StructureCore::ParseCache", "StructureCore::ProjectScope", "StructureCore::WorkspaceIndex", "SysMLEditorComponents::EditorAssist", "SysMLEditorComponents::ModelChecker", "SysMLEditorComponents::ProjectArchive"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "diagrams/allocation/AllocationMcpAndAgents.sysmld"
+kind = "general"
+root = "PhysicalModel"
+elements = ["PhysicalModel::src_agent_channels", "PhysicalModel::src_agent_integration", "PhysicalModel::src_agent_paths", "PhysicalModel::src_mcp_bridge", "PhysicalModel::src_mcp_bridge_core", "PhysicalModel::src_mcp_bridge_main", "PhysicalModel::src_mcp_discovery", "PhysicalModel::src_mcp_server", "PhysicalModel::src_mcp_server_controller", "PhysicalModel::src_skills_bundle_generated", "PhysicalModel::src_skills_instructions", "StructureMcp::AgentIntegrationAdapter", "StructureMcp::BridgeProcess", "StructureMcp::BridgeRelay", "StructureMcp::ChannelPlanner", "StructureMcp::McpDiscoveryFile", "StructureMcp::McpHttpServer", "StructureMcp::McpServerController", "SysMLEditorComponents::AgentSkills"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "diagrams/allocation/AllocationParserGates.sysmld"
+kind = "general"
+root = "PhysicalModel"
+elements = ["PhysicalModel::tools_parser_reference_gate", "PhysicalModel::tools_parser_reference_reference", "StructureToolchain::RustParserGate"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "diagrams/allocation/AllocationRustCrates.sysmld"
+kind = "general"
+root = "PhysicalModel"
+elements = ["PhysicalModel::crates__sysml_cli", "PhysicalModel::crates__sysml_cli__args", "PhysicalModel::crates__sysml_cli__commands", "PhysicalModel::crates__sysml_cli__discovery", "PhysicalModel::crates__sysml_cli__envelope", "PhysicalModel::crates__sysml_cli__headless", "PhysicalModel::crates__sysml_cli__help", "PhysicalModel::crates__sysml_cli__verbs", "PhysicalModel::crates__sysml_ls", "PhysicalModel::crates__sysml_ls__hub", "PhysicalModel::crates__sysml_ls__plan", "PhysicalModel::crates__sysml_ls__socket", "PhysicalModel::crates__sysml_ls__winpipe", "StructureCli::ArgumentParser", "StructureCli::CommandDispatcher", "StructureCli::HeadlessModel", "StructureCli::HelpRenderer", "StructureCli::ServerDiscovery", "StructureCli::VerbComposer", "StructureLanguageServer::SocketListener", "StructureLanguageServer::WindowsPipeTransport", "SysMLEditorComponents::CliEnvelope", "SysMLEditorComponents::LspRouter", "SysMLEditorComponents::PlanService", "SysMLEditorComponents::WorkspaceHub"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "diagrams/allocation/AllocationRustPhysical.sysmld"
+kind = "general"
+root = "PhysicalModel"
+elements = ["PhysicalModel::crates__sysml_core__glob", "PhysicalModel::crates__sysml_physical", "PhysicalModel::crates__sysml_physical__alloc", "PhysicalModel::crates__sysml_physical__allocate", "PhysicalModel::crates__sysml_physical__check", "PhysicalModel::crates__sysml_physical__config", "PhysicalModel::crates__sysml_physical__extract", "PhysicalModel::crates__sysml_physical__extract__python", "PhysicalModel::crates__sysml_physical__extract__rust", "PhysicalModel::crates__sysml_physical__extract__typescript", "PhysicalModel::crates__sysml_physical__ids", "PhysicalModel::crates__sysml_physical__library", "PhysicalModel::crates__sysml_physical__model", "PhysicalModel::crates__sysml_physical__run", "PhysicalModel::crates__sysml_physical__tools", "StructurePhysical::AllocationEditor", "StructurePhysical::AllocationFileCodec", "StructurePhysical::ExtractorFramework", "StructurePhysical::GlobMatcher", "StructurePhysical::PhysicalConfigReader", "StructurePhysical::PhysicalIdAssigner", "StructurePhysical::PhysicalModelBuilder", "StructurePhysical::PhysicalToolHandlers", "StructurePhysical::PhysicalVerbRunner", "StructurePhysical::PythonExtractor", "StructurePhysical::RustExtractor", "StructurePhysical::TypeScriptExtractor", "SysMLEditorComponents::DriftChecker"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "diagrams/allocation/AllocationTsClientAndWorkspace.sysmld"
+kind = "general"
+root = "PhysicalModel"
+elements = ["PhysicalModel::src_client", "PhysicalModel::src_client_core_setting", "PhysicalModel::src_client_project_commands", "PhysicalModel::src_client_project_options", "PhysicalModel::src_client_restart_policy", "PhysicalModel::src_client_supervisor", "PhysicalModel::src_extension", "StructureExtensionHost::Activation", "StructureExtensionHost::CoreSelector", "StructureExtensionHost::ProjectSupport", "StructureExtensionHost::ServerSupervisor", "StructureExtensionHost::WorkspaceModel"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "diagrams/allocation/AllocationTsDiagramEditorHost_AgentAndStorage.sysmld"
+kind = "general"
+root = "PhysicalModel"
+elements = ["PhysicalModel::src_diagram_agent_guards", "PhysicalModel::src_diagram_agent_service", "PhysicalModel::src_diagram_describe", "PhysicalModel::src_diagram_read_settled", "PhysicalModel::src_diagram_write_file", "PhysicalModel::src_diagram_write_uri", "PhysicalModel::src_shared_diagram_format", "StructureExtensionHost::DiagramAgentService", "StructureExtensionHost::DiagramFileStore"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "diagrams/allocation/AllocationTsDiagramEditorHost_InputAndIndex.sysmld"
+kind = "general"
+root = "PhysicalModel"
+elements = ["PhysicalModel::src_diagram_crossing_store", "PhysicalModel::src_diagram_diagram_index", "PhysicalModel::src_diagram_gesture_drop", "PhysicalModel::src_diagram_intent_check", "PhysicalModel::src_diagram_protocol", "PhysicalModel::src_diagram_shown_in", "StructureExtensionHost::DiagramCustomEditor", "StructureExtensionHost::DiagramIndex"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "diagrams/allocation/AllocationTsDiagramEditorHost_Session.sysmld"
+kind = "general"
+root = "PhysicalModel"
+elements = ["PhysicalModel::src_diagram_commands", "PhysicalModel::src_diagram_diagram_editor", "PhysicalModel::src_diagram_nav_history", "PhysicalModel::src_diagram_open_phases", "PhysicalModel::src_diagram_selection_follow", "PhysicalModel::src_diagram_session", "StructureExtensionHost::DiagramCommandBinding", "StructureExtensionHost::DiagramCustomEditor"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "diagrams/allocation/AllocationTsDiagramModelHost.sysmld"
+kind = "general"
+root = "PhysicalModel"
+elements = ["PhysicalModel::src_diagnostics_diagram_publisher", "PhysicalModel::src_diagnostics_lint_plan", "PhysicalModel::src_diagram_allocation_lines", "PhysicalModel::src_diagram_authoring", "PhysicalModel::src_diagram_clipboard", "PhysicalModel::src_diagram_create", "PhysicalModel::src_diagram_edits", "PhysicalModel::src_diagram_lint", "PhysicalModel::src_diagram_naming", "PhysicalModel::src_diagram_new_diagram", "PhysicalModel::src_diagram_palette", "PhysicalModel::src_diagram_reconcile", "PhysicalModel::src_diagram_related", "PhysicalModel::src_diagram_relations", "PhysicalModel::src_diagram_resolve", "PhysicalModel::src_diagram_route_fit", "PhysicalModel::src_diagram_style", "PhysicalModel::src_diagram_style_commands", "PhysicalModel::src_diagram_view_model", "PhysicalModel::src_diagram_visibility", "PhysicalModel::src_diagram_visibility_commands", "StructureExtensionHost::DiagramAuthoring", "StructureExtensionHost::DiagramLintPublisher", "StructureExtensionHost::DiagramStyleEditor", "StructureExtensionHost::DiagramViewModelBuilder"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "diagrams/allocation/AllocationTsDiagramWebviewInteraction.sysmld"
+kind = "general"
+root = "PhysicalModel"
+elements = ["PhysicalModel::src_webview_diagram_align", "PhysicalModel::src_webview_diagram_arrange", "PhysicalModel::src_webview_diagram_connect", "PhysicalModel::src_webview_diagram_find", "PhysicalModel::src_webview_diagram_guides", "PhysicalModel::src_webview_diagram_inline_input", "PhysicalModel::src_webview_diagram_interaction", "PhysicalModel::src_webview_diagram_lasso", "PhysicalModel::src_webview_diagram_main", "PhysicalModel::src_webview_diagram_menu", "PhysicalModel::src_webview_diagram_scene", "PhysicalModel::src_webview_diagram_selection_layout", "PhysicalModel::src_webview_diagram_snap", "PhysicalModel::src_webview_diagram_tools", "PhysicalModel::src_webview_diagram_view_input", "StructureDiagramWebview::DiagramShell", "StructureDiagramWebview::GestureEngine", "StructureDiagramWebview::SelectionLayout"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "diagrams/allocation/AllocationTsDiagramWebviewRender.sysmld"
+kind = "general"
+root = "PhysicalModel"
+elements = ["PhysicalModel::src_webview_diagram_arial_measure", "PhysicalModel::src_webview_diagram_crossings", "PhysicalModel::src_webview_diagram_cull", "PhysicalModel::src_webview_diagram_export_map", "PhysicalModel::src_webview_diagram_geometry", "PhysicalModel::src_webview_diagram_labels", "PhysicalModel::src_webview_diagram_layout", "PhysicalModel::src_webview_diagram_legend", "PhysicalModel::src_webview_diagram_loops", "PhysicalModel::src_webview_diagram_metrics", "PhysicalModel::src_webview_diagram_renderer", "PhysicalModel::src_webview_diagram_route_edit", "PhysicalModel::src_webview_diagram_routing", "PhysicalModel::src_webview_diagram_sequence_layout", "PhysicalModel::src_webview_diagram_svg", "StructureDiagramWebview::EdgeRouter", "StructureDiagramWebview::ImageExporter", "StructureDiagramWebview::SequenceLayout", "StructureDiagramWebview::StructureLayout", "StructureDiagramWebview::SvgNotation"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "diagrams/allocation/AllocationTsDodafViews.sysmld"
+kind = "general"
+root = "PhysicalModel"
+elements = ["PhysicalModel::src_dodaf_allocation", "PhysicalModel::src_dodaf_checks", "PhysicalModel::src_dodaf_command_flow", "PhysicalModel::src_dodaf_commands", "PhysicalModel::src_dodaf_diagram_builds", "PhysicalModel::src_dodaf_document", "PhysicalModel::src_dodaf_generate", "PhysicalModel::src_dodaf_library", "PhysicalModel::src_dodaf_mapping", "PhysicalModel::src_dodaf_plan", "PhysicalModel::src_dodaf_render", "PhysicalModel::src_dodaf_structure", "PhysicalModel::src_dodaf_tables", "PhysicalModel::src_dodaf_tables_catalog", "PhysicalModel::src_dodaf_tables_common", "PhysicalModel::src_dodaf_tables_dictionary", "PhysicalModel::src_dodaf_tables_matrix", "PhysicalModel::src_dodaf_tables_trees", "PhysicalModel::src_dodaf_workspace_files", "StructureExtensionHost::DodafCommandFlow", "StructureExtensionHost::DodafDocumentWriter", "StructureExtensionHost::DodafLibrary", "StructureExtensionHost::DodafPlanner", "StructureExtensionHost::DodafTableBuilder"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "diagrams/allocation/AllocationTsModelService.sysmld"
+kind = "general"
+root = "PhysicalModel"
+elements = ["PhysicalModel::src_client_model_requests", "PhysicalModel::src_client_model_tree", "PhysicalModel::src_client_plan_requests", "PhysicalModel::src_client_reverse_requests", "PhysicalModel::src_client_server_index", "PhysicalModel::src_client_tool_routing", "PhysicalModel::src_model_service", "PhysicalModel::src_model_service_browser", "PhysicalModel::src_model_service_commands", "PhysicalModel::src_model_service_delete_file", "PhysicalModel::src_model_service_diagram_changes", "PhysicalModel::src_model_service_interactive", "PhysicalModel::src_model_service_kinds", "PhysicalModel::src_model_service_properties", "PhysicalModel::src_model_service_server_ops", "PhysicalModel::src_model_service_service", "PhysicalModel::src_model_service_support", "PhysicalModel::src_model_service_undo", "PhysicalModel::src_model_service_vscode_host", "StructureExtensionHost::EditApplier", "StructureExtensionHost::ModelInteraction", "StructureExtensionHost::ModelService", "StructureExtensionHost::PlanClient", "StructureExtensionHost::ReverseRequestHandler", "StructureExtensionHost::ServerModelClient", "StructureExtensionHost::ToolRouter"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "diagrams/allocation/AllocationTsRequirements.sysmld"
+kind = "general"
+root = "PhysicalModel"
+elements = ["PhysicalModel::src_requirements_commands", "PhysicalModel::src_requirements_configurations", "PhysicalModel::src_requirements_configurations_shape", "PhysicalModel::src_requirements_controller", "PhysicalModel::src_requirements_document_markdown", "PhysicalModel::src_requirements_document_model", "PhysicalModel::src_requirements_editor", "PhysicalModel::src_requirements_gaps", "PhysicalModel::src_requirements_intent_guard", "PhysicalModel::src_requirements_layout", "PhysicalModel::src_requirements_markdown", "PhysicalModel::src_requirements_matrix", "PhysicalModel::src_requirements_matrix_attributes", "PhysicalModel::src_requirements_matrix_shape", "PhysicalModel::src_requirements_protocol", "PhysicalModel::src_requirements_queries", "PhysicalModel::src_requirements_relations", "PhysicalModel::src_requirements_view_model", "PhysicalModel::src_webview_requirements_configurations_view", "PhysicalModel::src_webview_requirements_doc_menu", "PhysicalModel::src_webview_requirements_main", "PhysicalModel::src_webview_requirements_matrix_view", "StructureRequirementsWebview::ConfigurationsTable", "StructureRequirementsWebview::ConfigurationsView", "StructureRequirementsWebview::MatrixView", "StructureRequirementsWebview::RequirementsCommandSet", "StructureRequirementsWebview::RequirementsDocumentModel", "StructureRequirementsWebview::RequirementsDocumentView", "StructureRequirementsWebview::RequirementsEditorPanel", "StructureRequirementsWebview::VerificationMatrixBuilder"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "diagrams/allocation/AllocationTsTreeAndDiagnostics.sysmld"
+kind = "general"
+root = "PhysicalModel"
+elements = ["PhysicalModel::src_tree_create_relationship", "PhysicalModel::src_tree_drop", "PhysicalModel::src_tree_filters", "PhysicalModel::src_tree_library_commands", "PhysicalModel::src_tree_new_entry", "PhysicalModel::src_tree_new_entry_flow", "PhysicalModel::src_tree_options", "PhysicalModel::src_tree_related", "PhysicalModel::src_tree_rescan_scheduler", "PhysicalModel::src_tree_symbols", "PhysicalModel::src_tree_templates", "PhysicalModel::src_tree_tree_model", "PhysicalModel::src_tree_tree_provider", "StructureExtensionHost::NewEntryFlow", "StructureExtensionHost::RelationshipCreator", "StructureExtensionHost::TreeModel", "StructureExtensionHost::TreeProvider"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "diagrams/allocation/AllocationTsUiAndMarkdown.sysmld"
+kind = "general"
+root = "PhysicalModel"
+elements = ["PhysicalModel::src_agent_ui_driver", "PhysicalModel::src_command_events", "PhysicalModel::src_markdown_plugin", "PhysicalModel::src_markdown_preview", "PhysicalModel::src_markdown_resolve", "PhysicalModel::src_tree_properties_view", "PhysicalModel::src_tree_search_view", "PhysicalModel::src_ui_gestures", "PhysicalModel::src_webview_markdown_preview", "PhysicalModel::src_webview_properties_main", "PhysicalModel::src_webview_properties_render", "PhysicalModel::src_webview_search_main", "PhysicalModel::src_webview_shared_highlight", "StructureExtensionHost::GestureReplayer", "StructureExtensionHost::PropertiesPanelHost", "StructureExtensionHost::PropertiesWebview", "StructureExtensionHost::SearchBoxHost", "StructureExtensionHost::SearchWebview", "StructureExtensionHost::UiCommandRunner", "StructureExtensionHost::UserActionRecorder", "StructureMarkdownPreview::DiagramLinkResolver", "StructureMarkdownPreview::LinkDecorator", "StructureMarkdownPreview::PreviewHost", "SysMLEditorComponents::MarkdownWebview", "SysMLEditorComponents::WebviewHighlighter"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "diagrams/context/SysMLEditorSystemContext.sysmld"
+kind = "interconnection"
+root = "SysMLEditorSystemContext::SysMLEditorContext"
+elements = ["SysMLEditorSystemContext::SysMLEditorContext::aiAgent", "SysMLEditorSystemContext::SysMLEditorContext::ci", "SysMLEditorSystemContext::SysMLEditorContext::editor", "SysMLEditorSystemContext::SysMLEditorContext::github", "SysMLEditorSystemContext::SysMLEditorContext::maintainer", "SysMLEditorSystemContext::SysMLEditorContext::modeler", "SysMLEditorSystemContext::SysMLEditorContext::vscode", "SysMLEditorSystemContext::SysMLEditorContext::workspace"]
+
+[[diagram]]
+path = "diagrams/flows/AgentSessionFlow.sysmld"
+kind = "sequence"
+root = "FlowAgentSessionMcp::AgentSessionFlow"
+elements = ["FlowAgentSessionMcp::AgentSessionFlow::agent", "FlowAgentSessionMcp::AgentSessionFlow::bridge", "FlowAgentSessionMcp::AgentSessionFlow::checker", "FlowAgentSessionMcp::AgentSessionFlow::cli", "FlowAgentSessionMcp::AgentSessionFlow::discovery", "FlowAgentSessionMcp::AgentSessionFlow::engine", "FlowAgentSessionMcp::AgentSessionFlow::envelope", "FlowAgentSessionMcp::AgentSessionFlow::files", "FlowAgentSessionMcp::AgentSessionFlow::frontEnd", "FlowAgentSessionMcp::AgentSessionFlow::host", "FlowAgentSessionMcp::AgentSessionFlow::hub", "FlowAgentSessionMcp::AgentSessionFlow::inspect", "FlowAgentSessionMcp::AgentSessionFlow::mcpCommand", "FlowAgentSessionMcp::AgentSessionFlow::modelHost", "FlowAgentSessionMcp::AgentSessionFlow::planner", "FlowAgentSessionMcp::AgentSessionFlow::reverseHandler", "FlowAgentSessionMcp::AgentSessionFlow::router", "FlowAgentSessionMcp::AgentSessionFlow::server", "FlowAgentSessionMcp::AgentSessionFlow::tools", "FlowAgentSessionMcp::AgentSessionFlow::uiDriver"]
+
+[[diagram]]
+path = "diagrams/flows/AgentSessionFlowActivity.sysmld"
+kind = "actionFlow"
+root = "FlowAgentSessionMcp::AgentSessionFlow::bridge::stepBridgeContext"
+elements = ["FlowAgentSessionMcp::AgentSessionFlow::bridge::stepBridgeRename", "FlowAgentSessionMcp::AgentSessionFlow::bridge::stepBridgeTree", "FlowAgentSessionMcp::AgentSessionFlow::checker::stepCheckModel", "FlowAgentSessionMcp::AgentSessionFlow::discovery::stepDiscover", "FlowAgentSessionMcp::AgentSessionFlow::engine::stepReloadFromDisk", "FlowAgentSessionMcp::AgentSessionFlow::envelope::stepWrite", "FlowAgentSessionMcp::AgentSessionFlow::frontEnd::stepRun", "FlowAgentSessionMcp::AgentSessionFlow::host::stepForwardRename", "FlowAgentSessionMcp::AgentSessionFlow::host::stepForwardTree", "FlowAgentSessionMcp::AgentSessionFlow::hub::stepServeSocket", "FlowAgentSessionMcp::AgentSessionFlow::inspect::stepCheck", "FlowAgentSessionMcp::AgentSessionFlow::mcpCommand::stepServeStdio", "FlowAgentSessionMcp::AgentSessionFlow::modelHost::stepApply", "FlowAgentSessionMcp::AgentSessionFlow::modelHost::stepApplyReverse", "FlowAgentSessionMcp::AgentSessionFlow::planner::stepPlan", "FlowAgentSessionMcp::AgentSessionFlow::reverseHandler::stepApplyPlanRequest", "FlowAgentSessionMcp::AgentSessionFlow::router::stepRouteRename", "FlowAgentSessionMcp::AgentSessionFlow::router::stepRouteTree", "FlowAgentSessionMcp::AgentSessionFlow::server::stepServeContext", "FlowAgentSessionMcp::AgentSessionFlow::server::stepServeRename", "FlowAgentSessionMcp::AgentSessionFlow::server::stepServeTree", "FlowAgentSessionMcp::AgentSessionFlow::tools::stepRename", "FlowAgentSessionMcp::AgentSessionFlow::tools::stepTree", "FlowAgentSessionMcp::AgentSessionFlow::uiDriver::stepContext"]
+
+[[diagram]]
+path = "diagrams/flows/AuthorRequirementsFlow.sysmld"
+kind = "sequence"
+root = "FlowRequirementsAuthoring::AuthorRequirementsFlow"
+elements = ["FlowRequirementsAuthoring::AuthorRequirementsFlow::files", "FlowRequirementsAuthoring::AuthorRequirementsFlow::host", "FlowRequirementsAuthoring::AuthorRequirementsFlow::modelHost", "FlowRequirementsAuthoring::AuthorRequirementsFlow::person", "FlowRequirementsAuthoring::AuthorRequirementsFlow::planner", "FlowRequirementsAuthoring::AuthorRequirementsFlow::reqHost", "FlowRequirementsAuthoring::AuthorRequirementsFlow::reqView", "FlowRequirementsAuthoring::AuthorRequirementsFlow::router", "FlowRequirementsAuthoring::AuthorRequirementsFlow::vscode"]
+
+[[diagram]]
+path = "diagrams/flows/AuthorRequirementsFlowActivity.sysmld"
+kind = "actionFlow"
+root = "FlowRequirementsAuthoring::AuthorRequirementsFlow::reqHost::stepOpen"
+elements = ["FlowRequirementsAuthoring::AuthorRequirementsFlow::host::stepForward", "FlowRequirementsAuthoring::AuthorRequirementsFlow::host::stepTraceForward", "FlowRequirementsAuthoring::AuthorRequirementsFlow::modelHost::stepApply", "FlowRequirementsAuthoring::AuthorRequirementsFlow::modelHost::stepTraceApply", "FlowRequirementsAuthoring::AuthorRequirementsFlow::planner::stepPlan", "FlowRequirementsAuthoring::AuthorRequirementsFlow::planner::stepTracePlan", "FlowRequirementsAuthoring::AuthorRequirementsFlow::reqHost::stepDocument", "FlowRequirementsAuthoring::AuthorRequirementsFlow::reqHost::stepExportMatrix", "FlowRequirementsAuthoring::AuthorRequirementsFlow::reqHost::stepHandle", "FlowRequirementsAuthoring::AuthorRequirementsFlow::reqHost::stepMatrix", "FlowRequirementsAuthoring::AuthorRequirementsFlow::reqHost::stepRebuild", "FlowRequirementsAuthoring::AuthorRequirementsFlow::reqHost::stepTraceHandle", "FlowRequirementsAuthoring::AuthorRequirementsFlow::reqView::stepExportClick", "FlowRequirementsAuthoring::AuthorRequirementsFlow::reqView::stepMatrixTab", "FlowRequirementsAuthoring::AuthorRequirementsFlow::reqView::stepPalette", "FlowRequirementsAuthoring::AuthorRequirementsFlow::reqView::stepShow", "FlowRequirementsAuthoring::AuthorRequirementsFlow::reqView::stepTrace", "FlowRequirementsAuthoring::AuthorRequirementsFlow::router::stepRoute", "FlowRequirementsAuthoring::AuthorRequirementsFlow::router::stepTraceRoute"]
+
+[[diagram]]
+path = "diagrams/flows/BrowseModelTreeFlow.sysmld"
+kind = "sequence"
+root = "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow"
+elements = ["FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::backend", "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::engine", "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::files", "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::host", "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::ids", "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::manifest", "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::person", "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::properties", "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::resolver", "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::router", "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::search", "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::syntax", "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::transport", "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::tree", "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::vscode"]
+
+[[diagram]]
+path = "diagrams/flows/BrowseModelTreeFlowActivity.sysmld"
+kind = "actionFlow"
+root = "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::host::stepActivate"
+elements = ["FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::backend::stepWriteRecord", "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::engine::stepHold", "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::host::stepFetch", "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::host::stepSelectCore", "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::host::stepSupervise", "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::ids::stepReconcile", "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::manifest::stepLoadProject", "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::properties::stepShowProperties", "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::resolver::stepIndex", "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::resolver::stepValidate", "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::router::stepRoute", "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::search::stepSearch", "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::syntax::stepParse", "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::transport::stepPublish", "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::tree::stepBrowse", "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::tree::stepChangeView", "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::tree::stepFilter", "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::tree::stepOpenSource"]
+
+[[diagram]]
+path = "diagrams/flows/CheckInCiFlow.sysmld"
+kind = "sequence"
+root = "FlowHeadlessCheckCi::CheckInCiFlow"
+elements = ["FlowHeadlessCheckCi::CheckInCiFlow::backend", "FlowHeadlessCheckCi::CheckInCiFlow::checker", "FlowHeadlessCheckCi::CheckInCiFlow::cli", "FlowHeadlessCheckCi::CheckInCiFlow::envelope", "FlowHeadlessCheckCi::CheckInCiFlow::files", "FlowHeadlessCheckCi::CheckInCiFlow::frontEnd", "FlowHeadlessCheckCi::CheckInCiFlow::ids", "FlowHeadlessCheckCi::CheckInCiFlow::inspect", "FlowHeadlessCheckCi::CheckInCiFlow::manifest", "FlowHeadlessCheckCi::CheckInCiFlow::pipeline", "FlowHeadlessCheckCi::CheckInCiFlow::workflow"]
+
+[[diagram]]
+path = "diagrams/flows/CheckInCiFlowActivity.sysmld"
+kind = "actionFlow"
+root = "FlowHeadlessCheckCi::CheckInCiFlow::workflow::stepRunChecks"
+elements = ["FlowHeadlessCheckCi::CheckInCiFlow::backend::stepSelect", "FlowHeadlessCheckCi::CheckInCiFlow::checker::stepCheckModel", "FlowHeadlessCheckCi::CheckInCiFlow::envelope::stepWrite", "FlowHeadlessCheckCi::CheckInCiFlow::frontEnd::stepRun", "FlowHeadlessCheckCi::CheckInCiFlow::ids::stepReconcile", "FlowHeadlessCheckCi::CheckInCiFlow::inspect::stepCheck", "FlowHeadlessCheckCi::CheckInCiFlow::manifest::stepLoadProject"]
+
+[[diagram]]
+path = "diagrams/flows/CreateAndEditDiagramFlow.sysmld"
+kind = "sequence"
+root = "FlowCreateEditDiagram::CreateAndEditDiagramFlow"
+elements = ["FlowCreateEditDiagram::CreateAndEditDiagramFlow::'interaction'", "FlowCreateEditDiagram::CreateAndEditDiagramFlow::diagramHost", "FlowCreateEditDiagram::CreateAndEditDiagramFlow::diagramWebview", "FlowCreateEditDiagram::CreateAndEditDiagramFlow::files", "FlowCreateEditDiagram::CreateAndEditDiagramFlow::layout", "FlowCreateEditDiagram::CreateAndEditDiagramFlow::person", "FlowCreateEditDiagram::CreateAndEditDiagramFlow::renderer", "FlowCreateEditDiagram::CreateAndEditDiagramFlow::store", "FlowCreateEditDiagram::CreateAndEditDiagramFlow::vscode"]
+
+[[diagram]]
+path = "diagrams/flows/CreateAndEditDiagramFlowActivity.sysmld"
+kind = "actionFlow"
+root = "FlowCreateEditDiagram::CreateAndEditDiagramFlow::diagramHost::stepNew"
+elements = ["FlowCreateEditDiagram::CreateAndEditDiagramFlow::'interaction'::stepGesture", "FlowCreateEditDiagram::CreateAndEditDiagramFlow::diagramHost::stepAdd", "FlowCreateEditDiagram::CreateAndEditDiagramFlow::diagramHost::stepAutoLayoutCommand", "FlowCreateEditDiagram::CreateAndEditDiagramFlow::diagramHost::stepAutoLayoutStored", "FlowCreateEditDiagram::CreateAndEditDiagramFlow::diagramHost::stepOpen", "FlowCreateEditDiagram::CreateAndEditDiagramFlow::diagramHost::stepRouteEdit", "FlowCreateEditDiagram::CreateAndEditDiagramFlow::diagramHost::stepSave", "FlowCreateEditDiagram::CreateAndEditDiagramFlow::diagramHost::stepStyle", "FlowCreateEditDiagram::CreateAndEditDiagramFlow::layout::stepAutoLayout", "FlowCreateEditDiagram::CreateAndEditDiagramFlow::layout::stepLayout", "FlowCreateEditDiagram::CreateAndEditDiagramFlow::renderer::stepDraw", "FlowCreateEditDiagram::CreateAndEditDiagramFlow::store::stepStore"]
+
+[[diagram]]
+path = "diagrams/flows/DescribeWithDodafFlow.sysmld"
+kind = "sequence"
+root = "FlowDodaf::DescribeWithDodafFlow"
+elements = ["FlowDodaf::DescribeWithDodafFlow::files", "FlowDodaf::DescribeWithDodafFlow::generator", "FlowDodaf::DescribeWithDodafFlow::person", "FlowDodaf::DescribeWithDodafFlow::resolver", "FlowDodaf::DescribeWithDodafFlow::serializer", "FlowDodaf::DescribeWithDodafFlow::vscode"]
+
+[[diagram]]
+path = "diagrams/flows/DescribeWithDodafFlowActivity.sysmld"
+kind = "actionFlow"
+root = "FlowDodaf::DescribeWithDodafFlow::generator::stepAddLibrary"
+elements = ["FlowDodaf::DescribeWithDodafFlow::generator::stepCopyLibrary", "FlowDodaf::DescribeWithDodafFlow::generator::stepGenerate", "FlowDodaf::DescribeWithDodafFlow::generator::stepGenerateCommand", "FlowDodaf::DescribeWithDodafFlow::generator::stepGenerateTool", "FlowDodaf::DescribeWithDodafFlow::generator::stepPlan", "FlowDodaf::DescribeWithDodafFlow::resolver::stepValidateTags", "FlowDodaf::DescribeWithDodafFlow::serializer::stepWriteDiagrams"]
+
+[[diagram]]
+path = "diagrams/flows/DrawBehaviorFlow.sysmld"
+kind = "sequence"
+root = "FlowBehaviorDiagrams::DrawBehaviorFlow"
+elements = ["FlowBehaviorDiagrams::DrawBehaviorFlow::'interaction'", "FlowBehaviorDiagrams::DrawBehaviorFlow::diagramHost", "FlowBehaviorDiagrams::DrawBehaviorFlow::diagramWebview", "FlowBehaviorDiagrams::DrawBehaviorFlow::files", "FlowBehaviorDiagrams::DrawBehaviorFlow::host", "FlowBehaviorDiagrams::DrawBehaviorFlow::layout", "FlowBehaviorDiagrams::DrawBehaviorFlow::modelHost", "FlowBehaviorDiagrams::DrawBehaviorFlow::person", "FlowBehaviorDiagrams::DrawBehaviorFlow::planService", "FlowBehaviorDiagrams::DrawBehaviorFlow::planner", "FlowBehaviorDiagrams::DrawBehaviorFlow::renderer", "FlowBehaviorDiagrams::DrawBehaviorFlow::router", "FlowBehaviorDiagrams::DrawBehaviorFlow::vscode"]
+
+[[diagram]]
+path = "diagrams/flows/DrawBehaviorFlowActivity.sysmld"
+kind = "actionFlow"
+root = "FlowBehaviorDiagrams::DrawBehaviorFlow::diagramHost::stepNew"
+elements = ["FlowBehaviorDiagrams::DrawBehaviorFlow::'interaction'::stepGesture", "FlowBehaviorDiagrams::DrawBehaviorFlow::diagramHost::stepIntent", "FlowBehaviorDiagrams::DrawBehaviorFlow::diagramHost::stepOpen", "FlowBehaviorDiagrams::DrawBehaviorFlow::diagramHost::stepRefresh", "FlowBehaviorDiagrams::DrawBehaviorFlow::host::stepForward", "FlowBehaviorDiagrams::DrawBehaviorFlow::host::stepMirror", "FlowBehaviorDiagrams::DrawBehaviorFlow::layout::stepLayout", "FlowBehaviorDiagrams::DrawBehaviorFlow::layout::stepRelayout", "FlowBehaviorDiagrams::DrawBehaviorFlow::modelHost::stepApply", "FlowBehaviorDiagrams::DrawBehaviorFlow::planService::stepServePlans", "FlowBehaviorDiagrams::DrawBehaviorFlow::planner::stepPlanBehavior", "FlowBehaviorDiagrams::DrawBehaviorFlow::renderer::stepDraw", "FlowBehaviorDiagrams::DrawBehaviorFlow::renderer::stepRedraw", "FlowBehaviorDiagrams::DrawBehaviorFlow::router::stepRoute"]
+
+[[diagram]]
+path = "diagrams/flows/DriveEditorUiFlow.sysmld"
+kind = "sequence"
+root = "FlowAgentUiTutor::DriveEditorUiFlow"
+elements = ["FlowAgentUiTutor::DriveEditorUiFlow::'interaction'", "FlowAgentUiTutor::DriveEditorUiFlow::agent", "FlowAgentUiTutor::DriveEditorUiFlow::bridge", "FlowAgentUiTutor::DriveEditorUiFlow::highlighter", "FlowAgentUiTutor::DriveEditorUiFlow::person", "FlowAgentUiTutor::DriveEditorUiFlow::renderer", "FlowAgentUiTutor::DriveEditorUiFlow::server", "FlowAgentUiTutor::DriveEditorUiFlow::uiDriver", "FlowAgentUiTutor::DriveEditorUiFlow::vscode"]
+
+[[diagram]]
+path = "diagrams/flows/DriveEditorUiFlowActivity.sysmld"
+kind = "actionFlow"
+root = "FlowAgentUiTutor::DriveEditorUiFlow::bridge::stepBridge"
+elements = ["FlowAgentUiTutor::DriveEditorUiFlow::'interaction'::stepGesture", "FlowAgentUiTutor::DriveEditorUiFlow::highlighter::stepHighlight", "FlowAgentUiTutor::DriveEditorUiFlow::renderer::stepExportImage", "FlowAgentUiTutor::DriveEditorUiFlow::server::stepServe", "FlowAgentUiTutor::DriveEditorUiFlow::uiDriver::stepCommand", "FlowAgentUiTutor::DriveEditorUiFlow::uiDriver::stepGestureTool", "FlowAgentUiTutor::DriveEditorUiFlow::uiDriver::stepHighlightTool", "FlowAgentUiTutor::DriveEditorUiFlow::uiDriver::stepScreenshot", "FlowAgentUiTutor::DriveEditorUiFlow::uiDriver::stepWait"]
+
+[[diagram]]
+path = "diagrams/flows/EditModelFromDiagramFlow.sysmld"
+kind = "sequence"
+root = "FlowEditModelFromDiagram::EditModelFromDiagramFlow"
+elements = ["FlowEditModelFromDiagram::EditModelFromDiagramFlow::'interaction'", "FlowEditModelFromDiagram::EditModelFromDiagramFlow::diagramHost", "FlowEditModelFromDiagram::EditModelFromDiagramFlow::diagramWebview", "FlowEditModelFromDiagram::EditModelFromDiagramFlow::engine", "FlowEditModelFromDiagram::EditModelFromDiagramFlow::files", "FlowEditModelFromDiagram::EditModelFromDiagramFlow::host", "FlowEditModelFromDiagram::EditModelFromDiagramFlow::layout", "FlowEditModelFromDiagram::EditModelFromDiagramFlow::mirror", "FlowEditModelFromDiagram::EditModelFromDiagramFlow::modelHost", "FlowEditModelFromDiagram::EditModelFromDiagramFlow::modelService", "FlowEditModelFromDiagram::EditModelFromDiagramFlow::person", "FlowEditModelFromDiagram::EditModelFromDiagramFlow::planService", "FlowEditModelFromDiagram::EditModelFromDiagramFlow::planner", "FlowEditModelFromDiagram::EditModelFromDiagramFlow::renderer", "FlowEditModelFromDiagram::EditModelFromDiagramFlow::resolver", "FlowEditModelFromDiagram::EditModelFromDiagramFlow::router", "FlowEditModelFromDiagram::EditModelFromDiagramFlow::vscode"]
+
+[[diagram]]
+path = "diagrams/flows/EditModelFromDiagramFlowActivity.sysmld"
+kind = "actionFlow"
+root = "FlowEditModelFromDiagram::EditModelFromDiagramFlow::'interaction'::stepGesture"
+elements = ["FlowEditModelFromDiagram::EditModelFromDiagramFlow::diagramHost::stepIntent", "FlowEditModelFromDiagram::EditModelFromDiagramFlow::diagramHost::stepPlace", "FlowEditModelFromDiagram::EditModelFromDiagramFlow::diagramHost::stepRefresh", "FlowEditModelFromDiagram::EditModelFromDiagramFlow::engine::stepReload", "FlowEditModelFromDiagram::EditModelFromDiagramFlow::host::stepForward", "FlowEditModelFromDiagram::EditModelFromDiagramFlow::layout::stepLayout", "FlowEditModelFromDiagram::EditModelFromDiagramFlow::mirror::stepMirror", "FlowEditModelFromDiagram::EditModelFromDiagramFlow::modelHost::stepApply", "FlowEditModelFromDiagram::EditModelFromDiagramFlow::modelService::stepRun", "FlowEditModelFromDiagram::EditModelFromDiagramFlow::planService::stepServePlans", "FlowEditModelFromDiagram::EditModelFromDiagramFlow::planner::stepPlan", "FlowEditModelFromDiagram::EditModelFromDiagramFlow::renderer::stepDraw", "FlowEditModelFromDiagram::EditModelFromDiagramFlow::resolver::stepValidate", "FlowEditModelFromDiagram::EditModelFromDiagramFlow::router::stepAnnounce", "FlowEditModelFromDiagram::EditModelFromDiagramFlow::router::stepPublish", "FlowEditModelFromDiagram::EditModelFromDiagramFlow::router::stepRoutePlan", "FlowEditModelFromDiagram::EditModelFromDiagramFlow::router::stepSync"]
+
+[[diagram]]
+path = "diagrams/flows/EditTextFlow.sysmld"
+kind = "sequence"
+root = "FlowEditTextLive::EditTextFlow"
+elements = ["FlowEditTextLive::EditTextFlow::assist", "FlowEditTextLive::EditTextFlow::engine", "FlowEditTextLive::EditTextFlow::host", "FlowEditTextLive::EditTextFlow::navigator", "FlowEditTextLive::EditTextFlow::person", "FlowEditTextLive::EditTextFlow::resolver", "FlowEditTextLive::EditTextFlow::router", "FlowEditTextLive::EditTextFlow::syntax", "FlowEditTextLive::EditTextFlow::vscode"]
+
+[[diagram]]
+path = "diagrams/flows/EditTextFlowActivity.sysmld"
+kind = "actionFlow"
+root = "FlowEditTextLive::EditTextFlow::router::stepSync"
+elements = ["FlowEditTextLive::EditTextFlow::assist::stepAssist", "FlowEditTextLive::EditTextFlow::engine::stepReparse", "FlowEditTextLive::EditTextFlow::navigator::stepRename", "FlowEditTextLive::EditTextFlow::resolver::stepIndex", "FlowEditTextLive::EditTextFlow::resolver::stepValidate", "FlowEditTextLive::EditTextFlow::router::stepPublish", "FlowEditTextLive::EditTextFlow::router::stepRoute", "FlowEditTextLive::EditTextFlow::syntax::stepParse"]
+
+[[diagram]]
+path = "diagrams/flows/ManageProjectFlow.sysmld"
+kind = "sequence"
+root = "FlowProjectManifest::ManageProjectFlow"
+elements = ["FlowProjectManifest::ManageProjectFlow::archive", "FlowProjectManifest::ManageProjectFlow::cli", "FlowProjectManifest::ManageProjectFlow::envelope", "FlowProjectManifest::ManageProjectFlow::files", "FlowProjectManifest::ManageProjectFlow::frontEnd", "FlowProjectManifest::ManageProjectFlow::host", "FlowProjectManifest::ManageProjectFlow::manifest", "FlowProjectManifest::ManageProjectFlow::person", "FlowProjectManifest::ManageProjectFlow::project"]
+
+[[diagram]]
+path = "diagrams/flows/ManageProjectFlowActivity.sysmld"
+kind = "actionFlow"
+root = "FlowProjectManifest::ManageProjectFlow::host::stepInitCommand"
+elements = ["FlowProjectManifest::ManageProjectFlow::archive::stepExportArchive", "FlowProjectManifest::ManageProjectFlow::archive::stepImportArchive", "FlowProjectManifest::ManageProjectFlow::envelope::stepWrite", "FlowProjectManifest::ManageProjectFlow::frontEnd::stepRun", "FlowProjectManifest::ManageProjectFlow::manifest::stepInitProject", "FlowProjectManifest::ManageProjectFlow::manifest::stepResolveAdd", "FlowProjectManifest::ManageProjectFlow::manifest::stepResolveLock", "FlowProjectManifest::ManageProjectFlow::manifest::stepResolveSync", "FlowProjectManifest::ManageProjectFlow::project::stepAdd", "FlowProjectManifest::ManageProjectFlow::project::stepExport", "FlowProjectManifest::ManageProjectFlow::project::stepImport", "FlowProjectManifest::ManageProjectFlow::project::stepInit", "FlowProjectManifest::ManageProjectFlow::project::stepLock", "FlowProjectManifest::ManageProjectFlow::project::stepSync"]
+
+[[diagram]]
+path = "diagrams/flows/PreviewDiagramInMarkdownFlow.sysmld"
+kind = "sequence"
+root = "FlowMarkdownPreview::PreviewDiagramInMarkdownFlow"
+elements = ["FlowMarkdownPreview::PreviewDiagramInMarkdownFlow::files", "FlowMarkdownPreview::PreviewDiagramInMarkdownFlow::layout", "FlowMarkdownPreview::PreviewDiagramInMarkdownFlow::linkResolver", "FlowMarkdownPreview::PreviewDiagramInMarkdownFlow::person", "FlowMarkdownPreview::PreviewDiagramInMarkdownFlow::plugin", "FlowMarkdownPreview::PreviewDiagramInMarkdownFlow::renderer", "FlowMarkdownPreview::PreviewDiagramInMarkdownFlow::vscode", "FlowMarkdownPreview::PreviewDiagramInMarkdownFlow::webview"]
+
+[[diagram]]
+path = "diagrams/flows/PreviewDiagramInMarkdownFlowActivity.sysmld"
+kind = "actionFlow"
+root = "FlowMarkdownPreview::PreviewDiagramInMarkdownFlow::plugin::stepPreview"
+elements = ["FlowMarkdownPreview::PreviewDiagramInMarkdownFlow::layout::stepLayout", "FlowMarkdownPreview::PreviewDiagramInMarkdownFlow::linkResolver::stepResolve", "FlowMarkdownPreview::PreviewDiagramInMarkdownFlow::plugin::stepDecorate", "FlowMarkdownPreview::PreviewDiagramInMarkdownFlow::plugin::stepRefresh", "FlowMarkdownPreview::PreviewDiagramInMarkdownFlow::renderer::stepDraw", "FlowMarkdownPreview::PreviewDiagramInMarkdownFlow::webview::stepDrawPreview"]
+
+[[diagram]]
+path = "diagrams/flows/ReleaseVersionFlow.sysmld"
+kind = "sequence"
+root = "FlowRelease::ReleaseVersionFlow"
+elements = ["FlowRelease::ReleaseVersionFlow::bundler", "FlowRelease::ReleaseVersionFlow::checks", "FlowRelease::ReleaseVersionFlow::gallery", "FlowRelease::ReleaseVersionFlow::github", "FlowRelease::ReleaseVersionFlow::person", "FlowRelease::ReleaseVersionFlow::release", "SysMLEditorSystemContext::GitHub::pages", "SysMLEditorSystemContext::GitHub::releases"]
+
+[[diagram]]
+path = "diagrams/flows/ReleaseVersionFlowActivity.sysmld"
+kind = "actionFlow"
+root = "FlowRelease::ReleaseVersionFlow::checks::stepChecks"
+elements = ["FlowRelease::ReleaseVersionFlow::bundler::stepBundle", "FlowRelease::ReleaseVersionFlow::gallery::stepGallery", "FlowRelease::ReleaseVersionFlow::release::stepPublish"]
+
+[[diagram]]
+path = "diagrams/flows/StartEditorFlow.sysmld"
+kind = "sequence"
+root = "FlowActivationCoreSelection::StartEditorFlow"
+elements = ["FlowActivationCoreSelection::StartEditorFlow::backend", "FlowActivationCoreSelection::StartEditorFlow::channels", "FlowActivationCoreSelection::StartEditorFlow::files", "FlowActivationCoreSelection::StartEditorFlow::host", "FlowActivationCoreSelection::StartEditorFlow::languageServer", "FlowActivationCoreSelection::StartEditorFlow::server", "FlowActivationCoreSelection::StartEditorFlow::transport", "FlowActivationCoreSelection::StartEditorFlow::vscode"]
+
+[[diagram]]
+path = "diagrams/flows/StartEditorFlowActivity.sysmld"
+kind = "actionFlow"
+root = "FlowActivationCoreSelection::StartEditorFlow::host::stepActivate"
+elements = ["FlowActivationCoreSelection::StartEditorFlow::backend::stepWriteRecord", "FlowActivationCoreSelection::StartEditorFlow::channels::stepPlan", "FlowActivationCoreSelection::StartEditorFlow::channels::stepRegister", "FlowActivationCoreSelection::StartEditorFlow::host::stepCheckVersion", "FlowActivationCoreSelection::StartEditorFlow::host::stepSelectCore", "FlowActivationCoreSelection::StartEditorFlow::host::stepSupervise", "FlowActivationCoreSelection::StartEditorFlow::server::stepPublishDiscovery", "FlowActivationCoreSelection::StartEditorFlow::server::stepStartMcp", "FlowActivationCoreSelection::StartEditorFlow::transport::stepPublishServer"]
+
+[[diagram]]
+path = "diagrams/flows/TraceCodeToLogicalModelFlow.sysmld"
+kind = "sequence"
+root = "FlowLogicalPhysical::TraceCodeToLogicalModelFlow"
+elements = ["FlowLogicalPhysical::TraceCodeToLogicalModelFlow::allocator", "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::cli", "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::drift", "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::envelope", "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::extractor", "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::files", "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::frontEnd", "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::ids", "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::person", "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::physical", "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::physicalModeler", "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::pipeline", "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::runner", "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::syntax", "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::workflow"]
+
+[[diagram]]
+path = "diagrams/flows/TraceCodeToLogicalModelFlowActivity.sysmld"
+kind = "actionFlow"
+root = "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::frontEnd::stepRun"
+elements = ["FlowLogicalPhysical::TraceCodeToLogicalModelFlow::allocator::stepAllocate", "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::drift::stepCheck", "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::envelope::stepWrite", "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::extractor::stepCiExtract", "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::extractor::stepExtract", "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::frontEnd::stepRunCi", "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::ids::stepReconcile", "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::physical::stepAllocateCmd", "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::physical::stepCheckCmd", "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::physical::stepCiExtractCmd", "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::physical::stepExportCmd", "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::runner::stepRunAllocate", "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::runner::stepRunCheck", "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::runner::stepRunCiExtract", "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::runner::stepRunExtract", "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::syntax::stepParse", "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::workflow::stepRunChecks"]
+
+[[diagram]]
+path = "diagrams/interfaces/CliSurface.sysmld"
+kind = "general"
+root = "SysMLEditorCli"
+elements = ["SysMLEditorCli", "SysMLEditorCli::EditCommands", "SysMLEditorCli::InspectCommands", "SysMLEditorCli::PhysicalCommands", "SysMLEditorCli::ProjectCommands", "SysMLEditorCli::ServerCommands"]
+
+[[diagram]]
+path = "diagrams/interfaces/LspCustomMethods.sysmld"
+kind = "general"
+root = "SysMLEditorLsp"
+elements = ["SysMLEditorLsp", "SysMLEditorLsp::'model/changed'", "SysMLEditorLsp::'model/diagram'", "SysMLEditorLsp::'model/documents'", "SysMLEditorLsp::'model/element'", "SysMLEditorLsp::'model/plan'", "SysMLEditorLsp::'model/preview'", "SysMLEditorLsp::'model/tree'", "SysMLEditorLsp::'model/validate'", "SysMLEditorLsp::'sysml/applyOps'", "SysMLEditorLsp::'sysml/applyPlan'", "SysMLEditorLsp::'sysml/projects'", "SysMLEditorLsp::'sysml/tool'", "SysMLEditorLsp::'sysml/trust'", "SysMLEditorLsp::'sysml/uiTool'"]
+
+[[diagram]]
+path = "diagrams/interfaces/LspStandardMethods.sysmld"
+kind = "general"
+root = "SysMLEditorLsp"
+elements = ["SysMLEditorLsp", "SysMLEditorLsp::'client/registerCapability'", "SysMLEditorLsp::'exit'", "SysMLEditorLsp::'textDocument/completion'", "SysMLEditorLsp::'textDocument/definition'", "SysMLEditorLsp::'textDocument/didChange'", "SysMLEditorLsp::'textDocument/didClose'", "SysMLEditorLsp::'textDocument/didOpen'", "SysMLEditorLsp::'textDocument/didSave'", "SysMLEditorLsp::'textDocument/documentSymbol'", "SysMLEditorLsp::'textDocument/hover'", "SysMLEditorLsp::'textDocument/prepareRename'", "SysMLEditorLsp::'textDocument/publishDiagnostics'", "SysMLEditorLsp::'textDocument/references'", "SysMLEditorLsp::'textDocument/rename'", "SysMLEditorLsp::'workspace/didChangeWatchedFiles'", "SysMLEditorLsp::'workspace/symbol'", "SysMLEditorLsp::initialize", "SysMLEditorLsp::initialized", "SysMLEditorLsp::shutdown"]
+
+[[diagram]]
+path = "diagrams/interfaces/McpTools.sysmld"
+kind = "general"
+root = "SysMLEditorMcp"
+elements = ["StructureCore::DiagramToolHandlers", "StructureCore::DodafToolHandlers", "StructureCore::EditToolHandlers", "StructureCore::ReadToolHandlers", "StructureCore::RequirementsToolHandlers", "StructureCore::ToolDispatcher", "StructurePhysical::PhysicalToolHandlers", "SysMLEditorMcp"]
+
+[[diagram]]
+path = "diagrams/interfaces/VsCodeCommandsDiagram.sysmld"
+kind = "general"
+root = "SysMLEditorVsCode"
+elements = ["StructureExtensionHost::DiagramCommandBinding", "SysMLEditorVsCode"]
+
+[[diagram]]
+path = "diagrams/interfaces/VsCodeCommandsTreeAndProject.sysmld"
+kind = "general"
+root = "SysMLEditorVsCode"
+elements = ["StructureExtensionHost::Activation", "StructureExtensionHost::DodafCommandFlow", "StructureExtensionHost::DodafLibrary", "StructureExtensionHost::ModelInteraction", "StructureExtensionHost::NewEntryFlow", "StructureExtensionHost::ProjectSupport", "StructureExtensionHost::TreeProvider", "StructureRequirementsWebview::RequirementsCommandSet", "SysMLEditorVsCode"]
+
+[[diagram]]
+path = "diagrams/interfaces/VsCodeSettings.sysmld"
+kind = "general"
+root = "SysMLEditorVsCode"
+elements = ["SysMLEditorVsCode", "SysMLEditorVsCode::SysMLSettings"]
+
+[[diagram]]
+path = "diagrams/requirements/AgentAcceptanceRequirements.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements::AgentAcceptance::agentAcceptanceCapability"
+elements = ["SysMLEditorRequirements::AgentAcceptance::agentAcceptanceCapability", "SysMLEditorRequirements::AgentAcceptance::agentAcceptanceCapability::acceptanceCaseIssue", "SysMLEditorRequirements::AgentAcceptance::agentAcceptanceCapability::isolatedSerialisedRuns", "SysMLEditorRequirements::AgentAcceptance::agentAcceptanceCapability::publicationAndHumanReview", "SysMLEditorRequirements::AgentAcceptance::agentAcceptanceCapability::runsRequireVSCode", "SysMLEditorRequirements::AgentAcceptance::agentAcceptanceCapability::summaryStatistics", "SysMLEditorRequirements::AgentAcceptance::agentAcceptanceCapability::threeLayerScoring"]
+
+[[diagram]]
+path = "diagrams/requirements/AgentIntegration_1.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability"
+elements = ["SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::agentDiagramEditsApplyDirectlyAndAreUndoable", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::agentToolsCoverBehaviourDiagrams", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::agentToolsEditBehaviour", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::allowlistedEditorCommands", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::behaviorParityWithTheGUI", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::diagramWebviewActions", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::editDiagramContents", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::editRequirements", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::editTheModel", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::extensionHostedMCPServer", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::featureDirectionInReadTools", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::generateDiagrams", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::imageFormatAndAspectTools", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::listDiagrams", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::liveViewsReflectAgentEdits", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::publishedToolContract", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::readDiagramAsStructureAndImage", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::readModelStructure", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::readRequirementsDocument", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::readVerificationMatrixTool", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::readWhatTheUserIsLookingAt", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::uiControlGate", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::validateModel", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::vsCodeLanguageModelToolsChannel"]
+
+[[diagram]]
+path = "diagrams/requirements/AgentIntegration_2.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability"
+elements = ["SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::agentTestabilityCoverage", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::answeringPrompts", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::calloutTextIsUntrusted", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::cliFirstForModelWork", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::crossingsInValidation", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::discoveryNeverGuesses", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::driverGesturesSendTheRealSequence", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::editorContextReportsEverySelection", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::elementReadReportsRelationshipsAndInheritedFeatures", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::findAndReplaceTool", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::highlightATarget", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::redefineTool", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::relationshipKindsQuery", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::requirementsEditorActions", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::textFirstServerInstructions", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::toolsForParityFeatures", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::treeActions", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::tutorGate", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::uiStateObservation", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::useCaseTools", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::validationReportsRules", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::vsCodeChromeTargets", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::waitForTheUser", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::webviewScreenshots"]
+
+[[diagram]]
+path = "diagrams/requirements/CliRequirements.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements::Cli::cliCapability"
+elements = ["SysMLEditorRequirements::Cli::cliCapability", "SysMLEditorRequirements::Cli::cliCapability::applyCommand", "SysMLEditorRequirements::Cli::cliCapability::checkCommand", "SysMLEditorRequirements::Cli::cliCapability::cliAsTheAgentInterfaceForModelWork", "SysMLEditorRequirements::Cli::cliCapability::cliCommands", "SysMLEditorRequirements::Cli::cliCapability::cliOutputEqualsMCPOutput", "SysMLEditorRequirements::Cli::cliCapability::diagnosticObject", "SysMLEditorRequirements::Cli::cliCapability::existingCommandsKept", "SysMLEditorRequirements::Cli::cliCapability::exitCodes", "SysMLEditorRequirements::Cli::cliCapability::explicitServerSelection", "SysMLEditorRequirements::Cli::cliCapability::helpWithExamples", "SysMLEditorRequirements::Cli::cliCapability::machineReadableOutput", "SysMLEditorRequirements::Cli::cliCapability::serverStatusListing"]
+
+[[diagram]]
+path = "diagrams/requirements/DiagramEditor_1.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability"
+elements = ["SysMLEditorRequirements::DiagramEditor::diagramEditorCapability", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::actionFlowView", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::addElementsFromPalette", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::addExistingElements", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::adjustableLabels", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::autoLayoutOfTheSelection", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::deleteFromModel", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::diagramEditorOpensDiagramFiles", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::draggingLines", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::editActionsFromTheActionFlowView", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::editMessagesFromTheSequenceView", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::editStatesFromTheStateTransitionView", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::inheritedFeaturesAreReadOnly", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::inlineAndPropertyEditing", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::layoutEditing", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::layoutOfBehaviourDiagrams", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::removeFromDiagram", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::requirementRelationshipsOnDiagrams", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::segmentDragRoutesAroundNodes", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::sequenceView", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::stateTransitionView", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::supportedDiagramKinds", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::themeAndAccessibility", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::useCasesInTheGeneralView"]
+
+[[diagram]]
+path = "diagrams/requirements/DiagramEditor_2.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability"
+elements = ["SysMLEditorRequirements::DiagramEditor::diagramEditorCapability", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::arrowKeysPan", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::bendDragFlipsTheCorner", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::canvasFocusIndicator", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::clickALabelSelectsItsLine", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::diagramRootRules", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::directedFeatures", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::editDocumentationInline", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::fitOnFirstOpen", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::ghostLineForConnectionTools", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::inlineRename", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::labelsDoNotOverlapAfterAutoLayout", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::linesToEmptySpace", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::nestByDropping", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::noFlickerOnRelease", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::paletteGhostAndInlineNaming", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::parameterPins", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::quickConnectHandles", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::reconnectLineEnds", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::selectedLineHighlight", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::showAndHidePartsAndPorts", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::showDocumentationOnNodes", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::transitionsBetweenNestedStates", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::wheelZoomSpeed"]
+
+[[diagram]]
+path = "diagrams/requirements/DiagramEditor_3.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability"
+elements = ["SysMLEditorRequirements::DiagramEditor::diagramEditorCapability", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::actorDefinitionAssociation", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::alignAndDistribute", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::alternativesInTheSequenceView", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::aspects", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::canvasTools", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::compartmentVisibility", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::copyAndPasteNodes", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::createRelationshipFromASelection", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::decisionsSitBetweenTheirNeighbours", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::diagramNavigationHistory", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::displayPathsAndSelectionModes", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::displayRelatedElements", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::findInDiagram", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::frameBannerAndStyle", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::highlightOverlayAndDismissal", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::interfaceEdges", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::layoutDirection", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::legend", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::propertiesPanelForAnyElement", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::requirementContainmentEdges", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::specializationAndDependencyTools", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::visibilityControls", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::walkthroughs"]
+
+[[diagram]]
+path = "diagrams/requirements/DiagramEditor_4.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability"
+elements = ["SysMLEditorRequirements::DiagramEditor::diagramEditorCapability", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::actionFlowStartAndDoneNodes", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::connectionSnapPoints", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::connectorKinds", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::contextMenuStaysVisible", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::ctrlDragPinsANode", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::diagramOpenTime", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::duplicateNodes", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::lassoSelect", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::layoutOrdersTargetsByCompartmentRows", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::lineHops", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::multiSelectWithModifiers", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::openBudgetThroughTheServer", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::outsideClickConfirmsARoute", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::quickConnectHandlesStayReachable", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::quickHandleClickAndKeyboard", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::realPointerGestures", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::resetPositionOfATransition", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::sequenceViewQuickHandles", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::snapPointChoiceAndDragging", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::stateAuthoring", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::timeslicesAndSnapshots", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::useCasePaletteItems"]
+
+[[diagram]]
+path = "diagrams/requirements/DiagramFilesRequirements.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability"
+elements = ["SysMLEditorRequirements::DiagramFiles::diagramFilesCapability", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::agentAuthorableDiagramFiles", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::agentDiagramsAreWrittenAtOnce", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::diagramCreation", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::hopsAndViewOptionsAreNotStored", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::humanReadableDiffFriendlyFormat", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::linkingToModelElements", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::newDiagramStaysUnsaved", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::referenceMaintenanceOnRenameAndMove", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::saveAndCopyDiagramAsImage", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::separateDiagramFile", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::storedLineEndSnapPoint", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::storedViewState", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::styleDataForLegendCompartmentsAndAspects", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::unresolvedReferences"]
+
+[[diagram]]
+path = "diagrams/requirements/DodafDocumentRequirements.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements::DodafDocument::dodafDocumentCapability"
+elements = ["SysMLEditorRequirements::DodafDocument::dodafDocumentCapability", "SysMLEditorRequirements::DodafDocument::dodafDocumentCapability::agentSkill", "SysMLEditorRequirements::DodafDocument::dodafDocumentCapability::diagramsAreCreatedOnDemand", "SysMLEditorRequirements::DodafDocument::dodafDocumentCapability::generateADocument", "SysMLEditorRequirements::DodafDocument::dodafDocumentCapability::neverWritesTheModel"]
+
+[[diagram]]
+path = "diagrams/requirements/DodafLibraryRequirements.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements::DodafLibrary::dodafLibraryCapability"
+elements = ["SysMLEditorRequirements::DodafLibrary::dodafLibraryCapability", "SysMLEditorRequirements::DodafLibrary::dodafLibraryCapability::mappingTable", "SysMLEditorRequirements::DodafLibrary::dodafLibraryCapability::modelsAreFoundByMetadataThenByStructure", "SysMLEditorRequirements::DodafLibrary::dodafLibraryCapability::shippedMetadataLibrary"]
+
+[[diagram]]
+path = "diagrams/requirements/DodafTablesRequirements.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements::DodafTables::dodafTablesCapability"
+elements = ["SysMLEditorRequirements::DodafTables::dodafTablesCapability", "SysMLEditorRequirements::DodafTables::dodafTablesCapability::decompositionAndAllocation", "SysMLEditorRequirements::DodafTables::dodafTablesCapability::dictionaryAndStandards", "SysMLEditorRequirements::DodafTables::dodafTablesCapability::tableBuilders"]
+
+[[diagram]]
+path = "diagrams/requirements/LanguageServerRequirements.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements::LanguageServer::languageServerCapability"
+elements = ["SysMLEditorRequirements::LanguageServer::languageServerCapability", "SysMLEditorRequirements::LanguageServer::languageServerCapability::customModelRequests", "SysMLEditorRequirements::LanguageServer::languageServerCapability::discoveryRecord", "SysMLEditorRequirements::LanguageServer::languageServerCapability::distribution", "SysMLEditorRequirements::LanguageServer::languageServerCapability::editPlannerReturnsTextEdits", "SysMLEditorRequirements::LanguageServer::languageServerCapability::languageFeaturesOverLSP", "SysMLEditorRequirements::LanguageServer::languageServerCapability::languageServerProcess", "SysMLEditorRequirements::LanguageServer::languageServerCapability::parserConformance", "SysMLEditorRequirements::LanguageServer::languageServerCapability::performanceBudget", "SysMLEditorRequirements::LanguageServer::languageServerCapability::stableElementIDs"]
+
+[[diagram]]
+path = "diagrams/requirements/MarkdownPreviewRequirements.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements::MarkdownPreview::markdownPreviewCapability"
+elements = ["SysMLEditorRequirements::MarkdownPreview::markdownPreviewCapability", "SysMLEditorRequirements::MarkdownPreview::markdownPreviewCapability::linkedDiagramsInTheMarkdownPreview", "SysMLEditorRequirements::MarkdownPreview::markdownPreviewCapability::previewErrorsAreInline"]
+
+[[diagram]]
+path = "diagrams/requirements/ModelEditingRequirements.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements::ModelEditing::modelEditingCapability"
+elements = ["SysMLEditorRequirements::ModelEditing::modelEditingCapability", "SysMLEditorRequirements::ModelEditing::modelEditingCapability::duplicateAnElement", "SysMLEditorRequirements::ModelEditing::modelEditingCapability::editExpressions", "SysMLEditorRequirements::ModelEditing::modelEditingCapability::exportAPackage", "SysMLEditorRequirements::ModelEditing::modelEditingCapability::findAndReplaceWithPreview", "SysMLEditorRequirements::ModelEditing::modelEditingCapability::labelShorthand", "SysMLEditorRequirements::ModelEditing::modelEditingCapability::nestedRedefinition", "SysMLEditorRequirements::ModelEditing::modelEditingCapability::redefineAnInheritedFeature", "SysMLEditorRequirements::ModelEditing::modelEditingCapability::relationshipIsSavedAtOnceAndUndoable", "SysMLEditorRequirements::ModelEditing::modelEditingCapability::validRelationshipKindsOnly", "SysMLEditorRequirements::ModelEditing::modelEditingCapability::variabilityAndRequirementParts", "SysMLEditorRequirements::ModelEditing::modelEditingCapability::visibilityAndModelBrowser"]
+
+[[diagram]]
+path = "diagrams/requirements/ModelSynchronizationRequirements.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability"
+elements = ["SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability", "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::coreSelectionAndParity", "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::displayWithSyntaxErrors", "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::editorsAndTextStayInSync", "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::editsBlockedOnSyntaxErrors", "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::editsFlowThroughTheServer", "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::fullLanguageCoverage", "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::generatedTextIsValidSysMLV2", "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::guiEditsProduceMinimalTextEdits", "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::namesAreQuotedWhenNeeded", "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::referencesInGeneratedText", "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::renameRefactoring", "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::scaleBudgets", "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::standardLibraryResolution", "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::sysMLTextIsTheSourceOfTruth", "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::textEditsPropagateToViews", "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::undoAndRedoAcrossViews"]
+
+[[diagram]]
+path = "diagrams/requirements/ModelTreeView_1.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability"
+elements = ["SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::addToDiagram", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::deleteASysMLFileFromTheTree", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::diagramActionsFromTree", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::diagramListKeptCurrentWithoutPollingTheWorkspace", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::elementPresentation", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::foldersWithoutSysMLFiles", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::nativeTreeViewOfModelHierarchy", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::navigationFromTree", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::newDiagramOnAFile", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::searchAboveTheTree", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::treeActionsEditTheModel", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::treeAndTextSelectionSync", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::treeDragIsTestedEndToEnd", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::treeReflectsModelChanges"]
+
+[[diagram]]
+path = "diagrams/requirements/ModelTreeView_2.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability"
+elements = ["SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::createRelationshipInTheTree", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::dragAndDropMove", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::expressionsInTheTree", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::findAndReplaceInModel", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::inheritanceAndStructureTrees", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::nameValidation", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::newFileAndNewFolderTarget", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::placeholderRowWithLiveName", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::redefineActionOnInheritedFeatures", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::scopedSearchAndShownIn", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::selectionFollowsIntoOpenDiagrams", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::titleBarActions", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::treeFiltersAndLibraries", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::treeOptions"]
+
+[[diagram]]
+path = "diagrams/requirements/PhysicalModelRequirements.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements::PhysicalModel::physicalModelCapability"
+elements = ["SysMLEditorRequirements::PhysicalModel::physicalModelCapability", "SysMLEditorRequirements::PhysicalModel::physicalModelCapability::allocationLink", "SysMLEditorRequirements::PhysicalModel::physicalModelCapability::driftChecks", "SysMLEditorRequirements::PhysicalModel::physicalModelCapability::generatedPhysicalModel", "SysMLEditorRequirements::PhysicalModel::physicalModelCapability::rustImplementationOnly", "SysMLEditorRequirements::PhysicalModel::physicalModelCapability::stableIDsAcrossMovesAndRenames"]
+
+[[diagram]]
+path = "diagrams/requirements/ProjectManifestRequirements.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements::ProjectManifest::projectManifestCapability"
+elements = ["SysMLEditorRequirements::ProjectManifest::projectManifestCapability", "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::dependencies", "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::dependencyDiagnostics", "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::dependencyTreeAndProjectCheck", "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::editingDependenciesFromTheCLI", "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::editorProjectSupport", "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::kerMLProjectInterchangeExport", "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::kerMLProjectInterchangeImport", "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::lockFileAndSync", "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::projectInitialisation", "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::projectManifestAndDiscovery", "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::projectSelectionInTheCLI", "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::scopeSettings", "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::stableIdsAndDiagramsInAProject"]
+
+[[diagram]]
+path = "diagrams/requirements/RequirementsEditor_1.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability"
+elements = ["SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::commentTerminatorInParagraphs", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::createAndDeleteRequirements", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::derivationRelationships", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::documentEditsProduceValidSysMLV2", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::documentLayoutDefault", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::documentMetadataAnnotations", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::documentSectionsAreSysMLPackages", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::documentViewOfRequirements", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::editRequirementProperties", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::generatedNumberingAndTableOfContents", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::inlineAdd", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::navigationAndConsistency", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::proseFormatting", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::requirementsTable", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::satisfyRelationships", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::sectionReorderAndDelete", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::verifyRelationships"]
+
+[[diagram]]
+path = "diagrams/requirements/RequirementsEditor_2.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability"
+elements = ["SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::configurationsTable", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::confirmAPlacedRequirement", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::hideAndShowChildren", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::matrixCells", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::matrixExport", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::matrixStatusAndCoverage", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::noOverlapInTheOldTableLayout", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::reorderAndNestByDragging", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::requirementActionPalette", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::requirementConstraintsStakeholdersAndConcerns", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::requirementHierarchy", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::rightClickPaletteWithGhost", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::statusTintAndLegend", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::tableRowActions", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::traceLine", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::treeLinesAndSpacing", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::verificationMatrix"]
+
+[[diagram]]
+path = "diagrams/requirements/TextFirstAuthoringRequirements.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements::TextFirstAuthoring::textFirstAuthoringCapability"
+elements = ["SysMLEditorRequirements::TextFirstAuthoring::textFirstAuthoringCapability", "SysMLEditorRequirements::TextFirstAuthoring::textFirstAuthoringCapability::reloadOnDiskChange", "SysMLEditorRequirements::TextFirstAuthoring::textFirstAuthoringCapability::renameInText", "SysMLEditorRequirements::TextFirstAuthoring::textFirstAuthoringCapability::textFirstForNewContent", "SysMLEditorRequirements::TextFirstAuthoring::textFirstAuthoringCapability::transactionalApply"]
+
+[[diagram]]
+path = "diagrams/satisfaction/SatisfactionCli_BackendAndInspectCommands.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements"
+elements = ["SysMLEditorComponents::Cli::editCommands", "SysMLEditorComponents::Cli::envelope", "SysMLEditorComponents::Cli::inspectCommands", "SysMLEditorComponents::Cli::physicalCommands", "SysMLEditorComponents::CliBackend::headlessModel", "SysMLEditorComponents::CliBackend::serverDiscovery", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::discoveryNeverGuesses", "SysMLEditorRequirements::Cli::cliCapability::applyCommand", "SysMLEditorRequirements::Cli::cliCapability::checkCommand", "SysMLEditorRequirements::Cli::cliCapability::cliAsTheAgentInterfaceForModelWork", "SysMLEditorRequirements::Cli::cliCapability::cliCommands", "SysMLEditorRequirements::Cli::cliCapability::diagnosticObject", "SysMLEditorRequirements::Cli::cliCapability::explicitServerSelection", "SysMLEditorRequirements::Cli::cliCapability::machineReadableOutput", "SysMLEditorRequirements::Cli::cliCapability::serverStatusListing", "SysMLEditorRequirements::LanguageServer::languageServerCapability::discoveryRecord", "SysMLEditorRequirements::LanguageServer::languageServerCapability::stableElementIDs", "SysMLEditorRequirements::PhysicalModel::physicalModelCapability::rustImplementationOnly", "SysMLEditorRequirements::TextFirstAuthoring::textFirstAuthoringCapability::transactionalApply"]
+
+[[diagram]]
+path = "diagrams/satisfaction/SatisfactionCli_FrontEndAndServerCommands.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements"
+elements = ["SysMLEditorComponents::Cli::projectCommands", "SysMLEditorComponents::Cli::serverCommands", "SysMLEditorComponents::CliFrontEnd::argumentParser", "SysMLEditorComponents::CliFrontEnd::commandDispatcher", "SysMLEditorComponents::CliFrontEnd::helpRenderer", "SysMLEditorComponents::CliFrontEnd::verbComposer", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::cliFirstForModelWork", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::discoveryNeverGuesses", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::extensionHostedMCPServer", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::publishedToolContract", "SysMLEditorRequirements::Cli::cliCapability::cliAsTheAgentInterfaceForModelWork", "SysMLEditorRequirements::Cli::cliCapability::cliCommands", "SysMLEditorRequirements::Cli::cliCapability::cliOutputEqualsMCPOutput", "SysMLEditorRequirements::Cli::cliCapability::diagnosticObject", "SysMLEditorRequirements::Cli::cliCapability::existingCommandsKept", "SysMLEditorRequirements::Cli::cliCapability::exitCodes", "SysMLEditorRequirements::Cli::cliCapability::explicitServerSelection", "SysMLEditorRequirements::Cli::cliCapability::helpWithExamples", "SysMLEditorRequirements::Cli::cliCapability::serverStatusListing", "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::dependencyTreeAndProjectCheck", "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::editingDependenciesFromTheCLI", "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::kerMLProjectInterchangeExport", "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::kerMLProjectInterchangeImport", "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::lockFileAndSync", "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::projectInitialisation", "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::projectSelectionInTheCLI"]
+
+[[diagram]]
+path = "diagrams/satisfaction/SatisfactionCore_DiagramSerializerAndParser.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements"
+elements = ["SysMLEditorComponents::DiagramSerializer::diagramFileCodec", "SysMLEditorComponents::DiagramSerializer::diagramMigrator", "SysMLEditorComponents::Parser::lexer", "SysMLEditorComponents::Parser::syntaxTreeParser", "SysMLEditorComponents::SysmlCore::projectArchive", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::agentAuthorableDiagramFiles", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::humanReadableDiffFriendlyFormat", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::linkingToModelElements", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::separateDiagramFile", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::storedViewState", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::styleDataForLegendCompartmentsAndAspects", "SysMLEditorRequirements::LanguageServer::languageServerCapability::parserConformance", "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::fullLanguageCoverage", "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::kerMLProjectInterchangeExport", "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::kerMLProjectInterchangeImport"]
+
+[[diagram]]
+path = "diagrams/satisfaction/SatisfactionCore_EditPlanner_Part1.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements"
+elements = ["SysMLEditorComponents::EditPlanner::connectionEditor", "SysMLEditorComponents::EditPlanner::refactorEditor", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::redefineTool", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::relationshipKindsQuery", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::useCaseTools", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::connectorKinds", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::createRelationshipFromASelection", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::inheritedFeaturesAreReadOnly", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::inlineAndPropertyEditing", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::inlineRename", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::specializationAndDependencyTools", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::referenceMaintenanceOnRenameAndMove", "SysMLEditorRequirements::ModelEditing::modelEditingCapability::nestedRedefinition", "SysMLEditorRequirements::ModelEditing::modelEditingCapability::redefineAnInheritedFeature", "SysMLEditorRequirements::ModelEditing::modelEditingCapability::relationshipIsSavedAtOnceAndUndoable", "SysMLEditorRequirements::ModelEditing::modelEditingCapability::validRelationshipKindsOnly", "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::namesAreQuotedWhenNeeded", "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::referencesInGeneratedText", "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::renameRefactoring", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::redefineActionOnInheritedFeatures", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::documentEditsProduceValidSysMLV2", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::satisfyRelationships"]
+
+[[diagram]]
+path = "diagrams/satisfaction/SatisfactionCore_EditPlanner_Part2.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements"
+elements = ["SysMLEditorComponents::EditPlanner::deleteImpactAnalyzer", "SysMLEditorComponents::EditPlanner::memberEditor", "SysMLEditorComponents::EditPlanner::requirementEditor", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::editRequirements", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::addElementsFromPalette", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::deleteFromModel", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::duplicateNodes", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::inheritedFeaturesAreReadOnly", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::nestByDropping", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::requirementRelationshipsOnDiagrams", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::timeslicesAndSnapshots", "SysMLEditorRequirements::ModelEditing::modelEditingCapability::duplicateAnElement", "SysMLEditorRequirements::ModelEditing::modelEditingCapability::variabilityAndRequirementParts", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::dragAndDropMove", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::createAndDeleteRequirements", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::derivationRelationships", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::documentEditsProduceValidSysMLV2", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::documentMetadataAnnotations", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::reorderAndNestByDragging", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::requirementConstraintsStakeholdersAndConcerns", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::satisfyRelationships", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::sectionReorderAndDelete", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::verifyRelationships"]
+
+[[diagram]]
+path = "diagrams/satisfaction/SatisfactionCore_EditPlanner_Part3.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements"
+elements = ["SysMLEditorComponents::EditPlanner::behaviorEditor", "SysMLEditorComponents::EditPlanner::propertyEditor", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::agentToolsEditBehaviour", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::useCaseTools", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::actionFlowStartAndDoneNodes", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::directedFeatures", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::editActionsFromTheActionFlowView", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::editDocumentationInline", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::editMessagesFromTheSequenceView", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::editStatesFromTheStateTransitionView", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::inlineAndPropertyEditing", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::propertiesPanelForAnyElement", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::sequenceViewQuickHandles", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::stateAuthoring", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::transitionsBetweenNestedStates", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::useCasePaletteItems", "SysMLEditorRequirements::ModelEditing::modelEditingCapability::editExpressions", "SysMLEditorRequirements::ModelEditing::modelEditingCapability::labelShorthand", "SysMLEditorRequirements::ModelEditing::modelEditingCapability::visibilityAndModelBrowser", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::commentTerminatorInParagraphs", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::documentEditsProduceValidSysMLV2", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::editRequirementProperties"]
+
+[[diagram]]
+path = "diagrams/satisfaction/SatisfactionCore_EditPlanner_Part4.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements"
+elements = ["SysMLEditorComponents::EditPlanner::diagramSyncEditor", "SysMLEditorComponents::EditPlanner::findReplaceEngine", "SysMLEditorComponents::EditPlanner::operationBatch", "SysMLEditorComponents::EditPlanner::packageExporter", "SysMLEditorComponents::EditPlanner::planEngine", "SysMLEditorComponents::EditPlanner::variabilityEditor", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::behaviorParityWithTheGUI", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::findAndReplaceTool", "SysMLEditorRequirements::Cli::cliCapability::applyCommand", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::referenceMaintenanceOnRenameAndMove", "SysMLEditorRequirements::LanguageServer::languageServerCapability::editPlannerReturnsTextEdits", "SysMLEditorRequirements::ModelEditing::modelEditingCapability::exportAPackage", "SysMLEditorRequirements::ModelEditing::modelEditingCapability::findAndReplaceWithPreview", "SysMLEditorRequirements::ModelEditing::modelEditingCapability::variabilityAndRequirementParts", "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::editorsAndTextStayInSync", "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::editsBlockedOnSyntaxErrors", "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::generatedTextIsValidSysMLV2", "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::guiEditsProduceMinimalTextEdits", "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::renameRefactoring", "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::standardLibraryResolution", "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::sysMLTextIsTheSourceOfTruth", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::findAndReplaceInModel", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::configurationsTable", "SysMLEditorRequirements::TextFirstAuthoring::textFirstAuthoringCapability::transactionalApply"]
+
+[[diagram]]
+path = "diagrams/satisfaction/SatisfactionCore_ManifestLoaderAndElementIds.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements"
+elements = ["SysMLEditorComponents::ElementIds::idReconciler", "SysMLEditorComponents::ElementIds::idSidecarStore", "SysMLEditorComponents::ElementIds::liveIdTable", "SysMLEditorComponents::ManifestLoader::dependencyResolver", "SysMLEditorComponents::ManifestLoader::lockFileManager", "SysMLEditorComponents::ManifestLoader::manifestParser", "SysMLEditorComponents::ManifestLoader::projectScope", "SysMLEditorComponents::SysmlCore::modelChecker", "SysMLEditorRequirements::Cli::cliCapability::checkCommand", "SysMLEditorRequirements::Cli::cliCapability::diagnosticObject", "SysMLEditorRequirements::LanguageServer::languageServerCapability::stableElementIDs", "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::dependencies", "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::dependencyDiagnostics", "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::dependencyTreeAndProjectCheck", "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::editingDependenciesFromTheCLI", "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::lockFileAndSync", "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::projectManifestAndDiscovery", "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::projectSelectionInTheCLI", "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::scopeSettings", "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::stableIdsAndDiagramsInAProject", "SysMLEditorRequirements::TextFirstAuthoring::textFirstAuthoringCapability::renameInText"]
+
+[[diagram]]
+path = "diagrams/satisfaction/SatisfactionCore_ToolHandlers_Part1.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements"
+elements = ["SysMLEditorComponents::ToolHandlers::editToolHandlers", "SysMLEditorComponents::ToolHandlers::readToolHandlers", "SysMLEditorComponents::ToolHandlers::toolDispatcher", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::agentToolsEditBehaviour", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::behaviorParityWithTheGUI", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::cliFirstForModelWork", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::editRequirements", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::editTheModel", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::elementReadReportsRelationshipsAndInheritedFeatures", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::featureDirectionInReadTools", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::findAndReplaceTool", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::readModelStructure", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::redefineTool", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::relationshipKindsQuery", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::useCaseTools", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::validateModel", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::validationReportsRules", "SysMLEditorRequirements::Cli::cliCapability::cliAsTheAgentInterfaceForModelWork", "SysMLEditorRequirements::Cli::cliCapability::cliOutputEqualsMCPOutput", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::inheritedFeaturesAreReadOnly", "SysMLEditorRequirements::LanguageServer::languageServerCapability::customModelRequests", "SysMLEditorRequirements::TextFirstAuthoring::textFirstAuthoringCapability::textFirstForNewContent"]
+
+[[diagram]]
+path = "diagrams/satisfaction/SatisfactionCore_ToolHandlers_Part2.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements"
+elements = ["SysMLEditorComponents::SysmlCore::toolHandlers", "SysMLEditorComponents::ToolHandlers::diagramToolHandlers", "SysMLEditorComponents::ToolHandlers::dodafToolHandlers", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::agentToolsCoverBehaviourDiagrams", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::editDiagramContents", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::generateDiagrams", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::imageFormatAndAspectTools", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::listDiagrams", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::readDiagramAsStructureAndImage", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::toolsForParityFeatures", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::agentDiagramsAreWrittenAtOnce", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::diagramCreation", "SysMLEditorRequirements::DodafDocument::dodafDocumentCapability::diagramsAreCreatedOnDemand", "SysMLEditorRequirements::DodafDocument::dodafDocumentCapability::generateADocument", "SysMLEditorRequirements::DodafDocument::dodafDocumentCapability::neverWritesTheModel", "SysMLEditorRequirements::DodafLibrary::dodafLibraryCapability::mappingTable", "SysMLEditorRequirements::DodafLibrary::dodafLibraryCapability::modelsAreFoundByMetadataThenByStructure", "SysMLEditorRequirements::DodafLibrary::dodafLibraryCapability::shippedMetadataLibrary", "SysMLEditorRequirements::DodafTables::dodafTablesCapability::decompositionAndAllocation", "SysMLEditorRequirements::DodafTables::dodafTablesCapability::dictionaryAndStandards", "SysMLEditorRequirements::DodafTables::dodafTablesCapability::tableBuilders"]
+
+[[diagram]]
+path = "diagrams/satisfaction/SatisfactionCore_WorkspaceEngineAndToolHandlers.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements"
+elements = ["SysMLEditorComponents::ModelIndex::elementGraph", "SysMLEditorComponents::ModelIndex::modelNavigator", "SysMLEditorComponents::ModelIndex::modelQueryApi", "SysMLEditorComponents::ModelIndex::nameResolver", "SysMLEditorComponents::ModelIndex::ruleValidator", "SysMLEditorComponents::SysmlCore::editorAssist", "SysMLEditorComponents::ToolHandlers::requirementsToolHandlers", "SysMLEditorComponents::WorkspaceEngine::incrementalEngine", "SysMLEditorComponents::WorkspaceEngine::librarySnapshot", "SysMLEditorComponents::WorkspaceEngine::workspaceIndex", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::editRequirements", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::readRequirementsDocument", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::readVerificationMatrixTool", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::validationReportsRules", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::directedFeatures", "SysMLEditorRequirements::LanguageServer::languageServerCapability::customModelRequests", "SysMLEditorRequirements::LanguageServer::languageServerCapability::languageFeaturesOverLSP", "SysMLEditorRequirements::LanguageServer::languageServerCapability::performanceBudget", "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::namesAreQuotedWhenNeeded", "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::scaleBudgets", "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::standardLibraryResolution", "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::sysMLTextIsTheSourceOfTruth", "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::textEditsPropagateToViews", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::commentTerminatorInParagraphs", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::documentMetadataAnnotations", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::matrixExport", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::verificationMatrix"]
+
+[[diagram]]
+path = "diagrams/satisfaction/SatisfactionDiagramWebview_Interaction_Part1.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements"
+elements = ["SysMLEditorComponents::DiagramInteraction::gestureEngine", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::arrowKeysPan", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::canvasTools", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::connectionSnapPoints", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::ctrlDragPinsANode", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::ghostLineForConnectionTools", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::lassoSelect", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::layoutEditing", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::layoutOfBehaviourDiagrams", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::nestByDropping", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::quickConnectHandles", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::quickConnectHandlesStayReachable", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::quickHandleClickAndKeyboard", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::sequenceViewQuickHandles", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::snapPointChoiceAndDragging", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::themeAndAccessibility", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::wheelZoomSpeed", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::storedLineEndSnapPoint"]
+
+[[diagram]]
+path = "diagrams/satisfaction/SatisfactionDiagramWebview_Interaction_Part2.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements"
+elements = ["SysMLEditorComponents::DiagramInteraction::diagramShell", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::addElementsFromPalette", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::canvasTools", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::contextMenuStaysVisible", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::editDocumentationInline", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::findInDiagram", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::fitOnFirstOpen", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::inlineAndPropertyEditing", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::inlineRename", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::layoutDirection", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::paletteGhostAndInlineNaming"]
+
+[[diagram]]
+path = "diagrams/satisfaction/SatisfactionDiagramWebview_Layout_Part1.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements"
+elements = ["SysMLEditorComponents::DiagramLayoutEngine::edgeRouter", "SysMLEditorComponents::DiagramLayoutEngine::selectionLayout", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::crossingsInValidation", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::adjustableLabels", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::alignAndDistribute", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::autoLayoutOfTheSelection", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::bendDragFlipsTheCorner", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::canvasTools", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::clickALabelSelectsItsLine", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::connectionSnapPoints", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::draggingLines", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::interfaceEdges", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::labelsDoNotOverlapAfterAutoLayout", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::layoutEditing", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::layoutOrdersTargetsByCompartmentRows", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::lineHops", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::segmentDragRoutesAroundNodes", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::snapPointChoiceAndDragging", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::hopsAndViewOptionsAreNotStored", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::storedLineEndSnapPoint"]
+
+[[diagram]]
+path = "diagrams/satisfaction/SatisfactionDiagramWebview_Layout_Part2.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements"
+elements = ["SysMLEditorComponents::DiagramLayoutEngine::sequenceLayout", "SysMLEditorComponents::DiagramLayoutEngine::structureLayout", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::actionFlowView", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::alternativesInTheSequenceView", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::compartmentVisibility", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::decisionsSitBetweenTheirNeighbours", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::editMessagesFromTheSequenceView", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::labelsDoNotOverlapAfterAutoLayout", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::layoutDirection", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::layoutEditing", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::layoutOrdersTargetsByCompartmentRows", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::sequenceView", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::stateTransitionView", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::supportedDiagramKinds", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::agentAuthorableDiagramFiles"]
+
+[[diagram]]
+path = "diagrams/satisfaction/SatisfactionDiagramWebview_Renderer_Part1.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements"
+elements = ["SysMLEditorComponents::DiagramRenderer::svgNotation", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::actionFlowView", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::addExistingElements", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::canvasFocusIndicator", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::clickALabelSelectsItsLine", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::directedFeatures", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::fitOnFirstOpen", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::ghostLineForConnectionTools", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::inheritedFeaturesAreReadOnly", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::inlineRename", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::linesToEmptySpace", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::noFlickerOnRelease", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::paletteGhostAndInlineNaming", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::quickConnectHandles", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::reconnectLineEnds", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::selectedLineHighlight", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::sequenceView", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::stateTransitionView", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::supportedDiagramKinds", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::themeAndAccessibility", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::useCasesInTheGeneralView"]
+
+[[diagram]]
+path = "diagrams/satisfaction/SatisfactionDiagramWebview_Renderer_Part2.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements"
+elements = ["SysMLEditorComponents::DiagramRenderer::imageExporter", "SysMLEditorComponents::DiagramRenderer::svgNotation", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::readDiagramAsStructureAndImage", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::alternativesInTheSequenceView", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::canvasTools", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::compartmentVisibility", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::connectorKinds", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::ctrlDragPinsANode", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::editDocumentationInline", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::frameBannerAndStyle", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::interfaceEdges", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::legend", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::lineHops", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::multiSelectWithModifiers", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::outsideClickConfirmsARoute", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::parameterPins", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::realPointerGestures", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::requirementContainmentEdges", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::showDocumentationOnNodes", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::hopsAndViewOptionsAreNotStored", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::saveAndCopyDiagramAsImage", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::unresolvedReferences"]
+
+[[diagram]]
+path = "diagrams/satisfaction/SatisfactionExtensionHost_DiagramHostAndWebviewHighlighter.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements"
+elements = ["SysMLEditorComponents::DiagramHost::diagramCustomEditor", "SysMLEditorComponents::VsCodeExtension::webviewHighlighter", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::calloutTextIsUntrusted", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::highlightATarget", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::actionFlowStartAndDoneNodes", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::connectorKinds", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::createRelationshipFromASelection", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::diagramNavigationHistory", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::diagramOpenTime", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::highlightOverlayAndDismissal", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::openBudgetThroughTheServer", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::sequenceViewQuickHandles", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::specializationAndDependencyTools", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::stateAuthoring", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::useCasePaletteItems", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::newDiagramStaysUnsaved", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::referenceMaintenanceOnRenameAndMove", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::saveAndCopyDiagramAsImage", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::diagramActionsFromTree", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::selectionFollowsIntoOpenDiagrams", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::treeDragIsTestedEndToEnd"]
+
+[[diagram]]
+path = "diagrams/satisfaction/SatisfactionExtensionHost_DiagramHost_Part1.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements"
+elements = ["SysMLEditorComponents::DiagramHost::diagramFileStore", "SysMLEditorComponents::DiagramHost::diagramViewModelBuilder", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::actionFlowView", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::actorDefinitionAssociation", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::alternativesInTheSequenceView", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::diagramOpenTime", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::displayRelatedElements", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::interfaceEdges", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::parameterPins", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::requirementContainmentEdges", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::segmentDragRoutesAroundNodes", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::sequenceView", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::showAndHidePartsAndPorts", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::showDocumentationOnNodes", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::stateTransitionView", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::supportedDiagramKinds", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::useCasesInTheGeneralView", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::humanReadableDiffFriendlyFormat", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::linkingToModelElements", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::separateDiagramFile", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::styleDataForLegendCompartmentsAndAspects", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::unresolvedReferences"]
+
+[[diagram]]
+path = "diagrams/satisfaction/SatisfactionExtensionHost_DiagramHost_Part2.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements"
+elements = ["SysMLEditorComponents::DiagramHost::diagramAgentService", "SysMLEditorComponents::DiagramHost::diagramStyleEditor", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::agentDiagramEditsApplyDirectlyAndAreUndoable", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::agentToolsCoverBehaviourDiagrams", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::crossingsInValidation", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::editDiagramContents", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::generateDiagrams", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::imageFormatAndAspectTools", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::listDiagrams", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::readDiagramAsStructureAndImage", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::aspects", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::compartmentVisibility", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::ctrlDragPinsANode", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::displayPathsAndSelectionModes", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::frameBannerAndStyle", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::layoutDirection", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::legend", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::requirementContainmentEdges", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::visibilityControls", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::agentDiagramsAreWrittenAtOnce", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::storedViewState", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::styleDataForLegendCompartmentsAndAspects"]
+
+[[diagram]]
+path = "diagrams/satisfaction/SatisfactionExtensionHost_DiagramHost_Part3.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements"
+elements = ["SysMLEditorComponents::DiagramHost::diagramCustomEditor", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::agentDiagramEditsApplyDirectlyAndAreUndoable", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::crossingsInValidation", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::liveViewsReflectAgentEdits", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::webviewScreenshots", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::addElementsFromPalette", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::deleteFromModel", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::diagramEditorOpensDiagramFiles", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::diagramRootRules", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::editActionsFromTheActionFlowView", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::editMessagesFromTheSequenceView", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::editStatesFromTheStateTransitionView", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::layoutEditing", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::linesToEmptySpace", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::noFlickerOnRelease", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::reconnectLineEnds", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::requirementRelationshipsOnDiagrams", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::transitionsBetweenNestedStates"]
+
+[[diagram]]
+path = "diagrams/satisfaction/SatisfactionExtensionHost_DiagramHost_Part4.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements"
+elements = ["SysMLEditorComponents::DiagramHost::diagramCommandBinding", "SysMLEditorComponents::DiagramHost::diagramIndex", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::addExistingElements", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::alignAndDistribute", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::aspects", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::diagramNavigationHistory", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::displayPathsAndSelectionModes", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::displayRelatedElements", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::showAndHidePartsAndPorts", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::visibilityControls", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::diagramCreation", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::newDiagramStaysUnsaved", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::saveAndCopyDiagramAsImage", "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::scaleBudgets", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::addToDiagram", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::diagramActionsFromTree", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::newDiagramOnAFile", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::scopedSearchAndShownIn"]
+
+[[diagram]]
+path = "diagrams/satisfaction/SatisfactionExtensionHost_DiagramHost_Part5.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements"
+elements = ["SysMLEditorComponents::DiagramHost::diagramAuthoring", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::actionFlowStartAndDoneNodes", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::copyAndPasteNodes", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::quickHandleClickAndKeyboard", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::resetPositionOfATransition", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::stateAuthoring", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::timeslicesAndSnapshots", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::useCasePaletteItems", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::diagramCreation", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::newDiagramStaysUnsaved", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::storedLineEndSnapPoint", "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::unresolvedReferences", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::newDiagramOnAFile"]
+
+[[diagram]]
+path = "diagrams/satisfaction/SatisfactionExtensionHost_DodafGenerator.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements"
+elements = ["SysMLEditorComponents::DodafGenerator::dodafCommandFlow", "SysMLEditorComponents::DodafGenerator::dodafDocumentWriter", "SysMLEditorComponents::DodafGenerator::dodafLibrary", "SysMLEditorComponents::DodafGenerator::dodafPlanner", "SysMLEditorComponents::DodafGenerator::dodafTableBuilder", "SysMLEditorRequirements::DodafDocument::dodafDocumentCapability::diagramsAreCreatedOnDemand", "SysMLEditorRequirements::DodafDocument::dodafDocumentCapability::generateADocument", "SysMLEditorRequirements::DodafDocument::dodafDocumentCapability::neverWritesTheModel", "SysMLEditorRequirements::DodafLibrary::dodafLibraryCapability::mappingTable", "SysMLEditorRequirements::DodafLibrary::dodafLibraryCapability::modelsAreFoundByMetadataThenByStructure", "SysMLEditorRequirements::DodafLibrary::dodafLibraryCapability::shippedMetadataLibrary", "SysMLEditorRequirements::DodafTables::dodafTablesCapability::decompositionAndAllocation", "SysMLEditorRequirements::DodafTables::dodafTablesCapability::dictionaryAndStandards", "SysMLEditorRequirements::DodafTables::dodafTablesCapability::tableBuilders"]
+
+[[diagram]]
+path = "diagrams/satisfaction/SatisfactionExtensionHost_Host.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements"
+elements = ["SysMLEditorComponents::ExtensionHost::activation", "SysMLEditorComponents::ExtensionHost::coreSelector", "SysMLEditorComponents::ExtensionHost::planClient", "SysMLEditorComponents::ExtensionHost::projectSupport", "SysMLEditorComponents::ExtensionHost::reverseRequestHandler", "SysMLEditorComponents::ExtensionHost::serverModelClient", "SysMLEditorComponents::ExtensionHost::serverSupervisor", "SysMLEditorComponents::ExtensionHost::toolRouter", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::extensionHostedMCPServer", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::liveViewsReflectAgentEdits", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::vsCodeLanguageModelToolsChannel", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::openBudgetThroughTheServer", "SysMLEditorRequirements::LanguageServer::languageServerCapability::distribution", "SysMLEditorRequirements::LanguageServer::languageServerCapability::editPlannerReturnsTextEdits", "SysMLEditorRequirements::LanguageServer::languageServerCapability::languageServerProcess", "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::coreSelectionAndParity", "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::displayWithSyntaxErrors", "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::editsFlowThroughTheServer", "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::textEditsPropagateToViews", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::navigationFromTree", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::titleBarActions", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::treeReflectsModelChanges", "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::editorProjectSupport"]
+
+[[diagram]]
+path = "diagrams/satisfaction/SatisfactionExtensionHost_ModelHost.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements"
+elements = ["SysMLEditorComponents::ModelHost::editApplier", "SysMLEditorComponents::ModelHost::workspaceModel", "SysMLEditorRequirements::ModelEditing::modelEditingCapability::relationshipIsSavedAtOnceAndUndoable", "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::editorsAndTextStayInSync", "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::editsBlockedOnSyntaxErrors", "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::editsFlowThroughTheServer", "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::guiEditsProduceMinimalTextEdits", "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::undoAndRedoAcrossViews", "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::scopeSettings"]
+
+[[diagram]]
+path = "diagrams/satisfaction/SatisfactionExtensionHost_ModelHostAndPropertiesView.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements"
+elements = ["SysMLEditorComponents::ModelHost::diagramLintPublisher", "SysMLEditorComponents::ModelHost::modelInteraction", "SysMLEditorComponents::ModelHost::modelService", "SysMLEditorComponents::PropertiesView::propertiesPanelHost", "SysMLEditorComponents::PropertiesView::propertiesWebview", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::crossingsInValidation", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::deleteFromModel", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::duplicateNodes", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::editStatesFromTheStateTransitionView", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::inheritedFeaturesAreReadOnly", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::inlineAndPropertyEditing", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::nestByDropping", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::propertiesPanelForAnyElement", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::reconnectLineEnds", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::timeslicesAndSnapshots", "SysMLEditorRequirements::ModelEditing::modelEditingCapability::duplicateAnElement", "SysMLEditorRequirements::ModelEditing::modelEditingCapability::editExpressions", "SysMLEditorRequirements::ModelEditing::modelEditingCapability::exportAPackage", "SysMLEditorRequirements::ModelEditing::modelEditingCapability::findAndReplaceWithPreview", "SysMLEditorRequirements::ModelEditing::modelEditingCapability::visibilityAndModelBrowser", "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::undoAndRedoAcrossViews", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::deleteASysMLFileFromTheTree", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::findAndReplaceInModel", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::redefineActionOnInheritedFeatures", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::treeActionsEditTheModel"]
+
+[[diagram]]
+path = "diagrams/satisfaction/SatisfactionExtensionHost_ModelTree.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements"
+elements = ["SysMLEditorComponents::ModelTree::newEntryFlow", "SysMLEditorComponents::ModelTree::relationshipCreator", "SysMLEditorComponents::ModelTree::treeModel", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::createRelationshipFromASelection", "SysMLEditorRequirements::ModelEditing::modelEditingCapability::exportAPackage", "SysMLEditorRequirements::ModelEditing::modelEditingCapability::validRelationshipKindsOnly", "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::displayWithSyntaxErrors", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::createRelationshipInTheTree", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::elementPresentation", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::expressionsInTheTree", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::foldersWithoutSysMLFiles", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::inheritanceAndStructureTrees", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::nameValidation", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::nativeTreeViewOfModelHierarchy", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::newFileAndNewFolderTarget", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::placeholderRowWithLiveName", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::redefineActionOnInheritedFeatures", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::scopedSearchAndShownIn", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::treeFiltersAndLibraries", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::treeOptions"]
+
+[[diagram]]
+path = "diagrams/satisfaction/SatisfactionExtensionHost_ModelTreeAndSearchView.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements"
+elements = ["SysMLEditorComponents::ModelTree::treeProvider", "SysMLEditorComponents::SearchView::searchBoxHost", "SysMLEditorComponents::SearchView::searchWebview", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::liveViewsReflectAgentEdits", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::treeActions", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::addExistingElements", "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::displayWithSyntaxErrors", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::diagramActionsFromTree", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::diagramListKeptCurrentWithoutPollingTheWorkspace", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::dragAndDropMove", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::elementPresentation", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::foldersWithoutSysMLFiles", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::nativeTreeViewOfModelHierarchy", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::navigationFromTree", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::placeholderRowWithLiveName", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::scopedSearchAndShownIn", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::searchAboveTheTree", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::titleBarActions", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::treeAndTextSelectionSync", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::treeDragIsTestedEndToEnd", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::treeFiltersAndLibraries", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::treeOptions", "SysMLEditorRequirements::ModelTreeView::modelTreeViewCapability::treeReflectsModelChanges"]
+
+[[diagram]]
+path = "diagrams/satisfaction/SatisfactionExtensionHost_UiDriver.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements"
+elements = ["SysMLEditorComponents::UiDriver::gestureReplayer", "SysMLEditorComponents::UiDriver::uiCommandRunner", "SysMLEditorComponents::UiDriver::userActionRecorder", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::allowlistedEditorCommands", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::answeringPrompts", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::diagramWebviewActions", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::driverGesturesSendTheRealSequence", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::editorContextReportsEverySelection", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::highlightATarget", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::readWhatTheUserIsLookingAt", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::requirementsEditorActions", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::treeActions", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::tutorGate", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::uiControlGate", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::uiStateObservation", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::vsCodeChromeTargets", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::waitForTheUser", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::webviewScreenshots", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::realPointerGestures"]
+
+[[diagram]]
+path = "diagrams/satisfaction/SatisfactionLanguageServer.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements"
+elements = ["SysMLEditorComponents::LanguageServer::lspRouter", "SysMLEditorComponents::LanguageServer::planService", "SysMLEditorComponents::LanguageServer::workspaceHub", "SysMLEditorComponents::ServerTransport::socketListener", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::extensionHostedMCPServer", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::validateModel", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::openBudgetThroughTheServer", "SysMLEditorRequirements::LanguageServer::languageServerCapability::customModelRequests", "SysMLEditorRequirements::LanguageServer::languageServerCapability::discoveryRecord", "SysMLEditorRequirements::LanguageServer::languageServerCapability::editPlannerReturnsTextEdits", "SysMLEditorRequirements::LanguageServer::languageServerCapability::languageFeaturesOverLSP", "SysMLEditorRequirements::LanguageServer::languageServerCapability::languageServerProcess", "SysMLEditorRequirements::LanguageServer::languageServerCapability::performanceBudget", "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::editorsAndTextStayInSync", "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::editsFlowThroughTheServer", "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::textEditsPropagateToViews", "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::dependencyDiagnostics", "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::editorProjectSupport", "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::projectManifestAndDiscovery"]
+
+[[diagram]]
+path = "diagrams/satisfaction/SatisfactionMarkdownPreview.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements"
+elements = ["SysMLEditorComponents::MarkdownPlugin::diagramLinkResolver", "SysMLEditorComponents::MarkdownPlugin::linkDecorator", "SysMLEditorComponents::MarkdownPlugin::previewHost", "SysMLEditorComponents::MarkdownPreview::webview", "SysMLEditorRequirements::MarkdownPreview::markdownPreviewCapability::linkedDiagramsInTheMarkdownPreview", "SysMLEditorRequirements::MarkdownPreview::markdownPreviewCapability::previewErrorsAreInline"]
+
+[[diagram]]
+path = "diagrams/satisfaction/SatisfactionMcp.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements"
+elements = ["SysMLEditorComponents::AgentChannels::agentIntegrationAdapter", "SysMLEditorComponents::AgentChannels::channelPlanner", "SysMLEditorComponents::McpIntegration::skills", "SysMLEditorComponents::McpServer::mcpHttpServer", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::cliFirstForModelWork", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::extensionHostedMCPServer", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::publishedToolContract", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::textFirstServerInstructions", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::vsCodeLanguageModelToolsChannel", "SysMLEditorRequirements::DodafDocument::dodafDocumentCapability::agentSkill", "SysMLEditorRequirements::TextFirstAuthoring::textFirstAuthoringCapability::textFirstForNewContent"]
+
+[[diagram]]
+path = "diagrams/satisfaction/SatisfactionPhysicalModeler.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements"
+elements = ["SysMLEditorComponents::AllocationManager::allocationEditor", "SysMLEditorComponents::AllocationManager::allocationFileCodec", "SysMLEditorComponents::PhysicalExtractor::extractorFramework", "SysMLEditorComponents::PhysicalExtractor::physicalIdAssigner", "SysMLEditorComponents::PhysicalExtractor::physicalModelBuilder", "SysMLEditorComponents::PhysicalExtractor::rustExtractor", "SysMLEditorComponents::PhysicalExtractor::typeScriptExtractor", "SysMLEditorComponents::PhysicalModeler::driftChecker", "SysMLEditorComponents::PhysicalRunner::physicalToolHandlers", "SysMLEditorComponents::PhysicalRunner::physicalVerbRunner", "SysMLEditorComponents::SysMLEditor::physicalModeler", "SysMLEditorRequirements::PhysicalModel::physicalModelCapability::allocationLink", "SysMLEditorRequirements::PhysicalModel::physicalModelCapability::driftChecks", "SysMLEditorRequirements::PhysicalModel::physicalModelCapability::generatedPhysicalModel", "SysMLEditorRequirements::PhysicalModel::physicalModelCapability::rustImplementationOnly", "SysMLEditorRequirements::PhysicalModel::physicalModelCapability::stableIDsAcrossMovesAndRenames"]
+
+[[diagram]]
+path = "diagrams/satisfaction/SatisfactionRequirementsWebview_RequirementsHost_Part1.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements"
+elements = ["SysMLEditorComponents::RequirementsHost::requirementsEditorPanel", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::liveViewsReflectAgentEdits", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::requirementsEditorActions", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::webviewScreenshots", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::confirmAPlacedRequirement", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::createAndDeleteRequirements", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::derivationRelationships", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::documentEditsProduceValidSysMLV2", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::documentLayoutDefault", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::documentSectionsAreSysMLPackages", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::editRequirementProperties", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::navigationAndConsistency", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::reorderAndNestByDragging", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::requirementActionPalette", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::requirementConstraintsStakeholdersAndConcerns", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::requirementsTable", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::satisfyRelationships", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::sectionReorderAndDelete", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::statusTintAndLegend", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::tableRowActions", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::verifyRelationships"]
+
+[[diagram]]
+path = "diagrams/satisfaction/SatisfactionRequirementsWebview_RequirementsHost_Part2.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements"
+elements = ["SysMLEditorComponents::RequirementsHost::configurationsTable", "SysMLEditorComponents::RequirementsHost::requirementsCommandSet", "SysMLEditorComponents::RequirementsHost::requirementsDocumentModel", "SysMLEditorComponents::RequirementsHost::verificationMatrixBuilder", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::commentTerminatorInParagraphs", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::configurationsTable", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::documentLayoutDefault", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::documentMetadataAnnotations", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::documentSectionsAreSysMLPackages", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::documentViewOfRequirements", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::generatedNumberingAndTableOfContents", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::matrixCells", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::matrixExport", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::matrixStatusAndCoverage", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::proseFormatting", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::requirementHierarchy", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::rightClickPaletteWithGhost", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::traceLine", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::verificationMatrix"]
+
+[[diagram]]
+path = "diagrams/satisfaction/SatisfactionRequirementsWebview_RequirementsView_Part1.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements"
+elements = ["SysMLEditorComponents::RequirementsView::configurationsView", "SysMLEditorComponents::RequirementsView::matrixView", "SysMLEditorComponents::RequirementsView::requirementsDocumentView", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::requirementsEditorActions", "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::canvasFocusIndicator", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::configurationsTable", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::createAndDeleteRequirements", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::derivationRelationships", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::documentLayoutDefault", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::documentViewOfRequirements", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::editRequirementProperties", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::generatedNumberingAndTableOfContents", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::matrixCells", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::matrixExport", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::matrixStatusAndCoverage", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::navigationAndConsistency", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::proseFormatting", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::requirementsTable", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::satisfyRelationships", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::verificationMatrix", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::verifyRelationships"]
+
+[[diagram]]
+path = "diagrams/satisfaction/SatisfactionRequirementsWebview_RequirementsView_Part2.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements"
+elements = ["SysMLEditorComponents::RequirementsView::requirementsDocumentView", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::confirmAPlacedRequirement", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::hideAndShowChildren", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::inlineAdd", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::noOverlapInTheOldTableLayout", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::reorderAndNestByDragging", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::requirementActionPalette", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::requirementConstraintsStakeholdersAndConcerns", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::requirementHierarchy", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::rightClickPaletteWithGhost", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::statusTintAndLegend", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::tableRowActions", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::traceLine", "SysMLEditorRequirements::RequirementsEditor::requirementsEditorCapability::treeLinesAndSpacing"]
+
+[[diagram]]
+path = "diagrams/satisfaction/SatisfactionToolchain.sysmld"
+kind = "requirements"
+root = "SysMLEditorRequirements"
+elements = ["SysMLEditorComponents::Bundler::sourceGenerators", "SysMLEditorComponents::Bundler::targetPackager", "SysMLEditorComponents::ParserGate::rustParserGate", "SysMLEditorComponents::ReleaseWorkflow::releaseBuild", "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::publishedToolContract", "SysMLEditorRequirements::LanguageServer::languageServerCapability::distribution", "SysMLEditorRequirements::LanguageServer::languageServerCapability::parserConformance", "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::coreSelectionAndParity"]
+
+[[diagram]]
+path = "diagrams/states/DiagramDocumentLifecycle.sysmld"
+kind = "stateTransition"
+root = "SysMLEditorStates::DiagramDocumentLifecycle"
+elements = ["SysMLEditorStates::DiagramDocumentLifecycle::clean", "SysMLEditorStates::DiagramDocumentLifecycle::conflicted", "SysMLEditorStates::DiagramDocumentLifecycle::dirty", "SysMLEditorStates::DiagramDocumentLifecycle::errorPage", "SysMLEditorStates::DiagramDocumentLifecycle::opening", "SysMLEditorStates::DiagramDocumentLifecycle::saved", "SysMLEditorStates::DiagramDocumentLifecycle::saving", "SysMLEditorStates::DiagramDocumentLifecycle::stale"]
+
+[[diagram]]
+path = "diagrams/states/LanguageServerLifecycle.sysmld"
+kind = "stateTransition"
+root = "SysMLEditorStates::LanguageServerLifecycle"
+elements = ["SysMLEditorStates::LanguageServerLifecycle::failed", "SysMLEditorStates::LanguageServerLifecycle::indexing", "SysMLEditorStates::LanguageServerLifecycle::initialising", "SysMLEditorStates::LanguageServerLifecycle::ready", "SysMLEditorStates::LanguageServerLifecycle::restarting", "SysMLEditorStates::LanguageServerLifecycle::starting", "SysMLEditorStates::LanguageServerLifecycle::stopped"]
+
+[[diagram]]
+path = "diagrams/states/McpBridgeConnection.sysmld"
+kind = "stateTransition"
+root = "SysMLEditorStates::McpBridgeConnection"
+elements = ["SysMLEditorStates::McpBridgeConnection::closed", "SysMLEditorStates::McpBridgeConnection::connected", "SysMLEditorStates::McpBridgeConnection::disconnected", "SysMLEditorStates::McpBridgeConnection::discovering", "SysMLEditorStates::McpBridgeConnection::reconnecting"]
+
+[[diagram]]
+path = "diagrams/structure/L1_System.sysmld"
+kind = "interconnection"
+root = "SysMLEditorComponents::SysMLEditor"
+elements = ["SysMLEditorComponents::SysMLEditor::cli", "SysMLEditorComponents::SysMLEditor::core", "SysMLEditorComponents::SysMLEditor::diagramWebview", "SysMLEditorComponents::SysMLEditor::extensionHost", "SysMLEditorComponents::SysMLEditor::languageServer", "SysMLEditorComponents::SysMLEditor::markdownPreview", "SysMLEditorComponents::SysMLEditor::mcp", "SysMLEditorComponents::SysMLEditor::physicalModeler", "SysMLEditorComponents::SysMLEditor::requirementsWebview", "SysMLEditorComponents::SysMLEditor::toolchain"]
+
+[[diagram]]
+path = "diagrams/structure/L2_Cli_Dispatch.sysmld"
+kind = "interconnection"
+root = "SysMLEditorComponents::Cli"
+elements = ["SysMLEditorComponents::Cli::editCommands", "SysMLEditorComponents::Cli::frontEnd", "SysMLEditorComponents::Cli::inspectCommands", "SysMLEditorComponents::Cli::physicalCommands", "SysMLEditorComponents::Cli::projectCommands", "SysMLEditorComponents::Cli::serverCommands"]
+
+[[diagram]]
+path = "diagrams/structure/L2_Core_Foundation.sysmld"
+kind = "interconnection"
+root = "SysMLEditorComponents::SysmlCore"
+elements = ["SysMLEditorComponents::SysmlCore::elementIds", "SysMLEditorComponents::SysmlCore::manifestLoader", "SysMLEditorComponents::SysmlCore::modelIndex", "SysMLEditorComponents::SysmlCore::parser", "SysMLEditorComponents::SysmlCore::projectArchive", "SysMLEditorComponents::SysmlCore::workspaceEngine"]
+
+[[diagram]]
+path = "diagrams/structure/L2_Core_Services.sysmld"
+kind = "interconnection"
+root = "SysMLEditorComponents::SysmlCore"
+elements = ["SysMLEditorComponents::SysmlCore::diagramSerializer", "SysMLEditorComponents::SysmlCore::editPlanner", "SysMLEditorComponents::SysmlCore::editorAssist", "SysMLEditorComponents::SysmlCore::modelChecker", "SysMLEditorComponents::SysmlCore::modelIndex", "SysMLEditorComponents::SysmlCore::toolHandlers"]
+
+[[diagram]]
+path = "diagrams/structure/L2_DiagramWebview.sysmld"
+kind = "interconnection"
+root = "SysMLEditorComponents::DiagramEditor"
+elements = ["SysMLEditorComponents::DiagramEditor::'interaction'", "SysMLEditorComponents::DiagramEditor::fromMarkdownPreview", "SysMLEditorComponents::DiagramEditor::host", "SysMLEditorComponents::DiagramEditor::layout", "SysMLEditorComponents::DiagramEditor::renderer"]
+
+[[diagram]]
+path = "diagrams/structure/L2_ExtensionHost_ModelAndTree.sysmld"
+kind = "interconnection"
+root = "SysMLEditorComponents::VsCodeExtension"
+elements = ["SysMLEditorComponents::VsCodeExtension::host", "SysMLEditorComponents::VsCodeExtension::modelHost", "SysMLEditorComponents::VsCodeExtension::modelTree", "SysMLEditorComponents::VsCodeExtension::propertiesView", "SysMLEditorComponents::VsCodeExtension::searchView", "SysMLEditorComponents::VsCodeExtension::uiDriver"]
+
+[[diagram]]
+path = "diagrams/structure/L2_LanguageServer.sysmld"
+kind = "interconnection"
+root = "SysMLEditorComponents::LanguageServer"
+elements = ["SysMLEditorComponents::LanguageServer::files", "SysMLEditorComponents::LanguageServer::lsp", "SysMLEditorComponents::LanguageServer::lspRouter", "SysMLEditorComponents::LanguageServer::physical", "SysMLEditorComponents::LanguageServer::planService", "SysMLEditorComponents::LanguageServer::serverTransport", "SysMLEditorComponents::LanguageServer::socket", "SysMLEditorComponents::LanguageServer::toCore", "SysMLEditorComponents::LanguageServer::workspaceHub"]
+
+[[diagram]]
+path = "diagrams/structure/L2_MarkdownPreview.sysmld"
+kind = "interconnection"
+root = "SysMLEditorComponents::MarkdownPreview"
+elements = ["SysMLEditorComponents::MarkdownPreview::plugin", "SysMLEditorComponents::MarkdownPreview::toDiagramWebview", "SysMLEditorComponents::MarkdownPreview::toExtensionHost", "SysMLEditorComponents::MarkdownPreview::vscodeApi", "SysMLEditorComponents::MarkdownPreview::webview"]
+
+[[diagram]]
+path = "diagrams/structure/L2_Mcp.sysmld"
+kind = "interconnection"
+root = "SysMLEditorComponents::McpIntegration"
+elements = ["SysMLEditorComponents::McpIntegration::agent", "SysMLEditorComponents::McpIntegration::bridge", "SysMLEditorComponents::McpIntegration::channels", "SysMLEditorComponents::McpIntegration::files", "SysMLEditorComponents::McpIntegration::fromExtensionHost", "SysMLEditorComponents::McpIntegration::server", "SysMLEditorComponents::McpIntegration::skills", "SysMLEditorComponents::McpIntegration::vscodeApi"]
+
+[[diagram]]
+path = "diagrams/structure/L2_PhysicalModeler.sysmld"
+kind = "interconnection"
+root = "SysMLEditorComponents::PhysicalModeler"
+elements = ["SysMLEditorComponents::PhysicalModeler::allocations", "SysMLEditorComponents::PhysicalModeler::driftChecker", "SysMLEditorComponents::PhysicalModeler::extractor", "SysMLEditorComponents::PhysicalModeler::files", "SysMLEditorComponents::PhysicalModeler::fromLanguageServer", "SysMLEditorComponents::PhysicalModeler::invocation", "SysMLEditorComponents::PhysicalModeler::runner", "SysMLEditorComponents::PhysicalModeler::toCore"]
+
+[[diagram]]
+path = "diagrams/structure/L2_RequirementsWebview.sysmld"
+kind = "interconnection"
+root = "SysMLEditorComponents::RequirementsEditor"
+elements = ["SysMLEditorComponents::RequirementsEditor::fromToolchain", "SysMLEditorComponents::RequirementsEditor::requirementsHost", "SysMLEditorComponents::RequirementsEditor::requirementsView", "SysMLEditorComponents::RequirementsEditor::toExtensionHost", "SysMLEditorComponents::RequirementsEditor::vscodeApi"]
+
+[[diagram]]
+path = "diagrams/structure/L2_Toolchain.sysmld"
+kind = "interconnection"
+root = "SysMLEditorComponents::BuildToolchain"
+elements = ["SysMLEditorComponents::BuildToolchain::bundler", "SysMLEditorComponents::BuildToolchain::ci", "SysMLEditorComponents::BuildToolchain::gallery", "SysMLEditorComponents::BuildToolchain::parserGate", "SysMLEditorComponents::BuildToolchain::release"]
+
+[[diagram]]
+path = "diagrams/structure/L3_Cli_CliFrontEnd.sysmld"
+kind = "interconnection"
+root = "SysMLEditorComponents::CliFrontEnd"
+elements = ["SysMLEditorComponents::CliFrontEnd::argumentParser", "SysMLEditorComponents::CliFrontEnd::commandDispatcher", "SysMLEditorComponents::CliFrontEnd::helpRenderer", "SysMLEditorComponents::CliFrontEnd::verbComposer"]
+
+[[diagram]]
+path = "diagrams/structure/L3_Core_EditPlanner_ProjectOperations.sysmld"
+kind = "interconnection"
+root = "SysMLEditorComponents::EditPlanner"
+elements = ["SysMLEditorComponents::EditPlanner::deleteImpactAnalyzer", "SysMLEditorComponents::EditPlanner::diagramSyncEditor", "SysMLEditorComponents::EditPlanner::findReplaceEngine", "SysMLEditorComponents::EditPlanner::packageExporter", "SysMLEditorComponents::EditPlanner::planEngine"]
+
+[[diagram]]
+path = "diagrams/structure/L3_Core_EditPlanner_SharedPlanning.sysmld"
+kind = "interconnection"
+root = "SysMLEditorComponents::EditPlanner"
+elements = ["SysMLEditorComponents::EditPlanner::connectionEditor", "SysMLEditorComponents::EditPlanner::memberEditor", "SysMLEditorComponents::EditPlanner::operationBatch", "SysMLEditorComponents::EditPlanner::planEngine", "SysMLEditorComponents::EditPlanner::propertyEditor", "SysMLEditorComponents::EditPlanner::refactorEditor"]
+
+[[diagram]]
+path = "diagrams/structure/L3_Core_ElementIds.sysmld"
+kind = "interconnection"
+root = "SysMLEditorComponents::ElementIds"
+elements = ["SysMLEditorComponents::ElementIds::idReconciler", "SysMLEditorComponents::ElementIds::idSidecarStore", "SysMLEditorComponents::ElementIds::liveIdTable"]
+
+[[diagram]]
+path = "diagrams/structure/L3_Core_ManifestLoader.sysmld"
+kind = "interconnection"
+root = "SysMLEditorComponents::ManifestLoader"
+elements = ["SysMLEditorComponents::ManifestLoader::dependencyResolver", "SysMLEditorComponents::ManifestLoader::lockFileManager", "SysMLEditorComponents::ManifestLoader::manifestParser", "SysMLEditorComponents::ManifestLoader::projectScope"]
+
+[[diagram]]
+path = "diagrams/structure/L3_Core_ModelIndex.sysmld"
+kind = "interconnection"
+root = "SysMLEditorComponents::ModelIndex"
+elements = ["SysMLEditorComponents::ModelIndex::elementGraph", "SysMLEditorComponents::ModelIndex::modelNavigator", "SysMLEditorComponents::ModelIndex::modelQueryApi", "SysMLEditorComponents::ModelIndex::nameResolver", "SysMLEditorComponents::ModelIndex::ruleValidator"]
+
+[[diagram]]
+path = "diagrams/structure/L3_Core_Parser.sysmld"
+kind = "interconnection"
+root = "SysMLEditorComponents::Parser"
+elements = ["SysMLEditorComponents::Parser::lexer", "SysMLEditorComponents::Parser::sourceFormatter", "SysMLEditorComponents::Parser::syntaxTreeParser"]
+
+[[diagram]]
+path = "diagrams/structure/L3_Core_ToolHandlers.sysmld"
+kind = "interconnection"
+root = "SysMLEditorComponents::ToolHandlers"
+elements = ["SysMLEditorComponents::ToolHandlers::diagramToolHandlers", "SysMLEditorComponents::ToolHandlers::dodafToolHandlers", "SysMLEditorComponents::ToolHandlers::editToolHandlers", "SysMLEditorComponents::ToolHandlers::readToolHandlers", "SysMLEditorComponents::ToolHandlers::requirementsToolHandlers", "SysMLEditorComponents::ToolHandlers::toolDispatcher", "SysMLEditorComponents::ToolHandlers::toolInputValidator"]
+
+[[diagram]]
+path = "diagrams/structure/L3_Core_WorkspaceEngine.sysmld"
+kind = "interconnection"
+root = "SysMLEditorComponents::WorkspaceEngine"
+elements = ["SysMLEditorComponents::WorkspaceEngine::incrementalEngine", "SysMLEditorComponents::WorkspaceEngine::librarySnapshot", "SysMLEditorComponents::WorkspaceEngine::parseCache", "SysMLEditorComponents::WorkspaceEngine::workspaceIndex"]
+
+[[diagram]]
+path = "diagrams/structure/L3_DiagramWebview_DiagramLayoutEngine.sysmld"
+kind = "interconnection"
+root = "SysMLEditorComponents::DiagramLayoutEngine"
+elements = ["SysMLEditorComponents::DiagramLayoutEngine::edgeRouter", "SysMLEditorComponents::DiagramLayoutEngine::fromInteraction", "SysMLEditorComponents::DiagramLayoutEngine::fromMarkdownPreview", "SysMLEditorComponents::DiagramLayoutEngine::fromRenderer", "SysMLEditorComponents::DiagramLayoutEngine::selectionLayout", "SysMLEditorComponents::DiagramLayoutEngine::sequenceLayout", "SysMLEditorComponents::DiagramLayoutEngine::structureLayout"]
+
+[[diagram]]
+path = "diagrams/structure/L3_ExtensionHost_DiagramHost.sysmld"
+kind = "interconnection"
+root = "SysMLEditorComponents::DiagramHost"
+elements = ["SysMLEditorComponents::DiagramHost::diagramAgentService", "SysMLEditorComponents::DiagramHost::diagramAuthoring", "SysMLEditorComponents::DiagramHost::diagramCommandBinding", "SysMLEditorComponents::DiagramHost::diagramCustomEditor", "SysMLEditorComponents::DiagramHost::diagramStyleEditor"]
+
+[[diagram]]
+path = "diagrams/structure/L3_ExtensionHost_DodafGenerator.sysmld"
+kind = "interconnection"
+root = "SysMLEditorComponents::DodafGenerator"
+elements = ["SysMLEditorComponents::DodafGenerator::dodafCommandFlow", "SysMLEditorComponents::DodafGenerator::dodafDocumentWriter", "SysMLEditorComponents::DodafGenerator::dodafLibrary", "SysMLEditorComponents::DodafGenerator::dodafPlanner", "SysMLEditorComponents::DodafGenerator::dodafTableBuilder"]
+
+[[diagram]]
+path = "diagrams/structure/L3_ExtensionHost_ExtensionHost.sysmld"
+kind = "interconnection"
+root = "SysMLEditorComponents::ExtensionHost"
+elements = ["SysMLEditorComponents::ExtensionHost::activation", "SysMLEditorComponents::ExtensionHost::coreSelector", "SysMLEditorComponents::ExtensionHost::planClient", "SysMLEditorComponents::ExtensionHost::projectSupport", "SysMLEditorComponents::ExtensionHost::reverseRequestHandler", "SysMLEditorComponents::ExtensionHost::serverModelClient", "SysMLEditorComponents::ExtensionHost::serverSupervisor", "SysMLEditorComponents::ExtensionHost::toolRouter"]
+
+[[diagram]]
+path = "diagrams/structure/L3_ExtensionHost_ModelHost.sysmld"
+kind = "interconnection"
+root = "SysMLEditorComponents::ModelHost"
+elements = ["SysMLEditorComponents::ModelHost::diagramLintPublisher", "SysMLEditorComponents::ModelHost::editApplier", "SysMLEditorComponents::ModelHost::modelInteraction", "SysMLEditorComponents::ModelHost::modelService", "SysMLEditorComponents::ModelHost::workspaceModel"]
+
+[[diagram]]
+path = "diagrams/structure/L3_ExtensionHost_ModelTree.sysmld"
+kind = "interconnection"
+root = "SysMLEditorComponents::ModelTree"
+elements = ["SysMLEditorComponents::ModelTree::newEntryFlow", "SysMLEditorComponents::ModelTree::relationshipCreator", "SysMLEditorComponents::ModelTree::treeModel", "SysMLEditorComponents::ModelTree::treeProvider"]
+
+[[diagram]]
+path = "diagrams/structure/L3_MarkdownPreview_MarkdownPlugin.sysmld"
+kind = "interconnection"
+root = "SysMLEditorComponents::MarkdownPlugin"
+elements = ["SysMLEditorComponents::MarkdownPlugin::diagramLinkResolver", "SysMLEditorComponents::MarkdownPlugin::embed", "SysMLEditorComponents::MarkdownPlugin::linkDecorator", "SysMLEditorComponents::MarkdownPlugin::previewHost", "SysMLEditorComponents::MarkdownPlugin::toExtensionHost", "SysMLEditorComponents::MarkdownPlugin::vscodeApi"]
+
+[[diagram]]
+path = "diagrams/structure/L3_Mcp_McpServer.sysmld"
+kind = "interconnection"
+root = "SysMLEditorComponents::McpServer"
+elements = ["SysMLEditorComponents::McpServer::files", "SysMLEditorComponents::McpServer::fromChannels", "SysMLEditorComponents::McpServer::mcp", "SysMLEditorComponents::McpServer::mcpDiscoveryFile", "SysMLEditorComponents::McpServer::mcpHttpServer", "SysMLEditorComponents::McpServer::mcpServerController", "SysMLEditorComponents::McpServer::toSkills"]
+
+[[diagram]]
+path = "diagrams/structure/L3_PhysicalModeler_AllocationManager.sysmld"
+kind = "interconnection"
+root = "SysMLEditorComponents::AllocationManager"
+elements = ["SysMLEditorComponents::AllocationManager::allocationEditor", "SysMLEditorComponents::AllocationManager::allocationFileCodec", "SysMLEditorComponents::AllocationManager::files", "SysMLEditorComponents::AllocationManager::fromDriftChecker", "SysMLEditorComponents::AllocationManager::fromRunner", "SysMLEditorComponents::AllocationManager::globMatcher", "SysMLEditorComponents::AllocationManager::toCore"]
+
+[[diagram]]
+path = "diagrams/structure/L3_PhysicalModeler_PhysicalExtractor.sysmld"
+kind = "interconnection"
+root = "SysMLEditorComponents::PhysicalExtractor"
+elements = ["SysMLEditorComponents::PhysicalExtractor::extractorFramework", "SysMLEditorComponents::PhysicalExtractor::files", "SysMLEditorComponents::PhysicalExtractor::fromRunner", "SysMLEditorComponents::PhysicalExtractor::physicalIdAssigner", "SysMLEditorComponents::PhysicalExtractor::physicalModelBuilder", "SysMLEditorComponents::PhysicalExtractor::pythonExtractor", "SysMLEditorComponents::PhysicalExtractor::rustExtractor", "SysMLEditorComponents::PhysicalExtractor::toCore", "SysMLEditorComponents::PhysicalExtractor::typeScriptExtractor"]
+
+[[diagram]]
+path = "diagrams/structure/L3_PhysicalModeler_PhysicalRunner.sysmld"
+kind = "interconnection"
+root = "SysMLEditorComponents::PhysicalRunner"
+elements = ["SysMLEditorComponents::PhysicalRunner::fromLanguageServer", "SysMLEditorComponents::PhysicalRunner::invocation", "SysMLEditorComponents::PhysicalRunner::physicalConfigReader", "SysMLEditorComponents::PhysicalRunner::physicalToolHandlers", "SysMLEditorComponents::PhysicalRunner::physicalVerbRunner", "SysMLEditorComponents::PhysicalRunner::toAllocations", "SysMLEditorComponents::PhysicalRunner::toCore", "SysMLEditorComponents::PhysicalRunner::toDriftChecker", "SysMLEditorComponents::PhysicalRunner::toExtractor"]
+
+[[diagram]]
+path = "diagrams/structure/L3_RequirementsWebview_RequirementsHost.sysmld"
+kind = "interconnection"
+root = "SysMLEditorComponents::RequirementsHost"
+elements = ["SysMLEditorComponents::RequirementsHost::configurationsTable", "SysMLEditorComponents::RequirementsHost::requirementsCommandSet", "SysMLEditorComponents::RequirementsHost::requirementsDocumentModel", "SysMLEditorComponents::RequirementsHost::requirementsEditorPanel", "SysMLEditorComponents::RequirementsHost::verificationMatrixBuilder"]
+
+[[diagram]]
+path = "diagrams/structure/L3_RequirementsWebview_RequirementsView.sysmld"
+kind = "interconnection"
+root = "SysMLEditorComponents::RequirementsView"
+elements = ["SysMLEditorComponents::RequirementsView::configurationsView", "SysMLEditorComponents::RequirementsView::host", "SysMLEditorComponents::RequirementsView::matrixView", "SysMLEditorComponents::RequirementsView::requirementsDocumentView", "SysMLEditorComponents::RequirementsView::toExtensionHost"]
+
+[[diagram]]
+path = "diagrams/structure/L3_Toolchain_Bundler.sysmld"
+kind = "interconnection"
+root = "SysMLEditorComponents::Bundler"
+elements = ["SysMLEditorComponents::Bundler::extensionBundler", "SysMLEditorComponents::Bundler::fromCi", "SysMLEditorComponents::Bundler::fromRelease", "SysMLEditorComponents::Bundler::sourceGenerators", "SysMLEditorComponents::Bundler::targetPackager"]
+
+[[diagram]]
+path = "diagrams/structure/L3_Toolchain_CiWorkflow.sysmld"
+kind = "interconnection"
+root = "SysMLEditorComponents::CiWorkflow"
+elements = ["SysMLEditorComponents::CiWorkflow::cli", "SysMLEditorComponents::CiWorkflow::deployBranchGuard", "SysMLEditorComponents::CiWorkflow::github", "SysMLEditorComponents::CiWorkflow::pullRequestChecks", "SysMLEditorComponents::CiWorkflow::toBundler", "SysMLEditorComponents::CiWorkflow::toParserGate"]
+
+[[diagram]]
+path = "diagrams/structure/L3_Toolchain_ParserGate.sysmld"
+kind = "interconnection"
+root = "SysMLEditorComponents::ParserGate"
+elements = ["SysMLEditorComponents::ParserGate::rustParserGate"]
+
+[[diagram]]
+path = "diagrams/structure/L3_Toolchain_ReleaseWorkflow.sysmld"
+kind = "interconnection"
+root = "SysMLEditorComponents::ReleaseWorkflow"
+elements = ["SysMLEditorComponents::ReleaseWorkflow::github", "SysMLEditorComponents::ReleaseWorkflow::installer", "SysMLEditorComponents::ReleaseWorkflow::releaseBuild", "SysMLEditorComponents::ReleaseWorkflow::toBundler", "SysMLEditorComponents::ReleaseWorkflow::vsixChecker"]

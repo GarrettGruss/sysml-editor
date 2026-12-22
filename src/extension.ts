@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { registerProjectCommands } from "./client/project-commands.js";
 import { registerDodafCommands } from "./dodaf/commands.js";
+import { registerBuildCommand } from "./diagram/build-command.js";
 import * as vscode from "vscode";
 import { logEvent, relPath, type Logger, type LogLevel } from "./logger.js";
 import { registerCommand } from "./command-events.js";
@@ -384,6 +385,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
       supportsMultipleEditorsPerDocument: true,
     }),
     registerDodafCommands(context.extensionUri, agent, () => treeIndex, treeReady),
+    registerBuildCommand(agent),
     registerProjectCommands(rustClient),
     registerCommand("sysml.tree.openRelated", (node?: ModelNode) => goToDefinition(treeIndex, node, logger, "sysml.tree.openRelated command")),
     registerCommand("sysml.goToDefinition", (arg?: ModelNode | string) => goToDefinition(treeIndex, goToTarget(treeIndex, arg), logger, "sysml.goToDefinition command")),

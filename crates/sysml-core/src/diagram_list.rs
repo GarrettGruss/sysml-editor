@@ -450,6 +450,28 @@ impl DiagramReport {
         s
     }
 
+    /// One line for any diagram: `ok` or `FAIL`, the path, the nodes, the crossings, what was
+    /// done, and for a diagram that fails what is wrong (`code: message; ...`).
+    pub fn short(&self) -> String {
+        let mut s = format!(
+            "{} {} nodes={} crossings={} {}",
+            if self.ok() { "ok" } else { "FAIL" },
+            self.path,
+            self.nodes,
+            self.crossings,
+            self.done.as_str()
+        );
+        if !self.ok() {
+            let what: Vec<String> = self
+                .problems
+                .iter()
+                .map(|(c, m)| format!("{c}: {m}"))
+                .collect();
+            s.push_str(&format!(" - {}", what.join("; ")));
+        }
+        s
+    }
+
     pub fn json(&self) -> Value {
         let p = |v: &[(String, String)]| {
             v.iter()
@@ -466,6 +488,38 @@ impl DiagramReport {
             "warnings": p(&self.warnings),
         })
     }
+}
+
+/// The answer of a build in a few lines: one line for each diagram that is not fine, then the
+/// sum of all (the lines of `sysml diagrams build` and of `sysml_build_diagrams`).
+pub fn build_lines(reports: &[DiagramReport]) -> Vec<String> {
+    let fine: Vec<&DiagramReport> = reports.iter().filter(|r| r.ok()).collect();
+    let mut counts: Vec<(&'static str, usize)> = Vec::new();
+    for r in &fine {
+        let w = r.done.as_str();
+        match counts.iter_mut().find(|(k, _)| *k == w) {
+            Some(c) => c.1 += 1,
+            None => counts.push((w, 1)),
+        }
+    }
+    let by: Vec<String> = counts.iter().map(|(k, n)| format!("{n} {k}")).collect();
+    let failing = reports.len() - fine.len();
+    let mut out: Vec<String> = reports
+        .iter()
+        .filter(|r| !r.ok())
+        .map(DiagramReport::short)
+        .collect();
+    out.push(format!(
+        "{} diagrams: {} ok{}, {failing} FAIL",
+        reports.len(),
+        fine.len(),
+        if by.is_empty() {
+            String::new()
+        } else {
+            format!(" ({})", by.join(", "))
+        }
+    ));
+    out
 }
 
 #[cfg(test)]
@@ -489,6 +543,35 @@ path = "diagrams/b.sysmld"
 kind = "interconnection"
 root = "P::S"
 "#;
+
+    #[test]
+    fn the_build_answer_sums_the_fine_diagrams_in_one_line() {
+        let mk = |p: &str, done, problems: Vec<(String, String)>| DiagramReport {
+            path: p.into(),
+            nodes: 3,
+            crossings: 0,
+            done,
+            problems,
+            warnings: vec![],
+        };
+        let r = vec![
+            mk("a", Done::Created, vec![]),
+            mk("b", Done::Unchanged, vec![]),
+            mk("c", Done::Unchanged, vec![]),
+            mk(
+                "d",
+                Done::LaidOut,
+                vec![("crossings".into(), "14 crossings".into())],
+            ),
+        ];
+        let l = build_lines(&r);
+        assert_eq!(l.len(), 2);
+        assert_eq!(
+            l[0],
+            "FAIL d nodes=3 crossings=0 laid out - crossings: 14 crossings"
+        );
+        assert_eq!(l[1], "4 diagrams: 3 ok (1 created, 2 unchanged), 1 FAIL");
+    }
 
     #[test]
     fn reads_a_list_with_defaults() {

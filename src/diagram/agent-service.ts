@@ -223,6 +223,46 @@ export class VsCodeDiagramService implements DiagramService {
     return true;
   }
 
+  unsavedPaths(): string[] {
+    const out: string[] = [];
+    for (const key of this.provider.openUris()) {
+      const uri = vscode.Uri.parse(key);
+      const path = this.toPath(uri);
+      if (path !== undefined && this.provider.openDocument(uri)?.state.dirty) out.push(path);
+    }
+    return out;
+  }
+
+  writeText(path: string, text: string, created: boolean): Promise<void> {
+    return this.serial(async () => {
+      const uri = await this.toUri(path);
+      const open = this.provider.openDocument(uri);
+      if (open) {
+        if (open.state.dirty) throw new ToolError(`"${path}" is open with changes that are not saved; save or close it first.`);
+        const r = parseDiagram(text);
+        if (!r.ok) throw new ToolError(`The new "${path}" is not a valid diagram file.`);
+        this.provider.edit(open, r.doc, "Build Diagrams");
+        await this.provider.saveCustomDocument(open);
+        return;
+      }
+      if (created) {
+        if (await entryExists(uri.fsPath)) throw new ToolError(`"${path}" appeared in the meantime; it was not overwritten.`);
+        await vscode.workspace.fs.createDirectory(vscode.Uri.joinPath(uri, ".."));
+        await createDiagramFile(uri, encoder.encode(text));
+      } else {
+        await writeDiagramFile(uri, encoder.encode(text));
+      }
+      this.files.index.set(uri.toString(), text);
+    });
+  }
+
+  saveOpen(path: string): Promise<void> {
+    return this.serial(async () => {
+      const open = this.provider.openDocument(await this.toUri(path));
+      if (open?.state.dirty) await this.provider.saveCustomDocument(open);
+    });
+  }
+
   layout(path: string, direction?: "down" | "right" | "left" | "up", force = false, replacePlaced = false, maxElements = 20): Promise<DiagramWriteResult> {
     return this.serial(async () => {
       const uri = await this.toUri(path);

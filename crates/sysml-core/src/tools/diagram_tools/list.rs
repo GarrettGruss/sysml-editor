@@ -16,7 +16,8 @@ use super::{
 };
 use crate::diagram::check::{bar_problems, BarEdge, BarNode, BAR_UNRESOLVED};
 use crate::diagram_list::{
-    closest, is_pattern, matches_pattern, DiagramList, DiagramReport, Done, Entry,
+    build_lines, closest, is_pattern, matches_pattern, DiagramList, DiagramReport, Done, Entry,
+    FILE_NAME,
 };
 use crate::edit::behavior_model::N;
 use crate::edit::{serialize_v1, source_of, DiagramUpdate, NewFile, Plan};
@@ -1007,4 +1008,87 @@ pub fn reports_json(reports: &[DiagramReport]) -> Value {
         "diagrams": reports.iter().map(DiagramReport::json).collect::<Vec<_>>(),
         "summary": {"diagrams": reports.len(), "failing": failing},
     })
+}
+
+/// The path of a `file:` URI (a project root URI ends in `/`).
+fn path_of_uri(uri: &str) -> Option<std::path::PathBuf> {
+    let rest = uri.strip_prefix("file://")?;
+    let mut bytes = Vec::new();
+    let raw = rest.as_bytes();
+    let mut i = 0;
+    while i < raw.len() {
+        if raw[i] == b'%'
+            && i + 3 <= raw.len()
+            && rest.is_char_boundary(i + 1)
+            && rest.is_char_boundary(i + 3)
+        {
+            if let Ok(b) = u8::from_str_radix(&rest[i + 1..i + 3], 16) {
+                bytes.push(b);
+                i += 3;
+                continue;
+            }
+        }
+        bytes.push(raw[i]);
+        i += 1;
+    }
+    let text = String::from_utf8(bytes).ok()?;
+    let b = text.as_bytes();
+    let drive = b.len() > 2 && b[0] == b'/' && b[2] == b':';
+    Some(std::path::PathBuf::from(if drive {
+        &text[1..]
+    } else {
+        &text
+    }))
+}
+
+/// The tool `sysml_build_diagrams` as the core serves it, without an editor: steps 1 and 2 of the
+/// build for the list `diagrams.toml` of the project, and the files to write as the plan. The
+/// diagrams that need a layout are named in `needsLayout`: the editor lays them out (it serves
+/// this tool itself when it is open). `unsaved` names the diagrams the editor holds with changes
+/// that are not saved; they are left alone.
+pub(in crate::tools) fn build_tool(ctx: &ToolContext, a: &Value) -> super::Handled {
+    writable(ctx)?;
+    let base = root_of(ctx).ok_or("The project has no model file.")?;
+    let path = path_of_uri(&base)
+        .ok_or_else(|| format!("The project folder {base} is not a local folder."))?
+        .join(FILE_NAME);
+    let text = std::fs::read_to_string(&path).map_err(|e| {
+        if e.kind() == std::io::ErrorKind::NotFound {
+            format!("{FILE_NAME} not found in the project. Run `sysml diagrams init` to write it from the existing diagrams.")
+        } else {
+            format!("{}: {e}", path.display())
+        }
+    })?;
+    let list = DiagramList::parse(&text)
+        .map_err(|errs| format!("{FILE_NAME} is not valid:\n  {}", errs.join("\n  ")))?;
+    let patterns = a.get("paths").map(strs).unwrap_or_default();
+    let unsaved: HashSet<String> = a
+        .get("unsaved")
+        .map(strs)
+        .unwrap_or_default()
+        .into_iter()
+        .collect();
+    let blocked = |p: &str| {
+        unsaved.contains(p).then(|| {
+            "left alone: the diagram is open in the editor with changes that are not saved; save or close it and build again.".to_string()
+        })
+    };
+    let opts = BuildOptions {
+        force: a["force"].as_bool() == Some(true),
+        remove_surplus: a["removeSurplus"].as_bool() == Some(true),
+        blocked: Some(&blocked),
+    };
+    let run = list_build(ctx, &list, &patterns, &opts)?;
+    let lines = build_lines(&run.reports);
+    let failing = run.reports.iter().filter(|r| !r.ok()).count();
+    Ok((
+        super::Out::Json(json!({
+            "ok": failing == 0 && run.needs_layout.is_empty(),
+            "summary": lines.last().cloned().unwrap_or_default(),
+            "lines": lines,
+            "needsLayout": run.needs_layout,
+            "diagrams": run.reports.iter().map(DiagramReport::json).collect::<Vec<_>>(),
+        })),
+        run.plan,
+    ))
 }

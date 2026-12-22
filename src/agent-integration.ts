@@ -6,7 +6,7 @@ import * as vscode from "vscode";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { planChannels, type ChannelPlan } from "./agent-channels.js";
-import { callTool, toolDefinitions, type DiagramService, type EditContext, type ToolContext, type ToolResult, type UiDriver } from "./agent-tools/index.js";
+import { callTool, toolDefinitions, ToolError, type BuildPlan, type BuildReport, type DiagramBuildHost, type DiagramService, type EditContext, type ToolContext, type ToolResult, type UiDriver } from "./agent-tools/index.js";
 import { fsPathToToolPath, type FolderInfo } from "./agent-paths.js";
 import { workspaceFiles } from "./dodaf/workspace-files.js";
 import { routeTool, type ToolRouter } from "./client/tool-routing.js";
@@ -81,9 +81,44 @@ export class AgentIntegration implements vscode.Disposable {
       ...(this.diagrams ? { diagrams: this.diagrams } : {}),
       ...(this.edits ? { edits: this.edits } : {}),
       ...(this.ui ? { ui: this.ui } : {}),
+      ...(this.router ? { diagramBuild: this.buildHost(this.router, uriToPath) } : {}),
       diagramMaxElements: () => vscode.workspace.getConfiguration("sysml.diagram").get<number>("maxElements", 20),
       diagramCrossingLint: () => { const c = vscode.workspace.getConfiguration("sysml.diagram.lint"); return { severity: c.get<"off" | "info" | "warning">("crossings", "warning"), min: c.get<number>("crossingsMin", 1) }; },
       dodaf: workspaceFiles(() => this.folders, () => vscode.workspace.isTrusted),
+    };
+  }
+
+  /** The file steps of the diagram build run in the server (`sysml_build_diagrams` of the core); the layout steps in the editor (D218). */
+  private buildHost(router: ToolRouter, uriToPath: (uri: string) => string | undefined): DiagramBuildHost {
+    return {
+      plan: async (input): Promise<BuildPlan> => {
+        await router.syncDocuments?.();
+        await router.settled?.();
+        const diagrams = router.openContents?.() ?? [];
+        const r = await router.request({ name: "sysml_build_diagrams", arguments: input, trusted: router.trusted(), ...(diagrams.length ? { diagrams } : {}) });
+        if (r.isError) throw new ToolError(r.text);
+        const s = (r.structured ?? {}) as { diagrams?: BuildReport[]; needsLayout?: string[] };
+        const plan = (r.tsPlan ?? {}) as { newFiles?: { uri: string; text: string }[]; diagramUpdates?: { uri: string; text: string }[] };
+        const files = [...(plan.newFiles ?? []).map((f) => ({ ...f, created: true })), ...(plan.diagramUpdates ?? []).map((f) => ({ ...f, created: false }))].flatMap((f) => {
+          const path = uriToPath(f.uri) ?? (f.uri.startsWith("file:") ? fsPathToToolPath(this.folders, vscode.Uri.parse(f.uri).fsPath) : undefined);
+          return path === undefined ? [] : [{ path, text: f.text, created: f.created }];
+        });
+        return { reports: s.diagrams ?? [], needsLayout: s.needsLayout ?? [], files };
+      },
+      withProgress: (run) =>
+        Promise.resolve(
+          vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: "Building diagrams", cancellable: true }, (progress, token) => {
+            let last = 0;
+            return run(
+              (done, total, path) => {
+                const at = total > 0 ? (done / total) * 100 : 0;
+                progress.report({ message: `${done + 1} of ${total}: ${path}`, increment: Math.max(0, at - last) });
+                last = Math.max(last, at);
+              },
+              () => token.isCancellationRequested,
+            );
+          }),
+        ),
     };
   }
 

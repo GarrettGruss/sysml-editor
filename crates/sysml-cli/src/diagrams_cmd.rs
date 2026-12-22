@@ -2,18 +2,20 @@
 //!
 //! The list, `check` and `init` and the file steps of `build` (create the file, add and remove
 //! nodes and lines, leave an unchanged diagram alone) are `sysml-core`; none of them needs the
-//! editor. The layout (steps 3 and 4) is done by the diagram view of the running editor; this
-//! command does not reach it yet, so a diagram that needs a layout is reported, the command
-//! prints how to finish and exits with code 3 and never starts VS Code.
+//! editor. The layout (steps 3 and 4) is done by the diagram view of the running editor: with one
+//! open on the project, `build` sends it the request (the tool `sysml_build_diagrams`) and prints
+//! its answer. Without one the file steps run here, a diagram that needs a layout is reported, the
+//! command says how to finish and exits with code 3. It never starts VS Code.
 
-use crate::args::DiagramsAction;
+use crate::args::{DiagramsAction, ServerSel};
 use crate::check_cmd::{io_error, usage};
 use crate::commands::Outcome;
-use crate::envelope::{EXIT_FINDINGS, EXIT_IO, EXIT_OK};
+use crate::envelope::{EXIT_FINDINGS, EXIT_IO, EXIT_OK, EXIT_SERVER};
+use crate::mcp::CallError;
 use crate::verbs::refused;
 use serde_json::json;
 use std::path::Path;
-use sysml_core::diagram_list::{list_text, DiagramList, DiagramReport, FILE_NAME};
+use sysml_core::diagram_list::{build_lines, list_text, DiagramList, DiagramReport, FILE_NAME};
 use sysml_core::tools::{
     list_build, list_check, list_init, reports_json, BuildOptions, ToolContext,
 };
@@ -51,7 +53,16 @@ pub fn run(ws: &Path, action: &DiagramsAction) -> Outcome {
             patterns,
             force,
             remove_surplus,
-        } => build(&root, patterns, *force, *remove_surplus),
+            replace_placed,
+            server,
+        } => build(
+            &root,
+            patterns,
+            *force,
+            *remove_surplus,
+            *replace_placed,
+            server,
+        ),
     }
 }
 
@@ -125,11 +136,40 @@ fn check(root: &Path, patterns: &[String]) -> Outcome {
     }
 }
 
-fn build(root: &Path, patterns: &[String], force: bool, remove_surplus: bool) -> Outcome {
+fn build(
+    root: &Path,
+    patterns: &[String],
+    force: bool,
+    remove_surplus: bool,
+    replace_placed: bool,
+    server: &ServerSel,
+) -> Outcome {
     let list = match read_list(root) {
         Ok(l) => l,
         Err(o) => return o,
     };
+    // With the editor open on the project it does the whole build: the files, the layout, and it
+    // leaves alone what it holds unsaved. Without one the file steps run here.
+    match crate::verbs::pick_server(root, server) {
+        Err(o) => return o,
+        Ok(Some((rec, sroot))) => {
+            let args = json!({
+                "paths": patterns,
+                "force": force,
+                "removeSurplus": remove_surplus,
+                "replacePlaced": replace_placed,
+            });
+            return match crate::mcp::call_once(&rec, &sroot, "sysml_build_diagrams", args, true) {
+                Ok((r, _)) => answer_of(r),
+                Err(CallError::Unreachable(m) | CallError::OutcomeUnknown(m)) => {
+                    failed(EXIT_SERVER, m)
+                }
+                Err(CallError::InvalidInput(m)) => usage(m),
+                Err(CallError::Server(m)) => refused(m),
+            };
+        }
+        Ok(None) => {}
+    }
     let h = match crate::headless::load(root, false, false) {
         Ok(h) => h,
         Err(e) => return io_error(e),
@@ -138,16 +178,10 @@ fn build(root: &Path, patterns: &[String], force: bool, remove_surplus: bool) ->
         project: &h.project,
         trusted: true,
     };
-    // Until the build runs in the editor, this process cannot see what is open there with unsaved
-    // changes: with a live server for the project only new files are written.
-    let live = !crate::discovery::live_records(&crate::verbs::server_root(root)).is_empty();
-    let blocked = |_: &str| {
-        live.then(|| "left alone: the project is open in an editor, where the diagram may have unsaved changes; close it and build again.".to_string())
-    };
     let opts = BuildOptions {
         force,
         remove_surplus,
-        blocked: Some(&blocked),
+        blocked: None,
     };
     let run = match list_build(&ctx, &list, patterns, &opts) {
         Ok(r) => r,
@@ -159,17 +193,11 @@ fn build(root: &Path, patterns: &[String], force: bool, remove_surplus: bool) ->
         }
     }
     let failing = run.reports.iter().filter(|r| !r.ok()).count();
-    let mut lines = text_of(&run.reports);
+    let mut lines = build_lines(&run.reports);
     let mut data = reports_json(&run.reports);
     data["needsLayout"] = json!(run.needs_layout);
-    // The editor does the layout; without it the build stops here.
-    lines.push(format!("{} diagrams, {failing} failing", run.reports.len()));
     let exit = if !run.needs_layout.is_empty() {
-        let n = run.needs_layout.len();
-        lines.push(format!(
-            "{n} diagram{} layout: open the project in VS Code and run this again",
-            if n == 1 { " needs" } else { "s need" }
-        ));
+        lines.push(no_editor(run.needs_layout.len()));
         EXIT_IO
     } else if failing > 0 {
         EXIT_FINDINGS
@@ -182,5 +210,57 @@ fn build(root: &Path, patterns: &[String], force: bool, remove_surplus: bool) ->
         diagnostics: vec![],
         error: None,
         text: lines.join("\n"),
+    }
+}
+
+fn no_editor(n: usize) -> String {
+    format!(
+        "{n} diagram{} layout: no editor is open on the project. Open it in VS Code and run this again.",
+        if n == 1 { " needs" } else { "s need" }
+    )
+}
+
+/// The outcome of the editor's answer: its lines, and the exit code from what they say.
+fn answer_of(r: crate::mcp::Reply) -> Outcome {
+    if r.is_error {
+        if r.text.starts_with("Invalid input for") {
+            return usage(r.text);
+        }
+        return refused(r.text);
+    }
+    let data = r.structured.unwrap_or_else(|| json!({}));
+    let mut lines: Vec<String> = data["lines"]
+        .as_array()
+        .map(|a| {
+            a.iter()
+                .filter_map(|l| l.as_str().map(str::to_string))
+                .collect()
+        })
+        .unwrap_or_default();
+    let needs = data["needsLayout"].as_array().map_or(0, Vec::len);
+    let exit = if needs > 0 {
+        lines.push(no_editor(needs));
+        EXIT_IO
+    } else if data["ok"].as_bool() == Some(true) {
+        EXIT_OK
+    } else {
+        EXIT_FINDINGS
+    };
+    Outcome {
+        exit,
+        data,
+        diagnostics: vec![],
+        error: None,
+        text: lines.join("\n"),
+    }
+}
+
+fn failed(exit: i32, msg: String) -> Outcome {
+    Outcome {
+        exit,
+        data: json!({}),
+        diagnostics: vec![],
+        error: Some(msg.clone()),
+        text: msg,
     }
 }

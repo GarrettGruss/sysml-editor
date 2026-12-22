@@ -38,6 +38,7 @@ pub(super) fn call(ctx: &ToolContext, name: &str, a: &Value) -> Handled {
         "sysml_read_diagram" => read(ctx, a),
         "sysml_remove_from_diagram" => remove(ctx, a),
         "sysml_layout_diagram" => layout(ctx, a),
+        "sysml_build_diagrams" => list::build_tool(ctx, a),
         "sysml_apply_diagram_aspect" => aspect(ctx, a),
         "sysml_diagram_view" => view(ctx, a),
         "sysml_show_hide_diagram_members" => show_hide(ctx, a),

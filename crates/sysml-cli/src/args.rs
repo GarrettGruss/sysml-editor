@@ -503,7 +503,7 @@ pub enum DiagramsAction {
         /// Only the diagrams whose path matches (`*` and `**`)
         patterns: Vec<String>,
     },
-    /// Create or update the listed diagrams; the layout needs the editor
+    /// Create or update the listed diagrams and save them; the layout is done by the editor open on the project
     Build {
         /// Only the diagrams whose path matches (`*` and `**`)
         patterns: Vec<String>,
@@ -513,6 +513,11 @@ pub enum DiagramsAction {
         /// Remove the nodes and lines that the list does not name; without this they are kept and reported
         #[arg(long)]
         remove_surplus: bool,
+        /// Lay out the nodes the user placed by hand, too
+        #[arg(long)]
+        replace_placed: bool,
+        #[command(flatten)]
+        server: ServerSel,
     },
 }
 

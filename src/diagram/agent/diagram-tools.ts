@@ -7,6 +7,7 @@ import { removeItems } from "../edits.js";
 import { DIAGRAM_KINDS, type DiagramDocument, type DiagramKind } from "../../shared/diagram-format.js";
 import { resolveDiagram, type SourceMapper } from "../resolve.js";
 import { buildViewModel } from "../view-model.js";
+import { buildDiagrams } from "../build-diagrams.js";
 import { findCrossings } from "../../webview/diagram/crossings.js";
 import type { BarSummary } from "../protocol.js";
 import type { IdResolver } from "../allocation-lines.js";
@@ -441,6 +442,35 @@ const layoutDiagram: ToolDefinition = {
   },
 };
 
+// ------------------------------------------------------------------ sysml_build_diagrams
+
+const buildDiagramsTool: ToolDefinition = {
+  name: "sysml_build_diagrams",
+  description:
+    "Build every diagram of the diagram list `diagrams.toml` in one call: create or update each file from the model, lay out the ones that need it, and save them. A diagram that is not open is laid out in a temporary panel and written; one that is open and saved is changed in its editor and saved; one open with unsaved changes is skipped and reported, so nothing the user has not saved is touched. A failure in one diagram does not stop the others. A diagram whose file and layout are already fine is left byte for byte as it is. Without VS Code only the file steps run and the diagrams that need a layout are named in `needsLayout`. Returns JSON { ok, summary, lines, needsLayout? }: `lines` holds one line for each diagram that is not ok (`FAIL path nodes=N crossings=N what-was-done - exactly what is wrong`, codes as in sysml_layout_diagram) and then `summary`, the sum of the others (`30 diagrams: 28 ok (2 created, 6 laid out, 20 unchanged), 2 FAIL`). A diagram that is ok needs no other call. Not available in an untrusted workspace.",
+  inputSchema: {
+    type: "object",
+    properties: {
+      paths: { type: "array", items: { type: "string", minLength: 1 }, description: "Only the diagrams of the list whose path matches one of these (`*` within a folder, `**` across folders). Default: every diagram of the list." },
+      force: { type: "boolean", description: "Lay out every selected diagram again, not only those that miss the bar." },
+      replacePlaced: { type: "boolean", description: "Also lay out the nodes the user placed by hand (default false: they keep their position and size, as pinned nodes do)." },
+      removeSurplus: { type: "boolean", description: "Remove the nodes and lines that the list does not name (default false: they are kept and reported as kept-node and kept-line)." },
+      unsaved: { type: "array", items: { type: "string", minLength: 1 }, description: "Set by the editor: the diagrams it holds with unsaved changes, which are left alone. Leave out." },
+    },
+    additionalProperties: false,
+  },
+  readOnly: false,
+  async handler(input, ctx) {
+    const svc = writable(ctx);
+    if (!ctx.diagramBuild) throw new ToolError("Building diagrams is not available in this session.");
+    const list = (v: unknown): string[] | undefined => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : undefined);
+    const paths = list(input.paths);
+    const unsaved = list(input.unsaved);
+    const a = await buildDiagrams(ctx.diagramBuild, svc, { ...(paths ? { paths } : {}), ...(unsaved ? { unsaved } : {}), force: input.force === true, replacePlaced: input.replacePlaced === true, removeSurplus: input.removeSurplus === true }, ctx.diagramMaxElements?.() ?? 20);
+    return json(a);
+  },
+};
+
 // ------------------------------------------------------------------ sysml_apply_diagram_aspect
 
 const LAYOUT_NOTE = "This is a layout edit: only the diagram changed (unsaved until the diagram is saved); the model text did not change.";
@@ -705,4 +735,4 @@ const diagramCheck: ToolDefinition = {
   },
 };
 
-export const diagramToolDefinitions: readonly ToolDefinition[] = [listDiagrams, readDiagram, diagramCheck, createDiagramTool, addToDiagram, removeFromDiagram, layoutDiagram, applyDiagramAspect, showHideMembers, diagramView, getEditorContext];
+export const diagramToolDefinitions: readonly ToolDefinition[] = [listDiagrams, readDiagram, diagramCheck, createDiagramTool, addToDiagram, removeFromDiagram, layoutDiagram, buildDiagramsTool, applyDiagramAspect, showHideMembers, diagramView, getEditorContext];

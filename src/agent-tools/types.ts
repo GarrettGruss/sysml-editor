@@ -27,8 +27,35 @@ export interface ToolContext {
   diagramMaxElements?(): number;
   /** `sysml.diagram.lint.crossings` and `crossingsMin`; absent: warning and 1. */
   diagramCrossingLint?(): { severity: "off" | "info" | "warning"; min: number };
+  /** The diagram build: its file steps run in the Rust server, its layout steps in the editor; implemented by the VS Code layer. Absent when not available. */
+  diagramBuild?: DiagramBuildHost;
   /** The workspace files the DoDAF generator writes; implemented by the VS Code layer. Absent when not available. */
   dodaf?: DodafFiles;
+}
+
+/** What `sysml_build_diagrams` needs from the layer that owns the editor (D218). */
+export interface DiagramBuildHost {
+  /** The file steps (create, add and remove nodes and lines, leave an unchanged diagram alone): the files to write and the diagrams that need a layout. */
+  plan(input: { paths?: string[]; force?: boolean; removeSurplus?: boolean; unsaved: string[] }): Promise<BuildPlan>;
+  /** Runs `run` with a progress display that the user can cancel (`cancelled()`), and `report` for each diagram done. */
+  withProgress<T>(run: (report: (done: number, total: number, path: string) => void, cancelled: () => boolean) => Promise<T>): Promise<T>;
+}
+
+/** One diagram of a build, as the Rust list code reports it (`DiagramReport::json`). */
+export interface BuildReport {
+  ok: boolean;
+  path: string;
+  nodes: number;
+  crossings: number;
+  done: string;
+  problems: { code: string; message: string }[];
+  warnings: { code: string; message: string }[];
+}
+
+export interface BuildPlan {
+  reports: BuildReport[];
+  needsLayout: string[];
+  files: { path: string; text: string; created: boolean }[];
 }
 
 /** Workspace file access for the DoDAF generator. Paths are workspace-relative with forward slashes; implementations refuse any path that resolves outside the workspace. */
@@ -130,6 +157,15 @@ export interface DiagramService {
   surfaces?(): SurfaceSnapshot;
   /** Open diagram: the Auto-layout command (undoable, unsaved); the previous layout is kept when it is the better one, unless `force`. Closed: laid out in a temporary panel by the same rules, and the file is written. */
   layout(path: string, direction?: "down" | "right" | "left" | "up", force?: boolean, replacePlaced?: boolean, maxElements?: number): Promise<DiagramWriteResult>;
+  /** Workspace-relative paths of the open diagrams that have changes the user has not saved (D218): a build leaves them alone. */
+  unsavedPaths?(): string[];
+  /**
+   * The build's file step (D218): `text` is the whole new file. A diagram that is not open is written (`created`: a new file, never
+   * overwriting); one that is open without unsaved changes takes it as an edit and is saved. Throws for one with unsaved changes.
+   */
+  writeText?(path: string, text: string, created: boolean): Promise<void>;
+  /** Saves an open diagram that has unsaved changes (the layout of a build); nothing when it is not open or not changed. */
+  saveOpen?(path: string): Promise<void>;
   /** Open diagram without unsaved changes: reloads its editor from the file on disk (used after the file was recreated). False when not open, dirty or not reloaded. */
   reload?(path: string): Promise<boolean>;
 }

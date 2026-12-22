@@ -432,3 +432,94 @@ fn init_lists_the_existing_diagrams_and_check_accepts_them() {
     assert!(check(&files, &made).ok());
     assert_eq!(left_out[0].0, "bad.sysmld");
 }
+
+/// A project on disk, so the tool can read `diagrams.toml` from its folder.
+fn on_disk(toml: Option<&str>, diagrams: &[(String, String)]) -> (std::path::PathBuf, Project) {
+    static N: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+    let dir = std::env::temp_dir().join(format!(
+        "sysml-build-tool-{}-{}",
+        std::process::id(),
+        N.fetch_add(1, std::sync::atomic::Ordering::SeqCst)
+    ));
+    std::fs::create_dir_all(&dir).unwrap();
+    if let Some(t) = toml {
+        std::fs::write(dir.join("diagrams.toml"), t).unwrap();
+    }
+    let base = format!("file://{}/", dir.display());
+    let files = vec![SourceFile {
+        uri: format!("{base}m.sysml"),
+        file: "m.sysml".into(),
+        text: MODEL.into(),
+    }];
+    let p = Project::new(&files, &Sidecar::default()).with_diagrams(
+        diagrams
+            .iter()
+            .map(|(u, t)| LoadedDiagram::new(format!("{base}{u}"), t.clone()))
+            .collect(),
+    );
+    (dir, p)
+}
+
+const TOML: &str = "[[diagram]]\npath = \"d.sysmld\"\nkind = \"general\"\nroot = \"P\"\n";
+
+#[test]
+fn the_build_tool_reads_the_list_and_answers_in_short_lines() {
+    let (dir, p) = on_disk(Some(TOML), &[]);
+    let ctx = ToolContext {
+        project: &p,
+        trusted: true,
+    };
+    let out = sysml_core::tools::call(&ctx, "sysml_build_diagrams", &json!({}));
+    assert!(!out.result.is_error, "{}", out.result.text);
+    let v: Value = serde_json::from_str(&out.result.text).unwrap();
+    assert_eq!(v["needsLayout"], json!(["d.sysmld"]));
+    assert_eq!(v["ok"], json!(false));
+    assert_eq!(v["summary"], json!("1 diagrams: 0 ok, 1 FAIL"));
+    assert!(
+        v["lines"][0]
+            .as_str()
+            .unwrap()
+            .contains("created - no-layout:"),
+        "{v}"
+    );
+    assert!(out.plan.unwrap().new_files[0].uri.ends_with("/d.sysmld"));
+    std::fs::remove_dir_all(dir).ok();
+}
+
+#[test]
+fn the_build_tool_leaves_an_unsaved_diagram_alone() {
+    let first = built(&list(""));
+    let (dir, p) = on_disk(Some(TOML), &[("d.sysmld".to_string(), first[0].1.clone())]);
+    let ctx = ToolContext {
+        project: &p,
+        trusted: true,
+    };
+    // The model grew, so the diagram would change; the editor says it holds it unsaved.
+    let out = sysml_core::tools::call(
+        &ctx,
+        "sysml_build_diagrams",
+        &json!({"unsaved": ["d.sysmld"], "force": true}),
+    );
+    let v: Value = serde_json::from_str(&out.result.text).unwrap();
+    assert!(out.plan.is_none());
+    assert_eq!(v["needsLayout"], json!([]));
+    assert!(
+        v["lines"][0].as_str().unwrap().starts_with("FAIL d.sysmld"),
+        "{v}"
+    );
+    assert!(v["lines"][0].as_str().unwrap().contains("skipped"));
+    std::fs::remove_dir_all(dir).ok();
+}
+
+#[test]
+fn the_build_tool_says_when_the_list_is_missing() {
+    let (dir, p) = on_disk(None, &[]);
+    let ctx = ToolContext {
+        project: &p,
+        trusted: true,
+    };
+    let out = sysml_core::tools::call(&ctx, "sysml_build_diagrams", &json!({}));
+    assert!(out.result.is_error);
+    assert!(out.result.text.contains("diagrams.toml not found"));
+    std::fs::remove_dir_all(dir).ok();
+}

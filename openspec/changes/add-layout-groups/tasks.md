@@ -23,10 +23,10 @@ Touches: `crates/sysml-core/src/diagram_list.rs` (new), `diagram/check.rs`, `too
 
 ## 3. Build in the editor
 Touches: `src/diagram/build-diagrams.ts` (new), `src/diagram/agent/diagram-tools.ts`, `package.json` (command), `crates/sysml-cli/src/diagrams_cmd.rs`, `crates/sysml-ls/src/hub.rs`, `architecture/diagrams.toml`, `.github/workflows/`, tests.
-- [ ] 3.1 `sysml_build_diagrams` and "SysML: Build Diagrams": build steps 3 and 4 for all requested diagrams in one panel; open and unsaved diagrams (D218)
-- [ ] 3.2 `sysml diagrams build` sends the request to the running editor and prints one line per diagram
-- [ ] 3.3 Integration test: build three listed diagrams, change the model, build again; only the affected file changes
-- [ ] 3.4 `architecture/diagrams.toml` from the existing diagrams; `sysml diagrams check` in CI for it
+- [x] 3.1 `sysml_build_diagrams` and "SysML: Build Diagrams": build steps 3 and 4 for all requested diagrams in one panel; open and unsaved diagrams (D218)
+- [x] 3.2 `sysml diagrams build` sends the request to the running editor and prints one line per diagram
+- [x] 3.3 Integration test: build three listed diagrams, change the model, build again; only the affected file changes
+- [x] 3.4 `architecture/diagrams.toml` from the existing diagrams; `sysml diagrams check` in CI for it
 
 ## 4. Skill, documentation and first measurement
 Touches: `src/skills/sysml-modeling/SKILL.md`, `bundle.generated.ts` (generated), `README.md`, `docs/`, `test/benchmark/layout/`.

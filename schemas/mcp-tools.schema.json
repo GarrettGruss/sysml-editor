@@ -1007,6 +1007,74 @@
         ]
       }
     },
+    "sysml_build_diagrams": {
+      "description": "Build every diagram of the diagram list `diagrams.toml` in one call: create or update each file from the model, lay out the ones that need it, and save them. A diagram that is not open is laid out in a temporary panel and written; one that is open and saved is changed in its editor and saved; one open with unsaved changes is skipped and reported, so nothing the user has not saved is touched. A failure in one diagram does not stop the others. A diagram whose file and layout are already fine is left byte for byte as it is. Without VS Code only the file steps run and the diagrams that need a layout are named in `needsLayout`. Returns JSON { ok, summary, lines, needsLayout? }: `lines` holds one line for each diagram that is not ok (`FAIL path nodes=N crossings=N what-was-done - exactly what is wrong`, codes as in sysml_layout_diagram) and then `summary`, the sum of the others (`30 diagrams: 28 ok (2 created, 6 laid out, 20 unchanged), 2 FAIL`). A diagram that is ok needs no other call. Not available in an untrusted workspace.",
+      "readOnly": false,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Only the diagrams of the list whose path matches one of these (`*` within a folder, `**` across folders). Default: every diagram of the list."
+          },
+          "force": {
+            "type": "boolean",
+            "description": "Lay out every selected diagram again, not only those that miss the bar."
+          },
+          "replacePlaced": {
+            "type": "boolean",
+            "description": "Also lay out the nodes the user placed by hand (default false: they keep their position and size, as pinned nodes do)."
+          },
+          "removeSurplus": {
+            "type": "boolean",
+            "description": "Remove the nodes and lines that the list does not name (default false: they are kept and reported as kept-node and kept-line)."
+          },
+          "unsaved": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Set by the editor: the diagrams it holds with unsaved changes, which are left alone. Leave out."
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "description": "True when every selected diagram is ok."
+          },
+          "summary": {
+            "type": "string"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "needsLayout": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Paths of the diagrams that still need a layout (a build without VS Code)."
+          }
+        },
+        "required": [
+          "ok",
+          "summary",
+          "lines"
+        ]
+      }
+    },
     "sysml_apply_diagram_aspect": {
       "description": "Apply a saved aspect of a diagram (a named subset of its nodes: only those nodes and the lines among them are drawn), or clear the applied aspect so every node is drawn again. `action` is apply (with `name`) or clear. Aspects are listed by sysml_read_diagram in the diagram's style and are saved by the user in the editor. A layout edit: only the diagram changes, never the model; applied as an undoable, unsaved edit when the diagram is open in an editor, written to the file otherwise. Returns JSON with `applied`, `edit: \"layout\"`, the aspects and the diagram as it is now. Not available in an untrusted workspace.",
       "readOnly": false,
