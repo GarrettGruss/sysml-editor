@@ -690,6 +690,7 @@ pub fn list_check(
     list: &DiagramList,
     patterns: &[String],
 ) -> Result<Vec<DiagramReport>, String> {
+    let _run = super::RunGuard::start();
     let entries = selected(list, patterns)?;
     readable(ctx)?;
     let all = files(ctx);
@@ -783,6 +784,7 @@ pub fn list_build(
     patterns: &[String],
     opts: &BuildOptions,
 ) -> Result<ListRun, String> {
+    let _run = super::RunGuard::start();
     writable(ctx)?;
     let entries = selected(list, patterns)?;
     readable(ctx)?;

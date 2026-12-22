@@ -479,6 +479,7 @@ fn load_diagrams(ws: &Path) -> Vec<sysml_core::edit::LoadedDiagram> {
     }
     let mut paths = Vec::new();
     walk(ws, &mut paths);
+    paths.push(ws.join(sysml_core::diagram_list::FILE_NAME));
     paths
         .iter()
         .filter_map(|p| {

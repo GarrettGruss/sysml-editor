@@ -238,3 +238,81 @@ fn delete_rewrites_a_version_2_diagram() {
         plan.diagram_items[0].nodes.len()
     );
 }
+
+const LIST: &str = "# the list\n[[diagram]]\npath = \"d.sysmld\" # keep\nkind = \"general\"\nroot = \"Fleet\"\nelements = [\"Fleet::Tools::Hammer\", \"Fleet::Tools::*\", \"Fleet::Car\"]\nexclude = [\"Fleet::Tools::kit\"]\n";
+
+#[test]
+fn diagrams_toml_follows_rename_nest_and_delete() {
+    let p = with(
+        project(&[("m.sysml", MODEL)]),
+        &[("d.sysmld", V1), ("diagrams.toml", LIST)],
+    );
+    let id = id_of(&p, "Fleet::Tools::Hammer");
+    let plan = p
+        .plan(&Op::Rename {
+            id: id.clone(),
+            new_name: "Mallet".into(),
+        })
+        .unwrap();
+    let list = plan
+        .diagram_updates
+        .iter()
+        .find(|u| u.uri.ends_with("diagrams.toml"))
+        .unwrap();
+    assert!(
+        list.text.contains("\"Fleet::Tools::Mallet\""),
+        "{}",
+        list.text
+    );
+    assert!(list.text.contains("# the list") && list.text.contains("# keep"));
+    assert!(list.text.contains("\"Fleet::Tools::*\""));
+    assert!(plan
+        .sources
+        .iter()
+        .any(|s| s.uri.ends_with("diagrams.toml")));
+    assert!(plan.diagram_list_notes.is_empty());
+    let plan = p.plan(&Op::Delete { id }).unwrap();
+    let list = plan
+        .diagram_updates
+        .iter()
+        .find(|u| u.uri.ends_with("diagrams.toml"))
+        .unwrap();
+    assert!(!list.text.contains("Hammer"), "{}", list.text);
+    assert!(list.text.contains("\"Fleet::Car\""));
+    let src = "package P {\n    part def A {\n        part x;\n    }\n    part def B;\n}\n";
+    let list = "[[diagram]]\npath = \"d.sysmld\"\nkind = \"general\"\nroot = \"P\"\nelements = [\"P::A::x\", \"P::A::*\"]\n";
+    let p = with(project(&[("m.sysml", src)]), &[("diagrams.toml", list)]);
+    let plan = p
+        .plan(&Op::Nest {
+            id: id_of(&p, "P::A::x"),
+            owner: id_of(&p, "P::B"),
+        })
+        .unwrap();
+    let list = plan
+        .diagram_updates
+        .iter()
+        .find(|u| u.uri.ends_with("diagrams.toml"))
+        .unwrap();
+    assert!(list.text.contains("\"P::B::x\""), "{}", list.text);
+    assert_eq!(
+        plan.diagram_list_notes.len(),
+        1,
+        "{:?}",
+        plan.diagram_list_notes
+    );
+}
+
+#[test]
+fn an_unreadable_diagrams_toml_is_reported_as_skipped() {
+    let p = with(
+        project(&[("m.sysml", MODEL)]),
+        &[("diagrams.toml", "[[diagram")],
+    );
+    let plan = p
+        .plan(&Op::Rename {
+            id: id_of(&p, "Fleet::Tools::Hammer"),
+            new_name: "Mallet".into(),
+        })
+        .unwrap();
+    assert_eq!(plan.skipped_diagrams, vec!["file:///diagrams.toml"]);
+}

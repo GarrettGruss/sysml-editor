@@ -32,6 +32,8 @@ pub struct LoadedDiagram {
 pub(super) enum Parsed {
     V1(Value),
     V2(Box<Diagram>),
+    /// `diagrams.toml`: the project's list of diagrams (names in it follow renames and deletes).
+    List,
     /// Not valid; reported as skipped.
     Unreadable,
 }
@@ -39,12 +41,9 @@ pub(super) enum Parsed {
 impl LoadedDiagram {
     pub fn new(uri: impl Into<String>, text: impl Into<String>) -> LoadedDiagram {
         let text = text.into();
-        let parsed = parse(&text);
-        LoadedDiagram {
-            uri: uri.into(),
-            text,
-            parsed,
-        }
+        let uri = uri.into();
+        let parsed = parse(&uri, &text);
+        LoadedDiagram { uri, text, parsed }
     }
 
     /// The parsed document of a readable version 1 file.
@@ -108,8 +107,15 @@ const KINDS: [&str; 6] = [
     "sequence",
 ];
 
-fn parse(text: &str) -> Parsed {
+fn parse(uri: &str, text: &str) -> Parsed {
     let t = text.strip_prefix('\u{feff}').unwrap_or(text);
+    if uri.ends_with(crate::diagram_list::FILE_NAME) {
+        return if t.parse::<toml_edit::DocumentMut>().is_ok() {
+            Parsed::List
+        } else {
+            Parsed::Unreadable
+        };
+    }
     let Ok(v) = serde_json::from_str::<Value>(t) else {
         return Parsed::Unreadable;
     };
@@ -446,6 +452,41 @@ pub(super) fn update_diagrams(
     (updates, sources)
 }
 
+/// `diagrams.toml` after a rename or move (`renamed`: the old and new qualified name of the element).
+pub(super) fn attach_list(
+    plan: &mut Plan,
+    p: &Project,
+    map: &dyn Fn(&str) -> Option<String>,
+    renamed: Option<(&str, &str)>,
+) {
+    for d in p.diagrams.iter().filter(|d| d.parsed == Parsed::List) {
+        let mut notes = Vec::new();
+        if let Some(text) = super::list_names::after_map(&d.text, map, renamed, &mut notes) {
+            plan.diagram_updates.push(DiagramUpdate {
+                uri: d.uri.clone(),
+                text,
+            });
+            plan.sources.push(source_of(&d.uri, &d.text));
+        }
+        plan.diagram_list_notes.extend(notes);
+    }
+}
+
+/// `diagrams.toml` after the delete of `qn`.
+pub(super) fn attach_list_delete(plan: &mut Plan, p: &Project, qn: &str) {
+    for d in p.diagrams.iter().filter(|d| d.parsed == Parsed::List) {
+        let mut notes = Vec::new();
+        if let Some(text) = super::list_names::after_delete(&d.text, qn, &mut notes) {
+            plan.diagram_updates.push(DiagramUpdate {
+                uri: d.uri.clone(),
+                text,
+            });
+            plan.sources.push(source_of(&d.uri, &d.text));
+        }
+        plan.diagram_list_notes.extend(notes);
+    }
+}
+
 /// URIs of the diagrams that could not be read.
 pub(super) fn skipped(diagrams: &[LoadedDiagram]) -> Vec<String> {
     diagrams
@@ -748,7 +789,7 @@ fn removal(
                 }
             }
         }
-        Parsed::Unreadable => return (Vec::new(), Vec::new()),
+        Parsed::Unreadable | Parsed::List => return (Vec::new(), Vec::new()),
     }
     let mut gone: HashSet<String> = nodes.iter().filter(|n| n.2).map(|n| n.0.clone()).collect();
     loop {
@@ -828,7 +869,7 @@ pub(super) fn without_items(
                 }
                 serialize_v1(&v)
             }
-            Parsed::Unreadable => continue,
+            Parsed::Unreadable | Parsed::List => continue,
         };
         updates.push(DiagramUpdate {
             uri: d.uri.clone(),

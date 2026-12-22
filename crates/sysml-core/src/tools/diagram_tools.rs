@@ -32,7 +32,155 @@ pub(super) fn needs_editor(tool: &str) -> String {
     format!("{tool} needs the diagram editor: VS Code must be open on the workspace. The core does not serve it.")
 }
 
+/// A member of an owner with the ends a locator compares.
+type Owned = (N, Vec<String>);
+
+/// What is computed from the model once for a whole tool call or a whole `sysml diagrams` run
+/// (the model does not change meanwhile) and not again for every diagram, node and line:
+/// the members of an owner (`owned`), the allocations of the workspace and their records.
+#[derive(Default)]
+struct RunCache {
+    depth: usize,
+    owned: std::collections::HashMap<Eid, std::rc::Rc<Vec<Owned>>>,
+    allocations: Option<std::rc::Rc<Vec<Eid>>>,
+    records: std::collections::HashMap<Eid, Option<crate::alloc_record::AllocRecord>>,
+    relations: std::collections::HashMap<N, Option<super::diagram_model::Relation>>,
+    stated: std::collections::HashMap<Eid, std::rc::Rc<Vec<super::diagram_model::Stated>>>,
+    requirement_stated: Option<std::rc::Rc<Vec<super::diagram_model::Stated>>>,
+}
+
+thread_local! {
+    static RUN: std::cell::RefCell<RunCache> = std::cell::RefCell::new(RunCache::default());
+}
+
+/// Keeps the per-run cache while it lives; the outermost guard empties it when dropped.
+pub(super) struct RunGuard;
+
+impl RunGuard {
+    pub(super) fn start() -> RunGuard {
+        RUN.with(|c| c.borrow_mut().depth += 1);
+        RunGuard
+    }
+}
+
+impl Drop for RunGuard {
+    fn drop(&mut self) {
+        RUN.with(|c| {
+            let mut c = c.borrow_mut();
+            c.depth -= 1;
+            if c.depth == 0 {
+                *c = RunCache::default();
+            }
+        });
+    }
+}
+
+/// The relationship an element expresses (`relation_of`), computed once per run.
+pub(super) fn cached_relation(
+    n: N,
+    compute: impl FnOnce() -> Option<super::diagram_model::Relation>,
+) -> Option<super::diagram_model::Relation> {
+    if let Some(r) = RUN.with(|c| c.borrow().relations.get(&n).cloned()) {
+        return r;
+    }
+    let r = compute();
+    RUN.with(|c| {
+        let mut c = c.borrow_mut();
+        if c.depth > 0 {
+            c.relations.insert(n, r.clone());
+        }
+    });
+    r
+}
+
+/// The relationship statements of an owner with the candidates of their ends, once per run.
+pub(super) fn cached_stated(
+    owner: Eid,
+    compute: impl FnOnce() -> Vec<super::diagram_model::Stated>,
+) -> std::rc::Rc<Vec<super::diagram_model::Stated>> {
+    if let Some(s) = RUN.with(|c| c.borrow().stated.get(&owner).cloned()) {
+        return s;
+    }
+    let s = std::rc::Rc::new(compute());
+    RUN.with(|c| {
+        let mut c = c.borrow_mut();
+        if c.depth > 0 {
+            c.stated.insert(owner, s.clone());
+        }
+    });
+    s
+}
+
+/// The satisfy and verify statements of the workspace with the candidates of their ends, once per run.
+pub(super) fn cached_requirement_stated(
+    compute: impl FnOnce() -> Vec<super::diagram_model::Stated>,
+) -> std::rc::Rc<Vec<super::diagram_model::Stated>> {
+    if let Some(s) = RUN.with(|c| c.borrow().requirement_stated.clone()) {
+        return s;
+    }
+    let s = std::rc::Rc::new(compute());
+    RUN.with(|c| {
+        let mut c = c.borrow_mut();
+        if c.depth > 0 {
+            c.requirement_stated = Some(s.clone());
+        }
+    });
+    s
+}
+
+/// Every allocation of the workspace's documents (cached for the run when a guard is live).
+pub(super) fn workspace_allocations(p: &crate::edit::Project) -> std::rc::Rc<Vec<Eid>> {
+    if let Some(a) = RUN.with(|c| c.borrow().allocations.clone()) {
+        return a;
+    }
+    fn walk(p: &crate::edit::Project, e: Eid, out: &mut Vec<Eid>) {
+        if bm::eff_kind(p.ws.el(e)) == "allocation" {
+            out.push(e);
+        }
+        for m in bm::members_of(p, e) {
+            walk(p, m, out);
+        }
+    }
+    let mut all = Vec::new();
+    for d in &p.docs {
+        for root in p.ws.doc_roots(d.slot) {
+            walk(p, root, &mut all);
+        }
+    }
+    let all = std::rc::Rc::new(all);
+    RUN.with(|c| {
+        let mut c = c.borrow_mut();
+        if c.depth > 0 {
+            c.allocations = Some(all.clone());
+        }
+    });
+    all
+}
+
+/// The `@Allocation { ... }` record written in the text of an allocation (cached for the run).
+pub(super) fn allocation_record(
+    p: &crate::edit::Project,
+    m: Eid,
+) -> Option<crate::alloc_record::AllocRecord> {
+    if let Some(r) = RUN.with(|c| c.borrow().records.get(&m).cloned()) {
+        return r;
+    }
+    let text = p.doc_of(m).and_then(|d| {
+        let sp = &p.ws.el(m).span;
+        d.text.get(sp.start..sp.end)
+    });
+    let rec = text.and_then(crate::alloc_record::record_in);
+    RUN.with(|c| {
+        let mut c = c.borrow_mut();
+        if c.depth > 0 {
+            c.records.insert(m, rec.clone());
+        }
+    });
+    rec
+}
+
 pub(super) fn call(ctx: &ToolContext, name: &str, a: &Value) -> Handled {
+    let _run = RunGuard::start();
     match name {
         "sysml_list_diagrams" => list(ctx),
         "sysml_read_diagram" => read(ctx, a),
@@ -221,6 +369,20 @@ fn prefer(ctx: &ToolContext, cands: Vec<Eid>, sources: &[String], diagram_uri: &
 /// (`start`, `done`, successions implied by `then`), then its members, looking through unnamed
 /// members. Each with the ends a locator compares.
 pub(super) fn owned(ctx: &ToolContext, owner: Eid) -> Vec<(N, Vec<String>)> {
+    if let Some(o) = RUN.with(|c| c.borrow().owned.get(&owner).cloned()) {
+        return (*o).clone();
+    }
+    let out = owned_uncached(ctx, owner);
+    RUN.with(|c| {
+        let mut c = c.borrow_mut();
+        if c.depth > 0 {
+            c.owned.insert(owner, std::rc::Rc::new(out.clone()));
+        }
+    });
+    out
+}
+
+fn owned_uncached(ctx: &ToolContext, owner: Eid) -> Vec<(N, Vec<String>)> {
     let p = ctx.project;
     let mut out = bm::synthetic_members(p, owner);
     fn walk(p: &crate::edit::Project, e: Eid, out: &mut Vec<(N, Vec<String>)>) {

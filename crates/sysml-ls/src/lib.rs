@@ -1704,6 +1704,10 @@ impl Server {
         let mut diagrams = Vec::new();
         for r in &self.roots {
             collect_diagrams(r, &mut diagrams);
+            let list = r.join(sysml_core::diagram_list::FILE_NAME);
+            if list.is_file() {
+                diagrams.push(list);
+            }
         }
         let diagrams = diagrams
             .into_iter()

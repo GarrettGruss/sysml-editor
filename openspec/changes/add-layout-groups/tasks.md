@@ -19,7 +19,7 @@ Touches: `crates/sysml-core/src/diagram_list.rs` (new), `diagram/check.rs`, `too
 - [x] 2.1 Read and validate `diagrams.toml`; resolve elements and line kinds (D218)
 - [x] 2.2 `sysml diagrams init` and `check`; the bar codes for saved files (D217)
 - [x] 2.3 Build steps 1 and 2: create the file, add and remove nodes and lines, leave an unchanged diagram alone; message and exit code 3 without an editor
-- [ ] 2.4 Rename, move and delete update the list
+- [x] 2.4 Rename, move and delete update the list
 
 ## 3. Build in the editor
 Touches: `src/diagram/build-diagrams.ts` (new), `src/diagram/agent/diagram-tools.ts`, `package.json` (command), `crates/sysml-cli/src/diagrams_cmd.rs`, `crates/sysml-ls/src/hub.rs`, `architecture/diagrams.toml`, `.github/workflows/`, tests.

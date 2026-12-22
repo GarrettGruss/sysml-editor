@@ -153,6 +153,10 @@ fn behavior_ends(ctx: &ToolContext, n: N) -> Option<(N, N)> {
 
 /// `relationOf`: the relationship an element expresses, or `None` for an ordinary node.
 pub(super) fn relation_of(ctx: &ToolContext, n: N) -> Option<Relation> {
+    super::diagram_tools::cached_relation(n, || relation_uncached(ctx, n))
+}
+
+fn relation_uncached(ctx: &ToolContext, n: N) -> Option<Relation> {
     if let Some(d) = derivation(ctx, n) {
         return Some(d);
     }
@@ -267,6 +271,21 @@ fn workspace_requirement_statements(ctx: &ToolContext) -> Vec<N> {
     out
 }
 
+/// The satisfy and verify statements of the workspace that express a relationship, with the
+/// elements their ends can fall on; the same for every diagram, so a run computes them once.
+fn requirement_stated(ctx: &ToolContext, r: &Resolver) -> std::rc::Rc<Vec<Stated>> {
+    super::diagram_tools::cached_requirement_stated(|| {
+        workspace_requirement_statements(ctx)
+            .into_iter()
+            .filter_map(|c| {
+                let rel = relation_of(ctx, c)?;
+                let ends = [&rel.source, &rel.target];
+                Some((c, ends.map(|e| end_candidates(ctx, r, e))))
+            })
+            .collect()
+    })
+}
+
 /// Adds the satisfy and verify lines among the shown elements of a requirements diagram.
 fn add_requirement_lines(
     ctx: &ToolContext,
@@ -281,9 +300,9 @@ fn add_requirement_lines(
     let res = resolve_doc(ctx, uri, &doc);
     let shown = shown_nodes(&doc, &res);
     let mut cur = doc;
-    for cand in workspace_requirement_statements(ctx) {
-        if relation_of(ctx, cand).is_some_and(|rel| ends_shown(ctx, r, &rel, &shown)) {
-            cur = add_element(ctx, r, uri, &cur, cand, None, Some(&res))?.doc;
+    for (cand, ends) in requirement_stated(ctx, r).iter() {
+        if ends.iter().all(|e| e.iter().any(|x| shown.contains(x))) {
+            cur = add_element(ctx, r, uri, &cur, *cand, None, Some(&res))?.doc;
         }
     }
     Ok(cur)
@@ -642,7 +661,22 @@ fn push(doc: &mut Value, key: &str, v: Value) {
 }
 
 /// A relationship statement and the elements each of its two ends can fall on.
-type Stated = (N, [Vec<N>; 2]);
+pub(super) type Stated = (N, [Vec<N>; 2]);
+
+/// The relationship statements an owner holds, with the elements their ends can fall on. They do
+/// not depend on the diagram, so a run (`RunGuard`) computes them once per owner.
+fn stated_of(ctx: &ToolContext, r: &Resolver, oe: Eid) -> std::rc::Rc<Vec<Stated>> {
+    super::diagram_tools::cached_stated(oe, || {
+        owned(ctx, oe)
+            .into_iter()
+            .filter_map(|(c, _)| {
+                let rel = relation_of(ctx, c)?;
+                let ends = [&rel.source, &rel.target];
+                Some((c, ends.map(|e| end_candidates(ctx, r, e))))
+            })
+            .collect()
+    })
+}
 
 /// The elements an end can fall on, whichever nodes are shown: what `end_element` tests `has` on.
 fn end_candidates(ctx: &ToolContext, r: &Resolver, end: &End) -> Vec<N> {
@@ -654,12 +688,18 @@ fn end_candidates(ctx: &ToolContext, r: &Resolver, end: &End) -> Vec<N> {
     seen.into_inner()
 }
 
-/// Whether both ends of a relationship are among the shown elements: a quick test before
-/// `add_element`, which looks at the whole document.
-fn ends_shown(ctx: &ToolContext, r: &Resolver, rel: &Relation, shown: &HashSet<N>) -> bool {
-    [&rel.source, &rel.target]
-        .into_iter()
-        .all(|end| end_element(ctx, r, end, &|x| shown.contains(&x)).is_some())
+/// The reference keys of the nodes and lines of `doc` (what `add_element` compares).
+fn drawn_keys(doc: &Value) -> HashSet<String> {
+    items(doc, "nodes")
+        .iter()
+        .chain(items(doc, "edges"))
+        .map(reference_key)
+        .collect()
+}
+
+/// The reference key `add_element` gives an element; empty for one that cannot be referenced.
+fn reference_key_of(ctx: &ToolContext, n: N) -> String {
+    reference_for(ctx, n).map_or_else(String::new, |rf| reference_key(&Value::Object(rf)))
 }
 
 /// The elements the nodes of `doc` show.
@@ -778,7 +818,8 @@ pub(super) fn add_elements(
         added: Vec::new(),
     };
     // The relationship statements of an owner are the same for every element added.
-    let mut relations: HashMap<Eid, Vec<Stated>> = HashMap::new();
+    let mut relations: HashMap<Eid, std::rc::Rc<Vec<Stated>>> = HashMap::new();
+    let mut tried: HashMap<N, [Vec<N>; 2]> = HashMap::new();
     // Owners before what they own, so a nested element lands inside its owner's node whatever the
     // order given (#826); lines last, when their ends are drawn.
     let mut elements = elements.to_vec();
@@ -802,6 +843,7 @@ pub(super) fn add_elements(
                 .find(|n| res0.get(id_of(n)).copied().flatten().is_some_and(want))
                 .map(|n| id_of(n).to_string())
         };
+
         let el_owner = bm::owner_of(p, el);
         let mut parent = None;
         if out.doc["kind"] == "interconnection" {
@@ -872,25 +914,33 @@ pub(super) fn add_elements(
         // Lines do not change which element a node shows: resolve the nodes once.
         let res = resolve_doc(ctx, uri, &out.doc);
         let shown = shown_nodes(&out.doc, &res);
+        let mut drawn = drawn_keys(&out.doc);
         for o in owners {
             let Some(oe) = o.el() else { continue };
-            let stated = relations.entry(oe).or_insert_with(|| {
-                owned(ctx, oe)
-                    .into_iter()
-                    .filter_map(|(c, _)| {
-                        let rel = relation_of(ctx, c)?;
-                        let ends = [&rel.source, &rel.target];
-                        Some((c, ends.map(|e| end_candidates(ctx, r, e))))
-                    })
-                    .collect()
-            });
+            let stated = relations.entry(oe).or_insert_with(|| stated_of(ctx, r, oe));
             for (cand, ends) in stated.iter() {
                 if !ends.iter().all(|e| e.iter().any(|x| shown.contains(x))) {
                     continue;
                 }
+                // A line that is drawn already changes nothing: skip it without copying the document.
+                if drawn.contains(&reference_key_of(ctx, *cand)) {
+                    continue;
+                }
+                // A line that could not be drawn fails the same way until another node is drawn.
+                // (What happens depends only on which candidates of its ends are drawn.)
+                let at: [Vec<N>; 2] = ends
+                    .clone()
+                    .map(|e| e.into_iter().filter(|x| shown.contains(x)).collect());
+                if tried.get(cand) == Some(&at) {
+                    continue;
+                }
                 let e = add_element(ctx, r, uri, &out.doc, *cand, None, Some(&res))?;
                 out.doc = e.doc;
+                if e.id.is_none() {
+                    tried.insert(*cand, at);
+                }
                 if let (true, Some(id)) = (e.added, e.id) {
+                    drawn.insert(reference_key_of(ctx, *cand));
                     out.added.push(id);
                 }
             }
@@ -1289,20 +1339,7 @@ pub(super) fn view_model(ctx: &ToolContext, r: &Resolver, full: &Value, res: &Re
             }
         }
         if general {
-            let mut allocations = Vec::new();
-            fn walk(p: &crate::edit::Project, e: Eid, out: &mut Vec<Eid>) {
-                if bm::eff_kind(p.ws.el(e)) == "allocation" {
-                    out.push(e);
-                }
-                for m in bm::members_of(p, e) {
-                    walk(p, m, out);
-                }
-            }
-            for d in &p.docs {
-                for root in p.ws.doc_roots(d.slot) {
-                    walk(p, root, &mut allocations);
-                }
-            }
+            let allocations = super::diagram_tools::workspace_allocations(p);
             let inside = |child: &str, ancestor: &str| {
                 let mut c = parent_of(child);
                 let mut i = 0;
@@ -1318,8 +1355,7 @@ pub(super) fn view_model(ctx: &ToolContext, r: &Resolver, full: &Value, res: &Re
                 }
                 false
             };
-            let allocations_of_records = allocations.clone();
-            for m in allocations {
+            for &m in allocations.iter() {
                 let ends = &p.ws.el(m).ends;
                 if ends.len() < 2 {
                     continue;
@@ -1352,8 +1388,8 @@ pub(super) fn view_model(ctx: &ToolContext, r: &Resolver, full: &Value, res: &Re
                     }
                 }
             }
-            for m in allocations_of_records {
-                let Some(rec) = text_of(m).and_then(crate::alloc_record::record_in) else {
+            for &m in allocations.iter() {
+                let Some(rec) = super::diagram_tools::allocation_record(p, m) else {
                     continue;
                 };
                 let node = |id: &str| {
@@ -2246,10 +2282,14 @@ pub(super) fn create_diagram(
                 }
             }
         }
+        let mut drawn = drawn_keys(&doc);
         for o in owners {
-            for (cand, _) in owned(ctx, o) {
-                if relation_of(ctx, cand).is_some_and(|rel| ends_shown(ctx, &r, &rel, &shown)) {
-                    doc = add_element(ctx, &r, uri, &doc, cand, None, Some(&res))?.doc;
+            for (cand, ends) in stated_of(ctx, &r, o).iter() {
+                if ends.iter().all(|e| e.iter().any(|x| shown.contains(x)))
+                    && !drawn.contains(&reference_key_of(ctx, *cand))
+                {
+                    doc = add_element(ctx, &r, uri, &doc, *cand, None, Some(&res))?.doc;
+                    drawn.insert(reference_key_of(ctx, *cand));
                 }
             }
         }

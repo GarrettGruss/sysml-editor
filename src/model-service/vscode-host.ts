@@ -185,6 +185,7 @@ export class VsCodeModelHost implements ModelHost {
   async closedDiagrams(): Promise<LoadedDiagram[]> {
     await this.files.ready;
     const out: LoadedDiagram[] = [];
+    out.push(...(await this.diagramLists()));
     for (const uri of this.files.index.allUris()) {
       if (this.diagrams.openDocument(vscode.Uri.parse(uri))) continue;
       try {
@@ -194,6 +195,17 @@ export class VsCodeModelHost implements ModelHost {
       } catch {
         /* gone */
       }
+    }
+    return out;
+  }
+
+  /** `diagrams.toml` at the root of each workspace folder, as it is now (the open buffer when there is one). */
+  async diagramLists(): Promise<LoadedDiagram[]> {
+    const out: LoadedDiagram[] = [];
+    for (const f of vscode.workspace.workspaceFolders ?? []) {
+      const uri = uriKey(vscode.Uri.joinPath(f.uri, "diagrams.toml"));
+      const text = await this.currentText(uri);
+      if (text !== undefined) out.push({ uri, text });
     }
     return out;
   }
@@ -212,6 +224,8 @@ export class VsCodeModelHost implements ModelHost {
 
   async writeClosedDiagram(uri: string, expect: string, text: string): Promise<ClosedWrite> {
     const u = vscode.Uri.parse(uri);
+    // A list that is open with unsaved changes is the user's to save: it is not written over.
+    if (uri.endsWith(".toml") && vscode.workspace.textDocuments.some((d) => uriKey(d.uri) === uri && !d.isClosed && d.isDirty)) return "changed";
     const now = await this.currentText(uri);
     // Asked last, with nothing awaited before the write: an editor may have opened the file while it was read.
     if (this.diagrams.openDocument(u)) return "open";

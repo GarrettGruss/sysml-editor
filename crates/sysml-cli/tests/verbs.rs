@@ -536,3 +536,21 @@ fn dry_run_note_says_nothing_was_written() {
         assert_eq!(ws.text(), MODEL);
     }
 }
+
+#[test]
+fn rename_and_delete_keep_diagrams_toml_in_step() {
+    let ws = Ws::new("list");
+    let list = "# my list\n[[diagram]]\npath = \"d.sysmld\" # keep\nkind = \"general\"\nroot = \"P\"\nelements = [\"P::Vehicle\", \"P::Engine\"]\n";
+    std::fs::write(ws.0.join("diagrams.toml"), list).unwrap();
+    let toml = || std::fs::read_to_string(ws.0.join("diagrams.toml")).unwrap();
+    let (c, _) = ws.json(&["rename", "--qualified-name", "P::Vehicle", "Car"]);
+    assert_eq!(c, 0);
+    assert_eq!(toml(), list.replace("P::Vehicle", "P::Car"));
+    let (c, _) = ws.json(&["delete", "--qualified-name", "P::Engine"]);
+    assert_eq!(c, 0);
+    assert_eq!(
+        toml(),
+        list.replace("P::Vehicle", "P::Car")
+            .replace(", \"P::Engine\"", "")
+    );
+}
