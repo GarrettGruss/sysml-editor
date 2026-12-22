@@ -269,6 +269,7 @@ fn serve_loop(
 ) -> Result<i32, BoxError> {
     server.publish(conn, &server.all_keys(), None);
     server.publish_manifests(conn);
+    server.send_id_messages(conn);
     let (watch_tx, watch_rx) = crossbeam_channel::unbounded::<PathBuf>();
     let mut watch_roots = roots.to_vec();
     watch_roots.extend(server.dependency_roots(roots));
@@ -723,6 +724,8 @@ struct Server {
     /// Documents the user was told cannot be formatted, and what is still to be told.
     format_refused: std::cell::RefCell<HashSet<String>>,
     format_messages: std::cell::RefCell<Vec<String>>,
+    /// What to tell of the division of an ID file at start (3: shown to the user, 4: logged).
+    id_messages: Vec<(u8, String)>,
     /// Folders to read again at the given time (files written moments after the folder).
     rescans: Vec<(Instant, PathBuf)>,
     /// Projects (roots with a `sysml.toml`) and the settings that shape their scope.
@@ -801,6 +804,7 @@ impl Server {
             dirty: HashSet::new(),
             format_refused: Default::default(),
             format_messages: Default::default(),
+            id_messages: Vec::new(),
             rescans: Vec::new(),
             projects,
             extra_exclude,
@@ -850,7 +854,7 @@ impl Server {
                 .add_loaded(load_files(files, s.cache.as_ref()));
         }
         s.sync_virtual_docs(&mut Vec::new());
-        s.migrate_ids();
+        let mut undivided = s.migrate_ids();
         for mi in 0..s.models.len() {
             if let Some(root) = s.models[mi].root.clone() {
                 let (sc, _warnings) = sysml_core::ids::Sidecar::load(
@@ -859,6 +863,9 @@ impl Server {
                 )
                 .unwrap_or_default();
                 s.models[mi].ids = sysml_core::ids::IdTable::new(sc);
+                for (_, more) in undivided.extract_if(.., |u| u.0 == mi) {
+                    s.models[mi].ids.keep(more);
+                }
             }
             s.models[mi].touch = s.owned_keys(mi).into_iter().collect();
         }
@@ -1106,7 +1113,9 @@ impl Server {
     /// Write `.sysml/ids.json` of each model that has unsaved changes.
     fn save_ids(&mut self, shutdown: bool) {
         let now = sysml_core::ids::live::now_secs();
-        for m in &mut self.models {
+        for mi in 0..self.models.len() {
+            self.keep_foreign_ids(mi);
+            let m = &mut self.models[mi];
             m.ids_dirty_since = None;
             if let Some(root) = &m.root {
                 let _ = m
@@ -1949,8 +1958,13 @@ impl Server {
             .collect();
         // Version 1 diagram files on disk, whose qualified-name references a plan keeps in step.
         let mut diagrams = Vec::new();
-        for r in &self.roots {
-            collect_diagrams(r, &mut diagrams);
+        match self.models[mi].project.as_ref() {
+            Some(root) => collect_diagrams(root, &mut diagrams),
+            None => {
+                for r in &self.roots {
+                    collect_diagrams(r, &mut diagrams);
+                }
+            }
         }
         let diagrams = diagrams
             .into_iter()
@@ -2057,10 +2071,12 @@ impl Server {
         let nav = Nav::new(&engine.ws, &get)
             .with_skipped(skip)
             .with_memo(engine.take_memo());
+        let listed = method == "sysml/tool" && self.lists_all(&params);
         let result = self.dispatch(mi, &nav, method, params);
         engine.put_memo(nav.into_memo());
         result.map(|mut v| {
-            if method.starts_with("model/") || method == "sysml/tool" {
+            // The results of a listing carry their own projects.
+            if !listed && (method.starts_with("model/") || method == "sysml/tool") {
                 self.tag_reply(mi, &mut v);
             }
             v

@@ -189,6 +189,11 @@ fn refused(reason: String) -> Outcome {
 }
 
 fn headless_run(ws: &Path, list: &[sysml_core::apply::Op]) -> Outcome {
+    for op in list {
+        if let Err(e) = headless::check_project(ws, &op.args) {
+            return verbs::refused(e);
+        }
+    }
     let h = match headless::load(ws, false, false) {
         Ok(h) => h,
         Err(e) => return io_error(e),

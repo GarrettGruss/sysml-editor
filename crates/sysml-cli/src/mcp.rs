@@ -241,7 +241,7 @@ pub(crate) enum CallError {
 pub(crate) fn call_once(
     rec: &discovery::Record,
     ws: &Path,
-    project: &Path,
+    folder: &Path,
     name: &str,
     args: Value,
     apply: bool,
@@ -255,7 +255,7 @@ pub(crate) fn call_once(
     let r = link
         .request_typed(
             "sysml/tool",
-            json!({ "name": name, "arguments": args, "apply": apply, "project": project.to_string_lossy() }),
+            json!({ "name": name, "arguments": args, "apply": apply, "folder": folder.to_string_lossy() }),
         )
         .map_err(|e| match e {
             LinkError::Lost(m) => CallError::OutcomeUnknown(format!(
@@ -282,7 +282,7 @@ pub(crate) fn call_once(
 pub(crate) fn apply_ops_once(
     rec: &discovery::Record,
     ws: &Path,
-    project: &Path,
+    folder: &Path,
     ops: Value,
 ) -> Result<Reply, CallError> {
     let mut link = Link::open(rec, ws).map_err(|e| {
@@ -294,7 +294,7 @@ pub(crate) fn apply_ops_once(
     let r = link
         .request_typed(
             "sysml/applyOps",
-            json!({ "ops": ops, "apply": true, "project": project.to_string_lossy() }),
+            json!({ "ops": ops, "apply": true, "folder": folder.to_string_lossy() }),
         )
         .map_err(|e| match e {
             LinkError::Lost(m) => CallError::OutcomeUnknown(format!(
@@ -368,11 +368,11 @@ impl Bridge {
         }
         // The server routes the plan: to the attached editor (reverse request `sysml/applyPlan`),
         // or to disk when no editor is attached. Trust is the editor's.
-        let params = json!({ "name": name, "arguments": args, "apply": true, "project": self.ws.to_string_lossy() });
+        let params = json!({ "name": name, "arguments": args, "apply": true, "folder": self.ws.to_string_lossy() });
         let link = self.link.as_mut().expect("link was just opened");
         match link.request("sysml/tool", params) {
             Ok(r) => Reply {
-                text: r["text"].as_str().unwrap_or_default().to_string(),
+                text: with_project(&r),
                 is_error: r["isError"].as_bool().unwrap_or(false),
                 structured: r.get("structured").filter(|s| !s.is_null()).cloned(),
                 image: r.get("image").filter(|s| !s.is_null()).cloned(),
@@ -382,6 +382,15 @@ impl Bridge {
                 Reply::error(e)
             }
         }
+    }
+}
+
+/// The text of a reply, with the project it is about when several are open (D244).
+fn with_project(r: &Value) -> String {
+    let text = r["text"].as_str().unwrap_or_default();
+    match (r["project"]["name"].as_str(), r["project"]["root"].as_str()) {
+        (Some(name), Some(root)) => format!("{text}\n\nProject: {name} ({root})"),
+        _ => text.to_string(),
     }
 }
 
@@ -521,6 +530,9 @@ fn headless_call(ws: &Path, trusted: bool, name: &str, args: &Value) -> Reply {
             "{name} drives the editor: VS Code must be open on the workspace. No SysML server is running for {}.",
             ws.display()
         ));
+    }
+    if let Err(e) = crate::headless::check_project(ws, args) {
+        return Reply::error(e);
     }
     let files = load_files(ws);
     let project = Project::new(&files, &load_sidecar(ws))

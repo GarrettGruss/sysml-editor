@@ -173,6 +173,9 @@ fn execute(
     dry_run: bool,
     guard: &dyn Fn(&Value, &Plan) -> Result<(), String>,
 ) -> Result<Exec, Outcome> {
+    if !sysml_physical::tools::is_physical_tool(tool) {
+        headless::check_project(ws, input).map_err(refused)?;
+    }
     let before = headless::load(ws, false, !dry_run).map_err(|e| fail(EXIT_IO, e))?;
     let ctx = ToolContext {
         project: &before.project,
