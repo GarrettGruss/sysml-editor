@@ -61,7 +61,7 @@ label.props-row.props-check { flex-direction: row; align-items: center; font-siz
 .props-links { list-style: none; margin: 0 0 4px; padding: 0; }
 .props-link { overflow-wrap: anywhere; background: none; border: 0; padding: 2px 0; color: var(--vscode-textLink-foreground); cursor: pointer; font-family: inherit; font-size: inherit; text-align: left; text-decoration: underline; }
 .props-link:focus-visible { outline: 2px solid var(--vscode-focusBorder); outline-offset: 1px; }
-.props-inside { margin: 0 0 4px; }
+.props-inside { margin: 0 0 4px; overflow-wrap: anywhere; }
 .inline-wrap { position: fixed; z-index: 11; box-sizing: border-box; }
 .inline-editor { display: block; width: 100%; box-sizing: border-box; height: 22px; background: var(--vscode-input-background); color: var(--vscode-input-foreground); border: 1px solid var(--vscode-focusBorder, var(--vscode-input-border, currentColor)); padding: 1px 4px; font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); font-weight: bold; }
 .inline-wrap.inline-doc .inline-editor { font-weight: normal; height: auto; resize: both; line-height: 1.3; }
