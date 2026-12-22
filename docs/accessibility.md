@@ -231,3 +231,5 @@ your way? A maintainer adds the result to the record at the end of this page.
 | | Orca | Linux | | | | Not tested (**TBR**) |
 
 Until a row is filled in, every statement above about what NVDA or Orca says is **TBR**.
+
+See also [the comparison with another project](accessibility-comparison.md) (study for #797).
