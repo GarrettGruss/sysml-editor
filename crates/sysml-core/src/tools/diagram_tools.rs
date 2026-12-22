@@ -868,6 +868,19 @@ fn read(ctx: &ToolContext, a: &Value) -> Handled {
     let lines = line_ids(ctx, &f.uri, &doc);
     let derived = super::diagram_model::derived_edges(ctx, &f.uri, &doc, &known);
     let pins = super::diagram_model::pin_nodes(ctx, &doc, &resolve_diagram(ctx, &f, &doc));
+    // A Sequence View's root node is drawn as the context box: selectable, not a node to move or remove (#833).
+    let context = (doc["kind"] == "sequence")
+        .then(|| {
+            let res = resolve_diagram(ctx, &f, &doc);
+            let rv = crate::resolve::Resolver::new(&ctx.project.ws);
+            super::diagram_model::view_model(ctx, &rv, &doc, &res).context
+        })
+        .flatten();
+    if let (Some(c), Some(Value::Array(nodes))) = (context, out.get_mut("nodes")) {
+        if let Some(Value::Object(o)) = nodes.iter_mut().find(|n| n["id"].as_str() == Some(&c)) {
+            o.insert("context".into(), json!(true));
+        }
+    }
     if let Some(Value::Array(nodes)) = out.get_mut("nodes") {
         for (id, derived, attached, el) in pins {
             if derived {
@@ -941,10 +954,11 @@ fn saved_crossings(doc: &Value, lines: &HashSet<String>) -> Value {
         .filter_map(|e| Some((e["id"].as_str()?.to_string(), pts(e))))
         .filter(|(_, p)| p.len() >= 2)
         .collect();
+    // A saved route of a line the model no longer derives is not drawn, so it crosses nothing.
     if let Some(de) = doc.get("derivedEdges").and_then(Value::as_object) {
         for (id, l) in de {
             let p = pts(l);
-            if p.len() >= 2 {
+            if p.len() >= 2 && lines.contains(id) {
                 routes.push((id.clone(), p));
             }
         }
