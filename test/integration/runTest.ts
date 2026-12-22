@@ -56,6 +56,7 @@ async function run(): Promise<void> {
       extensionTestsEnv: { SYSML_EXPECT_EXTENSION_PATH: root, SYSML_TEST_ARTIFACTS: artifacts, SYSML_USER_DATA: userData },
     });
     await runRustCore(version, root);
+    await runMultiRoot(version, root);
     return;
   }
 
@@ -112,6 +113,36 @@ async function runRustCore(version: string, root: string): Promise<void> {
     extensionDevelopmentPath: root,
     extensionTestsPath: path.resolve(__dirname, "rust-core"),
     launchArgs: [workspace, "--disable-extensions", "--user-data-dir", userData, "--disable-workspace-trust", "--no-sandbox", "--disable-gpu"],
+  });
+}
+
+/**
+ * A third window, multi-root, for add-project-servers (11.1): three folders with a `sysml.toml`, two with equal package names, one
+ * depending on another. Adds one VS Code start (about 30 s in CI) to the run.
+ */
+async function runMultiRoot(version: string, root: string): Promise<void> {
+  const tmp = mkdtempSync(path.join(os.tmpdir(), "sysml-multi-root-"));
+  const userData = path.join(tmp, "user-data");
+  const project = (name: string, files: Record<string, string>, deps = ""): string => {
+    const dir = path.join(tmp, name);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(path.join(dir, "sysml.toml"), `[project]\nname = "${name}"\nversion = "0.1.0"\n${deps}`);
+    for (const [f, text] of Object.entries(files)) writeFileSync(path.join(dir, f), text);
+    return dir;
+  };
+  const core = "package Core {\n  part def Engine;\n}\n";
+  project("app", { "main.sysml": "package App {\n  part e : Core::Engine;\n}\n" }, '\n[dependencies]\nlib = { path = "../lib" }\n');
+  project("lib", { "core.sysml": core });
+  project("other", { "core.sysml": core });
+  const file = path.join(tmp, "projects.code-workspace");
+  writeFileSync(file, JSON.stringify({ folders: [{ path: "app" }, { path: "lib" }, { path: "other" }] }));
+  mkdirSync(path.join(userData, "User"), { recursive: true });
+  writeFileSync(path.join(userData, "User", "settings.json"), JSON.stringify({ "workbench.localHistory.enabled": false }, null, 2) + "\n");
+  await runTests({
+    version,
+    extensionDevelopmentPath: root,
+    extensionTestsPath: path.resolve(__dirname, "multi-project"),
+    launchArgs: [file, "--disable-extensions", "--user-data-dir", userData, "--disable-workspace-trust", "--no-sandbox", "--disable-gpu"],
   });
 }
 
