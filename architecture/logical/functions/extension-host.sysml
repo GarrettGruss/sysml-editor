@@ -841,7 +841,7 @@ package FnExtensionHost {
             out item elementFacts : ElementFacts;
         }
         #SystemFunction action def AnalyseBehaviour {
-            doc /* Read successions, flows, control nodes, state machines with their transitions and actions, and interactions with their messages and time order from the source text. */
+            doc /* Read successions, flows, succession flows, control nodes, state machines with their transitions and actions, and interactions with their messages and time order from the source text. A flow end that goes through the parts which perform the steps (from user.press to host.save), or through a part to a step declared in its definition, is that step, and a message between the steps of an action is read as a flow between them. */
             @Code { glob = "src/shared/model/behavior.ts"; symbol = "analyze"; }
             @Code { glob = "src/shared/model/behavior.ts"; symbol = "interactionOf"; }
             @Code { glob = "src/shared/model/behavior.ts"; symbol = "stateActions"; }

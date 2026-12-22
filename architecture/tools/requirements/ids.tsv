@@ -653,6 +653,24 @@ DED-118.2	diagram-editor	Less detail when zoomed out :: Save while zoomed out
 DED-119	diagram-editor	Focus on the selected element	
 DED-119.1	diagram-editor	Focus on the selected element :: Follow the lines of one part	
 DED-119.2	diagram-editor	Focus on the selected element :: Nothing selected	
+DED-120	diagram-editor	Steps performed by parts of the action	
+DED-120.1	diagram-editor	Steps performed by parts of the action :: Performers inside the action	
+DED-120.2	diagram-editor	Steps performed by parts of the action :: Part in a part	
+DED-120.3	diagram-editor	Steps performed by parts of the action :: Part beside the action	
+DED-121	diagram-editor	Flows between steps	
+DED-121.1	diagram-editor	Flows between steps :: Flow between performed steps	
+DED-121.2	diagram-editor	Flows between steps :: Succession and succession flow of one pair	
+DED-121.3	diagram-editor	Flows between steps :: Plain flows left out	
+DED-121.4	diagram-editor	Flows between steps :: Move the end of a succession flow	
+DED-122	diagram-editor	Labels of lines keep off boxes and their text	
+DED-122.1	diagram-editor	Labels of lines keep off boxes and their text :: A label between two lanes	
+DED-122.2	diagram-editor	Labels of lines keep off boxes and their text :: A succession flow	
+DED-123	diagram-editor	A parameter is drawn once	
+DED-123.1	diagram-editor	A parameter is drawn once :: Two inputs, two outputs and a description	
+DED-124	diagram-editor	A diagram shows the last name of a type	
+DED-124.1	diagram-editor	A diagram shows the last name of a type :: A qualified type	
+DED-125	diagram-editor	A description uses the width of its box	
+DED-125.1	diagram-editor	A description uses the width of its box :: A wide frame	
 DFI-01	diagram-files	Separate diagram file	
 DFI-01.1	diagram-files	Separate diagram file :: Moving a node	
 DFI-01.2	diagram-files	Separate diagram file :: Deleting the diagram	
@@ -756,6 +774,7 @@ DLY-20.1	diagram-layout	Layout benchmark :: Compare two versions
 DSW-01	diagram-swimlanes	One lane per performer	
 DSW-01.1	diagram-swimlanes	One lane per performer :: Three performers	
 DSW-01.2	diagram-swimlanes	One lane per performer :: Performer inside a performer	
+DSW-01.3	diagram-swimlanes	One lane per performer :: Performers owned by the flow	
 DSW-02	diagram-swimlanes	Nodes without a performer	
 DSW-02.1	diagram-swimlanes	Nodes without a performer :: Action without a performer	
 DSW-02.2	diagram-swimlanes	Nodes without a performer :: No performer at all	
@@ -782,6 +801,9 @@ DSW-10	diagram-swimlanes	Time slices and snapshots are tied to their occurrence
 DSW-10.1	diagram-swimlanes	Time slices and snapshots are tied to their occurrence :: Snapshot of a time slice	
 DSW-11	diagram-swimlanes	Derived lines are reported, not stored	
 DSW-11.1	diagram-swimlanes	Derived lines are reported, not stored :: Agent reads the diagram	
+DSW-12	diagram-swimlanes	A step that belongs to the root is added inside the root's frame	
+DSW-12.1	diagram-swimlanes	A step that belongs to the root is added inside the root's frame :: Step added later	
+DSW-12.2	diagram-swimlanes	A step that belongs to the root is added inside the root's frame :: Step of a part outside the root	
 DDC-01	dodaf-document	Generate a document	
 DDC-01.1	dodaf-document	Generate a document :: Full document	
 DDC-02	dodaf-document	Diagrams are created on demand	

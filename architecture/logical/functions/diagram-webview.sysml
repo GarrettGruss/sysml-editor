@@ -85,7 +85,7 @@ package FnDiagramWebview {
             out item lineRoutes : LineRoutes;
         }
         #SystemFunction action def PlaceLineLabels {
-            doc /* Place the label of a line from its stored offset, wrap it and keep it clear of nodes and of other lines. */
+            doc /* Place the label of a line from its stored offset, wrap it and keep it clear of nodes, of the text of nodes and of other lines. */
             @Code { glob = "src/webview/diagram/labels.ts"; }
             out item labelPlacements : LabelPlacements;
         }
@@ -130,14 +130,14 @@ package FnDiagramWebview {
     package Drawing {
         doc /* Functions of Renderer about drawing, zoom, focus and detail. */
         #SystemFunction action def DrawDiagram {
-            doc /* Draw nodes, compartments and lines of the view model in the SysML notation, as SVG that takes its colours from the editor theme. */
+            doc /* Draw nodes, compartments and lines of the view model in the SysML notation, as SVG that takes its colours from the editor theme. A succession flow has its own line (solid, an open arrow, the item as label) and a flow its own; the text of a line's label stands on a ground in the colour behind it, which covers no node or arrow head and takes no pointer events; a description uses the width of its box, at most three lines. */
             @Code { glob = "src/webview/diagram/renderer.ts"; place = "render(viewModel: ViewModel, layout: LayoutResult): void {"; }
             @Code { glob = "src/webview/diagram/svg.ts"; symbol = "buildSvg"; }
             in item renderRequest : RenderRequest;
             out item drawnDiagram : InterfacesL1::DrawnDiagram;
         }
         #SystemFunction action def DrawSwimlanes {
-            doc /* Place the actions of an Action Flow view in one lane per performer, side by side, in flow order, and draw the lanes and a dashed frame that lines may cross; nothing about a lane is stored. */
+            doc /* Place the actions of an Action Flow view in one lane per performer, side by side, in flow order, and draw the lanes and a dashed frame that lines may cross; nothing about a lane is stored. The gap between two lanes is made wide enough for the labels of the lines that stand in it. */
             @Code { glob = "src/webview/diagram/swimlanes.ts"; }
             in item renderRequest : RenderRequest;
         }
@@ -146,7 +146,7 @@ package FnDiagramWebview {
             @Code { glob = "src/webview/diagram/group-hulls.ts"; }
         }
         #SystemFunction action def ShowLegend {
-            doc /* List the kinds of nodes and lines drawn now, once each, in a legend that can be switched off. */
+            doc /* List the kinds of nodes and lines drawn now, once each (a succession flow is listed apart from a flow), in a legend that can be switched off. */
             @Code { glob = "src/webview/diagram/legend.ts"; }
         }
         #SystemFunction action def MarkNodesWithDiagrams {
@@ -209,7 +209,7 @@ package FnDiagramWebview {
             out item gesturePlan : GesturePlan;
         }
         #SystemFunction action def ConnectNodes {
-            doc /* Draw the ghost line from a source to the pointer, say which nodes a tool may connect, place the quick-connect handles and move the end of a line to another node. */
+            doc /* Draw the ghost line from a source to the pointer, say which nodes a tool may connect, place the quick-connect handles and move the end of a line to another node; a succession flow joins features, as a flow does, and its end is not moved onto a control node. */
             @Code { glob = "src/webview/diagram/connect.ts"; }
             in item pointerInput : PointerInput;
             out item gesturePlan : GesturePlan;
@@ -236,7 +236,7 @@ package FnDiagramWebview {
             out item keyAction : KeyAction;
         }
         #SystemFunction action def FindInDiagram {
-            doc /* Search the labels of the nodes shown, step through the matches and centre the match. */
+            doc /* Search the labels of the nodes shown, step through the matches and centre the match; a node is also found by the whole path of its type, though its label shows only the last name. */
             @Code { glob = "src/webview/diagram/find.ts"; }
         }
         #SystemFunction action def EditLabelInline {

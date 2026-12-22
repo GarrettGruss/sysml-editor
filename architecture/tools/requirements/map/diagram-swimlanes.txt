@@ -17,3 +17,6 @@ L DSW-08 | DiagramTools | crates/sysml-core/src/tools/diagram_model.rs | many_pe
 L DSW-02 | Renderer | src/webview/diagram/swimlanes.ts | planLanes | the lane of the root's name, nodes outside the lanes @@ Nodes without a performer
 L DSW-09 | Renderer | src/webview/diagram/svg.ts | ownerSymbol | variant membership line @@ Variants are tied to their variation
 L DSW-10 | Renderer | src/webview/diagram/svg.ts | ownerSymbol | portion line @@ Time slices and snapshots are tied to their occurrence
+L DSW-12 | DiagramState | src/diagram/create.ts | stepParent | a step added later goes into its nearest shown owning action or the frame @@ A step that belongs to the root is added inside the root's frame
+L DSW-12 | DiagramTools | crates/sysml-core/src/tools/diagram_model.rs | step_parent | the same in the Rust diagram model @@ A step that belongs to the root is added inside the root's frame
+S DSW-12 | implemented @@ A step that belongs to the root is added inside the root's frame

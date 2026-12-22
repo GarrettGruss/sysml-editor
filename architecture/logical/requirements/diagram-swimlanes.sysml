@@ -16,6 +16,10 @@ package ReqDiagramSwimlanes {
                 doc /* WHEN `part1` of `part0` performs an action THEN its lane is headed `part0.part1` and is not drawn inside another lane */
                 @SpecRef { spec = "openspec/specs/diagram-swimlanes/spec.md"; title = "One lane per performer: Performer inside a performer"; }
             }
+            requirement <'DSW-01.3'> PerformersOwnedByTheFlow {
+                doc /* WHEN the root action owns the two parts that perform its steps, and it has a decision, start and done THEN each step is in the lane of its part, the decision is in the lane of a neighbour, and the frame of the root is drawn around the lanes */
+                @SpecRef { spec = "openspec/specs/diagram-swimlanes/spec.md"; title = "One lane per performer: Performers owned by the flow"; }
+            }
         }
         requirement <'DSW-02'> NodesWithoutAPerformer {
             doc /* An action that no part performs SHALL be in a lane headed with the name of the view's root. Start and done nodes SHALL stand outside the lanes. When no part performs any drawn action, no lane SHALL be drawn. */
@@ -131,6 +135,19 @@ package ReqDiagramSwimlanes {
                 @SpecRef { spec = "openspec/specs/diagram-swimlanes/spec.md"; title = "Derived lines are reported, not stored: Agent reads the diagram"; }
             }
         }
+        requirement <'DSW-12'> AStepThatBelongsToTheRootIsAddedInsideTheRootSFrame {
+            doc /* Adding a step to an Action Flow view (the tools, a drop from the tree, Expose) SHALL place it in the node of its nearest shown owning action, else in the root's frame, when the root owns or inherits the step, directly or through part usages: the rule by which a new view places it. A step of a part that the root does not own SHALL stay outside the root. Adding SHALL NOT move nodes already on the diagram. */
+            @SpecRef { spec = "openspec/specs/diagram-swimlanes/spec.md"; title = "A step that belongs to the root is added inside the root's frame"; }
+            @Status { value = "implemented"; }
+            requirement <'DSW-12.1'> StepAddedLater {
+                doc /* WHEN a step performed by a part usage the root owns is added to a view that does not show it THEN it stands inside the root's frame, in the lane of its performer when lanes are on */
+                @SpecRef { spec = "openspec/specs/diagram-swimlanes/spec.md"; title = "A step that belongs to the root is added inside the root's frame: Step added later"; }
+            }
+            requirement <'DSW-12.2'> StepOfAPartOutsideTheRoot {
+                doc /* WHEN a step of a part that the root does not own is added THEN it stands outside the root's frame */
+                @SpecRef { spec = "openspec/specs/diagram-swimlanes/spec.md"; title = "A step that belongs to the root is added inside the root's frame: Step of a part outside the root"; }
+            }
+        }
     }
     satisfy DiagramSwimlanesCapability::OneLanePerPerformer by DiagramWebviewStructure::Renderer;
     satisfy DiagramSwimlanesCapability::OneLanePerPerformer by ExtensionHostDiagramStructure::DiagramViewModel;
@@ -151,10 +168,12 @@ package ReqDiagramSwimlanes {
     satisfy DiagramSwimlanesCapability::TimeSlicesAndSnapshotsAreTiedToTheirOccurrence by ExtensionHostDiagramStructure::DiagramViewModel;
     satisfy DiagramSwimlanesCapability::TimeSlicesAndSnapshotsAreTiedToTheirOccurrence by DiagramWebviewStructure::Renderer;
     satisfy DiagramSwimlanesCapability::DerivedLinesAreReportedNotStored by RustCoreEditStructure::DiagramTools;
-    // derived from 7 of 11 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
+    satisfy DiagramSwimlanesCapability::AStepThatBelongsToTheRootIsAddedInsideTheRootSFrame by ExtensionHostDiagramStructure::DiagramState;
+    satisfy DiagramSwimlanesCapability::AStepThatBelongsToTheRootIsAddedInsideTheRootSFrame by RustCoreEditStructure::DiagramTools;
+    // derived from 8 of 12 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
     satisfy DiagramSwimlanesCapability by ExtensionHostStructure::ExtensionHost;
-    // derived from 6 of 11 requirements (leaves of DiagramWebview satisfy them); not a judgement of its own
+    // derived from 6 of 12 requirements (leaves of DiagramWebview satisfy them); not a judgement of its own
     satisfy DiagramSwimlanesCapability by DiagramWebviewStructure::DiagramWebview;
-    // derived from 3 of 11 requirements (leaves of RustCore satisfy them); not a judgement of its own
+    // derived from 4 of 12 requirements (leaves of RustCore satisfy them); not a judgement of its own
     satisfy DiagramSwimlanesCapability by RustCoreStructure::RustCore;
 }

@@ -229,6 +229,7 @@ lines = ["rendererPanelCalls", "panelAnnouncementCalls", "pagePanelCalls", "rend
 "Open Inside" = "89-98"
 "Go Up, markers and path" = "99-108"
 "Drill-down in properties and for agents" = "109-115"
+"Action Flow views: steps, flows, labels and types" = "120-125"
 
 [theme.ACC]
 "Keyboard operation" = "3-6,9-16"

@@ -195,6 +195,44 @@ package ReqDiagramEditor {
                 @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Action Flow View: Decision"; }
             }
         }
+        requirement <'DED-120'> StepsPerformedByPartsOfTheAction {
+            doc /* A new Action Flow View SHALL hold, besides the actions that its root owns, the actions that part usages owned by the root perform, at any depth of part usages, and SHALL place them in the frame of the root with its control nodes, start and done. The same SHALL hold for each action shown in the view that has steps of its own. The performers may be parts, items, actors or occurrences, also as references. Actions performed by a part that the root does not own, and actions that are declared in the definition of a part, SHALL NOT be added by default, and SHALL stand outside the frame of the root when they are listed. An Action Flow View that the editor makes with inherited members SHALL also hold the actions that inherited part usages perform. Diagrams that are stored SHALL NOT get these actions by themselves. */
+            @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Steps performed by parts of the action"; }
+            @Status { value = "implemented"; }
+            requirement <'DED-120.1'> PerformersInsideTheAction {
+                doc /* WHEN an Action Flow View is created for an action that owns `part user { perform action press; }` and `part host { perform action save; }` THEN `press` and `save` stand in the frame of the action, and each is in the lane of its part */
+                @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Steps performed by parts of the action: Performers inside the action"; }
+            }
+            requirement <'DED-120.2'> PartInAPart {
+                doc /* WHEN a part usage inside a part usage of the action performs `scan` THEN `scan` stands in the frame of the action */
+                @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Steps performed by parts of the action: Part in a part"; }
+            }
+            requirement <'DED-120.3'> PartBesideTheAction {
+                doc /* WHEN a step `open` of a part that the owner of the action holds is listed for the view THEN `open` stands outside the frame of the action */
+                @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Steps performed by parts of the action: Part beside the action"; }
+            }
+        }
+        requirement <'DED-121'> FlowsBetweenSteps {
+            doc /* An Action Flow View SHALL draw a `flow`, a `succession flow` and a `message` whose ends are steps of the action, or features of these steps, from step to step or from pin to pin, with the item as label. An end that goes through the part usages of the action to an action they own (`user.press`) SHALL be read as that step. A `succession flow` SHALL be a line kind of its own, `succession-flow`: a solid line with an open arrow and the label `«succession flow»` above the item. `lines` and `exclude-lines` of a diagram list SHALL treat `flow` and `succession-flow` as two kinds. A `flow` or a `succession flow` between the same two steps as a succession SHALL be drawn on the line of the succession, unless the user routed it. The ends of a `succession flow` SHALL be movable by the same rules as those of a flow. */
+            @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Flows between steps"; }
+            @Status { value = "implemented"; }
+            requirement <'DED-121.1'> FlowBetweenPerformedSteps {
+                doc /* WHEN the action holds `flow click of Click from user.press to host.save;` THEN a dashed line labelled `click : Click` runs from `press` to `save` */
+                @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Flows between steps: Flow between performed steps"; }
+            }
+            requirement <'DED-121.2'> SuccessionAndSuccessionFlowOfOnePair {
+                doc /* WHEN the action holds `first a then b;` and `succession flow of Item from a to b;` THEN one line is drawn from `a` to `b`, labelled `«succession flow»` and `Item` */
+                @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Flows between steps: Succession and succession flow of one pair"; }
+            }
+            requirement <'DED-121.3'> PlainFlowsLeftOut {
+                doc /* WHEN a diagram list has `exclude-lines = ["flow"]` for the view THEN its flows are left out and its succession flows are drawn */
+                @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Flows between steps: Plain flows left out"; }
+            }
+            requirement <'DED-121.4'> MoveTheEndOfASuccessionFlow {
+                doc /* WHEN the user drags the end of a succession flow onto a fork THEN the move is refused, because flows connect features and not control nodes */
+                @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Flows between steps: Move the end of a succession flow"; }
+            }
+        }
         requirement <'DED-16'> StateTransitionView {
             doc /* The editor SHALL support a State Transition View that shows the states nested in a state, their entry, do, and exit actions, and the transitions between them labeled with trigger, guard, and effect. */
             @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "State Transition View"; }
@@ -1423,6 +1461,46 @@ package ReqDiagramEditor {
                 @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Drill-down in the Markdown preview: Preview"; }
             }
         }
+        requirement <'DED-122'> LabelsOfLinesKeepOffBoxesAndTheirText {
+            doc /* No label of a line SHALL lie on a node or its text, or on another label. The gap between two swimlanes SHALL be wide enough for the labels of the lines that stand in it (a long label breaks after the colon of `name : Type`); where it is not, the label SHALL go to a free piece of its line. The text of a label SHALL stand on a ground in the colour of what lies behind it, so that no line or border runs through its letters; the ground SHALL NOT cover a node or an arrow head and SHALL take no pointer events. As in the graphical notation (SysML 2.1 beta 2, page 222), a flow SHALL be a solid line and a succession flow a dashed line, both with a filled head; an item flow drawn on the line of a succession is drawn as a succession flow. A succession flow SHALL carry no keyword on its line: its style, its tooltip and the legend say what it is. Stored diagrams keep their nodes, places, routes and lines; only text and the widths that follow from it change, and a box whose width a user has set keeps it. */
+            @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Labels of lines keep off boxes and their text"; }
+            @Status { value = "implemented"; }
+            requirement <'DED-122.1'> ALabelBetweenTwoLanes {
+                doc /* WHEN a line with the label `saveCommand : UserAction` joins an action of one lane to an action of the next THEN the label stands in the gap between the two boxes, or wrapped after the colon, and touches neither box */
+                @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Labels of lines keep off boxes and their text: A label between two lanes"; }
+            }
+            requirement <'DED-122.2'> ASuccessionFlow {
+                doc /* WHEN an item flows on a succession THEN the label is the item (`name : Type`) without `«succession flow»`, the tooltip of the line says succession flow and the legend lists Succession flow */
+                @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Labels of lines keep off boxes and their text: A succession flow"; }
+            }
+        }
+        requirement <'DED-123'> AParameterIsDrawnOnce {
+            doc /* An Action Flow view SHALL draw each parameter of an action as a pin and SHALL NOT list it again in the `items` compartment; the list stays for parameters that have no pin. The label of a pin SHALL NOT lie on other text of the box. */
+            @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "A parameter is drawn once"; }
+            @Status { value = "implemented"; }
+            requirement <'DED-123.1'> TwoInputsTwoOutputsAndADescription {
+                doc /* WHEN an action with two `in` and two `out` items and a description is drawn THEN four pins are drawn, no `items` compartment lists them, and no pin label lies on another text */
+                @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "A parameter is drawn once: Two inputs, two outputs and a description"; }
+            }
+        }
+        requirement <'DED-124'> ADiagramShowsTheLastNameOfAType {
+            doc /* Titles, compartments, lane headers, pins and labels of lines SHALL show a type by its last name (`saveDiagram : SaveDiagram`). Where two different types in one diagram have the same last name, each SHALL be shown with the owner before it (`DiagramEditing::SaveDiagram`), but never with more than the model writes. Only types are shortened: names, guards, effects and other expressions SHALL stay as written. Find in the diagram SHALL still find a node by the whole path of its type. A quoted name that contains `::` SHALL stay whole. The tooltip, Properties, the inline editor of the type and the model text SHALL keep what is written; the answers of agent tools keep qualified names. */
+            @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "A diagram shows the last name of a type"; }
+            @Status { value = "implemented"; }
+            requirement <'DED-124.1'> AQualifiedType {
+                doc /* WHEN an action is typed by `FnExtensionHostDiagram::DiagramEditing::SaveDiagram` THEN its title is `saveDiagram : SaveDiagram` and its Properties show the whole name */
+                @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "A diagram shows the last name of a type: A qualified type"; }
+            }
+        }
+        requirement <'DED-125'> ADescriptionUsesTheWidthOfItsBox {
+            doc /* The description in a frame or box SHALL use the width of the box, at most three lines, with an ellipsis only when more follows. */
+            @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "A description uses the width of its box"; }
+            @Status { value = "implemented"; }
+            requirement <'DED-125.1'> AWideFrame {
+                doc /* WHEN a frame is much wider than 250 px and holds a description that fits in two lines of that width THEN the description is two lines, without an ellipsis */
+                @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "A description uses the width of its box: A wide frame"; }
+            }
+        }
         requirement <'DED-116'> QuickHandleClickAndKeyboard {
             doc /* Clicking a handle SHALL create the first picker item one grid step away in that direction, connected, with its name selected for rename. With one node selected, Alt+Arrow SHALL do the same for that side and Alt+Shift+Arrow SHALL open the picker; in the picker Up, Down and Tab SHALL move, Enter SHALL choose and Escape SHALL cancel. Focus SHALL move to the new node. */
             @SpecRef { spec = "openspec/changes/refine-quick-handles/specs/diagram-editor/spec.md"; title = "Quick handle click and keyboard"; }
@@ -1472,6 +1550,14 @@ package ReqDiagramEditor {
     satisfy DiagramEditorCapability::RequirementRelationshipsOnDiagrams by RustCoreEditStructure::RequirementEdits;
     satisfy DiagramEditorCapability::ActionFlowView by ExtensionHostDiagramStructure::DiagramViewModel;
     satisfy DiagramEditorCapability::ActionFlowView by DiagramWebviewStructure::Renderer;
+    satisfy DiagramEditorCapability::StepsPerformedByPartsOfTheAction by ExtensionHostDiagramStructure::DiagramState;
+    satisfy DiagramEditorCapability::StepsPerformedByPartsOfTheAction by RustCoreEditStructure::DiagramTools;
+    satisfy DiagramEditorCapability::FlowsBetweenSteps by ExtensionHostDiagramStructure::DiagramState;
+    satisfy DiagramEditorCapability::FlowsBetweenSteps by ExtensionHostStructure::ModelReader;
+    satisfy DiagramEditorCapability::FlowsBetweenSteps by RustCoreEditStructure::BehaviourEdits;
+    satisfy DiagramEditorCapability::FlowsBetweenSteps by ExtensionHostDiagramStructure::DiagramViewModel;
+    satisfy DiagramEditorCapability::FlowsBetweenSteps by DiagramWebviewStructure::Renderer;
+    satisfy DiagramEditorCapability::FlowsBetweenSteps by DiagramWebviewStructure::Gestures;
     satisfy DiagramEditorCapability::StateTransitionView by ExtensionHostDiagramStructure::DiagramViewModel;
     satisfy DiagramEditorCapability::StateTransitionView by DiagramWebviewStructure::Renderer;
     satisfy DiagramEditorCapability::SequenceView by ExtensionHostDiagramStructure::DiagramViewModel;
@@ -1643,17 +1729,22 @@ package ReqDiagramEditor {
     satisfy DiagramEditorCapability::DrillDownStateForAgents by McpServerStructure::EditorUiDriver;
     satisfy DiagramEditorCapability::DrillDownStateForAgents by McpServerStructure::AgentTools;
     satisfy DiagramEditorCapability::DrillDownInTheMarkdownPreview by MarkdownPreviewStructure::PreviewScript;
+    satisfy DiagramEditorCapability::LabelsOfLinesKeepOffBoxesAndTheirText by DiagramWebviewStructure::Renderer;
+    satisfy DiagramEditorCapability::AParameterIsDrawnOnce by ExtensionHostDiagramStructure::DiagramViewModel;
+    satisfy DiagramEditorCapability::ADiagramShowsTheLastNameOfAType by ExtensionHostDiagramStructure::DiagramViewModel;
+    satisfy DiagramEditorCapability::ADiagramShowsTheLastNameOfAType by DiagramWebviewStructure::Keyboard;
+    satisfy DiagramEditorCapability::ADescriptionUsesTheWidthOfItsBox by DiagramWebviewStructure::EdgeRouting;
     satisfy DiagramEditorCapability::QuickHandleClickAndKeyboard by DiagramWebviewStructure::Renderer;
     satisfy DiagramEditorCapability::QuickHandleClickAndKeyboard by ExtensionHostDiagramStructure::DiagramViewModel;
     satisfy DiagramEditorCapability::SequenceViewQuickHandles by DiagramWebviewStructure::Renderer;
     satisfy DiagramEditorCapability::SequenceViewQuickHandles by DiagramWebviewStructure::AutoLayout;
     satisfy DiagramEditorCapability::SequenceViewQuickHandles by RustCoreEditStructure::BehaviourEdits;
-    // derived from 81 of 119 requirements (leaves of DiagramWebview satisfy them); not a judgement of its own
+    // derived from 85 of 125 requirements (leaves of DiagramWebview satisfy them); not a judgement of its own
     satisfy DiagramEditorCapability by DiagramWebviewStructure::DiagramWebview;
-    // derived from 60 of 119 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
+    // derived from 64 of 125 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
     satisfy DiagramEditorCapability by ExtensionHostStructure::ExtensionHost;
-    // derived from 21 of 119 requirements (leaves of RustCore satisfy them); not a judgement of its own
+    // derived from 23 of 125 requirements (leaves of RustCore satisfy them); not a judgement of its own
     satisfy DiagramEditorCapability by RustCoreStructure::RustCore;
-    // derived from 3 of 119 requirements (leaves of McpServer satisfy them); not a judgement of its own
+    // derived from 3 of 125 requirements (leaves of McpServer satisfy them); not a judgement of its own
     satisfy DiagramEditorCapability by McpServerStructure::McpServer;
 }

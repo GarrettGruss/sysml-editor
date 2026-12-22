@@ -210,3 +210,23 @@ L REQ:Less detail when zoomed out | DiagramCommands | src/diagram/commands.ts | 
 L REQ:Focus on the selected element | Renderer | src/webview/diagram/focus.ts | focusKept | what stays undimmed for the selection
 L REQ:Focus on the selected element | Renderer | src/webview/diagram/renderer.ts | setFocusSelected | the focus is applied to the drawing
 L REQ:Focus on the selected element | DiagramCommands | src/diagram/commands.ts | toggleFocus | the command
+L DED-120 | DiagramState | src/diagram/create.ts | performedSteps | steps of part usages the root owns belong to the frame of a new view @@ Steps performed by parts of the action
+L DED-120 | DiagramTools | crates/sysml-core/src/tools/diagram_model.rs | performed_steps | the same in the Rust diagram model @@ Steps performed by parts of the action
+L DED-121 | DiagramState | src/diagram/relations.ts | relationOf | flow, succession flow and message between steps are lines @@ Flows between steps
+L DED-121 | ModelReader | src/shared/model/behavior.ts | analyze | a flow end through the performing parts is the step @@ Flows between steps
+L DED-121 | BehaviourEdits | crates/sysml-core/src/edit/behavior_model.rs | analyze | the same reading in the Rust core @@ Flows between steps
+L DED-121 | DiagramViewModel | src/diagram/view-model.ts | EDGE_STYLES | succession flow is the line kind succession-flow @@ Flows between steps
+L DED-121 | Renderer | src/webview/diagram/svg.ts | drawEdge | the line and the label of a succession flow @@ Flows between steps
+L DED-121 | Gestures | src/webview/diagram/connect.ts | lineRelation | the end of a succession flow joins features, not control nodes @@ Flows between steps
+L DED-122 | Renderer | src/webview/diagram/svg.ts | drawEdgeLabel | label text on a ground that covers no node or arrow head @@ Labels of lines keep off boxes and their text
+L DED-122 | Renderer | src/webview/diagram/swimlanes.ts | gapNeeds | the gap between lanes is wide enough for the labels @@ Labels of lines keep off boxes and their text
+L DED-123 | DiagramViewModel | src/diagram/view-model.ts | addPins | a parameter with a pin is not listed again in items @@ A parameter is drawn once
+L DED-124 | DiagramViewModel | src/diagram/type-names.ts | typeNamer | the last name of a type, the owner only where two types end alike @@ A diagram shows the last name of a type
+L DED-124 | Keyboard | src/webview/diagram/find.ts | findMatches | Find still matches the whole path of a type @@ A diagram shows the last name of a type
+L DED-125 | EdgeRouting | src/webview/diagram/geometry.ts | describeBox | the description uses the width of its box @@ A description uses the width of its box
+S DED-120 | implemented @@ Steps performed by parts of the action
+S DED-121 | implemented @@ Flows between steps
+S DED-122 | implemented @@ Labels of lines keep off boxes and their text
+S DED-123 | implemented @@ A parameter is drawn once
+S DED-124 | implemented @@ A diagram shows the last name of a type
+S DED-125 | implemented @@ A description uses the width of its box

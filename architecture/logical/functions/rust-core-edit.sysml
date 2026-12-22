@@ -249,7 +249,7 @@ package FnRustCoreEdit {
             out item plan : EditPlan;
         }
         #SystemFunction action def ReadBehaviourModel {
-            doc /* Read successions, flows, states, transitions and interactions, with the implied start and done nodes, from the text of an element. */
+            doc /* Read successions, flows, succession flows, states, transitions and interactions, with the implied start and done nodes, from the text of an element. A flow end through the parts that perform the steps is the step, a message between the steps of an action is a flow between them, and a flow that ends at a part holding two features is kept as a statement but not drawn. */
             @Code { glob = "crates/sysml-core/src/edit/behavior_model.rs"; symbol = "analyze"; }
             @Code { glob = "crates/sysml-core/src/edit/behavior_model.rs"; symbol = "state_actions"; }
             @Code { glob = "crates/sysml-core/src/edit/behavior_model.rs"; symbol = "interaction_of"; }
@@ -492,11 +492,13 @@ package FnRustCoreEdit {
             @Code { glob = "crates/sysml-core/src/tools/diagram_tools/list.rs"; symbol = "list_init"; }
         }
         #SystemFunction action def ComputeDiagramRelations {
-            doc /* Decide which elements are drawn as lines, between which ends, which lane each action is in, and which nodes and lines a diagram document of each kind starts with. An end is resolved as sysml check resolves it (all declarations of a package, imports and aliases); a verify statement belongs to its verification case, with or without a named objective, and verify requirement : R names the requirement; a requirement lists the cases on the diagram that verify it; an element left out gets its reason (an end not on the diagram, or a line this kind of view does not draw); a file of a dependency is named in the sources of the diagram by its project and the path in it, never by a path of this machine. */
+            doc /* Decide which elements are drawn as lines, between which ends, which lane each action is in, and which nodes and lines a diagram document of each kind starts with. An end is resolved as sysml check resolves it (all declarations of a package, imports and aliases); a verify statement belongs to its verification case, with or without a named objective, and verify requirement : R names the requirement; a requirement lists the cases on the diagram that verify it; an element left out gets its reason (an end not on the diagram, or a line this kind of view does not draw); a file of a dependency is named in the sources of the diagram by its project and the path in it, never by a path of this machine. A new Action Flow view holds the steps that part usages owned by the root perform, at any depth, in the frame of the root; a step added later goes into the node of its nearest shown owning action, else into the frame, when the root owns or inherits it (a part the root does not own keeps its steps outside); a succession flow is a line kind of its own (succession-flow) that the lists of lines can name. */
             @Code { glob = "crates/sysml-core/src/tools/diagram_model.rs"; symbol = "relation_of"; }
             @Code { glob = "crates/sysml-core/src/tools/diagram_model.rs"; symbol = "lanes_of"; }
             @Code { glob = "crates/sysml-core/src/tools/diagram_model.rs"; symbol = "create_diagram_with"; }
             @Code { glob = "crates/sysml-core/src/tools/diagram_model.rs"; place = "fn owned_statements"; }
+            @Code { glob = "crates/sysml-core/src/tools/diagram_model.rs"; place = "fn performed_steps("; }
+            @Code { glob = "crates/sysml-core/src/tools/diagram_model.rs"; place = "fn step_parent("; }
             @Code { glob = "crates/sysml-core/src/tools/diagram_model.rs"; place = "fn ends_reason"; }
             @Code { glob = "crates/sysml-core/src/tools/diagram_model.rs"; place = "fn source_file"; }
             in item diagramBuildRequest : DiagramBuildRequest;

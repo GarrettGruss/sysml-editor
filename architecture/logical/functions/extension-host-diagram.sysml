@@ -280,9 +280,11 @@ package FnExtensionHostDiagram {
             out item diagramSnapshot : DiagramSnapshot;
         }
         #SystemFunction action def CreateDiagramFromModel {
-            doc /* Build a diagram document for a root element and add elements to it, with the lines between the elements that were asked for wherever their statements are owned, and the statements that were named; a requirements view leaves out connections and interfaces, and a line between ends that fall on one node is not drawn. */
+            doc /* Build a diagram document for a root element and add elements to it, with the lines between the elements that were asked for wherever their statements are owned, and the statements that were named; a requirements view leaves out connections and interfaces, and a line between ends that fall on one node is not drawn. In an Action Flow view the steps that part usages owned (or inherited) by the root perform belong to the frame of the root, with its start, done and control nodes, and a step added later goes into the node of its nearest shown owning action, else into the frame; the steps of a part the root does not own stay outside it. */
             @Code { glob = "src/diagram/create.ts"; symbol = "createDiagram"; }
             @Code { glob = "src/diagram/create.ts"; symbol = "addElements"; }
+            @Code { glob = "src/diagram/create.ts"; symbol = "performedSteps"; }
+            @Code { glob = "src/diagram/create.ts"; place = "function stepParent"; }
             out item diagramDocumentContent : DiagramDocumentContent;
         }
         #SystemFunction action def FindDiagramsInside {
@@ -327,13 +329,14 @@ package FnExtensionHostDiagram {
     package ViewModel {
         doc /* Functions of DiagramViewModel about the view model, the lane plan, the outline and the palette. */
         #SystemFunction action def BuildViewModel {
-            doc /* Compute nodes, lines, compartments and lanes from a diagram document and the model. */
+            doc /* Compute nodes, lines, compartments and lanes from a diagram document and the model. Every type is written by its last name, with the owner before it only where two types of the diagram end alike (the model text, the tooltip and the Properties keep the whole name); a parameter drawn as a pin is not listed again in the items compartment; a succession flow is a line of its own kind. */
             @Code { glob = "src/diagram/view-model.ts"; symbol = "buildViewModel"; }
+            @Code { glob = "src/diagram/type-names.ts"; }
             in item viewModelRequest : ViewModelRequest;
             out item diagramViewModel : InterfacesL1::DiagramToDraw;
         }
         #SystemFunction action def PlanSwimlanes {
-            doc /* Decide each action's lane and the order of lanes and nodes. */
+            doc /* Decide each action's lane and the order of lanes and nodes; successions, flows, succession flows, messages and transitions give the order. */
             @Code { glob = "src/diagram/lane-plan.ts"; }
             in item viewModelRequest : ViewModelRequest;
         }
