@@ -1413,7 +1413,13 @@ fn tree_ids(c: &mut Client, project: Option<&std::path::Path>) -> Vec<(String, S
 }
 
 /// Two projects whose IDs the old server kept in one file at the first root.
-fn shared_ids_workspace(tag: &str) -> (std::path::PathBuf, std::path::PathBuf, Vec<(String, String)>) {
+fn shared_ids_workspace(
+    tag: &str,
+) -> (
+    std::path::PathBuf,
+    std::path::PathBuf,
+    Vec<(String, String)>,
+) {
     let dir = tmp(tag);
     let (a, b) = (dir.join("a"), dir.join("b"));
     named_manifest(&a, "pa", "");
@@ -1426,7 +1432,10 @@ fn shared_ids_workspace(tag: &str) -> (std::path::PathBuf, std::path::PathBuf, V
     assert_eq!(before.len(), 2);
     c.stop();
     let old = ids_of(&a);
-    assert!(old.elements.values().any(|e| e.file.starts_with("file:")), "{old:?}");
+    assert!(
+        old.elements.values().any(|e| e.file.starts_with("file:")),
+        "{old:?}"
+    );
     assert!(!b.join(".sysml/ids.json").exists());
     (a, b, before)
 }
@@ -1440,7 +1449,10 @@ fn a_shared_id_file_is_divided_with_the_ids_kept() {
     assert_eq!(tree_ids(&mut c, Some(&b)), [before[1].clone()]);
     c.stop();
     let (ia, ib) = (ids_of(&a), ids_of(&b));
-    assert!(ia.elements.values().all(|e| !e.file.starts_with("file:") && !e.file.contains("b.sysml")));
+    assert!(ia
+        .elements
+        .values()
+        .all(|e| !e.file.starts_with("file:") && !e.file.contains("b.sysml")));
     assert!(ib.elements.values().all(|e| e.file == "b.sysml"), "{ib:?}");
     for (id, e) in &old.elements {
         let there = if e.file.contains("b.sysml") { &ib } else { &ia };
@@ -1460,8 +1472,14 @@ fn a_second_start_changes_no_id_file() {
     );
     Client::start_folders(&[&a, &b], json!({"projects": true})).stop();
     assert_eq!((ids_of(&a), ids_of(&b)), (ta, tb));
-    assert_eq!(std::fs::read_to_string(a.join(".sysml/ids.json")).unwrap(), ma);
-    assert_eq!(std::fs::read_to_string(b.join(".sysml/ids.json")).unwrap(), mb);
+    assert_eq!(
+        std::fs::read_to_string(a.join(".sysml/ids.json")).unwrap(),
+        ma
+    );
+    assert_eq!(
+        std::fs::read_to_string(b.join(".sysml/ids.json")).unwrap(),
+        mb
+    );
 }
 
 #[test]
@@ -1479,14 +1497,20 @@ fn the_projects_own_id_file_wins_over_the_shared_one() {
             (format!("{}{last}", &k[..k.len() - 1]), e)
         })
         .collect();
-    let own = sysml_core::ids::Sidecar { elements, tombstones: Default::default() };
+    let own = sysml_core::ids::Sidecar {
+        elements,
+        tombstones: Default::default(),
+    };
     own.save(&b.join(".sysml/ids.json")).unwrap();
     let mut c = Client::start_folders(&[&a, &b], json!({"projects": true}));
     let got = tree_ids(&mut c, Some(&b));
     assert_ne!(got[0].1, before[1].1);
     assert!(own.elements.contains_key(&got[0].1), "{got:?}");
     c.stop();
-    assert_eq!(ids_of(&b).elements.keys().collect::<Vec<_>>(), own.elements.keys().collect::<Vec<_>>());
+    assert_eq!(
+        ids_of(&b).elements.keys().collect::<Vec<_>>(),
+        own.elements.keys().collect::<Vec<_>>()
+    );
 }
 
 #[test]
@@ -1531,8 +1555,16 @@ fn a_change_in_one_project_writes_only_its_id_file() {
     c.open(&ub, "package Vb { part def Truck; part def Van; }");
     c.request("model/tree", json!({"project": b.to_string_lossy()}));
     c.stop();
-    assert_eq!(std::fs::read_to_string(a.join(".sysml/ids.json")).unwrap(), before);
-    assert!(ids_of(&b).elements.values().any(|e| e.path.last().map(String::as_str) == Some("Van")));
+    assert_eq!(
+        std::fs::read_to_string(a.join(".sysml/ids.json")).unwrap(),
+        before
+    );
+    assert!(ids_of(&b)
+        .elements
+        .values()
+        .any(|e| e.path.last().map(String::as_str) == Some("Van")));
+}
+
 #[test]
 fn a_manifest_change_reaches_a_dependent_of_an_open_project() {
     let dir = tmp("pm-manifest");
@@ -1761,6 +1793,7 @@ fn problems_of_a_shared_dependency_are_published_once() {
     c.stop();
 }
 
+#[test]
 fn formatting_uses_the_open_buffer_and_range_filters_lines() {
     let disk = "package P {\n    part def A;\n}\n";
     let dir = tmp("fmt");
@@ -1804,6 +1837,7 @@ fn formatting_uses_the_open_buffer_and_range_filters_lines() {
     c.stop();
 }
 
+#[test]
 fn formatting_ignores_files_outside_the_project_and_project_request_reports() {
     let dir = tmp("fmt-proj");
     std::fs::write(dir.join("sysml.toml"), "[project]\nname = \"p\"\nversion = \"0.1.0\"\n\n[scope]\ninclude = [\"src/**/*.sysml\"]\n\n[format]\nindent = 2\n").unwrap();
@@ -1841,6 +1875,7 @@ fn formatting_ignores_files_outside_the_project_and_project_request_reports() {
     c.stop();
 }
 
+#[test]
 fn formatting_tells_once_why_a_file_was_refused() {
     let dir = tmp("fmt-why");
     let f = dir.join("a.sysml");
@@ -1892,6 +1927,7 @@ fn formatting_tells_once_why_a_file_was_refused() {
     c.stop();
 }
 
+#[test]
 fn formatting_leaves_nested_projects_and_dependencies_alone() {
     let dir = tmp("fmt-nested");
     let toml =
@@ -1922,6 +1958,7 @@ fn formatting_leaves_nested_projects_and_dependencies_alone() {
     c.stop();
 }
 
+#[test]
 fn project_format_works_in_a_folder_without_a_manifest() {
     let dir = tmp("fmt-nomanifest");
     // A byte order mark is not part of the text an editor holds.
