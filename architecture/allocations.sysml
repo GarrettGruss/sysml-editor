@@ -281,6 +281,9 @@ package Allocations {
     allocation a_e_3608h9n4jvp2_ac3b923a {
         @Allocation { source = "e_3608h9n4jvp2"; target = "e_93pdw0sr0jqp"; targetPath = "crates/sysml-core/src/tools/requirements_tools.rs"; targetSymbol = "crates::sysml-core::tools::requirements_tools"; }
     }
+    allocation a_e_36cme22e9r4t_aaeb70fa {
+        @Allocation { source = "e_36cme22e9r4t"; target = "e_ky9fg5dsqse8"; targetPath = "crates/sysml-core/src/edit/list_names.rs"; targetSymbol = "crates::sysml-core::edit::list_names"; }
+    }
     allocation a_e_36cme22e9r4t_fbfff860 {
         @Allocation { source = "e_36cme22e9r4t"; target = "e_k3nspp88npdy"; targetPath = "crates/sysml-core/src/edit/diagrams.rs"; targetSymbol = "crates::sysml-core::edit::diagrams"; }
     }

@@ -139,6 +139,8 @@ person making the same edit produce byte-identical text (a parity test runs each
   If the diagram is open, the model edit and the node are one undo step from that diagram.
 - **A save that fails after the edit was applied is not a failure.** The edit stays applied (as unsaved changes in VS Code), diagram updates and the undo step still happen, and the result lists `filesChanged`, `filesSaved` and `filesNotSaved` exactly; the user gets a warning with a "Save All" action. Do not repeat the edit. "No files were changed" only appears on refusals, where it is true.
 - **Diagram problems are reported**: `diagramFilesNotUpdated` lists diagram files that could not be updated (unreadable, with parse errors, or changed on disk meanwhile).
+- **`diagrams.toml` follows the model**: a rename, a move and a delete also change the names in the diagram list of each project in the workspace (`root`, `elements`, `exclude`), in the same undo step. Patterns are changed only in their
+  leading names without a wildcard. `diagramListNotes` says what could not be followed (a pattern that no longer matches an element, a deleted root) and what to change in the list.
 - **Results** are JSON with `filesChanged` (workspace-relative paths), the resulting `qualifiedName`, and for renames `referencesUpdated` and
   `couldNotJudge` (mentions of the old name the tool could not decide about, with a few locations). A delete reports `remainingReferences` (with locations) and, separately, `remainingMentionsNotChecked`.
 - The six tools are marked not read-only (`readOnlyHint: false` over MCP, the `edits-model` tag in the manifest).

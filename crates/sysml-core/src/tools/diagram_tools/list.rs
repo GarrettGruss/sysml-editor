@@ -793,6 +793,7 @@ pub fn list_check(
     list: &DiagramList,
     patterns: &[String],
 ) -> Result<Vec<DiagramReport>, String> {
+    let _run = super::RunGuard::start(ctx.project);
     let entries = selected(list, patterns)?;
     readable(ctx)?;
     // One reader for the whole run: what it has looked up serves every diagram.
@@ -910,6 +911,7 @@ pub fn list_build(
     patterns: &[String],
     opts: &BuildOptions,
 ) -> Result<ListRun, String> {
+    let _run = super::RunGuard::start(ctx.project);
     writable(ctx)?;
     let entries = selected(list, patterns)?;
     readable(ctx)?;
