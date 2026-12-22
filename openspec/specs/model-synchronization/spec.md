@@ -139,16 +139,12 @@ The editor SHALL stay usable on a generated model of about 10 MB and 150,000 ele
 - **WHEN** 2,000 diagram files are listed
 - **THEN** listing completes without parsing each file
 
-### Requirement: Core selection and parity
-The `sysml.core` setting SHALL choose the `typescript`, `rust` or `compare` core, and in `compare` the extension SHALL use the TypeScript result and log every difference in diagnostics, tree, planned edits and tool output.
+### Requirement: Deprecated core setting
+The `sysml.core` setting SHALL be accepted without an effect: the Rust server is the only core, and any other value SHALL be ignored with a warning in the log.
 
-#### Scenario: Compare
-- **WHEN** `sysml.core` is `compare` and the cores disagree on a diagnostic
-- **THEN** the TypeScript result is shown and the difference is logged
-
-#### Scenario: Rollback
-- **WHEN** the user sets `sysml.core` to `typescript` after the default moved to `rust`
-- **THEN** the extension uses the TypeScript core without reinstalling
+#### Scenario: Old value in the settings
+- **WHEN** a workspace still sets `sysml.core` to `typescript`
+- **THEN** the extension uses the Rust server and logs that the value is ignored
 
 ### Requirement: Edits flow through the server
 A GUI edit SHALL be planned by the server as text edits, applied by the client as one undoable step and saved at once, after which tree and diagram refresh from the re-parsed text.

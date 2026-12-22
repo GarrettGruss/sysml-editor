@@ -22,7 +22,7 @@ The MCP server SHALL be served by `sysml mcp` through the workspace language ser
 
 #### Scenario: Contract unchanged
 - **WHEN** the tool list is compared with `schemas/mcp-tools.schema.json`
-- **THEN** names, inputs and outputs are identical to the TypeScript implementation
+- **THEN** names, inputs and outputs are identical to the tool contract in `schemas/mcp-tools.schema.json`
 
 ### Requirement: VS Code Language Model Tools channel
 The extension SHALL register the same agent tool set as VS Code Language Model Tools, so in-editor agents can call them without an MCP client. Each tool SHALL have the same name, input schema, result content, and behavior on both channels.
