@@ -1,0 +1,16 @@
+/* The gallery viewer's page (D257). Built after viewer-vars.css and diagram.css, so these rules win. 44 px is the least size of a control outside the drawing. */
+html, body { height: 100%; overflow: hidden; }
+body { display: flex; flex-direction: column; font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 4px 8px; border-bottom: 1px solid var(--vscode-editorWidget-border, transparent); }
+.bar h1 { flex: 1 1 12rem; margin: 0; font-size: 1.1em; overflow-wrap: anywhere; }
+.controls { display: flex; gap: 4px; }
+.controls button { min-width: 44px; min-height: 44px; font: inherit; cursor: pointer; background: var(--vscode-button-secondaryBackground); color: var(--vscode-button-secondaryForeground); border: 1px solid var(--vscode-editorWidget-border, currentColor); }
+.controls button:hover { background: var(--vscode-button-secondaryHoverBackground); }
+.controls button:focus-visible { outline: 2px solid var(--vscode-focusBorder); outline-offset: 2px; }
+#needs-http, #status { margin: 0; padding: 8px; }
+#status[hidden] { display: none; }
+.stage { flex: 1 1 auto; min-height: 0; position: relative; touch-action: none; }
+.stage .diagram { width: 100%; height: 100%; display: block; cursor: grab; }
+.stage .diagram:active { cursor: grabbing; }
+.stage .diagram:focus-visible { outline: 2px solid var(--vscode-focusBorder); outline-offset: -3px; }
+@media (forced-colors: active) { .controls button { forced-color-adjust: auto; } }

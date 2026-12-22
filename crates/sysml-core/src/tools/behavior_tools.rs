@@ -494,6 +494,34 @@ fn create_variation(ctx: &ToolContext, a: &Value) -> Handled {
     ))
 }
 
+/// A usage typed directly by a `variation` definition has no feature to redefine: the choice is
+/// written as its value (#896).
+fn typed_by_variation(p: &Project, usage: Eid, uq: &str) -> Option<String> {
+    let r = Resolver::new(&p.ws);
+    let def = r
+        .supertypes_of(usage)
+        .into_iter()
+        .find(|&d| crate::edit::is_variation(p, d))?;
+    // The type as the usage writes it, so the suggestion resolves where it is put.
+    let el = p.el(usage);
+    let written = el
+        .type_names
+        .iter()
+        .find(|t| r.resolve(t, usage) == Some(def));
+    let def_name = written
+        .cloned()
+        .or_else(|| p.el(def).qualified_name.clone())?;
+    let uname = quote_name(el.name.as_deref().unwrap_or("x"));
+    let first = variants_of(p, def)
+        .into_iter()
+        .find_map(|v| variant_name(p, v))
+        .map_or_else(|| "variantName".into(), |v| quote_name(&v));
+    Some(format!(
+        "{uq} is typed directly by the variation {def_name}, so there is no variation point feature to redefine. Choose a variant with a value instead: `{} {uname} : {def_name} = {def_name}::{first};`. No files were changed.",
+        el.kind
+    ))
+}
+
 /// `findVariationPoint` of `src/model/variability.ts`.
 fn find_variation_point(p: &Project, usage: Eid, name: &str) -> Option<Eid> {
     let hit = |m: Eid| p.el(m).name.as_deref() == Some(name) && !variants_of(p, m).is_empty();
@@ -533,6 +561,9 @@ fn set_variant(ctx: &ToolContext, a: &Value) -> Handled {
     let point_name = s(a, "point").unwrap_or_default();
     let last = point_name.rsplit("::").next().unwrap_or(point_name);
     let Some(point) = find_variation_point(p, usage.el, last) else {
+        if let Some(msg) = typed_by_variation(p, usage.el, uq) {
+            return Err(msg);
+        }
         return Err(format!(
             "{uq} does not inherit a variation point '{point_name}'. No files were changed."
         ));

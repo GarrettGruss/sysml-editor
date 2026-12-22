@@ -57,6 +57,19 @@ describe("view model: general view", async () => {
   });
 });
 
+describe("view model: directed ports", () => {
+  it("lists a directed port under ports and a directed attribute under parameters (#889)", async () => {
+    const ix = await modelOf({ "file:///ws/d.sysml": "package D { port def P; part def U { in port feed : P; out port drain : P; in attribute level : Real; } }" });
+    const doc = { version: 1, kind: "general", root: "D", sources: ["d.sysml"], nodes: [{ id: "n1", ref: "D::U", x: 0, y: 0 }], edges: [] } as unknown as DiagramDocument;
+    const vm = buildViewModel(doc, resolveDiagram(doc, ix), ix);
+    const titles = vm.nodes[0]!.compartments!.map((c) => c.title);
+    expect(titles).toContain("ports");
+    expect(titles).toContain("parameters");
+    expect(vm.nodes[0]!.compartments!.find((c) => c.title === "ports")!.lines).toEqual(["in feed : P", "out drain : P"]);
+    expect(vm.nodes[0]!.compartments!.find((c) => c.title === "parameters")!.lines).toEqual(["in level : Real"]);
+  });
+});
+
 describe("view model: specialization and unresolved", () => {
   it("derives specialization between shown definitions and marks unresolved items", async () => {
     const ix = await modelOf({ ["file:///ws/m.sysml"]: "package P { part def A; part def B :> A; }" });
@@ -192,6 +205,19 @@ describe("session", () => {
     expect(s.dirty).toBe(false);
     expect(s.doc!.nodes.find((n) => n.id === "n1")).toMatchObject({ x: 5, y: 6 });
     expect(s.disk).toBe(read("ports-general-auto.sysmld"));
+  });
+  it("the drawn routes of a first layout fill only lines without one: a user's route stays, nothing is dirty and undo still works (issue 873)", () => {
+    const hand = [{ x: 1.25, y: 2 }, { x: 1.25, y: 40.5 }], drawn = [{ x: 9, y: 9 }, { x: 9, y: 30 }];
+    const doc = { version: 1, kind: "general", root: "P", sources: ["m.sysml"], nodes: [{ id: "n1", ref: "P::A" }, { id: "n2", ref: "P::B" }], edges: [{ id: "e1", ref: "P::x", source: "n1", target: "n2", points: hand }, { id: "e2", ref: "P::y", source: "n1", target: "n2" }] };
+    const text = JSON.stringify(doc, null, 2) + "\n", s = new DiagramState(text);
+    expect(s.mergeLayout([], [{ id: "e1", points: drawn }, { id: "e2", points: drawn }])).toBe(true);
+    expect(s.doc!.edges.map((e) => e.points)).toEqual([hand, drawn]);
+    expect(s.dirty).toBe(false);
+    expect(s.disk).toBe(text);
+    const edit = s.apply({ ...s.doc!, edges: s.doc!.edges.map(({ points: _p, ...e }) => e) });
+    expect(edit.undo()).toBe(true);
+    expect(s.doc!.edges.map((e) => e.points)).toEqual([hand, drawn]);
+    expect(s.dirty).toBe(false);
   });
   it("rename follow writes only the reference change to disk; memory keeps pending layout; dirty is unchanged", async () => {
     let ix = await fixtureIndex();
