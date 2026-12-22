@@ -4,7 +4,7 @@ Each numbered group is one agent PR and names the files it touches. Do them in t
 
 ## 1. Divide the server state (`crates/sysml-ls`)
 - [ ] 1.1 Record server memory with 1, 2 and 4 projects made from fixtures, before and after (D242)
-- [ ] 1.2 `ProjectModel` in a new `crates/sysml-ls/src/projects.rs`; `src/lib.rs`, `plan.rs` and `hub.rs` reach the model through it; still one model for the whole workspace, all goldens byte-equal
+- [x] 1.2 `ProjectModel` in a new `crates/sysml-ls/src/projects.rs`; `src/lib.rs`, `plan.rs` and `hub.rs` reach the model through it; still one model for the whole workspace, all goldens byte-equal
 
 ## 2. Several models (`crates/sysml-ls`)
 - [ ] 2.1 Option `projects`; finding projects, the shared model, file to project (D243)

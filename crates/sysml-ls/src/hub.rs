@@ -142,7 +142,7 @@ impl Hub {
         let apply = params.get("apply").and_then(Value::as_bool).unwrap_or(true);
         // The physical-model tools run on the files of the workspace (D179); they plan nothing.
         if sysml_physical::tools::is_physical_tool(name) {
-            let Some(root) = server.root.clone() else {
+            let Some(root) = server.model.root.clone() else {
                 return Some(tool_error("No workspace folder is open.".to_string()));
             };
             return Some(
@@ -267,8 +267,8 @@ impl Hub {
             reply["plan"] = serde_json::to_value(&done.plan).unwrap_or(Value::Null);
             return Some(reply);
         }
-        let before = server.ids.sidecar().clone();
-        server.ids.adopt(done.sidecar.clone());
+        let before = server.model.ids.sidecar().clone();
+        server.model.ids.adopt(done.sidecar.clone());
         if server.reverse {
             let text_of = |uri: &str| server.text_of(&crate::canonical(uri)).map(String::as_str);
             let params = json!({ "tool": "sysml/applyOps", "plan": crate::plan::ts_plan(&done.plan, &text_of) });
@@ -283,7 +283,7 @@ impl Hub {
         match server.apply_to_disk(conn, &done.plan) {
             Ok(()) => Some(reply),
             Err(e) => {
-                server.ids.adopt(before);
+                server.model.ids.adopt(before);
                 Some(tool_error(format!("The edit was not applied: {e}")))
             }
         }
@@ -299,7 +299,7 @@ impl Hub {
             Err(e) => match p.kind {
                 Kind::Apply(_, back) => {
                     if let Some(b) = back {
-                        server.ids.adopt(b);
+                        server.model.ids.adopt(b);
                     }
                     tool_error(format!("The edit was not applied: {}", e.message))
                 }
@@ -310,7 +310,7 @@ impl Hub {
                 Kind::Apply(mut reply, back) => {
                     if r.get("ok").and_then(Value::as_bool) != Some(true) {
                         if let Some(b) = back {
-                            server.ids.adopt(b);
+                            server.model.ids.adopt(b);
                         }
                     }
                     if r.get("ok").and_then(Value::as_bool) == Some(true) {

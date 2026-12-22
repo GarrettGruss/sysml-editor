@@ -268,9 +268,9 @@ impl Server {
     fn directory(&self) -> Dir {
         let mut by_qn: HashMap<String, Vec<(String, String)>> = HashMap::new();
         let mut qn = HashMap::new();
-        for (_, d) in self.engine.ws.workspace_docs() {
+        for (_, d) in self.model.engine.ws.workspace_docs() {
             for (i, e) in d.tree.elements.iter().enumerate() {
-                if let Some(id) = self.ids.id_of(&d.uri, i) {
+                if let Some(id) = self.model.ids.id_of(&d.uri, i) {
                     qn.insert(id.to_string(), e.qualified_name.clone());
                     if let Some(q) = &e.qualified_name {
                         by_qn
@@ -318,8 +318,9 @@ impl Server {
                     }
                     u += c.len_utf16();
                 }
-                let slot = self.engine.ws.slot_of(&key).ok_or_else(missing)?;
+                let slot = self.model.engine.ws.slot_of(&key).ok_or_else(missing)?;
                 let best = self
+                    .model
                     .engine
                     .ws
                     .tree(slot)
@@ -329,7 +330,8 @@ impl Server {
                     .filter(|(_, e)| e.span.start == byte)
                     .min_by_key(|(_, e)| e.span.end)
                     .ok_or_else(missing)?;
-                self.ids
+                self.model
+                    .ids
                     .id_of(&key, best.0)
                     .map(str::to_string)
                     .ok_or_else(missing)
@@ -377,7 +379,7 @@ impl Server {
     fn project_of(&self, params: &Value) -> Project {
         let (files, diagrams) = self.inputs_of(params);
         let (files, deps) = self.split_dependencies(files);
-        Project::new(&files, self.ids.sidecar())
+        Project::new(&files, self.model.ids.sidecar())
             .with_dependencies(deps)
             .with_diagrams(diagrams)
     }
@@ -568,10 +570,10 @@ impl Server {
             .map_err(|e| (ErrorCode::InvalidParams, format!("invalid intent: {e}")))?;
         let (files, diagrams) = self.inputs_of(params);
         let (files, deps) = self.split_dependencies(files);
-        let project = Project::new(&files, self.ids.sidecar())
+        let project = Project::new(&files, self.model.ids.sidecar())
             .with_dependencies(deps.clone())
             .with_diagrams(diagrams.clone());
-        match plan_all(&files, &deps, self.ids.sidecar(), diagrams, &ops) {
+        match plan_all(&files, &deps, self.model.ids.sidecar(), diagrams, &ops) {
             Err(r) => Ok(json!({"refused": r.refused})),
             Ok(plan) => {
                 if let Some(why) = self.stale_reason(params, &plan) {
@@ -655,9 +657,9 @@ impl Server {
             if elements.contains_key(id) {
                 continue;
             }
-            if let Some((key, el)) = self.ids.locate(id) {
-                if let Some(slot) = self.engine.ws.slot_of(key) {
-                    let e = &self.engine.ws.tree(slot).elements[el];
+            if let Some((key, el)) = self.model.ids.locate(id) {
+                if let Some(slot) = self.model.engine.ws.slot_of(key) {
+                    let e = &self.model.engine.ws.tree(slot).elements[el];
                     elements.insert(
                         id.clone(),
                         json!({

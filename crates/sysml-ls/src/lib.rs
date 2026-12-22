@@ -31,6 +31,7 @@ use sysml_core::validate::Severity;
 use sysml_core::workspace::Workspace;
 
 mod plan;
+mod projects;
 
 /// Quiet period of the file watcher before its events are applied (design D130).
 /// Quiet period before `.sysml/ids.json` is written after IDs changed.
@@ -42,6 +43,7 @@ type BoxError = Box<dyn std::error::Error + Send + Sync>;
 mod documents;
 mod hub;
 pub use documents::{model_documents, model_documents_cached, LibraryCache};
+use projects::ProjectModel;
 pub mod socket;
 #[cfg(windows)]
 pub mod winpipe;
@@ -275,7 +277,7 @@ fn serve_loop(
             server.step_pending(conn);
             continue;
         }
-        let save_timer = match server.ids_dirty_since {
+        let save_timer = match server.model.ids_dirty_since {
             Some(t) => crossbeam_channel::after(
                 (t + IDS_SAVE_DEBOUNCE).saturating_duration_since(Instant::now()),
             ),
@@ -667,7 +669,8 @@ impl DiskStat {
 }
 
 struct Server {
-    engine: Engine,
+    /// The model of the workspace (one for all of it until `projects` divides it, D242).
+    model: ProjectModel,
     /// Keys of the documents the client has open (their text is the editor's).
     open: HashSet<String>,
     /// Last diagnostics sent per key.
@@ -684,19 +687,8 @@ struct Server {
     /// gave no folder): they resolve names but are never published, saved or given IDs.
     virtual_docs: HashSet<String>,
     cache: Option<ParseCache>,
-    /// Documents whose diagnostics are stale after an edit elsewhere (dependents), validated
-    /// in a second pass after the edited documents were published.
-    pending: BTreeSet<String>,
-    /// Stable IDs handed out by the model requests.
-    ids: sysml_core::ids::IdTable,
-    /// Files whose IDs are to be reconciled at the end of the current change.
-    touch: BTreeSet<String>,
-    /// The first workspace root: home of `.sysml/ids.json` and base of the paths stored in it.
-    root: Option<PathBuf>,
     /// Every workspace root: plans are never written outside them.
     roots: Vec<PathBuf>,
-    /// Since when the sidecar has unsaved changes (saved after a quiet moment).
-    ids_dirty_since: Option<Instant>,
     /// The client answers `sysml/applyPlan` and `sysml/uiTool` (it declared `reverseRequests`).
     reverse: bool,
     /// The client's workspace trust, when it told (initialization option, `sysml/trust`).
@@ -737,18 +729,16 @@ impl Server {
             _ => ParseCache::user_default(),
         };
         let mut s = Server {
-            engine: Engine::new(Workspace::with_embedded_library()),
+            model: ProjectModel::new(
+                Engine::new(Workspace::with_embedded_library()),
+                roots.first().cloned(),
+            ),
             open: HashSet::new(),
             published: HashMap::new(),
             client_uri: HashMap::new(),
             paths: HashMap::new(),
             cache,
-            pending: BTreeSet::new(),
-            ids: Default::default(),
-            touch: BTreeSet::new(),
-            root: roots.first().cloned(),
             roots: roots.clone(),
-            ids_dirty_since: None,
             reverse: false,
             client_trust: None,
             versions: HashMap::new(),
@@ -789,15 +779,17 @@ impl Server {
             s.stamp(p);
         }
         // Parallel cold index; unchanged files come from the parse cache.
-        s.engine.add_loaded(load_files(&files, s.cache.as_ref()));
+        s.model
+            .engine
+            .add_loaded(load_files(&files, s.cache.as_ref()));
         s.sync_virtual_docs(&mut Vec::new());
-        if let Some(root) = &s.root {
+        if let Some(root) = &s.model.root {
             let (sc, _warnings) =
                 sysml_core::ids::Sidecar::load(&sysml_core::ids::Sidecar::path_for(root), root)
                     .unwrap_or_default();
-            s.ids = sysml_core::ids::IdTable::new(sc);
+            s.model.ids = sysml_core::ids::IdTable::new(sc);
         }
-        s.touch = s.all_keys().into_iter().collect();
+        s.model.touch = s.all_keys().into_iter().collect();
         s.sync_ids(true);
         s.manifest_texts = s.read_manifests();
         s
@@ -839,11 +831,11 @@ impl Server {
         let mut touched: HashSet<String> = gone.iter().cloned().collect();
         for k in &gone {
             self.virtual_docs.remove(k);
-            affected.extend(self.engine.remove(k));
+            affected.extend(self.model.engine.remove(k));
         }
         for (key, text) in wanted {
             if self.virtual_docs.insert(key.clone()) {
-                affected.extend(self.engine.set_text(&key, text.to_string()));
+                affected.extend(self.model.engine.set_text(&key, text.to_string()));
                 touched.insert(key);
             }
         }
@@ -904,7 +896,7 @@ impl Server {
             if self.open.contains(key) {
                 continue;
             }
-            let held = self.engine.text(key);
+            let held = self.model.engine.text(key);
             let Some(now) = DiskStat::of(p) else {
                 if held.is_some() {
                     due.insert(p.clone());
@@ -945,7 +937,7 @@ impl Server {
 
     /// The path stored in the sidecar for `key`: relative to the first root, `/` separated.
     fn rel_of(&self, key: &str) -> String {
-        match (self.paths.get(key), &self.root) {
+        match (self.paths.get(key), &self.model.root) {
             (Some(p), Some(r)) => p.strip_prefix(r).map_or_else(
                 |_| key.to_string(),
                 |q| q.to_string_lossy().replace('\\', "/"),
@@ -957,7 +949,7 @@ impl Server {
     /// Reconcile the IDs of the files touched since the last call (`all`: also forget sidecar
     /// files that no longer exist).
     fn sync_ids(&mut self, all: bool) {
-        let keys = std::mem::take(&mut self.touch);
+        let keys = std::mem::take(&mut self.model.touch);
         if keys.is_empty() && !all {
             return;
         }
@@ -974,7 +966,7 @@ impl Server {
                 continue;
             }
             let rel = self.rel_of(k);
-            if self.engine.ws.slot_of(k).is_some() && self.engine.text(k).is_some() {
+            if self.model.engine.ws.slot_of(k).is_some() && self.model.engine.text(k).is_some() {
                 present.push((k.clone(), rel));
             } else {
                 removed.push((k.clone(), rel));
@@ -982,11 +974,11 @@ impl Server {
         }
         let stale = if all {
             let rels: HashSet<String> = present.iter().map(|p| p.1.clone()).collect();
-            self.ids.stale_files(&rels)
+            self.model.ids.stale_files(&rels)
         } else {
             Vec::new()
         };
-        let engine = &self.engine;
+        let engine = &self.model.engine;
         let inputs: Vec<sysml_core::ids::Input> = present
             .iter()
             .filter_map(|(k, rel)| {
@@ -1000,32 +992,40 @@ impl Server {
             })
             .collect();
         let now = sysml_core::ids::live::now_secs();
-        if self.ids.update(&inputs, &removed, &stale, now).is_ok() && self.ids.is_dirty() {
-            self.ids_dirty_since.get_or_insert_with(Instant::now);
+        if self
+            .model
+            .ids
+            .update(&inputs, &removed, &stale, now)
+            .is_ok()
+            && self.model.ids.is_dirty()
+        {
+            self.model.ids_dirty_since.get_or_insert_with(Instant::now);
         }
     }
 
     /// Write `.sysml/ids.json` when it has unsaved changes.
     fn save_ids(&mut self, shutdown: bool) {
-        self.ids_dirty_since = None;
+        self.model.ids_dirty_since = None;
         let now = sysml_core::ids::live::now_secs();
-        if let Some(root) = &self.root {
+        if let Some(root) = &self.model.root {
             let _ = self
+                .model
                 .ids
                 .save(&sysml_core::ids::Sidecar::path_for(root), now, shutdown);
         }
         // Pending tombstones expire by time: come back to commit them.
-        if !shutdown && self.ids.has_pending() {
-            self.ids_dirty_since = Some(Instant::now());
+        if !shutdown && self.model.ids.has_pending() {
+            self.model.ids_dirty_since = Some(Instant::now());
         }
     }
 
     fn text_of(&self, uri: &str) -> Option<&String> {
-        self.engine.text_string(uri)
+        self.model.engine.text_string(uri)
     }
 
     fn all_keys(&self) -> Vec<String> {
         let mut keys: Vec<String> = self
+            .model
             .engine
             .ws
             .workspace_docs()
@@ -1044,25 +1044,26 @@ impl Server {
         };
         if self.open.contains(key) {
             // A clean open document whose file is gone leaves the model.
-            if !self.dirty.contains(key) && !path.exists() && self.engine.text(key).is_some() {
-                return self.engine.remove(key);
+            if !self.dirty.contains(key) && !path.exists() && self.model.engine.text(key).is_some()
+            {
+                return self.model.engine.remove(key);
             }
             // An open document that left the model with its file reads the file again when it comes back (the
             // editor's text is the file's: it has no unsaved edits).
-            if self.dirty.contains(key) || self.engine.text(key).is_some() {
+            if self.dirty.contains(key) || self.model.engine.text(key).is_some() {
                 return Vec::new();
             }
         }
         if !path.is_file() {
-            return if self.engine.text(key).is_some() {
-                self.engine.remove(key)
+            return if self.model.engine.text(key).is_some() {
+                self.model.engine.remove(key)
             } else {
                 Vec::new()
             };
         }
         self.stamp(&path);
         if let (Some(old), Some(new)) = (
-            self.engine.text(key),
+            self.model.engine.text(key),
             std::fs::read_to_string(&path).ok().as_deref(),
         ) {
             if old == new {
@@ -1070,7 +1071,7 @@ impl Server {
             }
         }
         match load_file(key, &path, self.cache.as_ref()) {
-            Some(f) => self.engine.set_parsed(key, f.text, f.parsed),
+            Some(f) => self.model.engine.set_parsed(key, f.text, f.parsed),
             None => {
                 self.disk_stat.remove(&path);
                 Vec::new()
@@ -1098,8 +1099,8 @@ impl Server {
             if self.open.contains(&key) && self.dirty.contains(&key) {
                 continue;
             }
-            if self.engine.text(&key).is_some() {
-                affected.extend(self.engine.remove(&key));
+            if self.model.engine.text(&key).is_some() {
+                affected.extend(self.model.engine.remove(&key));
                 changed.push(key);
             }
         }
@@ -1287,11 +1288,11 @@ impl Server {
             self.client_uri.entry(key.clone()).or_insert(u);
         }
         self.paths.insert(key.clone(), f);
-        let before = self.engine.text(&key).map(str::to_string);
+        let before = self.model.engine.text(&key).map(str::to_string);
         let a = self.reload_disk(&key);
-        self.touch.insert(key.clone());
+        self.model.touch.insert(key.clone());
         // A new file, or new text, changes the model even when nothing refers to it.
-        if !a.is_empty() || before.as_deref() != self.engine.text(&key) {
+        if !a.is_empty() || before.as_deref() != self.model.engine.text(&key) {
             changed.push(key);
             affected.extend(a);
         }
@@ -1328,13 +1329,13 @@ impl Server {
             .filter(|(k, p)| {
                 !want.contains(&path_cmp_key(p))
                     && !self.open.contains(*k)
-                    && self.engine.text(k).is_some()
+                    && self.model.engine.text(k).is_some()
                     && !self.roots_without_manifest_hold(p)
             })
             .map(|(k, _)| k.clone())
             .collect();
         for key in gone {
-            affected.extend(self.engine.remove(&key));
+            affected.extend(self.model.engine.remove(&key));
             changed.push(key.clone());
             self.forget_if_gone(conn, &key);
         }
@@ -1342,7 +1343,7 @@ impl Server {
         let loaded: HashSet<String> = self
             .paths
             .iter()
-            .filter(|(k, _)| self.engine.text(k).is_some())
+            .filter(|(k, _)| self.model.engine.text(k).is_some())
             .map(|(_, p)| path_cmp_key(p))
             .collect();
         for f in wanted {
@@ -1498,11 +1499,11 @@ impl Server {
                 self.client_uri.entry(key.clone()).or_insert(u);
             }
             self.paths.insert(key.clone(), p.clone());
-            let before = self.engine.text(&key).map(str::to_string);
+            let before = self.model.engine.text(&key).map(str::to_string);
             let a = self.reload_disk(&key);
-            self.touch.insert(key.clone());
+            self.model.touch.insert(key.clone());
             // A file that appeared, went away or got new text changes the model even when nothing refers to it.
-            if !a.is_empty() || before.as_deref() != self.engine.text(&key) {
+            if !a.is_empty() || before.as_deref() != self.model.engine.text(&key) {
                 changed.push(key.clone());
             }
             affected.extend(a);
@@ -1518,8 +1519,8 @@ impl Server {
     /// other affected documents (dependents) are queued for the second pass.
     fn finish(&mut self, conn: &Connection, mut changed: Vec<String>, mut affected: Vec<String>) {
         affected.retain(|k| !self.virtual_docs.contains(k));
-        self.touch.extend(changed.iter().cloned());
-        self.touch.extend(affected.iter().cloned());
+        self.model.touch.extend(changed.iter().cloned());
+        self.model.touch.extend(affected.iter().cloned());
         self.sync_ids(false);
         affected.sort();
         affected.dedup();
@@ -1536,24 +1537,30 @@ impl Server {
             .collect();
         for k in &affected {
             if !first.contains(k) {
-                self.pending.insert(k.clone());
+                self.model.pending.insert(k.clone());
             }
         }
         for k in &first {
-            self.pending.remove(k);
+            self.model.pending.remove(k);
         }
         self.publish(conn, &first, Some((&changed, &affected)));
     }
 
     fn has_pending(&self) -> bool {
-        !self.pending.is_empty()
+        !self.model.pending.is_empty()
     }
 
     /// One chunk of the second pass, validated at the current revision.
     fn step_pending(&mut self, conn: &Connection) {
-        let keys: Vec<String> = self.pending.iter().take(PENDING_CHUNK).cloned().collect();
+        let keys: Vec<String> = self
+            .model
+            .pending
+            .iter()
+            .take(PENDING_CHUNK)
+            .cloned()
+            .collect();
         for k in &keys {
-            self.pending.remove(k);
+            self.model.pending.remove(k);
         }
         self.publish(conn, &keys, None);
     }
@@ -1647,7 +1654,7 @@ impl Server {
             .map(|(uri, text)| sysml_core::edit::LoadedDiagram::new(uri, text))
             .collect();
         let (files, deps) = self.split_dependencies(files);
-        let project = sysml_core::edit::Project::new(&files, self.ids.sidecar())
+        let project = sysml_core::edit::Project::new(&files, self.model.ids.sidecar())
             .with_dependencies(deps)
             .with_diagrams(diagrams);
         let ctx = sysml_core::tools::ToolContext {
@@ -1676,7 +1683,7 @@ impl Server {
             files,
             deps,
             diagrams,
-            self.ids.sidecar(),
+            self.model.ids.sidecar(),
             ops,
             trusted,
         )
@@ -1685,12 +1692,13 @@ impl Server {
     /// The workspace files (open buffers included) and the version 1 diagram files on disk.
     fn snapshot(&self) -> (Vec<sysml_core::edit::SourceFile>, Vec<(String, String)>) {
         let files: Vec<sysml_core::edit::SourceFile> = self
+            .model
             .engine
             .ws
             .workspace_docs()
             .filter(|(_, d)| !self.virtual_docs.contains(&d.uri))
             .filter_map(|(_, d)| {
-                let text = self.engine.text(&d.uri)?.to_string();
+                let text = self.model.engine.text(&d.uri)?.to_string();
                 Some(sysml_core::edit::SourceFile {
                     uri: self
                         .lsp_uri(&d.uri)
@@ -1800,12 +1808,12 @@ impl Server {
 
     fn request(&self, method: &str, params: Value) -> Result<Value, (ErrorCode, String)> {
         let get = |u: &str| self.text_of(u).map(String::as_str);
-        let skip = self.engine.error_keys().cloned().collect();
-        let nav = Nav::new(&self.engine.ws, &get)
+        let skip = self.model.engine.error_keys().cloned().collect();
+        let nav = Nav::new(&self.model.engine.ws, &get)
             .with_skipped(skip)
-            .with_memo(self.engine.take_memo());
+            .with_memo(self.model.engine.take_memo());
         let result = self.dispatch(&nav, method, params);
-        self.engine.put_memo(nav.into_memo());
+        self.model.engine.put_memo(nav.into_memo());
         result
     }
 
@@ -1815,7 +1823,7 @@ impl Server {
             Some(t)
                 if self
                     .virtual_docs
-                    .contains(self.engine.ws.uri(t.element().doc)) =>
+                    .contains(self.model.engine.ws.uri(t.element().doc)) =>
             {
                 Err("library elements cannot be renamed".into())
             }
@@ -1887,7 +1895,7 @@ impl Server {
                     .and_then(Value::as_bool)
                     .unwrap_or(false);
                 Ok(sysml_core::model_api::documents_without(
-                    &self.engine,
+                    &self.model.engine,
                     &uri_of,
                     wanted.as_deref(),
                     library,
@@ -1904,8 +1912,8 @@ impl Server {
                     "model/tree" => {
                         let parent = str_of("parent");
                         sysml_core::model_api::tree_without(
-                            &self.engine,
-                            &self.ids,
+                            &self.model.engine,
+                            &self.model.ids,
                             &uri_of,
                             parent.as_deref(),
                             &|k| self.virtual_docs.contains(k),
@@ -1915,13 +1923,18 @@ impl Server {
                     "model/element" => {
                         let id = str_of("id")
                             .ok_or((ErrorCode::InvalidParams, "missing id".to_string()))?;
-                        sysml_core::model_api::element(&self.engine, &self.ids, &uri_of, &id)
-                            .ok_or((ErrorCode::InvalidParams, "unknown element id".to_string()))
+                        sysml_core::model_api::element(
+                            &self.model.engine,
+                            &self.model.ids,
+                            &uri_of,
+                            &id,
+                        )
+                        .ok_or((ErrorCode::InvalidParams, "unknown element id".to_string()))
                     }
                     _ => {
                         let file = str_of("uri").map(|u| canonical(&u));
                         Ok(sysml_core::model_api::validate_without(
-                            &self.engine,
+                            &self.model.engine,
                             &uri_of,
                             file.as_deref(),
                             &|k| self.virtual_docs.contains(k),
@@ -2024,8 +2037,9 @@ impl Server {
                 let p: lsp_types::HoverParams = serde_json::from_value(params).map_err(bad)?;
                 let (key, off) = at(&p.text_document_position_params);
                 let text = self.text_of(&key).map(String::as_str).unwrap_or("");
-                let h = off
-                    .and_then(|o| sysml_core::assist::hover(nav, &self.engine.ws, &key, o, text));
+                let h = off.and_then(|o| {
+                    sysml_core::assist::hover(nav, &self.model.engine.ws, &key, o, text)
+                });
                 let Some(h) = h else { return Ok(Value::Null) };
                 let mut md = format!("{}\n", fenced(&format!("{} {}", h.kind, h.name)));
                 if let Some(q) = &h.qualified_name {
@@ -2060,7 +2074,7 @@ impl Server {
                     c.trigger_kind != lsp_types::CompletionTriggerKind::TRIGGER_CHARACTER
                 });
                 let done = off
-                    .map(|o| self.engine.complete(&key, o, manual))
+                    .map(|o| self.model.engine.complete(&key, o, manual))
                     .unwrap_or_default();
                 let incomplete = done.incomplete;
                 let items: Vec<lsp_types::CompletionItem> = done
@@ -2106,7 +2120,7 @@ impl Server {
                 let text = self.text_of(&key).map(String::as_str).unwrap_or("");
                 let hints = sysml_core::inlay::inlay_hints(
                     nav,
-                    &self.engine.ws,
+                    &self.model.engine.ws,
                     &key,
                     text,
                     (a, b),
@@ -2212,8 +2226,8 @@ impl Server {
                     self.open.insert(key.clone());
                     self.dirty.remove(&key);
                     self.versions.insert(key.clone(), p.text_document.version);
-                    if self.engine.text(&key) != Some(p.text_document.text.as_str()) {
-                        affected = self.engine.set_text(&key, p.text_document.text);
+                    if self.model.engine.text(&key) != Some(p.text_document.text.as_str()) {
+                        affected = self.model.engine.set_text(&key, p.text_document.text);
                         changed.push(key.clone());
                     }
                     // An open document is always published, even without problems.
@@ -2234,7 +2248,7 @@ impl Server {
                         self.open.insert(key.clone());
                         self.dirty.insert(key.clone());
                         self.versions.insert(key.clone(), p.text_document.version);
-                        affected = self.engine.set_text(&key, c.text);
+                        affected = self.model.engine.set_text(&key, c.text);
                         changed.push(key);
                     }
                 }
@@ -2301,7 +2315,7 @@ impl Server {
                             && !on_disk
                             && !(self.open.contains(&key) && self.dirty.contains(&key))
                         {
-                            affected.extend(self.engine.remove(&key));
+                            affected.extend(self.model.engine.remove(&key));
                         } else {
                             affected.extend(self.reload_disk(&key));
                         }
@@ -2327,7 +2341,7 @@ impl Server {
         keys: &[String],
         announce: Option<(&[String], &[String])>,
     ) {
-        for (uri, diags) in self.engine.diagnostics(keys) {
+        for (uri, diags) in self.model.engine.diagnostics(keys) {
             if self.virtual_docs.contains(&uri) {
                 continue;
             }
@@ -2349,7 +2363,7 @@ impl Server {
             let _ = conn.sender.send(Message::Notification(Notification::new(
                 "model/changed".to_string(),
                 json!({
-                    "revision": self.engine.ws.revision(),
+                    "revision": self.model.engine.ws.revision(),
                     "changed": changed.iter().map(client).collect::<Vec<_>>(),
                     "affected": affected.iter().map(client).collect::<Vec<_>>(),
                 }),
