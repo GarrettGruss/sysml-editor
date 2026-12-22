@@ -265,12 +265,12 @@ fn plan_all(
 }
 
 impl Server {
-    fn directory(&self) -> Dir {
+    fn directory(&self, mi: usize) -> Dir {
         let mut by_qn: HashMap<String, Vec<(String, String)>> = HashMap::new();
         let mut qn = HashMap::new();
-        for (_, d) in self.model.engine.ws.workspace_docs() {
+        for (_, d) in self.models[mi].engine.ws.workspace_docs() {
             for (i, e) in d.tree.elements.iter().enumerate() {
-                if let Some(id) = self.model.ids.id_of(&d.uri, i) {
+                if let Some(id) = self.models[mi].ids.id_of(&d.uri, i) {
                     qn.insert(id.to_string(), e.qualified_name.clone());
                     if let Some(q) = &e.qualified_name {
                         by_qn
@@ -285,7 +285,7 @@ impl Server {
     }
 
     /// The stable ID a reference of an intent stands for, or why there is none.
-    fn find_ref(&self, dir: &Dir, r: &Value) -> Result<String, String> {
+    fn find_ref(&self, mi: usize, dir: &Dir, r: &Value) -> Result<String, String> {
         match r {
             Value::String(q) => match dir.by_qn.get(q).map(Vec::as_slice) {
                 Some([(id, _)]) => Ok(id.clone()),
@@ -318,9 +318,12 @@ impl Server {
                     }
                     u += c.len_utf16();
                 }
-                let slot = self.model.engine.ws.slot_of(&key).ok_or_else(missing)?;
-                let best = self
-                    .model
+                let slot = self.models[mi]
+                    .engine
+                    .ws
+                    .slot_of(&key)
+                    .ok_or_else(missing)?;
+                let best = self.models[mi]
                     .engine
                     .ws
                     .tree(slot)
@@ -330,7 +333,7 @@ impl Server {
                     .filter(|(_, e)| e.span.start == byte)
                     .min_by_key(|(_, e)| e.span.end)
                     .ok_or_else(missing)?;
-                self.model
+                self.models[mi]
                     .ids
                     .id_of(&key, best.0)
                     .map(str::to_string)
@@ -341,12 +344,11 @@ impl Server {
     }
 
     /// The documents and closed diagram files the request works on: every document as the server holds it.
-    fn inputs_of(&self, params: &Value) -> (Vec<SourceFile>, Vec<LoadedDiagram>) {
+    fn inputs_of(&self, mi: usize, params: &Value) -> (Vec<SourceFile>, Vec<LoadedDiagram>) {
         let mut files = Vec::new();
-        let mut keys = self.all_keys();
-        keys.sort();
+        let keys = self.model_keys(mi);
         for k in keys {
-            let Some(text) = self.text_of(&k) else {
+            let Some(text) = self.models[mi].engine.text_string(&k) else {
                 continue;
             };
             let uri = self
@@ -354,7 +356,7 @@ impl Server {
                 .map_or_else(|| k.clone(), |u| u.as_str().to_string());
             files.push(SourceFile {
                 uri,
-                file: self.rel_of(&k),
+                file: self.rel_in(mi, &k),
                 text: text.clone(),
             });
         }
@@ -376,10 +378,10 @@ impl Server {
     }
 
     /// The project the request works on.
-    fn project_of(&self, params: &Value) -> Project {
-        let (files, diagrams) = self.inputs_of(params);
-        let (files, deps) = self.split_dependencies(files);
-        Project::new(&files, self.model.ids.sidecar())
+    fn project_of(&self, mi: usize, params: &Value) -> Project {
+        let (files, diagrams) = self.inputs_of(mi, params);
+        let (files, deps) = self.split_dependencies(mi, files);
+        Project::new(&files, self.models[mi].ids.sidecar())
             .with_dependencies(deps)
             .with_diagrams(diagrams)
     }
@@ -387,8 +389,12 @@ impl Server {
     /// `model/preview`: read-only reports of the planner. `{kind: "findReplace", options}` is the list of
     /// planned changes; `{kind: "deleteImpact", id, diagrams?, refs?}` is what deleting an element affects;
     /// `{kind: "relationshipKinds", source, target?, deep?}` is the kinds between two elements (or the candidates for the other end).
-    pub(crate) fn preview_request(&self, params: &Value) -> Result<Value, (ErrorCode, String)> {
-        let project = self.project_of(params);
+    pub(crate) fn preview_request(
+        &self,
+        mi: usize,
+        params: &Value,
+    ) -> Result<Value, (ErrorCode, String)> {
+        let project = self.project_of(mi, params);
         match params.get("kind").and_then(Value::as_str) {
             Some("findReplace") => {
                 let o = params.get("options").cloned().unwrap_or(Value::Null);
@@ -405,15 +411,15 @@ impl Server {
                     .map_err(|e| (ErrorCode::InternalError, e.to_string()))
             }
             Some("deleteImpact") => {
-                let dir = self.directory();
+                let dir = self.directory(mi);
                 let mut id = params.get("id").cloned().unwrap_or(Value::Null);
                 if let Value::Object(_) = id {
                     id = json!({"$el": id["$el"].clone()});
-                    if let Err(e) = resolve_refs(&mut id, &|r| self.find_ref(&dir, r)) {
+                    if let Err(e) = resolve_refs(&mut id, &|r| self.find_ref(mi, &dir, r)) {
                         return Ok(json!({"refused": e}));
                     }
                 } else if let Some(q) = id.as_str().filter(|q| !is_valid_id(q)) {
-                    match self.find_ref(&dir, &Value::String(q.to_string())) {
+                    match self.find_ref(mi, &dir, &Value::String(q.to_string())) {
                         Ok(i) => id = Value::String(i),
                         Err(e) => return Ok(json!({"refused": e})),
                     }
@@ -529,7 +535,11 @@ impl Server {
 
     /// `model/plan`: `{intent, docVersions?, diagrams?}` to `{edit, plan, selection, description}` or `{refused}`.
     /// Nothing is changed: the client applies the edit.
-    pub(crate) fn plan_request(&self, params: &Value) -> Result<Value, (ErrorCode, String)> {
+    pub(crate) fn plan_request(
+        &self,
+        mi: usize,
+        params: &Value,
+    ) -> Result<Value, (ErrorCode, String)> {
         let mut intent = params
             .get("intent")
             .cloned()
@@ -548,8 +558,8 @@ impl Server {
                 }
             }
         }
-        let dir = self.directory();
-        let find = |r: &Value| self.find_ref(&dir, r);
+        let dir = self.directory(mi);
+        let find = |r: &Value| self.find_ref(mi, &dir, r);
         if let Err(e) = resolve_refs(&mut intent, &find) {
             return Ok(json!({"refused": e}));
         }
@@ -568,12 +578,12 @@ impl Server {
             .map(serde_json::from_value)
             .collect::<Result<_, _>>()
             .map_err(|e| (ErrorCode::InvalidParams, format!("invalid intent: {e}")))?;
-        let (files, diagrams) = self.inputs_of(params);
-        let (files, deps) = self.split_dependencies(files);
-        let project = Project::new(&files, self.model.ids.sidecar())
+        let (files, diagrams) = self.inputs_of(mi, params);
+        let (files, deps) = self.split_dependencies(mi, files);
+        let project = Project::new(&files, self.models[mi].ids.sidecar())
             .with_dependencies(deps.clone())
             .with_diagrams(diagrams.clone());
-        match plan_all(&files, &deps, self.model.ids.sidecar(), diagrams, &ops) {
+        match plan_all(&files, &deps, self.models[mi].ids.sidecar(), diagrams, &ops) {
             Err(r) => Ok(json!({"refused": r.refused})),
             Ok(plan) => {
                 if let Some(why) = self.stale_reason(params, &plan) {
@@ -617,7 +627,11 @@ impl Server {
 
     /// `model/diagram`: `{uri}` (a `.sysmld` file, read from disk) or `{text}`; the version 2 diagram (a
     /// version 1 file is upgraded in memory, nothing is written), what each element currently is, and `server_ms`.
-    pub(crate) fn diagram_request(&self, params: &Value) -> Result<Value, (ErrorCode, String)> {
+    pub(crate) fn diagram_request(
+        &self,
+        mi: usize,
+        params: &Value,
+    ) -> Result<Value, (ErrorCode, String)> {
         let t0 = Instant::now();
         let text = match params.get("text").and_then(Value::as_str) {
             Some(t) => t.to_string(),
@@ -632,7 +646,7 @@ impl Server {
                     .map_err(|e| (ErrorCode::RequestFailed, format!("cannot read {uri}: {e}")))?
             }
         };
-        let dir = self.directory();
+        let dir = self.directory(mi);
         let read = diagram::read(&text).map_err(|e| (ErrorCode::RequestFailed, e))?;
         let (mut d, report, migrated) = match read {
             Versioned::V2(mut d) => {
@@ -657,9 +671,9 @@ impl Server {
             if elements.contains_key(id) {
                 continue;
             }
-            if let Some((key, el)) = self.model.ids.locate(id) {
-                if let Some(slot) = self.model.engine.ws.slot_of(key) {
-                    let e = &self.model.engine.ws.tree(slot).elements[el];
+            if let Some((key, el)) = self.models[mi].ids.locate(id) {
+                if let Some(slot) = self.models[mi].engine.ws.slot_of(key) {
+                    let e = &self.models[mi].engine.ws.tree(slot).elements[el];
                     elements.insert(
                         id.clone(),
                         json!({

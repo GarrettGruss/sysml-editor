@@ -32,7 +32,7 @@ use std::collections::HashMap;
 enum Kind {
     /// The tool's own reply, sent once the editor applied the plan; with the sidecar to go back
     /// to when it did not (`sysml/applyOps` adopts the transaction's IDs before it applies).
-    Apply(Value, Option<sysml_core::ids::Sidecar>),
+    Apply(Value, Option<(usize, sysml_core::ids::Sidecar)>),
     Ui,
 }
 
@@ -142,8 +142,10 @@ impl Hub {
         let apply = params.get("apply").and_then(Value::as_bool).unwrap_or(true);
         // The physical-model tools run on the files of the workspace (D179); they plan nothing.
         if sysml_physical::tools::is_physical_tool(name) {
-            let Some(root) = server.model.root.clone() else {
-                return Some(tool_error("No workspace folder is open.".to_string()));
+            let root = match server.physical_root(params) {
+                Ok(Some(r)) => r,
+                Ok(None) => return Some(tool_error("No workspace folder is open.".to_string())),
+                Err(e) => return Some(tool_error(e)),
             };
             return Some(
                 match sysml_physical::tools::call(&root, name, &args, Self::trusted(server)) {
@@ -163,7 +165,14 @@ impl Hub {
         let ui = name.starts_with("sysml_ui_") || draws_images;
         // The diagrams open in the editor, as it holds them now (the tool plans against these, not the files on disk).
         let open = crate::open_diagrams(params);
-        let out = (!ui).then(|| server.tool(name, &args, Self::trusted(server), &open));
+        let out = if ui {
+            None
+        } else {
+            match server.model_for("sysml/tool", params) {
+                Ok(mi) => Some(server.tool(mi, name, &args, Self::trusted(server), &open)),
+                Err(e) => return Some(tool_error(e)),
+            }
+        };
         let editor_only = ui
             || out
                 .as_ref()
@@ -240,7 +249,11 @@ impl Hub {
             Err(e) => return Some(tool_error(e)),
         };
         let apply = params.get("apply").and_then(Value::as_bool).unwrap_or(true);
-        let done = match server.run_ops(&ops, Self::trusted(server)) {
+        let mi = match server.model_for("sysml/applyOps", params) {
+            Ok(mi) => mi,
+            Err(e) => return Some(tool_error(e)),
+        };
+        let done = match server.run_ops(mi, &ops, Self::trusted(server)) {
             Ok(d) => d,
             Err(f) => {
                 return Some(json!({
@@ -267,8 +280,8 @@ impl Hub {
             reply["plan"] = serde_json::to_value(&done.plan).unwrap_or(Value::Null);
             return Some(reply);
         }
-        let before = server.model.ids.sidecar().clone();
-        server.model.ids.adopt(done.sidecar.clone());
+        let before = (mi, server.models[mi].ids.sidecar().clone());
+        server.models[mi].ids.adopt(done.sidecar.clone());
         if server.reverse {
             let text_of = |uri: &str| server.text_of(&crate::canonical(uri)).map(String::as_str);
             let params = json!({ "tool": "sysml/applyOps", "plan": crate::plan::ts_plan(&done.plan, &text_of) });
@@ -283,7 +296,7 @@ impl Hub {
         match server.apply_to_disk(conn, &done.plan) {
             Ok(()) => Some(reply),
             Err(e) => {
-                server.model.ids.adopt(before);
+                server.models[before.0].ids.adopt(before.1);
                 Some(tool_error(format!("The edit was not applied: {e}")))
             }
         }
@@ -298,8 +311,8 @@ impl Hub {
         let result = match resp.response_result {
             Err(e) => match p.kind {
                 Kind::Apply(_, back) => {
-                    if let Some(b) = back {
-                        server.model.ids.adopt(b);
+                    if let Some((mi, b)) = back {
+                        server.models[mi].ids.adopt(b);
                     }
                     tool_error(format!("The edit was not applied: {}", e.message))
                 }
@@ -309,8 +322,8 @@ impl Hub {
                 Kind::Ui => r,
                 Kind::Apply(mut reply, back) => {
                     if r.get("ok").and_then(Value::as_bool) != Some(true) {
-                        if let Some(b) = back {
-                            server.model.ids.adopt(b);
+                        if let Some((mi, b)) = back {
+                            server.models[mi].ids.adopt(b);
                         }
                     }
                     if r.get("ok").and_then(Value::as_bool) == Some(true) {

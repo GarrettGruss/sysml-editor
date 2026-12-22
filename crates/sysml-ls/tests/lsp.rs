@@ -16,6 +16,11 @@ impl Client {
     }
 
     fn start_with(root: &std::path::Path, options: Value) -> Client {
+        Client::start_folders(&[root], options)
+    }
+
+    /// Several workspace folders and initialization options.
+    fn start_folders(roots: &[&std::path::Path], options: Value) -> Client {
         let (server, conn) = Connection::memory();
         let handle = std::thread::spawn(move || {
             sysml_ls::run(&server).unwrap();
@@ -26,10 +31,13 @@ impl Client {
             next: 1,
             announced: Vec::new(),
         };
-        let uri = furi(root);
+        let folders: Vec<Value> = roots
+            .iter()
+            .map(|r| json!({"uri": furi(r), "name": "w"}))
+            .collect();
         c.request(
             "initialize",
-            json!({"capabilities": {}, "workspaceFolders": [{"uri": uri, "name": "w"}], "initializationOptions": options}),
+            json!({"capabilities": {}, "workspaceFolders": folders, "initializationOptions": options}),
         );
         c.notify("initialized", json!({}));
         c
@@ -1199,4 +1207,408 @@ fn unresolved_metadata_tag_is_a_warning_like_in_check() {
         msgs[0].contains("'Nope'") && msgs[1].contains("'Missing'"),
         "{msgs:?}"
     );
+}
+
+// ---- one model per project (add-project-servers, D242 to D246) ----
+
+fn named_manifest(dir: &std::path::Path, name: &str, body: &str) {
+    std::fs::create_dir_all(dir).unwrap();
+    std::fs::write(
+        dir.join("sysml.toml"),
+        format!("[project]\nname = \"{name}\"\nversion = \"0.1.0\"\n{body}"),
+    )
+    .unwrap();
+}
+
+fn write(p: &std::path::Path, text: &str) {
+    std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+    std::fs::write(p, text).unwrap();
+}
+
+#[test]
+fn equal_package_names_stay_in_their_projects() {
+    let dir = tmp("pm-equal");
+    let (a, b) = (dir.join("a"), dir.join("b"));
+    named_manifest(&a, "pa", "");
+    named_manifest(&b, "pb", "");
+    write(&a.join("a.sysml"), "package Vehicle { part def Car; }");
+    write(
+        &b.join("b.sysml"),
+        "package Vehicle { part def Truck; part def Van :> Truck; }",
+    );
+    let mut c = Client::start_folders(&[&a, &b], json!({"projects": true}));
+    let kids = |c: &mut Client, project: &std::path::Path| {
+        let root = c.request("model/tree", json!({"project": project.to_string_lossy()}));
+        let nodes = root["nodes"].as_array().unwrap().clone();
+        assert_eq!(nodes.len(), 1, "one Vehicle per project");
+        let k = c.request(
+            "model/tree",
+            json!({"project": project.to_string_lossy(), "parent": nodes[0]["id"]}),
+        );
+        k["nodes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|n| n["label"].as_str().unwrap().to_string())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(kids(&mut c, &a), ["Car"]);
+    assert_eq!(kids(&mut c, &b), ["Truck", "Van"]);
+    // Names resolve in the project of the file: a rename in b changes no file of a.
+    let ub = furi(&b.join("b.sysml"));
+    let ua = furi(&a.join("a.sysml"));
+    let r = c.request(
+        "textDocument/rename",
+        json!({"textDocument": {"uri": ub}, "position": {"line": 0, "character": 30}, "newName": "Lorry"}),
+    );
+    let changes = r["changes"].as_object().unwrap();
+    assert!(changes.contains_key(&ub), "{r}");
+    assert!(!changes.contains_key(&ua), "{r}");
+    c.stop();
+}
+
+#[test]
+fn nested_project_belongs_to_itself_and_the_rest_is_shared() {
+    let dir = tmp("pm-nested");
+    write(&dir.join("top.sysml"), "package Top;");
+    named_manifest(&dir.join("proj"), "inner", "");
+    write(&dir.join("proj/inner.sysml"), "package Inner;");
+    let mut c = Client::start_folders(&[&dir], json!({"projects": true}));
+    let (top, inner) = (
+        furi(&dir.join("top.sysml")),
+        furi(&dir.join("proj/inner.sysml")),
+    );
+    let proj = dir.join("proj").to_string_lossy().to_string();
+    let missing = |c: &mut Client, params: Value| -> Vec<String> {
+        c.request("model/documents", params)["missing"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|v| v.as_str().unwrap().to_string())
+            .collect()
+    };
+    assert!(missing(&mut c, json!({"project": proj, "uris": [inner]})).is_empty());
+    let gone = missing(&mut c, json!({"project": proj, "uris": [top]}));
+    assert_eq!(gone, std::slice::from_ref(&top));
+    // The file that names no project is found through its own file.
+    assert!(missing(&mut c, json!({"uris": [top]})).is_empty());
+    c.stop();
+}
+
+#[test]
+fn folders_without_a_manifest_share_one_model() {
+    let dir = tmp("pm-plain");
+    let (p, x, y) = (dir.join("p"), dir.join("x"), dir.join("y"));
+    named_manifest(&p, "proj", "");
+    write(&p.join("p.sysml"), "package Vehicle;");
+    write(&x.join("x.sysml"), "package A { part def Thing; }");
+    write(
+        &y.join("y.sysml"),
+        "package B { part def Other :> A::Thing; }",
+    );
+    let mut c = Client::start_folders(&[&p, &x, &y], json!({"projects": true}));
+    let uy = furi(&y.join("y.sysml"));
+    let ux = furi(&x.join("x.sysml"));
+    let d = c.request(
+        "textDocument/definition",
+        json!({"textDocument": {"uri": uy}, "position": {"line": 0, "character": 35}}),
+    );
+    assert_eq!(d["uri"], ux, "{d}");
+    c.stop();
+}
+
+#[test]
+fn a_file_from_elsewhere_changes_no_project() {
+    let dir = tmp("pm-outside");
+    let (a, elsewhere) = (dir.join("a"), dir.join("elsewhere"));
+    named_manifest(&a, "pa", "");
+    write(&a.join("a.sysml"), "package Vehicle { part def Car; }");
+    write(
+        &elsewhere.join("x.sysml"),
+        "package Vehicle { part def Intruder; }",
+    );
+    let mut c = Client::start_folders(&[&a], json!({"projects": true}));
+    let ux = furi(&elsewhere.join("x.sysml"));
+    c.open(&ux, "package Vehicle { part def Intruder; }");
+    let ua = furi(&a.join("a.sysml"));
+    c.open(&ua, "package Vehicle { part def Car; }");
+    assert!(c.diags(&ua).is_empty());
+    let root = c.request("model/tree", json!({"project": a.to_string_lossy()}));
+    let nodes = root["nodes"].as_array().unwrap();
+    assert_eq!(nodes.len(), 1);
+    let k = c.request(
+        "model/tree",
+        json!({"project": a.to_string_lossy(), "parent": nodes[0]["id"]}),
+    );
+    assert_eq!(k["nodes"].as_array().unwrap().len(), 1);
+    c.stop();
+}
+
+#[test]
+fn dependency_edited_in_a_buffer_reaches_the_dependent() {
+    let dir = tmp("pm-dep");
+    let (lib, app) = (dir.join("lib"), dir.join("app"));
+    named_manifest(&lib, "lib", "");
+    write(&lib.join("l.sysml"), "package Lib { part def Thing; }");
+    named_manifest(&app, "app", "[dependencies]\nlib = { path = \"../lib\" }\n");
+    write(&app.join("a.sysml"), "package App { part t : Lib::Thing; }");
+    let c = Client::start_folders(&[&lib, &app], json!({"projects": true}));
+    let (ul, ua) = (furi(&lib.join("l.sysml")), furi(&app.join("a.sysml")));
+    c.open(&ua, "package App { part t : Lib::Thing; }");
+    assert!(c.diags(&ua).is_empty());
+    // The declaration is deleted in the editor; no restart, no save.
+    c.open(&ul, "package Lib { part def Thing; }");
+    c.change(&ul, "package Lib { }");
+    let d = loop {
+        let d = c.diags(&ua);
+        if !d.is_empty() {
+            break d;
+        }
+    };
+    assert!(!d.is_empty());
+    // Problems of the library file are shown once, and from its own project.
+    c.change(&ul, "package Lib { part def Thing; }");
+    assert!(c.diags(&ua).is_empty());
+    c.stop();
+}
+
+#[test]
+fn one_project_with_the_option_is_one_model() {
+    let dir = tmp("pm-one");
+    named_manifest(&dir, "solo", "");
+    write(&dir.join("a.sysml"), "package A;");
+    write(&dir.join("sub/b.sysml"), "package B;");
+    let mut c = Client::start_folders(&[&dir], json!({"projects": true}));
+    let t = c.tree();
+    assert!(has(&t, &furi(&dir.join("a.sysml"))));
+    assert!(has(&t, &furi(&dir.join("sub/b.sysml"))));
+    c.stop();
+}
+
+#[test]
+fn a_manifest_change_reaches_a_dependent_of_an_open_project() {
+    let dir = tmp("pm-manifest");
+    let (lib, app) = (dir.join("lib"), dir.join("app"));
+    named_manifest(&lib, "lib", "");
+    write(&lib.join("l.sysml"), "package Lib { }");
+    named_manifest(&app, "app", "");
+    let text = "package App { part t : Lib::Thing; }";
+    write(&app.join("a.sysml"), text);
+    let c = Client::start_folders(&[&lib, &app], json!({"projects": true}));
+    let (ul, ua) = (furi(&lib.join("l.sysml")), furi(&app.join("a.sysml")));
+    c.open(&ua, text);
+    assert_eq!(codes(&c.diags(&ua)), ["unresolved-name"]);
+    // The dependent gets the text of the open buffer, not the file on disk.
+    c.open(&ul, "package Lib { part def Thing; }");
+    let toml = json!({"changes": [{"uri": furi(&app.join("sysml.toml")), "type": 2}]});
+    named_manifest(&app, "app", "[dependencies]\nlib = { path = \"../lib\" }\n");
+    c.notify("workspace/didChangeWatchedFiles", toml.clone());
+    assert!(c.diags(&ua).is_empty());
+    named_manifest(&app, "app", "");
+    c.notify("workspace/didChangeWatchedFiles", toml);
+    assert_eq!(codes(&c.diags(&ua)), ["unresolved-name"]);
+    c.stop();
+}
+
+#[test]
+fn a_project_inside_a_dependency_does_not_join_the_dependent() {
+    let dir = tmp("pm-in-dep");
+    let (lib, sub, app) = (dir.join("lib"), dir.join("lib/sub"), dir.join("app"));
+    named_manifest(&lib, "lib", "");
+    write(&lib.join("l.sysml"), "package Lib;");
+    named_manifest(&sub, "sub", "");
+    write(&sub.join("s.sysml"), "package Sub { part def Thing; }");
+    named_manifest(&app, "app", "[dependencies]\nlib = { path = \"../lib\" }\n");
+    write(&app.join("a.sysml"), "package App;");
+    let mut c = Client::start_folders(&[&app, &lib, &sub], json!({"projects": true}));
+    let us = furi(&sub.join("s.sysml"));
+    c.open(&us, "package Sub { part def Thing; }");
+    c.change(&us, "package Sub { part def Other; }");
+    for (project, missing) in [(&app, 1), (&lib, 1), (&sub, 0)] {
+        let r = c.request(
+            "model/documents",
+            json!({"project": project.to_string_lossy(), "uris": [us]}),
+        );
+        assert_eq!(r["missing"].as_array().unwrap().len(), missing, "{r}");
+    }
+    c.stop();
+}
+
+#[test]
+fn a_write_that_names_no_project_is_refused() {
+    let dir = tmp("pm-refuse");
+    let (a, b) = (dir.join("a"), dir.join("b"));
+    for (d, n) in [(&a, "pa"), (&b, "pb")] {
+        named_manifest(d, n, "");
+        write(&d.join("m.sysml"), "package Vehicle { part def Car; }");
+    }
+    let mut c = Client::start_folders(&[&a, &b], json!({"projects": true}));
+    let args = json!({"element": "Vehicle::Car", "newName": "Van"});
+    let call = |extra: Value| {
+        let mut p = json!({"name": "sysml_rename_element", "arguments": args, "trusted": true});
+        for (k, v) in extra.as_object().unwrap() {
+            p[k] = v.clone();
+        }
+        p
+    };
+    // No project, an unknown one, and a file that both projects have.
+    for extra in [
+        json!({}),
+        json!({"project": "nobody"}),
+        json!({"file": "m.sysml"}),
+    ] {
+        let e = c.try_request("sysml/tool", call(extra)).unwrap_err();
+        assert!(e.to_string().contains("project-ambiguous"), "{e}");
+    }
+    let plan = json!({"intent": {"op": "rename", "id": "Vehicle::Car", "newName": "Van"}});
+    let e = c.try_request("model/plan", plan).unwrap_err();
+    assert!(e.to_string().contains("project-ambiguous"), "{e}");
+    let r = c.request("sysml/tool", call(json!({"project": "pb"})));
+    assert_eq!(
+        r["plan"]["edits"][0]["uri"],
+        furi(&b.join("m.sysml")),
+        "{r}"
+    );
+    c.stop();
+}
+
+#[test]
+fn ids_are_written_to_the_project_of_the_file_only() {
+    let dir = tmp("pm-ids");
+    let (lib, app) = (dir.join("lib"), dir.join("app"));
+    named_manifest(&lib, "lib", "");
+    write(&lib.join("m.sysml"), "package Lib { part def Thing; }");
+    named_manifest(&app, "app", "[dependencies]\nlib = { path = \"../lib\" }\n");
+    write(&app.join("m.sysml"), "package App { part t : Lib::Thing; }");
+    write(&dir.join("plain.sysml"), "package Plain;");
+    let c = Client::start_folders(&[&dir], json!({"projects": true}));
+    c.stop();
+    let ids = |d: &std::path::Path| std::fs::read_to_string(d.join(".sysml/ids.json")).unwrap();
+    let (l, a, p) = (ids(&lib), ids(&app), ids(&dir));
+    assert!(l.contains("Thing") && !l.contains("App"), "{l}");
+    assert!(a.contains("App") && !a.contains("Thing"), "{a}");
+    assert!(p.contains("Plain") && !p.contains("m.sysml"), "{p}");
+}
+
+/// Every notification up to the answer of a request, in order.
+fn transcript(c: &mut Client, method: &str, params: Value) -> Vec<Value> {
+    let id = c.next;
+    c.next += 1;
+    c.conn
+        .sender
+        .send(Message::Request(Request::new(
+            id.into(),
+            method.into(),
+            params,
+        )))
+        .unwrap();
+    let mut out = Vec::new();
+    loop {
+        match c
+            .conn
+            .receiver
+            .recv_timeout(Duration::from_secs(20))
+            .unwrap()
+        {
+            Message::Response(r) => {
+                out.push(r.response_result.unwrap_or_else(|e| json!(e.message)));
+                return out;
+            }
+            Message::Notification(n) => out.push(json!([n.method, n.params])),
+            Message::Request(_) => {}
+        }
+    }
+}
+
+#[test]
+fn one_project_answers_the_same_with_and_without_the_option() {
+    let dir = tmp("pm-same");
+    let run = |on: bool| -> Vec<Value> {
+        let _ = std::fs::remove_dir_all(&dir);
+        named_manifest(&dir, "solo", "[dependencies]\ndodaf = \"^2\"\n");
+        write(&dir.join("a.sysml"), "package A { part def Car; }");
+        write(
+            &dir.join("s/b.sysml"),
+            "package B { part c : A::Car; part d : A::No; }",
+        );
+        let mut c = Client::start_folders(&[&dir], json!({"projects": on}));
+        let ua = furi(&dir.join("a.sysml"));
+        let mut out = transcript(&mut c, "model/validate", json!({}));
+        c.open(&ua, "package A { part def Car; }");
+        c.change(&ua, "package A { part def Truck; }");
+        // The second pass runs in a quiet moment; wait for it before the next request.
+        std::thread::sleep(Duration::from_millis(500));
+        out.extend(transcript(&mut c, "model/documents", json!({})));
+        out.extend(transcript(&mut c, "workspace/symbol", json!({"query": ""})));
+        out.extend(transcript(&mut c, "sysml/projects", json!({})));
+        for (name, args) in [
+            ("sysml_list_files", json!({})),
+            ("sysml_get_element_tree", json!({})),
+            (
+                "sysml_rename_element",
+                json!({"element": "A::Truck", "newName": "Van"}),
+            ),
+        ] {
+            let p = json!({"name": name, "arguments": args, "trusted": true});
+            out.extend(transcript(&mut c, "sysml/tool", p));
+        }
+        c.stop();
+        out
+    };
+    // IDs are random; everything else must be equal.
+    let mask = |v: Vec<Value>| -> Vec<String> {
+        v.iter()
+            .map(|x| {
+                x.to_string()
+                    .split("e_")
+                    .enumerate()
+                    .map(|(i, s)| {
+                        if i == 0 {
+                            s.to_string()
+                        } else {
+                            s.trim_start_matches(|c: char| c.is_ascii_alphanumeric())
+                                .to_string()
+                        }
+                    })
+                    .collect::<Vec<_>>()
+                    .join("e_")
+            })
+            .collect()
+    };
+    assert_eq!(mask(run(true)), mask(run(false)));
+}
+
+#[test]
+fn problems_of_a_shared_dependency_are_published_once() {
+    let dir = tmp("pm-once");
+    let lib = dir.join("lib");
+    named_manifest(&lib, "lib", "");
+    write(&lib.join("l.sysml"), GOOD);
+    let mut folders = vec![];
+    for n in ["x", "y", "z"] {
+        let d = dir.join(n);
+        named_manifest(&d, n, "[dependencies]\nlib = { path = \"../lib\" }\n");
+        write(&d.join("m.sysml"), "package M { part a : P::A; }");
+        folders.push(d);
+    }
+    folders.push(lib.clone());
+    let roots: Vec<&std::path::Path> = folders.iter().map(|p| p.as_path()).collect();
+    let mut c = Client::start_folders(&roots, json!({"projects": true}));
+    let ul = furi(&lib.join("l.sysml"));
+    let count = |t: &[Value], uri: &str| {
+        t.iter()
+            .filter(|m| m[0] == "textDocument/publishDiagnostics" && m[1]["uri"] == uri)
+            .count()
+    };
+    c.open(&ul, GOOD);
+    transcript(&mut c, "model/validate", json!({}));
+    // One edit: the problem of the library file once, and one in the file of each dependent.
+    c.change(&ul, "package P { part def B :> Missing; }");
+    std::thread::sleep(Duration::from_millis(500));
+    let t = transcript(&mut c, "model/validate", json!({}));
+    assert_eq!(count(&t, &ul), 1, "{t:?}");
+    for f in &folders[..3] {
+        assert_eq!(count(&t, &furi(&f.join("m.sysml"))), 1, "{t:?}");
+    }
+    c.stop();
 }

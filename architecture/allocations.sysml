@@ -2358,7 +2358,7 @@ package Allocations {
         @Allocation { source = "e_z2pwz1n3we24"; target = "e_j79kpe1dmk5e"; targetPath = "crates/sysml-cli/src/commands.rs"; targetSymbol = "crates::sysml-cli::commands::run"; }
     }
     allocation a_e_z6he0zf8p9rd_bd2217df {
-        @Allocation { source = "e_z6he0zf8p9rd"; target = "e_g0xj4hqvg2ft"; targetPath = "crates/sysml-ls/src/projects.rs"; targetSymbol = "crates::sysml-ls::projects"; }
+        @Allocation { source = "e_z6he0zf8p9rd"; target = "e_pckvs4490nad"; targetPath = "crates/sysml-ls/src/projects.rs"; targetSymbol = "crates::sysml-ls::projects"; }
     }
     allocation a_e_z6he0zf8p9rd_83c058c2 {
         @Allocation { source = "e_z6he0zf8p9rd"; target = "e_x2nehzczfbtc"; targetPath = "crates/sysml-ls/src/lib.rs"; targetSymbol = "crates::sysml-ls"; }
