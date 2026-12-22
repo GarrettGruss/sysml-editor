@@ -1,6 +1,7 @@
 //! Stable `e_` IDs for the generated model (D177). Old and new elements are matched by
 //! `@CodeRef` first, then by a hash of the symbol text, so a symbol that moved or was renamed
-//! keeps its ID; the match result is fed to sysml-core's reconciler (`.sysml/ids.json`).
+//! keeps its ID. What is left is matched by structure only when one candidate fits (#779: the
+//! committed hash may be stale), and marked as such; the match result is fed to sysml-core's reconciler (`.sysml/ids.json`).
 
 use crate::model::{PKind, PhysicalModel};
 use std::collections::{BTreeMap, BTreeSet};
@@ -18,6 +19,8 @@ pub enum Change {
 pub struct Reused {
     pub id: String,
     pub change: Change,
+    /// Matched without an equal hash (see [`match_by_structure`]); the user should confirm it.
+    pub by_structure: bool,
     pub old_path: String,
     pub old_symbol: String,
     pub new_path: String,
@@ -29,6 +32,8 @@ pub struct Removed {
     pub id: String,
     pub path: String,
     pub symbol: String,
+    /// New elements (path, symbol) this one may have become; no ID was carried over to them.
+    pub candidates: Vec<(String, String)>,
 }
 
 #[derive(Debug)]
@@ -48,6 +53,17 @@ struct Old {
     path: String,
     symbol: String,
     hash: String,
+    /// Index of the owning module (actions only).
+    owner: Option<usize>,
+    /// Qualified names of both ends (dependencies only).
+    ends: Option<(String, String)>,
+}
+
+/// `dependency N from A to B;` of the generated text, with the package name put back.
+fn dependency_ends(body: &str, package: &str) -> Option<(String, String)> {
+    let (from, to) = body.split_once(" from ")?.1.split_once(" to ")?;
+    let full = |s: &str| format!("{package}::{}", s.trim());
+    Some((full(from), full(to.trim_end().trim_end_matches(';'))))
 }
 
 fn field(text: &str, key: &str) -> Option<String> {
@@ -121,7 +137,8 @@ fn read_old(file: &str, text: &str, prev: &Sidecar) -> Result<Vec<Old>, String> 
         );
         ids[i] = by_key.get(&key).copied();
     }
-    let mut out = Vec::new();
+    let mut out: Vec<Old> = Vec::new();
+    let mut out_of: BTreeMap<usize, usize> = BTreeMap::new();
     for (i, e) in tree.elements.iter().enumerate() {
         let Some(kind) = kind_of(&e.kind) else {
             continue;
@@ -148,6 +165,14 @@ fn read_old(file: &str, text: &str, prev: &Sidecar) -> Result<Vec<Old>, String> 
             ),
             None => (String::new(), String::new()),
         };
+        let ends = match (kind, e.owner) {
+            (PKind::Dependency, Some(o)) => dependency_ends(
+                body,
+                tree.elements[o].qualified_name.as_deref().unwrap_or(""),
+            ),
+            _ => None,
+        };
+        out_of.insert(i, out.len());
         out.push(Old {
             id,
             kind,
@@ -155,6 +180,9 @@ fn read_old(file: &str, text: &str, prev: &Sidecar) -> Result<Vec<Old>, String> 
             path,
             symbol,
             hash,
+            // Owners precede their members in the tree.
+            owner: e.owner.and_then(|o| out_of.get(&o).copied()),
+            ends,
         });
     }
     Ok(out)
@@ -189,6 +217,238 @@ fn pair_unique<K: Ord + Clone>(
         }
     }
     out
+}
+
+/// The symbol of a member without the prefix of its module, which changes when the file moves.
+fn local_name<'a>(symbol: &'a str, module: &str) -> &'a str {
+    symbol.strip_prefix(module).unwrap_or(symbol)
+}
+
+/// Pairs of `cand` in which both sides occur once: a one-to-one match without alternatives.
+fn mutual(cand: &[(usize, usize)]) -> Vec<(usize, usize)> {
+    cand.iter()
+        .copied()
+        .filter(|&(o, n)| cand.iter().filter(|c| c.0 == o || c.1 == n).count() == 1)
+        .collect()
+}
+
+/// Matching for elements whose committed hash may be stale (#779). `extract --check` accepts a
+/// changed body without regeneration, so a later rename or move finds no equal hash. A body change
+/// that passed the check left the structure (members, edges) as committed, so the structure
+/// identifies the element:
+/// - a module with the same path, or with the same members and either a member whose hash moved
+///   along or the same import edges;
+/// - a function with the same name in a matched module;
+/// - a function that is the only one that disappeared from its module while exactly one appeared
+///   there (rename), or the only one of its name that disappeared and appeared (move), if it also
+///   has the same call edges.
+///
+/// Only one-to-one matches count. Everything else stays unmatched and is returned with its
+/// candidates, by old index.
+struct Structure<'a> {
+    olds: &'a [Old],
+    model: &'a PhysicalModel,
+    old_edges: Vec<Vec<(bool, usize)>>,
+    new_edges: Vec<Vec<(bool, usize)>>,
+    old_members: Vec<Vec<&'a str>>,
+    new_members: Vec<Vec<&'a str>>,
+}
+
+impl<'a> Structure<'a> {
+    fn new(olds: &'a [Old], model: &'a PhysicalModel) -> Self {
+        let els = &model.elements;
+        let by_q: BTreeMap<&str, usize> = olds
+            .iter()
+            .enumerate()
+            .filter(|(_, o)| matches!(o.kind, PKind::Part | PKind::Action))
+            .map(|(i, o)| (o.qualified.as_str(), i))
+            .collect();
+        let mut old_edges = vec![Vec::new(); olds.len()];
+        for (a, b) in olds.iter().filter_map(|o| o.ends.as_ref()) {
+            // An end without an ID never maps to a new element, so its edges never compare equal.
+            let a = by_q.get(a.as_str()).copied().unwrap_or(usize::MAX);
+            let b = by_q.get(b.as_str()).copied().unwrap_or(usize::MAX);
+            if let Some(v) = old_edges.get_mut(a) {
+                v.push((true, b));
+            }
+            if let Some(v) = old_edges.get_mut(b) {
+                v.push((false, a));
+            }
+        }
+        let mut new_edges = vec![Vec::new(); els.len()];
+        for (a, b, _) in els.iter().filter_map(|e| e.edge) {
+            new_edges[a].push((true, b));
+            new_edges[b].push((false, a));
+        }
+        let mut s = Structure {
+            olds,
+            model,
+            old_edges,
+            new_edges,
+            old_members: vec![Vec::new(); olds.len()],
+            new_members: vec![Vec::new(); els.len()],
+        };
+        for (i, o) in olds.iter().enumerate() {
+            if let (PKind::Action, Some(p)) = (o.kind, o.owner) {
+                let n = s.old_name(i);
+                s.old_members[p].push(n);
+            }
+        }
+        for (i, e) in els.iter().enumerate() {
+            if let (PKind::Action, Some(p)) = (e.kind, e.owner) {
+                let n = s.new_name(i);
+                s.new_members[p].push(n);
+            }
+        }
+        for m in s.old_members.iter_mut().chain(s.new_members.iter_mut()) {
+            m.sort_unstable();
+        }
+        s
+    }
+
+    fn new_ref(&self, i: usize) -> (&'a str, &'a str) {
+        let c = self.model.elements[i].code_ref.as_ref();
+        c.map_or(("", ""), |c| (c.path.as_str(), c.symbol.as_str()))
+    }
+
+    fn old_name(&self, i: usize) -> &'a str {
+        let o = &self.olds[i];
+        local_name(&o.symbol, o.owner.map_or("", |p| &self.olds[p].symbol))
+    }
+
+    fn new_name(&self, i: usize) -> &'a str {
+        let owner = self.model.elements[i].owner;
+        local_name(self.new_ref(i).1, owner.map_or("", |p| self.new_ref(p).1))
+    }
+
+    /// Whether both have edges and the same ones, with the other ends already matched.
+    fn same_edges(&self, to_new: &BTreeMap<usize, usize>, o: usize, n: usize) -> bool {
+        let old: Option<BTreeSet<(bool, usize)>> = self.old_edges[o]
+            .iter()
+            .map(|(out, x)| Some((*out, *to_new.get(x)?)))
+            .collect();
+        old.is_some_and(|s| !s.is_empty() && s == self.new_edges[n].iter().copied().collect())
+    }
+
+    fn same_members(&self, o: usize, n: usize) -> bool {
+        !self.old_members[o].is_empty() && self.old_members[o] == self.new_members[n]
+    }
+
+    fn member_moved(&self, to_new: &BTreeMap<usize, usize>, o: usize, n: usize) -> bool {
+        to_new.iter().any(|(&a, &b)| {
+            self.olds[a].kind == PKind::Action
+                && self.olds[a].owner == Some(o)
+                && self.model.elements[b].owner == Some(n)
+        })
+    }
+
+    /// Returns the matched pairs (old, new); `free_*` and `to_new` are updated.
+    fn run(
+        &self,
+        free_old: &mut BTreeSet<usize>,
+        free_new: &mut BTreeSet<usize>,
+        to_new: &mut BTreeMap<usize, usize>,
+    ) -> Vec<(usize, usize)> {
+        let mut done = Vec::new();
+        let pairs = |fo: &BTreeSet<usize>,
+                     fnew: &BTreeSet<usize>,
+                     kind: PKind,
+                     ok: &dyn Fn(usize, usize) -> bool| {
+            let mut c = Vec::new();
+            for &o in fo.iter().filter(|&&o| self.olds[o].kind == kind) {
+                for &n in fnew.iter() {
+                    if self.model.elements[n].kind == kind && ok(o, n) {
+                        c.push((o, n));
+                    }
+                }
+            }
+            c
+        };
+        let mut take = |found: Vec<(usize, usize)>,
+                        fo: &mut BTreeSet<usize>,
+                        fnew: &mut BTreeSet<usize>,
+                        to_new: &mut BTreeMap<usize, usize>| {
+            for &(o, n) in &found {
+                fo.remove(&o);
+                fnew.remove(&n);
+                to_new.insert(o, n);
+            }
+            done.extend(found);
+        };
+        let found = mutual(&pairs(free_old, free_new, PKind::Part, &|o, n| {
+            self.olds[o].path == self.new_ref(n).0
+        }));
+        take(found, free_old, free_new, to_new);
+        // Modules of equal members compete even when only one has the evidence.
+        let same = pairs(free_old, free_new, PKind::Part, &|o, n| {
+            self.same_members(o, n)
+        });
+        // A matched module can complete the import edges of the next one.
+        loop {
+            let found: Vec<_> = mutual(&same)
+                .into_iter()
+                .filter(|&(o, n)| {
+                    free_old.contains(&o)
+                        && (self.member_moved(to_new, o, n) || self.same_edges(to_new, o, n))
+                })
+                .collect();
+            if found.is_empty() {
+                break;
+            }
+            take(found, free_old, free_new, to_new);
+        }
+        let in_matched = |to_new: &BTreeMap<usize, usize>, o: usize, n: usize| {
+            let p = self.olds[o].owner.and_then(|p| to_new.get(&p));
+            p.is_some() && p.copied() == self.model.elements[n].owner
+        };
+        let found = mutual(&pairs(free_old, free_new, PKind::Action, &|o, n| {
+            in_matched(to_new, o, n) && self.old_name(o) == self.new_name(n)
+        }));
+        take(found, free_old, free_new, to_new);
+        // Renames within a module and moves of one name, on the same leftovers: an element that
+        // could be either is ambiguous.
+        let cand = pairs(free_old, free_new, PKind::Action, &|o, n| {
+            in_matched(to_new, o, n) || self.old_name(o) == self.new_name(n)
+        });
+        let found = mutual(&cand)
+            .into_iter()
+            .filter(|&(o, n)| self.same_edges(to_new, o, n))
+            .collect();
+        take(found, free_old, free_new, to_new);
+        done
+    }
+
+    /// New elements the unmatched `o` may have become.
+    fn candidates(
+        &self,
+        to_new: &BTreeMap<usize, usize>,
+        free_new: &BTreeSet<usize>,
+        o: usize,
+    ) -> Vec<(String, String)> {
+        let old = &self.olds[o];
+        let split = |p: &'a str| p.rsplit_once('/').unwrap_or(("", p));
+        free_new
+            .iter()
+            .copied()
+            .filter(|&n| self.model.elements[n].kind == old.kind)
+            .filter(|&n| {
+                if old.kind == PKind::Action {
+                    let p = old.owner.and_then(|p| to_new.get(&p));
+                    return (p.is_some() && p.copied() == self.model.elements[n].owner)
+                        || self.old_name(o) == self.new_name(n);
+                }
+                let (a, b) = (split(&old.path), split(self.new_ref(n).0));
+                a.0 == b.0
+                    || a.1 == b.1
+                    || self.same_members(o, n)
+                    || self.member_moved(to_new, o, n)
+            })
+            .map(|n| {
+                let (p, s) = self.new_ref(n);
+                (p.to_string(), s.to_string())
+            })
+            .collect()
+    }
 }
 
 /// Assign IDs to `model`, whose rendering is `text` stored as `file`. `old_text` is the previous
@@ -286,6 +546,7 @@ pub fn assign_ids(
                     let c = cr(ni);
                     reused.push(Reused {
                         id: olds[oi].id.clone(),
+                        by_structure: false,
                         change: if pass == 2 {
                             Change::Renamed
                         } else {
@@ -300,6 +561,36 @@ pub fn assign_ids(
             }
         }
     }
+    let structure = Structure::new(&olds, model);
+    let mut to_new: BTreeMap<usize, usize> = matched.iter().map(|(&n, &o)| (o, n)).collect();
+    for (oi, ni) in structure.run(&mut free_old, &mut free_new, &mut to_new) {
+        matched.insert(ni, oi);
+        let c = cr(ni);
+        reused.push(Reused {
+            id: olds[oi].id.clone(),
+            by_structure: true,
+            change: if olds[oi].path == c.path {
+                Change::Renamed
+            } else {
+                Change::Moved
+            },
+            old_path: olds[oi].path.clone(),
+            old_symbol: olds[oi].symbol.clone(),
+            new_path: c.path,
+            new_symbol: c.symbol,
+        });
+    }
+    let removed: Vec<Removed> = free_old
+        .iter()
+        .map(|&oi| (oi, &olds[oi]))
+        .filter(|(_, o)| matches!(o.kind, PKind::Part | PKind::Action))
+        .map(|(oi, o)| Removed {
+            id: o.id.clone(),
+            path: o.path.clone(),
+            symbol: o.symbol.clone(),
+            candidates: structure.candidates(&to_new, &free_new, oi),
+        })
+        .collect();
     // Package and dependencies: by qualified name; the single old package follows a rename.
     let mut old_by_q: BTreeMap<(u8, &str), usize> = BTreeMap::new();
     for &oi in free_old.iter().rev() {
@@ -409,12 +700,29 @@ pub fn assign_ids(
         }
     }
 
+    // The reconciler matches by owner and name. A removed element must not hand its ID to an
+    // unrelated new one of the same SysML name (`A.b_c` and `A_b.c` are both `A_b_c`).
+    for r in &removed {
+        if let Some(name) = synth
+            .elements
+            .get_mut(&r.id)
+            .and_then(|e| e.path.last_mut())
+        {
+            name.insert(0, '\0');
+        }
+    }
     let input = FileInput {
         file,
         tree: &tree,
         source: text,
     };
-    let rec = reconcile(&synth, &[input], now)?;
+    let mut rec = reconcile(&synth, &[input], now)?;
+    for r in &removed {
+        let t = rec.sidecar.tombstones.get_mut(&r.id);
+        if let Some(name) = t.and_then(|t| t.entry.path.last_mut()) {
+            *name = name.trim_start_matches('\0').to_string();
+        }
+    }
     let mut final_ids = Vec::with_capacity(n);
     let mut tree_by_q: BTreeMap<&str, usize> = BTreeMap::new();
     for (ti, e) in tree.elements.iter().enumerate().rev() {
@@ -429,16 +737,6 @@ pub fn assign_ids(
             .ok_or_else(|| format!("element {q} missing from the generated text"))?;
         final_ids.push(rec.ids[0][ti].clone());
     }
-    let removed = free_old
-        .iter()
-        .map(|&oi| &olds[oi])
-        .filter(|o| matches!(o.kind, PKind::Part | PKind::Action))
-        .map(|o| Removed {
-            id: o.id.clone(),
-            path: o.path.clone(),
-            symbol: o.symbol.clone(),
-        })
-        .collect();
     Ok(IdAssignment {
         sidecar: rec.sidecar,
         ids: final_ids,
