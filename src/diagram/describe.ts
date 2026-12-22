@@ -139,7 +139,7 @@ export function describeDiagram(doc: DiagramDocument, index: ModelReader, opts: 
     id: i.id,
     ...(i.ref !== undefined ? { ref: i.ref } : {}),
     ...(i.locator !== undefined ? { locator: i.locator } : {}),
-    ...(i.ref !== undefined && index.explainMissing?.(i.ref) ? { reason: index.explainMissing(i.ref)! } : {}),
+    ...((reason) => (reason !== undefined ? { reason } : {}))(i.ref !== undefined ? index.explainMissing?.(i.ref) : undefined),
   }));
   // The stored `sources` go stale when an element's package moves to another file: report where the shown elements are now.
   const sourceOf = opts.sourceOf ?? makeSourceMapper();

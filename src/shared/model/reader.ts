@@ -46,11 +46,20 @@ export interface ModelReader {
  * across projects: a consumer that works on one file or element asks for that one's reader first.
  */
 export interface ProjectReaders {
+  /** How many projects there are; with one nothing has to be told apart. */
+  readonly projectCount?: number;
   readerFor(target: string | { uri: string }): ModelReader;
   /** The root of the project a file belongs to; undefined while there is one project (requests then name none). */
   projectOf(target: string | { uri: string }): string | undefined;
   /** The reader of the project with this root (as `projectOf` names it); undefined when there is none. */
   readerForProject?(root: string): ModelReader | undefined;
+  /**
+   * Why the project of `target` cannot show `e`, in words with what to do about it: `e` belongs to a project it does not depend on
+   * (D243). Undefined when it can.
+   */
+  missingFrom?(target: string | { uri: string }, e: Element): string | undefined;
+  /** The name a message calls the project with this root by; undefined when there is none. */
+  projectNameOf?(root: string): string | undefined;
   /** The name a message calls the project of a file by: its root when two projects have the same name. */
   projectName(target: string | { uri: string }): string | undefined;
 }
@@ -72,7 +81,45 @@ export function projectOf(reader: ModelReader, target: string | { uri: string })
   return isProjectReaders(reader) ? reader.projectOf(target) : undefined;
 }
 
+/** The name a message calls the project with this root by; undefined with one project. */
+export function projectNameOf(reader: ModelReader, root: string): string | undefined {
+  return isProjectReaders(reader) ? reader.projectNameOf?.(root) : undefined;
+}
+
+/** Why the project of `target` cannot show `e` (`ProjectReaders.missingFrom`); undefined when it can, and always with one project. */
+export function missingFrom(reader: ModelReader, target: string | { uri: string }, e: Element): string | undefined {
+  return isProjectReaders(reader) ? reader.missingFrom?.(target, e) : undefined;
+}
+
 /** The model of the project with this root, or the reader itself when it holds one project or `root` is not given. */
 export function readerOfProject(reader: ModelReader, root: string | undefined): ModelReader {
   return root !== undefined && isProjectReaders(reader) ? (reader.readerForProject?.(root) ?? reader) : reader;
+}
+
+/**
+ * The copy of `e` that `reader` holds. With several projects each reader has its own objects for the elements of a dependency, so
+ * an element is compared with those of another reader only after this. Undefined when `reader` does not hold the element.
+ */
+export function elementIn(reader: ModelReader, e: Element): Element | undefined {
+  const chain: Element[] = [];
+  for (let x: Element | undefined = e; x; x = x.owner) chain.unshift(x);
+  let siblings: readonly Element[] = reader.getDocument(e.uri)?.model.roots ?? [];
+  if (siblings.includes(chain[0]!)) return e;
+  let found: Element | undefined;
+  for (const x of chain) {
+    found = siblings.find((s) => s.range.start.offset === x.range.start.offset && s.kind === x.kind && s.name === x.name);
+    if (!found) return undefined;
+    siblings = found.members;
+  }
+  return found;
+}
+
+/** `e` as the model of its own project holds it: the one object that stands for it across projects. `e` itself with one project. */
+export function homeElement(reader: ModelReader, e: Element): Element {
+  return elementFor(reader, e, e) ?? e;
+}
+
+/** `e` as the model of the project of `target` (a file, for example a diagram) holds it; undefined when that project has no such element. */
+export function elementFor(reader: ModelReader, target: string | { uri: string }, e: Element): Element | undefined {
+  return isProjectReaders(reader) && reader.projectCount !== 1 ? elementIn(reader.readerFor(target), e) : e;
 }

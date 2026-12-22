@@ -18,7 +18,7 @@ import * as vscode from "vscode";
 import { interactionOf, isStateKind, isStateNode, isSynthetic, participantName, virtualNode } from "../shared/model/behavior.js";
 import { isInheritedIn } from "../shared/model/inherited.js";
 import { isLibraryUri } from "../shared/model/library-uri.js";
-import { readerFor, type ModelReader } from "../shared/model/reader.js";
+import { elementFor, missingFrom, readerFor, type ModelReader } from "../shared/model/reader.js";
 import { type Element } from "../shared/model/types.js";
 import type { ModelActions } from "../model-service/interactive.js";
 import { showFailure } from "../model-service/vscode-host.js";
@@ -43,7 +43,7 @@ import { NavHistory } from "./nav-history.js";
 import { followRenames, originAfterGoUp, Origins } from "./origins.js";
 import { drillContext, insideCandidates, insideOf, openedNode, parentOf, pathOf, type Origin, type PathLevel } from "./inside.js";
 import type { DiagramFileIndex } from "./diagram-index.js";
-import type { InsideState, RelationsState } from "./protocol.js";
+import { draggedOf, type Dragged, type InsideState, type RelationsState } from "./protocol.js";
 import { connectionsOf, insideLine, relationshipGroups } from "./connections.js";
 import { shownInOthers } from "./shown-in.js";
 import type { BarSummary, DiagramCommand, DiagramEdit, HostToWebview, ModelIntent, NodeCommand, PngTheme, TestGesture, WebviewToHost } from "./protocol.js";
@@ -800,7 +800,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         void this.sayCommand(doc, p, [m.id], () => this.relinkInteractive(doc, m.id)).catch((e) => this.fail("Re-link", e));
         break;
       case "dropElements":
-        void this.sayCommand(doc, p, [], () => this.addByName(doc, Array.isArray(m.names) ? m.names : [], typeof m.x === "number" && typeof m.y === "number" && Number.isFinite(m.x) && Number.isFinite(m.y) ? { x: m.x, y: m.y } : undefined));
+        void this.sayCommand(doc, p, [], () => this.addByName(doc, draggedOf(m.names), typeof m.x === "number" && typeof m.y === "number" && Number.isFinite(m.x) && Number.isFinite(m.y) ? { x: m.x, y: m.y } : undefined));
         break;
       case "gestureResult":
       case "copyResult":
@@ -1852,15 +1852,32 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   addElementsTo(doc: SysmlDiagramDocument, elements: Element[], at?: { x: number; y: number }): { ids: string[]; added: number } {
     const cur = doc.state.doc;
     if (!cur) throw new Error("This diagram cannot be edited: its file does not parse.");
-    const r = addElements(cur, this.ix(doc), elements, { ...this.opts(doc), ...(at ? { at } : {}) });
+    const index = this.ix(doc);
+    // The diagram's project has its own copy of an element of a dependency.
+    const own = elements.flatMap((e) => elementFor(this.readIndex, doc.uri.toString(), e) ?? []);
+    const r = addElements(cur, index, own, { ...this.opts(doc), ...(at ? { at } : {}) });
     if (r.added.length) this.edit(doc, r.doc, elements.length === 1 ? "Add to Diagram" : "Add elements to Diagram");
     this.selectIds(doc, r.ids);
     return { ids: r.ids, added: r.added.length };
   }
 
-  private addByName(doc: SysmlDiagramDocument, names: string[], at?: { x: number; y: number }): void {
+  private addByName(doc: SysmlDiagramDocument, names: readonly Dragged[], at?: { x: number; y: number }): void {
     // A drop payload comes from outside the extension: bounded, and never standard library content.
-    const els = names.slice(0, MAX_DROPPED_NAMES).flatMap((n) => (typeof n === "string" ? [...this.ix(doc).findByQualifiedName(n).filter((e) => !isLibraryUri(e.uri)).slice(0, 1)] : []));
+    const index = this.ix(doc);
+    const els: Element[] = [];
+    let why: string | undefined;
+    for (const d of names.slice(0, MAX_DROPPED_NAMES)) {
+      const name = typeof d === "string" ? d : d.name;
+      const el = index.findByQualifiedName(name).find((e) => !isLibraryUri(e.uri) && (typeof d === "string" || e.uri === d.uri));
+      if (el) els.push(el);
+      else if (typeof d === "string") why ??= index.explainMissing?.(name);
+      else {
+        const other = this.readIndex.findByQualifiedName(name).find((e) => e.uri === d.uri);
+        why ??= other && missingFrom(this.readIndex, doc.uri.toString(), other);
+      }
+    }
+    // Nothing of a drop with an element of an unrelated project is added: a part of it would look like all of it.
+    if (why !== undefined) return void this.notice(doc, why);
     if (!els.length) return;
     try {
       this.addElementsTo(doc, els, at);
@@ -2015,17 +2032,20 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     }
     const onDiagram = (e: Element) => (e.qualifiedName === undefined ? undefined : shown.get(e.qualifiedName));
     const node = p.selection[0];
+    // What the element is connected to is read in the diagram's own project, which also has what a dependency cannot know of.
+    const here = this.ix(doc);
+    const inHere = (e: Element): Element => elementFor(this.readIndex, doc.uri.toString(), e) ?? e;
     let state: RelationsState;
     if (node === undefined) {
       const origin = this.origins.get(p);
       const opened = origin ? openedNode(ctx, d.root, origin)?.element : undefined;
       const el = opened ?? d.root;
-      state = { groups: el ? connectionsOf(ctx.index, el, onDiagram, true) : [] };
+      state = { groups: el ? connectionsOf(here, inHere(el), onDiagram, true) : [] };
     } else {
       if (!d.doc.nodes.some((n) => n.id === node)) return; // a line: its panel lists no relations
       const el = d.elementOf(node);
       state = el
-        ? { node, inside: insideLine(insideOf(ctx.index, el, ctx.rootedAt), (uri) => vscode.workspace.asRelativePath(vscode.Uri.parse(uri)), doc.uri.toString()), groups: [...connectionsOf(ctx.index, el, onDiagram), ...relationshipGroups(ctx.index, el, onDiagram, shownInOthers(ctx.index, el, files.index.entries((uri) => makeSourceMapper(vscode.workspace.getWorkspaceFolder(vscode.Uri.parse(uri))?.uri.toString()), this.openDocuments()), doc.uri.toString()), (uri) => vscode.workspace.asRelativePath(vscode.Uri.parse(uri)))] }
+        ? { node, inside: insideLine(insideOf(ctx.index, el, ctx.rootedAt), (uri) => vscode.workspace.asRelativePath(vscode.Uri.parse(uri)), doc.uri.toString()), groups: [...connectionsOf(here, inHere(el), onDiagram), ...relationshipGroups(here, inHere(el), onDiagram, shownInOthers(ctx.index, el, files.index.entries((uri) => makeSourceMapper(vscode.workspace.getWorkspaceFolder(vscode.Uri.parse(uri))?.uri.toString()), this.openDocuments()), doc.uri.toString()), (uri) => vscode.workspace.asRelativePath(vscode.Uri.parse(uri)))] }
         : { node, groups: [] };
     }
     const text = JSON.stringify(state);

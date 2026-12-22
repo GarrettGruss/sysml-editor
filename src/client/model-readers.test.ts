@@ -133,7 +133,7 @@ describe("ModelReaders", () => {
     const m = new ModelReaders(s.source, { ...base, listProjects: s.list });
     await m.ready;
     const a = m.readerFor("file:///w/a/a.sysml");
-    expect(a.explainMissing?.("Wheel")).toBe("Wheel belongs to project pb, which is not a dependency of pa");
+    expect(a.explainMissing?.("Wheel")).toBe("Wheel belongs to project pb, which is not a dependency of pa. To use it, run `sysml add pb --path ../b` in the folder of pa.");
     expect(a.explainMissing?.("Vehicle")).toBeUndefined();
     expect(a.explainMissing?.("Nowhere")).toBeUndefined();
   });

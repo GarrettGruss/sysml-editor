@@ -5,7 +5,7 @@
 import { isActionLike, isStateKind } from "../shared/model/behavior.js";
 import { inheritedMembers } from "../shared/model/inherited.js";
 import { isLibraryUri } from "../shared/model/library-uri.js";
-import type { ModelReader } from "../shared/model/reader.js";
+import { homeElement, readerFor, type ModelReader } from "../shared/model/reader.js";
 import type { Element } from "../shared/model/types.js";
 import type { DiagramDocument, DiagramKind } from "../shared/diagram-format.js";
 import { isStructure } from "./create.js";
@@ -35,8 +35,14 @@ const isUserDefined = (e: Element) => !isLibraryUri(e.uri);
  * The definition of a usage (D183): the first user-defined definition it is typed by; when it declares no type, the one the feature it
  * subsets or redefines is typed by. Specialisations of the definition are not followed. Undefined for a definition or when none is found.
  */
-export function definitionOf(index: ModelReader, usage: Element): Element | undefined {
+export function definitionOf(all: ModelReader, usage: Element): Element | undefined {
   if (!usage.isUsage) return undefined;
+  const index = readerFor(all, usage);
+  const found = definitionIn(index, homeElement(all, usage));
+  return found && homeElement(all, found);
+}
+
+function definitionIn(index: ModelReader, usage: Element): Element | undefined {
   const typedBy = (e: Element): Element | undefined =>
     e.typeNames.map((t) => index.resolve(t, e)).find((t): t is Element => !!t && t !== e && !t.isUsage && isUserDefined(t));
   const own = typedBy(usage);
@@ -62,7 +68,7 @@ const NOT_DRAWN = new Set(["doc", "comment", "import", "expose"]);
 
 /** Whether a diagram could show something inside `element`: a member of its own or one inherited from a user-defined definition. */
 export function hasInside(index: ModelReader, element: Element): boolean {
-  return element.members.some((m) => !NOT_DRAWN.has(m.kind)) || inheritedMembers(index, element).some((i) => isUserDefined(i.declaredIn));
+  return element.members.some((m) => !NOT_DRAWN.has(m.kind)) || inheritedMembers(readerFor(index, element), homeElement(index, element)).some((i) => isUserDefined(i.declaredIn));
 }
 
 /** The diagrams Open Inside can open for `element`, own ones first; a node has a marker (D187) when there is one. */
@@ -93,7 +99,11 @@ export interface DrillContext {
   diagram(uri: string): { doc: DiagramDocument; root: Element | undefined; elementOf(nodeId: string): Element | undefined } | undefined;
 }
 
-/** The context over the indexed diagram files; `open` holds the content of the open diagrams, unsaved ones included. */
+/**
+ * The context over the indexed diagram files; `open` holds the content of the open diagrams, unsaved ones included. With several projects
+ * `index` is the reader of all of them: each diagram is resolved in its own project (D243), and its elements are given as their own
+ * project holds them (`homeElement`), so that a level can lead into a dependency and back.
+ */
 export function drillContext(files: DiagramFileIndex, index: ModelReader, sourceOf: (diagramUri: string) => SourceMapper, open: ReadonlyMap<string, DiagramDocument> = new Map()): DrillContext {
   return {
     index,
@@ -103,15 +113,17 @@ export function drillContext(files: DiagramFileIndex, index: ModelReader, source
       const doc = open.get(uri) ?? files.get(uri);
       if (!doc) return undefined;
       const opts = { sourceOf: sourceOf(uri), diagramUri: uri };
+      const own = readerFor(index, uri);
+      const home = (e: Element | undefined): Element | undefined => e && homeElement(index, e);
       // The markers ask for every node of a large diagram: found by id, not by a search each.
       let byId: Map<string, DiagramDocument["nodes"][number]> | undefined;
       return {
         doc,
-        root: resolveReference({ ref: doc.root }, doc, index, opts),
+        root: home(resolveReference({ ref: doc.root }, doc, own, opts)),
         elementOf: (id) => {
           byId ??= new Map(doc.nodes.map((n) => [n.id, n]));
           const node = byId.get(id);
-          return node && resolveReference(node, doc, index, opts);
+          return node && home(resolveReference(node, doc, own, opts));
         },
       };
     },

@@ -5,7 +5,7 @@ import * as vscode from "vscode";
 import { describeWebviewMessage, noopLogger, type Logger } from "../logger.js";
 import type { DiagramUi } from "../diagram/diagram-editor.js";
 import type { Element } from "../shared/model/types.js";
-import { projectOf, readerFor, readerOfProject, type ModelReader } from "../shared/model/reader.js";
+import { projectNameOf, projectOf, readerFor, readerOfProject, type ModelReader } from "../shared/model/reader.js";
 import type { ModelActions } from "../model-service/interactive.js";
 import type { ModelService } from "../model-service/service.js";
 import { nodeForElement, resolveNode, type ModelNode } from "../tree/tree-model.js";
@@ -112,6 +112,13 @@ export class RequirementsEditor implements vscode.Disposable {
     return scope.kind === "file" ? readerFor(this.read, scope.uri) : readerOfProject(this.read, scope.project);
   }
 
+  /** The tab title; with several projects it names the project, because two can have a package of the same name. */
+  private titleOf(scope: RequirementsScope): string {
+    const root = scope.project;
+    const name = root === undefined ? undefined : projectNameOf(this.read, root);
+    return titleOf(scope) + (name !== undefined ? ` (${name})` : "");
+  }
+
   private get readReady(): Promise<void> {
     return this.reader.ready;
   }
@@ -119,7 +126,7 @@ export class RequirementsEditor implements vscode.Disposable {
   /** The element of the read model that stands for `el` of the TypeScript index, matched by qualified name (identity does not carry across models). */
   private fresh(el: Element): Element {
     if (!this.reader || el.qualifiedName === undefined) return el;
-    const same = this.reader.index.findByQualifiedName(el.qualifiedName).filter((x) => x.uri === el.uri);
+    const same = readerFor(this.reader.index, el).findByQualifiedName(el.qualifiedName).filter((x) => x.uri === el.uri);
     return same.find((x) => x.kind === el.kind) ?? same[0] ?? el;
   }
 
@@ -187,7 +194,7 @@ export class RequirementsEditor implements vscode.Disposable {
     }
     const root = vscode.Uri.joinPath(this.extensionUri, "dist", "webview");
     this.logger.debug(`createWebviewPanel requirements ${key} (open)`);
-    const panel = vscode.window.createWebviewPanel(REQUIREMENTS_VIEW_TYPE, titleOf(scope), vscode.ViewColumn.Active, { enableScripts: true, localResourceRoots: [root], retainContextWhenHidden: true });
+    const panel = vscode.window.createWebviewPanel(REQUIREMENTS_VIEW_TYPE, this.titleOf(scope), vscode.ViewColumn.Active, { enableScripts: true, localResourceRoots: [root], retainContextWhenHidden: true });
     this.attach(panel, scope, view);
     if (select !== undefined) this.reveal(this.panels.get(key)!, select);
   }
@@ -201,7 +208,7 @@ export class RequirementsEditor implements vscode.Disposable {
   private attach(panel: vscode.WebviewPanel, scope: RequirementsScope, view: ViewMode): void {
     const key = scopeKey(scope);
     const root = vscode.Uri.joinPath(this.extensionUri, "dist", "webview");
-    panel.title = titleOf(scope);
+    panel.title = this.titleOf(scope);
     const p: Panel = { panel, scope, ready: false, view, generation: 0 };
     this.panels.set(key, p);
     panel.onDidDispose(() => {
@@ -342,7 +349,7 @@ export class RequirementsEditor implements vscode.Disposable {
   }
 
   /** The whole document as Markdown from the server (set by the extension; the Rust core writes it, #687). */
-  exportDocumentText?: (packageQn: string) => Promise<string>;
+  exportDocumentText?: (packageQn: string, project?: string) => Promise<string>;
 
   /** Write the specification document as Markdown to a file the user chooses. */
   private async exportDocument(p: Panel): Promise<ControllerResult> {
@@ -350,7 +357,7 @@ export class RequirementsEditor implements vscode.Disposable {
     const qn = p.scope.qualifiedName;
     const dest = await this.diagramUi().saveFile(vscode.workspace.workspaceFolders?.[0] ? vscode.Uri.joinPath(vscode.workspace.workspaceFolders[0].uri, `${qn.replace(/[^A-Za-z0-9_.-]+/g, "-")}-requirements.md`) : undefined, "Export Document", { Markdown: ["md"] });
     if (!dest) return { ok: true, message: "cancelled" };
-    await writeFile(dest.fsPath, await this.exportDocumentText(qn), "utf8");
+    await writeFile(dest.fsPath, await this.exportDocumentText(qn, p.scope.project), "utf8");
     return { ok: true, message: `Exported ${dest.fsPath}` };
   }
 

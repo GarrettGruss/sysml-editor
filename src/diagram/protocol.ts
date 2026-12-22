@@ -385,7 +385,7 @@ export type WebviewToHost =
   /** Completion for the type field of the properties panel. */
   | { type: "typeSuggestions"; requestId: number; id: string; query: string }
   /** Qualified names dropped from the tree onto the diagram. */
-  | { type: "dropElements"; names: string[]; x?: number; y?: number }
+  | { type: "dropElements"; names: Dragged[]; x?: number; y?: number }
   | { type: "pngResult"; requestId: number; base64: string; svg?: string; error?: string }
   /** `base64` is the PNG that was produced; `copied` says whether the clipboard took it (`error` when not). */
   | { type: "copyResult"; requestId: number; base64: string; copied: boolean; error?: string }
@@ -394,5 +394,18 @@ export type WebviewToHost =
   | { type: "openAsText" }
   | { type: "error"; message: string };
 
-/** MIME type the tree puts its dragged element references under. The payload is a JSON array of qualified names. */
+/** A dragged element: its qualified name; with several projects also its file, because their names repeat. */
+export type Dragged = string | { name: string; uri: string };
+
+/** The dragged elements in a payload or message, which can come from outside the extension. */
+export function draggedOf(v: unknown): Dragged[] {
+  if (!Array.isArray(v)) return [];
+  return v.flatMap((x: unknown): Dragged[] => {
+    if (typeof x === "string") return [x];
+    const o = x as { name?: unknown; uri?: unknown } | null;
+    return o && typeof o === "object" && typeof o.name === "string" && typeof o.uri === "string" ? [{ name: o.name, uri: o.uri }] : [];
+  });
+}
+
+/** MIME type the tree puts its dragged element references under. The payload is a JSON array of `Dragged`. */
 export const ELEMENT_MIME = "application/vnd.sysml-editor.elements";

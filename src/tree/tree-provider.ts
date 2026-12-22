@@ -10,11 +10,11 @@ import { uriKey } from "../uri-key.js";
 import type { Element } from "../shared/model/types.js";
 import type { ModelReader } from "../shared/model/reader.js";
 import { planTreeDrop } from "./drop.js";
-import { ELEMENT_MIME } from "../diagram/protocol.js";
+import { ELEMENT_MIME, draggedOf, type Dragged } from "../diagram/protocol.js";
 import { PLACEHOLDER_ID, effectiveName, placeholderNode, withPlaceholder, type NewEntryKind } from "./new-entry.js";
 import { RescanScheduler } from "./rescan-scheduler.js";
 import { HIDDEN_FOLDERS_GLOB, makeExcludeFilter, patternsFromObject } from "../util/exclude.js";
-import { folderNode, NO_MATCHES_NODE, allChildren, allFolderInfo, buildAllFilter, MAX_AUTO_EXPAND, messageText, tooManyMatchesNode, buildDiagramFilter, buildElementFilter, isMessageNode, keepElementNodes, keepFolderNodes, isExcludedPath, keepIdentity, revealTarget, affectedDiagramNodes, affectedFolderNodes, childNodes, diagramChildren, diagramFolderInfo, diagramKindLabel, elementNames, fileChildren, fileName, firstErrorPosition, firstErrorText, diagramRoots, folderChildren, folderInfo, folderParent, folderRoots, isDiagramNode, isErrorNode, isFileNode, isFolderNode, isGroupNode, isLinkNode, isRelationsNode, linkTarget, nodeAtOffset, nodeForElement, nodeInfo, resolveNode, elementContextValue, visibleDiagrams, workspaceUris, setMembershipsVisible, type DiagramFilter, type ElementFilter, type FolderEnv, type ModelNode } from "./tree-model.js";
+import { folderNode, NO_MATCHES_NODE, allChildren, allFolderInfo, buildAllFilter, MAX_AUTO_EXPAND, messageText, tooManyMatchesNode, buildDiagramFilter, buildElementFilter, isMessageNode, keepElementNodes, keepFolderNodes, isExcludedPath, keepIdentity, revealTarget, affectedDiagramNodes, affectedFolderNodes, childNodes, diagramChildren, diagramFolderInfo, diagramKindLabel, draggedElements, fileChildren, fileName, firstErrorPosition, firstErrorText, diagramRoots, folderChildren, folderInfo, folderParent, folderRoots, isDiagramNode, isErrorNode, isFileNode, isFolderNode, isGroupNode, isLinkNode, isRelationsNode, linkTarget, nodeAtOffset, nodeForElement, nodeInfo, resolveNode, elementContextValue, visibleDiagrams, workspaceUris, setMembershipsVisible, type DiagramFilter, type ElementFilter, type FolderEnv, type ModelNode } from "./tree-model.js";
 import { type FolderChange } from "../shared/folder-change.js";
 
 export type TreeFilter = "elements" | "diagrams" | "all";
@@ -1012,10 +1012,9 @@ export class ModelTreeDragAndDrop implements vscode.TreeDragAndDropController<Mo
   async handleDrop(target: ModelNode | undefined, data: vscode.DataTransfer): Promise<void> {
     const item = data.get(ELEMENT_MIME);
     if (!item || !this.drop) return;
-    let names: string[] = [];
+    let names: Dragged[] = [];
     try {
-      const v: unknown = JSON.parse(String(await item.asString()));
-      if (Array.isArray(v)) names = v.filter((x): x is string => typeof x === "string");
+      names = draggedOf(JSON.parse(String(await item.asString())));
     } catch {
       return;
     }
@@ -1023,7 +1022,7 @@ export class ModelTreeDragAndDrop implements vscode.TreeDragAndDropController<Mo
   }
 
   /** The drop itself: plan every move first (any refusal refuses all), then move one element after another, each saved at once. */
-  async dropElements(target: ModelNode | undefined, names: readonly string[]): Promise<{ ok: boolean; reason?: string }> {
+  async dropElements(target: ModelNode | undefined, names: readonly Dragged[]): Promise<{ ok: boolean; reason?: string }> {
     const d = this.drop;
     if (!d) return { ok: false, reason: "Drop is not available." };
     const plan = planTreeDrop(this.index, names, target, d.libraryFolders());
@@ -1039,10 +1038,10 @@ export class ModelTreeDragAndDrop implements vscode.TreeDragAndDropController<Mo
   }
 
   handleDrag(source: readonly ModelNode[], data: vscode.DataTransfer): void {
-    const names = elementNames(this.index, source);
+    const names = draggedElements(this.index, source);
     if (!names.length) return;
     data.set(ELEMENT_MIME, new vscode.DataTransferItem(JSON.stringify(names)));
-    data.set("text/plain", new vscode.DataTransferItem(names.join("\n")));
+    data.set("text/plain", new vscode.DataTransferItem(names.map((n) => (typeof n === "string" ? n : n.name)).join("\n")));
   }
 }
 

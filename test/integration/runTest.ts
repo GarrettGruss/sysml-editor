@@ -46,6 +46,7 @@ async function run(): Promise<void> {
   if (!vsix) {
     if (process.env.SYSML_RUST_ONLY) return runRustCore(version, root);
     if (process.env.SYSML_PROJECTS_ONLY) return runProjects(version, root);
+    if (process.env.SYSML_PROJECT_VIEWS_ONLY) return runProjectViews(version, root);
     // A fresh user-data dir per run: the UI-control tests write a user setting that must not outlive the run.
     const userData = mkdtempSync(path.join(os.tmpdir(), "sysml-user-data-"));
     disableLocalHistory(userData);
@@ -58,6 +59,7 @@ async function run(): Promise<void> {
     });
     await runRustCore(version, root);
     await runProjects(version, root);
+    await runProjectViews(version, root);
     return;
   }
 
@@ -145,6 +147,40 @@ async function runProjects(version: string, root: string): Promise<void> {
     version,
     extensionDevelopmentPath: root,
     extensionTestsPath: path.resolve(__dirname, "projects"),
+    extensionTestsEnv: { SYSML_PROJECTS: "1" },
+    launchArgs: [workspace, "--disable-extensions", "--user-data-dir", userData, "--disable-workspace-trust", "--no-sandbox", "--disable-gpu"],
+  });
+}
+
+/** The views in a window with several projects: `app` depends on `lib`; `other` has a package of the same name with other content; `solo` stands alone. */
+async function runProjectViews(version: string, root: string): Promise<void> {
+  const tmp = mkdtempSync(path.join(os.tmpdir(), "sysml-project-views-"));
+  const workspace = path.join(tmp, "ws");
+  const userData = path.join(tmp, "user-data");
+  const write = (f: string, text: string) => {
+    mkdirSync(path.dirname(path.join(workspace, f)), { recursive: true });
+    writeFileSync(path.join(workspace, f), text);
+  };
+  const diagram = (kind: string, rootName: string, source: string, refs: string[]) =>
+    JSON.stringify({ version: 1, kind, root: rootName, sources: [source], nodes: refs.map((ref, i) => ({ id: `n${i}`, ref, x: 40 + 260 * i, y: 40 })), edges: [] }, null, 2) + "\n";
+  const vehicle = (req: string, doc: string, more = "") =>
+    `package Vehicle {\n  part def Engine {\n    doc /* ${doc} */\n    part ${doc.replace(" ", "_")};\n  }\n  part def Wheel;\n  part def Axle;\n${more}  requirement <'${req}'> speed {\n    doc /* It shall be fast. */\n  }\n}\n`;
+  for (const p of ["lib", "app", "other", "solo"]) write(`${p}/sysml.toml`, `[project]\nname = "${p}"\nversion = "0.1.0"\n${p === "app" ? '\n[dependencies]\nlib = { path = "../lib" }\n' : ""}`);
+  write("lib/lib.sysml", vehicle("L-1", "own piston"));
+  write("other/lib.sysml", vehicle("O-1", "copied piston", "  part def Rudder;\n"));
+  write("app/app.sysml", "package App {\n  private import Vehicle::*;\n  part def Car {\n    part engine : Engine;\n  }\n}\n");
+  write("solo/solo.sysml", "package Solo {\n  part def Sail;\n}\n");
+  for (const p of ["lib", "other"]) {
+    write(`${p}/d.sysmld`, diagram("general", "Vehicle", `${p}/lib.sysml`, ["Vehicle::Engine", "Vehicle::Wheel"]));
+    write(`${p}/engine.sysmld`, diagram("general", "Vehicle::Engine", `${p}/lib.sysml`, ["Vehicle::Engine"]));
+  }
+  write("app/d.sysmld", diagram("general", "App", "app/app.sysml", ["App::Car", "Vehicle::Wheel"]));
+  write("app/car.sysmld", diagram("general", "App::Car", "app/app.sysml", ["App::Car", "App::Car::engine"]));
+  disableLocalHistory(userData);
+  await runTests({
+    version,
+    extensionDevelopmentPath: root,
+    extensionTestsPath: path.resolve(__dirname, "projects-views"),
     extensionTestsEnv: { SYSML_PROJECTS: "1" },
     launchArgs: [workspace, "--disable-extensions", "--user-data-dir", userData, "--disable-workspace-trust", "--no-sandbox", "--disable-gpu"],
   });
