@@ -397,3 +397,22 @@ fn an_untyped_usage_stays_silent() {
 fn an_unknown_head_type_stays_silent() {
     assert!(chain_unresolved("h.u.anything < 3").is_empty());
 }
+
+#[test]
+fn private_member_through_chain_is_reported() {
+    let src = "package P {\n part def Sys { private part centre { part console { part radio; } } protected part prot { part leaf; } part open { part inner; } }\n part dispatch : Sys;\n part user { part a; connect dispatch.centre.console to a; connect dispatch.open.inner to a; connect dispatch.prot.leaf to a; }\n part def Inside :> Sys { connect centre to centre; }\n}\n";
+    let m = messages(src);
+    let hits: Vec<_> = m
+        .iter()
+        .filter(|x| x.contains("private in 'Sys'"))
+        .collect();
+    assert_eq!(hits.len(), 1, "{m:?}");
+    assert!(hits[0].contains("'centre'"));
+}
+
+#[test]
+fn private_member_inside_owner_is_fine() {
+    let src = "package P {\n part def Sys { private part centre { part console; } part a; connect centre.console to a; }\n}\n";
+    let m = messages(src);
+    assert!(!m.iter().any(|x| x.contains("rivate")), "{m:?}");
+}

@@ -301,6 +301,9 @@ fn serve_loop(
                             server.save_ids(true);
                             return Ok(0);
                         }
+                        if SYNC_METHODS.contains(&req.method.as_str()) {
+                            server.sync_disk(conn);
+                        }
                         let resp = match server.request(&req.method, req.params) {
                             Ok(v) => Response::new_ok(req.id, v),
                             Err((code, msg)) => Response::new_err(req.id, code as i32, msg),
@@ -413,6 +416,14 @@ fn start_watcher(
 }
 
 /// A `.sysml` or `.kerml` file outside hidden, `node_modules` and `target` directories.
+/// Requests that answer from the model and so first compare the closed files with the disk.
+pub(crate) const SYNC_METHODS: &[&str] = &[
+    "sysml/tool",
+    "sysml/applyOps",
+    "model/plan",
+    "model/preview",
+];
+
 fn watched_file(p: &Path) -> bool {
     p.extension().is_some_and(|e| e == "sysml" || e == "kerml") && !excluded(p)
 }
@@ -618,6 +629,11 @@ struct Server {
     client_uri: HashMap<String, Uri>,
     /// Disk path of each key.
     paths: HashMap<String, PathBuf>,
+    /// Modification time and size of each closed file as last read, for `sync_disk`.
+    disk_stat: HashMap<PathBuf, (std::time::SystemTime, u64)>,
+    /// Keys of the bundled project files held in memory from the core's built-in text (the client
+    /// gave no folder): they resolve names but are never published, saved or given IDs.
+    virtual_docs: HashSet<String>,
     cache: Option<ParseCache>,
     /// Documents whose diagnostics are stale after an edit elsewhere (dependents), validated
     /// in a second pass after the edited documents were published.
@@ -700,6 +716,8 @@ impl Server {
             inlay: Default::default(),
             bundled,
             manifest_published: HashMap::new(),
+            disk_stat: HashMap::new(),
+            virtual_docs: HashSet::new(),
         };
         let found = s.scope_files();
         let mut files = Vec::new();
@@ -718,6 +736,7 @@ impl Server {
         }
         // Parallel cold index; unchanged files come from the parse cache.
         s.engine.add_loaded(load_files(&files, s.cache.as_ref()));
+        s.sync_virtual_docs(&mut Vec::new(), &mut Vec::new());
         if let Some(root) = &s.root {
             let (sc, _warnings) =
                 sysml_core::ids::Sidecar::load(&sysml_core::ids::Sidecar::path_for(root), root)
@@ -726,7 +745,103 @@ impl Server {
         }
         s.touch = s.all_keys().into_iter().collect();
         s.sync_ids(true);
+        let known: Vec<PathBuf> = s.paths.values().cloned().collect();
+        for p in known {
+            s.stamp(&p);
+        }
         s
+    }
+
+    /// Hold the built-in text of each bundled project a manifest depends on and the client gave no
+    /// folder for (#813), and drop the ones no manifest depends on any more.
+    fn sync_virtual_docs(&mut self, changed: &mut Vec<String>, affected: &mut Vec<String>) {
+        let mut wanted: Vec<(String, &'static str)> = Vec::new();
+        let mut seen = HashSet::new();
+        for p in &self.projects {
+            for pkg in &p.resolution.packages {
+                if pkg.root.is_none()
+                    && pkg.source == sysml_core::resolver::PackageSource::Bundled
+                    && !self.bundled.contains_key(&pkg.name)
+                    && seen.insert(pkg.name.clone())
+                {
+                    for (file, text) in sysml_core::dependencies::bundled_files(&pkg.name) {
+                        wanted.push((
+                            format!(
+                                "{}{}/{file}",
+                                sysml_core::dependencies::BUNDLED_URI_PREFIX,
+                                pkg.name
+                            ),
+                            text,
+                        ));
+                    }
+                }
+            }
+        }
+        let keep: HashSet<&String> = wanted.iter().map(|w| &w.0).collect();
+        let gone: Vec<String> = self
+            .virtual_docs
+            .iter()
+            .filter(|k| !keep.contains(k))
+            .cloned()
+            .collect();
+        for k in gone {
+            self.virtual_docs.remove(&k);
+            affected.extend(self.engine.remove(&k));
+            changed.push(k);
+        }
+        for (key, text) in wanted {
+            if self.virtual_docs.insert(key.clone()) {
+                affected.extend(self.engine.set_text(&key, text.to_string()));
+                changed.push(key);
+            }
+        }
+    }
+
+    fn stamp(&mut self, p: &Path) {
+        match std::fs::metadata(p) {
+            Ok(m) if m.is_file() => {
+                if let Ok(t) = m.modified() {
+                    self.disk_stat.insert(p.to_path_buf(), (t, m.len()));
+                }
+            }
+            _ => {
+                self.disk_stat.remove(p);
+            }
+        }
+    }
+
+    /// Before a tool call: compare the closed files held with the disk (stat first, so only
+    /// files whose modification time or size changed are read) and reload those that changed,
+    /// including files added to or deleted from the scope. Open documents keep the client's text.
+    pub(crate) fn sync_disk(&mut self, conn: &Connection) {
+        let mut due: BTreeSet<PathBuf> = BTreeSet::new();
+        for (key, p) in &self.paths {
+            if self.open.contains(key) {
+                continue;
+            }
+            let now = std::fs::metadata(p)
+                .ok()
+                .filter(|m| m.is_file())
+                .and_then(|m| Some((m.modified().ok()?, m.len())));
+            if now != self.disk_stat.get(p).copied() {
+                due.insert(p.clone());
+            }
+        }
+        if !self.no_project {
+            let held: HashSet<String> = self.paths.values().map(|p| path_cmp_key(p)).collect();
+            for f in self.scope_files() {
+                if !held.contains(&path_cmp_key(&f)) {
+                    due.insert(f);
+                }
+            }
+        }
+        if due.is_empty() {
+            return;
+        }
+        for p in &due {
+            self.stamp(p);
+        }
+        self.watched(conn, due);
     }
 
     /// The path stored in the sidecar for `key`: relative to the first root, `/` separated.
@@ -751,10 +866,11 @@ impl Server {
         let mut removed: Vec<(String, String)> = Vec::new();
         for k in &keys {
             // The sidecar covers the project's own files only (D154): dependency and bundled files are skipped.
-            if self
-                .paths
-                .get(k)
-                .is_some_and(|p| !self.roots.iter().any(|r| path_under(p, r)))
+            if self.virtual_docs.contains(k)
+                || self
+                    .paths
+                    .get(k)
+                    .is_some_and(|p| !self.roots.iter().any(|r| path_under(p, r)))
             {
                 continue;
             }
@@ -815,6 +931,7 @@ impl Server {
             .ws
             .workspace_docs()
             .map(|(_, d)| d.uri.clone())
+            .filter(|k| !self.virtual_docs.contains(k))
             .collect();
         keys.sort();
         keys
@@ -1130,6 +1247,7 @@ impl Server {
                 self.add_file(f, changed, affected);
             }
         }
+        self.sync_virtual_docs(changed, affected);
         self.publish_manifests(conn);
     }
 
@@ -1462,6 +1580,7 @@ impl Server {
             .engine
             .ws
             .workspace_docs()
+            .filter(|(_, d)| !self.virtual_docs.contains(&d.uri))
             .filter_map(|(_, d)| {
                 let text = self.engine.text(&d.uri)?.to_string();
                 Some(sysml_core::edit::SourceFile {
@@ -1645,11 +1764,12 @@ impl Server {
                 match method {
                     "model/tree" => {
                         let parent = str_of("parent");
-                        sysml_core::model_api::tree(
+                        sysml_core::model_api::tree_without(
                             &self.engine,
                             &self.ids,
                             &uri_of,
                             parent.as_deref(),
+                            &|k| self.virtual_docs.contains(k),
                         )
                         .ok_or((ErrorCode::InvalidParams, "unknown element id".to_string()))
                     }
@@ -2066,6 +2186,9 @@ impl Server {
         announce: Option<(&[String], &[String])>,
     ) {
         for (uri, diags) in self.engine.diagnostics(keys) {
+            if self.virtual_docs.contains(&uri) {
+                continue;
+            }
             let diags: Vec<Diagnostic> = diags.into_iter().map(to_lsp).collect();
             let unchanged = match self.published.get(&uri) {
                 Some(prev) => *prev == diags,

@@ -175,10 +175,26 @@ pub fn tree(
     uri_of: &dyn Fn(&str) -> String,
     parent: Option<&str>,
 ) -> Option<Value> {
+    tree_without(engine, ids, uri_of, parent, &|_| false)
+}
+
+/// `tree` leaving out the files `hidden` accepts (documents held in memory only).
+pub fn tree_without(
+    engine: &Engine,
+    ids: &IdTable,
+    uri_of: &dyn Fn(&str) -> String,
+    parent: Option<&str>,
+    hidden: &dyn Fn(&str) -> bool,
+) -> Option<Value> {
     let nodes: Vec<Value> = match parent {
         None => {
             // Files in path order, each file's elements in source order: independent of load order.
-            let mut docs: Vec<_> = engine.ws.workspace_docs().map(|(_, d)| d).collect();
+            let mut docs: Vec<_> = engine
+                .ws
+                .workspace_docs()
+                .map(|(_, d)| d)
+                .filter(|d| !hidden(&d.uri))
+                .collect();
             docs.sort_by_cached_key(|a| uri_of(&a.uri));
             docs.into_iter()
                 .flat_map(|d| {

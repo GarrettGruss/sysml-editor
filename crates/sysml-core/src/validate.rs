@@ -447,6 +447,27 @@ impl Validator<'_> {
             if found.is_none() {
                 found = self.redefinition_member(cur, &name);
             }
+            if let Some(m) = found {
+                if let Some(owner) = self.hidden_private_owner(id, m) {
+                    let off = find_token(self.text, &name, base, e.span.end).unwrap_or(base);
+                    let p = self.lines.pos(off);
+                    let oname = self.el(owner).name.clone().unwrap_or_default();
+                    out.push(Diagnostic {
+                        code: UNRESOLVED_CODE.to_string(),
+                        severity: Severity::Warning,
+                        message: format!(
+                            "Private member in {what} '{text}': '{name}' is private in '{oname}' and not visible here (KerML 7.3.4.6)"
+                        ),
+                        start: p,
+                        end: Position {
+                            line: p.line,
+                            column: p.column + utf16_len(&name),
+                        },
+                        element: None,
+                    });
+                    return;
+                }
+            }
             match found {
                 Some(m) => cur = m,
                 None if !complete => return,
@@ -470,6 +491,23 @@ impl Validator<'_> {
                 }
             }
         }
+    }
+
+    /// The owner of `m` when `m` is declared private and `from` is outside that owner's
+    /// namespace (private members are not inherited and not visible to outside chains).
+    fn hidden_private_owner(&self, from: Eid, m: Eid) -> Option<Eid> {
+        if self.el(m).visibility != Some(crate::model::Visibility::Private) {
+            return None;
+        }
+        let owner = self.ws.owner(m)?;
+        let mut cur = Some(from);
+        while let Some(c) = cur {
+            if c == owner {
+                return None;
+            }
+            cur = self.ws.owner(c);
+        }
+        Some(owner)
     }
 
     /// True when an enclosing element's header names an end `first ::> ...` (as in

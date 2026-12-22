@@ -281,3 +281,31 @@ fn write_tool_plans_against_the_open_diagram_content() {
     assert_eq!(std::fs::read_to_string(&d).unwrap(), on_disk);
     c.stop();
 }
+
+#[test]
+fn closed_file_edited_on_disk_is_seen_by_the_next_tool_call() {
+    // #895: no watcher event is sent; the server compares the disk before it answers.
+    let dir = tmp("tdisk");
+    std::fs::write(dir.join("a.sysml"), "package P { part def Car; }").unwrap();
+    let mut c = Client::start(&dir);
+    let get = |c: &mut Client, q: &str| {
+        c.request(
+            "sysml/tool",
+            json!({"name": "sysml_get_element", "arguments": {"qualifiedName": q}}),
+        )
+    };
+    assert_eq!(get(&mut c, "P::Car")["isError"], false);
+    assert_eq!(get(&mut c, "P::Bike")["isError"], true);
+    std::fs::write(
+        dir.join("a.sysml"),
+        "package P { part def Car; part def Bike; }",
+    )
+    .unwrap();
+    assert_eq!(get(&mut c, "P::Bike")["isError"], false);
+    // An added file is found, a deleted one is dropped.
+    std::fs::write(dir.join("b.sysml"), "package Q { part def Van; }").unwrap();
+    assert_eq!(get(&mut c, "Q::Van")["isError"], false);
+    std::fs::remove_file(dir.join("b.sysml")).unwrap();
+    assert_eq!(get(&mut c, "Q::Van")["isError"], true);
+    c.stop();
+}

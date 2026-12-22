@@ -84,6 +84,9 @@ impl Hub {
             return; // notifications (`initialized`, `exit`) need nothing
         };
         let params = msg.get("params").cloned().unwrap_or(Value::Null);
+        if crate::SYNC_METHODS.contains(&method) {
+            server.sync_disk(conn);
+        }
         let out = match method {
             "initialize" => ok(
                 &id,

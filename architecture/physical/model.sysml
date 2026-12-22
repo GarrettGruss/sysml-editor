@@ -1659,7 +1659,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__model_api {
-        // hash: db3cc498b4bce00a
+        // hash: 669dc26837f2c09f
         @CodeRef { path = "crates/sysml-core/src/model_api.rs"; symbol = "crates::sysml-core::model_api"; 'language' = "rust"; }
         action description {
             // hash: 2666e905e806dc85
@@ -1686,8 +1686,12 @@ package PhysicalModel {
             @CodeRef { path = "crates/sysml-core/src/model_api.rs"; symbol = "crates::sysml-core::model_api::process_doc_comment"; 'language' = "rust"; }
         }
         action tree {
-            // hash: f8a4347ad4d8d6d6
+            // hash: d4b4bc1b016e49fa
             @CodeRef { path = "crates/sysml-core/src/model_api.rs"; symbol = "crates::sysml-core::model_api::tree"; 'language' = "rust"; }
+        }
+        action tree_without {
+            // hash: 2c47e3b9dd9f6077
+            @CodeRef { path = "crates/sysml-core/src/model_api.rs"; symbol = "crates::sysml-core::model_api::tree_without"; 'language' = "rust"; }
         }
         action validate {
             // hash: f78c1a3f695bb014
@@ -2383,7 +2387,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__validate {
-        // hash: 905cd4b1efcb2f4e
+        // hash: 19c9eebf8f258b87
         @CodeRef { path = "crates/sysml-core/src/validate.rs"; symbol = "crates::sysml-core::validate"; 'language' = "rust"; }
         action unresolved_chain_member {
             // hash: 1fe3b43ca08d8ba7
@@ -2419,11 +2423,11 @@ package PhysicalModel {
         }
     }
     part crates__sysml_ls__hub {
-        // hash: 2960448fa0287e26
+        // hash: daf72fc541edb1fb
         @CodeRef { path = "crates/sysml-ls/src/hub.rs"; symbol = "crates::sysml-ls::hub"; 'language' = "rust"; }
     }
     part crates__sysml_ls {
-        // hash: 8cd42755d9d7a049
+        // hash: cd335a98c61f7ffc
         @CodeRef { path = "crates/sysml-ls/src/lib.rs"; symbol = "crates::sysml-ls"; 'language' = "rust"; }
         action contained {
             // hash: 21d977eb6999a037
@@ -11643,7 +11647,11 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__model_api_element_to_crates__sysml_core__model_api_tree from crates__sysml_core__model_api::element to crates__sysml_core__model_api::tree;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_crates__sysml_core__model_api_tree_to_crates__sysml_core__model_api_visible from crates__sysml_core__model_api::tree to crates__sysml_core__model_api::visible;
+    dependency call_crates__sysml_core__model_api_tree_to_crates__sysml_core__model_api_tree_without from crates__sysml_core__model_api::tree to crates__sysml_core__model_api::tree_without;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_core__model_api_tree_without_to_crates__sysml_core__model_api_tree from crates__sysml_core__model_api::tree_without to crates__sysml_core__model_api::tree;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_core__model_api_tree_without_to_crates__sysml_core__model_api_visible from crates__sysml_core__model_api::tree_without to crates__sysml_core__model_api::visible;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__parser__grammar_is_member_start_to_crates__sysml_core__parser__grammar_is_modifier from crates__sysml_core__parser__grammar::is_member_start to crates__sysml_core__parser__grammar::is_modifier;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
