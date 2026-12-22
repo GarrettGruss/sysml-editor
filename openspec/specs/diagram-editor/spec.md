@@ -1298,12 +1298,16 @@ The outline of a layout group that lies inside a box SHALL be drawn above the fi
 
 ### Requirement: Lines of an automatic layout do not lie on one track
 
-In an automatic layout no stretch of one line SHALL lie on the same track (the same x or y, within 1 px) as a stretch of another line over more than 2 px, whatever router, strategy, layout group, swimlane or state diagram produced the route, and also when one line is routed again after a node was moved by hand. A stretch on another line's track moves to the nearest free track, at least 8 px away where there is room; when it must cross the other line for that, it crosses it. Routes the user drew or moved, specialisation branches of one tree and lines drawn as one bundle (`mergeCandidates`) are left as they are. The readability bar SHALL name an overlap that is still left as the problem `line-overlap` with the names of both lines, so that `No further check is needed.` is not printed for a diagram that has one; when choosing between layouts an overlap counts worse than a crossing. `sysml diagrams check` applies the same rule to the stored routes.
+In an automatic layout no stretch of one line SHALL lie on the same track (the same x or y, within 1 px) as a stretch of another line over more than 2 px, whatever router, strategy, layout group, swimlane or state diagram produced the route, and also when one line is routed again after a node was moved by hand. A stretch on another line's track moves to the nearest free track, at least 8 px away where there is room; when it must cross the other line for that, it crosses it. An automatic layout of the whole diagram SHALL store the routes that are drawn the same when the file is opened again. A stored route that fits its ends SHALL NOT be moved for this rule, because the file does not say which routes the user drew; a pass of the drawing that would put it on another line SHALL leave it off that line. Two lines that start or end at one point (a vertex of a decision, a port) may share the first 24 px from it. A route the user is dragging, specialisation branches of one tree and lines drawn as one bundle (`mergeCandidates`) are left as they are. The readability bar SHALL name an overlap that is still left as the problem `line-overlap` with the names of both lines, so that `No further check is needed.` is not printed for a diagram that has one; when choosing between layouts an overlap counts worse than a crossing. `sysml diagrams check` applies the same rule to the stored routes.
 
 #### Scenario: Two lines share a height in the headers of their nodes
 - **WHEN** one line ends at the height at which another line starts, over 100 px, in the layout of a requirements diagram
 - **THEN** one of them runs at another height, no stretches of two lines overlap by more than 2 px, and the diagram is ok
 
 #### Scenario: An overlap that cannot be removed
-- **WHEN** two lines leave the same vertex of a decision diamond that has more lines than vertices
-- **THEN** the bar reports `line-overlap` with the names of the two lines
+- **WHEN** two stored routes run on one track over 40 px
+- **THEN** both are drawn as stored, and the bar and `sysml diagrams check` report `line-overlap` with the names of the two lines
+
+#### Scenario: More lines than vertices
+- **WHEN** two lines leave the same vertex of a decision diamond that has more lines than vertices and part within 24 px
+- **THEN** no `line-overlap` is reported; when they would run together farther, one turns off or steps aside there

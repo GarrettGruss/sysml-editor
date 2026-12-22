@@ -2,6 +2,7 @@ import type { ViewModel } from "../../diagram/view-model.js";
 import { drawnCrossings } from "./crossings.js";
 import type { Box, Pt } from "./geometry.js";
 import { overlapsOf } from "./line-overlap.js";
+import { mergeCandidates } from "./svg.js";
 
 /**
  * The readability bar of a drawn diagram (test/benchmark/layout/readability-bar.md, D217): the problems that make an agent look again,
@@ -50,10 +51,11 @@ export function barProblems(vm: ViewModel, abs: ReadonlyMap<string, Box>, routes
   const crossingNames = crossing.map((c) => `${edgeName(c.under)} x ${edgeName(c.over)}`);
   if (crossing.length > max) add("crossings", crossingNames, `${crossing.length} line crossings, at most ${max} allowed`);
 
-  // Lines on one track: a reader cannot tell which goes where (issue 1016). The branches of a tree of specialisations share their trunk on purpose.
+  // Lines on one track: a reader cannot tell which goes where (issue 1016). The branches of a tree of specialisations share their trunk on purpose, and a flow is drawn on the line of its succession.
   const drawn = vm.edges.filter((e) => routes.has(e.id) && routes.get(e.id)!.length >= 2);
-  const sameTree = (i: number, j: number): boolean => { const p = drawn[i]!, q = drawn[j]!; return p.style === "specialization" && q.style === "specialization" && p.target === q.target; };
-  const stacked = overlapsOf(drawn.map((e) => routes.get(e.id)!), (i, j) => !sameTree(i, j)).map((o) => `${edgeName(drawn[o.a]!.id)} x ${edgeName(drawn[o.b]!.id)}`);
+  const merged = mergeCandidates(vm), at = (id: string) => JSON.stringify(routes.get(id));
+  const oneThing = (i: number, j: number): boolean => { const p = drawn[i]!, q = drawn[j]!; return ((merged.get(p.id) === q.id || merged.get(q.id) === p.id) && at(p.id) === at(q.id)) || p.style === "specialization" && q.style === "specialization" && p.target === q.target; };
+  const stacked = overlapsOf(drawn.map((e) => routes.get(e.id)!), (i, j) => !oneThing(i, j)).map((o) => `${edgeName(drawn[o.a]!.id)} x ${edgeName(drawn[o.b]!.id)}`);
   add("line-overlap", stacked, "pairs of lines that lie on the same track over some length, so that it is not clear which goes where");
   const bodies = vm.nodes.filter((n) => n.attachedTo === undefined && abs.has(n.id));
   const all = [...abs.values()];

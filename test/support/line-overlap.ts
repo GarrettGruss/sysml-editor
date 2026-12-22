@@ -6,6 +6,8 @@ export interface Overlap { a: string; b: string; /** Length of the common stretc
 export const SAME_TRACK = 1;
 /** An overlap this long or shorter is a touch, not an overlap (px). */
 export const TOUCH = 2;
+/** Lines from or to one point may run together this far from it (px). */
+export const SHARED_END = 24;
 
 /** The pairs of lines that have stretches on one track, overlapping by more than `TOUCH` px; the longest common stretch of each pair. */
 export function overlappingStretches(routes: ReadonlyMap<string, readonly P[]>, opts: { track?: number; touch?: number } = {}): Overlap[] {
@@ -23,6 +25,9 @@ export function overlappingStretches(routes: ReadonlyMap<string, readonly P[]>, 
       const [a0, a1, b0, b1] = ha ? [Math.min(p.x, q.x), Math.max(p.x, q.x), Math.min(r.x, t.x), Math.max(r.x, t.x)] : [Math.min(p.y, q.y), Math.max(p.y, q.y), Math.min(r.y, t.y), Math.max(r.y, t.y)];
       const len = Math.min(a1, b1) - Math.max(a0, b0);
       if (len <= touch) continue;
+      // The common stretch begins at an end of both lines.
+      const lo = Math.max(a0, b0), hi = Math.min(a1, b1), ends = (l: readonly P[]) => [l[0]!, l[l.length - 1]!].filter((e) => Math.abs((ha ? e.y : e.x) - ax) <= track).map((e) => (ha ? e.x : e.y));
+      if (len <= SHARED_END && [lo, hi].some((v) => [a, b].every((l) => ends(l).some((e) => Math.abs(e - v) <= track)))) continue;
       const key = ids[i] + "\u0000" + ids[j], had = best.get(key);
       if (!had || len > had.len) best.set(key, { a: ids[i]!, b: ids[j]!, len: Math.round(len), at: ax, horizontal: ha });
     }

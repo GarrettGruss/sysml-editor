@@ -112,22 +112,34 @@ async function layoutOne(vm: ViewModel, rel: ReadonlyMap<string, Box>, keep: Rea
     if (all.size > keep.size) r = await run(all);
   }
   const { stripped, layout } = r;
-  const svg = buildSvg(stripped, layout.boxes, measure, {}, { routes: layout.routes });
+  const sequence = vm.kind === "sequence";
+  const svg = buildSvg(stripped, layout.boxes, measure, {}, { routes: layout.routes, routesOnly: !sequence });
   const merged = mergeCandidates(stripped);
   const boxes = vm.nodes.flatMap((n) => { const now = layout.boxes.get(n.id), was = keep.has(n.id) ? rel.get(n.id) : undefined; const b = now && was && Math.abs(now.w - was.w) <= 1 && Math.abs(now.h - was.h) <= 1 ? { ...now, w: was.w, h: was.h } : now; return b ? [{ id: n.id, x: b.x, y: b.y, w: b.w, h: b.h }] : []; });
-  const edges = vm.edges.flatMap((e) => { const p = merged.has(e.id) ? undefined : svg.routes.get(e.id); return p && p.length >= 2 ? [{ id: e.id, points: p.map((q) => ({ x: q.x, y: q.y })) }] : []; });
-  const sequence = vm.kind === "sequence";
+  const toStore = (routes: ReadonlyMap<string, readonly { x: number; y: number }[]>): EdgePoints[] => vm.edges.flatMap((e) => { const p = merged.has(e.id) ? undefined : routes.get(e.id); return p && p.length >= 2 ? [{ id: e.id, points: p.map((q) => ({ x: q.x, y: q.y })) }] : []; });
+  let edges = toStore(svg.routes);
   if (sequence) return { boxes, edges, bar: barProblems(stripped, absoluteBoxes(stripped, layout.boxes), svg.routes, svg.labels, { sequence }) };
   // Measured as the saved file is drawn again, from its boxes and routes and without the groups of a strategy, which are not stored.
   const { groups, autoGroups, ...plain } = stripped;
-  const byBox = new Map(boxes.map((b) => [b.id, b] as const)), byRoute = new Map(edges.map((e) => [e.id, e.points] as const));
-  const again: ViewModel = {
-    ...plain,
-    ...(groups && !autoGroups ? { groups } : {}),
-    nodes: plain.nodes.map((n) => { const b = byBox.get(n.id); return b ? { ...n, geometry: { x: b.x, y: b.y, w: b.w, h: b.h } } : n; }),
-    edges: plain.edges.map((e) => { const p = byRoute.get(e.id); return p ? { ...e, points: p } : e; }),
+  const byBox = new Map(boxes.map((b) => [b.id, b] as const));
+  const saved = (lines: readonly EdgePoints[]): ViewModel => {
+    const byRoute = new Map(lines.map((e) => [e.id, e.points] as const));
+    return {
+      ...plain,
+      ...(groups && !autoGroups ? { groups } : {}),
+      nodes: plain.nodes.map((n) => { const b = byBox.get(n.id); return b ? { ...n, geometry: { x: b.x, y: b.y, w: b.w, h: b.h } } : n; }),
+      edges: plain.edges.map((e) => { const p = byRoute.get(e.id); return p ? { ...e, points: p } : e; }),
+    };
   };
+  let again = saved(edges);
   const drawn = await layoutDiagram(again, elk, measure);
+  // The passes of the drawing may still move a line of the file: the routes stored are those that are drawn the same again.
+  for (let i = 0; i < 4; i++) {
+    const next = toStore(buildSvg(again, drawn.boxes, measure, {}, { routes: drawn.routes, routesOnly: true }).routes);
+    if (JSON.stringify(next) === JSON.stringify(edges)) break;
+    edges = next;
+    again = saved(edges);
+  }
   const svg2 = buildSvg(again, drawn.boxes, measure, {}, { routes: drawn.routes });
   return { boxes, edges, bar: barProblems(again, absoluteBoxes(again, drawn.boxes), svg2.routes, svg2.labels, { sequence }) };
 }
