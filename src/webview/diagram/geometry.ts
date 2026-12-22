@@ -76,13 +76,29 @@ export function wrapText(text: string, max: number, measure: Measure, style: Tex
   return out.length ? out : [""];
 }
 
+/** The width of the text of a node that is not its description: keyword, name, warning and compartments. */
+function restW(n: VmNode, measure: Measure): number {
+  const shown = n.inherited && n.shape !== "unresolved" ? "^" + n.label : n.label;
+  let w = n.keyword ? measure(n.keyword, "italic") : 0;
+  w = Math.max(w, n.shape === "package" ? measure(shown, "bold") + 2 * TAB_PAD - 2 * PAD : measure(shown, "bold"));
+  for (const c of n.compartments ?? []) {
+    if (c.title !== "") w = Math.max(w, measure(c.title, "italic"));
+    c.lines.forEach((l, i) => { w = Math.max(w, c.inherited?.[i] !== undefined ? measure("^" + l, "italic") : measure(l, "normal")); });
+  }
+  return w;
+}
+
 /** Fixed sizes of the pseudostates and control nodes (the label, if any, is not drawn inside them). */
 export const CONTROL_SIZE: Record<string, { w: number; h: number }> = {
   start: { w: 20, h: 20 }, done: { w: 26, h: 26 }, fork: { w: 90, h: 8 }, decision: { w: 40, h: 40 },
 };
 
-/** Rows, dividers and natural size of a node box, from its text only. */
-export function describeBox(n: VmNode, measure: Measure): BoxContent {
+/**
+ * Rows, dividers and natural size of a node box, from its text only. The description is as wide as the rest of the box's text,
+ * or as `boxW` (the width the box is drawn at, when that is more), but at least WRAP_W; it takes at most MAX_DOC_LINES lines and
+ * ends in an ellipsis only when more follows.
+ */
+export function describeBox(n: VmNode, measure: Measure, boxW?: number): BoxContent {
   const fixed = CONTROL_SIZE[n.shape];
   if (fixed) return { ...fixed, headerH: fixed.h, bodyTop: fixed.h, rows: [], dividers: [] };
   const rows: Row[] = [];
@@ -114,7 +130,8 @@ export function describeBox(n: VmNode, measure: Measure): BoxContent {
     dividers.push(y);
     y += 2;
     const top = y;
-    for (const l of clipLines(wrapText(n.doc, WRAP_W, measure), MAX_DOC_LINES, measure, WRAP_W)) push("doc", l, "normal");
+    const docW = Math.max(WRAP_W, Math.ceil(restW(n, measure)), boxW !== undefined ? boxW - 2 * PAD : 0);
+    for (const l of clipLines(wrapText(n.doc, docW, measure), MAX_DOC_LINES, measure, docW)) push("doc", l, "normal");
     docArea = { y: top, h: y - top };
     headerH = y + 4;
   }

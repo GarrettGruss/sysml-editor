@@ -150,7 +150,7 @@ function iconOf(n: VmNode, o: SvgOptions): string {
 }
 
 function drawNodeBody(n: VmNode, b: Box, o: SvgOptions, measure: Measure, selected: boolean): string {
-  const c = describeBox(n, measure);
+  const c = describeBox(n, measure, b.w);
   const warn = n.shape === "unresolved";
   const inh = n.inherited !== undefined;
   const stroke: Role = warn ? "warn" : "line";
@@ -241,7 +241,7 @@ export function portLabelPlace(b: Box, owner: Box, width: number, routes: readon
 /** The boxes of a node's left-aligned text rows (its description and compartments), which a pin's label must not overprint. */
 function rowBoxes(n: VmNode, b: Box, measure: Measure): Box[] {
   if (n.shape === "usecase" || n.shape === "lifeline") return [];
-  return describeBox(n, measure).rows.filter((r) => !r.tab).map((r) => {
+  return describeBox(n, measure, b.w).rows.filter((r) => !r.tab).map((r) => {
     const w = measure(r.text, r.style), left = r.kind === "cline" || r.kind === "icline" || r.kind === "ctitle" || r.kind === "doc";
     return { x: left ? b.x + PAD_LEFT : b.x + b.w / 2 - w / 2, y: b.y + r.y - 10, w, h: 13 };
   });
@@ -353,9 +353,9 @@ function labelAnchorSide(label: Box, pts: readonly Pt[]): "start" | "middle" | "
   return "middle";
 }
 
-function drawEdgeLabel(e: VmEdge, o: SvgOptions, label: Box | undefined, lines: string[], pts: readonly Pt[]): string {
+function drawEdgeLabel(e: VmEdge, o: SvgOptions, label: Box | undefined, lines: string[], pts: readonly Pt[], tip?: string): string {
   if (!e.label || !label) return "";
-  let g = `<g data-edge-label="${esc(e.id)}">`;
+  let g = `<g data-edge-label="${esc(e.id)}">${tip ? `<title>${esc(tip)}</title>` : ""}`;
   const anchor = labelAnchorSide(label, pts), x = anchor === "start" ? label.x + 2 : anchor === "end" ? label.x + label.w - 2 : label.x + label.w / 2;
   lines.forEach((l, i) => { g += text(o, x, label.y + 10 + i * LABEL_LINE, (i === 0 && e.unordered ? "\u2248 " : "") + l, "small", e.resolved ? "subtext" : "warn", anchor); });
   return g + "</g>";
@@ -384,6 +384,8 @@ const LEGEND_SYMBOL = 30;
 /** The legend box with its top-left at (x, y): a symbol and a name for each node kind and line kind drawn. */
 function drawLegend(vm: ViewModel, x: number, y: number, o: SvgOptions, measure: Measure): { svg: string; box: Box } | undefined {
   const { nodes, edges } = legendEntries(vm);
+  // An item flow drawn on a succession's line is a succession flow; its line carries no keyword, the legend names it.
+  if (!edges.some((e) => e.style === "succession-flow") && mergeCandidates(vm).size > 0) edges.push({ label: "Succession flow", style: "succession-flow" });
   const rows = nodes.length + edges.length;
   if (!rows) return undefined;
   const textW = Math.max(measure("Legend", "bold"), ...nodes.map((n) => measure(n.label, "normal")), ...edges.map((e) => measure(e.label, "normal")));
@@ -420,8 +422,8 @@ const samePts = (a: readonly Pt[], b: readonly Pt[]) => a.length === b.length &&
  * Item flows that may be drawn on the line of a succession between the same two steps, flow id -> succession id
  * (issue 248). Not a flow the user routed: its stored route must be absent or the succession's own.
  */
-/** The first label line of an item flow drawn on a succession's line (SysML v2 `succession flow`). */
-export const SUCCESSION_FLOW = "\u00absuccession flow\u00bb";
+/** What a succession flow's line says when pointed at (the line carries no keyword; the legend names the style). */
+export const SUCCESSION_FLOW_TIP = "succession flow: an item flows when the source action ends and the target starts";
 
 export function mergeCandidates(vm: ViewModel, overrides?: BuildExtras["overrides"]): Map<string, string> {
   const out = new Map<string, string>();
@@ -812,24 +814,38 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
       const sz = labelSize(d.e.label ?? "", measure), at = clearLabelSpot(d.pts, sz.w, sz.h, { nodes: allNodes, containers, labels: placed, others, frame });
       if (at) return { box: at, lines: sz.lines };
     }
-    // An item flow drawn on a succession's line says so above its item, so the control flow can be told apart (issue 270).
-    // Placed with room on each side for rounding and fallback fonts (issue 305); the room is taken off at the end.
+    // The line of an item flow drawn on a succession (a succession flow) is told apart by its style and its tooltip, not by a keyword
+    // on the line. Placed with room on each side for rounding and fallback fonts (issue 305); the room is taken off at the end.
     const tagged = (raw: ReturnType<typeof labelSize>): ReturnType<typeof labelSize> & { pad: number } => {
-      const sz = twinOf || d.e.style === "succession-flow" ? { lines: [SUCCESSION_FLOW, ...raw.lines], w: Math.max(raw.w, Math.ceil(measure(SUCCESSION_FLOW, "small")) + 4), h: Math.max(13, (raw.lines.length + 1) * LABEL_LINE + 1) } : raw;
-      const pad = labelPad(sz.w);
-      return { ...sz, w: sz.w + 2 * pad, pad };
+      const pad = labelPad(raw.w);
+      return { ...raw, w: raw.w + 2 * pad, pad };
     };
     let size = tagged(labelSize(d.e.label ?? "", measure));
     let box = placeLabelNear(d.pts, size.w, size.h, d.ends, { ...ctx, pad: size.pad });
-    // A label that finds no room next to its line on one row, or only across a container's border, is wrapped narrower
-    // before it is put further away (issues 248, 258).
+    // A label that finds no room next to its line on one row, across a container's border or on a node, is wrapped narrower
+    // (at the colon of `name : Type`) before it is put further away (issues 248, 258, 1011).
     const full = size.w - 2 * size.pad;
-    for (const frac of [0.6, 0.4]) {
-      if (box && !containers.some((c) => straddles(box!, c)) && (!within || contains(within, box))) break;
-      const narrow = tagged(labelSize(d.e.label ?? "", measure, full * frac));
+    // `across`: the dashed side borders of the lanes do not count (a label may stand across one).
+    const onNode = (b: Box | undefined, pad: number, across = false): boolean => b !== undefined && allNodes.some((n) => !containers.includes(n) && !(across && n.w === 0 && n.h > 0) && rectsOverlap({ x: b.x + pad, y: b.y, w: b.w - 2 * pad, h: b.h }, n));
+    for (const frac of [0.6, 0.4, 0]) {
+      if (box && !onNode(box, size.pad) && !containers.some((c) => straddles(box!, c)) && (!within || contains(within, box))) break;
+      const narrow = tagged(labelSize(d.e.label ?? "", measure, frac === 0 ? 1 : full * frac));
       if (narrow.lines.length < 2) continue;
       const b = placeLabelNear(d.pts, narrow.w, narrow.h, d.ends, { ...ctx, pad: narrow.pad });
-      if (b && (!box || (!containers.some((c) => straddles(b, c)) && (!within || contains(within, b) || !contains(within, box))))) { box = b; size = narrow; }
+      if (b && (!box || onNode(box, size.pad) || (!containers.some((c) => straddles(b, c)) && (!within || contains(within, b) || !contains(within, box))))) { box = b; size = narrow; }
+    }
+    // A label that fits in no free spot on one side of a lane's border stands in the gap between two lanes, across the dashed border
+    // (the gap is wide enough for it: `gapNeeds` in swimlanes.ts), never on a node.
+    if (laneEdges.length && (!box || onNode(box, size.pad, true))) {
+      const across = { ...ctx, nodes: allNodes.filter((n) => !(n.w === 0 && n.h > 0)) };
+      // Standing across another line is better than standing on a node: lines of other edges are let go last.
+      for (const room of [across, { ...across, routes: [] }]) {
+        for (const sz of [size, ...[0.6, 0.4, 0].map((frac) => tagged(labelSize(d.e.label ?? "", measure, frac === 0 ? 1 : full * frac)))]) {
+          const b = placeLabelNear(d.pts, sz.w, sz.h, d.ends, { ...room, pad: sz.pad });
+          if (b && !onNode(b, sz.pad, true)) { box = b; size = sz; break; }
+        }
+        if (box && !onNode(box, size.pad, true)) break;
+      }
     }
     // No spot near the line, or one across a container's border: a spot further from the line, still nearer to it than to any other line (issue 305).
     if (box && containers.some((c) => straddles(box!, c))) {
@@ -883,7 +899,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     // Its pin is named, so that the focus (#884) dims the label with it.
     out += o.screen ? drawnLabel.replace(/^<text /, `<text data-port-label="${esc(n.id)}" `) : drawnLabel;
   }
-  for (const d of drawn) out += drawEdgeLabel(d.e, o, labels.get(d.e.id), labelLines.get(d.e.id) ?? [], d.pts);
+  for (const d of drawn) out += drawEdgeLabel(d.e, o, labels.get(d.e.id), labelLines.get(d.e.id) ?? [], d.pts, d.e.style === "succession-flow" || mergedInto.has(d.e.id) || [...mergedInto.values()].includes(d.e.id) ? SUCCESSION_FLOW_TIP : undefined);
   if (hulls.length) {
     const containers = new Set(vm.nodes.map((n) => n.parent));
     const taken = [...order.map((n) => (containers.has(n.id) ? headerBand(n) : abs.get(n.id)!)), ...labels.values(), ...portLabels];

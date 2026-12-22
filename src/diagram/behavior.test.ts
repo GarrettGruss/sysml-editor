@@ -257,10 +257,10 @@ describe("items compartment of an action", () => {
     const res = resolveDiagram(doc, index);
     const vm = buildViewModel(doc, res, index);
     const root = vm.nodes.find((n) => n.label === "A")!;
-    expect(root.compartmentTitles).toContain("items");
-    expect(root.compartments?.find((c) => c.title === "items")?.lines).toEqual(["in item parcel : Parcel", "out item box"]);
-    const hidden = buildViewModel({ ...doc, nodes: doc.nodes.map((n) => (n.id === root.id ? { ...n, style: { hiddenCompartments: ["items"] } } : n)) } as DiagramDocument, res, index);
-    expect(hidden.nodes.find((n) => n.id === root.id)?.compartments?.some((c) => c.title === "items") ?? false).toBe(false);
+    // The parameters are drawn as pins of an Action Flow view, so the list does not repeat them (#1011).
+    expect(vm.nodes.filter((n) => n.pin && n.attachedTo === root.id).map((n) => n.label).sort()).toEqual(["box", "parcel"]);
+    expect(root.compartmentTitles ?? []).not.toContain("items");
+    expect(root.compartments?.some((c) => c.title === "items") ?? false).toBe(false);
   });
 });
 

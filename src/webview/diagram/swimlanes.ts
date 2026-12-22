@@ -113,6 +113,29 @@ const pinsByOwner = (vm: ViewModel): Map<string, VmNode[]> => {
   return out;
 };
 
+/** Room beside a label between two boxes: the room on each side of it (4 px), 4 px off each box, and the half of a pin that stands out. */
+const LABEL_ROOM = 30;
+
+/**
+ * What the gap between lane `b` and lane `b + 1` must be, at least, to hold the labels of the lines between them (#1011): the width of
+ * the narrowest wrapping of each label (a long label breaks after the colon of `name : Type`) and the room beside it. Zero where no
+ * labelled line joins the two lanes; only for lanes side by side, where the lines run across the gap.
+ */
+function gapNeeds(vm: ViewModel, plan: LanePlan, measure: Measure): number[] {
+  const needs = plan.lanes.map(() => 0);
+  if (!plan.down) return needs;
+  const laneOf = new Map(plan.lanes.flatMap((l, i) => l.nodes.map((n) => [n, i] as const)));
+  const owner = new Map(vm.nodes.flatMap((n) => (n.attachedTo !== undefined ? [[n.id, n.attachedTo] as const] : [])));
+  for (const e of vm.edges) {
+    if (!e.label || !FLOW_STYLES.has(e.style)) continue;
+    const a = laneOf.get(owner.get(e.source) ?? e.source), b = laneOf.get(owner.get(e.target) ?? e.target);
+    if (a === undefined || b === undefined || Math.abs(a - b) !== 1) continue;
+    const at = Math.min(a, b);
+    needs[at] = Math.max(needs[at]!, labelSize(e.label, measure, 1).w + LABEL_ROOM);
+  }
+  return needs;
+}
+
 /** Where the first lane begins across the flow (after start and done), and the size of each lane (D224.4). Relative to the root's frame, if any. */
 function laneCross(vm: ViewModel, plan: LanePlan, measure: Measure): { start: number; sizes: number[] } {
   const CS = plan.down ? "w" : "h", byId = new Map(vm.nodes.map((n) => [n.id, n] as const)), pins = pinsByOwner(vm);
@@ -122,9 +145,11 @@ function laneCross(vm: ViewModel, plan: LanePlan, measure: Measure): { start: nu
   const size = (id: string) => sizeOf(byId.get(id)!, pins.get(id) ?? [], measure)[CS] + Math.max(0, 2 * (guard.get(id) ?? 0) - LANE_PAD);
   // Lanes that are rows begin below the header of the root's frame; those side by side have it above their own headers.
   const root = plan.frame !== undefined && !plan.down ? describeBox(byId.get(plan.frame)!, measure).bodyTop : 0;
+  const needs = gapNeeds(vm, plan, measure), extra = (b: number): number => Math.max(0, (needs[b] ?? 0) - LANE_PAD);
   return {
     start: MARGIN + root + (plan.outside.length ? Math.max(...plan.outside.map(size)) + PSEUDO_GAP : 0),
-    sizes: plan.lanes.map((l) => Math.ceil(Math.max(...l.nodes.map(size), plan.down ? headTextW(l, measure) + 24 : 36)) + LANE_PAD),
+    // The two lanes either side of a boundary share what its labels need beyond the gap that the padding leaves (LANE_PAD).
+    sizes: plan.lanes.map((l, i) => Math.ceil(Math.max(...l.nodes.map(size), plan.down ? headTextW(l, measure) + 24 : 36)) + LANE_PAD + Math.ceil(extra(i - 1) + extra(i))),
   };
 }
 
@@ -160,9 +185,11 @@ export function layoutLanes(vm: ViewModel, measure: Measure): LayoutResult | und
   const rowAt: number[] = [];
   const head = headThickness(plan, measure);
   // A root drawn as a frame holds the lanes below its own header; positions are then relative to it.
-  let m = MARGIN + EDGE_GAP + head + (frame && down ? describeBox(frame, measure).bodyTop : 0);
   // Start and done stand left of the lanes (above them when lanes are rows); the lanes begin after them.
   const { start: first, sizes: laneSize } = laneCross(vm, plan, measure);
+  // The frame's description is as wide as the frame, which is as wide as its lanes (or as wide as it was stored).
+  const frameW = frame ? Math.ceil(Math.max(first + laneSize.reduce((a, b) => a + b, 0) + MARGIN, frame.geometry?.w ?? 0)) : 0;
+  let m = MARGIN + EDGE_GAP + head + (frame && down ? describeBox(frame, measure, frameW).bodyTop : 0);
   const pseudoSize = Math.max(0, ...plan.outside.map((id) => size.get(id)![CS]));
   rowSize.forEach((s, r) => { rowAt[r] = m; m += s + GAP; });
   let at = first;

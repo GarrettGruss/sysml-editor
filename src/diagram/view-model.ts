@@ -17,6 +17,7 @@ import { allocationLines, type IdResolver } from "./allocation-lines.js";
 import { nestFamily } from "../shared/nest-family.js";
 import { unescapeTerminator } from "../shared/terminator.js";
 import { DOC_SHAPES } from "./authoring.js";
+import { typeNamer } from "./type-names.js";
 import type { DiagramGroup } from "../shared/diagram-groups.js";
 import { bannerOf, frameOf, nodeStyleOf, exposedPackage, hidesInherited, isFlagged, showsIcons, hiddenCompartments, layoutDirectionOf, showsContainment, showsQuickHandles, showsSequenceContext, showsSwimlanes, showsLegend, visibleDocument } from "./style.js";
 
@@ -608,8 +609,10 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
     }
     // An action lists its item usages (`in item parcel : Parcel`), own and inherited, in an items compartment (D113).
     if (shape === "action" && !general) {
-      const own = el.members.filter((m) => m.isUsage && m.kind === "item" && m.name !== undefined);
-      const inh = inheritedMembers(index, el).filter((m) => m.member.kind === "item" && m.member.name !== undefined);
+      // A parameter is drawn as a pin of an Action Flow view (`addPins`): its pin is its entry, so the list does not repeat it.
+      const pinned = doc.kind === "actionFlow";
+      const own = el.members.filter((m) => m.isUsage && m.kind === "item" && m.name !== undefined && !(pinned && m.direction));
+      const inh = inheritedMembers(index, el).filter((m) => m.member.kind === "item" && m.member.name !== undefined && !(pinned && m.member.direction));
       if (own.length || inh.length) {
         titles.push("items");
         if (!hidden.includes("items")) {
@@ -878,7 +881,23 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
   const context = hiddenRoot !== undefined && ctxEl ? { id: hiddenRoot, keyword: `«${ctxEl.kind}»`, label: ctxEl.name ?? doc.root.split("::").pop() ?? doc.root, ...(ctxEl.qualifiedName !== undefined ? { qualifiedName: ctxEl.qualifiedName } : {}), props: propsOf(ctxEl, false, readOnly?.(ctxEl.uri)) } : undefined;
   const options = { ...(context ? { context } : {}), ...(showsQuickHandles(doc) ? {} : { quickHandles: false as const }), ...(showsIcons(doc) ? { icons: true } : {}), ...(hidesInherited(doc) ? { hideInherited: true } : {}), ...(exposedPackage(doc) ? { expose: exposedPackage(doc)! } : {}), ...(hiddenCount ? { hiddenCount } : {}) };
   const vm: ViewModel = { kind: doc.kind, root: doc.root, nodes, edges, descriptions: showsDescriptions(doc), ...(showsLegend(doc) ? { legend: true } : {}), ...(showsContainment(doc) ? { containment: true } : {}), ...(layoutDirectionOf(doc) ? { layoutDirection: layoutDirectionOf(doc)! } : {}), ...(typeof doc.style?.layoutStrategy === "string" ? { layoutStrategy: doc.style.layoutStrategy } : {}), ...(doc.groups?.length ? { groups: doc.groups } : {}), ...(showsSwimlanes(doc) ? { swimlanes: true as const } : {}), ...(fragments.length ? { fragments } : {}), ...(frameOf(doc) ? { frame: frameOf(doc)! } : {}), ...(bannerOf(doc) ? { banner: bannerOf(doc)! } : {}), ...options };
+  shortenTypeNames(vm);
   return hidesInherited(doc) ? withoutInherited(vm) : vm;
+}
+
+/** Every text a diagram draws writes a type by its last name (see `type-names.ts`); the tooltip and `props` keep what is written. */
+function shortenTypeNames(vm: ViewModel): void {
+  const texts = (): string[] => [
+    ...vm.nodes.flatMap((n) => [n.label, ...(n.compartments ?? []).flatMap((c) => c.lines), ...(n.performer?.type !== undefined ? [n.performer.type] : [])]),
+    ...vm.edges.flatMap((e) => (e.label !== undefined ? [e.label] : [])),
+  ];
+  const short = typeNamer(texts());
+  for (const n of vm.nodes) {
+    n.label = short(n.label);
+    for (const c of n.compartments ?? []) c.lines = c.lines.map(short);
+    if (n.performer?.type !== undefined) n.performer = { ...n.performer, type: short(n.performer.type) };
+  }
+  for (const e of vm.edges) if (e.label !== undefined) e.label = short(e.label);
 }
 
 /** The diagram without inherited members (D111): inherited nodes, what lies inside them, the lines at them and the inherited lines of compartments. */

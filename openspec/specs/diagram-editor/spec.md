@@ -1185,3 +1185,39 @@ The Markdown preview SHALL show no marker and no path, and SHALL NOT act on Ente
 #### Scenario: Preview
 - **WHEN** a Markdown preview draws a diagram whose nodes have diagrams
 - **THEN** no marker is drawn, and the link still opens the diagram editor
+
+### Requirement: Labels of lines keep off boxes and their text
+
+No label of a line SHALL lie on a node or its text, or on another label. The gap between two swimlanes SHALL be wide enough for the labels of the lines that stand in it (a long label breaks after the colon of `name : Type`); where it is not, the label SHALL go to a free piece of its line. A succession flow SHALL carry no keyword on its line: its style, its tooltip and the legend say what it is. Stored diagrams keep their nodes, places, routes and lines; only text and the widths that follow from it change, and a box whose width a user has set keeps it.
+
+#### Scenario: A label between two lanes
+- **WHEN** a line with the label `saveCommand : UserAction` joins an action of one lane to an action of the next
+- **THEN** the label stands in the gap between the two boxes, or wrapped after the colon, and touches neither box
+
+#### Scenario: A succession flow
+- **WHEN** an item flows on a succession
+- **THEN** the label is the item (`name : Type`) without `«succession flow»`, the tooltip of the line says succession flow and the legend lists Succession flow
+
+### Requirement: A parameter is drawn once
+
+An Action Flow view SHALL draw each parameter of an action as a pin and SHALL NOT list it again in the `items` compartment; the list stays for parameters that have no pin. The label of a pin SHALL NOT lie on other text of the box.
+
+#### Scenario: Two inputs, two outputs and a description
+- **WHEN** an action with two `in` and two `out` items and a description is drawn
+- **THEN** four pins are drawn, no `items` compartment lists them, and no pin label lies on another text
+
+### Requirement: A diagram shows the last name of a type
+
+Titles, compartments, lane headers, pins and labels of lines SHALL show a type by its last name (`saveDiagram : SaveDiagram`). Where two different types in one diagram have the same last name, each SHALL be shown with the owner before it (`DiagramEditing::SaveDiagram`). A quoted name that contains `::` SHALL stay whole. The tooltip, Properties, the inline editor of the type and the model text SHALL keep what is written; the answers of agent tools keep qualified names.
+
+#### Scenario: A qualified type
+- **WHEN** an action is typed by `FnExtensionHostDiagram::DiagramEditing::SaveDiagram`
+- **THEN** its title is `saveDiagram : SaveDiagram` and its Properties show the whole name
+
+### Requirement: A description uses the width of its box
+
+The description in a frame or box SHALL use the width of the box, at most three lines, with an ellipsis only when more follows.
+
+#### Scenario: A wide frame
+- **WHEN** a frame is much wider than 250 px and holds a description that fits in two lines of that width
+- **THEN** the description is two lines, without an ellipsis
