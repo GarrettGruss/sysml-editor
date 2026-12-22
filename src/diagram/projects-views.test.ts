@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { ProjectsHost } from "../../test/support/projects-host.js";
 import { createRelationshipFromTree, serverKinds } from "../tree/create-relationship.js";
 import { planTreeDrop } from "../tree/drop.js";
+import { relatedGroups } from "../tree/related.js";
 import { draggedElements, nodeForElement, resolveNode } from "../tree/tree-model.js";
 import { elementFor, homeElement, missingFrom } from "../shared/model/reader.js";
 import type { Element } from "../shared/model/types.js";
@@ -68,6 +69,14 @@ describe("the Model view with several projects", () => {
     const same = planTreeDrop(host.readers, piston, node("other", "Vehicle::Wheel"));
     expect(same).toMatchObject({ ok: true });
     if (same.ok) expect(same.moves[0]!.element).toBe(resolveNode(host.readers, node("other", "Vehicle::Engine::piston")));
+  });
+
+  test("the structure branches of a definition list its uses in the dependents, not those of the copy", () => {
+    const groups = (p: string) => relatedGroups(host.readers, own(p, "Vehicle::Engine")).find((g) => g.key === "usages")?.items.map((i) => i.element.qualifiedName);
+    expect(groups("lib")).toEqual(["App::Car::engine"]);
+    expect(groups("other")).toBeUndefined();
+    const engine = relatedGroups(host.readers, own("app", "App::Car::engine"));
+    expect(engine.find((g) => g.key === "inherited")?.items.map((i) => i.element.name)).toEqual(["piston"]);
   });
 
   test("Create Relationship offers the elements the project can name, never the copy", async () => {

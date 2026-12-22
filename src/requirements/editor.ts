@@ -5,6 +5,7 @@ import * as vscode from "vscode";
 import { describeWebviewMessage, noopLogger, type Logger } from "../logger.js";
 import type { DiagramUi } from "../diagram/diagram-editor.js";
 import type { Element } from "../shared/model/types.js";
+import { uriKey } from "../uri-key.js";
 import { projectNameOf, projectOf, readerFor, readerOfProject, type ModelReader } from "../shared/model/reader.js";
 import type { ModelActions } from "../model-service/interactive.js";
 import type { ModelService } from "../model-service/service.js";
@@ -61,6 +62,12 @@ interface Panel {
 
 export const scopeKey = (s: RequirementsScope): string => (s.kind === "file" ? `file:${s.uri}` : `${s.kind}:${s.qualifiedName}`) + (s.project !== undefined ? `@${s.project}` : "");
 
+/** The model of a project that is no longer open: it holds nothing. */
+const closedProject = (r: ModelReader): ModelReader => ({
+  uris: () => [], getDocument: () => undefined, resolve: () => undefined, resolveAll: () => [], findByQualifiedName: () => [], isReadOnly: () => true,
+  pendingDetails: () => [], settled: () => r.settled(), onDidChange: (l) => r.onDidChange(l), get revision() { return r.revision; },
+});
+
 function titleOf(s: RequirementsScope): string {
   if (s.kind === "configurations") return `Configurations: ${s.qualifiedName}`;
   return `Requirements: ${s.kind === "package" ? s.qualifiedName : decodeURIComponent(s.uri.split("/").pop() ?? s.uri)}`;
@@ -109,7 +116,14 @@ export class RequirementsEditor implements vscode.Disposable {
 
   /** The model the document of a scope shows: the project of the scope (D249). */
   private readOf(scope: RequirementsScope): ModelReader {
-    return scope.kind === "file" ? readerFor(this.read, scope.uri) : readerOfProject(this.read, scope.project);
+    if (scope.kind === "file") return readerFor(this.read, scope.uri);
+    const named = scope.project;
+    // A scope without a project shows, and edits, the first project that has the element.
+    if (named === undefined) { const first = this.read.findByQualifiedName(scope.qualifiedName)[0]; return first ? readerFor(this.read, first) : this.read; }
+    if (projectNameOf(this.read, named) !== undefined) return readerOfProject(this.read, named);
+    // The project was closed: another one with an element of the same name must not take its place.
+    const below = uriKey(vscode.Uri.file(named)).replace(/\/+$/, "") + "/";
+    return this.read.uris().some((u) => u.startsWith(below)) ? this.read : closedProject(this.read);
   }
 
   /** The tab title; with several projects it names the project, because two can have a package of the same name. */
@@ -238,6 +252,7 @@ export class RequirementsEditor implements vscode.Disposable {
   private async render(p: Panel, force = false): Promise<void> {
     if (!p.ready) return;
     await this.readReady.catch(() => undefined);
+    p.panel.title = this.titleOf(p.scope); // the projects may not have been known when the panel was made
     const state = buildState(this.readOf(p.scope), p.scope, (uri) => this.service.blockedReason(uri) === undefined);
     state.canExportDocument = canExportDocument(p.scope, this.exportDocumentText !== undefined);
     const hash = JSON.stringify(state);

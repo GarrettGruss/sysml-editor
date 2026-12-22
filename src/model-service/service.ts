@@ -561,8 +561,9 @@ export class ModelService {
       // A plan the server made against the open diagrams names what a delete drops from them.
       // What open diagrams take from a server plan is part of the edit: its undo reverts it with the text.
       const followed: DiagramChange[] = [];
+      const inProject = p.edits[0] !== undefined && projectOf(this.index, p.edits[0].uri) !== undefined;
       const took = (uri: string, f: false | { change?: DiagramChange } | undefined) => {
-        if (f && f.change && (this.externalPlan || (p.followed?.length ?? 0) > 0)) {
+        if (f && f.change && (this.externalPlan || inProject)) {
           followed.push(f.change);
           this.followedUris.push(uri);
         }

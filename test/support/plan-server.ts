@@ -57,14 +57,23 @@ export class Session {
     this.proc.kill();
   }
 
+  private readonly chunks: Buffer[] = [];
+  private waiting = 0;
+  /** Bytes the message being received needs in all: a large one is put together once, not at every chunk. */
+  private need = 0;
+
   private onData(chunk: Buffer): void {
-    this.buffer = Buffer.concat([this.buffer, chunk]);
+    this.chunks.push(chunk);
+    this.waiting += chunk.length;
+    if (this.buffer.length + this.waiting < this.need) return;
+    this.buffer = Buffer.concat([this.buffer, ...this.chunks.splice(0)]);
+    this.waiting = this.need = 0;
     for (;;) {
       const end = this.buffer.indexOf("\r\n\r\n");
       if (end < 0) return;
       const m = /Content-Length: (\d+)/i.exec(this.buffer.subarray(0, end).toString("ascii"));
       const len = Number(m?.[1] ?? 0);
-      if (this.buffer.length < end + 4 + len) return;
+      if (this.buffer.length < end + 4 + len) return void (this.need = end + 4 + len);
       const body = this.buffer.subarray(end + 4, end + 4 + len).toString("utf8");
       this.buffer = this.buffer.subarray(end + 4 + len);
       const msg = JSON.parse(body) as { id?: number | string; method?: string; params?: unknown; result?: unknown; error?: { message: string } };

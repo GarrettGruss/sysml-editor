@@ -7,8 +7,7 @@ import type { ModelNode, ReqScope, TestApi } from "./index.js";
 import { elementRoots } from "./tree-util.js";
 
 /**
- * A window with several projects, for the views (add-project-servers 8 and 9): `app` depends on `lib`, `other` has the same package
- * as `lib` with other content, `solo` stands alone. Every view shows and selects the element of the right project.
+ * The views in the window of `projects.ts` (add-project-servers 8 and 9), before its edits: every view shows and selects the element of the right project.
  */
 type Element = { uri: string; qualifiedName?: string };
 type Scope = ReqScope & { project?: string };
@@ -24,12 +23,12 @@ async function eventually(what: string, f: () => Promise<void> | void, ms = 3000
   }
 }
 
-export async function run(): Promise<void> {
+export async function projectsViews(): Promise<void> {
   const ext = vscode.extensions.all.find((e) => e.id.toLowerCase().includes("sysml"));
   assert.ok(ext, "extension found");
   const api = (await ext.activate()) as TestApi & {
     serverIndex: { ready: Promise<void>; projectCount: number; projectOf(uri: string): string | undefined; readerFor(uri: string): { findByQualifiedName(qn: string): readonly Element[] } };
-    properties: { state(): unknown };
+    diagram: { intent(uri: vscode.Uri, intent: unknown): Promise<void> };
   };
   const folder = vscode.workspace.workspaceFolders![0]!.uri;
   const uri = (f: string) => vscode.Uri.joinPath(folder, ...f.split("/"));
@@ -37,6 +36,11 @@ export async function run(): Promise<void> {
   const label = (n: ModelNode) => String(api.provider.getTreeItem(n).label);
   const refs = (f: string) => (api.diagram.state(uri(f)).doc as { nodes: { id: string; ref?: string }[] }).nodes;
   const idOf = (f: string, ref: string) => { const n = refs(f).find((x) => x.ref === ref); assert.ok(n, `${ref} on ${f}: ${refs(f).map((x) => x.ref).join(", ")}`); return n.id; };
+  /** Closes every tab without saving: the edits that follow in this window start from the files. */
+  const closeAll = async () => {
+    for (let i = 0; i < 30 && vscode.window.tabGroups.all.some((g) => g.tabs.length); i++) await vscode.commands.executeCommand("workbench.action.revertAndCloseActiveEditor");
+    await vscode.commands.executeCommand("workbench.action.closeAllEditors");
+  };
   const active = () => vscode.Uri.parse(api.diagram.activeUri() ?? "none:/").path;
   const project = (p: string) => api.serverIndex.projectOf(uri(`${p}/x.sysml`).toString())!;
   await api.serverIndex.ready;
@@ -141,8 +145,24 @@ export async function run(): Promise<void> {
     assert.deepStrictEqual(await selectedOn("app/car.sysmld"), [engine]);
   });
   api.diagram.setUi(undefined);
-  await vscode.commands.executeCommand("workbench.action.closeAllEditors");
+  await closeAll();
   console.log("ok - project views: new diagrams are made in the element's project; Open Inside and Go Up cross a dependency");
+
+  // ---- an undo in the text editor, with the diagrams of both copies open
+  for (const f of ["lib/d.sysmld", "other/d.sysmld"]) await api.diagram.open(uri(f));
+  api.diagram.setUi({ fail: async (r: { reason: string }) => { fails.push(r.reason); } } as never);
+  await api.diagram.intent(uri("lib/d.sysmld"), { kind: "rename", id: idOf("lib/d.sysmld", "Vehicle::Engine"), name: "Motor" });
+  await eventually("the rename", () => assert.ok(has("lib/d.sysmld", "Vehicle::Motor") && disk("lib/lib.sysml").includes("part def Motor")));
+  const libDoc = await vscode.workspace.openTextDocument(uri("lib/lib.sysml"));
+  await vscode.window.showTextDocument(libDoc);
+  await vscode.commands.executeCommand("undo");
+  await eventually("the open diagram follows the undo", () => assert.ok(libDoc.getText().includes("part def Engine") && has("lib/d.sysmld", "Vehicle::Engine")));
+  assert.ok(has("other/d.sysmld", "Vehicle::Engine"), "the copy never changed");
+  await libDoc.save();
+  await eventually("the undo is saved in both projects", () => assert.ok(disk("lib/lib.sysml") === text[0] && !disk("app/app.sysml").includes("Motor")));
+  api.diagram.setUi(undefined);
+  await closeAll();
+  console.log("ok - project views: an open diagram follows an undo in the text editor, though a copy has the old name");
 
   // ---- requirements and DoDAF
   for (const [p, id, no] of [["lib", "L-1", "O-1"], ["other", "O-1", "L-1"]] as const) {
@@ -153,6 +173,13 @@ export async function run(): Promise<void> {
     const csv = await api.requirements.exportMatrix(scope, "csv", path.join(folder.fsPath, `${p}.csv`));
     assert.ok(csv.includes(id) && !csv.includes(no), `the matrix of ${p}: ${csv}`);
     assert.ok(vscode.window.tabGroups.all.flatMap((g) => g.tabs).some((t) => t.label === `Requirements: Vehicle (${p})`), "the tab names the project");
+    if (p === "other") {
+      const libText = disk("lib/lib.sysml");
+      const r = await api.requirements.intent(scope, { type: "setCell", qn: "Vehicle::speed", field: "text", value: "It shall be slow.", expected: "It shall be fast." });
+      assert.ok(r.ok, r.message ?? "");
+      await eventually("the edit in the copy", () => assert.ok(disk("other/lib.sysml").includes("It shall be slow.")));
+      assert.strictEqual(disk("lib/lib.sysml"), libText, "the requirement of the same name in lib is unchanged");
+    }
     await api.requirements.close(scope);
   }
   for (const p of ["lib", "other"]) {
@@ -178,5 +205,6 @@ export async function run(): Promise<void> {
   assert.strictEqual(html.match(/data-sysml-vm=/g)?.length, 2, html.slice(0, 500));
   assert.ok(!html.includes("Diagram not shown") && !/unresolvedRef/.test(html), "the diagrams of other projects resolve in their own");
   assert.ok(html.includes("copied piston"), "with the content of the copy");
+  await closeAll();
   console.log("ok - project views: the outline is the file's, and a preview draws a diagram of another project with that project's model");
 }
