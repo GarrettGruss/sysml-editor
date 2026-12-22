@@ -238,6 +238,11 @@ pub enum Command {
         #[command(subcommand)]
         action: DiagramAction,
     },
+    /// Keep a list of the project's diagrams (diagrams.toml): init, check, build
+    Diagrams {
+        #[command(subcommand)]
+        action: DiagramsAction,
+    },
     /// Run a model tool by name
     Tool {
         name: String,
@@ -484,6 +489,30 @@ pub enum DiagramAction {
     },
 }
 
+#[derive(Subcommand, Debug)]
+pub enum DiagramsAction {
+    /// Write diagrams.toml from the existing .sysmld files (all, or those below FOLDER)
+    Init {
+        folder: Option<String>,
+        /// Replace an existing diagrams.toml
+        #[arg(long)]
+        force: bool,
+    },
+    /// Check the listed diagrams against the list and the bar, without the editor
+    Check {
+        /// Only the diagrams whose path matches (`*` and `**`)
+        patterns: Vec<String>,
+    },
+    /// Create or update the listed diagrams; the layout needs the editor
+    Build {
+        /// Only the diagrams whose path matches (`*` and `**`)
+        patterns: Vec<String>,
+        /// Lay out every diagram again, not only those that miss the bar
+        #[arg(long)]
+        force: bool,
+    },
+}
+
 impl Command {
     /// The `command` value of the envelope.
     pub fn name(&self) -> &'static str {
@@ -501,6 +530,7 @@ impl Command {
             Command::Set { .. } => "set",
             Command::Relate { .. } => "relate",
             Command::Diagram { .. } => "diagram",
+            Command::Diagrams { .. } => "diagrams",
             Command::Tool { .. } => "tool",
             Command::Server { .. } => "server",
             Command::Mcp { .. } => "mcp",

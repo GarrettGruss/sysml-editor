@@ -36,6 +36,7 @@ use serde_json::{json, Value};
 use std::sync::OnceLock;
 
 pub use diagram_tools::check::{check_diagrams, diagnostic_json};
+pub use diagram_tools::list::{list_build, list_check, list_init, reports_json, ListRun};
 pub use schema::validate_schema;
 
 /// What a tool handler can use: the project and the trust state of the workspace.
